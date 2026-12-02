@@ -17,6 +17,8 @@ pub struct Material {
     pub e: f64,
     /// Yield strength (Pa); `0` when unknown.
     pub fy: f64,
+    /// Mass density (kg/m³); `0` when unknown, which is a model without mass for dynamics.
+    pub density: f64,
 }
 
 /// A cross section: area, second moment of area about the bending axis and the depth.
@@ -97,6 +99,15 @@ pub struct NodeLoad {
     pub f: [f64; 3],
 }
 
+/// A lumped mass on a node (a floor slab, a machine) that only dynamic analyses use.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NodeMass {
+    /// Index of the node.
+    pub node: usize,
+    /// The mass (kg), which moves in both translations.
+    pub mass: f64,
+}
+
 /// A load on a member, in its local axes.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum LoadKind {
@@ -168,6 +179,8 @@ pub struct Model {
     pub node_loads: Vec<NodeLoad>,
     /// The loads on members.
     pub member_loads: Vec<MemberLoad>,
+    /// The lumped masses on nodes.
+    pub node_masses: Vec<NodeMass>,
 }
 
 fn pos(what: &str, v: f64) -> Result<()> {
@@ -220,6 +233,12 @@ impl Model {
         }
         for m in &self.materials {
             pos(&format!("E of material {}", m.name), m.e)?;
+            if !(m.density.is_finite() && (0.0..=1e5).contains(&m.density)) {
+                return invalid(format!(
+                    "The density of {} must be between 0 and 100000 kg/m³",
+                    m.name
+                ));
+            }
             if !(m.fy.is_finite() && m.fy >= 0.0) {
                 return invalid(format!(
                     "The yield strength of {} must not be negative",
@@ -271,6 +290,14 @@ impl Model {
                     return invalid("A spring stiffness must not be negative");
                 }
                 fin("A prescribed displacement", p)?;
+            }
+        }
+        for m in &self.node_masses {
+            if self.nodes.get(m.node).is_none() {
+                return invalid("A mass refers to a node that does not exist");
+            }
+            if !(m.mass.is_finite() && m.mass >= 0.0) {
+                return invalid("A lumped mass must not be negative");
             }
         }
         for l in &self.node_loads {

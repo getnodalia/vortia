@@ -6,12 +6,13 @@
 
 use crate::i18n::{tr, trf};
 use crate::structures::{
-    FileError, Glyph, Outcome, Pt, Structures, View, axes, diagram_points, glyph, probe, scale,
+    FileError, Glyph, Outcome, Pt, Structures, View, axes, diagram_points, glyph, mode_amplitude,
+    mode_curve, probe, scale,
 };
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
-use vortia_struct::{LoadKind, Model, Solution, examples};
+use vortia_struct::{LoadKind, Modal, Model, Solution, examples};
 
 /// The width of the text column.
 const EDITOR_WIDTH: f32 = 400.0;
@@ -59,7 +60,11 @@ pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bo
         });
     });
     ui.add_space(space::LG);
-    if let Some((model, solution)) = state.solved() {
+    if state.view == View::Modes {
+        if let Some(Ok(modal)) = &state.modal {
+            mode_tables(ui, look, modal, state.mode);
+        }
+    } else if let Some((model, solution)) = state.solved() {
         tables(ui, look, model, solution);
     }
     close
@@ -168,7 +173,7 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
     ui.add(
         egui::Label::new(
             RichText::new(tr(
-                "One statement per line: node, member, support, load, section, material. Units are kN, m, GPa, MPa and mm. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
+                "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
             ))
             .size(font_size::SMALL)
             .color(for_egui::color(p.text_tertiary)),
@@ -203,23 +208,213 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     });
     ui.add_space(space::SM);
     let view = state.view;
+    if view == View::Modes {
+        state.ensure_modes();
+        modes_view(ui, look, state);
+        return;
+    }
     let Some((model, solution)) = state.solved() else {
-        let (rect, _) = ui.allocate_exact_size(
-            Vec2::new(ui.available_width().max(320.0), CANVAS_HEIGHT),
-            egui::Sense::hover(),
-        );
-        ui.painter()
-            .rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
-        ui.painter().text(
-            rect.center(),
-            egui::Align2::CENTER_CENTER,
-            tr("Nothing to draw yet: the model above is not a structure."),
-            egui::FontId::proportional(font_size::BODY),
-            for_egui::color(p.text_secondary),
+        placeholder(
+            ui,
+            p,
+            tr("Nothing to draw yet: the model above is not a structure.").to_owned(),
         );
         return;
     };
     canvas(ui, p, model, solution, view);
+}
+
+/// A sunken panel the size of the drawing with a sentence in it, for when there is nothing to draw.
+fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String) {
+    let (rect, _) = ui.allocate_exact_size(
+        Vec2::new(ui.available_width().max(320.0), CANVAS_HEIGHT),
+        egui::Sense::hover(),
+    );
+    ui.painter()
+        .rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
+    ui.painter().text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        text,
+        egui::FontId::proportional(font_size::BODY),
+        for_egui::color(p.text_secondary),
+    );
+}
+
+// --- the modes -------------------------------------------------------------------------------
+
+/// How fast a mode swings on the screen (times a second): a picture of the motion, not its pace.
+const MODE_SWING_HZ: f64 = 0.4;
+
+/// The modes view: which mode, and the structure swinging in it.
+fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    let p = &look.palette;
+    let (mut mode, mut animate) = (state.mode, state.animate);
+    match (state.solved(), &state.modal) {
+        (Some((model, _)), Some(Ok(modal))) => {
+            ui.horizontal_wrapped(|ui| {
+                for (i, m) in modal.modes.iter().enumerate() {
+                    let text = format!("{} · {} Hz", m.number, short(m.frequency));
+                    if ui.selectable_label(mode == i, text).clicked() {
+                        mode = i;
+                    }
+                }
+                ui.checkbox(&mut animate, tr("Animate"));
+            });
+            ui.add_space(space::SM);
+            canvas_mode(ui, p, model, modal, mode, animate);
+        }
+        (Some(_), Some(Err(why))) => {
+            placeholder(ui, p, crate::engine_es::message(why));
+        }
+        _ => placeholder(
+            ui,
+            p,
+            tr("Nothing to draw yet: the model above is not a structure.").to_owned(),
+        ),
+    }
+    state.mode = mode;
+    state.animate = animate;
+}
+
+/// The structure in one natural mode: the undeformed line faint, the shape swinging over it.
+fn canvas_mode(
+    ui: &mut egui::Ui,
+    p: &Palette,
+    model: &Model,
+    modal: &Modal,
+    index: usize,
+    animate: bool,
+) {
+    let width = ui.available_width().max(320.0);
+    let (response, painter) =
+        ui.allocate_painter(Vec2::new(width, CANVAS_HEIGHT), egui::Sense::hover());
+    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
+    let Some(mode) = modal.modes.get(index) else {
+        return;
+    };
+    let amplitude = mode_amplitude(model);
+    let swing = if animate {
+        ui.ctx().request_repaint();
+        (ui.input(|i| i.time) * std::f64::consts::TAU * MODE_SWING_HZ).sin()
+    } else {
+        1.0
+    };
+    // The box leaves room for the shape at both ends of its swing.
+    let mut cloud: Vec<Pt> = model.nodes.iter().map(|n| [n.x, n.y]).collect();
+    for i in 0..model.members.len() {
+        for sign in [1.0, -1.0] {
+            cloud.extend(mode_curve(model, &mode.shape, i, amplitude * sign, 24));
+        }
+    }
+    let fit = Fit::new(response.rect, cloud.into_iter());
+    let faint = Stroke::new(1.5, for_egui::color(p.text_tertiary).gamma_multiply(0.7));
+    let line = Stroke::new(3.5, for_egui::color(p.accent_default));
+    for i in 0..model.members.len() {
+        let at_rest: Vec<Pos2> = mode_curve(model, &mode.shape, i, 0.0, 2)
+            .into_iter()
+            .map(|q| fit.to_screen(q))
+            .collect();
+        painter.add(egui::Shape::line(at_rest, faint));
+        let bent: Vec<Pos2> = mode_curve(model, &mode.shape, i, amplitude * swing, 24)
+            .into_iter()
+            .map(|q| fit.to_screen(q))
+            .collect();
+        painter.add(egui::Shape::line(bent, line));
+    }
+    for (n, d) in model.nodes.iter().zip(&mode.shape) {
+        let moved = [
+            n.x + d[0] * amplitude * swing,
+            n.y + d[1] * amplitude * swing,
+        ];
+        painter.circle_filled(fit.to_screen(moved), 3.5, for_egui::color(p.accent_default));
+    }
+    draw_supports(&painter, p, model, &fit);
+    painter.text(
+        response.rect.left_top() + Vec2::new(14.0, 12.0),
+        egui::Align2::LEFT_TOP,
+        format!(
+            "{} {} · {} Hz · {} s",
+            tr("Mode"),
+            mode.number,
+            short(mode.frequency),
+            short(mode.period)
+        ),
+        egui::FontId::proportional(font_size::SMALL),
+        for_egui::color(p.text_secondary),
+    );
+}
+
+/// The frequencies and the share of the mass each mode moves.
+fn mode_tables(ui: &mut egui::Ui, look: &Look, modal: &Modal, selected: usize) {
+    let p = &look.palette;
+    eng::panel_header(ui, look, tr("Natural modes"), |_| {});
+    eng::island(look).show(ui, |ui| {
+        egui::Grid::new("vortia_structure_modes")
+            .num_columns(6)
+            .spacing([28.0, 2.0])
+            .show(ui, |ui| {
+                for head in [
+                    "Mode",
+                    "Frequency (Hz)",
+                    "Period (s)",
+                    "ω (rad/s)",
+                    "Mass x (%)",
+                    "Mass y (%)",
+                ] {
+                    heading(ui, p, head);
+                }
+                ui.end_row();
+                for (i, m) in modal.modes.iter().enumerate() {
+                    let name = RichText::new(m.number.to_string()).font(eng::value_font());
+                    ui.label(if i == selected {
+                        name.color(for_egui::color(p.accent_default)).strong()
+                    } else {
+                        name
+                    });
+                    number(ui, format!("{:.3}", m.frequency));
+                    number(ui, format!("{:.4}", m.period));
+                    number(ui, format!("{:.2}", m.omega));
+                    number(ui, format!("{:.1}", m.mass_ratio[0] * 100.0));
+                    number(ui, format!("{:.1}", m.mass_ratio[1] * 100.0));
+                    ui.end_row();
+                }
+            });
+    });
+    ui.add_space(space::SM);
+    ui.add(
+        egui::Label::new(
+            RichText::new(crate::i18n::trf(
+                "Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.",
+                &[
+                    &short(modal.total_mass),
+                    &format!("{:.0}", modal.cumulative[0] * 100.0),
+                    &format!("{:.0}", modal.cumulative[1] * 100.0),
+                ],
+            ))
+            .color(for_egui::color(p.text_secondary)),
+        )
+        .wrap(),
+    );
+    ui.add(
+        egui::Label::new(
+            RichText::new(tr(
+                "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
+            ))
+            .size(font_size::SMALL)
+            .color(for_egui::color(p.text_tertiary)),
+        )
+        .wrap(),
+    );
+    for note in &modal.notes {
+        ui.add(
+            egui::Label::new(
+                RichText::new(crate::engine_es::message(note))
+                    .color(for_egui::color(p.status_info_fg)),
+            )
+            .wrap(),
+        );
+    }
 }
 
 // --- the drawing -----------------------------------------------------------------------------
@@ -561,7 +756,7 @@ fn peak_label(
         View::Shear => &r.diagram.v,
         View::Moment => &r.diagram.m,
         View::Deflection => &r.diagram.defl,
-        View::Loads => return,
+        View::Loads | View::Modes => return,
     };
     let Some((at, value)) = values
         .iter()

@@ -32,14 +32,16 @@
 pub mod diagram;
 pub mod element;
 pub mod examples;
+pub mod modal;
 pub mod model;
 pub mod report;
 pub mod sections;
 pub mod solver;
 pub mod text;
 
+pub use modal::{Modal, Mode, modal};
 pub use model::{
-    Kind, LoadKind, Material, Member, MemberLoad, Model, Node, NodeLoad, Section, Support,
+    Kind, LoadKind, Material, Member, MemberLoad, Model, Node, NodeLoad, NodeMass, Section, Support,
 };
 pub use solver::{MemberResult, Reaction, Solution, solve};
 

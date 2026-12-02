@@ -77,13 +77,13 @@ impl Solution {
     }
 }
 
-struct Geo {
-    l: f64,
-    c: f64,
-    s: f64,
+pub(crate) struct Geo {
+    pub(crate) l: f64,
+    pub(crate) c: f64,
+    pub(crate) s: f64,
 }
 
-fn rotation(g: &Geo) -> Mat6 {
+pub(crate) fn rotation(g: &Geo) -> Mat6 {
     let (c, s) = (g.c, g.s);
     let mut t = [[0.0; 6]; 6];
     for n in 0..2 {
@@ -97,7 +97,7 @@ fn rotation(g: &Geo) -> Mat6 {
     t
 }
 
-fn to_global(k: &Mat6, t: &Mat6) -> Mat6 {
+pub(crate) fn to_global(k: &Mat6, t: &Mat6) -> Mat6 {
     let mut kt = [[0.0; 6]; 6];
     for i in 0..6 {
         for j in 0..6 {
@@ -117,7 +117,7 @@ fn to_global(k: &Mat6, t: &Mat6) -> Mat6 {
     out
 }
 
-const DIRECTIONS: [&str; 3] = ["horizontal movement", "vertical movement", "rotation"];
+pub(crate) const DIRECTIONS: [&str; 3] = ["horizontal movement", "vertical movement", "rotation"];
 
 /// Solves `a x = b` for symmetric positive-definite `a` (row-major, `n × n`) by Cholesky
 /// factorisation. Returns the index of the first pivot that is not positive on failure.

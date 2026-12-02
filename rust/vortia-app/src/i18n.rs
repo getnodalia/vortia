@@ -304,8 +304,19 @@ pub const ES: &[(&str, &str)] = &[
     ("A .vstruct file", "Un archivo .vstruct"),
     ("Solve", "Calcular"),
     (
-        "One statement per line: node, member, support, load, section, material. Units are kN, m, GPa, MPa and mm. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
-        "Una orden por línea: node, member, support, load, section, material. Las unidades son kN, m, GPa, MPa y mm. Las cargas sobre una barra siguen a la barra: una carga hacia abajo sobre una viga dibujada de izquierda a derecha es negativa.",
+        "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
+        "Una orden por línea: node, member, support, load, section, material, mass. Las unidades son kN, m, GPa, MPa, mm y kg. Las cargas sobre una barra siguen a la barra: una carga hacia abajo sobre una viga dibujada de izquierda a derecha es negativa.",
+    ),
+    ("Mode", "Modo"),
+    ("Animate", "Animar"),
+    ("Natural modes", "Modos propios"),
+    (
+        "Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.",
+        "Masa de la estructura: {} kg. Estos modos mueven el {} % de ella en horizontal y el {} % en vertical.",
+    ),
+    (
+        "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
+        "Solo la forma de un modo y su frecuencia significan algo: la forma se dibuja ampliada y su vaivén es una imagen del movimiento, no de su velocidad.",
     ),
     (
         "Say which file to save to.",
