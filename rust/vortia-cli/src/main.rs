@@ -165,18 +165,8 @@ fn main() -> ExitCode {
     }
 }
 
-fn gmshtofoam(file: &Path, case: &Path, keep_orientation: bool) -> ExitCode {
-    let result = std::fs::read(file)
-        .map_err(|e| format!("cannot read {}: {e}", file.display()))
-        .and_then(|bytes| {
-            vortia_mesh::gmsh::gmsh_to_foam(&String::from_utf8_lossy(&bytes), keep_orientation)
-                .map_err(|e| e.to_string())
-        })
-        .and_then(|mesh| {
-            mesh.write_case(case)
-                .map(|()| mesh)
-                .map_err(|e| e.to_string())
-        });
+/// What every mesh-writing command says: the counts of what it wrote, or why it could not.
+fn report_written_mesh(result: Result<vortia_foamfile::RawPolyMesh, String>) -> ExitCode {
     match result {
         Ok(mesh) => {
             out!(
@@ -193,6 +183,21 @@ fn gmshtofoam(file: &Path, case: &Path, keep_orientation: bool) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn gmshtofoam(file: &Path, case: &Path, keep_orientation: bool) -> ExitCode {
+    let result = std::fs::read(file)
+        .map_err(|e| format!("cannot read {}: {e}", file.display()))
+        .and_then(|bytes| {
+            vortia_mesh::gmsh::gmsh_to_foam(&String::from_utf8_lossy(&bytes), keep_orientation)
+                .map_err(|e| e.to_string())
+        })
+        .and_then(|mesh| {
+            mesh.write_case(case)
+                .map(|()| mesh)
+                .map_err(|e| e.to_string())
+        });
+    report_written_mesh(result)
 }
 
 /// `fluenttofoam` and `cgnstofoam`: the same options, a different reader.
@@ -236,22 +241,7 @@ fn import(
                 .map(|()| mesh)
                 .map_err(|e| e.to_string())
         });
-    match result {
-        Ok(mesh) => {
-            out!(
-                "Wrote {} points, {} faces ({} internal) and {} cells",
-                mesh.points.len(),
-                mesh.faces.len(),
-                mesh.neighbour.len(),
-                mesh.owner.iter().max().map_or(0, |m| m + 1)
-            );
-            ExitCode::SUCCESS
-        }
-        Err(e) => {
-            eprintln!("vortia: {}", shown(&e));
-            ExitCode::FAILURE
-        }
-    }
+    report_written_mesh(result)
 }
 
 /// `foamtofluent`: a case's mesh as a Fluent `.msh` file.
@@ -316,22 +306,7 @@ fn blockmesh(case: &Path) -> ExitCode {
                 .map(|()| mesh)
                 .map_err(|e| e.to_string())
         });
-    match result {
-        Ok(mesh) => {
-            out!(
-                "Wrote {} points, {} faces ({} internal) and {} cells",
-                mesh.points.len(),
-                mesh.faces.len(),
-                mesh.neighbour.len(),
-                mesh.owner.iter().max().map_or(0, |m| m + 1)
-            );
-            ExitCode::SUCCESS
-        }
-        Err(e) => {
-            eprintln!("vortia: {}", shown(&e));
-            ExitCode::FAILURE
-        }
-    }
+    report_written_mesh(result)
 }
 
 fn check_mesh(case: &Path) -> ExitCode {
