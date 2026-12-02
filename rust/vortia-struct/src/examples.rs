@@ -61,6 +61,40 @@ pub const ALL: &[Example] = &[
     },
 ];
 
+/// Every example of a space frame, in the text format of [`crate::space_text`].
+pub const SPACE: &[Example] = &[
+    Example {
+        id: "tower",
+        title: "Braced tower with floor and wind loads",
+        text: "space\ntitle Braced tower\nmaterial S355\nsection HEA200\nsection IPE240\nsection Brace circle d=40\nnode A0 -1.5 0 -1.5\nnode B0 1.5 0 -1.5\nnode C0 1.5 0 1.5\nnode D0 -1.5 0 1.5\nnode A1 -1.5 3.5 -1.5\nnode B1 1.5 3.5 -1.5\nnode C1 1.5 3.5 1.5\nnode D1 -1.5 3.5 1.5\nnode A2 -1.5 7 -1.5\nnode B2 1.5 7 -1.5\nnode C2 1.5 7 1.5\nnode D2 -1.5 7 1.5\nnode A3 -1.5 10.5 -1.5\nnode B3 1.5 10.5 -1.5\nnode C3 1.5 10.5 1.5\nnode D3 -1.5 10.5 1.5\nmember CA1 A0 A1 section=HEA200\nmember CB1 B0 B1 section=HEA200\nmember CC1 C0 C1 section=HEA200\nmember CD1 D0 D1 section=HEA200\nmember CA2 A1 A2 section=HEA200\nmember CB2 B1 B2 section=HEA200\nmember CC2 C1 C2 section=HEA200\nmember CD2 D1 D2 section=HEA200\nmember CA3 A2 A3 section=HEA200\nmember CB3 B2 B3 section=HEA200\nmember CC3 C2 C3 section=HEA200\nmember CD3 D2 D3 section=HEA200\nmember BA1 A1 B1 section=IPE240\nmember BB1 B1 C1 section=IPE240\nmember BC1 C1 D1 section=IPE240\nmember BD1 D1 A1 section=IPE240\nmember BA2 A2 B2 section=IPE240\nmember BB2 B2 C2 section=IPE240\nmember BC2 C2 D2 section=IPE240\nmember BD2 D2 A2 section=IPE240\nmember BA3 A3 B3 section=IPE240\nmember BB3 B3 C3 section=IPE240\nmember BC3 C3 D3 section=IPE240\nmember BD3 D3 A3 section=IPE240\nmember XA1 A0 B1 section=Brace truss\nmember XB1 C0 B1 section=Brace truss\nmember XC1 C0 D1 section=Brace truss\nmember XD1 A0 D1 section=Brace truss\nmember XA2 B1 A2 section=Brace truss\nmember XB2 B1 C2 section=Brace truss\nmember XC2 D1 C2 section=Brace truss\nmember XD2 D1 A2 section=Brace truss\nmember XA3 A2 B3 section=Brace truss\nmember XB3 C2 B3 section=Brace truss\nmember XC3 C2 D3 section=Brace truss\nmember XD3 A2 D3 section=Brace truss\nsupport A0 fixed\nsupport B0 fixed\nsupport C0 fixed\nsupport D0 fixed\nload member BA1 udl wy=-12 global\nload member BB1 udl wy=-12 global\nload member BC1 udl wy=-12 global\nload member BD1 udl wy=-12 global\nload member BA2 udl wy=-12 global\nload member BB2 udl wy=-12 global\nload member BC2 udl wy=-12 global\nload member BD2 udl wy=-12 global\nload member BA3 udl wy=-12 global\nload member BB3 udl wy=-12 global\nload member BC3 udl wy=-12 global\nload member BD3 udl wy=-12 global\nload node A3 fx=15 fz=6\nload node B3 fx=15 fz=6\nload node C2 fx=10\nload node D2 fx=10\n",
+    },
+    Example {
+        id: "frame3d",
+        title: "Two-level space frame with floor and wind loads",
+        text: "space\ntitle Space frame\nmaterial S275\nsection HEA200\nsection IPE300\nnode A 0 0 0\nnode B 6 0 0\nnode C 0 0 4\nnode D 6 0 4\nnode E 0 3.5 0\nnode F 6 3.5 0\nnode G 0 3.5 4\nnode H 6 3.5 4\nmember C1 A E section=HEA200\nmember C2 B F section=HEA200\nmember C3 C G section=HEA200\nmember C4 D H section=HEA200\nmember B1 E F section=IPE300\nmember B2 G H section=IPE300\nmember B3 E G section=IPE300\nmember B4 F H section=IPE300\nsupport A fixed\nsupport B fixed\nsupport C fixed\nsupport D fixed\nload member B1 udl wy=-15 global\nload member B2 udl wy=-15 global\nload member B3 udl wy=-8 global\nload member B4 udl wy=-8 global\nload node F fx=12 fz=5\nload node H fx=12 fz=5\n",
+    },
+    Example {
+        id: "grid",
+        title: "Beam grid under a central load",
+        text: "space\ntitle Beam grid\nmaterial S275\nsection IPE300\nnode A -3 0 0\nnode B 3 0 0\nnode C 0 0 -2\nnode D 0 0 2\nnode O 0 0 0\nmember AO A O\nmember OB O B\nmember CO C O\nmember OD O D\nsupport A pin rx\nsupport B roller rx\nsupport C pin rz\nsupport D roller rz\nload node O fy=-40\n",
+    },
+    Example {
+        id: "tripod",
+        title: "Space truss: a tripod under a load",
+        text: "space\ntitle Tripod\nmaterial S235\nsection Bar circle d=60\nnode A 0 0 0\nnode B 4 0 0\nnode C 2 0 3.4\nnode T 2 3 1.1\nmember AT A T truss\nmember BT B T truss\nmember CT C T truss\nsupport A pin\nsupport B pin\nsupport C pin\nload node T fy=-30 fx=6\n",
+    },
+    Example {
+        id: "corner",
+        title: "L-shaped arm in torsion",
+        text: "space\ntitle Arm in torsion\nmaterial S275\nsection IPE200\nnode A 0 0 0\nnode B 3 0 0\nnode C 3 0 2.5\nmember AB A B\nmember BC B C\nsupport A fixed\nload node C fy=-8\nload member AB udl wy=-3 global\n",
+    },
+];
+
+/// The space example with this id.
+pub fn find_space(id: &str) -> Option<&'static Example> {
+    SPACE.iter().find(|e| e.id.eq_ignore_ascii_case(id))
+}
+
 /// The example with this id.
 pub fn find(id: &str) -> Option<&'static Example> {
     ALL.iter().find(|e| e.id.eq_ignore_ascii_case(id))
@@ -85,7 +119,31 @@ mod tests {
     }
 
     #[test]
+    fn every_space_example_reads_and_solves_in_equilibrium() {
+        for e in SPACE {
+            assert!(crate::is_space(e.text), "{} is not a space text", e.id);
+            let model = crate::parse_space(e.text).unwrap_or_else(|err| panic!("{}: {err}", e.id));
+            let s = crate::solve_space(&model).unwrap_or_else(|err| panic!("{}: {err}", e.id));
+            let worst = s.residual.iter().fold(0.0_f64, |m, r| m.max(r.abs()));
+            assert!(
+                worst <= 1e-6 * s.scale.max(1.0),
+                "{} is out of balance by {worst}",
+                e.id
+            );
+        }
+    }
+
+    #[test]
     fn ids_are_unique_and_found() {
+        for e in SPACE {
+            assert_eq!(SPACE.iter().filter(|o| o.id == e.id).count(), 1);
+            assert!(
+                ALL.iter().all(|o| o.id != e.id),
+                "{} is also a plane example",
+                e.id
+            );
+            assert!(find_space(e.id).is_some());
+        }
         for e in ALL {
             assert_eq!(ALL.iter().filter(|o| o.id == e.id).count(), 1);
             assert!(find(e.id).is_some());

@@ -24,7 +24,23 @@ pub fn rectangle(name: &str, b: f64, h: f64) -> Result<Section> {
         i: b * h * h * h / 12.0,
         depth: h,
         shear_area: a * 5.0 / 6.0,
+        iy: h * b * b * b / 12.0,
+        j: rectangle_torsion(b, h),
+        width: b,
     })
+}
+
+/// The torsion constant of a solid rectangle `b` by `h` (m⁴): the series for the St Venant
+/// stress function, summed until its terms vanish.
+fn rectangle_torsion(b: f64, h: f64) -> f64 {
+    let (long, short) = if h >= b { (h, b) } else { (b, h) };
+    let mut series = 0.0;
+    for k in (1..200).step_by(2) {
+        let n = f64::from(k);
+        series += (n * std::f64::consts::PI * long / (2.0 * short)).tanh() / n.powi(5);
+    }
+    let pi5 = std::f64::consts::PI.powi(5);
+    long * short.powi(3) / 3.0 - 64.0 * short.powi(4) / pi5 * series
 }
 
 /// A solid circle of diameter `d` (m).
@@ -37,6 +53,9 @@ pub fn circle(name: &str, d: f64) -> Result<Section> {
         i: std::f64::consts::PI * d.powi(4) / 64.0,
         depth: d,
         shear_area: 0.9 * a,
+        iy: std::f64::consts::PI * d.powi(4) / 64.0,
+        j: std::f64::consts::PI * d.powi(4) / 32.0,
+        width: d,
     })
 }
 
@@ -55,6 +74,9 @@ pub fn tube(name: &str, d: f64, t: f64) -> Result<Section> {
         i: std::f64::consts::PI / 64.0 * (d.powi(4) - di.powi(4)),
         depth: d,
         shear_area: a / 2.0,
+        iy: std::f64::consts::PI / 64.0 * (d.powi(4) - di.powi(4)),
+        j: std::f64::consts::PI / 32.0 * (d.powi(4) - di.powi(4)),
+        width: d,
     })
 }
 
@@ -73,6 +95,9 @@ pub fn box_section(name: &str, b: f64, h: f64, t: f64) -> Result<Section> {
         i: (b * h.powi(3) - bi * hi.powi(3)) / 12.0,
         depth: h,
         shear_area: 2.0 * hi * t,
+        iy: (h * b.powi(3) - hi * bi.powi(3)) / 12.0,
+        j: 2.0 * (b - t).powi(2) * (h - t).powi(2) * t / (b + h - 2.0 * t),
+        width: b,
     })
 }
 
@@ -101,6 +126,10 @@ pub fn i_section(name: &str, h: f64, b: f64, tw: f64, tf: f64, r: f64) -> Result
         i,
         depth: h,
         shear_area: h * tw,
+        iy: (2.0 * tf * b.powi(3) + hw * tw.powi(3)) / 12.0
+            + 4.0 * fillet * (tw / 2.0 + 0.2234 * r).powi(2),
+        j: (2.0 * b * tf.powi(3) + hw * tw.powi(3)) / 3.0,
+        width: b,
     })
 }
 
@@ -183,12 +212,19 @@ pub fn rolled(designation: &str) -> Option<Section> {
         .collect::<String>()
         .to_ascii_uppercase();
     let r = ROLLED.iter().find(|r| r.name == key)?;
+    // The weak-axis moment and the torsion constant come from the geometry: the catalogue
+    // publishes only the strong-axis values.
+    let (h, b, tw, tf) = (r.h * 1e-3, r.b * 1e-3, r.tw * 1e-3, r.tf * 1e-3);
+    let geometry = i_section(r.name, h, b, tw, tf, r.r * 1e-3).ok();
     Some(Section {
         name: r.name.into(),
         a: r.a * 1e-4,
         i: r.i * 1e-8,
-        depth: r.h * 1e-3,
-        shear_area: r.h * 1e-3 * r.tw * 1e-3,
+        depth: h,
+        shear_area: h * tw,
+        iy: geometry.as_ref().map_or(0.0, |g| g.iy),
+        j: geometry.as_ref().map_or(0.0, |g| g.j),
+        width: b,
     })
 }
 
@@ -199,6 +235,7 @@ pub fn materials() -> Vec<Material> {
         e: e_gpa * 1e9,
         fy: fy_mpa * 1e6,
         density,
+        nu: if e_gpa > 100.0 { 0.3 } else { 0.25 },
     };
     vec![
         m("S235", 210.0, 235.0, 7850.0),

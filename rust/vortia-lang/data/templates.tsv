@@ -196,3 +196,33 @@ Ask for between 1 and {} modes, got {}	Pide entre 1 y {} modos, no {}
 The model has {} modes with mass; {} were asked for.	El modelo tiene {} modos con masa; se pidieron {}.
 struct modes takes a whole number of modes, got '{}'	struct modes toma un número entero de modos, no '{}'
 struct takes examples, sections, example ID, modes FILE or a model FILE	struct toma examples, sections, example ID, modes ARCHIVO o el ARCHIVO de un modelo
+A member needs two nodes that are not in the same place	Una barra necesita dos nudos que no estén en el mismo sitio
+The structure needs at least two nodes and one member	La estructura necesita al menos dos nudos y una barra
+A space frame may have at most {} nodes, got {}	Un pórtico espacial puede tener como máximo {} nudos, no {}
+A space frame may have at most {} members, got {}	Un pórtico espacial puede tener como máximo {} barras, no {}
+The modulus of {} must be positive	El módulo de {} debe ser positivo
+Poisson's ratio of {} must be between 0 and 0.5, got {}	El coeficiente de Poisson de {} debe estar entre 0 y 0,5, no {}
+The area and the second moment of area of {} must be positive	El área y el momento de inercia de {} deben ser positivos
+A property of section {} is not valid	Una propiedad de la sección {} no es válida
+Member {} refers to a material or section that does not exist	La barra {} se refiere a un material o una sección que no existe
+A spring stiffness cannot be negative	La rigidez de un muelle no puede ser negativa
+A load on member {} must lie within its {} m, got {} to {}	Una carga sobre la barra {} debe estar dentro de sus {} m, no de {} a {}
+A point load on member {} must lie within its {} m, got {}	Una carga puntual sobre la barra {} debe estar dentro de sus {} m, no en {}
+A lumped mass is not valid	Una masa concentrada no es válida
+A hinge leaves a member with no stiffness for its own rotation	Una rótula deja a una barra sin rigidez para su propio giro
+Member {} is a truss member: it can carry only axial loads	La barra {} es de cercha: solo puede llevar cargas axiales
+Node {} is loaded in {} but nothing gives it stiffness in that direction	El nudo {} está cargado en {} pero nada le da rigidez en esa dirección
+The structure is a mechanism or is not held in place: node {} can move in {} with no resistance. Add supports or members	La estructura es un mecanismo o no está sujeta: el nudo {} puede moverse en {} sin resistencia. Añade apoyos o barras
+The solution is not finite: the structure is badly conditioned	La solución no es finita: la estructura está mal condicionada
+{} directions had no stiffness and were held: {}	{} direcciones no tenían rigidez y se sujetaron: {}
+node needs a name and x, y and z: node A 0 0 0	node necesita un nombre y x, y y z: node A 0 0 0
+a space frame may have at most {} nodes	un pórtico espacial puede tener como máximo {} nudos
+a space frame may have at most {} members	un pórtico espacial puede tener como máximo {} barras
+unknown support "{}" (pin, roller, rollerx, rollerz, fixed, ux, uy, uz, rx, ry, rz)	apoyo "{}" desconocido (pin, roller, rollerx, rollerz, fixed, ux, uy, uz, rx, ry, rz)
+a settlement needs the direction held: add ux, uy, uz, pin or fixed	un asiento necesita la dirección sujeta: añade ux, uy, uz, pin o fixed
+mass needs a node: mass B m=1200	mass necesita un nudo: mass B m=1200
+unknown statement "{}" (space, title, material, section, node, member, support, mass, load)	orden "{}" desconocida (space, title, material, section, node, member, support, mass, load)
+load needs a target: load node B fy=-10, or load member AB udl wy=-5	load necesita un destino: load node B fy=-10, o load member AB udl wy=-5
+load member needs a kind: udl, trap or point	load member necesita un tipo: udl, trap o point
+unknown member load "{}" (udl, trap, point)	carga de barra "{}" desconocida (udl, trap, point)
+modal analysis of space frames is not available yet	el análisis modal de pórticos espaciales todavía no está disponible

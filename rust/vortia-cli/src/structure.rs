@@ -5,6 +5,7 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use vortia_struct::{examples, report, sections, text};
+use vortia_struct::{is_space, parse_space, solve_space};
 
 use crate::usage_error;
 
@@ -13,7 +14,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     match args {
         [] | ["examples"] => show(&list_examples()),
         ["sections"] => show(&list_sections()),
-        ["example", id] => match examples::find(id) {
+        ["example", id] => match examples::find(id).or_else(|| examples::find_space(id)) {
             Some(e) => show(e.text),
             None => usage_error(&format!(
                 "struct has no example '{id}'; `vortia struct examples` names them"
@@ -37,7 +38,7 @@ const DEFAULT_MODES: usize = 6;
 /// The text of a model: an example id or a file.
 fn read_source(file: &str) -> Option<String> {
     // A bare example id works too, so `vortia struct portal` is enough.
-    match examples::find(file) {
+    match examples::find(file).or_else(|| examples::find_space(file)) {
         Some(e) => Some(e.text.to_string()),
         None => match std::fs::read_to_string(file) {
             Ok(t) => Some(t),
@@ -53,6 +54,10 @@ fn modes(file: &str, count: usize) -> ExitCode {
     let Some(source) = read_source(file) else {
         return ExitCode::FAILURE;
     };
+    if is_space(&source) {
+        fail!("modal analysis of space frames is not available yet");
+        return ExitCode::FAILURE;
+    }
     let result = text::parse(&source).and_then(|m| vortia_struct::modal(&m, count).map(|d| (m, d)));
     match result {
         Ok((model, modal)) => show(&report::render_modes(&model, &modal)),
@@ -67,6 +72,16 @@ fn solve(file: &str) -> ExitCode {
     let Some(source) = read_source(file) else {
         return ExitCode::FAILURE;
     };
+    if is_space(&source) {
+        let result = parse_space(&source).and_then(|m| solve_space(&m).map(|s| (m, s)));
+        return match result {
+            Ok((model, solution)) => show(&report::render_space(&model, &solution)),
+            Err(e) => {
+                fail!("{e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let result = text::parse(&source).and_then(|m| vortia_struct::solve(&m).map(|s| (m, s)));
     match result {
         Ok((model, solution)) => show(&report::render(&model, &solution)),
@@ -87,6 +102,10 @@ fn list_examples() -> String {
         "Examples (`vortia struct ID` solves one, `vortia struct example ID` prints its model)\n",
     );
     for e in examples::ALL {
+        out.push_str(&format!("  {:<12} {}\n", e.id, e.title));
+    }
+    out.push_str("Space frames\n");
+    for e in examples::SPACE {
         out.push_str(&format!("  {:<12} {}\n", e.id, e.title));
     }
     out
@@ -127,6 +146,15 @@ mod tests {
         assert_eq!(run(&["modes", "storeys", "0"]), ExitCode::FAILURE);
         // A known steel brings its density, so even this beam has modes.
         assert_eq!(run(&["modes", "simple"]), ExitCode::SUCCESS);
+    }
+
+    #[test]
+    fn a_space_frame_solves_and_its_example_prints() {
+        for e in examples::SPACE {
+            assert_eq!(run(&[e.id]), ExitCode::SUCCESS, "{}", e.id);
+            assert_eq!(run(&["example", e.id]), ExitCode::SUCCESS, "{}", e.id);
+        }
+        assert_eq!(run(&["modes", "tower"]), ExitCode::FAILURE);
     }
 
     #[test]

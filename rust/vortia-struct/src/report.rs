@@ -4,6 +4,7 @@
 use crate::modal::Modal;
 use crate::model::Model;
 use crate::solver::Solution;
+use crate::space::{SpaceModel, SpaceSolution};
 use std::fmt::Write;
 
 /// Writes the reactions, the displacements and each member's extremes as text.
@@ -130,6 +131,94 @@ pub fn render_modes(model: &Model, modal: &Modal) -> String {
         modal.cumulative[1] * 100.0
     );
     for n in &modal.notes {
+        let _ = writeln!(out, "note: {n}");
+    }
+    out
+}
+
+fn range(values: &[f64]) -> (f64, f64) {
+    values
+        .iter()
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+            (lo.min(*v), hi.max(*v))
+        })
+}
+
+/// Writes the reactions, the displacements and each member's extremes of a space frame as text.
+pub fn render_space(model: &SpaceModel, solution: &SpaceSolution) -> String {
+    let mut out = String::new();
+    if !model.title.is_empty() {
+        let _ = writeln!(out, "{}", model.title);
+    }
+    let _ = writeln!(
+        out,
+        "{} nodes, {} members, {} supports\n",
+        model.nodes.len(),
+        model.members.len(),
+        model.supports.len()
+    );
+    let _ = writeln!(out, "Reactions (kN, kN·m)");
+    for r in &solution.reactions {
+        let name = model.nodes.get(r.node).map_or("?", |n| n.name.as_str());
+        let _ = writeln!(
+            out,
+            "  {name:<8} Fx {:>9.3} Fy {:>9.3} Fz {:>9.3} Mx {:>9.3} My {:>9.3} Mz {:>9.3}",
+            r.f[0] / 1e3,
+            r.f[1] / 1e3,
+            r.f[2] / 1e3,
+            r.f[3] / 1e3,
+            r.f[4] / 1e3,
+            r.f[5] / 1e3
+        );
+    }
+    let _ = writeln!(out, "\nDisplacements (mm, mrad)");
+    for (n, d) in model.nodes.iter().zip(&solution.displacements) {
+        let _ = writeln!(
+            out,
+            "  {:<8} ux {:>8.3} uy {:>8.3} uz {:>8.3} rx {:>8.3} ry {:>8.3} rz {:>8.3}",
+            n.name,
+            d[0] * 1e3,
+            d[1] * 1e3,
+            d[2] * 1e3,
+            d[3] * 1e3,
+            d[4] * 1e3,
+            d[5] * 1e3
+        );
+    }
+    let _ = writeln!(out, "\nMembers: extremes (kN, kN·m, mm, MPa)");
+    for (m, r) in model.members.iter().zip(&solution.members) {
+        let _ = writeln!(out, "  {}  L = {:.3} m", m.name, r.length);
+        for (label, values) in [("N ", &r.n), ("Vy", &r.vy), ("Vz", &r.vz), ("T ", &r.t)] {
+            let (lo, hi) = range(values);
+            let _ = write!(out, "    {label} {:>10.3} .. {:>10.3}", lo / 1e3, hi / 1e3);
+        }
+        let _ = writeln!(out);
+        for (label, values) in [("My", &r.my), ("Mz", &r.mz)] {
+            let (lo, hi) = range(values);
+            let _ = write!(out, "    {label} {:>10.3} .. {:>10.3}", lo / 1e3, hi / 1e3);
+        }
+        let deflection =
+            r.dy.iter()
+                .zip(&r.dz)
+                .fold(0.0_f64, |m, (y, z)| m.max(y.hypot(*z)));
+        let _ = writeln!(out, "    deflection {:>8.3}", deflection * 1e3);
+        let use_text = if r.utilisation > 0.0 {
+            format!("  ({:.0} % of yield)", r.utilisation * 100.0)
+        } else {
+            String::new()
+        };
+        let _ = writeln!(out, "    stress {:.1} MPa{use_text}", r.max_stress / 1e6);
+    }
+    let worst = solution
+        .residual
+        .iter()
+        .fold(0.0_f64, |m, v| m.max(v.abs()));
+    let _ = writeln!(
+        out,
+        "\nEquilibrium check: largest unbalanced force or moment {:.2e} (loads and reactions of about {:.3e})",
+        worst, solution.scale
+    );
+    for n in &solution.notes {
         let _ = writeln!(out, "note: {n}");
     }
     out
