@@ -71,7 +71,8 @@ repetidas, cargas fuera de la barra) se rechazan con un error en lugar de dar un
 - Solo en el plano; sin análisis de segundo orden, pandeo de barras del modelo, plasticidad ni
   barras de sección variable; sin cargas móviles ni combinaciones.
 - Hasta 100 nudos se recalcula con cada tecla; con más, se calcula a petición.
-- Los mensajes de error y los avisos del motor salen en inglés (las páginas dicen en cada idioma
-  solo los dos avisos habituales de giros sin barra y nudos sin barras).
+- Los motores dicen sus errores y avisos en inglés (la línea de órdenes, los archivos y las pruebas
+  los ven así); las páginas los muestran en el idioma de la ventana con las plantillas de
+  `vortia-app/src/engine_es.rs`, y una prueba falla si un mensaje nuevo no tiene su español.
 - No se ha comparado con un programa de referencia: las comprobaciones son soluciones cerradas y
   equilibrio.

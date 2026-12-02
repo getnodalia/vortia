@@ -302,14 +302,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
     ("A .vstruct file", "Un archivo .vstruct"),
-    (
-        "The rotation of node {} is resisted by no member; it is held at zero.",
-        "El giro del nudo {} no lo resiste ninguna barra: se mantiene en cero.",
-    ),
-    (
-        "Node {} has no member; it is held in place.",
-        "El nudo {} no tiene ninguna barra: se mantiene fijo.",
-    ),
     ("Solve", "Calcular"),
     (
         "One statement per line: node, member, support, load, section, material. Units are kN, m, GPa, MPa and mm. Member loads follow the member: a downward load on a beam drawn left to right is negative.",

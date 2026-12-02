@@ -21,8 +21,8 @@ finitos propio, mallador 2D propio e interfaz egui. No usa OpenFOAM, MPI, Python
   para macOS con Apple Silicon. No hay instalador para Intel, Windows ni macOS sin firmar
   que se abra sin el aviso de Gatekeeper.
 - **Estructuras:** módulo plano de vigas, pórticos y cerchas con análisis lineal y barras de
-  sección constante; sin segundo orden, plasticidad ni combinaciones; los avisos del motor salen
-  en inglés (ver [`STRUCTURES.md`](STRUCTURES.md)).
+  sección constante; sin segundo orden, plasticidad ni combinaciones (ver
+  [`STRUCTURES.md`](STRUCTURES.md)).
 - **Asociaciones de archivo:** el `.desktop` de Linux y el tipo MIME `.vstruct` están declarados;
   macOS aún no asocia extensiones con la aplicación.
 - **Capturas de la web:** aún son las de la versión anterior.

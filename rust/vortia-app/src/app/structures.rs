@@ -140,8 +140,11 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
     match &state.outcome {
         Outcome::Failed(message) if !message.is_empty() => {
             ui.add(
-                egui::Label::new(RichText::new(message).color(for_egui::color(p.status_danger_fg)))
-                    .wrap(),
+                egui::Label::new(
+                    RichText::new(crate::engine_es::message(message))
+                        .color(for_egui::color(p.status_danger_fg)),
+                )
+                .wrap(),
             );
         }
         Outcome::Waiting(model) => {
@@ -1068,32 +1071,12 @@ fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
     for note in &solution.notes {
         ui.add(
             egui::Label::new(
-                RichText::new(note_text(note)).color(for_egui::color(p.status_info_fg)),
+                RichText::new(crate::engine_es::message(note))
+                    .color(for_egui::color(p.status_info_fg)),
             )
             .wrap(),
         );
     }
-}
-
-/// The solver's remarks are English; the two that every truss and every pinned node produce are
-/// said in the person's language.
-fn note_text(note: &str) -> String {
-    if let Some(name) = note
-        .strip_prefix("The rotation of node ")
-        .and_then(|rest| rest.strip_suffix(" is resisted by no member; it is held at zero."))
-    {
-        return trf(
-            "The rotation of node {} is resisted by no member; it is held at zero.",
-            &[&name],
-        );
-    }
-    if let Some(name) = note
-        .strip_prefix("Node ")
-        .and_then(|rest| rest.strip_suffix(" has no member; it is held in place."))
-    {
-        return trf("Node {} has no member; it is held in place.", &[&name]);
-    }
-    note.to_owned()
 }
 
 fn heading(ui: &mut egui::Ui, p: &Palette, text: &'static str) {
