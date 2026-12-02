@@ -36,6 +36,7 @@ pub mod atmosphere;
 pub mod calc;
 pub mod fluids;
 pub mod gasdynamics;
+pub mod mechanics;
 pub mod pipeflow;
 pub mod propulsion;
 pub mod solve;

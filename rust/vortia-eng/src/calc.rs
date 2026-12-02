@@ -10,8 +10,8 @@
 //! converted to SI on the way into the engines.
 
 use crate::{
-    Error, Result, aero, atmosphere, domain, fluids, gasdynamics as gd, pipeflow, propulsion,
-    thermal,
+    Error, Result, aero, atmosphere, domain, fluids, gasdynamics as gd, mechanics as mech,
+    pipeflow, propulsion, thermal,
 };
 use std::f64::consts::PI;
 
@@ -30,17 +30,20 @@ pub enum Group {
     HeatTransfer,
     /// Pipes, networks, channels and surge.
     Pipes,
+    /// Beams, buckling, stress states, sections, shafts, vessels and springs.
+    Structures,
 }
 
 impl Group {
     /// The groups in the order they are listed.
-    pub const ALL: [Group; 6] = [
+    pub const ALL: [Group; 7] = [
         Group::Atmosphere,
         Group::GasDynamics,
         Group::Propulsion,
         Group::Aerodynamics,
         Group::HeatTransfer,
         Group::Pipes,
+        Group::Structures,
     ];
 
     /// The group's name.
@@ -52,6 +55,7 @@ impl Group {
             Group::Aerodynamics => "Aerodynamics",
             Group::HeatTransfer => "Heat transfer",
             Group::Pipes => "Pipes and channels",
+            Group::Structures => "Structures and materials",
         }
     }
 }
@@ -816,6 +820,299 @@ static TOOLS: &[Tool] = &[
                 ))
         },
     },
+    Tool {
+        id: "beam-simple",
+        group: Group::Structures,
+        title: "Simply supported beam",
+        summary: "Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.",
+        inputs: &[
+            input("length", "Span", "m", 6.0),
+            input("w", "Uniform load (downwards)", "kN/m", 20.0),
+            input("p", "Point load (downwards)", "kN", 0.0),
+            input("a", "Point load from the left support", "m", 3.0),
+            input("e", "Young's modulus", "GPa", 210.0),
+            input("i", "Second moment of area", "cm⁴", 8356.0),
+        ],
+        run: |v| {
+            let ei = v.get("e") * 1e9 * v.get("i") * 1e-8;
+            let b = mech::simple_beam(
+                v.get("length"),
+                v.get("w") * 1e3,
+                v.get("p") * 1e3,
+                v.get("a"),
+                ei,
+            )?;
+            Ok(Report::default()
+                .row("Left reaction", b.ra / 1e3, "kN")
+                .row("Right reaction", b.rb / 1e3, "kN")
+                .row("Largest bending moment", b.m_max / 1e3, "kN·m")
+                .row("Moment at", b.m_at, "m")
+                .row("Largest deflection", b.defl_max * 1e3, "mm")
+                .row("Deflection at", b.defl_at, "m"))
+        },
+    },
+    Tool {
+        id: "beam-cantilever",
+        group: Group::Structures,
+        title: "Cantilever",
+        summary: "Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.",
+        inputs: &[
+            input("length", "Length", "m", 3.0),
+            input("w", "Uniform load (downwards)", "kN/m", 4.0),
+            input("p", "Tip load (downwards)", "kN", 15.0),
+            input("e", "Young's modulus", "GPa", 210.0),
+            input("i", "Second moment of area", "cm⁴", 3892.0),
+        ],
+        run: |v| {
+            let ei = v.get("e") * 1e9 * v.get("i") * 1e-8;
+            let c = mech::cantilever(v.get("length"), v.get("w") * 1e3, v.get("p") * 1e3, ei)?;
+            Ok(Report::default()
+                .row("Fixed-end reaction", c.shear / 1e3, "kN")
+                .row("Fixed-end moment", c.moment / 1e3, "kN·m")
+                .row("Tip deflection", c.tip_deflection * 1e3, "mm")
+                .row("Tip rotation", c.tip_slope * 1e3, "mrad"))
+        },
+    },
+    Tool {
+        id: "buckling",
+        group: Group::Structures,
+        title: "Column buckling (Euler)",
+        summary: "The critical load of a slender column from its length, end conditions and section.",
+        inputs: &[
+            input("length", "Length", "m", 5.0),
+            input("k", "Effective-length factor", "", 1.0),
+            input("e", "Young's modulus", "GPa", 210.0),
+            input("i", "Second moment of area", "cm⁴", 603.8),
+            input("area", "Area", "cm²", 53.8),
+        ],
+        run: |v| {
+            let b = mech::euler_buckling(
+                v.get("length"),
+                v.get("k"),
+                v.get("e") * 1e9,
+                v.get("i") * 1e-8,
+                v.get("area") * 1e-4,
+            )?;
+            let report = Report::default()
+                .row("Critical load", b.load / 1e3, "kN")
+                .row("Critical stress", b.stress / 1e6, "MPa")
+                .row("Radius of gyration", b.radius * 1e3, "mm")
+                .row("Slenderness", b.slenderness, "");
+            Ok(if b.slenderness < 90.0 {
+                report.note("Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.")
+            } else {
+                report
+            })
+        },
+    },
+    Tool {
+        id: "mohr",
+        group: Group::Structures,
+        title: "Plane stress and Mohr's circle",
+        summary: "Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.",
+        inputs: &[
+            input("sx", "Normal stress σx", "MPa", 80.0),
+            input("sy", "Normal stress σy", "MPa", -40.0),
+            input("txy", "Shear stress τxy", "MPa", 30.0),
+        ],
+        run: |v| {
+            let m = mech::mohr(v.get("sx") * 1e6, v.get("sy") * 1e6, v.get("txy") * 1e6)?;
+            Ok(Report::default()
+                .row("Principal stress σ1", m.s1 / 1e6, "MPa")
+                .row("Principal stress σ2", m.s2 / 1e6, "MPa")
+                .row("Maximum shear", m.tau_max / 1e6, "MPa")
+                .row("Principal angle", m.theta.to_degrees(), "deg")
+                .row("Von Mises stress", m.von_mises / 1e6, "MPa")
+                .row("Tresca stress", m.tresca / 1e6, "MPa"))
+        },
+    },
+    Tool {
+        id: "section-rect",
+        group: Group::Structures,
+        title: "Rectangular section",
+        summary: "Area, second moments, section moduli and radius of gyration of a solid rectangle.",
+        inputs: &[
+            input("b", "Width", "mm", 200.0),
+            input("h", "Depth", "mm", 400.0),
+        ],
+        run: |v| {
+            let s = mech::rect_section(v.get("b") * 1e-3, v.get("h") * 1e-3)?;
+            Ok(Report::default()
+                .row("Area", s.a * 1e4, "cm²")
+                .row("Second moment about the strong axis", s.iy * 1e8, "cm⁴")
+                .row("Second moment about the weak axis", s.iz * 1e8, "cm⁴")
+                .row("Elastic section modulus", s.wy * 1e6, "cm³")
+                .row("Plastic section modulus", s.wpl * 1e6, "cm³")
+                .row("Radius of gyration", s.ry * 1e3, "mm"))
+        },
+    },
+    Tool {
+        id: "section-i",
+        group: Group::Structures,
+        title: "I or H section",
+        summary: "Section properties of a welded I or H profile from its plate sizes (root radii are not included).",
+        inputs: &[
+            input("h", "Overall depth", "mm", 300.0),
+            input("b", "Flange width", "mm", 150.0),
+            input("tw", "Web thickness", "mm", 7.1),
+            input("tf", "Flange thickness", "mm", 10.7),
+        ],
+        run: |v| {
+            let s = mech::i_section(
+                v.get("h") * 1e-3,
+                v.get("b") * 1e-3,
+                v.get("tw") * 1e-3,
+                v.get("tf") * 1e-3,
+            )?;
+            Ok(Report::default()
+                .row("Area", s.a * 1e4, "cm²")
+                .row("Second moment about the strong axis", s.iy * 1e8, "cm⁴")
+                .row("Second moment about the weak axis", s.iz * 1e8, "cm⁴")
+                .row("Elastic section modulus", s.wy * 1e6, "cm³")
+                .row("Plastic section modulus", s.wpl * 1e6, "cm³")
+                .row("Radius of gyration", s.ry * 1e3, "mm")
+                .row("Web shear area", s.av * 1e4, "cm²"))
+        },
+    },
+    Tool {
+        id: "bending-stress",
+        group: Group::Structures,
+        title: "Axial, bending and shear stress",
+        summary: "Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.",
+        inputs: &[
+            input("n", "Axial force (tension +)", "kN", 100.0),
+            input("m", "Bending moment (sagging +)", "kN·m", 90.0),
+            input("v", "Shear force", "kN", 60.0),
+            input("area", "Area", "cm²", 53.8),
+            input("i", "Second moment of area", "cm⁴", 8356.0),
+            input("ctop", "Distance to the top fibre", "mm", 150.0),
+            input("cbottom", "Distance to the bottom fibre", "mm", 150.0),
+            input("av", "Shear area", "cm²", 21.3),
+        ],
+        run: |v| {
+            let c = mech::combined(
+                v.get("n") * 1e3,
+                v.get("m") * 1e3,
+                v.get("v") * 1e3,
+                mech::Cross {
+                    area: v.get("area") * 1e-4,
+                    inertia: v.get("i") * 1e-8,
+                    c_top: v.get("ctop") * 1e-3,
+                    c_bottom: v.get("cbottom") * 1e-3,
+                    shear_area: v.get("av") * 1e-4,
+                },
+            )?;
+            Ok(Report::default()
+                .row("Stress at the top fibre", c.top / 1e6, "MPa")
+                .row("Stress at the bottom fibre", c.bottom / 1e6, "MPa")
+                .row("Average shear stress", c.shear / 1e6, "MPa"))
+        },
+    },
+    Tool {
+        id: "shaft",
+        group: Group::Structures,
+        title: "Shaft in torsion",
+        summary: "Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.",
+        inputs: &[
+            input("power", "Power", "kW", 100.0),
+            input("rpm", "Speed", "rpm", 1500.0),
+            input("d", "Outer diameter", "mm", 60.0),
+            input("di", "Bore (0 for solid)", "mm", 0.0),
+            input("length", "Length", "m", 1.0),
+            input("g", "Shear modulus", "GPa", 80.0),
+        ],
+        run: |v| {
+            let s = mech::shaft(
+                v.get("power") * 1e3,
+                v.get("rpm"),
+                v.get("d") * 1e-3,
+                v.get("di") * 1e-3,
+                v.get("length"),
+                v.get("g") * 1e9,
+            )?;
+            Ok(Report::default()
+                .row("Torque", s.torque, "N·m")
+                .row("Polar second moment", s.j * 1e8, "cm⁴")
+                .row("Shear stress", s.tau / 1e6, "MPa")
+                .row("Angle of twist", s.twist.to_degrees(), "deg"))
+        },
+    },
+    Tool {
+        id: "vessel",
+        group: Group::Structures,
+        title: "Thin-walled pressure vessel",
+        summary: "Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.",
+        inputs: &[
+            input("p", "Internal gauge pressure", "MPa", 1.0),
+            input("d", "Mean diameter", "mm", 1000.0),
+            input("t", "Wall thickness", "mm", 10.0),
+        ],
+        run: |v| {
+            let r = mech::vessel(v.get("p") * 1e6, v.get("d") * 1e-3, v.get("t") * 1e-3)?;
+            let report = Report::default()
+                .row("Hoop stress", r.hoop / 1e6, "MPa")
+                .row("Longitudinal stress", r.axial / 1e6, "MPa")
+                .row("Sphere stress", r.sphere / 1e6, "MPa")
+                .row("Von Mises stress of the cylinder", r.von_mises / 1e6, "MPa");
+            Ok(if v.get("d") / v.get("t") < 20.0 {
+                report.note("The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.")
+            } else {
+                report
+            })
+        },
+    },
+    Tool {
+        id: "thermal-stress",
+        group: Group::Structures,
+        title: "Thermal expansion and restrained stress",
+        summary: "How far a bar grows with temperature, and the stress it carries when both ends are held.",
+        inputs: &[
+            input("length", "Length", "m", 2.0),
+            input("e", "Young's modulus", "GPa", 210.0),
+            input("alpha", "Expansion coefficient", "1e-6/K", 12.0),
+            input("dt", "Temperature change", "K", 50.0),
+        ],
+        run: |v| {
+            let t = mech::thermal(
+                v.get("length"),
+                v.get("e") * 1e9,
+                v.get("alpha") * 1e-6,
+                v.get("dt"),
+            )?;
+            Ok(Report::default()
+                .row("Free expansion", t.expansion * 1e3, "mm")
+                .row("Thermal strain", t.strain * 1e6, "µε")
+                .row("Stress when held at both ends", t.restrained / 1e6, "MPa"))
+        },
+    },
+    Tool {
+        id: "spring",
+        group: Group::Structures,
+        title: "Helical compression spring",
+        summary: "Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.",
+        inputs: &[
+            input("g", "Shear modulus", "GPa", 79.3),
+            input("d", "Wire diameter", "mm", 4.0),
+            input("dm", "Mean coil diameter", "mm", 32.0),
+            input("n", "Active coils", "", 8.0),
+            input("f", "Load", "N", 100.0),
+        ],
+        run: |v| {
+            let s = mech::spring(
+                v.get("g") * 1e9,
+                v.get("d") * 1e-3,
+                v.get("dm") * 1e-3,
+                v.get("n"),
+                v.get("f"),
+            )?;
+            Ok(Report::default()
+                .row("Spring rate", s.rate * 1e-3, "N/mm")
+                .row("Spring index", s.index, "")
+                .row("Wahl factor", s.wahl, "")
+                .row("Deflection", s.deflection * 1e3, "mm")
+                .row("Shear stress", s.stress / 1e6, "MPa"))
+        },
+    },
 ];
 
 /// Parses `name=value` arguments into the pairs [`Tool::run`] takes.
@@ -937,6 +1234,20 @@ mod tests {
             value(&r, "Total Δv")
         );
         assert!((value(&r, "Transfer time") - 5.27).abs() < 0.05);
+    }
+
+    #[test]
+    fn the_structures_tools_give_the_textbook_numbers() {
+        let r = find("beam-simple").unwrap().run(&[]).unwrap();
+        assert!((value(&r, "Left reaction") - 60.0).abs() < 1e-9);
+        assert!((value(&r, "Largest bending moment") - 90.0).abs() < 1e-3);
+        assert!((value(&r, "Largest deflection") - 19.23).abs() < 0.02);
+        let r = find("mohr").unwrap().run(&[]).unwrap();
+        assert!((value(&r, "Principal stress σ1") - 87.08).abs() < 0.01);
+        let r = find("vessel").unwrap().run(&[]).unwrap();
+        assert!((value(&r, "Hoop stress") - 50.0).abs() < 1e-9);
+        let r = find("shaft").unwrap().run(&[]).unwrap();
+        assert!((value(&r, "Torque") - 636.62).abs() < 0.01);
     }
 
     #[test]

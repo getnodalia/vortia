@@ -2,9 +2,11 @@
 Type=Application
 Name=Vortia
 Comment=Open computational fluid dynamics: set up, run and read a case
-Exec=vortia-app %f
+Comment[es]=Dinámica de fluidos computacional abierta: prepara, calcula y lee un caso
+Exec=vortia-app %F
 Icon=dev.danielmiguelt.Vortia
 Categories=Science;Engineering;
 Terminal=false
 StartupNotify=true
 StartupWMClass=Vortia
+MimeType=model/stl;application/sla;model/obj;model/x-ply;model/gltf+json;model/gltf-binary;model/step;application/step;image/vnd.dxf;application/x-fluent-mesh;application/x-fluent-case;application/x-workbench-project;application/x-vortia-structure;

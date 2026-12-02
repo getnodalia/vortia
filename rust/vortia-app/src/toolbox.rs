@@ -266,6 +266,7 @@ mod tests {
         let known: std::collections::HashSet<&str> = crate::i18n::ES
             .iter()
             .chain(crate::toolbox_es::ES_TOOLS.iter())
+            .chain(crate::structures_es::ES_STRUCTURES.iter())
             .map(|(en, _)| *en)
             .collect();
         let mut missing: Vec<_> = Vec::new();
