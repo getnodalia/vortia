@@ -1,0 +1,186 @@
+# Quantity in lower case<TAB>its Spanish with the article.
+# \t, \n and \\ stand for a tab, a newline and a backslash.
+4fl*/d	4fL*/D
+4fl/d	4fL/D
+a load	una carga
+a moment	un momento
+a point load	una carga puntual
+a point moment	un momento puntual
+a prescribed displacement	un desplazamiento impuesto
+airspeed	la velocidad del aire
+altitude	la altitud
+ambient pressure	la presión ambiente
+angle	el ángulo
+angle of attack	el ángulo de ataque
+apoapsis radius	el radio del apoastro
+area	el área
+area 1	el área 1
+area 2	el área 2
+area ratio	la relación de áreas
+aspect ratio	la relación de aspecto
+back pressure	la contrapresión
+base temperature excess	el exceso de temperatura en la base
+bed slope	la pendiente del fondo
+biot number	el número de Biot
+bottom width	el ancho del fondo
+bulk modulus	el módulo de compresibilidad
+chamber pressure	la presión de la cámara
+chamber temperature	la temperatura de la cámara
+cold capacity rate	el caudal capacitivo frío
+cold inlet	la entrada fría
+conductivity	la conductividad
+cone angle	el ángulo del cono
+convection coefficient	el coeficiente de convección
+deflection	la deflexión
+density	la densidad
+depth	la profundidad
+diameter	el diámetro
+diffusivity	la difusividad
+discharge coefficient	el coeficiente de descarga
+distance	la distancia
+dry mass	la masa en seco
+e of material {}	el módulo E del material {}
+efficiency	la eficiencia
+exit area	el área de salida
+exit pressure	la presión de salida
+expansion coefficient	el coeficiente de dilatación
+fin cross-section	la sección de la aleta
+fin length	la longitud de la aleta
+fin perimeter	el perímetro de la aleta
+final mass	la masa final
+first radius	el primer radio
+first temperature difference	la primera diferencia de temperatura
+flow rate	el caudal
+fluid temperature	la temperatura del fluido
+fourier number	el número de Fourier
+gas constant	la constante del gas
+gravitational parameter	el parámetro gravitatorio
+height	la altura
+horizontal movement	movimiento horizontal
+hot capacity rate	el caudal capacitivo caliente
+hot inlet	la entrada caliente
+initial mass	la masa inicial
+initial temperature	la temperatura inicial
+inner radius	el radio interior
+insulation conductivity	la conductividad del aislante
+kinematic viscosity	la viscosidad cinemática
+length	la longitud
+m l	m L
+mach number	el número de Mach
+manning n	el coeficiente n de Manning
+material	material
+maximum camber	la curvatura máxima
+maximum flow	el caudal máximo
+maximum lift coefficient	el coeficiente de sustentación máximo
+minor-loss coefficient	el coeficiente de pérdidas menores
+ntu	NTU
+payload	la carga útil
+periapsis radius	el radio del periastro
+period	el período
+pipe diameter	el diámetro de la tubería
+pipe length	la longitud de la tubería
+prandtl number	el número de Prandtl
+pressure	la presión
+pressure difference	la diferencia de presión
+pressure drop	la caída de presión
+pressure ratio	la relación de presiones
+propellant mass	la masa de propelente
+radius	el radio
+radius 1	el radio 1
+radius 2	el radio 2
+relative roughness	la rugosidad relativa
+reservoir pressure	la presión del depósito
+reservoir temperature	la temperatura del depósito
+resistance	la resistencia
+reynolds number	el número de Reynolds
+root chord	la cuerda en la raíz
+root zero-lift angle	el ángulo de sustentación nula en la raíz
+rotation	giro
+roughness	la rugosidad
+second radius	el segundo radio
+second temperature difference	la segunda diferencia de temperatura
+section	perfil
+section lift slope	la pendiente de sustentación de la sección
+semi-major axis	el semieje mayor
+side a	el lado a
+side b	el lado b
+side slope	el talud lateral
+span	la envergadura
+specific heat	el calor específico
+specific impulse	el impulso específico
+speed	la velocidad
+surface area	la superficie
+surface temperature	la temperatura de la superficie
+surroundings temperature	la temperatura del entorno
+t0/t0*	T0/T0*
+temperature	la temperatura
+temperature 1	la temperatura 1
+temperature 2	la temperatura 2
+temperature difference	la diferencia de temperatura
+temperature offset	el desfase de temperatura
+temperature ratio	la relación de temperaturas
+the area	el área
+the area of section {}	el área del perfil {}
+the bending stiffness	la rigidez a flexión
+the bore	el taladro
+the depth	el canto
+the depth of section {}	el canto del perfil {}
+the diameter	el diámetro
+the distance to the bottom fibre	la distancia a la fibra inferior
+the distance to the top fibre	la distancia a la fibra superior
+the effective-length factor	el factor de longitud efectiva
+the expansion coefficient	el coeficiente de dilatación
+the flange thickness	el espesor del ala
+the flange width	el ancho del ala
+the length	la longitud
+the load	la carga
+the mean coil diameter	el diámetro medio de la espira
+the modulus	el módulo
+the number of active coils	el número de espiras activas
+the parallel split	el reparto en paralelo
+the pipe flow	el flujo en la tubería
+the point load	la carga puntual
+the power	la potencia
+the pressure	la presión
+the root search	la búsqueda de la raíz
+the second moment of area	el momento de inercia
+the second moment of section {}	el momento de inercia del perfil {}
+the shear area	el área a cortante
+the shear area of section {}	el área a cortante del perfil {}
+the shear modulus	el módulo de cortante
+the span	el vano
+the speed	la velocidad
+the tip load	la carga en el extremo
+the uniform load	la carga uniforme
+the wall thickness	el espesor de pared
+the web thickness	el espesor del alma
+the width	el ancho
+the wire diameter	el diámetro del hilo
+the x of node {}	la coordenada x del nudo {}
+the y of node {}	la coordenada y del nudo {}
+thermal diffusivity	la difusividad térmica
+thickness	el espesor
+throat area	el área de la garganta
+throat diameter	el diámetro de la garganta
+time	el tiempo
+tip chord	la cuerda en la punta
+tip convection coefficient	el coeficiente de convección en la punta
+tip zero-lift angle	el ángulo de sustentación nula en la punta
+total flow	el caudal total
+total pressure	la presión total
+total temperature	la temperatura total
+total temperature ratio	la relación de temperaturas totales
+turning angle	el ángulo de desviación
+twist	el alabeo
+ua	UA
+velocity change	la variación de velocidad
+vertical movement	movimiento vertical
+view factor	el factor de forma
+viscosity ratio	la relación de viscosidades
+volume	el volumen
+wall thickness	el espesor de pared
+wave speed	la velocidad de la onda
+weight	el peso
+wing area	la superficie alar
+young's modulus	el módulo de Young
+zero-lift drag coefficient	el coeficiente de resistencia con sustentación nula

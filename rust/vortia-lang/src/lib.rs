@@ -10,7 +10,7 @@
 
 mod templates;
 
-use templates::{QUANTITIES, TEMPLATES};
+use templates::{quantities, templates};
 
 /// The message in Spanish; one no template fits comes back as it was.
 pub fn spanish(english: &str) -> String {
@@ -47,7 +47,7 @@ fn translate_to_spanish(english: &str) -> String {
         return format!("línea {number}: {}", translate_to_spanish(rest));
     }
     let mut best: Option<(usize, &str, Vec<&str>)> = None;
-    for (en, es) in TEMPLATES {
+    for (en, es) in templates() {
         if let Some(values) = fill(en, english) {
             let weight = en.len() - en.matches("{}").count() * 2 - en.matches("{q}").count() * 3;
             if best.as_ref().is_none_or(|(w, _, _)| weight > *w) {
@@ -144,7 +144,7 @@ fn build(template: &str, values: &[&str]) -> String {
 /// an input name) stays as it was, and is not capitalised.
 fn quantity(english: &str) -> (String, bool) {
     let lower = english.to_lowercase();
-    for (en, es) in QUANTITIES {
+    for (en, es) in quantities() {
         let Some(values) = fill(en, &lower) else {
             continue;
         };
@@ -296,7 +296,7 @@ mod tests {
 
     #[test]
     fn every_template_has_matching_holes_and_fits_itself() {
-        for (en, es_text) in TEMPLATES.iter().chain(QUANTITIES) {
+        for (en, es_text) in templates().iter().chain(quantities()) {
             let holes = |t: &str| t.matches("{}").count() + t.matches("{q}").count();
             assert_eq!(holes(en), holes(es_text), "{en}");
             let sample = en.replace("{q}", "x").replace("{}", "7");
@@ -482,14 +482,14 @@ mod tests {
     }
 
     fn known(template: &str) -> bool {
-        TEMPLATES
+        templates()
             .iter()
             .any(|(en, _)| en.replace("{q}", "{}") == template)
     }
 
     fn known_quantity(name: &str) -> bool {
         let key = name.to_lowercase();
-        QUANTITIES.iter().any(|(en, _)| *en == key)
+        quantities().iter().any(|(en, _)| *en == key)
     }
 
     const MESSAGE_HEADS: &[&str] = &[
@@ -641,3 +641,4 @@ mod tests {
         );
     }
 }
+
