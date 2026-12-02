@@ -107,7 +107,7 @@ fn finish(result: Result<String, String>) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e));
+            fail!("{}", shown(&e));
             ExitCode::FAILURE
         }
     }
@@ -178,7 +178,7 @@ fn streamline(
     for (p, s) in line.points.iter().zip(&line.speeds) {
         out.push_str(&format!("{:e},{:e},{:e},{:e}\n", p.x, p.y, p.z, s));
     }
-    eprintln!("vortia: the line ended at {}", end_name(line.end));
+    fail!("the line ended at {}", end_name(line.end));
     Ok(out)
 }
 

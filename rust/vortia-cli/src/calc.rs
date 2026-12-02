@@ -20,7 +20,7 @@ pub fn run(args: &[&str]) -> ExitCode {
             Some(tool) => match calc::parse_settings(settings).and_then(|given| tool.run(&given)) {
                 Ok(report) => show(&render(tool, &given_or_default(tool, settings), &report)),
                 Err(e) => {
-                    eprintln!("vortia: {e}");
+                    fail!("{e}");
                     ExitCode::FAILURE
                 }
             },

@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- **La línea de órdenes habla español (`vortia-lang`):** el traductor de errores de los motores sale de la aplicación a un crate propio que comparten la ventana y `vortia`. Cuando el entorno es español (`VORTIA_LANG=es`, o `LC_ALL`, `LC_MESSAGES`, `LANGUAGE` o `LANG` que empiecen por `es`; `VORTIA_LANG=en` lo fuerza al inglés) los errores de `calc`, `struct` y de los demás comandos salen en español, con una plantilla por cada mensaje propio de la línea de órdenes que una prueba exige. Siguen en inglés el texto de uso (`USAGE`), los informes y los mensajes del sistema operativo.
+
 ## [0.18.0] — 2026-12-02
 
 ### Añadido

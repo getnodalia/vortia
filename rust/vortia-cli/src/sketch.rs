@@ -25,7 +25,7 @@ fn finish(result: Result<String, String>) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(message) => {
-            eprintln!("vortia: {message}");
+            fail!("{message}");
             ExitCode::FAILURE
         }
     }
