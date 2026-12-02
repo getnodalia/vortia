@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 vortia-cases = { path = "../vortia-cases" }
 vortia-core = { path = "../vortia-core" }
+vortia-eng = { path = "../vortia-eng" }
 vortia-fields = { path = "../vortia-fields" }
 vortia-foamfile = { path = "../vortia-foamfile" }
 vortia-cad = { path = "../vortia-cad" }

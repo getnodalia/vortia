@@ -39,4 +39,6 @@ pub mod sketch_editor;
 pub mod stlview;
 pub mod summary;
 pub mod surface;
+pub mod toolbox;
+pub mod toolbox_es;
 pub mod viewer;

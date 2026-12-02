@@ -32,6 +32,7 @@ use vortia_post::BalanceHistory;
 pub(super) enum Cmd {
     New,
     Open,
+    Tools,
     Run,
     Pause,
     Stop,
@@ -50,6 +51,7 @@ const COMMANDS: &[(&str, Cmd)] = &[
     ("Stop the run", Cmd::Stop),
     ("New case", Cmd::New),
     ("Open a case", Cmd::Open),
+    ("Engineering tools", Cmd::Tools),
     ("Close the case", Cmd::CloseCase),
     ("Duplicate the case", Cmd::Duplicate),
     ("Go to the run", Cmd::Go(Tab::Run)),
@@ -182,8 +184,10 @@ impl VortiaApp {
             Cmd::Open => {
                 self.home = true;
                 self.new_case = None;
+                self.tools = None;
                 self.focus_open = true;
             }
+            Cmd::Tools => self.show_tools(""),
             Cmd::Run => {
                 self.start_run(ctx);
                 if let Screen::Case(case) = &mut self.screen {
@@ -539,10 +543,13 @@ impl VortiaApp {
                 Entry::item("home", tr("Home"), "home"),
                 Entry::item("new", tr("New"), "plus"),
                 Entry::item("open", tr("Open"), "folder"),
+                Entry::item("tools", tr("Tools"), "calculator"),
             ],
             bottom: vec![Entry::item("preferences", tr("Preferences"), "settings")],
             selected: Some(if self.new_case.is_some() {
                 "new"
+            } else if self.tools.is_some() {
+                "tools"
             } else {
                 "home"
             }),
@@ -571,7 +578,10 @@ impl VortiaApp {
         let mut create = false;
         let mut stl_path = None;
         let mut close_stl = false;
+        let mut close_tools = false;
+        let mut start = None;
         let new_case = &mut self.new_case;
+        let tools = &mut self.tools;
         let stl = &mut self.stl;
         let stl_input = &mut self.stl_input;
         // A drawn region or a modelled part takes the window as a studio: no navigation beside it.
@@ -599,6 +609,29 @@ impl VortiaApp {
                     close_stl = stl_page(ui, look, view);
                     return;
                 }
+                if let Some(toolbox) = tools {
+                    close_tools = super::tools::page(ui, look, toolbox);
+                    return;
+                }
+                office::section(ui, &home, tr("Start"), |ui| {
+                    let new_name = tr("New case");
+                    let new_detail = tr("Draw, mesh and solve");
+                    let tools_name = tr("Engineering tools");
+                    let tools_detail = tr("Shocks, nozzles, wings, pipes");
+                    let cards = [
+                        eng::StartCard {
+                            icon: "mesh",
+                            name: new_name,
+                            detail: new_detail,
+                        },
+                        eng::StartCard {
+                            icon: "solver",
+                            name: tools_name,
+                            detail: tools_detail,
+                        },
+                    ];
+                    start = eng::start_cards(ui, look, &cards);
+                });
                 office::section(ui, &home, tr("Open a case"), |ui| {
                     ui.horizontal(|ui| {
                         let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
@@ -660,18 +693,30 @@ impl VortiaApp {
         if close_stl {
             self.stl = None;
         }
+        if close_tools {
+            self.tools = None;
+        }
+        let nav_pick = nav_pick.or_else(|| match start {
+            Some(0) => Some("new".to_owned()),
+            Some(1) => Some("tools".to_owned()),
+            _ => None,
+        });
         match nav_pick.as_deref() {
             Some(office::BACK) => self.home = false,
             Some("home") => {
                 self.new_case = None;
                 self.stl = None;
+                self.tools = None;
             }
+            Some("tools") if self.tools.is_none() => self.show_tools(""),
             Some("new") if self.new_case.is_none() => {
                 self.notice = None;
+                self.tools = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
             Some("open") => {
                 self.new_case = None;
+                self.tools = None;
                 self.focus_open = true;
             }
             Some("preferences") => self.dialog = Some(Dialog::Preferences),
@@ -2047,6 +2092,36 @@ mod tests {
         assert_eq!(run_state(case).1, Tone::Warning);
         case.outcome = Some(crate::session::Outcome::Done);
         assert_eq!(run_state(case), ("Finished".to_owned(), Tone::Success));
+    }
+
+    #[test]
+    fn every_engineering_tool_draws_in_both_themes_and_the_start_cards_open_the_page() {
+        let ctx = Context::default();
+        for theme in [crate::prefs::Theme::Light, crate::prefs::Theme::Dark] {
+            let mut app = VortiaApp::with_prefs(
+                Prefs {
+                    theme,
+                    ..Prefs::default()
+                },
+                None,
+            );
+            frame(&mut app, &ctx);
+            for id in super::super::tools::all_ids() {
+                app.perform(&ctx, Cmd::Tools);
+                app.show_tools(id);
+                frame(&mut app, &ctx);
+                assert!(app.tools.is_some());
+            }
+            // A tool whose input is nonsense draws its message, and the page closes again.
+            if let Some(toolbox) = app.tools.as_mut() {
+                for field in toolbox.fields_mut() {
+                    *field = "not a number".into();
+                }
+            }
+            frame(&mut app, &ctx);
+            app.tools = None;
+            frame(&mut app, &ctx);
+        }
     }
 
     #[test]

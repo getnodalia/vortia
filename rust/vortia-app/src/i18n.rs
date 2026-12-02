@@ -127,7 +127,12 @@ pub fn translate(lang: Lang, english: &'static str) -> &'static str {
 
 fn spanish() -> &'static HashMap<&'static str, &'static str> {
     static TABLE: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
-    TABLE.get_or_init(|| ES.iter().copied().collect())
+    TABLE.get_or_init(|| {
+        ES.iter()
+            .chain(crate::toolbox_es::ES_TOOLS.iter())
+            .copied()
+            .collect()
+    })
 }
 
 /// English → Spanish. The wording follows the other Nodalia apps ("Caso", "Ejecutar").
@@ -1400,7 +1405,21 @@ pub const ES: &[(&str, &str)] = &[
         "Add a shape from the ribbon to start the part.",
         "Añade una forma desde la cinta para empezar la pieza.",
     ),
+    ("Tools", "Herramientas"),
+    ("Engineering tools", "Herramientas de ingeniería"),
+    ("Close tools", "Cerrar las herramientas"),
+    ("Search tools", "Buscar herramientas"),
+    ("No tool matches.", "Ninguna herramienta coincide."),
+    ("Inputs", "Datos de entrada"),
+    ("Reset values", "Restablecer los valores"),
+    (
+        "Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.",
+        "Motores de forma cerrada y de pocas iteraciones, escritos para Vortia y comprobados con tablas de referencia.",
+    ),
     ("Features", "Operaciones"),
+    ("Start", "Empezar"),
+    ("Draw, mesh and solve", "Dibuja, malla y resuelve"),
+    ("Shocks, nozzles, wings, pipes", "Toberas, alas, tuberías"),
 ];
 
 #[cfg(test)]
