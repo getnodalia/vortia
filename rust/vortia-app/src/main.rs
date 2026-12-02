@@ -23,7 +23,7 @@ fn main() -> eframe::Result {
         "Vortia",
         options,
         Box::new(|cc| {
-            // `vortia-app CASE [--run] [--mesh] [--field NAME [--slice AXIS FRACTION] [--solid]] [--results] [--conditions] [--numerics] [--schemes] [--settings] [--fluid] [--turbulence] [--viscosity] [--new [KIND]] [--new-sketch] [--tools [ID]] [--preferences [SECTION]]`: open a case,
+            // `vortia-app CASE [--run] [--mesh] [--field NAME [--slice AXIS FRACTION] [--solid]] [--results] [--conditions] [--numerics] [--schemes] [--settings] [--fluid] [--turbulence] [--viscosity] [--new [KIND]] [--new-sketch] [--tools [ID]] [--structures [EXAMPLE] [--view loads|axial|shear|moment|deflection]] [--preferences [SECTION]]`: open a case,
             // start it at once, or show its mesh (coloured with a field), conditions or settings.
             let mut args: Vec<_> = std::env::args_os().skip(1).collect();
             let case = if args
@@ -48,6 +48,16 @@ fn main() -> eframe::Result {
             } else if let Some(at) = flags.iter().position(|a| a == "--tools") {
                 let id = flags.get(at + 1).map(|s| s.to_string_lossy().into_owned());
                 app.show_tools(id.as_deref().filter(|s| !s.starts_with("--")).unwrap_or(""));
+            } else if let Some(at) = flags.iter().position(|a| a == "--structures") {
+                let id = flags.get(at + 1).map(|s| s.to_string_lossy().into_owned());
+                app.show_structures(id.as_deref().filter(|s| !s.starts_with("--")).unwrap_or(""));
+                if let Some(view) = flags
+                    .iter()
+                    .position(|a| a == "--view")
+                    .and_then(|v| flags.get(v + 1))
+                {
+                    app.show_structures_view(&view.to_string_lossy());
+                }
             } else if has("--report") {
                 app.show_report();
             } else if let Some(at) = flags.iter().position(|a| a == "--new") {

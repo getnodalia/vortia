@@ -143,8 +143,11 @@ fn detail(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) {
         Err(message) => {
             eng::panel_header(ui, look, tr("Results"), |_| {});
             ui.add(
-                egui::Label::new(RichText::new(message).color(for_egui::color(p.status_danger_fg)))
-                    .wrap(),
+                egui::Label::new(
+                    RichText::new(crate::engine_es::message(&message))
+                        .color(for_egui::color(p.status_danger_fg)),
+                )
+                .wrap(),
             );
         }
     }

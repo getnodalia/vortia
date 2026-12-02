@@ -431,6 +431,133 @@ endsolid t
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// A unit tetrahedron as the four positions and the twelve indices of its faces.
+    fn tetra_buffer() -> Vec<u8> {
+        let mut bytes = Vec::new();
+        for v in [
+            [0.0f32, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+        ] {
+            for c in v {
+                bytes.extend_from_slice(&c.to_le_bytes());
+            }
+        }
+        for i in [0u16, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3] {
+            bytes.extend_from_slice(&i.to_le_bytes());
+        }
+        bytes
+    }
+
+    fn base64(bytes: &[u8]) -> String {
+        const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let mut out = String::new();
+        for chunk in bytes.chunks(3) {
+            let n = chunk
+                .iter()
+                .enumerate()
+                .fold(0u32, |n, (i, b)| n | (u32::from(*b) << (16 - 8 * i)));
+            for k in 0..4 {
+                if k <= chunk.len() {
+                    out.push(A[((n >> (18 - 6 * k)) & 63) as usize] as char);
+                } else {
+                    out.push('=');
+                }
+            }
+        }
+        out
+    }
+
+    fn gltf_json(uri: Option<&str>, length: usize) -> String {
+        let uri = uri.map_or(String::new(), |u| format!(r#","uri":"{u}""#));
+        format!(
+            r#"{{"asset":{{"version":"2.0"}},"scene":0,"scenes":[{{"nodes":[0]}}],"nodes":[{{"mesh":0}}],
+"meshes":[{{"primitives":[{{"attributes":{{"POSITION":0}},"indices":1}}]}}],
+"buffers":[{{"byteLength":{length}{uri}}}],
+"bufferViews":[{{"buffer":0,"byteOffset":0,"byteLength":48}},{{"buffer":0,"byteOffset":48,"byteLength":24}}],
+"accessors":[{{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3","min":[0,0,0],"max":[1,1,1]}},
+{{"bufferView":1,"componentType":5123,"count":12,"type":"SCALAR"}}]}}"#
+        )
+    }
+
+    fn glb() -> Vec<u8> {
+        let mut json = gltf_json(None, 72).into_bytes();
+        while !json.len().is_multiple_of(4) {
+            json.push(b' ');
+        }
+        let bin = tetra_buffer();
+        let total = 12 + 8 + json.len() + 8 + bin.len();
+        let mut out = b"glTF".to_vec();
+        out.extend_from_slice(&2u32.to_le_bytes());
+        out.extend_from_slice(&u32::try_from(total).unwrap().to_le_bytes());
+        out.extend_from_slice(&u32::try_from(json.len()).unwrap().to_le_bytes());
+        out.extend_from_slice(b"JSON");
+        out.extend_from_slice(&json);
+        out.extend_from_slice(&u32::try_from(bin.len()).unwrap().to_le_bytes());
+        out.extend_from_slice(b"BIN\0");
+        out.extend_from_slice(&bin);
+        out
+    }
+
+    /// Every extension Home claims to open reads for real: a real file of that kind goes
+    /// through the same `load` the window's drop target and the Show button use.
+    #[test]
+    fn every_claimed_geometry_extension_opens_a_real_file() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let dir = tempfile::tempdir().unwrap();
+        let mut opened = Vec::new();
+        for &ext in crate::openfile::GEOMETRY {
+            let file = dir.path().join(format!("part.{ext}"));
+            match ext {
+                "stl" => std::fs::write(&file, TETRA).unwrap(),
+                "obj" => std::fs::write(&file, "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n").unwrap(),
+                "ply" => std::fs::write(
+                    &file,
+                    "ply\nformat ascii 1.0\nelement vertex 4\nproperty float x\nproperty float y\nproperty float z\nelement face 4\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n0 1 0\n0 0 1\n3 0 2 1\n3 0 1 3\n3 0 3 2\n3 1 2 3\n",
+                )
+                .unwrap(),
+                "gltf" => {
+                    let uri = format!("data:application/octet-stream;base64,{}", base64(&tetra_buffer()));
+                    std::fs::write(&file, gltf_json(Some(&uri), 72)).unwrap();
+                }
+                "glb" => std::fs::write(&file, glb()).unwrap(),
+                "step" | "stp" => {
+                    std::fs::copy(data.join("vortia-cad/tests/data/cylinder-mm.step"), &file).unwrap();
+                }
+                "dxf" => std::fs::write(&file, DRAWING).unwrap(),
+                "h5" => {
+                    std::fs::copy(data.join("vortia-mesh/tests/cff/hex.cas.h5"), &file).unwrap();
+                }
+                "msh" => {
+                    std::fs::copy(data.join("vortia-mesh/tests/fluent/box.msh"), &file).unwrap();
+                }
+                "wbpj" => {
+                    std::fs::write(&file, wbpj()).unwrap();
+                    let fluent = dir.path().join("part_files/dp0/FFF/Fluent");
+                    std::fs::create_dir_all(&fluent).unwrap();
+                    std::fs::copy(data.join("vortia-mesh/tests/cff/hex.cas.h5"), fluent.join("FFF-1.cas.h5")).unwrap();
+                    std::fs::write(fluent.join("FFF-1-08120.dat.h5"), b"results").unwrap();
+                }
+                other => panic!("the claimed extension .{other} has no fixture here: add one"),
+            }
+            assert_eq!(
+                crate::openfile::classify(&file),
+                crate::openfile::Kind::Geometry,
+                ".{ext}"
+            );
+            // A drawing is shown flat, not as a surface: it has its own reader.
+            let read = if ext == "dxf" {
+                drawing(&file).map(|_| ())
+            } else {
+                load(&file).map(|_| ())
+            };
+            assert!(read.is_ok(), ".{ext} did not open: {read:?}");
+            opened.push(ext);
+        }
+        assert_eq!(opened.len(), crate::openfile::GEOMETRY.len());
+    }
+
     #[test]
     fn a_missing_file_is_an_error_not_a_panic() {
         assert!(load(Path::new("/no/such/file.stl")).is_err());

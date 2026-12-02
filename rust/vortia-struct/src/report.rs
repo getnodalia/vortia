@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! A plain-text report of a solved structure, in kN, m, mm and MPa.
+
+use crate::model::Model;
+use crate::solver::Solution;
+use std::fmt::Write;
+
+/// Writes the reactions, the displacements and each member's extremes as text.
+pub fn render(model: &Model, solution: &Solution) -> String {
+    let mut out = String::new();
+    if !model.title.is_empty() {
+        let _ = writeln!(out, "{}", model.title);
+    }
+    let _ = writeln!(
+        out,
+        "{} nodes, {} members, {} supports\n",
+        model.nodes.len(),
+        model.members.len(),
+        model.supports.len()
+    );
+
+    let _ = writeln!(out, "Reactions (kN, kN·m)");
+    for r in &solution.reactions {
+        let name = model.nodes.get(r.node).map_or("?", |n| n.name.as_str());
+        let cell = |i: usize| match (r.held.get(i), r.f.get(i)) {
+            (Some(true), Some(v)) => format!("{:>10.3}", v / 1e3),
+            _ => format!("{:>10}", "-"),
+        };
+        let _ = writeln!(
+            out,
+            "  {name:<8} Fx {} Fy {} Mz {}",
+            cell(0),
+            cell(1),
+            cell(2)
+        );
+    }
+
+    let _ = writeln!(out, "\nDisplacements (mm, mrad)");
+    for (n, d) in model.nodes.iter().zip(&solution.displacements) {
+        let _ = writeln!(
+            out,
+            "  {:<8} ux {:>9.3} uy {:>9.3} rz {:>9.3}",
+            n.name,
+            d[0] * 1e3,
+            d[1] * 1e3,
+            d[2] * 1e3
+        );
+    }
+
+    let _ = writeln!(out, "\nMembers: extremes (kN, kN·m, mm, MPa)");
+    for (m, r) in model.members.iter().zip(&solution.members) {
+        let e = &r.extremes;
+        let _ = writeln!(out, "  {}  L = {:.3} m", m.name, r.length);
+        let _ = writeln!(
+            out,
+            "    N  {:>10.3} .. {:>10.3}    V  {:>10.3} .. {:>10.3}",
+            e.n_min.value / 1e3,
+            e.n_max.value / 1e3,
+            e.v_min.value / 1e3,
+            e.v_max.value / 1e3
+        );
+        let _ = writeln!(
+            out,
+            "    M  {:>10.3} .. {:>10.3}    deflection {:>8.3} at x = {:.3} m",
+            e.m_min.value / 1e3,
+            e.m_max.value / 1e3,
+            e.defl.value * 1e3,
+            e.defl.at
+        );
+        let use_text = r.utilisation.map_or(String::new(), |u| {
+            format!("  ({:.0} % of yield)", u * 100.0)
+        });
+        let _ = writeln!(
+            out,
+            "    stress {:.1} MPa, shear {:.1} MPa{use_text}",
+            r.max_stress / 1e6,
+            r.max_shear_stress / 1e6
+        );
+    }
+
+    let worst = solution
+        .residual
+        .iter()
+        .fold(0.0_f64, |m, v| m.max(v.abs()));
+    let _ = writeln!(
+        out,
+        "\nEquilibrium check: largest unbalanced force or moment {:.2e} (loads and reactions of about {:.3e})",
+        worst, solution.scale
+    );
+    for n in &solution.notes {
+        let _ = writeln!(out, "note: {n}");
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_report_names_the_reactions_of_a_simple_beam() {
+        let e = crate::examples::find("simple").unwrap();
+        let model = crate::text::parse(e.text).unwrap();
+        let s = crate::solve(&model).unwrap();
+        let text = super::render(&model, &s);
+        assert!(text.contains("Reactions"), "{text}");
+        assert!(text.contains("60.000"), "wL/2 = 60 kN: {text}");
+    }
+}

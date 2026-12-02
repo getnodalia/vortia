@@ -39,6 +39,7 @@ mod post;
 mod repair;
 mod section;
 mod sketch;
+mod structure;
 
 const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
@@ -47,7 +48,8 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia new body DIR FILE.stl|.obj|.ply|.gltf|.glb|.step [scale=F] [NAME=VALUE...]\n\
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
-    \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]
+    \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]\n\
+    \x20      vortia struct [examples | sections | example ID | ID|FILE]\n\
     \x20      vortia repair FILE OUT.stl [weld=F] [max-hole=N]\n\
     \x20      vortia check-mesh [CASE]\n\
     \x20      vortia fields [CASE [TIME]]\n\
@@ -80,6 +82,8 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            template, or solve one and read its wall; `new sketch` meshes it into a case\n\
     calc         the engineering toolbox: atmosphere, shocks and nozzles, orbits, wings, heat
     \x20            transfer, pipes and channels; `vortia calc list` names every tool
+    struct       beams, frames and trusses: reactions, shear, moment and deflection diagrams,\n\
+    \x20            stresses; `vortia struct examples` lists models to start from\n\
     check-mesh   read CASE/constant/polyMesh (default: the current directory)\n\
     \x20            and report its size, geometry and quality\n\
     fields       read every field of TIME (default: the latest), check it\n\
@@ -124,6 +128,7 @@ fn main() -> ExitCode {
         ["new", rest @ ..] => new::run(rest),
         ["sketch", rest @ ..] => sketch::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
+        ["struct", rest @ ..] => structure::run(rest),
         ["repair", rest @ ..] => repair::run(rest),
         ["check-mesh"] => check_mesh(Path::new(".")),
         ["check-mesh", case] => check_mesh(Path::new(case)),

@@ -1,0 +1,9 @@
+[package]
+name = "vortia-struct"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vortia's structural analysis: beams, frames and trusses with supports and loads, solved by the direct stiffness method, with axial, shear, moment and deflection diagrams and a section library"
+
+[dependencies]
+thiserror = "2"

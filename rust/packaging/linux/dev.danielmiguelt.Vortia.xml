@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- File types Vortia opens that the shared MIME database does not name. The extensions are
+     the ones the application lists in vortia-app/src/openfile.rs; a test keeps the two in step. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-vortia-structure">
+    <comment>Vortia structural model</comment>
+    <comment xml:lang="es">Modelo estructural de Vortia</comment>
+    <icon name="dev.danielmiguelt.Vortia"/>
+    <glob pattern="*.vstruct"/>
+  </mime-type>
+  <mime-type type="model/x-ply">
+    <comment>PLY polygon model</comment>
+    <comment xml:lang="es">Modelo de polígonos PLY</comment>
+    <glob pattern="*.ply"/>
+  </mime-type>
+  <mime-type type="application/x-fluent-mesh">
+    <comment>Fluent mesh</comment>
+    <comment xml:lang="es">Malla de Fluent</comment>
+    <glob pattern="*.msh" weight="40"/>
+    <glob pattern="*.msh.h5"/>
+  </mime-type>
+  <mime-type type="application/x-fluent-case">
+    <comment>Fluent case</comment>
+    <comment xml:lang="es">Caso de Fluent</comment>
+    <glob pattern="*.cas.h5"/>
+  </mime-type>
+  <mime-type type="application/x-workbench-project">
+    <comment>Workbench project</comment>
+    <comment xml:lang="es">Proyecto de Workbench</comment>
+    <glob pattern="*.wbpj"/>
+  </mime-type>
+</mime-info>

@@ -130,6 +130,7 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
     TABLE.get_or_init(|| {
         ES.iter()
             .chain(crate::toolbox_es::ES_TOOLS.iter())
+            .chain(crate::structures_es::ES_STRUCTURES.iter())
             .copied()
             .collect()
     })
@@ -280,6 +281,59 @@ pub const ES: &[(&str, &str)] = &[
         "Un conducto cuya pared acotas en un croquis: líneas y arcos sujetos por longitudes, alturas y radios, mallado por el propio Vortia y calculado como tobera (rhoSimpleFoam). El croquis se guarda en el caso.",
     ),
     ("Open a geometry", "Abrir una geometría"),
+    (
+        "Drop a case folder or a geometry file to open it",
+        "Suelta una carpeta de caso o un archivo de geometría para abrirlo",
+    ),
+    (
+        "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
+        "Vortia no abre '{}': suelta una carpeta de caso, una estructura (.vstruct) o un archivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.",
+    ),
+    ("Structures", "Estructuras"),
+    (
+        "Beams, frames, trusses and their diagrams",
+        "Vigas, pórticos, cerchas y sus diagramas",
+    ),
+    ("Close structures", "Cerrar estructuras"),
+    (
+        "Beams, frames and trusses: reactions, axial, shear and bending-moment diagrams, deflections and stresses.",
+        "Vigas, pórticos y cerchas: reacciones, diagramas de axil, cortante y momento flector, flechas y tensiones.",
+    ),
+    ("Examples", "Ejemplos"),
+    ("Model", "Modelo"),
+    ("A .vstruct file", "Un archivo .vstruct"),
+    ("Solve", "Calcular"),
+    (
+        "One statement per line: node, member, support, load, section, material. Units are kN, m, GPa, MPa and mm. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
+        "Una orden por línea: node, member, support, load, section, material. Las unidades son kN, m, GPa, MPa y mm. Las cargas sobre una barra siguen a la barra: una carga hacia abajo sobre una viga dibujada de izquierda a derecha es negativa.",
+    ),
+    (
+        "Say which file to save to.",
+        "Indica en qué archivo guardar.",
+    ),
+    (
+        "Nothing to draw yet: the model above is not a structure.",
+        "Aún no hay nada que dibujar: el modelo de arriba no es una estructura.",
+    ),
+    ("Reactions", "Reacciones"),
+    ("Members", "Barras"),
+    (
+        "Equilibrium check passed: the loads and the reactions balance.",
+        "Comprobación de equilibrio correcta: las cargas y las reacciones se compensan.",
+    ),
+    (
+        "This model has {} nodes: it is solved when you ask, not on every keystroke.",
+        "Este modelo tiene {} nodos: se calcula cuando lo pides, no con cada tecla.",
+    ),
+    (
+        "Equilibrium check failed: {} N out of balance.",
+        "Comprobación de equilibrio fallida: {} N sin equilibrar.",
+    ),
+    (
+        "{} is larger than 4 MB: it is not a structure",
+        "{} pesa más de 4 MB: no es una estructura",
+    ),
+    ("{} is not text", "{} no es texto"),
     ("Half section", "Media sección"),
     ("Triangles (unstructured)", "Triángulos (no estructurada)"),
     ("Cell size", "Tamaño de celda"),

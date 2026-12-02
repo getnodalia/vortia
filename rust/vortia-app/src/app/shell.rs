@@ -42,6 +42,7 @@ pub(super) enum Cmd {
     Go(Tab),
     Show(Dialog),
     CheckUpdates,
+    Structures,
 }
 
 /// What the command search offers, in the order it lists them.
@@ -52,6 +53,7 @@ const COMMANDS: &[(&str, Cmd)] = &[
     ("New case", Cmd::New),
     ("Open a case", Cmd::Open),
     ("Engineering tools", Cmd::Tools),
+    ("Structures", Cmd::Structures),
     ("Close the case", Cmd::CloseCase),
     ("Duplicate the case", Cmd::Duplicate),
     ("Go to the run", Cmd::Go(Tab::Run)),
@@ -185,9 +187,11 @@ impl VortiaApp {
                 self.home = true;
                 self.new_case = None;
                 self.tools = None;
+                self.structures = None;
                 self.focus_open = true;
             }
             Cmd::Tools => self.show_tools(""),
+            Cmd::Structures => self.show_structures(""),
             Cmd::Run => {
                 self.start_run(ctx);
                 if let Screen::Case(case) = &mut self.screen {
@@ -544,12 +548,15 @@ impl VortiaApp {
                 Entry::item("new", tr("New"), "plus"),
                 Entry::item("open", tr("Open"), "folder"),
                 Entry::item("tools", tr("Tools"), "calculator"),
+                Entry::item("structures", tr("Structures"), "chart"),
             ],
             bottom: vec![Entry::item("preferences", tr("Preferences"), "settings")],
             selected: Some(if self.new_case.is_some() {
                 "new"
             } else if self.tools.is_some() {
                 "tools"
+            } else if self.structures.is_some() {
+                "structures"
             } else {
                 "home"
             }),
@@ -579,9 +586,11 @@ impl VortiaApp {
         let mut stl_path = None;
         let mut close_stl = false;
         let mut close_tools = false;
+        let mut close_structures = false;
         let mut start = None;
         let new_case = &mut self.new_case;
         let tools = &mut self.tools;
+        let structures = &mut self.structures;
         let stl = &mut self.stl;
         let stl_input = &mut self.stl_input;
         // A drawn region or a modelled part takes the window as a studio: no navigation beside it.
@@ -613,11 +622,17 @@ impl VortiaApp {
                     close_tools = super::tools::page(ui, look, toolbox);
                     return;
                 }
+                if let Some(state) = structures {
+                    close_structures = super::structures::page(ui, look, state);
+                    return;
+                }
                 office::section(ui, &home, tr("Start"), |ui| {
                     let new_name = tr("New case");
                     let new_detail = tr("Draw, mesh and solve");
                     let tools_name = tr("Engineering tools");
                     let tools_detail = tr("Shocks, nozzles, wings, pipes");
+                    let structures_name = tr("Structures");
+                    let structures_detail = tr("Beams, frames, trusses and their diagrams");
                     let cards = [
                         eng::StartCard {
                             icon: "mesh",
@@ -628,6 +643,11 @@ impl VortiaApp {
                             icon: "solver",
                             name: tools_name,
                             detail: tools_detail,
+                        },
+                        eng::StartCard {
+                            icon: "chart",
+                            name: structures_name,
+                            detail: structures_detail,
                         },
                     ];
                     start = eng::start_cards(ui, look, &cards);
@@ -696,9 +716,13 @@ impl VortiaApp {
         if close_tools {
             self.tools = None;
         }
+        if close_structures {
+            self.structures = None;
+        }
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("tools".to_owned()),
+            Some(2) => Some("structures".to_owned()),
             _ => None,
         });
         match nav_pick.as_deref() {
@@ -707,16 +731,20 @@ impl VortiaApp {
                 self.new_case = None;
                 self.stl = None;
                 self.tools = None;
+                self.structures = None;
             }
             Some("tools") if self.tools.is_none() => self.show_tools(""),
+            Some("structures") if self.structures.is_none() => self.show_structures(""),
             Some("new") if self.new_case.is_none() => {
                 self.notice = None;
                 self.tools = None;
+                self.structures = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
             Some("open") => {
                 self.new_case = None;
                 self.tools = None;
+                self.structures = None;
                 self.focus_open = true;
             }
             Some("preferences") => self.dialog = Some(Dialog::Preferences),
@@ -2056,6 +2084,71 @@ mod tests {
         assert!(matches!(app.screen, Screen::Welcome));
         // With no case open, a view cannot be gone to.
         app.perform(&ctx, Cmd::Go(Tab::Mesh));
+        assert!(matches!(app.screen, Screen::Welcome));
+    }
+
+    #[derive(Debug)]
+    struct Dropped(std::path::PathBuf);
+
+    impl egui::DroppedFile for Dropped {
+        fn path(&self) -> &std::path::Path {
+            &self.0
+        }
+
+        fn bytes(&self) -> Result<Vec<u8>, String> {
+            std::fs::read(&self.0).map_err(|e| e.to_string())
+        }
+    }
+
+    fn drop_on(app: &mut VortiaApp, ctx: &Context, path: &std::path::Path) {
+        let mut input = egui::RawInput::default();
+        input
+            .dropped_files
+            .push(std::sync::Arc::new(Dropped(path.to_path_buf())));
+        let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+        output.textures_delta.clear();
+    }
+
+    #[test]
+    fn dropping_a_case_folder_opens_it_as_a_case() {
+        let dir = case_dir();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        assert!(matches!(app.screen, Screen::Welcome));
+        drop_on(&mut app, &ctx, dir.path());
+        assert!(matches!(app.screen, Screen::Case(_)) && !app.home);
+    }
+
+    #[test]
+    fn dropping_a_geometry_file_shows_it_on_home() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("wall.obj");
+        std::fs::write(
+            &file,
+            "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n",
+        )
+        .unwrap();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        drop_on(&mut app, &ctx, &file);
+        assert!(app.home && app.stl.is_some());
+        assert_eq!(app.stl_input, file.display().to_string());
+        assert!(app.notice.is_none());
+    }
+
+    #[test]
+    fn dropping_something_vortia_does_not_open_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("notes.txt");
+        std::fs::write(&file, "hello").unwrap();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        drop_on(&mut app, &ctx, &file);
+        assert!(app.stl.is_none());
+        let notice = app.notice.clone().unwrap_or_default();
+        assert!(notice.contains("notes.txt"), "{notice}");
+        // An ordinary folder is not a case either.
+        drop_on(&mut app, &ctx, dir.path());
         assert!(matches!(app.screen, Screen::Welcome));
     }
 

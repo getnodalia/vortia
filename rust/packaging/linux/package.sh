@@ -60,6 +60,7 @@ install -Dm755 "$BIN/vortia-app" "$STAGE/usr/bin/vortia-app"
 install -Dm755 "$BIN/vortia" "$STAGE/usr/bin/vortia"
 strip "$STAGE/usr/bin/vortia-app" "$STAGE/usr/bin/vortia" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
+install -Dm644 "$HERE/$APP_ID.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 install -Dm644 "$REPO/resources/icons/vortia.png" "$STAGE/usr/share/icons/hicolor/512x512/apps/$APP_ID.png"
 mkdir -p "$STAGE/usr/share/doc/vortia"
 for f in README.md COPYING LICENSE NOTICE; do

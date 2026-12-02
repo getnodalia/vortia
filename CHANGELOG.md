@@ -7,6 +7,22 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-02
+
+### Añadido
+
+- **Errores de los motores en español (`engine_es`):** los mensajes de `vortia-struct` y `vortia-eng` se muestran en el idioma de la ventana con plantillas (`{}` valores, `{q}` magnitudes con su artículo). Tres pruebas leen el código de los motores y ejecutan las calculadoras y el parser con datos hostiles, y fallan si un mensaje o una magnitud no tiene su español.
+- **Estructuras (`vortia-struct`):** un crate nuevo, sin dependencias de interfaz, con un motor propio de análisis plano de vigas, pórticos y cerchas: rigidez directa con barras de Euler–Bernoulli (axil, cortante y flexión), rótulas en los extremos por condensación estática, barras de cercha, apoyos fijos, deslizantes, empotrados y con muelle, asientos de apoyo, cargas puntuales en nudos y puntuales, uniformes, trapezoidales y momentos sobre barras, factorización de Cholesky y una comprobación de equilibrio global (cargas y reacciones). Cada barra devuelve sus esfuerzos en los extremos y los diagramas de axil, cortante, momento y flecha con sus extremos exactos y la tensión máxima frente al límite elástico. Un formato de texto (`.vstruct`, kN, m, GPa, MPa y mm) con lectura y escritura que se reconoce a sí mismo, un catálogo de 39 perfiles laminados (IPE, HEA, HEB), ocho ejemplos y un informe. Probado con 14 pruebas contra soluciones cerradas (viga biapoyada, ménsula, viga biempotrada, empotrada–apoyada con y sin rótula, viga continua de dos vanos, rótula, asiento 6EIδ/L², muelle, cercha por el método de los nudos, pórtico, cargas parciales y triangulares, mecanismos, ida y vuelta del texto) y con texto hostil que no entra en pánico.
+- **Página «Estructuras» en Inicio** (`vortia-app --structures [EJEMPLO] [--view loads|axial|shear|moment|deflection]`, entrada en la barra lateral, tarjeta de empezar y búsqueda de órdenes): editor de texto con ejemplos y abrir/guardar, lienzo con la estructura, apoyos, cargas, el diagrama elegido y el valor máximo de cada barra, sonda al pasar el puntero, barras de cercha coloreadas por signo con su fuerza, y tablas de reacciones y extremos por barra con el uso del límite elástico; se recalcula con cada tecla hasta 100 nudos y a petición por encima.
+- **`vortia struct`:** `examples`, `example ID`, `sections` y `ID|ARCHIVO`.
+- **Once herramientas más (`vortia-eng::mechanics`)** en un grupo «Estructuras y materiales»: viga biapoyada, ménsula, pandeo de Euler, círculo de Mohr con von Mises y Tresca, sección rectangular y en I o H, tensión axial, de flexión y cortante, eje a torsión, recipiente de pared delgada, dilatación térmica y muelle helicoidal (Wahl). Probadas contra valores de libro; avisan de la esbeltez menor de 90 y de D/t menor de 20.
+- **Arrastrar y soltar archivos** (`openfile.rs`): la ventana abre una carpeta de caso, una geometría (STL, OBJ, PLY, glTF/GLB, STEP, DXF), una malla o caso de Fluent, un proyecto de Workbench o una estructura `.vstruct`, con un aviso mientras se sujeta el archivo y un mensaje claro para lo que no se abre; la línea de órdenes usa la misma lista. Una prueba abre un archivo real de cada extensión que Vortia dice leer.
+- **Asociaciones en Linux:** `MimeType` en el `.desktop` y un tipo MIME para `.vstruct` en el paquete; una prueba comprueba que el `.desktop` y la lista de extensiones coinciden.
+
+### Cambiado
+
+- Las funciones de `vortia-eng` con muchos argumentos reciben la sección en una estructura (`mechanics::Cross`).
+
 ## [0.17.0] — 2026-12-02
 
 ### Añadido

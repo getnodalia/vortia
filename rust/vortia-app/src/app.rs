@@ -35,6 +35,7 @@ mod newcase;
 mod preferences;
 mod results;
 mod shell;
+mod structures;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
@@ -369,6 +370,8 @@ pub struct VortiaApp {
     focus_open: bool,
     /// Home is showing the engineering tools.
     tools: Option<crate::toolbox::Toolbox>,
+    /// Home is showing the structures page.
+    structures: Option<crate::structures::Structures>,
     /// Home is showing the form that starts a case.
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
@@ -471,6 +474,11 @@ impl VortiaApp {
         });
         if let Some(case) = case {
             let case = PathBuf::from(case);
+            if case.is_file() {
+                // A file named on the command line (a desktop file's `%F`) opens like a drop.
+                app.open_path(ctx, &case);
+                return app;
+            }
             match app.open_case(&case) {
                 Ok(()) if run => app.start_run(ctx),
                 Ok(()) => {}
@@ -493,6 +501,7 @@ impl VortiaApp {
             home: false,
             focus_open: false,
             tools: None,
+            structures: None,
             new_case: None,
             search: None,
             icon: None,
@@ -550,10 +559,36 @@ impl VortiaApp {
         let mut tools = crate::toolbox::Toolbox::new();
         tools.select(id);
         self.tools = Some(tools);
+        self.structures = None;
         self.home = true;
         self.new_case = None;
         self.stl = None;
         self.notice = None;
+    }
+
+    /// Shows the structures page on Home, with this example loaded (the first when the id is
+    /// not one).
+    pub fn show_structures(&mut self, example: &str) {
+        self.structures = Some(crate::structures::Structures::new(example));
+        self.tools = None;
+        self.new_case = None;
+        self.stl = None;
+        self.home = true;
+        self.notice = None;
+    }
+
+    /// Picks the diagram the structures page shows: loads, axial, shear, moment or deflection.
+    pub fn show_structures_view(&mut self, view: &str) {
+        let Some(page) = &mut self.structures else {
+            return;
+        };
+        page.view = match view {
+            "loads" => crate::structures::View::Loads,
+            "axial" => crate::structures::View::Axial,
+            "shear" => crate::structures::View::Shear,
+            "deflection" => crate::structures::View::Deflection,
+            _ => crate::structures::View::Moment,
+        };
     }
 
     /// Opens Home's "New case" form on the sketch, for a screenshot of it.
@@ -566,6 +601,86 @@ impl VortiaApp {
         self.home = true;
         self.new_case = None;
         self.notice = None;
+    }
+
+    /// Opens whatever `path` is: a case folder opens as a case, a geometry or mesh file shows on
+    /// Home. Anything else says so instead of being ignored. Used by the window's drop target and
+    /// by the command line, so both accept exactly what [`crate::openfile`] lists.
+    pub fn open_path(&mut self, ctx: &Context, path: &Path) {
+        use crate::openfile::{Kind, classify};
+        match classify(path) {
+            Kind::Case => {
+                if let Err(message) = self.open_case(path) {
+                    self.notice = Some(message);
+                }
+            }
+            Kind::Geometry => {
+                self.stl_input = path.display().to_string();
+                self.show_stl(ctx, path.to_path_buf());
+            }
+            Kind::Structure => {
+                let mut page = crate::structures::Structures::new("");
+                match page.open_file(path) {
+                    Ok(()) => {
+                        self.structures = Some(page);
+                        self.tools = None;
+                        self.new_case = None;
+                        self.stl = None;
+                        self.notice = None;
+                    }
+                    Err(error) => self.notice = Some(structures::file_message(&error)),
+                }
+                self.home = true;
+            }
+            Kind::Unknown => {
+                self.notice = Some(trf(
+                    "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
+                    &[&path.display()],
+                ));
+                self.home = true;
+            }
+        }
+    }
+
+    /// Opens the files dropped on the window, and shows a hint while one is held over it.
+    fn drops(&mut self, ctx: &Context, p: &Palette) {
+        let dropped: Vec<PathBuf> = ctx.input(|i| {
+            i.raw
+                .dropped_files
+                .iter()
+                .map(|f| f.path().to_path_buf())
+                .collect()
+        });
+        // One thing opens at a time: the first of several is the one shown.
+        if let Some(first) = dropped.first() {
+            self.open_path(ctx, first);
+        }
+        if ctx.input(|i| i.raw.hovered_files.is_empty()) {
+            return;
+        }
+        let area = ctx.content_rect();
+        let painter = ctx.layer_painter(egui::LayerId::new(
+            egui::Order::Foreground,
+            egui::Id::unique("vortia-drop-hint"),
+        ));
+        painter.rect_filled(
+            area,
+            0.0,
+            for_egui::color(p.surface_window).gamma_multiply(0.88),
+        );
+        painter.rect_stroke(
+            area.shrink(24.0),
+            corner(radius::XL),
+            egui::Stroke::new(2.0, for_egui::color(p.accent_default)),
+            egui::StrokeKind::Inside,
+        );
+        painter.text(
+            area.center(),
+            egui::Align2::CENTER_CENTER,
+            tr("Drop a case folder or a geometry file to open it"),
+            egui::FontId::proportional(20.0),
+            for_egui::color(p.text_primary),
+        );
     }
 
     /// Opens the Preferences on a section named by its key (`general`, `view`…), for the
@@ -847,6 +962,7 @@ impl VortiaApp {
             .show(root, |ui| self.shell(ui, ctx, maximized));
 
         self.dialogs(ctx, &p);
+        self.drops(ctx, &p);
         self.updates(ctx);
         if own_controls() && !maximized {
             resize_edges(ctx);

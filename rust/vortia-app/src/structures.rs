@@ -1,0 +1,546 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! The Structures page's model of what is on screen: the text of a structure, what solving it
+//! gave, and the geometry of its drawing (where members, supports and diagrams go). The
+//! egui drawing itself is in `app/structures.rs`; everything that can be wrong lives here,
+//! where it can be tested without a window.
+
+use std::path::Path;
+use vortia_struct::{Model, Solution, examples, solve, text};
+
+/// A model over this many nodes is solved when asked, not on every keystroke.
+pub const AUTO_SOLVE_NODES: usize = 100;
+
+/// Which diagram is drawn over the structure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum View {
+    /// The structure and its loads only.
+    Loads,
+    /// Axial force.
+    Axial,
+    /// Shear force.
+    Shear,
+    /// Bending moment.
+    #[default]
+    Moment,
+    /// The deformed shape.
+    Deflection,
+}
+
+impl View {
+    /// The views in the order of the tabs.
+    pub const ALL: [View; 5] = [
+        View::Loads,
+        View::Axial,
+        View::Shear,
+        View::Moment,
+        View::Deflection,
+    ];
+
+    /// The tab's name.
+    pub fn title(self) -> &'static str {
+        match self {
+            View::Loads => "Loads",
+            View::Axial => "Axial force",
+            View::Shear => "Shear force",
+            View::Moment => "Bending moment",
+            View::Deflection => "Deflection",
+        }
+    }
+
+    /// The unit the diagram is read in.
+    pub fn unit(self) -> &'static str {
+        match self {
+            View::Loads => "",
+            View::Axial | View::Shear => "kN",
+            View::Moment => "kN·m",
+            View::Deflection => "mm",
+        }
+    }
+}
+
+/// What the text came to.
+pub enum Outcome {
+    /// Read and solved.
+    Solved(Box<(Model, Solution)>),
+    /// Read, but too large to solve on every keystroke: press Solve.
+    Waiting(Box<Model>),
+    /// Not a structure yet: why.
+    Failed(String),
+}
+
+/// The state of the Structures page.
+pub struct Structures {
+    /// The model text being edited.
+    pub text: String,
+    /// The path typed in the file field.
+    pub file: String,
+    /// The diagram shown.
+    pub view: View,
+    /// What the text came to.
+    pub outcome: Outcome,
+    /// Something to tell the person (a file saved, a file that did not read).
+    pub notice: Option<String>,
+}
+
+impl Structures {
+    /// The page on an example.
+    pub fn new(example: &str) -> Self {
+        let first = examples::find(example).or_else(|| examples::ALL.first());
+        let mut page = Self {
+            text: first.map(|e| e.text.to_owned()).unwrap_or_default(),
+            file: String::new(),
+            view: View::default(),
+            outcome: Outcome::Failed(String::new()),
+            notice: None,
+        };
+        page.edited();
+        page
+    }
+
+    /// Replaces the text with an example's.
+    pub fn load_example(&mut self, id: &str) {
+        if let Some(e) = examples::find(id) {
+            self.text = e.text.to_owned();
+            self.notice = None;
+            self.edited();
+        }
+    }
+
+    /// The text changed: read it again, and solve it if it is small.
+    pub fn edited(&mut self) {
+        self.outcome = match text::parse(&self.text) {
+            Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => Outcome::Waiting(Box::new(model)),
+            Ok(model) => match solve(&model) {
+                Ok(solution) => Outcome::Solved(Box::new((model, solution))),
+                Err(e) => Outcome::Failed(e.to_string()),
+            },
+            Err(e) => Outcome::Failed(e.to_string()),
+        };
+    }
+
+    /// Solves a model that was waiting.
+    pub fn solve_now(&mut self) {
+        if let Outcome::Waiting(model) = &self.outcome {
+            self.outcome = match solve(model) {
+                Ok(solution) => Outcome::Solved(Box::new(((**model).clone(), solution))),
+                Err(e) => Outcome::Failed(e.to_string()),
+            };
+        }
+    }
+
+    /// The solved model and its solution.
+    pub fn solved(&self) -> Option<(&Model, &Solution)> {
+        match &self.outcome {
+            Outcome::Solved(both) => Some((&both.0, &both.1)),
+            _ => None,
+        }
+    }
+
+    /// Reads a model file into the editor.
+    pub fn open_file(&mut self, path: &Path) -> Result<(), FileError> {
+        let shown = path.display().to_string();
+        let bytes =
+            std::fs::read(path).map_err(|e| FileError::Unreadable(shown.clone(), e.to_string()))?;
+        if bytes.len() > 4 << 20 {
+            return Err(FileError::TooLarge(shown));
+        }
+        self.text = String::from_utf8(bytes).map_err(|_| FileError::NotText(shown))?;
+        self.file = path.display().to_string();
+        self.notice = None;
+        self.edited();
+        Ok(())
+    }
+
+    /// Writes the text to the file field's path.
+    pub fn save_file(&mut self) -> Result<(), FileError> {
+        let path = self.file.trim();
+        if path.is_empty() {
+            return Err(FileError::NoName);
+        }
+        let mut target = std::path::PathBuf::from(path);
+        if target.extension().is_none() {
+            target.set_extension("vstruct");
+        }
+        std::fs::write(&target, &self.text)
+            .map_err(|e| FileError::Unwritable(target.display().to_string(), e.to_string()))?;
+        self.file = target.display().to_string();
+        Ok(())
+    }
+}
+
+/// Why a model file could not be read or written. The page words it in the person's language.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FileError {
+    /// The file could not be read: its path and the system's reason.
+    Unreadable(String, String),
+    /// The file is too big to be a structure.
+    TooLarge(String),
+    /// The file is not text.
+    NotText(String),
+    /// No path was given to save to.
+    NoName,
+    /// The file could not be written: its path and the system's reason.
+    Unwritable(String, String),
+}
+
+// --- geometry --------------------------------------------------------------------------------
+
+/// A point in the model's plane (metres, y up).
+pub type Pt = [f64; 2];
+
+/// How a node is held, for its symbol.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Glyph {
+    /// All three movements held.
+    Fixed,
+    /// Both translations held.
+    Pin,
+    /// Only the vertical translation held.
+    RollerY,
+    /// Only the horizontal translation held.
+    RollerX,
+    /// Only the rotation held.
+    Guide,
+    /// A spring in some direction.
+    Spring,
+}
+
+/// The symbol of a support.
+pub fn glyph(support: &vortia_struct::Support) -> Glyph {
+    let [x, y, r] = support.fixed;
+    if support.spring.iter().any(|k| *k > 0.0) && !(x || y || r) {
+        return Glyph::Spring;
+    }
+    match (x, y, r) {
+        (true, true, true) => Glyph::Fixed,
+        (true, true, false) => Glyph::Pin,
+        (false, true, false) => Glyph::RollerY,
+        (true, false, false) => Glyph::RollerX,
+        (false, false, true) => Glyph::Guide,
+        (true, false, true) => Glyph::RollerX,
+        (false, true, true) => Glyph::Fixed,
+        (false, false, false) => Glyph::Spring,
+    }
+}
+
+/// The unit vectors along a member and to its left.
+pub fn axes(angle: f64) -> (Pt, Pt) {
+    let (s, c) = angle.sin_cos();
+    ([c, s], [-s, c])
+}
+
+/// The drawing's reach: the larger side of the structure, never zero.
+pub fn extent(model: &Model) -> f64 {
+    let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+    for n in &model.nodes {
+        lo = [lo[0].min(n.x), lo[1].min(n.y)];
+        hi = [hi[0].max(n.x), hi[1].max(n.y)];
+    }
+    let w = (hi[0] - lo[0]).max(hi[1] - lo[1]);
+    if w.is_finite() && w > 0.0 { w } else { 1.0 }
+}
+
+/// The drawn height of the largest diagram, as a share of [`extent`].
+const DIAGRAM_SHARE: f64 = 0.16;
+/// The same for the deformed shape's largest movement.
+const DEFORMED_SHARE: f64 = 0.10;
+
+/// The value of a view's diagram at the station `i` of a member.
+fn value_at(view: View, result: &vortia_struct::MemberResult, i: usize) -> f64 {
+    let d = &result.diagram;
+    match view {
+        View::Axial => d.n.get(i).copied().unwrap_or(0.0),
+        View::Shear => d.v.get(i).copied().unwrap_or(0.0),
+        View::Moment => d.m.get(i).copied().unwrap_or(0.0),
+        View::Deflection => d.defl.get(i).copied().unwrap_or(0.0),
+        View::Loads => 0.0,
+    }
+}
+
+/// The largest absolute value of a view over every member, in the engine's units.
+pub fn largest(view: View, solution: &Solution) -> f64 {
+    let mut best = 0.0_f64;
+    for r in &solution.members {
+        for i in 0..r.diagram.x.len() {
+            best = best.max(value_at(view, r, i).abs());
+        }
+        if view == View::Deflection {
+            best = best
+                .max(r.end_displacements[0].abs())
+                .max(r.end_displacements[3].abs());
+        }
+    }
+    best
+}
+
+/// World units per unit of the view's value, so the largest diagram is [`DIAGRAM_SHARE`] of the
+/// structure (deformed shapes use [`DEFORMED_SHARE`]). Zero when the diagram is flat.
+pub fn scale(view: View, model: &Model, solution: &Solution) -> f64 {
+    let big = largest(view, solution);
+    if !(big.is_finite() && big > 1e-30) {
+        return 0.0;
+    }
+    let share = if view == View::Deflection {
+        DEFORMED_SHARE
+    } else {
+        DIAGRAM_SHARE
+    };
+    extent(model) * share / big
+}
+
+/// The points of a member's diagram in the model's plane: the member line pushed sideways by the
+/// value. Moments are drawn on the tension side, the others on the positive local-y side.
+/// A deflection is the member's own shape, moved by its axial and transverse displacement.
+pub fn diagram_points(
+    model: &Model,
+    solution: &Solution,
+    member: usize,
+    view: View,
+    k: f64,
+) -> Vec<Pt> {
+    let (Some(m), Some(r)) = (model.members.get(member), solution.members.get(member)) else {
+        return Vec::new();
+    };
+    let Some(a) = model.nodes.get(m.start) else {
+        return Vec::new();
+    };
+    let (ex, ey) = axes(r.angle);
+    let length = r.length;
+    let u1 = r.end_displacements[0];
+    let u2 = r.end_displacements[3];
+    (0..r.diagram.x.len())
+        .map(|i| {
+            let s = r.diagram.x.get(i).copied().unwrap_or(0.0);
+            let value = value_at(view, r, i);
+            let (along, side) = match view {
+                View::Deflection => {
+                    let t = if length > 0.0 { s / length } else { 0.0 };
+                    (s + (u1 + (u2 - u1) * t) * k, value * k)
+                }
+                View::Moment => (s, -value * k),
+                _ => (s, value * k),
+            };
+            [
+                a.x + ex[0] * along + ey[0] * side,
+                a.y + ex[1] * along + ey[1] * side,
+            ]
+        })
+        .collect()
+}
+
+/// What the diagrams say at a point of a member.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Probe {
+    /// Index of the member.
+    pub member: usize,
+    /// Distance from its start (m).
+    pub at: f64,
+    /// Axial force (N).
+    pub n: f64,
+    /// Shear force (N).
+    pub v: f64,
+    /// Bending moment (N·m).
+    pub m: f64,
+    /// Deflection (m).
+    pub defl: f64,
+}
+
+/// The member nearest to `point` within `reach` (metres), read where the point projects on it.
+pub fn probe(model: &Model, solution: &Solution, point: Pt, reach: f64) -> Option<Probe> {
+    let mut best: Option<(f64, usize, f64)> = None;
+    for (i, (m, r)) in model.members.iter().zip(&solution.members).enumerate() {
+        let a = model.nodes.get(m.start)?;
+        let (ex, _) = axes(r.angle);
+        let d = [point[0] - a.x, point[1] - a.y];
+        let s = (d[0] * ex[0] + d[1] * ex[1]).clamp(0.0, r.length);
+        let off = (d[0] - ex[0] * s).hypot(d[1] - ex[1] * s);
+        if off <= reach && best.is_none_or(|(o, _, _)| off < o) {
+            best = Some((off, i, s));
+        }
+    }
+    let (_, member, at) = best?;
+    let r = solution.members.get(member)?;
+    let d = &r.diagram;
+    // The station at or just after `at`, and the interpolation with the one before it.
+    let j =
+        d.x.partition_point(|x| *x < at)
+            .min(d.x.len().saturating_sub(1));
+    let i = j.saturating_sub(1);
+    let (x0, x1) = (d.x.get(i).copied()?, d.x.get(j).copied()?);
+    let t = if x1 > x0 {
+        ((at - x0) / (x1 - x0)).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let lerp = |v: &[f64]| {
+        let (p, q) = (
+            v.get(i).copied().unwrap_or(0.0),
+            v.get(j).copied().unwrap_or(0.0),
+        );
+        p + (q - p) * t
+    };
+    Some(Probe {
+        member,
+        at,
+        n: lerp(&d.n),
+        v: lerp(&d.v),
+        m: lerp(&d.m),
+        defl: lerp(&d.defl),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn page(id: &str) -> Structures {
+        Structures::new(id)
+    }
+
+    #[test]
+    fn every_example_solves_on_the_page() {
+        for e in examples::ALL {
+            let p = page(e.id);
+            assert!(
+                p.solved().is_some(),
+                "{}: {}",
+                e.id,
+                match &p.outcome {
+                    Outcome::Failed(m) => m.clone(),
+                    _ => String::new(),
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn a_text_that_is_not_a_structure_says_why_and_a_fix_solves_again() {
+        let mut p = page("simple");
+        p.text.push_str("support Z fixed\n");
+        p.edited();
+        let Outcome::Failed(why) = &p.outcome else {
+            panic!("a support on no node is refused")
+        };
+        assert!(why.contains('Z'), "{why}");
+        p.load_example("simple");
+        assert!(p.solved().is_some());
+        // A structure that can move is reported as one, not solved to nonsense.
+        p.text =
+            "material S275\nsection IPE200\nnode A 0 0\nnode B 4 0\nmember AB A B\nsupport A pin\n"
+                .into();
+        p.edited();
+        assert!(matches!(&p.outcome, Outcome::Failed(m) if !m.is_empty()));
+    }
+
+    #[test]
+    fn the_moment_diagram_of_a_simple_beam_sags_below_it() {
+        let p = page("simple");
+        let (model, sol) = p.solved().unwrap();
+        let k = scale(View::Moment, model, sol);
+        assert!(k > 0.0);
+        let pts = diagram_points(model, sol, 0, View::Moment, k);
+        let mid = pts.iter().map(|p| p[1]).fold(f64::MAX, f64::min);
+        // 16 % of the 6 m span, below the beam.
+        assert!((mid + 6.0 * DIAGRAM_SHARE).abs() < 1e-3, "{mid}");
+        // The ends sit on the supports.
+        assert!(pts.first().unwrap()[1].abs() < 1e-9 && pts.last().unwrap()[1].abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_deformed_shape_of_a_cantilever_hangs_at_the_tip() {
+        let p = page("cantilever");
+        let (model, sol) = p.solved().unwrap();
+        let k = scale(View::Deflection, model, sol);
+        let pts = diagram_points(model, sol, 0, View::Deflection, k);
+        let tip = pts.last().unwrap();
+        assert!(tip[1] < 0.0, "a downward load moves the tip down: {tip:?}");
+        assert!(
+            (pts[0][0]).abs() < 1e-12 && pts[0][1].abs() < 1e-12,
+            "the fixed end stays"
+        );
+    }
+
+    #[test]
+    fn a_flat_diagram_has_no_scale_and_draws_flat() {
+        let mut p = page("simple");
+        p.text = p
+            .text
+            .replace("load member AB udl w=-20\n", "load node B fx=0\n");
+        p.edited();
+        let (model, sol) = p.solved().unwrap();
+        assert_eq!(scale(View::Moment, model, sol), 0.0);
+        assert!(
+            diagram_points(model, sol, 0, View::Moment, 0.0)
+                .iter()
+                .all(|p| p[1].abs() < 1e-12)
+        );
+    }
+
+    #[test]
+    fn the_probe_reads_the_diagrams_where_the_pointer_is() {
+        let p = page("simple");
+        let (model, sol) = p.solved().unwrap();
+        let hit = probe(model, sol, [3.0, 0.1], 0.3).unwrap();
+        assert!((hit.at - 3.0).abs() < 1e-9);
+        assert!((hit.m - 90e3).abs() < 1e-3 * 90e3, "{}", hit.m);
+        assert!(
+            hit.v.abs() < 1e3,
+            "the shear passes through zero at midspan: {}",
+            hit.v
+        );
+        assert!(probe(model, sol, [3.0, 2.0], 0.3).is_none());
+        let end = probe(model, sol, [-1.0, 0.0], 2.0).unwrap();
+        assert_eq!(end.at, 0.0);
+    }
+
+    #[test]
+    fn supports_get_the_symbol_of_how_they_hold() {
+        let p = page("portal");
+        let (model, _) = p.solved().unwrap();
+        let kinds: Vec<_> = model.supports.iter().map(glyph).collect();
+        assert_eq!(kinds, vec![Glyph::Fixed, Glyph::Pin]);
+        let beam = page("simple");
+        let (m, _) = beam.solved().unwrap();
+        assert_eq!(
+            m.supports.iter().map(glyph).collect::<Vec<_>>(),
+            vec![Glyph::Pin, Glyph::RollerY]
+        );
+    }
+
+    #[test]
+    fn a_large_model_waits_to_be_solved() {
+        let mut p = page("simple");
+        let mut text = String::from("material S275\nsection IPE200\n");
+        for i in 0..=AUTO_SOLVE_NODES {
+            text.push_str(&format!("node N{i} {i} 0\n"));
+        }
+        for i in 0..AUTO_SOLVE_NODES {
+            text.push_str(&format!("member M{i} N{i} N{} \n", i + 1));
+        }
+        text.push_str("support N0 pin\nsupport N100 roller\nload member M0 udl w=-1\n");
+        p.text = text;
+        p.edited();
+        assert!(matches!(p.outcome, Outcome::Waiting(_)));
+        p.solve_now();
+        assert!(p.solved().is_some());
+    }
+
+    #[test]
+    fn files_round_trip_and_hostile_ones_are_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut p = page("continuous");
+        p.file = dir.path().join("beam").display().to_string();
+        p.save_file().unwrap();
+        assert!(p.file.ends_with("beam.vstruct"));
+        let mut q = page("simple");
+        q.open_file(Path::new(&p.file)).unwrap();
+        assert_eq!(q.text, p.text);
+        assert!(q.solved().is_some());
+        let bad = dir.path().join("bin.vstruct");
+        std::fs::write(&bad, [0xff, 0xfe, 0x00]).unwrap();
+        assert!(q.open_file(&bad).is_err());
+        assert!(q.open_file(&dir.path().join("missing.vstruct")).is_err());
+        q.file.clear();
+        assert!(q.save_file().is_err());
+    }
+}
