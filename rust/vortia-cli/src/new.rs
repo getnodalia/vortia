@@ -21,15 +21,15 @@ pub fn run(args: &[&str]) -> ExitCode {
         return from_section(dir, file, settings);
     }
     let [kind, dir, settings @ ..] = args else {
-        eprintln!(
-            "vortia: new needs a kind (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+        fail!(
+            "new needs a kind (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
     let geometry = match geometry(kind, settings) {
         Ok(g) => g,
         Err(message) => {
-            eprintln!("vortia: {message}");
+            fail!("{message}");
             return ExitCode::from(2);
         }
     };
@@ -48,7 +48,7 @@ pub fn run(args: &[&str]) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }
@@ -130,7 +130,7 @@ fn from_sketch(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     let nozzle = match build() {
         Ok(n) => n,
         Err(message) => {
-            eprintln!("vortia: {message}");
+            fail!("{message}");
             return ExitCode::from(2);
         }
     };
@@ -146,7 +146,7 @@ fn from_sketch(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }
@@ -187,7 +187,7 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             }
             drawn.sketch = drawing.sketch().map_err(|e| e.to_string())?;
             for note in &drawing.notes {
-                eprintln!("vortia: {note}");
+                fail!("{note}");
             }
         } else {
             let mut sketch =
@@ -204,7 +204,7 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     let drawn = match build() {
         Ok(d) => d,
         Err(message) => {
-            eprintln!("vortia: {message}");
+            fail!("{message}");
             return ExitCode::from(2);
         }
     };
@@ -220,7 +220,7 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }
@@ -262,14 +262,14 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         }
         drawn.sketch = drawing.around(tunnel).map_err(|e| e.to_string())?;
         for note in &drawing.notes {
-            eprintln!("vortia: {note}");
+            fail!("{note}");
         }
         Ok(drawn)
     };
     let drawn = match build() {
         Ok(d) => d,
         Err(message) => {
-            eprintln!("vortia: {message}");
+            fail!("{message}");
             return ExitCode::from(2);
         }
     };
@@ -288,7 +288,7 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }
@@ -350,7 +350,7 @@ fn from_body(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     let body = match build() {
         Ok(b) => b,
         Err(message) => {
-            eprintln!("vortia: {message}");
+            fail!("{message}");
             return ExitCode::from(2);
         }
     };
@@ -389,7 +389,7 @@ fn from_body(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }

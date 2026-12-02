@@ -1,0 +1,10 @@
+[package]
+name = "vortia-lang"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The Spanish of what Vortia's engines refuse: their English messages, matched against templates, for the app and the command line"
+
+[dev-dependencies]
+vortia-eng = { path = "../vortia-eng" }
+vortia-struct = { path = "../vortia-struct" }

@@ -2947,6 +2947,7 @@ dependencies = [
  "vortia-fields",
  "vortia-foamfile",
  "vortia-fv",
+ "vortia-lang",
  "vortia-mesh",
  "vortia-post",
  "vortia-sketch",
@@ -2995,6 +2996,7 @@ dependencies = [
  "vortia-eng",
  "vortia-fields",
  "vortia-foamfile",
+ "vortia-lang",
  "vortia-mesh",
  "vortia-post",
  "vortia-sketch",
@@ -3057,6 +3059,14 @@ version = "0.18.0"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "vortia-lang"
+version = "0.18.0"
+dependencies = [
+ "vortia-eng",
+ "vortia-struct",
 ]
 
 [[package]]

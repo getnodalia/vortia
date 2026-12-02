@@ -44,7 +44,7 @@ pub fn run(args: &[&str]) -> ExitCode {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }

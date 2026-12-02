@@ -32,6 +32,13 @@ macro_rules! out {
     }};
 }
 
+/// A line on stderr saying what went wrong, in the language of the terminal.
+macro_rules! fail {
+    ($($arg:tt)*) => {{
+        eprintln!("vortia: {}", crate::say(&format!($($arg)*)));
+    }};
+}
+
 mod calc;
 mod forces;
 mod new;
@@ -179,7 +186,7 @@ fn report_written_mesh(result: Result<vortia_foamfile::RawPolyMesh, String>) -> 
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e));
+            fail!("{}", shown(&e));
             ExitCode::FAILURE
         }
     }
@@ -279,20 +286,29 @@ fn foamtofluent(args: &[&str]) -> ExitCode {
     match result {
         Ok(written) => {
             for warning in &written.warnings {
-                eprintln!("vortia: {}", shown(warning));
+                fail!("{}", shown(warning));
             }
             out!("Wrote {file}");
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e));
+            fail!("{}", shown(&e));
             ExitCode::FAILURE
         }
     }
 }
 
+/// The message in Spanish when the terminal speaks it; English as it was found otherwise.
+fn say(message: &str) -> String {
+    if vortia_lang::environment_is_spanish() {
+        vortia_lang::spanish(message)
+    } else {
+        message.to_owned()
+    }
+}
+
 fn usage_error(message: &str) -> ExitCode {
-    eprintln!("vortia: {message}\n{USAGE}");
+    eprintln!("vortia: {}\n{USAGE}", say(message));
     ExitCode::from(2)
 }
 
@@ -313,7 +329,7 @@ fn check_mesh(case: &Path) -> ExitCode {
     let mesh = match PolyMesh::read_case(case) {
         Ok(m) => m,
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e.to_string()));
+            fail!("{}", shown(&e.to_string()));
             return ExitCode::FAILURE;
         }
     };
@@ -388,7 +404,7 @@ fn fields(case: &Path, time: Option<&str>) -> ExitCode {
     let mesh = match PolyMesh::read_case(case) {
         Ok(m) => m,
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e.to_string()));
+            fail!("{}", shown(&e.to_string()));
             return ExitCode::FAILURE;
         }
     };
@@ -397,11 +413,11 @@ fn fields(case: &Path, time: Option<&str>) -> ExitCode {
         None => match vortia_fields::latest(case) {
             Ok(Some(t)) => t.name,
             Ok(None) => {
-                eprintln!("vortia: {} has no time directories", case.display());
+                fail!("{} has no time directories", case.display());
                 return ExitCode::FAILURE;
             }
             Err(e) => {
-                eprintln!("vortia: {}", shown(&e.to_string()));
+                fail!("{}", shown(&e.to_string()));
                 return ExitCode::FAILURE;
             }
         },
@@ -414,7 +430,7 @@ fn fields(case: &Path, time: Option<&str>) -> ExitCode {
             .filter(|p| p.is_file())
             .collect(),
         Err(e) => {
-            eprintln!("vortia: {}: {e}", shown(&dir.display().to_string()));
+            fail!("{}: {e}", shown(&dir.display().to_string()));
             return ExitCode::FAILURE;
         }
     };
@@ -492,7 +508,7 @@ fn solve(case: &Path) -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e.to_string()));
+            fail!("{}", shown(&e.to_string()));
             ExitCode::FAILURE
         }
     }
@@ -505,7 +521,7 @@ fn setfields(case: &Path) -> ExitCode {
     }) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("vortia: {}", shown(&e.to_string()));
+            fail!("{}", shown(&e.to_string()));
             ExitCode::FAILURE
         }
     }

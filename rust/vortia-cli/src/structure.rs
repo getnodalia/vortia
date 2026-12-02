@@ -31,7 +31,7 @@ fn solve(file: &str) -> ExitCode {
         None => match std::fs::read_to_string(file) {
             Ok(t) => t,
             Err(e) => {
-                eprintln!("vortia: cannot read {file}: {e}");
+                fail!("cannot read {file}: {e}");
                 return ExitCode::FAILURE;
             }
         },
@@ -40,7 +40,7 @@ fn solve(file: &str) -> ExitCode {
     match result {
         Ok((model, solution)) => show(&report::render(&model, &solution)),
         Err(e) => {
-            eprintln!("vortia: {e}");
+            fail!("{e}");
             ExitCode::FAILURE
         }
     }

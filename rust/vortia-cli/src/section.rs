@@ -16,7 +16,7 @@ pub fn run(args: &[&str]) -> ExitCode {
         }
         Err(Failure::Usage(message)) => usage_error(&message),
         Err(Failure::Failed(message)) => {
-            eprintln!("vortia: {}", shown(&message));
+            fail!("{}", shown(&message));
             ExitCode::FAILURE
         }
     }
