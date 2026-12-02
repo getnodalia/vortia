@@ -7,6 +7,15 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-02
+
+### Añadido
+
+- **Herramientas de ingeniería (`vortia-eng`):** un crate nuevo, sin dependencias de interfaz, con motores propios en Rust para veintidós cálculos cerrados o de pocas iteraciones: atmósfera estándar (ISA 1976) y velocidades verdadera, calibrada y equivalente; flujo isentrópico, ondas de choque normal y oblicua, expansión de Prandtl–Meyer, flujo sobre un cono, tobera convergente–divergente, flujo de Fanno y de Rayleigh; ecuación del cohete y transferencia de Hohmann; perfil delgado NACA de cuatro cifras y ala finita por línea sustentadora; convección sobre una placa y un cilindro, tubería turbulenta (Gnielinski) y aleta de aguja; pérdida de presión (Colebrook), diámetro para un presupuesto de presión, canal abierto (Manning) y golpe de ariete. Cada función es pura, en unidades SI, devuelve `Result` (`Domain`, `NoConvergence`, `NoSolution`) y dice el nombre del dato que sale de su dominio. Un catálogo (`calc.rs`) describe cada herramienta con sus datos, unidades y valores por defecto, y lo comparten la línea de órdenes y la aplicación. Probado con 94 tests contra tablas de libro (choque normal M = 2: M2 0,5774, p2/p1 4,5, p02/p01 0,7209; Hohmann LEO→GEO Δv 3893 m/s en 5,27 h; atmósfera estándar a 11 km) y cálculos a mano, con datos hostiles.
+- **Página «Herramientas de ingeniería» en Inicio** (`vortia-app --tools [ID]`, entrada «Herramientas» en la barra lateral y en la búsqueda de órdenes): lista con búsqueda y grupos, datos con unidad, resultados en el tipo de datos de NDL y avisos de régimen, en español e inglés. Probado: cada herramienta se dibuja en tema claro y oscuro, también con datos que no son números.
+- **`vortia calc`:** `vortia calc list`, `vortia calc help TOOL` y `vortia calc TOOL NOMBRE=VALOR…`.
+- **Inicio con tarjetas de empezar:** «Caso nuevo» y «Herramientas de ingeniería».
+
 ## [0.16.1] — 2026-11-27
 
 ### Corregido

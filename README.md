@@ -8,7 +8,7 @@
   <p><strong>The CFD simulation application of the Nodalia suite.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.16.1-3D9BFF" alt="Version 0.16.1">
+    <img src="https://img.shields.io/badge/version-0.17.0-3D9BFF" alt="Version 0.17.0">
     <img src="https://img.shields.io/badge/status-experimental-orange" alt="Experimental">
     <img src="https://img.shields.io/badge/platform-macOS%20arm64%20%7C%20Linux%20x86__64-5E81AC" alt="macOS arm64 and Linux x86_64">
     <img src="https://img.shields.io/badge/Rust-2024-DEA584?logo=rust&logoColor=white" alt="Rust">
@@ -94,7 +94,7 @@ captures, not validation: see [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 ## What it does
 
-| Area | Vortia 0.16.1 | Evidence |
+| Area | Vortia 0.17.0 | Evidence |
 |---|---|---|
 | Geometry | Rectangular domains, planar and axisymmetric nozzles, a region drawn on a canvas (lines, arcs, dimensions, saved sketch); STL, OBJ, PLY, glTF, STEP (assemblies included) and DXF files read, with a report and repair of surfaces that are not watertight; a part modelled in the app on Nodalia's solid kernel (primitives, outlines, NACA wings, boolean operations, rounds and chamfers picked with the mouse on the edges, an outline drawn with the sketch editor) saved as `.vortia-part` and exported to STL and STEP; Fluent `.cas.h5` viewing | Software tests |
 | Meshing | Structured block meshes with grading, checked against `blockMesh`; its own 2D mesher for a drawn region; an octree mesher for flow around a closed 3D body, with optional prism layers over the wall and one wall patch per named part (sphere at Re 100 is 1–4 % above the published drag, and the layers do not remove the excess); Fluent `.msh` and `.cas.h5` import | Compared with OpenFOAM v1912 |
@@ -104,6 +104,7 @@ captures, not validation: see [`docs/VALIDATION.md`](docs/VALIDATION.md).
 | Compressible | `rhoSimpleFoam` for nozzles and jets, natural convection of a Boussinesq fluid | Compared with OpenFOAM v1912 on the same meshes; de Vahl Davis cavity |
 | Post-processing | Fields, slices, streamlines, probes, lines, wall quantities, pressure and friction coefficients on the surface (plotted and painted on the body), section analysis with HTML/CSV/JSON report, comparison between runs, CSV and VTK export | Software tests |
 | Verification | Three-mesh GCI, flow-rate balance, run diagnostics | Software tests |
+| Engineering tools | Twenty-two calculators with engines of their own in Rust (`vortia-eng`): standard atmosphere and airspeeds, isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion, a cone, nozzles, Fanno and Rayleigh flow, the rocket equation, a Hohmann transfer, a thin airfoil, a finite wing, convection over a plate and a cylinder, a pipe and a pin fin, pipe losses, open channels and water hammer; on Home and as `vortia calc` | Textbook tables and hand calculations, 94 tests; not a reference solver |
 
 Not available: LES/DES, radiation, multiphase, combustion,
 moving meshes, IGES import, remote or HPC runs,
@@ -166,7 +167,7 @@ domain (ETH-Bibliothek, Wikimedia Commons, `ETH-BIB-Bernoulli, Daniel (1700-1782
 
 ## Project status
 
-Version **0.16.1**, experimental. What does not work yet:
+Version **0.17.0**, experimental. What does not work yet:
 
 - [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) — engine and application restrictions
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — what comes next

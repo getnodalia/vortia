@@ -35,6 +35,7 @@ mod newcase;
 mod preferences;
 mod results;
 mod shell;
+mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
 
@@ -366,6 +367,8 @@ pub struct VortiaApp {
     home: bool,
     /// The Open field of Home takes the keyboard on the next frame.
     focus_open: bool,
+    /// Home is showing the engineering tools.
+    tools: Option<crate::toolbox::Toolbox>,
     /// Home is showing the form that starts a case.
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
@@ -489,6 +492,7 @@ impl VortiaApp {
             pref_section: preferences::Section::default(),
             home: false,
             focus_open: false,
+            tools: None,
             new_case: None,
             search: None,
             icon: None,
@@ -538,6 +542,18 @@ impl VortiaApp {
         if let Screen::Case(case) = &mut self.screen {
             case.tab = Tab::Mesh;
         }
+    }
+
+    /// Shows the engineering tools on Home, open on the tool with this id (the first when
+    /// the id is not one).
+    pub fn show_tools(&mut self, id: &str) {
+        let mut tools = crate::toolbox::Toolbox::new();
+        tools.select(id);
+        self.tools = Some(tools);
+        self.home = true;
+        self.new_case = None;
+        self.stl = None;
+        self.notice = None;
     }
 
     /// Opens Home's "New case" form on the sketch, for a screenshot of it.

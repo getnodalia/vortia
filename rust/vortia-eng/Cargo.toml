@@ -1,0 +1,9 @@
+[package]
+name = "vortia-eng"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vortia's engineering toolbox: atmosphere, gas dynamics, propulsion, wings, heat transfer, pipe flow and open channels, each checked against published tables"
+
+[dependencies]
+thiserror = "2"
