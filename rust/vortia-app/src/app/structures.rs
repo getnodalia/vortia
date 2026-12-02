@@ -6,25 +6,41 @@
 
 use crate::i18n::{tr, trf};
 use crate::structures::{
-    FileError, Glyph, Outcome, Pt, Structures, View, axes, diagram_points, glyph, mode_amplitude,
-    mode_curve, probe, scale,
+    FileError, Glyph, Outcome, Panel, Pt, Structures, View, axes, diagram_points, glyph,
+    mode_amplitude, mode_curve, probe, scale,
 };
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_struct::{LoadKind, Modal, Model, Solution, examples};
 
-/// The width of the text column.
-const EDITOR_WIDTH: f32 = 400.0;
-/// The height of the drawing.
-const CANVAS_HEIGHT: f32 = 420.0;
+/// The least height of the drawing, however short the window.
+const CANVAS_MIN: f32 = 420.0;
 /// Empty margin around the drawing, in points.
 const MARGIN: f32 = 56.0;
 
 /// Draws the page. Returns whether the person asked to leave it.
+///
+/// Home keeps its pages to a reading column; a drawing wants the whole window, so the page lays
+/// itself out in a child that reaches the right edge of what is visible.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
+    let from = ui.cursor().min;
+    let right = (ui.clip_rect().right() - 28.0).max(from.x + 640.0);
+    let wide = egui::Rect::from_min_max(from, Pos2::new(right, from.y + 100_000.0));
+    let mut inner = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(wide)
+            .layout(egui::Layout::top_down(Align::Min)),
+    );
+    let close = workspace(&mut inner, look, state);
+    ui.advance_cursor_after_rect(inner.min_rect());
+    close
+}
+
+fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     let p = &look.palette;
     let mut close = false;
+    let mut pick = None;
     ui.horizontal(|ui| {
         ui.label(
             RichText::new(tr("Structures"))
@@ -32,64 +48,120 @@ pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bo
                 .strong()
                 .color(for_egui::color(p.text_primary)),
         );
-        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-            if ui.button(tr("Close structures")).clicked() {
-                close = true;
-            }
-        });
-    });
-    ui.label(
-        RichText::new(tr(
-            "Beams, frames and trusses: reactions, axial, shear and bending-moment diagrams, deflections and stresses.",
-        ))
-        .color(for_egui::color(p.text_secondary)),
-    );
-    ui.add_space(space::LG);
-    let total = ui.available_width();
-    let editor_width = (total * 0.34).clamp(260.0, EDITOR_WIDTH);
-    let rest = (total - editor_width - space::LG).max(320.0);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(editor_width);
-            editor(ui, look, state, editor_width);
-        });
-        ui.add_space(space::LG);
-        ui.vertical(|ui| {
-            ui.set_width(rest);
-            results(ui, look, state);
-        });
-    });
-    ui.add_space(space::LG);
-    if state.view == View::Modes {
-        if let Some(Ok(modal)) = &state.modal {
-            mode_tables(ui, look, modal, state.mode);
-        }
-    } else if let Some((model, solution)) = state.solved() {
-        tables(ui, look, model, solution);
-    }
-    close
-}
-
-fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
-    let p = &look.palette;
-    let mut pick = None;
-    ui.horizontal(|ui| {
         egui::ComboBox::from_id_salt("vortia_structure_examples")
             .selected_text(tr("Examples"))
-            .width(width - 12.0)
+            .width(220.0)
             .show_ui(ui, |ui| {
                 for e in examples::ALL {
                     if ui.selectable_label(false, tr(e.title)).clicked() {
                         pick = Some(e.id);
                     }
                 }
+                ui.separator();
+                ui.label(
+                    RichText::new(tr("Space frames"))
+                        .size(font_size::SMALL)
+                        .color(for_egui::color(p.text_tertiary)),
+                );
+                for e in examples::SPACE {
+                    if ui.selectable_label(false, tr(e.title)).clicked() {
+                        pick = Some(e.id);
+                    }
+                }
             });
+        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+            if ui.button(tr("Close structures")).clicked() {
+                close = true;
+            }
+        });
     });
     if let Some(id) = pick {
         state.load_example(id);
     }
     ui.add_space(space::SM);
-    eng::panel_header(ui, look, tr("Model"), |_| {});
+    // The drawing takes the rest of the window: the page is a workspace, not a document.
+    let height = (ui.ctx().content_rect().height() - ui.cursor().top() - space::LG)
+        .clamp(CANVAS_MIN, 1400.0);
+    let total = ui.available_width();
+    let panel_width = (total * 0.32).clamp(300.0, 420.0);
+    let main_width = (total - panel_width - space::LG).max(360.0);
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            ui.set_width(main_width);
+            solve_prompt(ui, p, state);
+            results(ui, look, state, height);
+        });
+        ui.add_space(space::LG);
+        ui.vertical(|ui| {
+            ui.set_width(panel_width);
+            side_panel(ui, look, state, panel_width, height);
+        });
+    });
+    close
+}
+
+/// A model too big to solve on every keystroke says so beside the drawing, with the button.
+fn solve_prompt(ui: &mut egui::Ui, p: &Palette, state: &mut Structures) {
+    let nodes = match &state.outcome {
+        Outcome::Waiting(m) => m.nodes.len(),
+        Outcome::SpaceWaiting(m) => m.nodes.len(),
+        _ => return,
+    };
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(trf(
+                "This model has {} nodes: it is solved when you ask, not on every keystroke.",
+                &[&nodes],
+            ))
+            .color(for_egui::color(p.text_secondary)),
+        );
+        if super::accent_button(ui, p, tr("Solve")).clicked() {
+            state.solve_now();
+        }
+    });
+}
+
+/// The column beside the drawing: the model as text, or what came of solving it.
+fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32, height: f32) {
+    ui.horizontal(|ui| {
+        for panel in Panel::ALL {
+            if ui
+                .selectable_label(state.panel == panel, tr(panel.title()))
+                .clicked()
+            {
+                state.panel = panel;
+            }
+        }
+    });
+    ui.add_space(space::SM);
+    let body = (height - 40.0).max(240.0);
+    egui::ScrollArea::vertical()
+        .id_salt("vortia_structure_panel")
+        .max_height(body)
+        .auto_shrink([false, false])
+        .show(ui, |ui| match state.panel {
+            Panel::Model => editor(ui, look, state, width - 12.0),
+            Panel::Results => {
+                if let Some((model, solution)) = state.solved_space() {
+                    super::structures_3d::tables(ui, look, model, solution);
+                } else if state.view == View::Modes && !state.is_space() {
+                    if let Some(Ok(modal)) = &state.modal {
+                        mode_tables(ui, look, modal, state.mode);
+                    }
+                } else if let Some((model, solution)) = state.solved() {
+                    tables(ui, look, model, solution);
+                } else {
+                    ui.label(
+                        RichText::new(tr("Nothing to draw yet: the model is not a structure."))
+                            .color(for_egui::color(look.palette.text_secondary)),
+                    );
+                }
+            }
+        });
+}
+
+fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
+    let p = &look.palette;
     // The fields of NDL are pills; a block of text wants a gentler corner and some air.
     let edit = ui
         .scope(|ui| {
@@ -152,12 +224,17 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
                 .wrap(),
             );
         }
-        Outcome::Waiting(model) => {
+        Outcome::Waiting(_) | Outcome::SpaceWaiting(_) => {
+            let nodes = match &state.outcome {
+                Outcome::Waiting(m) => m.nodes.len(),
+                Outcome::SpaceWaiting(m) => m.nodes.len(),
+                _ => 0,
+            };
             ui.add(
                 egui::Label::new(
                     RichText::new(crate::i18n::trf(
                         "This model has {} nodes: it is solved when you ask, not on every keystroke.",
-                        &[&model.nodes.len()],
+                        &[&nodes],
                     ))
                     .color(for_egui::color(p.text_secondary)),
                 )
@@ -170,13 +247,20 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
         _ => {}
     }
     ui.add_space(space::SM);
+    let hint = if state.is_space() {
+        tr(
+            "A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.",
+        )
+    } else {
+        tr(
+            "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
+        )
+    };
     ui.add(
         egui::Label::new(
-            RichText::new(tr(
-                "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
-            ))
-            .size(font_size::SMALL)
-            .color(for_egui::color(p.text_tertiary)),
+            RichText::new(hint)
+                .size(font_size::SMALL)
+                .color(for_egui::color(p.text_tertiary)),
         )
         .wrap(),
     );
@@ -194,8 +278,13 @@ pub(crate) fn file_message(error: &FileError) -> String {
     }
 }
 
-fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
     let p = &look.palette;
+    let top = ui.cursor().top();
+    if state.is_space() {
+        super::structures_3d::results(ui, look, state, height);
+        return;
+    }
     ui.horizontal_wrapped(|ui| {
         for view in View::ALL {
             if ui
@@ -207,27 +296,32 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
         }
     });
     ui.add_space(space::SM);
+    let rest = (height - (ui.cursor().top() - top)).max(300.0);
     let view = state.view;
     if view == View::Modes {
         state.ensure_modes();
-        modes_view(ui, look, state);
+        modes_view(ui, look, state, rest);
         return;
     }
     let Some((model, solution)) = state.solved() else {
-        placeholder(
-            ui,
-            p,
-            tr("Nothing to draw yet: the model above is not a structure.").to_owned(),
-        );
+        placeholder(ui, p, nothing_to_draw(state), rest);
         return;
     };
-    canvas(ui, p, model, solution, view);
+    canvas(ui, p, model, solution, view, rest);
+}
+
+/// Why there is nothing to draw: what the engine said about the text, or that it is not one yet.
+pub(super) fn nothing_to_draw(state: &Structures) -> String {
+    match &state.outcome {
+        Outcome::Failed(why) if !why.is_empty() => crate::engine_es::message(why),
+        _ => tr("Nothing to draw yet: the model is not a structure.").to_owned(),
+    }
 }
 
 /// A sunken panel the size of the drawing with a sentence in it, for when there is nothing to draw.
-fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String) {
+pub(super) fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String, height: f32) {
     let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width().max(320.0), CANVAS_HEIGHT),
+        Vec2::new(ui.available_width().max(320.0), height),
         egui::Sense::hover(),
     );
     ui.painter()
@@ -247,7 +341,7 @@ fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String) {
 const MODE_SWING_HZ: f64 = 0.4;
 
 /// The modes view: which mode, and the structure swinging in it.
-fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
     let p = &look.palette;
     let (mut mode, mut animate) = (state.mode, state.animate);
     match (state.solved(), &state.modal) {
@@ -262,16 +356,12 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
                 ui.checkbox(&mut animate, tr("Animate"));
             });
             ui.add_space(space::SM);
-            canvas_mode(ui, p, model, modal, mode, animate);
+            canvas_mode(ui, p, model, modal, mode, animate, height - 36.0);
         }
         (Some(_), Some(Err(why))) => {
-            placeholder(ui, p, crate::engine_es::message(why));
+            placeholder(ui, p, crate::engine_es::message(why), height);
         }
-        _ => placeholder(
-            ui,
-            p,
-            tr("Nothing to draw yet: the model above is not a structure.").to_owned(),
-        ),
+        _ => placeholder(ui, p, nothing_to_draw(state), height),
     }
     state.mode = mode;
     state.animate = animate;
@@ -285,10 +375,10 @@ fn canvas_mode(
     modal: &Modal,
     index: usize,
     animate: bool,
+    height: f32,
 ) {
     let width = ui.available_width().max(320.0);
-    let (response, painter) =
-        ui.allocate_painter(Vec2::new(width, CANVAS_HEIGHT), egui::Sense::hover());
+    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
     painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
     let Some(mode) = modal.modes.get(index) else {
         return;
@@ -475,10 +565,16 @@ impl Fit {
     }
 }
 
-fn canvas(ui: &mut egui::Ui, p: &Palette, model: &Model, solution: &Solution, view: View) {
+fn canvas(
+    ui: &mut egui::Ui,
+    p: &Palette,
+    model: &Model,
+    solution: &Solution,
+    view: View,
+    height: f32,
+) {
     let width = ui.available_width().max(320.0);
-    let (response, painter) =
-        ui.allocate_painter(Vec2::new(width, CANVAS_HEIGHT), egui::Sense::hover());
+    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
     painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
 
     let k = scale(view, model, solution);
@@ -798,7 +894,7 @@ fn peak_label(
 }
 
 /// A value with the digits an engineer reads: three significant figures, no trailing zeros.
-fn short(v: f64) -> String {
+pub(super) fn short(v: f64) -> String {
     if v.abs() < 5e-4 {
         return "0".into();
     }
@@ -1274,7 +1370,7 @@ fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
     }
 }
 
-fn heading(ui: &mut egui::Ui, p: &Palette, text: &'static str) {
+pub(super) fn heading(ui: &mut egui::Ui, p: &Palette, text: &'static str) {
     ui.label(
         RichText::new(tr(text))
             .size(font_size::SMALL)
@@ -1283,6 +1379,6 @@ fn heading(ui: &mut egui::Ui, p: &Palette, text: &'static str) {
     );
 }
 
-fn number(ui: &mut egui::Ui, text: String) {
+pub(super) fn number(ui: &mut egui::Ui, text: String) {
     ui.label(RichText::new(text).font(eng::value_font()));
 }

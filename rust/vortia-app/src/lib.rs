@@ -38,6 +38,7 @@ pub mod residuals;
 pub mod section;
 pub mod session;
 pub mod sketch_editor;
+pub mod space3d;
 pub mod stlview;
 pub mod structures;
 pub mod structures_es;
