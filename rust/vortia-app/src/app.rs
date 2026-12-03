@@ -44,6 +44,7 @@ mod structures;
 mod structures_3d;
 mod structures_3d_edit;
 mod structures_cad;
+mod structures_response;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
@@ -636,6 +637,13 @@ impl VortiaApp {
             page.mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
             page.swing.rewind();
             page.swing.frame = crate::app::structures::SWING_PEAK;
+            return;
+        }
+        // `response` draws the motion in time, paused a little way in.
+        if view == "response" {
+            page.view = crate::structures::View::Response;
+            page.playback.playing = false;
+            page.playback.frame = 60;
             return;
         }
         // The space frame's own views and camera: `shearz`, `torque`, `momenty`, `front`, `top`...

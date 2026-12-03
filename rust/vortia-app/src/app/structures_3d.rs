@@ -25,15 +25,9 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
     let p = &look.palette;
     let top = ui.cursor().top();
     ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 2.0;
-        for view in SpaceView::ALL {
-            if ui
-                .selectable_label(state.space_view == view, tr(view.title()))
-                .clicked()
-            {
-                state.space_view = view;
-            }
-        }
+        let items: Vec<(SpaceView, &str)> =
+            SpaceView::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
+        super::module_bar::tabs(ui, look, &items, &mut state.space_view);
         if state.space_draft.is_some() {
             ui.separator();
             cad::edit_toggle(ui, state);

@@ -284,13 +284,12 @@ pub(super) fn inspector(ui: &mut egui::Ui, look: &Look, state: &mut Structures) 
         Selection::Member(i) => *i < model.members.len(),
     });
     let mut act: Option<(Act, bool)> = None;
-    eng::island(look).show(ui, |ui| {
-        let title = match state.editor.selection {
-            None => tr("Properties"),
-            Some(Selection::Node(_)) => tr("Node"),
-            Some(Selection::Member(_)) => tr("Member"),
-        };
-        eng::panel_header(ui, look, title, |_| {});
+    let title = match state.editor.selection {
+        None => tr("Properties"),
+        Some(Selection::Node(_)) => tr("Node"),
+        Some(Selection::Member(_)) => tr("Member"),
+    };
+    super::module_bar::section(ui, look, "st-inspector", title, |ui| {
         match state.editor.selection {
             None => {
                 ui.add(

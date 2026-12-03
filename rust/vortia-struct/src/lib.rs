@@ -30,6 +30,7 @@
 )]
 
 pub mod diagram;
+pub mod dynamic;
 pub mod edit;
 pub mod element;
 pub mod examples;
@@ -43,6 +44,7 @@ pub mod space_edit;
 pub mod space_text;
 pub mod text;
 
+pub use dynamic::{Dynamic, Excitation, Pulse, respond};
 pub use modal::{Modal, Mode, modal};
 pub use model::{
     Kind, LoadKind, Material, Member, MemberLoad, Model, Node, NodeLoad, NodeMass, Section, Support,

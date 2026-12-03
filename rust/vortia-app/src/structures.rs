@@ -30,17 +30,20 @@ pub enum View {
     Deflection,
     /// The natural modes: frequencies and shapes of free vibration.
     Modes,
+    /// The motion of the structure in time under a load that changes.
+    Response,
 }
 
 impl View {
     /// The views in the order of the tabs.
-    pub const ALL: [View; 6] = [
+    pub const ALL: [View; 7] = [
         View::Loads,
         View::Axial,
         View::Shear,
         View::Moment,
         View::Deflection,
         View::Modes,
+        View::Response,
     ];
 
     /// The tab's name.
@@ -52,13 +55,14 @@ impl View {
             View::Moment => "Bending moment",
             View::Deflection => "Deflection",
             View::Modes => "Modes",
+            View::Response => "Response",
         }
     }
 
     /// The unit the diagram is read in.
     pub fn unit(self) -> &'static str {
         match self {
-            View::Loads | View::Modes => "",
+            View::Loads | View::Modes | View::Response => "",
             View::Axial | View::Shear => "kN",
             View::Moment => "kN·m",
             View::Deflection => "mm",
@@ -80,29 +84,6 @@ pub enum Outcome {
     Failed(String),
 }
 
-/// What the column beside the drawing shows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Panel {
-    /// The model as text.
-    Model,
-    /// Reactions and member results.
-    #[default]
-    Results,
-}
-
-impl Panel {
-    /// The panels in the order of the tabs.
-    pub const ALL: [Panel; 2] = [Panel::Results, Panel::Model];
-
-    /// The tab's name.
-    pub fn title(self) -> &'static str {
-        match self {
-            Panel::Model => "Model",
-            Panel::Results => "Results",
-        }
-    }
-}
-
 /// The state of the Structures page.
 pub struct Structures {
     /// The model text being edited.
@@ -121,8 +102,14 @@ pub struct Structures {
     pub mode: usize,
     /// The playback of the mode's swing: one frame per step of its cycle.
     pub swing: crate::player::Player,
-    /// What the column beside the drawing shows.
-    pub panel: Panel,
+    /// What load acts in the Response view, chosen once the modes are known.
+    pub setup: Option<crate::response::Setup>,
+    /// What the structure does under it, found when the Response view first asks.
+    pub response: Option<Result<vortia_struct::Dynamic, String>>,
+    /// The node whose motion is plotted, from 0; the one that moves most when none was picked.
+    pub response_node: Option<usize>,
+    /// The playback of the response: one frame per time step.
+    pub playback: crate::player::Player,
     /// The diagram shown over a space frame.
     pub space_view: SpaceView,
     /// Where the 3D view looks from.
@@ -154,7 +141,14 @@ impl Structures {
             modal: None,
             mode: 0,
             swing: crate::player::Player::swinging(),
-            panel: Panel::default(),
+            setup: None,
+            response: None,
+            response_node: None,
+            playback: {
+                let mut run = crate::player::Player::cycling();
+                run.playing = true;
+                run
+            },
             space_view: SpaceView::default(),
             camera: Camera::iso(),
             draft: None,
@@ -179,6 +173,9 @@ impl Structures {
     /// The text changed: read it again, and solve it if it is small.
     pub fn edited(&mut self) {
         self.modal = None;
+        self.setup = None;
+        self.response = None;
+        self.response_node = None;
         if is_space(&self.text) {
             self.draft = None;
             match parse_space(&self.text) {
@@ -227,6 +224,8 @@ impl Structures {
     /// Solves a model that was waiting.
     pub fn solve_now(&mut self) {
         self.modal = None;
+        self.setup = None;
+        self.response = None;
         match &self.outcome {
             Outcome::Waiting(model) => {
                 self.outcome = match solve(model) {
@@ -256,6 +255,30 @@ impl Structures {
         if let Some(Ok(found)) = &self.modal {
             self.mode = self.mode.min(found.modes.len().saturating_sub(1));
         }
+    }
+
+    /// Finds the response in time once, and keeps it until the choices or the model change.
+    /// Taking the response out (`self.response = None`) asks for it again.
+    pub fn ensure_response(&mut self) {
+        self.ensure_modes();
+        let Some(Ok(found)) = &self.modal else {
+            return;
+        };
+        if self.setup.is_none() {
+            self.setup = Some(crate::response::Setup::seeded(found));
+        }
+        if self.response.is_some() {
+            return;
+        }
+        let (Outcome::Solved(both), Some(setup)) = (&self.outcome, &self.setup) else {
+            return;
+        };
+        let result = vortia_struct::respond(&both.0, &both.1, &setup.excitation());
+        if let Ok(d) = &result {
+            self.response_node.get_or_insert(d.peak.0);
+            self.playback.clamp(d.times.len());
+        }
+        self.response = Some(result.map_err(|e| e.to_string()));
     }
 
     /// The solved model and its solution.
@@ -400,7 +423,7 @@ fn value_at(view: View, result: &vortia_struct::MemberResult, i: usize) -> f64 {
         View::Shear => d.v.get(i).copied().unwrap_or(0.0),
         View::Moment => d.m.get(i).copied().unwrap_or(0.0),
         View::Deflection => d.defl.get(i).copied().unwrap_or(0.0),
-        View::Loads | View::Modes => 0.0,
+        View::Loads | View::Modes | View::Response => 0.0,
     }
 }
 

@@ -38,6 +38,7 @@ pub mod prefs;
 pub mod region_editor;
 pub mod report;
 pub mod residuals;
+pub mod response;
 pub mod section;
 pub mod session;
 pub mod sketch_editor;

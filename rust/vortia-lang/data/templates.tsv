@@ -260,3 +260,17 @@ The solution is not finite	La solución no es finita
 The solver stopped after {} iterations with a residual of {}	El resolvedor se detuvo tras {} iteraciones con un residuo de {}
 The solver did not start	El resolvedor no llegó a empezar
 The solver stopped unexpectedly	El resolvedor se detuvo de forma inesperada
+The time followed ({} s) is shorter than the longest period ({} s).	El tiempo seguido ({} s) es menor que el periodo más largo ({} s).
+The step ({} s) is long for how fast the load changes: it is followed coarsely.	El paso ({} s) es largo para lo rápido que cambia la carga: se sigue de forma tosca.
+The modes used carry less than 80 % of the mass: ask for more modes.	Los modos usados llevan menos del 80 % de la masa: pide más modos.
+Poisson's ratio is between -0.99 and {}, not {}	El coeficiente de Poisson está entre -0,99 y {}, no {}
+Nothing holds the body: give a boundary line a support	Nada sujeta el cuerpo: da un apoyo a una línea de contorno
+The solution does not belong to this model	La solución no pertenece a este modelo
+The model has no mode with mass	El modelo no tiene ningún modo con masa
+The damping ratio must be between 0 and {}	El amortiguamiento debe estar entre 0 y {}
+The time to follow must be a positive number of seconds	El tiempo a seguir debe ser un número positivo de segundos
+Use between 2 and {} time steps, got {}	Usa entre 2 y {} pasos de tiempo, hay {}
+{} steps of {} nodes are too many to keep: use fewer steps	{} pasos de {} nodos son demasiados para guardar: usa menos pasos
+The rise time of the load must be a positive number	El tiempo de subida de la carga debe ser un número positivo
+The frequency of the load must be a positive number	La frecuencia de la carga debe ser un número positivo
+The duration of the pulse must be a positive number	La duración del pulso debe ser un número positivo

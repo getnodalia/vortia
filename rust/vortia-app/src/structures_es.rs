@@ -4,6 +4,15 @@
 //! in `vortia_struct`.
 
 pub const ES_STRUCTURES: &[(&str, &str)] = &[
+    ("Sudden load", "Carga súbita"),
+    ("Ramp", "Rampa"),
+    ("Harmonic force", "Fuerza armónica"),
+    ("Half-sine pulse", "Pulso semisinusoidal"),
+    ("Rectangular pulse", "Pulso rectangular"),
+    (
+        "Release from the static shape",
+        "Soltar desde la forma estática",
+    ),
     ("Loads", "Cargas"),
     ("Axial force", "Axil"),
     ("Shear force", "Cortante"),

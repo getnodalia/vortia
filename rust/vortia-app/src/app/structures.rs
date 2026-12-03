@@ -7,8 +7,8 @@
 use super::structures_cad as cad;
 use crate::i18n::{tr, trf};
 use crate::structures::{
-    FileError, Glyph, Outcome, Panel, Pt, Structures, View, axes, diagram_points, glyph,
-    mode_amplitude, mode_curve, probe, scale,
+    FileError, Glyph, Outcome, Pt, Structures, View, axes, diagram_points, glyph, mode_amplitude,
+    mode_curve, probe, scale,
 };
 use crate::structures_edit::{Editor, Event, Selection, Tool, grid_step};
 use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
@@ -111,18 +111,7 @@ fn solve_prompt(ui: &mut egui::Ui, p: &Palette, state: &mut Structures) {
 
 /// The column beside the drawing: the model as text, or what came of solving it.
 fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32, height: f32) {
-    ui.horizontal(|ui| {
-        for panel in Panel::ALL {
-            if ui
-                .selectable_label(state.panel == panel, tr(panel.title()))
-                .clicked()
-            {
-                state.panel = panel;
-            }
-        }
-    });
-    ui.add_space(space::SM);
-    let body = (height - 40.0).max(240.0);
+    let body = (height - 8.0).max(240.0);
     egui::ScrollArea::vertical()
         .id_salt("vortia_structure_panel")
         .max_height(body)
@@ -132,25 +121,27 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32
                 cad::inspector(ui, look, state);
                 ui.add_space(space::SM);
             }
-            match state.panel {
-                Panel::Model => editor(ui, look, state, width - 12.0),
-                Panel::Results => {
-                    if let Some((model, solution)) = state.solved_space() {
-                        super::structures_3d::tables(ui, look, model, solution);
-                    } else if state.view == View::Modes && !state.is_space() {
-                        if let Some(Ok(modal)) = &state.modal {
-                            mode_tables(ui, look, modal, state.mode);
-                        }
-                    } else if let Some((model, solution)) = state.solved() {
-                        tables(ui, look, model, solution);
-                    } else {
-                        ui.label(
-                            RichText::new(tr("Nothing to draw yet: the model is not a structure."))
-                                .color(for_egui::color(look.palette.text_secondary)),
-                        );
-                    }
+            if let Some((model, solution)) = state.solved_space() {
+                super::structures_3d::tables(ui, look, model, solution);
+            } else if state.view == View::Modes && !state.is_space() {
+                if let Some(Ok(modal)) = &state.modal {
+                    mode_tables(ui, look, modal, state.mode);
                 }
+            } else if state.view == View::Response && !state.is_space() {
+                super::structures_response::panel(ui, look, state);
+            } else if let Some((model, solution)) = state.solved() {
+                tables(ui, look, model, solution);
+            } else {
+                ui.label(
+                    RichText::new(nothing_to_draw(state))
+                        .color(for_egui::color(look.palette.text_secondary)),
+                );
             }
+            ui.add_space(space::MD);
+            let broken = matches!(&state.outcome, Outcome::Failed(why) if !why.is_empty());
+            super::module_bar::section_with(ui, look, "st-model", tr("Model"), broken, |ui| {
+                editor(ui, look, state, width - 36.0)
+            });
         });
 }
 
@@ -283,20 +274,16 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         return;
     }
     ui.horizontal_wrapped(|ui| {
-        for view in View::ALL {
-            if ui
-                .selectable_label(state.view == view, tr(view.title()))
-                .clicked()
-            {
-                state.view = view;
-            }
-        }
+        let items: Vec<(View, &str)> = View::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
+        super::module_bar::tabs(ui, look, &items, &mut state.view);
         if state.draft.is_some() {
             ui.separator();
             cad::edit_toggle(ui, state);
         }
     });
-    let editing = state.editor.on && state.draft.is_some() && state.view != View::Modes;
+    let editing = state.editor.on
+        && state.draft.is_some()
+        && !matches!(state.view, View::Modes | View::Response);
     if editing {
         if cad::has_options(state.editor.tool, false) {
             cad::options(ui, look, state, false);
@@ -311,6 +298,10 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
     if view == View::Modes {
         state.ensure_modes();
         modes_view(ui, look, state, rest);
+        return;
+    }
+    if view == View::Response {
+        super::structures_response::show(ui, look, state, rest);
         return;
     }
     let drawing = if editing { rest - 36.0 } else { rest };
@@ -502,37 +493,40 @@ fn canvas_mode(
 /// The frequencies and the share of the mass each mode moves.
 fn mode_tables(ui: &mut egui::Ui, look: &Look, modal: &Modal, selected: usize) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Natural modes"), |_| {});
-    eng::island(look).show(ui, |ui| {
-        egui::Grid::new("vortia_structure_modes")
-            .num_columns(6)
-            .spacing([28.0, 2.0])
+    super::module_bar::section(ui, look, "st-modes", tr("Natural modes"), |ui| {
+        egui::ScrollArea::horizontal()
+            .id_salt("vortia_structure_modes_scroll")
             .show(ui, |ui| {
-                for head in [
-                    "Mode",
-                    "Frequency (Hz)",
-                    "Period (s)",
-                    "ω (rad/s)",
-                    "Mass x (%)",
-                    "Mass y (%)",
-                ] {
-                    heading(ui, p, head);
-                }
-                ui.end_row();
-                for (i, m) in modal.modes.iter().enumerate() {
-                    let name = RichText::new(m.number.to_string()).font(eng::value_font());
-                    ui.label(if i == selected {
-                        name.color(for_egui::color(p.accent_default)).strong()
-                    } else {
-                        name
+                egui::Grid::new("vortia_structure_modes")
+                    .num_columns(6)
+                    .spacing([28.0, 2.0])
+                    .show(ui, |ui| {
+                        for head in [
+                            "Mode",
+                            "Frequency (Hz)",
+                            "Period (s)",
+                            "ω (rad/s)",
+                            "Mass x (%)",
+                            "Mass y (%)",
+                        ] {
+                            heading(ui, p, head);
+                        }
+                        ui.end_row();
+                        for (i, m) in modal.modes.iter().enumerate() {
+                            let name = RichText::new(m.number.to_string()).font(eng::value_font());
+                            ui.label(if i == selected {
+                                name.color(for_egui::color(p.accent_default)).strong()
+                            } else {
+                                name
+                            });
+                            number(ui, format!("{:.3}", m.frequency));
+                            number(ui, format!("{:.4}", m.period));
+                            number(ui, format!("{:.2}", m.omega));
+                            number(ui, format!("{:.1}", m.mass_ratio[0] * 100.0));
+                            number(ui, format!("{:.1}", m.mass_ratio[1] * 100.0));
+                            ui.end_row();
+                        }
                     });
-                    number(ui, format!("{:.3}", m.frequency));
-                    number(ui, format!("{:.4}", m.period));
-                    number(ui, format!("{:.2}", m.omega));
-                    number(ui, format!("{:.1}", m.mass_ratio[0] * 100.0));
-                    number(ui, format!("{:.1}", m.mass_ratio[1] * 100.0));
-                    ui.end_row();
-                }
             });
     });
     ui.add_space(space::SM);
@@ -574,7 +568,7 @@ fn mode_tables(ui: &mut egui::Ui, look: &Look, modal: &Modal, selected: usize) {
 // --- the drawing -----------------------------------------------------------------------------
 
 /// World ↔ screen: the structure fitted to the drawing's rectangle, y up.
-struct Fit {
+pub(super) struct Fit {
     rect: egui::Rect,
     lo: Pt,
     scale: f64,
@@ -582,7 +576,7 @@ struct Fit {
 }
 
 impl Fit {
-    fn new(rect: egui::Rect, points: impl Iterator<Item = Pt>) -> Self {
+    pub(super) fn new(rect: egui::Rect, points: impl Iterator<Item = Pt>) -> Self {
         let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
         for q in points {
             lo = [lo[0].min(q[0]), lo[1].min(q[1])];
@@ -610,7 +604,7 @@ impl Fit {
         }
     }
 
-    fn to_screen(&self, q: Pt) -> Pos2 {
+    pub(super) fn to_screen(&self, q: Pt) -> Pos2 {
         let x = (q[0] - self.lo[0]) * self.scale;
         let y = (q[1] - self.lo[1]) * self.scale;
         let height = self.rect.height() - 2.0 * self.offset.y;
@@ -1154,7 +1148,7 @@ fn peak_label(
         View::Shear => &r.diagram.v,
         View::Moment => &r.diagram.m,
         View::Deflection => &r.diagram.defl,
-        View::Loads | View::Modes => return,
+        View::Loads | View::Modes | View::Response => return,
     };
     let Some((at, value)) = values
         .iter()
@@ -1366,7 +1360,7 @@ fn draw_loads(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
     }
 }
 
-fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
+pub(super) fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
     let stroke = Stroke::new(1.8, for_egui::color(p.text_primary));
     let ground = for_egui::color(p.text_secondary);
     for s in &model.supports {

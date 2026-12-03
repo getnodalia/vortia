@@ -81,9 +81,23 @@ pub(super) fn section(
     title: &str,
     body: impl FnOnce(&mut egui::Ui),
 ) {
+    section_with(ui, look, id, title, true, body);
+}
+
+/// A foldable panel that starts folded or open as `open_at_first` says, until the person decides.
+pub(super) fn section_with(
+    ui: &mut egui::Ui,
+    look: &Look,
+    id: &str,
+    title: &str,
+    open_at_first: bool,
+    body: impl FnOnce(&mut egui::Ui),
+) {
     let p = &look.palette;
     let key = ui.make_persistent_id(("vortia_section", id));
-    let open = ui.data(|d| d.get_temp::<bool>(key)).unwrap_or(true);
+    let open = ui
+        .data(|d| d.get_temp::<bool>(key))
+        .unwrap_or(open_at_first);
     let (rect, response) = ui.allocate_exact_size(
         vec2(
             ui.available_width(),
@@ -127,6 +141,27 @@ pub(super) fn section(
     if open {
         eng::island(look).show(ui, body);
     }
+}
+
+/// The tabs of a module page, in the ribbon's style: medium text, the accent's underline under
+/// the one chosen, no box. Returns true when the person chose another.
+pub(super) fn tabs<T: Copy + PartialEq>(
+    ui: &mut egui::Ui,
+    look: &Look,
+    items: &[(T, &str)],
+    current: &mut T,
+) -> bool {
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        for (value, name) in items {
+            if eng::ribbon_tab(ui, look, name, *current == *value).clicked() && *current != *value {
+                *current = *value;
+                changed = true;
+            }
+        }
+    });
+    changed
 }
 
 /// Lays a module page out over the whole window. Home keeps its pages to a reading column; a
