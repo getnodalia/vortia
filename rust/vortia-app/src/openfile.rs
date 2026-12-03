@@ -135,6 +135,18 @@ mod tests {
                 ".{ext} is claimed but the application would not open it"
             );
         }
+        // macOS: Info.plist.in names every extension Finder may offer the app for. `h5` stays
+        // out of it: on a Mac the extension alone is far too generic to claim.
+        let plist = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../packaging/macos/Info.plist.in"),
+        )
+        .unwrap();
+        for ext in GEOMETRY.iter().chain(STRUCTURE).filter(|e| **e != "h5") {
+            assert!(
+                plist.contains(&format!("<string>{ext}</string>")),
+                "Info.plist.in does not name .{ext}"
+            );
+        }
         assert!(
             desktop.contains("Exec=vortia-app %F"),
             "the desktop file passes the files it is given"
