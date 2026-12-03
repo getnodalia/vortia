@@ -131,6 +131,7 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
         ES.iter()
             .chain(crate::toolbox_es::ES_TOOLS.iter())
             .chain(crate::structures_es::ES_STRUCTURES.iter())
+            .chain(crate::heat_es::ES_HEAT.iter())
             .copied()
             .collect()
     })
@@ -138,6 +139,54 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
 
 /// English → Spanish. The wording follows the other Nodalia apps ("Caso", "Ejecutar").
 pub const ES: &[(&str, &str)] = &[
+    ("Width", "Ancho"),
+    ("Depth", "Canto"),
+    ("Temperature", "Temperatura"),
+    ("Heat", "Calor"),
+    ("Close heat", "Cerrar calor"),
+    ("Solving…", "Resolviendo…"),
+    (
+        "Drag the hole to move it. Pick a line to give it a condition.",
+        "Arrastra el agujero para moverlo. Elige una línea para darle una condición.",
+    ),
+    (
+        "Pick a line to give it a condition.",
+        "Elige una línea para darle una condición.",
+    ),
+    ("Play", "Reproducir"),
+    ("Plate", "Placa"),
+    ("Hole", "Agujero"),
+    ("Half side", "Medio lado"),
+    ("Specific heat", "Calor específico"),
+    ("Heat source", "Fuente de calor"),
+    ("Boundary lines", "Líneas de contorno"),
+    (
+        "Pick a line here or on the drawing to change its condition.",
+        "Elige una línea aquí o en el dibujo para cambiar su condición.",
+    ),
+    ("Condition", "Condición"),
+    ("Heat flux in", "Flujo de calor entrante"),
+    ("Coefficient h", "Coeficiente h"),
+    ("Ambient", "Ambiente"),
+    ("Analysis", "Análisis"),
+    ("Steady", "Estacionario"),
+    ("In time", "En el tiempo"),
+    ("Initial", "Inicial"),
+    ("Duration", "Duración"),
+    ("Steps", "Pasos"),
+    ("Show mesh", "Mostrar la malla"),
+    ("Show heat flow", "Mostrar el flujo de calor"),
+    ("Lowest", "Mínima"),
+    ("Highest", "Máxima"),
+    ("Triangles", "Triángulos"),
+    ("Iterations", "Iteraciones"),
+    ("Heat into the plate", "Calor que entra en la placa"),
+    ("Generated", "Generado"),
+    ("Imbalance", "Desequilibrio"),
+    (
+        "Conduction in a plate, steady or in time",
+        "Conducción en una placa, estacionaria o en el tiempo",
+    ),
     ("Duplicate case", "Duplicar caso"),
     (
         "'{}' is not a case: it has no system/controlDict.",

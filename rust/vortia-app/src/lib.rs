@@ -27,6 +27,8 @@ pub mod fieldview;
 pub mod flowlines;
 #[cfg(target_os = "linux")]
 pub mod globalmenu;
+pub mod heat;
+pub mod heat_es;
 pub mod i18n;
 pub mod numerics;
 pub mod openfile;

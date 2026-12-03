@@ -43,6 +43,7 @@ pub(super) enum Cmd {
     Show(Dialog),
     CheckUpdates,
     Structures,
+    Heat,
 }
 
 /// What the command search offers, in the order it lists them.
@@ -54,6 +55,7 @@ const COMMANDS: &[(&str, Cmd)] = &[
     ("Open a case", Cmd::Open),
     ("Engineering tools", Cmd::Tools),
     ("Structures", Cmd::Structures),
+    ("Heat", Cmd::Heat),
     ("Close the case", Cmd::CloseCase),
     ("Duplicate the case", Cmd::Duplicate),
     ("Go to the run", Cmd::Go(Tab::Run)),
@@ -188,10 +190,12 @@ impl VortiaApp {
                 self.new_case = None;
                 self.tools = None;
                 self.structures = None;
+                self.heat = None;
                 self.focus_open = true;
             }
             Cmd::Tools => self.show_tools(""),
             Cmd::Structures => self.show_structures(""),
+            Cmd::Heat => self.show_heat(""),
             Cmd::Run => {
                 self.start_run(ctx);
                 if let Screen::Case(case) = &mut self.screen {
@@ -549,6 +553,7 @@ impl VortiaApp {
                 Entry::item("open", tr("Open"), "folder"),
                 Entry::item("tools", tr("Tools"), "calculator"),
                 Entry::item("structures", tr("Structures"), "chart"),
+                Entry::item("heat", tr("Heat"), "temperature"),
             ],
             bottom: vec![Entry::item("preferences", tr("Preferences"), "settings")],
             selected: Some(if self.new_case.is_some() {
@@ -557,6 +562,8 @@ impl VortiaApp {
                 "tools"
             } else if self.structures.is_some() {
                 "structures"
+            } else if self.heat.is_some() {
+                "heat"
             } else {
                 "home"
             }),
@@ -587,10 +594,12 @@ impl VortiaApp {
         let mut close_stl = false;
         let mut close_tools = false;
         let mut close_structures = false;
+        let mut close_heat = false;
         let mut start = None;
         let new_case = &mut self.new_case;
         let tools = &mut self.tools;
         let structures = &mut self.structures;
+        let heat = &mut self.heat;
         let stl = &mut self.stl;
         let stl_input = &mut self.stl_input;
         // A drawn region or a modelled part takes the window as a studio: no navigation beside it.
@@ -603,7 +612,10 @@ impl VortiaApp {
             None
         } else {
             office::file_view(ui, &home, &nav, |ui| {
-                if structures.is_none() && new_case.as_ref().is_none_or(|form| form.in_gallery()) {
+                if structures.is_none()
+                    && heat.is_none()
+                    && new_case.as_ref().is_none_or(|form| form.in_gallery())
+                {
                     eng::home_header(ui, look, Some(icon), "Vortia", &version);
                 }
                 if let Some(form) = new_case {
@@ -626,6 +638,10 @@ impl VortiaApp {
                     close_structures = super::structures::page(ui, look, state);
                     return;
                 }
+                if let Some(state) = heat {
+                    close_heat = super::heat::page(ui, look, state);
+                    return;
+                }
                 office::section(ui, &home, tr("Start"), |ui| {
                     let new_name = tr("New case");
                     let new_detail = tr("Draw, mesh and solve");
@@ -633,6 +649,8 @@ impl VortiaApp {
                     let tools_detail = tr("Shocks, nozzles, wings, pipes");
                     let structures_name = tr("Structures");
                     let structures_detail = tr("Beams, frames, trusses and their diagrams");
+                    let heat_name = tr("Heat");
+                    let heat_detail = tr("Conduction in a plate, steady or in time");
                     let cards = [
                         eng::StartCard {
                             icon: "mesh",
@@ -648,6 +666,11 @@ impl VortiaApp {
                             icon: "chart",
                             name: structures_name,
                             detail: structures_detail,
+                        },
+                        eng::StartCard {
+                            icon: "temperature",
+                            name: heat_name,
+                            detail: heat_detail,
                         },
                     ];
                     start = eng::start_cards(ui, look, &cards);
@@ -719,10 +742,14 @@ impl VortiaApp {
         if close_structures {
             self.structures = None;
         }
+        if close_heat {
+            self.heat = None;
+        }
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("tools".to_owned()),
             Some(2) => Some("structures".to_owned()),
+            Some(3) => Some("heat".to_owned()),
             _ => None,
         });
         match nav_pick.as_deref() {
@@ -732,19 +759,23 @@ impl VortiaApp {
                 self.stl = None;
                 self.tools = None;
                 self.structures = None;
+                self.heat = None;
             }
             Some("tools") if self.tools.is_none() => self.show_tools(""),
             Some("structures") if self.structures.is_none() => self.show_structures(""),
+            Some("heat") if self.heat.is_none() => self.show_heat(""),
             Some("new") if self.new_case.is_none() => {
                 self.notice = None;
                 self.tools = None;
                 self.structures = None;
+                self.heat = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
             Some("open") => {
                 self.new_case = None;
                 self.tools = None;
                 self.structures = None;
+                self.heat = None;
                 self.focus_open = true;
             }
             Some("preferences") => self.dialog = Some(Dialog::Preferences),

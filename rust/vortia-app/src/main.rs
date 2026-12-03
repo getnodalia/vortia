@@ -58,6 +58,9 @@ fn main() -> eframe::Result {
                 {
                     app.show_structures_view(&view.to_string_lossy());
                 }
+            } else if let Some(at) = flags.iter().position(|a| a == "--heat") {
+                let id = flags.get(at + 1).map(|s| s.to_string_lossy().into_owned());
+                app.show_heat(id.as_deref().filter(|s| !s.starts_with("--")).unwrap_or(""));
             } else if has("--report") {
                 app.show_report();
             } else if let Some(at) = flags.iter().position(|a| a == "--new") {

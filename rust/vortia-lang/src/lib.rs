@@ -501,6 +501,9 @@ mod tests {
         "notes.push(",
         "Error::NoSolution {",
         "Error::Domain {",
+        "Error::Singular(",
+        "Error::NotConverged(",
+        "Error::Mesh(",
     ];
     const QUANTITY_HEADS: &[&str] = &[
         "positive(",
@@ -544,6 +547,8 @@ mod tests {
             "vortia-eng/src/propulsion.rs",
             "vortia-eng/src/solve.rs",
             "vortia-eng/src/thermal.rs",
+            "vortia-fem/src/heat.rs",
+            "vortia-fem/src/sparse.rs",
         ];
         let mut missing = Vec::new();
         let mut seen = 0;
@@ -581,6 +586,7 @@ mod tests {
             "vortia-eng/src/propulsion.rs",
             "vortia-eng/src/thermal.rs",
             "vortia-eng/src/fluids.rs",
+            "vortia-fem/src/heat.rs",
         ];
         let mut missing = Vec::new();
         let mut seen = 0;

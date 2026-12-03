@@ -29,6 +29,7 @@ use crate::summary::{self, Summary};
 use crate::surface;
 use crate::viewer::{Source, Viewer};
 
+mod heat;
 mod imported;
 mod modelled;
 mod newcase;
@@ -375,6 +376,8 @@ pub struct VortiaApp {
     tools: Option<crate::toolbox::Toolbox>,
     /// Home is showing the structures page.
     structures: Option<crate::structures::Structures>,
+    /// Home is showing the heat-conduction page.
+    heat: Option<crate::heat::Heat>,
     /// Home is showing the form that starts a case.
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
@@ -505,6 +508,7 @@ impl VortiaApp {
             focus_open: false,
             tools: None,
             structures: None,
+            heat: None,
             new_case: None,
             search: None,
             icon: None,
@@ -563,6 +567,7 @@ impl VortiaApp {
         tools.select(id);
         self.tools = Some(tools);
         self.structures = None;
+        self.heat = None;
         self.home = true;
         self.new_case = None;
         self.stl = None;
@@ -573,6 +578,19 @@ impl VortiaApp {
     /// not one).
     pub fn show_structures(&mut self, example: &str) {
         self.structures = Some(crate::structures::Structures::new(example));
+        self.heat = None;
+        self.tools = None;
+        self.new_case = None;
+        self.stl = None;
+        self.home = true;
+        self.notice = None;
+    }
+
+    /// Shows the heat-conduction page on Home, started from this example (the first when the id
+    /// is not one).
+    pub fn show_heat(&mut self, example: &str) {
+        self.heat = Some(crate::heat::Heat::new(example));
+        self.structures = None;
         self.tools = None;
         self.new_case = None;
         self.stl = None;
@@ -650,6 +668,7 @@ impl VortiaApp {
                 match page.open_file(path) {
                     Ok(()) => {
                         self.structures = Some(page);
+                        self.heat = None;
                         self.tools = None;
                         self.new_case = None;
                         self.stl = None;

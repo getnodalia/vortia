@@ -269,7 +269,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
     ("Surface T / T∞", "T en la superficie / T∞"),
     ("Surface p / p∞", "p en la superficie / p∞"),
     ("Surge pressure", "Sobrepresión"),
-    ("Temperature", "Temperatura"),
     (
         "Temperature offset from ISA",
         "Diferencia de temperatura respecto a la ISA",
@@ -390,7 +389,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
     ("Critical load", "Carga crítica"),
     ("Critical stress", "Tensión crítica"),
     ("Deflection at", "Flecha en"),
-    ("Depth", "Canto"),
     (
         "Distance to the bottom fibre",
         "Distancia a la fibra inferior",
@@ -540,7 +538,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
     ("Wahl factor", "Factor de Wahl"),
     ("Web shear area", "Área de cortante del alma"),
     ("Web thickness", "Espesor del alma"),
-    ("Width", "Ancho"),
     ("Wire diameter", "Diámetro del hilo"),
     ("Young's modulus", "Módulo de Young"),
 ];
