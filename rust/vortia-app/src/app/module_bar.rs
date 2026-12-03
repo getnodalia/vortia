@@ -180,3 +180,12 @@ pub(super) fn wide<R>(ui: &mut egui::Ui, page: impl FnOnce(&mut egui::Ui) -> R) 
     ui.advance_cursor_after_rect(inner.min_rect());
     result
 }
+
+/// The height a module's workspace may take so that the page it sits in, under the Home shell's
+/// own padding, ends exactly at the window and never scrolls on its own.
+pub fn fit_height(ui: &egui::Ui, min: f32, max: f32) -> f32 {
+    // The page's bottom margin (32) and the island's gap below it, plus the module's own breathing room.
+    const PAGE_BOTTOM: f32 = 32.0 + 8.0;
+    (ui.ctx().content_rect().height() - ui.cursor().top() - PAGE_BOTTOM - nodalia_theme::space::LG)
+        .clamp(min, max)
+}
