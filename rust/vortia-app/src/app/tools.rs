@@ -108,51 +108,53 @@ fn detail(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) {
             .wrap(),
     );
     ui.add_space(space::MD);
-    eng::panel_header(ui, look, tr("Inputs"), |ui| {
+    super::module_bar::section(ui, look, "tools-inputs", tr("Inputs"), |ui| {
+        let fields = tools.fields_mut();
+        eng::properties(ui, tool.id, |ui| {
+            for (input, text) in tool.inputs.iter().zip(fields.iter_mut()) {
+                eng::property(ui, look, tr(input.label), |ui| {
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(text)
+                                .font(eng::value_font())
+                                .align(egui::Align2::RIGHT_CENTER)
+                                .desired_width(FIELD_WIDTH),
+                        );
+                        if !input.unit.is_empty() {
+                            ui.label(
+                                RichText::new(tr(input.unit))
+                                    .color(for_egui::color(p.text_secondary)),
+                            );
+                        }
+                    });
+                });
+            }
+        });
+        ui.add_space(space::SM);
         if ui.small_button(tr("Reset values")).clicked() {
             tools.reset();
-        }
-    });
-    let fields = tools.fields_mut();
-    eng::properties(ui, tool.id, |ui| {
-        for (input, text) in tool.inputs.iter().zip(fields.iter_mut()) {
-            eng::property(ui, look, tr(input.label), |ui| {
-                ui.horizontal(|ui| {
-                    ui.add(
-                        egui::TextEdit::singleline(text)
-                            .font(eng::value_font())
-                            .align(egui::Align2::RIGHT_CENTER)
-                            .desired_width(FIELD_WIDTH),
-                    );
-                    if !input.unit.is_empty() {
-                        ui.label(
-                            RichText::new(tr(input.unit)).color(for_egui::color(p.text_secondary)),
-                        );
-                    }
-                });
-            });
         }
     });
     ui.add_space(space::MD);
     match tools.evaluate(|label| tr(label).to_owned()) {
         Ok(report) => results(ui, look, tool.id, &report),
         Err(message) => {
-            eng::panel_header(ui, look, tr("Results"), |_| {});
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(&message))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
+            super::module_bar::section(ui, look, "tools-results", tr("Results"), |ui| {
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(crate::engine_es::message(&message))
+                            .color(for_egui::color(p.status_danger_fg)),
+                    )
+                    .wrap(),
+                );
+            });
         }
     }
 }
 
 fn results(ui: &mut egui::Ui, look: &Look, id: &str, report: &Report) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Results"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "tools-results", tr("Results"), |ui| {
         eng::properties(ui, &format!("{id}-results"), |ui| {
             for row in &report.rows {
                 eng::property(ui, look, tr(row.label), |ui| {

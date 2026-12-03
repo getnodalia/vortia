@@ -39,8 +39,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
         state.load_example(id);
     }
     ui.add_space(space::SM);
-    let height = (ui.ctx().content_rect().height() - ui.cursor().top() - space::LG)
-        .clamp(CANVAS_MIN, 1400.0);
+    let height = super::module_bar::fit_height(ui, CANVAS_MIN, 1400.0);
     let total = ui.available_width();
     let panel_width = (total * 0.32).clamp(300.0, 400.0);
     let main_width = (total - panel_width - space::LG).max(360.0);
