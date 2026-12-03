@@ -390,6 +390,9 @@ pub struct VortiaApp {
     /// The menus in the shell's top bar, where there is one.
     #[cfg(target_os = "linux")]
     global_menu: Option<GlobalMenu>,
+    /// The files the file manager asked this running app to open since the last call (a
+    /// double-click in Finder or Files, Open With, a second launch that only named files).
+    incoming: Option<Box<dyn FnMut() -> Vec<PathBuf>>>,
 }
 
 /// What the updater needs to know about this app.
@@ -514,6 +517,7 @@ impl VortiaApp {
             report: (String::new(), String::new()),
             #[cfg(target_os = "linux")]
             global_menu: None,
+            incoming: None,
         }
     }
 
@@ -631,6 +635,29 @@ impl VortiaApp {
     /// Opens whatever `path` is: a case folder opens as a case, a geometry or mesh file shows on
     /// Home. Anything else says so instead of being ignored. Used by the window's drop target and
     /// by the command line, so both accept exactly what [`crate::openfile`] lists.
+    /// Where the files the file manager hands to the running app come from; see [`Self::open_incoming`].
+    pub fn set_incoming(&mut self, incoming: impl FnMut() -> Vec<PathBuf> + 'static) {
+        self.incoming = Some(Box::new(incoming));
+    }
+
+    /// Opens what the file manager sent since the last frame, as a drop onto the window does, and
+    /// brings the window forward.
+    fn open_incoming(&mut self, ctx: &Context) {
+        let files = match self.incoming.as_mut() {
+            Some(incoming) => incoming(),
+            None => return,
+        };
+        if files.is_empty() {
+            return;
+        }
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        // One window shows one thing: the last file named is the one left on screen.
+        for path in &files {
+            self.open_path(ctx, path);
+        }
+    }
+
     pub fn open_path(&mut self, ctx: &Context, path: &Path) {
         use crate::openfile::{Kind, classify};
         match classify(path) {
@@ -960,6 +987,7 @@ impl VortiaApp {
         let ctx = root.ctx().clone();
         let ctx = &ctx;
         self.apply_theme(ctx);
+        self.open_incoming(ctx);
         if let Screen::Case(case) = &mut self.screen {
             case.poll();
             case.ensure_summary(ctx);
