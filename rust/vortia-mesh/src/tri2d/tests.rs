@@ -276,3 +276,30 @@ fn a_long_thin_duct_is_meshed() {
     assert!(check(&m, &geo).is_ok());
     assert!(m.n_cells() < 5000, "{}", m.n_cells());
 }
+
+/// The flat triangulation fills the region exactly and names its boundary edges.
+#[test]
+fn triangulate_fills_the_region_and_names_its_edges() {
+    let t = triangulate(&rectangle(2.0, 1.0), &planar(0.25)).unwrap();
+    let area: f64 = t
+        .triangles
+        .iter()
+        .map(|tri| {
+            let p = |i: usize| t.points[tri[i]];
+            0.5 * ((p(1)[0] - p(0)[0]) * (p(2)[1] - p(0)[1])
+                - (p(2)[0] - p(0)[0]) * (p(1)[1] - p(0)[1]))
+        })
+        .sum();
+    assert!((area - 2.0).abs() < 1e-9, "area {area}");
+    assert!(t.triangles.len() > 20);
+    // Every edge named "bottom" lies on y = 0, and the four lines are all present.
+    for name in ["bottom", "outlet", "top", "inlet"] {
+        assert!(t.patches.iter().any(|p| p == name), "{name}");
+    }
+    let bottom = t.patches.iter().position(|p| p == "bottom").unwrap();
+    let on_bottom: Vec<_> = t.edges.iter().filter(|e| e.2 == bottom).collect();
+    assert!(!on_bottom.is_empty());
+    for e in on_bottom {
+        assert!(t.points[e.0][1].abs() < 1e-12 && t.points[e.1][1].abs() < 1e-12);
+    }
+}

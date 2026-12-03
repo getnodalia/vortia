@@ -4,10 +4,19 @@
 //! decision lives here, where it can be tested without one.
 
 use crate::structures::Structures;
-use vortia_struct::{Model, Result as StructResult, SpaceModel, space_to_text, text};
+use vortia_struct::edit::SupportKind;
+use vortia_struct::{
+    Kind, LoadKind, Model, Result as StructResult, SpaceModel, space_to_text, text,
+};
 
-/// A node load made by a click on a node (N, along y): 10 kN down.
-pub const CLICK_LOAD: f64 = -10_000.0;
+/// The load a click puts on (kN, or kN/m on a member), until the person types another.
+pub const DEFAULT_LOAD: f64 = 10.0;
+
+/// The stiffness a spring support starts with (kN/m, or kN·m/rad).
+pub const DEFAULT_SPRING: f64 = 10_000.0;
+
+/// The most a load typed into the tool may be (kN or kN/m), either way.
+pub const MAX_LOAD: f64 = 1.0e6;
 
 /// How many edits undo remembers.
 const HISTORY: usize = 100;
@@ -15,24 +24,39 @@ const HISTORY: usize = 100;
 /// What the pointer does on the drawing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Tool {
-    /// Drag a node to move it.
+    /// Drag a node to move it (in a space frame).
     #[default]
     Move,
+    /// Click a node or a member to select it; drag a node to move it.
+    Select,
     /// Click to put a node down.
     Node,
     /// Click a node, then the next one (or empty space for a new node) to draw members.
     Member,
-    /// Click a node to change its support: pin, roller, fixed, none.
+    /// Click a node to give it the support chosen in the options.
     Support,
-    /// Click a node for a 10 kN load, or a member for a 10 kN/m one.
+    /// Click near an end of a member to hinge it there, or to take the hinge off.
+    Hinge,
+    /// Click a node, or a member, to put the load typed in the options on it.
     Load,
     /// Click a node or a member to take it away.
     Erase,
 }
 
 impl Tool {
-    /// The tools in the order of the toolbar.
-    pub const ALL: [Tool; 6] = [
+    /// The tools of a plane drawing, in the order of the palette.
+    pub const PLANE: [Tool; 7] = [
+        Tool::Select,
+        Tool::Node,
+        Tool::Member,
+        Tool::Support,
+        Tool::Hinge,
+        Tool::Load,
+        Tool::Erase,
+    ];
+
+    /// The tools of a space frame (it has no hinges to draw yet).
+    pub const SPACE: [Tool; 6] = [
         Tool::Move,
         Tool::Node,
         Tool::Member,
@@ -45,11 +69,27 @@ impl Tool {
     pub fn title(self) -> &'static str {
         match self {
             Tool::Move => "Move",
+            Tool::Select => "Select",
             Tool::Node => "Node",
             Tool::Member => "Member",
             Tool::Support => "Support",
+            Tool::Hinge => "Hinge",
             Tool::Load => "Load",
             Tool::Erase => "Erase",
+        }
+    }
+
+    /// The name of its icon in the Nodalia set.
+    pub fn icon(self) -> &'static str {
+        match self {
+            Tool::Move => "move",
+            Tool::Select => "select",
+            Tool::Node => "point",
+            Tool::Member => "line",
+            Tool::Support => "triangle",
+            Tool::Hinge => "circle",
+            Tool::Load => "arrow-down",
+            Tool::Erase => "eraser",
         }
     }
 
@@ -57,12 +97,18 @@ impl Tool {
     pub fn hint(self) -> &'static str {
         match self {
             Tool::Move => "Drag a node to move it. Hold Shift to leave the grid.",
+            Tool::Select => {
+                "Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid."
+            }
             Tool::Node => "Click to put a node down.",
             Tool::Member => {
                 "Click a node, then another node or empty space to draw a member. Esc to stop."
             }
-            Tool::Support => "Click a node to change its support: pin, roller, fixed, none.",
-            Tool::Load => "Click a node for a 10 kN load, or a member for a 10 kN/m one.",
+            Tool::Support => {
+                "Choose a support above, then click a node. The same one again takes it off."
+            }
+            Tool::Hinge => "Click a member near the end where the hinge goes. Again takes it off.",
+            Tool::Load => "Click a node, or a member, to put the load above on it.",
             Tool::Erase => "Click a node or a member to remove it.",
         }
     }
@@ -74,9 +120,84 @@ impl Tool {
         match self {
             Tool::Move => "Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.",
             Tool::Support => "Click a node to change its support: pin, fixed, none.",
+            Tool::Load => "Click a node for a load in kN, or a member for one in kN/m.",
             other => other.hint(),
         }
     }
+}
+
+impl Tool {
+    /// The hint for a plane drawing or a space frame's.
+    pub fn hint_for(self, space: bool) -> &'static str {
+        if space {
+            self.space_hint()
+        } else {
+            self.hint()
+        }
+    }
+}
+
+/// What a click with the load tool puts on, and along which direction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LoadMode {
+    /// Downwards: a force on a node, or across a member.
+    #[default]
+    Vertical,
+    /// Along x on a node, or along a member.
+    Horizontal,
+    /// A moment, counter-clockwise when positive.
+    Moment,
+}
+
+impl LoadMode {
+    /// Every mode, in the order of the options.
+    pub const ALL: [LoadMode; 3] = [LoadMode::Vertical, LoadMode::Horizontal, LoadMode::Moment];
+
+    /// The English name for a button.
+    pub fn title(self) -> &'static str {
+        match self {
+            LoadMode::Vertical => "Vertical",
+            LoadMode::Horizontal => "Horizontal",
+            LoadMode::Moment => "Moment",
+        }
+    }
+
+    /// The unit of the value typed with it, on a node.
+    pub fn unit(self) -> &'static str {
+        match self {
+            LoadMode::Moment => " kN·m",
+            _ => " kN",
+        }
+    }
+}
+
+/// How a load goes on a member: over all of it, or at one point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Spread {
+    /// Per metre over the whole member.
+    #[default]
+    Uniform,
+    /// At the point that was clicked.
+    Point,
+}
+
+impl Spread {
+    /// The English name for a button.
+    pub fn title(self) -> &'static str {
+        match self {
+            Spread::Uniform => "Along the member",
+            Spread::Point => "At the click",
+        }
+    }
+}
+
+/// What is picked on a plane drawing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Selection {
+    /// A node, by index.
+    Node(usize),
+    /// A member, by index.
+    Member(usize),
 }
 
 /// What the pointer did, in the structure's own coordinates (m).
@@ -127,7 +248,7 @@ pub enum SpaceEvent {
 }
 
 /// The state of the editing tools.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct Editor {
     /// Whether the drawing edits at all (otherwise it only shows and probes).
     pub on: bool,
@@ -141,11 +262,80 @@ pub struct Editor {
     pub bounds: Option<[[f64; 2]; 2]>,
     /// The same for a 3D view: the middle and radius it was fitted to.
     pub frame: Option<([f64; 3], f64)>,
+    /// What the load tool puts on: kN (or kN·m) on a node, kN/m on a member; downwards, to the
+    /// right and counter-clockwise when positive.
+    pub load: f64,
+    /// Which way the load tool pushes.
+    pub load_mode: LoadMode,
+    /// Over all of a member, or at the click.
+    pub spread: Spread,
+    /// The support the support tool gives.
+    pub support: SupportKind,
+    /// Its springs, where it is a spring: kN/m, kN/m and kN·m/rad.
+    pub spring: [f64; 3],
+    /// What the member tool draws: a beam or a truss bar.
+    pub bar: Kind,
+    /// What is picked.
+    pub selection: Option<Selection>,
+    /// The pointer over the drawing, in the structure's coordinates (m).
+    pub cursor: Option<[f64; 2]>,
+    /// Whether nodes snap to the grid (Shift leaves it for as long as it is held).
+    pub snap: bool,
+    /// Whether the grid is drawn.
+    pub grid: bool,
     /// The texts before each edit, newest last.
     history: Vec<String>,
 }
 
+impl Default for Editor {
+    fn default() -> Self {
+        Self {
+            on: false,
+            tool: Tool::default(),
+            from: None,
+            dragging: None,
+            bounds: None,
+            frame: None,
+            load: DEFAULT_LOAD,
+            load_mode: LoadMode::default(),
+            spread: Spread::default(),
+            support: SupportKind::default(),
+            spring: [DEFAULT_SPRING; 3],
+            bar: Kind::Frame,
+            selection: None,
+            cursor: None,
+            snap: true,
+            grid: true,
+            history: Vec::new(),
+        }
+    }
+}
+
 impl Editor {
+    /// The load a click puts on, as a force along the vertical axis (N or N/m, down is negative).
+    /// None when the typed value is nothing, or not a number.
+    fn click_load(&self) -> Option<f64> {
+        self.typed().map(|v| -v)
+    }
+
+    /// What was typed for the load tool, in N (or N·m, or N/m), as typed: none when it is
+    /// nothing or not a number.
+    fn typed(&self) -> Option<f64> {
+        (self.load.is_finite() && self.load != 0.0)
+            .then(|| self.load.clamp(-MAX_LOAD, MAX_LOAD) * 1000.0)
+    }
+
+    /// The springs of a spring support in N/m, N/m and N·m/rad.
+    fn spring_si(&self) -> [f64; 3] {
+        self.spring.map(|k| {
+            if k.is_finite() {
+                k.max(0.0) * 1000.0
+            } else {
+                0.0
+            }
+        })
+    }
+
     /// Whether there is something to undo.
     pub fn can_undo(&self) -> bool {
         !self.history.is_empty()
@@ -207,11 +397,15 @@ impl Structures {
                 let at = (snap(x, step), snap(y, step));
                 let node = model.nearest_node(x, y, reach);
                 match self.editor.tool {
-                    Tool::Move => {
+                    Tool::Move | Tool::Select => {
                         self.editor.dragging = node;
                         if node.is_some() {
                             self.remember();
                         }
+                        self.editor.selection = match node {
+                            Some(n) => Some(Selection::Node(n)),
+                            None => model.nearest_member(x, y, reach).map(Selection::Member),
+                        };
                         false
                     }
                     Tool::Node => {
@@ -225,24 +419,24 @@ impl Structures {
                     Tool::Support => match node {
                         Some(n) => {
                             self.remember();
-                            self.mutate(model, |m| m.cycle_support(n).map(|_| ()))
+                            let (kind, spring) = (self.editor.support, self.editor.spring_si());
+                            self.editor.selection = Some(Selection::Node(n));
+                            self.mutate(model, |m| m.set_support(n, kind, spring).map(|_| ()))
                         }
                         None => false,
                     },
-                    Tool::Load => {
-                        if let Some(n) = node {
+                    Tool::Hinge => match model.nearest_member(x, y, reach) {
+                        Some(i) => {
+                            let at_start = model.along(i, x, y).is_some_and(|t| t < 0.5);
+                            self.editor.selection = Some(Selection::Member(i));
                             self.remember();
-                            self.mutate(model, |m| {
-                                m.add_node_load(n, [0.0, CLICK_LOAD, 0.0]).map(|_| ())
-                            })
-                        } else if let Some(i) = model.nearest_member(x, y, reach) {
-                            self.remember();
-                            self.mutate(model, |m| m.add_uniform_load(i, CLICK_LOAD))
-                        } else {
-                            false
+                            self.mutate(model, |m| m.toggle_hinge(i, at_start).map(|_| ()))
                         }
-                    }
+                        None => false,
+                    },
+                    Tool::Load => self.press_load(model, node, (x, y), reach, step),
                     Tool::Erase => {
+                        self.editor.selection = None;
                         if let Some(n) = node {
                             self.editor.from = None;
                             self.remember();
@@ -257,6 +451,55 @@ impl Structures {
                 }
             }
         }
+    }
+
+    /// A press with the load tool: what goes on depends on the direction and the spread chosen.
+    fn press_load(
+        &mut self,
+        model: Model,
+        node: Option<usize>,
+        (x, y): (f64, f64),
+        reach: f64,
+        step: f64,
+    ) -> bool {
+        let Some(value) = self.editor.typed() else {
+            return false;
+        };
+        let mode = self.editor.load_mode;
+        if let Some(n) = node {
+            // Down is negative, to the right and counter-clockwise are positive.
+            let f = match mode {
+                LoadMode::Vertical => [0.0, -value, 0.0],
+                LoadMode::Horizontal => [value, 0.0, 0.0],
+                LoadMode::Moment => [0.0, 0.0, value],
+            };
+            self.remember();
+            self.editor.selection = Some(Selection::Node(n));
+            return self.mutate(model, |m| m.add_node_load(n, f).map(|_| ()));
+        }
+        let Some(i) = model.nearest_member(x, y, reach) else {
+            return false;
+        };
+        // How far along the member the click was, on the grid when there is one.
+        let length = model.member_length(i).unwrap_or(0.0);
+        let a = model
+            .along(i, x, y)
+            .map_or(0.0, |t| snap(t * length, step).clamp(0.0, length));
+        let kind = match (mode, self.editor.spread) {
+            (LoadMode::Vertical, Spread::Uniform) => LoadKind::Distributed {
+                w1: -value,
+                w2: -value,
+                from: 0.0,
+                to: length,
+            },
+            (LoadMode::Vertical, Spread::Point) => LoadKind::Point { p: -value, a },
+            (LoadMode::Horizontal, Spread::Uniform) => LoadKind::AxialUniform { q: value },
+            (LoadMode::Horizontal, Spread::Point) => LoadKind::AxialPoint { p: value, a },
+            (LoadMode::Moment, _) => LoadKind::Moment { m: value, a },
+        };
+        self.remember();
+        self.editor.selection = Some(Selection::Member(i));
+        self.mutate(model, |m| m.add_member_load(i, kind))
     }
 
     /// A press with the member tool: pick the start, or finish a member and carry on from its end.
@@ -286,7 +529,12 @@ impl Structures {
             Some(n) => Ok(n),
             None => m.add_node(at.0, at.1),
         };
-        let done = end.and_then(|end| m.add_member(from, end).map(|_| end));
+        let bar = self.editor.bar;
+        let done = end.and_then(|end| {
+            let i = m.add_member(from, end)?;
+            m.set_member_kind(i, bar)?;
+            Ok(end)
+        });
         match done {
             Ok(end) => {
                 self.editor.from = Some(end);
@@ -322,7 +570,7 @@ impl Structures {
                 None => false,
             },
             SpaceEvent::Press { at, node, member } => match self.editor.tool {
-                Tool::Move => {
+                Tool::Move | Tool::Select => {
                     self.editor.dragging = node;
                     if node.is_some() {
                         self.remember();
@@ -345,19 +593,23 @@ impl Structures {
                     None => false,
                 },
                 Tool::Load => {
+                    let Some(load) = self.editor.click_load() else {
+                        return false;
+                    };
                     if let Some(n) = node {
                         self.remember();
                         self.mutate_space(model, |m| {
-                            m.add_node_load(n, [0.0, CLICK_LOAD, 0.0, 0.0, 0.0, 0.0])
+                            m.add_node_load(n, [0.0, load, 0.0, 0.0, 0.0, 0.0])
                                 .map(|_| ())
                         })
                     } else if let Some(i) = member {
                         self.remember();
-                        self.mutate_space(model, |m| m.add_uniform_load(i, CLICK_LOAD))
+                        self.mutate_space(model, |m| m.add_uniform_load(i, load))
                     } else {
                         false
                     }
                 }
+                Tool::Hinge => false,
                 Tool::Erase => {
                     if let Some(n) = node {
                         self.editor.from = None;
@@ -482,6 +734,31 @@ impl Structures {
         self.settle(model);
     }
 
+    /// Runs an edit the properties panel asks for on the plane model. `fresh` starts a new undo
+    /// step; a drag across a field passes false after the first change so that it is one step.
+    pub fn edit_draft(
+        &mut self,
+        fresh: bool,
+        edit: impl FnOnce(&mut Model) -> StructResult<()>,
+    ) -> bool {
+        let Some(model) = self.draft.clone() else {
+            return false;
+        };
+        if fresh {
+            self.remember();
+        }
+        let done = self.mutate(model, edit);
+        if !done {
+            self.forget();
+        }
+        done
+    }
+
+    /// Starts an undo step for the field about to be changed.
+    pub fn begin_edit(&mut self) {
+        self.remember();
+    }
+
     /// Keeps the text as it is now, for undo.
     fn remember(&mut self) {
         if self.editor.history.last() != Some(&self.text) {
@@ -514,6 +791,7 @@ impl Structures {
 mod tests {
     use super::*;
     use crate::structures::Outcome;
+    use vortia_struct::{LoadKind, edit::SupportKind};
 
     fn page(id: &str) -> Structures {
         let mut s = Structures::new(id);
@@ -634,8 +912,9 @@ mod tests {
         assert!(matches!(s.outcome, Outcome::Failed(_)), "no supports yet");
         // Pin the left end, roll the right one, load the middle.
         s.editor.tool = Tool::Support;
+        s.editor.support = SupportKind::Pin;
         press(&mut s, 0.0, 0.0);
-        press(&mut s, 8.0, 0.0);
+        s.editor.support = SupportKind::RollerH;
         press(&mut s, 8.0, 0.0);
         s.editor.tool = Tool::Load;
         press(&mut s, 4.0, 0.0);
@@ -798,5 +1077,204 @@ mod tests {
         let m = s.space_draft.as_ref().unwrap();
         assert_eq!(m.member_loads.len(), loads + 1);
         assert!(matches!(s.outcome, Outcome::Space(_)), "{:?}", s.notice);
+    }
+
+    #[test]
+    fn the_load_tool_puts_on_what_was_typed_and_nothing_for_nothing() {
+        let mut s = page("simple");
+        s.editor.tool = Tool::Load;
+        let node = s.draft.as_ref().unwrap().nodes[0].clone();
+        let carried = |s: &Structures| {
+            s.draft
+                .as_ref()
+                .unwrap()
+                .node_loads
+                .iter()
+                .find(|l| l.node == 0)
+                .map_or(0.0, |l| l.f[1])
+        };
+        let before = carried(&s);
+        s.editor.load = 25.0;
+        assert!(press(&mut s, node.x, node.y));
+        assert_eq!(carried(&s), before - 25_000.0);
+        // Zero and junk change nothing.
+        let text = s.text.clone();
+        for bad in [0.0, f64::NAN, f64::INFINITY] {
+            s.editor.load = bad;
+            assert!(!press(&mut s, node.x, node.y));
+            assert_eq!(s.text, text);
+        }
+        // An absurd value is held to the limit rather than overflowing the model.
+        s.editor.load = 1.0e300;
+        assert!(press(&mut s, node.x, node.y));
+        assert!(carried(&s).is_finite());
+    }
+
+    /// A page with a straight beam of two 4 m members, a pin at each end, and the editor on.
+    fn beam_page() -> Structures {
+        let mut s = page("simple");
+        s.editor.tool = Tool::Erase;
+        while let Some(m) = s.draft.as_ref().filter(|m| !m.nodes.is_empty()) {
+            let (x, y) = (m.nodes[0].x, m.nodes[0].y);
+            press(&mut s, x, y);
+        }
+        s.editor.tool = Tool::Member;
+        for x in [0.0, 4.0, 8.0] {
+            press(&mut s, x, 0.0);
+        }
+        s.edit_event(Event::Cancel, 0.3, 0.0);
+        s
+    }
+
+    #[test]
+    fn the_support_tool_gives_the_chosen_support_and_the_same_again_takes_it_off() {
+        let mut s = beam_page();
+        s.editor.tool = Tool::Support;
+        for kind in SupportKind::ALL {
+            s.editor.support = kind;
+            assert!(press(&mut s, 0.0, 0.0));
+            let held = s.draft.as_ref().unwrap().supports[0].fixed;
+            assert_eq!(held, kind.held(), "{kind:?}");
+            assert!(press(&mut s, 0.0, 0.0), "{kind:?} off again");
+            assert!(s.draft.as_ref().unwrap().supports.is_empty());
+        }
+        // A spring takes the stiffnesses typed in the options, in kN/m.
+        s.editor.support = SupportKind::Spring;
+        s.editor.spring = [0.0, 250.0, 0.0];
+        assert!(press(&mut s, 8.0, 0.0));
+        let support = s.draft.as_ref().unwrap().supports[0].clone();
+        assert_eq!(support.spring, [0.0, 250_000.0, 0.0]);
+        // Nothing typed is no spring and says so; the node is left as it was.
+        s.editor.spring = [0.0; 3];
+        assert!(!press(&mut s, 4.0, 0.0));
+        assert!(s.notice.is_some());
+        assert_eq!(s.draft.as_ref().unwrap().supports.len(), 1);
+        // Undo takes the last support off again.
+        s.editor.spring = [1.0; 3];
+        press(&mut s, 0.0, 0.0);
+        s.undo();
+        assert_eq!(s.draft.as_ref().unwrap().supports.len(), 1);
+    }
+
+    #[test]
+    fn the_hinge_tool_hinges_the_end_of_the_member_that_was_clicked_near() {
+        let mut s = beam_page();
+        s.editor.tool = Tool::Hinge;
+        // Near the joint the first member ends at.
+        assert!(press(&mut s, 3.5, 0.1));
+        let m = &s.draft.as_ref().unwrap().members;
+        assert!(m[0].release_end && !m[0].release_start && !m[1].release_start);
+        // And near the start of the second one (the same joint, the other side).
+        assert!(press(&mut s, 4.5, 0.1));
+        let m = &s.draft.as_ref().unwrap().members;
+        assert!(m[1].release_start);
+        // Again takes it off; undo puts it back.
+        assert!(press(&mut s, 3.5, 0.1));
+        assert!(!s.draft.as_ref().unwrap().members[0].release_end);
+        s.undo();
+        assert!(s.draft.as_ref().unwrap().members[0].release_end);
+        // A click on nothing changes nothing.
+        assert!(!press(&mut s, 50.0, 50.0));
+        // A truss bar is hinged already and says so.
+        assert!(s.edit_draft(true, |m| m.set_member_kind(1, vortia_struct::Kind::Truss)));
+        assert!(!press(&mut s, 5.0, 0.1));
+        assert!(s.notice.is_some());
+        assert!(!s.draft.as_ref().unwrap().members[1].release_start);
+    }
+
+    #[test]
+    fn the_select_tool_picks_what_is_under_the_click_and_a_click_on_nothing_lets_go() {
+        let mut s = beam_page();
+        s.editor.tool = Tool::Select;
+        press(&mut s, 4.0, 0.0);
+        assert_eq!(s.editor.selection, Some(Selection::Node(1)));
+        press(&mut s, 2.0, 0.1);
+        assert_eq!(s.editor.selection, Some(Selection::Member(0)));
+        assert_eq!(s.editor.dragging, None, "a member is not dragged");
+        press(&mut s, 50.0, 50.0);
+        assert_eq!(s.editor.selection, None);
+        // Taking away what is picked leaves nothing picked.
+        press(&mut s, 4.0, 0.0);
+        s.editor.tool = Tool::Erase;
+        press(&mut s, 4.0, 0.0);
+        assert_eq!(s.editor.selection, None);
+    }
+
+    #[test]
+    fn the_load_tool_follows_the_direction_and_the_spread_chosen() {
+        let mut s = beam_page();
+        s.editor.tool = Tool::Load;
+        s.editor.load = 6.0;
+        // Vertical on a node: down.
+        s.editor.load_mode = LoadMode::Vertical;
+        press(&mut s, 4.0, 0.0);
+        assert_eq!(s.draft.as_ref().unwrap().node_loads[0].f, [0.0, -6e3, 0.0]);
+        // Horizontal to the right, and a moment counter-clockwise, add to the same node.
+        s.editor.load_mode = LoadMode::Horizontal;
+        press(&mut s, 4.0, 0.0);
+        s.editor.load_mode = LoadMode::Moment;
+        press(&mut s, 4.0, 0.0);
+        assert_eq!(s.draft.as_ref().unwrap().node_loads[0].f, [6e3, -6e3, 6e3]);
+        // On a member: uniform, then at the click (the step snaps it to the grid), then axial.
+        s.editor.load_mode = LoadMode::Vertical;
+        s.editor.spread = Spread::Uniform;
+        press(&mut s, 1.0, 0.1);
+        s.editor.spread = Spread::Point;
+        s.edit_event(Event::Press { x: 1.2, y: 0.1 }, 0.3, 0.5);
+        s.editor.load_mode = LoadMode::Horizontal;
+        s.editor.spread = Spread::Uniform;
+        press(&mut s, 1.0, 0.1);
+        s.editor.load_mode = LoadMode::Moment;
+        s.edit_event(Event::Press { x: 3.1, y: 0.1 }, 0.3, 0.5);
+        let loads = &s.draft.as_ref().unwrap().member_loads;
+        assert!(matches!(
+            loads[0].kind,
+            LoadKind::Distributed { w1, w2, from, to } if w1 == -6e3 && w2 == -6e3 && from == 0.0 && to == 4.0
+        ));
+        assert!(matches!(loads[1].kind, LoadKind::Point { p, a } if p == -6e3 && a == 1.0));
+        assert!(matches!(loads[2].kind, LoadKind::AxialUniform { q } if q == 6e3));
+        assert!(matches!(loads[3].kind, LoadKind::Moment { m, a } if m == 6e3 && a == 3.0));
+        assert!(
+            !s.text.is_empty() && text::parse(&s.text).is_ok(),
+            "reads back"
+        );
+    }
+
+    #[test]
+    fn the_member_tool_draws_truss_bars_when_asked_and_a_truss_bar_takes_no_span_load() {
+        let mut s = page("simple");
+        s.editor.tool = Tool::Member;
+        s.editor.bar = vortia_struct::Kind::Truss;
+        let before = s.draft.as_ref().unwrap().members.len();
+        press(&mut s, 30.0, 30.0);
+        press(&mut s, 34.0, 30.0);
+        let m = s.draft.as_ref().unwrap();
+        assert_eq!(m.members.len(), before + 1);
+        assert_eq!(m.members.last().unwrap().kind, vortia_struct::Kind::Truss);
+        // A load along a truss bar is across it: refused with a reason, nothing changes.
+        s.editor.tool = Tool::Load;
+        s.editor.spread = Spread::Uniform;
+        let loads = s.draft.as_ref().unwrap().member_loads.len();
+        assert!(!press(&mut s, 32.0, 30.0));
+        assert!(s.notice.is_some());
+        assert_eq!(s.draft.as_ref().unwrap().member_loads.len(), loads);
+    }
+
+    #[test]
+    fn a_field_in_the_properties_panel_is_one_undo_step_however_far_it_is_dragged() {
+        let mut s = beam_page();
+        let start = s.text.clone();
+        s.begin_edit();
+        for x in [4.5, 5.0, 5.5] {
+            assert!(s.edit_draft(false, |m| m.move_node(1, x, 0.0)));
+        }
+        assert_eq!(s.draft.as_ref().unwrap().nodes[1].x, 5.5);
+        s.undo();
+        assert_eq!(s.text, start);
+        // A refused value leaves the model and the undo history as they were.
+        let steps = s.editor.can_undo();
+        assert!(!s.edit_draft(true, |m| m.move_node(1, f64::NAN, 0.0)));
+        assert_eq!(s.editor.can_undo(), steps);
+        assert_eq!(s.text, start);
     }
 }

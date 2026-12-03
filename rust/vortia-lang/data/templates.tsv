@@ -239,3 +239,38 @@ A node must be a finite distance from the origin	Un nudo debe estar a una distan
 A space frame has at most {} nodes	Un pórtico espacial tiene como máximo {} nudos
 A space frame has at most {} members	Un pórtico espacial tiene como máximo {} barras
 Those two nodes are at the same place	Esos dos nudos están en el mismo sitio
+A spring needs a stiffness above zero	Un muelle necesita una rigidez mayor que cero
+A settlement must be a finite number	Un asiento debe ser un número finito
+Only a supported node can settle	Solo un nudo con apoyo puede asentarse
+A node can only settle along a direction its support holds	Un nudo solo se asienta en una dirección que su apoyo sujeta
+A truss bar is already hinged at both ends	Una barra de cercha ya está articulada en los dos extremos
+Take the loads between the ends off the member before making it a truss bar	Quita las cargas entre los extremos de la barra antes de hacerla de cercha
+The model has no such material or section	El modelo no tiene ese material o esa sección
+A truss bar cannot take a load between its ends	Una barra de cercha no admite una carga entre sus extremos
+There is no load {}	No existe la carga {}
+The number of steps is between 1 and {}, not {}	El número de pasos está entre 1 y {}, no {}
+The time weight is between 0.5 and 1, not {}	El peso temporal está entre 0,5 y 1, no {}
+The mesh would have {} triangles, more than the {} allowed: make the size larger	La malla tendría {} triángulos, más de los {} permitidos: aumenta el tamaño
+There is no boundary line called '{}'	No hay ninguna línea de contorno llamada '{}'
+Nothing holds the temperature: give a boundary line a temperature or convection	Nada fija la temperatura: da a una línea de contorno una temperatura o una convección
+The mesher made a triangle with no area	El mallador ha hecho un triángulo sin área
+The system is not positive definite: some part of the body is not held by any condition, or a number is not finite	El sistema no es definido positivo: alguna parte del cuerpo no está sujeta por ninguna condición, o un número no es finito
+The system is not positive definite	El sistema no es definido positivo
+The solution is not finite	La solución no es finita
+The solver stopped after {} iterations with a residual of {}	El resolvedor se detuvo tras {} iteraciones con un residuo de {}
+The solver did not start	El resolvedor no llegó a empezar
+The solver stopped unexpectedly	El resolvedor se detuvo de forma inesperada
+The time followed ({} s) is shorter than the longest period ({} s).	El tiempo seguido ({} s) es menor que el periodo más largo ({} s).
+The step ({} s) is long for how fast the load changes: it is followed coarsely.	El paso ({} s) es largo para lo rápido que cambia la carga: se sigue de forma tosca.
+The modes used carry less than 80 % of the mass: ask for more modes.	Los modos usados llevan menos del 80 % de la masa: pide más modos.
+Poisson's ratio is between -0.99 and {}, not {}	El coeficiente de Poisson está entre -0,99 y {}, no {}
+Nothing holds the body: give a boundary line a support	Nada sujeta el cuerpo: da un apoyo a una línea de contorno
+The solution does not belong to this model	La solución no pertenece a este modelo
+The model has no mode with mass	El modelo no tiene ningún modo con masa
+The damping ratio must be between 0 and {}	El amortiguamiento debe estar entre 0 y {}
+The time to follow must be a positive number of seconds	El tiempo a seguir debe ser un número positivo de segundos
+Use between 2 and {} time steps, got {}	Usa entre 2 y {} pasos de tiempo, hay {}
+{} steps of {} nodes are too many to keep: use fewer steps	{} pasos de {} nodos son demasiados para guardar: usa menos pasos
+The rise time of the load must be a positive number	El tiempo de subida de la carga debe ser un número positivo
+The frequency of the load must be a positive number	La frecuencia de la carga debe ser un número positivo
+The duration of the pulse must be a positive number	La duración del pulso debe ser un número positivo

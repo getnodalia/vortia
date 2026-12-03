@@ -2955,6 +2955,7 @@ dependencies = [
  "vortia-cases",
  "vortia-core",
  "vortia-eng",
+ "vortia-fem",
  "vortia-fields",
  "vortia-foamfile",
  "vortia-fv",
@@ -3029,6 +3030,14 @@ name = "vortia-eng"
 version = "0.20.1"
 dependencies = [
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "vortia-fem"
+version = "0.20.1"
+dependencies = [
+ "thiserror 2.0.21",
+ "vortia-mesh",
 ]
 
 [[package]]

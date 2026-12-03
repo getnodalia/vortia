@@ -4,13 +4,14 @@
 //! diagram laid over it, and the reactions and member extremes beneath. Everything is solved
 //! again after every keystroke.
 
+use super::structures_cad as cad;
 use crate::i18n::{tr, trf};
 use crate::structures::{
-    FileError, Glyph, Outcome, Panel, Pt, Structures, View, axes, diagram_points, glyph,
-    mode_amplitude, mode_curve, probe, scale,
+    FileError, Glyph, Outcome, Pt, Structures, View, axes, diagram_points, glyph, mode_amplitude,
+    mode_curve, probe, scale,
 };
-use crate::structures_edit::{Editor, Event, Tool, grid_step};
-use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
+use crate::structures_edit::{Editor, Event, Selection, Tool, grid_step};
+use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_struct::{LoadKind, Modal, Model, Solution, examples};
@@ -25,57 +26,43 @@ const MARGIN: f32 = 56.0;
 /// Home keeps its pages to a reading column; a drawing wants the whole window, so the page lays
 /// itself out in a child that reaches the right edge of what is visible.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
-    let from = ui.cursor().min;
-    let right = (ui.clip_rect().right() - 28.0).max(from.x + 640.0);
-    let wide = egui::Rect::from_min_max(from, Pos2::new(right, from.y + 100_000.0));
-    let mut inner = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(wide)
-            .layout(egui::Layout::top_down(Align::Min)),
-    );
-    let close = workspace(&mut inner, look, state);
-    ui.advance_cursor_after_rect(inner.min_rect());
-    close
+    super::module_bar::wide(ui, |ui| workspace(ui, look, state))
 }
 
 fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     let p = &look.palette;
     let mut close = false;
     let mut pick = None;
-    ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(tr("Structures"))
-                .size(font_size::HEADLINE)
-                .strong()
-                .color(for_egui::color(p.text_primary)),
-        );
-        egui::ComboBox::from_id_salt("vortia_structure_examples")
-            .selected_text(tr("Examples"))
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                for e in examples::ALL {
-                    if ui.selectable_label(false, tr(e.title)).clicked() {
-                        pick = Some(e.id);
+    close |= super::module_bar::header(
+        ui,
+        look,
+        "chart",
+        tr("Structures"),
+        tr("Beams, frames, trusses and their diagrams"),
+        |ui| {
+            egui::ComboBox::from_id_salt("vortia_structure_examples")
+                .selected_text(tr("Examples"))
+                .width(220.0)
+                .show_ui(ui, |ui| {
+                    for e in examples::ALL {
+                        if ui.selectable_label(false, tr(e.title)).clicked() {
+                            pick = Some(e.id);
+                        }
                     }
-                }
-                ui.separator();
-                ui.label(
-                    RichText::new(tr("Space frames"))
-                        .size(font_size::SMALL)
-                        .color(for_egui::color(p.text_tertiary)),
-                );
-                for e in examples::SPACE {
-                    if ui.selectable_label(false, tr(e.title)).clicked() {
-                        pick = Some(e.id);
+                    ui.separator();
+                    ui.label(
+                        RichText::new(tr("Space frames"))
+                            .size(font_size::SMALL)
+                            .color(for_egui::color(p.text_tertiary)),
+                    );
+                    for e in examples::SPACE {
+                        if ui.selectable_label(false, tr(e.title)).clicked() {
+                            pick = Some(e.id);
+                        }
                     }
-                }
-            });
-        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-            if ui.button(tr("Close structures")).clicked() {
-                close = true;
-            }
-        });
-    });
+                });
+        },
+    );
     if let Some(id) = pick {
         state.load_example(id);
     }
@@ -124,40 +111,37 @@ fn solve_prompt(ui: &mut egui::Ui, p: &Palette, state: &mut Structures) {
 
 /// The column beside the drawing: the model as text, or what came of solving it.
 fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32, height: f32) {
-    ui.horizontal(|ui| {
-        for panel in Panel::ALL {
-            if ui
-                .selectable_label(state.panel == panel, tr(panel.title()))
-                .clicked()
-            {
-                state.panel = panel;
-            }
-        }
-    });
-    ui.add_space(space::SM);
-    let body = (height - 40.0).max(240.0);
+    let body = (height - 8.0).max(240.0);
     egui::ScrollArea::vertical()
         .id_salt("vortia_structure_panel")
         .max_height(body)
         .auto_shrink([false, false])
-        .show(ui, |ui| match state.panel {
-            Panel::Model => editor(ui, look, state, width - 12.0),
-            Panel::Results => {
-                if let Some((model, solution)) = state.solved_space() {
-                    super::structures_3d::tables(ui, look, model, solution);
-                } else if state.view == View::Modes && !state.is_space() {
-                    if let Some(Ok(modal)) = &state.modal {
-                        mode_tables(ui, look, modal, state.mode);
-                    }
-                } else if let Some((model, solution)) = state.solved() {
-                    tables(ui, look, model, solution);
-                } else {
-                    ui.label(
-                        RichText::new(tr("Nothing to draw yet: the model is not a structure."))
-                            .color(for_egui::color(look.palette.text_secondary)),
-                    );
-                }
+        .show(ui, |ui| {
+            if state.editor.on && !state.is_space() && state.draft.is_some() {
+                cad::inspector(ui, look, state);
+                ui.add_space(space::SM);
             }
+            if let Some((model, solution)) = state.solved_space() {
+                super::structures_3d::tables(ui, look, model, solution);
+            } else if state.view == View::Modes && !state.is_space() {
+                if let Some(Ok(modal)) = &state.modal {
+                    mode_tables(ui, look, modal, state.mode);
+                }
+            } else if state.view == View::Response && !state.is_space() {
+                super::structures_response::panel(ui, look, state);
+            } else if let Some((model, solution)) = state.solved() {
+                tables(ui, look, model, solution);
+            } else {
+                ui.label(
+                    RichText::new(nothing_to_draw(state))
+                        .color(for_egui::color(look.palette.text_secondary)),
+                );
+            }
+            ui.add_space(space::MD);
+            let broken = matches!(&state.outcome, Outcome::Failed(why) if !why.is_empty());
+            super::module_bar::section_with(ui, look, "st-model", tr("Model"), broken, |ui| {
+                editor(ui, look, state, width - 36.0)
+            });
         });
 }
 
@@ -290,17 +274,23 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         return;
     }
     ui.horizontal_wrapped(|ui| {
-        for view in View::ALL {
-            if ui
-                .selectable_label(state.view == view, tr(view.title()))
-                .clicked()
-            {
-                state.view = view;
-            }
+        let items: Vec<(View, &str)> = View::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
+        super::module_bar::tabs(ui, look, &items, &mut state.view);
+        if state.draft.is_some() {
+            ui.separator();
+            cad::edit_toggle(ui, state);
         }
     });
-    if state.draft.is_some() {
-        edit_bar(ui, state);
+    let editing = state.editor.on
+        && state.draft.is_some()
+        && !matches!(state.view, View::Modes | View::Response);
+    if editing {
+        if cad::has_options(state.editor.tool, false) {
+            cad::options(ui, look, state, false);
+        } else {
+            // The strip keeps its height so the drawing does not jump between tools.
+            ui.allocate_space(egui::vec2(0.0, cad::OPTIONS_HEIGHT));
+        }
     }
     ui.add_space(space::SM);
     let rest = (height - (ui.cursor().top() - top)).max(300.0);
@@ -310,33 +300,56 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         modes_view(ui, look, state, rest);
         return;
     }
-    let out = {
-        let note = match (&state.outcome, &state.notice) {
-            (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
-            (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
-            _ => None,
-        };
-        match (state.solved(), &state.draft) {
-            (Some((model, solution)), _) => Some(canvas(
-                ui,
-                p,
-                model,
-                Some(solution),
-                view,
-                rest,
-                &state.editor,
-                note.filter(|_| state.editor.on),
-            )),
-            (None, Some(model)) => {
-                Some(canvas(ui, p, model, None, view, rest, &state.editor, note))
+    if view == View::Response {
+        super::structures_response::show(ui, look, state, rest);
+        return;
+    }
+    let drawing = if editing { rest - 36.0 } else { rest };
+    let out = ui
+        .horizontal_top(|ui| {
+            if editing {
+                cad::palette(ui, look, state, false, drawing);
             }
-            (None, None) => None,
-        }
-    };
+            let note = match (&state.outcome, &state.notice) {
+                (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
+                (Outcome::Failed(why), _) if !why.is_empty() => {
+                    Some(crate::engine_es::message(why))
+                }
+                _ => None,
+            };
+            match (state.solved(), &state.draft) {
+                (Some((model, solution)), _) => Some(canvas(
+                    ui,
+                    p,
+                    model,
+                    Some(solution),
+                    view,
+                    drawing,
+                    &state.editor,
+                    note.filter(|_| state.editor.on),
+                )),
+                (None, Some(model)) => Some(canvas(
+                    ui,
+                    p,
+                    model,
+                    None,
+                    view,
+                    drawing,
+                    &state.editor,
+                    note,
+                )),
+                (None, None) => None,
+            }
+        })
+        .inner;
+    if editing {
+        cad::status(ui, look, state, false);
+    }
     let Some(out) = out else {
         placeholder(ui, p, nothing_to_draw(state), rest);
         return;
     };
+    state.editor.cursor = out.cursor;
     for event in out.events {
         state.edit_event(event, out.reach, out.step);
         match event {
@@ -348,38 +361,6 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
             _ => {}
         }
     }
-}
-
-/// The editing tools and undo, in a row above the drawing.
-pub(super) fn edit_bar(ui: &mut egui::Ui, state: &mut Structures) {
-    ui.horizontal_wrapped(|ui| {
-        let on = state.editor.on;
-        if ui.selectable_label(on, tr("Edit")).clicked() {
-            state.editor.on = !on;
-            state.editor.from = None;
-            state.editor.dragging = None;
-        }
-        if !state.editor.on {
-            return;
-        }
-        ui.separator();
-        for tool in Tool::ALL {
-            if ui
-                .selectable_label(state.editor.tool == tool, tr(tool.title()))
-                .clicked()
-            {
-                state.editor.tool = tool;
-                state.editor.from = None;
-            }
-        }
-        ui.separator();
-        if ui
-            .add_enabled(state.editor.can_undo(), egui::Button::new(tr("Undo")))
-            .clicked()
-        {
-            state.undo();
-        }
-    });
 }
 
 /// Why there is nothing to draw: what the engine said about the text, or that it is not one yet.
@@ -409,13 +390,16 @@ pub(super) fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String, height: 
 
 // --- the modes -------------------------------------------------------------------------------
 
-/// How fast a mode swings on the screen (times a second): a picture of the motion, not its pace.
-const MODE_SWING_HZ: f64 = 0.4;
+/// The frames in one swing of a mode: a picture of the motion, not its pace.
+const SWING_FRAMES: usize = 60;
+/// The frame where the shape is at its largest.
+pub(crate) const SWING_PEAK: usize = SWING_FRAMES / 4;
 
 /// The modes view: which mode, and the structure swinging in it.
 fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
     let p = &look.palette;
-    let (mut mode, mut animate) = (state.mode, state.animate);
+    let mut mode = state.mode;
+    let mut swing = state.swing.clone();
     match (state.solved(), &state.modal) {
         (Some((model, _)), Some(Ok(modal))) => {
             ui.horizontal_wrapped(|ui| {
@@ -425,10 +409,15 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f3
                         mode = i;
                     }
                 }
-                ui.checkbox(&mut animate, tr("Animate"));
             });
             ui.add_space(space::SM);
-            canvas_mode(ui, p, model, modal, mode, animate, height - 36.0);
+            let dt = ui.input(|i| i.stable_dt);
+            swing.tick(dt, SWING_FRAMES);
+            let phase = (swing.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU;
+            canvas_mode(ui, p, model, modal, mode, phase.sin(), height - 112.0);
+            ui.add_space(space::SM);
+            let degrees = format!("{}°", swing.frame * 360 / SWING_FRAMES);
+            crate::player::bar(ui, p, &mut swing, SWING_FRAMES, &degrees);
         }
         (Some(_), Some(Err(why))) => {
             placeholder(ui, p, crate::engine_es::message(why), height);
@@ -436,7 +425,7 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f3
         _ => placeholder(ui, p, nothing_to_draw(state), height),
     }
     state.mode = mode;
-    state.animate = animate;
+    state.swing = swing;
 }
 
 /// The structure in one natural mode: the undeformed line faint, the shape swinging over it.
@@ -446,7 +435,7 @@ fn canvas_mode(
     model: &Model,
     modal: &Modal,
     index: usize,
-    animate: bool,
+    swing: f64,
     height: f32,
 ) {
     let width = ui.available_width().max(320.0);
@@ -456,12 +445,6 @@ fn canvas_mode(
         return;
     };
     let amplitude = mode_amplitude(model);
-    let swing = if animate {
-        ui.ctx().request_repaint();
-        (ui.input(|i| i.time) * std::f64::consts::TAU * MODE_SWING_HZ).sin()
-    } else {
-        1.0
-    };
     // The box leaves room for the shape at both ends of its swing.
     let mut cloud: Vec<Pt> = model.nodes.iter().map(|n| [n.x, n.y]).collect();
     for i in 0..model.members.len() {
@@ -510,37 +493,40 @@ fn canvas_mode(
 /// The frequencies and the share of the mass each mode moves.
 fn mode_tables(ui: &mut egui::Ui, look: &Look, modal: &Modal, selected: usize) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Natural modes"), |_| {});
-    eng::island(look).show(ui, |ui| {
-        egui::Grid::new("vortia_structure_modes")
-            .num_columns(6)
-            .spacing([28.0, 2.0])
+    super::module_bar::section(ui, look, "st-modes", tr("Natural modes"), |ui| {
+        egui::ScrollArea::horizontal()
+            .id_salt("vortia_structure_modes_scroll")
             .show(ui, |ui| {
-                for head in [
-                    "Mode",
-                    "Frequency (Hz)",
-                    "Period (s)",
-                    "ω (rad/s)",
-                    "Mass x (%)",
-                    "Mass y (%)",
-                ] {
-                    heading(ui, p, head);
-                }
-                ui.end_row();
-                for (i, m) in modal.modes.iter().enumerate() {
-                    let name = RichText::new(m.number.to_string()).font(eng::value_font());
-                    ui.label(if i == selected {
-                        name.color(for_egui::color(p.accent_default)).strong()
-                    } else {
-                        name
+                egui::Grid::new("vortia_structure_modes")
+                    .num_columns(6)
+                    .spacing([28.0, 2.0])
+                    .show(ui, |ui| {
+                        for head in [
+                            "Mode",
+                            "Frequency (Hz)",
+                            "Period (s)",
+                            "ω (rad/s)",
+                            "Mass x (%)",
+                            "Mass y (%)",
+                        ] {
+                            heading(ui, p, head);
+                        }
+                        ui.end_row();
+                        for (i, m) in modal.modes.iter().enumerate() {
+                            let name = RichText::new(m.number.to_string()).font(eng::value_font());
+                            ui.label(if i == selected {
+                                name.color(for_egui::color(p.accent_default)).strong()
+                            } else {
+                                name
+                            });
+                            number(ui, format!("{:.3}", m.frequency));
+                            number(ui, format!("{:.4}", m.period));
+                            number(ui, format!("{:.2}", m.omega));
+                            number(ui, format!("{:.1}", m.mass_ratio[0] * 100.0));
+                            number(ui, format!("{:.1}", m.mass_ratio[1] * 100.0));
+                            ui.end_row();
+                        }
                     });
-                    number(ui, format!("{:.3}", m.frequency));
-                    number(ui, format!("{:.4}", m.period));
-                    number(ui, format!("{:.2}", m.omega));
-                    number(ui, format!("{:.1}", m.mass_ratio[0] * 100.0));
-                    number(ui, format!("{:.1}", m.mass_ratio[1] * 100.0));
-                    ui.end_row();
-                }
             });
     });
     ui.add_space(space::SM);
@@ -582,7 +568,7 @@ fn mode_tables(ui: &mut egui::Ui, look: &Look, modal: &Modal, selected: usize) {
 // --- the drawing -----------------------------------------------------------------------------
 
 /// World ↔ screen: the structure fitted to the drawing's rectangle, y up.
-struct Fit {
+pub(super) struct Fit {
     rect: egui::Rect,
     lo: Pt,
     scale: f64,
@@ -590,7 +576,7 @@ struct Fit {
 }
 
 impl Fit {
-    fn new(rect: egui::Rect, points: impl Iterator<Item = Pt>) -> Self {
+    pub(super) fn new(rect: egui::Rect, points: impl Iterator<Item = Pt>) -> Self {
         let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
         for q in points {
             lo = [lo[0].min(q[0]), lo[1].min(q[1])];
@@ -618,7 +604,7 @@ impl Fit {
         }
     }
 
-    fn to_screen(&self, q: Pt) -> Pos2 {
+    pub(super) fn to_screen(&self, q: Pt) -> Pos2 {
         let x = (q[0] - self.lo[0]) * self.scale;
         let y = (q[1] - self.lo[1]) * self.scale;
         let height = self.rect.height() - 2.0 * self.offset.y;
@@ -646,6 +632,8 @@ struct CanvasOut {
     step: f64,
     /// The box the drawing was fitted to this frame.
     bounds: [Pt; 2],
+    /// The pointer over the drawing, snapped, in the structure's coordinates (m).
+    cursor: Option<Pt>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -703,7 +691,7 @@ fn canvas(
     let fit = Fit::new(response.rect, cloud.into_iter());
     let step = grid_step(crate::structures::extent(model));
 
-    if editor.on {
+    if editor.on && editor.grid {
         draw_grid(&painter, p, &fit, step);
     }
     draw_members(&painter, p, model, &fit);
@@ -744,8 +732,9 @@ fn canvas(
     let mut out = CanvasOut {
         events: Vec::new(),
         reach: 14.0 / fit.scale,
-        step,
+        step: if editor.snap { step } else { 0.0 },
         bounds,
+        cursor: None,
     };
     match (editor.on, solution) {
         (true, _) => {
@@ -836,13 +825,26 @@ fn edit_overlay(
     if let Some(n) = editor.from.and_then(|i| model.nodes.get(i)) {
         painter.circle_stroke(fit.to_screen([n.x, n.y]), 9.0, Stroke::new(2.0, accent));
     }
-    painter.text(
-        response.rect.left_bottom() + Vec2::new(14.0, -12.0),
-        egui::Align2::LEFT_BOTTOM,
-        tr(editor.tool.hint()),
-        egui::FontId::proportional(font_size::SMALL),
-        for_egui::color(p.text_secondary),
-    );
+    match editor.selection {
+        Some(Selection::Node(i)) => {
+            if let Some(n) = model.nodes.get(i) {
+                painter.circle_stroke(fit.to_screen([n.x, n.y]), 10.0, Stroke::new(2.5, accent));
+            }
+        }
+        Some(Selection::Member(i)) => {
+            if let Some((a, b)) = model
+                .members
+                .get(i)
+                .and_then(|m| Some((model.nodes.get(m.start)?, model.nodes.get(m.end)?)))
+            {
+                painter.line_segment(
+                    [fit.to_screen([a.x, a.y]), fit.to_screen([b.x, b.y])],
+                    Stroke::new(7.0, accent.gamma_multiply(0.35)),
+                );
+            }
+        }
+        None => {}
+    }
     let Some(pointer) = response.hover_pos().or(response.interact_pointer_pos()) else {
         return;
     };
@@ -851,14 +853,18 @@ fn edit_overlay(
         crate::structures_edit::snap(world[0], out.step),
         crate::structures_edit::snap(world[1], out.step),
     ];
+    out.cursor = Some(at);
     let node = model.nodes.get(
         model
             .nearest_node(world[0], world[1], out.reach)
             .unwrap_or(usize::MAX),
     );
     let member = model.nearest_member(world[0], world[1], out.reach);
-    let wants_member = matches!(editor.tool, Tool::Load | Tool::Erase);
-    let grabs_node = !matches!(editor.tool, Tool::Node);
+    let wants_member = matches!(
+        editor.tool,
+        Tool::Load | Tool::Erase | Tool::Hinge | Tool::Select
+    );
+    let grabs_node = !matches!(editor.tool, Tool::Node | Tool::Hinge);
     let ring = |n: &vortia_struct::Node, colour: Color32| {
         painter.circle_stroke(fit.to_screen([n.x, n.y]), 9.0, Stroke::new(2.0, colour));
     };
@@ -897,8 +903,8 @@ fn edit_overlay(
     }
     if response.hovered() {
         ui.ctx().set_cursor_icon(match editor.tool {
-            Tool::Move if node.is_some() => egui::CursorIcon::Grab,
-            Tool::Move => egui::CursorIcon::Default,
+            Tool::Move | Tool::Select if node.is_some() => egui::CursorIcon::Grab,
+            Tool::Move | Tool::Select => egui::CursorIcon::Default,
             Tool::Erase => egui::CursorIcon::NotAllowed,
             _ => egui::CursorIcon::Crosshair,
         });
@@ -1142,7 +1148,7 @@ fn peak_label(
         View::Shear => &r.diagram.v,
         View::Moment => &r.diagram.m,
         View::Deflection => &r.diagram.defl,
-        View::Loads | View::Modes => return,
+        View::Loads | View::Modes | View::Response => return,
     };
     let Some((at, value)) = values
         .iter()
@@ -1354,7 +1360,7 @@ fn draw_loads(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
     }
 }
 
-fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
+pub(super) fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
     let stroke = Stroke::new(1.8, for_egui::color(p.text_primary));
     let ground = for_egui::color(p.text_secondary);
     for s in &model.supports {
@@ -1383,10 +1389,21 @@ fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit)
             Vec2::new(0.0, 1.0)
         };
         let kind = glyph(s);
+        // A spring that only pushes sideways lies sideways.
+        let sideways_spring = kind == Glyph::Spring && s.spring[0] > 0.0 && s.spring[1] == 0.0;
         // Pins and rollers sit below the beam unless the members meet from below.
         let down = match kind {
-            Glyph::Pin | Glyph::RollerY | Glyph::Spring if away.y >= -0.2 => Vec2::new(0.0, 1.0),
-            Glyph::RollerX => {
+            Glyph::Spring if sideways_spring => {
+                if away.x >= 0.0 {
+                    Vec2::new(1.0, 0.0)
+                } else {
+                    Vec2::new(-1.0, 0.0)
+                }
+            }
+            Glyph::Pin | Glyph::RollerY | Glyph::Spring | Glyph::SlideH if away.y >= -0.2 => {
+                Vec2::new(0.0, 1.0)
+            }
+            Glyph::RollerX | Glyph::SlideV => {
                 if away.x >= 0.0 {
                     Vec2::new(1.0, 0.0)
                 } else {
@@ -1449,6 +1466,24 @@ fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit)
                     stroke,
                 );
                 hatch(tip + down * 21.0, 14.0);
+            }
+            Glyph::SlideH | Glyph::SlideV => {
+                // A clamp on rollers: the plate that holds the turn, the rollers that let it
+                // slide, and the ground.
+                let plate = at + down * 3.0;
+                painter.line_segment(
+                    [plate - side * 14.0, plate + side * 14.0],
+                    Stroke::new(3.4, stroke.color),
+                );
+                for k in [-1.0_f32, 1.0] {
+                    painter.circle(
+                        plate + down * 8.0 + side * (5.0 * k),
+                        3.2,
+                        for_egui::color(p.surface_panel),
+                        stroke,
+                    );
+                }
+                hatch(plate + down * 14.0, 14.0);
             }
             Glyph::Guide => {
                 painter.rect_stroke(
@@ -1527,8 +1562,7 @@ fn hover(
 
 fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Reactions"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "st-reactions", tr("Reactions"), |ui| {
         egui::Grid::new("vortia_structure_reactions")
             .num_columns(4)
             .spacing([28.0, 2.0])
@@ -1552,8 +1586,7 @@ fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
             });
     });
     ui.add_space(space::MD);
-    eng::panel_header(ui, look, tr("Members"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "st-members", tr("Members"), |ui| {
         egui::ScrollArea::horizontal()
             .id_salt("vortia_structure_members")
             .show(ui, |ui| {

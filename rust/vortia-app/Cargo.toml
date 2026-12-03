@@ -17,6 +17,7 @@ path = "src/main.rs"
 vortia-cases = { path = "../vortia-cases" }
 vortia-core = { path = "../vortia-core" }
 vortia-eng = { path = "../vortia-eng" }
+vortia-fem = { path = "../vortia-fem" }
 vortia-lang = { path = "../vortia-lang" }
 vortia-struct = { path = "../vortia-struct" }
 vortia-fields = { path = "../vortia-fields" }

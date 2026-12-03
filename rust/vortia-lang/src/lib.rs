@@ -501,6 +501,9 @@ mod tests {
         "notes.push(",
         "Error::NoSolution {",
         "Error::Domain {",
+        "Error::Singular(",
+        "Error::NotConverged(",
+        "Error::Mesh(",
     ];
     const QUANTITY_HEADS: &[&str] = &[
         "positive(",
@@ -523,6 +526,7 @@ mod tests {
     #[test]
     fn every_message_the_engines_say_is_translated() {
         let sources = engine_sources![
+            "vortia-struct/src/dynamic.rs",
             "vortia-struct/src/edit.rs",
             "vortia-struct/src/element.rs",
             "vortia-struct/src/modal.rs",
@@ -544,6 +548,9 @@ mod tests {
             "vortia-eng/src/propulsion.rs",
             "vortia-eng/src/solve.rs",
             "vortia-eng/src/thermal.rs",
+            "vortia-fem/src/elasticity.rs",
+            "vortia-fem/src/heat.rs",
+            "vortia-fem/src/sparse.rs",
         ];
         let mut missing = Vec::new();
         let mut seen = 0;
@@ -581,6 +588,7 @@ mod tests {
             "vortia-eng/src/propulsion.rs",
             "vortia-eng/src/thermal.rs",
             "vortia-eng/src/fluids.rs",
+            "vortia-fem/src/heat.rs",
         ];
         let mut missing = Vec::new();
         let mut seen = 0;

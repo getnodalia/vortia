@@ -10,6 +10,7 @@ a prescribed displacement	un desplazamiento impuesto
 airspeed	la velocidad del aire
 altitude	la altitud
 ambient pressure	la presión ambiente
+ambient temperature	la temperatura ambiente
 angle	el ángulo
 angle of attack	el ángulo de ataque
 apoapsis radius	el radio del apoastro
@@ -23,7 +24,9 @@ base temperature excess	el exceso de temperatura en la base
 bed slope	la pendiente del fondo
 biot number	el número de Biot
 bottom width	el ancho del fondo
+boundary temperature	la temperatura del contorno
 bulk modulus	el módulo de compresibilidad
+cell size	el tamaño de celda
 chamber pressure	la presión de la cámara
 chamber temperature	la temperatura de la cámara
 cold capacity rate	el caudal capacitivo frío
@@ -39,6 +42,7 @@ diffusivity	la difusividad
 discharge coefficient	el coeficiente de descarga
 distance	la distancia
 dry mass	la masa en seco
+duration	la duración
 e of material {}	el módulo E del material {}
 efficiency	la eficiencia
 exit area	el área de salida
@@ -55,6 +59,8 @@ fluid temperature	la temperatura del fluido
 fourier number	el número de Fourier
 gas constant	la constante del gas
 gravitational parameter	el parámetro gravitatorio
+heat flux	el flujo de calor
+heat source	la fuente de calor
 height	la altura
 horizontal movement	movimiento horizontal
 hot capacity rate	el caudal capacitivo caliente

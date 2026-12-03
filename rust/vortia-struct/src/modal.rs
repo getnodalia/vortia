@@ -354,15 +354,15 @@ pub(crate) fn symmetric_eigen(a: &[f64], n: usize) -> Result<(Vec<f64>, Vec<f64>
 }
 
 /// The global stiffness and mass matrices, the total mass and which degrees of freedom are held.
-struct Assembly {
-    k: Vec<f64>,
-    m: Vec<f64>,
-    fixed: Vec<bool>,
-    total_mass: f64,
-    notes: Vec<String>,
+pub(crate) struct Assembly {
+    pub(crate) k: Vec<f64>,
+    pub(crate) m: Vec<f64>,
+    pub(crate) fixed: Vec<bool>,
+    pub(crate) total_mass: f64,
+    pub(crate) notes: Vec<String>,
 }
 
-fn assemble(model: &Model) -> Result<Assembly> {
+pub(crate) fn assemble(model: &Model) -> Result<Assembly> {
     let nn = model.nodes.len();
     let n = 3 * nn;
     let mut k_glob = vec![0.0; n * n];

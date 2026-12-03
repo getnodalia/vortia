@@ -249,9 +249,27 @@ fn check_simple(b: &Boundary) -> Result<()> {
     Ok(())
 }
 
-/// Meshes the region: a prism for each triangle, in the order the solver needs, with a patch for
-/// each name the segments gave and the patches the extrusion adds.
-pub fn mesh(region: &Region, options: &Options) -> Result<RawPolyMesh> {
+/// A region cut into triangles, for finite-element work: the corners of each triangle
+/// counter-clockwise, and the boundary edges with the patch each belongs to.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Triangulation {
+    pub points: Vec<[f64; 2]>,
+    pub triangles: Vec<[usize; 3]>,
+    /// `(a, b, patch)`: an edge on the boundary, between points `a` and `b`, and the index of
+    /// its patch in [`Triangulation::patches`].
+    pub edges: Vec<(usize, usize, usize)>,
+    pub patches: Vec<String>,
+}
+
+/// What the meshing steps share: the triangulation in the unit frame and how to get back.
+struct Built {
+    dt: Dt,
+    boundary: Boundary,
+    lo: [f64; 2],
+    scale: f64,
+}
+
+fn build(region: &Region, options: &Options) -> Result<Built> {
     number("the cell size", options.size, 0.0, f64::MAX)?;
     number("the largest cell", options.max_size, 0.0, f64::MAX)?;
     number("the grading", options.grading, 0.0, 10.0)?;
@@ -287,7 +305,23 @@ pub fn mesh(region: &Region, options: &Options) -> Result<RawPolyMesh> {
     dt.build(&unit, &boundary.edges, limit)?;
     let ratio = 1.0 / (2.0 * options.min_angle.to_radians().sin());
     dt.refine(&sizer, ratio, limit)?;
+    Ok(Built {
+        dt,
+        boundary,
+        lo,
+        scale,
+    })
+}
 
+/// Meshes the region: a prism for each triangle, in the order the solver needs, with a patch for
+/// each name the segments gave and the patches the extrusion adds.
+pub fn mesh(region: &Region, options: &Options) -> Result<RawPolyMesh> {
+    let Built {
+        dt,
+        boundary,
+        lo,
+        scale,
+    } = build(region, options)?;
     extrude::prisms(
         &dt,
         &boundary.patches,
@@ -297,6 +331,67 @@ pub fn mesh(region: &Region, options: &Options) -> Result<RawPolyMesh> {
         1e-9 * scale,
         options.max_cells,
     )
+}
+
+/// Meshes the region into triangles only (the extrusion in `options` is not used): the
+/// finite-element solvers' mesh, with the boundary edges named by patch.
+pub fn triangulate(region: &Region, options: &Options) -> Result<Triangulation> {
+    let Built {
+        dt,
+        boundary,
+        lo,
+        scale,
+    } = build(region, options)?;
+    let mut index = vec![usize::MAX; dt.pts.len()];
+    let mut points: Vec<[f64; 2]> = Vec::new();
+    let mut triangles: Vec<[usize; 3]> = Vec::new();
+    let mut edges: Vec<(usize, usize, usize)> = Vec::new();
+    for t in 0..dt.tris.len() {
+        let tri = dt.tri(t);
+        if !(tri.alive && tri.inside) {
+            continue;
+        }
+        let mut corner = [0usize; 3];
+        for (i, slot) in corner.iter_mut().enumerate() {
+            let v = tri.vertex(i);
+            if index.get(v).copied() == Some(usize::MAX) {
+                let p = dt.pts.get(v).copied().unwrap_or([0.0, 0.0]);
+                if let Some(entry) = index.get_mut(v) {
+                    *entry = points.len();
+                }
+                points.push([lo[0] + (p[0] - 0.1) * scale, lo[1] + (p[1] - 0.1) * scale]);
+            }
+            *slot = index.get(v).copied().unwrap_or(0);
+        }
+        triangles.push(corner);
+        for i in 0..3 {
+            let (a, b) = tri.edge(i);
+            let k = if a < b { (a, b) } else { (b, a) };
+            if let Some(&patch) = dt.segs.get(&k) {
+                let (ia, ib) = (
+                    index.get(a).copied().unwrap_or(0),
+                    index.get(b).copied().unwrap_or(0),
+                );
+                edges.push((ia, ib, patch));
+            }
+        }
+    }
+    if triangles.is_empty() {
+        return Err(invalid("the boundary does not enclose any area"));
+    }
+    if triangles.len() > options.max_cells {
+        return Err(invalid(format!(
+            "the mesh would have {} cells, more than the {} allowed: make the size larger",
+            triangles.len(),
+            options.max_cells
+        )));
+    }
+    Ok(Triangulation {
+        points,
+        triangles,
+        edges,
+        patches: boundary.patches,
+    })
 }
 
 #[cfg(test)]

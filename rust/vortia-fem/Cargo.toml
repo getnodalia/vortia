@@ -1,0 +1,10 @@
+[package]
+name = "vortia-fem"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vortia's finite-element analysis on triangles: heat conduction (steady and transient) and plane elasticity, solved on the mesh Vortia's own mesher makes"
+
+[dependencies]
+thiserror = "2"
+vortia-mesh = { path = "../vortia-mesh" }

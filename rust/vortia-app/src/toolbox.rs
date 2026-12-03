@@ -267,6 +267,7 @@ mod tests {
             .iter()
             .chain(crate::toolbox_es::ES_TOOLS.iter())
             .chain(crate::structures_es::ES_STRUCTURES.iter())
+            .chain(crate::heat_es::ES_HEAT.iter())
             .map(|(en, _)| *en)
             .collect();
         let mut missing: Vec<_> = Vec::new();
