@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 use super::conditions_tab;
 use super::newcase;
+use super::overview;
 use super::results::Card;
 use super::{
     CaseView, Dialog, Screen, Tab, Tone, VortiaApp, convergence_card, file_tab, grouped, mesh_tab,
@@ -549,11 +550,13 @@ impl VortiaApp {
             back: if has_case { tr("Back to the case") } else { "" },
             top: vec![
                 Entry::item("home", tr("Home"), "home"),
-                Entry::item("new", tr("New"), "plus"),
                 Entry::item("open", tr("Open"), "folder"),
-                Entry::item("tools", tr("Tools"), "calculator"),
+                Entry::Separator,
+                Entry::item("new", tr("Fluids"), "mesh"),
                 Entry::item("structures", tr("Structures"), "chart"),
                 Entry::item("heat", tr("Heat"), "temperature"),
+                Entry::Separator,
+                Entry::item("tools", tr("Tools"), "calculator"),
             ],
             bottom: vec![Entry::item("preferences", tr("Preferences"), "settings")],
             selected: Some(if self.new_case.is_some() {
@@ -614,6 +617,7 @@ impl VortiaApp {
             office::file_view(ui, &home, &nav, |ui| {
                 if structures.is_none()
                     && heat.is_none()
+                    && tools.is_none()
                     && new_case.as_ref().is_none_or(|form| form.in_gallery())
                 {
                     eng::home_header(ui, look, Some(icon), "Vortia", &version);
@@ -642,38 +646,53 @@ impl VortiaApp {
                     close_heat = super::heat::page(ui, look, state);
                     return;
                 }
-                office::section(ui, &home, tr("Start"), |ui| {
-                    let new_name = tr("New case");
-                    let new_detail = tr("Draw, mesh and solve");
-                    let tools_name = tr("Engineering tools");
-                    let tools_detail = tr("Shocks, nozzles, wings, pipes");
+                office::section(ui, &home, tr("Simulate"), |ui| {
+                    let flow_name = tr("Fluids");
+                    let flow_detail = tr("Draw, mesh and solve");
                     let structures_name = tr("Structures");
                     let structures_detail = tr("Beams, frames, trusses and their diagrams");
                     let heat_name = tr("Heat");
                     let heat_detail = tr("Conduction in a plate, steady or in time");
+                    let tools_name = tr("Engineering tools");
+                    let tools_detail = tr("Shocks, nozzles, wings, pipes");
+                    let flow_facts = tr("Finite volumes · compressible and incompressible");
+                    let structures_facts = tr("Matrix stiffness · 2D and 3D frames");
+                    let heat_facts = tr("Finite elements · steady and transient");
+                    let tools_facts = trf(
+                        "Closed-form engines · {} calculators",
+                        &[&vortia_eng::calc::tools().len()],
+                    );
                     let cards = [
-                        eng::StartCard {
+                        overview::Card {
                             icon: "mesh",
-                            name: new_name,
-                            detail: new_detail,
+                            name: flow_name,
+                            detail: flow_detail,
+                            facts: flow_facts,
+                            art: overview::Art::Flow,
                         },
-                        eng::StartCard {
-                            icon: "solver",
-                            name: tools_name,
-                            detail: tools_detail,
-                        },
-                        eng::StartCard {
+                        overview::Card {
                             icon: "chart",
                             name: structures_name,
                             detail: structures_detail,
+                            facts: structures_facts,
+                            art: overview::Art::Structures,
                         },
-                        eng::StartCard {
+                        overview::Card {
                             icon: "temperature",
                             name: heat_name,
                             detail: heat_detail,
+                            facts: heat_facts,
+                            art: overview::Art::Heat,
+                        },
+                        overview::Card {
+                            icon: "solver",
+                            name: tools_name,
+                            detail: tools_detail,
+                            facts: &tools_facts,
+                            art: overview::Art::Tools,
                         },
                     ];
-                    start = eng::start_cards(ui, look, &cards);
+                    start = overview::cards(ui, look, &cards);
                 });
                 office::section(ui, &home, tr("Open a case"), |ui| {
                     ui.horizontal(|ui| {
@@ -747,9 +766,9 @@ impl VortiaApp {
         }
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
-            Some(1) => Some("tools".to_owned()),
-            Some(2) => Some("structures".to_owned()),
-            Some(3) => Some("heat".to_owned()),
+            Some(1) => Some("structures".to_owned()),
+            Some(2) => Some("heat".to_owned()),
+            Some(3) => Some("tools".to_owned()),
             _ => None,
         });
         match nav_pick.as_deref() {

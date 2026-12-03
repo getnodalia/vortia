@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! The bar at the top of every module page (structures, heat, the engineering tools): its mark, its
+//! name and what it is for on the left, its own actions and the way out on the right. One bar for
+//! all of them, so a page is recognised before it is read.
+
+use crate::i18n::tr;
+use eframe::egui::{self, Align, Rect, RichText, Sense, Stroke, StrokeKind, vec2};
+use nodalia_theme::engineering::{self as eng, Look};
+use nodalia_theme::{font_size, for_egui, icons};
+
+/// The mark's side.
+const MARK: f32 = 40.0;
+
+/// Draws the bar. `actions` draws what belongs to the module (its examples, say) beside the Close
+/// button. Returns whether the person asked to leave the page.
+pub(super) fn header(
+    ui: &mut egui::Ui,
+    look: &Look,
+    icon: &str,
+    title: &str,
+    subtitle: &str,
+    actions: impl FnOnce(&mut egui::Ui),
+) -> bool {
+    let p = &look.palette;
+    let mut close = false;
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(vec2(MARK, MARK), Sense::hover());
+        let painter = ui.painter();
+        painter.rect(
+            rect,
+            10.0,
+            for_egui::color(p.accent_subtle),
+            Stroke::new(1.0, for_egui::color(p.border_subtle)),
+            StrokeKind::Inside,
+        );
+        if let Some(glyph) = icons::get(icon) {
+            icons::paint(
+                painter,
+                Rect::from_center_size(rect.center(), vec2(MARK - 16.0, MARK - 16.0)),
+                glyph,
+                icons::Style {
+                    accent: Some(for_egui::color(p.accent_default)),
+                    ..icons::Style::regular(for_egui::color(p.text_primary))
+                },
+            );
+        }
+        ui.add_space(4.0);
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            ui.label(
+                RichText::new(title)
+                    .size(font_size::HEADLINE)
+                    .strong()
+                    .color(for_egui::color(p.text_primary)),
+            );
+            ui.add(
+                egui::Label::new(
+                    RichText::new(subtitle)
+                        .font(eng::caption())
+                        .color(for_egui::color(p.text_secondary)),
+                )
+                .truncate(),
+            );
+        });
+        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+            if ui.button(tr("Close")).clicked() {
+                close = true;
+            }
+            actions(ui);
+        });
+    });
+    close
+}
+
+/// A panel of a module's side column that folds: a header with a chevron, and under it the island
+/// with the controls. A folded panel stays folded while the page is open.
+pub(super) fn section(
+    ui: &mut egui::Ui,
+    look: &Look,
+    id: &str,
+    title: &str,
+    body: impl FnOnce(&mut egui::Ui),
+) {
+    let p = &look.palette;
+    let key = ui.make_persistent_id(("vortia_section", id));
+    let open = ui.data(|d| d.get_temp::<bool>(key)).unwrap_or(true);
+    let (rect, response) = ui.allocate_exact_size(
+        vec2(
+            ui.available_width(),
+            nodalia_theme::engineering::layout::PANEL_HEADER,
+        ),
+        Sense::click(),
+    );
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, title));
+    if response.clicked() {
+        ui.data_mut(|d| d.insert_temp(key, !open));
+    }
+    let painter = ui.painter();
+    let ink = if response.hovered() {
+        p.text_primary
+    } else {
+        p.text_secondary
+    };
+    if let Some(glyph) = icons::get(if open {
+        "chevron-down"
+    } else {
+        "chevron-right"
+    }) {
+        icons::paint(
+            painter,
+            Rect::from_center_size(
+                egui::pos2(rect.left() + 12.0, rect.center().y),
+                vec2(14.0, 14.0),
+            ),
+            glyph,
+            icons::Style::bold(for_egui::color(ink)),
+        );
+    }
+    painter.text(
+        egui::pos2(rect.left() + 26.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        title,
+        eng::panel_title(),
+        for_egui::color(p.text_primary),
+    );
+    if open {
+        eng::island(look).show(ui, body);
+    }
+}
+
+/// Lays a module page out over the whole window. Home keeps its pages to a reading column; a
+/// drawing wants every pixel, so the page is drawn in a child that reaches the right edge of what
+/// is visible. Returns what `page` returns.
+pub(super) fn wide<R>(ui: &mut egui::Ui, page: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let from = ui.cursor().min;
+    let right = (ui.clip_rect().right() - 28.0).max(from.x + 640.0);
+    let area = Rect::from_min_max(from, egui::pos2(right, from.y + 100_000.0));
+    let mut inner = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(area)
+            .layout(egui::Layout::top_down(Align::Min)),
+    );
+    let result = page(&mut inner);
+    ui.advance_cursor_after_rect(inner.min_rect());
+    result
+}

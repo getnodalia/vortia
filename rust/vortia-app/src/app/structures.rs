@@ -11,7 +11,7 @@ use crate::structures::{
     mode_amplitude, mode_curve, probe, scale,
 };
 use crate::structures_edit::{Editor, Event, Selection, Tool, grid_step};
-use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
+use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_struct::{LoadKind, Modal, Model, Solution, examples};
@@ -26,57 +26,43 @@ const MARGIN: f32 = 56.0;
 /// Home keeps its pages to a reading column; a drawing wants the whole window, so the page lays
 /// itself out in a child that reaches the right edge of what is visible.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
-    let from = ui.cursor().min;
-    let right = (ui.clip_rect().right() - 28.0).max(from.x + 640.0);
-    let wide = egui::Rect::from_min_max(from, Pos2::new(right, from.y + 100_000.0));
-    let mut inner = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(wide)
-            .layout(egui::Layout::top_down(Align::Min)),
-    );
-    let close = workspace(&mut inner, look, state);
-    ui.advance_cursor_after_rect(inner.min_rect());
-    close
+    super::module_bar::wide(ui, |ui| workspace(ui, look, state))
 }
 
 fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     let p = &look.palette;
     let mut close = false;
     let mut pick = None;
-    ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(tr("Structures"))
-                .size(font_size::HEADLINE)
-                .strong()
-                .color(for_egui::color(p.text_primary)),
-        );
-        egui::ComboBox::from_id_salt("vortia_structure_examples")
-            .selected_text(tr("Examples"))
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                for e in examples::ALL {
-                    if ui.selectable_label(false, tr(e.title)).clicked() {
-                        pick = Some(e.id);
+    close |= super::module_bar::header(
+        ui,
+        look,
+        "chart",
+        tr("Structures"),
+        tr("Beams, frames, trusses and their diagrams"),
+        |ui| {
+            egui::ComboBox::from_id_salt("vortia_structure_examples")
+                .selected_text(tr("Examples"))
+                .width(220.0)
+                .show_ui(ui, |ui| {
+                    for e in examples::ALL {
+                        if ui.selectable_label(false, tr(e.title)).clicked() {
+                            pick = Some(e.id);
+                        }
                     }
-                }
-                ui.separator();
-                ui.label(
-                    RichText::new(tr("Space frames"))
-                        .size(font_size::SMALL)
-                        .color(for_egui::color(p.text_tertiary)),
-                );
-                for e in examples::SPACE {
-                    if ui.selectable_label(false, tr(e.title)).clicked() {
-                        pick = Some(e.id);
+                    ui.separator();
+                    ui.label(
+                        RichText::new(tr("Space frames"))
+                            .size(font_size::SMALL)
+                            .color(for_egui::color(p.text_tertiary)),
+                    );
+                    for e in examples::SPACE {
+                        if ui.selectable_label(false, tr(e.title)).clicked() {
+                            pick = Some(e.id);
+                        }
                     }
-                }
-            });
-        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-            if ui.button(tr("Close structures")).clicked() {
-                close = true;
-            }
-        });
-    });
+                });
+        },
+    );
     if let Some(id) = pick {
         state.load_example(id);
     }
@@ -1582,8 +1568,7 @@ fn hover(
 
 fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Reactions"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "st-reactions", tr("Reactions"), |ui| {
         egui::Grid::new("vortia_structure_reactions")
             .num_columns(4)
             .spacing([28.0, 2.0])
@@ -1607,8 +1592,7 @@ fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
             });
     });
     ui.add_space(space::MD);
-    eng::panel_header(ui, look, tr("Members"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "st-members", tr("Members"), |ui| {
         egui::ScrollArea::horizontal()
             .id_salt("vortia_structure_members")
             .show(ui, |ui| {

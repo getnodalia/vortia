@@ -24,50 +24,35 @@ const REACH: f32 = 10.0;
 /// Draws the page. Returns whether the person asked to leave it.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
     state.tick(ui.ctx());
-    let from = ui.cursor().min;
-    let right = (ui.clip_rect().right() - 28.0).max(from.x + 640.0);
-    let wide = egui::Rect::from_min_max(from, Pos2::new(right, from.y + 100_000.0));
-    let mut inner = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(wide)
-            .layout(egui::Layout::top_down(Align::Min)),
-    );
-    let close = workspace(&mut inner, look, state);
-    ui.advance_cursor_after_rect(inner.min_rect());
-    close
+    super::module_bar::wide(ui, |ui| workspace(ui, look, state))
 }
 
 fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
-    let p = &look.palette;
     let mut close = false;
     let mut pick = None;
-    ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(tr("Heat"))
-                .size(font_size::HEADLINE)
-                .strong()
-                .color(for_egui::color(p.text_primary)),
-        );
-        egui::ComboBox::from_id_salt("vortia_heat_examples")
-            .selected_text(tr("Examples"))
-            .width(260.0)
-            .show_ui(ui, |ui| {
-                for e in &EXAMPLES {
-                    if ui
-                        .selectable_label(state.example == Some(e.id), tr(e.title))
-                        .on_hover_text(tr(e.detail))
-                        .clicked()
-                    {
-                        pick = Some(e.id);
+    close |= super::module_bar::header(
+        ui,
+        look,
+        "temperature",
+        tr("Heat"),
+        tr("Conduction in a plate, steady or in time"),
+        |ui| {
+            egui::ComboBox::from_id_salt("vortia_heat_examples")
+                .selected_text(tr("Examples"))
+                .width(220.0)
+                .show_ui(ui, |ui| {
+                    for e in &EXAMPLES {
+                        if ui
+                            .selectable_label(state.example == Some(e.id), tr(e.title))
+                            .on_hover_text(tr(e.detail))
+                            .clicked()
+                        {
+                            pick = Some(e.id);
+                        }
                     }
-                }
-            });
-        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-            if ui.button(tr("Close heat")).clicked() {
-                close = true;
-            }
-        });
-    });
+                });
+        },
+    );
     if let Some(id) = pick {
         state.load_example(id);
     }
@@ -704,8 +689,7 @@ fn number(ui: &mut egui::Ui, value: &mut f64, speed: f64, suffix: &str) -> bool 
 }
 
 fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    eng::panel_header(ui, look, tr("Plate"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "heat-plate", tr("Plate"), |ui| {
         let s = &mut state.setup;
         eng::properties(ui, "heat-plate", |ui| {
             eng::property(ui, look, tr("Width"), |ui| {
@@ -755,8 +739,7 @@ fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 }
 
 fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    eng::panel_header(ui, look, tr("Material"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "heat-material", tr("Material"), |ui| {
         let s = &mut state.setup;
         let custom = s.material >= MATERIALS.len();
         eng::properties(ui, "heat-material", |ui| {
@@ -824,8 +807,7 @@ fn line_title(index: usize) -> &'static str {
 
 fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Boundary lines"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "heat-lines", tr("Boundary lines"), |ui| {
         for index in 0..state.setup.lines() {
             let Some(&condition) = state.setup.conditions.get(index) else {
                 continue;
@@ -918,8 +900,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Heat, index: usi
 }
 
 fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    eng::panel_header(ui, look, tr("Analysis"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "heat-analysis", tr("Analysis"), |ui| {
         let s = &mut state.setup;
         ui.horizontal(|ui| {
             if ui.selectable_label(!s.transient, tr("Steady")).clicked() {
@@ -968,8 +949,7 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 
 fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Results"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "heat-results", tr("Results"), |ui| {
         if let Outcome::Failed(why) = &state.outcome {
             ui.add(
                 egui::Label::new(

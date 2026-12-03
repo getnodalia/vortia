@@ -143,7 +143,24 @@ pub const ES: &[(&str, &str)] = &[
     ("Depth", "Canto"),
     ("Temperature", "Temperatura"),
     ("Heat", "Calor"),
-    ("Close heat", "Cerrar calor"),
+    ("Fluids", "Fluidos"),
+    ("Simulate", "Simular"),
+    (
+        "Finite volumes · compressible and incompressible",
+        "Volúmenes finitos · compresible e incompresible",
+    ),
+    (
+        "Matrix stiffness · 2D and 3D frames",
+        "Rigidez matricial · pórticos 2D y 3D",
+    ),
+    (
+        "Finite elements · steady and transient",
+        "Elementos finitos · estacionario y transitorio",
+    ),
+    (
+        "Closed-form engines · {} calculators",
+        "Motores analíticos · {} calculadoras",
+    ),
     ("Solving…", "Resolviendo…"),
     (
         "Drag the hole to move it. Pick a line to give it a condition.",
@@ -344,7 +361,6 @@ pub const ES: &[(&str, &str)] = &[
         "Beams, frames, trusses and their diagrams",
         "Vigas, pórticos, cerchas y sus diagramas",
     ),
-    ("Close structures", "Cerrar estructuras"),
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
     ("A .vstruct file", "Un archivo .vstruct"),
@@ -1554,7 +1570,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Tools", "Herramientas"),
     ("Engineering tools", "Herramientas de ingeniería"),
-    ("Close tools", "Cerrar las herramientas"),
     ("Search tools", "Buscar herramientas"),
     ("No tool matches.", "Ninguna herramienta coincide."),
     ("Inputs", "Datos de entrada"),

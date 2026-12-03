@@ -5,38 +5,32 @@
 
 use crate::i18n::tr;
 use crate::toolbox::{Toolbox, show_number};
-use eframe::egui::{self, Align, RichText};
+use eframe::egui::{self, RichText};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{font_size, for_egui, space};
 use vortia_eng::calc::{Group, Report};
 
 /// The width of the list of tools.
-const LIST_WIDTH: f32 = 280.0;
+const LIST_WIDTH: f32 = 320.0;
 /// The width of an input field.
 const FIELD_WIDTH: f32 = 112.0;
 
 /// Draws the page. Returns whether the person asked to leave it.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) -> bool {
-    let p = &look.palette;
+    super::module_bar::wide(ui, |ui| workspace(ui, look, tools))
+}
+
+fn workspace(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) -> bool {
     let mut close = false;
-    ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(tr("Engineering tools"))
-                .size(font_size::HEADLINE)
-                .strong()
-                .color(for_egui::color(p.text_primary)),
-        );
-        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-            if ui.button(tr("Close tools")).clicked() {
-                close = true;
-            }
-        });
-    });
-    ui.label(
-        RichText::new(tr(
+    close |= super::module_bar::header(
+        ui,
+        look,
+        "solver",
+        tr("Engineering tools"),
+        tr(
             "Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.",
-        ))
-        .color(for_egui::color(p.text_secondary)),
+        ),
+        |_| {},
     );
     ui.add_space(space::LG);
     ui.horizontal_top(|ui| {
@@ -65,7 +59,9 @@ fn list(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) {
     let mut pick = None;
     egui::ScrollArea::vertical()
         .id_salt("vortia_tools_list")
-        .max_height(ui.available_height().max(420.0))
+        .max_height(
+            (ui.ctx().content_rect().height() - ui.cursor().top() - space::LG).clamp(420.0, 1400.0),
+        )
         .auto_shrink([false, true])
         .show(ui, |ui| {
             for group in Group::ALL {

@@ -853,8 +853,7 @@ fn peak(v: &[f64]) -> f64 {
 /// The reactions and the member extremes of a solved space frame.
 pub(super) fn tables(ui: &mut egui::Ui, look: &Look, model: &SpaceModel, solution: &SpaceSolution) {
     let p = &look.palette;
-    eng::panel_header(ui, look, tr("Reactions"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "st3-reactions", tr("Reactions"), |ui| {
         egui::ScrollArea::horizontal()
             .id_salt("vortia_space_reactions_scroll")
             .show(ui, |ui| {
@@ -892,8 +891,7 @@ pub(super) fn tables(ui: &mut egui::Ui, look: &Look, model: &SpaceModel, solutio
             });
     });
     ui.add_space(space::MD);
-    eng::panel_header(ui, look, tr("Members"), |_| {});
-    eng::island(look).show(ui, |ui| {
+    super::module_bar::section(ui, look, "st3-members", tr("Members"), |ui| {
         egui::ScrollArea::horizontal()
             .id_salt("vortia_space_members")
             .show(ui, |ui| {
