@@ -7,6 +7,13 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-03
+
+### Añadido
+
+- Abrir con doble clic o «Abrir con» los modelos estructurales (`.vstruct`) y los archivos de geometría o malla, también con Vortia ya abierto (`nodalia-open`).
+- Pórticos espaciales dibujados y editados con el puntero en la vista 3D.
+
 ## [0.19.0] — 2026-12-03
 
 ### Añadido
