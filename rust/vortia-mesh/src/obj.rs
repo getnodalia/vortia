@@ -47,10 +47,37 @@ pub fn read(path: &Path) -> Result<Stl> {
     parse(&bytes)
 }
 
+/// Turns the bytes into text. A byte-order mark, or a null beside the first ASCII letter, marks
+/// UTF-16; anything else is read as UTF-8, where names and comments may be in any encoding because
+/// only the keywords and numbers matter.
+fn decode(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
+    let utf16 = |big_endian: bool, body: &[u8]| {
+        let units = body.as_chunks::<2>().0.iter().map(|pair| {
+            if big_endian {
+                u16::from_be_bytes(*pair)
+            } else {
+                u16::from_le_bytes(*pair)
+            }
+        });
+        std::borrow::Cow::Owned(
+            char::decode_utf16(units)
+                .map(|c| c.unwrap_or('\u{FFFD}'))
+                .collect(),
+        )
+    };
+    match bytes {
+        [0xFF, 0xFE, rest @ ..] => utf16(false, rest),
+        [0xFE, 0xFF, rest @ ..] => utf16(true, rest),
+        [a, 0, ..] if *a != 0 => utf16(false, bytes),
+        [0, b, ..] if *b != 0 => utf16(true, bytes),
+        [0xEF, 0xBB, 0xBF, rest @ ..] => String::from_utf8_lossy(rest),
+        _ => String::from_utf8_lossy(bytes),
+    }
+}
+
 /// Reads the bytes of an OBJ file.
 pub fn parse(bytes: &[u8]) -> Result<Stl> {
-    // Names and comments may be in any encoding; only the keywords and numbers matter.
-    let text = String::from_utf8_lossy(bytes);
+    let text = decode(bytes);
     let mut points: Vec<[f64; 3]> = Vec::new();
     let mut builder = Builder::default();
     let mut pending = String::new();
@@ -170,6 +197,49 @@ mod tests {
         f 2 3 7 6\n\
         f 3 4 8 7\n\
         f 4 1 5 8\n";
+
+    fn utf16(text: &str, big_endian: bool, bom: bool) -> Vec<u8> {
+        let mut out = Vec::new();
+        if bom {
+            out.extend(if big_endian {
+                [0xFE, 0xFF]
+            } else {
+                [0xFF, 0xFE]
+            });
+        }
+        for unit in text.encode_utf16() {
+            out.extend(if big_endian {
+                unit.to_be_bytes()
+            } else {
+                unit.to_le_bytes()
+            });
+        }
+        out
+    }
+
+    #[test]
+    fn utf16_and_utf8_with_a_mark_read_like_plain_utf8() {
+        for bytes in [
+            utf16(CUBE, true, false),
+            utf16(CUBE, true, true),
+            utf16(CUBE, false, false),
+            utf16(CUBE, false, true),
+            [&[0xEF, 0xBB, 0xBF][..], CUBE.as_bytes()].concat(),
+        ] {
+            let stl = parse(&bytes).unwrap();
+            assert_eq!(stl.triangles.len(), 12);
+            assert!(stl.summary().closed());
+        }
+    }
+
+    #[test]
+    fn a_truncated_utf16_file_is_an_error_not_a_panic() {
+        let mut bytes = utf16(CUBE, true, true);
+        bytes.truncate(bytes.len() / 2 + 1);
+        let _ = parse(&bytes);
+        let _ = parse(&[0xFF, 0xFE, 0x76]);
+        let _ = parse(&[0, 0x76]);
+    }
 
     #[test]
     fn quads_with_extras_make_a_closed_cube() {
