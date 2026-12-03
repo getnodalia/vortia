@@ -3,7 +3,9 @@
 //!
 //! A region of the plane bounded by named lines (the same [`vortia_mesh::tri2d::Region`] the
 //! CFD mesher takes) is cut into linear triangles and solved: [`heat`] conducts heat through
-//! it, steady or in time, with fixed temperatures, heat flux, convection and heat sources.
+//! it, steady or in time, with fixed temperatures, heat flux, convection and heat sources, and
+//! [`elasticity`] deforms it, in plane stress or plane strain, under supports, tractions,
+//! pressures and gravity.
 //! Units are SI (metres, watts, kelvin or degrees Celsius for temperatures, which only ever
 //! appear as differences).
 //!
@@ -21,10 +23,15 @@
     clippy::unreachable
 )]
 
+pub mod elasticity;
 pub mod heat;
 pub mod shapes;
 pub mod sparse;
 
+pub use elasticity::{
+    Condition as ElasticCondition, ElasticModel, ElasticSolution, Kind as ElasticKind,
+    LineReaction, Material as ElasticMaterial, solve_elastic,
+};
 pub use heat::{
     BoundaryHeat, Condition, HeatBalance, HeatModel, HeatSolution, Material, Transient, solve_heat,
 };
