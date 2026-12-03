@@ -2942,7 +2942,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vortia-app"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "eframe",
  "image",
@@ -2970,7 +2970,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-cad"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "nodalia-dxf",
  "serde_json",
@@ -2986,7 +2986,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-cases"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "tempfile",
  "vortia-core",
@@ -2998,7 +2998,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-cli"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "tempfile",
  "vortia-cad",
@@ -3026,14 +3026,14 @@ dependencies = [
 
 [[package]]
 name = "vortia-eng"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "vortia-fields"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "tempfile",
  "thiserror 2.0.21",
@@ -3044,7 +3044,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-foamfile"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "flate2",
  "tempfile",
@@ -3054,7 +3054,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-fv"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -3066,7 +3066,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-h5"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
@@ -3074,7 +3074,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-lang"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "vortia-eng",
  "vortia-struct",
@@ -3082,7 +3082,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-mesh"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -3094,7 +3094,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-post"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -3107,7 +3107,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-sketch"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -3117,7 +3117,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-solvers"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "tempfile",
  "thiserror 2.0.21",
@@ -3130,7 +3130,7 @@ dependencies = [
 
 [[package]]
 name = "vortia-struct"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
