@@ -119,8 +119,8 @@ pub struct Structures {
     pub modal: Option<Result<Modal, String>>,
     /// The mode drawn, from 0.
     pub mode: usize,
-    /// Whether the mode is drawn moving.
-    pub animate: bool,
+    /// The playback of the mode's swing: one frame per step of its cycle.
+    pub swing: crate::player::Player,
     /// What the column beside the drawing shows.
     pub panel: Panel,
     /// The diagram shown over a space frame.
@@ -153,7 +153,7 @@ impl Structures {
             notice: None,
             modal: None,
             mode: 0,
-            animate: true,
+            swing: crate::player::Player::swinging(),
             panel: Panel::default(),
             space_view: SpaceView::default(),
             camera: Camera::iso(),

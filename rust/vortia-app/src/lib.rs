@@ -33,6 +33,7 @@ pub mod i18n;
 pub mod numerics;
 pub mod openfile;
 pub mod picture;
+pub mod player;
 pub mod prefs;
 pub mod region_editor;
 pub mod report;

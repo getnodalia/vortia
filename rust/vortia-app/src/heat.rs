@@ -3,6 +3,7 @@
 //! lines, solved on a worker thread whenever anything changes. The drawing and the panels are
 //! in `app/heat.rs`; everything here can be tested without a window.
 
+use crate::player::Player;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
@@ -478,6 +479,9 @@ pub struct Solved {
     /// The lowest and highest temperature over the whole run, so the colours do not jump
     /// from frame to frame.
     pub range: (f64, f64),
+    /// The largest heat flux over the whole run, so the arrows do not change scale from frame
+    /// to frame.
+    pub flux_peak: f64,
 }
 
 impl Solved {
@@ -491,10 +495,29 @@ impl Solved {
         if !(range.0.is_finite() && range.1.is_finite()) {
             range = (0.0, 1.0);
         }
+        let magnitude = |q: &[f64; 2]| q[0].hypot(q[1]);
+        let mut flux_peak = solution.flux.iter().map(magnitude).fold(0.0_f64, f64::max);
+        for (_, frame) in &solution.frames {
+            let peak = solution
+                .flux_of(frame)
+                .iter()
+                .map(magnitude)
+                .fold(0.0_f64, f64::max);
+            flux_peak = flux_peak.max(peak);
+        }
         Self {
             solution,
             setup,
             range,
+            flux_peak,
+        }
+    }
+
+    /// The heat flux in each triangle at a frame, or the final one.
+    pub fn flux(&self, frame: usize) -> Vec<[f64; 2]> {
+        match self.solution.frames.get(frame) {
+            Some((_, field)) => self.solution.flux_of(field),
+            None => self.solution.flux.clone(),
         }
     }
 
@@ -527,13 +550,10 @@ pub struct Heat {
     pub show_mesh: bool,
     pub show_flux: bool,
     pub outcome: Outcome,
-    /// The frame of a transient run on show.
-    pub frame: usize,
-    pub playing: bool,
+    /// The frame of a transient run on show, and the playback of the run.
+    pub player: Player,
     /// Whether the hole is being dragged.
     pub dragging: bool,
-    /// The part of a frame the playback has moved on and not yet shown.
-    pub carry: f32,
     /// The example it was started from.
     pub example: Option<&'static str>,
     /// What was last handed to the worker, to tell when something changed.
@@ -562,10 +582,8 @@ impl Heat {
             show_mesh: false,
             show_flux: false,
             outcome: Outcome::Idle,
-            frame: 0,
-            playing: false,
+            player: Player::default(),
             dragging: false,
-            carry: 0.0,
             example: chosen.map(|e| e.id),
             asked: None,
             worker: None,
@@ -581,8 +599,7 @@ impl Heat {
         self.setup = fresh.setup;
         self.example = fresh.example;
         self.selected = None;
-        self.frame = 0;
-        self.playing = false;
+        self.player.rewind();
     }
 
     /// What is on screen: the newest solution that answers some setup.
@@ -611,7 +628,7 @@ impl Heat {
                         Ok(solution) => {
                             let solved = Arc::new(Solved::new(solution, setup));
                             self.last = Some(Arc::clone(&solved));
-                            self.frame = self.frame.min(solved.frames().saturating_sub(1));
+                            self.player.clamp(solved.frames());
                             Outcome::Solved(solved)
                         }
                         Err(message) => Outcome::Failed(message),
@@ -781,5 +798,44 @@ mod tests {
         let s = Solved::new(steady.solve_now().expect("solves"), steady.setup.clone());
         assert_eq!(s.frames(), 0);
         assert_eq!(s.field(0).len(), s.solution.temperature.len());
+    }
+
+    #[test]
+    fn the_heat_flux_follows_the_frames_of_a_run_on_one_scale() {
+        let mut heat = Heat::new("block");
+        heat.setup.fineness = Fineness::Coarse;
+        let s = Solved::new(heat.solve_now().expect("solves"), heat.setup.clone());
+        let size = |frame: usize| {
+            s.flux(frame)
+                .iter()
+                .map(|q| q[0].hypot(q[1]))
+                .fold(0.0_f64, f64::max)
+        };
+        let last = s.frames() - 1;
+        // The block starts at one temperature, so it has no heat flux, and then cools from its
+        // faces: the flux has to be taken for the frame on show and not once for the run.
+        assert!(size(0) < 1e-6, "{}", size(0));
+        assert!(size(last / 2) > 1.0, "{}", size(last / 2));
+        let peak = (0..=last).map(size).fold(0.0_f64, f64::max);
+        assert!(
+            (s.flux_peak - peak).abs() <= 1e-9 * peak.max(1.0),
+            "{} {peak}",
+            s.flux_peak
+        );
+        assert!((0..=last).all(|f| size(f) <= s.flux_peak + 1e-9));
+        // A steady plate has the one flux it solved for.
+        let steady = Heat::new("plate");
+        let p = Solved::new(steady.solve_now().expect("solves"), steady.setup.clone());
+        assert_eq!(p.flux(0), p.solution.flux);
+        assert!(p.flux_peak > 0.0);
+    }
+
+    #[test]
+    fn a_new_example_puts_the_playback_back_at_the_start() {
+        let mut heat = Heat::new("block");
+        heat.player.frame = 5;
+        heat.player.playing = true;
+        heat.load_example("chip");
+        assert_eq!((heat.player.frame, heat.player.playing), (0, false));
     }
 }

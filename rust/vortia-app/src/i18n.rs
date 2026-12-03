@@ -153,7 +153,8 @@ pub const ES: &[(&str, &str)] = &[
         "Pick a line to give it a condition.",
         "Elige una línea para darle una condición.",
     ),
-    ("Play", "Reproducir"),
+    ("Loop", "Repetir"),
+    ("Once", "Una vez"),
     ("Plate", "Placa"),
     ("Hole", "Agujero"),
     ("Half side", "Medio lado"),
@@ -353,7 +354,6 @@ pub const ES: &[(&str, &str)] = &[
         "Una orden por línea: node, member, support, load, section, material, mass. Las unidades son kN, m, GPa, MPa, mm y kg. Las cargas sobre una barra siguen a la barra: una carga hacia abajo sobre una viga dibujada de izquierda a derecha es negativa.",
     ),
     ("Mode", "Modo"),
-    ("Animate", "Animar"),
     ("Natural modes", "Modos propios"),
     (
         "Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.",

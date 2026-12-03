@@ -236,7 +236,12 @@ fn on_hole(view: &View, setup: &Setup, pos: Pos2) -> bool {
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
     let p = &look.palette;
-    let timeline = state.shown().is_some_and(|s| s.frames() > 1);
+    let frames = state.shown().map_or(0, |s| s.frames());
+    let timeline = frames > 1;
+    if timeline {
+        let dt = ui.input(|i| i.stable_dt);
+        state.player.tick(dt, frames);
+    }
     let bar = if timeline { 64.0 } else { 0.0 };
     let width = ui.available_width().max(320.0);
     let (response, painter) = ui.allocate_painter(
@@ -279,7 +284,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
     // --- the plate -------------------------------------------------------------------------
     let shown = state.shown().cloned();
     match &shown {
-        Some(solved) => paint_field(&painter, &view, solved, state.frame),
+        Some(solved) => paint_field(&painter, &view, solved, state.player.frame),
         None => {
             let (w, h) = (state.setup.width, state.setup.height);
             painter.rect_filled(
@@ -290,12 +295,11 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
         }
     }
     if let Some(solved) = &shown {
-        let last = state.frame + 1 >= solved.frames().max(1);
         if state.show_mesh {
             paint_mesh(&painter, &view, solved);
         }
-        if state.show_flux && last {
-            paint_flux(&painter, &view, solved);
+        if state.show_flux {
+            paint_flux(&painter, &view, solved, state.player.frame);
         }
     }
     paint_hole(&painter, &view, &state.setup, p);
@@ -311,7 +315,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
     if let Some(solved) = &shown {
         legend(&painter, response.rect, solved, p);
         if let Some(pos) = hover.filter(|_| !state.dragging) {
-            probe(&painter, &view, solved, state.frame, pos, p);
+            probe(&painter, &view, solved, state.player.frame, pos, p);
         }
     }
     status(&painter, response.rect, state, p);
@@ -356,20 +360,18 @@ fn paint_mesh(painter: &egui::Painter, view: &View, solved: &Solved) {
     }
 }
 
-/// The heat flux as arrows on a sparse set of triangles.
-fn paint_flux(painter: &egui::Painter, view: &View, solved: &Solved) {
+/// The heat flux of a frame as arrows on a sparse set of triangles.
+fn paint_flux(painter: &egui::Painter, view: &View, solved: &Solved, frame: usize) {
     let sol = &solved.solution;
-    let peak = sol
-        .flux
-        .iter()
-        .map(|q| q[0].hypot(q[1]))
-        .fold(0.0_f64, f64::max);
+    // The arrows keep the scale of the whole run, so they grow and fade as the heat moves.
+    let peak = solved.flux_peak;
     if !(peak.is_finite() && peak > 0.0) {
         return;
     }
+    let flux = solved.flux(frame);
     let stride = (sol.triangles.len() / 120).max(1);
     let colour = Color32::from_black_alpha(210);
-    for (i, (tri, q)) in sol.triangles.iter().zip(&sol.flux).enumerate() {
+    for (i, (tri, q)) in sol.triangles.iter().zip(&flux).enumerate() {
         if i % stride != 0 {
             continue;
         }
@@ -648,55 +650,20 @@ fn status(painter: &egui::Painter, rect: egui::Rect, state: &Heat, p: &Palette) 
     );
 }
 
-/// Play, the slider over the frames of a transient run, and the time.
+/// The shared player over the frames of a transient run, and the time on show.
 fn time_bar(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     let Some(solved) = state.shown().cloned() else {
         return;
     };
-    let frames = solved.frames();
-    let last = frames.saturating_sub(1);
-    if state.playing {
-        ui.ctx().request_repaint();
-        let dt = ui.input(|i| i.stable_dt).min(0.1);
-        // The whole run in about six seconds.
-        let step = (frames as f32 * dt / 6.0).max(0.01);
-        state.carry += step;
-        let whole = state.carry.floor();
-        state.carry -= whole;
-        state.frame += whole as usize;
-        if state.frame >= last {
-            state.frame = last;
-            state.playing = false;
-        }
-    }
     ui.add_space(space::SM);
-    ui.horizontal(|ui| {
-        let label = if state.playing {
-            tr("Pause")
-        } else {
-            tr("Play")
-        };
-        if super::accent_button(ui, &look.palette, label).clicked() {
-            if state.frame >= last {
-                state.frame = 0;
-            }
-            state.playing = !state.playing;
-        }
-        ui.spacing_mut().slider_width = (ui.available_width() - 150.0).max(120.0);
-        let mut frame = state.frame.min(last);
-        if ui
-            .add(egui::Slider::new(&mut frame, 0..=last).show_value(false))
-            .changed()
-        {
-            state.frame = frame;
-            state.playing = false;
-        }
-        ui.label(
-            RichText::new(clock(solved.time(state.frame.min(last))))
-                .monospace()
-                .color(for_egui::color(look.palette.text_secondary)),
-        );
-    });
+    let at = state.player.frame.min(solved.frames().saturating_sub(1));
+    crate::player::bar(
+        ui,
+        &look.palette,
+        &mut state.player,
+        solved.frames(),
+        &clock(solved.time(at)),
+    );
 }
 
 /// A time in seconds as seconds, minutes, hours or days.
@@ -957,8 +924,7 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
         ui.horizontal(|ui| {
             if ui.selectable_label(!s.transient, tr("Steady")).clicked() {
                 s.transient = false;
-                state.frame = 0;
-                state.playing = false;
+                state.player.rewind();
             }
             if ui.selectable_label(s.transient, tr("In time")).clicked() {
                 s.transient = true;

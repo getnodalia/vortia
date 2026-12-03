@@ -19,7 +19,7 @@ interfaz. Está en Inicio → «Calor» (`vortia-app --heat [EJEMPLO]`, con los 
   densidad y calor específico).
 - **Resultados:** temperatura en cada nudo (mapa de color suave, sonda al pasar el puntero), flujo de
   calor `−k∇T` por triángulo (flechas), balance de calor por línea y desequilibrio, y las
-  instantáneas del transitorio (hasta 80) con un reproductor en el tiempo.
+  instantáneas del transitorio (hasta 80) con el reproductor común de Vortia (espacio reproduce, izquierda y derecha avanzan un paso); la temperatura y el flujo de calor cambian con cada instante.
 
 ## Cómo se usa
 

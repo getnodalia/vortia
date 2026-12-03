@@ -15,6 +15,7 @@ use crate::edgepick::{self, FeatureEdge};
 use crate::facepaint::FacePaint;
 use crate::fieldview::{self, CellValues};
 use crate::flowlines::{self, FlowLines};
+use crate::player::{self, Player};
 use crate::section::{self, Loaded, Section};
 use crate::surface::{Camera, Cut, Surface};
 
@@ -126,6 +127,8 @@ pub struct Viewer {
     paint: Option<FacePaint>,
     /// Whether the choices over the picture are open.
     legend_open: bool,
+    /// The playback of the times the solver wrote.
+    player: Player,
 }
 
 /// The edges a person is choosing among, and what they did with them.
@@ -157,6 +160,7 @@ impl Viewer {
             values_rx: None,
             paint: None,
             legend_open: true,
+            player: Player::default(),
             requested: None,
             lines: false,
             arrows: false,
@@ -264,7 +268,15 @@ impl Viewer {
         let wanted = (name.clone(), time.clone());
         if self.requested.as_ref() != Some(&wanted) {
             let repaint = ctx.clone();
-            self.values = None;
+            // Another time of the same field leaves the last picture up until the new one is
+            // read, so playing through the times does not flash the patches between frames.
+            if self
+                .requested
+                .as_ref()
+                .is_none_or(|(field, _)| *field != name)
+            {
+                self.values = None;
+            }
             self.values_rx = Some(fieldview::spawn(
                 source.dir.clone(),
                 time,
@@ -359,7 +371,13 @@ impl Viewer {
         let wanted = (name.clone(), time.clone());
         if self.solid_requested.as_ref() != Some(&wanted) {
             let repaint = ctx.clone();
-            self.solid_values = None;
+            if self
+                .solid_requested
+                .as_ref()
+                .is_none_or(|(field, _)| *field != name)
+            {
+                self.solid_values = None;
+            }
             self.solid_rx = Some(fieldview::spawn_in(
                 source.dir.clone(),
                 Some("solid"),
@@ -451,7 +469,13 @@ impl Viewer {
         };
         if self.flow_requested.as_ref() != Some(&wanted) {
             let repaint = ctx.clone();
-            self.flow = None;
+            if self
+                .flow_requested
+                .as_ref()
+                .is_none_or(|(field, _)| *field != wanted.0)
+            {
+                self.flow = None;
+            }
             self.flow_rx = Some(flowlines::spawn(
                 source.dir.clone(),
                 wanted.1.clone(),
@@ -867,6 +891,7 @@ impl Viewer {
                     ui.selectable_value(&mut self.time, Some(time.clone()), time);
                 }
             });
+        self.time_player(ui, p, source, &shown);
         ui.add_space(8.0);
         match &self.values {
             Some(Ok(values)) => {
@@ -905,6 +930,36 @@ impl Viewer {
                     ui.label(egui::RichText::new(tr("Reading…")).color(muted));
                 });
             }
+        }
+    }
+
+    /// The player over the times the solver wrote, when it wrote more than one. It moves on
+    /// only when the picture of the last time has been read, so a slow disk slows the playback
+    /// down and does not make it skip.
+    fn time_player(&mut self, ui: &mut egui::Ui, p: &Palette, source: &Source, shown: &str) {
+        let frames = source.times.len();
+        if frames < 2 {
+            return;
+        }
+        ui.add_space(8.0);
+        let at = source
+            .times
+            .iter()
+            .position(|t| t == shown)
+            .unwrap_or(frames - 1);
+        if !self.player.playing {
+            self.player.frame = at;
+        }
+        let ready = self.values_rx.is_none() && self.flow_rx.is_none() && self.solid_rx.is_none();
+        let dt = ui.input(|i| i.stable_dt);
+        let mut moved = self.player.tick_loaded(dt, frames, ready);
+        let label = source
+            .times
+            .get(self.player.frame)
+            .map_or_else(String::new, |t| trf("Time {}", &[t]));
+        moved |= player::bar(ui, p, &mut self.player, frames, &label);
+        if moved {
+            self.time = source.times.get(self.player.frame).cloned();
         }
     }
 

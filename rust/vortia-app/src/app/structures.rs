@@ -413,13 +413,16 @@ pub(super) fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String, height: 
 
 // --- the modes -------------------------------------------------------------------------------
 
-/// How fast a mode swings on the screen (times a second): a picture of the motion, not its pace.
-const MODE_SWING_HZ: f64 = 0.4;
+/// The frames in one swing of a mode: a picture of the motion, not its pace.
+const SWING_FRAMES: usize = 60;
+/// The frame where the shape is at its largest.
+pub(crate) const SWING_PEAK: usize = SWING_FRAMES / 4;
 
 /// The modes view: which mode, and the structure swinging in it.
 fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
     let p = &look.palette;
-    let (mut mode, mut animate) = (state.mode, state.animate);
+    let mut mode = state.mode;
+    let mut swing = state.swing.clone();
     match (state.solved(), &state.modal) {
         (Some((model, _)), Some(Ok(modal))) => {
             ui.horizontal_wrapped(|ui| {
@@ -429,10 +432,15 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f3
                         mode = i;
                     }
                 }
-                ui.checkbox(&mut animate, tr("Animate"));
             });
             ui.add_space(space::SM);
-            canvas_mode(ui, p, model, modal, mode, animate, height - 36.0);
+            let dt = ui.input(|i| i.stable_dt);
+            swing.tick(dt, SWING_FRAMES);
+            let phase = (swing.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU;
+            canvas_mode(ui, p, model, modal, mode, phase.sin(), height - 112.0);
+            ui.add_space(space::SM);
+            let degrees = format!("{}°", swing.frame * 360 / SWING_FRAMES);
+            crate::player::bar(ui, p, &mut swing, SWING_FRAMES, &degrees);
         }
         (Some(_), Some(Err(why))) => {
             placeholder(ui, p, crate::engine_es::message(why), height);
@@ -440,7 +448,7 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f3
         _ => placeholder(ui, p, nothing_to_draw(state), height),
     }
     state.mode = mode;
-    state.animate = animate;
+    state.swing = swing;
 }
 
 /// The structure in one natural mode: the undeformed line faint, the shape swinging over it.
@@ -450,7 +458,7 @@ fn canvas_mode(
     model: &Model,
     modal: &Modal,
     index: usize,
-    animate: bool,
+    swing: f64,
     height: f32,
 ) {
     let width = ui.available_width().max(320.0);
@@ -460,12 +468,6 @@ fn canvas_mode(
         return;
     };
     let amplitude = mode_amplitude(model);
-    let swing = if animate {
-        ui.ctx().request_repaint();
-        (ui.input(|i| i.time) * std::f64::consts::TAU * MODE_SWING_HZ).sin()
-    } else {
-        1.0
-    };
     // The box leaves room for the shape at both ends of its swing.
     let mut cloud: Vec<Pt> = model.nodes.iter().map(|n| [n.x, n.y]).collect();
     for i in 0..model.members.len() {

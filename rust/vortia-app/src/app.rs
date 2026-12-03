@@ -611,7 +611,8 @@ impl VortiaApp {
         if let Some(number) = view.strip_prefix("modes") {
             page.view = crate::structures::View::Modes;
             page.mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
-            page.animate = false;
+            page.swing.rewind();
+            page.swing.frame = crate::app::structures::SWING_PEAK;
             return;
         }
         // The space frame's own views and camera: `shearz`, `torque`, `momenty`, `front`, `top`...

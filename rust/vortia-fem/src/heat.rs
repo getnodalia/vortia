@@ -135,6 +135,8 @@ pub struct HeatSolution {
     pub temperature: Vec<f64>,
     /// The heat flux `−k∇T` in each triangle, in W/m².
     pub flux: Vec<[f64; 2]>,
+    /// The conductivity the flux was taken with, in W/(m·K).
+    pub conductivity: f64,
     pub min: f64,
     pub max: f64,
     /// The heat balance of the steady state; `None` for a transient run.
@@ -146,6 +148,12 @@ pub struct HeatSolution {
 }
 
 impl HeatSolution {
+    /// The heat flux `−k∇T` in each triangle for any nodal field of this mesh (a frame of a
+    /// transient run, say), so the flux can be played in time along with the temperature.
+    pub fn flux_of(&self, field: &[f64]) -> Vec<[f64; 2]> {
+        flux_in(&self.points, &self.triangles, field, self.conductivity)
+    }
+
     fn corner(&self, t: usize) -> Option<[[f64; 2]; 3]> {
         let tri = self.triangles.get(t)?;
         Some([
@@ -249,6 +257,35 @@ fn basis(p: [[f64; 2]; 3]) -> Option<([f64; 3], [f64; 3], f64)> {
     let c = [p2[0] - p1[0], p0[0] - p2[0], p1[0] - p0[0]];
     let area = 0.5 * (b[0] * c[1] - b[1] * c[0]);
     (area.is_finite() && area > 1e-300).then_some((b, c, area))
+}
+
+/// The heat flux `−k∇T` in each triangle for a nodal temperature field.
+fn flux_in(points: &[[f64; 2]], triangles: &[[usize; 3]], field: &[f64], k: f64) -> Vec<[f64; 2]> {
+    triangles
+        .iter()
+        .map(|tri| {
+            let p = [0, 1, 2].map(|i| {
+                tri.get(i)
+                    .and_then(|&v| points.get(v))
+                    .copied()
+                    .unwrap_or([0.0, 0.0])
+            });
+            let Some((b, c, area)) = basis(p) else {
+                return [0.0, 0.0];
+            };
+            let (mut gx, mut gy) = (0.0, 0.0);
+            for i in 0..3 {
+                let v = tri
+                    .get(i)
+                    .and_then(|&g| field.get(g))
+                    .copied()
+                    .unwrap_or(0.0);
+                gx += b.get(i).copied().unwrap_or(0.0) * v / (2.0 * area);
+                gy += c.get(i).copied().unwrap_or(0.0) * v / (2.0 * area);
+            }
+            [-k * gx, -k * gy]
+        })
+        .collect()
 }
 
 /// Solves the model.
@@ -413,32 +450,7 @@ pub fn solve_heat(model: &HeatModel) -> Result<HeatSolution, Error> {
             temperature = x;
         }
     }
-    let flux = mesh
-        .triangles
-        .iter()
-        .map(|tri| {
-            let p = [0, 1, 2].map(|i| {
-                tri.get(i)
-                    .and_then(|&v| mesh.points.get(v))
-                    .copied()
-                    .unwrap_or([0.0, 0.0])
-            });
-            let Some((b, c, area)) = basis(p) else {
-                return [0.0, 0.0];
-            };
-            let (mut gx, mut gy) = (0.0, 0.0);
-            for i in 0..3 {
-                let v = tri
-                    .get(i)
-                    .and_then(|&g| temperature.get(g))
-                    .copied()
-                    .unwrap_or(0.0);
-                gx += b.get(i).copied().unwrap_or(0.0) * v / (2.0 * area);
-                gy += c.get(i).copied().unwrap_or(0.0) * v / (2.0 * area);
-            }
-            [-k * gx, -k * gy]
-        })
-        .collect();
+    let flux = flux_in(&mesh.points, &mesh.triangles, &temperature, k);
     let (min, max) = temperature
         .iter()
         .fold((f64::MAX, f64::MIN), |(lo, hi), &v| (lo.min(v), hi.max(v)));
@@ -447,6 +459,7 @@ pub fn solve_heat(model: &HeatModel) -> Result<HeatSolution, Error> {
         triangles: mesh.triangles,
         temperature,
         flux,
+        conductivity: k,
         min,
         max,
         balance,
@@ -625,6 +638,33 @@ mod tests {
         assert!((heat_of(&s, "right") + 160.0 * 0.2).abs() < 1e-6);
         let b = s.balance.expect("a balance");
         assert!(b.imbalance.abs() < 1e-6, "{}", b.imbalance);
+    }
+
+    #[test]
+    fn the_flux_of_any_field_is_minus_k_grad_t_and_follows_the_field() {
+        let m = model(
+            plate(1.0, 0.2),
+            0.05,
+            vec![
+                ("left", Condition::Temperature(100.0)),
+                ("right", Condition::Temperature(20.0)),
+            ],
+        );
+        let s = solve_heat(&m).expect("solves");
+        assert_eq!(s.conductivity, 2.0);
+        // The solved field gives back the stored flux.
+        for (a, b) in s.flux_of(&s.temperature).iter().zip(&s.flux) {
+            assert!((a[0] - b[0]).abs() < 1e-9 && (a[1] - b[1]).abs() < 1e-9);
+        }
+        // T = 50 − 10 x has the gradient (−10, 0), so q = (20, 0); the flux is linear in T.
+        let field: Vec<f64> = s.points.iter().map(|p| 50.0 - 10.0 * p[0]).collect();
+        assert!(
+            s.flux_of(&field)
+                .iter()
+                .all(|q| (q[0] - 20.0).abs() < 1e-9 && q[1].abs() < 1e-9)
+        );
+        // A field too short for the mesh never panics.
+        assert_eq!(s.flux_of(&[]).len(), s.triangles.len());
     }
 
     #[test]
