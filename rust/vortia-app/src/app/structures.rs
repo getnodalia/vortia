@@ -4,12 +4,13 @@
 //! diagram laid over it, and the reactions and member extremes beneath. Everything is solved
 //! again after every keystroke.
 
+use super::structures_cad as cad;
 use crate::i18n::{tr, trf};
 use crate::structures::{
     FileError, Glyph, Outcome, Panel, Pt, Structures, View, axes, diagram_points, glyph,
     mode_amplitude, mode_curve, probe, scale,
 };
-use crate::structures_edit::{Editor, Event, Tool, grid_step};
+use crate::structures_edit::{Editor, Event, Selection, Tool, grid_step};
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
@@ -140,22 +141,28 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32
         .id_salt("vortia_structure_panel")
         .max_height(body)
         .auto_shrink([false, false])
-        .show(ui, |ui| match state.panel {
-            Panel::Model => editor(ui, look, state, width - 12.0),
-            Panel::Results => {
-                if let Some((model, solution)) = state.solved_space() {
-                    super::structures_3d::tables(ui, look, model, solution);
-                } else if state.view == View::Modes && !state.is_space() {
-                    if let Some(Ok(modal)) = &state.modal {
-                        mode_tables(ui, look, modal, state.mode);
+        .show(ui, |ui| {
+            if state.editor.on && !state.is_space() && state.draft.is_some() {
+                cad::inspector(ui, look, state);
+                ui.add_space(space::SM);
+            }
+            match state.panel {
+                Panel::Model => editor(ui, look, state, width - 12.0),
+                Panel::Results => {
+                    if let Some((model, solution)) = state.solved_space() {
+                        super::structures_3d::tables(ui, look, model, solution);
+                    } else if state.view == View::Modes && !state.is_space() {
+                        if let Some(Ok(modal)) = &state.modal {
+                            mode_tables(ui, look, modal, state.mode);
+                        }
+                    } else if let Some((model, solution)) = state.solved() {
+                        tables(ui, look, model, solution);
+                    } else {
+                        ui.label(
+                            RichText::new(tr("Nothing to draw yet: the model is not a structure."))
+                                .color(for_egui::color(look.palette.text_secondary)),
+                        );
                     }
-                } else if let Some((model, solution)) = state.solved() {
-                    tables(ui, look, model, solution);
-                } else {
-                    ui.label(
-                        RichText::new(tr("Nothing to draw yet: the model is not a structure."))
-                            .color(for_egui::color(look.palette.text_secondary)),
-                    );
                 }
             }
         });
@@ -298,9 +305,19 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
                 state.view = view;
             }
         }
+        if state.draft.is_some() {
+            ui.separator();
+            cad::edit_toggle(ui, state);
+        }
     });
-    if state.draft.is_some() {
-        edit_bar(ui, state);
+    let editing = state.editor.on && state.draft.is_some() && state.view != View::Modes;
+    if editing {
+        if cad::has_options(state.editor.tool, false) {
+            cad::options(ui, look, state, false);
+        } else {
+            // The strip keeps its height so the drawing does not jump between tools.
+            ui.allocate_space(egui::vec2(0.0, cad::OPTIONS_HEIGHT));
+        }
     }
     ui.add_space(space::SM);
     let rest = (height - (ui.cursor().top() - top)).max(300.0);
@@ -310,33 +327,52 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         modes_view(ui, look, state, rest);
         return;
     }
-    let out = {
-        let note = match (&state.outcome, &state.notice) {
-            (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
-            (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
-            _ => None,
-        };
-        match (state.solved(), &state.draft) {
-            (Some((model, solution)), _) => Some(canvas(
-                ui,
-                p,
-                model,
-                Some(solution),
-                view,
-                rest,
-                &state.editor,
-                note.filter(|_| state.editor.on),
-            )),
-            (None, Some(model)) => {
-                Some(canvas(ui, p, model, None, view, rest, &state.editor, note))
+    let drawing = if editing { rest - 36.0 } else { rest };
+    let out = ui
+        .horizontal_top(|ui| {
+            if editing {
+                cad::palette(ui, look, state, false, drawing);
             }
-            (None, None) => None,
-        }
-    };
+            let note = match (&state.outcome, &state.notice) {
+                (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
+                (Outcome::Failed(why), _) if !why.is_empty() => {
+                    Some(crate::engine_es::message(why))
+                }
+                _ => None,
+            };
+            match (state.solved(), &state.draft) {
+                (Some((model, solution)), _) => Some(canvas(
+                    ui,
+                    p,
+                    model,
+                    Some(solution),
+                    view,
+                    drawing,
+                    &state.editor,
+                    note.filter(|_| state.editor.on),
+                )),
+                (None, Some(model)) => Some(canvas(
+                    ui,
+                    p,
+                    model,
+                    None,
+                    view,
+                    drawing,
+                    &state.editor,
+                    note,
+                )),
+                (None, None) => None,
+            }
+        })
+        .inner;
+    if editing {
+        cad::status(ui, look, state, false);
+    }
     let Some(out) = out else {
         placeholder(ui, p, nothing_to_draw(state), rest);
         return;
     };
+    state.editor.cursor = out.cursor;
     for event in out.events {
         state.edit_event(event, out.reach, out.step);
         match event {
@@ -348,38 +384,6 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
             _ => {}
         }
     }
-}
-
-/// The editing tools and undo, in a row above the drawing.
-pub(super) fn edit_bar(ui: &mut egui::Ui, state: &mut Structures) {
-    ui.horizontal_wrapped(|ui| {
-        let on = state.editor.on;
-        if ui.selectable_label(on, tr("Edit")).clicked() {
-            state.editor.on = !on;
-            state.editor.from = None;
-            state.editor.dragging = None;
-        }
-        if !state.editor.on {
-            return;
-        }
-        ui.separator();
-        for tool in Tool::ALL {
-            if ui
-                .selectable_label(state.editor.tool == tool, tr(tool.title()))
-                .clicked()
-            {
-                state.editor.tool = tool;
-                state.editor.from = None;
-            }
-        }
-        ui.separator();
-        if ui
-            .add_enabled(state.editor.can_undo(), egui::Button::new(tr("Undo")))
-            .clicked()
-        {
-            state.undo();
-        }
-    });
 }
 
 /// Why there is nothing to draw: what the engine said about the text, or that it is not one yet.
@@ -646,6 +650,8 @@ struct CanvasOut {
     step: f64,
     /// The box the drawing was fitted to this frame.
     bounds: [Pt; 2],
+    /// The pointer over the drawing, snapped, in the structure's coordinates (m).
+    cursor: Option<Pt>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -703,7 +709,7 @@ fn canvas(
     let fit = Fit::new(response.rect, cloud.into_iter());
     let step = grid_step(crate::structures::extent(model));
 
-    if editor.on {
+    if editor.on && editor.grid {
         draw_grid(&painter, p, &fit, step);
     }
     draw_members(&painter, p, model, &fit);
@@ -744,8 +750,9 @@ fn canvas(
     let mut out = CanvasOut {
         events: Vec::new(),
         reach: 14.0 / fit.scale,
-        step,
+        step: if editor.snap { step } else { 0.0 },
         bounds,
+        cursor: None,
     };
     match (editor.on, solution) {
         (true, _) => {
@@ -836,13 +843,26 @@ fn edit_overlay(
     if let Some(n) = editor.from.and_then(|i| model.nodes.get(i)) {
         painter.circle_stroke(fit.to_screen([n.x, n.y]), 9.0, Stroke::new(2.0, accent));
     }
-    painter.text(
-        response.rect.left_bottom() + Vec2::new(14.0, -12.0),
-        egui::Align2::LEFT_BOTTOM,
-        tr(editor.tool.hint()),
-        egui::FontId::proportional(font_size::SMALL),
-        for_egui::color(p.text_secondary),
-    );
+    match editor.selection {
+        Some(Selection::Node(i)) => {
+            if let Some(n) = model.nodes.get(i) {
+                painter.circle_stroke(fit.to_screen([n.x, n.y]), 10.0, Stroke::new(2.5, accent));
+            }
+        }
+        Some(Selection::Member(i)) => {
+            if let Some((a, b)) = model
+                .members
+                .get(i)
+                .and_then(|m| Some((model.nodes.get(m.start)?, model.nodes.get(m.end)?)))
+            {
+                painter.line_segment(
+                    [fit.to_screen([a.x, a.y]), fit.to_screen([b.x, b.y])],
+                    Stroke::new(7.0, accent.gamma_multiply(0.35)),
+                );
+            }
+        }
+        None => {}
+    }
     let Some(pointer) = response.hover_pos().or(response.interact_pointer_pos()) else {
         return;
     };
@@ -851,14 +871,18 @@ fn edit_overlay(
         crate::structures_edit::snap(world[0], out.step),
         crate::structures_edit::snap(world[1], out.step),
     ];
+    out.cursor = Some(at);
     let node = model.nodes.get(
         model
             .nearest_node(world[0], world[1], out.reach)
             .unwrap_or(usize::MAX),
     );
     let member = model.nearest_member(world[0], world[1], out.reach);
-    let wants_member = matches!(editor.tool, Tool::Load | Tool::Erase);
-    let grabs_node = !matches!(editor.tool, Tool::Node);
+    let wants_member = matches!(
+        editor.tool,
+        Tool::Load | Tool::Erase | Tool::Hinge | Tool::Select
+    );
+    let grabs_node = !matches!(editor.tool, Tool::Node | Tool::Hinge);
     let ring = |n: &vortia_struct::Node, colour: Color32| {
         painter.circle_stroke(fit.to_screen([n.x, n.y]), 9.0, Stroke::new(2.0, colour));
     };
@@ -897,8 +921,8 @@ fn edit_overlay(
     }
     if response.hovered() {
         ui.ctx().set_cursor_icon(match editor.tool {
-            Tool::Move if node.is_some() => egui::CursorIcon::Grab,
-            Tool::Move => egui::CursorIcon::Default,
+            Tool::Move | Tool::Select if node.is_some() => egui::CursorIcon::Grab,
+            Tool::Move | Tool::Select => egui::CursorIcon::Default,
             Tool::Erase => egui::CursorIcon::NotAllowed,
             _ => egui::CursorIcon::Crosshair,
         });
@@ -1383,10 +1407,21 @@ fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit)
             Vec2::new(0.0, 1.0)
         };
         let kind = glyph(s);
+        // A spring that only pushes sideways lies sideways.
+        let sideways_spring = kind == Glyph::Spring && s.spring[0] > 0.0 && s.spring[1] == 0.0;
         // Pins and rollers sit below the beam unless the members meet from below.
         let down = match kind {
-            Glyph::Pin | Glyph::RollerY | Glyph::Spring if away.y >= -0.2 => Vec2::new(0.0, 1.0),
-            Glyph::RollerX => {
+            Glyph::Spring if sideways_spring => {
+                if away.x >= 0.0 {
+                    Vec2::new(1.0, 0.0)
+                } else {
+                    Vec2::new(-1.0, 0.0)
+                }
+            }
+            Glyph::Pin | Glyph::RollerY | Glyph::Spring | Glyph::SlideH if away.y >= -0.2 => {
+                Vec2::new(0.0, 1.0)
+            }
+            Glyph::RollerX | Glyph::SlideV => {
                 if away.x >= 0.0 {
                     Vec2::new(1.0, 0.0)
                 } else {
@@ -1449,6 +1484,24 @@ fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit)
                     stroke,
                 );
                 hatch(tip + down * 21.0, 14.0);
+            }
+            Glyph::SlideH | Glyph::SlideV => {
+                // A clamp on rollers: the plate that holds the turn, the rollers that let it
+                // slide, and the ground.
+                let plate = at + down * 3.0;
+                painter.line_segment(
+                    [plate - side * 14.0, plate + side * 14.0],
+                    Stroke::new(3.4, stroke.color),
+                );
+                for k in [-1.0_f32, 1.0] {
+                    painter.circle(
+                        plate + down * 8.0 + side * (5.0 * k),
+                        3.2,
+                        for_egui::color(p.surface_panel),
+                        stroke,
+                    );
+                }
+                hatch(plate + down * 14.0, 14.0);
             }
             Glyph::Guide => {
                 painter.rect_stroke(

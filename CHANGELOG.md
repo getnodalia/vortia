@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- **Editor de estructuras estilo CAD, mucho más completo (`vortia-struct::edit`, `structures_cad`):** el editor ya no es una tira de botones. A la izquierda del dibujo hay una paleta de herramientas (seleccionar, nodo, barra, apoyo, rótula, carga, borrar y deshacer), encima una franja con las opciones de la herramienta en la mano, debajo una barra de estado con la ayuda, el número de nodos y barras, las coordenadas del puntero y los interruptores de rejilla, y en el panel lateral un inspector de propiedades. La herramienta de selección elige un nodo o una barra: del nodo se cambian nombre, posición, apoyo (con muelle y asiento), fuerzas y momento; de la barra, tipo (viga o cercha), material, sección, rótulas en los extremos y cargas (con borrar una a una). Siete apoyos: fijo, móvil horizontal, móvil vertical, empotrado, guía horizontal, guía vertical y muelle (rigideces kx, ky y kθ); asientos de apoyo; rótulas con la herramienta «Rótula» (una barra con las dos rótulas queda como cercha); cargas por tipo (vertical, horizontal, momento) y por reparto (a lo largo de la barra o puntual donde se hace clic). Cada campo editado es un solo paso de deshacer. Probado contra soluciones cerradas (muelle, asientos, rótulas, cercha) y mensajes del motor traducidos.
+
 ## [0.19.0] — 2026-12-03
 
 ### Añadido

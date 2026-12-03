@@ -344,6 +344,10 @@ pub enum Glyph {
     RollerX,
     /// Only the rotation held.
     Guide,
+    /// The vertical translation and the rotation held: a clamp that slides along x.
+    SlideH,
+    /// The horizontal translation and the rotation held: a clamp that slides along y.
+    SlideV,
     /// A spring in some direction.
     Spring,
 }
@@ -360,8 +364,8 @@ pub fn glyph(support: &vortia_struct::Support) -> Glyph {
         (false, true, false) => Glyph::RollerY,
         (true, false, false) => Glyph::RollerX,
         (false, false, true) => Glyph::Guide,
-        (true, false, true) => Glyph::RollerX,
-        (false, true, true) => Glyph::Fixed,
+        (true, false, true) => Glyph::SlideV,
+        (false, true, true) => Glyph::SlideH,
         (false, false, false) => Glyph::Spring,
     }
 }

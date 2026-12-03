@@ -7,6 +7,7 @@
 #![allow(clippy::indexing_slicing)]
 
 use super::structures::{heading, number, short};
+use super::structures_cad as cad;
 use crate::i18n::{tr, trf};
 use crate::space3d::{self, Camera, Projection, SpaceView, V3};
 use crate::structures::{Outcome, Structures};
@@ -33,38 +34,60 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
                 state.space_view = view;
             }
         }
+        if state.space_draft.is_some() {
+            ui.separator();
+            cad::edit_toggle(ui, state);
+        }
     });
-    if state.space_draft.is_some() {
-        super::structures::edit_bar(ui, state);
+    let editing = state.editor.on && state.space_draft.is_some();
+    if editing {
+        if cad::has_options(state.editor.tool, true) {
+            cad::options(ui, look, state, true);
+        } else {
+            // The strip keeps its height so the drawing does not jump between tools.
+            ui.allocate_space(egui::vec2(0.0, cad::OPTIONS_HEIGHT));
+        }
     }
     ui.add_space(space::SM);
     let rest = (height - (ui.cursor().top() - top)).max(300.0);
+    let drawing = if editing { rest - 36.0 } else { rest };
     let view = state.space_view;
     let note = match (&state.outcome, &state.notice) {
         (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
         (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
         _ => None,
     };
-    let (model, solution) = match (&state.outcome, &state.space_draft) {
-        (Outcome::Space(both), _) => (&both.0, Some(&both.1)),
-        (_, Some(draft)) => (draft, None),
-        _ => {
-            let why = super::structures::nothing_to_draw(state);
-            super::structures::placeholder(ui, p, why, rest);
-            return;
-        }
+    let out = ui
+        .horizontal_top(|ui| {
+            if editing {
+                cad::palette(ui, look, state, true, drawing);
+            }
+            let (model, solution) = match (&state.outcome, &state.space_draft) {
+                (Outcome::Space(both), _) => (&both.0, Some(&both.1)),
+                (_, Some(draft)) => (draft, None),
+                _ => return None,
+            };
+            Some(canvas(
+                ui,
+                p,
+                model,
+                solution,
+                view,
+                &mut state.camera,
+                drawing,
+                &state.editor,
+                note.filter(|_| solution.is_none() || state.editor.on),
+            ))
+        })
+        .inner;
+    let Some(out) = out else {
+        let why = super::structures::nothing_to_draw(state);
+        super::structures::placeholder(ui, p, why, rest);
+        return;
     };
-    let out = canvas(
-        ui,
-        p,
-        model,
-        solution,
-        view,
-        &mut state.camera,
-        rest,
-        &state.editor,
-        note.filter(|_| solution.is_none() || state.editor.on),
-    );
+    if editing {
+        cad::status(ui, look, state, true);
+    }
     for event in out.events {
         state.space_edit_event(event);
         match event {

@@ -239,3 +239,12 @@ A node must be a finite distance from the origin	Un nudo debe estar a una distan
 A space frame has at most {} nodes	Un pórtico espacial tiene como máximo {} nudos
 A space frame has at most {} members	Un pórtico espacial tiene como máximo {} barras
 Those two nodes are at the same place	Esos dos nudos están en el mismo sitio
+A spring needs a stiffness above zero	Un muelle necesita una rigidez mayor que cero
+A settlement must be a finite number	Un asiento debe ser un número finito
+Only a supported node can settle	Solo un nudo con apoyo puede asentarse
+A node can only settle along a direction its support holds	Un nudo solo se asienta en una dirección que su apoyo sujeta
+A truss bar is already hinged at both ends	Una barra de cercha ya está articulada en los dos extremos
+Take the loads between the ends off the member before making it a truss bar	Quita las cargas entre los extremos de la barra antes de hacerla de cercha
+The model has no such material or section	El modelo no tiene ese material o esa sección
+A truss bar cannot take a load between its ends	Una barra de cercha no admite una carga entre sus extremos
+There is no load {}	No existe la carga {}
