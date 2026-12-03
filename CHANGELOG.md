@@ -7,6 +7,8 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.19.0] — 2026-12-03
+
 ### Añadido
 
 - **Análisis modal de estructuras (`vortia-struct::modal`):** frecuencias propias, periodos, formas de modo (normalizadas a 1 m) y masas efectivas de participación en x e y, con masa consistente por barra condensada, masas puntuales en nudos (`mass NUDO m=kg`) y densidad por material (`rho=`, con valores por defecto para acero, aluminio, hormigón y madera). Resuelve K φ = ω² M φ por Cholesky y diagonalización simétrica propia. Probado contra las soluciones cerradas de Euler–Bernoulli (ménsula 3,516/22,03/61,70, biapoyada π², empotrada–apoyada 15,418, varilla axial, masa en punta, viga sobre muelles) y contra la masa efectiva 0,6131 y 8/π². Nuevo `vortia struct modes ID|ARCHIVO [N]`, el ejemplo `storeys` (pórtico de tres plantas) y una vista «Modos» en la página Estructuras con selector de modo y animación.
