@@ -30,6 +30,7 @@
 )]
 
 pub mod diagram;
+pub mod edit;
 pub mod element;
 pub mod examples;
 pub mod modal;

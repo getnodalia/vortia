@@ -9,6 +9,7 @@ use crate::structures::{
     FileError, Glyph, Outcome, Panel, Pt, Structures, View, axes, diagram_points, glyph,
     mode_amplitude, mode_curve, probe, scale,
 };
+use crate::structures_edit::{Editor, Event, Tool, grid_step};
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
@@ -209,8 +210,11 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
     });
     if let Some(notice) = &state.notice {
         ui.add(
-            egui::Label::new(RichText::new(notice).color(for_egui::color(p.status_danger_fg)))
-                .wrap(),
+            egui::Label::new(
+                RichText::new(crate::engine_es::message(notice))
+                    .color(for_egui::color(p.status_danger_fg)),
+            )
+            .wrap(),
         );
     }
     ui.add_space(space::SM);
@@ -295,6 +299,9 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
             }
         }
     });
+    if state.draft.is_some() {
+        edit_bar(ui, state);
+    }
     ui.add_space(space::SM);
     let rest = (height - (ui.cursor().top() - top)).max(300.0);
     let view = state.view;
@@ -303,11 +310,76 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         modes_view(ui, look, state, rest);
         return;
     }
-    let Some((model, solution)) = state.solved() else {
+    let out = {
+        let note = match (&state.outcome, &state.notice) {
+            (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
+            (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
+            _ => None,
+        };
+        match (state.solved(), &state.draft) {
+            (Some((model, solution)), _) => Some(canvas(
+                ui,
+                p,
+                model,
+                Some(solution),
+                view,
+                rest,
+                &state.editor,
+                note.filter(|_| state.editor.on),
+            )),
+            (None, Some(model)) => {
+                Some(canvas(ui, p, model, None, view, rest, &state.editor, note))
+            }
+            (None, None) => None,
+        }
+    };
+    let Some(out) = out else {
         placeholder(ui, p, nothing_to_draw(state), rest);
         return;
     };
-    canvas(ui, p, model, solution, view, rest);
+    for event in out.events {
+        state.edit_event(event, out.reach, out.step);
+        match event {
+            // A grabbed node keeps the drawing's frame still until it is let go.
+            Event::Press { .. } if state.editor.dragging.is_some() => {
+                state.editor.bounds = Some(out.bounds);
+            }
+            Event::Release | Event::Cancel => state.editor.bounds = None,
+            _ => {}
+        }
+    }
+}
+
+/// The editing tools and undo, in a row above the drawing.
+fn edit_bar(ui: &mut egui::Ui, state: &mut Structures) {
+    ui.horizontal_wrapped(|ui| {
+        let on = state.editor.on;
+        if ui.selectable_label(on, tr("Edit")).clicked() {
+            state.editor.on = !on;
+            state.editor.from = None;
+            state.editor.dragging = None;
+        }
+        if !state.editor.on {
+            return;
+        }
+        ui.separator();
+        for tool in Tool::ALL {
+            if ui
+                .selectable_label(state.editor.tool == tool, tr(tool.title()))
+                .clicked()
+            {
+                state.editor.tool = tool;
+                state.editor.from = None;
+            }
+        }
+        ui.separator();
+        if ui
+            .add_enabled(state.editor.can_undo(), egui::Button::new(tr("Undo")))
+            .clicked()
+        {
+            state.undo();
+        }
+    });
 }
 
 /// Why there is nothing to draw: what the engine said about the text, or that it is not one yet.
@@ -565,23 +637,44 @@ impl Fit {
     }
 }
 
+/// What the drawing hands back: the pointer events to apply, and what it needs to apply them.
+struct CanvasOut {
+    events: Vec<Event>,
+    /// How close the pointer must be to pick a node or member (m).
+    reach: f64,
+    /// The grid to snap to (m), or 0 when Shift is held.
+    step: f64,
+    /// The box the drawing was fitted to this frame.
+    bounds: [Pt; 2],
+}
+
+#[allow(clippy::too_many_arguments)]
 fn canvas(
     ui: &mut egui::Ui,
     p: &Palette,
     model: &Model,
-    solution: &Solution,
+    solution: Option<&Solution>,
     view: View,
     height: f32,
-) {
+    editor: &Editor,
+    note: Option<String>,
+) -> CanvasOut {
     let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
-
-    let k = scale(view, model, solution);
-    let curves: Vec<Vec<Pt>> = if view == View::Loads {
-        Vec::new()
+    let sense = if editor.on {
+        egui::Sense::click_and_drag()
     } else {
-        (0..model.members.len())
+        egui::Sense::hover()
+    };
+    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), sense);
+    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
+    let painter = painter.with_clip_rect(response.rect);
+
+    // Without a solution (a structure still being drawn) only the structure itself is drawn.
+    let diagrams = solution.filter(|_| view != View::Loads);
+    let k = solution.map_or(1.0, |s| scale(view, model, s));
+    let curves: Vec<Vec<Pt>> = match diagrams {
+        None => Vec::new(),
+        Some(solution) => (0..model.members.len())
             .map(|i| {
                 // A truss bar carries one force along its length: it is drawn as a coloured bar
                 // with its value, not as a diagram.
@@ -591,7 +684,7 @@ fn canvas(
                     diagram_points(model, solution, i, view, k)
                 }
             })
-            .collect()
+            .collect(),
     };
     // The loads stand out of the structure too, so the box has to leave room for them.
     let reach = crate::structures::extent(model) * 0.12;
@@ -599,27 +692,38 @@ fn canvas(
     for n in &model.nodes {
         cloud.push([n.x, n.y - reach]);
         cloud.push([n.x, n.y + reach]);
+        cloud.push([n.x - reach, n.y]);
     }
     cloud.extend(curves.iter().flatten().copied());
+    // A node being dragged must not make the drawing rescale under the pointer.
+    if let Some(frozen) = editor.bounds.filter(|_| editor.dragging.is_some()) {
+        cloud.extend(frozen);
+    }
+    let bounds = cloud_bounds(&cloud);
     let fit = Fit::new(response.rect, cloud.into_iter());
+    let step = grid_step(crate::structures::extent(model));
 
+    if editor.on {
+        draw_grid(&painter, p, &fit, step);
+    }
     draw_members(&painter, p, model, &fit);
-    if view == View::Loads {
-        draw_loads(&painter, p, model, solution, &fit);
-    } else {
-        for (i, curve) in curves.iter().enumerate() {
-            if curve.is_empty() {
-                if view == View::Axial {
-                    draw_bar(&painter, p, model, solution, &fit, i);
+    match (diagrams, solution) {
+        (Some(solution), _) => {
+            for (i, curve) in curves.iter().enumerate() {
+                if curve.is_empty() {
+                    if view == View::Axial {
+                        draw_bar(&painter, p, model, solution, &fit, i);
+                    }
+                    continue;
                 }
-                continue;
+                draw_diagram(&painter, p, model, solution, &fit, i, curve, view, k);
             }
-            draw_diagram(&painter, p, model, solution, &fit, i, curve, view, k);
         }
+        _ => draw_loads(&painter, p, model, &fit),
     }
     draw_supports(&painter, p, model, &fit);
     draw_names(&painter, p, model, &fit);
-    if view != View::Loads {
+    if solution.is_some() && view != View::Loads {
         let scale_text = if view == View::Deflection {
             format!("×{}", short(k))
         } else {
@@ -633,7 +737,193 @@ fn canvas(
             for_egui::color(p.text_secondary),
         );
     }
-    hover(ui, &response, &painter, p, model, solution, &fit);
+    if let Some(note) = note {
+        banner(&painter, p, response.rect, &note);
+    }
+
+    let mut out = CanvasOut {
+        events: Vec::new(),
+        reach: 14.0 / fit.scale,
+        step,
+        bounds,
+    };
+    match (editor.on, solution) {
+        (true, _) => {
+            edit_overlay(ui, &response, &painter, p, model, &fit, editor, &mut out);
+        }
+        (false, Some(solution)) => hover(ui, &response, &painter, p, model, solution, &fit),
+        (false, None) => {}
+    }
+    out
+}
+
+fn cloud_bounds(points: &[Pt]) -> [Pt; 2] {
+    let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+    for q in points {
+        lo = [lo[0].min(q[0]), lo[1].min(q[1])];
+        hi = [hi[0].max(q[0]), hi[1].max(q[1])];
+    }
+    [lo, hi]
+}
+
+/// What is wrong with the structure, along the bottom of the drawing.
+fn banner(painter: &egui::Painter, p: &Palette, rect: egui::Rect, note: &str) {
+    let galley = painter.layout(
+        note.to_owned(),
+        egui::FontId::proportional(font_size::SMALL),
+        for_egui::color(p.status_warning_fg),
+        rect.width() - 48.0,
+    );
+    let size = galley.size() + Vec2::new(20.0, 12.0);
+    let at = egui::Rect::from_min_size(
+        Pos2::new(
+            rect.center().x - size.x / 2.0,
+            rect.bottom() - size.y - 36.0,
+        ),
+        size,
+    );
+    painter.rect_filled(at, 8.0, for_egui::color(p.surface_panel));
+    painter.galley(
+        at.min + Vec2::new(10.0, 6.0),
+        galley,
+        for_egui::color(p.status_warning_fg),
+    );
+}
+
+/// Faint dots on the grid the nodes snap to.
+fn draw_grid(painter: &egui::Painter, p: &Palette, fit: &Fit, step: f64) {
+    let lo = fit.to_world(fit.rect.left_bottom());
+    let hi = fit.to_world(fit.rect.right_top());
+    let (nx, ny) = (
+        ((hi[0] - lo[0]) / step).ceil(),
+        ((hi[1] - lo[1]) / step).ceil(),
+    );
+    if !(nx.is_finite() && ny.is_finite()) || nx * ny > 6000.0 {
+        return;
+    }
+    let colour = for_egui::color(p.text_tertiary).gamma_multiply(0.35);
+    let (mut x, y0) = ((lo[0] / step).floor() * step, (lo[1] / step).floor() * step);
+    while x <= hi[0] {
+        let mut y = y0;
+        while y <= hi[1] {
+            painter.circle_filled(fit.to_screen([x, y]), 1.2, colour);
+            y += step;
+        }
+        x += step;
+    }
+}
+
+/// The pointer in edit mode: what it would pick, the member being drawn, and the events it makes.
+#[allow(clippy::too_many_arguments)]
+fn edit_overlay(
+    ui: &egui::Ui,
+    response: &egui::Response,
+    painter: &egui::Painter,
+    p: &Palette,
+    model: &Model,
+    fit: &Fit,
+    editor: &Editor,
+    out: &mut CanvasOut,
+) {
+    let accent = for_egui::color(p.accent_default);
+    let (shift, escape) = ui.input(|i| (i.modifiers.shift, i.key_pressed(egui::Key::Escape)));
+    if shift {
+        out.step = 0.0;
+    }
+    if escape {
+        out.events.push(Event::Cancel);
+    }
+    if let Some(n) = editor.from.and_then(|i| model.nodes.get(i)) {
+        painter.circle_stroke(fit.to_screen([n.x, n.y]), 9.0, Stroke::new(2.0, accent));
+    }
+    painter.text(
+        response.rect.left_bottom() + Vec2::new(14.0, -12.0),
+        egui::Align2::LEFT_BOTTOM,
+        tr(editor.tool.hint()),
+        egui::FontId::proportional(font_size::SMALL),
+        for_egui::color(p.text_secondary),
+    );
+    let Some(pointer) = response.hover_pos().or(response.interact_pointer_pos()) else {
+        return;
+    };
+    let world = fit.to_world(pointer);
+    let at = [
+        crate::structures_edit::snap(world[0], out.step),
+        crate::structures_edit::snap(world[1], out.step),
+    ];
+    let node = model.nodes.get(
+        model
+            .nearest_node(world[0], world[1], out.reach)
+            .unwrap_or(usize::MAX),
+    );
+    let member = model.nearest_member(world[0], world[1], out.reach);
+    let wants_member = matches!(editor.tool, Tool::Load | Tool::Erase);
+    let grabs_node = !matches!(editor.tool, Tool::Node);
+    let ring = |n: &vortia_struct::Node, colour: Color32| {
+        painter.circle_stroke(fit.to_screen([n.x, n.y]), 9.0, Stroke::new(2.0, colour));
+    };
+    match (node, member) {
+        (Some(n), _) if grabs_node => ring(n, accent),
+        (None, Some(i)) if wants_member => {
+            if let Some((a, b)) = model
+                .members
+                .get(i)
+                .and_then(|m| Some((model.nodes.get(m.start)?, model.nodes.get(m.end)?)))
+            {
+                painter.line_segment(
+                    [fit.to_screen([a.x, a.y]), fit.to_screen([b.x, b.y])],
+                    Stroke::new(5.0, accent.gamma_multiply(0.45)),
+                );
+            }
+        }
+        _ => {
+            if matches!(editor.tool, Tool::Node | Tool::Member) {
+                // Where a node would go.
+                painter.circle_stroke(
+                    fit.to_screen(at),
+                    5.0,
+                    Stroke::new(1.5, accent.gamma_multiply(0.8)),
+                );
+            }
+        }
+    }
+    if let (Tool::Member, Some(from)) = (editor.tool, editor.from.and_then(|i| model.nodes.get(i)))
+    {
+        let to = node.map_or(at, |n| [n.x, n.y]);
+        painter.line_segment(
+            [fit.to_screen([from.x, from.y]), fit.to_screen(to)],
+            Stroke::new(2.0, accent.gamma_multiply(0.7)),
+        );
+    }
+    if response.hovered() {
+        ui.ctx().set_cursor_icon(match editor.tool {
+            Tool::Move if node.is_some() => egui::CursorIcon::Grab,
+            Tool::Move => egui::CursorIcon::Default,
+            Tool::Erase => egui::CursorIcon::NotAllowed,
+            _ => egui::CursorIcon::Crosshair,
+        });
+    }
+    let (pressed, down, released) = ui.input(|i| {
+        (
+            i.pointer.primary_pressed(),
+            i.pointer.primary_down(),
+            i.pointer.primary_released(),
+        )
+    });
+    if pressed && response.hovered() {
+        out.events.push(Event::Press {
+            x: world[0],
+            y: world[1],
+        });
+    } else if down && editor.dragging.is_some() {
+        out.events.push(Event::Drag {
+            x: world[0],
+            y: world[1],
+        });
+    }
+    if released && editor.dragging.is_some() {
+        out.events.push(Event::Release);
+    }
 }
 
 fn draw_members(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
@@ -942,7 +1232,7 @@ fn moment_arc(painter: &egui::Painter, centre: Pos2, counter_clockwise: bool, co
     }
 }
 
-fn draw_loads(painter: &egui::Painter, p: &Palette, model: &Model, solution: &Solution, fit: &Fit) {
+fn draw_loads(painter: &egui::Painter, p: &Palette, model: &Model, fit: &Fit) {
     let colour = for_egui::color(p.status_warning_fg);
     let font = egui::FontId::monospace(font_size::SMALL);
     let label = |at: Pos2, text: String| {
@@ -972,16 +1262,14 @@ fn draw_loads(painter: &egui::Painter, p: &Palette, model: &Model, solution: &So
         }
     }
     for load in &model.member_loads {
-        let (Some(m), Some(r)) = (
-            model.members.get(load.member),
-            solution.members.get(load.member),
-        ) else {
+        let Some(m) = model.members.get(load.member) else {
             continue;
         };
-        let Some(a) = model.nodes.get(m.start) else {
+        let (Some(a), Some(b)) = (model.nodes.get(m.start), model.nodes.get(m.end)) else {
             continue;
         };
-        let (ex, ey) = axes(r.angle);
+        let (ex, ey) = axes((b.y - a.y).atan2(b.x - a.x));
+        let length = (b.x - a.x).hypot(b.y - a.y);
         let at = |s: f64, off: f64| {
             fit.to_screen([a.x + ex[0] * s + ey[0] * off, a.y + ex[1] * s + ey[1] * off])
         };
@@ -1044,11 +1332,11 @@ fn draw_loads(painter: &egui::Painter, p: &Palette, model: &Model, solution: &So
                 };
                 for i in 1..=4 {
                     let head =
-                        at(r.length * f64::from(i) / 5.0, 0.0) + Vec2::new(dir.y, -dir.x) * 12.0;
+                        at(length * f64::from(i) / 5.0, 0.0) + Vec2::new(dir.y, -dir.x) * 12.0;
                     arrow(painter, head - dir * 16.0, head, colour);
                 }
                 label(
-                    at(r.length / 2.0, 0.0) + Vec2::new(0.0, -26.0),
+                    at(length / 2.0, 0.0) + Vec2::new(0.0, -26.0),
                     format!("{} kN/m", short(q / 1e3)),
                 );
             }

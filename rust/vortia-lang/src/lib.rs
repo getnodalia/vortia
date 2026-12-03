@@ -523,6 +523,7 @@ mod tests {
     #[test]
     fn every_message_the_engines_say_is_translated() {
         let sources = engine_sources![
+            "vortia-struct/src/edit.rs",
             "vortia-struct/src/element.rs",
             "vortia-struct/src/modal.rs",
             "vortia-struct/src/space.rs",
