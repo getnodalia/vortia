@@ -10,6 +10,7 @@ use super::structures::{heading, number, short};
 use crate::i18n::{tr, trf};
 use crate::space3d::{self, Camera, Projection, SpaceView, V3};
 use crate::structures::{Outcome, Structures};
+use crate::structures_edit::{Editor, SpaceEvent};
 use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
@@ -33,28 +34,71 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
             }
         }
     });
+    if state.space_draft.is_some() {
+        super::structures::edit_bar(ui, state);
+    }
     ui.add_space(space::SM);
     let rest = (height - (ui.cursor().top() - top)).max(300.0);
     let view = state.space_view;
-    let Outcome::Space(both) = &state.outcome else {
-        let why = super::structures::nothing_to_draw(state);
-        super::structures::placeholder(ui, p, why, rest);
-        return;
+    let note = match (&state.outcome, &state.notice) {
+        (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
+        (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
+        _ => None,
     };
-    canvas(ui, p, &both.0, &both.1, view, &mut state.camera, rest);
+    let (model, solution) = match (&state.outcome, &state.space_draft) {
+        (Outcome::Space(both), _) => (&both.0, Some(&both.1)),
+        (_, Some(draft)) => (draft, None),
+        _ => {
+            let why = super::structures::nothing_to_draw(state);
+            super::structures::placeholder(ui, p, why, rest);
+            return;
+        }
+    };
+    let out = canvas(
+        ui,
+        p,
+        model,
+        solution,
+        view,
+        &mut state.camera,
+        rest,
+        &state.editor,
+        note.filter(|_| solution.is_none() || state.editor.on),
+    );
+    for event in out.events {
+        state.space_edit_event(event);
+        match event {
+            // A grabbed node keeps the view's frame still until it is let go.
+            SpaceEvent::Press { .. } if state.editor.dragging.is_some() => {
+                state.editor.frame = Some(out.frame);
+            }
+            SpaceEvent::Release | SpaceEvent::Cancel => state.editor.frame = None,
+            _ => {}
+        }
+    }
 }
 
 /// What the person did with the pointer over the view, as camera moves.
-fn steer(ui: &egui::Ui, response: &egui::Response, camera: &mut Camera, size: f64) {
-    let drag = response.drag_delta();
+fn steer(
+    ui: &egui::Ui,
+    response: &egui::Response,
+    camera: &mut Camera,
+    size: f64,
+    owns_drag: bool,
+) {
+    let drag = if owns_drag {
+        Vec2::ZERO
+    } else {
+        response.drag_delta()
+    };
     let (dx, dy) = (f64::from(drag.x), f64::from(drag.y));
     let shift = ui.input(|i| i.modifiers.shift);
     if response.dragged_by(egui::PointerButton::Secondary)
         || response.dragged_by(egui::PointerButton::Middle)
-        || (response.dragged_by(egui::PointerButton::Primary) && shift)
+        || (response.dragged_by(egui::PointerButton::Primary) && shift && !owns_drag)
     {
         camera.slide(dx, dy, size);
-    } else if response.dragged_by(egui::PointerButton::Primary) {
+    } else if response.dragged_by(egui::PointerButton::Primary) && !owns_drag {
         camera.orbit(dx, dy);
     }
     if response.hovered() {
@@ -100,15 +144,24 @@ fn pos(q: [f64; 2]) -> Pos2 {
     Pos2::new(q[0] as f32, q[1] as f32)
 }
 
+/// What the view hands back: the pointer's events over the model, and the frame it was fitted to.
+struct CanvasOut {
+    events: Vec<SpaceEvent>,
+    frame: (V3, f64),
+}
+
+#[allow(clippy::too_many_arguments)]
 fn canvas(
     ui: &mut egui::Ui,
     p: &Palette,
     model: &SpaceModel,
-    solution: &SpaceSolution,
+    solution: Option<&SpaceSolution>,
     view: SpaceView,
     camera: &mut Camera,
     height: f32,
-) {
+    editor: &Editor,
+    note: Option<String>,
+) -> CanvasOut {
     let width = ui.available_width().max(320.0);
     let (response, painter) =
         ui.allocate_painter(Vec2::new(width, height), egui::Sense::click_and_drag());
@@ -116,59 +169,78 @@ fn canvas(
     painter.rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
     let painter = painter.with_clip_rect(rect);
     let fit = f64::from(rect.width().min(rect.height())) * FILL;
-    steer(ui, &response, camera, fit);
-
-    let (target, radius) = space3d::bounds(model.nodes.iter().map(|n| n.position()));
-    let proj = camera.projection(
-        target,
-        radius,
-        [
-            f64::from(rect.center().x),
-            f64::from(rect.center().y) + f64::from(rect.height()) * 0.04,
-        ],
-        fit,
-    );
-    let k = space3d::scale(view, model, solution);
+    let middle = [
+        f64::from(rect.center().x),
+        f64::from(rect.center().y) + f64::from(rect.height()) * 0.04,
+    ];
+    let frame = editor
+        .frame
+        .unwrap_or_else(|| space3d::bounds(model.nodes.iter().map(|n| n.position())));
+    let mut events = Vec::new();
+    let mut owns_drag = false;
+    if editor.on {
+        let before = camera.projection(frame.0, frame.1, middle, fit);
+        let (found, grabbed) =
+            super::structures_3d_edit::pointer(ui, &response, model, &before, editor);
+        events = found;
+        owns_drag = grabbed || editor.dragging.is_some();
+    }
+    steer(ui, &response, camera, fit, owns_drag);
+    let proj = camera.projection(frame.0, frame.1, middle, fit);
 
     draw_ground(&painter, p, model, &proj);
-    draw_members(&painter, p, model, solution, view, &proj);
-    if view == SpaceView::Loads {
-        draw_loads(&painter, p, model, solution, &proj);
-    } else {
-        for i in 0..model.members.len() {
-            if is_bar(model, i) && view != SpaceView::Deflection {
-                continue;
+    match solution {
+        Some(solution) if view != SpaceView::Loads => {
+            let k = space3d::scale(view, model, solution);
+            draw_members(&painter, p, model, Some(solution), view, &proj);
+            for i in 0..model.members.len() {
+                if is_bar(model, i) && view != SpaceView::Deflection {
+                    continue;
+                }
+                draw_diagram(&painter, p, model, solution, i, view, k, &proj);
             }
-            draw_diagram(&painter, p, model, solution, i, view, k, &proj);
+            draw_peak(&painter, p, model, solution, view, k, &proj);
+            let scale_text = if view == SpaceView::Deflection {
+                format!("×{}", short(k))
+            } else {
+                tr(view.unit()).to_owned()
+            };
+            painter.text(
+                rect.left_top() + Vec2::new(14.0, 12.0),
+                egui::Align2::LEFT_TOP,
+                format!("{} ({})", tr(view.title()), scale_text),
+                egui::FontId::proportional(font_size::SMALL),
+                for_egui::color(p.text_secondary),
+            );
         }
-        draw_peak(&painter, p, model, solution, view, k, &proj);
+        // Loads asked for, or a structure that does not solve yet: what has been drawn and loaded.
+        _ => {
+            draw_members(&painter, p, model, solution, view, &proj);
+            draw_loads(&painter, p, model, &proj);
+        }
     }
     draw_supports(&painter, p, model, &proj);
     draw_names(&painter, p, model, &proj);
     draw_gizmo(&painter, p, rect, &proj);
-    if view != SpaceView::Loads {
-        let scale_text = if view == SpaceView::Deflection {
-            format!("×{}", short(k))
-        } else {
-            tr(view.unit()).to_owned()
-        };
+    if !editor.on {
         painter.text(
-            rect.left_top() + Vec2::new(14.0, 12.0),
-            egui::Align2::LEFT_TOP,
-            format!("{} ({})", tr(view.title()), scale_text),
+            rect.right_bottom() - Vec2::new(14.0, 12.0),
+            egui::Align2::RIGHT_BOTTOM,
+            tr("Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset."),
             egui::FontId::proportional(font_size::SMALL),
-            for_egui::color(p.text_secondary),
+            for_egui::color(p.text_tertiary),
         );
     }
-    painter.text(
-        rect.right_bottom() - Vec2::new(14.0, 12.0),
-        egui::Align2::RIGHT_BOTTOM,
-        tr("Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset."),
-        egui::FontId::proportional(font_size::SMALL),
-        for_egui::color(p.text_tertiary),
-    );
-    hover(&response, &painter, p, model, solution, &proj);
+    if editor.on {
+        super::structures_3d_edit::overlay(ui, &response, &painter, p, model, &proj, editor);
+    } else if let Some(solution) = solution {
+        hover(&response, &painter, p, model, solution, &proj);
+    }
+    if let Some(note) = note {
+        super::structures::banner(&painter, p, rect, &note);
+    }
     camera_buttons(ui, rect, camera);
+    CanvasOut { events, frame }
 }
 
 /// Whether member `i` is a truss bar.
@@ -195,14 +267,7 @@ fn draw_ground(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &
         return;
     }
     let reach = space3d::extent(model);
-    // A round step that gives about eight lines across the structure.
-    let raw = reach / 8.0;
-    let mag = 10f64.powf(raw.log10().floor());
-    let step = [1.0, 2.0, 5.0, 10.0]
-        .iter()
-        .map(|m| m * mag)
-        .find(|s| *s >= raw)
-        .unwrap_or(mag * 10.0);
+    let step = space3d::floor_step(reach);
     let margin = step;
     let (x0, x1) = (
         ((lo[0] - margin) / step).floor() * step,
@@ -242,7 +307,7 @@ fn draw_members(
     painter: &egui::Painter,
     p: &Palette,
     model: &SpaceModel,
-    solution: &SpaceSolution,
+    solution: Option<&SpaceSolution>,
     view: SpaceView,
     proj: &Projection,
 ) {
@@ -258,8 +323,7 @@ fn draw_members(
         let mut stroke = plain;
         let bar_force = if is_bar(model, i) && view == SpaceView::Axial {
             solution
-                .members
-                .get(i)
+                .and_then(|s| s.members.get(i))
                 .and_then(|r| r.n.first().copied())
                 .filter(|n| n.abs() > 1e-9)
         } else {
@@ -544,13 +608,7 @@ fn global_vector(axes: &[[f64; 3]; 3], v: [f64; 3], global: bool) -> V3 {
     }
 }
 
-fn draw_loads(
-    painter: &egui::Painter,
-    p: &Palette,
-    model: &SpaceModel,
-    solution: &SpaceSolution,
-    proj: &Projection,
-) {
+fn draw_loads(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &Projection) {
     let colour = for_egui::color(p.status_warning_fg);
     let font = egui::FontId::monospace(font_size::SMALL);
     let label = |at: Pos2, text: String| {
@@ -612,16 +670,16 @@ fn draw_loads(
         }
     }
     for load in &model.member_loads {
-        let (Some(m), Some(r)) = (
-            model.members.get(load.member),
-            solution.members.get(load.member),
-        ) else {
+        let Some(m) = model.members.get(load.member) else {
             continue;
         };
-        let Some(a) = node_point(model, m.start) else {
+        let (Some(a), Some(b)) = (node_point(model, m.start), node_point(model, m.end)) else {
             continue;
         };
-        let ex = r.axes[0];
+        let Ok((length, axes)) = vortia_struct::space::member_axes(a, b, m.roll) else {
+            continue;
+        };
+        let ex = axes[0];
         let on = |s: f64| -> V3 { std::array::from_fn(|c| a[c] + ex[c] * s) };
         match load.kind {
             SpaceLoadKind::Distributed {
@@ -637,14 +695,14 @@ fn draw_loads(
                 if big <= 0.0 || to <= from {
                     continue;
                 }
-                let n = ((to - from) / r.length.max(1e-9) * 7.0)
+                let n = ((to - from) / length.max(1e-9) * 7.0)
                     .ceil()
                     .clamp(2.0, 9.0) as usize;
                 let mut tails = Vec::new();
                 for j in 0..=n {
                     let t = j as f64 / n as f64;
                     let w: [f64; 3] = std::array::from_fn(|c| w1[c] + (w2[c] - w1[c]) * t);
-                    let g = global_vector(&r.axes, w, global);
+                    let g = global_vector(&axes, w, global);
                     let mag = (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]).sqrt();
                     if mag <= 0.0 {
                         continue;
@@ -668,9 +726,9 @@ fn draw_loads(
                     painter.add(egui::Shape::line(tails, Stroke::new(1.2, colour)));
                 }
                 let mid = on((from + to) / 2.0);
-                let g = global_vector(&r.axes, w1, global);
+                let g = global_vector(&axes, w1, global);
                 let mag = (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]).sqrt();
-                let g2 = global_vector(&r.axes, w2, global);
+                let g2 = global_vector(&axes, w2, global);
                 let mag2 = (g2[0] * g2[0] + g2[1] * g2[1] + g2[2] * g2[2]).sqrt();
                 let (q, _) = proj.point(mid);
                 label(
@@ -679,7 +737,7 @@ fn draw_loads(
                 );
             }
             SpaceLoadKind::Point { p: f, a: s, global } => {
-                let g = global_vector(&r.axes, f, global);
+                let g = global_vector(&axes, f, global);
                 let mag = (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]).sqrt();
                 if mag > 0.0 {
                     push(

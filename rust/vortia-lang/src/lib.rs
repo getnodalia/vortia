@@ -527,6 +527,7 @@ mod tests {
             "vortia-struct/src/element.rs",
             "vortia-struct/src/modal.rs",
             "vortia-struct/src/space.rs",
+            "vortia-struct/src/space_edit.rs",
             "vortia-struct/src/space_text.rs",
             "vortia-struct/src/model.rs",
             "vortia-struct/src/sections.rs",

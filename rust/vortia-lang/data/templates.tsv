@@ -236,3 +236,6 @@ Those two nodes are already joined by a member	Esos dos nudos ya están unidos p
 The model has no material and section to give the member	El modelo no tiene material ni perfil que darle a la barra
 A load must be a finite number	Una carga debe ser un número finito
 A node must be a finite distance from the origin	Un nudo debe estar a una distancia finita del origen
+A space frame has at most {} nodes	Un pórtico espacial tiene como máximo {} nudos
+A space frame has at most {} members	Un pórtico espacial tiene como máximo {} barras
+Those two nodes are at the same place	Esos dos nudos están en el mismo sitio
