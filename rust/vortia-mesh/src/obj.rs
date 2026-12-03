@@ -52,13 +52,12 @@ pub fn read(path: &Path) -> Result<Stl> {
 /// only the keywords and numbers matter.
 fn decode(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
     let utf16 = |big_endian: bool, body: &[u8]| {
-        let units = body.chunks_exact(2).filter_map(|pair| {
-            let pair: [u8; 2] = pair.try_into().ok()?;
-            Some(if big_endian {
-                u16::from_be_bytes(pair)
+        let units = body.as_chunks::<2>().0.iter().map(|pair| {
+            if big_endian {
+                u16::from_be_bytes(*pair)
             } else {
-                u16::from_le_bytes(pair)
-            })
+                u16::from_le_bytes(*pair)
+            }
         });
         std::borrow::Cow::Owned(
             char::decode_utf16(units)
