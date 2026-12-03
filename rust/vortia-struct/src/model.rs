@@ -326,7 +326,9 @@ impl Model {
                 return invalid("A load refers to a member that does not exist");
             };
             let within = |what: &str, a: f64| -> Result<()> {
-                if a.is_finite() && (0.0..=len).contains(&a) {
+                // A micrometre of slack: a text writes positions to nine decimals, so a load at the very
+                // end of a member can read back a hair beyond it.
+                if a.is_finite() && (-1e-6..=len + 1e-6).contains(&a) {
                     Ok(())
                 } else {
                     invalid(format!(

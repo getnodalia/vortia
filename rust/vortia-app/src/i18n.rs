@@ -1202,6 +1202,7 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Type", "Tipo"),
     ("Undo", "Deshacer"),
+    ("Edit", "Editar"),
     ("Unknown", "Desconocido"),
     ("Viscosity", "Viscosidad"),
     ("Viscous", "Viscoso"),

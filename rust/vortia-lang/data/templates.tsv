@@ -226,3 +226,13 @@ load needs a target: load node B fy=-10, or load member AB udl wy=-5	load necesi
 load member needs a kind: udl, trap or point	load member necesita un tipo: udl, trap o point
 unknown member load "{}" (udl, trap, point)	carga de barra "{}" desconocida (udl, trap, point)
 modal analysis of space frames is not available yet	el análisis modal de pórticos espaciales todavía no está disponible
+There is no node {}	No existe el nudo {}
+There is no member {}	No existe la barra {}
+A model has at most {} nodes	Un modelo tiene como máximo {} nudos
+A model has at most {} members	Un modelo tiene como máximo {} barras
+A member needs two different nodes	Una barra necesita dos nudos distintos
+A member joins two nodes that exist	Una barra une dos nudos que existen
+Those two nodes are already joined by a member	Esos dos nudos ya están unidos por una barra
+The model has no material and section to give the member	El modelo no tiene material ni perfil que darle a la barra
+A load must be a finite number	Una carga debe ser un número finito
+A node must be a finite distance from the origin	Un nudo debe estar a una distancia finita del origen

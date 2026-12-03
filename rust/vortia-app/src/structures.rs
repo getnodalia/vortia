@@ -127,6 +127,11 @@ pub struct Structures {
     pub space_view: SpaceView,
     /// Where the 3D view looks from.
     pub camera: Camera,
+    /// The last plane model the text read as, kept when it does not solve (a structure being
+    /// drawn is a mechanism until the last support goes in), so the drawing can go on.
+    pub draft: Option<Model>,
+    /// What the drawing's editing tools are doing.
+    pub editor: crate::structures_edit::Editor,
 }
 
 /// How many modes the page asks for.
@@ -150,6 +155,8 @@ impl Structures {
             panel: Panel::default(),
             space_view: SpaceView::default(),
             camera: Camera::iso(),
+            draft: None,
+            editor: crate::structures_edit::Editor::default(),
         };
         page.edited();
         page
@@ -161,6 +168,7 @@ impl Structures {
             self.text = e.text.to_owned();
             self.notice = None;
             self.camera = Camera::iso();
+            self.editor = crate::structures_edit::Editor::default();
             self.edited();
         }
     }
@@ -169,6 +177,7 @@ impl Structures {
     pub fn edited(&mut self) {
         self.modal = None;
         if is_space(&self.text) {
+            self.draft = None;
             self.outcome = match parse_space(&self.text) {
                 Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => {
                     Outcome::SpaceWaiting(Box::new(model))
@@ -181,13 +190,24 @@ impl Structures {
             };
             return;
         }
-        self.outcome = match text::parse(&self.text) {
-            Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => Outcome::Waiting(Box::new(model)),
-            Ok(model) => match solve(&model) {
+        match text::parse(&self.text) {
+            Ok(model) => {
+                self.draft = Some(model.clone());
+                self.settle(model);
+            }
+            Err(e) => self.outcome = Outcome::Failed(e.to_string()),
+        }
+    }
+
+    /// Solves a plane model, or leaves it waiting when it is large.
+    pub fn settle(&mut self, model: Model) {
+        self.outcome = if model.nodes.len() > AUTO_SOLVE_NODES {
+            Outcome::Waiting(Box::new(model))
+        } else {
+            match solve(&model) {
                 Ok(solution) => Outcome::Solved(Box::new((model, solution))),
                 Err(e) => Outcome::Failed(e.to_string()),
-            },
-            Err(e) => Outcome::Failed(e.to_string()),
+            }
         };
     }
 

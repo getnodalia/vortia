@@ -53,6 +53,33 @@ pub const ES_STRUCTURES: &[(&str, &str)] = &[
         "Three-storey frame with floor masses (try its modes)",
         "Pórtico de tres plantas con masas en los forjados (prueba sus modos)",
     ),
+    ("Support", "Apoyo"),
+    ("Load", "Carga"),
+    ("Erase", "Borrar"),
+    (
+        "Drag a node to move it. Hold Shift to leave the grid.",
+        "Arrastra un nodo para moverlo. Mayús para salir de la rejilla.",
+    ),
+    (
+        "Click to put a node down.",
+        "Haz clic para colocar un nodo.",
+    ),
+    (
+        "Click a node, then another node or empty space to draw a member. Esc to stop.",
+        "Haz clic en un nodo y luego en otro nodo o en un hueco para trazar una barra. Esc para terminar.",
+    ),
+    (
+        "Click a node to change its support: pin, roller, fixed, none.",
+        "Haz clic en un nodo para cambiar su apoyo: articulado, deslizante, empotrado, ninguno.",
+    ),
+    (
+        "Click a node for a 10 kN load, or a member for a 10 kN/m one.",
+        "Haz clic en un nodo para una carga de 10 kN, o en una barra para una de 10 kN/m.",
+    ),
+    (
+        "Click a node or a member to remove it.",
+        "Haz clic en un nodo o en una barra para quitarla.",
+    ),
     ("Node", "Nodo"),
     ("Member", "Barra"),
     ("Length (m)", "Longitud (m)"),
