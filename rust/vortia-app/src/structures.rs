@@ -130,6 +130,8 @@ pub struct Structures {
     /// The last plane model the text read as, kept when it does not solve (a structure being
     /// drawn is a mechanism until the last support goes in), so the drawing can go on.
     pub draft: Option<Model>,
+    /// The same for a space frame: the last one the text read as, solved or not.
+    pub space_draft: Option<SpaceModel>,
     /// What the drawing's editing tools are doing.
     pub editor: crate::structures_edit::Editor,
 }
@@ -156,6 +158,7 @@ impl Structures {
             space_view: SpaceView::default(),
             camera: Camera::iso(),
             draft: None,
+            space_draft: None,
             editor: crate::structures_edit::Editor::default(),
         };
         page.edited();
@@ -178,18 +181,16 @@ impl Structures {
         self.modal = None;
         if is_space(&self.text) {
             self.draft = None;
-            self.outcome = match parse_space(&self.text) {
-                Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => {
-                    Outcome::SpaceWaiting(Box::new(model))
+            match parse_space(&self.text) {
+                Ok(model) => {
+                    self.space_draft = Some(model.clone());
+                    self.settle_space(model);
                 }
-                Ok(model) => match solve_space(&model) {
-                    Ok(solution) => Outcome::Space(Box::new((model, solution))),
-                    Err(e) => Outcome::Failed(e.to_string()),
-                },
-                Err(e) => Outcome::Failed(e.to_string()),
-            };
+                Err(e) => self.outcome = Outcome::Failed(e.to_string()),
+            }
             return;
         }
+        self.space_draft = None;
         match text::parse(&self.text) {
             Ok(model) => {
                 self.draft = Some(model.clone());
@@ -197,6 +198,18 @@ impl Structures {
             }
             Err(e) => self.outcome = Outcome::Failed(e.to_string()),
         }
+    }
+
+    /// Solves a space frame, or leaves it waiting when it is large.
+    pub fn settle_space(&mut self, model: SpaceModel) {
+        self.outcome = if model.nodes.len() > AUTO_SOLVE_NODES {
+            Outcome::SpaceWaiting(Box::new(model))
+        } else {
+            match solve_space(&model) {
+                Ok(solution) => Outcome::Space(Box::new((model, solution))),
+                Err(e) => Outcome::Failed(e.to_string()),
+            }
+        };
     }
 
     /// Solves a plane model, or leaves it waiting when it is large.

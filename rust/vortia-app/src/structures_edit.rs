@@ -4,7 +4,7 @@
 //! decision lives here, where it can be tested without one.
 
 use crate::structures::Structures;
-use vortia_struct::{Model, Result as StructResult, text};
+use vortia_struct::{Model, Result as StructResult, SpaceModel, space_to_text, text};
 
 /// A node load made by a click on a node (N, along y): 10 kN down.
 pub const CLICK_LOAD: f64 = -10_000.0;
@@ -68,6 +68,17 @@ impl Tool {
     }
 }
 
+impl Tool {
+    /// The hint under a space frame's drawing: the plane one, except where 3D differs.
+    pub fn space_hint(self) -> &'static str {
+        match self {
+            Tool::Move => "Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.",
+            Tool::Support => "Click a node to change its support: pin, fixed, none.",
+            other => other.hint(),
+        }
+    }
+}
+
 /// What the pointer did, in the structure's own coordinates (m).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Event {
@@ -91,6 +102,30 @@ pub enum Event {
     Cancel,
 }
 
+/// What the pointer did over a space frame. The window works out which node or member is under
+/// it and where on the working plane it is; everything else is decided here.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SpaceEvent {
+    /// The button went down (or a click was made, for the tools that act on a click).
+    Press {
+        /// Where a new node would go (m), snapped; none when the view cannot say.
+        at: Option<[f64; 3]>,
+        /// The node under the pointer.
+        node: Option<usize>,
+        /// The member under it, when no node is.
+        member: Option<usize>,
+    },
+    /// The pointer moved with a node grabbed: where the node goes (m).
+    Drag {
+        /// The new position.
+        at: [f64; 3],
+    },
+    /// The button came up.
+    Release,
+    /// Escape: let go of whatever is half done.
+    Cancel,
+}
+
 /// The state of the editing tools.
 #[derive(Debug, Clone, Default)]
 pub struct Editor {
@@ -104,6 +139,8 @@ pub struct Editor {
     pub dragging: Option<usize>,
     /// The box the drawing was fitted to when a node was grabbed, so that it holds still.
     pub bounds: Option<[[f64; 2]; 2]>,
+    /// The same for a 3D view: the middle and radius it was fitted to.
+    pub frame: Option<([f64; 3], f64)>,
     /// The texts before each edit, newest last.
     history: Vec<String>,
 }
@@ -262,6 +299,160 @@ impl Structures {
                 false
             }
         }
+    }
+
+    /// Applies one pointer event over a space frame with the tool in hand. Returns whether the
+    /// model changed.
+    pub fn space_edit_event(&mut self, event: SpaceEvent) -> bool {
+        let Some(model) = self.space_draft.clone() else {
+            return false;
+        };
+        match event {
+            SpaceEvent::Cancel => {
+                self.editor.from = None;
+                self.editor.dragging = None;
+                false
+            }
+            SpaceEvent::Release => {
+                self.editor.dragging = None;
+                false
+            }
+            SpaceEvent::Drag { at } => match self.editor.dragging {
+                Some(node) => self.mutate_space(model, |m| m.move_node(node, at)),
+                None => false,
+            },
+            SpaceEvent::Press { at, node, member } => match self.editor.tool {
+                Tool::Move => {
+                    self.editor.dragging = node;
+                    if node.is_some() {
+                        self.remember();
+                    }
+                    false
+                }
+                Tool::Node => match (node, at) {
+                    (None, Some(at)) => {
+                        self.remember();
+                        self.mutate_space(model, |m| m.add_node(at).map(|_| ()))
+                    }
+                    _ => false,
+                },
+                Tool::Member => self.press_space_member(model, node, at),
+                Tool::Support => match node {
+                    Some(n) => {
+                        self.remember();
+                        self.mutate_space(model, |m| m.cycle_support(n).map(|_| ()))
+                    }
+                    None => false,
+                },
+                Tool::Load => {
+                    if let Some(n) = node {
+                        self.remember();
+                        self.mutate_space(model, |m| {
+                            m.add_node_load(n, [0.0, CLICK_LOAD, 0.0, 0.0, 0.0, 0.0])
+                                .map(|_| ())
+                        })
+                    } else if let Some(i) = member {
+                        self.remember();
+                        self.mutate_space(model, |m| m.add_uniform_load(i, CLICK_LOAD))
+                    } else {
+                        false
+                    }
+                }
+                Tool::Erase => {
+                    if let Some(n) = node {
+                        self.editor.from = None;
+                        self.remember();
+                        self.mutate_space(model, |m| m.remove_node(n))
+                    } else if let Some(i) = member {
+                        self.remember();
+                        self.mutate_space(model, |m| m.remove_member(i))
+                    } else {
+                        false
+                    }
+                }
+            },
+        }
+    }
+
+    /// A press with the member tool over a space frame: pick the start, or finish a member and
+    /// carry on from its end.
+    fn press_space_member(
+        &mut self,
+        model: SpaceModel,
+        node: Option<usize>,
+        at: Option<[f64; 3]>,
+    ) -> bool {
+        let Some(from) = self.editor.from else {
+            match (node, at) {
+                (Some(n), _) => self.editor.from = Some(n),
+                (None, Some(at)) => {
+                    self.remember();
+                    let mut m = model;
+                    match m.add_node(at) {
+                        Ok(n) => {
+                            self.editor.from = Some(n);
+                            self.commit_space(m);
+                            return true;
+                        }
+                        Err(e) => {
+                            self.forget();
+                            self.notice = Some(e.to_string());
+                        }
+                    }
+                }
+                (None, None) => {}
+            }
+            return false;
+        };
+        self.remember();
+        let mut m = model;
+        let end = match (node, at) {
+            (Some(n), _) => Ok(n),
+            (None, Some(at)) => m.add_node(at),
+            (None, None) => {
+                self.forget();
+                return false;
+            }
+        };
+        match end.and_then(|end| m.add_member(from, end).map(|_| end)) {
+            Ok(end) => {
+                self.editor.from = Some(end);
+                self.commit_space(m);
+                true
+            }
+            Err(e) => {
+                self.forget();
+                self.notice = Some(e.to_string());
+                false
+            }
+        }
+    }
+
+    /// Runs an edit on a space frame; on success writes it back and solves it again.
+    fn mutate_space(
+        &mut self,
+        mut model: SpaceModel,
+        edit: impl FnOnce(&mut SpaceModel) -> StructResult<()>,
+    ) -> bool {
+        match edit(&mut model) {
+            Ok(()) => {
+                self.commit_space(model);
+                true
+            }
+            Err(e) => {
+                self.notice = Some(e.to_string());
+                false
+            }
+        }
+    }
+
+    /// Takes a space frame as the one on the page: its text, and what solving it gives.
+    fn commit_space(&mut self, model: SpaceModel) {
+        self.text = space_to_text(&model);
+        self.notice = None;
+        self.modal = None;
+        self.space_draft = Some(model.clone());
+        self.settle_space(model);
     }
 
     /// Runs an edit on the model; on success writes it back and solves it again.
@@ -501,5 +692,111 @@ mod tests {
         s.edited();
         // The last good drawing is still there to edit.
         assert!(s.draft.is_some());
+    }
+
+    fn space_page(id: &str) -> Structures {
+        let mut s = Structures::new(id);
+        s.editor.on = true;
+        assert!(s.space_draft.is_some(), "{id}");
+        s
+    }
+
+    fn space_press(s: &mut Structures, at: [f64; 3], node: Option<usize>) -> bool {
+        s.space_edit_event(SpaceEvent::Press {
+            at: Some(at),
+            node,
+            member: None,
+        })
+    }
+
+    #[test]
+    fn dragging_a_space_node_moves_it_solves_again_and_undo_puts_it_back() {
+        let id = vortia_struct::examples::SPACE.first().map_or("", |e| e.id);
+        let mut s = space_page(id);
+        let before = s.text.clone();
+        let start = s.space_draft.as_ref().unwrap().nodes[1].position();
+        assert!(!space_press(&mut s, start, Some(1)));
+        assert_eq!(s.editor.dragging, Some(1));
+        let to = [start[0] + 0.5, start[1], start[2] + 0.25];
+        assert!(s.space_edit_event(SpaceEvent::Drag { at: to }));
+        s.space_edit_event(SpaceEvent::Release);
+        assert_eq!(s.editor.dragging, None);
+        assert_eq!(s.space_draft.as_ref().unwrap().nodes[1].position(), to);
+        assert!(matches!(s.outcome, Outcome::Space(_)), "{:?}", s.notice);
+        s.undo();
+        assert_eq!(s.text, before);
+        assert_eq!(s.space_draft.as_ref().unwrap().nodes[1].position(), start);
+    }
+
+    #[test]
+    fn a_space_frame_can_be_drawn_from_nothing_and_stays_on_screen_while_a_mechanism() {
+        let id = vortia_struct::examples::SPACE.first().map_or("", |e| e.id);
+        let mut s = space_page(id);
+        s.editor.tool = Tool::Erase;
+        while let Some(m) = s.space_draft.as_ref().filter(|m| !m.nodes.is_empty()) {
+            let at = m.nodes[0].position();
+            assert!(space_press(&mut s, at, Some(0)));
+        }
+        assert!(matches!(s.outcome, Outcome::Failed(_)));
+        assert!(s.space_draft.is_some());
+        // Member tool: click, click, click, in the air and then on the same nodes.
+        s.editor.tool = Tool::Member;
+        space_press(&mut s, [0.0, 0.0, 0.0], None);
+        space_press(&mut s, [0.0, 4.0, 0.0], None);
+        space_press(&mut s, [5.0, 4.0, 2.0], None);
+        assert_eq!(s.space_draft.as_ref().unwrap().members.len(), 2);
+        assert!(matches!(s.outcome, Outcome::Failed(_)), "no supports yet");
+        s.editor.tool = Tool::Support;
+        space_press(&mut s, [0.0; 3], Some(0));
+        space_press(&mut s, [0.0; 3], Some(0));
+        s.editor.tool = Tool::Load;
+        space_press(&mut s, [5.0, 4.0, 2.0], Some(2));
+        assert!(matches!(s.outcome, Outcome::Space(_)), "{:?}", s.notice);
+        let back = vortia_struct::parse_space(&s.text).unwrap();
+        assert_eq!((back.nodes.len(), back.members.len()), (3, 2));
+    }
+
+    #[test]
+    fn the_space_member_tool_refuses_what_makes_no_sense_and_a_wall_of_nothing_changes_nothing() {
+        let id = vortia_struct::examples::SPACE.first().map_or("", |e| e.id);
+        let mut s = space_page(id);
+        s.editor.tool = Tool::Member;
+        space_press(&mut s, [90.0, 0.0, 0.0], None);
+        let from = s.editor.from;
+        assert!(from.is_some());
+        // The same spot again is a zero-length member: refused, and the start stays.
+        assert!(!space_press(&mut s, [90.0, 0.0, 0.0], None));
+        assert!(s.notice.is_some());
+        assert_eq!(s.editor.from, from);
+        // A press with no node and no spot (the view could not say) does nothing.
+        let text = s.text.clone();
+        assert!(!s.space_edit_event(SpaceEvent::Press {
+            at: None,
+            node: None,
+            member: None
+        }));
+        assert_eq!(s.text, text);
+        s.space_edit_event(SpaceEvent::Cancel);
+        assert_eq!(s.editor.from, None);
+        // Plane pages ignore space events, and space pages ignore plane ones.
+        let mut p = page("portal");
+        assert!(!p.space_edit_event(SpaceEvent::Release));
+        assert!(!s.edit_event(Event::Press { x: 0.0, y: 0.0 }, 0.3, 0.0));
+    }
+
+    #[test]
+    fn a_click_on_a_space_member_loads_it_with_ten_kilonewtons_down() {
+        let id = vortia_struct::examples::SPACE.first().map_or("", |e| e.id);
+        let mut s = space_page(id);
+        s.editor.tool = Tool::Load;
+        let loads = s.space_draft.as_ref().unwrap().member_loads.len();
+        assert!(s.space_edit_event(SpaceEvent::Press {
+            at: None,
+            node: None,
+            member: Some(0)
+        }));
+        let m = s.space_draft.as_ref().unwrap();
+        assert_eq!(m.member_loads.len(), loads + 1);
+        assert!(matches!(s.outcome, Outcome::Space(_)), "{:?}", s.notice);
     }
 }

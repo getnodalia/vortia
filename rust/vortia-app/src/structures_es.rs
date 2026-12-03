@@ -57,6 +57,14 @@ pub const ES_STRUCTURES: &[(&str, &str)] = &[
     ("Load", "Carga"),
     ("Erase", "Borrar"),
     (
+        "Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.",
+        "Arrastra un nodo por el suelo. Ctrl lo eleva, Mayús sale de la rejilla.",
+    ),
+    (
+        "Click a node to change its support: pin, fixed, none.",
+        "Pulsa un nodo para cambiar su apoyo: articulado, empotrado, ninguno.",
+    ),
+    (
         "Drag a node to move it. Hold Shift to leave the grid.",
         "Arrastra un nodo para moverlo. Mayús para salir de la rejilla.",
     ),

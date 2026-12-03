@@ -232,6 +232,44 @@ impl Projection {
         )
     }
 
+    /// The model point on the plane through `origin` with normal `normal` that the pixel `at`
+    /// looks at. None when the plane is seen edge-on, where the pixel says nothing about it.
+    pub fn on_plane(&self, at: [f64; 2], origin: V3, normal: V3) -> Option<V3> {
+        let a = (at[0] - self.middle[0]) / self.px;
+        let b = -(at[1] - self.middle[1]) / self.px;
+        let toward = dot(self.eye, normal);
+        if toward.is_nan() || toward.abs() <= 0.05 {
+            return None;
+        }
+        let o = [
+            origin[0] - self.target[0],
+            origin[1] - self.target[1],
+            origin[2] - self.target[2],
+        ];
+        let c = (dot(o, normal) - a * dot(self.right, normal) - b * dot(self.up, normal)) / toward;
+        Some(std::array::from_fn(|k| {
+            self.target[k] + a * self.right[k] + b * self.up[k] + c * self.eye[k]
+        }))
+    }
+
+    /// How far (m) a point rises along the vertical axis when it moves `pixels` up the screen.
+    /// None when the view looks straight down, where the vertical axis is a point.
+    pub fn rise(&self, pixels: f64) -> Option<f64> {
+        let up_y = self.up[1];
+        (up_y.abs() > 0.1).then(|| pixels / self.px / up_y)
+    }
+
+    /// Whether the camera looks at the model from far enough above (or below) for the ground
+    /// plane to be a surface the pointer can land on.
+    pub fn sees_ground(&self) -> bool {
+        self.eye[1].abs() > 0.25
+    }
+
+    /// The direction of the line of sight, from the target to the eye.
+    pub fn line_of_sight(&self) -> V3 {
+        self.eye
+    }
+
     /// Pixels per metre.
     pub fn pixels_per_metre(&self) -> f64 {
         self.px
@@ -289,6 +327,18 @@ pub fn extent(model: &SpaceModel) -> f64 {
     }
     let w = (0..3).map(|k| hi[k] - lo[k]).fold(0.0_f64, f64::max);
     if w.is_finite() && w > 0.0 { w } else { 1.0 }
+}
+
+/// The spacing of the floor grid (m): a round number that gives about eight lines across a
+/// structure `extent` metres wide. The editing tools snap to it.
+pub fn floor_step(extent: f64) -> f64 {
+    let raw = (extent / 8.0).max(1e-6);
+    let mag = 10f64.powf(raw.log10().floor());
+    [1.0, 2.0, 5.0, 10.0]
+        .iter()
+        .map(|m| m * mag)
+        .find(|s| *s >= raw)
+        .unwrap_or(mag * 10.0)
 }
 
 /// A station's value of a view in a member's result (N, N·m or m).
@@ -383,6 +433,54 @@ pub fn diagram_points(
 }
 
 // --- the pointer -----------------------------------------------------------------------------
+
+/// The node nearest to the pixel `at` within `reach` pixels; the nearer to the eye wins a tie.
+pub fn pick_node(
+    model: &SpaceModel,
+    projection: &Projection,
+    at: [f64; 2],
+    reach: f64,
+) -> Option<usize> {
+    let mut best: Option<(usize, f64, f64)> = None;
+    for (i, n) in model.nodes.iter().enumerate() {
+        let (q, depth) = projection.point(n.position());
+        let d = (q[0] - at[0]).hypot(q[1] - at[1]);
+        let better = best.is_none_or(|(_, bd, bz)| d < bd - 1.0 || (d <= bd + 1.0 && depth > bz));
+        if d <= reach && better {
+            best = Some((i, d, depth));
+        }
+    }
+    best.map(|(i, _, _)| i)
+}
+
+/// The member nearest to the pixel `at` within `reach` pixels.
+pub fn pick_member(
+    model: &SpaceModel,
+    projection: &Projection,
+    at: [f64; 2],
+    reach: f64,
+) -> Option<usize> {
+    let mut best: Option<(usize, f64)> = None;
+    for (i, m) in model.members.iter().enumerate() {
+        let (Some(a), Some(b)) = (model.nodes.get(m.start), model.nodes.get(m.end)) else {
+            continue;
+        };
+        let (pa, _) = projection.point(a.position());
+        let (pb, _) = projection.point(b.position());
+        let d = [pb[0] - pa[0], pb[1] - pa[1]];
+        let len2 = d[0] * d[0] + d[1] * d[1];
+        let t = if len2 > 1e-12 {
+            (((at[0] - pa[0]) * d[0] + (at[1] - pa[1]) * d[1]) / len2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let off = (at[0] - pa[0] - d[0] * t).hypot(at[1] - pa[1] - d[1] * t);
+        if off <= reach && best.is_none_or(|(_, o)| off < o) {
+            best = Some((i, off));
+        }
+    }
+    best.map(|(i, _)| i)
+}
 
 /// What the diagrams say at the point of a member under the pointer.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -662,5 +760,78 @@ mod tests {
         }
         assert_eq!(SpaceView::Loads.unit(), "");
         assert_eq!(SpaceView::Deflection.unit(), "mm");
+    }
+
+    #[test]
+    fn a_pixel_on_a_plane_projects_back_to_itself() {
+        let (model, _) = solved(examples::SPACE.first().map_or("", |e| e.id));
+        let (target, radius) = bounds(model.nodes.iter().map(|n| n.position()));
+        for camera in [
+            Camera::iso(),
+            Camera::front(),
+            Camera::side(),
+            Camera::top(),
+        ] {
+            let proj = camera.projection(target, radius, [400.0, 300.0], 500.0);
+            for n in &model.nodes {
+                let at = n.position();
+                let (pixel, _) = proj.point(at);
+                // The plane facing the eye always works, and is the one through the node.
+                let back = proj
+                    .on_plane(pixel, at, proj.line_of_sight())
+                    .expect("the view plane is never edge-on");
+                for k in 0..3 {
+                    assert!((back[k] - at[k]).abs() < 1e-6, "{camera:?} {at:?} {back:?}");
+                }
+                // The horizontal plane, where the camera can see it.
+                if proj.sees_ground() {
+                    let on = proj.on_plane(pixel, at, [0.0, 1.0, 0.0]).expect("ground");
+                    for k in 0..3 {
+                        assert!((on[k] - at[k]).abs() < 1e-6);
+                    }
+                } else {
+                    // Edge-on, at the front: the horizontal plane says nothing.
+                    assert!(proj.on_plane(pixel, at, [0.0, 1.0, 0.0]).is_none());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_vertical_drag_raises_a_point_by_what_the_screen_shows() {
+        let (model, _) = solved(examples::SPACE.first().map_or("", |e| e.id));
+        let (target, radius) = bounds(model.nodes.iter().map(|n| n.position()));
+        let proj = Camera::front().projection(target, radius, [400.0, 300.0], 500.0);
+        let up = proj.rise(100.0).expect("front view sees height");
+        let (a, _) = proj.point([0.0, 0.0, 0.0]);
+        let (b, _) = proj.point([0.0, up, 0.0]);
+        assert!((a[1] - b[1] - 100.0).abs() < 1e-6, "{a:?} {b:?}");
+        assert!(
+            Camera::top()
+                .projection(target, radius, [0.0; 2], 500.0)
+                .rise(10.0)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn nodes_and_members_are_picked_where_they_are_drawn() {
+        let (model, _) = solved(examples::SPACE.first().map_or("", |e| e.id));
+        let (target, radius) = bounds(model.nodes.iter().map(|n| n.position()));
+        let proj = Camera::iso().projection(target, radius, [400.0, 300.0], 500.0);
+        for (i, n) in model.nodes.iter().enumerate() {
+            let (q, _) = proj.point(n.position());
+            let hit = pick_node(&model, &proj, [q[0] + 3.0, q[1] - 2.0], 14.0).expect("node");
+            // Nodes that project onto each other are one target; the picked one is at the spot.
+            let (r, _) = proj.point(model.nodes[hit].position());
+            assert!((r[0] - q[0]).hypot(r[1] - q[1]) < 1.0, "node {i}");
+        }
+        assert!(pick_node(&model, &proj, [-500.0, -500.0], 14.0).is_none());
+        let m = &model.members[0];
+        let (pa, _) = proj.point(model.nodes[m.start].position());
+        let (pb, _) = proj.point(model.nodes[m.end].position());
+        let mid = [(pa[0] + pb[0]) / 2.0, (pa[1] + pb[1]) / 2.0];
+        assert!(pick_member(&model, &proj, mid, 6.0).is_some());
+        assert!(pick_member(&model, &proj, [-500.0, -500.0], 6.0).is_none());
     }
 }

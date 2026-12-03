@@ -351,7 +351,7 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
 }
 
 /// The editing tools and undo, in a row above the drawing.
-fn edit_bar(ui: &mut egui::Ui, state: &mut Structures) {
+pub(super) fn edit_bar(ui: &mut egui::Ui, state: &mut Structures) {
     ui.horizontal_wrapped(|ui| {
         let on = state.editor.on;
         if ui.selectable_label(on, tr("Edit")).clicked() {
@@ -767,7 +767,7 @@ fn cloud_bounds(points: &[Pt]) -> [Pt; 2] {
 }
 
 /// What is wrong with the structure, along the bottom of the drawing.
-fn banner(painter: &egui::Painter, p: &Palette, rect: egui::Rect, note: &str) {
+pub(super) fn banner(painter: &egui::Painter, p: &Palette, rect: egui::Rect, note: &str) {
     let galley = painter.layout(
         note.to_owned(),
         egui::FontId::proportional(font_size::SMALL),
