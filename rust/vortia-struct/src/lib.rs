@@ -37,6 +37,8 @@ pub mod model;
 pub mod report;
 pub mod sections;
 pub mod solver;
+pub mod space;
+pub mod space_text;
 pub mod text;
 
 pub use modal::{Modal, Mode, modal};
@@ -44,6 +46,11 @@ pub use model::{
     Kind, LoadKind, Material, Member, MemberLoad, Model, Node, NodeLoad, NodeMass, Section, Support,
 };
 pub use solver::{MemberResult, Reaction, Solution, solve};
+pub use space::{
+    SpaceLoadKind, SpaceMember, SpaceMemberLoad, SpaceMemberResult, SpaceModel, SpaceNode,
+    SpaceNodeLoad, SpaceReaction, SpaceSolution, SpaceSupport, solve_space,
+};
+pub use space_text::{is_space, parse_space, space_to_text};
 
 /// What can go wrong when building, reading or solving a structure.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]

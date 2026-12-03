@@ -295,10 +295,6 @@ pub const ES: &[(&str, &str)] = &[
         "Vigas, pórticos, cerchas y sus diagramas",
     ),
     ("Close structures", "Cerrar estructuras"),
-    (
-        "Beams, frames and trusses: reactions, axial, shear and bending-moment diagrams, deflections and stresses.",
-        "Vigas, pórticos y cerchas: reacciones, diagramas de axil, cortante y momento flector, flechas y tensiones.",
-    ),
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
     ("A .vstruct file", "Un archivo .vstruct"),
@@ -322,9 +318,19 @@ pub const ES: &[(&str, &str)] = &[
         "Say which file to save to.",
         "Indica en qué archivo guardar.",
     ),
+    ("Space frames", "Pórticos espaciales"),
+    ("Fit", "Encajar"),
     (
-        "Nothing to draw yet: the model above is not a structure.",
-        "Aún no hay nada que dibujar: el modelo de arriba no es una estructura.",
+        "Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.",
+        "Arrastra para girar, Mayús y arrastra para desplazar, rueda para acercar, doble clic para volver.",
+    ),
+    (
+        "A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.",
+        "Un pórtico espacial empieza con la línea space. Los nodos llevan x y z con y hacia arriba; las barras pueden girarse sobre su eje. Las cargas van en kN, kN/m y kN·m, según los ejes globales cuando la carga dice global.",
+    ),
+    (
+        "Nothing to draw yet: the model is not a structure.",
+        "Aún no hay nada que dibujar: el modelo no es una estructura.",
     ),
     ("Reactions", "Reacciones"),
     ("Members", "Barras"),

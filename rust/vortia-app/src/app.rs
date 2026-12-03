@@ -36,6 +36,7 @@ mod preferences;
 mod results;
 mod shell;
 mod structures;
+mod structures_3d;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
@@ -588,6 +589,23 @@ impl VortiaApp {
             page.mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
             page.animate = false;
             return;
+        }
+        // The space frame's own views and camera: `shearz`, `torque`, `momenty`, `front`, `top`...
+        use crate::space3d::{Camera, SpaceView};
+        match view {
+            "loads" => page.space_view = SpaceView::Loads,
+            "axial" => page.space_view = SpaceView::Axial,
+            "shear" | "shearz" => page.space_view = SpaceView::ShearY,
+            "torque" => page.space_view = SpaceView::Torsion,
+            "momenty" => page.space_view = SpaceView::MomentY,
+            "deflection" => page.space_view = SpaceView::Deflection,
+            "front" => page.camera = Camera::front(),
+            "side" => page.camera = Camera::side(),
+            "top" => page.camera = Camera::top(),
+            _ => page.space_view = SpaceView::MomentZ,
+        }
+        if view == "shearz" {
+            page.space_view = SpaceView::ShearZ;
         }
         page.view = match view {
             "loads" => crate::structures::View::Loads,

@@ -4,8 +4,12 @@
 //! egui drawing itself is in `app/structures.rs`; everything that can be wrong lives here,
 //! where it can be tested without a window.
 
+use crate::space3d::{Camera, SpaceView};
 use std::path::Path;
-use vortia_struct::{Modal, Model, Solution, examples, modal, solve, text};
+use vortia_struct::{
+    Modal, Model, Solution, SpaceModel, SpaceSolution, examples, is_space, modal, parse_space,
+    solve, solve_space, text,
+};
 
 /// A model over this many nodes is solved when asked, not on every keystroke.
 pub const AUTO_SOLVE_NODES: usize = 100;
@@ -66,10 +70,37 @@ impl View {
 pub enum Outcome {
     /// Read and solved.
     Solved(Box<(Model, Solution)>),
+    /// A space frame, read and solved.
+    Space(Box<(SpaceModel, SpaceSolution)>),
     /// Read, but too large to solve on every keystroke: press Solve.
     Waiting(Box<Model>),
+    /// A space frame, read but too large to solve on every keystroke: press Solve.
+    SpaceWaiting(Box<SpaceModel>),
     /// Not a structure yet: why.
     Failed(String),
+}
+
+/// What the column beside the drawing shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Panel {
+    /// The model as text.
+    Model,
+    /// Reactions and member results.
+    #[default]
+    Results,
+}
+
+impl Panel {
+    /// The panels in the order of the tabs.
+    pub const ALL: [Panel; 2] = [Panel::Results, Panel::Model];
+
+    /// The tab's name.
+    pub fn title(self) -> &'static str {
+        match self {
+            Panel::Model => "Model",
+            Panel::Results => "Results",
+        }
+    }
 }
 
 /// The state of the Structures page.
@@ -90,6 +121,12 @@ pub struct Structures {
     pub mode: usize,
     /// Whether the mode is drawn moving.
     pub animate: bool,
+    /// What the column beside the drawing shows.
+    pub panel: Panel,
+    /// The diagram shown over a space frame.
+    pub space_view: SpaceView,
+    /// Where the 3D view looks from.
+    pub camera: Camera,
 }
 
 /// How many modes the page asks for.
@@ -98,7 +135,9 @@ pub const MODES_SHOWN: usize = 8;
 impl Structures {
     /// The page on an example.
     pub fn new(example: &str) -> Self {
-        let first = examples::find(example).or_else(|| examples::ALL.first());
+        let first = examples::find(example)
+            .or_else(|| examples::find_space(example))
+            .or_else(|| examples::ALL.first());
         let mut page = Self {
             text: first.map(|e| e.text.to_owned()).unwrap_or_default(),
             file: String::new(),
@@ -108,6 +147,9 @@ impl Structures {
             modal: None,
             mode: 0,
             animate: true,
+            panel: Panel::default(),
+            space_view: SpaceView::default(),
+            camera: Camera::iso(),
         };
         page.edited();
         page
@@ -115,9 +157,10 @@ impl Structures {
 
     /// Replaces the text with an example's.
     pub fn load_example(&mut self, id: &str) {
-        if let Some(e) = examples::find(id) {
+        if let Some(e) = examples::find(id).or_else(|| examples::find_space(id)) {
             self.text = e.text.to_owned();
             self.notice = None;
+            self.camera = Camera::iso();
             self.edited();
         }
     }
@@ -125,6 +168,19 @@ impl Structures {
     /// The text changed: read it again, and solve it if it is small.
     pub fn edited(&mut self) {
         self.modal = None;
+        if is_space(&self.text) {
+            self.outcome = match parse_space(&self.text) {
+                Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => {
+                    Outcome::SpaceWaiting(Box::new(model))
+                }
+                Ok(model) => match solve_space(&model) {
+                    Ok(solution) => Outcome::Space(Box::new((model, solution))),
+                    Err(e) => Outcome::Failed(e.to_string()),
+                },
+                Err(e) => Outcome::Failed(e.to_string()),
+            };
+            return;
+        }
         self.outcome = match text::parse(&self.text) {
             Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => Outcome::Waiting(Box::new(model)),
             Ok(model) => match solve(&model) {
@@ -138,11 +194,20 @@ impl Structures {
     /// Solves a model that was waiting.
     pub fn solve_now(&mut self) {
         self.modal = None;
-        if let Outcome::Waiting(model) = &self.outcome {
-            self.outcome = match solve(model) {
-                Ok(solution) => Outcome::Solved(Box::new(((**model).clone(), solution))),
-                Err(e) => Outcome::Failed(e.to_string()),
-            };
+        match &self.outcome {
+            Outcome::Waiting(model) => {
+                self.outcome = match solve(model) {
+                    Ok(solution) => Outcome::Solved(Box::new(((**model).clone(), solution))),
+                    Err(e) => Outcome::Failed(e.to_string()),
+                };
+            }
+            Outcome::SpaceWaiting(model) => {
+                self.outcome = match solve_space(model) {
+                    Ok(solution) => Outcome::Space(Box::new(((**model).clone(), solution))),
+                    Err(e) => Outcome::Failed(e.to_string()),
+                };
+            }
+            _ => {}
         }
     }
 
@@ -166,6 +231,19 @@ impl Structures {
             Outcome::Solved(both) => Some((&both.0, &both.1)),
             _ => None,
         }
+    }
+
+    /// The solved space frame and its solution.
+    pub fn solved_space(&self) -> Option<(&SpaceModel, &SpaceSolution)> {
+        match &self.outcome {
+            Outcome::Space(both) => Some((&both.0, &both.1)),
+            _ => None,
+        }
+    }
+
+    /// Whether the text is a space frame, solved or not.
+    pub fn is_space(&self) -> bool {
+        matches!(self.outcome, Outcome::Space(_) | Outcome::SpaceWaiting(_)) || is_space(&self.text)
     }
 
     /// Reads a model file into the editor.
@@ -618,6 +696,65 @@ mod tests {
         assert!(matches!(p.outcome, Outcome::Waiting(_)));
         p.solve_now();
         assert!(p.solved().is_some());
+    }
+
+    #[test]
+    fn every_space_example_solves_on_the_page_and_is_taken_for_one() {
+        for e in examples::SPACE {
+            let p = page(e.id);
+            assert!(p.is_space(), "{}", e.id);
+            assert!(p.solved_space().is_some(), "{}", e.id);
+            assert!(p.solved().is_none(), "{}", e.id);
+        }
+        // A plane example is not one.
+        let p = page("simple");
+        assert!(!p.is_space());
+        assert!(p.solved().is_some() && p.solved_space().is_none());
+    }
+
+    #[test]
+    fn loading_an_example_switches_between_plane_and_space_and_resets_the_camera() {
+        let mut p = page("simple");
+        p.camera.zoom = 5.0;
+        p.load_example("frame3d");
+        assert!(p.is_space());
+        assert_eq!(p.camera, Camera::iso());
+        p.load_example("simple");
+        assert!(!p.is_space());
+        assert!(p.solved().is_some());
+    }
+
+    #[test]
+    fn a_space_text_that_is_not_a_structure_says_why() {
+        let mut p = page("frame3d");
+        p.text = "space\nnode A 0 0 0\n".into();
+        p.edited();
+        let Outcome::Failed(why) = &p.outcome else {
+            panic!("expected a failure");
+        };
+        assert!(!why.is_empty());
+        // Fixing it solves again.
+        p.load_example("tripod");
+        assert!(p.solved_space().is_some());
+    }
+
+    #[test]
+    fn a_large_space_model_waits_to_be_solved() {
+        let mut p = page("simple");
+        let mut text = String::from("space\nmaterial S275\nsection IPE200\n");
+        for i in 0..=AUTO_SOLVE_NODES {
+            text.push_str(&format!("node N{i} {i} 0 0\n"));
+        }
+        for i in 0..AUTO_SOLVE_NODES {
+            text.push_str(&format!("member M{i} N{i} N{}\n", i + 1));
+        }
+        text.push_str("support N0 fixed\nload node N100 fy=-1\n");
+        p.text = text;
+        p.edited();
+        assert!(matches!(p.outcome, Outcome::SpaceWaiting(_)));
+        assert!(p.is_space());
+        p.solve_now();
+        assert!(p.solved_space().is_some());
     }
 
     #[test]

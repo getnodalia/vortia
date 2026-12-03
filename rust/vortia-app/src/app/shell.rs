@@ -603,7 +603,7 @@ impl VortiaApp {
             None
         } else {
             office::file_view(ui, &home, &nav, |ui| {
-                if new_case.as_ref().is_none_or(|form| form.in_gallery()) {
+                if structures.is_none() && new_case.as_ref().is_none_or(|form| form.in_gallery()) {
                     eng::home_header(ui, look, Some(icon), "Vortia", &version);
                 }
                 if let Some(form) = new_case {

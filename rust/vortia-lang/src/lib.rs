@@ -525,6 +525,8 @@ mod tests {
         let sources = engine_sources![
             "vortia-struct/src/element.rs",
             "vortia-struct/src/modal.rs",
+            "vortia-struct/src/space.rs",
+            "vortia-struct/src/space_text.rs",
             "vortia-struct/src/model.rs",
             "vortia-struct/src/sections.rs",
             "vortia-struct/src/solver.rs",

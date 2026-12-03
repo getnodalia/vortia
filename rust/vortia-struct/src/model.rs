@@ -19,6 +19,8 @@ pub struct Material {
     pub fy: f64,
     /// Mass density (kg/m³); `0` when unknown, which is a model without mass for dynamics.
     pub density: f64,
+    /// Poisson's ratio, for the shear modulus of space frames.
+    pub nu: f64,
 }
 
 /// A cross section: area, second moment of area about the bending axis and the depth.
@@ -34,6 +36,14 @@ pub struct Section {
     pub depth: f64,
     /// Area that carries shear (m²), for the average shear stress.
     pub shear_area: f64,
+    /// Second moment of area about the other bending axis (m⁴), for space frames; `0` when
+    /// unknown.
+    pub iy: f64,
+    /// Torsion constant (m⁴), for space frames; `0` when unknown.
+    pub j: f64,
+    /// Width (m): the extreme fibres across the web are `width / 2` from the centroid; `0` when
+    /// unknown.
+    pub width: f64,
 }
 
 /// A node, with a name for messages and its position (m).

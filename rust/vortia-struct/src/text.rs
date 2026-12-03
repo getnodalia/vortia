@@ -36,14 +36,14 @@ use crate::{Error, Result};
 use std::collections::HashMap;
 use std::fmt::Write;
 
-fn err<T>(line: usize, what: impl Into<String>) -> Result<T> {
+pub(crate) fn err<T>(line: usize, what: impl Into<String>) -> Result<T> {
     Err(Error::Parse {
         line,
         what: what.into(),
     })
 }
 
-fn number(line: usize, what: &str, text: &str) -> Result<f64> {
+pub(crate) fn number(line: usize, what: &str, text: &str) -> Result<f64> {
     match text.replace(',', ".").parse::<f64>() {
         Ok(v) if v.is_finite() => Ok(v),
         _ => err(line, format!("{what} must be a number, got \"{text}\"")),
@@ -51,12 +51,12 @@ fn number(line: usize, what: &str, text: &str) -> Result<f64> {
 }
 
 /// `key=value` words of a line, and the plain words.
-struct Words<'a> {
-    plain: Vec<&'a str>,
-    keyed: Vec<(&'a str, &'a str)>,
+pub(crate) struct Words<'a> {
+    pub(crate) plain: Vec<&'a str>,
+    pub(crate) keyed: Vec<(&'a str, &'a str)>,
 }
 
-fn split<'a>(words: &[&'a str]) -> Words<'a> {
+pub(crate) fn split<'a>(words: &[&'a str]) -> Words<'a> {
     let mut plain = Vec::new();
     let mut keyed = Vec::new();
     for w in words {
@@ -69,30 +69,30 @@ fn split<'a>(words: &[&'a str]) -> Words<'a> {
 }
 
 impl Words<'_> {
-    fn get(&self, key: &str) -> Option<&str> {
+    pub(crate) fn get(&self, key: &str) -> Option<&str> {
         self.keyed
             .iter()
             .find(|(k, _)| k.eq_ignore_ascii_case(key))
             .map(|(_, v)| *v)
     }
 
-    fn num(&self, line: usize, key: &str) -> Result<Option<f64>> {
+    pub(crate) fn num(&self, line: usize, key: &str) -> Result<Option<f64>> {
         self.get(key).map(|v| number(line, key, v)).transpose()
     }
 
-    fn need(&self, line: usize, key: &str) -> Result<f64> {
+    pub(crate) fn need(&self, line: usize, key: &str) -> Result<f64> {
         match self.num(line, key)? {
             Some(v) => Ok(v),
             None => err(line, format!("{key}= is missing")),
         }
     }
 
-    fn flag(&self, name: &str) -> bool {
+    pub(crate) fn flag(&self, name: &str) -> bool {
         self.plain.iter().any(|w| w.eq_ignore_ascii_case(name))
     }
 
     /// Fails on a key the statement does not know, so a typo is not silently ignored.
-    fn only(&self, line: usize, known: &[&str]) -> Result<()> {
+    pub(crate) fn only(&self, line: usize, known: &[&str]) -> Result<()> {
         for (k, _) in &self.keyed {
             if !known.iter().any(|n| n.eq_ignore_ascii_case(k)) {
                 return err(
@@ -107,6 +107,16 @@ impl Words<'_> {
 
 /// Reads a text model.
 pub fn parse(text: &str) -> Result<Model> {
+    parse_with(text, true)
+}
+
+/// Reads only the title, materials and sections of a text, which a space model shares with
+/// the plane one.
+pub(crate) fn parse_catalog(text: &str) -> Result<Model> {
+    parse_with(text, false)
+}
+
+fn parse_with(text: &str, check: bool) -> Result<Model> {
     let mut model = Model::default();
     let mut nodes: HashMap<String, usize> = HashMap::new();
     let mut members: HashMap<String, usize> = HashMap::new();
@@ -131,7 +141,7 @@ pub fn parse(text: &str) -> Result<Model> {
                 let Some(name) = w.plain.first() else {
                     return err(line, "material needs a name");
                 };
-                w.only(line, &["e", "fy", "rho"])?;
+                w.only(line, &["e", "fy", "rho", "nu"])?;
                 let known = sections::materials()
                     .into_iter()
                     .find(|m| m.name.eq_ignore_ascii_case(name));
@@ -143,9 +153,11 @@ pub fn parse(text: &str) -> Result<Model> {
                         density: w
                             .num(line, "rho")?
                             .unwrap_or_else(|| known.map_or(0.0, |k| k.density)),
+                        nu: w.num(line, "nu")?.unwrap_or(0.3),
                     },
                     (None, Some(k)) => Material {
                         density: w.num(line, "rho")?.unwrap_or(k.density),
+                        nu: w.num(line, "nu")?.unwrap_or(k.nu),
                         ..k
                     },
                     (None, None) => {
@@ -164,7 +176,12 @@ pub fn parse(text: &str) -> Result<Model> {
                 let Some(name) = w.plain.first() else {
                     return err(line, "section needs a name");
                 };
-                w.only(line, &["b", "h", "d", "t", "tw", "tf", "r", "a", "i", "av"])?;
+                w.only(
+                    line,
+                    &[
+                        "b", "h", "d", "t", "tw", "tf", "r", "a", "i", "av", "iy", "j",
+                    ],
+                )?;
                 let mm = |k: &str| w.num(line, k).map(|v| v.map(|x| x * 1e-3));
                 let kind = w.plain.get(1).map(|s| s.to_ascii_lowercase());
                 let built = match kind.as_deref() {
@@ -210,6 +227,9 @@ pub fn parse(text: &str) -> Result<Model> {
                                 i: w.need(line, "i")? * 1e-8,
                                 depth: h,
                                 shear_area: av,
+                                iy: w.num(line, "iy")?.map_or(0.0, |v| v * 1e-8),
+                                j: w.num(line, "j")?.map_or(0.0, |v| v * 1e-8),
+                                width: mm("b")?.unwrap_or(0.0),
                             })
                         } else if let Some(s) = sections::rolled(name) {
                             Ok(s)
@@ -399,7 +419,9 @@ pub fn parse(text: &str) -> Result<Model> {
             }
         }
     }
-    model.validate()?;
+    if check {
+        model.validate()?;
+    }
     Ok(model)
 }
 
@@ -502,6 +524,21 @@ fn parse_load(
     Ok(())
 }
 
+/// The properties of a section only space frames use, as words to append to its statement.
+pub(crate) fn section_extras(c: &Section, g: &dyn Fn(f64) -> String) -> String {
+    let mut out = String::new();
+    if c.iy > 0.0 {
+        out.push_str(&format!(" iy={}", g(c.iy * 1e8)));
+    }
+    if c.j > 0.0 {
+        out.push_str(&format!(" j={}", g(c.j * 1e8)));
+    }
+    if c.width > 0.0 {
+        out.push_str(&format!(" b={}", g(c.width * 1e3)));
+    }
+    out
+}
+
 /// Writes a model back as text, with the explicit section properties (cm², cm⁴, mm).
 pub fn to_text(model: &Model) -> String {
     let mut s = String::new();
@@ -512,22 +549,28 @@ pub fn to_text(model: &Model) -> String {
     for m in &model.materials {
         let _ = writeln!(
             s,
-            "material {} e={} fy={} rho={}",
+            "material {} e={} fy={} rho={}{}",
             m.name.replace(' ', "_"),
             g(m.e / 1e9),
             g(m.fy / 1e6),
-            g(m.density)
+            g(m.density),
+            if (m.nu - 0.3).abs() > 1e-12 {
+                format!(" nu={}", g(m.nu))
+            } else {
+                String::new()
+            }
         );
     }
     for c in &model.sections {
         let _ = writeln!(
             s,
-            "section {} a={} i={} h={} av={}",
+            "section {} a={} i={} h={} av={}{}",
             c.name.replace(' ', "_"),
             g(c.a * 1e4),
             g(c.i * 1e8),
             g(c.depth * 1e3),
-            g(c.shear_area * 1e4)
+            g(c.shear_area * 1e4),
+            section_extras(c, &g)
         );
     }
     for n in &model.nodes {
