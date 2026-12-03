@@ -45,6 +45,7 @@ pub(super) enum Cmd {
     CheckUpdates,
     Structures,
     Heat,
+    Stress,
 }
 
 /// What the command search offers, in the order it lists them.
@@ -57,6 +58,7 @@ const COMMANDS: &[(&str, Cmd)] = &[
     ("Engineering tools", Cmd::Tools),
     ("Structures", Cmd::Structures),
     ("Heat", Cmd::Heat),
+    ("Stress", Cmd::Stress),
     ("Close the case", Cmd::CloseCase),
     ("Duplicate the case", Cmd::Duplicate),
     ("Go to the run", Cmd::Go(Tab::Run)),
@@ -192,11 +194,13 @@ impl VortiaApp {
                 self.tools = None;
                 self.structures = None;
                 self.heat = None;
+                self.stress = None;
                 self.focus_open = true;
             }
             Cmd::Tools => self.show_tools(""),
             Cmd::Structures => self.show_structures(""),
             Cmd::Heat => self.show_heat(""),
+            Cmd::Stress => self.show_stress(""),
             Cmd::Run => {
                 self.start_run(ctx);
                 if let Screen::Case(case) = &mut self.screen {
@@ -555,6 +559,7 @@ impl VortiaApp {
                 Entry::item("new", tr("Fluids"), "mesh"),
                 Entry::item("structures", tr("Structures"), "chart"),
                 Entry::item("heat", tr("Heat"), "temperature"),
+                Entry::item("stress", tr("Stress"), "stretch"),
                 Entry::Separator,
                 Entry::item("tools", tr("Tools"), "calculator"),
             ],
@@ -567,6 +572,8 @@ impl VortiaApp {
                 "structures"
             } else if self.heat.is_some() {
                 "heat"
+            } else if self.stress.is_some() {
+                "stress"
             } else {
                 "home"
             }),
@@ -598,11 +605,13 @@ impl VortiaApp {
         let mut close_tools = false;
         let mut close_structures = false;
         let mut close_heat = false;
+        let mut close_stress = false;
         let mut start = None;
         let new_case = &mut self.new_case;
         let tools = &mut self.tools;
         let structures = &mut self.structures;
         let heat = &mut self.heat;
+        let stress = &mut self.stress;
         let stl = &mut self.stl;
         let stl_input = &mut self.stl_input;
         // A drawn region or a modelled part takes the window as a studio: no navigation beside it.
@@ -617,6 +626,7 @@ impl VortiaApp {
             office::file_view(ui, &home, &nav, |ui| {
                 if structures.is_none()
                     && heat.is_none()
+                    && stress.is_none()
                     && tools.is_none()
                     && new_case.as_ref().is_none_or(|form| form.in_gallery())
                 {
@@ -646,6 +656,10 @@ impl VortiaApp {
                     close_heat = super::heat::page(ui, look, state);
                     return;
                 }
+                if let Some(state) = stress {
+                    close_stress = super::stress::page(ui, look, state);
+                    return;
+                }
                 office::section(ui, &home, tr("Simulate"), |ui| {
                     let flow_name = tr("Fluids");
                     let flow_detail = tr("Draw, mesh and solve");
@@ -658,6 +672,9 @@ impl VortiaApp {
                     let flow_facts = tr("Finite volumes · compressible and incompressible");
                     let structures_facts = tr("Matrix stiffness · 2D and 3D frames");
                     let heat_facts = tr("Finite elements · steady and transient");
+                    let stress_name = tr("Stress");
+                    let stress_detail = tr("Stress and deformation in a plate");
+                    let stress_facts = tr("Finite elements · plane stress and strain");
                     let tools_facts = trf(
                         "Closed-form engines · {} calculators",
                         &[&vortia_eng::calc::tools().len()],
@@ -683,6 +700,13 @@ impl VortiaApp {
                             detail: heat_detail,
                             facts: heat_facts,
                             art: overview::Art::Heat,
+                        },
+                        overview::Card {
+                            icon: "stretch",
+                            name: stress_name,
+                            detail: stress_detail,
+                            facts: stress_facts,
+                            art: overview::Art::Stress,
                         },
                         overview::Card {
                             icon: "solver",
@@ -763,12 +787,14 @@ impl VortiaApp {
         }
         if close_heat {
             self.heat = None;
+            self.stress = None;
         }
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("structures".to_owned()),
             Some(2) => Some("heat".to_owned()),
-            Some(3) => Some("tools".to_owned()),
+            Some(3) => Some("stress".to_owned()),
+            Some(4) => Some("tools".to_owned()),
             _ => None,
         });
         match nav_pick.as_deref() {
@@ -779,15 +805,18 @@ impl VortiaApp {
                 self.tools = None;
                 self.structures = None;
                 self.heat = None;
+                self.stress = None;
             }
             Some("tools") if self.tools.is_none() => self.show_tools(""),
             Some("structures") if self.structures.is_none() => self.show_structures(""),
             Some("heat") if self.heat.is_none() => self.show_heat(""),
+            Some("stress") if self.stress.is_none() => self.show_stress(""),
             Some("new") if self.new_case.is_none() => {
                 self.notice = None;
                 self.tools = None;
                 self.structures = None;
                 self.heat = None;
+                self.stress = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
             Some("open") => {
@@ -795,6 +824,7 @@ impl VortiaApp {
                 self.tools = None;
                 self.structures = None;
                 self.heat = None;
+                self.stress = None;
                 self.focus_open = true;
             }
             Some("preferences") => self.dialog = Some(Dialog::Preferences),

@@ -22,6 +22,7 @@ pub(super) enum Art {
     Tools,
     Structures,
     Heat,
+    Stress,
 }
 
 /// One simulation module.
@@ -139,6 +140,7 @@ fn paint_art(painter: &egui::Painter, p: &Palette, area: Rect, art: Art) {
         Art::Tools => tools(painter, p, area),
         Art::Structures => structures(painter, p, area),
         Art::Heat => heat(painter, p, area),
+        Art::Stress => stress(painter, p, area),
     }
 }
 
@@ -314,6 +316,63 @@ fn heat(painter: &egui::Painter, p: &Palette, area: Rect) {
         Stroke::new(1.4, for_egui::color(p.border_strong)),
         StrokeKind::Outside,
     );
+}
+
+/// A plate pulled from both ends, drawn a little longer than it began, with the stress piling up
+/// at the edges of its hole.
+fn stress(painter: &egui::Painter, p: &Palette, area: Rect) {
+    let plate = Rect::from_center_size(
+        area.center(),
+        vec2(area.width() * 0.6, area.height() * 0.62),
+    );
+    let (cols, rows) = (31_u32, 12_u32);
+    let (cw, rh) = (plate.width() / cols as f32, plate.height() / rows as f32);
+    let hole = plate.center();
+    let hole_r = plate.height() * 0.22;
+    for j in 0..rows {
+        for i in 0..cols {
+            let cell = Rect::from_min_size(
+                plate.min + vec2(i as f32 * cw, j as f32 * rh),
+                vec2(cw + 0.6, rh + 0.6),
+            );
+            // The stress is highest at the sides of the hole across the pull, and fades with the
+            // distance from it.
+            let d = cell.center() - hole;
+            let (x, y) = (d.x / hole_r, d.y / hole_r);
+            let near = (-((x * x) * 0.5 + (y * y) - 1.0).max(0.0) * 1.1).exp();
+            let t = (0.14 + 0.8 * near * (1.0 - (-x * x * 0.8).exp() * 0.4)).clamp(0.0, 1.0);
+            let [r, g, b] = fieldview::scale(t);
+            painter.rect_filled(cell, 0.0, Color32::from_rgb(r, g, b));
+        }
+    }
+    painter.circle(
+        hole,
+        hole_r,
+        for_egui::color(p.surface_sunken),
+        Stroke::new(1.5, for_egui::color(p.border_strong)),
+    );
+    painter.rect_stroke(
+        plate,
+        2.0,
+        Stroke::new(1.4, for_egui::color(p.border_strong)),
+        StrokeKind::Outside,
+    );
+    // The pull, an arrow out of each end.
+    let ink = for_egui::color(p.status_warning_fg);
+    for sign in [-1.0_f32, 1.0] {
+        let root = Pos2::new(
+            plate.center().x + sign * plate.width() / 2.0,
+            plate.center().y,
+        );
+        let tip = root + vec2(sign * 16.0, 0.0);
+        painter.line_segment([root, tip], Stroke::new(2.0, ink));
+        for k in [-1.0_f32, 1.0] {
+            painter.line_segment(
+                [tip, tip + vec2(-sign * 6.0, 4.5 * k)],
+                Stroke::new(2.0, ink),
+            );
+        }
+    }
 }
 
 #[cfg(test)]

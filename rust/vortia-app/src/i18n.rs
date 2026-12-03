@@ -132,6 +132,7 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
             .chain(crate::toolbox_es::ES_TOOLS.iter())
             .chain(crate::structures_es::ES_STRUCTURES.iter())
             .chain(crate::heat_es::ES_HEAT.iter())
+            .chain(crate::stress_es::ES_STRESS.iter())
             .copied()
             .collect()
     })
@@ -1582,6 +1583,57 @@ pub const ES: &[(&str, &str)] = &[
     ("Start", "Empezar"),
     ("Draw, mesh and solve", "Dibuja, malla y resuelve"),
     ("Shocks, nozzles, wings, pipes", "Toberas, alas, tuberías"),
+    ("Stress", "Tensiones"),
+    (
+        "Stress and deformation in a plate",
+        "Tensiones y deformación en una placa",
+    ),
+    (
+        "Finite elements · plane stress and strain",
+        "Elementos finitos · tensión y deformación planas",
+    ),
+    ("Plane stress", "Tensión plana"),
+    ("Plane strain", "Deformación plana"),
+    (
+        "A thin plate loaded in its own plane",
+        "Una placa delgada cargada en su propio plano",
+    ),
+    (
+        "A long body whose ends are held",
+        "Un cuerpo largo con los extremos sujetos",
+    ),
+    ("Roller", "Apoyo móvil"),
+    ("Force per area in x", "Fuerza por área en x"),
+    ("Force per area in y", "Fuerza por área en y"),
+    ("Poisson's ratio", "Coeficiente de Poisson"),
+    ("Yield stress", "Límite elástico"),
+    ("Self weight", "Peso propio"),
+    ("Deformed shape", "Forma deformada"),
+    ("deformation", "deformación"),
+    ("magnification", "ampliación"),
+    ("Auto", "Auto"),
+    ("Show", "Mostrar"),
+    ("Largest von Mises", "Von Mises máxima"),
+    ("Largest tension σ1", "Tracción máxima σ1"),
+    ("Largest compression σ2", "Compresión máxima σ2"),
+    ("Largest displacement", "Desplazamiento máximo"),
+    ("Safety factor", "Coeficiente de seguridad"),
+    ("yields", "plastifica"),
+    (
+        "Drag the hole to move it. Pick a line to hold it or load it.",
+        "Arrastra el agujero para moverlo. Elige una línea para sujetarla o cargarla.",
+    ),
+    (
+        "Pick a line to hold it or load it.",
+        "Elige una línea para sujetarla o cargarla.",
+    ),
+    ("Fixed", "Empotrado"),
+    ("Load", "Carga"),
+    ("Young's modulus", "Módulo de Young"),
+    (
+        "Pick a line here or on the drawing to hold it or load it.",
+        "Elige una línea aquí o en el dibujo para sujetarla o cargarla.",
+    ),
 ];
 
 #[cfg(test)]

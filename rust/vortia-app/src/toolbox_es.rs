@@ -424,7 +424,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
     ("Largest bending moment", "Máximo momento flector"),
     ("Largest deflection", "Máxima flecha"),
     ("Left reaction", "Reacción izquierda"),
-    ("Load", "Carga"),
     ("Longitudinal stress", "Tensión longitudinal"),
     ("Maximum shear", "Cortante máximo"),
     ("Mean coil diameter", "Diámetro medio de la espira"),
@@ -539,5 +538,4 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
     ("Web shear area", "Área de cortante del alma"),
     ("Web thickness", "Espesor del alma"),
     ("Wire diameter", "Diámetro del hilo"),
-    ("Young's modulus", "Módulo de Young"),
 ];

@@ -35,9 +35,11 @@ mod modelled;
 mod module_bar;
 mod newcase;
 mod overview;
+mod plate_view;
 mod preferences;
 mod results;
 mod shell;
+mod stress;
 mod structures;
 mod structures_3d;
 mod structures_3d_edit;
@@ -380,6 +382,8 @@ pub struct VortiaApp {
     structures: Option<crate::structures::Structures>,
     /// Home is showing the heat-conduction page.
     heat: Option<crate::heat::Heat>,
+    /// Home is showing the stress page.
+    stress: Option<crate::stress::Stress>,
     /// Home is showing the form that starts a case.
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
@@ -514,6 +518,7 @@ impl VortiaApp {
             tools: None,
             structures: None,
             heat: None,
+            stress: None,
             new_case: None,
             search: None,
             icon: None,
@@ -574,6 +579,7 @@ impl VortiaApp {
         self.tools = Some(tools);
         self.structures = None;
         self.heat = None;
+        self.stress = None;
         self.home = true;
         self.new_case = None;
         self.stl = None;
@@ -585,6 +591,7 @@ impl VortiaApp {
     pub fn show_structures(&mut self, example: &str) {
         self.structures = Some(crate::structures::Structures::new(example));
         self.heat = None;
+        self.stress = None;
         self.tools = None;
         self.new_case = None;
         self.stl = None;
@@ -596,6 +603,20 @@ impl VortiaApp {
     /// is not one).
     pub fn show_heat(&mut self, example: &str) {
         self.heat = Some(crate::heat::Heat::new(example));
+        self.stress = None;
+        self.structures = None;
+        self.tools = None;
+        self.new_case = None;
+        self.stl = None;
+        self.home = true;
+        self.notice = None;
+    }
+
+    /// Shows the stress page on Home, started from this example (the first when the id is not
+    /// one).
+    pub fn show_stress(&mut self, example: &str) {
+        self.stress = Some(crate::stress::Stress::new(example));
+        self.heat = None;
         self.structures = None;
         self.tools = None;
         self.new_case = None;
@@ -699,6 +720,7 @@ impl VortiaApp {
                     Ok(()) => {
                         self.structures = Some(page);
                         self.heat = None;
+                        self.stress = None;
                         self.tools = None;
                         self.new_case = None;
                         self.stl = None;

@@ -115,7 +115,7 @@ impl Fineness {
         }
     }
 
-    fn cells(self) -> f64 {
+    pub fn cells(self) -> f64 {
         match self {
             Fineness::Coarse => 24.0,
             Fineness::Medium => 48.0,

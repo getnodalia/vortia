@@ -43,6 +43,8 @@ pub mod session;
 pub mod sketch_editor;
 pub mod space3d;
 pub mod stlview;
+pub mod stress;
+pub mod stress_es;
 pub mod structures;
 pub mod structures_edit;
 pub mod structures_es;
