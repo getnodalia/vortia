@@ -15,6 +15,14 @@ use std::path::PathBuf;
 use vortia_app::app::{self, TabName, VortiaApp};
 
 fn main() -> eframe::Result {
+    // Files the file manager opens with Vortia: a second launch that only names files hands them to
+    // the running window, and on macOS Finder's open-documents event reaches it too.
+    let opener = match nodalia_open::Config::new("dev.danielmiguelt.Vortia")
+        .start(std::env::args_os().skip(1))
+    {
+        nodalia_open::Launch::Forwarded => return Ok(()),
+        nodalia_open::Launch::Run(opener) => opener,
+    };
     let options = eframe::NativeOptions {
         viewport: app::viewport(),
         ..eframe::NativeOptions::default()
@@ -37,6 +45,9 @@ fn main() -> eframe::Result {
             let flags = args;
             let has = |flag: &str| flags.iter().any(|a| a == flag);
             let mut app = VortiaApp::new(&cc.egui_ctx, case, has("--run"));
+            let wake = cc.egui_ctx.clone();
+            opener.set_wake(move || wake.request_repaint());
+            app.set_incoming(move || opener.take_files());
             app.check_updates_at_start();
             if let Some(at) = flags.iter().position(|a| a == "--stl")
                 && let Some(file) = flags.get(at + 1)

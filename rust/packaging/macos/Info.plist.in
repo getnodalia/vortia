@@ -18,5 +18,52 @@
     <key>NSHighResolutionCapable</key><true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
     <key>LSMinimumSystemVersion</key><string>11.0</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>Vortia structural model</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array><string>dev.danielmiguelt.vortia.structure</string></array>
+            <key>CFBundleTypeIconFile</key><string>Vortia.icns</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Geometry and mesh</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>stl</string>
+                <string>obj</string>
+                <string>ply</string>
+                <string>gltf</string>
+                <string>glb</string>
+                <string>step</string>
+                <string>stp</string>
+                <string>dxf</string>
+                <string>msh</string>
+                <string>wbpj</string>
+            </array>
+            <key>CFBundleTypeIconFile</key><string>Vortia.icns</string>
+        </dict>
+    </array>
+    <!-- Vortia's own structural-model format. -->
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>dev.danielmiguelt.vortia.structure</string>
+            <key>UTTypeDescription</key><string>Vortia structural model</string>
+            <key>UTTypeConformsTo</key>
+            <array><string>public.data</string><string>public.plain-text</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array><string>vstruct</string></array>
+                <key>public.mime-type</key>
+                <array><string>application/x-vortia-structure</string></array>
+            </dict>
+        </dict>
+    </array>
 </dict>
 </plist>
