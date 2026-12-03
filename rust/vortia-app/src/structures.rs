@@ -5,7 +5,7 @@
 //! where it can be tested without a window.
 
 use std::path::Path;
-use vortia_struct::{Model, Solution, examples, solve, text};
+use vortia_struct::{Modal, Model, Solution, examples, modal, solve, text};
 
 /// A model over this many nodes is solved when asked, not on every keystroke.
 pub const AUTO_SOLVE_NODES: usize = 100;
@@ -24,16 +24,19 @@ pub enum View {
     Moment,
     /// The deformed shape.
     Deflection,
+    /// The natural modes: frequencies and shapes of free vibration.
+    Modes,
 }
 
 impl View {
     /// The views in the order of the tabs.
-    pub const ALL: [View; 5] = [
+    pub const ALL: [View; 6] = [
         View::Loads,
         View::Axial,
         View::Shear,
         View::Moment,
         View::Deflection,
+        View::Modes,
     ];
 
     /// The tab's name.
@@ -44,13 +47,14 @@ impl View {
             View::Shear => "Shear force",
             View::Moment => "Bending moment",
             View::Deflection => "Deflection",
+            View::Modes => "Modes",
         }
     }
 
     /// The unit the diagram is read in.
     pub fn unit(self) -> &'static str {
         match self {
-            View::Loads => "",
+            View::Loads | View::Modes => "",
             View::Axial | View::Shear => "kN",
             View::Moment => "kN·m",
             View::Deflection => "mm",
@@ -80,7 +84,16 @@ pub struct Structures {
     pub outcome: Outcome,
     /// Something to tell the person (a file saved, a file that did not read).
     pub notice: Option<String>,
+    /// The natural modes of the solved model, found when the Modes view first asks for them.
+    pub modal: Option<Result<Modal, String>>,
+    /// The mode drawn, from 0.
+    pub mode: usize,
+    /// Whether the mode is drawn moving.
+    pub animate: bool,
 }
+
+/// How many modes the page asks for.
+pub const MODES_SHOWN: usize = 8;
 
 impl Structures {
     /// The page on an example.
@@ -92,6 +105,9 @@ impl Structures {
             view: View::default(),
             outcome: Outcome::Failed(String::new()),
             notice: None,
+            modal: None,
+            mode: 0,
+            animate: true,
         };
         page.edited();
         page
@@ -108,6 +124,7 @@ impl Structures {
 
     /// The text changed: read it again, and solve it if it is small.
     pub fn edited(&mut self) {
+        self.modal = None;
         self.outcome = match text::parse(&self.text) {
             Ok(model) if model.nodes.len() > AUTO_SOLVE_NODES => Outcome::Waiting(Box::new(model)),
             Ok(model) => match solve(&model) {
@@ -120,11 +137,26 @@ impl Structures {
 
     /// Solves a model that was waiting.
     pub fn solve_now(&mut self) {
+        self.modal = None;
         if let Outcome::Waiting(model) = &self.outcome {
             self.outcome = match solve(model) {
                 Ok(solution) => Outcome::Solved(Box::new(((**model).clone(), solution))),
                 Err(e) => Outcome::Failed(e.to_string()),
             };
+        }
+    }
+
+    /// Finds the natural modes of the solved model once, and keeps them until it changes.
+    pub fn ensure_modes(&mut self) {
+        if self.modal.is_some() {
+            return;
+        }
+        let Outcome::Solved(both) = &self.outcome else {
+            return;
+        };
+        self.modal = Some(modal(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
+        if let Some(Ok(found)) = &self.modal {
+            self.mode = self.mode.min(found.modes.len().saturating_sub(1));
         }
     }
 
@@ -253,7 +285,7 @@ fn value_at(view: View, result: &vortia_struct::MemberResult, i: usize) -> f64 {
         View::Shear => d.v.get(i).copied().unwrap_or(0.0),
         View::Moment => d.m.get(i).copied().unwrap_or(0.0),
         View::Deflection => d.defl.get(i).copied().unwrap_or(0.0),
-        View::Loads => 0.0,
+        View::Loads | View::Modes => 0.0,
     }
 }
 
@@ -319,6 +351,69 @@ pub fn diagram_points(
                 }
                 View::Moment => (s, -value * k),
                 _ => (s, value * k),
+            };
+            [
+                a.x + ex[0] * along + ey[0] * side,
+                a.y + ex[1] * along + ey[1] * side,
+            ]
+        })
+        .collect()
+}
+
+/// The movement of the biggest translation of a drawn mode, as a share of [`extent`].
+const MODE_SHARE: f64 = 0.10;
+
+/// The size, in metres, of the biggest movement of a drawn mode.
+pub fn mode_amplitude(model: &Model) -> f64 {
+    extent(model) * MODE_SHARE
+}
+
+/// A member in a natural mode: its line moved by `amplitude` metres times the mode's shape, with
+/// the transverse movement between the ends following the Hermite shape of the beam element
+/// (a truss bar stays straight). `amplitude` carries the sign of the swing.
+pub fn mode_curve(
+    model: &Model,
+    shape: &[[f64; 3]],
+    member: usize,
+    amplitude: f64,
+    points: usize,
+) -> Vec<Pt> {
+    let Some(m) = model.members.get(member) else {
+        return Vec::new();
+    };
+    let (Some(a), Some(b)) = (model.nodes.get(m.start), model.nodes.get(m.end)) else {
+        return Vec::new();
+    };
+    let (Some(da), Some(db)) = (shape.get(m.start), shape.get(m.end)) else {
+        return Vec::new();
+    };
+    let length = (b.x - a.x).hypot(b.y - a.y);
+    if length <= 0.0 {
+        return Vec::new();
+    }
+    let (ex, ey) = axes((b.y - a.y).atan2(b.x - a.x));
+    let local = |d: &[f64; 3]| {
+        let (dx, dy) = (d[0] * amplitude, d[1] * amplitude);
+        (
+            dx * ex[0] + dy * ex[1],
+            dx * ey[0] + dy * ey[1],
+            d[2] * amplitude,
+        )
+    };
+    let (u1, v1, t1) = local(da);
+    let (u2, v2, t2) = local(db);
+    let bar = m.kind == vortia_struct::Kind::Truss;
+    let steps = points.clamp(2, 400);
+    (0..=steps)
+        .map(|i| {
+            let t = i as f64 / steps as f64;
+            let s = length * t;
+            let along = s + u1 + (u2 - u1) * t;
+            let side = if bar {
+                v1 + (v2 - v1) * t
+            } else {
+                let n = vortia_struct::element::shape(length, s);
+                n[0] * v1 + n[1] * t1 + n[2] * v2 + n[3] * t2
             };
             [
                 a.x + ex[0] * along + ey[0] * side,

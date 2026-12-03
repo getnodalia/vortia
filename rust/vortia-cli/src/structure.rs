@@ -19,22 +19,53 @@ pub fn run(args: &[&str]) -> ExitCode {
                 "struct has no example '{id}'; `vortia struct examples` names them"
             )),
         },
+        ["modes", file] => modes(file, DEFAULT_MODES),
+        ["modes", file, count] => match count.parse::<usize>() {
+            Ok(n) => modes(file, n),
+            Err(_) => usage_error(&format!(
+                "struct modes takes a whole number of modes, got '{count}'"
+            )),
+        },
         ["solve", file] | [file] => solve(file),
-        _ => usage_error("struct takes examples, sections, example ID or a model FILE"),
+        _ => usage_error("struct takes examples, sections, example ID, modes FILE or a model FILE"),
+    }
+}
+
+/// The modes shown when the command line does not say how many.
+const DEFAULT_MODES: usize = 6;
+
+/// The text of a model: an example id or a file.
+fn read_source(file: &str) -> Option<String> {
+    // A bare example id works too, so `vortia struct portal` is enough.
+    match examples::find(file) {
+        Some(e) => Some(e.text.to_string()),
+        None => match std::fs::read_to_string(file) {
+            Ok(t) => Some(t),
+            Err(e) => {
+                fail!("cannot read {file}: {e}");
+                None
+            }
+        },
+    }
+}
+
+fn modes(file: &str, count: usize) -> ExitCode {
+    let Some(source) = read_source(file) else {
+        return ExitCode::FAILURE;
+    };
+    let result = text::parse(&source).and_then(|m| vortia_struct::modal(&m, count).map(|d| (m, d)));
+    match result {
+        Ok((model, modal)) => show(&report::render_modes(&model, &modal)),
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
     }
 }
 
 fn solve(file: &str) -> ExitCode {
-    // A bare example id works too, so `vortia struct portal` is enough.
-    let source = match examples::find(file) {
-        Some(e) => e.text.to_string(),
-        None => match std::fs::read_to_string(file) {
-            Ok(t) => t,
-            Err(e) => {
-                fail!("cannot read {file}: {e}");
-                return ExitCode::FAILURE;
-            }
-        },
+    let Some(source) = read_source(file) else {
+        return ExitCode::FAILURE;
     };
     let result = text::parse(&source).and_then(|m| vortia_struct::solve(&m).map(|s| (m, s)));
     match result {
@@ -86,6 +117,16 @@ mod tests {
         for e in examples::ALL {
             assert_eq!(run(&[e.id]), ExitCode::SUCCESS, "{}", e.id);
         }
+    }
+
+    #[test]
+    fn the_modes_of_an_example_are_listed_and_bad_counts_fail() {
+        assert_eq!(run(&["modes", "storeys"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["modes", "storeys", "3"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["modes", "storeys", "many"]), ExitCode::from(2));
+        assert_eq!(run(&["modes", "storeys", "0"]), ExitCode::FAILURE);
+        // A known steel brings its density, so even this beam has modes.
+        assert_eq!(run(&["modes", "simple"]), ExitCode::SUCCESS);
     }
 
     #[test]

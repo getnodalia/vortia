@@ -9,6 +9,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Añadido
 
+- **Análisis modal de estructuras (`vortia-struct::modal`):** frecuencias propias, periodos, formas de modo (normalizadas a 1 m) y masas efectivas de participación en x e y, con masa consistente por barra condensada, masas puntuales en nudos (`mass NUDO m=kg`) y densidad por material (`rho=`, con valores por defecto para acero, aluminio, hormigón y madera). Resuelve K φ = ω² M φ por Cholesky y diagonalización simétrica propia. Probado contra las soluciones cerradas de Euler–Bernoulli (ménsula 3,516/22,03/61,70, biapoyada π², empotrada–apoyada 15,418, varilla axial, masa en punta, viga sobre muelles) y contra la masa efectiva 0,6131 y 8/π². Nuevo `vortia struct modes ID|ARCHIVO [N]`, el ejemplo `storeys` (pórtico de tres plantas) y una vista «Modos» en la página Estructuras con selector de modo y animación.
 - **La línea de órdenes habla español (`vortia-lang`):** el traductor de errores de los motores sale de la aplicación a un crate propio que comparten la ventana y `vortia`. Cuando el entorno es español (`VORTIA_LANG=es`, o `LC_ALL`, `LC_MESSAGES`, `LANGUAGE` o `LANG` que empiecen por `es`; `VORTIA_LANG=en` lo fuerza al inglés) los errores de `calc`, `struct` y de los demás comandos salen en español, con una plantilla por cada mensaje propio de la línea de órdenes que una prueba exige. Siguen en inglés el texto de uso (`USAGE`), los informes y los mensajes del sistema operativo.
 
 ## [0.18.0] — 2026-12-02

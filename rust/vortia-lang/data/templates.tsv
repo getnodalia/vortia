@@ -49,7 +49,7 @@ node {} is not defined	el nudo {} no está definido
 member {} is not defined	la barra {} no está definida
 unknown support "{}" (pin, roller, rollerx, fixed, ux, uy, rz)	apoyo desconocido "{}" (pin, roller, rollerx, fixed, ux, uy, rz)
 a support must hold something: pin, roller, fixed, ux, uy, rz or a spring (kx, ky, kr)	un apoyo debe sujetar algo: pin, roller, fixed, ux, uy, rz o un muelle (kx, ky, kr)
-unknown statement "{}" (title, material, section, node, member, support, load)	instrucción desconocida "{}" (title, material, section, node, member, support, load)
+unknown statement "{}" (title, material, section, node, member, support, mass, load)	instrucción desconocida "{}" (title, material, section, node, member, support, mass, load)
 load needs a target: load node B fy=-10, or load member AB udl w=-5	una carga necesita un destino: load node B fy=-10, o load member AB udl w=-5
 load member needs a kind: udl, trap, point, moment, axial or axialpoint	load member necesita un tipo: udl, trap, point, moment, axial o axialpoint
 unknown load "{}" (udl, trap, point, moment, axial, axialpoint)	carga desconocida "{}" (udl, trap, point, moment, axial, axialpoint)
@@ -181,5 +181,18 @@ sketch needs `template NAME FILE [NAME=VALUE...]` or `info FILE`	sketch necesita
 '{}' is not a template: duct, nozzle, rounded-nozzle or channel-with-block	'{}' no es una plantilla: duct, nozzle, rounded-nozzle o channel-with-block
 the sketch has no wall	el croquis no tiene pared
 struct has no example '{}'; `vortia struct examples` names them	struct no tiene el ejemplo '{}'; `vortia struct examples` los nombra
-struct takes examples, sections, example ID or a model FILE	struct toma examples, sections, example ID o el ARCHIVO de un modelo
 cannot read {}: {}	no se puede leer {}: {}
+The density of {} must be between 0 and 100000 kg/m³	La densidad de {} debe estar entre 0 y 100000 kg/m³
+A mass refers to a node that does not exist	Una masa se refiere a un nudo que no existe
+A lumped mass must not be negative	Una masa concentrada no puede ser negativa
+a lumped mass must not be negative	una masa concentrada no puede ser negativa
+mass needs a node and m= in kg: mass B m=2500	mass necesita un nudo y m= en kg: mass B m=2500
+The model has no mass: give the materials a density (rho=) or put a mass on a node	El modelo no tiene masa: da una densidad a los materiales (rho=) o pon una masa en un nudo
+Nothing can move: every degree of freedom is held	Nada puede moverse: todos los grados de libertad están sujetos
+The model has {} free degrees of freedom; modal analysis takes at most {}	El modelo tiene {} grados de libertad libres; el análisis modal admite como máximo {}
+The modal problem did not converge; check the masses and the stiffness	El problema modal no ha convergido; revisa las masas y la rigidez
+The model has no mass on its free degrees of freedom	El modelo no tiene masa en sus grados de libertad libres
+Ask for between 1 and {} modes, got {}	Pide entre 1 y {} modos, no {}
+The model has {} modes with mass; {} were asked for.	El modelo tiene {} modos con masa; se pidieron {}.
+struct modes takes a whole number of modes, got '{}'	struct modes toma un número entero de modos, no '{}'
+struct takes examples, sections, example ID, modes FILE or a model FILE	struct toma examples, sections, example ID, modes ARCHIVO o el ARCHIVO de un modelo

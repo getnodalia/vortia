@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! title Two-span beam
-//! material S355 e=210 fy=355          # GPa, MPa (a known name alone is enough)
+//! material S355 e=210 fy=355 rho=7850 # GPa, MPa, kg/m³ (a known name alone is enough)
 //! section IPE300                      # a rolled section; or rect b=200 h=400 (mm),
 //!                                     # circle d=, tube d= t=, box b= h= t=,
 //!                                     # ibeam h= b= tw= tf= r=, or a= i= h= (cm², cm⁴, mm)
@@ -12,6 +12,7 @@
 //! member AB A B [section=IPE300] [material=S355] [truss] [hinge=start|end|both]
 //! support A pin                       # pin, roller, rollerx, fixed, or ux uy rz flags;
 //! support B roller ky=5000            # springs kx ky kr (kN/m, kN·m/rad), settlements dx dy (mm), rot (rad)
+//! mass B m=2500                       # kg lumped on a node (only dynamic analyses use masses)
 //! load node B fx=0 fy=-20 mz=0        # kN, kN·m
 //! load member AB udl w=-12 [from=1 to=4]          # kN/m, m
 //! load member AB trap w1=0 w2=-20 [from= to=]
@@ -28,7 +29,7 @@
 //! Lines may carry `#` comments. Members use the latest section and material when they name none.
 
 use crate::model::{
-    Kind, LoadKind, Material, Member, MemberLoad, Model, Node, NodeLoad, Section, Support,
+    Kind, LoadKind, Material, Member, MemberLoad, Model, Node, NodeLoad, NodeMass, Section, Support,
 };
 use crate::sections;
 use crate::{Error, Result};
@@ -130,17 +131,23 @@ pub fn parse(text: &str) -> Result<Model> {
                 let Some(name) = w.plain.first() else {
                     return err(line, "material needs a name");
                 };
-                w.only(line, &["e", "fy"])?;
+                w.only(line, &["e", "fy", "rho"])?;
                 let known = sections::materials()
                     .into_iter()
                     .find(|m| m.name.eq_ignore_ascii_case(name));
                 let mat = match (w.num(line, "e")?, known) {
-                    (Some(e), _) => Material {
+                    (Some(e), known) => Material {
                         name: (*name).into(),
                         e: e * 1e9,
                         fy: w.num(line, "fy")?.unwrap_or(0.0) * 1e6,
+                        density: w
+                            .num(line, "rho")?
+                            .unwrap_or_else(|| known.map_or(0.0, |k| k.density)),
                     },
-                    (None, Some(k)) => k,
+                    (None, Some(k)) => Material {
+                        density: w.num(line, "rho")?.unwrap_or(k.density),
+                        ..k
+                    },
                     (None, None) => {
                         return err(
                             line,
@@ -367,12 +374,26 @@ pub fn parse(text: &str) -> Result<Model> {
                     prescribed,
                 });
             }
+            "mass" => {
+                w.only(line, &["m"])?;
+                let [name] = w.plain[..] else {
+                    return err(line, "mass needs a node and m= in kg: mass B m=2500");
+                };
+                let Some(&node) = nodes.get(name) else {
+                    return err(line, format!("node {name} is not defined"));
+                };
+                let mass = w.need(line, "m")?;
+                if mass < 0.0 {
+                    return err(line, "a lumped mass must not be negative");
+                }
+                model.node_masses.push(NodeMass { node, mass });
+            }
             "load" => parse_load(line, &w, &nodes, &members, &mut model)?,
             other => {
                 return err(
                     line,
                     format!(
-                        "unknown statement \"{other}\" (title, material, section, node, member, support, load)"
+                        "unknown statement \"{other}\" (title, material, section, node, member, support, mass, load)"
                     ),
                 );
             }
@@ -491,10 +512,11 @@ pub fn to_text(model: &Model) -> String {
     for m in &model.materials {
         let _ = writeln!(
             s,
-            "material {} e={} fy={}",
+            "material {} e={} fy={} rho={}",
             m.name.replace(' ', "_"),
             g(m.e / 1e9),
-            g(m.fy / 1e6)
+            g(m.fy / 1e6),
+            g(m.density)
         );
     }
     for c in &model.sections {
@@ -562,6 +584,10 @@ pub fn to_text(model: &Model) -> String {
             }
         }
         let _ = writeln!(s, "{line}");
+    }
+    for m in &model.node_masses {
+        let name = model.nodes.get(m.node).map_or("?", |n| n.name.as_str());
+        let _ = writeln!(s, "mass {name} m={}", g(m.mass));
     }
     for l in &model.node_loads {
         let name = model.nodes.get(l.node).map_or("?", |n| n.name.as_str());

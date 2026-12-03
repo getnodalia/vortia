@@ -194,18 +194,19 @@ pub fn rolled(designation: &str) -> Option<Section> {
 
 /// A few common materials: structural steels, aluminium, concrete and timber.
 pub fn materials() -> Vec<Material> {
-    let m = |name: &str, e_gpa: f64, fy_mpa: f64| Material {
+    let m = |name: &str, e_gpa: f64, fy_mpa: f64, density: f64| Material {
         name: name.into(),
         e: e_gpa * 1e9,
         fy: fy_mpa * 1e6,
+        density,
     };
     vec![
-        m("S235", 210.0, 235.0),
-        m("S275", 210.0, 275.0),
-        m("S355", 210.0, 355.0),
-        m("Aluminium 6061-T6", 69.0, 240.0),
-        m("Concrete C30/37", 33.0, 0.0),
-        m("Timber C24", 11.0, 24.0),
+        m("S235", 210.0, 235.0, 7850.0),
+        m("S275", 210.0, 275.0, 7850.0),
+        m("S355", 210.0, 355.0, 7850.0),
+        m("Aluminium 6061-T6", 69.0, 240.0, 2700.0),
+        m("Concrete C30/37", 33.0, 0.0, 2500.0),
+        m("Timber C24", 11.0, 24.0, 420.0),
     ]
 }
 

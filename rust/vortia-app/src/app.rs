@@ -582,6 +582,13 @@ impl VortiaApp {
         let Some(page) = &mut self.structures else {
             return;
         };
+        // `modes` draws the first mode and `modes3` the third, still, at the peak of its swing.
+        if let Some(number) = view.strip_prefix("modes") {
+            page.view = crate::structures::View::Modes;
+            page.mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
+            page.animate = false;
+            return;
+        }
         page.view = match view {
             "loads" => crate::structures::View::Loads,
             "axial" => crate::structures::View::Axial,

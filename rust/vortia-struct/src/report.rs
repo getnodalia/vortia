@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A plain-text report of a solved structure, in kN, m, mm and MPa.
 
+use crate::modal::Modal;
 use crate::model::Model;
 use crate::solver::Solution;
 use std::fmt::Write;
@@ -88,6 +89,47 @@ pub fn render(model: &Model, solution: &Solution) -> String {
         worst, solution.scale
     );
     for n in &solution.notes {
+        let _ = writeln!(out, "note: {n}");
+    }
+    out
+}
+
+/// Writes the natural frequencies and the effective masses of a modal analysis as text.
+pub fn render_modes(model: &Model, modal: &Modal) -> String {
+    let mut out = String::new();
+    if !model.title.is_empty() {
+        let _ = writeln!(out, "{}", model.title);
+    }
+    let _ = writeln!(
+        out,
+        "{} modes, mass {:.1} kg, {} free degrees of freedom\n",
+        modal.modes.len(),
+        modal.total_mass,
+        modal.free_dofs
+    );
+    let _ = writeln!(
+        out,
+        "Mode  Frequency (Hz)  Period (s)  Omega (rad/s)  Mass x (%)  Mass y (%)"
+    );
+    for m in &modal.modes {
+        let _ = writeln!(
+            out,
+            "{:>4}  {:>14.4}  {:>10.5}  {:>13.3}  {:>10.1}  {:>10.1}",
+            m.number,
+            m.frequency,
+            m.period,
+            m.omega,
+            m.mass_ratio[0] * 100.0,
+            m.mass_ratio[1] * 100.0
+        );
+    }
+    let _ = writeln!(
+        out,
+        "\nCumulative effective mass: {:.1} % horizontal, {:.1} % vertical",
+        modal.cumulative[0] * 100.0,
+        modal.cumulative[1] * 100.0
+    );
+    for n in &modal.notes {
         let _ = writeln!(out, "note: {n}");
     }
     out
