@@ -18,7 +18,7 @@ use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_struct::{SpaceLoadKind, SpaceModel, SpaceSolution};
 
 /// How much of the view's short side the structure fills.
-const FILL: f64 = 0.86;
+pub(super) const FILL: f64 = 0.86;
 
 /// The tabs, the 3D view and its camera buttons.
 pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
@@ -96,7 +96,7 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
 }
 
 /// What the person did with the pointer over the view, as camera moves.
-fn steer(
+pub(super) fn steer(
     ui: &egui::Ui,
     response: &egui::Response,
     camera: &mut Camera,
@@ -130,7 +130,7 @@ fn steer(
 }
 
 /// The camera presets, in the corner of the view where a 3D program keeps them.
-fn camera_buttons(ui: &mut egui::Ui, rect: egui::Rect, camera: &mut Camera) {
+pub(super) fn camera_buttons(ui: &mut egui::Ui, rect: egui::Rect, camera: &mut Camera) {
     let area = egui::Rect::from_min_max(
         rect.left_top() + Vec2::new(12.0, 8.0),
         rect.right_top() + Vec2::new(-12.0, 40.0),
@@ -157,7 +157,7 @@ fn camera_buttons(ui: &mut egui::Ui, rect: egui::Rect, camera: &mut Camera) {
     }
 }
 
-fn pos(q: [f64; 2]) -> Pos2 {
+pub(super) fn pos(q: [f64; 2]) -> Pos2 {
     Pos2::new(q[0] as f32, q[1] as f32)
 }
 
@@ -393,12 +393,49 @@ fn draw_names(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &P
 
 /// The three axes, drawn in a corner so the turning of the view is never lost.
 fn draw_gizmo(painter: &egui::Painter, p: &Palette, rect: egui::Rect, proj: &Projection) {
-    let origin = rect.left_bottom() + Vec2::new(38.0, -38.0);
-    for (name, axis, colour) in [
-        ("X", [1.0, 0.0, 0.0], p.status_danger_fg),
-        ("Y", [0.0, 1.0, 0.0], p.status_success_fg),
-        ("Z", [0.0, 0.0, 1.0], p.status_info_fg),
-    ] {
+    draw_axes(
+        painter,
+        p,
+        rect,
+        proj,
+        [
+            ("X", [1.0, 0.0, 0.0]),
+            ("Y", [0.0, 1.0, 0.0]),
+            ("Z", [0.0, 0.0, 1.0]),
+        ],
+    );
+}
+
+/// Three axes, named and pointed as the camera sees them, in the corner of the view: the first in
+/// red, the second in green and the third in blue.
+pub(super) fn draw_axes(
+    painter: &egui::Painter,
+    p: &Palette,
+    rect: egui::Rect,
+    proj: &Projection,
+    axes: [(&str, V3); 3],
+) {
+    draw_axes_at(
+        painter,
+        p,
+        rect.left_bottom() + Vec2::new(38.0, -38.0),
+        proj,
+        axes,
+    );
+}
+
+/// The same three axes, with their meeting point where the caller wants it.
+pub(super) fn draw_axes_at(
+    painter: &egui::Painter,
+    p: &Palette,
+    origin: Pos2,
+    proj: &Projection,
+    axes: [(&str, V3); 3],
+) {
+    for ((name, axis), colour) in
+        axes.into_iter()
+            .zip([p.status_danger_fg, p.status_success_fg, p.status_info_fg])
+    {
         let Some(d) = proj.direction(axis) else {
             continue;
         };
@@ -421,7 +458,7 @@ fn draw_gizmo(painter: &egui::Painter, p: &Palette, rect: egui::Rect, proj: &Pro
 }
 
 /// A value on a small raised label.
-fn label_box(painter: &egui::Painter, p: &Palette, at: Pos2, text: String) {
+pub(super) fn label_box(painter: &egui::Painter, p: &Palette, at: Pos2, text: String) {
     let font = egui::FontId::monospace(font_size::SMALL);
     let galley = painter.layout_no_wrap(text, font, for_egui::color(p.text_primary));
     let rect = egui::Rect::from_center_size(at, galley.size() + Vec2::new(10.0, 4.0));

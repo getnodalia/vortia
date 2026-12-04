@@ -133,6 +133,7 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
             .chain(crate::structures_es::ES_STRUCTURES.iter())
             .chain(crate::heat_es::ES_HEAT.iter())
             .chain(crate::stress_es::ES_STRESS.iter())
+            .chain(crate::solids_es::ES_SOLIDS.iter())
             .copied()
             .collect()
     })
@@ -1607,6 +1608,36 @@ pub const ES: &[(&str, &str)] = &[
     ("Force per area in y", "Fuerza por área en y"),
     ("Poisson's ratio", "Coeficiente de Poisson"),
     ("Yield stress", "Límite elástico"),
+    (
+        "Stress and deformation in a block",
+        "Tensiones y deformación en un bloque",
+    ),
+    (
+        "Stress and deformation in a 3D block",
+        "Tensiones y deformación en un bloque 3D",
+    ),
+    (
+        "Finite elements · tetrahedra in 3D",
+        "Elementos finitos · tetraedros en 3D",
+    ),
+    ("Block", "Bloque"),
+    ("Length x", "Largo x"),
+    ("Length y", "Largo y"),
+    ("Height z", "Alto z"),
+    (
+        "Pick a face here or on the drawing to hold it or load it.",
+        "Elige una cara aquí o en el dibujo para sujetarla o cargarla.",
+    ),
+    (
+        "Pick a face to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.",
+        "Elige una cara para sujetarla o cargarla. Arrastra para girar, Mayús + arrastrar para desplazar, rueda para acercar.",
+    ),
+    ("Force per area in z", "Fuerza por área en z"),
+    ("Largest compression σ3", "Compresión máxima σ3"),
+    ("Mass", "Masa"),
+    ("Tetrahedra", "Tetraedros"),
+    ("Nodes", "Nudos"),
+    ("Applied", "Aplicadas"),
     ("Self weight", "Peso propio"),
     ("Deformed shape", "Forma deformada"),
     ("deformation", "deformación"),

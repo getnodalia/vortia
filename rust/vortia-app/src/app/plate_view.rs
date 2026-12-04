@@ -5,13 +5,17 @@
 
 use crate::heat::{Fineness, Hole, line_name};
 use crate::i18n::tr;
+use crate::stress::MATERIALS;
 use eframe::egui::{self, Align2, Color32, Pos2, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui};
+use vortia_fem::ElasticMaterial as Material;
 
 /// Empty margin around the plate, in points.
 const MARGIN_X: f32 = 120.0;
 const MARGIN_Y: f32 = 60.0;
+/// A megapascal in pascals.
+pub(super) const MPA: f64 = 1e6;
 /// How near the pointer has to be to a line to pick it, in points.
 const REACH: f32 = 10.0;
 /// The index of the hole among the lines: after the four sides.
@@ -617,6 +621,188 @@ pub(super) fn plate_section(ui: &mut egui::Ui, look: &Look, key: &'static str, s
             }
         });
     });
+}
+
+/// A number with three significant figures.
+pub(super) fn sig(v: f64) -> String {
+    let a = v.abs();
+    if a < 1e-12 {
+        return "0".to_owned();
+    }
+    let decimals = if a >= 100.0 {
+        0
+    } else if a >= 10.0 {
+        1
+    } else if a >= 1.0 {
+        2
+    } else if a >= 0.1 {
+        3
+    } else {
+        4
+    };
+    let text = format!("{v:.decimals$}");
+    // A value that rounds to nothing is zero, whatever its sign.
+    if text
+        .trim_start_matches('-')
+        .chars()
+        .all(|c| c == '0' || c == '.')
+    {
+        return "0".to_owned();
+    }
+    text
+}
+
+/// A stress in pascals as megapascals.
+pub(super) fn mpa(pa: f64) -> String {
+    format!("{} MPa", sig(pa / MPA))
+}
+
+/// A force in newtons, as newtons or kilonewtons.
+pub(super) fn newtons(f: f64) -> String {
+    if f.abs() >= 1e4 {
+        format!("{} kN", sig(f / 1e3))
+    } else {
+        format!("{} N", sig(f))
+    }
+}
+
+/// The foldable Material panel: the material from the list, or the numbers of a custom one.
+pub(super) fn material_section(
+    ui: &mut egui::Ui,
+    look: &Look,
+    key: &'static str,
+    material: &mut usize,
+    custom_material: &mut Material,
+    custom_yield: &mut f64,
+) {
+    super::module_bar::section(ui, look, key, tr("Material"), |ui| {
+        let custom = *material >= MATERIALS.len();
+        let properties = |material: usize, custom: Material| {
+            MATERIALS.get(material).map_or(custom, |(_, m, _)| *m)
+        };
+        let strength =
+            |material: usize, custom: f64| MATERIALS.get(material).map_or(custom, |(_, _, y)| *y);
+        eng::properties(ui, key, |ui| {
+            eng::property(ui, look, tr("Material"), |ui| {
+                let shown = MATERIALS.get(*material).map_or("Custom", |(n, _, _)| *n);
+                egui::ComboBox::from_id_salt((key, "material"))
+                    .selected_text(tr(shown))
+                    .show_ui(ui, |ui| {
+                        for (i, (name, m, y)) in MATERIALS.iter().enumerate() {
+                            if ui.selectable_label(*material == i, tr(name)).clicked() {
+                                if custom {
+                                    *custom_material = *m;
+                                    *custom_yield = *y;
+                                }
+                                *material = i;
+                            }
+                        }
+                        if ui.selectable_label(custom, tr("Custom")).clicked() {
+                            *custom_material = properties(*material, *custom_material);
+                            *custom_yield = strength(*material, *custom_yield);
+                            *material = MATERIALS.len();
+                        }
+                    });
+            });
+            let mut m = properties(*material, *custom_material);
+            let mut y = strength(*material, *custom_yield);
+            let mut changed = false;
+            eng::property(ui, look, tr("Young's modulus"), |ui| {
+                if custom {
+                    changed |= scaled(ui, &mut m.young, 1e9, 1.0, " GPa");
+                } else {
+                    eng::value(ui, look, &format!("{} GPa", sig(m.young / 1e9)));
+                }
+            });
+            eng::property(ui, look, tr("Poisson's ratio"), |ui| {
+                if custom {
+                    changed |= number(ui, &mut m.poisson, 0.005, "");
+                } else {
+                    eng::value(ui, look, &sig(m.poisson));
+                }
+            });
+            eng::property(ui, look, tr("Density"), |ui| {
+                if custom {
+                    changed |= number(ui, &mut m.density, 10.0, " kg/m³");
+                } else {
+                    eng::value(ui, look, &format!("{} kg/m³", sig(m.density)));
+                }
+            });
+            eng::property(ui, look, tr("Yield stress"), |ui| {
+                if custom {
+                    changed |= scaled(ui, &mut y, MPA, 1.0, " MPa");
+                } else {
+                    eng::value(ui, look, &mpa(y));
+                }
+            });
+            if changed {
+                *custom_material = m;
+                *custom_yield = y;
+            }
+        });
+    });
+}
+
+/// The row that picks how much the deformed shape is exaggerated: automatically, or by a factor.
+/// `current` is the factor in use, when there is an answer on show.
+pub(super) fn magnification_row(
+    ui: &mut egui::Ui,
+    look: &Look,
+    magnification: &mut Option<f64>,
+    current: Option<f64>,
+) {
+    let auto = magnification.is_none();
+    ui.horizontal(|ui| {
+        if ui.selectable_label(auto, tr("Auto")).clicked() {
+            *magnification = if auto { current } else { None };
+        }
+        if let Some(m) = magnification {
+            ui.add(
+                egui::DragValue::new(m)
+                    .speed(1.0)
+                    .range(1.0..=100_000.0)
+                    .max_decimals(0)
+                    .prefix("× "),
+            );
+        } else if let Some(m) = current {
+            ui.label(
+                egui::RichText::new(format!("× {}", sig(m)))
+                    .monospace()
+                    .color(for_egui::color(look.palette.text_secondary)),
+            );
+        }
+        ui.label(
+            egui::RichText::new(tr("magnification"))
+                .color(for_egui::color(look.palette.text_secondary)),
+        );
+    });
+}
+
+/// How many times the yield stress the body carries, green when it holds and red when it yields.
+pub(super) fn safety_value(ui: &mut egui::Ui, look: &Look, safety: Option<f64>) {
+    let p = &look.palette;
+    match safety {
+        Some(n) => {
+            let ink = if n >= 1.0 {
+                p.status_success_fg
+            } else {
+                p.status_danger_fg
+            };
+            let text = if n >= 1.0 {
+                format!("{n:.2}")
+            } else {
+                format!("{n:.2} · {}", tr("yields"))
+            };
+            ui.label(
+                egui::RichText::new(text)
+                    .font(eng::value_font())
+                    .color(for_egui::color(ink)),
+            );
+        }
+        None => {
+            eng::value(ui, look, "—");
+        }
+    }
 }
 
 /// The row that picks how fine the mesh is.
