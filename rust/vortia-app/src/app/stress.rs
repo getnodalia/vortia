@@ -4,9 +4,9 @@
 //! whenever anything changes; the hole can be dragged and the lines picked on the drawing itself,
 //! and the load can be played from nothing to the whole of it.
 
-use super::plate_view::{self as pv, HOLE_LINE, Plate, View, line_title};
+use super::plate_view::{self as pv, HOLE_LINE, MPA, Plate, View, line_title, mpa, newtons, sig};
 use crate::i18n::tr;
-use crate::stress::{EXAMPLES, Field, Kind, MATERIALS, Outcome, RAMP, Setup, Solved, Stress};
+use crate::stress::{EXAMPLES, Field, Kind, Outcome, RAMP, Setup, Solved, Stress};
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
@@ -16,8 +16,6 @@ use vortia_fem::{ElasticCondition as Condition, ElasticKind};
 const CANVAS_MIN: f32 = 420.0;
 /// The room the load player takes under the drawing.
 const BAR: f32 = 64.0;
-/// A megapascal in pascals.
-const MPA: f64 = 1e6;
 
 /// Draws the page. Returns whether the person asked to leave it.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Stress) -> bool {
@@ -83,49 +81,6 @@ fn kind_colour(p: &Palette, c: Condition) -> Color32 {
         Kind::Pressure => p.status_danger_fg,
         Kind::Traction => p.status_warning_fg,
     })
-}
-
-/// A number with three significant figures.
-fn sig(v: f64) -> String {
-    let a = v.abs();
-    if a < 1e-12 {
-        return "0".to_owned();
-    }
-    let decimals = if a >= 100.0 {
-        0
-    } else if a >= 10.0 {
-        1
-    } else if a >= 1.0 {
-        2
-    } else if a >= 0.1 {
-        3
-    } else {
-        4
-    };
-    let text = format!("{v:.decimals$}");
-    // A value that rounds to nothing is zero, whatever its sign.
-    if text
-        .trim_start_matches('-')
-        .chars()
-        .all(|c| c == '0' || c == '.')
-    {
-        return "0".to_owned();
-    }
-    text
-}
-
-/// A stress in pascals as megapascals.
-fn mpa(pa: f64) -> String {
-    format!("{} MPa", sig(pa / MPA))
-}
-
-/// A force in newtons, as newtons or kilonewtons.
-fn newtons(f: f64) -> String {
-    if f.abs() >= 1e4 {
-        format!("{} kN", sig(f / 1e3))
-    } else {
-        format!("{} N", sig(f))
-    }
 }
 
 fn condition_text(c: Condition) -> Option<String> {
@@ -481,68 +436,15 @@ fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
 }
 
 fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
-    super::module_bar::section(ui, look, "stress-material", tr("Material"), |ui| {
-        let s = &mut state.setup;
-        let custom = s.material >= MATERIALS.len();
-        eng::properties(ui, "stress-material", |ui| {
-            eng::property(ui, look, tr("Material"), |ui| {
-                let shown = MATERIALS.get(s.material).map_or("Custom", |(n, _, _)| *n);
-                egui::ComboBox::from_id_salt("vortia_stress_material")
-                    .selected_text(tr(shown))
-                    .show_ui(ui, |ui| {
-                        for (i, (name, m, y)) in MATERIALS.iter().enumerate() {
-                            if ui.selectable_label(s.material == i, tr(name)).clicked() {
-                                if custom {
-                                    s.custom = *m;
-                                    s.custom_yield = *y;
-                                }
-                                s.material = i;
-                            }
-                        }
-                        if ui.selectable_label(custom, tr("Custom")).clicked() {
-                            s.custom = s.properties();
-                            s.custom_yield = s.yield_strength();
-                            s.material = MATERIALS.len();
-                        }
-                    });
-            });
-            let mut m = s.properties();
-            let mut y = s.yield_strength();
-            let mut changed = false;
-            eng::property(ui, look, tr("Young's modulus"), |ui| {
-                if custom {
-                    changed |= pv::scaled(ui, &mut m.young, 1e9, 1.0, " GPa");
-                } else {
-                    eng::value(ui, look, &format!("{} GPa", sig(m.young / 1e9)));
-                }
-            });
-            eng::property(ui, look, tr("Poisson's ratio"), |ui| {
-                if custom {
-                    changed |= pv::number(ui, &mut m.poisson, 0.005, "");
-                } else {
-                    eng::value(ui, look, &sig(m.poisson));
-                }
-            });
-            eng::property(ui, look, tr("Density"), |ui| {
-                if custom {
-                    changed |= pv::number(ui, &mut m.density, 10.0, " kg/m³");
-                } else {
-                    eng::value(ui, look, &format!("{} kg/m³", sig(m.density)));
-                }
-            });
-            eng::property(ui, look, tr("Yield stress"), |ui| {
-                if custom {
-                    changed |= pv::scaled(ui, &mut y, MPA, 1.0, " MPa");
-                } else {
-                    eng::value(ui, look, &mpa(y));
-                }
-            });
-            if changed {
-                s.custom = m;
-                s.custom_yield = y;
-            }
-        });
-    });
+    let s = &mut state.setup;
+    pv::material_section(
+        ui,
+        look,
+        "stress-material",
+        &mut s.material,
+        &mut s.custom,
+        &mut s.custom_yield,
+    );
 }
 
 fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
@@ -678,32 +580,8 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
             ui.checkbox(&mut state.show_mesh, tr("Show mesh"));
         });
         if state.deformed {
-            let auto = state.magnification.is_none();
             let current = state.shown().map(|solved| state.scale(solved));
-            ui.horizontal(|ui| {
-                if ui.selectable_label(auto, tr("Auto")).clicked() {
-                    state.magnification = if auto { current } else { None };
-                }
-                if let Some(m) = &mut state.magnification {
-                    ui.add(
-                        egui::DragValue::new(m)
-                            .speed(1.0)
-                            .range(1.0..=100_000.0)
-                            .max_decimals(0)
-                            .prefix("× "),
-                    );
-                } else if let Some(m) = current {
-                    ui.label(
-                        RichText::new(format!("× {}", sig(m)))
-                            .monospace()
-                            .color(for_egui::color(look.palette.text_secondary)),
-                    );
-                }
-                ui.label(
-                    RichText::new(tr("magnification"))
-                        .color(for_egui::color(look.palette.text_secondary)),
-                );
-            });
+            pv::magnification_row(ui, look, &mut state.magnification, current);
         }
     });
 }
@@ -733,27 +611,8 @@ fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
             eng::property(ui, look, tr("Largest von Mises"), |ui| {
                 eng::value(ui, look, &mpa(sol.max_von_mises));
             });
-            eng::property(ui, look, tr("Safety factor"), |ui| match solved.safety() {
-                Some(n) => {
-                    let ink = if n >= 1.0 {
-                        p.status_success_fg
-                    } else {
-                        p.status_danger_fg
-                    };
-                    let text = if n >= 1.0 {
-                        format!("{:.2}", n)
-                    } else {
-                        format!("{:.2} · {}", n, tr("yields"))
-                    };
-                    ui.label(
-                        RichText::new(text)
-                            .font(eng::value_font())
-                            .color(for_egui::color(ink)),
-                    );
-                }
-                None => {
-                    eng::value(ui, look, "—");
-                }
+            eng::property(ui, look, tr("Safety factor"), |ui| {
+                pv::safety_value(ui, look, solved.safety());
             });
             eng::property(ui, look, tr("Largest tension σ1"), |ui| {
                 eng::value(ui, look, &mpa(sol.max_principal));

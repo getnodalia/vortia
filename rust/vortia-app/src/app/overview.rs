@@ -23,6 +23,7 @@ pub(super) enum Art {
     Structures,
     Heat,
     Stress,
+    Solids,
 }
 
 /// One simulation module.
@@ -141,6 +142,7 @@ fn paint_art(painter: &egui::Painter, p: &Palette, area: Rect, art: Art) {
         Art::Structures => structures(painter, p, area),
         Art::Heat => heat(painter, p, area),
         Art::Stress => stress(painter, p, area),
+        Art::Solids => solids(painter, p, area),
     }
 }
 
@@ -372,6 +374,99 @@ fn stress(painter: &egui::Painter, p: &Palette, area: Rect) {
                 Stroke::new(2.0, ink),
             );
         }
+    }
+}
+
+/// A block held at its left end and loaded at its right, drawn in three quarter view with the
+/// stress piling up at the root, on the top and the bottom.
+fn solids(painter: &egui::Painter, p: &Palette, area: Rect) {
+    let front = Rect::from_center_size(
+        area.center() + vec2(-area.width() * 0.05, area.height() * 0.1),
+        vec2(area.width() * 0.52, area.height() * 0.3),
+    );
+    let lift = vec2(area.width() * 0.13, -area.height() * 0.2);
+    let (cols, rows) = (26_u32, 8_u32);
+    let paint = |corner: [Pos2; 4], t: f32, shade: f32| {
+        let [r, g, b] = fieldview::scale(t.clamp(0.0, 1.0));
+        let lit = |c: u8| (f32::from(c) * shade) as u8;
+        painter.add(egui::Shape::convex_polygon(
+            corner.to_vec(),
+            Color32::from_rgb(lit(r), lit(g), lit(b)),
+            Stroke::NONE,
+        ));
+    };
+    // The front face: the bending stress is largest at the root and at the top and the bottom.
+    for j in 0..rows {
+        for i in 0..cols {
+            let (u, v) = (
+                (i as f32 + 0.5) / cols as f32,
+                (j as f32 + 0.5) / rows as f32,
+            );
+            let at = |a: u32, b: u32| {
+                front.min
+                    + vec2(
+                        front.width() * a as f32 / cols as f32,
+                        front.height() * b as f32 / rows as f32,
+                    )
+            };
+            let t = 0.14 + 0.78 * (1.0 - u) * (2.0 * v - 1.0).abs();
+            paint(
+                [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)],
+                t,
+                1.0,
+            );
+        }
+    }
+    // The top face, in tension along the whole length and most at the root.
+    for i in 0..cols {
+        let u = (i as f32 + 0.5) / cols as f32;
+        let at = |a: u32, k: f32| {
+            front.left_top() + vec2(front.width() * a as f32 / cols as f32, 0.0) + lift * k
+        };
+        paint(
+            [at(i, 0.0), at(i + 1, 0.0), at(i + 1, 1.0), at(i, 1.0)],
+            0.2 + 0.74 * (1.0 - u),
+            0.86,
+        );
+    }
+    // The free end, hardly stressed.
+    paint(
+        [
+            front.right_top(),
+            front.right_top() + lift,
+            front.right_bottom() + lift,
+            front.right_bottom(),
+        ],
+        0.1,
+        0.7,
+    );
+    let edge = Stroke::new(1.4, for_egui::color(p.border_strong));
+    painter.rect_stroke(front, 0.0, edge, StrokeKind::Outside);
+    painter.line_segment([front.left_top(), front.left_top() + lift], edge);
+    painter.line_segment([front.right_top(), front.right_top() + lift], edge);
+    painter.line_segment([front.right_bottom(), front.right_bottom() + lift], edge);
+    painter.line_segment([front.left_top() + lift, front.right_top() + lift], edge);
+    // The wall at the root and the load at the tip.
+    let wall = for_egui::color(p.accent_default);
+    for k in 0..6 {
+        let y = front.top() + front.height() * (k as f32 + 0.5) / 6.0;
+        painter.line_segment(
+            [
+                Pos2::new(front.left() - 2.0, y),
+                Pos2::new(front.left() - 9.0, y + 6.0),
+            ],
+            Stroke::new(1.7, wall),
+        );
+    }
+    let ink = for_egui::color(p.status_warning_fg);
+    let root = front.right_top() + lift * 0.5 + vec2(0.0, -2.0);
+    let (tail, head) = (
+        root + vec2(0.0, -20.0),
+        root + vec2(0.0, front.height() * 0.2),
+    );
+    painter.line_segment([tail, head], Stroke::new(2.0, ink));
+    for k in [-1.0_f32, 1.0] {
+        painter.line_segment([head, head + vec2(4.5 * k, -6.0)], Stroke::new(2.0, ink));
     }
 }
 
