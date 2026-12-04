@@ -26,6 +26,7 @@
 pub mod elasticity;
 pub mod heat;
 pub mod shapes;
+pub mod solid;
 pub mod sparse;
 
 pub use elasticity::{
@@ -35,6 +36,7 @@ pub use elasticity::{
 pub use heat::{
     BoundaryHeat, Condition, HeatBalance, HeatModel, HeatSolution, Material, Transient, solve_heat,
 };
+pub use solid::{Face, Load as SolidLoad, SolidModel, SolidSolution, Support, solve_solid};
 
 /// The most triangles a model may have.
 pub const MAX_TRIANGLES: usize = 250_000;
