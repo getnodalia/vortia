@@ -75,6 +75,9 @@ fn main() -> eframe::Result {
             } else if let Some(at) = flags.iter().position(|a| a == "--stress") {
                 let id = flags.get(at + 1).map(|s| s.to_string_lossy().into_owned());
                 app.show_stress(id.as_deref().filter(|s| !s.starts_with("--")).unwrap_or(""));
+            } else if let Some(at) = flags.iter().position(|a| a == "--solids") {
+                let id = flags.get(at + 1).map(|s| s.to_string_lossy().into_owned());
+                app.show_solids(id.as_deref().filter(|s| !s.starts_with("--")).unwrap_or(""));
             } else if has("--report") {
                 app.show_report();
             } else if let Some(at) = flags.iter().position(|a| a == "--new") {

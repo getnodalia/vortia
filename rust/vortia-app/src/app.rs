@@ -39,6 +39,7 @@ mod plate_view;
 mod preferences;
 mod results;
 mod shell;
+mod solids;
 mod stress;
 mod structures;
 mod structures_3d;
@@ -385,6 +386,8 @@ pub struct VortiaApp {
     heat: Option<crate::heat::Heat>,
     /// Home is showing the stress page.
     stress: Option<crate::stress::Stress>,
+    /// Home is showing the solids page.
+    solids: Option<crate::solids::Solids>,
     /// Home is showing the form that starts a case.
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
@@ -520,6 +523,7 @@ impl VortiaApp {
             structures: None,
             heat: None,
             stress: None,
+            solids: None,
             new_case: None,
             search: None,
             icon: None,
@@ -581,6 +585,7 @@ impl VortiaApp {
         self.structures = None;
         self.heat = None;
         self.stress = None;
+        self.solids = None;
         self.home = true;
         self.new_case = None;
         self.stl = None;
@@ -593,6 +598,7 @@ impl VortiaApp {
         self.structures = Some(crate::structures::Structures::new(example));
         self.heat = None;
         self.stress = None;
+        self.solids = None;
         self.tools = None;
         self.new_case = None;
         self.stl = None;
@@ -605,6 +611,7 @@ impl VortiaApp {
     pub fn show_heat(&mut self, example: &str) {
         self.heat = Some(crate::heat::Heat::new(example));
         self.stress = None;
+        self.solids = None;
         self.structures = None;
         self.tools = None;
         self.new_case = None;
@@ -617,6 +624,21 @@ impl VortiaApp {
     /// one).
     pub fn show_stress(&mut self, example: &str) {
         self.stress = Some(crate::stress::Stress::new(example));
+        self.solids = None;
+        self.heat = None;
+        self.structures = None;
+        self.tools = None;
+        self.new_case = None;
+        self.stl = None;
+        self.home = true;
+        self.notice = None;
+    }
+
+    /// Shows the solids page on Home, started from this example (the first when the id is not
+    /// one).
+    pub fn show_solids(&mut self, example: &str) {
+        self.solids = Some(crate::solids::Solids::new(example));
+        self.stress = None;
         self.heat = None;
         self.structures = None;
         self.tools = None;
@@ -729,6 +751,7 @@ impl VortiaApp {
                         self.structures = Some(page);
                         self.heat = None;
                         self.stress = None;
+                        self.solids = None;
                         self.tools = None;
                         self.new_case = None;
                         self.stl = None;

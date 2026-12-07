@@ -274,3 +274,13 @@ Use between 2 and {} time steps, got {}	Usa entre 2 y {} pasos de tiempo, hay {}
 The rise time of the load must be a positive number	El tiempo de subida de la carga debe ser un número positivo
 The frequency of the load must be a positive number	La frecuencia de la carga debe ser un número positivo
 The duration of the pulse must be a positive number	La duración del pulso debe ser un número positivo
+Every side of the block must be positive	Todos los lados del bloque deben ser positivos
+The block needs between 1 and {} divisions along each side	El bloque necesita entre 1 y {} divisiones en cada lado
+The block would have {} tetrahedra; the most is {}	El bloque tendría {} tetraedros; el máximo es {}
+Young's modulus must be positive	El módulo de Young debe ser positivo
+Poisson's ratio must be between -1 and 0.5	El coeficiente de Poisson debe estar entre -1 y 0,5
+The density cannot be negative	La densidad no puede ser negativa
+A load is not a finite number	Una carga no es un número finito
+The block is not held: give at least one face a support	El bloque no está sujeto: da un apoyo al menos a una cara
+Every node is held: nothing can move	Todos los nudos están sujetos: nada puede moverse
+The mesh has a flat tetrahedron	La malla tiene un tetraedro plano
