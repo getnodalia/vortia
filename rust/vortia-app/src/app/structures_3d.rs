@@ -33,7 +33,8 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
             cad::edit_toggle(ui, state);
         }
     });
-    let editing = state.editor.on && state.space_draft.is_some();
+    let dynamic = matches!(state.space_view, SpaceView::Modes | SpaceView::Seismic);
+    let editing = state.editor.on && state.space_draft.is_some() && !dynamic;
     if editing {
         if cad::has_options(state.editor.tool, true) {
             cad::options(ui, look, state, true);
@@ -46,6 +47,13 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
     let rest = (height - (ui.cursor().top() - top)).max(300.0);
     let drawing = if editing { rest - 36.0 } else { rest };
     let view = state.space_view;
+    match view {
+        SpaceView::Modes => return super::structures_3d_dynamics::modes(ui, look, state, rest),
+        SpaceView::Seismic => {
+            return super::structures_3d_dynamics::quake_view(ui, look, state, rest);
+        }
+        _ => {}
+    }
     let note = match (&state.outcome, &state.notice) {
         (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
         (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
@@ -271,7 +279,12 @@ fn is_bar(model: &SpaceModel, i: usize) -> bool {
 // --- the scene -------------------------------------------------------------------------------
 
 /// A faint grid on the floor of the structure, so the turning of the view reads as depth.
-fn draw_ground(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &Projection) {
+pub(super) fn draw_ground(
+    painter: &egui::Painter,
+    p: &Palette,
+    model: &SpaceModel,
+    proj: &Projection,
+) {
     let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
     for n in &model.nodes {
         let q = n.position();
@@ -392,7 +405,12 @@ fn draw_names(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &P
 }
 
 /// The three axes, drawn in a corner so the turning of the view is never lost.
-fn draw_gizmo(painter: &egui::Painter, p: &Palette, rect: egui::Rect, proj: &Projection) {
+pub(super) fn draw_gizmo(
+    painter: &egui::Painter,
+    p: &Palette,
+    rect: egui::Rect,
+    proj: &Projection,
+) {
     draw_axes(
         painter,
         p,
@@ -586,7 +604,12 @@ fn draw_peak(
 
 // --- supports and loads ----------------------------------------------------------------------
 
-fn draw_supports(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &Projection) {
+pub(super) fn draw_supports(
+    painter: &egui::Painter,
+    p: &Palette,
+    model: &SpaceModel,
+    proj: &Projection,
+) {
     let stroke = Stroke::new(1.8, for_egui::color(p.text_primary));
     let ground = for_egui::color(p.text_secondary);
     for s in &model.supports {

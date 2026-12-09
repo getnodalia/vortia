@@ -47,10 +47,10 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Vigas, pórticos y cerchas planos, estática lineal | ✅ | `vortia-struct/tests/closed_form.rs` y `solver`: biapoyada, ménsula, continua, rótulas, asientos, cercha | Segundo orden, combinaciones, secciones variables |
 | Pórticos espaciales, estática lineal | ✅ | `tests/space.rs`: PL³/3EI en ambos planos, TL/GJ, PL/EA, pórtico plano coincide con el plano | Alabeo, cargas móviles |
 | Análisis modal de pórticos planos | ✅ | `tests/modal.rs`: frecuencias de Euler–Bernoulli de la ménsula, modos senoidales de la biapoyada, varilla axial, masa-muelle | Inercia rotatoria de la sección, deformación por cortante |
-| Análisis modal de pórticos espaciales | ✅ | `tests/space_modal.rs`: ménsula (flexión en ambos planos, axial, torsión con inercia polar), columna con masa en la punta (ejes de un miembro vertical), biapoyada con rótulas, pórtico plano idéntico al análisis plano a 10⁻⁹, giro de 37° invariante | Alabeo, inercia rotatoria, respuesta temporal y espectro en 3D |
+| Análisis modal de pórticos espaciales | ✅ | `tests/space_modal.rs`: ménsula (flexión en ambos planos, axial, torsión con inercia polar), columna con masa en la punta (ejes de un miembro vertical), biapoyada con rótulas, pórtico plano idéntico al análisis plano a 10⁻⁹, giro de 37° invariante | Alabeo, inercia rotatoria, respuesta temporal en 3D |
 | Respuesta temporal (superposición modal) | ✅ | `dynamic.rs`: escalón, resonancia, amortiguamiento y liberación contra las formas cerradas de Chopra | No lineal, integración directa |
 | Espectro de respuesta sísmico, plano (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
-| Espectro de respuesta sísmico de pórticos espaciales (X, Y, Z; SRSS/CQC) | ✅ | `tests/space_seismic.rs`: columna con masa en la cabeza (flecha, cortante y momento en la base = fuerza estática), simetría X/Z, acortamiento vertical, cortante en la base de una torre arriostrada = raíz de Σ(m_eff·Sa)² en los tres ejes | Página en la aplicación, torsión accidental, combinación direccional (30 %), otras normas |
+| Espectro de respuesta sísmico de pórticos espaciales (X, Y, Z; SRSS/CQC) | ✅ | `tests/space_seismic.rs`: columna con masa en la cabeza (flecha, cortante y momento en la base = fuerza estática), simetría X/Z, acortamiento vertical, cortante en la base de una torre arriostrada = raíz de Σ(m_eff·Sa)² en los tres ejes | Torsión accidental, combinación direccional (30 %), otras normas |
 | Elasticidad 2D (tensión y deformación planas) | ✅ | `vortia-fem`: barra uniaxial, columna colgante, concentración de tensión de un agujero ≈ 3, convergencia de la ménsula | Elementos de orden alto, contacto |
 | Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid`: barra uniaxial, columna, convergencia de la ménsula | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
@@ -108,6 +108,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 5 | 2026-12-09 | Modos y sismo de pórticos espaciales con página en la aplicación (pestañas «Modos» y «Sismo» del modelo 3D) |
 | 4 | 2026-12-09 | Espectro de respuesta sísmico de pórticos espaciales (✅) |
 | 3 | 2026-12-09 | Modal de pórticos espaciales (✅) y comando `vortia struct modes` para modelos espaciales |
 | 2 | 2026-12-09 | Sod contra la solución exacta de Riemann con estudio de tres mallas (compresible pasa a ✅ en el tubo de choque) |

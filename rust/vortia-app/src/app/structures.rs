@@ -120,7 +120,11 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32
                 cad::inspector(ui, look, state);
                 ui.add_space(space::SM);
             }
-            if let Some((model, solution)) = state.solved_space() {
+            if state.is_space() && state.space_view == crate::space3d::SpaceView::Modes {
+                super::structures_3d_dynamics::modes_panel(ui, look, state);
+            } else if state.is_space() && state.space_view == crate::space3d::SpaceView::Seismic {
+                super::structures_3d_dynamics::quake_panel(ui, look, state);
+            } else if let Some((model, solution)) = state.solved_space() {
                 super::structures_3d::tables(ui, look, model, solution);
             } else if state.view == View::Modes && !state.is_space() {
                 if let Some(Ok(modal)) = &state.modal {

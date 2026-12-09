@@ -413,6 +413,10 @@ pub const ES: &[(&str, &str)] = &[
         "Masa de la estructura: {} kg. Estos modos mueven el {} % de ella en horizontal y el {} % en vertical.",
     ),
     (
+        "Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.",
+        "Masa de la estructura: {} kg. Estos modos mueven el {} % de ella según X, el {} % según Y y el {} % según Z.",
+    ),
+    (
         "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
         "Solo la forma de un modo y su frecuencia significan algo: la forma se dibuja ampliada y su vaivén es una imagen del movimiento, no de su velocidad.",
     ),

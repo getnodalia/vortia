@@ -14,8 +14,8 @@ use crate::structures::{Pt, Structures, extent, mode_curve};
 use eframe::egui::{self, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, for_egui, space};
-use vortia_struct::Model;
 use vortia_struct::spectral::{Direction, G, Ground, Kind, Seismic};
+use vortia_struct::{Model, SpaceDirection};
 
 /// The height of the spectrum plot under the drawing.
 const PLOT_HEIGHT: f32 = 176.0;
@@ -57,7 +57,12 @@ pub(super) fn show(ui: &mut egui::Ui, look: &Look, state: &mut Structures, heigh
             let canvas = (height - PLOT_HEIGHT - 150.0).max(160.0);
             drawing(ui, p, model, found, mode, phase.sin(), canvas);
             ui.add_space(space::SM);
-            spectrum_plot(ui, p, &state.quake_setup, found, mode, PLOT_HEIGHT);
+            let points: Vec<[f64; 2]> = found
+                .modes
+                .iter()
+                .map(|m| [m.period, m.acceleration])
+                .collect();
+            spectrum_plot(ui, p, &state.quake_setup, &points, mode, PLOT_HEIGHT);
             ui.add_space(space::SM);
             let degrees = format!("{}°", shake.frame * 360 / FRAMES);
             crate::player::bar(ui, p, &mut shake, FRAMES, &degrees);
@@ -153,19 +158,19 @@ fn drawing(
 }
 
 /// The response spectrum in units of gravity against the period, with every mode marked on it at
-/// its period and the one on show ringed.
-fn spectrum_plot(
+/// its period (s) and spectral acceleration (m/s²) and the one on show ringed.
+pub(super) fn spectrum_plot(
     ui: &mut egui::Ui,
     p: &Palette,
     setup: &seismic::Setup,
-    found: &Seismic,
+    modes: &[[f64; 2]],
     mode: Option<usize>,
     height: f32,
 ) {
     let width = ui.available_width().max(320.0);
     let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
     painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
-    let reach = seismic::plot_reach(found);
+    let reach = seismic::plot_reach(modes.iter().map(|m| m[0]));
     let curve: Vec<[f64; 2]> = setup
         .spectrum()
         .curve(reach, 240, setup.direction)
@@ -175,7 +180,7 @@ fn spectrum_plot(
     let top = curve
         .iter()
         .map(|c| c[1])
-        .chain(found.modes.iter().map(|m| m.acceleration / G))
+        .chain(modes.iter().map(|m| m[1] / G))
         .fold(0.0_f64, f64::max)
         .max(1e-6)
         * 1.12;
@@ -228,8 +233,8 @@ fn spectrum_plot(
         points,
         Stroke::new(2.5, for_egui::color(p.accent_default)),
     ));
-    for (i, m) in found.modes.iter().enumerate() {
-        let (at_x, at_y) = (x(m.period), y(m.acceleration / G));
+    for (i, m) in modes.iter().enumerate() {
+        let (at_x, at_y) = (x(m[0]), y(m[1] / G));
         let on = mode == Some(i);
         let colour = if on {
             for_egui::color(p.text_primary)
@@ -267,7 +272,7 @@ pub(super) fn panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let p = &look.palette;
     let before = state.quake_setup.clone();
     super::module_bar::section(ui, look, "st-quake", tr("Ground motion"), |ui| {
-        controls(ui, look, &mut state.quake_setup);
+        controls(ui, look, &mut state.quake_setup, None);
     });
     ui.add_space(space::SM);
     if state.quake_setup != before {
@@ -289,27 +294,28 @@ pub(super) fn panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     match &state.quake {
         Some(Ok(found)) => {
             super::module_bar::section(ui, look, "st-quake-result", tr("Peak response"), |ui| {
-                results(ui, look, found, &nodes);
+                results(ui, look, &Totals::from(found), &nodes);
             });
             ui.add_space(space::SM);
             super::module_bar::section(ui, look, "st-quake-modes", tr("Modes"), |ui| {
-                mode_table(ui, p, found, selected);
+                let rows: Vec<ModeRow> = found
+                    .modes
+                    .iter()
+                    .map(|m| ModeRow {
+                        number: m.number,
+                        period: m.period,
+                        acceleration: m.acceleration,
+                        mass_ratio: m.mass_ratio,
+                        base_shear: m.base_shear,
+                    })
+                    .collect();
+                mode_table(ui, p, &rows, found.mass_captured, selected);
             });
             ui.add_space(space::SM);
             super::module_bar::section(ui, look, "st-quake-members", tr("Peak forces"), |ui| {
                 member_table(ui, p, found, &names);
             });
-            for note in &found.notes {
-                ui.add_space(space::XS);
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(crate::engine_es::message(note))
-                            .font(eng::caption())
-                            .color(for_egui::color(p.status_warning_fg)),
-                    )
-                    .wrap(),
-                );
-            }
+            notes(ui, p, &found.notes);
         }
         Some(Err(why)) => {
             ui.add(
@@ -324,7 +330,14 @@ pub(super) fn panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     }
 }
 
-fn controls(ui: &mut egui::Ui, look: &Look, setup: &mut seismic::Setup) {
+/// The ground motion's choices. A space frame is shaken along an axis, a plane one along the
+/// horizontal or the vertical.
+pub(super) fn controls(
+    ui: &mut egui::Ui,
+    look: &Look,
+    setup: &mut seismic::Setup,
+    axis: Option<&mut SpaceDirection>,
+) {
     eng::properties(ui, "st-quake", |ui| {
         eng::property(ui, look, tr("Ground type"), |ui| {
             egui::ComboBox::from_id_salt("vortia_quake_ground")
@@ -359,6 +372,23 @@ fn controls(ui: &mut egui::Ui, look: &Look, setup: &mut seismic::Setup) {
                 });
         });
         eng::property(ui, look, tr("Direction"), |ui| {
+            if let Some(axis) = axis {
+                egui::ComboBox::from_id_salt("vortia_quake_axis")
+                    .width(190.0)
+                    .selected_text(tr(seismic::axis_title(*axis)))
+                    .show_ui(ui, |ui| {
+                        for a in seismic::AXES {
+                            if ui
+                                .selectable_label(*axis == a, tr(seismic::axis_title(a)))
+                                .clicked()
+                            {
+                                *axis = a;
+                            }
+                        }
+                    });
+                setup.direction = seismic::axis_direction(*axis);
+                return;
+            }
             egui::ComboBox::from_id_salt("vortia_quake_direction")
                 .selected_text(tr(seismic::direction_title(setup.direction)))
                 .show_ui(ui, |ui| {
@@ -400,7 +430,62 @@ fn controls(ui: &mut egui::Ui, look: &Look, setup: &mut seismic::Setup) {
     });
 }
 
-fn results(ui: &mut egui::Ui, look: &Look, found: &Seismic, nodes: &[String]) {
+/// What the engineer should know, in the warning colour, one line each.
+pub(super) fn notes(ui: &mut egui::Ui, p: &Palette, notes: &[String]) {
+    for note in notes {
+        ui.add_space(space::XS);
+        ui.add(
+            egui::Label::new(
+                RichText::new(crate::engine_es::message(note))
+                    .font(eng::caption())
+                    .color(for_egui::color(p.status_warning_fg)),
+            )
+            .wrap(),
+        );
+    }
+}
+
+/// What the peak response comes to as a whole, the same for a plane and a space frame.
+pub(super) struct Totals {
+    /// The combined base shear (N).
+    pub base_shear: f64,
+    /// The weight of the structure (N).
+    pub weight: f64,
+    /// The node that moves most, and by how much (m).
+    pub largest: (usize, f64),
+    /// The share of the mass the modes carry.
+    pub captured: f64,
+    /// The mass of the structure (kg).
+    pub mass: f64,
+}
+
+impl From<&Seismic> for Totals {
+    fn from(f: &Seismic) -> Self {
+        Self {
+            base_shear: f.base_shear,
+            weight: f.weight,
+            largest: f.largest_displacement,
+            captured: f.mass_captured,
+            mass: f.total_mass,
+        }
+    }
+}
+
+/// One mode's line of the table: what it does under the spectrum.
+pub(super) struct ModeRow {
+    /// Its number, from 1.
+    pub number: usize,
+    /// Period (s).
+    pub period: f64,
+    /// Spectral acceleration (m/s²).
+    pub acceleration: f64,
+    /// The share of the mass it moves in the direction of the motion.
+    pub mass_ratio: f64,
+    /// Its base shear (N).
+    pub base_shear: f64,
+}
+
+pub(super) fn results(ui: &mut egui::Ui, look: &Look, found: &Totals, nodes: &[String]) {
     let name = |i: usize| nodes.get(i).map_or("?", String::as_str);
     eng::properties(ui, "st-quake-result", |ui| {
         eng::property(ui, look, tr("Base shear"), |ui| {
@@ -420,26 +505,28 @@ fn results(ui: &mut egui::Ui, look: &Look, found: &Seismic, nodes: &[String]) {
                 look,
                 &format!(
                     "{} mm · {} {}",
-                    short(found.largest_displacement.1 * 1e3),
+                    short(found.largest.1 * 1e3),
                     tr("node"),
-                    name(found.largest_displacement.0)
+                    name(found.largest.0)
                 ),
             );
         });
         eng::property(ui, look, tr("Mass in the modes"), |ui| {
-            eng::value(
-                ui,
-                look,
-                &format!("{} %", short(found.mass_captured * 100.0)),
-            );
+            eng::value(ui, look, &format!("{} %", short(found.captured * 100.0)));
         });
         eng::property(ui, look, tr("Mass of the structure"), |ui| {
-            eng::value(ui, look, &format!("{} kg", short(found.total_mass)));
+            eng::value(ui, look, &format!("{} kg", short(found.mass)));
         });
     });
 }
 
-fn mode_table(ui: &mut egui::Ui, p: &Palette, found: &Seismic, selected: Option<usize>) {
+pub(super) fn mode_table(
+    ui: &mut egui::Ui,
+    p: &Palette,
+    rows: &[ModeRow],
+    captured: f64,
+    selected: Option<usize>,
+) {
     egui::ScrollArea::horizontal()
         .id_salt("vortia_quake_modes_scroll")
         .show(ui, |ui| {
@@ -451,7 +538,7 @@ fn mode_table(ui: &mut egui::Ui, p: &Palette, found: &Seismic, selected: Option<
                         heading(ui, p, head);
                     }
                     ui.end_row();
-                    for (i, m) in found.modes.iter().enumerate() {
+                    for (i, m) in rows.iter().enumerate() {
                         let n = RichText::new(m.number.to_string()).font(eng::value_font());
                         ui.label(if selected == Some(i) {
                             n.color(for_egui::color(p.accent_default)).strong()
@@ -471,7 +558,7 @@ fn mode_table(ui: &mut egui::Ui, p: &Palette, found: &Seismic, selected: Option<
         egui::Label::new(
             RichText::new(trf(
                 "{} modes carry {} % of the mass in this direction.",
-                &[&found.modes.len(), &short(found.mass_captured * 100.0)],
+                &[&rows.len(), &short(captured * 100.0)],
             ))
             .font(eng::caption())
             .color(for_egui::color(p.text_secondary)),
