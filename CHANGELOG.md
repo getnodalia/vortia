@@ -7,6 +7,8 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.24.0] — 2026-12-09
+
 ### Añadido
 
 - **Constructores paramétricos de «Estructuras» (`vortia-struct::generate`):** la sección «Construir una estructura» escribe, a partir de los números del ingeniero, una viga continua (vanos y carga), un pórtico plano (crujías, plantas, carga en vigas, fuerza lateral, bases empotradas o articuladas), una cercha Pratt, Warren o Howe, o un pórtico espacial; el modelo resultante se sigue editando con el dibujo y el texto. «Nuevo» abre un modelo plano o espacial en blanco con las herramientas de dibujo activas. Verificado: la viga de dos vanos da 3wL/8 y 5wL/4, el pórtico reparte la carga y la fuerza lateral en sus bases, la cercha cumple el equilibrio y el esfuerzo del cordón inferior por el método de las secciones (40 kN en el ejemplo), y el pórtico espacial equilibra la fuerza lateral.
