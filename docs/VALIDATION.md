@@ -19,6 +19,7 @@ Distinguimos tres niveles (no intercambiables):
 | 7 | Sensibilidad a la malla (GCI de tres mallas) | Verificación | 🟡 Un estudio registrado (Poiseuille, motor Rust); faltan los demás casos | `benchmarks/common/gci.py`, `vortia_post::gci`, registro 2026-11-18 |
 | 8 | Tobera práctica 2026 (rhoSimpleFoam, wedge, SST) | Verificación | 🟡 Ejecutado, pendiente comparación | examples/nozzle-practice-2026 |
 | 9 | Esfera que genera calor en una corriente (transferencia de calor conjugada) | Verificación (interior, analítica) y plausibilidad (película, correlación) | 🟡 Motor Rust: el interior a −2 % de la solución exacta, el Nusselt a +8 % de Ranz–Marshall; sin comparar con `chtMultiRegionFoam`, una malla fina sin GCI | `rust/vortia-cli/tests/solid.rs`, registro 2026-11-26 |
+| 10 | Tubo de choque de Sod (`rhoCentralFoam` del motor Rust, Kurganov + vanLeer, aire, 10⁵ Pa/348,4 K y 10⁴ Pa/278,7 K) | Verificación (solución exacta de Riemann, Toro cap. 4) | ✅ Tres mallas (100, 200, 400 celdas): error L1 relativo de ρ 0,96 / 0,52 / 0,29 %, de u 2,7 / 1,6 / 0,7 %, de p 0,76 / 0,44 / 0,26 %; orden observado 0,85, 0,97, 0,78; presión y velocidad de la región estrella a menos del 2 % y 3 % | `rust/vortia-solvers/tests/rho_central_exact.rs`, registro 2026-12-09 |
 
 ## Procedimiento por caso
 Definición física → hipótesis → parámetros (con unidades) → geometría → malla → modelo → esquemas → solución de referencia → métricas de error (L2/L∞) → límites de validez. Todo bajo `benchmarks/<caso>/` con `README.md` reproducible.
