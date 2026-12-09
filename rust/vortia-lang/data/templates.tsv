@@ -284,3 +284,13 @@ A load is not a finite number	Una carga no es un número finito
 The block is not held: give at least one face a support	El bloque no está sujeto: da un apoyo al menos a una cara
 Every node is held: nothing can move	Todos los nudos están sujetos: nada puede moverse
 The mesh has a flat tetrahedron	La malla tiene un tetraedro plano
+The ground acceleration must be between 0 and {} m/s²	La aceleración del terreno debe estar entre 0 y {} m/s²
+The damping ratio of the spectrum must be between 0 and {}	El amortiguamiento del espectro debe estar entre 0 y {}
+The behaviour factor must be between 1 and {}	El coeficiente de comportamiento debe estar entre 1 y {}
+A spectrum table needs between 1 and {} points	Una tabla de espectro necesita entre 1 y {} puntos
+The periods and accelerations of a spectrum must be numbers of zero or more	Los periodos y las aceleraciones de un espectro deben ser números de cero o más
+The periods of a spectrum table must increase	Los periodos de una tabla de espectro deben crecer
+The damping ratio of the combination must be between 0 and {}	El amortiguamiento de la combinación debe estar entre 0 y {}
+The modes used carry {} % of the mass in this direction: the standard asks for 90 %, use more modes.	Los modos usados reúnen el {} % de la masa en esta dirección: la norma pide el 90 %, usa más modos.
+The mass of the members acts at their nodes: between nodes the diagrams follow the end forces.	La masa de las barras actúa en sus nudos: entre nudos los diagramas siguen los esfuerzos de extremo.
+Two modes have periods within 10 % of each other: the complete quadratic combination is the right one.	Dos modos tienen periodos a menos del 10 % uno del otro: la combinación cuadrática completa es la adecuada.

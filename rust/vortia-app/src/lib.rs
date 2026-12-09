@@ -40,6 +40,8 @@ pub mod report;
 pub mod residuals;
 pub mod response;
 pub mod section;
+pub mod seismic;
+pub mod seismic_es;
 pub mod session;
 pub mod sketch_editor;
 pub mod solids;

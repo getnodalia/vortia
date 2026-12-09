@@ -134,6 +134,7 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
             .chain(crate::heat_es::ES_HEAT.iter())
             .chain(crate::stress_es::ES_STRESS.iter())
             .chain(crate::solids_es::ES_SOLIDS.iter())
+            .chain(crate::seismic_es::ES_SEISMIC.iter())
             .copied()
             .collect()
     })
@@ -141,6 +142,40 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
 
 /// English → Spanish. The wording follows the other Nodalia apps ("Caso", "Ejecutar").
 pub const ES: &[(&str, &str)] = &[
+    ("Mass (%)", "Masa (%)"),
+    ("Shear (kN)", "Cortante (kN)"),
+    ("Combined", "Combinado"),
+    ("peak", "pico"),
+    ("Combined peak", "Pico combinado"),
+    ("largest movement", "mayor movimiento"),
+    ("enlarged", "ampliado"),
+    (
+        "Response spectrum: acceleration (g) against period",
+        "Espectro de respuesta: aceleración (g) frente al periodo",
+    ),
+    (
+        "The dots are the modes of the structure.",
+        "Los puntos son los modos de la estructura.",
+    ),
+    ("Ground motion", "Movimiento del suelo"),
+    ("Peak response", "Respuesta máxima"),
+    ("Modes", "Modos"),
+    ("Peak forces", "Esfuerzos máximos"),
+    ("Ground type", "Tipo de terreno"),
+    ("Spectrum", "Espectro"),
+    ("Direction", "Dirección"),
+    ("Ground acceleration", "Aceleración del terreno"),
+    ("Behaviour factor q", "Coeficiente de comportamiento q"),
+    ("Combination", "Combinación"),
+    ("Base shear", "Cortante en la base"),
+    ("Share of the weight", "Parte del peso"),
+    ("Mass in the modes", "Masa en los modos"),
+    ("Mass of the structure", "Masa de la estructura"),
+    (
+        "{} modes carry {} % of the mass in this direction.",
+        "{} modos reúnen el {} % de la masa en esta dirección.",
+    ),
+    ("Seismic", "Sismo"),
     ("Width", "Ancho"),
     ("Depth", "Canto"),
     ("Temperature", "Temperatura"),

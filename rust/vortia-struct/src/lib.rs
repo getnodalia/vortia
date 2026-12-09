@@ -42,6 +42,7 @@ pub mod solver;
 pub mod space;
 pub mod space_edit;
 pub mod space_text;
+pub mod spectral;
 pub mod text;
 
 pub use dynamic::{Dynamic, Excitation, Pulse, respond};

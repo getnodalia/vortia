@@ -32,11 +32,13 @@ pub enum View {
     Modes,
     /// The motion of the structure in time under a load that changes.
     Response,
+    /// The peak response to a ground motion, by the response-spectrum method.
+    Seismic,
 }
 
 impl View {
     /// The views in the order of the tabs.
-    pub const ALL: [View; 7] = [
+    pub const ALL: [View; 8] = [
         View::Loads,
         View::Axial,
         View::Shear,
@@ -44,6 +46,7 @@ impl View {
         View::Deflection,
         View::Modes,
         View::Response,
+        View::Seismic,
     ];
 
     /// The tab's name.
@@ -56,13 +59,14 @@ impl View {
             View::Deflection => "Deflection",
             View::Modes => "Modes",
             View::Response => "Response",
+            View::Seismic => "Seismic",
         }
     }
 
     /// The unit the diagram is read in.
     pub fn unit(self) -> &'static str {
         match self {
-            View::Loads | View::Modes | View::Response => "",
+            View::Loads | View::Modes | View::Response | View::Seismic => "",
             View::Axial | View::Shear => "kN",
             View::Moment => "kN·m",
             View::Deflection => "mm",
@@ -110,6 +114,14 @@ pub struct Structures {
     pub response_node: Option<usize>,
     /// The playback of the response: one frame per time step.
     pub playback: crate::player::Player,
+    /// What ground motion acts in the Seismic view.
+    pub quake_setup: crate::seismic::Setup,
+    /// What the structure does under it, found when the Seismic view first asks.
+    pub quake: Option<Result<vortia_struct::spectral::Seismic, String>>,
+    /// The mode drawn in the Seismic view; none shows the combined peak.
+    pub quake_mode: Option<usize>,
+    /// The playback of the shaking: one frame per step of the swing.
+    pub shake: crate::player::Player,
     /// The diagram shown over a space frame.
     pub space_view: SpaceView,
     /// Where the 3D view looks from.
@@ -149,6 +161,10 @@ impl Structures {
                 run.playing = true;
                 run
             },
+            quake_setup: crate::seismic::Setup::default(),
+            quake: None,
+            quake_mode: None,
+            shake: crate::player::Player::swinging(),
             space_view: SpaceView::default(),
             camera: Camera::iso(),
             draft: None,
@@ -176,6 +192,7 @@ impl Structures {
         self.setup = None;
         self.response = None;
         self.response_node = None;
+        self.quake = None;
         if is_space(&self.text) {
             self.draft = None;
             match parse_space(&self.text) {
@@ -226,6 +243,7 @@ impl Structures {
         self.modal = None;
         self.setup = None;
         self.response = None;
+        self.quake = None;
         match &self.outcome {
             Outcome::Waiting(model) => {
                 self.outcome = match solve(model) {
@@ -279,6 +297,29 @@ impl Structures {
             self.playback.clamp(d.times.len());
         }
         self.response = Some(result.map_err(|e| e.to_string()));
+    }
+
+    /// Finds the peak response to the ground motion once, and keeps it until the choices or the
+    /// model change. Taking it out (`self.quake = None`) asks for it again.
+    pub fn ensure_quake(&mut self) {
+        if self.quake.is_some() {
+            return;
+        }
+        let Outcome::Solved(both) = &self.outcome else {
+            return;
+        };
+        let setup = &self.quake_setup;
+        let result = vortia_struct::spectral::analyse(
+            &both.0,
+            &setup.spectrum(),
+            setup.direction,
+            setup.combination(),
+            crate::seismic::MODES,
+        );
+        if let Ok(found) = &result {
+            self.quake_mode = self.quake_mode.filter(|m| *m < found.modes.len());
+        }
+        self.quake = Some(result.map_err(|e| e.to_string()));
     }
 
     /// The solved model and its solution.
@@ -423,7 +464,7 @@ fn value_at(view: View, result: &vortia_struct::MemberResult, i: usize) -> f64 {
         View::Shear => d.v.get(i).copied().unwrap_or(0.0),
         View::Moment => d.m.get(i).copied().unwrap_or(0.0),
         View::Deflection => d.defl.get(i).copied().unwrap_or(0.0),
-        View::Loads | View::Modes | View::Response => 0.0,
+        View::Loads | View::Modes | View::Response | View::Seismic => 0.0,
     }
 }
 
