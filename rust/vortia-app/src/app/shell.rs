@@ -1593,26 +1593,6 @@ fn case_view(ui: &mut egui::Ui, ctx: &Context, look: &Look, p: &Palette, case: &
     }
 }
 
-/// The colours of the residual lines: eight that stay apart on both themes.
-const SERIES: [(u8, u8, u8); 8] = [
-    (0, 114, 178),
-    (230, 159, 0),
-    (0, 158, 115),
-    (213, 94, 0),
-    (204, 121, 167),
-    (86, 180, 233),
-    (240, 228, 66),
-    (153, 153, 153),
-];
-
-fn series_colour(i: usize) -> egui::Color32 {
-    let (r, g, b) = SERIES
-        .get(i % SERIES.len())
-        .copied()
-        .unwrap_or((153, 153, 153));
-    egui::Color32::from_rgb(r, g, b)
-}
-
 /// The warning for a run whose residuals are going the wrong way, and what to try.
 fn trouble_message(trouble: &Trouble) -> String {
     match trouble {
@@ -1681,80 +1661,34 @@ fn residual_card(ui: &mut egui::Ui, p: &Palette, residuals: &Residuals, case: &P
                 );
                 return;
             };
-            ui.horizontal_wrapped(|ui| {
-                for (i, series) in residuals.series.iter().enumerate() {
-                    let (swatch, _) =
-                        ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
-                    ui.painter().rect_filled(swatch, 2.0, series_colour(i));
-                    ui.label(RichText::new(&series.field).color(muted(p)));
-                }
-            });
-            let (rect, _) = ui.allocate_exact_size(
-                egui::vec2(ui.available_width(), 150.0),
-                egui::Sense::hover(),
-            );
-            let painter = ui.painter_at(rect);
-            let left = rect.left() + 44.0;
-            let area = egui::Rect::from_min_max(
-                egui::pos2(left, rect.top() + 4.0),
-                egui::pos2(rect.right() - 6.0, rect.bottom() - 16.0),
-            );
             // Whole decades: the axis runs from the one under the smallest residual to the
             // one over the largest, so a flat run still has a visible range.
             let top = hi.log10().ceil().max(lo.log10().floor() + 1.0);
             let bottom = lo.log10().floor();
-            let span = (top - bottom).max(1.0);
-            let x_of = |t: f64| {
-                let f = if t1 > t0 { (t - t0) / (t1 - t0) } else { 0.5 };
-                area.left() + f as f32 * area.width()
-            };
-            let y_of = |r: f64| {
-                let f = ((r.log10() - bottom) / span).clamp(0.0, 1.0);
-                area.bottom() - f as f32 * area.height()
-            };
-            let grid = for_egui::color(p.border_subtle);
-            let ink = for_egui::color(p.text_secondary);
-            let mut decade = bottom;
-            while decade <= top {
-                let y = y_of(10f64.powf(decade));
-                painter.line_segment(
-                    [egui::pos2(area.left(), y), egui::pos2(area.right(), y)],
-                    egui::Stroke::new(1.0, grid),
-                );
-                painter.text(
-                    egui::pos2(area.left() - 4.0, y),
-                    egui::Align2::RIGHT_CENTER,
-                    format!("1e{decade:.0}"),
-                    eng::caption(),
-                    ink,
-                );
-                decade += 1.0;
-            }
-            painter.text(
-                egui::pos2(area.left(), rect.bottom()),
-                egui::Align2::LEFT_BOTTOM,
-                format!("{t0}"),
-                eng::caption(),
-                ink,
-            );
-            painter.text(
-                egui::pos2(area.right(), rect.bottom()),
-                egui::Align2::RIGHT_BOTTOM,
-                format!("{t1}"),
-                eng::caption(),
-                ink,
-            );
-            for (i, series) in residuals.series.iter().enumerate() {
-                let line: Vec<egui::Pos2> = series
-                    .points
+            let chart = eng::chart::Chart {
+                title: tr("Initial residual").to_string(),
+                y_log: true,
+                x_range: Some((t0, if t1 > t0 { t1 } else { t0 + 1.0 })),
+                y_range: Some((10f64.powf(bottom), 10f64.powf(top))),
+                series: residuals
+                    .series
                     .iter()
-                    .map(|&(t, v)| egui::pos2(x_of(t), y_of(v)))
-                    .collect();
-                painter.add(egui::Shape::line(
-                    line,
-                    egui::Stroke::new(1.5, series_colour(i)),
-                ));
-            }
+                    .enumerate()
+                    .map(|(i, s)| eng::chart::Series::new(s.field.clone(), i, s.points.clone()))
+                    .collect(),
+                ..eng::chart::Chart::default()
+            };
+            let key = egui::Id::unique(("residual-view", case));
+            let mut view: eng::chart::ChartView = ui.data(|d| d.get_temp(key)).unwrap_or_default();
+            let look = eng::Look::new(*p);
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), 170.0),
+                egui::Sense::hover(),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                eng::chart::show(ui, &look, &chart, &mut view, key.with("chart"));
+            });
+            ui.data_mut(|d| d.insert_temp(key, view));
         });
 }
 
@@ -2106,6 +2040,44 @@ mod tests {
     fn frame(app: &mut VortiaApp, ctx: &Context) {
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| app.ui(ui));
         output.textures_delta.clear();
+    }
+
+    #[test]
+    fn the_residual_chart_draws_every_shape_of_history() {
+        let ctx = Context::default();
+        let p = Mode::Dark.palette_with(nodalia_theme::Accent::Vortia);
+        let dir = tempfile::tempdir().unwrap();
+        // Nothing yet, one step, a flat run, a long run and a residual that is not a number.
+        let histories: [&[&str]; 5] = [
+            &[],
+            &[
+                "smoothSolver:  Solving for Ux, Initial residual = 1e-1, Final residual = 1e-5, No Iterations 1",
+            ],
+            &[
+                "Solving for p, Initial residual = 1e-3, Final residual = 1e-6, No Iterations 2",
+                "Solving for p, Initial residual = 1e-3, Final residual = 1e-6, No Iterations 2",
+            ],
+            &[],
+            &["Solving for Ux, Initial residual = nan, Final residual = 1, No Iterations 1"],
+        ];
+        for (n, lines) in histories.iter().enumerate() {
+            let mut residuals = Residuals::default();
+            if n == 3 {
+                for i in 0..5000 {
+                    residuals.push(&format!(
+                        "Solving for Ux, Initial residual = {:e}, Final residual = 1e-6, No Iterations 1",
+                        1.0 / f64::from(i + 1)
+                    ));
+                }
+            }
+            for line in *lines {
+                residuals.push(line);
+            }
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                residual_card(ui, &p, &residuals, dir.path());
+            });
+            output.textures_delta.clear();
+        }
     }
 
     fn view(app: &mut VortiaApp) -> &mut CaseView {
