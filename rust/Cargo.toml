@@ -3,7 +3,7 @@ resolver = "2"
 members = ["vortia-app", "vortia-lang", "vortia-eng", "vortia-cases", "vortia-cli", "vortia-cad", "vortia-core", "vortia-fields", "vortia-foamfile", "vortia-h5", "vortia-fem", "vortia-fv", "vortia-mesh", "vortia-post", "vortia-sketch", "vortia-solvers", "vortia-struct"]
 
 [workspace.package]
-version = "0.21.0"
+version = "0.22.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 # egui 0.37.0 with a subtler scroll rubber band (https://github.com/getnodalia/foundation, see NODALIA.md there).
