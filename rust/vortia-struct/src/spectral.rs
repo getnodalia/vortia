@@ -605,7 +605,7 @@ pub fn analyse(
 }
 
 /// The modal peaks put together, element by element.
-fn combine(values: &[Vec<f64>], omegas: &[f64], combination: Combination) -> Vec<f64> {
+pub(crate) fn combine(values: &[Vec<f64>], omegas: &[f64], combination: Combination) -> Vec<f64> {
     let len = values.first().map_or(0, Vec::len);
     let k = values.len();
     let rho = |i: usize, j: usize| match combination {

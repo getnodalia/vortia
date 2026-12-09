@@ -25,8 +25,10 @@
 #![allow(clippy::indexing_slicing, clippy::needless_range_loop)]
 
 mod modal;
+mod seismic;
 
 pub use modal::{MAX_SPACE_FREE_DOFS, SpaceModal, SpaceMode, space_modal};
+pub use seismic::{SpaceDirection, SpaceEnvelope, SpaceModeResponse, SpaceSeismic, space_seismic};
 
 use crate::element::shape;
 use crate::model::{Kind, Material, NodeMass, Section};
