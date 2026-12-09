@@ -10,7 +10,7 @@
 
 use super::modal::assemble_mass;
 use super::{SpaceModel, SpaceNodeLoad, SpaceSolution, assemble, solve_space, space_modal};
-use crate::spectral::{Combination, Direction, G, MAX_DAMPING, Spectrum, combine};
+use crate::spectral::{Combination, Direction, G, Spectrum, check_inputs, closing_notes, combine};
 use crate::{Error, Result};
 
 /// The axis of the ground motion.
@@ -144,14 +144,7 @@ pub fn space_seismic(
     combination: Combination,
     modes: usize,
 ) -> Result<SpaceSeismic> {
-    spectrum.check()?;
-    if let Combination::Cqc { damping } = combination
-        && !(damping.is_finite() && (0.0..=MAX_DAMPING).contains(&damping))
-    {
-        return Err(Error::Invalid(format!(
-            "The damping ratio of the combination must be between 0 and {MAX_DAMPING}"
-        )));
-    }
+    check_inputs(spectrum, combination)?;
     let found = space_modal(model, modes)?;
     let (_, prepared) = assemble(model)?;
     let (mass, _) = assemble_mass(model, &prepared)?;
@@ -253,29 +246,15 @@ pub fn space_seismic(
             largest = (i, s);
         }
     }
-    let mut notes = found.notes;
-    if captured < 0.9 {
-        notes.push(format!(
-            "The modes used carry {:.0} % of the mass in this direction: the standard asks for 90 %, use more modes.",
-            100.0 * captured
-        ));
-    }
-    if model.materials.iter().any(|m| m.density > 0.0) {
-        notes.push(
-            "The mass of the members acts at their nodes: between nodes the diagrams follow the end forces."
-                .into(),
-        );
-    }
-    if let Combination::Srss = combination
-        && responses
-            .windows(2)
-            .any(|w| w[1].period > 0.0 && w[0].period / w[1].period < 1.1)
-    {
-        notes.push(
-            "Two modes have periods within 10 % of each other: the complete quadratic combination is the right one."
-                .into(),
-        );
-    }
+    let periods: Vec<f64> = responses.iter().map(|r| r.period).collect();
+    let has_member_mass = model.materials.iter().any(|m| m.density > 0.0);
+    let notes = closing_notes(
+        found.notes,
+        captured,
+        has_member_mass,
+        &periods,
+        combination,
+    );
     Ok(SpaceSeismic {
         modes: responses,
         displacements,
