@@ -309,3 +309,12 @@ A load or force is not a usable number	Una carga o fuerza no es un número utili
 A material or section name is not valid	El nombre de un material o perfil no es válido
 A truss needs an even number of panels from 2 to {}	Una cercha necesita un número par de paneles de 2 a {}
 The space frame would have more than 2000 nodes	El pórtico espacial tendría más de 2000 nodos
+The mesh size must be positive	El tamaño de malla debe ser positivo
+The depth must be positive	El canto debe ser positivo
+The solid needs between 1 and {} layers along its depth	El sólido necesita entre 1 y {} capas a lo largo de su canto
+The solid is not held: give at least one patch a support	El sólido no está sujeto: da un apoyo al menos a una superficie
+There is no patch called '{}'	No hay ninguna superficie llamada '{}'
+The solid would have {} tetrahedra; the most is {}: make the mesh size larger or use fewer layers	El sólido tendría {} tetraedros; el máximo es {}: aumenta el tamaño de malla o usa menos capas
+The skin of the solid has a face that belongs to no line	La piel del sólido tiene una cara que no pertenece a ninguna línea
+A roller needs a flat patch parallel to an axis; '{}' is not	Un rodillo necesita una superficie plana paralela a un eje; '{}' no lo es
+The outline of the piece is not closed	El contorno de la pieza no está cerrado

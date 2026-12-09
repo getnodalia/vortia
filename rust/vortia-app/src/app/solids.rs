@@ -5,12 +5,13 @@
 //! Structures, the faces are picked on the drawing itself, and the load can be played from
 //! nothing to the whole of it.
 
+use super::drawn_view;
 use super::plate_view::{self as pv, MPA, mpa, newtons, sig};
 use super::structures_3d::{self as view3d, FILL};
+use crate::drawn_plate::Start;
 use crate::i18n::tr;
 use crate::solids::{
-    Condition, EXAMPLES, FACES, Field, Kind, Outcome, RAMP, Setup, Solids, Solved, face_index,
-    face_title,
+    Condition, EXAMPLES, FACES, Field, Kind, Outcome, RAMP, Setup, Skin, Solids, Solved, face_title,
 };
 use crate::space3d::{Projection, V3};
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
@@ -65,7 +66,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
         look,
         "cube",
         tr("Solids"),
-        tr("Stress and deformation in a block"),
+        tr("Stress and deformation in a solid"),
         |ui| {
             let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
             pick = pv::examples_menu(ui, "vortia_solids_examples", state.example, &list);
@@ -134,16 +135,33 @@ struct Frame {
     corners: [V3; 8],
     /// Whether each face of [`FACES`] looks towards the eye.
     facing: [bool; 6],
+    /// The direction to the eye, for a piece whose triangles each have a normal of their own.
+    eye: V3,
+    piece: bool,
 }
 
 impl Frame {
+    /// Whether a triangle of the surface looks towards the eye.
+    fn sees(&self, s: &Skin) -> bool {
+        if self.piece {
+            dot(to_view(s.normal), self.eye) > 0.0
+        } else {
+            self.facing.get(s.patch).copied().unwrap_or(false)
+        }
+    }
+
     fn screen(&self, p: V3) -> (Pos2, f64) {
         let (at, depth) = self.proj.point(p);
         (view3d::pos(at), depth)
     }
 
     fn faces_eye(&self, face: Face) -> bool {
-        self.facing.get(face_index(face)).copied().unwrap_or(false)
+        FACES
+            .iter()
+            .position(|f| *f == face)
+            .and_then(|i| self.facing.get(i))
+            .copied()
+            .unwrap_or(false)
     }
 
     fn quad(&self, face: Face) -> [V3; 4] {
@@ -160,19 +178,20 @@ impl Frame {
     }
 
     /// The face under the pointer: the nearest of those that look at the eye.
-    fn face_at(&self, pos: Pos2) -> Option<Face> {
+    fn face_at(&self, pos: Pos2) -> Option<usize> {
         FACES
             .iter()
             .copied()
-            .filter(|f| self.faces_eye(*f))
-            .filter_map(|face| {
+            .enumerate()
+            .filter(|(_, f)| self.faces_eye(*f))
+            .filter_map(|(index, face)| {
                 let q = self.quad(face);
                 let points = q.map(|c| self.screen(c).0);
                 let depth = q.iter().map(|c| self.screen(*c).1).sum::<f64>() / 4.0;
-                inside(&points, pos).then_some((face, depth))
+                inside(&points, pos).then_some((index, depth))
             })
             .max_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(face, _)| face)
+            .map(|(index, _)| index)
     }
 }
 
@@ -197,6 +216,10 @@ fn inside(points: &[Pos2; 4], pos: Pos2) -> bool {
 }
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
+    if let Some(draft) = state.draft.as_mut().filter(|d| d.editing) {
+        drawn_view::editor_canvas(ui, draft, height);
+        return;
+    }
     let p = &look.palette;
     let dt = ui.input(|i| i.stable_dt);
     state.player.tick(dt, RAMP);
@@ -226,10 +249,13 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
         Some(solved) if state.deformed => state.scale(solved) * share,
         _ => 0.0,
     };
+    let piece = state.setup.piece.is_some();
     let corners = std::array::from_fn(|k| {
         let at = match &shown {
-            Some(solved) => solved.moved(solved.corners.get(k).copied().unwrap_or(0), factor),
-            None => {
+            Some(solved) if !piece => {
+                solved.moved(solved.corners.get(k).copied().unwrap_or(0), factor)
+            }
+            _ => {
                 let [sx, sy, sz] = size;
                 let at = |axis: usize, far: f64| if k >> axis & 1 == 1 { far } else { 0.0 };
                 [at(0, sx), at(1, sy), at(2, sz)]
@@ -243,23 +269,26 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
         proj,
         corners,
         facing,
+        eye,
+        piece,
     };
 
-    let hovered = response
-        .hover_pos()
-        .and_then(|pos| frame.face_at(pos))
-        .filter(|_| !response.dragged());
-    if hovered.is_some() {
-        ui.output_mut(|o| o.cursor_icon = egui::CursorIcon::PointingHand);
-    }
-    if response.clicked() {
-        state.selected = hovered;
-    }
+    let pointer = response.hover_pos().filter(|_| !response.dragged());
+    // A block's faces are picked on its corners; a piece has no faces to speak of, so the triangle
+    // under the pointer says which patch it is.
+    let mut hovered = pointer
+        .filter(|_| !piece)
+        .and_then(|pos| frame.face_at(pos));
 
     let mut drawn = Vec::new();
     match &shown {
         Some(solved) => {
             drawn = paint_surface(&painter, &frame, solved, state, share, factor);
+            if piece {
+                hovered = pointer
+                    .and_then(|pos| triangle_at(&drawn, pos))
+                    .map(|t| t.patch);
+            }
             if state.show_mesh {
                 mesh_lines(&painter, &frame, solved, factor);
             }
@@ -270,6 +299,12 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
             paint_edges(&painter, &frame, p, None, factor);
         }
     }
+    if hovered.is_some() {
+        ui.output_mut(|o| o.cursor_icon = egui::CursorIcon::PointingHand);
+    }
+    if response.clicked() {
+        state.selected = hovered;
+    }
     paint_face_marks(
         &painter,
         &frame,
@@ -279,7 +314,10 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
         shown.as_deref(),
         factor,
     );
-    paint_symbols(&painter, &frame, p, &state.setup);
+    match (&shown, piece) {
+        (Some(solved), true) => paint_piece_symbols(&painter, &frame, p, solved, factor),
+        _ => paint_symbols(&painter, &frame, p, &state.setup),
+    }
     if let Some(solved) = &shown {
         legend(&painter, rect, solved, state, p);
         peak(
@@ -336,6 +374,19 @@ fn unit(field: Field) -> &'static str {
 struct Drawn {
     nodes: [usize; 3],
     points: [Pos2; 3],
+    patch: usize,
+}
+
+/// The triangle under `pos`, the nearest of those drawn (they come nearest last).
+fn triangle_at(drawn: &[Drawn], pos: Pos2) -> Option<&Drawn> {
+    drawn.iter().rev().find(|t| {
+        let [a, b, c] = t.points;
+        let side = |p: Pos2, q: Pos2| (q.x - p.x) * (pos.y - p.y) - (q.y - p.y) * (pos.x - p.x);
+        let (d1, d2, d3) = (side(a, b), side(b, c), side(c, a));
+        let negative = d1 < 0.0 || d2 < 0.0 || d3 < 0.0;
+        let positive = d1 > 0.0 || d2 > 0.0 || d3 > 0.0;
+        !(negative && positive)
+    })
 }
 
 /// The surface as colour, smooth between the nodes, shaded a little by how squarely each face
@@ -356,19 +407,20 @@ fn paint_surface(
     let mut visible: Vec<(f64, Drawn, f64)> = solved
         .skin
         .iter()
-        .filter(|s| frame.faces_eye(s.face))
+        .filter(|s| frame.sees(s))
         .filter_map(|s| {
             let at = |k: usize| {
                 let node = *s.nodes.get(k)?;
                 Some(frame.screen(to_view(solved.moved(node, factor))))
             };
             let (a, b, c) = (at(0)?, at(1)?, at(2)?);
-            let shade = 0.78 + 0.22 * dot(to_view(s.face.normal()), eye).clamp(0.0, 1.0);
+            let shade = 0.78 + 0.22 * dot(to_view(s.normal), eye).clamp(0.0, 1.0);
             Some((
                 (a.1 + b.1 + c.1) / 3.0,
                 Drawn {
                     nodes: s.nodes,
                     points: [a.0, b.0, c.0],
+                    patch: s.patch,
                 },
                 shade,
             ))
@@ -432,7 +484,7 @@ fn paint_edges(
             for &(a, b, ta, tb) in &solved.edges {
                 let seen = [ta, tb]
                     .iter()
-                    .any(|&t| solved.skin.get(t).is_some_and(|s| frame.faces_eye(s.face)));
+                    .any(|&t| solved.skin.get(t).is_some_and(|s| frame.sees(s)));
                 if seen {
                     let at = |n: usize| frame.screen(to_view(solved.moved(n, factor))).0;
                     painter.line_segment([at(a), at(b)], stroke);
@@ -458,7 +510,7 @@ fn mesh_lines(painter: &egui::Painter, frame: &Frame, solved: &Solved, factor: f
         return;
     }
     let stroke = Stroke::new(0.6, Color32::from_black_alpha(70));
-    for s in solved.skin.iter().filter(|s| frame.faces_eye(s.face)) {
+    for s in solved.skin.iter().filter(|s| frame.sees(s)) {
         let at = |k: usize| {
             s.nodes
                 .get(k)
@@ -470,38 +522,62 @@ fn mesh_lines(painter: &egui::Painter, frame: &Frame, solved: &Solved, factor: f
     }
 }
 
-/// The face under the pointer and the one picked, tinted and outlined.
+/// The patch under the pointer and the one picked, tinted and outlined.
 fn paint_face_marks(
     painter: &egui::Painter,
     frame: &Frame,
     p: &Palette,
     state: &Solids,
-    hovered: Option<Face>,
+    hovered: Option<usize>,
     solved: Option<&Solved>,
     factor: f64,
 ) {
     let accent = for_egui::color(p.accent_default);
-    for (face, alpha, weight) in [(hovered, 36, 1.0), (state.selected, 70, 2.4)] {
-        let Some(face) = face.filter(|f| frame.faces_eye(*f)) else {
+    for (patch, alpha, weight) in [(hovered, 36, 1.0), (state.selected, 70, 2.4)] {
+        let Some(patch) = patch else {
             continue;
         };
         let tint = Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), alpha);
+        let tinted = |solved: &Solved| {
+            let mut mesh = egui::Mesh::default();
+            for s in solved
+                .skin
+                .iter()
+                .filter(|s| s.patch == patch && frame.sees(s))
+            {
+                for &node in &s.nodes {
+                    mesh.colored_vertex(frame.screen(to_view(solved.moved(node, factor))).0, tint);
+                }
+                let n = mesh.vertices.len() as u32;
+                mesh.add_triangle(n - 3, n - 2, n - 1);
+            }
+            painter.add(egui::Shape::mesh(mesh));
+        };
+        if frame.piece {
+            let Some(solved) = solved else {
+                continue;
+            };
+            tinted(solved);
+            for &(a, b, ta, tb) in &solved.edges {
+                let owned = [ta, tb].iter().any(|&t| {
+                    solved
+                        .skin
+                        .get(t)
+                        .is_some_and(|s| s.patch == patch && frame.sees(s))
+                });
+                if owned {
+                    let at = |n: usize| frame.screen(to_view(solved.moved(n, factor))).0;
+                    painter.line_segment([at(a), at(b)], Stroke::new(weight, accent));
+                }
+            }
+            continue;
+        }
+        let Some(face) = FACES.get(patch).copied().filter(|f| frame.faces_eye(*f)) else {
+            continue;
+        };
         let outline = frame.quad(face).map(|c| frame.screen(c).0).to_vec();
         match solved {
-            Some(solved) => {
-                let mut mesh = egui::Mesh::default();
-                for s in solved.skin.iter().filter(|s| s.face == face) {
-                    for &node in &s.nodes {
-                        mesh.colored_vertex(
-                            frame.screen(to_view(solved.moved(node, factor))).0,
-                            tint,
-                        );
-                    }
-                    let n = mesh.vertices.len() as u32;
-                    mesh.add_triangle(n - 3, n - 2, n - 1);
-                }
-                painter.add(egui::Shape::mesh(mesh));
-            }
+            Some(solved) => tinted(solved),
             None => {
                 painter.add(egui::Shape::convex_polygon(
                     outline.clone(),
@@ -514,6 +590,65 @@ fn paint_face_marks(
             outline,
             Stroke::new(weight, accent),
         ));
+    }
+}
+
+/// A vector of the length one, or itself when it has no length.
+fn unit_vector(a: V3) -> V3 {
+    let l = dot(a, a).sqrt();
+    if l > 0.0 {
+        [a[0] / l, a[1] / l, a[2] / l]
+    } else {
+        a
+    }
+}
+
+/// One mark of a condition at `at`: a hatch stroke for a wall, a roller, or an arrow for a load.
+/// `normal` points out of the body; `tangent` runs along the surface.
+#[allow(clippy::too_many_arguments)]
+fn mark(
+    painter: &egui::Painter,
+    frame: &Frame,
+    p: &Palette,
+    condition: Condition,
+    at: V3,
+    normal: V3,
+    tangent: V3,
+    reach: f64,
+) {
+    let stroke = Stroke::new(1.7, kind_colour(p, condition));
+    let (here, _) = frame.screen(at);
+    match condition {
+        Condition::Free => {}
+        Condition::Fixed => {
+            let tip = add(add(at, normal, 0.07 * reach), tangent, 0.05 * reach);
+            painter.line_segment([here, frame.screen(tip).0], stroke);
+        }
+        Condition::Roller => {
+            let centre = frame.screen(add(at, normal, 0.06 * reach)).0;
+            painter.circle(centre, 4.5, for_egui::color(p.surface_sunken), stroke);
+        }
+        Condition::Pressure(pressure) => {
+            let far = frame.screen(add(at, normal, 0.32 * reach)).0;
+            if pressure >= 0.0 {
+                pv::arrow(painter, far, here, stroke);
+            } else {
+                pv::arrow(painter, here, far, stroke);
+            }
+        }
+        Condition::Traction(t) => {
+            let force = unit_vector(to_view(t));
+            if dot(force, force) < 0.5 {
+                return;
+            }
+            let far = frame.screen(add(at, force, 0.32 * reach)).0;
+            let back = frame.screen(add(at, force, -0.32 * reach)).0;
+            if dot(force, normal) < -0.1 {
+                pv::arrow(painter, back, here, stroke);
+            } else {
+                pv::arrow(painter, here, far, stroke);
+            }
+        }
     }
 }
 
@@ -531,61 +666,84 @@ fn paint_symbols(painter: &egui::Painter, frame: &Frame, p: &Palette, setup: &Se
         if condition == Condition::Free || !frame.faces_eye(face) {
             continue;
         }
-        let colour = kind_colour(p, condition);
-        let stroke = Stroke::new(1.7, colour);
         let [c0, c1, _, c3] = frame.quad(face);
         let (u, v) = (sub(c1, c0), sub(c3, c0));
         let normal = to_view(face.normal());
-        let along = |a: V3| {
-            let l = dot(a, a).sqrt();
-            if l > 0.0 {
-                [a[0] / l, a[1] / l, a[2] / l]
-            } else {
-                a
-            }
-        };
         let (nu, nv) = (grid(dot(u, u).sqrt(), reach), grid(dot(v, v).sqrt(), reach));
         for i in 0..nu {
             for j in 0..nv {
                 let (s, t) = ((i as f64 + 0.5) / nu as f64, (j as f64 + 0.5) / nv as f64);
                 let at = add(add(c0, u, s), v, t);
-                let (here, _) = frame.screen(at);
-                match condition {
-                    Condition::Free => {}
-                    Condition::Fixed => {
-                        let tip = add(add(at, normal, 0.07 * reach), along(u), 0.05 * reach);
-                        painter.line_segment([here, frame.screen(tip).0], stroke);
-                    }
-                    Condition::Roller => {
-                        let centre = frame.screen(add(at, normal, 0.06 * reach)).0;
-                        painter.circle(centre, 4.5, for_egui::color(p.surface_sunken), stroke);
-                    }
-                    Condition::Pressure(pressure) => {
-                        let far = frame.screen(add(at, normal, 0.32 * reach)).0;
-                        if pressure >= 0.0 {
-                            pv::arrow(painter, far, here, stroke);
-                        } else {
-                            pv::arrow(painter, here, far, stroke);
-                        }
-                    }
-                    Condition::Traction(t) => {
-                        let force = along(to_view(t));
-                        if dot(force, force) < 0.5 {
-                            continue;
-                        }
-                        let far = frame.screen(add(at, force, 0.32 * reach)).0;
-                        let back = frame.screen(add(at, force, -0.32 * reach)).0;
-                        if dot(force, normal) < -0.1 {
-                            pv::arrow(painter, back, here, stroke);
-                        } else {
-                            pv::arrow(painter, here, far, stroke);
-                        }
-                    }
-                }
+                mark(
+                    painter,
+                    frame,
+                    p,
+                    condition,
+                    at,
+                    normal,
+                    unit_vector(u),
+                    reach,
+                );
             }
         }
         if let Some(text) = condition_text(condition) {
             let middle = add(add(c0, u, 0.5), v, 0.5);
+            view3d::label_box(painter, p, frame.screen(middle).0, text);
+        }
+    }
+}
+
+/// The same marks on a drawn piece, spread over the triangles of each patch that can be seen, and
+/// what each says at the middle of the part of the patch that is on show.
+fn paint_piece_symbols(
+    painter: &egui::Painter,
+    frame: &Frame,
+    p: &Palette,
+    solved: &Solved,
+    factor: f64,
+) {
+    let [sx, sy, sz] = solved.setup.size;
+    let reach = (sx * sx + sy * sy + sz * sz).sqrt() / 2.0;
+    for patch in 0..solved.setup.patch_count() {
+        let condition = solved.setup.patch_condition(patch);
+        if condition == Condition::Free {
+            continue;
+        }
+        let seen: Vec<&Skin> = solved
+            .skin
+            .iter()
+            .filter(|s| s.patch == patch && frame.sees(s))
+            .collect();
+        if seen.is_empty() {
+            continue;
+        }
+        // About thirty marks on a patch, however finely it is cut.
+        let step = (seen.len() / 30).max(1);
+        let mut middle = [0.0; 3];
+        for s in &seen {
+            let corner =
+                |k: usize| to_view(solved.moved(s.nodes.get(k).copied().unwrap_or(0), factor));
+            let (a, b, c) = (corner(0), corner(1), corner(2));
+            let centre = [
+                (a[0] + b[0] + c[0]) / 3.0,
+                (a[1] + b[1] + c[1]) / 3.0,
+                (a[2] + b[2] + c[2]) / 3.0,
+            ];
+            middle = add(middle, centre, 1.0 / seen.len() as f64);
+            if (s.nodes.first().copied().unwrap_or(0)) % step == 0 {
+                mark(
+                    painter,
+                    frame,
+                    p,
+                    condition,
+                    centre,
+                    to_view(s.normal),
+                    unit_vector(sub(b, a)),
+                    reach,
+                );
+            }
+        }
+        if let Some(text) = condition_text(condition) {
             view3d::label_box(painter, p, frame.screen(middle).0, text);
         }
     }
@@ -711,7 +869,7 @@ fn status(painter: &egui::Painter, rect: egui::Rect, state: &Solids, p: &Palette
             (tr("Solving…").to_owned(), for_egui::color(p.text_secondary))
         }
         _ => (
-            tr("Pick a face to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.")
+            tr("Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.")
                 .to_owned(),
             for_egui::color(p.text_tertiary),
         ),
@@ -748,17 +906,71 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
 }
 
 fn block_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
-    super::module_bar::section(ui, look, "solids-block", tr("Block"), |ui| {
-        eng::properties(ui, "solids-block", |ui| {
-            for (axis, name) in ["Length x", "Length y", "Height z"].into_iter().enumerate() {
-                eng::property(ui, look, tr(name), |ui| {
-                    if let Some(side) = state.setup.size.get_mut(axis) {
-                        pv::number(ui, side, 0.005, " m");
-                    }
+    let piece = state.setup.piece.is_some();
+    super::module_bar::section(
+        ui,
+        look,
+        "solids-block",
+        if piece { tr("Piece") } else { tr("Block") },
+        |ui| {
+            let mut start = None;
+            let mut block = false;
+            eng::properties(ui, "solids-shape", |ui| {
+                eng::property(ui, look, tr("Shape"), |ui| {
+                    let shown = if piece {
+                        tr("Drawn outline")
+                    } else {
+                        tr("Block")
+                    };
+                    egui::ComboBox::from_id_salt("vortia_solids_shape")
+                        .selected_text(shown)
+                        .show_ui(ui, |ui| {
+                            if ui.selectable_label(!piece, tr("Block")).clicked() {
+                                block = true;
+                            }
+                            ui.separator();
+                            ui.label(egui::RichText::new(tr("Draw your own from")).weak());
+                            for s in Start::ALL {
+                                if ui.selectable_label(false, tr(s.title())).clicked() {
+                                    start = Some(s);
+                                }
+                            }
+                        });
                 });
+            });
+            if block && piece {
+                state.use_block();
             }
-        });
-    });
+            if let Some(start) = start {
+                state.draw_own(start);
+            }
+            if let Some(draft) = state.draft.as_mut() {
+                drawn_view::shape_editor(ui, look, "solids-piece", draft);
+                ui.add_space(space::XS);
+            }
+            eng::properties(ui, "solids-block", |ui| match state.setup.piece.as_mut() {
+                Some(piece) => {
+                    eng::property(ui, look, tr("Depth"), |ui| {
+                        pv::number(ui, &mut piece.depth, 0.005, " m");
+                    });
+                    let [w, h, _] = state.setup.size;
+                    eng::property(ui, look, tr("Size"), |ui| {
+                        eng::value(ui, look, &format!("{} × {} m", sig(w), sig(h)));
+                    });
+                }
+                None => {
+                    for (axis, name) in ["Length x", "Length y", "Height z"].into_iter().enumerate()
+                    {
+                        eng::property(ui, look, tr(name), |ui| {
+                            if let Some(side) = state.setup.size.get_mut(axis) {
+                                pv::number(ui, side, 0.005, " m");
+                            }
+                        });
+                    }
+                }
+            });
+        },
+    );
 }
 
 fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
@@ -773,19 +985,35 @@ fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     );
 }
 
+/// What patch `i` is called on the page: a face of the block, an end of the piece, or the name
+/// the person gave a line of its outline.
+fn patch_label(setup: &Setup, i: usize) -> String {
+    match setup.patch_name(i) {
+        None => FACES
+            .get(i)
+            .map_or_else(String::new, |f| tr(face_title(*f)).to_owned()),
+        Some(vortia_fem::prism::BOTTOM) => tr("Bottom end (z = 0)").to_owned(),
+        Some(vortia_fem::prism::TOP) => tr("Top end (z = depth)").to_owned(),
+        Some(name) => name.to_owned(),
+    }
+}
+
 fn faces_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     let p = &look.palette;
-    super::module_bar::section(ui, look, "solids-faces", tr("Faces"), |ui| {
-        for face in FACES {
-            let condition = state.setup.condition(face);
-            let picked = state.selected == Some(face);
+    let piece = state.setup.piece.is_some();
+    let title = if piece { tr("Surfaces") } else { tr("Faces") };
+    super::module_bar::section(ui, look, "solids-faces", title, |ui| {
+        for index in 0..state.setup.patch_count() {
+            let condition = state.setup.patch_condition(index);
+            let picked = state.selected == Some(index);
             let detail =
                 condition_text(condition).unwrap_or_else(|| tr(Kind::Free.title()).to_owned());
+            let label = patch_label(&state.setup, index);
             let row = ui.horizontal(|ui| {
                 let (dot, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
                 ui.painter()
                     .circle_filled(dot.center(), 4.5, kind_colour(p, condition));
-                let clicked = ui.selectable_label(picked, tr(face_title(face))).clicked();
+                let clicked = ui.selectable_label(picked, label).clicked();
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                     ui.label(
                         RichText::new(detail)
@@ -797,19 +1025,21 @@ fn faces_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
                 clicked
             });
             if row.inner {
-                state.selected = Some(face);
+                state.selected = Some(index);
             }
         }
         ui.add_space(space::SM);
-        match state.selected {
-            Some(face) => condition_editor(ui, look, state, face),
+        match state.selected.filter(|i| *i < state.setup.patch_count()) {
+            Some(index) => condition_editor(ui, look, state, index),
             None => {
+                let hint = if piece {
+                    "Pick a surface here or on the drawing to hold it or load it."
+                } else {
+                    "Pick a face here or on the drawing to hold it or load it."
+                };
                 ui.add(
                     egui::Label::new(
-                        RichText::new(tr(
-                            "Pick a face here or on the drawing to hold it or load it.",
-                        ))
-                        .color(for_egui::color(p.text_secondary)),
+                        RichText::new(tr(hint)).color(for_egui::color(p.text_secondary)),
                     )
                     .wrap(),
                 );
@@ -818,8 +1048,9 @@ fn faces_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     });
 }
 
-fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Solids, face: Face) {
-    let current = state.setup.condition(face);
+fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Solids, index: usize) {
+    let current = state.setup.patch_condition(index);
+    let normal = state.setup.patch_normal(index);
     let mut next = current;
     eng::properties(ui, "solids-condition", |ui| {
         eng::property(ui, look, tr("Condition"), |ui| {
@@ -831,7 +1062,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Solids, face: Fa
                             .selectable_label(Kind::of(current) == kind, tr(kind.title()))
                             .clicked()
                         {
-                            next = kind.convert(current, face);
+                            next = kind.convert(current, normal);
                         }
                     }
                 });
@@ -856,9 +1087,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Solids, face: Fa
             _ => {}
         }
     });
-    if let Some(slot) = state.setup.faces.get_mut(face_index(face)) {
-        *slot = next;
-    }
+    state.setup.set_patch_condition(index, next);
 }
 
 fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {

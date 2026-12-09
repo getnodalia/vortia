@@ -1706,8 +1706,8 @@ pub const ES: &[(&str, &str)] = &[
     ("Poisson's ratio", "Coeficiente de Poisson"),
     ("Yield stress", "Límite elástico"),
     (
-        "Stress and deformation in a block",
-        "Tensiones y deformación en un bloque",
+        "Stress and deformation in a solid",
+        "Tensiones y deformación en un sólido",
     ),
     (
         "Stress and deformation in a 3D block",
@@ -1726,9 +1726,17 @@ pub const ES: &[(&str, &str)] = &[
         "Elige una cara aquí o en el dibujo para sujetarla o cargarla.",
     ),
     (
-        "Pick a face to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.",
-        "Elige una cara para sujetarla o cargarla. Arrastra para girar, Mayús + arrastrar para desplazar, rueda para acercar.",
+        "Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.",
+        "Elige una superficie para sujetarla o cargarla. Arrastra para girar, Mayús + arrastrar para desplazar, rueda para acercar.",
     ),
+    (
+        "Pick a surface here or on the drawing to hold it or load it.",
+        "Elige una superficie aquí o en el dibujo para sujetarla o cargarla.",
+    ),
+    ("Piece", "Pieza"),
+    ("Surfaces", "Superficies"),
+    ("Bottom end (z = 0)", "Extremo inferior (z = 0)"),
+    ("Top end (z = depth)", "Extremo superior (z = canto)"),
     ("Force per area in z", "Fuerza por área en z"),
     ("Largest compression σ3", "Compresión máxima σ3"),
     ("Mass", "Masa"),

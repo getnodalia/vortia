@@ -52,7 +52,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Espectro de respuesta sísmico, plano (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
 | Espectro de respuesta sísmico de pórticos espaciales (X, Y, Z; SRSS/CQC) | ✅ | `tests/space_seismic.rs`: columna con masa en la cabeza (flecha, cortante y momento en la base = fuerza estática), simetría X/Z, acortamiento vertical, cortante en la base de una torre arriostrada = raíz de Σ(m_eff·Sa)² en los tres ejes | Torsión accidental, combinación direccional (30 %), otras normas |
 | Elasticidad 2D (tensión y deformación planas) | ✅ | `vortia-fem`: barra uniaxial, columna colgante, concentración de tensión de un agujero ≈ 3, convergencia de la ménsula | Elementos de orden alto, contacto |
-| Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid`: barra uniaxial, columna, convergencia de la ménsula | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
+| Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid` y `prism` (pieza dibujada): barra uniaxial, columna, convergencia de la ménsula, placa con agujero | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
 | Termomecánica | ⬜ | Calor y tensión son módulos separados | Acoplamiento térmico → dilatación |
 | Pandeo lineal de pórticos planos (autovalores con rigidez geométrica) | ✅ | `tests/buckling.rs`: cargas de Euler de las cuatro condiciones de extremo (π²EI/L², π²EI/4L², 20,19 EI/L², 4π²EI/L²) a 10⁻³ con 8 elementos, modos superiores de la biapoyada como múltiplos enteros, forma de media sinusoide, la tracción no pandea | Pórticos espaciales, imperfecciones, pandeo lateral torsional |
@@ -110,6 +110,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 9 | 2026-12-09 | Sólidos: pieza dibujada (contorno extruido con superficies con nombre, apoyos y cargas por superficie) con página en la aplicación |
 | 8 | 2026-12-09 | Constructores paramétricos de Estructuras (viga continua, pórtico, cercha, pórtico espacial, modelos en blanco) y motor de sólido extruido desde un contorno |
 | 7 | 2026-12-09 | Constructor de contorno propio (croquis con aristas con nombre y condición por línea) en Calor y Tensiones |
 | 6 | 2026-12-09 | Pandeo lineal y segundo orden P-Δ de pórticos planos con página en la aplicación (✅) |

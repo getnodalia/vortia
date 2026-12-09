@@ -112,6 +112,12 @@ pub struct SolidSolution {
     /// The body's volume in m³.
     pub volume: f64,
     pub iterations: usize,
+    /// The names of the patches of the skin, when the solid has named ones (a drawn piece); empty
+    /// for a block, whose patches are its six faces.
+    pub patches: Vec<String>,
+    /// For a solid with named patches: each triangle of the skin (corners as indices) and the
+    /// index into `patches` it belongs to.
+    pub skin: Vec<([usize; 3], usize)>,
 }
 
 /// Cuts the block into tetrahedra: nodes and elements.
@@ -519,6 +525,8 @@ pub(crate) fn assemble(
         applied,
         volume,
         iterations: convergence.iterations,
+        patches: Vec::new(),
+        skin: Vec::new(),
     })
 }
 

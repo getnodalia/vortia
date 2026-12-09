@@ -278,7 +278,7 @@ pub fn solve_prism(model: &PrismModel) -> Result<SolidSolution, Error> {
             tractions.push((*tri, traction));
         }
     }
-    assemble(
+    let mut solution = assemble(
         nodes,
         tets,
         &model.material,
@@ -289,7 +289,14 @@ pub fn solve_prism(model: &PrismModel) -> Result<SolidSolution, Error> {
         } else {
             [0.0; 3]
         },
-    )
+    )?;
+    solution.skin = skin
+        .iter()
+        .zip(&owner)
+        .filter_map(|(tri, o)| Some((*tri, (*o)?)))
+        .collect();
+    solution.patches = names;
+    Ok(solution)
 }
 
 /// The axis a roller on the patch holds: z for the ends, the horizontal normal for a straight
@@ -443,6 +450,15 @@ mod tests {
         }
         // The top pressure pushes down: -z, magnitude p·area.
         assert!(sol.applied[2] < 0.0);
+        // The skin is named: every patch has triangles, and the ends are flat at their z.
+        assert_eq!(sol.patches, patch_names(&m.region));
+        for k in 0..sol.patches.len() {
+            assert!(sol.skin.iter().any(|(_, p)| *p == k), "patch {k} is empty");
+        }
+        let top = sol.patches.len() - 1;
+        for (tri, _) in sol.skin.iter().filter(|(_, p)| *p == top) {
+            assert!(tri.iter().all(|&i| (sol.nodes[i][2] - 0.1).abs() < 1e-12));
+        }
     }
 
     #[test]

@@ -653,7 +653,13 @@ impl VortiaApp {
     /// Shows the solids page on Home, started from this example (the first when the id is not
     /// one).
     pub fn show_solids(&mut self, example: &str) {
-        self.solids = Some(crate::solids::Solids::new(example));
+        let mut solids = crate::solids::Solids::new(example);
+        match example {
+            "drawn" => solids.demo_piece(false),
+            "drawn-edit" => solids.demo_piece(true),
+            _ => {}
+        }
+        self.solids = Some(solids);
         self.stress = None;
         self.heat = None;
         self.structures = None;
