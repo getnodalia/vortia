@@ -454,14 +454,7 @@ pub fn analyse(
     combination: Combination,
     modes: usize,
 ) -> Result<Seismic> {
-    spectrum.check()?;
-    if let Combination::Cqc { damping } = combination
-        && !(damping.is_finite() && (0.0..=MAX_DAMPING).contains(&damping))
-    {
-        return Err(Error::Invalid(format!(
-            "The damping ratio of the combination must be between 0 and {MAX_DAMPING}"
-        )));
-    }
+    check_inputs(spectrum, combination)?;
     let found = modal(model, modes)?;
     let asm = assemble(model)?;
     let nn = model.nodes.len();
@@ -567,29 +560,15 @@ pub fn analyse(
             largest = (i, s);
         }
     }
-    let mut notes = found.notes;
-    if captured < 0.9 {
-        notes.push(format!(
-            "The modes used carry {:.0} % of the mass in this direction: the standard asks for 90 %, use more modes.",
-            100.0 * captured
-        ));
-    }
-    if model.materials.iter().any(|m| m.density > 0.0) {
-        notes.push(
-            "The mass of the members acts at their nodes: between nodes the diagrams follow the end forces."
-                .into(),
-        );
-    }
-    if let Combination::Srss = combination
-        && responses
-            .windows(2)
-            .any(|w| w[1].period > 0.0 && w[0].period / w[1].period < 1.1)
-    {
-        notes.push(
-            "Two modes have periods within 10 % of each other: the complete quadratic combination is the right one."
-                .into(),
-        );
-    }
+    let periods: Vec<f64> = responses.iter().map(|r| r.period).collect();
+    let has_mass_in_members = model.materials.iter().any(|m| m.density > 0.0);
+    let notes = closing_notes(
+        found.notes,
+        captured,
+        has_mass_in_members,
+        &periods,
+        combination,
+    );
     Ok(Seismic {
         modes: responses,
         displacements,
@@ -604,8 +583,53 @@ pub fn analyse(
     })
 }
 
+/// Whether the spectrum and the combination rule are usable.
+pub(crate) fn check_inputs(spectrum: &Spectrum, combination: Combination) -> Result<()> {
+    spectrum.check()?;
+    if let Combination::Cqc { damping } = combination
+        && !(damping.is_finite() && (0.0..=MAX_DAMPING).contains(&damping))
+    {
+        return Err(Error::Invalid(format!(
+            "The damping ratio of the combination must be between 0 and {MAX_DAMPING}"
+        )));
+    }
+    Ok(())
+}
+
+/// The notes every seismic result ends with: how much of the mass the modes carry, where the
+/// member mass acts, and whether close periods call for the CQC rule.
+pub(crate) fn closing_notes(
+    mut notes: Vec<String>,
+    captured: f64,
+    has_member_mass: bool,
+    periods: &[f64],
+    combination: Combination,
+) -> Vec<String> {
+    if captured < 0.9 {
+        notes.push(format!(
+            "The modes used carry {:.0} % of the mass in this direction: the standard asks for 90 %, use more modes.",
+            100.0 * captured
+        ));
+    }
+    if has_member_mass {
+        notes.push(
+            "The mass of the members acts at their nodes: between nodes the diagrams follow the end forces."
+                .into(),
+        );
+    }
+    if let Combination::Srss = combination
+        && periods.windows(2).any(|w| w[1] > 0.0 && w[0] / w[1] < 1.1)
+    {
+        notes.push(
+            "Two modes have periods within 10 % of each other: the complete quadratic combination is the right one."
+                .into(),
+        );
+    }
+    notes
+}
+
 /// The modal peaks put together, element by element.
-fn combine(values: &[Vec<f64>], omegas: &[f64], combination: Combination) -> Vec<f64> {
+pub(crate) fn combine(values: &[Vec<f64>], omegas: &[f64], combination: Combination) -> Vec<f64> {
     let len = values.first().map_or(0, Vec::len);
     let k = values.len();
     let rho = |i: usize, j: usize| match combination {

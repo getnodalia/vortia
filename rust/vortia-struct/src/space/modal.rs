@@ -132,7 +132,7 @@ fn condense_mass(m: &Mat12, p: &Prepared) -> Result<Mat12> {
 }
 
 /// The global mass matrix of the model and its total mass (kg).
-fn assemble_mass(model: &SpaceModel, prepared: &[Prepared]) -> Result<(Vec<f64>, f64)> {
+pub(super) fn assemble_mass(model: &SpaceModel, prepared: &[Prepared]) -> Result<(Vec<f64>, f64)> {
     let n = model.nodes.len() * 6;
     let mut mass = vec![0.0; n * n];
     let mut total = 0.0;
