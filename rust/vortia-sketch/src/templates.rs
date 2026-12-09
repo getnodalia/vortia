@@ -1,6 +1,6 @@
 //! Sketches to start from, each already dimensioned.
 
-use crate::model::{Constraint, Sketch};
+use crate::model::{Constraint, Entity, Sketch};
 
 /// A straight duct: a wall of one height from the inlet to the outlet.
 pub fn duct(length: f64, radius: f64) -> Sketch {
@@ -187,6 +187,121 @@ pub fn channel_with_block(
         a: p0,
         b: q0,
         value: block_y,
+    });
+    s
+}
+
+/// A rectangle for a plate, in millimetres: its lower left corner is fixed at the origin and its
+/// four sides are named `bottom`, `right`, `top` and `left`.
+pub fn plate(width: f64, height: f64) -> Sketch {
+    let mut s = Sketch::default();
+    let p0 = s.fixed_point(0.0, 0.0);
+    let p1 = s.point(width, 0.0);
+    let p2 = s.point(width, height);
+    let p3 = s.point(0.0, height);
+    for (a, b, name) in [
+        (p0, p1, "bottom"),
+        (p1, p2, "right"),
+        (p2, p3, "top"),
+        (p3, p0, "left"),
+    ] {
+        let e = s.line(a, b);
+        s.name(e, name);
+    }
+    s.constrain(Constraint::Horizontal { a: p0, b: p1 });
+    s.constrain(Constraint::Horizontal { a: p3, b: p2 });
+    s.constrain(Constraint::Vertical { a: p0, b: p3 });
+    s.constrain(Constraint::Vertical { a: p1, b: p2 });
+    s.constrain(Constraint::DeltaX {
+        a: p0,
+        b: p1,
+        value: width,
+    });
+    s.constrain(Constraint::DeltaY {
+        a: p0,
+        b: p3,
+        value: height,
+    });
+    s
+}
+
+/// A plate with a round hole of `radius` about `(x, y)`, the hole named `hole`.
+pub fn plate_with_hole(width: f64, height: f64, radius: f64, x: f64, y: f64) -> Sketch {
+    let mut s = plate(width, height);
+    let centre = s.point(x, y);
+    let rim = s.point(x + radius, y);
+    s.entities.push(Entity::Circle {
+        center: centre,
+        rim,
+    });
+    let circle = s.entities.len() - 1;
+    s.name(circle, "hole");
+    s.constrain(Constraint::Radius {
+        arc: circle,
+        value: radius,
+    });
+    s.constrain(Constraint::DeltaX {
+        a: 0,
+        b: centre,
+        value: x,
+    });
+    s.constrain(Constraint::DeltaY {
+        a: 0,
+        b: centre,
+        value: y,
+    });
+    s
+}
+
+/// An L-shaped plate: a `width` by `height` rectangle with a `notch_width` by `notch_height`
+/// corner taken out of the upper right. The sides are named `bottom`, `right`, `notch_side`,
+/// `notch_top`, `top` and `left`.
+pub fn l_plate(width: f64, height: f64, notch_width: f64, notch_height: f64) -> Sketch {
+    let mut s = Sketch::default();
+    let x = width - notch_width;
+    let y = height - notch_height;
+    let p0 = s.fixed_point(0.0, 0.0);
+    let p1 = s.point(width, 0.0);
+    let p2 = s.point(width, y);
+    let p3 = s.point(x, y);
+    let p4 = s.point(x, height);
+    let p5 = s.point(0.0, height);
+    for (a, b, name) in [
+        (p0, p1, "bottom"),
+        (p1, p2, "right"),
+        (p2, p3, "notch_top"),
+        (p3, p4, "notch_side"),
+        (p4, p5, "top"),
+        (p5, p0, "left"),
+    ] {
+        let e = s.line(a, b);
+        s.name(e, name);
+    }
+    for (a, b) in [(p0, p1), (p2, p3), (p5, p4)] {
+        s.constrain(Constraint::Horizontal { a, b });
+    }
+    for (a, b) in [(p0, p5), (p1, p2), (p3, p4)] {
+        s.constrain(Constraint::Vertical { a, b });
+    }
+    s.constrain(Constraint::DeltaX {
+        a: p0,
+        b: p1,
+        value: width,
+    });
+    s.constrain(Constraint::DeltaY {
+        a: p0,
+        b: p5,
+        value: height,
+    });
+    s.constrain(Constraint::DeltaX {
+        a: p3,
+        b: p2,
+        value: notch_width,
+    });
+    s.constrain(Constraint::DeltaY {
+        a: p3,
+        b: p4,
+        value: notch_height,
     });
     s
 }

@@ -727,3 +727,53 @@ mod shapes {
         assert!(Sketch::from_json(&json).is_err());
     }
 }
+
+fn loop_area(edges: &[crate::Edge]) -> f64 {
+    let mut twice = 0.0;
+    for e in edges {
+        for w in e.points.windows(2) {
+            twice += w[0].0 * w[1].1 - w[1].0 * w[0].1;
+        }
+    }
+    twice / 2.0
+}
+
+#[test]
+fn a_plate_is_one_loop_of_four_named_sides() {
+    let mut s = templates::plate(400.0, 300.0);
+    let solution = s.solve().unwrap();
+    assert!(solution.residual < 1e-9, "{solution:?}");
+    let loops = s.loops(5.0).unwrap();
+    assert_eq!(loops.len(), 1);
+    let names: Vec<&str> = loops[0].iter().map(|e| e.patch.as_str()).collect();
+    assert_eq!(names, ["bottom", "right", "top", "left"]);
+    assert!(near(loop_area(&loops[0]).abs(), 400.0 * 300.0, 1e-6));
+}
+
+#[test]
+fn a_plate_with_a_hole_has_the_hole_as_a_second_loop() {
+    let mut s = templates::plate_with_hole(400.0, 300.0, 50.0, 200.0, 150.0);
+    let solution = s.solve().unwrap();
+    assert!(solution.residual < 1e-9, "{solution:?}");
+    let loops = s.loops(2.0).unwrap();
+    assert_eq!(loops.len(), 2);
+    assert_eq!(loops[1][0].patch, "hole");
+    // The chords of the circle sit inside it: within a small fraction of the true area.
+    let hole = loop_area(&loops[1]).abs();
+    let want = std::f64::consts::PI * 50.0 * 50.0;
+    assert!((hole - want).abs() / want < 1e-3, "{hole} against {want}");
+}
+
+#[test]
+fn an_l_plate_loses_the_notch_from_its_area() {
+    let mut s = templates::l_plate(400.0, 300.0, 150.0, 100.0);
+    let solution = s.solve().unwrap();
+    assert!(solution.residual < 1e-9, "{solution:?}");
+    let loops = s.loops(5.0).unwrap();
+    assert_eq!(loops[0].len(), 6);
+    assert!(near(
+        loop_area(&loops[0]).abs(),
+        400.0 * 300.0 - 150.0 * 100.0,
+        1e-6
+    ));
+}

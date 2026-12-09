@@ -19,10 +19,6 @@ pub const ES_HEAT: &[(&str, &str)] = &[
     ("Concrete", "Hormigón"),
     ("Glass", "Vidrio"),
     ("Wood", "Madera"),
-    ("Bottom side", "Lado inferior"),
-    ("Right side", "Lado derecho"),
-    ("Top side", "Lado superior"),
-    ("Left side", "Lado izquierdo"),
     (
         "Plate with a hole between two temperatures",
         "Placa con un agujero entre dos temperaturas",

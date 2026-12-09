@@ -3,6 +3,7 @@
 //! lines, solved on a worker thread whenever anything changes. The drawing and the panels are in
 //! `app/stress.rs`; everything here can be tested without a window.
 
+use crate::drawn_plate::{self, Draft, Lie, Start};
 use crate::heat::{Fineness, Hole};
 use crate::player::Player;
 use std::sync::Arc;
@@ -14,6 +15,7 @@ use vortia_fem::{
     ElasticMaterial as Material, ElasticModel, ElasticSolution, solve_elastic,
 };
 use vortia_mesh::tri2d::Region;
+use vortia_sketch::{Loops, Sketch};
 
 /// The four sides of the plate, counter-clockwise from the bottom, and the hole.
 pub const EDGES: [&str; 4] = ["bottom", "right", "top", "left"];
@@ -62,6 +64,23 @@ impl Kind {
     /// Whether a line can have this kind: a roller slides along a straight side, not a hole.
     pub fn fits(self, index: usize) -> bool {
         self != Kind::Roller || index < EDGES.len()
+    }
+
+    /// Whether a line that lies like this can have this kind: a roller slides along a straight
+    /// side that runs along an axis.
+    pub fn fits_lie(self, lie: Lie) -> bool {
+        self != Kind::Roller || lie != Lie::Free
+    }
+
+    /// A condition of this kind for a line that lies like `lie`; a roller on a free line is
+    /// refused (`Free` stands in), because it has no side to slide along.
+    pub fn convert_lie(self, from: StressCondition, lie: Lie) -> StressCondition {
+        match (self, lie) {
+            (Kind::Roller, Lie::Horizontal) => self.convert(from, 0),
+            (Kind::Roller, Lie::Vertical) => self.convert(from, 1),
+            (Kind::Roller, Lie::Free) => StressCondition::Free,
+            _ => self.convert(from, 0),
+        }
     }
 
     pub fn of(condition: StressCondition) -> Kind {
@@ -177,6 +196,11 @@ pub struct Setup {
     pub gravity: bool,
     /// The condition on each line: the four sides, then the hole.
     pub conditions: [StressCondition; 5],
+    /// A drawn outline (millimetres) that replaces the rectangle and its hole, or `None` for
+    /// the parametric plate.
+    pub drawn: Option<Sketch>,
+    /// The condition on each line of the drawn outline, by the name its edges carry.
+    pub line_conditions: Vec<(String, StressCondition)>,
     pub fineness: Fineness,
 }
 
@@ -186,7 +210,76 @@ impl Default for Setup {
     }
 }
 
+/// A condition with its numbers put back inside what is physical.
+fn clean(c: StressCondition) -> StressCondition {
+    let fix = |v: f64| {
+        if v.is_finite() {
+            v.clamp(-1e10, 1e10)
+        } else {
+            0.0
+        }
+    };
+    match c {
+        StressCondition::Pressure(p) => StressCondition::Pressure(fix(p)),
+        StressCondition::Traction { tx, ty } => StressCondition::Traction {
+            tx: fix(tx),
+            ty: fix(ty),
+        },
+        other => other,
+    }
+}
+
 impl Setup {
+    /// Whether there is something to solve: a drawn outline has to be closed first.
+    pub fn solvable(&self) -> bool {
+        self.drawn.is_none() || self.drawn_loops().is_some()
+    }
+
+    /// How many boundary lines the plate has, drawn or parametric.
+    pub fn line_count(&self) -> usize {
+        if self.drawn.is_some() {
+            self.line_conditions.len()
+        } else {
+            self.lines()
+        }
+    }
+
+    /// The name of line `index`: the one its edges carry in a drawing.
+    pub fn line_at(&self, index: usize) -> Option<String> {
+        if self.drawn.is_some() {
+            self.line_conditions.get(index).map(|(n, _)| n.clone())
+        } else {
+            (index < self.lines()).then(|| line_name(index).to_owned())
+        }
+    }
+
+    /// The condition on line `index`.
+    pub fn condition(&self, index: usize) -> Option<StressCondition> {
+        if self.drawn.is_some() {
+            self.line_conditions.get(index).map(|(_, c)| *c)
+        } else if index < self.lines() {
+            self.conditions.get(index).copied()
+        } else {
+            None
+        }
+    }
+
+    /// The condition on line `index`, to change.
+    pub fn condition_mut(&mut self, index: usize) -> Option<&mut StressCondition> {
+        if self.drawn.is_some() {
+            self.line_conditions.get_mut(index).map(|(_, c)| c)
+        } else if index < self.lines() {
+            self.conditions.get_mut(index)
+        } else {
+            None
+        }
+    }
+
+    /// The drawn outline as loops, when there is one and it is closed.
+    pub fn drawn_loops(&self) -> Option<Loops> {
+        self.drawn.as_ref().and_then(|s| drawn_plate::loops(s).ok())
+    }
+
     pub fn properties(&self) -> Material {
         MATERIALS
             .get(self.material)
@@ -240,18 +333,26 @@ impl Setup {
             (h - r - wall).max(h / 2.0),
         );
         for c in &mut self.conditions {
-            *c = match *c {
-                StressCondition::Pressure(mut p) => {
-                    fix(&mut p, -1e10, 1e10);
-                    StressCondition::Pressure(p)
+            *c = clean(*c);
+        }
+        if let Some(loops) = self.drawn_loops() {
+            drawn_plate::reconcile(
+                &mut self.line_conditions,
+                &drawn_plate::names(&loops),
+                StressCondition::Free,
+            );
+            if let Some([x0, y0, x1, y1]) = drawn_plate::bounds(&loops) {
+                self.width = (x1 - x0).max(0.01);
+                self.height = (y1 - y0).max(0.01);
+            }
+            // A roller slides along a side that runs along an axis: when the drawing changes
+            // under it, it follows the new direction of the line, or lets go of a curved one.
+            for (name, c) in &mut self.line_conditions {
+                *c = clean(*c);
+                if Kind::of(*c) == Kind::Roller {
+                    *c = Kind::Roller.convert_lie(*c, drawn_plate::lie(&loops, name));
                 }
-                StressCondition::Traction { mut tx, mut ty } => {
-                    fix(&mut tx, -1e10, 1e10);
-                    fix(&mut ty, -1e10, 1e10);
-                    StressCondition::Traction { tx, ty }
-                }
-                other => other,
-            };
+            }
         }
         let m = &mut self.custom;
         fix(&mut m.young, 1e6, 1e13);
@@ -261,6 +362,9 @@ impl Setup {
     }
 
     pub fn region(&self) -> Region {
+        if let Some(loops) = self.drawn_loops() {
+            return drawn_plate::region(&loops);
+        }
         let mut loops = vec![shapes::rectangle(0.0, 0.0, self.width, self.height, EDGES)];
         let [cx, cy] = self.hole_at;
         let r = self.hole_size;
@@ -283,15 +387,25 @@ impl Setup {
 
     /// The problem the engine solves.
     pub fn model(&self) -> ElasticModel {
-        let conditions = (0..self.lines())
-            .filter_map(|i| {
-                let c = *self.conditions.get(i)?;
-                Some((line_name(i).to_owned(), c))
-            })
-            .collect();
+        let (conditions, size) = match self.drawn_loops() {
+            Some(loops) => (
+                self.line_conditions.clone(),
+                drawn_plate::bounds(&loops)
+                    .map_or(0.01, |b| drawn_plate::mesh_size(b, self.fineness.cells())),
+            ),
+            None => (
+                (0..self.lines())
+                    .filter_map(|i| {
+                        let c = *self.conditions.get(i)?;
+                        Some((line_name(i).to_owned(), c))
+                    })
+                    .collect(),
+                self.width.max(self.height) / self.fineness.cells(),
+            ),
+        };
         ElasticModel {
             region: self.region(),
-            size: self.width.max(self.height) / self.fineness.cells(),
+            size,
             thickness: self.thickness,
             kind: self.kind,
             material: self.properties(),
@@ -338,6 +452,8 @@ fn tension_plate() -> Setup {
             ROLLER_X,
             StressCondition::Free,
         ],
+        drawn: None,
+        line_conditions: Vec::new(),
         fineness: Fineness::Medium,
     }
 }
@@ -608,6 +724,8 @@ pub struct Stress {
     /// The load ramp: frame `RAMP - 1` is the whole load.
     pub player: Player,
     pub dragging: bool,
+    /// The outline being drawn, when the plate is a drawn one.
+    pub draft: Option<Draft>,
     pub example: Option<&'static str>,
     asked: Option<Setup>,
     worker: Option<(Setup, Receiver<Reply>)>,
@@ -637,6 +755,7 @@ impl Stress {
             outcome: Outcome::Idle,
             player: Player::default(),
             dragging: false,
+            draft: None,
             example: chosen.map(|e| e.id),
             asked: None,
             worker: None,
@@ -658,7 +777,48 @@ impl Stress {
         self.setup = fresh.setup;
         self.example = fresh.example;
         self.selected = None;
+        self.draft = None;
         self.whole_load();
+    }
+
+    /// Starts an outline of the person's own from `start`, in the place of the plate.
+    pub fn draw_own(&mut self, start: Start) {
+        let draft = Draft::new(start);
+        self.setup.drawn = Some(draft.editor.sketch().clone());
+        self.setup.line_conditions.clear();
+        self.draft = Some(draft);
+        self.example = None;
+        self.selected = None;
+        self.last = None;
+        self.asked = None;
+        self.outcome = Outcome::Idle;
+        self.whole_load();
+    }
+
+    /// An L-shaped bracket drawn from scratch, held at the left and loaded on its lower right
+    /// side, for the screenshots; `editing` shows the sketch instead of the results.
+    pub fn demo_drawn(&mut self, editing: bool) {
+        self.draw_own(Start::LShape);
+        self.setup.material = 1;
+        self.setup.normalise();
+        for (name, c) in &mut self.setup.line_conditions {
+            *c = match name.as_str() {
+                "left" => StressCondition::FIXED,
+                "right" => StressCondition::Traction { tx: 0.0, ty: -20e6 },
+                _ => StressCondition::Free,
+            };
+        }
+        if let Some(d) = &mut self.draft {
+            d.editing = editing;
+        }
+    }
+
+    /// Goes back to the parametric plate.
+    pub fn use_parametric(&mut self) {
+        self.setup.drawn = None;
+        self.setup.line_conditions.clear();
+        self.draft = None;
+        self.selected = None;
     }
 
     /// The share of the load the ramp is at, 0 to 1.
@@ -687,6 +847,9 @@ impl Stress {
     /// Starts a solve when the setup changed and none is running, and takes in a finished one.
     /// Call once a frame; it asks for another frame while a solve is running.
     pub fn tick(&mut self, ctx: &eframe::egui::Context) {
+        if let Some(draft) = &self.draft {
+            draft.sync(&mut self.setup.drawn);
+        }
         self.setup.normalise();
         if let Some((setup, rx)) = &self.worker {
             match rx.try_recv() {
@@ -711,7 +874,10 @@ impl Stress {
                 }
             }
         }
-        if self.worker.is_none() && self.asked.as_ref() != Some(&self.setup) {
+        if self.worker.is_none()
+            && self.asked.as_ref() != Some(&self.setup)
+            && self.setup.solvable()
+        {
             self.spawn(ctx);
         } else if self.worker.is_some() && !matches!(self.outcome, Outcome::Solved(_)) {
             self.outcome = Outcome::Solving;
@@ -858,6 +1024,97 @@ mod tests {
         assert!(s.hole_at[0] - r > 0.0 && s.hole_at[0] + r < s.width);
         s.fineness = Fineness::Coarse;
         assert!(solve_elastic(&s.model()).is_ok());
+    }
+
+    fn drawn(start: drawn_plate::Start) -> Setup {
+        let mut s = Setup {
+            drawn: Some(start.sketch()),
+            fineness: Fineness::Coarse,
+            gravity: false,
+            ..Setup::default()
+        };
+        s.normalise();
+        s
+    }
+
+    #[test]
+    fn a_drawn_rectangle_in_uniform_tension_stretches_by_the_closed_form() {
+        let mut s = drawn(drawn_plate::Start::Rectangle);
+        let sigma = 100e6;
+        let lie = |name: &str| match name {
+            "bottom" | "top" => Lie::Horizontal,
+            _ => Lie::Vertical,
+        };
+        for (name, c) in &mut s.line_conditions {
+            *c = match name.as_str() {
+                "right" => StressCondition::Traction { tx: sigma, ty: 0.0 },
+                "left" => Kind::Roller.convert_lie(StressCondition::Free, lie(name)),
+                "bottom" => Kind::Roller.convert_lie(StressCondition::Free, lie(name)),
+                _ => StressCondition::Free,
+            };
+        }
+        s.kind = ElasticityKind::PlaneStress;
+        s.normalise();
+        let m = s.properties();
+        let sol = solve_elastic(&s.model()).expect("solves");
+        for (q, u) in sol.points.iter().zip(&sol.displacement) {
+            let ex = sigma * q[0] / m.young;
+            let ey = -m.poisson * sigma * q[1] / m.young;
+            assert!(
+                (u[0] - ex).abs() < 1e-9 * ex.abs().max(1e-6),
+                "{q:?}: {u:?}"
+            );
+            assert!(
+                (u[1] - ey).abs() < 1e-9 * ey.abs().max(1e-6),
+                "{q:?}: {u:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_roller_follows_the_direction_of_its_line_and_lets_go_of_a_curved_one() {
+        let mut s = drawn(drawn_plate::Start::Rectangle);
+        for (name, c) in &mut s.line_conditions {
+            if name == "left" {
+                *c = Kind::Roller.convert_lie(StressCondition::Free, Lie::Vertical);
+            }
+        }
+        // The plate is redrawn with a round hole whose line is named "left": a curved line.
+        let mut sketch = drawn_plate::Start::RectangleWithHole.sketch();
+        sketch.names.clear();
+        let hole = sketch.entities.len() - 1;
+        sketch.name(hole, "left");
+        s.drawn = Some(sketch);
+        s.normalise();
+        let held = s
+            .line_conditions
+            .iter()
+            .find(|(n, _)| n == "left")
+            .map(|(_, c)| *c);
+        assert_eq!(held, Some(StressCondition::Free));
+    }
+
+    #[test]
+    fn the_drawn_bracket_bends_down_at_its_loaded_side() {
+        let mut stress = Stress::new("plate");
+        stress.demo_drawn(false);
+        stress.setup.fineness = Fineness::Coarse;
+        assert_eq!(stress.setup.line_count(), 6);
+        let sol = stress.solve_now().expect("solves");
+        let lowest = sol
+            .displacement
+            .iter()
+            .map(|u| u[1])
+            .fold(0.0_f64, f64::min);
+        assert!(lowest < 0.0, "{lowest}");
+        assert!(sol.max_von_mises.is_finite() && sol.max_von_mises > 0.0);
+        let reaction: f64 = sol.reactions.iter().map(|r| r.force[1]).sum();
+        // The wall holds the whole load: 20 MPa over the 0.3 - 0.12 m side, 0.01 m deep.
+        let load = 20e6 * (0.3 - 0.12) * 0.01;
+        assert!(
+            (reaction - load).abs() < 1e-3 * load,
+            "{reaction} against {load}"
+        );
     }
 
     #[test]

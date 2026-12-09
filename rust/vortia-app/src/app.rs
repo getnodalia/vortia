@@ -29,6 +29,7 @@ use crate::summary::{self, Summary};
 use crate::surface;
 use crate::viewer::{Source, Viewer};
 
+mod drawn_view;
 mod heat;
 mod imported;
 mod modelled;
@@ -611,7 +612,13 @@ impl VortiaApp {
     /// Shows the heat-conduction page on Home, started from this example (the first when the id
     /// is not one).
     pub fn show_heat(&mut self, example: &str) {
-        self.heat = Some(crate::heat::Heat::new(example));
+        let mut heat = crate::heat::Heat::new(example);
+        match example {
+            "drawn" => heat.demo_drawn(false),
+            "drawn-edit" => heat.demo_drawn(true),
+            _ => {}
+        }
+        self.heat = Some(heat);
         self.stress = None;
         self.solids = None;
         self.structures = None;
@@ -625,7 +632,13 @@ impl VortiaApp {
     /// Shows the stress page on Home, started from this example (the first when the id is not
     /// one).
     pub fn show_stress(&mut self, example: &str) {
-        self.stress = Some(crate::stress::Stress::new(example));
+        let mut stress = crate::stress::Stress::new(example);
+        match example {
+            "drawn" => stress.demo_drawn(false),
+            "drawn-edit" => stress.demo_drawn(true),
+            _ => {}
+        }
+        self.stress = Some(stress);
         self.solids = None;
         self.heat = None;
         self.structures = None;
