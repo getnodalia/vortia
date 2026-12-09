@@ -7,8 +7,8 @@
 use crate::space3d::{Camera, SpaceView};
 use std::path::Path;
 use vortia_struct::{
-    Modal, Model, Solution, SpaceModel, SpaceSolution, examples, is_space, modal, parse_space,
-    solve, solve_space, text,
+    Modal, Model, Solution, SpaceDirection, SpaceModal, SpaceModel, SpaceSeismic, SpaceSolution,
+    examples, is_space, modal, parse_space, solve, solve_space, space_modal, space_seismic, text,
 };
 
 /// A model over this many nodes is solved when asked, not on every keystroke.
@@ -122,6 +122,16 @@ pub struct Structures {
     pub quake_mode: Option<usize>,
     /// The playback of the shaking: one frame per step of the swing.
     pub shake: crate::player::Player,
+    /// The natural modes of the solved space frame, found when the Modes view first asks.
+    pub space_modal: Option<Result<SpaceModal, String>>,
+    /// The mode drawn over a space frame, from 0.
+    pub space_mode: usize,
+    /// What a space frame does under the ground motion, found when the Seismic view first asks.
+    pub space_quake: Option<Result<SpaceSeismic, String>>,
+    /// The axis the ground moves along for a space frame.
+    pub space_axis: SpaceDirection,
+    /// The mode drawn in the Seismic view of a space frame; none shows the combined peak.
+    pub space_quake_mode: Option<usize>,
     /// The diagram shown over a space frame.
     pub space_view: SpaceView,
     /// Where the 3D view looks from.
@@ -165,6 +175,11 @@ impl Structures {
             quake: None,
             quake_mode: None,
             shake: crate::player::Player::swinging(),
+            space_modal: None,
+            space_mode: 0,
+            space_quake: None,
+            space_axis: SpaceDirection::default(),
+            space_quake_mode: None,
             space_view: SpaceView::default(),
             camera: Camera::iso(),
             draft: None,
@@ -193,6 +208,8 @@ impl Structures {
         self.response = None;
         self.response_node = None;
         self.quake = None;
+        self.space_modal = None;
+        self.space_quake = None;
         if is_space(&self.text) {
             self.draft = None;
             match parse_space(&self.text) {
@@ -244,6 +261,8 @@ impl Structures {
         self.setup = None;
         self.response = None;
         self.quake = None;
+        self.space_modal = None;
+        self.space_quake = None;
         match &self.outcome {
             Outcome::Waiting(model) => {
                 self.outcome = match solve(model) {
@@ -320,6 +339,44 @@ impl Structures {
             self.quake_mode = self.quake_mode.filter(|m| *m < found.modes.len());
         }
         self.quake = Some(result.map_err(|e| e.to_string()));
+    }
+
+    /// Finds the natural modes of the solved space frame once, and keeps them until it changes.
+    pub fn ensure_space_modes(&mut self) {
+        if self.space_modal.is_some() {
+            return;
+        }
+        let Outcome::Space(both) = &self.outcome else {
+            return;
+        };
+        self.space_modal = Some(space_modal(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
+        if let Some(Ok(found)) = &self.space_modal {
+            self.space_mode = self.space_mode.min(found.modes.len().saturating_sub(1));
+        }
+    }
+
+    /// Finds the peak response of the solved space frame to the ground motion once, and keeps it
+    /// until the choices or the model change. Taking it out (`self.space_quake = None`) asks for
+    /// it again.
+    pub fn ensure_space_quake(&mut self) {
+        if self.space_quake.is_some() {
+            return;
+        }
+        let Outcome::Space(both) = &self.outcome else {
+            return;
+        };
+        let setup = &self.quake_setup;
+        let result = space_seismic(
+            &both.0,
+            &setup.spectrum(),
+            self.space_axis,
+            setup.combination(),
+            crate::seismic::MODES,
+        );
+        if let Ok(found) = &result {
+            self.space_quake_mode = self.space_quake_mode.filter(|m| *m < found.modes.len());
+        }
+        self.space_quake = Some(result.map_err(|e| e.to_string()));
     }
 
     /// The solved model and its solution.
@@ -811,6 +868,38 @@ mod tests {
         let p = page("simple");
         assert!(!p.is_space());
         assert!(p.solved().is_some() && p.solved_space().is_none());
+    }
+
+    #[test]
+    fn a_space_frame_finds_its_modes_and_its_quake_once_and_forgets_them_when_it_changes() {
+        let mut p = page("tower");
+        assert!(p.space_modal.is_none() && p.space_quake.is_none());
+        p.ensure_space_modes();
+        let Some(Ok(found)) = &p.space_modal else {
+            panic!("the tower has modes: {:?}", p.space_modal);
+        };
+        assert!(!found.modes.is_empty());
+        assert!(found.modes[0].frequency > 0.0);
+        p.ensure_space_quake();
+        let Some(Ok(quake)) = &p.space_quake else {
+            panic!("the tower has a seismic response: {:?}", p.space_quake);
+        };
+        assert!(quake.base_shear > 0.0);
+        // Another axis is another answer, asked for by taking the old one out.
+        p.space_axis = SpaceDirection::Z;
+        p.space_quake = None;
+        p.ensure_space_quake();
+        let Some(Ok(along_z)) = &p.space_quake else {
+            panic!("along Z: {:?}", p.space_quake);
+        };
+        assert!(along_z.base_shear > 0.0);
+        // A change of the text forgets both, and a plane page never fills them.
+        p.edited();
+        assert!(p.space_modal.is_none() && p.space_quake.is_none());
+        let mut plane = page("simple");
+        plane.ensure_space_modes();
+        plane.ensure_space_quake();
+        assert!(plane.space_modal.is_none() && plane.space_quake.is_none());
     }
 
     #[test]

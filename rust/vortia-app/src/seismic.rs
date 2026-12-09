@@ -3,6 +3,7 @@
 //! modes are combined. The engine is `vortia_struct::spectral`; this holds the choices the person
 //! makes and turns them into a spectrum, where it can be tested without a window.
 
+use vortia_struct::SpaceDirection;
 use vortia_struct::spectral::{
     Combination, Direction, G, Ground, Kind, MAX_BEHAVIOUR, MAX_DAMPING, Seismic, Spectrum,
 };
@@ -59,6 +60,26 @@ pub fn direction_title(direction: Direction) -> &'static str {
     match direction {
         Direction::Horizontal => "Horizontal",
         Direction::Vertical => "Vertical",
+    }
+}
+
+/// The axes a space frame can be shaken along, in the order of the list.
+pub const AXES: [SpaceDirection; 3] = [SpaceDirection::X, SpaceDirection::Y, SpaceDirection::Z];
+
+/// The title of an axis in the list.
+pub fn axis_title(axis: SpaceDirection) -> &'static str {
+    match axis {
+        SpaceDirection::X => "Along X (horizontal)",
+        SpaceDirection::Y => "Along Y (vertical)",
+        SpaceDirection::Z => "Along Z (horizontal)",
+    }
+}
+
+/// The spectrum shape that drives an axis: the vertical one for Y, the horizontal one otherwise.
+pub fn axis_direction(axis: SpaceDirection) -> Direction {
+    match axis {
+        SpaceDirection::Y => Direction::Vertical,
+        _ => Direction::Horizontal,
     }
 }
 
@@ -158,13 +179,37 @@ pub fn envelope_shape(result: &Seismic) -> Vec<[f64; 3]> {
 }
 
 /// The longest period the spectrum plot reaches: the standard's 4 s, or past the longest mode.
-pub fn plot_reach(result: &Seismic) -> f64 {
-    let longest = result
-        .modes
+pub fn plot_reach(periods: impl Iterator<Item = f64>) -> f64 {
+    PLOT_PERIODS.max(1.2 * periods.fold(0.0_f64, f64::max))
+}
+
+/// The peak displacements of a space frame with the signs of the mode that moves each component
+/// most, as the shape a drawing can show: the combination itself has no sign.
+// The six components of a node are indexed by 0..6: no input decides the index.
+#[allow(clippy::indexing_slicing)]
+pub fn space_envelope_shape(result: &vortia_struct::SpaceSeismic) -> Vec<[f64; 6]> {
+    result
+        .displacements
         .iter()
-        .map(|m| m.period)
-        .fold(0.0_f64, f64::max);
-    PLOT_PERIODS.max(1.2 * longest)
+        .enumerate()
+        .map(|(node, d)| {
+            std::array::from_fn(|c| {
+                let sign = result
+                    .modes
+                    .iter()
+                    .filter_map(|m| m.shape.get(node).map(|s| s[c]))
+                    .fold((0.0_f64, 1.0_f64), |(big, sign), v| {
+                        if v.abs() > big {
+                            (v.abs(), v.signum())
+                        } else {
+                            (big, sign)
+                        }
+                    })
+                    .1;
+                d[c] * sign
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -242,7 +287,35 @@ mod tests {
         }
         let main = out.modes[0].shape[1][1];
         assert_eq!(shape[1][1].signum(), main.signum());
-        assert!(plot_reach(&out) >= PLOT_PERIODS);
+        assert!(plot_reach(out.modes.iter().map(|m| m.period)) >= PLOT_PERIODS);
+    }
+
+    #[test]
+    fn a_space_envelope_keeps_the_size_of_the_combination_and_the_side_of_the_main_mode() {
+        use vortia_struct::{SpaceDirection, parse_space, space_seismic};
+        let model = parse_space(
+            "material Steel e=210 fy=0 rho=7850\nsection S rect b=80 h=80\n\
+             node A 0 0 0\nnode B 0 3 0\nmember c A B\nsupport A fixed\nmass B m=50000\n",
+        )
+        .unwrap();
+        let setup = Setup::default();
+        let out = space_seismic(
+            &model,
+            &setup.spectrum(),
+            SpaceDirection::X,
+            setup.combination(),
+            MODES,
+        )
+        .unwrap();
+        let shape = space_envelope_shape(&out);
+        assert_eq!(shape.len(), 2);
+        for (s, d) in shape.iter().zip(&out.displacements) {
+            for c in 0..6 {
+                assert!((s[c].abs() - d[c]).abs() < 1e-12);
+            }
+        }
+        let main = out.modes[0].shape[1][0];
+        assert_eq!(shape[1][0].signum(), main.signum());
     }
 
     #[test]
@@ -252,6 +325,7 @@ mod tests {
         names.extend(Ground::ALL.iter().map(|g| ground_title(*g)));
         names.extend([Kind::One, Kind::Two].iter().map(|k| kind_title(*k)));
         names.extend(Rule::ALL.iter().map(|r| r.title()));
+        names.extend(AXES.iter().map(|a| axis_title(*a)));
         let missing: Vec<_> = names
             .into_iter()
             .filter(|n| translate(Lang::Es, n) == *n)

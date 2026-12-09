@@ -703,6 +703,8 @@ impl Structures {
         self.text = space_to_text(&model);
         self.notice = None;
         self.modal = None;
+        self.space_modal = None;
+        self.space_quake = None;
         self.space_draft = Some(model.clone());
         self.settle_space(model);
     }

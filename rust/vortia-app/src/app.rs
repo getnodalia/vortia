@@ -43,6 +43,7 @@ mod solids;
 mod stress;
 mod structures;
 mod structures_3d;
+mod structures_3d_dynamics;
 mod structures_3d_edit;
 mod structures_cad;
 mod structures_response;
@@ -657,9 +658,20 @@ impl VortiaApp {
         // `modes` draws the first mode and `modes3` the third, still, at the peak of its swing.
         if let Some(number) = view.strip_prefix("modes") {
             page.view = crate::structures::View::Modes;
-            page.mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
+            page.space_view = crate::space3d::SpaceView::Modes;
+            let mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
+            page.mode = mode;
+            page.space_mode = mode;
             page.swing.rewind();
             page.swing.frame = crate::app::structures::SWING_PEAK;
+            return;
+        }
+        // `seismic` draws the combined peak of the ground motion, still, at the top of its swing.
+        if view == "seismic" {
+            page.view = crate::structures::View::Seismic;
+            page.space_view = crate::space3d::SpaceView::Seismic;
+            page.shake.rewind();
+            page.shake.frame = crate::app::structures::SWING_PEAK;
             return;
         }
         // `response` draws the motion in time, paused a little way in.

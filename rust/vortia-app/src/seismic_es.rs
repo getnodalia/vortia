@@ -28,6 +28,9 @@ pub const ES_SEISMIC: &[(&str, &str)] = &[
         "Type 2 (small, near earthquakes)",
         "Tipo 2 (sismos pequeños y cercanos)",
     ),
+    ("Along X (horizontal)", "Según X (horizontal)"),
+    ("Along Y (vertical)", "Según Y (vertical)"),
+    ("Along Z (horizontal)", "Según Z (horizontal)"),
     ("CQC (any modes)", "CQC (cualquier modo)"),
     ("SRSS (modes far apart)", "SRSS (modos bien separados)"),
 ];

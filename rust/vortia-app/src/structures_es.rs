@@ -58,6 +58,10 @@ pub const ES_STRUCTURES: &[(&str, &str)] = &[
     ("ω (rad/s)", "ω (rad/s)"),
     ("Mass x (%)", "Masa x (%)"),
     ("Mass y (%)", "Masa y (%)"),
+    ("Mass z (%)", "Masa z (%)"),
+    ("Vy (kN)", "Vy (kN)"),
+    ("Vz (kN)", "Vz (kN)"),
+    ("T (kN·m)", "T (kN·m)"),
     (
         "Three-storey frame with floor masses (try its modes)",
         "Pórtico de tres plantas con masas en los forjados (prueba sus modos)",
