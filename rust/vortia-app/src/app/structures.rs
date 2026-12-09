@@ -128,6 +128,8 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32
                 }
             } else if state.view == View::Response && !state.is_space() {
                 super::structures_response::panel(ui, look, state);
+            } else if state.view == View::Seismic && !state.is_space() {
+                super::structures_seismic::panel(ui, look, state);
             } else if let Some((model, solution)) = state.solved() {
                 tables(ui, look, model, solution);
             } else {
@@ -282,7 +284,7 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
     });
     let editing = state.editor.on
         && state.draft.is_some()
-        && !matches!(state.view, View::Modes | View::Response);
+        && !matches!(state.view, View::Modes | View::Response | View::Seismic);
     if editing {
         if cad::has_options(state.editor.tool, false) {
             cad::options(ui, look, state, false);
@@ -301,6 +303,10 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
     }
     if view == View::Response {
         super::structures_response::show(ui, look, state, rest);
+        return;
+    }
+    if view == View::Seismic {
+        super::structures_seismic::show(ui, look, state, rest);
         return;
     }
     let drawing = if editing { rest - 36.0 } else { rest };
@@ -1147,7 +1153,7 @@ fn peak_label(
         View::Shear => &r.diagram.v,
         View::Moment => &r.diagram.m,
         View::Deflection => &r.diagram.defl,
-        View::Loads | View::Modes | View::Response => return,
+        View::Loads | View::Modes | View::Response | View::Seismic => return,
     };
     let Some((at, value)) = values
         .iter()

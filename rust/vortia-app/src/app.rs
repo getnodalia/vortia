@@ -46,6 +46,7 @@ mod structures_3d;
 mod structures_3d_edit;
 mod structures_cad;
 mod structures_response;
+mod structures_seismic;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
