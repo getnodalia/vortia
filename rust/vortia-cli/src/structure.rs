@@ -27,8 +27,18 @@ pub fn run(args: &[&str]) -> ExitCode {
                 "struct modes takes a whole number of modes, got '{count}'"
             )),
         },
+        ["buckling", file] => buckling(file, DEFAULT_MODES),
+        ["buckling", file, count] => match count.parse::<usize>() {
+            Ok(n) => buckling(file, n),
+            Err(_) => usage_error(&format!(
+                "struct buckling takes a whole number of modes, got '{count}'"
+            )),
+        },
+        ["second-order", file] => second_order(file),
         ["solve", file] | [file] => solve(file),
-        _ => usage_error("struct takes examples, sections, example ID, modes FILE or a model FILE"),
+        _ => usage_error(
+            "struct takes examples, sections, example ID, modes, buckling, second-order or a model FILE",
+        ),
     }
 }
 
@@ -67,6 +77,48 @@ fn modes(file: &str, count: usize) -> ExitCode {
     let result = text::parse(&source).and_then(|m| vortia_struct::modal(&m, count).map(|d| (m, d)));
     match result {
         Ok((model, modal)) => show(&report::render_modes(&model, &modal)),
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// A plane model from a file or an example id; space frames are refused for now.
+fn plane_model(file: &str, what: &str) -> Option<vortia_struct::Model> {
+    let source = read_source(file)?;
+    if is_space(&source) {
+        fail!("{what} takes plane models today; space frames have modes and seismic analysis");
+        return None;
+    }
+    match text::parse(&source) {
+        Ok(m) => Some(m),
+        Err(e) => {
+            fail!("{e}");
+            None
+        }
+    }
+}
+
+fn buckling(file: &str, count: usize) -> ExitCode {
+    let Some(model) = plane_model(file, "buckling") else {
+        return ExitCode::FAILURE;
+    };
+    match vortia_struct::buckling(&model, count) {
+        Ok(b) => show(&report::render_buckling(&model, &b)),
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn second_order(file: &str) -> ExitCode {
+    let Some(model) = plane_model(file, "second-order") else {
+        return ExitCode::FAILURE;
+    };
+    match vortia_struct::second_order(&model) {
+        Ok(r) => show(&report::render_second_order(&model, &r)),
         Err(e) => {
             fail!("{e}");
             ExitCode::FAILURE
@@ -152,6 +204,16 @@ mod tests {
         assert_eq!(run(&["modes", "storeys", "0"]), ExitCode::FAILURE);
         // A known steel brings its density, so even this beam has modes.
         assert_eq!(run(&["modes", "simple"]), ExitCode::SUCCESS);
+    }
+
+    #[test]
+    fn buckling_and_second_order_run_on_the_column_and_refuse_bad_input() {
+        assert_eq!(run(&["buckling", "column"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "column", "2"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "column", "many"]), ExitCode::from(2));
+        assert_eq!(run(&["buckling", "column", "0"]), ExitCode::FAILURE);
+        assert_eq!(run(&["second-order", "column"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "tower"]), ExitCode::FAILURE);
     }
 
     #[test]

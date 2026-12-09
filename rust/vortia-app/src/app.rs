@@ -666,6 +666,22 @@ impl VortiaApp {
             page.swing.frame = crate::app::structures::SWING_PEAK;
             return;
         }
+        // `buckling` draws the first buckled shape, still, at the peak of its swing; `second`
+        // turns the second-order solution on over the loads.
+        if view == "buckling" || view == "second" {
+            if view == "second" {
+                page.set_second_order(true);
+            }
+            page.view = if view == "second" {
+                crate::structures::View::Moment
+            } else {
+                crate::structures::View::Buckling
+            };
+            page.buckling_mode = 0;
+            page.swing.rewind();
+            page.swing.frame = crate::app::structures::SWING_PEAK;
+            return;
+        }
         // `seismic` draws the combined peak of the ground motion, still, at the top of its swing.
         if view == "seismic" {
             page.view = crate::structures::View::Seismic;

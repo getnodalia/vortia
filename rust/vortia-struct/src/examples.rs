@@ -59,6 +59,11 @@ pub const ALL: &[Example] = &[
         title: "Three-storey frame with floor masses (try its modes)",
         text: "title Three-storey frame\nmaterial S355\nsection HEA240\nsection IPE300\nnode A 0 0\nnode B 6 0\nnode C 0 3.5\nnode D 6 3.5\nnode E 0 7\nnode F 6 7\nnode G 0 10.5\nnode H 6 10.5\nmember AC A C section=HEA240\nmember CE C E section=HEA240\nmember EG E G section=HEA240\nmember BD B D section=HEA240\nmember DF D F section=HEA240\nmember FH F H section=HEA240\nmember CD C D section=IPE300\nmember EF E F section=IPE300\nmember GH G H section=IPE300\nsupport A fixed\nsupport B fixed\nmass C m=6000\nmass D m=6000\nmass E m=6000\nmass F m=6000\nmass G m=5000\nmass H m=5000\nload node C fx=10\nload node E fx=20\nload node G fx=30\n",
     },
+    Example {
+        id: "column",
+        title: "Slender column under axial load and wind (try its buckling)",
+        text: "title Slender column\nmaterial S275\nsection HEA160\nnode A 0 0\nnode B 0 1.25\nnode C 0 2.5\nnode D 0 3.75\nnode E 0 5\nmember AB A B\nmember BC B C\nmember CD C D\nmember DE D E\nsupport A fixed\nload node E fx=3 fy=-120\n",
+    },
 ];
 
 /// Every example of a space frame, in the text format of [`crate::space_text`].

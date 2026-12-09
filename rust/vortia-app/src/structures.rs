@@ -30,6 +30,8 @@ pub enum View {
     Deflection,
     /// The natural modes: frequencies and shapes of free vibration.
     Modes,
+    /// The buckling load factors and the buckled shapes.
+    Buckling,
     /// The motion of the structure in time under a load that changes.
     Response,
     /// The peak response to a ground motion, by the response-spectrum method.
@@ -38,13 +40,14 @@ pub enum View {
 
 impl View {
     /// The views in the order of the tabs.
-    pub const ALL: [View; 8] = [
+    pub const ALL: [View; 9] = [
         View::Loads,
         View::Axial,
         View::Shear,
         View::Moment,
         View::Deflection,
         View::Modes,
+        View::Buckling,
         View::Response,
         View::Seismic,
     ];
@@ -58,6 +61,7 @@ impl View {
             View::Moment => "Bending moment",
             View::Deflection => "Deflection",
             View::Modes => "Modes",
+            View::Buckling => "Buckling",
             View::Response => "Response",
             View::Seismic => "Seismic",
         }
@@ -66,7 +70,7 @@ impl View {
     /// The unit the diagram is read in.
     pub fn unit(self) -> &'static str {
         match self {
-            View::Loads | View::Modes | View::Response | View::Seismic => "",
+            View::Loads | View::Modes | View::Buckling | View::Response | View::Seismic => "",
             View::Axial | View::Shear => "kN",
             View::Moment => "kN·m",
             View::Deflection => "mm",
@@ -104,6 +108,14 @@ pub struct Structures {
     pub modal: Option<Result<Modal, String>>,
     /// The mode drawn, from 0.
     pub mode: usize,
+    /// The buckling load factors of the solved model, found when the Buckling view first asks.
+    pub buckling: Option<Result<vortia_struct::Buckling, String>>,
+    /// The buckling mode drawn, from 0.
+    pub buckling_mode: usize,
+    /// Whether the plane model is solved on its deformed shape (P-Δ).
+    pub second_order: bool,
+    /// How much the second-order solution moves more than the first-order one.
+    pub amplification: Option<f64>,
     /// The playback of the mode's swing: one frame per step of its cycle.
     pub swing: crate::player::Player,
     /// What load acts in the Response view, chosen once the modes are known.
@@ -161,6 +173,10 @@ impl Structures {
             outcome: Outcome::Failed(String::new()),
             notice: None,
             modal: None,
+            buckling: None,
+            buckling_mode: 0,
+            second_order: false,
+            amplification: None,
             mode: 0,
             swing: crate::player::Player::swinging(),
             setup: None,
@@ -204,6 +220,7 @@ impl Structures {
     /// The text changed: read it again, and solve it if it is small.
     pub fn edited(&mut self) {
         self.modal = None;
+        self.buckling = None;
         self.setup = None;
         self.response = None;
         self.response_node = None;
@@ -248,16 +265,37 @@ impl Structures {
         self.outcome = if model.nodes.len() > AUTO_SOLVE_NODES {
             Outcome::Waiting(Box::new(model))
         } else {
-            match solve(&model) {
+            match self.solve_plane(&model) {
                 Ok(solution) => Outcome::Solved(Box::new((model, solution))),
-                Err(e) => Outcome::Failed(e.to_string()),
+                Err(e) => Outcome::Failed(e),
             }
         };
+    }
+
+    /// Solves a plane model: on its deformed shape when the second-order switch is on, which
+    /// also records how much that moves it.
+    fn solve_plane(&mut self, model: &Model) -> Result<Solution, String> {
+        self.amplification = None;
+        if self.second_order {
+            let r = vortia_struct::second_order(model).map_err(|e| e.to_string())?;
+            self.amplification = Some(r.amplification);
+            return Ok(r.solution);
+        }
+        solve(model).map_err(|e| e.to_string())
+    }
+
+    /// Turns the second-order solution on or off and solves the model again.
+    pub fn set_second_order(&mut self, on: bool) {
+        if self.second_order != on {
+            self.second_order = on;
+            self.edited();
+        }
     }
 
     /// Solves a model that was waiting.
     pub fn solve_now(&mut self) {
         self.modal = None;
+        self.buckling = None;
         self.setup = None;
         self.response = None;
         self.quake = None;
@@ -265,9 +303,10 @@ impl Structures {
         self.space_quake = None;
         match &self.outcome {
             Outcome::Waiting(model) => {
-                self.outcome = match solve(model) {
-                    Ok(solution) => Outcome::Solved(Box::new(((**model).clone(), solution))),
-                    Err(e) => Outcome::Failed(e.to_string()),
+                let model = (**model).clone();
+                self.outcome = match self.solve_plane(&model) {
+                    Ok(solution) => Outcome::Solved(Box::new((model, solution))),
+                    Err(e) => Outcome::Failed(e),
                 };
             }
             Outcome::SpaceWaiting(model) => {
@@ -291,6 +330,21 @@ impl Structures {
         self.modal = Some(modal(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
         if let Some(Ok(found)) = &self.modal {
             self.mode = self.mode.min(found.modes.len().saturating_sub(1));
+        }
+    }
+
+    /// Finds the buckling load factors of the solved model once, and keeps them until it changes.
+    pub fn ensure_buckling(&mut self) {
+        if self.buckling.is_some() {
+            return;
+        }
+        let Outcome::Solved(both) = &self.outcome else {
+            return;
+        };
+        self.buckling =
+            Some(vortia_struct::buckling(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
+        if let Some(Ok(found)) = &self.buckling {
+            self.buckling_mode = self.buckling_mode.min(found.modes.len().saturating_sub(1));
         }
     }
 
@@ -521,7 +575,7 @@ fn value_at(view: View, result: &vortia_struct::MemberResult, i: usize) -> f64 {
         View::Shear => d.v.get(i).copied().unwrap_or(0.0),
         View::Moment => d.m.get(i).copied().unwrap_or(0.0),
         View::Deflection => d.defl.get(i).copied().unwrap_or(0.0),
-        View::Loads | View::Modes | View::Response | View::Seismic => 0.0,
+        View::Loads | View::Modes | View::Buckling | View::Response | View::Seismic => 0.0,
     }
 }
 
@@ -900,6 +954,45 @@ mod tests {
         plane.ensure_space_modes();
         plane.ensure_space_quake();
         assert!(plane.space_modal.is_none() && plane.space_quake.is_none());
+    }
+
+    #[test]
+    fn the_column_buckles_once_and_the_second_order_switch_moves_it_more() {
+        let mut p = page("column");
+        let tip = |p: &Structures| p.solved().map(|(_, s)| s.displacements[4][0]);
+        let first = tip(&p).unwrap_or(0.0);
+        assert!(first > 0.0);
+        assert!(p.buckling.is_none());
+        p.ensure_buckling();
+        let Some(Ok(found)) = &p.buckling else {
+            panic!("the column has buckling modes: {:?}", p.buckling);
+        };
+        // A fixed-free HEA160 of 5 m under 120 kN: the Euler load is about 347 kN.
+        assert!((found.modes[0].factor - 2.89).abs() < 0.02, "{found:?}");
+        // Changing the model forgets it; the switch solves again on the deformed shape.
+        p.set_second_order(true);
+        assert!(p.buckling.is_none());
+        let amplification = p.amplification.unwrap_or(0.0);
+        let second = tip(&p).unwrap_or(0.0);
+        assert!(
+            amplification > 1.4 && amplification < 1.7,
+            "{amplification}"
+        );
+        assert!(second > first * 1.4, "{second} against {first}");
+        p.set_second_order(false);
+        assert_eq!(p.amplification, None);
+        assert!((tip(&p).unwrap_or(0.0) - first).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_column_beyond_its_buckling_load_says_so_instead_of_drawing() {
+        let mut p = page("column");
+        p.text = p.text.replace("fy=-120", "fy=-400");
+        p.set_second_order(true);
+        let Outcome::Failed(why) = &p.outcome else {
+            panic!("the load is beyond the Euler load");
+        };
+        assert!(why.contains("buckling"), "{why}");
     }
 
     #[test]

@@ -130,6 +130,8 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32
                 if let Some(Ok(modal)) = &state.modal {
                     mode_tables(ui, look, modal, state.mode);
                 }
+            } else if state.view == View::Buckling && !state.is_space() {
+                buckling_tables(ui, look, state);
             } else if state.view == View::Response && !state.is_space() {
                 super::structures_response::panel(ui, look, state);
             } else if state.view == View::Seismic && !state.is_space() {
@@ -284,11 +286,18 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         if state.draft.is_some() {
             ui.separator();
             cad::edit_toggle(ui, state);
+            let second = state.second_order;
+            if ui.selectable_label(second, tr("Second order")).clicked() {
+                state.set_second_order(!second);
+            }
         }
     });
     let editing = state.editor.on
         && state.draft.is_some()
-        && !matches!(state.view, View::Modes | View::Response | View::Seismic);
+        && !matches!(
+            state.view,
+            View::Modes | View::Buckling | View::Response | View::Seismic
+        );
     if editing {
         if cad::has_options(state.editor.tool, false) {
             cad::options(ui, look, state, false);
@@ -303,6 +312,11 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
     if view == View::Modes {
         state.ensure_modes();
         modes_view(ui, look, state, rest);
+        return;
+    }
+    if view == View::Buckling {
+        state.ensure_buckling();
+        buckling_view(ui, look, state, rest);
         return;
     }
     if view == View::Response {
@@ -423,7 +437,17 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f3
             let dt = ui.input(|i| i.stable_dt);
             swing.tick(dt, SWING_FRAMES);
             let phase = (swing.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU;
-            canvas_mode(ui, p, model, modal, mode, phase.sin(), height - 112.0);
+            let shown = modal.modes.get(mode).map(|m| {
+                let title = format!(
+                    "{} {} · {} Hz · {} s",
+                    tr("Mode"),
+                    m.number,
+                    short(m.frequency),
+                    short(m.period)
+                );
+                (&m.shape[..], title)
+            });
+            canvas_shape(ui, p, model, shown, phase.sin(), height - 112.0);
             ui.add_space(space::SM);
             let degrees = format!("{}°", swing.frame * 360 / SWING_FRAMES);
             crate::player::bar(ui, p, &mut swing, SWING_FRAMES, &degrees);
@@ -437,20 +461,139 @@ fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f3
     state.swing = swing;
 }
 
-/// The structure in one natural mode: the undeformed line faint, the shape swinging over it.
-fn canvas_mode(
+/// The Buckling view: the load factors as pills and the buckled shape swinging over the structure.
+fn buckling_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
+    let p = &look.palette;
+    let mut mode = state.buckling_mode;
+    let mut swing = state.swing.clone();
+    match (state.solved(), &state.buckling) {
+        (Some((model, _)), Some(Ok(found))) if !found.modes.is_empty() => {
+            ui.horizontal_wrapped(|ui| {
+                for (i, m) in found.modes.iter().enumerate() {
+                    let text = format!("{} · λ {}", m.number, short(m.factor));
+                    if ui.selectable_label(mode == i, text).clicked() {
+                        mode = i;
+                    }
+                }
+            });
+            ui.add_space(space::SM);
+            let dt = ui.input(|i| i.stable_dt);
+            swing.tick(dt, SWING_FRAMES);
+            let phase = (swing.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU;
+            let shown = found.modes.get(mode).map(|m| {
+                let title = format!(
+                    "{} {} · {} {}",
+                    tr("Buckling mode"),
+                    m.number,
+                    tr("load factor"),
+                    short(m.factor)
+                );
+                (&m.shape[..], title)
+            });
+            canvas_shape(ui, p, model, shown, phase.sin(), height - 112.0);
+            ui.add_space(space::SM);
+            let degrees = format!("{}°", swing.frame * 360 / SWING_FRAMES);
+            crate::player::bar(ui, p, &mut swing, SWING_FRAMES, &degrees);
+        }
+        (Some(_), Some(Ok(found))) => {
+            let why = found.notes.first().cloned().unwrap_or_default();
+            placeholder(ui, p, crate::engine_es::message(&why), height);
+        }
+        (Some(_), Some(Err(why))) => {
+            placeholder(ui, p, crate::engine_es::message(why), height);
+        }
+        _ => placeholder(ui, p, nothing_to_draw(state), height),
+    }
+    state.buckling_mode = mode;
+    state.swing = swing;
+}
+
+/// The load factors, what every member carries and what the second-order solution adds.
+fn buckling_tables(ui: &mut egui::Ui, look: &Look, state: &Structures) {
+    let p = &look.palette;
+    let (Some((model, _)), Some(Ok(found))) = (state.solved(), &state.buckling) else {
+        return;
+    };
+    super::module_bar::section(ui, look, "st-buckling", tr("Buckling load factors"), |ui| {
+        egui::Grid::new("vortia_structure_buckling")
+            .num_columns(3)
+            .spacing([28.0, 2.0])
+            .show(ui, |ui| {
+                for head in ["Mode", "Load factor", "Critical load (%)"] {
+                    heading(ui, p, head);
+                }
+                ui.end_row();
+                for (i, m) in found.modes.iter().enumerate() {
+                    let name = RichText::new(m.number.to_string()).font(eng::value_font());
+                    ui.label(if i == state.buckling_mode {
+                        name.color(for_egui::color(p.accent_default)).strong()
+                    } else {
+                        name
+                    });
+                    number(ui, format!("{:.4}", m.factor));
+                    number(ui, format!("{:.0}", 100.0 * m.factor));
+                    ui.end_row();
+                }
+            });
+    });
+    super::module_bar::section(ui, look, "st-buckling-members", tr("Members"), |ui| {
+        egui::ScrollArea::horizontal()
+            .id_salt("vortia_structure_buckling_members")
+            .show(ui, |ui| {
+                egui::Grid::new("vortia_structure_buckling_axial")
+                    .num_columns(3)
+                    .spacing([28.0, 2.0])
+                    .show(ui, |ui| {
+                        for head in ["Member", "Axial force (kN)", "Euler load (kN)"] {
+                            heading(ui, p, head);
+                        }
+                        ui.end_row();
+                        for (m, r) in model.members.iter().zip(&found.members) {
+                            number(ui, m.name.clone());
+                            number(ui, short(r.axial / 1e3));
+                            number(ui, r.euler.map_or_else(|| "-".into(), |e| short(e / 1e3)));
+                            ui.end_row();
+                        }
+                    });
+            });
+    });
+    ui.add_space(space::SM);
+    for note in &found.notes {
+        ui.add(
+            egui::Label::new(
+                RichText::new(crate::engine_es::message(note))
+                    .size(font_size::SMALL)
+                    .color(for_egui::color(p.text_secondary)),
+            )
+            .wrap(),
+        );
+    }
+    ui.add(
+        egui::Label::new(
+            RichText::new(tr(
+                "The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.",
+            ))
+            .size(font_size::SMALL)
+            .color(for_egui::color(p.text_tertiary)),
+        )
+        .wrap(),
+    );
+}
+
+/// The structure in one shape (a natural mode or a buckled one): the undeformed line faint,
+/// the shape swinging over it, with `title` in the corner.
+fn canvas_shape(
     ui: &mut egui::Ui,
     p: &Palette,
     model: &Model,
-    modal: &Modal,
-    index: usize,
+    shape: Option<(&[[f64; 3]], String)>,
     swing: f64,
     height: f32,
 ) {
     let width = ui.available_width().max(320.0);
     let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
     painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
-    let Some(mode) = modal.modes.get(index) else {
+    let Some((shape, title)) = shape else {
         return;
     };
     let amplitude = mode_amplitude(model);
@@ -458,25 +601,25 @@ fn canvas_mode(
     let mut cloud: Vec<Pt> = model.nodes.iter().map(|n| [n.x, n.y]).collect();
     for i in 0..model.members.len() {
         for sign in [1.0, -1.0] {
-            cloud.extend(mode_curve(model, &mode.shape, i, amplitude * sign, 24));
+            cloud.extend(mode_curve(model, shape, i, amplitude * sign, 24));
         }
     }
     let fit = Fit::new(response.rect, cloud.into_iter());
     let faint = Stroke::new(1.5, for_egui::color(p.text_tertiary).gamma_multiply(0.7));
     let line = Stroke::new(3.5, for_egui::color(p.accent_default));
     for i in 0..model.members.len() {
-        let at_rest: Vec<Pos2> = mode_curve(model, &mode.shape, i, 0.0, 2)
+        let at_rest: Vec<Pos2> = mode_curve(model, shape, i, 0.0, 2)
             .into_iter()
             .map(|q| fit.to_screen(q))
             .collect();
         painter.add(egui::Shape::line(at_rest, faint));
-        let bent: Vec<Pos2> = mode_curve(model, &mode.shape, i, amplitude * swing, 24)
+        let bent: Vec<Pos2> = mode_curve(model, shape, i, amplitude * swing, 24)
             .into_iter()
             .map(|q| fit.to_screen(q))
             .collect();
         painter.add(egui::Shape::line(bent, line));
     }
-    for (n, d) in model.nodes.iter().zip(&mode.shape) {
+    for (n, d) in model.nodes.iter().zip(shape) {
         let moved = [
             n.x + d[0] * amplitude * swing,
             n.y + d[1] * amplitude * swing,
@@ -487,13 +630,7 @@ fn canvas_mode(
     painter.text(
         response.rect.left_top() + Vec2::new(14.0, 12.0),
         egui::Align2::LEFT_TOP,
-        format!(
-            "{} {} · {} Hz · {} s",
-            tr("Mode"),
-            mode.number,
-            short(mode.frequency),
-            short(mode.period)
-        ),
+        title,
         egui::FontId::proportional(font_size::SMALL),
         for_egui::color(p.text_secondary),
     );
@@ -1157,7 +1294,7 @@ fn peak_label(
         View::Shear => &r.diagram.v,
         View::Moment => &r.diagram.m,
         View::Deflection => &r.diagram.defl,
-        View::Loads | View::Modes | View::Response | View::Seismic => return,
+        View::Loads | View::Modes | View::Buckling | View::Response | View::Seismic => return,
     };
     let Some((at, value)) = values
         .iter()
@@ -1673,7 +1810,7 @@ fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
         .residual
         .iter()
         .fold(0.0_f64, |m, v| m.max(v.abs()));
-    let ok = worst <= 1e-6 * solution.scale.max(1.0);
+    let ok = worst <= solution.tolerance * solution.scale.max(1.0);
     ui.label(
         RichText::new(if ok {
             tr("Equilibrium check passed: the loads and the reactions balance.").to_owned()

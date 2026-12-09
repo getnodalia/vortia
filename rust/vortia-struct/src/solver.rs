@@ -6,7 +6,9 @@
 #![allow(clippy::indexing_slicing)]
 
 use crate::diagram::{Diagram, Extremes, member_diagram};
-use crate::element::{Condensed, Mat6, Vec6, condense, equivalent_loads, local_stiffness};
+use crate::element::{
+    Condensed, Mat6, Vec6, condense, equivalent_loads, geometric_stiffness, local_stiffness,
+};
 use crate::model::{Kind, LoadKind, Model};
 use crate::{Error, Result};
 
@@ -59,6 +61,10 @@ pub struct Solution {
     pub residual: [f64; 3],
     /// The largest size of a load or reaction, to read the residual against.
     pub scale: f64,
+    /// How large the residual may be, relative to `scale`, for the check to pass: round-off for
+    /// a first-order solution, a little more for second order, whose geometric stiffness is
+    /// linear in the rotations.
+    pub tolerance: f64,
     /// Things the engineer should know (a held rotation, a node with nothing attached…).
     pub notes: Vec<String>,
 }
@@ -164,6 +170,12 @@ fn cholesky_solve(
 
 /// Solves the model.
 pub fn solve(model: &Model) -> Result<Solution> {
+    solve_with(model, None)
+}
+
+/// Solves the model; with the axial force of every member (tension positive) the members get
+/// their geometric stiffness, which is the second-order (P-Δ) analysis of those forces.
+pub(crate) fn solve_with(model: &Model, axial: Option<&[f64]>) -> Result<Solution> {
     model.validate()?;
     let nn = model.nodes.len();
     let n = 3 * nn;
@@ -192,7 +204,15 @@ pub fn solve(model: &Model) -> Result<Solution> {
         };
         let mat = &model.materials[m.material];
         let sec = &model.sections[m.section];
-        let k = local_stiffness(mat.e * sec.a, mat.e * sec.i, l, m.kind);
+        let mut k = local_stiffness(mat.e * sec.a, mat.e * sec.i, l, m.kind);
+        if let Some(ax) = axial {
+            let g = geometric_stiffness(ax.get(idx).copied().unwrap_or(0.0), l, m.kind);
+            for (row, grow) in k.iter_mut().zip(&g) {
+                for (v, gv) in row.iter_mut().zip(grow) {
+                    *v += gv;
+                }
+            }
+        }
         let mut f = [0.0; 6];
         for load in &loads_by_member[idx] {
             let e = equivalent_loads(l, *load);
@@ -384,7 +404,14 @@ pub fn solve(model: &Model) -> Result<Solution> {
         let mz = f_glob[3 * i + 2] + react_vec[3 * i + 2];
         residual[0] += fx;
         residual[1] += fy;
-        residual[2] += mz + node.x * fy - node.y * fx;
+        // With the geometric stiffness the equilibrium holds on the deformed geometry, so the
+        // moment about the origin is taken at the displaced node.
+        let (px, py) = if axial.is_some() {
+            (node.x + u[3 * i], node.y + u[3 * i + 1])
+        } else {
+            (node.x, node.y)
+        };
+        residual[2] += mz + px * fy - py * fx;
         for d in 0..3 {
             scale = scale
                 .max(f_glob[3 * i + d].abs())
@@ -453,6 +480,7 @@ pub fn solve(model: &Model) -> Result<Solution> {
         members,
         residual,
         scale,
+        tolerance: if axial.is_some() { 1e-4 } else { 1e-6 },
         notes,
     })
 }

@@ -195,7 +195,9 @@ The model has no mass on its free degrees of freedom	El modelo no tiene masa en 
 Ask for between 1 and {} modes, got {}	Pide entre 1 y {} modos, no {}
 The model has {} modes with mass; {} were asked for.	El modelo tiene {} modos con masa; se pidieron {}.
 struct modes takes a whole number of modes, got '{}'	struct modes toma un número entero de modos, no '{}'
-struct takes examples, sections, example ID, modes FILE or a model FILE	struct toma examples, sections, example ID, modes ARCHIVO o el ARCHIVO de un modelo
+struct buckling takes a whole number of modes, got '{}'	struct buckling toma un número entero de modos, no '{}'
+{} takes plane models today; space frames have modes and seismic analysis	{} admite hoy modelos planos; los pórticos espaciales tienen modos y sismo
+struct takes examples, sections, example ID, modes, buckling, second-order or a model FILE	struct toma examples, sections, example ID, modes, buckling, second-order o el ARCHIVO de un modelo
 A member needs two nodes that are not in the same place	Una barra necesita dos nudos que no estén en el mismo sitio
 The structure needs at least two nodes and one member	La estructura necesita al menos dos nudos y una barra
 A space frame may have at most {} nodes, got {}	Un pórtico espacial puede tener como máximo {} nudos, no {}
@@ -294,3 +296,9 @@ The damping ratio of the combination must be between 0 and {}	El amortiguamiento
 The modes used carry {} % of the mass in this direction: the standard asks for 90 %, use more modes.	Los modos usados reúnen el {} % de la masa en esta dirección: la norma pide el 90 %, usa más modos.
 The mass of the members acts at their nodes: between nodes the diagrams follow the end forces.	La masa de las barras actúa en sus nudos: entre nudos los diagramas siguen los esfuerzos de extremo.
 Two modes have periods within 10 % of each other: the complete quadratic combination is the right one.	Dos modos tienen periodos a menos del 10 % uno del otro: la combinación cuadrática completa es la adecuada.
+The model has {} free degrees of freedom; the buckling analysis takes at most {}	El modelo tiene {} grados de libertad libres; el análisis de pandeo admite como máximo {}
+The structure has {} buckling modes under these loads; {} were asked for.	La estructura tiene {} modos de pandeo con estas cargas; se pidieron {}.
+No member is in compression under these loads, so nothing buckles: reverse the loads or load the structure in compression.	Ninguna barra está comprimida con estas cargas, así que nada pandea: invierte las cargas o carga la estructura a compresión.
+A truss bar in compression does not buckle by itself in this model: compare its force with its Euler load, or draw it as a frame member.	Una barra de cercha comprimida no pandea por sí sola en este modelo: compara su esfuerzo con su carga de Euler o dibújala como barra de pórtico.
+The loads reach the buckling load of the structure: there is no equilibrium on the deformed shape. Reduce the compression or stiffen the structure (the Buckling tab gives the load factor)	Las cargas alcanzan la carga de pandeo de la estructura: no hay equilibrio sobre la deformada. Reduce la compresión o rigidiza la estructura (la pestaña Pandeo da el factor de carga)
+The second-order iteration does not converge: the compression is too close to the buckling load. Reduce it or stiffen the structure	La iteración de segundo orden no converge: la compresión está demasiado cerca de la carga de pandeo. Redúcela o rigidiza la estructura
