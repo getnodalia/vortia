@@ -1,0 +1,109 @@
+# Matriz de paridad de Vortia
+
+Revisión 2 · 2026-12-09 · Vortia 0.21.0 (rama de desarrollo después de #310).
+
+Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
+profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
+LS-DYNA, COMSOL). Se versiona en el repositorio: cada cambio que mueva una fila actualiza esta
+tabla en la misma pull request, con su evidencia, y añade una línea al registro del final.
+
+Las reglas son las de [`VALIDATION.md`](VALIDATION.md): nada se llama «validado» sin haberlo
+ejecutado, y una comparación con otro programa solo cuenta si se hizo con los mismos datos.
+
+## Niveles
+
+| Nivel | Qué significa | Qué evidencia hace falta |
+|---|---|---|
+| ⬜ Ausente | No existe | — |
+| 🔧 Implementado | Existe y tiene pruebas de software (entradas hostiles, equilibrio, formatos) | Pruebas en `cargo test` |
+| ✅ Verificado | Reproduce una solución analítica o un benchmark publicado, con tolerancia fijada antes de ejecutar | Prueba en `cargo test` o registro en `benchmarks/` con la tolerancia y el resultado |
+| 🧪 Contrastado | Da lo mismo que una implementación consolidada con los mismos ficheros | Registro con la versión del programa y las diferencias |
+| 🏛 Validado | Reproduce experimentos o un conjunto publicado de varios casos, con estudio de independencia de malla | Registro en `benchmarks/` con GCI |
+
+Un solver solo se presenta como «profesional» cuando todos los casos de su fila están en ✅ o por
+encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
+
+## 1. CFD y transferencia de calor
+
+| Capacidad | Nivel | Evidencia | Falta frente a un programa comercial |
+|---|---|---|---|
+| Incompresible laminar estacionario y transitorio (SIMPLE, PISO, paso adaptable) | ✅ / 🧪 | Poiseuille (GCI 0,25 %), cavidad de Ghia, Blasius, igual que OpenFOAM v1912 en la placa | PIMPLE, esquemas de segundo orden en el tiempo, Taylor–Green y cilindro con desprendimiento |
+| RANS: k-ε, k-ω SST, Spalart–Allmaras | ✅ (plausibilidad) | Placa turbulenta −10 %, igual que OpenFOAM; NACA 0012: sustentación a 2–4 %, resistencia +16–27 %, desprendimiento no reproducido | Transición, bajo Reynolds, corrección de curvatura, estudio de malla por caso |
+| LES, DES, transición | ⬜ | — | Todo |
+| Compresible, basado en densidad (`rhoCentralFoam`) y en presión (`rhoSimpleFoam`) | ✅ (tubo de Sod) / 🧪 | Sod contra el solver de Riemann exacto, 100/200/400 celdas: error L1 relativo de ρ 0,96 → 0,52 → 0,29 %, orden observado 0,8–1,0 (`rho_central_exact.rs`); tubo de choque, cuña y tobera iguales que OpenFOAM; chorro isentrópico | **Faltan** el choque oblicuo de cuña y la tobera de de Laval isentrópica frente a su solución exacta |
+| Regímenes transónico, supersónico, hipersónico, ondas de choque | 🔧 | Capturado por esquemas centrales con limitadores | Solver implícito acoplado, gas real, malla adaptativa a choques |
+| Convección natural (Boussinesq) | ✅ | Cavidad de de Vahl Davis, Ra de 1e3 a 1e6, Nusselt a 0,4–2,7 % | Convección en 3D, turbulenta |
+| Convección forzada con calor | ✅ (plausibilidad) | Placa calentada laminar (Pohlhausen +3,3 %) y turbulenta (−13 %) | Dittus–Boelter en canal, subcapa térmica |
+| Transferencia de calor conjugada | ✅ (plausibilidad) | Esfera con generación (−2 % interior, +7,6 % Nusselt); sin `chtMultiRegionFoam` | Varias regiones sólidas, contacto con resistencia, radiación |
+| Multifásico, superficie libre, combustión, partículas | ⬜ | — | Todo |
+| Turbomáquinas (compresores, turbinas) | ⬜ | — | Marcos rotatorios, interfaces deslizantes |
+| Mallas móviles y adaptativas, FSI | ⬜ | — | Todo |
+| Propulsión: calculadora de tobera, atmósfera estándar, gas dinámica | 🔧 | `vortia-eng` con pruebas de las fórmulas | Cotejar con tablas publicadas fila a fila |
+
+## 2. Estructuras y elementos finitos
+
+| Capacidad | Nivel | Evidencia | Falta |
+|---|---|---|---|
+| Vigas, pórticos y cerchas planos, estática lineal | ✅ | `vortia-struct/tests/closed_form.rs` y `solver`: biapoyada, ménsula, continua, rótulas, asientos, cercha | Segundo orden, combinaciones, secciones variables |
+| Pórticos espaciales, estática lineal | ✅ | `tests/space.rs`: PL³/3EI en ambos planos, TL/GJ, PL/EA, pórtico plano coincide con el plano | Alabeo, cargas móviles |
+| Análisis modal de pórticos planos | ✅ | `tests/modal.rs`: frecuencias de Euler–Bernoulli de la ménsula, modos senoidales de la biapoyada, varilla axial, masa-muelle | **Pórticos espaciales** |
+| Respuesta temporal (superposición modal) | ✅ | `dynamic.rs`: escalón, resonancia, amortiguamiento y liberación contra las formas cerradas de Chopra | No lineal, integración directa |
+| Espectro de respuesta sísmico (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Pórticos espaciales, otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
+| Elasticidad 2D (tensión y deformación planas) | ✅ | `vortia-fem`: barra uniaxial, columna colgante, concentración de tensión de un agujero ≈ 3, convergencia de la ménsula | Elementos de orden alto, contacto |
+| Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid`: barra uniaxial, columna, convergencia de la ménsula | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
+| Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
+| Termomecánica | ⬜ | Calor y tensión son módulos separados | Acoplamiento térmico → dilatación |
+| Pandeo, no linealidad geométrica, plasticidad, contacto, grandes deformaciones | ⬜ | — | Todo |
+| Placas, láminas, materiales compuestos | ⬜ | — | Todo |
+| Fatiga, fractura | ⬜ | — | Todo |
+| Impacto y dinámica explícita | ⬜ | — | Todo |
+| Optimización topológica | ⬜ | — | Todo |
+
+## 3. Preproceso, posproceso y flujo de trabajo
+
+| Capacidad | Nivel | Evidencia |
+|---|---|---|
+| Mallado 2D (Delaunay/Ruppert), multibloque, octree de cuerpos con capas | 🔧 | `vortia-mesh`, 144 pruebas; esfera a Re = 100: resistencia +1–4 %, [`sphere-drag-re100`](../benchmarks/sphere-drag-re100/README.md) |
+| Reparación de mallas | 🔧 | `vortia-cli/tests/repair.rs` |
+| Estudio de independencia de malla (GCI) | 🔧 | `vortia_post::gci`; **un solo caso registrado** (Poiseuille); el resto sin GCI |
+| Residuos y convergencia, parada automática | ✅ | `convergence.rs`, prueba de parada |
+| Posproceso: sondas, líneas, cortes, líneas de corriente, fuerzas, y+, flujo de calor, informes sellados | 🔧 | `vortia-post`, 51 pruebas |
+| Estudios paramétricos, diseño de experimentos | ⬜ | — |
+| Estimación de incertidumbre y error numérico | ⬜ | Solo el GCI manual |
+| Reproductor temporal común para toda simulación | 🔧 | `Player`; Estructuras (modos, respuesta, sismo), Calor, Tensión, Sólidos |
+
+## 4. Formatos de las herramientas de referencia
+
+| Formato | Lectura | Escritura | Notas |
+|---|---|---|---|
+| Fluent `.msh`, `.cas.h5` | 🔧 | 🔧 | `.dat.h5` (resultados) sin implementar; el lector de `.cas.h5` solo con un fichero propio |
+| Casos OpenFOAM (`foamfile`, `polyMesh`) | 🔧 | 🔧 | Compatibilidad deliberada |
+| Gmsh `.msh`, CGNS, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | |
+| STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
+| VTK (resultados) | — | 🔧 | |
+| Nastran `.bdf`, Abaqus `.inp` (estructuras) | ⬜ | ⬜ | Las referencias más usadas del análisis estructural |
+| CGNS resultados, EnSight, Tecplot | ⬜ | ⬜ | |
+
+## 5. Ciclos de trabajo (orden previsto)
+
+Cada ciclo es una pull request con su motor, sus pruebas contra solución cerrada o benchmark, su
+interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una fila sin su evidencia.
+
+1. **Cerrar la verificación de lo que ya hay:** (hecho: Sod contra Riemann exacto) choque
+   oblicuo de cuña y tobera isentrópica para el compresible; Taylor–Green y estudio de malla del
+   cilindro a Re = 40 y Re = 100; Dittus–Boelter. Es lo que hace que una fila pueda llamarse ✅.
+2. **Estructuras espaciales:** modal y espectro sísmico para pórticos espaciales.
+3. **Estructuras no lineales mínimas:** pandeo lineal (autovalores) y segundo orden P-Δ en pórticos.
+4. **Sólidos:** tetraedro cuadrático; termomecánica acoplada (calor → tensión).
+5. **Formatos:** Nastran `.bdf` y Abaqus `.inp` (lectura y escritura) para el módulo de estructuras y
+   sólidos; resultados de Fluent `.dat.h5`.
+6. **Flujo de trabajo:** estudios paramétricos con tabla de resultados; GCI en cada benchmark.
+7. **Física nueva por orden de utilidad:** turbulencia transitoria (URANS, luego LES), VOF,
+   radiación, turbomáquinas.
+
+## Registro de revisiones
+
+| Revisión | Fecha | Cambios |
+|---|---|---|
+| 2 | 2026-12-09 | Sod contra la solución exacta de Riemann con estudio de tres mallas (compresible pasa a ✅ en el tubo de choque) |
+| 1 | 2026-12-09 | Matriz inicial a partir de la auditoría del repositorio: 17 crates, 348 pruebas en la aplicación y 108 en estructuras. Se añaden el espectro sísmico (#313) y los Sólidos (#310) |
