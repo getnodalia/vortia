@@ -46,9 +46,10 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 |---|---|---|---|
 | Vigas, pórticos y cerchas planos, estática lineal | ✅ | `vortia-struct/tests/closed_form.rs` y `solver`: biapoyada, ménsula, continua, rótulas, asientos, cercha | Segundo orden, combinaciones, secciones variables |
 | Pórticos espaciales, estática lineal | ✅ | `tests/space.rs`: PL³/3EI en ambos planos, TL/GJ, PL/EA, pórtico plano coincide con el plano | Alabeo, cargas móviles |
-| Análisis modal de pórticos planos | ✅ | `tests/modal.rs`: frecuencias de Euler–Bernoulli de la ménsula, modos senoidales de la biapoyada, varilla axial, masa-muelle | **Pórticos espaciales** |
+| Análisis modal de pórticos planos | ✅ | `tests/modal.rs`: frecuencias de Euler–Bernoulli de la ménsula, modos senoidales de la biapoyada, varilla axial, masa-muelle | Inercia rotatoria de la sección, deformación por cortante |
+| Análisis modal de pórticos espaciales | ✅ | `tests/space_modal.rs`: ménsula (flexión en ambos planos, axial, torsión con inercia polar), columna con masa en la punta (ejes de un miembro vertical), biapoyada con rótulas, pórtico plano idéntico al análisis plano a 10⁻⁹, giro de 37° invariante | Alabeo, inercia rotatoria, respuesta temporal y espectro en 3D |
 | Respuesta temporal (superposición modal) | ✅ | `dynamic.rs`: escalón, resonancia, amortiguamiento y liberación contra las formas cerradas de Chopra | No lineal, integración directa |
-| Espectro de respuesta sísmico (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Pórticos espaciales, otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
+| Espectro de respuesta sísmico (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Pórticos espaciales (el modal ya existe), otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
 | Elasticidad 2D (tensión y deformación planas) | ✅ | `vortia-fem`: barra uniaxial, columna colgante, concentración de tensión de un agujero ≈ 3, convergencia de la ménsula | Elementos de orden alto, contacto |
 | Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid`: barra uniaxial, columna, convergencia de la ménsula | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
@@ -92,7 +93,8 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 1. **Cerrar la verificación de lo que ya hay:** (hecho: Sod contra Riemann exacto) choque
    oblicuo de cuña y tobera isentrópica para el compresible; Taylor–Green y estudio de malla del
    cilindro a Re = 40 y Re = 100; Dittus–Boelter. Es lo que hace que una fila pueda llamarse ✅.
-2. **Estructuras espaciales:** modal y espectro sísmico para pórticos espaciales.
+2. **Estructuras espaciales:** (hecho: modal) espectro sísmico y respuesta temporal para pórticos
+   espaciales, y su página en la aplicación.
 3. **Estructuras no lineales mínimas:** pandeo lineal (autovalores) y segundo orden P-Δ en pórticos.
 4. **Sólidos:** tetraedro cuadrático; termomecánica acoplada (calor → tensión).
 5. **Formatos:** Nastran `.bdf` y Abaqus `.inp` (lectura y escritura) para el módulo de estructuras y
@@ -105,5 +107,6 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 3 | 2026-12-09 | Modal de pórticos espaciales (✅) y comando `vortia struct modes` para modelos espaciales |
 | 2 | 2026-12-09 | Sod contra la solución exacta de Riemann con estudio de tres mallas (compresible pasa a ✅ en el tubo de choque) |
 | 1 | 2026-12-09 | Matriz inicial a partir de la auditoría del repositorio: 17 crates, 348 pruebas en la aplicación y 108 en estructuras. Se añaden el espectro sísmico (#313) y los Sólidos (#310) |

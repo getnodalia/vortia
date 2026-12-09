@@ -157,7 +157,7 @@ fn forward(l: &[f64], n: usize, b: &mut [f64]) {
 }
 
 /// Solves `Lᵀ x = b` in place.
-fn backward(l: &[f64], n: usize, b: &mut [f64]) {
+pub(crate) fn backward(l: &[f64], n: usize, b: &mut [f64]) {
     for i in (0..n).rev() {
         let mut s = b[i];
         for k in i + 1..n {
@@ -165,6 +165,59 @@ fn backward(l: &[f64], n: usize, b: &mut [f64]) {
         }
         b[i] = s / l[i * n + i];
     }
+}
+
+/// The solution of `K φ = ω² M φ` on the free degrees of freedom: `μ = 1/ω²` ascending, the
+/// eigenvectors `y` of `A = L⁻¹ M L⁻ᵀ` (the columns of the row-major matrix) and the Cholesky
+/// factor `L` of `K`, from which `φ = L⁻ᵀ y`.
+pub(crate) struct Generalised {
+    pub(crate) mu: Vec<f64>,
+    pub(crate) y: Vec<f64>,
+    pub(crate) l: Vec<f64>,
+}
+
+/// Solves the generalised eigenproblem of a stiffness `kf` and a mass `mf` (both `nf × nf`,
+/// by rows). A stiffness that is not positive definite gives the index of the first pivot that
+/// fails to `unstable`, so the caller can say which degree of freedom nothing holds.
+pub(crate) fn generalised(
+    kf: Vec<f64>,
+    mf: &[f64],
+    nf: usize,
+    diag: &[f64],
+    unstable: impl FnOnce(usize) -> Error,
+) -> Result<Generalised> {
+    let l = cholesky(kf, nf, diag).map_err(unstable)?;
+    // A = L⁻¹ M L⁻ᵀ: first X = L⁻¹ M column by column, then A = L⁻¹ Xᵀ.
+    let mut x = vec![0.0; nf * nf];
+    let mut column = vec![0.0; nf];
+    for j in 0..nf {
+        for i in 0..nf {
+            column[i] = mf[i * nf + j];
+        }
+        forward(&l, nf, &mut column);
+        for i in 0..nf {
+            x[i * nf + j] = column[i];
+        }
+    }
+    let mut a = vec![0.0; nf * nf];
+    for j in 0..nf {
+        for i in 0..nf {
+            column[i] = x[j * nf + i];
+        }
+        forward(&l, nf, &mut column);
+        for i in 0..nf {
+            a[i * nf + j] = column[i];
+        }
+    }
+    for i in 0..nf {
+        for j in i + 1..nf {
+            let s = 0.5 * (a[i * nf + j] + a[j * nf + i]);
+            a[i * nf + j] = s;
+            a[j * nf + i] = s;
+        }
+    }
+    let (mu, y) = symmetric_eigen(&a, nf)?;
+    Ok(Generalised { mu, y, l })
 }
 
 /// Eigenvalues (ascending) and eigenvectors (the columns of the row-major matrix) of a
@@ -512,7 +565,7 @@ pub fn modal(model: &Model, count: usize) -> Result<Modal> {
         }
         diag[i] = kf[i * nf + i];
     }
-    let l = cholesky(kf, nf, &diag).map_err(|j| {
+    let Generalised { mu, y, l } = generalised(kf, &mf, nf, &diag, |j| {
         let g = free[j];
         Error::Mechanism(format!(
             "The structure is not stable: nothing stops the {} of node {}. \
@@ -521,36 +574,6 @@ pub fn modal(model: &Model, count: usize) -> Result<Modal> {
             model.nodes[g / 3].name
         ))
     })?;
-    // A = L⁻¹ M L⁻ᵀ: first X = L⁻¹ M column by column, then A = L⁻¹ Xᵀ.
-    let mut x = vec![0.0; nf * nf];
-    let mut column = vec![0.0; nf];
-    for j in 0..nf {
-        for i in 0..nf {
-            column[i] = mf[i * nf + j];
-        }
-        forward(&l, nf, &mut column);
-        for i in 0..nf {
-            x[i * nf + j] = column[i];
-        }
-    }
-    let mut a = vec![0.0; nf * nf];
-    for j in 0..nf {
-        for i in 0..nf {
-            column[i] = x[j * nf + i];
-        }
-        forward(&l, nf, &mut column);
-        for i in 0..nf {
-            a[i * nf + j] = column[i];
-        }
-    }
-    for i in 0..nf {
-        for j in i + 1..nf {
-            let s = 0.5 * (a[i * nf + j] + a[j * nf + i]);
-            a[i * nf + j] = s;
-            a[j * nf + i] = s;
-        }
-    }
-    let (mu, y) = symmetric_eigen(&a, nf)?;
     let mu_max = mu.last().copied().unwrap_or(0.0);
     if !(mu_max.is_finite() && mu_max > 0.0) {
         return Err(Error::Invalid(

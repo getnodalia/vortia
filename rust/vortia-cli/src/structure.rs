@@ -5,7 +5,7 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use vortia_struct::{examples, report, sections, text};
-use vortia_struct::{is_space, parse_space, solve_space};
+use vortia_struct::{is_space, parse_space, solve_space, space_modal};
 
 use crate::usage_error;
 
@@ -55,8 +55,14 @@ fn modes(file: &str, count: usize) -> ExitCode {
         return ExitCode::FAILURE;
     };
     if is_space(&source) {
-        fail!("modal analysis of space frames is not available yet");
-        return ExitCode::FAILURE;
+        let result = parse_space(&source).and_then(|m| space_modal(&m, count).map(|d| (m, d)));
+        return match result {
+            Ok((model, modal)) => show(&report::render_space_modes(&model, &modal)),
+            Err(e) => {
+                fail!("{e}");
+                ExitCode::FAILURE
+            }
+        };
     }
     let result = text::parse(&source).and_then(|m| vortia_struct::modal(&m, count).map(|d| (m, d)));
     match result {
@@ -154,7 +160,9 @@ mod tests {
             assert_eq!(run(&[e.id]), ExitCode::SUCCESS, "{}", e.id);
             assert_eq!(run(&["example", e.id]), ExitCode::SUCCESS, "{}", e.id);
         }
-        assert_eq!(run(&["modes", "tower"]), ExitCode::FAILURE);
+        // Their natural modes print too.
+        assert_eq!(run(&["modes", "tower"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["modes", "frame3d", "3"]), ExitCode::SUCCESS);
     }
 
     #[test]
