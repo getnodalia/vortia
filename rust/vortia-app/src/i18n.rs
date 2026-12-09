@@ -1745,6 +1745,8 @@ pub const ES: &[(&str, &str)] = &[
     ("Nodes", "Nudos"),
     ("Applied", "Aplicadas"),
     ("Self weight", "Peso propio"),
+    ("Elements", "Elementos"),
+    ("Quadratic", "Cuadráticos"),
     ("Deformed shape", "Forma deformada"),
     ("deformation", "deformación"),
     ("magnification", "ampliación"),

@@ -12,8 +12,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use vortia_fem::ElasticMaterial as Material;
-use vortia_fem::prism::{self, PrismModel, solve_prism};
-use vortia_fem::solid::{self, Face, SolidModel, SolidSolution, Support, solve_solid};
+use vortia_fem::prism::{self, PrismModel, solve_prism_with};
+use vortia_fem::solid::{self, Face, Order, SolidModel, SolidSolution, Support, solve_solid_with};
 use vortia_sketch::Sketch;
 
 /// The six faces of the block, in the order the page lists them.
@@ -172,11 +172,17 @@ impl Field {
 /// How fine a mesh is: the cells along the longest side, the cells across the thinnest, and the
 /// most tetrahedra it may come to. Linear tetrahedra are stiff in bending, so a thin member
 /// needs several cells across it however long it is.
-fn grain(fineness: Fineness) -> (f64, f64, f64) {
-    match fineness {
-        Fineness::Coarse => (8.0, 3.0, 8_000.0),
-        Fineness::Medium => (14.0, 5.0, 30_000.0),
-        Fineness::Fine => (22.0, 8.0, 80_000.0),
+///
+/// Quadratic tetrahedra do not lock, so they reach the same accuracy with about a third of the
+/// cells across and a far smaller budget: each carries ten nodes.
+fn grain(fineness: Fineness, quadratic: bool) -> (f64, f64, f64) {
+    match (quadratic, fineness) {
+        (false, Fineness::Coarse) => (8.0, 3.0, 8_000.0),
+        (false, Fineness::Medium) => (14.0, 5.0, 30_000.0),
+        (false, Fineness::Fine) => (22.0, 8.0, 80_000.0),
+        (true, Fineness::Coarse) => (6.0, 2.0, 3_000.0),
+        (true, Fineness::Medium) => (10.0, 3.0, 8_000.0),
+        (true, Fineness::Fine) => (16.0, 4.0, 20_000.0),
     }
 }
 
@@ -195,6 +201,8 @@ pub struct Setup {
     /// The condition on each face of [`FACES`].
     pub faces: [Condition; 6],
     pub fineness: Fineness,
+    /// Whether the tetrahedra have a node in the middle of each edge (they do not lock in bending).
+    pub quadratic: bool,
     /// A piece the person drew, which replaces the block: its outline pushed out along z.
     pub piece: Option<Piece>,
 }
@@ -213,8 +221,8 @@ pub struct Piece {
 }
 
 /// The most tetrahedra a drawn piece is cut into, by fineness.
-fn piece_budget(fineness: Fineness) -> f64 {
-    grain(fineness).2
+fn piece_budget(fineness: Fineness, quadratic: bool) -> f64 {
+    grain(fineness, quadratic).2
 }
 
 impl Default for Setup {
@@ -247,7 +255,7 @@ impl Setup {
     /// The cells along each side: about the same size every way, at least one, and not more
     /// tetrahedra than the fineness allows.
     pub fn divisions(&self) -> [usize; 3] {
-        let (along, across, most) = grain(self.fineness);
+        let (along, across, most) = grain(self.fineness, self.quadratic);
         let longest = self.size.iter().copied().fold(0.0_f64, f64::max);
         let thinnest = self.size.iter().copied().fold(f64::INFINITY, f64::min);
         let mut h = (longest / along).min(thinnest / across);
@@ -383,7 +391,11 @@ impl Setup {
             point[0] -= x0;
             point[1] -= y0;
         }
-        let (size, layers) = piece_grain([x1 - x0, y1 - y0, piece.depth], self.fineness);
+        let (size, layers) = piece_grain(
+            [x1 - x0, y1 - y0, piece.depth],
+            self.fineness,
+            self.quadratic,
+        );
         let mut supports = Vec::new();
         let mut loads = Vec::new();
         for (name, condition) in &piece.conditions {
@@ -455,8 +467,8 @@ fn clean(condition: Condition) -> Condition {
 
 /// The size of the triangles in the plane and the layers along the depth for a piece with these
 /// extents, coarsened until it comes to no more tetrahedra than the fineness allows.
-fn piece_grain(extent: [f64; 3], fineness: Fineness) -> (f64, usize) {
-    let (along, across, _) = grain(fineness);
+fn piece_grain(extent: [f64; 3], fineness: Fineness, quadratic: bool) -> (f64, usize) {
+    let (along, across, _) = grain(fineness, quadratic);
     let longest = extent[0].max(extent[1]).max(1e-6);
     let depth = extent[2].max(1e-6);
     let area = extent[0] * extent[1] * 0.7;
@@ -465,7 +477,7 @@ fn piece_grain(extent: [f64; 3], fineness: Fineness) -> (f64, usize) {
     let tets = |h: f64| 2.3 * area / (h * h) * 3.0 * layers(h);
     let mut h = (longest / along).min(depth / across);
     for _ in 0..300 {
-        if !(h > 0.0 && h.is_finite() && tets(h) > piece_budget(fineness)) {
+        if !(h > 0.0 && h.is_finite() && tets(h) > piece_budget(fineness, quadratic)) {
             break;
         }
         h *= 1.05;
@@ -494,6 +506,7 @@ fn block(size: [f64; 3], material: usize) -> Setup {
         gravity: false,
         faces: [Condition::Free; 6],
         fineness: Fineness::Medium,
+        quadratic: true,
         piece: None,
     }
 }
@@ -926,12 +939,17 @@ pub enum Outcome {
 }
 
 fn solve(setup: &Setup) -> Result<Solved, String> {
+    let order = if setup.quadratic {
+        Order::Quadratic
+    } else {
+        Order::Linear
+    };
     let solution = match setup.prism_model() {
-        Some(model) => solve_prism(&model),
+        Some(model) => solve_prism_with(&model, order),
         None if setup.piece.is_some() => {
             return Err("The outline of the piece is not closed".to_owned());
         }
-        None => solve_solid(&setup.model()),
+        None => solve_solid_with(&setup.model(), order),
     }
     .map_err(|e| e.to_string())?;
     Ok(Solved::new(solution, setup.clone()))
@@ -1362,6 +1380,7 @@ mod tests {
         let mut s = Setup {
             size: [0.6, 0.1, 0.1],
             fineness: Fineness::Medium,
+            quadratic: false,
             ..Setup::default()
         };
         // Five cells across the thin side, however long the block.
@@ -1548,7 +1567,9 @@ mod tests {
             let model = s.setup.prism_model().expect("a closed outline");
             assert!(model.layers >= 1 && model.layers <= prism::MAX_LAYERS);
             let tris = 2.3 * 0.4 * 0.3 * 0.7 / (model.size * model.size);
-            assert!(tris * 3.0 * model.layers as f64 <= 1.3 * piece_budget(fineness));
+            assert!(
+                tris * 3.0 * model.layers as f64 <= 1.3 * piece_budget(fineness, s.setup.quadratic)
+            );
         }
     }
 

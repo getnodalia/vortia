@@ -1094,6 +1094,9 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     super::module_bar::section(ui, look, "solids-analysis", tr("Analysis"), |ui| {
         eng::properties(ui, "solids-analysis", |ui| {
             pv::mesh_property(ui, look, "solids-analysis", &mut state.setup.fineness);
+            eng::property(ui, look, tr("Elements"), |ui| {
+                ui.checkbox(&mut state.setup.quadratic, tr("Quadratic"));
+            });
             eng::property(ui, look, tr("Show"), |ui| {
                 egui::ComboBox::from_id_salt("vortia_solids_field")
                     .selected_text(tr(state.field.title()))

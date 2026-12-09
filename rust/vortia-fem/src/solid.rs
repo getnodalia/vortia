@@ -20,6 +20,27 @@ use crate::sparse::{Triplets, solve};
 
 /// The most tetrahedra a model may have.
 pub const MAX_TETS: usize = 300_000;
+/// The most tetrahedra a model of quadratic elements may have: each carries ten nodes.
+pub const MAX_QUADRATIC_TETS: usize = 60_000;
+
+/// The order of the elements: four nodes with a constant strain, or ten with a linear one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Order {
+    #[default]
+    Linear,
+    /// Ten-node tetrahedra ([`crate::tet10`]): no locking in bending.
+    Quadratic,
+}
+
+impl Order {
+    /// The most tetrahedra a model of this order may have.
+    pub fn max_tets(self) -> usize {
+        match self {
+            Order::Linear => MAX_TETS,
+            Order::Quadratic => MAX_QUADRATIC_TETS,
+        }
+    }
+}
 /// The most divisions along one side of the block.
 pub const MAX_DIVISIONS: usize = 120;
 /// Standard gravity in m/s².
@@ -164,11 +185,11 @@ fn mesh(size: [f64; 3], div: [usize; 3]) -> (Vec<[f64; 3]>, Vec<[usize; 4]>) {
     (nodes, tets)
 }
 
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+pub(crate) fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+pub(crate) fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     [
         a[1] * b[2] - a[2] * b[1],
         a[2] * b[0] - a[0] * b[2],
@@ -176,13 +197,13 @@ fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(crate) fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// The volume and the gradients of the four shape functions of a tetrahedron, or `None` when it
 /// is flat.
-fn gradients(p: [[f64; 3]; 4]) -> Option<(f64, [[f64; 3]; 4])> {
+pub(crate) fn gradients(p: [[f64; 3]; 4]) -> Option<(f64, [[f64; 3]; 4])> {
     let e1 = sub(p[1], p[0]);
     let e2 = sub(p[2], p[0]);
     let e3 = sub(p[3], p[0]);
@@ -221,7 +242,7 @@ fn strain_matrix(g: &[[f64; 3]; 4]) -> [[f64; 12]; 6] {
 }
 
 /// The constitutive matrix (stress = D · strain, engineering shear strains).
-fn constitutive(m: &Material) -> [[f64; 6]; 6] {
+pub(crate) fn constitutive(m: &Material) -> [[f64; 6]; 6] {
     let (e, v) = (m.young, m.poisson);
     let lambda = e * v / ((1.0 + v) * (1.0 - 2.0 * v));
     let mu = e / (2.0 * (1.0 + v));
@@ -239,13 +260,13 @@ fn constitutive(m: &Material) -> [[f64; 6]; 6] {
     d
 }
 
-fn von_mises(s: &[f64; 6]) -> f64 {
+pub(crate) fn von_mises(s: &[f64; 6]) -> f64 {
     (0.5 * ((s[0] - s[1]).powi(2) + (s[1] - s[2]).powi(2) + (s[2] - s[0]).powi(2))
         + 3.0 * (s[3] * s[3] + s[4] * s[4] + s[5] * s[5]))
         .sqrt()
 }
 
-fn validate(model: &SolidModel) -> Result<(), Error> {
+fn validate(model: &SolidModel, order: Order) -> Result<(), Error> {
     if model.size.iter().any(|&s| !(s.is_finite() && s > 0.0)) {
         return Err(Error::Invalid(
             "Every side of the block must be positive".into(),
@@ -257,10 +278,11 @@ fn validate(model: &SolidModel) -> Result<(), Error> {
         )));
     }
     let cells: usize = model.divisions.iter().product();
-    if cells.saturating_mul(6) > MAX_TETS {
+    if cells.saturating_mul(6) > order.max_tets() {
         return Err(Error::Invalid(format!(
-            "The block would have {} tetrahedra; the most is {MAX_TETS}",
-            cells.saturating_mul(6)
+            "The block would have {} tetrahedra; the most is {}",
+            cells.saturating_mul(6),
+            order.max_tets()
         )));
     }
     let m = &model.material;
@@ -292,9 +314,26 @@ fn validate(model: &SolidModel) -> Result<(), Error> {
     Ok(())
 }
 
-/// Solves the model.
+/// What holds and loads a mesh.
+pub(crate) struct Conditions {
+    /// A flag per degree of freedom (three per node): held.
+    pub fixed: Vec<bool>,
+    /// The skin triangles a support holds, with the degrees of freedom it holds.
+    pub held: Vec<([usize; 3], [bool; 3])>,
+    /// Each skin triangle that is loaded, with the force per area on it.
+    pub tractions: Vec<([usize; 3], [f64; 3])>,
+    /// The acceleration in m/s² along x, y and z.
+    pub gravity: [f64; 3],
+}
+
+/// Solves the model with linear elements.
 pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
-    validate(model)?;
+    solve_solid_with(model, Order::Linear)
+}
+
+/// Solves the model with elements of the given order.
+pub fn solve_solid_with(model: &SolidModel, order: Order) -> Result<SolidSolution, Error> {
+    validate(model, order)?;
     let (nodes, tets) = mesh(model.size, model.divisions);
     let n = nodes.len();
     let tolerance = 1e-9 * model.size.iter().cloned().fold(0.0, f64::max);
@@ -311,6 +350,8 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
 
     // Which degrees of freedom are held.
     let mut fixed = vec![false; 3 * n];
+    let mut held: Vec<([usize; 3], [bool; 3])> = Vec::new();
+    let skin = boundary_triangles(&tets);
     for &(face, support) in &model.supports {
         for node in 0..n {
             if !on_face(node, face) {
@@ -321,6 +362,16 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
                 Support::Roller => fixed[3 * node + face.axis()] = true,
             }
         }
+        let mut flags = [false; 3];
+        match support {
+            Support::Fixed => flags = [true; 3],
+            Support::Roller => flags[face.axis()] = true,
+        }
+        held.extend(
+            skin.iter()
+                .filter(|tri| tri.iter().all(|&nd| on_face(nd, face)))
+                .map(|&tri| (tri, flags)),
+        );
     }
     // Loads on the faces: each boundary triangle on the face shares its force among its nodes.
     let mut tractions = Vec::new();
@@ -329,22 +380,26 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
             Load::Traction(t) => t,
             Load::Pressure(p) => face.normal().map(|n| -p * n),
         };
-        for tri in boundary_triangles(&tets) {
+        for &tri in &skin {
             if tri.iter().all(|&nd| on_face(nd, face)) {
                 tractions.push((tri, traction));
             }
         }
     }
     assemble(
+        order,
         nodes,
         tets,
         &model.material,
-        fixed,
-        &tractions,
-        if model.gravity {
-            [0.0, 0.0, -GRAVITY]
-        } else {
-            [0.0; 3]
+        Conditions {
+            fixed,
+            held,
+            tractions,
+            gravity: if model.gravity {
+                [0.0, 0.0, -GRAVITY]
+            } else {
+                [0.0; 3]
+            },
         },
     )
 }
@@ -380,14 +435,26 @@ pub(crate) fn boundary_triangles(tets: &[[usize; 4]]) -> Vec<[usize; 3]> {
 /// Assembles and solves a tetrahedral mesh: `fixed` holds a flag per degree of freedom (three per
 /// node), every `(triangle, traction)` spreads `traction × area` over the triangle's nodes, and
 /// `gravity` is the acceleration in m/s² along x, y and z.
+///
+/// `held` lists the skin triangles a support holds with the degrees of freedom it holds, which the
+/// quadratic elements need to hold the nodes in the middle of their edges.
 pub(crate) fn assemble(
+    order: Order,
     nodes: Vec<[f64; 3]>,
     tets: Vec<[usize; 4]>,
     material: &Material,
-    fixed: Vec<bool>,
-    tractions: &[([usize; 3], [f64; 3])],
-    gravity: [f64; 3],
+    conditions: Conditions,
 ) -> Result<SolidSolution, Error> {
+    if order == Order::Quadratic {
+        return crate::tet10::assemble10(nodes, tets, material, conditions);
+    }
+    let Conditions {
+        fixed,
+        held: _,
+        tractions,
+        gravity,
+    } = conditions;
+    let tractions = &tractions[..];
     let n = nodes.len();
     let mut free_index = vec![usize::MAX; 3 * n];
     let mut free = 0;
@@ -693,6 +760,111 @@ mod tests {
             previous > 0.78 * reference,
             "finest mesh {previous} against {reference}"
         );
+    }
+
+    fn tip_deflection(sol: &SolidSolution, length: f64) -> f64 {
+        let at: Vec<f64> = sol
+            .nodes
+            .iter()
+            .zip(&sol.displacement)
+            .filter(|(q, _)| (q[0] - length).abs() < 1e-12)
+            .map(|(_, d)| -d[2])
+            .collect();
+        at.iter().sum::<f64>() / at.len() as f64
+    }
+
+    #[test]
+    fn quadratic_elements_reproduce_a_uniaxial_bar() {
+        // A quadratic field contains the uniform strain, so the bar is exact on any mesh.
+        let sol = solve_solid_with(&bar([2, 1, 1]), Order::Quadratic).expect("solves");
+        let (sigma, e) = (100e6, 210e9);
+        for s in &sol.stress {
+            assert!((s[0] - sigma).abs() < 1e-6 * sigma, "σx {}", s[0]);
+            assert!(s[1].abs() < 1e-6 * sigma && s[2].abs() < 1e-6 * sigma);
+        }
+        let tip = sol
+            .nodes
+            .iter()
+            .zip(&sol.displacement)
+            .filter(|(p, _)| (p[0] - 1.0).abs() < 1e-12)
+            .map(|(_, d)| d[0])
+            .fold(0.0, f64::max);
+        assert!((tip - sigma / e).abs() < 1e-6 * sigma / e, "δ {tip}");
+        for c in 0..3 {
+            assert!(
+                (sol.reactions[c] + sol.applied[c]).abs() < 1e-6 * sol.applied[0].abs(),
+                "component {c}: {:?} against {:?}",
+                sol.reactions,
+                sol.applied
+            );
+        }
+    }
+
+    #[test]
+    fn a_quadratic_cantilever_is_within_a_few_percent_of_beam_theory() {
+        // The linear mesh of 12 × 1 × 1 cells reaches a fraction of this; ten-node elements
+        // do not lock. Beam theory ignores the shear deflection (0.8 % here) and the clamp's
+        // restraint of the section, so the answer sits a little above it.
+        let (length, side, p) = (1.0_f64, 0.1_f64, 1000.0_f64);
+        let reference = p * length.powi(3) / (3.0 * 210e9 * side.powi(4) / 12.0);
+        let model = SolidModel {
+            size: [length, side, side],
+            divisions: [10, 1, 1],
+            material: Material::STEEL,
+            supports: vec![(Face::XMin, Support::Fixed)],
+            loads: vec![(Face::XMax, Load::Traction([0.0, 0.0, -p / (side * side)]))],
+            gravity: false,
+        };
+        let linear = solve_solid(&model).expect("solves");
+        let quadratic = solve_solid_with(&model, Order::Quadratic).expect("solves");
+        let (lin, quad) = (
+            tip_deflection(&linear, length) / reference,
+            tip_deflection(&quadratic, length) / reference,
+        );
+        assert!(lin < 0.5, "linear {lin}");
+        assert!(quad > 0.97 && quad < 1.06, "quadratic {quad}");
+        for c in 0..3 {
+            assert!(
+                (quadratic.reactions[c] + quadratic.applied[c]).abs() < 1e-6 * p,
+                "{:?} against {:?}",
+                quadratic.reactions,
+                quadratic.applied
+            );
+        }
+    }
+
+    #[test]
+    fn a_quadratic_hanging_column_carries_exactly_its_weight() {
+        let mut column = bar([1, 1, 3]);
+        column.size = [0.1, 0.1, 2.0];
+        column.supports = vec![(Face::ZMax, Support::Fixed)];
+        column.loads = Vec::new();
+        column.gravity = true;
+        let sol = solve_solid_with(&column, Order::Quadratic).expect("solves");
+        let weight = 7850.0 * GRAVITY * 0.1 * 0.1 * 2.0;
+        assert!((sol.applied[2] + weight).abs() < 1e-9 * weight);
+        assert!((sol.reactions[2] - weight).abs() < 1e-6 * weight);
+        // The stress at the top is the whole weight over the section: a quadratic field holds it.
+        let top = sol
+            .tets
+            .iter()
+            .zip(&sol.stress)
+            .filter(|(t, _)| t.iter().all(|&n| sol.nodes[n][2] > 1.3))
+            .map(|(_, s)| s[2])
+            .fold(0.0, f64::max);
+        let expected = 7850.0 * GRAVITY * 2.0;
+        assert!(top > 0.7 * expected && top < 1.01 * expected, "σz {top}");
+    }
+
+    #[test]
+    fn the_quadratic_limit_is_lower_than_the_linear_one() {
+        let mut m = bar([2, 1, 1]);
+        m.divisions = [30, 20, 20];
+        assert!(m.divisions.iter().product::<usize>() * 6 < MAX_TETS);
+        assert!(matches!(
+            solve_solid_with(&m, Order::Quadratic),
+            Err(Error::Invalid(_))
+        ));
     }
 
     #[test]
