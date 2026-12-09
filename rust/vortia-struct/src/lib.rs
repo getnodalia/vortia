@@ -35,6 +35,7 @@ pub mod dynamic;
 pub mod edit;
 pub mod element;
 pub mod examples;
+pub mod exchange;
 pub mod generate;
 pub mod modal;
 pub mod model;

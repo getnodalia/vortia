@@ -318,3 +318,64 @@ The solid would have {} tetrahedra; the most is {}: make the mesh size larger or
 The skin of the solid has a face that belongs to no line	La piel del sólido tiene una cara que no pertenece a ninguna línea
 A roller needs a flat patch parallel to an axis; '{}' is not	Un rodillo necesita una superficie plana paralela a un eje; '{}' no lo es
 The outline of the piece is not closed	El contorno de la pieza no está cerrado
+GRID {} is out of the x-y plane: only plane frames are supported	El nudo GRID {} está fuera del plano x-y: solo se admiten pórticos planos
+Node {} is out of the x-y plane: only plane frames are supported	El nudo {} está fuera del plano x-y: solo se admiten pórticos planos
+GRID {}: coordinate systems other than the basic one are not supported	GRID {}: no se admiten sistemas de coordenadas distintos del básico
+GRID {} is defined twice	GRID {} está definido dos veces
+Node {} is defined twice	El nudo {} está definido dos veces
+{}: this card is not supported and would change the answer	{}: esta tarjeta no se admite y cambiaría el resultado
+*{} is not supported and would change the answer	*{} no se admite y cambiaría el resultado
+{}: the deck refers to another file; open the deck as a file so that it can be found	{}: el archivo remite a otro archivo; ábrelo como archivo para que se encuentre
+{} refers to the grid {}, which does not exist	{} remite al nudo {}, que no existe
+{} refers to the property {}, which does not exist	{} remite a la propiedad {}, que no existe
+{} refers to the property {}, which does not exist (it is a {}, which is not supported)	{} remite a la propiedad {}, que no existe (es una {}, que no se admite)
+Property {} refers to the material {}, which does not exist	La propiedad {} remite al material {}, que no existe
+Element {} refers to a grid that does not exist	El elemento {} remite a un nudo que no existe
+SPC1 refers to the grid {}, which does not exist	SPC1 remite al nudo {}, que no existe
+PLOAD1 refers to the element {}, which is not a bar	PLOAD1 remite al elemento {}, que no es una barra
+PLOAD1 {} acts out of the plane of the frame	PLOAD1 {} actúa fuera del plano del pórtico
+PLOAD1: load type {} is not supported (FXE, FYE, FZE and MZE are, on bars)	PLOAD1: el tipo de carga {} no se admite (en barras se admiten FXE, FYE, FZE y MZE)
+PLOAD1: scale {} is not supported (LE and FR are)	PLOAD1: la escala {} no se admite (se admiten LE y FR)
+PLOAD1 FXE: only a uniform axial load over the whole bar is supported	PLOAD1 FXE: solo se admite una carga axial uniforme en toda la barra
+PLOAD1: a distributed moment is not supported	PLOAD1: no se admite un momento distribuido
+PBARL {}: the section type {} is not supported (ROD, TUBE, BAR and BOX are)	PBARL {}: el tipo de sección {} no se admite (se admiten ROD, TUBE, BAR y BOX)
+PBEAM {} is tapered: only beams of constant section are supported	PBEAM {} es de sección variable: solo se admiten vigas de sección constante
+PBAR {} has no second moment in the plane of bending	PBAR {} no tiene momento de inercia en el plano de flexión
+FORCE has a component along z: only plane frames are supported	FORCE tiene una componente según z: solo se admiten pórticos planos
+MOMENT has a component about x or y: only plane frames are supported	MOMENT tiene una componente según x o y: solo se admiten pórticos planos
+{}: loads in a coordinate system other than the basic one are not supported	{}: no se admiten cargas en un sistema de coordenadas distinto del básico
+CONM2: an offset of the mass is not supported	CONM2: no se admite una excentricidad de la masa
+CONM2: a coordinate system is not supported	CONM2: no se admite un sistema de coordenadas
+CBAR {}: axial and shear releases (pin flags 1-3) are not supported	CBAR {}: no se admiten liberaciones axiles ni de cortante (pasadores 1-3)
+CBAR {}: offsets of the ends are not supported	CBAR {}: no se admiten excentricidades en los extremos
+CBAR {}: only the basic system (offt GGG) is supported	CBAR {}: solo se admite el sistema básico (offt GGG)
+A CBAR starts and ends at the same point	Una CBAR empieza y acaba en el mismo punto
+The orientation vector of a CBAR is zero	El vector de orientación de una CBAR es nulo
+The orientation vector of a CBAR is along the bar	El vector de orientación de una CBAR va según la barra
+The orientation vector of a CBAR must lie in the x-y plane or point along z	El vector de orientación de una CBAR debe estar en el plano x-y o ir según z
+The deck has several load sets ({}) and its case control does not choose one with LOAD = n	El archivo tiene varios casos de carga ({}) y su control de casos no elige uno con LOAD = n
+The deck has several constraint sets ({}) and its case control does not choose one with SPC = n	El archivo tiene varios conjuntos de apoyos ({}) y su control de casos no elige uno con SPC = n
+{} = {}: thermal loads are not supported	{} = {}: no se admiten cargas térmicas
+{}: heat transfer analyses are not supported	{}: no se admiten análisis de transmisión de calor
+Springs at supports cannot be written to a Nastran deck yet	Los muelles en apoyos aún no se pueden escribir en un archivo Nastran
+Springs at supports cannot be written to an Abaqus deck yet	Los muelles en apoyos aún no se pueden escribir en un archivo Abaqus
+Hinges cannot be written to an Abaqus deck yet	Las articulaciones aún no se pueden escribir en un archivo Abaqus
+Loads on members cannot be written to an Abaqus deck yet: put them on nodes	Las cargas sobre barras aún no se pueden escribir en un archivo Abaqus: ponlas en los nudos
+Elements of type {} are not supported (B21, T2D2 and MASS are)	Los elementos de tipo {} no se admiten (se admiten B21, T2D2 y MASS)
+Element {} refers to the node {}, which does not exist	El elemento {} remite al nudo {}, que no existe
+The node {} does not exist	El nudo {} no existe
+The material {} does not exist	El material {} no existe
+The material {} has no *ELASTIC data	El material {} no tiene datos *ELASTIC
+The element {} has no section	El elemento {} no tiene sección
+Only *BEAM GENERAL SECTION, SECTION=GENERAL is supported	Solo se admite *BEAM GENERAL SECTION, SECTION=GENERAL
+The first section axis of a planar beam must be (0, 0, -1)	El primer eje de la sección de una viga plana debe ser (0, 0, -1)
+*BOUNDARY, TYPE=VELOCITY and the like are not supported	*BOUNDARY, TYPE=VELOCITY y similares no se admiten
+The boundary condition {} is not supported: give the degrees of freedom	La condición de contorno {} no se admite: indica los grados de libertad
+{} is not a degree of freedom of a plane beam (1, 2 and 6 are)	{} no es un grado de libertad de una viga plana (son 1, 2 y 6)
+Cannot read {}: {}	No se puede leer {}: {}
+The deck and its includes are too large	El archivo y sus inclusiones son demasiado grandes
+{}: the includes nest too deeply	{}: las inclusiones están anidadas a demasiada profundidad
+A continuation line comes before any card	Una línea de continuación aparece antes de cualquier tarjeta
+{} needs field {} ({})	{} necesita el campo {} ({})
+{} field {} ({}) must be a number, got "{}"	{} campo {} ({}) debe ser un número, no "{}"
+{} field {} ({}) must be an integer, got "{}"	{} campo {} ({}) debe ser un entero, no "{}"

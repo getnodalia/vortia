@@ -56,7 +56,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
     \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]\n\
-    \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | ID|FILE]\n\
+    \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | convert FROM TO | ID|FILE]\n\
     \x20      vortia repair FILE OUT.stl [weld=F] [max-hole=N]\n\
     \x20      vortia check-mesh [CASE]\n\
     \x20      vortia fields [CASE [TIME]]\n\
@@ -92,6 +92,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     struct       beams, frames and trusses: reactions, shear, moment and deflection diagrams,\n\
     \x20            stresses; `modes` gives natural frequencies and mass participation;\n\
     \x20            `buckling` the load factors and `second-order` the P-Δ solution;\n\
+    \x20            `convert` turns a model into Nastran (.bdf) or Abaqus (.inp) and back;\n\
     \x20            `vortia struct examples` lists models to start from\n\
     check-mesh   read CASE/constant/polyMesh (default: the current directory)\n\
     \x20            and report its size, geometry and quality\n\

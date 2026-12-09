@@ -4,6 +4,7 @@
 use std::io::Write as _;
 use std::process::ExitCode;
 
+use vortia_struct::exchange::{self, Format};
 use vortia_struct::{examples, report, sections, text};
 use vortia_struct::{is_space, parse_space, solve_space, space_modal};
 
@@ -35,10 +36,50 @@ pub fn run(args: &[&str]) -> ExitCode {
             )),
         },
         ["second-order", file] => second_order(file),
+        ["convert", from, to] => convert(from, to),
         ["solve", file] | [file] => solve(file),
         _ => usage_error(
-            "struct takes examples, sections, example ID, modes, buckling, second-order or a model FILE",
+            "struct takes examples, sections, example ID, modes, buckling, second-order, convert or a model FILE",
         ),
+    }
+}
+
+/// `vortia struct convert FROM TO`: a model from one format to another, by their extensions
+/// (`.vstruct`, `.bdf` for Nastran, `.inp` for Abaqus).
+fn convert(from: &str, to: &str) -> ExitCode {
+    let Some(source) = read_source(from) else {
+        return ExitCode::FAILURE;
+    };
+    let model = match text::parse(&source) {
+        Ok(m) => m,
+        Err(e) => {
+            fail!("{from}: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let contents = match Format::of(std::path::Path::new(to)) {
+        Some(format) => match format.write(&model) {
+            Ok(t) => t,
+            Err(e) => {
+                fail!("cannot write {to}: {e}");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => text::to_text(&model),
+    };
+    match std::fs::write(to, contents) {
+        Ok(()) => {
+            println!(
+                "{to}: {} nodes, {} members",
+                model.nodes.len(),
+                model.members.len()
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            fail!("cannot write {to}: {e}");
+            ExitCode::FAILURE
+        }
     }
 }
 
@@ -50,6 +91,21 @@ fn read_source(file: &str) -> Option<String> {
     // A bare example id works too, so `vortia struct portal` is enough.
     match examples::find(file).or_else(|| examples::find_space(file)) {
         Some(e) => Some(e.text.to_string()),
+        None if Format::of(std::path::Path::new(file)).is_some() => {
+            let format = Format::of(std::path::Path::new(file))?;
+            match exchange::import_as_text(format, std::path::Path::new(file)) {
+                Ok(t) => {
+                    for line in t.lines().filter(|l| l.starts_with("# Import: ")) {
+                        eprintln!("note: {}", &line["# Import: ".len()..]);
+                    }
+                    Some(t)
+                }
+                Err(e) => {
+                    fail!("cannot read {file}: {e}");
+                    None
+                }
+            }
+        }
         None => match std::fs::read_to_string(file) {
             Ok(t) => Some(t),
             Err(e) => {

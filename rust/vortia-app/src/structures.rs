@@ -511,6 +511,15 @@ impl Structures {
     /// Reads a model file into the editor.
     pub fn open_file(&mut self, path: &Path) -> Result<(), FileError> {
         let shown = path.display().to_string();
+        if let Some(format) = vortia_struct::exchange::Format::of(path) {
+            self.text = vortia_struct::exchange::import_as_text(format, path)
+                .map_err(|e| FileError::Foreign(shown.clone(), e.to_string()))?;
+            // The deck stays where it is: saving goes to a model file of the same name.
+            self.file = path.with_extension("vstruct").display().to_string();
+            self.notice = None;
+            self.edited();
+            return Ok(());
+        }
         let bytes =
             std::fs::read(path).map_err(|e| FileError::Unreadable(shown.clone(), e.to_string()))?;
         if bytes.len() > 4 << 20 {
@@ -533,7 +542,17 @@ impl Structures {
         if target.extension().is_none() {
             target.set_extension("vstruct");
         }
-        std::fs::write(&target, &self.text)
+        let contents = match vortia_struct::exchange::Format::of(&target) {
+            Some(format) => {
+                let model = vortia_struct::text::parse(&self.text)
+                    .map_err(|e| FileError::Foreign(target.display().to_string(), e.to_string()))?;
+                format
+                    .write(&model)
+                    .map_err(|e| FileError::Foreign(target.display().to_string(), e.to_string()))?
+            }
+            None => self.text.clone(),
+        };
+        std::fs::write(&target, contents)
             .map_err(|e| FileError::Unwritable(target.display().to_string(), e.to_string()))?;
         self.file = target.display().to_string();
         Ok(())
@@ -553,6 +572,8 @@ pub enum FileError {
     NoName,
     /// The file could not be written: its path and the system's reason.
     Unwritable(String, String),
+    /// A Nastran or Abaqus deck the engine refused: its path and what it said.
+    Foreign(String, String),
 }
 
 // --- geometry --------------------------------------------------------------------------------

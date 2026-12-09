@@ -52,7 +52,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Espectro de respuesta sísmico, plano (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
 | Espectro de respuesta sísmico de pórticos espaciales (X, Y, Z; SRSS/CQC) | ✅ | `tests/space_seismic.rs`: columna con masa en la cabeza (flecha, cortante y momento en la base = fuerza estática), simetría X/Z, acortamiento vertical, cortante en la base de una torre arriostrada = raíz de Σ(m_eff·Sa)² en los tres ejes | Torsión accidental, combinación direccional (30 %), otras normas |
 | Elasticidad 2D (tensión y deformación planas) | ✅ | `vortia-fem`: barra uniaxial, columna colgante, concentración de tensión de un agujero ≈ 3, convergencia de la ménsula | Elementos de orden alto, contacto |
-| Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid` y `prism` (pieza dibujada): barra uniaxial, columna, convergencia de la ménsula, placa con agujero | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
+| Sólidos 3D (tetraedros lineales y cuadráticos de diez nodos) | ✅ | `vortia_fem::solid`, `tet10` y `prism` (pieza dibujada): barra uniaxial exacta con ambos órdenes, columna colgante que carga su peso, convergencia de la ménsula, placa con agujero; la ménsula con 10×1×1 celdas cuadráticas queda entre 0,97 y 1,06 de la teoría de vigas (la lineal, bajo 0,5) | Contacto, orden superior a 2; los lineales siguen bloqueándose en flexión (por defecto la página usa los cuadráticos) |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
 | Termomecánica | ⬜ | Calor y tensión son módulos separados | Acoplamiento térmico → dilatación |
 | Pandeo lineal de pórticos planos (autovalores con rigidez geométrica) | ✅ | `tests/buckling.rs`: cargas de Euler de las cuatro condiciones de extremo (π²EI/L², π²EI/4L², 20,19 EI/L², 4π²EI/L²) a 10⁻³ con 8 elementos, modos superiores de la biapoyada como múltiplos enteros, forma de media sinusoide, la tracción no pandea | Pórticos espaciales, imperfecciones, pandeo lateral torsional |
@@ -85,7 +85,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Gmsh `.msh`, CGNS, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | |
 | STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
 | VTK (resultados) | — | 🔧 | |
-| Nastran `.bdf`, Abaqus `.inp` (estructuras) | ⬜ | ⬜ | Las referencias más usadas del análisis estructural |
+| Nastran `.bdf`, Abaqus `.inp` (estructuras) | 🔧 | 🔧 | Pórticos planos de barras (lectura, escritura y `vortia struct convert`); 263 decks reales de pyNastran: 0 caídas, 5 leídos, el resto rechazado con su motivo (3D, láminas, sólidos, dinámica). Faltan pórticos espaciales, láminas y sólidos, cargas de barra en `.inp` |
 | CGNS resultados, EnSight, Tecplot | ⬜ | ⬜ | |
 
 ## 5. Ciclos de trabajo (orden previsto)
@@ -99,9 +99,9 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 2. **Estructuras espaciales:** (hecho: modal y espectro) respuesta temporal para pórticos
    espaciales y su página en la aplicación.
 3. **Estructuras no lineales mínimas:** (hecho: pandeo lineal y segundo orden P-Δ en pórticos planos, con su pestaña «Pandeo» y el interruptor «Segundo orden») pandeo y segundo orden de pórticos espaciales, imperfecciones.
-4. **Sólidos:** tetraedro cuadrático; termomecánica acoplada (calor → tensión).
-5. **Formatos:** Nastran `.bdf` y Abaqus `.inp` (lectura y escritura) para el módulo de estructuras y
-   sólidos; resultados de Fluent `.dat.h5`.
+4. **Sólidos:** (hecho: tetraedro cuadrático) termomecánica acoplada (calor → tensión).
+5. **Formatos:** (hecho: Nastran y Abaqus de pórticos planos) pórticos espaciales, láminas y sólidos en
+   Nastran y Abaqus; resultados de Fluent `.dat.h5`.
 6. **Flujo de trabajo:** estudios paramétricos con tabla de resultados; GCI en cada benchmark.
 7. **Física nueva por orden de utilidad:** turbulencia transitoria (URANS, luego LES), VOF,
    radiación, turbomáquinas.
@@ -110,6 +110,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` y Abaqus `.inp` de pórticos planos con prueba sobre 263 decks reales (🔧) |
 | 9 | 2026-12-09 | Sólidos: pieza dibujada (contorno extruido con superficies con nombre, apoyos y cargas por superficie) con página en la aplicación |
 | 8 | 2026-12-09 | Constructores paramétricos de Estructuras (viga continua, pórtico, cercha, pórtico espacial, modelos en blanco) y motor de sólido extruido desde un contorno |
 | 7 | 2026-12-09 | Constructor de contorno propio (croquis con aristas con nombre y condición por línea) en Calor y Tensiones |

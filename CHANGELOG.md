@@ -7,6 +7,11 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Sólidos: tetraedros cuadráticos de diez nodos (por defecto, con interruptor «Elementos»), también en la pieza dibujada. No se bloquean en flexión.
+- Estructuras: lectura y escritura de Nastran `.bdf` y Abaqus `.inp` para pórticos planos, en la aplicación (abrir/guardar) y con `vortia struct convert DESDE HACIA`; los archivos que no son pórticos planos se rechazan nombrando la tarjeta o la razón.
+
 ## [0.24.0] — 2026-12-09
 
 ### Añadido
