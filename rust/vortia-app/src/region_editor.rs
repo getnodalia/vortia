@@ -290,6 +290,9 @@ pub struct Marker {
 #[derive(Clone, Debug)]
 pub struct RegionEditor {
     pub outline: Outline,
+    /// Whether the region is a solid body (a plate): its edges are only named, and nothing in
+    /// the sketch has to be an inlet or an outlet.
+    pub solid: bool,
     sketch: Sketch,
     /// Why the last edit was refused, until the next one that works.
     pub problem: Option<String>,
@@ -335,6 +338,7 @@ impl RegionEditor {
         let problem = sketch.solve().err().map(|e| e.to_string());
         let mut editor = Self {
             outline,
+            solid: false,
             sketch,
             problem,
             tool: Tool::Move,
@@ -359,6 +363,16 @@ impl RegionEditor {
 
     pub fn sketch(&self) -> &Sketch {
         &self.sketch
+    }
+
+    /// An editor over `sketch` for a solid body: the plate pages draw their own outline with it.
+    pub fn solid(sketch: Sketch) -> Self {
+        let mut editor = Self::new(Outline::Blank);
+        editor.solid = true;
+        editor.sketch = sketch;
+        editor.problem = editor.sketch.solve().err().map(|e| e.to_string());
+        editor.fit();
+        editor
     }
 
     pub fn restart(&mut self, outline: Outline) {
@@ -1008,6 +1022,9 @@ impl RegionEditor {
     /// Whether the region has what a case needs: somewhere the fluid comes in and somewhere it
     /// leaves.
     pub fn missing(&self) -> Option<&'static str> {
+        if self.solid {
+            return None;
+        }
         let has = |role| self.names().iter().any(|(_, n)| Role::of(n) == role);
         if !has(Role::Inlet) {
             Some(tr("Name one edge inlet: the fluid comes in there."))

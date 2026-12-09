@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- **Constructor de contorno propio en «Calor» y «Tensiones» (`drawn_plate`, `vortia-sketch::templates`):** en vez de partir de un ejemplo, «Forma → Dibujar el tuyo desde…» abre el editor de croquis (líneas, arcos, rectángulos, círculos, ranuras, polígonos, empalmes, chaflanes, cotas y restricciones) a partir de un rectángulo, un rectángulo con agujero, una forma en L o un lienzo en blanco. Cada arista con nombre es una línea del contorno y recibe su propia condición (temperatura, flujo, convección, empotramiento, carga, rodillo…); el contorno exterior y los agujeros se mallan tal cual. Los rodillos solo se ofrecen en líneas horizontales o verticales. Verificado contra la solución 1D y el área de un contorno con agujero (Calor) y contra la tracción uniforme y el equilibrio de reacciones de una ménsula en L (Tensiones). Ejemplos `drawn` y `drawn-edit`.
+
 ## [0.23.0] — 2026-12-09
 
 ### Añadido

@@ -20,6 +20,7 @@ pub mod casefs;
 pub mod conditions;
 pub mod controldict;
 pub mod convergence;
+pub mod drawn_plate;
 pub mod edgepick;
 pub mod engine_es;
 pub mod facepaint;

@@ -3,7 +3,7 @@
 //! canvas, its four sides and its hole, picking a line, dragging the hole, the colour scale and the
 //! tag under the pointer. A page adds what is its own: its conditions and its field.
 
-use crate::heat::{Fineness, Hole, line_name};
+use crate::heat::{Fineness, Hole};
 use crate::i18n::tr;
 use crate::stress::MATERIALS;
 use eframe::egui::{self, Align2, Color32, Pos2, Stroke, Vec2};
@@ -25,10 +25,19 @@ pub(super) const HOLE_LINE: usize = 4;
 pub(super) struct View {
     origin: Pos2,
     pub scale: f32,
+    /// The plate coordinates of the corner the drawing starts from.
+    offset: [f64; 2],
 }
 
 impl View {
     pub fn new(rect: egui::Rect, width: f64, height: f64) -> Self {
+        Self::over(rect, [0.0, 0.0, width, height])
+    }
+
+    /// A view over the box `[x0, y0, x1, y1]`, in metres.
+    pub fn over(rect: egui::Rect, bounds: [f64; 4]) -> Self {
+        let [x0, y0, x1, y1] = bounds;
+        let (width, height) = ((x1 - x0).max(1e-9), (y1 - y0).max(1e-9));
         let avail = Vec2::new(
             (rect.width() - 2.0 * MARGIN_X).max(40.0),
             (rect.height() - 2.0 * MARGIN_Y).max(40.0),
@@ -39,20 +48,21 @@ impl View {
         Self {
             origin: corner,
             scale,
+            offset: [x0, y0],
         }
     }
 
     pub fn at(&self, q: [f64; 2]) -> Pos2 {
         Pos2::new(
-            self.origin.x + q[0] as f32 * self.scale,
-            self.origin.y - q[1] as f32 * self.scale,
+            self.origin.x + (q[0] - self.offset[0]) as f32 * self.scale,
+            self.origin.y - (q[1] - self.offset[1]) as f32 * self.scale,
         )
     }
 
     pub fn world(&self, pos: Pos2) -> [f64; 2] {
         [
-            f64::from((pos.x - self.origin.x) / self.scale),
-            f64::from((self.origin.y - pos.y) / self.scale),
+            f64::from((pos.x - self.origin.x) / self.scale) + self.offset[0],
+            f64::from((self.origin.y - pos.y) / self.scale) + self.offset[1],
         ]
     }
 }
@@ -66,6 +76,22 @@ pub(super) struct Plate {
     pub hole_at: [f64; 2],
     /// The radius of a round hole, or the half side of a square one.
     pub hole_size: f64,
+}
+
+/// The plate a page draws: the parametric one, or an outline the person drew.
+pub(super) enum Geom {
+    Plate(Plate),
+    Drawn(super::drawn_view::Drawn),
+}
+
+impl Geom {
+    /// The view that fits the plate in `rect`.
+    pub fn view(&self, rect: egui::Rect) -> View {
+        match self {
+            Geom::Plate(p) => View::new(rect, p.width, p.height),
+            Geom::Drawn(d) => View::over(rect, d.bounds),
+        }
+    }
 }
 
 /// The distance in points from `pos` to the segment `a`–`b`.
@@ -175,12 +201,7 @@ impl Plate {
 
 /// Places along a line, evenly, about `step` points apart, each with the direction pointing out of
 /// the body there (into the hole, for the hole): where a page draws its marks.
-pub(super) fn line_samples(
-    plate: &Plate,
-    view: &View,
-    index: usize,
-    step: f32,
-) -> Vec<(Pos2, Vec2)> {
+fn line_samples_of(plate: &Plate, view: &View, index: usize, step: f32) -> Vec<(Pos2, Vec2)> {
     let along = |a: Pos2, b: Pos2, normal: Vec2, out: &mut Vec<(Pos2, Vec2)>| {
         let count = ((b - a).length() / step).floor().max(2.0) as usize;
         for k in 0..count {
@@ -228,7 +249,7 @@ pub(super) fn line_samples(
 
 /// What the pointer does on the drawing: picks a line, and drags the hole. Returns the line the
 /// pointer is over.
-pub(super) fn pointer(
+fn pointer_of(
     ui: &egui::Ui,
     response: &egui::Response,
     view: &View,
@@ -268,17 +289,17 @@ pub(super) fn pointer(
 }
 
 /// The plate as a flat panel with its hole cut out: what shows before there is a solution.
-pub(super) fn blank(painter: &egui::Painter, view: &View, plate: &Plate, p: &Palette) {
+fn blank_of(painter: &egui::Painter, view: &View, plate: &Plate, p: &Palette) {
     painter.rect_filled(
         egui::Rect::from_two_pos(view.at([0.0, 0.0]), view.at([plate.width, plate.height])),
         0.0,
         for_egui::color(p.surface_panel),
     );
-    paint_hole(painter, view, plate, p);
+    paint_hole_of(painter, view, plate, p);
 }
 
 /// The hole is cut out of the colours: it takes the colour of the drawing's ground.
-pub(super) fn paint_hole(painter: &egui::Painter, view: &View, plate: &Plate, p: &Palette) {
+fn paint_hole_of(painter: &egui::Painter, view: &View, plate: &Plate, p: &Palette) {
     let ground = for_egui::color(p.surface_sunken);
     match plate.hole {
         Hole::None => {}
@@ -300,7 +321,7 @@ pub(super) fn paint_hole(painter: &egui::Painter, view: &View, plate: &Plate, p:
 }
 
 /// The sides and the hole, each in the colour `colour` gives its line (none: not drawn).
-pub(super) fn outlines(
+fn outlines_of(
     painter: &egui::Painter,
     view: &View,
     plate: &Plate,
@@ -345,7 +366,7 @@ pub(super) fn outlines(
 }
 
 /// A short text beside each side, and one in the middle of the hole.
-pub(super) fn badges(
+fn badges_of(
     painter: &egui::Painter,
     view: &View,
     plate: &Plate,
@@ -403,6 +424,87 @@ fn badge(
     let rect = align.anchor_size(at, galley.size() + Vec2::new(12.0, 6.0));
     painter.rect_filled(rect, 8.0, for_egui::color(p.surface_panel));
     painter.galley(rect.min + Vec2::new(6.0, 3.0), galley, colour);
+}
+
+/// Places along a line about `step` points apart, each with the direction pointing out of the
+/// body there: where a page draws its marks.
+pub(super) fn line_samples(geom: &Geom, view: &View, index: usize, step: f32) -> Vec<(Pos2, Vec2)> {
+    match geom {
+        Geom::Plate(plate) => line_samples_of(plate, view, index, step),
+        Geom::Drawn(d) => d.samples(view, index, step),
+    }
+}
+
+/// What the pointer does on the drawing: picks a line, and drags the hole of a parametric plate.
+/// Returns the line the pointer is over.
+pub(super) fn pointer(
+    ui: &egui::Ui,
+    response: &egui::Response,
+    view: &View,
+    geom: &Geom,
+    dragging: &mut bool,
+    selected: &mut Option<usize>,
+    hole_at: &mut [f64; 2],
+) -> Option<usize> {
+    match geom {
+        Geom::Plate(plate) => pointer_of(ui, response, view, plate, dragging, selected, hole_at),
+        Geom::Drawn(d) => {
+            *dragging = false;
+            let hovered = response.hover_pos().and_then(|pos| d.pick(view, pos));
+            if hovered.is_some() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            if response.clicked() {
+                *selected = hovered;
+            }
+            hovered
+        }
+    }
+}
+
+/// The plate as a flat panel with its hole cut out: what shows before there is a solution.
+pub(super) fn blank(painter: &egui::Painter, view: &View, geom: &Geom, p: &Palette) {
+    match geom {
+        Geom::Plate(plate) => blank_of(painter, view, plate, p),
+        Geom::Drawn(d) => d.blank(painter, view, p),
+    }
+}
+
+/// The hole is cut out of the colours: it takes the colour of the drawing's ground.
+pub(super) fn paint_hole(painter: &egui::Painter, view: &View, geom: &Geom, p: &Palette) {
+    if let Geom::Plate(plate) = geom {
+        paint_hole_of(painter, view, plate, p);
+    }
+}
+
+/// The lines of the plate, each in the colour `colour` gives it (none: not drawn).
+pub(super) fn outlines(
+    painter: &egui::Painter,
+    view: &View,
+    geom: &Geom,
+    p: &Palette,
+    selected: Option<usize>,
+    hovered: Option<usize>,
+    colour: impl Fn(usize) -> Option<Color32>,
+) {
+    match geom {
+        Geom::Plate(plate) => outlines_of(painter, view, plate, p, selected, hovered, colour),
+        Geom::Drawn(d) => d.outlines(painter, view, p, selected, hovered, colour),
+    }
+}
+
+/// A short text beside each line that has one.
+pub(super) fn badges(
+    painter: &egui::Painter,
+    view: &View,
+    geom: &Geom,
+    p: &Palette,
+    text: impl Fn(usize) -> Option<(String, Color32)>,
+) {
+    match geom {
+        Geom::Plate(plate) => badges_of(painter, view, plate, p, text),
+        Geom::Drawn(d) => d.badges(painter, view, p, text),
+    }
 }
 
 /// An arrow from `tail` to `head`.
@@ -525,14 +627,16 @@ pub(super) fn corner_note(
     );
 }
 
-/// The name of a line, for the lists and the messages: the same one for every plate page.
-pub(super) fn line_title(index: usize) -> &'static str {
-    match line_name(index) {
-        "bottom" => "Bottom side",
-        "right" => "Right side",
-        "top" => "Top side",
-        "left" => "Left side",
-        _ => "Hole",
+/// The title of a line by the name it carries: the sides and the hole have words of their own,
+/// a line the person named shows the name as typed.
+pub(super) fn label(name: &str) -> String {
+    match name {
+        "bottom" => tr("Bottom side").to_owned(),
+        "right" => tr("Right side").to_owned(),
+        "top" => tr("Top side").to_owned(),
+        "left" => tr("Left side").to_owned(),
+        "hole" => tr("Hole").to_owned(),
+        other => other.to_owned(),
     }
 }
 
@@ -568,6 +672,8 @@ pub(super) fn scaled(
 
 /// The size, the depth and the hole of the plate, as the fields of whatever page owns them.
 pub(super) struct Shape<'a> {
+    /// What the person picked in the Shape row, for the page to act on.
+    pub choice: &'a mut Option<super::drawn_view::ShapeChoice>,
     pub width: &'a mut f64,
     pub height: &'a mut f64,
     pub depth: &'a mut f64,
@@ -579,6 +685,7 @@ pub(super) struct Shape<'a> {
 /// The foldable Plate panel.
 pub(super) fn plate_section(ui: &mut egui::Ui, look: &Look, key: &'static str, shape: Shape) {
     super::module_bar::section(ui, look, key, tr("Plate"), |ui| {
+        *shape.choice = super::drawn_view::shape_choice(ui, look, key, false);
         eng::properties(ui, key, |ui| {
             eng::property(ui, look, tr("Width"), |ui| {
                 number(ui, shape.width, 0.005, " m");

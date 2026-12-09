@@ -110,6 +110,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 7 | 2026-12-09 | Constructor de contorno propio (croquis con aristas con nombre y condición por línea) en Calor y Tensiones |
 | 6 | 2026-12-09 | Pandeo lineal y segundo orden P-Δ de pórticos planos con página en la aplicación (✅) |
 | 5 | 2026-12-09 | Modos y sismo de pórticos espaciales con página en la aplicación (pestañas «Modos» y «Sismo» del modelo 3D) |
 | 4 | 2026-12-09 | Espectro de respuesta sísmico de pórticos espaciales (✅) |

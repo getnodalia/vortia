@@ -3,7 +3,8 @@
 //! lines, and the numbers beside it. Everything is solved again, on a worker, whenever
 //! anything changes; the hole can be dragged and the lines picked on the drawing itself.
 
-use super::plate_view::{self as pv, HOLE_LINE, Plate, View, line_title};
+use super::drawn_view::{self, Drawn, ShapeChoice};
+use super::plate_view::{self as pv, Geom, HOLE_LINE, Plate, View, label};
 use super::structures::short;
 use crate::heat::{EXAMPLES, Heat, Kind, MATERIALS, Outcome, Setup, Solved};
 use crate::i18n::tr;
@@ -63,14 +64,17 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
 
 // --- the drawing -----------------------------------------------------------------------------
 
-fn plate_of(setup: &Setup) -> Plate {
-    Plate {
+fn geom_of(setup: &Setup) -> Geom {
+    if let Some(drawn) = setup.drawn_loops().as_ref().and_then(Drawn::new) {
+        return Geom::Drawn(drawn);
+    }
+    Geom::Plate(Plate {
         width: setup.width,
         height: setup.height,
         hole: setup.hole,
         hole_at: setup.hole_at,
         hole_size: setup.hole_size,
-    }
+    })
 }
 
 fn kind_colour(p: &Palette, c: Condition) -> Color32 {
@@ -94,6 +98,10 @@ fn condition_text(c: Condition) -> Option<String> {
 }
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
+    if let Some(draft) = state.draft.as_mut().filter(|d| d.editing) {
+        drawn_view::editor_canvas(ui, draft, height);
+        return;
+    }
     let p = &look.palette;
     let frames = state.shown().map_or(0, |s| s.frames());
     let timeline = frames > 1;
@@ -109,8 +117,8 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
     );
     painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
     let painter = painter.with_clip_rect(response.rect);
-    let plate = plate_of(&state.setup);
-    let view = View::new(response.rect, state.setup.width, state.setup.height);
+    let plate = geom_of(&state.setup);
+    let view = plate.view(response.rect);
     let hover = response.hover_pos();
     let hovered_line = pv::pointer(
         ui,
@@ -146,10 +154,10 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
         p,
         state.selected,
         hovered_line,
-        |i| state.setup.conditions.get(i).map(|c| kind_colour(p, *c)),
+        |i| state.setup.condition(i).map(|c| kind_colour(p, c)),
     );
     pv::badges(&painter, &view, &plate, p, |i| {
-        let c = state.setup.conditions.get(i).copied()?;
+        let c = state.setup.condition(i)?;
         Some((condition_text(c)?, kind_colour(p, c)))
     });
 
@@ -234,7 +242,7 @@ fn status(painter: &egui::Painter, rect: egui::Rect, state: &Heat, p: &Palette) 
             (tr("Solving…").to_owned(), for_egui::color(p.text_secondary))
         }
         _ => {
-            let hint = if state.setup.has_hole() {
+            let hint = if state.setup.drawn.is_none() && state.setup.has_hole() {
                 tr("Drag the hole to move it. Pick a line to give it a condition.")
             } else {
                 tr("Pick a line to give it a condition.")
@@ -290,12 +298,18 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 use pv::number;
 
 fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
+    if state.setup.drawn.is_some() {
+        drawn_panel(ui, look, state);
+        return;
+    }
+    let mut choice = None;
     let s = &mut state.setup;
     pv::plate_section(
         ui,
         look,
         "heat-plate",
         pv::Shape {
+            choice: &mut choice,
             width: &mut s.width,
             height: &mut s.height,
             depth: &mut s.thickness,
@@ -307,6 +321,39 @@ fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     if !state.setup.has_hole() && state.selected == Some(HOLE_LINE) {
         state.selected = None;
     }
+    if let Some(ShapeChoice::Draw(start)) = choice {
+        state.draw_own(start);
+    }
+}
+
+/// The panel of a plate the person draws: its shape, its depth, and the editor of the outline.
+fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
+    super::module_bar::section(ui, look, "heat-plate", tr("Plate"), |ui| {
+        let choice = drawn_view::shape_choice(ui, look, "heat-plate", true);
+        match choice {
+            Some(ShapeChoice::Parametric) => state.use_parametric(),
+            Some(ShapeChoice::Draw(start)) => state.draw_own(start),
+            None => {}
+        }
+        let Some(draft) = state.draft.as_mut() else {
+            return;
+        };
+        drawn_view::shape_editor(ui, look, "heat-plate", draft);
+        ui.add_space(space::XS);
+        let s = &mut state.setup;
+        eng::properties(ui, "heat-plate-depth", |ui| {
+            eng::property(ui, look, tr("Depth"), |ui| {
+                number(ui, &mut s.thickness, 0.002, " m");
+            });
+            eng::property(ui, look, tr("Size"), |ui| {
+                eng::value(
+                    ui,
+                    look,
+                    &format!("{} × {} m", short(s.width), short(s.height)),
+                );
+            });
+        });
+    });
 }
 
 fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
@@ -369,10 +416,24 @@ fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     let p = &look.palette;
     super::module_bar::section(ui, look, "heat-lines", tr("Boundary lines"), |ui| {
-        for index in 0..state.setup.lines() {
-            let Some(&condition) = state.setup.conditions.get(index) else {
+        if state.setup.line_count() == 0 {
+            ui.add(
+                egui::Label::new(
+                    RichText::new(tr("Close the outline to give its lines a condition."))
+                        .color(for_egui::color(p.text_secondary)),
+                )
+                .wrap(),
+            );
+            return;
+        }
+        for index in 0..state.setup.line_count() {
+            let Some(condition) = state.setup.condition(index) else {
                 continue;
             };
+            let title = state
+                .setup
+                .line_at(index)
+                .map_or_else(String::new, |n| label(&n));
             let picked = state.selected == Some(index);
             let detail =
                 condition_text(condition).unwrap_or_else(|| tr(Kind::Insulated.title()).to_owned());
@@ -380,7 +441,7 @@ fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
                 let (dot, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
                 ui.painter()
                     .circle_filled(dot.center(), 4.5, kind_colour(p, condition));
-                let clicked = ui.selectable_label(picked, tr(line_title(index))).clicked();
+                let clicked = ui.selectable_label(picked, title).clicked();
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                     ui.label(
                         RichText::new(detail)
@@ -397,7 +458,9 @@ fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
         }
         ui.add_space(space::SM);
         match state.selected {
-            Some(index) if state.setup.has_line(index) => condition_editor(ui, look, state, index),
+            Some(index) if index < state.setup.line_count() => {
+                condition_editor(ui, look, state, index)
+            }
             _ => {
                 ui.add(
                     egui::Label::new(
@@ -414,7 +477,7 @@ fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 }
 
 fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Heat, index: usize) {
-    let Some(current) = state.setup.conditions.get(index).copied() else {
+    let Some(current) = state.setup.condition(index) else {
         return;
     };
     let mut next = current;
@@ -455,7 +518,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Heat, index: usi
             }
         }
     });
-    if let Some(slot) = state.setup.conditions.get_mut(index) {
+    if let Some(slot) = state.setup.condition_mut(index) {
         *slot = next;
     }
 }
@@ -547,11 +610,7 @@ fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
                         ui.end_row();
                     }
                     for b in &balance.boundaries {
-                        let index = crate::heat::EDGES
-                            .iter()
-                            .position(|e| *e == b.name)
-                            .unwrap_or(HOLE_LINE);
-                        ui.label(tr(line_title(index)));
+                        ui.label(label(&b.name));
                         ui.monospace(format!("{} W", short(b.heat)));
                         ui.end_row();
                     }
