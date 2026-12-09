@@ -302,3 +302,10 @@ No member is in compression under these loads, so nothing buckles: reverse the l
 A truss bar in compression does not buckle by itself in this model: compare its force with its Euler load, or draw it as a frame member.	Una barra de cercha comprimida no pandea por sí sola en este modelo: compara su esfuerzo con su carga de Euler o dibújala como barra de pórtico.
 The loads reach the buckling load of the structure: there is no equilibrium on the deformed shape. Reduce the compression or stiffen the structure (the Buckling tab gives the load factor)	Las cargas alcanzan la carga de pandeo de la estructura: no hay equilibrio sobre la deformada. Reduce la compresión o rigidiza la estructura (la pestaña Pandeo da el factor de carga)
 The second-order iteration does not converge: the compression is too close to the buckling load. Reduce it or stiffen the structure	La iteración de segundo orden no converge: la compresión está demasiado cerca de la carga de pandeo. Redúcela o rigidiza la estructura
+Give at least one length (a span, a bay or a storey)	Da al menos una longitud (un vano, una crujía o una planta)
+A list takes at most {} values	Una lista admite como máximo {} valores
+Every length must be between 0 and 1000 m	Toda longitud debe estar entre 0 y 1000 m
+A load or force is not a usable number	Una carga o fuerza no es un número utilizable
+A material or section name is not valid	El nombre de un material o perfil no es válido
+A truss needs an even number of panels from 2 to {}	Una cercha necesita un número par de paneles de 2 a {}
+The space frame would have more than 2000 nodes	El pórtico espacial tendría más de 2000 nodos

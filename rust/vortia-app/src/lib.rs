@@ -54,6 +54,7 @@ pub mod stress_es;
 pub mod structures;
 pub mod structures_edit;
 pub mod structures_es;
+pub mod structures_gen;
 pub mod summary;
 pub mod surface;
 pub mod toolbox;

@@ -46,6 +46,7 @@ mod structures;
 mod structures_3d;
 mod structures_3d_dynamics;
 mod structures_3d_edit;
+mod structures_build;
 mod structures_cad;
 mod structures_response;
 mod structures_seismic;
