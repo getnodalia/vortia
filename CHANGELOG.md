@@ -7,6 +7,8 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.23.0] — 2026-12-09
+
 ### Añadido
 
 - **Pandeo lineal y segundo orden P-Δ de pórticos planos (`vortia-struct::buckling`):** rigidez geométrica consistente de Hermite (y `N/L` en cerchas) con rótulas condensadas; los factores de carga de pandeo salen del problema generalizado `K φ = λ(−Kg) φ` y el segundo orden itera `(K + Kg(N)) u = F` hasta converger, con error si la carga alcanza la crítica. Verificado contra las cargas de Euler y las formas cerradas de viga-columna. Pestaña «Pandeo» (modos, factores, carga de Euler por barra) e interruptor «Segundo orden» en «Estructuras»; `vortia struct buckling` y `vortia struct second-order`; ejemplo `column`.
