@@ -1130,6 +1130,7 @@ pub const ES: &[(&str, &str)] = &[
     ("Reference values", "Valores de referencia"),
     ("Reload", "Recargar"),
     ("Residuals", "Residuos"),
+    ("Initial residual", "Residuo inicial"),
     ("Restore", "Restaurar"),
     ("Results", "Resultados"),
     ("Resume", "Reanudar"),
