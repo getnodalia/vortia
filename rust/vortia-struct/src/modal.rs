@@ -13,7 +13,7 @@
 //! deformation are ignored, as in the static element.
 #![allow(clippy::indexing_slicing)]
 
-use crate::element::{Mat6, condense, local_stiffness};
+use crate::element::{Mat6, condense, geometric_stiffness, local_stiffness};
 use crate::model::{Kind, Model};
 use crate::solver::{DIRECTIONS, Geo, rotation, to_global};
 use crate::{Error, Result};
@@ -95,8 +95,9 @@ fn local_mass(m: f64, l: f64, kind: Kind) -> Mat6 {
     out
 }
 
-/// `Tᵀ M T`, where `T` maps the retained degrees of freedom to all six.
-fn condense_mass(m: &Mat6, t: &Mat6) -> Mat6 {
+/// `Tᵀ M T` for a mass or a geometric stiffness, where `T` maps the retained degrees of freedom
+/// to all six.
+pub(crate) fn condense_matrix(m: &Mat6, t: &Mat6) -> Mat6 {
     let mut mt = [[0.0; 6]; 6];
     for i in 0..6 {
         for j in 0..6 {
@@ -410,20 +411,29 @@ pub(crate) fn symmetric_eigen(a: &[f64], n: usize) -> Result<(Vec<f64>, Vec<f64>
 pub(crate) struct Assembly {
     pub(crate) k: Vec<f64>,
     pub(crate) m: Vec<f64>,
+    /// The geometric stiffness of the axial forces asked for; empty when none were.
+    pub(crate) kg: Vec<f64>,
     pub(crate) fixed: Vec<bool>,
     pub(crate) total_mass: f64,
     pub(crate) notes: Vec<String>,
 }
 
 pub(crate) fn assemble(model: &Model) -> Result<Assembly> {
+    assemble_with(model, None)
+}
+
+/// [`assemble`], and with the axial force of every member (tension positive) the geometric
+/// stiffness those forces give, condensed like the stiffness.
+pub(crate) fn assemble_with(model: &Model, axial: Option<&[f64]>) -> Result<Assembly> {
     let nn = model.nodes.len();
     let n = 3 * nn;
     let mut k_glob = vec![0.0; n * n];
     let mut m_glob = vec![0.0; n * n];
+    let mut g_glob = vec![0.0; if axial.is_some() { n * n } else { 0 }];
     let mut has_rotation = vec![false; nn];
     let mut has_member = vec![false; nn];
     let mut total_mass = 0.0;
-    for m in &model.members {
+    for (idx, m) in model.members.iter().enumerate() {
         let (a, b) = (&model.nodes[m.start], &model.nodes[m.end]);
         let (dx, dy) = (b.x - a.x, b.y - a.y);
         let l = dx.hypot(dy);
@@ -456,10 +466,17 @@ pub(crate) fn assemble(model: &Model) -> Result<Assembly> {
         }
         let per_metre = mat.density * sec.a;
         total_mass += per_metre * l;
-        let mass = condense_mass(&local_mass(per_metre, l, m.kind), &t);
+        let mass = condense_matrix(&local_mass(per_metre, l, m.kind), &t);
         let rot = rotation(&geo);
         let kg = to_global(&cond.k_eff, &rot);
         let mg = to_global(&mass, &rot);
+        let gg = axial.map(|ax| {
+            let n_axial = ax.get(idx).copied().unwrap_or(0.0);
+            to_global(
+                &condense_matrix(&geometric_stiffness(n_axial, l, m.kind), &t),
+                &rot,
+            )
+        });
         let nodes = [m.start, m.end];
         for (ia, &na) in nodes.iter().enumerate() {
             has_member[na] = true;
@@ -472,6 +489,9 @@ pub(crate) fn assemble(model: &Model) -> Result<Assembly> {
                         let at = (3 * na + d) * n + 3 * nb + e;
                         k_glob[at] += kg[3 * ia + d][3 * ib + e];
                         m_glob[at] += mg[3 * ia + d][3 * ib + e];
+                        if let Some(gg) = &gg {
+                            g_glob[at] += gg[3 * ia + d][3 * ib + e];
+                        }
                     }
                 }
             }
@@ -516,10 +536,41 @@ pub(crate) fn assemble(model: &Model) -> Result<Assembly> {
     Ok(Assembly {
         k: k_glob,
         m: m_glob,
+        kg: g_glob,
         fixed,
         total_mass,
         notes,
     })
+}
+
+/// Scales a mode shape so that its largest translation is 1 (its largest rotation when nothing
+/// translates), with the sign that makes that largest entry positive.
+pub(crate) fn normalise_shape(shape: &mut [[f64; 3]]) {
+    let biggest = shape
+        .iter()
+        .map(|s| s[0].hypot(s[1]))
+        .fold(0.0_f64, f64::max);
+    let scale = if biggest > 0.0 {
+        biggest
+    } else {
+        shape.iter().flatten().fold(0.0_f64, |m, v| m.max(v.abs()))
+    };
+    let flip = shape
+        .iter()
+        .flatten()
+        .fold((0.0_f64, 1.0_f64), |(m, sign), &v| {
+            if v.abs() > m {
+                (v.abs(), v.signum())
+            } else {
+                (m, sign)
+            }
+        })
+        .1;
+    if scale > 0.0 {
+        for s in shape.iter_mut().flatten() {
+            *s *= flip / scale;
+        }
+    }
 }
 
 /// The natural modes of the model, the lowest `count` of them (at most [`MAX_MODES`]).
@@ -615,31 +666,7 @@ pub fn modal(model: &Model, count: usize) -> Result<Modal> {
         for (&g, p) in free.iter().zip(&phi) {
             shape[g / 3][g % 3] = *p;
         }
-        let biggest = shape
-            .iter()
-            .map(|s| s[0].hypot(s[1]))
-            .fold(0.0_f64, f64::max);
-        let scale = if biggest > 0.0 {
-            biggest
-        } else {
-            shape.iter().flatten().fold(0.0_f64, |m, v| m.max(v.abs()))
-        };
-        let flip = shape
-            .iter()
-            .flatten()
-            .fold((0.0_f64, 1.0_f64), |(m, sign), &v| {
-                if v.abs() > m {
-                    (v.abs(), v.signum())
-                } else {
-                    (m, sign)
-                }
-            })
-            .1;
-        if scale > 0.0 {
-            for s in shape.iter_mut().flatten() {
-                *s *= flip / scale;
-            }
-        }
+        normalise_shape(&mut shape);
         let effective_mass = [
             participation[0] * participation[0],
             participation[1] * participation[1],

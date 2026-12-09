@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A plain-text report of a solved structure, in kN, m, mm and MPa.
 
+use crate::buckling::{Buckling, SecondOrder};
 use crate::modal::Modal;
 use crate::model::Model;
 use crate::solver::Solution;
@@ -132,6 +133,89 @@ pub fn render_modes(model: &Model, modal: &Modal) -> String {
     );
     for n in &modal.notes {
         let _ = writeln!(out, "note: {n}");
+    }
+    out
+}
+
+/// Writes the buckling load factors of a plane frame as text.
+pub fn render_buckling(model: &Model, b: &Buckling) -> String {
+    let mut out = String::new();
+    if !model.title.is_empty() {
+        let _ = writeln!(out, "{}", model.title);
+    }
+    let _ = writeln!(
+        out,
+        "{} buckling modes, {} free degrees of freedom\n",
+        b.modes.len(),
+        b.free_dofs
+    );
+    if !b.modes.is_empty() {
+        let _ = writeln!(out, "Mode  Load factor");
+        for m in &b.modes {
+            let _ = writeln!(out, "{:>4}  {:>11.4}", m.number, m.factor);
+        }
+        let _ = writeln!(
+            out,
+            "\nThe loads of the model times the load factor buckle the structure."
+        );
+    }
+    let _ = writeln!(out, "\nMembers under the reference loads (kN)");
+    let _ = writeln!(out, "  Member    Axial force   Euler load (member alone)");
+    for (m, r) in model.members.iter().zip(&b.members) {
+        let euler = r
+            .euler
+            .map_or_else(|| format!("{:>10}", "-"), |e| format!("{:>10.1}", e / 1e3));
+        let _ = writeln!(out, "  {:<8} {:>12.3}   {euler}", m.name, r.axial / 1e3);
+    }
+    for n in &b.notes {
+        let _ = writeln!(out, "note: {n}");
+    }
+    out
+}
+
+/// Writes the second-order (P-Δ) solution next to the first-order one as text.
+pub fn render_second_order(model: &Model, r: &SecondOrder) -> String {
+    let mut out = String::new();
+    if !model.title.is_empty() {
+        let _ = writeln!(out, "{}", model.title);
+    }
+    let _ = writeln!(
+        out,
+        "Second-order analysis: {} iterations, displacements amplified by {:.4}\n",
+        r.iterations, r.amplification
+    );
+    let _ = writeln!(
+        out,
+        "Displacements, second order against first order (mm, mrad)"
+    );
+    for ((node, second), first) in model
+        .nodes
+        .iter()
+        .zip(&r.solution.displacements)
+        .zip(&r.first.displacements)
+    {
+        let _ = writeln!(
+            out,
+            "  {:<8} ux {:>9.3} ({:>9.3})  uy {:>9.3} ({:>9.3})  rz {:>9.3} ({:>9.3})",
+            node.name,
+            second[0] * 1e3,
+            first[0] * 1e3,
+            second[1] * 1e3,
+            first[1] * 1e3,
+            second[2] * 1e3,
+            first[2] * 1e3
+        );
+    }
+    let _ = writeln!(out, "\nReactions (kN, kN·m), second order");
+    for rc in &r.solution.reactions {
+        let name = model.nodes.get(rc.node).map_or("?", |n| n.name.as_str());
+        let _ = writeln!(
+            out,
+            "  {name:<8} Fx {:>10.3} Fy {:>10.3} Mz {:>10.3}",
+            rc.f[0] / 1e3,
+            rc.f[1] / 1e3,
+            rc.f[2] / 1e3
+        );
     }
     out
 }

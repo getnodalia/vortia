@@ -29,6 +29,7 @@
     clippy::unreachable
 )]
 
+pub mod buckling;
 pub mod diagram;
 pub mod dynamic;
 pub mod edit;
@@ -45,6 +46,7 @@ pub mod space_text;
 pub mod spectral;
 pub mod text;
 
+pub use buckling::{Buckling, BucklingMember, BucklingMode, SecondOrder, buckling, second_order};
 pub use dynamic::{Dynamic, Excitation, Pulse, respond};
 pub use modal::{Modal, Mode, modal};
 pub use model::{

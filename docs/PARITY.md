@@ -55,7 +55,9 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid`: barra uniaxial, columna, convergencia de la ménsula | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
 | Termomecánica | ⬜ | Calor y tensión son módulos separados | Acoplamiento térmico → dilatación |
-| Pandeo, no linealidad geométrica, plasticidad, contacto, grandes deformaciones | ⬜ | — | Todo |
+| Pandeo lineal de pórticos planos (autovalores con rigidez geométrica) | ✅ | `tests/buckling.rs`: cargas de Euler de las cuatro condiciones de extremo (π²EI/L², π²EI/4L², 20,19 EI/L², 4π²EI/L²) a 10⁻³ con 8 elementos, modos superiores de la biapoyada como múltiplos enteros, forma de media sinusoide, la tracción no pandea | Pórticos espaciales, imperfecciones, pandeo lateral torsional |
+| Segundo orden P-Δ de pórticos planos | ✅ | `tests/buckling.rs`: ménsula con carga axial y lateral contra (H/Pk)(tan kL − kL) y momento en la base HL + Pδ, ménsula en tracción (tanh), biapoyada con carga central contra 3(tan u − u)/u³, amplificación ≈ 1/(1 − P/Pcr), error si la carga alcanza la crítica | Pórticos espaciales, imperfecciones, P-δ por barra con varios elementos finos |
+| Plasticidad, contacto, grandes deformaciones | ⬜ | — | Todo |
 | Placas, láminas, materiales compuestos | ⬜ | — | Todo |
 | Fatiga, fractura | ⬜ | — | Todo |
 | Impacto y dinámica explícita | ⬜ | — | Todo |
@@ -96,7 +98,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
    cilindro a Re = 40 y Re = 100; Dittus–Boelter. Es lo que hace que una fila pueda llamarse ✅.
 2. **Estructuras espaciales:** (hecho: modal y espectro) respuesta temporal para pórticos
    espaciales y su página en la aplicación.
-3. **Estructuras no lineales mínimas:** pandeo lineal (autovalores) y segundo orden P-Δ en pórticos.
+3. **Estructuras no lineales mínimas:** (hecho: pandeo lineal y segundo orden P-Δ en pórticos planos, con su pestaña «Pandeo» y el interruptor «Segundo orden») pandeo y segundo orden de pórticos espaciales, imperfecciones.
 4. **Sólidos:** tetraedro cuadrático; termomecánica acoplada (calor → tensión).
 5. **Formatos:** Nastran `.bdf` y Abaqus `.inp` (lectura y escritura) para el módulo de estructuras y
    sólidos; resultados de Fluent `.dat.h5`.
@@ -108,6 +110,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 6 | 2026-12-09 | Pandeo lineal y segundo orden P-Δ de pórticos planos con página en la aplicación (✅) |
 | 5 | 2026-12-09 | Modos y sismo de pórticos espaciales con página en la aplicación (pestañas «Modos» y «Sismo» del modelo 3D) |
 | 4 | 2026-12-09 | Espectro de respuesta sísmico de pórticos espaciales (✅) |
 | 3 | 2026-12-09 | Modal de pórticos espaciales (✅) y comando `vortia struct modes` para modelos espaciales |

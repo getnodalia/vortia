@@ -41,6 +41,37 @@ pub fn local_stiffness(ea: f64, ei: f64, l: f64, kind: Kind) -> Mat6 {
     k
 }
 
+/// The geometric stiffness of a member of length `l` carrying the axial force `n` (tension
+/// positive): the change of its transverse stiffness when the axial force acts on the deformed
+/// shape. A frame member gets the consistent matrix of the Hermite shape functions
+/// (`N/30L` times the familiar 36, 3L, 4L², −L² pattern); a truss bar only the string stiffness
+/// `N/L` between its transverse displacements. Compression (`n < 0`) softens the member.
+pub fn geometric_stiffness(n: f64, l: f64, kind: Kind) -> Mat6 {
+    let mut k = [[0.0; 6]; 6];
+    if kind == Kind::Frame {
+        let c = n / (30.0 * l);
+        let b = [
+            [36.0, 3.0 * l, -36.0, 3.0 * l],
+            [3.0 * l, 4.0 * l * l, -3.0 * l, -l * l],
+            [-36.0, -3.0 * l, 36.0, -3.0 * l],
+            [3.0 * l, -l * l, -3.0 * l, 4.0 * l * l],
+        ];
+        let at = [1usize, 2, 4, 5];
+        for (i, &gi) in at.iter().enumerate() {
+            for (j, &gj) in at.iter().enumerate() {
+                k[gi][gj] = c * b[i][j];
+            }
+        }
+    } else {
+        let c = n / l;
+        k[1][1] = c;
+        k[4][4] = c;
+        k[1][4] = -c;
+        k[4][1] = -c;
+    }
+    k
+}
+
 /// The Hermite shape functions `[N1, N2, N3, N4]` at `x` along a member of length `l`
 /// (deflection at the start, rotation at the start, deflection at the end, rotation at the end).
 pub fn shape(l: f64, x: f64) -> [f64; 4] {

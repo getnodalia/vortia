@@ -9,6 +9,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Añadido
 
+- **Pandeo lineal y segundo orden P-Δ de pórticos planos (`vortia-struct::buckling`):** rigidez geométrica consistente de Hermite (y `N/L` en cerchas) con rótulas condensadas; los factores de carga de pandeo salen del problema generalizado `K φ = λ(−Kg) φ` y el segundo orden itera `(K + Kg(N)) u = F` hasta converger, con error si la carga alcanza la crítica. Verificado contra las cargas de Euler y las formas cerradas de viga-columna. Pestaña «Pandeo» (modos, factores, carga de Euler por barra) e interruptor «Segundo orden» en «Estructuras»; `vortia struct buckling` y `vortia struct second-order`; ejemplo `column`.
 - **Modos y sismo de pórticos espaciales en la página «Estructuras»:** dos pestañas nuevas en los modelos 3D. «Modos» dibuja la forma de cada modo (miembros a flexión con la cúbica de Hermite, cerchas rectas) con el reproductor común y una tabla de frecuencias, periodos, ω y masa movilizada en X, Y y Z. «Sismo» ofrece el mismo movimiento del suelo que en el plano más la dirección de la acción (X, Y o Z), el espectro con los modos marcados, la respuesta máxima, la deformada combinada o de cada modo, y una tabla de esfuerzos máximos por barra (N, Vy, Vz, T, My, Mz).
 
 ## [0.22.0] — 2026-12-09
