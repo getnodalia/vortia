@@ -7,6 +7,17 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.22.0] — 2026-12-09
+
+### Añadido
+
+- **Sólidos 3D (`vortia-fem::solid`, página «Sólidos»):** elasticidad lineal con tetraedros sobre un bloque, apoyos y cargas por cara, gravedad y rampa de carga reproducible; `worker::Job` resuelve en segundo plano.
+- **Sismo por espectro de respuesta (`vortia-struct::spectral`, pestaña «Sismo»):** espectros del Eurocódigo 8 tipos 1 y 2 en terrenos A–E, espectro de cálculo con coeficiente de comportamiento, vertical y por tabla; fuerzas equivalentes por modo, SRSS y CQC. Verificado contra el voladizo.
+- **Modos propios de pórticos espaciales (`vortia-struct::space::modal`):** masa consistente de 12 gdl con rótulas condensadas, problema generalizado compartido con el plano; `vortia struct modes` los imprime.
+- **Espectro sísmico de pórticos espaciales (`vortia-struct::space::seismic`):** envolventes de esfuerzos y reacciones por SRSS/CQC; las comprobaciones y notas se comparten con el análisis plano.
+- **Páginas de módulo ajustadas a la ventana** (`module_bar::fit_height`) y secciones de Herramientas plegables.
+- **Matriz de paridad (`docs/PARITY.md`) y registro de verificación (`docs/VALIDATION.md`)**, con la comprobación exacta del solver compresible (tubo de Sod).
+
 ## [0.21.0] — 2026-12-03
 
 ### Añadido
