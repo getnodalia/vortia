@@ -24,6 +24,10 @@
 
 #![allow(clippy::indexing_slicing, clippy::needless_range_loop)]
 
+mod modal;
+
+pub use modal::{MAX_SPACE_FREE_DOFS, SpaceModal, SpaceMode, space_modal};
+
 use crate::element::shape;
 use crate::model::{Kind, Material, NodeMass, Section};
 use crate::{Error, Result, invalid};
@@ -385,6 +389,21 @@ pub(crate) fn props(model: &SpaceModel, index: usize, notes: &mut Vec<String>) -
         eiy: mat.e * iy,
         gj: g * j,
     })
+}
+
+/// The mass per metre of a member and its rotary inertia about its axis per metre.
+fn local_mass_inputs(model: &SpaceModel, index: usize) -> (f64, f64) {
+    let m = &model.members[index];
+    let mat = &model.materials[m.material];
+    let sec = &model.sections[m.section];
+    let iy = if sec.iy > 0.0 { sec.iy } else { sec.i };
+    (mat.density * sec.a, mat.density * (sec.i + iy))
+}
+
+fn unit_vector(j: usize) -> Vec12 {
+    let mut u = [0.0; 12];
+    u[j] = 1.0;
+    u
 }
 
 fn note(notes: &mut Vec<String>, text: String) {

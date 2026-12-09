@@ -52,8 +52,9 @@ pub use model::{
 };
 pub use solver::{MemberResult, Reaction, Solution, solve};
 pub use space::{
-    SpaceLoadKind, SpaceMember, SpaceMemberLoad, SpaceMemberResult, SpaceModel, SpaceNode,
-    SpaceNodeLoad, SpaceReaction, SpaceSolution, SpaceSupport, solve_space,
+    SpaceLoadKind, SpaceMember, SpaceMemberLoad, SpaceMemberResult, SpaceModal, SpaceMode,
+    SpaceModel, SpaceNode, SpaceNodeLoad, SpaceReaction, SpaceSolution, SpaceSupport, solve_space,
+    space_modal,
 };
 pub use space_text::{is_space, parse_space, space_to_text};
 
