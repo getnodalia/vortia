@@ -112,6 +112,12 @@ pub struct SolidSolution {
     /// The body's volume in m³.
     pub volume: f64,
     pub iterations: usize,
+    /// The names of the patches of the skin, when the solid has named ones (a drawn piece); empty
+    /// for a block, whose patches are its six faces.
+    pub patches: Vec<String>,
+    /// For a solid with named patches: each triangle of the skin (corners as indices) and the
+    /// index into `patches` it belongs to.
+    pub skin: Vec<([usize; 3], usize)>,
 }
 
 /// Cuts the block into tetrahedra: nodes and elements.
@@ -316,6 +322,73 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
             }
         }
     }
+    // Loads on the faces: each boundary triangle on the face shares its force among its nodes.
+    let mut tractions = Vec::new();
+    for &(face, load) in &model.loads {
+        let traction = match load {
+            Load::Traction(t) => t,
+            Load::Pressure(p) => face.normal().map(|n| -p * n),
+        };
+        for tri in boundary_triangles(&tets) {
+            if tri.iter().all(|&nd| on_face(nd, face)) {
+                tractions.push((tri, traction));
+            }
+        }
+    }
+    assemble(
+        nodes,
+        tets,
+        &model.material,
+        fixed,
+        &tractions,
+        if model.gravity {
+            [0.0, 0.0, -GRAVITY]
+        } else {
+            [0.0; 3]
+        },
+    )
+}
+
+/// The triangles that belong to a single tetrahedron: the skin of the mesh.
+pub(crate) fn boundary_triangles(tets: &[[usize; 4]]) -> Vec<[usize; 3]> {
+    let mut faces: HashMap<[usize; 3], (usize, [usize; 3])> = HashMap::new();
+    for tet in tets {
+        for skip in 0..4 {
+            let mut tri = [0usize; 3];
+            let mut at = 0;
+            for (i, &nd) in tet.iter().enumerate() {
+                if i != skip {
+                    tri[at] = nd;
+                    at += 1;
+                }
+            }
+            let mut key = tri;
+            key.sort_unstable();
+            let entry = faces.entry(key).or_insert((0, tri));
+            entry.0 += 1;
+        }
+    }
+    let mut skin: Vec<[usize; 3]> = faces
+        .into_values()
+        .filter(|(count, _)| *count == 1)
+        .map(|(_, tri)| tri)
+        .collect();
+    skin.sort_unstable();
+    skin
+}
+
+/// Assembles and solves a tetrahedral mesh: `fixed` holds a flag per degree of freedom (three per
+/// node), every `(triangle, traction)` spreads `traction × area` over the triangle's nodes, and
+/// `gravity` is the acceleration in m/s² along x, y and z.
+pub(crate) fn assemble(
+    nodes: Vec<[f64; 3]>,
+    tets: Vec<[usize; 4]>,
+    material: &Material,
+    fixed: Vec<bool>,
+    tractions: &[([usize; 3], [f64; 3])],
+    gravity: [f64; 3],
+) -> Result<SolidSolution, Error> {
+    let n = nodes.len();
     let mut free_index = vec![usize::MAX; 3 * n];
     let mut free = 0;
     for (dof, held) in fixed.iter().enumerate() {
@@ -330,7 +403,7 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
         ));
     }
 
-    let d = constitutive(&model.material);
+    let d = constitutive(material);
     let mut stiffness = Triplets::new(free);
     let mut force = vec![0.0; 3 * n];
     let mut elements = Vec::with_capacity(tets.len());
@@ -368,54 +441,29 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
                 stiffness.add(row, col, k);
             }
         }
-        if model.gravity {
-            let weight = model.material.density * GRAVITY * v / 4.0;
-            for &nd in tet {
-                force[3 * nd + 2] -= weight;
+        if gravity.iter().any(|&g| g != 0.0) {
+            for c in 0..3 {
+                let weight = material.density * gravity[c] * v;
+                for &nd in tet {
+                    force[3 * nd + c] += weight / 4.0;
+                }
+                applied[c] += weight;
             }
-            applied[2] -= model.material.density * GRAVITY * v;
         }
         elements.push((dofs, v, b));
     }
 
-    // Loads on the faces: each boundary triangle on the face shares its force among its nodes.
-    let mut faces: HashMap<[usize; 3], (usize, [usize; 3])> = HashMap::new();
-    for tet in &tets {
-        for skip in 0..4 {
-            let mut tri = [0usize; 3];
-            let mut at = 0;
-            for (i, &nd) in tet.iter().enumerate() {
-                if i != skip {
-                    tri[at] = nd;
-                    at += 1;
-                }
-            }
-            let mut key = tri;
-            key.sort_unstable();
-            let entry = faces.entry(key).or_insert((0, tri));
-            entry.0 += 1;
-        }
-    }
-    for &(face, load) in &model.loads {
-        let traction = match load {
-            Load::Traction(t) => t,
-            Load::Pressure(p) => face.normal().map(|n| -p * n),
-        };
-        for (count, tri) in faces.values() {
-            if *count != 1 || !tri.iter().all(|&nd| on_face(nd, face)) {
-                continue;
-            }
-            let a = sub(nodes[tri[1]], nodes[tri[0]]);
-            let b = sub(nodes[tri[2]], nodes[tri[0]]);
-            let area = 0.5 * dot(cross(a, b), cross(a, b)).sqrt();
-            for &nd in tri {
-                for c in 0..3 {
-                    force[3 * nd + c] += traction[c] * area / 3.0;
-                }
-            }
+    for (tri, traction) in tractions {
+        let a = sub(nodes[tri[1]], nodes[tri[0]]);
+        let b = sub(nodes[tri[2]], nodes[tri[0]]);
+        let area = 0.5 * dot(cross(a, b), cross(a, b)).sqrt();
+        for &nd in tri {
             for c in 0..3 {
-                applied[c] += traction[c] * area;
+                force[3 * nd + c] += traction[c] * area / 3.0;
             }
+        }
+        for c in 0..3 {
+            applied[c] += traction[c] * area;
         }
     }
 
@@ -477,6 +525,8 @@ pub fn solve_solid(model: &SolidModel) -> Result<SolidSolution, Error> {
         applied,
         volume,
         iterations: convergence.iterations,
+        patches: Vec::new(),
+        skin: Vec::new(),
     })
 }
 

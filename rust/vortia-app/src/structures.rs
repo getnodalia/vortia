@@ -155,6 +155,8 @@ pub struct Structures {
     pub space_draft: Option<SpaceModel>,
     /// What the drawing's editing tools are doing.
     pub editor: crate::structures_edit::Editor,
+    /// The numbers of the "Build a structure" section.
+    pub builder: crate::structures_gen::Builder,
 }
 
 /// How many modes the page asks for.
@@ -166,8 +168,25 @@ impl Structures {
         let first = examples::find(example)
             .or_else(|| examples::find_space(example))
             .or_else(|| examples::ALL.first());
+        // `built-<kind>` starts from what the builder writes with its defaults (screenshots).
+        let built_kind = example.strip_prefix("built-").and_then(|k| match k {
+            "beam" => Some(crate::structures_gen::Kind::Beam),
+            "frame" => Some(crate::structures_gen::Kind::Frame),
+            "truss" => Some(crate::structures_gen::Kind::Truss),
+            "space" => Some(crate::structures_gen::Kind::SpaceFrame),
+            _ => None,
+        });
+        let built = built_kind.and_then(|kind| {
+            let b = crate::structures_gen::Builder {
+                kind,
+                ..Default::default()
+            };
+            b.generator().text().ok()
+        });
         let mut page = Self {
-            text: first.map(|e| e.text.to_owned()).unwrap_or_default(),
+            text: built
+                .or_else(|| first.map(|e| e.text.to_owned()))
+                .unwrap_or_default(),
             file: String::new(),
             view: View::default(),
             outcome: Outcome::Failed(String::new()),
@@ -201,7 +220,11 @@ impl Structures {
             draft: None,
             space_draft: None,
             editor: crate::structures_edit::Editor::default(),
+            builder: crate::structures_gen::Builder::default(),
         };
+        if let Some(kind) = built_kind {
+            page.builder.kind = kind;
+        }
         page.edited();
         page
     }
@@ -214,6 +237,37 @@ impl Structures {
             self.camera = Camera::iso();
             self.editor = crate::structures_edit::Editor::default();
             self.edited();
+        }
+    }
+
+    /// Starts from a text of the engineer's own making rather than from an example.
+    pub fn load_text(&mut self, text: String) {
+        self.text = text;
+        self.file.clear();
+        self.notice = None;
+        self.camera = Camera::iso();
+        self.editor = crate::structures_edit::Editor::default();
+        self.edited();
+    }
+
+    /// A blank model, plane or space, with the drawing tools on.
+    pub fn new_blank(&mut self, space: bool) {
+        self.load_text(
+            if space {
+                crate::structures_gen::BLANK_SPACE
+            } else {
+                crate::structures_gen::BLANK_PLANE
+            }
+            .to_owned(),
+        );
+        self.editor.on = true;
+    }
+
+    /// Writes the structure the builder describes into the model, or says why it cannot.
+    pub fn build(&mut self) {
+        match self.builder.generator().text() {
+            Ok(text) => self.load_text(text),
+            Err(e) => self.notice = Some(e.to_string()),
         }
     }
 

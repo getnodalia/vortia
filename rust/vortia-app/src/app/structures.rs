@@ -33,6 +33,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     let p = &look.palette;
     let mut close = false;
     let mut pick = None;
+    let mut new = None;
     close |= super::module_bar::header(
         ui,
         look,
@@ -40,6 +41,17 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
         tr("Structures"),
         tr("Beams, frames, trusses and their diagrams"),
         |ui| {
+            egui::ComboBox::from_id_salt("vortia_structure_new")
+                .selected_text(tr("New"))
+                .width(140.0)
+                .show_ui(ui, |ui| {
+                    if ui.selectable_label(false, tr("Plane model")).clicked() {
+                        new = Some(false);
+                    }
+                    if ui.selectable_label(false, tr("Space model")).clicked() {
+                        new = Some(true);
+                    }
+                });
             egui::ComboBox::from_id_salt("vortia_structure_examples")
                 .selected_text(tr("Examples"))
                 .width(220.0)
@@ -65,6 +77,9 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     );
     if let Some(id) = pick {
         state.load_example(id);
+    }
+    if let Some(space) = new {
+        state.new_blank(space);
     }
     ui.add_space(space::SM);
     // The drawing takes the rest of the window: the page is a workspace, not a document.
@@ -120,6 +135,8 @@ fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32
                 cad::inspector(ui, look, state);
                 ui.add_space(space::SM);
             }
+            super::structures_build::section(ui, look, state);
+            ui.add_space(space::SM);
             if state.is_space() && state.space_view == crate::space3d::SpaceView::Modes {
                 super::structures_3d_dynamics::modes_panel(ui, look, state);
             } else if state.is_space() && state.space_view == crate::space3d::SpaceView::Seismic {

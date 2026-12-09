@@ -3,6 +3,7 @@
 //! cut into tetrahedra and solved on a worker thread whenever anything changes. The drawing and
 //! the panels are in `app/solids.rs`; everything here can be tested without a window.
 
+use crate::drawn_plate::{self, Draft, Start};
 use crate::heat::Fineness;
 use crate::player::Player;
 use crate::stress::MATERIALS;
@@ -11,7 +12,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use vortia_fem::ElasticMaterial as Material;
+use vortia_fem::prism::{self, PrismModel, solve_prism};
 use vortia_fem::solid::{self, Face, SolidModel, SolidSolution, Support, solve_solid};
+use vortia_sketch::Sketch;
 
 /// The six faces of the block, in the order the page lists them.
 pub const FACES: [Face; 6] = [
@@ -96,8 +99,7 @@ impl Kind {
     }
 
     /// A condition of this kind for the face, keeping what the old one said where it can.
-    pub fn convert(self, from: Condition, face: Face) -> Condition {
-        let n = face.normal();
+    pub fn convert(self, from: Condition, n: [f64; 3]) -> Condition {
         let (pressure, force) = match from {
             Condition::Pressure(p) => (p, n.map(|c| -p * c)),
             Condition::Traction(t) => (-(t[0] * n[0] + t[1] * n[1] + t[2] * n[2]), t),
@@ -193,6 +195,26 @@ pub struct Setup {
     /// The condition on each face of [`FACES`].
     pub faces: [Condition; 6],
     pub fineness: Fineness,
+    /// A piece the person drew, which replaces the block: its outline pushed out along z.
+    pub piece: Option<Piece>,
+}
+
+/// An outline pushed out along z, held and loaded on each of the lines of its outline and on its
+/// two ends.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Piece {
+    /// The outline in millimetres: the first loop is the outside, the others are holes.
+    pub sketch: Sketch,
+    /// The extent along z in metres.
+    pub depth: f64,
+    /// The condition on each patch, by name: the lines of the outline in order of first
+    /// appearance, then [`prism::BOTTOM`] and [`prism::TOP`].
+    pub conditions: Vec<(String, Condition)>,
+}
+
+/// The most tetrahedra a drawn piece is cut into, by fineness.
+fn piece_budget(fineness: Fineness) -> f64 {
+    grain(fineness).2
 }
 
 impl Default for Setup {
@@ -261,25 +283,128 @@ impl Setup {
             fix(side, 0.01, 100.0);
         }
         for c in &mut self.faces {
-            *c = match *c {
-                Condition::Pressure(mut p) => {
-                    fix(&mut p, -1e10, 1e10);
-                    Condition::Pressure(p)
+            *c = clean(*c);
+        }
+        if let Some(piece) = &mut self.piece {
+            fix(&mut piece.depth, 0.001, 10.0);
+            for (_, c) in &mut piece.conditions {
+                *c = clean(*c);
+            }
+            if let Ok(loops) = drawn_plate::loops(&piece.sketch) {
+                let mut names = drawn_plate::names(&loops);
+                names.push(prism::BOTTOM.to_owned());
+                names.push(prism::TOP.to_owned());
+                drawn_plate::reconcile(&mut piece.conditions, &names, Condition::Free);
+                if let Some([x0, y0, x1, y1]) = drawn_plate::bounds(&loops) {
+                    self.size = [x1 - x0, y1 - y0, piece.depth];
                 }
-                Condition::Traction(mut t) => {
-                    for v in &mut t {
-                        fix(v, -1e10, 1e10);
-                    }
-                    Condition::Traction(t)
-                }
-                other => other,
-            };
+            } else {
+                self.size[2] = piece.depth;
+            }
         }
         let m = &mut self.custom;
         fix(&mut m.young, 1e6, 1e13);
         fix(&mut m.poisson, 0.0, 0.45);
         fix(&mut m.density, 1.0, 1e5);
         fix(&mut self.custom_yield, 1e5, 1e11);
+    }
+
+    /// The outline of the piece as loops, when there is one and it is closed.
+    pub fn piece_loops(&self) -> Option<vortia_sketch::Loops> {
+        self.piece
+            .as_ref()
+            .and_then(|p| drawn_plate::loops(&p.sketch).ok())
+    }
+
+    /// Whether there is something to solve: a drawn outline has to be closed first.
+    pub fn ready(&self) -> bool {
+        self.piece.is_none() || self.piece_loops().is_some()
+    }
+
+    /// How many patches there are to hold or load: six faces, or the lines of the outline and
+    /// its two ends.
+    pub fn patch_count(&self) -> usize {
+        self.piece
+            .as_ref()
+            .map_or(FACES.len(), |p| p.conditions.len())
+    }
+
+    /// The name of patch `i`: the one the person gave a line, [`prism::BOTTOM`] or
+    /// [`prism::TOP`]; `None` for a block, whose patches are [`FACES`].
+    pub fn patch_name(&self, i: usize) -> Option<&str> {
+        self.piece
+            .as_ref()
+            .and_then(|p| p.conditions.get(i))
+            .map(|(n, _)| n.as_str())
+    }
+
+    pub fn patch_condition(&self, i: usize) -> Condition {
+        match &self.piece {
+            Some(p) => p.conditions.get(i).map(|(_, c)| *c),
+            None => self.faces.get(i).copied(),
+        }
+        .unwrap_or(Condition::Free)
+    }
+
+    pub fn set_patch_condition(&mut self, i: usize, condition: Condition) {
+        let slot = match &mut self.piece {
+            Some(p) => p.conditions.get_mut(i).map(|(_, c)| c),
+            None => self.faces.get_mut(i),
+        };
+        if let Some(slot) = slot {
+            *slot = condition;
+        }
+    }
+
+    /// The outward normal a patch starts from when it takes a force: the face's, the end's, and
+    /// nothing for a line of the outline (it is curved or inclined as often as not).
+    pub fn patch_normal(&self, i: usize) -> [f64; 3] {
+        match self.patch_name(i) {
+            None => FACES.get(i).map_or([0.0; 3], |f| f.normal()),
+            Some(prism::BOTTOM) => [0.0, 0.0, -1.0],
+            Some(prism::TOP) => [0.0, 0.0, 1.0],
+            Some(_) => [0.0; 3],
+        }
+    }
+
+    /// The problem the engine solves for a drawn piece: the outline moved to the origin, cut as
+    /// finely as the fineness allows.
+    pub fn prism_model(&self) -> Option<PrismModel> {
+        let piece = self.piece.as_ref()?;
+        let loops = drawn_plate::loops(&piece.sketch).ok()?;
+        let [x0, y0, x1, y1] = drawn_plate::bounds(&loops)?;
+        let mut region = drawn_plate::region(&loops);
+        for point in region
+            .loops
+            .iter_mut()
+            .flatten()
+            .flat_map(|s| s.points.iter_mut())
+        {
+            point[0] -= x0;
+            point[1] -= y0;
+        }
+        let (size, layers) = piece_grain([x1 - x0, y1 - y0, piece.depth], self.fineness);
+        let mut supports = Vec::new();
+        let mut loads = Vec::new();
+        for (name, condition) in &piece.conditions {
+            match *condition {
+                Condition::Free => {}
+                Condition::Fixed => supports.push((name.clone(), Support::Fixed)),
+                Condition::Roller => supports.push((name.clone(), Support::Roller)),
+                Condition::Pressure(p) => loads.push((name.clone(), solid::Load::Pressure(p))),
+                Condition::Traction(t) => loads.push((name.clone(), solid::Load::Traction(t))),
+            }
+        }
+        Some(PrismModel {
+            region,
+            size,
+            depth: piece.depth,
+            layers,
+            material: self.properties(),
+            supports,
+            loads,
+            gravity: self.gravity,
+        })
     }
 
     /// The problem the engine solves.
@@ -306,6 +431,51 @@ impl Setup {
     }
 }
 
+/// A condition with every number inside what the solver accepts.
+fn clean(condition: Condition) -> Condition {
+    let fix = |v: &mut f64| {
+        *v = if v.is_finite() {
+            v.clamp(-1e10, 1e10)
+        } else {
+            -1e10
+        };
+    };
+    match condition {
+        Condition::Pressure(mut p) => {
+            fix(&mut p);
+            Condition::Pressure(p)
+        }
+        Condition::Traction(mut t) => {
+            t.iter_mut().for_each(fix);
+            Condition::Traction(t)
+        }
+        other => other,
+    }
+}
+
+/// The size of the triangles in the plane and the layers along the depth for a piece with these
+/// extents, coarsened until it comes to no more tetrahedra than the fineness allows.
+fn piece_grain(extent: [f64; 3], fineness: Fineness) -> (f64, usize) {
+    let (along, across, _) = grain(fineness);
+    let longest = extent[0].max(extent[1]).max(1e-6);
+    let depth = extent[2].max(1e-6);
+    let area = extent[0] * extent[1] * 0.7;
+    let layers = |h: f64| (depth / h).round().clamp(1.0, prism::MAX_LAYERS as f64);
+    // A triangle of side h covers about 0.43 h², and three tetrahedra fill a prism.
+    let tets = |h: f64| 2.3 * area / (h * h) * 3.0 * layers(h);
+    let mut h = (longest / along).min(depth / across);
+    for _ in 0..300 {
+        if !(h > 0.0 && h.is_finite() && tets(h) > piece_budget(fineness)) {
+            break;
+        }
+        h *= 1.05;
+    }
+    if !(h > 0.0 && h.is_finite()) {
+        h = longest / along;
+    }
+    (h, layers(h) as usize)
+}
+
 /// A block to start from.
 pub struct Example {
     pub id: &'static str,
@@ -324,6 +494,7 @@ fn block(size: [f64; 3], material: usize) -> Setup {
         gravity: false,
         faces: [Condition::Free; 6],
         fineness: Fineness::Medium,
+        piece: None,
     }
 }
 
@@ -406,7 +577,10 @@ pub const EXAMPLES: &[Example] = &[
 #[derive(Clone, Copy, Debug)]
 pub struct Skin {
     pub nodes: [usize; 3],
-    pub face: Face,
+    /// The patch it is on: an index into [`FACES`] for a block, or into the piece's conditions.
+    pub patch: usize,
+    /// The outward unit normal, before the body deforms.
+    pub normal: [f64; 3],
 }
 
 /// What the solver said, and what the drawing needs of it: the surface of the block, each field
@@ -506,22 +680,49 @@ impl Solved {
                 entry.0 += 1;
             }
         }
+        let named: HashMap<[usize; 3], usize> = solution
+            .skin
+            .iter()
+            .map(|(tri, patch)| {
+                let mut key = *tri;
+                key.sort_unstable();
+                (key, *patch)
+            })
+            .collect();
         let mut skin: Vec<Skin> = seen
             .values()
             .filter(|(count, _)| *count == 1)
             .filter_map(|(_, tri)| {
-                let face = FACES.iter().copied().find(|face| {
-                    let at = if face.is_max() {
-                        setup.size.get(face.axis()).copied().unwrap_or(0.0)
-                    } else {
-                        0.0
-                    };
-                    tri.iter().all(|&i| {
-                        (node(i).get(face.axis()).copied().unwrap_or(f64::NAN) - at).abs()
-                            <= tolerance
-                    })
-                })?;
-                Some(Skin { nodes: *tri, face })
+                let patch = if setup.piece.is_some() {
+                    let mut key = *tri;
+                    key.sort_unstable();
+                    named.get(&key).copied()?
+                } else {
+                    FACES.iter().position(|face| {
+                        let at = if face.is_max() {
+                            setup.size.get(face.axis()).copied().unwrap_or(0.0)
+                        } else {
+                            0.0
+                        };
+                        tri.iter().all(|&i| {
+                            (node(i).get(face.axis()).copied().unwrap_or(f64::NAN) - at).abs()
+                                <= tolerance
+                        })
+                    })?
+                };
+                let [a, b, c] = *tri;
+                let n = cross(sub(node(b), node(a)), sub(node(c), node(a)));
+                let length = dot(n, n).sqrt();
+                let normal = if length > 0.0 {
+                    n.map(|c| c / length)
+                } else {
+                    [0.0; 3]
+                };
+                Some(Skin {
+                    nodes: *tri,
+                    patch,
+                    normal,
+                })
             })
             .collect();
         // A stable order, so the drawing does not shimmer from one solve to the next.
@@ -544,7 +745,7 @@ impl Solved {
             .iter()
             .filter_map(|(pair, owners)| {
                 let (&a, &b) = (owners.first()?, owners.get(1)?);
-                (skin.get(a)?.face != skin.get(b)?.face).then_some((pair[0], pair[1], a, b))
+                (skin.get(a)?.patch != skin.get(b)?.patch).then_some((pair[0], pair[1], a, b))
             })
             .collect();
         edges.sort_unstable();
@@ -725,14 +926,22 @@ pub enum Outcome {
 }
 
 fn solve(setup: &Setup) -> Result<Solved, String> {
-    let solution = solve_solid(&setup.model()).map_err(|e| e.to_string())?;
+    let solution = match setup.prism_model() {
+        Some(model) => solve_prism(&model),
+        None if setup.piece.is_some() => {
+            return Err("The outline of the piece is not closed".to_owned());
+        }
+        None => solve_solid(&setup.model()),
+    }
+    .map_err(|e| e.to_string())?;
     Ok(Solved::new(solution, setup.clone()))
 }
 
 /// The Solids page's state.
 pub struct Solids {
     pub setup: Setup,
-    pub selected: Option<Face>,
+    /// The patch picked: an index into [`FACES`], or into the piece's conditions.
+    pub selected: Option<usize>,
     pub field: Field,
     pub show_mesh: bool,
     pub deformed: bool,
@@ -743,6 +952,8 @@ pub struct Solids {
     /// The load ramp: frame `RAMP - 1` is the whole load.
     pub player: Player,
     pub example: Option<&'static str>,
+    /// The outline being drawn, when the solid is a drawn piece.
+    pub draft: Option<Draft>,
     job: Job<Setup, Solved>,
     last: Option<Arc<Solved>>,
 }
@@ -771,6 +982,7 @@ impl Solids {
             outcome: Outcome::Idle,
             player: Player::default(),
             example: chosen.map(|e| e.id),
+            draft: None,
             job: Job::default(),
             last: None,
         };
@@ -790,8 +1002,61 @@ impl Solids {
         self.setup = fresh.setup;
         self.example = fresh.example;
         self.selected = None;
+        self.draft = None;
         self.camera = fresh.camera;
         self.whole_load();
+    }
+
+    /// Replaces the block with an outline of the person's own, pushed out 100 mm to start with and
+    /// held on its bottom end.
+    pub fn draw_own(&mut self, start: Start) {
+        let draft = Draft::new(start);
+        let ready = drawn_plate::loops(draft.editor.sketch()).is_ok();
+        self.setup.piece = Some(Piece {
+            sketch: draft.editor.sketch().clone(),
+            depth: 0.1,
+            conditions: Vec::new(),
+        });
+        self.setup.normalise();
+        if ready {
+            let bottom = self.setup.patch_count().saturating_sub(2);
+            self.setup.set_patch_condition(bottom, Condition::Fixed);
+        }
+        self.draft = Some(draft);
+        self.example = None;
+        self.selected = None;
+        self.last = None;
+        self.outcome = Outcome::Idle;
+        self.camera = crate::space3d::Camera::iso();
+        self.whole_load();
+    }
+
+    /// Goes back to the block.
+    pub fn use_block(&mut self) {
+        self.load_example("");
+    }
+
+    /// An L-shaped bracket drawn from scratch, held on its left side and pushed down at the end of
+    /// its arm, for the screenshots; `editing` shows the sketch instead of the results.
+    pub fn demo_piece(&mut self, editing: bool) {
+        self.draw_own(Start::LShape);
+        let names: Vec<String> = self
+            .setup
+            .piece
+            .as_ref()
+            .map(|p| p.conditions.iter().map(|(n, _)| n.clone()).collect())
+            .unwrap_or_default();
+        for (i, name) in names.iter().enumerate() {
+            let condition = match name.as_str() {
+                "left" => Condition::Fixed,
+                "right" => Condition::Traction([0.0, 0.0, -3e6]),
+                _ => Condition::Free,
+            };
+            self.setup.set_patch_condition(i, condition);
+        }
+        if let Some(d) = &mut self.draft {
+            d.editing = editing;
+        }
     }
 
     /// The share of the load the ramp is at, 0 to 1.
@@ -820,6 +1085,12 @@ impl Solids {
     /// Starts a solve when the setup changed and none is running, and takes in a finished one.
     /// Call once a frame; it asks for another frame while a solve is running.
     pub fn tick(&mut self, ctx: &eframe::egui::Context) {
+        if let (Some(draft), Some(piece)) = (&self.draft, &mut self.setup.piece) {
+            let sketch = draft.editor.sketch();
+            if piece.sketch != *sketch && drawn_plate::loops(sketch).is_ok() {
+                piece.sketch = sketch.clone();
+            }
+        }
         self.setup.normalise();
         if let Some((_, reply)) = self.job.tick(ctx, &self.setup, solve) {
             self.outcome = match reply {
@@ -984,7 +1255,7 @@ mod tests {
                 let p = |k: usize| nodes[s.nodes[k]];
                 let n = cross(sub(p(1), p(0)), sub(p(2), p(0)));
                 assert!(
-                    dot(n, s.face.normal()) > 0.0,
+                    dot(n, FACES[s.patch].normal()) > 0.0 && dot(n, s.normal) > 0.0,
                     "{id}: a triangle faces inwards"
                 );
             }
@@ -1012,7 +1283,7 @@ mod tests {
         assert_eq!(solved.edges.len(), 4 * (nx + ny + nz));
         for (a, b, ta, tb) in &solved.edges {
             assert!(solved.on_skin[*a] && solved.on_skin[*b]);
-            assert_ne!(solved.skin[*ta].face, solved.skin[*tb].face);
+            assert_ne!(solved.skin[*ta].patch, solved.skin[*tb].patch);
         }
     }
 
@@ -1040,7 +1311,7 @@ mod tests {
 
     #[test]
     fn a_kind_keeps_the_pressure_it_can_and_a_face_says_which_way_is_in() {
-        let top = Face::ZMax;
+        let top = Face::ZMax.normal();
         let pressed = Condition::Pressure(5e6);
         assert_eq!(
             Kind::Traction.convert(pressed, top),
@@ -1053,7 +1324,10 @@ mod tests {
         assert_eq!(Kind::Fixed.convert(pressed, top), Condition::Fixed);
         assert_eq!(Kind::of(Condition::Roller), Kind::Roller);
         for kind in Kind::ALL {
-            assert_eq!(Kind::of(kind.convert(Condition::Free, Face::XMin)), kind);
+            assert_eq!(
+                Kind::of(kind.convert(Condition::Free, Face::XMin.normal())),
+                kind
+            );
         }
     }
 
@@ -1140,7 +1414,7 @@ mod tests {
         assert_eq!(s.load_share(), 1.0);
         s.player.frame = 0;
         assert_eq!(s.load_share(), 0.0);
-        s.selected = Some(Face::XMax);
+        s.selected = Some(face_index(Face::XMax));
         s.load_example("column");
         assert_eq!(s.load_share(), 1.0);
         assert_eq!(s.selected, None);
@@ -1164,5 +1438,130 @@ mod tests {
             .filter(|n| translate(Lang::Es, n) == *n)
             .collect();
         assert!(missing.is_empty(), "no Spanish for {missing:?}");
+    }
+
+    fn drawn(start: Start) -> Solids {
+        let mut s = Solids::new("");
+        s.draw_own(start);
+        s.setup.fineness = Fineness::Coarse;
+        s
+    }
+
+    fn set(s: &mut Solids, name: &str, condition: Condition) {
+        let at = (0..s.setup.patch_count())
+            .find(|&i| s.setup.patch_name(i) == Some(name))
+            .expect("the patch exists");
+        s.setup.set_patch_condition(at, condition);
+    }
+
+    #[test]
+    fn a_drawn_piece_has_a_patch_per_line_and_one_per_end() {
+        let s = drawn(Start::Rectangle);
+        let names: Vec<_> = (0..s.setup.patch_count())
+            .map(|i| s.setup.patch_name(i).unwrap().to_owned())
+            .collect();
+        assert_eq!(names, ["bottom", "right", "top", "left", "@bottom", "@top"]);
+        // It starts held on its bottom end, and the size is the box of the outline and the depth.
+        assert_eq!(s.setup.patch_condition(4), Condition::Fixed);
+        for (got, want) in s.setup.size.iter().zip([0.4, 0.3, 0.1]) {
+            assert!((got - want).abs() < 1e-9, "{:?}", s.setup.size);
+        }
+        // Going back to the block forgets the piece.
+        let mut s = s;
+        s.use_block();
+        assert!(s.setup.piece.is_none() && s.draft.is_none());
+        assert_eq!(s.setup.patch_count(), 6);
+    }
+
+    #[test]
+    fn a_drawn_bar_in_tension_matches_the_uniaxial_closed_form() {
+        let mut s = drawn(Start::Rectangle);
+        for (name, c) in [
+            ("left", Condition::Roller),
+            ("bottom", Condition::Roller),
+            ("@bottom", Condition::Roller),
+            ("@top", Condition::Free),
+            ("right", Condition::Traction([100e6, 0.0, 0.0])),
+        ] {
+            set(&mut s, name, c);
+        }
+        let solved = s.solve_now().expect("solves");
+        let sol = &solved.solution;
+        let area = 0.3 * 0.1;
+        let delta = 100e6 * 0.4 / s.setup.properties().young;
+        let tip = sol.displacement.iter().map(|d| d[0]).fold(0.0, f64::max);
+        assert!(
+            (tip - delta).abs() / delta < 1e-6,
+            "tip {tip} against {delta}"
+        );
+        assert!(
+            (sol.max_von_mises - 100e6).abs() / 100e6 < 1e-3,
+            "{}",
+            sol.max_von_mises
+        );
+        assert!((sol.reactions[0] + 100e6 * area).abs() / (100e6 * area) < 1e-6);
+        // Every triangle of the skin knows its patch and every patch has some.
+        for k in 0..s.setup.patch_count() {
+            assert!(
+                solved.skin.iter().any(|t| t.patch == k),
+                "patch {k} has no skin"
+            );
+        }
+        for t in &solved.skin {
+            assert!((dot(t.normal, t.normal) - 1.0).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn a_drawn_piece_with_a_hole_balances_and_loses_its_volume() {
+        let mut s = drawn(Start::RectangleWithHole);
+        let names: Vec<String> = (0..s.setup.patch_count())
+            .map(|i| s.setup.patch_name(i).unwrap().to_owned())
+            .collect();
+        let hole = names
+            .iter()
+            .find(|n| !["bottom", "right", "top", "left", "@bottom", "@top"].contains(&n.as_str()))
+            .cloned()
+            .expect("a named hole");
+        set(&mut s, "left", Condition::Fixed);
+        set(&mut s, "@bottom", Condition::Free);
+        set(&mut s, &hole, Condition::Pressure(2e6));
+        let solved = s.solve_now().expect("solves");
+        let sol = &solved.solution;
+        let exact = (0.4 * 0.3 - std::f64::consts::PI * 0.06 * 0.06) * 0.1;
+        assert!(
+            (sol.volume - exact).abs() / exact < 1e-2,
+            "volume {}",
+            sol.volume
+        );
+        let scale = sol.applied.iter().map(|v| v.abs()).fold(1.0, f64::max);
+        for c in 0..3 {
+            assert!((sol.reactions[c] + sol.applied[c]).abs() / scale < 1e-6);
+        }
+    }
+
+    #[test]
+    fn a_drawn_piece_is_cut_into_a_bounded_number_of_tetrahedra() {
+        for fineness in [Fineness::Coarse, Fineness::Medium, Fineness::Fine] {
+            let mut s = drawn(Start::LShape);
+            s.setup.fineness = fineness;
+            let model = s.setup.prism_model().expect("a closed outline");
+            assert!(model.layers >= 1 && model.layers <= prism::MAX_LAYERS);
+            let tris = 2.3 * 0.4 * 0.3 * 0.7 / (model.size * model.size);
+            assert!(tris * 3.0 * model.layers as f64 <= 1.3 * piece_budget(fineness));
+        }
+    }
+
+    #[test]
+    fn an_open_outline_leaves_the_last_closed_one_in_place() {
+        let mut s = drawn(Start::Rectangle);
+        let kept = s.setup.piece.as_ref().unwrap().sketch.clone();
+        // A blank sketch is not an outline: the setup keeps what it had.
+        if let Some(d) = &mut s.draft {
+            d.editor = crate::region_editor::RegionEditor::solid(Sketch::default());
+        }
+        let ctx = eframe::egui::Context::default();
+        s.tick(&ctx);
+        assert_eq!(s.setup.piece.as_ref().unwrap().sketch, kept);
     }
 }
