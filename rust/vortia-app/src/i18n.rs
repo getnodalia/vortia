@@ -267,6 +267,8 @@ pub const ES: &[(&str, &str)] = &[
         "No se pudo tomar la imagen.",
     ),
     ("General", "General"),
+    ("Search settings", "Buscar ajustes"),
+    ("No setting matches", "Ningún ajuste coincide"),
     ("Units and precision", "Unidades y precisión"),
     ("View", "Vista"),
     ("Performance", "Rendimiento"),

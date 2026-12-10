@@ -3,9 +3,9 @@
 //! preferences file; nothing here needs a restart.
 
 use eframe::egui::{
-    self, Align, Color32, ComboBox, Context, Layout, Pos2, ScrollArea, Sense, Stroke, StrokeKind,
-    vec2,
+    self, Align, Color32, ComboBox, Context, Layout, Pos2, Sense, Stroke, StrokeKind, vec2,
 };
+use nodalia_theme::engineering::preferences as prefs_ui;
 use nodalia_theme::office::{self, Look};
 use nodalia_theme::{font_size, space};
 
@@ -67,16 +67,16 @@ impl Section {
         }
     }
 
-    /// An NDL icon name; one the kit does not have draws no icon.
-    fn icon(self) -> &'static str {
+    /// What the section holds, lower case, for the search to find it.
+    fn keywords(self) -> &'static str {
         match self {
-            Section::General => "settings",
-            Section::Appearance => "appearance",
-            Section::Units => "measure",
-            Section::View => "monitor",
-            Section::Shortcuts => "keyboard",
-            Section::Performance => "flash",
-            Section::Updates => "cloud",
+            Section::General => "language idioma cases casos recent reopen",
+            Section::Appearance => "theme tema scale escala interface density",
+            Section::Units => "units unidades precision digits dígitos",
+            Section::View => "view vista colours colores edges mesh",
+            Section::Shortcuts => "keyboard shortcuts atajos teclado",
+            Section::Performance => "performance rendimiento threads hilos",
+            Section::Updates => "updates actualizaciones release",
         }
     }
 }
@@ -138,41 +138,34 @@ impl VortiaApp {
                 });
             });
             ui.add_space(space::MD);
-            let body = vec2(width, ui.available_height().max(120.0));
-            let page_width = (body.x - office::NAV_WIDTH - space::LG).max(240.0);
-            ui.horizontal_top(|ui| {
-                ui.allocate_ui_with_layout(
-                    vec2(office::NAV_WIDTH, body.y),
-                    Layout::top_down(Align::Min),
-                    |ui| {
-                        for section in Section::ALL {
-                            let selected = section == self.pref_section;
-                            if office::nav_row(ui, &look, section.icon(), section.label(), selected)
-                                .clicked()
-                            {
-                                self.pref_section = section;
-                            }
-                        }
-                    },
-                );
-                ui.add_space(space::LG);
-                ui.allocate_ui_with_layout(
-                    vec2(page_width, body.y),
-                    Layout::top_down(Align::Min),
-                    |ui| {
-                        ScrollArea::vertical()
-                            .id_salt("preferences_page")
-                            .auto_shrink([false, false])
-                            .show(ui, |ui| {
-                                ui.set_width(page_width - space::LG);
-                                let section = self.pref_section;
-                                office::page(ui, &look, section.label(), |ui| {
-                                    self.preferences_page(ui, ctx, &look, section);
-                                });
-                            });
-                    },
-                );
+            let body = vec2(width - 2.0 * space::LG, ui.available_height().max(120.0));
+            let eng_look = nodalia_theme::engineering::Look::new(p);
+            let pages: Vec<prefs_ui::Page> = Section::ALL
+                .iter()
+                .map(|s| prefs_ui::Page::new(s.key(), s.label(), tr("Preferences")))
+                .collect();
+            let id = egui::Id::NULL.with("vortia-preferences-state");
+            let mut state: prefs_ui::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+            if state.page.is_empty() || Section::from_key(&state.page).is_none() {
+                state.page = self.pref_section.key().to_owned();
+            }
+            let labels = prefs_ui::Labels {
+                search: tr("Search settings"),
+                no_match: tr("No setting matches"),
+            };
+            ui.allocate_ui(body, |ui| {
+                prefs_ui::show(ui, &eng_look, &pages, &mut state, &labels, |ui, cx, key| {
+                    if let Some(section) = Section::from_key(key) {
+                        cx.block(ui, section.keywords(), |ui| {
+                            self.preferences_page(ui, ctx, &look, section);
+                        });
+                    }
+                });
             });
+            if let Some(section) = Section::from_key(&state.page) {
+                self.pref_section = section;
+            }
+            ui.data_mut(|d| d.insert_temp(id, state));
         });
         if self.prefs != before {
             self.prefs_changed(ctx, &before);
