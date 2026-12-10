@@ -498,6 +498,15 @@ impl EquationSetup {
         self.sn_grad == SnGrad::Corrected
     }
 
+    /// Solves with the `<field>Final` entry of `fvSolution`, as OpenFOAM does
+    /// on the last iteration of a time step.
+    pub(crate) fn use_final_solver(&mut self, case: &Case, field: &str) -> Result<()> {
+        let (solver, controls) = LinearSolver::read(case, &format!("{field}Final"))?;
+        self.solver = solver;
+        self.controls = controls;
+        Ok(())
+    }
+
     pub(crate) fn read(
         case: &Case,
         field: &str,
@@ -536,9 +545,8 @@ pub(crate) enum Model {
 impl Model {
     /// Reads the model, refusing what the engine does not have.
     pub(crate) fn read(case: &Case) -> Result<Self> {
-        let constant = case.dir.join("constant");
-        let path = constant.join("turbulenceProperties");
-        if !path.is_file() && !constant.join("turbulenceProperties.gz").is_file() {
+        let path = case.constant_file("turbulenceProperties");
+        if !path.is_file() && !path.with_extension("gz").is_file() {
             return Ok(Self::Laminar);
         }
         let d = read_dict(&path)?;
@@ -664,6 +672,27 @@ impl Turbulence {
         };
         let faces = face_diffusivity(mesh, fv, &cells, &boundary);
         (cells, boundary, faces)
+    }
+
+    /// Prepares a transient run: the model solves its equations with the
+    /// `Final` solver dictionaries and an Euler time derivative of step
+    /// `delta_t` (set again before each step with [`Self::set_delta_t`]).
+    /// Only k-ε has the time derivative so far.
+    pub(crate) fn make_transient(&mut self, case: &Case) -> Result<()> {
+        match self {
+            Self::KEpsilon(m) => m.make_transient(case),
+            Self::KOmegaSst(_) | Self::SpalartAllmaras(_) => Err(SolverError::Setup(
+                "a transient run has the k-epsilon model only so far; use kEpsilon or a laminar case"
+                    .into(),
+            )),
+        }
+    }
+
+    /// The time step the next `correct` integrates over.
+    pub(crate) fn set_delta_t(&mut self, delta_t: f64) {
+        if let Self::KEpsilon(m) = self {
+            m.set_delta_t(delta_t);
+        }
     }
 
     /// One `turbulence->correct()`. Logs each solve and returns it.

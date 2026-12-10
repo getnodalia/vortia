@@ -454,7 +454,7 @@ pub(crate) fn constrained_boundary(
 /// OpenFOAM's `ddtCorr(U, phi)` for Euler: how far the old flux is from the
 /// flux of the old velocity, per unit time, scaled down where the two
 /// disagree strongly and zero on patches that fix the velocity.
-fn ddt_corr(
+pub(crate) fn ddt_corr(
     mesh: &PolyMesh,
     fv: &FvGeometry,
     bc: &VectorBoundary,

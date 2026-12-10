@@ -99,6 +99,20 @@ pub fn check_dimensions(what: &str, value: &Value, expected: Dims) -> Result<()>
     let Value::Dimensions(items) = value else {
         return Err(wrong());
     };
+    // OpenFOAM 13 writes units, `[m^2/s]`, where older versions wrote exponents.
+    let words: Option<Vec<&str>> = items
+        .iter()
+        .map(|v| match v {
+            Value::Word(w) => Some(w.as_str()),
+            _ => None,
+        })
+        .collect();
+    if let Some(words) = words.filter(|w| !w.is_empty()) {
+        return match unit_dims(&words.join(" ")) {
+            Some(d) if d == expected => Ok(()),
+            _ => Err(wrong()),
+        };
+    }
     let numbers: Option<Vec<f64>> = items.iter().map(Value::as_scalar).collect();
     let numbers = numbers
         .filter(|n| n.len() == 5 || n.len() == 7)
@@ -108,6 +122,83 @@ pub fn check_dimensions(what: &str, value: &Value, expected: Dims) -> Result<()>
         .enumerate()
         .all(|(i, &e)| (numbers.get(i).copied().unwrap_or(0.0) - f64::from(e)).abs() < 1e-10);
     if same { Ok(()) } else { Err(wrong()) }
+}
+
+/// The dimension set of a unit expression such as `m^2/s` or `kg/m^3`: the
+/// base units and the ones that are a product of them with a factor of 1.
+/// Anything else (`mm`, `cSt`, `ft`) is `None`: its value would need a scale
+/// the engine does not apply.
+pub(crate) fn unit_dims(unit: &str) -> Option<Dims> {
+    // kg m s K mol A cd
+    let base = |name: &str| -> Option<Dims> {
+        Some(match name {
+            "kg" => [1, 0, 0, 0, 0, 0, 0],
+            "m" => [0, 1, 0, 0, 0, 0, 0],
+            "s" => [0, 0, 1, 0, 0, 0, 0],
+            "K" => [0, 0, 0, 1, 0, 0, 0],
+            "mol" => [0, 0, 0, 0, 1, 0, 0],
+            "A" => [0, 0, 0, 0, 0, 1, 0],
+            "cd" => [0, 0, 0, 0, 0, 0, 1],
+            "N" => [1, 1, -2, 0, 0, 0, 0],
+            "Pa" => [1, -1, -2, 0, 0, 0, 0],
+            "J" => [1, 2, -2, 0, 0, 0, 0],
+            "W" => [1, 2, -3, 0, 0, 0, 0],
+            // OpenFOAM's named dimension sets, as `dimensions [velocity];`.
+            "dimless" => [0; 7],
+            "mass" => [1, 0, 0, 0, 0, 0, 0],
+            "length" => [0, 1, 0, 0, 0, 0, 0],
+            "time" => [0, 0, 1, 0, 0, 0, 0],
+            "temperature" => [0, 0, 0, 1, 0, 0, 0],
+            "area" => [0, 2, 0, 0, 0, 0, 0],
+            "volume" => [0, 3, 0, 0, 0, 0, 0],
+            "rate" | "turbulentOmega" => [0, 0, -1, 0, 0, 0, 0],
+            "velocity" => [0, 1, -1, 0, 0, 0, 0],
+            "acceleration" => [0, 1, -2, 0, 0, 0, 0],
+            "density" => [1, -3, 0, 0, 0, 0, 0],
+            "force" => [1, 1, -2, 0, 0, 0, 0],
+            "energy" => [1, 2, -2, 0, 0, 0, 0],
+            "power" => [1, 2, -3, 0, 0, 0, 0],
+            "pressure" => [1, -1, -2, 0, 0, 0, 0],
+            "dynamicViscosity" => [1, -1, -1, 0, 0, 0, 0],
+            "kinematicViscosity" | "diffusivity" | "turbulentViscosity" => [0, 2, -1, 0, 0, 0, 0],
+            "kinematicPressure" | "turbulentKineticEnergy" => [0, 2, -2, 0, 0, 0, 0],
+            "turbulentEpsilon" => [0, 2, -3, 0, 0, 0, 0],
+            _ => return None,
+        })
+    };
+    let mut total = [0i32; 7];
+    let mut sign = 1;
+    let mut term = String::new();
+    let mut ops = Vec::new();
+    // Split into terms, each with the sign of the operator before it.
+    for c in unit.chars().chain(std::iter::once('/')) {
+        if c == '*' || c == '/' || c == ' ' {
+            if !term.is_empty() {
+                ops.push((sign, std::mem::take(&mut term)));
+                sign = 1;
+            }
+            // Blanks around an operator leave the operator's sign alone.
+            if c == '/' {
+                sign = -1;
+            }
+        } else {
+            term.push(c);
+        }
+    }
+    if ops.is_empty() {
+        return None;
+    }
+    for (sign, term) in ops {
+        let (name, power) = match term.split_once('^') {
+            Some((n, p)) => (n, p.parse::<i32>().ok()?),
+            None => (term.as_str(), 1),
+        };
+        let dims = base(name)?;
+        for (t, d) in total.iter_mut().zip(dims) {
+            *t += sign * power * d;
+        }
+    }
+    Some(total)
 }
 
 fn format_dims(d: Dims) -> String {
@@ -135,6 +226,8 @@ fn shown_dims(value: &Value) -> String {
 
 fn first_directive(d: &Dictionary) -> Option<&str> {
     d.entries().find_map(|(k, e)| match e {
+        // `#print` and `#echo` only write a message when OpenFOAM reads the file.
+        Entry::Directive(_) if matches!(k, "#print" | "#echo") => None,
         Entry::Directive(_) => Some(k),
         Entry::Dict(inner) => first_directive(inner),
         Entry::Values(_) => None,
@@ -226,6 +319,23 @@ impl Case {
 
     pub fn application(&self) -> Option<&str> {
         self.control.word("application")
+    }
+
+    /// `constant/<name>`, or the file OpenFOAM 13 calls it
+    /// (`physicalProperties` for `transportProperties`, `momentumTransport`
+    /// for `turbulenceProperties`) when only that one is there.
+    pub fn constant_file(&self, name: &str) -> std::path::PathBuf {
+        let names: &[&str] = match name {
+            "transportProperties" => &["transportProperties", "physicalProperties"],
+            "turbulenceProperties" => &["turbulenceProperties", "momentumTransport"],
+            _ => &[],
+        };
+        let constant = self.dir.join("constant");
+        names
+            .iter()
+            .map(|n| constant.join(n))
+            .find(|p| p.is_file() || p.with_extension("gz").is_file())
+            .unwrap_or_else(|| constant.join(name))
     }
 
     /// A word of the `controlDict`, such as the `solver` module OpenFOAM 13 names.
@@ -556,15 +666,113 @@ fn expand<'a>(
     Ok(out)
 }
 
+/// Whether the `fvSolution` key `pattern` matches `name`: the key is a
+/// regular expression that must match the whole name. Supports literals,
+/// `.`, groups, `|`, and the postfix `*`, `+` and `?`, which covers
+/// `"(U|k|epsilon)Final"`, `"alpha.*"` and `"(p|pFinal)"`.
 pub(crate) fn key_matches(pattern: &str, name: &str) -> bool {
-    let inner = pattern
-        .strip_prefix('(')
-        .and_then(|p| p.strip_suffix(')'))
-        .unwrap_or(pattern);
-    inner.split('|').any(|alt| match alt.strip_suffix(".*") {
-        Some(prefix) => name.starts_with(prefix),
-        None => alt == name,
-    })
+    let pat: Vec<char> = pattern.chars().collect();
+    let text: Vec<char> = name.chars().collect();
+    let mut budget = 20_000usize;
+    re_alt(&pat, &text, &[0], &mut budget).contains(&text.len())
+}
+
+/// Every position the alternation `pat` can reach from `starts`.
+fn re_alt(pat: &[char], text: &[char], starts: &[usize], budget: &mut usize) -> Vec<usize> {
+    let mut depth = 0usize;
+    let mut from = 0usize;
+    let mut out = Vec::new();
+    for i in 0..=pat.len() {
+        match pat.get(i) {
+            Some('(') => depth += 1,
+            Some(')') => depth = depth.saturating_sub(1),
+            Some('|') if depth == 0 => {}
+            Some(_) => continue,
+            None => {}
+        }
+        if pat.get(i).is_none_or(|c| *c == '|') && depth == 0 {
+            if let Some(branch) = pat.get(from..i) {
+                out.extend(re_seq(branch, text, starts, budget));
+            }
+            from = i + 1;
+        }
+    }
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// Every position the sequence `pat` can reach from `starts`.
+fn re_seq(pat: &[char], text: &[char], starts: &[usize], budget: &mut usize) -> Vec<usize> {
+    let mut cur = starts.to_vec();
+    let mut i = 0usize;
+    while i < pat.len() {
+        // One atom: a group or a single character.
+        let (group, atom_end) = if pat.get(i) == Some(&'(') {
+            let mut depth = 0usize;
+            let mut close = pat.len();
+            for (j, c) in pat.iter().enumerate().skip(i) {
+                match c {
+                    '(' => depth += 1,
+                    ')' => {
+                        depth = depth.saturating_sub(1);
+                        if depth == 0 {
+                            close = j;
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            (pat.get(i + 1..close), close + 1)
+        } else {
+            (None, i + 1)
+        };
+        let (min, unbounded, next) = match pat.get(atom_end) {
+            Some('*') => (0, true, atom_end + 1),
+            Some('+') => (1, true, atom_end + 1),
+            Some('?') => (0, false, atom_end + 1),
+            _ => (1, false, atom_end),
+        };
+        let max_reps = if unbounded {
+            text.len() + 1
+        } else {
+            min.max(1)
+        };
+        let mut reached: Vec<usize> = Vec::new();
+        let mut layer = cur.clone();
+        for count in 0..=max_reps {
+            if count >= min {
+                reached.extend(layer.iter().copied());
+            }
+            if count == max_reps || layer.is_empty() || *budget == 0 {
+                break;
+            }
+            *budget -= 1;
+            let mut after = Vec::new();
+            match group {
+                Some(g) => after.extend(re_alt(g, text, &layer, budget)),
+                None => {
+                    let single = pat.get(i);
+                    for &p in &layer {
+                        if let (Some(pc), Some(tc)) = (single, text.get(p))
+                            && (*pc == '.' || pc == tc)
+                        {
+                            after.push(p + 1);
+                        }
+                    }
+                }
+            }
+            after.sort_unstable();
+            after.dedup();
+            layer = after;
+        }
+        reached.sort_unstable();
+        reached.dedup();
+        cur = reached;
+        i = next;
+    }
+    cur
 }
 
 /// A time as OpenFOAM names its directory: `%g` with 6 significant digits.
@@ -745,5 +953,39 @@ mod tests {
         // The style follows the rounded value, as C's `%g` does.
         assert_eq!(time_name(999999.7), "1e+06");
         assert_eq!(time_name(0.00009999996), "0.0001");
+    }
+}
+
+#[cfg(test)]
+mod unit_tests {
+    use super::key_matches;
+    #[test]
+    fn keys_are_regular_expressions_over_the_whole_name() {
+        assert!(key_matches("(U|k|epsilon)Final", "UFinal"));
+        assert!(key_matches("(U|k|epsilon)Final", "epsilonFinal"));
+        assert!(!key_matches("(U|k|epsilon)Final", "U"));
+        assert!(key_matches("(U|k|epsilon)", "k"));
+        assert!(!key_matches("(U|k|epsilon)", "kFinal"));
+        assert!(key_matches("alpha.*", "alpha.water"));
+        assert!(key_matches("(p|pFinal)", "pFinal"));
+        assert!(key_matches("p", "p"));
+        assert!(!key_matches("p", "pFinal"));
+        assert!(key_matches("a?b+", "abbb"));
+        assert!(!key_matches("(((", "x"));
+    }
+
+    use super::unit_dims;
+
+    #[test]
+    fn units_give_their_dimension_sets() {
+        assert_eq!(unit_dims("m^2/s"), Some([0, 2, -1, 0, 0, 0, 0]));
+        assert_eq!(unit_dims("m^2 / s"), Some([0, 2, -1, 0, 0, 0, 0]));
+        assert_eq!(unit_dims("kg/m^3"), Some([1, -3, 0, 0, 0, 0, 0]));
+        assert_eq!(unit_dims("Pa"), Some([1, -1, -2, 0, 0, 0, 0]));
+        assert_eq!(unit_dims("m^2/s^2"), Some([0, 2, -2, 0, 0, 0, 0]));
+        // A scaled unit would need its factor, which the engine does not apply.
+        assert_eq!(unit_dims("mm^2/s"), None);
+        assert_eq!(unit_dims("cSt"), None);
+        assert_eq!(unit_dims(""), None);
     }
 }
