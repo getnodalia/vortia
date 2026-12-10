@@ -29,6 +29,7 @@ pub mod ico;
 pub(crate) mod kepsilon;
 pub(crate) mod komegasst;
 pub mod laplacian;
+pub mod pimple;
 pub(crate) mod rans;
 pub mod rho_central;
 pub mod rho_simple;
@@ -42,7 +43,8 @@ pub(crate) mod thermo;
 pub use case::Case;
 pub use error::{Result, SolverError};
 
-/// Runs the solver the case's `controlDict` names in `application`.
+/// Runs the solver the case's `controlDict` names in `application`, or, in
+/// OpenFOAM 13's form, in the `solver` module that `foamRun` runs.
 pub fn run(case: &Case, log: impl FnMut(&str)) -> Result<()> {
     match case.application() {
         Some("laplacianFoam") => laplacian::run(case, log).map(|_| ()),
@@ -50,18 +52,30 @@ pub fn run(case: &Case, log: impl FnMut(&str)) -> Result<()> {
         Some("buoyantBoussinesqSimpleFoam") => buoyant::run(case, log).map(|_| ()),
         Some("icoFoam") => ico::run(case, log).map(|_| ()),
         Some("simpleFoam") => simple::run(case, log).map(|_| ()),
+        Some("pimpleFoam") => pimple::run(case, log).map(|_| ()),
         Some("rhoCentralFoam") => rho_central::run(case, log).map(|_| ()),
         Some("vortiaCentralFoam") => rho_central::run_vortia(case, log).map(|_| ()),
         Some("rhoSimpleFoam") => rho_simple::run(case, log).map(|_| ()),
+        Some("foamRun") | None => run_module(case, log),
         Some(other) => Err(SolverError::Setup(format!(
             "the engine has no counterpart of '{other}' yet"
         ))),
-        None => Err(SolverError::Setup(match case.control_word("solver") {
-            // OpenFOAM 13 writes `solver incompressibleFluid;` and runs it with `foamRun`.
-            Some(module) => format!(
-                "controlDict names the solver module '{module}' (OpenFOAM 13's foamRun); the engine has no counterpart of it yet, set an 'application' it knows"
-            ),
-            None => "controlDict names no 'application'".into(),
-        })),
+    }
+}
+
+/// OpenFOAM 13's `solver <module>;` of the `controlDict`.
+fn run_module(case: &Case, log: impl FnMut(&str)) -> Result<()> {
+    match case.control_word("solver") {
+        // Steady or transient follows `ddt(U)`, as the module decides it.
+        Some("incompressibleFluid") => match laplacian::Ddt::read(case, "ddt(U)")? {
+            laplacian::Ddt::Steady => simple::run(case, log).map(|_| ()),
+            laplacian::Ddt::Euler => pimple::run(case, log).map(|_| ()),
+        },
+        Some(module) => Err(SolverError::Setup(format!(
+            "controlDict names the solver module '{module}' (OpenFOAM 13's foamRun); the engine has no counterpart of it yet, set an 'application' it knows"
+        ))),
+        None => Err(SolverError::Setup(
+            "controlDict names no 'application'".into(),
+        )),
     }
 }

@@ -311,6 +311,12 @@ impl LinearSolver {
         let s = match (solver.as_str(), precon.as_str()) {
             ("PCG", "DIC") => Self::PcgDic,
             ("PBiCGStab", "DILU") => Self::PbicgstabDilu,
+            // GAMG is a speed choice: it converges to the same solution of
+            // the same system, so the engine's Krylov solver stands in (the
+            // solve log names the one that ran). A symmetric smoother means a
+            // symmetric matrix.
+            ("GAMG", "DIC" | "DICGaussSeidel" | "GaussSeidel" | "symGaussSeidel") => Self::PcgDic,
+            ("GAMG", "DILU" | "DILUGaussSeidel") => Self::PbicgstabDilu,
             ("smoothSolver", "symGaussSeidel") => {
                 let sweeps = case
                     .solver_dict(field)?
