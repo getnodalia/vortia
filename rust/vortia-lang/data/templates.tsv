@@ -393,3 +393,56 @@ The deck has {} bars: a space model holds at most {}	El archivo tiene {} barras:
 Property {} needs both second moments I1 and I2	La propiedad {} necesita los dos momentos de inercia I1 e I2
 Space frames cannot be written to an Abaqus file yet	Los pórticos espaciales aún no se pueden escribir en un archivo Abaqus
 PLOAD1: load type {} is not supported (FX, FY, FZ, FXE, FYE and FZE are)	PLOAD1: el tipo de carga {} no se admite (se admiten FX, FY, FZ, FXE, FYE y FZE)
+data before the first keyword	datos antes de la primera palabra clave
+{q} must be a whole number, got "{}"	{q} debe ser un número entero, no "{}"
+more than {} nodes	más de {} nudos
+more than {} elements	más de {} elementos
+node {} is defined twice	el nudo {} está definido dos veces
+element {} is defined twice	el elemento {} está definido dos veces
+*ELEMENT needs TYPE=	*ELEMENT necesita TYPE=
+elements of type {} are not supported (C3D4, C3D6, C3D8, C3D10, C3D15, C3D20 and C3D20R are)	los elementos de tipo {} no se admiten (se admiten C3D4, C3D6, C3D8, C3D10, C3D15, C3D20 y C3D20R)
+an element has too few or too many nodes	un elemento tiene demasiados o muy pocos nudos
+element {} uses node {}, which does not exist	el elemento {} usa el nudo {}, que no existe
+The deck has no solid elements	El archivo no tiene elementos sólidos
+*{} needs {}=	*{} necesita {}=
+a range is empty or too long	un intervalo está vacío o es demasiado largo
+"{}" is neither a node/element nor a set	"{}" no es un nudo ni un elemento ni un conjunto
+*MATERIAL needs NAME=	*MATERIAL necesita NAME=
+*ELASTIC outside a *MATERIAL	*ELASTIC fuera de un *MATERIAL
+*ELASTIC, TYPE={}: only isotropic stiffness is supported	*ELASTIC, TYPE={}: solo se admite rigidez isótropa
+*ELASTIC with a stiffness that depends on temperature is not supported	*ELASTIC con una rigidez que depende de la temperatura no se admite
+*DENSITY outside a *MATERIAL	*DENSITY fuera de un *MATERIAL
+a density that depends on temperature is not supported	una densidad que depende de la temperatura no se admite
+*{} is not used: the analysis has no temperatures	*{} no se usa: el análisis no tiene temperaturas
+*SOLID SECTION needs ELSET= and MATERIAL=	*SOLID SECTION necesita ELSET= y MATERIAL=
+a section with its own orientation is not supported	una sección con orientación propia no se admite
+the deck has more than one step; only a single static step is supported	el archivo tiene más de un paso; solo se admite un único paso estático
+a step with NLGEOM (large displacements) would change the answer and is not supported	un paso con NLGEOM (grandes desplazamientos) cambiaría el resultado y no se admite
+a boundary with an amplitude or user routine is not supported	una condición de contorno con amplitud o rutina de usuario no se admite
+a boundary line needs a degree of freedom	una línea de contorno necesita un grado de libertad
+degrees of freedom {} to {} are not displacements of a solid node	los grados de libertad {} a {} no son desplazamientos de un nudo sólido
+a load with an amplitude or user routine is not supported	una carga con amplitud o rutina de usuario no se admite
+degree of freedom {} of a solid node cannot be loaded	el grado de libertad {} de un nudo sólido no puede cargarse
+gravity on only some of the elements is not supported	la gravedad solo en algunos elementos no se admite
+the distributed load {} is not supported (GRAV and Pn are)	la carga repartida {} no se admite (se admiten GRAV y Pn)
+The deck has no *STATIC step: only a linear static analysis is supported	El archivo no tiene un paso *STATIC: solo se admite el análisis estático lineal
+the material {} is not defined	el material {} no está definido
+the element set {} is not defined	el conjunto de elementos {} no está definido
+Some elements have no *SOLID SECTION	Algunos elementos no tienen *SOLID SECTION
+A material has no *ELASTIC data	Un material no tiene datos de *ELASTIC
+Decks have no units: the numbers are used as written, so the answer is in the deck's own units	Los archivos no llevan unidades: los números se usan tal como están, así que el resultado está en las unidades del propio archivo
+The deck is too large to read	El archivo es demasiado grande para leerlo
+The mesh has a flat or collapsed element	La malla tiene un elemento plano o colapsado
+The mesh has an inverted element (its nodes run the wrong way round)	La malla tiene un elemento invertido (sus nudos van en sentido contrario)
+Element {} is flat, collapsed or inverted	El elemento {} es plano, está colapsado o invertido
+The model has no elements	El modelo no tiene elementos
+The model is too large: at most {} elements and {} nodes	El modelo es demasiado grande: como máximo {} elementos y {} nudos
+A node has a coordinate that is not a number	Un nudo tiene una coordenada que no es un número
+An element names a node that does not exist	Un elemento nombra un nudo que no existe
+An element has no material	Un elemento no tiene material
+A support or force is not valid	Un apoyo o una fuerza no es válido
+A pressure names a face that does not exist	Una presión nombra una cara que no existe
+Gravity is not a number	La gravedad no es un número
+The body is not held: give it at least one support	El cuerpo no está sujeto: dale al menos un apoyo
+{} nodes, {} elements, {} supports	{} nudos, {} elementos, {} apoyos
+solids takes a FILE.inp and, optionally, displacements	solids toma un FILE.inp y, opcionalmente, displacements

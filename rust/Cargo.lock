@@ -3006,6 +3006,7 @@ dependencies = [
  "vortia-cases",
  "vortia-core",
  "vortia-eng",
+ "vortia-fem",
  "vortia-fields",
  "vortia-foamfile",
  "vortia-lang",

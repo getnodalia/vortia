@@ -86,6 +86,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
 | VTK (resultados) | — | 🔧 | |
 | Nastran `.bdf`, Abaqus `.inp` (estructuras) | 🔧 | 🔧 | Nastran: pórticos planos y espaciales de barras (lectura, escritura y `vortia struct convert`; ROD/TUBE/BAR/BOX en PBARL y PBEAML constante); Abaqus: pórticos planos. 263 decks reales de pyNastran: 0 caídas, 12 leídos (muchos son fragmentos de una sola tarjeta o solo mallas de láminas/sólidos); el resto se rechaza con su motivo. Faltan láminas, sólidos, RBE/MPC, sistemas de coordenadas, secciones I/T/canal, cargas de barra en `.inp` |
+| Abaqus/CalculiX `.inp` (sólidos 3D) | 🔧 | 🔧 | Motor propio sobre malla general (`vortia_fem::mesh_solid`: tetraedros de 4 y 10 nodos, hexaedros de 8 y 20 nodos, 20 reducido, prismas de 6 y 15), cargas nodales, presión en caras, peso propio y desplazamientos impuestos; lector `vortia_fem::abaqus_solid` y `vortia solids FILE.inp`. Contra los 654 ejemplos de CalculiX 2.24: 11 coinciden con su resultado de referencia (`.dat.ref`) a ~1e-7 (C3D8, C3D10, C3D20, C3D20R; peso propio y presión), 1 difiere 1,6e-3 (la referencia usó un solver iterativo con tolerancia floja; el mismo modelo con solver directo coincide), el resto se rechaza con su motivo (contacto, no linealidad geométrica, térmico, frecuencias, EQUATION/TIE, otros pasos, C3D8R/C3D8I, láminas, axisimétricos). Falta: C3D8R/C3D8I, modal, térmico, contacto, ortotropía, láminas. Todavía no se abre desde la página «Sólidos» |
 | CGNS resultados, EnSight, Tecplot | ⬜ | ⬜ | |
 
 ## 5. Ciclos de trabajo (orden previsto)
@@ -110,6 +111,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 11 | 2026-12-10 | Sólidos 3D de malla general (tetraedros y hexaedros lineales y cuadráticos, prismas) con lector de Abaqus/CalculiX `.inp` y comando `vortia solids`; comprobado contra los resultados de referencia de 11 ejemplos reales de CalculiX (🔧) |
 | 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` (pórticos planos y espaciales) y Abaqus `.inp` (planos) con prueba sobre 263 decks reales (🔧) |
 | 9 | 2026-12-09 | Sólidos: pieza dibujada (contorno extruido con superficies con nombre, apoyos y cargas por superficie) con página en la aplicación |
 | 8 | 2026-12-09 | Constructores paramétricos de Estructuras (viga continua, pórtico, cercha, pórtico espacial, modelos en blanco) y motor de sólido extruido desde un contorno |

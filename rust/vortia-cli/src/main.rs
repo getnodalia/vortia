@@ -46,6 +46,7 @@ mod post;
 mod repair;
 mod section;
 mod sketch;
+mod solid;
 mod structure;
 
 const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
@@ -57,6 +58,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia sketch info FILE\n\
     \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]\n\
     \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | convert FROM TO | ID|FILE]\n\
+    \x20      vortia solids FILE.inp [displacements]\n\
     \x20      vortia repair FILE OUT.stl [weld=F] [max-hole=N]\n\
     \x20      vortia check-mesh [CASE]\n\
     \x20      vortia fields [CASE [TIME]]\n\
@@ -139,6 +141,7 @@ fn main() -> ExitCode {
         ["sketch", rest @ ..] => sketch::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
         ["struct", rest @ ..] => structure::run(rest),
+        ["solids", rest @ ..] => solid::run(rest),
         ["repair", rest @ ..] => repair::run(rest),
         ["check-mesh"] => check_mesh(Path::new(".")),
         ["check-mesh", case] => check_mesh(Path::new(case)),

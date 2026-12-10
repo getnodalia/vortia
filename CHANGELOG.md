@@ -9,6 +9,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Añadido
 
+- Sólidos de malla general: tetraedros (4 y 10 nodos), hexaedros (8 y 20 nodos, también reducido) y prismas (6 y 15), con cargas nodales, presión en caras, peso propio y desplazamientos impuestos (`vortia_fem::mesh_solid`). Lector de Abaqus/CalculiX `.inp` (`abaqus_solid`) y `vortia solids FILE.inp [displacements]`; lo que cambiaría el resultado (contacto, NLGEOM, temperatura, varios pasos, elementos sin equivalente) se rechaza por su nombre. Probado contra los 654 ejemplos de CalculiX 2.24: 11 coinciden con su referencia a ~1e-7.
 - Sólidos: tetraedros cuadráticos de diez nodos (por defecto, con interruptor «Elementos»), también en la pieza dibujada. No se bloquean en flexión.
 - Estructuras: lectura y escritura de Nastran `.bdf` (pórticos planos y espaciales, con PBARL/PBEAML de ROD, TUBE, BAR y BOX) y Abaqus `.inp` (planos), en la aplicación (abrir/guardar) y con `vortia struct convert DESDE HACIA`; los archivos que no son pórticos planos se rechazan nombrando la tarjeta o la razón.
 

@@ -190,3 +190,16 @@ weight	el peso
 wing area	la superficie alar
 young's modulus	el módulo de Young
 zero-lift drag coefficient	el coeficiente de resistencia con sustentación nula
+a coordinate	una coordenada
+a node number	un número de nudo
+an element number	un número de elemento
+a range start	el inicio de un intervalo
+a range end	el final de un intervalo
+a range step	el paso de un intervalo
+a degree of freedom	un grado de libertad
+poisson's ratio	el coeficiente de Poisson
+the density	la densidad
+the gravity	la gravedad
+a pressure	una presión
+a force	una fuerza
+a prescribed value	un valor impuesto
