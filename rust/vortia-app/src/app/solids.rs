@@ -11,7 +11,8 @@ use super::structures_3d::{self as view3d, FILL};
 use crate::drawn_plate::Start;
 use crate::i18n::tr;
 use crate::solids::{
-    Condition, EXAMPLES, FACES, Field, Kind, Outcome, RAMP, Setup, Skin, Solids, Solved, face_title,
+    Condition, EXAMPLES, FACES, Field, Kind, Outcome, RAMP, Setup, Skin, Solids, Solved,
+    face_title, mesh,
 };
 use crate::space3d::{Projection, V3};
 use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
@@ -249,7 +250,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
         Some(solved) if state.deformed => state.scale(solved) * share,
         _ => 0.0,
     };
-    let piece = state.setup.piece.is_some();
+    let piece = !state.setup.is_block();
     let corners = std::array::from_fn(|k| {
         let at = match &shown {
             Some(solved) if !piece => {
@@ -284,7 +285,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
     match &shown {
         Some(solved) => {
             drawn = paint_surface(&painter, &frame, solved, state, share, factor);
-            if piece {
+            if piece && state.setup.imported.is_none() {
                 hovered = pointer
                     .and_then(|pos| triangle_at(&drawn, pos))
                     .map(|t| t.patch);
@@ -315,7 +316,11 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
         factor,
     );
     match (&shown, piece) {
+        (Some(solved), true) if state.setup.imported.is_some() => {
+            paint_deck_marks(&painter, &frame, p, solved, factor);
+        }
         (Some(solved), true) => paint_piece_symbols(&painter, &frame, p, solved, factor),
+        (None, true) if state.setup.imported.is_some() => {}
         _ => paint_symbols(&painter, &frame, p, &state.setup),
     }
     if let Some(solved) = &shown {
@@ -693,6 +698,43 @@ fn paint_symbols(painter: &egui::Painter, frame: &Frame, p: &Palette, setup: &Se
     }
 }
 
+/// The supports and the loads of a deck: a mark on each held node and an arrow on each node with a
+/// force on it, as many as read on the screen.
+fn paint_deck_marks(
+    painter: &egui::Painter,
+    frame: &Frame,
+    p: &Palette,
+    solved: &Solved,
+    factor: f64,
+) {
+    let Some(imported) = &solved.setup.imported else {
+        return;
+    };
+    let model = &imported.model;
+    let [sx, sy, sz] = solved.setup.size;
+    let reach = (sx * sx + sy * sy + sz * sz).sqrt() / 2.0;
+    let at = |n: usize| to_view(solved.moved(n, factor));
+    let held = kind_colour(p, Condition::Fixed);
+    for n in mesh::held_nodes(model, mesh::MAX_MARKS) {
+        let here = frame.screen(at(n)).0;
+        painter.rect_filled(
+            egui::Rect::from_center_size(here, Vec2::splat(5.0)),
+            1.0,
+            held,
+        );
+    }
+    let stroke = Stroke::new(1.7, kind_colour(p, Condition::Traction([0.0; 3])));
+    for (n, force) in mesh::loaded_nodes(model, mesh::MAX_MARKS / 5) {
+        let direction = unit_vector(to_view(force));
+        if dot(direction, direction) < 0.5 {
+            continue;
+        }
+        let tail = at(n);
+        let head = frame.screen(add(tail, direction, 0.18 * reach)).0;
+        pv::arrow(painter, frame.screen(tail).0, head, stroke);
+    }
+}
+
 /// The same marks on a drawn piece, spread over the triangles of each patch that can be seen, and
 /// what each says at the middle of the part of the patch that is on show.
 fn paint_piece_symbols(
@@ -868,6 +910,11 @@ fn status(painter: &egui::Painter, rect: egui::Rect, state: &Solids, p: &Palette
         Outcome::Solving | Outcome::Idle if state.solving() => {
             (tr("Solving…").to_owned(), for_egui::color(p.text_secondary))
         }
+        _ if state.setup.imported.is_some() => (
+            tr("Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.")
+                .to_owned(),
+            for_egui::color(p.text_tertiary),
+        ),
         _ => (
             tr("Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.")
                 .to_owned(),
@@ -894,6 +941,14 @@ fn load_bar(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
 // --- the panels ------------------------------------------------------------------------------
 
 fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
+    if state.setup.imported.is_some() {
+        model_panel(ui, look, state);
+        ui.add_space(space::MD);
+        analysis_panel(ui, look, state);
+        ui.add_space(space::MD);
+        results_panel(ui, look, state);
+        return;
+    }
     block_panel(ui, look, state);
     ui.add_space(space::MD);
     material_panel(ui, look, state);
@@ -948,6 +1003,7 @@ fn block_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
                 drawn_view::shape_editor(ui, look, "solids-piece", draft);
                 ui.add_space(space::XS);
             }
+            deck_row(ui, look, state);
             eng::properties(ui, "solids-block", |ui| match state.setup.piece.as_mut() {
                 Some(piece) => {
                     eng::property(ui, look, tr("Depth"), |ui| {
@@ -971,6 +1027,114 @@ fn block_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
             });
         },
     );
+}
+
+/// The box that opens a deck, and what came of the last try.
+fn deck_row(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
+    let p = &look.palette;
+    ui.add_space(space::XS);
+    ui.horizontal(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut state.deck_path)
+                .hint_text(tr("An Abaqus or CalculiX .inp deck"))
+                .desired_width((ui.available_width() - 70.0).max(80.0)),
+        );
+        if ui.button(tr("Open")).clicked() {
+            let path = std::path::PathBuf::from(state.deck_path.trim());
+            state.deck_notice = state.open_deck(&path).err();
+        }
+    });
+    if let Some(notice) = &state.deck_notice {
+        ui.add(
+            egui::Label::new(
+                RichText::new(crate::engine_es::message(notice))
+                    .color(for_egui::color(p.status_danger_fg)),
+            )
+            .wrap(),
+        );
+    }
+    ui.add_space(space::XS);
+}
+
+/// What the page knows of a model read from a deck: its name, what it is made of, what the reader
+/// had to say, and the way back to the block.
+fn model_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
+    let p = &look.palette;
+    let Some(imported) = state.setup.imported.clone() else {
+        return;
+    };
+    let mut back = false;
+    let mut units = imported.units;
+    super::module_bar::section(ui, look, "solids-model", tr("Model"), |ui| {
+        deck_row(ui, look, state);
+        let model = &imported.model;
+        eng::properties(ui, "solids-model", |ui| {
+            eng::property(ui, look, tr("File"), |ui| {
+                eng::value(ui, look, &imported.name);
+            });
+            eng::property(ui, look, tr("Units of the deck"), |ui| {
+                egui::ComboBox::from_id_salt("vortia_solids_deck_units")
+                    .selected_text(imported.units.title())
+                    .show_ui(ui, |ui| {
+                        for u in mesh::Units::ALL {
+                            if ui
+                                .selectable_label(imported.units == u, u.title())
+                                .clicked()
+                            {
+                                units = u;
+                            }
+                        }
+                    });
+            });
+            eng::property(ui, look, tr("Nodes"), |ui| {
+                eng::value(ui, look, &model.nodes.len().to_string());
+            });
+            for (kind, n) in imported.counts() {
+                eng::property(ui, look, tr(mesh::kind_title(kind)), |ui| {
+                    eng::value(ui, look, &n.to_string());
+                });
+            }
+            eng::property(ui, look, tr("Held displacements"), |ui| {
+                eng::value(ui, look, &model.fixed.len().to_string());
+            });
+            eng::property(ui, look, tr("Forces on nodes"), |ui| {
+                eng::value(ui, look, &model.forces.len().to_string());
+            });
+            eng::property(ui, look, tr("Pressures on faces"), |ui| {
+                eng::value(ui, look, &model.pressures.len().to_string());
+            });
+        });
+        ui.add_space(space::XS);
+        ui.add(
+            egui::Label::new(
+                RichText::new(tr(
+                    "Supports, loads and materials come from the deck and are not edited here.",
+                ))
+                .size(font_size::SMALL)
+                .color(for_egui::color(p.text_secondary)),
+            )
+            .wrap(),
+        );
+        for note in &imported.notes {
+            ui.add(
+                egui::Label::new(
+                    RichText::new(crate::engine_es::message(note))
+                        .size(font_size::SMALL)
+                        .color(for_egui::color(p.text_tertiary)),
+                )
+                .wrap(),
+            );
+        }
+        ui.add_space(space::SM);
+        if ui.button(tr("Back to the block")).clicked() {
+            back = true;
+        }
+    });
+    if back {
+        state.use_block();
+    } else {
+        state.set_deck_units(units);
+    }
 }
 
 fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
@@ -1092,11 +1256,14 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Solids, index: u
 
 fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     super::module_bar::section(ui, look, "solids-analysis", tr("Analysis"), |ui| {
+        let own_mesh = state.setup.imported.is_some();
         eng::properties(ui, "solids-analysis", |ui| {
-            pv::mesh_property(ui, look, "solids-analysis", &mut state.setup.fineness);
-            eng::property(ui, look, tr("Elements"), |ui| {
-                ui.checkbox(&mut state.setup.quadratic, tr("Quadratic"));
-            });
+            if !own_mesh {
+                pv::mesh_property(ui, look, "solids-analysis", &mut state.setup.fineness);
+                eng::property(ui, look, tr("Elements"), |ui| {
+                    ui.checkbox(&mut state.setup.quadratic, tr("Quadratic"));
+                });
+            }
             eng::property(ui, look, tr("Show"), |ui| {
                 egui::ComboBox::from_id_salt("vortia_solids_field")
                     .selected_text(tr(state.field.title()))
@@ -1113,7 +1280,9 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
             });
         });
         ui.add_space(space::XS);
-        ui.checkbox(&mut state.setup.gravity, tr("Self weight"));
+        if !own_mesh {
+            ui.checkbox(&mut state.setup.gravity, tr("Self weight"));
+        }
         ui.horizontal(|ui| {
             ui.checkbox(&mut state.deformed, tr("Deformed shape"));
             ui.checkbox(&mut state.show_mesh, tr("Show mesh"));
@@ -1168,9 +1337,14 @@ fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
             eng::property(ui, look, tr("Mass"), |ui| {
                 eng::value(ui, look, &format!("{} kg", sig(solved.mass())));
             });
-            eng::property(ui, look, tr("Tetrahedra"), |ui| {
-                eng::value(ui, look, &sol.tets.len().to_string());
-            });
+            match &solved.setup.imported {
+                Some(imported) => eng::property(ui, look, tr("Elements"), |ui| {
+                    eng::value(ui, look, &imported.model.elements.len().to_string());
+                }),
+                None => eng::property(ui, look, tr("Tetrahedra"), |ui| {
+                    eng::value(ui, look, &sol.tets.len().to_string());
+                }),
+            }
             eng::property(ui, look, tr("Nodes"), |ui| {
                 eng::value(ui, look, &sol.nodes.len().to_string());
             });
