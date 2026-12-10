@@ -67,7 +67,7 @@ pub(crate) fn diffusivity(case: &Case) -> Result<f64> {
 /// A non-negative constant of `constant/transportProperties`, whose
 /// dimensions, when it gives them, must be `dims`.
 pub(crate) fn transport_property(case: &Case, key: &str, dims: Dims) -> Result<f64> {
-    let props = read_dict(&case.dir.join("constant").join("transportProperties"))?;
+    let props = read_dict(&case.constant_file("transportProperties"))?;
     let invalid = || SolverError::Setup(format!("transportProperties has no valid '{key}'"));
     // `DT 4e-05;`, `DT [0 2 -1 0 0 0 0] 4e-05;` and `DT DT [...] 4e-05;` all
     // end in the number.
@@ -78,8 +78,11 @@ pub(crate) fn transport_property(case: &Case, key: &str, dims: Dims) -> Result<f
     {
         check_dimensions(key, d, dims)?;
     }
+    // `4e-05 [m^2/s]` of OpenFOAM 13 puts the dimensions after the number.
     values
-        .last()
+        .iter()
+        .rev()
+        .find(|v| !matches!(v, vortia_foamfile::Value::Dimensions(_)))
         .and_then(|v| v.as_scalar())
         .filter(|v| v.is_finite() && *v >= 0.0)
         .ok_or_else(invalid)
