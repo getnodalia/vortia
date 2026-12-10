@@ -7,6 +7,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.25.0] — 2026-12-10
 ### Añadido
 
 - Estructuras: pandeo lineal de pórticos espaciales (`vortia_struct::space_buckling`, `vortia struct buckling MODELO [N]`): rigidez geométrica de 12 grados de libertad (flexión en los dos planos y torsión), rótulas condensadas, cargas críticas de Euler por eje de cada barra. Verificado contra π²EI/L² por eje, longitudes efectivas y el análisis plano; sin alabeo.

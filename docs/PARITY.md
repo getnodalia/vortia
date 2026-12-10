@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 2 · 2026-12-09 · Vortia 0.21.0 (rama de desarrollo después de #310).
+Revisión 13 · 2026-12-10 · Vortia 0.25.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
