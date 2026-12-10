@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Vortia" Manufacturer="Nodalia" Version="$(var.Version)" UpgradeCode="844D005C-C145-4A92-ABF6-4E0708AEE480" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="Vortia simulation: CFD, structures and solids in one app" Manufacturer="Nodalia" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Vortia is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="VortiaIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="VortiaIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://getnodalia.com/vortia" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://getnodalia.com/vortia" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/getnodalia/vortia/issues" />
+
+    <!-- Shared native setup UI (installer-ui.wxs), including install/uninstall completion. -->
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="Nodalia">
+        <Directory Id="INSTALLFOLDER" Name="Vortia" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Vortia" Level="1">
+      <ComponentGroupRef Id="VortiaFiles" />
+      <ComponentGroupRef Id="CraftInstallerSettings" />
+    </Feature>
+    <!-- Shared full UI; app installation policy remains below. -->
+    <UIRef Id="CraftInstallerUI" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="VortiaFiles" Directory="INSTALLFOLDER">
+      <Component Id="VortiaApp" Guid="4872AE5B-467C-420F-89C3-41E7AA03ABE9">
+        <!-- vortia-app.exe is the desktop app; vortia.exe below is the headless command. -->
+        <File Id="VortiaExe" Source="$(var.BinDir)\vortia-app.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Vortia" Description="Vortia simulation: CFD, structures and solids in one app" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="VortiaIcon.ico" IconIndex="0" />
+        </File>
+        <!-- A ProgId icon must be a File: the package icon is installed beside the exe for it. -->
+        <File Id="VortiaIconFile" Name="vortia.ico" Source="$(var.IconPath)" />
+
+        <!-- .vstruct: Vortia's structural model; Vortia is its default app. The icon is the .ico of the
+             package: vortia-app.exe carries no icon resource of its own yet. -->
+        <ProgId Id="Vortia.Structure" Description="Vortia Structural Model" Icon="VortiaIconFile" IconIndex="0">
+          <Extension Id="vstruct" ContentType="application/x-vortia-structure">
+            <Verb Id="open" Command="Open" TargetFile="VortiaExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+
+        <!-- "Open with" app list and the Run dialog (Win+R "vortia-app"). -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\vortia-app.exe" Name="FriendlyAppName" Value="Vortia" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\vortia-app.exe\shell\open\command" Value="&quot;[#VortiaExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\vortia-app.exe\SupportedTypes" Name=".vstruct" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\vortia-app.exe\SupportedTypes" Name=".inp" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\vortia-app.exe\SupportedTypes" Name=".stl" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\vortia-app.exe" Value="[#VortiaExe]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Vortia" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <Component Id="VortiaCli">
+        <File Id="VortiaCliExe" Source="$(var.BinDir)\vortia.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

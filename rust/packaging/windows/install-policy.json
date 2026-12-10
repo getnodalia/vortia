@@ -1,0 +1,55 @@
+{
+  "id": "vortia",
+  "name": "Vortia",
+  "upgradeCode": "844D005C-C145-4A92-ABF6-4E0708AEE480",
+  "sources": [
+    "vortia.wxs",
+    "installer-ui.wxs"
+  ],
+  "icon": "resources/icons/vortia.ico",
+  "localization": [],
+  "extensions": [],
+  "payloads": [
+    "vortia-app.exe",
+    "vortia.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Classes\\Applications\\vortia-app.exe",
+      "FriendlyAppName",
+      "Vortia"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\vortia-app.exe\\shell\\open\\command",
+      "",
+      "\"[#VortiaExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\vortia-app.exe\\SupportedTypes",
+      ".vstruct",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\vortia-app.exe\\SupportedTypes",
+      ".inp",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\vortia-app.exe\\SupportedTypes",
+      ".stl",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\vortia-app.exe",
+      "",
+      "[#VortiaExe]"
+    ]
+  ],
+  "mode": "dualScope"
+}
