@@ -56,8 +56,12 @@ pub fn run(case: &Case, log: impl FnMut(&str)) -> Result<()> {
         Some(other) => Err(SolverError::Setup(format!(
             "the engine has no counterpart of '{other}' yet"
         ))),
-        None => Err(SolverError::Setup(
-            "controlDict names no 'application'".into(),
-        )),
+        None => Err(SolverError::Setup(match case.control_word("solver") {
+            // OpenFOAM 13 writes `solver incompressibleFluid;` and runs it with `foamRun`.
+            Some(module) => format!(
+                "controlDict names the solver module '{module}' (OpenFOAM 13's foamRun); the engine has no counterpart of it yet, set an 'application' it knows"
+            ),
+            None => "controlDict names no 'application'".into(),
+        })),
     }
 }

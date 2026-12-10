@@ -228,6 +228,11 @@ impl Case {
         self.control.word("application")
     }
 
+    /// A word of the `controlDict`, such as the `solver` module OpenFOAM 13 names.
+    pub fn control_word(&self, key: &str) -> Option<&str> {
+        self.control.word(key)
+    }
+
     pub fn scalar(&self, key: &str) -> Result<f64> {
         self.control
             .scalar(key)

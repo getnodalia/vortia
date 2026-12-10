@@ -1240,11 +1240,34 @@ fn check_blocks(blocks: &[Block], verts: &[Vec3]) -> Result<()> {
     Ok(())
 }
 
+/// The metres in one unit of the length `units [mm];` names, the way newer OpenFOAM writes the
+/// scale of a `blockMeshDict`.
+fn units(dict: &Dictionary) -> Option<f64> {
+    let Some(Value::Dimensions(items)) = dict.values("units")?.first() else {
+        return None;
+    };
+    match items.first()?.as_word()? {
+        "m" => Some(1.0),
+        "mm" => Some(1e-3),
+        "cm" => Some(1e-2),
+        "km" => Some(1e3),
+        "um" => Some(1e-6),
+        "in" => Some(0.0254),
+        "ft" => Some(0.3048),
+        _ => None,
+    }
+}
+
 /// Builds the mesh a `blockMeshDict` describes.
 pub fn block_mesh(dict: &Dictionary) -> Result<RawPolyMesh> {
+    // Real dictionaries share entries: `simpleGrading (1 $posY 1)` names a list written once.
+    let dict = &dict
+        .expand_macros()
+        .map_err(|e| MeshError::Invalid(format!("blockMeshDict: {e}")))?;
     let scale = dict
         .scalar("scale")
         .or_else(|| dict.scalar("convertToMeters"))
+        .or_else(|| units(dict))
         .filter(|s| *s > 0.0)
         .unwrap_or(1.0);
     let mut names = Names::of(dict)?;
