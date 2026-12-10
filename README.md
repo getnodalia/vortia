@@ -199,6 +199,8 @@ Vortia is one of the applications of [Nodalia](https://getnodalia.com), an indep
 project developed in public by [Daniel Miguel Tejedor](https://danielmigueltejedor.com). It belongs
 to the Engineering suite, with Forja, Torno, Circuito, Ábaco and Código.
 
+The [Nodalia Development Fund](https://getnodalia.com/sponsor/) supports maintenance, testing and distribution across the suite. Sponsorship is voluntary.
+
 ## License
 
 GPL-3.0-or-later. See [`LICENSE`](LICENSE); the dependency compatibility
