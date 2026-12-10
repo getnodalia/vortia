@@ -82,7 +82,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 |---|---|---|---|
 | Fluent `.msh`, `.cas.h5` | 🔧 | 🔧 | `.dat.h5` (resultados) sin implementar; el lector de `.cas.h5` solo con un fichero propio |
 | Casos OpenFOAM (`foamfile`, `polyMesh`) | 🔧 | 🔧 | Compatibilidad deliberada |
-| Gmsh `.msh`, CGNS, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | |
+| Gmsh `.msh` (3D y 2D), CGNS, SU2 `.su2`, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | SU2 y Gmsh 2D probados con archivos reales de meshio; el resto del corpus de SU2 (TestCases) y NASA TMR sin probar |
 | STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
 | VTK (resultados) | — | 🔧 | |
 | Nastran `.bdf`, Abaqus `.inp` (estructuras) | 🔧 | 🔧 | Nastran: pórticos planos y espaciales de barras (lectura, escritura y `vortia struct convert`; ROD/TUBE/BAR/BOX en PBARL y PBEAML constante); Abaqus: pórticos planos. 263 decks reales de pyNastran: 0 caídas, 12 leídos (muchos son fragmentos de una sola tarjeta o solo mallas de láminas/sólidos); el resto se rechaza con su motivo. Faltan láminas, sólidos, RBE/MPC, sistemas de coordenadas, secciones I/T/canal, cargas de barra en `.inp` |
