@@ -657,6 +657,11 @@ impl VortiaApp {
         match example {
             "drawn" => solids.demo_piece(false),
             "drawn-edit" => solids.demo_piece(true),
+            deck if deck.to_ascii_lowercase().ends_with(".inp") => {
+                if let Err(message) = solids.open_deck(std::path::Path::new(deck)) {
+                    solids.deck_notice = Some(message);
+                }
+            }
             _ => {}
         }
         self.solids = Some(solids);

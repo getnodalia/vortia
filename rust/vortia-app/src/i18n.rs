@@ -142,6 +142,23 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
 
 /// English → Spanish. The wording follows the other Nodalia apps ("Caso", "Ejecutar").
 pub const ES: &[(&str, &str)] = &[
+    (
+        "Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.",
+        "Los apoyos y las cargas son los del archivo. Arrastra para girar, Mayús y arrastra para desplazar, rueda para acercar.",
+    ),
+    (
+        "An Abaqus or CalculiX .inp deck",
+        "Un archivo .inp de Abaqus o CalculiX",
+    ),
+    ("Held displacements", "Desplazamientos impuestos"),
+    ("Forces on nodes", "Fuerzas en nudos"),
+    ("Pressures on faces", "Presiones en caras"),
+    (
+        "Supports, loads and materials come from the deck and are not edited here.",
+        "Los apoyos, las cargas y los materiales vienen del archivo y no se editan aquí.",
+    ),
+    ("Back to the block", "Volver al bloque"),
+    ("Units of the deck", "Unidades del archivo"),
     ("Mass (%)", "Masa (%)"),
     ("Shear (kN)", "Cortante (kN)"),
     ("Combined", "Combinado"),

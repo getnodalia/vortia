@@ -60,7 +60,7 @@ impl Kind {
     /// nodes of the face in the order the face's own element wants (corners, then midpoints).
     /// Seen from outside, the order of the corners runs clockwise: the right-hand normal points
     /// into the element, which is where a positive pressure pushes.
-    fn faces(self) -> &'static [&'static [usize]] {
+    pub fn faces(self) -> &'static [&'static [usize]] {
         match self {
             Kind::Tet4 => &[&[1, 2, 3], &[1, 4, 2], &[2, 4, 3], &[3, 4, 1]],
             Kind::Tet10 => &[

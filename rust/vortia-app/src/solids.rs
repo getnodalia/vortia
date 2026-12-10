@@ -16,6 +16,9 @@ use vortia_fem::prism::{self, PrismModel, solve_prism_with};
 use vortia_fem::solid::{self, Face, Order, SolidModel, SolidSolution, Support, solve_solid_with};
 use vortia_sketch::Sketch;
 
+pub mod mesh;
+pub use mesh::Imported;
+
 /// The six faces of the block, in the order the page lists them.
 pub const FACES: [Face; 6] = [
     Face::XMin,
@@ -205,6 +208,9 @@ pub struct Setup {
     pub quadratic: bool,
     /// A piece the person drew, which replaces the block: its outline pushed out along z.
     pub piece: Option<Piece>,
+    /// A mesh read from an Abaqus or CalculiX deck, which replaces the block: its supports and
+    /// loads come from the deck, so the page does not edit them.
+    pub imported: Option<Imported>,
 }
 
 /// An outline pushed out along z, held and loaded on each of the lines of its outline and on its
@@ -287,8 +293,10 @@ impl Setup {
         let fix = |v: &mut f64, lo: f64, hi: f64| {
             *v = if v.is_finite() { v.clamp(lo, hi) } else { lo };
         };
-        for side in &mut self.size {
-            fix(side, 0.01, 100.0);
+        if self.imported.is_none() {
+            for side in &mut self.size {
+                fix(side, 0.01, 100.0);
+            }
         }
         for c in &mut self.faces {
             *c = clean(*c);
@@ -324,6 +332,11 @@ impl Setup {
             .and_then(|p| drawn_plate::loops(&p.sketch).ok())
     }
 
+    /// Whether the solid is the block of the page, with its six faces to pick.
+    pub fn is_block(&self) -> bool {
+        self.piece.is_none() && self.imported.is_none()
+    }
+
     /// Whether there is something to solve: a drawn outline has to be closed first.
     pub fn ready(&self) -> bool {
         self.piece.is_none() || self.piece_loops().is_some()
@@ -332,6 +345,9 @@ impl Setup {
     /// How many patches there are to hold or load: six faces, or the lines of the outline and
     /// its two ends.
     pub fn patch_count(&self) -> usize {
+        if self.imported.is_some() {
+            return 0;
+        }
         self.piece
             .as_ref()
             .map_or(FACES.len(), |p| p.conditions.len())
@@ -508,6 +524,7 @@ fn block(size: [f64; 3], material: usize) -> Setup {
         fineness: Fineness::Medium,
         quadratic: true,
         piece: None,
+        imported: None,
     }
 }
 
@@ -618,6 +635,28 @@ pub struct Solved {
     nodal: Vec<Vec<f64>>,
     /// The range of each field over the surface, at the whole load.
     ranges: Vec<(f64, f64)>,
+    /// The mass when the material is not the setup's (a model read from a deck has its own).
+    mass: Option<f64>,
+}
+
+/// An element as the smoothing sees it: the nodes it spreads its stress to, its volume (the
+/// weight of that stress) and the index of its answer.
+struct Member {
+    nodes: Vec<usize>,
+    volume: f64,
+    element: usize,
+}
+
+/// Everything [`Solved::assemble`] needs.
+struct Parts {
+    solution: SolidSolution,
+    setup: Setup,
+    skin: Vec<Skin>,
+    edges: Vec<(usize, usize, usize, usize)>,
+    corners: [usize; 8],
+    on_skin: Vec<bool>,
+    members: Vec<Member>,
+    mass: Option<f64>,
 }
 
 fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
@@ -780,27 +819,73 @@ impl Solved {
             }
         }
 
+        let members: Vec<Member> = solution
+            .tets
+            .iter()
+            .enumerate()
+            .map(|(e, tet)| {
+                let p = |k: usize| tet.get(k).map_or([0.0; 3], |&i| node(i));
+                let volume =
+                    dot(cross(sub(p(1), p(0)), sub(p(2), p(0))), sub(p(3), p(0))).abs() / 6.0;
+                Member {
+                    nodes: tet.to_vec(),
+                    volume,
+                    element: e,
+                }
+            })
+            .collect();
+        Self::assemble(Parts {
+            solution,
+            setup,
+            skin,
+            edges,
+            corners,
+            on_skin,
+            members,
+            mass: None,
+        })
+    }
+
+    /// Smooths each element's stress to the nodes and gathers what the drawing needs.
+    fn assemble(parts: Parts) -> Self {
+        let Parts {
+            solution,
+            setup,
+            skin,
+            edges,
+            corners,
+            on_skin,
+            members,
+            mass,
+        } = parts;
+        let n = solution.nodes.len();
         // Each stress is constant in an element: at a node, the average over the elements round it,
         // weighted by their volume.
         let mut sums = vec![vec![0.0_f64; n]; Field::ALL.len()];
         let mut weight = vec![0.0_f64; n];
         let (mut max_tension, mut max_compression) = (f64::NEG_INFINITY, f64::INFINITY);
-        for (e, tet) in solution.tets.iter().enumerate() {
-            let p = |k: usize| tet.get(k).map_or([0.0; 3], |&i| node(i));
-            let volume = dot(cross(sub(p(1), p(0)), sub(p(2), p(0))), sub(p(3), p(0))).abs() / 6.0;
-            let s = solution.stress.get(e).copied().unwrap_or([0.0; 6]);
+        for member in &members {
+            let s = solution
+                .stress
+                .get(member.element)
+                .copied()
+                .unwrap_or([0.0; 6]);
             let (hi, lo) = principal(&s);
             max_tension = max_tension.max(hi);
             max_compression = max_compression.min(lo);
-            let vm = solution.von_mises.get(e).copied().unwrap_or(0.0);
+            let vm = solution
+                .von_mises
+                .get(member.element)
+                .copied()
+                .unwrap_or(0.0);
             let values = [vm, s[0], s[1], s[2], s[3], s[4], s[5], hi, lo];
-            for &i in tet {
+            for &i in &member.nodes {
                 if let Some(w) = weight.get_mut(i) {
-                    *w += volume;
+                    *w += member.volume;
                 }
                 for (row, v) in sums.iter_mut().zip(values) {
                     if let Some(slot) = row.get_mut(i) {
-                        *slot += volume * v;
+                        *slot += member.volume * v;
                     }
                 }
             }
@@ -854,6 +939,7 @@ impl Solved {
             },
             nodal: sums,
             ranges,
+            mass,
         }
     }
 
@@ -873,12 +959,19 @@ impl Solved {
     /// How many times the yield stress the block carries before the worst place yields; `None`
     /// when nothing is stressed.
     pub fn safety(&self) -> Option<f64> {
+        // A deck says how stiff its material is, not where it yields.
+        if self.setup.imported.is_some() {
+            return None;
+        }
         let peak = self.solution.max_von_mises;
         (peak > 0.0 && peak.is_finite()).then(|| self.setup.yield_strength() / peak)
     }
 
     /// The mass of the block in kilograms.
     pub fn mass(&self) -> f64 {
+        if let Some(mass) = self.mass {
+            return mass;
+        }
         self.setup.properties().density * self.solution.volume
     }
 
@@ -939,6 +1032,9 @@ pub enum Outcome {
 }
 
 fn solve(setup: &Setup) -> Result<Solved, String> {
+    if let Some(imported) = &setup.imported {
+        return mesh::solve(imported, setup);
+    }
     let order = if setup.quadratic {
         Order::Quadratic
     } else {
@@ -972,6 +1068,9 @@ pub struct Solids {
     pub example: Option<&'static str>,
     /// The outline being drawn, when the solid is a drawn piece.
     pub draft: Option<Draft>,
+    /// The path typed in the box that opens a deck, and what came of the last attempt.
+    pub deck_path: String,
+    pub deck_notice: Option<String>,
     job: Job<Setup, Solved>,
     last: Option<Arc<Solved>>,
 }
@@ -1001,6 +1100,8 @@ impl Solids {
             player: Player::default(),
             example: chosen.map(|e| e.id),
             draft: None,
+            deck_path: String::new(),
+            deck_notice: None,
             job: Job::default(),
             last: None,
         };
@@ -1017,6 +1118,11 @@ impl Solids {
 
     pub fn load_example(&mut self, id: &str) {
         let fresh = Solids::new(id);
+        if self.setup.imported.is_some() {
+            // What is on show answers the mesh that is going away.
+            self.last = None;
+            self.outcome = Outcome::Idle;
+        }
         self.setup = fresh.setup;
         self.example = fresh.example;
         self.selected = None;
@@ -1030,6 +1136,7 @@ impl Solids {
     pub fn draw_own(&mut self, start: Start) {
         let draft = Draft::new(start);
         let ready = drawn_plate::loops(draft.editor.sketch()).is_ok();
+        self.setup.imported = None;
         self.setup.piece = Some(Piece {
             sketch: draft.editor.sketch().clone(),
             depth: 0.1,
@@ -1041,6 +1148,40 @@ impl Solids {
             self.setup.set_patch_condition(bottom, Condition::Fixed);
         }
         self.draft = Some(draft);
+        self.example = None;
+        self.selected = None;
+        self.last = None;
+        self.outcome = Outcome::Idle;
+        self.camera = crate::space3d::Camera::iso();
+        self.whole_load();
+    }
+
+    /// Replaces the block with the mesh of an Abaqus or CalculiX deck.
+    pub fn open_deck(&mut self, path: &std::path::Path) -> Result<(), String> {
+        let imported = Imported::read(path)?;
+        self.use_imported(imported);
+        Ok(())
+    }
+
+    /// Reads the deck again in other units, and solves it again.
+    pub fn set_deck_units(&mut self, units: mesh::Units) {
+        let Some(current) = &self.setup.imported else {
+            return;
+        };
+        if current.units == units {
+            return;
+        }
+        let next = current.with_units(units);
+        self.setup.size = next.extent();
+        self.setup.imported = Some(next);
+    }
+
+    /// Shows `imported` in place of the block, at the whole load.
+    pub fn use_imported(&mut self, imported: Imported) {
+        self.setup.size = imported.extent();
+        self.setup.piece = None;
+        self.setup.imported = Some(imported);
+        self.draft = None;
         self.example = None;
         self.selected = None;
         self.last = None;
@@ -1449,6 +1590,7 @@ mod tests {
         names.extend(FACES.iter().map(|f| face_title(*f)));
         names.extend(Kind::ALL.iter().map(|k| k.title()));
         names.extend(Field::ALL.iter().map(|f| f.title()));
+        names.extend(mesh::KINDS.iter().map(|k| mesh::kind_title(*k)));
         for e in EXAMPLES {
             names.extend([e.title, e.detail]);
         }

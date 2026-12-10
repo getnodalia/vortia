@@ -53,4 +53,14 @@ pub const ES_SOLIDS: &[(&str, &str)] = &[
         "Three rollers stand in for the rest of the block: the stress is the same everywhere.",
         "Tres rodillos hacen las veces del resto del bloque: la tensión es la misma en todas partes.",
     ),
+    ("Tetrahedra of 4 nodes", "Tetraedros de 4 nudos"),
+    ("Tetrahedra of 10 nodes", "Tetraedros de 10 nudos"),
+    ("Hexahedra of 8 nodes", "Hexaedros de 8 nudos"),
+    ("Hexahedra of 20 nodes", "Hexaedros de 20 nudos"),
+    (
+        "Hexahedra of 20 nodes, reduced integration",
+        "Hexaedros de 20 nudos, integración reducida",
+    ),
+    ("Prisms of 6 nodes", "Prismas de 6 nudos"),
+    ("Prisms of 15 nodes", "Prismas de 15 nudos"),
 ];

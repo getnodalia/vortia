@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Sólidos: la página abre un `.inp` de Abaqus o CalculiX (`vortia-app --solids FILE.inp` o el cuadro «Abrir» del bloque). Resuelve la malla con el motor de malla general, dibuja la superficie a partir de las caras de los elementos (aristas donde el ángulo pasa de 30°), colorea tensiones suavizadas a los nudos, marca los nudos apoyados y con fuerza y muestra el recuento por tipo de elemento y las notas del lector. Como un deck no lleva unidades, se elige entre m·N·Pa y mm·N·MPa y el modelo se convierte al SI antes de resolver; no hay coeficiente de seguridad porque el deck no trae el límite elástico. Probado con la barra de dos hexaedros (δ = σL/E, equilibrio, área de la superficie cerrada, masa) en ambas unidades y comprobado a mano con `segmentunsmooth.inp` de CalculiX (2 756 nudos, tetraedros de 10 nodos).
+
 ### Corregido
 
 - `blockMesh`: los `blockMeshDict` reales de OpenFOAM comparten entradas con macros (`simpleGrading (1 $posY 1)`) y escriben la unidad con `units [mm];`; ambas se leían mal (el motor fallaba con «grading: expected a list» y habría dado la malla en milímetros tomados por metros). El `pitzDaily` de OpenFOAM-dev da ahora 12 225 celdas, 25 012 puntos y 49 180 caras, las cifras de OpenFOAM. `vortia solve` explica que los casos de OpenFOAM 13 (`solver incompressibleFluid;`, `foamRun`) aún no tienen contrapartida en el motor.
