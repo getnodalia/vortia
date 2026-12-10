@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use vortia_struct::exchange::{self, Format};
 use vortia_struct::{examples, report, sections, text};
-use vortia_struct::{is_space, parse_space, solve_space, space_modal};
+use vortia_struct::{is_space, parse_space, solve_space, space_buckling, space_modal};
 
 use crate::usage_error;
 
@@ -160,7 +160,9 @@ fn modes(file: &str, count: usize) -> ExitCode {
 fn plane_model(file: &str, what: &str) -> Option<vortia_struct::Model> {
     let source = read_source(file)?;
     if is_space(&source) {
-        fail!("{what} takes plane models today; space frames have modes and seismic analysis");
+        fail!(
+            "{what} takes plane models today; space frames have modes, buckling and seismic analysis"
+        );
         return None;
     }
     match text::parse(&source) {
@@ -173,6 +175,19 @@ fn plane_model(file: &str, what: &str) -> Option<vortia_struct::Model> {
 }
 
 fn buckling(file: &str, count: usize) -> ExitCode {
+    let Some(source) = read_source(file) else {
+        return ExitCode::FAILURE;
+    };
+    if is_space(&source) {
+        let result = parse_space(&source).and_then(|m| space_buckling(&m, count).map(|b| (m, b)));
+        return match result {
+            Ok((model, b)) => show(&report::render_space_buckling(&model, &b)),
+            Err(e) => {
+                fail!("{e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let Some(model) = plane_model(file, "buckling") else {
         return ExitCode::FAILURE;
     };
@@ -285,7 +300,7 @@ mod tests {
         assert_eq!(run(&["buckling", "column", "many"]), ExitCode::from(2));
         assert_eq!(run(&["buckling", "column", "0"]), ExitCode::FAILURE);
         assert_eq!(run(&["second-order", "column"]), ExitCode::SUCCESS);
-        assert_eq!(run(&["buckling", "tower"]), ExitCode::FAILURE);
+        assert_eq!(run(&["buckling", "no-such-example"]), ExitCode::FAILURE);
     }
 
     #[test]
@@ -297,6 +312,10 @@ mod tests {
         // Their natural modes print too.
         assert_eq!(run(&["modes", "tower"]), ExitCode::SUCCESS);
         assert_eq!(run(&["modes", "frame3d", "3"]), ExitCode::SUCCESS);
+        // And so does their buckling, with the same refusals as the plane analysis.
+        assert_eq!(run(&["buckling", "frame3d", "3"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "tripod"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "frame3d", "0"]), ExitCode::FAILURE);
     }
 
     #[test]

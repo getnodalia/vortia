@@ -55,6 +55,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Sólidos 3D (tetraedros lineales y cuadráticos de diez nodos) | ✅ | `vortia_fem::solid`, `tet10` y `prism` (pieza dibujada): barra uniaxial exacta con ambos órdenes, columna colgante que carga su peso, convergencia de la ménsula, placa con agujero; la ménsula con 10×1×1 celdas cuadráticas queda entre 0,97 y 1,06 de la teoría de vigas (la lineal, bajo 0,5) | Contacto, orden superior a 2; los lineales siguen bloqueándose en flexión (por defecto la página usa los cuadráticos) |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
 | Termomecánica | ⬜ | Calor y tensión son módulos separados | Acoplamiento térmico → dilatación |
+| Pandeo lineal de pórticos espaciales (rigidez geométrica 3D, ejes fuerte y débil) | ✅ | `tests/space_buckling.rs`: Euler por eje, longitudes efectivas, pórtico plano idéntico al análisis plano; `vortia struct buckling`. Sin alabeo | 
 | Pandeo lineal de pórticos planos (autovalores con rigidez geométrica) | ✅ | `tests/buckling.rs`: cargas de Euler de las cuatro condiciones de extremo (π²EI/L², π²EI/4L², 20,19 EI/L², 4π²EI/L²) a 10⁻³ con 8 elementos, modos superiores de la biapoyada como múltiplos enteros, forma de media sinusoide, la tracción no pandea | Pórticos espaciales, imperfecciones, pandeo lateral torsional |
 | Segundo orden P-Δ de pórticos planos | ✅ | `tests/buckling.rs`: ménsula con carga axial y lateral contra (H/Pk)(tan kL − kL) y momento en la base HL + Pδ, ménsula en tracción (tanh), biapoyada con carga central contra 3(tan u − u)/u³, amplificación ≈ 1/(1 − P/Pcr), error si la carga alcanza la crítica | Pórticos espaciales, imperfecciones, P-δ por barra con varios elementos finos |
 | Plasticidad, contacto, grandes deformaciones | ⬜ | — | Todo |
@@ -99,7 +100,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
    cilindro a Re = 40 y Re = 100; Dittus–Boelter. Es lo que hace que una fila pueda llamarse ✅.
 2. **Estructuras espaciales:** (hecho: modal y espectro) respuesta temporal para pórticos
    espaciales y su página en la aplicación.
-3. **Estructuras no lineales mínimas:** (hecho: pandeo lineal y segundo orden P-Δ en pórticos planos, con su pestaña «Pandeo» y el interruptor «Segundo orden») pandeo y segundo orden de pórticos espaciales, imperfecciones.
+3. **Estructuras no lineales mínimas:** (hecho: pandeo lineal y segundo orden P-Δ en pórticos planos, con su pestaña «Pandeo» y el interruptor «Segundo orden»; pandeo lineal de pórticos espaciales en el motor y la línea de comandos) segundo orden y pestaña en la aplicación para pórticos espaciales, imperfecciones.
 4. **Sólidos:** (hecho: tetraedro cuadrático) termomecánica acoplada (calor → tensión).
 5. **Formatos:** (hecho: Nastran y Abaqus de pórticos planos) pórticos espaciales, láminas y sólidos en
    Nastran y Abaqus; resultados de Fluent `.dat.h5`.
@@ -111,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 13 | 2026-12-10 | Pandeo lineal de pórticos espaciales (✅, `vortia struct buckling` también para modelos espaciales) |
 | 12 | 2026-12-10 | Choque oblicuo de cuña y tobera de Laval frente a su solución exacta (compresible ✅ también en 2D y cuasi-1D); mallas SU2 y Gmsh 2D (🔧) |
 | 11 | 2026-12-10 | Sólidos 3D de malla general (tetraedros y hexaedros lineales y cuadráticos, prismas) con lector de Abaqus/CalculiX `.inp` y comando `vortia solids`; comprobado contra los resultados de referencia de 11 ejemplos reales de CalculiX (🔧) |
 | 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` (pórticos planos y espaciales) y Abaqus `.inp` (planos) con prueba sobre 263 decks reales (🔧) |

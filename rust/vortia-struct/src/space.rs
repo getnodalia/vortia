@@ -24,9 +24,11 @@
 
 #![allow(clippy::indexing_slicing, clippy::needless_range_loop)]
 
+mod buckling;
 mod modal;
 mod seismic;
 
+pub use buckling::{SpaceBuckling, SpaceBucklingMember, SpaceBucklingMode, space_buckling};
 pub use modal::{MAX_SPACE_FREE_DOFS, SpaceModal, SpaceMode, space_modal};
 pub use seismic::{SpaceDirection, SpaceEnvelope, SpaceModeResponse, SpaceSeismic, space_seismic};
 

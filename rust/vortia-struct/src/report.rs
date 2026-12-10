@@ -5,7 +5,7 @@ use crate::buckling::{Buckling, SecondOrder};
 use crate::modal::Modal;
 use crate::model::Model;
 use crate::solver::Solution;
-use crate::space::{SpaceModal, SpaceModel, SpaceSolution};
+use crate::space::{SpaceBuckling, SpaceModal, SpaceModel, SpaceSolution};
 use std::fmt::Write;
 
 /// Writes the reactions, the displacements and each member's extremes as text.
@@ -216,6 +216,50 @@ pub fn render_second_order(model: &Model, r: &SecondOrder) -> String {
             rc.f[1] / 1e3,
             rc.f[2] / 1e3
         );
+    }
+    out
+}
+
+/// Writes the buckling load factors of a space frame as text.
+pub fn render_space_buckling(model: &SpaceModel, b: &SpaceBuckling) -> String {
+    let mut out = String::new();
+    if !model.title.is_empty() {
+        let _ = writeln!(out, "{}", model.title);
+    }
+    let _ = writeln!(
+        out,
+        "{} buckling modes, {} free degrees of freedom\n",
+        b.modes.len(),
+        b.free_dofs
+    );
+    if !b.modes.is_empty() {
+        let _ = writeln!(out, "Mode  Load factor");
+        for m in &b.modes {
+            let _ = writeln!(out, "{:>4}  {:>11.4}", m.number, m.factor);
+        }
+        let _ = writeln!(
+            out,
+            "\nThe loads of the model times the load factor buckle the structure."
+        );
+    }
+    let _ = writeln!(out, "\nMembers under the reference loads (kN)");
+    let _ = writeln!(
+        out,
+        "  Member    Axial force   Euler load about z   Euler load about y"
+    );
+    for (m, r) in model.members.iter().zip(&b.members) {
+        let [strong, weak] = r.euler.map_or(["-".to_string(), "-".to_string()], |e| {
+            [format!("{:.1}", e[0] / 1e3), format!("{:.1}", e[1] / 1e3)]
+        });
+        let _ = writeln!(
+            out,
+            "  {:<8} {:>12.3}   {strong:>18}   {weak:>18}",
+            m.name,
+            r.axial / 1e3
+        );
+    }
+    for n in &b.notes {
+        let _ = writeln!(out, "note: {n}");
     }
     out
 }
