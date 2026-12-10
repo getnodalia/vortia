@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Corregido
+
+- `blockMesh`: los `blockMeshDict` reales de OpenFOAM comparten entradas con macros (`simpleGrading (1 $posY 1)`) y escriben la unidad con `units [mm];`; ambas se leían mal (el motor fallaba con «grading: expected a list» y habría dado la malla en milímetros tomados por metros). El `pitzDaily` de OpenFOAM-dev da ahora 12 225 celdas, 25 012 puntos y 49 180 caras, las cifras de OpenFOAM. `vortia solve` explica que los casos de OpenFOAM 13 (`solver incompressibleFluid;`, `foamRun`) aún no tienen contrapartida en el motor.
+
 ## [0.25.0] — 2026-12-10
 ### Añadido
 

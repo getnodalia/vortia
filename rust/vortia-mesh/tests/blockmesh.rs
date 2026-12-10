@@ -675,3 +675,48 @@ fn short_and_long_zone_lists_are_written_in_openfoams_two_layouts() {
     ));
     assert!(short.contains("cellLabels      List<label> 3(2 3 4);\n}\n)\n"));
 }
+
+/// A dictionary the way OpenFOAM's own tutorials write it: a grading list named once and used in
+/// two blocks, and the length unit given as `units [mm]` instead of a scale.
+const SHARED: &str = r#"
+FoamFile { format ascii; class dictionary; object blockMeshDict; }
+units [mm];
+vertices ((0 0 0) (10 0 0) (10 5 0) (0 5 0) (0 0 1) (10 0 1) (10 5 1) (0 5 1));
+posY ( (1 2 2) (1 2 0.5) );
+blocks ( hex (0 1 2 3 4 5 6 7) (4 4 1) simpleGrading (1 $posY 1) );
+boundary ( walls { type wall; faces ((0 4 7 3) (1 2 6 5)); } );
+"#;
+
+#[test]
+fn a_shared_grading_and_millimetre_units_read_like_the_tutorials_write_them() {
+    let mesh = mesh_of_text("shared", SHARED).unwrap();
+    assert_eq!(mesh.owner.iter().max().map(|m| m + 1), Some(16));
+    let (min, max) = mesh
+        .points
+        .iter()
+        .fold(([f64::MAX; 3], [f64::MIN; 3]), |(lo, hi), p| {
+            (
+                [lo[0].min(p.x), lo[1].min(p.y), lo[2].min(p.z)],
+                [hi[0].max(p.x), hi[1].max(p.y), hi[2].max(p.z)],
+            )
+        });
+    // 10 mm × 5 mm × 1 mm, in metres.
+    assert!((max[0] - min[0] - 0.010).abs() < 1e-12, "{min:?} {max:?}");
+    assert!((max[1] - min[1] - 0.005).abs() < 1e-12);
+    assert!((max[2] - min[2] - 0.001).abs() < 1e-12);
+    // The first half of the height has the cells growing, the second half shrinking: the cells
+    // meet in the middle, so the two middle cells are the widest.
+    let mut ys: Vec<f64> = mesh.points.iter().map(|p| p.y).collect();
+    ys.sort_by(f64::total_cmp);
+    ys.dedup_by(|a, b| (*a - *b).abs() < 1e-12);
+    let gaps: Vec<f64> = ys.windows(2).map(|w| w[1] - w[0]).collect();
+    assert_eq!(gaps.len(), 4);
+    assert!(gaps[1] > gaps[0] && gaps[2] < gaps[1], "{gaps:?}");
+}
+
+#[test]
+fn a_macro_that_names_nothing_is_an_error_with_its_name() {
+    let text = SHARED.replace("$posY", "$nothing");
+    let err = mesh_of_text("missing", &text).unwrap_err();
+    assert!(err.contains("nothing"), "{err}");
+}
