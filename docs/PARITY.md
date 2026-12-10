@@ -85,7 +85,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Gmsh `.msh`, CGNS, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | |
 | STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
 | VTK (resultados) | — | 🔧 | |
-| Nastran `.bdf`, Abaqus `.inp` (estructuras) | 🔧 | 🔧 | Pórticos planos de barras (lectura, escritura y `vortia struct convert`); 263 decks reales de pyNastran: 0 caídas, 5 leídos, el resto rechazado con su motivo (3D, láminas, sólidos, dinámica). Faltan pórticos espaciales, láminas y sólidos, cargas de barra en `.inp` |
+| Nastran `.bdf`, Abaqus `.inp` (estructuras) | 🔧 | 🔧 | Nastran: pórticos planos y espaciales de barras (lectura, escritura y `vortia struct convert`; ROD/TUBE/BAR/BOX en PBARL y PBEAML constante); Abaqus: pórticos planos. 263 decks reales de pyNastran: 0 caídas, 12 leídos (muchos son fragmentos de una sola tarjeta o solo mallas de láminas/sólidos); el resto se rechaza con su motivo. Faltan láminas, sólidos, RBE/MPC, sistemas de coordenadas, secciones I/T/canal, cargas de barra en `.inp` |
 | CGNS resultados, EnSight, Tecplot | ⬜ | ⬜ | |
 
 ## 5. Ciclos de trabajo (orden previsto)
@@ -110,7 +110,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
-| 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` y Abaqus `.inp` de pórticos planos con prueba sobre 263 decks reales (🔧) |
+| 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` (pórticos planos y espaciales) y Abaqus `.inp` (planos) con prueba sobre 263 decks reales (🔧) |
 | 9 | 2026-12-09 | Sólidos: pieza dibujada (contorno extruido con superficies con nombre, apoyos y cargas por superficie) con página en la aplicación |
 | 8 | 2026-12-09 | Constructores paramétricos de Estructuras (viga continua, pórtico, cercha, pórtico espacial, modelos en blanco) y motor de sólido extruido desde un contorno |
 | 7 | 2026-12-09 | Constructor de contorno propio (croquis con aristas con nombre y condición por línea) en Calor y Tensiones |

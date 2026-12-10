@@ -31,6 +31,9 @@ use crate::{Error, Result};
 use std::collections::HashMap;
 use std::fmt::Write;
 
+mod frames3d;
+pub use frames3d::{ImportedSpace, read_nastran_space, write_nastran_space};
+
 /// A model read from a deck, and what was left out of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Imported {
@@ -78,6 +81,10 @@ fn bar_section(name: String, a: f64) -> Section {
         width: 0.0,
     }
 }
+
+/// Nastran decks carry no units: they are read as the consistent set the solver works in.
+const UNITS_NOTE: &str =
+    "Nastran decks have no units: the numbers are read as metres, newtons and pascals";
 
 const ESTIMATE_NOTE: &str = "The depth and shear area of the sections are estimated from their \
                              area and second moment as an equivalent rectangle";
@@ -257,6 +264,26 @@ fn case_control(text: &str) -> Result<CaseControl> {
         }
     }
     Ok(cc)
+}
+
+/// What the executive and case control ask for that is not read, as notes.
+fn control_notes(control: &CaseControl, notes: &mut Vec<String>) {
+    if let Some(sol) = control
+        .sol
+        .as_deref()
+        .filter(|s| !matches!(*s, "101" | "1" | "SESTATIC"))
+    {
+        notes.push(format!(
+            "The deck asks for solution sequence {sol}: only the model, its supports and its loads are read"
+        ));
+    }
+    notes.extend(control.notes.iter().cloned());
+    if control.subcases > 1 {
+        notes.push(format!(
+            "The deck has {} subcases: only the first one is read",
+            control.subcases
+        ));
+    }
 }
 
 /// Splits a Nastran deck into logical cards, joining continuation lines. Fixed 8-column,
@@ -650,6 +677,14 @@ impl Format {
         }
     }
 
+    /// A space frame as a deck of this format (Nastran only).
+    pub fn write_space(self, model: &crate::space::SpaceModel) -> Result<String> {
+        match self {
+            Format::Nastran => write_nastran_space(model),
+            Format::Abaqus => fail("Space frames cannot be written to an Abaqus file yet"),
+        }
+    }
+
     /// A deck on disk, with its includes, as a model.
     pub fn read_file(self, path: &std::path::Path) -> Result<Imported> {
         match self {
@@ -659,17 +694,60 @@ impl Format {
     }
 }
 
+/// A model read from a deck: plane or in three dimensions.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Parsed {
+    /// A plane frame.
+    Plane(Imported),
+    /// A space frame.
+    Space(ImportedSpace),
+}
+
+/// Whether a Nastran deck has a grid out of the x-y plane.
+fn is_three_dimensional(text: &str) -> bool {
+    cards(text).is_ok_and(|(cards, _)| {
+        cards.iter().filter(|c| c.name == "GRID").any(|c| {
+            c.real(5, "X3")
+                .ok()
+                .flatten()
+                .is_some_and(|z| z.abs() > 1e-9)
+        })
+    })
+}
+
+/// Reads a Nastran deck as a plane frame, or as a space frame when a grid is out of the plane.
+pub fn read_nastran_any(text: &str) -> Result<Parsed> {
+    if is_three_dimensional(text) {
+        read_nastran_space(text).map(Parsed::Space)
+    } else {
+        read_nastran(text).map(Parsed::Plane)
+    }
+}
+
+impl Format {
+    /// A deck on disk, with its includes, as a plane or a space model.
+    pub fn read_file_any(self, path: &std::path::Path) -> Result<Parsed> {
+        match self {
+            Format::Nastran => read_nastran_any(&inline_includes(path, 0, &mut 0, false)?),
+            Format::Abaqus => read_abaqus_file(path).map(Parsed::Plane),
+        }
+    }
+}
+
 /// A foreign deck as the text of a model, with what the import left out as `#` comment lines on
 /// top, so that nothing is lost without showing.
 pub fn import_as_text(format: Format, path: &std::path::Path) -> Result<String> {
-    let imported = format.read_file(path)?;
+    let (notes, body) = match format.read_file_any(path)? {
+        Parsed::Plane(i) => (i.notes, crate::text::to_text(&i.model)),
+        Parsed::Space(i) => (i.notes, crate::space_text::space_to_text(&i.model)),
+    };
     let mut text = String::new();
-    for note in &imported.notes {
+    for note in &notes {
         text.push_str("# Import: ");
         text.push_str(note);
         text.push('\n');
     }
-    text.push_str(&crate::text::to_text(&imported.model));
+    text.push_str(&body);
     Ok(text)
 }
 
@@ -683,133 +761,107 @@ pub fn read_abaqus_file(path: &std::path::Path) -> Result<Imported> {
     read_abaqus(&inline_includes(path, 0, &mut 0, true)?)
 }
 
-/// Reads a Nastran bulk data deck into a plane model.
-pub fn read_nastran(text: &str) -> Result<Imported> {
-    let (cards, mut notes) = cards(text)?;
-    let mut model = Model::default();
-    let mut grid: HashMap<i64, [f64; 3]> = HashMap::new();
-    let mut node_of: HashMap<i64, usize> = HashMap::new();
-    let mut materials: HashMap<i64, usize> = HashMap::new();
-    let mut ignored: Vec<String> = Vec::new();
-    let mut estimated = false;
-    let control = case_control(text)?;
-    let spc_sets = choose_spc(&cards, &control)?;
-    let load_sets = choose_loads(&cards, &control)?;
-    if let Some(sol) = control
-        .sol
-        .as_deref()
-        .filter(|s| !matches!(*s, "101" | "1" | "SESTATIC"))
-    {
-        notes.push(format!(
-            "The deck asks for solution sequence {sol}: only the model, its supports and its loads are read"
-        ));
-    }
-    notes.extend(control.notes.iter().cloned());
-    if control.subcases > 1 {
-        notes.push(format!(
-            "The deck has {} subcases: only the first one is read",
-            control.subcases
-        ));
-    }
-    // The scale of the load set a card belongs to, or `None` when the case does not use it.
-    let scale_of = |sid: Option<i64>| -> Option<f64> {
-        let sid = sid?;
-        let scales: Vec<f64> = load_sets
-            .iter()
-            .filter(|(s, _)| *s == sid)
-            .map(|(_, k)| *k)
-            .collect();
-        (!scales.is_empty()).then(|| scales.iter().sum())
-    };
-
-    // First the things the others refer to.
-    for card in &cards {
-        match card.name.as_str() {
-            "GRID" => {
-                let id = card.need_id(1, "ID")?;
-                if card.id(2, "CP")?.is_some_and(|c| c != 0)
-                    || card.id(6, "CD")?.is_some_and(|c| c != 0)
-                {
-                    return fail_at(
-                        card.line,
-                        format!(
-                            "GRID {id}: coordinate systems other than the basic one are not supported"
-                        ),
-                    );
-                }
-                let (x, y) = (card.need(3, "X1")?, card.need(4, "X2")?);
-                let z = card.real(5, "X3")?.unwrap_or(0.0);
-                if z.abs() > 1e-9 {
-                    return fail_at(
-                        card.line,
-                        format!(
-                            "GRID {id} is out of the x-y plane: only plane frames are supported"
-                        ),
-                    );
-                }
-                if grid.insert(id, [x, y, 0.0]).is_some() {
-                    return fail_at(card.line, format!("GRID {id} is defined twice"));
-                }
-                node_of.insert(id, model.nodes.len());
-                model.nodes.push(Node {
-                    name: id.to_string(),
-                    x,
-                    y,
-                });
+/// The `MAT1` cards: the materials and the index of each by identifier.
+fn read_materials(cards: &[Card]) -> Result<(Vec<Material>, HashMap<i64, usize>)> {
+    let mut library: Vec<Material> = Vec::new();
+    let mut ids: HashMap<i64, usize> = HashMap::new();
+    for card in cards.iter().filter(|c| c.name == "MAT1") {
+        let id = card.need_id(1, "MID")?;
+        let (e, g, nu) = (card.real(2, "E")?, card.real(3, "G")?, card.real(4, "NU")?);
+        let (e, nu) = match (e, g, nu) {
+            (Some(e), _, Some(nu)) => (e, nu),
+            (Some(e), Some(g), None) if g > 0.0 => (e, e / (2.0 * g) - 1.0),
+            (None, Some(g), Some(nu)) => (2.0 * g * (1.0 + nu), nu),
+            (Some(e), None, None) => (e, 0.3),
+            _ => {
+                return fail_at(card.line, format!("MAT1 {id} needs E and NU, or E and G"));
             }
-            "MAT1" => {
-                let id = card.need_id(1, "MID")?;
-                let (e, g, nu) = (card.real(2, "E")?, card.real(3, "G")?, card.real(4, "NU")?);
-                let (e, nu) = match (e, g, nu) {
-                    (Some(e), _, Some(nu)) => (e, nu),
-                    (Some(e), Some(g), None) if g > 0.0 => (e, e / (2.0 * g) - 1.0),
-                    (None, Some(g), Some(nu)) => (2.0 * g * (1.0 + nu), nu),
-                    (Some(e), None, None) => (e, 0.3),
-                    _ => {
-                        return fail_at(card.line, format!("MAT1 {id} needs E and NU, or E and G"));
-                    }
-                };
-                materials.insert(id, model.materials.len());
-                model.materials.push(Material {
-                    name: format!("MAT1_{id}"),
-                    e,
-                    fy: 0.0,
-                    density: card.real(5, "RHO")?.unwrap_or(0.0),
-                    nu,
-                });
-            }
-            _ => {}
-        }
+        };
+        ids.insert(id, library.len());
+        library.push(Material {
+            name: format!("MAT1_{id}"),
+            e,
+            fy: 0.0,
+            density: card.real(5, "RHO")?.unwrap_or(0.0),
+            nu,
+        });
     }
-    // PS (permanent single-point constraints) on GRID cards.
-    for card in cards.iter().filter(|c| c.name == "GRID") {
-        let id = card.need_id(1, "ID")?;
-        let ps = card.text(7).to_owned();
-        if ps.is_empty() {
-            continue;
-        }
-        let fixed = components(card, &ps, &mut notes)?;
-        if let Some(&node) = node_of.get(&id)
-            && fixed.iter().any(|&f| f)
-        {
-            add_support(&mut model, node, fixed, [0.0; 3]);
-        }
-    }
+    Ok((library, ids))
+}
 
-    // The properties, by identifier: (material, area, I1, I2, J, is a rod).
-    struct Prop {
-        material: i64,
-        a: f64,
-        i1: f64,
-        i2: f64,
-        j: f64,
-        rod: bool,
+/// A bar property: material, area, `I1`, `I2`, `J` and whether it is a rod.
+struct Prop {
+    material: i64,
+    a: f64,
+    i1: f64,
+    i2: f64,
+    j: f64,
+    rod: bool,
+}
+
+/// Area, `I1` (about the element z axis), `I2` and torsion constant of a library section, from
+/// its dimensions (`ROD`: r; `TUBE`: outer and inner radius; `BAR`: width along y and height
+/// along z; `BOX`: width, height, vertical and horizontal wall thickness).
+fn section_properties(kind: &str, dim: &[f64]) -> (f64, f64, f64, f64) {
+    let d = |n: usize| dim.get(n).copied().unwrap_or(0.0);
+    let pi = std::f64::consts::PI;
+    match kind {
+        "ROD" => {
+            let r = d(0);
+            (
+                pi * r * r,
+                pi * r.powi(4) / 4.0,
+                pi * r.powi(4) / 4.0,
+                pi * r.powi(4) / 2.0,
+            )
+        }
+        "TUBE" => {
+            let (r, q) = (d(0), d(1));
+            let i = pi * (r.powi(4) - q.powi(4)) / 4.0;
+            (pi * (r * r - q * q), i, i, 2.0 * i)
+        }
+        "BAR" => {
+            let (b, h) = (d(0), d(1));
+            // Torsion of a rectangle (Roark): the short side is `s`, the long one `l`.
+            let (s, l) = (b.min(h), b.max(h));
+            let j = if l > 0.0 {
+                l * s.powi(3)
+                    * (1.0 / 3.0 - 0.21 * (s / l) * (1.0 - s.powi(4) / (12.0 * l.powi(4))))
+            } else {
+                0.0
+            };
+            (b * h, h * b.powi(3) / 12.0, b * h.powi(3) / 12.0, j)
+        }
+        _ => {
+            let (b, h, tw, tf) = (d(0), d(1), d(2), d(3));
+            let (bi, hi) = (b - 2.0 * tw, h - 2.0 * tf);
+            // Bredt: J = 4 Am² / ∮ ds/t along the wall's mid-line.
+            let (am, walls) = (
+                (b - tw) * (h - tf),
+                2.0 * (b - tw) / tf + 2.0 * (h - tf) / tw,
+            );
+            let j = if walls.is_finite() && walls > 0.0 {
+                4.0 * am * am / walls
+            } else {
+                0.0
+            };
+            (
+                b * h - bi * hi,
+                (h * b.powi(3) - hi * bi.powi(3)) / 12.0,
+                (b * h.powi(3) - bi * hi.powi(3)) / 12.0,
+                j,
+            )
+        }
     }
+}
+
+/// The bar properties by identifier, and the names of the other property cards.
+fn read_props(cards: &[Card]) -> Result<(HashMap<i64, Prop>, HashMap<i64, String>)> {
     let mut props: HashMap<i64, Prop> = HashMap::new();
     let mut other_props: HashMap<i64, String> = HashMap::new();
-    for card in &cards {
+    for card in cards {
         if card.name.starts_with("PB")
-            && !matches!(card.name.as_str(), "PBAR" | "PBEAM" | "PBARL")
+            && !matches!(card.name.as_str(), "PBAR" | "PBEAM" | "PBARL" | "PBEAML")
             && let Ok(Some(id)) = card.id(1, "PID")
         {
             other_props.insert(id, card.name.clone());
@@ -870,49 +922,46 @@ pub fn read_nastran(text: &str) -> Result<Imported> {
                     },
                 );
             }
-            "PBARL" => {
+            "PBARL" | "PBEAML" => {
                 let id = card.need_id(1, "PID")?;
                 let kind = card.text(4).to_ascii_uppercase();
-                let dim = |n: usize| -> Result<f64> { card.need(8 + n, "DIM") };
-                let pi = std::f64::consts::PI;
-                let (a, i1, i2, j) = match kind.as_str() {
-                    "ROD" => {
-                        let r = dim(1)?;
-                        (
-                            pi * r * r,
-                            pi * r.powi(4) / 4.0,
-                            pi * r.powi(4) / 4.0,
-                            pi * r.powi(4) / 2.0,
-                        )
-                    }
-                    "TUBE" => {
-                        let (r, q) = (dim(1)?, dim(2)?);
-                        let i = pi * (r.powi(4) - q.powi(4)) / 4.0;
-                        (pi * (r * r - q * q), i, i, 2.0 * i)
-                    }
-                    "BAR" => {
-                        let (b, h) = (dim(1)?, dim(2)?);
-                        (b * h, h * b.powi(3) / 12.0, b * h.powi(3) / 12.0, 0.0)
-                    }
-                    "BOX" => {
-                        let (b, h, tw, tf) = (dim(1)?, dim(2)?, dim(3)?, dim(4)?);
-                        let (bi, hi) = (b - 2.0 * tw, h - 2.0 * tf);
-                        (
-                            b * h - bi * hi,
-                            (h * b.powi(3) - hi * bi.powi(3)) / 12.0,
-                            (b * h.powi(3) - bi * hi.powi(3)) / 12.0,
-                            0.0,
-                        )
-                    }
+                let count = match kind.as_str() {
+                    "ROD" => 1,
+                    "TUBE" | "BAR" => 2,
+                    "BOX" => 4,
                     other => {
                         return fail_at(
                             card.line,
                             format!(
-                                "PBARL {id}: the section type {other} is not supported (ROD, TUBE, BAR and BOX are)"
+                                "{} {id}: the section type {other} is not supported (ROD, TUBE, BAR and BOX are)",
+                                card.name
                             ),
                         );
                     }
                 };
+                let dims: Vec<f64> = (1..=count)
+                    .map(|n| card.need(8 + n, "DIM"))
+                    .collect::<Result<_>>()?;
+                if card.name == "PBEAML" {
+                    // Later stations (SO, X/XB, then the dimensions and NSM) must repeat the first.
+                    let mut n = 8 + count + 2;
+                    while n + count + 1 < card.fields.len() + 2 {
+                        for (k, first) in dims.iter().enumerate() {
+                            if let Some(v) = card.real(n + 2 + k, "station")?
+                                && (v - first).abs() > 1e-9 * first.abs().max(v.abs())
+                            {
+                                return fail_at(
+                                    card.line,
+                                    format!(
+                                        "PBEAML {id} is tapered: only beams of constant section are supported"
+                                    ),
+                                );
+                            }
+                        }
+                        n += count + 3;
+                    }
+                }
+                let (a, i1, i2, j) = section_properties(&kind, &dims);
                 props.insert(
                     id,
                     Prop {
@@ -942,6 +991,78 @@ pub fn read_nastran(text: &str) -> Result<Imported> {
             _ => {}
         }
     }
+    Ok((props, other_props))
+}
+
+/// Reads a Nastran bulk data deck into a plane model.
+pub fn read_nastran(text: &str) -> Result<Imported> {
+    let (cards, mut notes) = cards(text)?;
+    let mut model = Model::default();
+    let mut grid: HashMap<i64, [f64; 3]> = HashMap::new();
+    let mut node_of: HashMap<i64, usize> = HashMap::new();
+    let mut ignored: Vec<String> = Vec::new();
+    let mut estimated = false;
+    let control = case_control(text)?;
+    let spc_sets = choose_spc(&cards, &control)?;
+    let load_sets = choose_loads(&cards, &control)?;
+    control_notes(&control, &mut notes);
+    // The scale of the load set a card belongs to, or `None` when the case does not use it.
+    let scale_of = |sid: Option<i64>| -> Option<f64> {
+        let sid = sid?;
+        let scales: Vec<f64> = load_sets
+            .iter()
+            .filter(|(s, _)| *s == sid)
+            .map(|(_, k)| *k)
+            .collect();
+        (!scales.is_empty()).then(|| scales.iter().sum())
+    };
+
+    // First the things the others refer to.
+    for card in cards.iter().filter(|c| c.name == "GRID") {
+        let id = card.need_id(1, "ID")?;
+        if card.id(2, "CP")?.is_some_and(|c| c != 0) || card.id(6, "CD")?.is_some_and(|c| c != 0) {
+            return fail_at(
+                card.line,
+                format!("GRID {id}: coordinate systems other than the basic one are not supported"),
+            );
+        }
+        let (x, y) = (card.need(3, "X1")?, card.need(4, "X2")?);
+        let z = card.real(5, "X3")?.unwrap_or(0.0);
+        if z.abs() > 1e-9 {
+            return fail_at(
+                card.line,
+                format!("GRID {id} is out of the x-y plane: only plane frames are supported"),
+            );
+        }
+        if grid.insert(id, [x, y, 0.0]).is_some() {
+            return fail_at(card.line, format!("GRID {id} is defined twice"));
+        }
+        node_of.insert(id, model.nodes.len());
+        model.nodes.push(Node {
+            name: id.to_string(),
+            x,
+            y,
+        });
+    }
+    let (library, material_ids) = read_materials(&cards)?;
+    model.materials = library;
+    let materials = material_ids;
+    // PS (permanent single-point constraints) on GRID cards.
+    for card in cards.iter().filter(|c| c.name == "GRID") {
+        let id = card.need_id(1, "ID")?;
+        let ps = card.text(7).to_owned();
+        if ps.is_empty() {
+            continue;
+        }
+        let fixed = components(card, &ps, &mut notes)?;
+        if let Some(&node) = node_of.get(&id)
+            && fixed.iter().any(|&f| f)
+        {
+            add_support(&mut model, node, fixed, [0.0; 3]);
+        }
+    }
+
+    let (props, other_props) = read_props(&cards)?;
 
     let mut sections: HashMap<(i64, bool), usize> = HashMap::new();
     let mut section_for =
@@ -1004,7 +1125,7 @@ pub fn read_nastran(text: &str) -> Result<Imported> {
                     (
                         card.need_id(3, "GA")?,
                         card.need_id(4, "GB")?,
-                        Some(card.need_id(2, "PID")?),
+                        Some(card.id(2, "PID")?.unwrap_or(eid)),
                     )
                 };
                 let (Some(&na), Some(&nb)) = (node_of.get(&ga), node_of.get(&gb)) else {
@@ -1049,7 +1170,7 @@ pub fn read_nastran(text: &str) -> Result<Imported> {
                                 }
                             }
                         }
-                        for n in 11..=14 {
+                        for n in 11..=16 {
                             if card.real(n, "W")?.is_some_and(|w| w != 0.0) {
                                 return fail_at(
                                     card.line,
@@ -1385,6 +1506,7 @@ pub fn read_nastran(text: &str) -> Result<Imported> {
     if estimated {
         notes.push(ESTIMATE_NOTE.to_owned());
     }
+    notes.push(UNITS_NOTE.to_owned());
     model.title = "Imported from Nastran".to_owned();
     model.validate()?;
     Ok(Imported { model, notes })
@@ -2861,6 +2983,41 @@ ROOT, ENCASTRE
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    #[test]
+    fn a_beam_library_section_of_constant_size_reads_like_a_bar_one_and_a_tapered_one_is_refused() {
+        let section = |card: &str| {
+            deck_with(
+                "  SPC = 1\n  LOAD = 1\n",
+                &format!("{card}\nFORCE,1,2,0,5000.0,0.0,-1.0,0.0\n"),
+            )
+            .replace("PBAR,1,1,5.0E-3,8.0E-6,8.0E-6,1.0E-5\n", "")
+            .replace("CBAR,1,1,1,2,0.0,1.0,0.0", "CBEAM,1,1,1,2,0.0,1.0,0.0")
+        };
+        let bar = read_nastran(&section("PBARL,1,1,,TUBE\n,0.05,0.04")).expect("reads");
+        let beam = read_nastran(&section("PBEAML,1,1,,TUBE\n,0.05,0.04,,YES,1.0,0.05,0.04"))
+            .expect("reads");
+        close(
+            solve(&bar.model).expect("solves").max_displacement().1,
+            solve(&beam.model).expect("solves").max_displacement().1,
+            1e-12,
+        );
+        let e = read_nastran(&section("PBEAML,1,1,,TUBE\n,0.05,0.04,,YES,1.0,0.06,0.04"))
+            .expect_err("tapered")
+            .to_string();
+        assert!(e.contains("tapered"), "{e}");
+    }
+
+    #[test]
+    fn a_bar_without_a_property_identifier_takes_its_own_number() {
+        let d = deck_with(
+            "  SPC = 1\n  LOAD = 1\n",
+            "FORCE,1,2,0,5000.0,0.0,-1.0,0.0\n",
+        )
+        .replace("CBAR,1,1,1,2,", "CBAR,1,,1,2,");
+        // The element is number 1 and so is the property.
+        assert!(read_nastran(&d).is_ok());
+    }
+
     /// Reads every deck under `$VORTIA_REAL_DECKS` (real decks downloaded from the internet) and
     /// says what happened to each. Run with
     /// `VORTIA_REAL_DECKS=dir cargo test -p vortia-struct --lib real_decks -- --ignored --nocapture`.
@@ -2893,29 +3050,50 @@ ROOT, ENCASTRE
                     continue;
                 }
                 let got = std::panic::catch_unwind(|| {
-                    if nastran {
-                        read_nastran_file(&path)
+                    let format = if nastran {
+                        Format::Nastran
                     } else {
-                        read_abaqus_file(&path)
-                    }
+                        Format::Abaqus
+                    };
+                    format.read_file_any(&path)
                 });
                 let name = path.display();
                 match got {
                     Err(_) => panic!("{name}: the reader panicked"),
-                    Ok(Ok(imported)) => {
+                    Ok(Ok(parsed)) => {
                         read += 1;
-                        let solved = solve(&imported.model);
-                        let verdict = match &solved {
-                            Ok(s) => format!(
-                                "solved, largest displacement {:.6e} m",
-                                s.max_displacement().1
+                        let (kind, nodes, members, verdict) = match &parsed {
+                            Parsed::Plane(i) => (
+                                "plane",
+                                i.model.nodes.len(),
+                                i.model.members.len(),
+                                match solve(&i.model) {
+                                    Ok(s) => {
+                                        format!(
+                                            "solved, largest displacement {:.6e} m",
+                                            s.max_displacement().1
+                                        )
+                                    }
+                                    Err(e) => format!("not solved: {e}"),
+                                },
                             ),
-                            Err(e) => format!("not solved: {e}"),
+                            Parsed::Space(i) => (
+                                "space",
+                                i.model.nodes.len(),
+                                i.model.members.len(),
+                                match crate::space::solve_space(&i.model) {
+                                    Ok(s) => {
+                                        format!(
+                                            "solved, largest displacement {:.6e} m",
+                                            s.max_displacement().1
+                                        )
+                                    }
+                                    Err(e) => format!("not solved: {e}"),
+                                },
+                            ),
                         };
                         println!(
-                            "READ    {name}: {} nodes, {} members; {verdict}",
-                            imported.model.nodes.len(),
-                            imported.model.members.len()
+                            "READ    {name}: {kind}, {nodes} nodes, {members} members; {verdict}"
                         );
                     }
                     Ok(Err(e)) => {

@@ -50,30 +50,46 @@ fn convert(from: &str, to: &str) -> ExitCode {
     let Some(source) = read_source(from) else {
         return ExitCode::FAILURE;
     };
-    let model = match text::parse(&source) {
-        Ok(m) => m,
+    let target = Format::of(std::path::Path::new(to));
+    let (contents, counts) = if is_space(&source) {
+        let model = match parse_space(&source) {
+            Ok(m) => m,
+            Err(e) => {
+                fail!("{from}: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let counts = (model.nodes.len(), model.members.len());
+        let contents = match target {
+            Some(format) => format.write_space(&model),
+            None => Ok(vortia_struct::space_to_text(&model)),
+        };
+        (contents, counts)
+    } else {
+        let model = match text::parse(&source) {
+            Ok(m) => m,
+            Err(e) => {
+                fail!("{from}: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let counts = (model.nodes.len(), model.members.len());
+        let contents = match target {
+            Some(format) => format.write(&model),
+            None => Ok(text::to_text(&model)),
+        };
+        (contents, counts)
+    };
+    let contents = match contents {
+        Ok(t) => t,
         Err(e) => {
-            fail!("{from}: {e}");
+            fail!("cannot write {to}: {e}");
             return ExitCode::FAILURE;
         }
     };
-    let contents = match Format::of(std::path::Path::new(to)) {
-        Some(format) => match format.write(&model) {
-            Ok(t) => t,
-            Err(e) => {
-                fail!("cannot write {to}: {e}");
-                return ExitCode::FAILURE;
-            }
-        },
-        None => text::to_text(&model),
-    };
     match std::fs::write(to, contents) {
         Ok(()) => {
-            println!(
-                "{to}: {} nodes, {} members",
-                model.nodes.len(),
-                model.members.len()
-            );
+            println!("{to}: {} nodes, {} members", counts.0, counts.1);
             ExitCode::SUCCESS
         }
         Err(e) => {

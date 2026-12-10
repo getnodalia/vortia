@@ -544,11 +544,17 @@ impl Structures {
         }
         let contents = match vortia_struct::exchange::Format::of(&target) {
             Some(format) => {
-                let model = vortia_struct::text::parse(&self.text)
-                    .map_err(|e| FileError::Foreign(target.display().to_string(), e.to_string()))?;
-                format
-                    .write(&model)
-                    .map_err(|e| FileError::Foreign(target.display().to_string(), e.to_string()))?
+                let foreign = |e: vortia_struct::Error| {
+                    FileError::Foreign(target.display().to_string(), e.to_string())
+                };
+                if is_space(&self.text) {
+                    format
+                        .write_space(&parse_space(&self.text).map_err(foreign)?)
+                        .map_err(foreign)?
+                } else {
+                    let model = vortia_struct::text::parse(&self.text).map_err(foreign)?;
+                    format.write(&model).map_err(foreign)?
+                }
             }
             None => self.text.clone(),
         };

@@ -182,6 +182,7 @@ sketch needs `template NAME FILE [NAME=VALUE...]` or `info FILE`	sketch necesita
 the sketch has no wall	el croquis no tiene pared
 struct has no example '{}'; `vortia struct examples` names them	struct no tiene el ejemplo '{}'; `vortia struct examples` los nombra
 cannot read {}: {}	no se puede leer {}: {}
+cannot write {}: {}	no se puede escribir {}: {}
 The density of {} must be between 0 and 100000 kg/m³	La densidad de {} debe estar entre 0 y 100000 kg/m³
 A mass refers to a node that does not exist	Una masa se refiere a un nudo que no existe
 A lumped mass must not be negative	Una masa concentrada no puede ser negativa
@@ -198,6 +199,7 @@ struct modes takes a whole number of modes, got '{}'	struct modes toma un númer
 struct buckling takes a whole number of modes, got '{}'	struct buckling toma un número entero de modos, no '{}'
 {} takes plane models today; space frames have modes and seismic analysis	{} admite hoy modelos planos; los pórticos espaciales tienen modos y sismo
 struct takes examples, sections, example ID, modes, buckling, second-order or a model FILE	struct toma examples, sections, example ID, modes, buckling, second-order o el ARCHIVO de un modelo
+struct takes examples, sections, example ID, modes, buckling, second-order, convert or a model FILE	struct toma examples, sections, example ID, modes, buckling, second-order, convert o el ARCHIVO de un modelo
 A member needs two nodes that are not in the same place	Una barra necesita dos nudos que no estén en el mismo sitio
 The structure needs at least two nodes and one member	La estructura necesita al menos dos nudos y una barra
 A space frame may have at most {} nodes, got {}	Un pórtico espacial puede tener como máximo {} nudos, no {}
@@ -379,3 +381,15 @@ A continuation line comes before any card	Una línea de continuación aparece an
 {} needs field {} ({})	{} necesita el campo {} ({})
 {} field {} ({}) must be a number, got "{}"	{} campo {} ({}) debe ser un número, no "{}"
 {} field {} ({}) must be an integer, got "{}"	{} campo {} ({}) debe ser un entero, no "{}"
+{} {}: the section type {} is not supported (ROD, TUBE, BAR and BOX are)	{} {}: el tipo de sección {} no se admite (se admiten ROD, TUBE, BAR y BOX)
+PBEAML {} is tapered: only beams of constant section are supported	PBEAML {} es de sección variable: solo se admiten vigas de sección constante
+{} {}: only the basic system (offt GGG) is supported	{} {}: solo se admite el sistema básico (offt GGG)
+{} {}: offsets of the ends are not supported	{} {}: no se admiten excentricidades en los extremos
+A bar starts and ends at the same point	Una barra empieza y acaba en el mismo punto
+The orientation vector of a bar is zero or along the bar	El vector de orientación de una barra es nulo o va a lo largo de la barra
+{} {}: only a release of both bending moments (pin flags 56) is supported	{} {}: solo se admite liberar los dos momentos flectores (banderas de articulación 56)
+The deck has {} grids: a space model holds at most {}	El archivo tiene {} nudos: un modelo espacial admite como máximo {}
+The deck has {} bars: a space model holds at most {}	El archivo tiene {} barras: un modelo espacial admite como máximo {}
+Property {} needs both second moments I1 and I2	La propiedad {} necesita los dos momentos de inercia I1 e I2
+Space frames cannot be written to an Abaqus file yet	Los pórticos espaciales aún no se pueden escribir en un archivo Abaqus
+PLOAD1: load type {} is not supported (FX, FY, FZ, FXE, FYE and FZE are)	PLOAD1: el tipo de carga {} no se admite (se admiten FX, FY, FZ, FXE, FYE y FZE)
