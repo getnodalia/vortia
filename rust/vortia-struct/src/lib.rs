@@ -35,6 +35,7 @@ pub mod dynamic;
 pub mod edit;
 pub mod element;
 pub mod examples;
+pub mod exchange;
 pub mod generate;
 pub mod modal;
 pub mod model;
@@ -55,9 +56,10 @@ pub use model::{
 };
 pub use solver::{MemberResult, Reaction, Solution, solve};
 pub use space::{
-    SpaceDirection, SpaceEnvelope, SpaceLoadKind, SpaceMember, SpaceMemberLoad, SpaceMemberResult,
-    SpaceModal, SpaceMode, SpaceModeResponse, SpaceModel, SpaceNode, SpaceNodeLoad, SpaceReaction,
-    SpaceSeismic, SpaceSolution, SpaceSupport, solve_space, space_modal, space_seismic,
+    SpaceBuckling, SpaceBucklingMember, SpaceBucklingMode, SpaceDirection, SpaceEnvelope,
+    SpaceLoadKind, SpaceMember, SpaceMemberLoad, SpaceMemberResult, SpaceModal, SpaceMode,
+    SpaceModeResponse, SpaceModel, SpaceNode, SpaceNodeLoad, SpaceReaction, SpaceSeismic,
+    SpaceSolution, SpaceSupport, solve_space, space_buckling, space_modal, space_seismic,
 };
 pub use space_text::{is_space, parse_space, space_to_text};
 

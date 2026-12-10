@@ -23,12 +23,15 @@
     clippy::unreachable
 )]
 
+pub mod abaqus_solid;
 pub mod elasticity;
 pub mod heat;
+pub mod mesh_solid;
 pub mod prism;
 pub mod shapes;
 pub mod solid;
 pub mod sparse;
+mod tet10;
 
 pub use elasticity::{
     Condition as ElasticCondition, ElasticModel, ElasticSolution, Kind as ElasticKind,
@@ -37,8 +40,12 @@ pub use elasticity::{
 pub use heat::{
     BoundaryHeat, Condition, HeatBalance, HeatModel, HeatSolution, Material, Transient, solve_heat,
 };
-pub use prism::{PrismModel, solve_prism};
-pub use solid::{Face, Load as SolidLoad, SolidModel, SolidSolution, Support, solve_solid};
+pub use mesh_solid::{Kind as MeshKind, MeshElement, MeshModel, MeshSolution, solve_mesh};
+pub use prism::{PrismModel, solve_prism, solve_prism_with};
+pub use solid::{
+    Face, Load as SolidLoad, Order, SolidModel, SolidSolution, Support, solve_solid,
+    solve_solid_with,
+};
 
 /// The most triangles a model may have.
 pub const MAX_TRIANGLES: usize = 250_000;

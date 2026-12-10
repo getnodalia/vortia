@@ -408,7 +408,10 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
-    ("A .vstruct file", "Un archivo .vstruct"),
+    (
+        "A .vstruct, .bdf or .inp file",
+        "Un archivo .vstruct, .bdf o .inp",
+    ),
     ("Solve", "Calcular"),
     (
         "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
@@ -1745,6 +1748,8 @@ pub const ES: &[(&str, &str)] = &[
     ("Nodes", "Nudos"),
     ("Applied", "Aplicadas"),
     ("Self weight", "Peso propio"),
+    ("Elements", "Elementos"),
+    ("Quadratic", "Cuadráticos"),
     ("Deformed shape", "Forma deformada"),
     ("deformation", "deformación"),
     ("magnification", "ampliación"),

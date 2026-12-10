@@ -19,6 +19,7 @@ vortia-foamfile = { path = "../vortia-foamfile" }
 vortia-cad = { path = "../vortia-cad" }
 vortia-mesh = { path = "../vortia-mesh" }
 vortia-post = { path = "../vortia-post" }
+vortia-fem = { path = "../vortia-fem" }
 vortia-struct = { path = "../vortia-struct" }
 vortia-sketch = { path = "../vortia-sketch" }
 vortia-solvers = { path = "../vortia-solvers" }

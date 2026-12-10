@@ -17,7 +17,9 @@ use vortia_mesh::tri2d::{self, Extrusion, Options, Region};
 
 use crate::Error;
 use crate::elasticity::Material;
-use crate::solid::{GRAVITY, Load, SolidSolution, Support, assemble, boundary_triangles};
+use crate::solid::{
+    Conditions, GRAVITY, Load, Order, SolidSolution, Support, assemble, boundary_triangles,
+};
 
 /// The patch at z = 0.
 pub const BOTTOM: &str = "@bottom";
@@ -129,8 +131,13 @@ fn validate(model: &PrismModel) -> Result<(), Error> {
     Ok(())
 }
 
-/// Solves the model.
+/// Solves the model with linear elements.
 pub fn solve_prism(model: &PrismModel) -> Result<SolidSolution, Error> {
+    solve_prism_with(model, Order::Linear)
+}
+
+/// Solves the model with elements of the given order.
+pub fn solve_prism_with(model: &PrismModel, order: Order) -> Result<SolidSolution, Error> {
     validate(model)?;
     let plane = tri2d::triangulate(
         &model.region,
@@ -143,9 +150,10 @@ pub fn solve_prism(model: &PrismModel) -> Result<SolidSolution, Error> {
         .len()
         .saturating_mul(3)
         .saturating_mul(layers);
-    if tets_count > MAX_TETS {
+    let most = order.max_tets().min(MAX_TETS);
+    if tets_count > most {
         return Err(Error::Invalid(format!(
-            "The solid would have {tets_count} tetrahedra; the most is {MAX_TETS}: make the mesh size larger or use fewer layers"
+            "The solid would have {tets_count} tetrahedra; the most is {most}: make the mesh size larger or use fewer layers"
         )));
     }
     let mut nodes = Vec::with_capacity(per_layer * (layers + 1));
@@ -209,12 +217,20 @@ pub fn solve_prism(model: &PrismModel) -> Result<SolidSolution, Error> {
 
     let n = nodes.len();
     let mut fixed = vec![false; 3 * n];
+    let mut held: Vec<([usize; 3], [bool; 3])> = Vec::new();
     for (name, support) in &model.supports {
         let Some(patch) = names.iter().position(|p| p == name) else {
             continue;
         };
         let axis = roller_axis(patch, bottom, top, &nodes, &skin, &owner)?;
         for (tri, _) in skin.iter().zip(&owner).filter(|(_, o)| **o == Some(patch)) {
+            let mut flags = [false; 3];
+            match (support, axis) {
+                (Support::Fixed, _) => flags = [true; 3],
+                (Support::Roller, Some(axis)) => flags[axis] = true,
+                _ => {}
+            }
+            held.push((*tri, flags));
             for &nd in tri {
                 match support {
                     Support::Fixed => (0..3).for_each(|c| fixed[3 * nd + c] = true),
@@ -279,15 +295,19 @@ pub fn solve_prism(model: &PrismModel) -> Result<SolidSolution, Error> {
         }
     }
     let mut solution = assemble(
+        order,
         nodes,
         tets,
         &model.material,
-        fixed,
-        &tractions,
-        if model.gravity {
-            [0.0, 0.0, -GRAVITY]
-        } else {
-            [0.0; 3]
+        Conditions {
+            fixed,
+            held,
+            tractions,
+            gravity: if model.gravity {
+                [0.0, 0.0, -GRAVITY]
+            } else {
+                [0.0; 3]
+            },
         },
     )?;
     solution.skin = skin
@@ -414,6 +434,22 @@ mod tests {
         let delta = 100e6 * 1.0 / Material::STEEL.young;
         let tip = sol.displacement.iter().map(|d| d[0]).fold(0.0, f64::max);
         assert!((tip - delta).abs() / delta < 1e-6, "tip {tip}");
+        assert!((sol.reactions[0] + 100e6 * area).abs() / (100e6 * area) < 1e-6);
+    }
+
+    #[test]
+    fn quadratic_elements_hold_the_same_bar_exactly() {
+        // Three rollers hold the bar and a traction pulls it: the middle nodes of the held edges
+        // are held with their corners, or the bar would not stay uniform.
+        let mut m = bar();
+        m.size = 0.1;
+        let sol = solve_prism_with(&m, Order::Quadratic).expect("solves");
+        let area = 0.1 * 0.1;
+        let delta = 100e6 * 1.0 / Material::STEEL.young;
+        let tip = sol.displacement.iter().map(|d| d[0]).fold(0.0, f64::max);
+        assert!((tip - delta).abs() / delta < 1e-6, "tip {tip}");
+        let sx = sol.stress.iter().map(|s| s[0]).sum::<f64>() / sol.stress.len() as f64;
+        assert!((sx - 100e6).abs() / 100e6 < 1e-6, "σx {sx}");
         assert!((sol.reactions[0] + 100e6 * area).abs() / (100e6 * area) < 1e-6);
     }
 

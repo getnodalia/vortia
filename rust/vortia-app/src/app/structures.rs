@@ -202,7 +202,7 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut state.file)
-                .hint_text(tr("A .vstruct file"))
+                .hint_text(tr("A .vstruct, .bdf or .inp file"))
                 .desired_width((width - 150.0).max(80.0)),
         );
         if ui.button(tr("Open")).clicked() {
@@ -287,6 +287,7 @@ pub(crate) fn file_message(error: &FileError) -> String {
         FileError::TooLarge(path) => trf("{} is larger than 4 MB: it is not a structure", &[path]),
         FileError::NotText(path) => trf("{} is not text", &[path]),
         FileError::NoName => tr("Say which file to save to.").to_owned(),
+        FileError::Foreign(path, why) => format!("{path}: {}", crate::engine_es::message(why)),
     }
 }
 

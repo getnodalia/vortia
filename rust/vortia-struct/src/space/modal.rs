@@ -108,7 +108,7 @@ fn local_mass(m: f64, polar: f64, l: f64, kind: Kind) -> Mat12 {
 }
 
 /// `Tᵀ M T`, where `T` maps the retained degrees of freedom of a member to all twelve.
-fn condense_mass(m: &Mat12, p: &Prepared) -> Result<Mat12> {
+pub(super) fn condense_mass(m: &Mat12, p: &Prepared) -> Result<Mat12> {
     let mut t = [[0.0; 12]; 12];
     for j in (0..12).filter(|j| !p.condensed.released.contains(j)) {
         let full = p.condensed.complete(&p.k, &[0.0; 12], unit_vector(j))?;
@@ -162,7 +162,7 @@ pub(super) fn assemble_mass(model: &SpaceModel, prepared: &[Prepared]) -> Result
 
 /// Scales a mode so its largest translation is one metre and flips it to point the same way as
 /// its largest component.
-fn normalise(shape: &mut [[f64; 6]]) {
+pub(super) fn normalise(shape: &mut [[f64; 6]]) {
     let norm = |s: &[f64; 6]| (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]).sqrt();
     let biggest = shape.iter().map(norm).fold(0.0_f64, f64::max);
     let scale = if biggest > 0.0 {

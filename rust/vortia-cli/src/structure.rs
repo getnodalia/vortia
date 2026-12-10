@@ -4,8 +4,9 @@
 use std::io::Write as _;
 use std::process::ExitCode;
 
+use vortia_struct::exchange::{self, Format};
 use vortia_struct::{examples, report, sections, text};
-use vortia_struct::{is_space, parse_space, solve_space, space_modal};
+use vortia_struct::{is_space, parse_space, solve_space, space_buckling, space_modal};
 
 use crate::usage_error;
 
@@ -35,10 +36,66 @@ pub fn run(args: &[&str]) -> ExitCode {
             )),
         },
         ["second-order", file] => second_order(file),
+        ["convert", from, to] => convert(from, to),
         ["solve", file] | [file] => solve(file),
         _ => usage_error(
-            "struct takes examples, sections, example ID, modes, buckling, second-order or a model FILE",
+            "struct takes examples, sections, example ID, modes, buckling, second-order, convert or a model FILE",
         ),
+    }
+}
+
+/// `vortia struct convert FROM TO`: a model from one format to another, by their extensions
+/// (`.vstruct`, `.bdf` for Nastran, `.inp` for Abaqus).
+fn convert(from: &str, to: &str) -> ExitCode {
+    let Some(source) = read_source(from) else {
+        return ExitCode::FAILURE;
+    };
+    let target = Format::of(std::path::Path::new(to));
+    let (contents, counts) = if is_space(&source) {
+        let model = match parse_space(&source) {
+            Ok(m) => m,
+            Err(e) => {
+                fail!("{from}: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let counts = (model.nodes.len(), model.members.len());
+        let contents = match target {
+            Some(format) => format.write_space(&model),
+            None => Ok(vortia_struct::space_to_text(&model)),
+        };
+        (contents, counts)
+    } else {
+        let model = match text::parse(&source) {
+            Ok(m) => m,
+            Err(e) => {
+                fail!("{from}: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let counts = (model.nodes.len(), model.members.len());
+        let contents = match target {
+            Some(format) => format.write(&model),
+            None => Ok(text::to_text(&model)),
+        };
+        (contents, counts)
+    };
+    let contents = match contents {
+        Ok(t) => t,
+        Err(e) => {
+            fail!("cannot write {to}: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match std::fs::write(to, contents) {
+        Ok(()) => {
+            println!("{to}: {} nodes, {} members", counts.0, counts.1);
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            fail!("cannot write {to}: {e}");
+            ExitCode::FAILURE
+        }
     }
 }
 
@@ -50,6 +107,21 @@ fn read_source(file: &str) -> Option<String> {
     // A bare example id works too, so `vortia struct portal` is enough.
     match examples::find(file).or_else(|| examples::find_space(file)) {
         Some(e) => Some(e.text.to_string()),
+        None if Format::of(std::path::Path::new(file)).is_some() => {
+            let format = Format::of(std::path::Path::new(file))?;
+            match exchange::import_as_text(format, std::path::Path::new(file)) {
+                Ok(t) => {
+                    for line in t.lines().filter(|l| l.starts_with("# Import: ")) {
+                        eprintln!("note: {}", &line["# Import: ".len()..]);
+                    }
+                    Some(t)
+                }
+                Err(e) => {
+                    fail!("cannot read {file}: {e}");
+                    None
+                }
+            }
+        }
         None => match std::fs::read_to_string(file) {
             Ok(t) => Some(t),
             Err(e) => {
@@ -88,7 +160,9 @@ fn modes(file: &str, count: usize) -> ExitCode {
 fn plane_model(file: &str, what: &str) -> Option<vortia_struct::Model> {
     let source = read_source(file)?;
     if is_space(&source) {
-        fail!("{what} takes plane models today; space frames have modes and seismic analysis");
+        fail!(
+            "{what} takes plane models today; space frames have modes, buckling and seismic analysis"
+        );
         return None;
     }
     match text::parse(&source) {
@@ -101,6 +175,19 @@ fn plane_model(file: &str, what: &str) -> Option<vortia_struct::Model> {
 }
 
 fn buckling(file: &str, count: usize) -> ExitCode {
+    let Some(source) = read_source(file) else {
+        return ExitCode::FAILURE;
+    };
+    if is_space(&source) {
+        let result = parse_space(&source).and_then(|m| space_buckling(&m, count).map(|b| (m, b)));
+        return match result {
+            Ok((model, b)) => show(&report::render_space_buckling(&model, &b)),
+            Err(e) => {
+                fail!("{e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let Some(model) = plane_model(file, "buckling") else {
         return ExitCode::FAILURE;
     };
@@ -213,7 +300,7 @@ mod tests {
         assert_eq!(run(&["buckling", "column", "many"]), ExitCode::from(2));
         assert_eq!(run(&["buckling", "column", "0"]), ExitCode::FAILURE);
         assert_eq!(run(&["second-order", "column"]), ExitCode::SUCCESS);
-        assert_eq!(run(&["buckling", "tower"]), ExitCode::FAILURE);
+        assert_eq!(run(&["buckling", "no-such-example"]), ExitCode::FAILURE);
     }
 
     #[test]
@@ -225,6 +312,10 @@ mod tests {
         // Their natural modes print too.
         assert_eq!(run(&["modes", "tower"]), ExitCode::SUCCESS);
         assert_eq!(run(&["modes", "frame3d", "3"]), ExitCode::SUCCESS);
+        // And so does their buckling, with the same refusals as the plane analysis.
+        assert_eq!(run(&["buckling", "frame3d", "3"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "tripod"]), ExitCode::SUCCESS);
+        assert_eq!(run(&["buckling", "frame3d", "0"]), ExitCode::FAILURE);
     }
 
     #[test]

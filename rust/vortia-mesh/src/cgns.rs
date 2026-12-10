@@ -253,13 +253,13 @@ impl<'a> Adf<'a> {
 }
 
 /// The CGNS element types the importer uses, by their number.
-const BAR_2: i64 = 3;
-const TRI_3: i64 = 5;
-const QUAD_4: i64 = 7;
-const TETRA_4: i64 = 10;
-const PYRA_5: i64 = 12;
-const PENTA_6: i64 = 14;
-const HEXA_8: i64 = 17;
+pub(crate) const BAR_2: i64 = 3;
+pub(crate) const TRI_3: i64 = 5;
+pub(crate) const QUAD_4: i64 = 7;
+pub(crate) const TETRA_4: i64 = 10;
+pub(crate) const PYRA_5: i64 = 12;
+pub(crate) const PENTA_6: i64 = 14;
+pub(crate) const HEXA_8: i64 = 17;
 const MIXED: i64 = 20;
 
 /// The dimension of an element type and how many nodes it has, or what is
@@ -287,12 +287,12 @@ fn element(kind: i64) -> Result<(usize, usize)> {
 }
 
 /// A section of elements, cut to those the mesh uses.
-struct Section {
-    name: String,
-    /// Elements of the cell dimension: type and 0-based nodes.
-    cells: Vec<(i64, Vec<usize>)>,
+pub(crate) struct Section {
+    pub(crate) name: String,
+    /// Elements of the cell dimension: CGNS type and 0-based nodes.
+    pub(crate) cells: Vec<(i64, Vec<usize>)>,
     /// Elements one dimension lower.
-    faces: Vec<Vec<usize>>,
+    pub(crate) faces: Vec<Vec<usize>>,
 }
 
 fn read_section(adf: &Adf<'_>, node: &Node, cell_dim: usize, n_points: usize) -> Result<Section> {
@@ -472,7 +472,7 @@ pub fn cgns_to_foam(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
             .copied()
             .unwrap_or(0.0)
     };
-    let mut points: Vec<Vec3> = (0..n_points)
+    let points: Vec<Vec3> = (0..n_points)
         .map(|i| Vec3::new(coordinate(0, i), coordinate(1, i), coordinate(2, i)))
         .collect();
     if points
@@ -506,6 +506,19 @@ pub fn cgns_to_foam(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
             })
     };
 
+    mesh_of_sections(points, &sections, cell_dim, &kind_for, options)
+}
+
+/// The mesh of the sections of a file, whichever format they were read from:
+/// the cells of the cell dimension are the cells, the elements one dimension
+/// lower the patches, and a 2-D mesh is extruded across its flat axis.
+pub(crate) fn mesh_of_sections(
+    mut points: Vec<Vec3>,
+    sections: &[Section],
+    cell_dim: usize,
+    kind_for: &dyn Fn(&str) -> Kind,
+    options: Options,
+) -> Result<RawPolyMesh> {
     let n_cells: usize = sections.iter().map(|s| s.cells.len()).sum();
     if n_cells == 0 {
         return invalid("the file has no cells of the dimension of its base");
@@ -515,11 +528,11 @@ pub fn cgns_to_foam(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
     let mut groups: Vec<Group> = Vec::new();
     let mut front_and_back = None;
     if cell_dim == 3 {
-        for section in &sections {
+        for section in sections {
             for (kind, nodes) in &section.cells {
                 shapes.push(solid(*kind, nodes, &points)?);
             }
-            if let Some(group) = boundary(section, &kind_for, |f| f.to_vec())? {
+            if let Some(group) = boundary(section, kind_for, |f| f.to_vec())? {
                 groups.push(group);
             }
         }
@@ -564,7 +577,7 @@ pub fn cgns_to_foam(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
         let mut extruded: Vec<Vec3> = points.iter().map(|p| moved(p, -half)).collect();
         extruded.extend(points.iter().map(|p| moved(p, half)));
         let mut planes: Vec<Vec<usize>> = Vec::new();
-        for section in &sections {
+        for section in sections {
             for (kind, nodes) in &section.cells {
                 let mut ring = nodes.clone();
                 let area: f64 = ring
@@ -605,7 +618,7 @@ pub fn cgns_to_foam(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
                 &[a, b] => vec![a, b, b + offset, a + offset],
                 other => other.to_vec(),
             };
-            if let Some(group) = boundary(section, &kind_for, edge)? {
+            if let Some(group) = boundary(section, kind_for, edge)? {
                 groups.push(group);
             }
         }
@@ -624,7 +637,7 @@ pub fn cgns_to_foam(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
     if options.write_zones {
         let mut first = 0;
         let with_cells = sections.iter().filter(|s| !s.cells.is_empty()).count();
-        for section in &sections {
+        for section in sections {
             let end = first + section.cells.len();
             if with_cells > 1 && !section.cells.is_empty() {
                 zones.push((section.name.clone(), (first..end).collect()));

@@ -46,6 +46,7 @@ mod post;
 mod repair;
 mod section;
 mod sketch;
+mod solid;
 mod structure;
 
 const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
@@ -56,7 +57,8 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
     \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]\n\
-    \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | ID|FILE]\n\
+    \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | convert FROM TO | ID|FILE]\n\
+    \x20      vortia solids FILE.inp [displacements]\n\
     \x20      vortia repair FILE OUT.stl [weld=F] [max-hole=N]\n\
     \x20      vortia check-mesh [CASE]\n\
     \x20      vortia fields [CASE [TIME]]\n\
@@ -66,6 +68,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia gmshtofoam [-keepOrientation] FILE [CASE]\n\
     \x20      vortia fluenttofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
     \x20      vortia cgnstofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
+    \x20      vortia su2tofoam [-scale F] [-2D T] FILE [CASE]\n\
     \x20      vortia foamtofluent [-type PATCH=TYPE]... FILE [CASE]\n\
     \x20      vortia probe CASE FIELD X Y Z [TIME]\n\
     \x20      vortia sample CASE FIELD X0 Y0 Z0 X1 Y1 Z1 POINTS [TIME]\n\
@@ -92,6 +95,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     struct       beams, frames and trusses: reactions, shear, moment and deflection diagrams,\n\
     \x20            stresses; `modes` gives natural frequencies and mass participation;\n\
     \x20            `buckling` the load factors and `second-order` the P-Δ solution;\n\
+    \x20            `convert` turns a model into Nastran (.bdf) or Abaqus (.inp) and back;\n\
     \x20            `vortia struct examples` lists models to start from\n\
     check-mesh   read CASE/constant/polyMesh (default: the current directory)\n\
     \x20            and report its size, geometry and quality\n\
@@ -103,6 +107,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     gmshtofoam   convert a Gmsh .msh file into CASE/constant/polyMesh\n\
     fluenttofoam convert a Fluent .msh file into CASE/constant/polyMesh\n\
     cgnstofoam   convert a CGNS (ADF) file into CASE/constant/polyMesh\n\
+    su2tofoam    convert an SU2 .su2 mesh into CASE/constant/polyMesh\n\
     foamtofluent write CASE/constant/polyMesh as a Fluent .msh file (ASCII)\n\
     probe        the value of FIELD in the cell holding the point\n\
     sample       FIELD along a line, as CSV: distance, point, cell, value\n\
@@ -138,6 +143,7 @@ fn main() -> ExitCode {
         ["sketch", rest @ ..] => sketch::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
         ["struct", rest @ ..] => structure::run(rest),
+        ["solids", rest @ ..] => solid::run(rest),
         ["repair", rest @ ..] => repair::run(rest),
         ["check-mesh"] => check_mesh(Path::new(".")),
         ["check-mesh", case] => check_mesh(Path::new(case)),
@@ -155,6 +161,9 @@ fn main() -> ExitCode {
             vortia_mesh::fluent::fluent_to_foam(&String::from_utf8_lossy(bytes), options)
         }),
         ["cgnstofoam", rest @ ..] => import("cgnstofoam", rest, vortia_mesh::cgns::cgns_to_foam),
+        ["su2tofoam", rest @ ..] => import("su2tofoam", rest, |bytes, options| {
+            vortia_mesh::su2::su2_to_foam(&String::from_utf8_lossy(bytes), options)
+        }),
         ["foamtofluent", rest @ ..] => foamtofluent(rest),
         ["setfields"] => setfields(Path::new(".")),
         ["setfields", case] => setfields(Path::new(case)),
