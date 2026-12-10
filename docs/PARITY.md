@@ -30,7 +30,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Incompresible laminar estacionario y transitorio (SIMPLE, PISO, paso adaptable) | ✅ / 🧪 | Poiseuille (GCI 0,25 %), cavidad de Ghia, Blasius, igual que OpenFOAM v1912 en la placa | PIMPLE, esquemas de segundo orden en el tiempo, Taylor–Green y cilindro con desprendimiento |
 | RANS: k-ε, k-ω SST, Spalart–Allmaras | ✅ (plausibilidad) | Placa turbulenta −10 %, igual que OpenFOAM; NACA 0012: sustentación a 2–4 %, resistencia +16–27 %, desprendimiento no reproducido | Transición, bajo Reynolds, corrección de curvatura, estudio de malla por caso |
 | LES, DES, transición | ⬜ | — | Todo |
-| Compresible, basado en densidad (`rhoCentralFoam`) y en presión (`rhoSimpleFoam`) | ✅ (tubo de Sod) / 🧪 | Sod contra el solver de Riemann exacto, 100/200/400 celdas: error L1 relativo de ρ 0,96 → 0,52 → 0,29 %, orden observado 0,8–1,0 (`rho_central_exact.rs`); tubo de choque, cuña y tobera iguales que OpenFOAM; chorro isentrópico | **Faltan** el choque oblicuo de cuña y la tobera de de Laval isentrópica frente a su solución exacta |
+| Compresible, basado en densidad (`rhoCentralFoam`) y en presión (`rhoSimpleFoam`) | ✅ (tubo de Sod) / 🧪 | Sod contra el solver de Riemann exacto, 100/200/400 celdas: error L1 relativo de ρ 0,96 → 0,52 → 0,29 %, orden observado 0,8–1,0 (`rho_central_exact.rs`); choque oblicuo de cuña de 10° en Mach 2 con p₂/p₁, ρ₂/ρ₁, M₂ y β a menos de 0,3 % (`rho_central_oblique.rs`); tobera de Laval frente a la relación área-Mach, error de Mach 1,8 → 0,9 → 0,45 % en 50/100/200 celdas (`rho_central_nozzle.rs`); tubo de choque, cuña y tobera iguales que OpenFOAM; chorro isentrópico | Arranque de la tobera desde el estado uniforme de alimentación (hoy se para en temperatura negativa); entrada con presión total; choque normal en la parte divergente |
 | Regímenes transónico, supersónico, hipersónico, ondas de choque | 🔧 | Capturado por esquemas centrales con limitadores | Solver implícito acoplado, gas real, malla adaptativa a choques |
 | Convección natural (Boussinesq) | ✅ | Cavidad de de Vahl Davis, Ra de 1e3 a 1e6, Nusselt a 0,4–2,7 % | Convección en 3D, turbulenta |
 | Convección forzada con calor | ✅ (plausibilidad) | Placa calentada laminar (Pohlhausen +3,3 %) y turbulenta (−13 %) | Dittus–Boelter en canal, subcapa térmica |
@@ -94,8 +94,8 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 Cada ciclo es una pull request con su motor, sus pruebas contra solución cerrada o benchmark, su
 interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una fila sin su evidencia.
 
-1. **Cerrar la verificación de lo que ya hay:** (hecho: Sod contra Riemann exacto) choque
-   oblicuo de cuña y tobera isentrópica para el compresible; Taylor–Green y estudio de malla del
+1. **Cerrar la verificación de lo que ya hay:** (hecho: Sod contra Riemann exacto, choque
+   oblicuo de cuña y tobera isentrópica); Taylor–Green y estudio de malla del
    cilindro a Re = 40 y Re = 100; Dittus–Boelter. Es lo que hace que una fila pueda llamarse ✅.
 2. **Estructuras espaciales:** (hecho: modal y espectro) respuesta temporal para pórticos
    espaciales y su página en la aplicación.
@@ -111,6 +111,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 12 | 2026-12-10 | Choque oblicuo de cuña y tobera de Laval frente a su solución exacta (compresible ✅ también en 2D y cuasi-1D); mallas SU2 y Gmsh 2D (🔧) |
 | 11 | 2026-12-10 | Sólidos 3D de malla general (tetraedros y hexaedros lineales y cuadráticos, prismas) con lector de Abaqus/CalculiX `.inp` y comando `vortia solids`; comprobado contra los resultados de referencia de 11 ejemplos reales de CalculiX (🔧) |
 | 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` (pórticos planos y espaciales) y Abaqus `.inp` (planos) con prueba sobre 263 decks reales (🔧) |
 | 9 | 2026-12-09 | Sólidos: pieza dibujada (contorno extruido con superficies con nombre, apoyos y cargas por superficie) con página en la aplicación |
