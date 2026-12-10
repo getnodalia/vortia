@@ -175,8 +175,12 @@ pub(crate) fn unit_dims(unit: &str) -> Option<Dims> {
         if c == '*' || c == '/' || c == ' ' {
             if !term.is_empty() {
                 ops.push((sign, std::mem::take(&mut term)));
+                sign = 1;
             }
-            sign = if c == '/' { -1 } else { 1 };
+            // Blanks around an operator leave the operator's sign alone.
+            if c == '/' {
+                sign = -1;
+            }
         } else {
             term.push(c);
         }
