@@ -621,6 +621,27 @@ impl NewCase {
             row(ui, tr("Viscosity"), |ui| {
                 value(ui, &mut self.drawn.viscosity, "m²/s")
             });
+            row(ui, tr("Physics"), |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    for (physics, title) in [
+                        (vortia_cases::Physics::Laminar, tr("Laminar")),
+                        (vortia_cases::Physics::Rans, tr("Turbulent (RANS)")),
+                        (vortia_cases::Physics::Potential, tr("Potential flow")),
+                    ] {
+                        if ui
+                            .selectable_label(self.drawn.physics == physics, title)
+                            .clicked()
+                        {
+                            self.drawn.physics = physics;
+                        }
+                    }
+                });
+            });
+            if self.drawn.physics == vortia_cases::Physics::Rans {
+                row(ui, tr("Turbulence intensity"), |ui| {
+                    value(ui, &mut self.drawn.intensity, "")
+                });
+            }
         });
         // A refused edit keeps the sketch as it was and says why above the dimensions.
         if let Some((index, v)) = edit {
@@ -1672,6 +1693,29 @@ mod tests {
         );
         let boundary = std::fs::read_to_string(dir.join("constant/polyMesh/boundary")).unwrap();
         assert!(boundary.contains("block") && boundary.contains("inlet"));
+    }
+
+    #[test]
+    fn a_drawn_region_is_written_for_the_physics_chosen() {
+        for (physics, application) in [
+            (vortia_cases::Physics::Laminar, "simpleFoam"),
+            (vortia_cases::Physics::Rans, "simpleFoam"),
+            (vortia_cases::Physics::Potential, "potentialFoam"),
+        ] {
+            let base = tempfile::tempdir().unwrap();
+            let mut form = NewCase::new(base.path());
+            form.kind = Kind::Region;
+            form.propose(base.path());
+            form.drawn.cell_size = 10.0;
+            form.drawn.physics = physics;
+            let dir = form.create().unwrap();
+            let control = std::fs::read_to_string(dir.join("system/controlDict")).unwrap();
+            assert!(control.contains(application), "{physics:?}: {control}");
+            assert_eq!(
+                dir.join("0/k").is_file(),
+                physics == vortia_cases::Physics::Rans
+            );
+        }
     }
 
     #[test]

@@ -1,0 +1,18 @@
+quantity,unit,potential,rans,rans_fine,potential_vs_rans_percent,fine_vs_base_percent
+"volume flow, section 1 (x = 0.180 m)",m3/s,5.854447373e-2,6.009754267e-2,6.024931461e-2,-2.5842,0.2525
+"mean velocity, section 1 (x = 0.180 m)",m/s,1.951482458e1,2.003251422e1,2.008310487e1,-2.5842,0.2525
+"mean kinematic pressure, section 1 (x = 0.180 m)",m2/s2,5.754044356e2,6.349484917e2,6.243482744e2,-9.3778,-1.6695
+"volume flow, section 2 (x = 0.540 m)",m3/s,5.370723090e-2,5.981586742e-2,5.998209392e-2,-10.2124,0.2779
+"mean velocity, section 2 (x = 0.540 m)",m/s,1.790241030e1,1.993862247e1,1.999403131e1,-10.2124,0.2779
+"mean kinematic pressure, section 2 (x = 0.540 m)",m2/s2,6.067565532e2,6.308353657e2,6.212025913e2,-3.8170,-1.5270
+"volume flow, section 3 (x = 0.900 m)",m3/s,6.504901975e-2,6.091937609e-2,6.043860558e-2,6.7789,-0.7892
+"mean velocity, section 3 (x = 0.900 m)",m/s,3.469281053e1,3.249033391e1,3.223392298e1,6.7789,-0.7892
+"mean kinematic pressure, section 3 (x = 0.900 m)",m2/s2,1.328172151e2,2.929745761e2,2.881443539e2,-54.6660,-1.6487
+"volume flow, section 4 (x = 1.260 m)",m3/s,6.618530860e-2,5.946240217e-2,6.034807268e-2,11.3061,1.4895
+"mean velocity, section 4 (x = 1.260 m)",m/s,4.412353907e1,3.964160144e1,4.023204845e1,11.3061,1.4895
+"mean kinematic pressure, section 4 (x = 1.260 m)",m2/s2,-2.145112969e2,-2.092444770e0,-3.316328571e0,-10151.7065,-58.4906
+"volume flow, section 5 (x = 1.620 m)",m3/s,6.651976635e-2,6.050773711e-2,6.054724459e-2,9.9360,0.0653
+"mean velocity, section 5 (x = 1.620 m)",m/s,4.434651090e1,4.033849141e1,4.036482972e1,9.9360,0.0653
+"mean kinematic pressure, section 5 (x = 1.620 m)",m2/s2,-2.200448382e2,-1.413271128e1,-8.988858707e0,-1456.9896,36.3968
+"pressure drop, first to last section",m2/s2,7.954492738e2,6.490812030e2,6.333371331e2,22.5500,-2.4256
+"peak speed over the profiles",m/s,5.201408697e1,4.522435909e1,4.273883744e1,15.0134,-5.4960

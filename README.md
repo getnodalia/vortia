@@ -173,6 +173,7 @@ Version **0.18.0**, experimental. What does not work yet:
 
 - [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) — engine and application restrictions
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — what comes next
+- [`docs/CFD_STUDY.md`](docs/CFD_STUDY.md) — `vortia study`: a DXF to a reproducible potential-flow and RANS comparison with verification and exports
 - [`CHANGELOG.md`](CHANGELOG.md) — changes by version; the release notes of each version are in [`docs/release-notes/`](docs/release-notes/README.md)
 
 ## Documentation

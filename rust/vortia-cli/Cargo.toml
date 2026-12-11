@@ -23,6 +23,7 @@ vortia-fem = { path = "../vortia-fem" }
 vortia-struct = { path = "../vortia-struct" }
 vortia-sketch = { path = "../vortia-sketch" }
 vortia-solvers = { path = "../vortia-solvers" }
+vortia-study = { path = "../vortia-study" }
 
 [dev-dependencies]
 tempfile = "3"

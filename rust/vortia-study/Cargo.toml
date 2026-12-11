@@ -1,0 +1,20 @@
+[package]
+name = "vortia-study"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A reproducible CFD study: a DXF, a potential-flow and a viscous RANS run on the same geometry, verification, and exports"
+
+[dependencies]
+serde_json = "1"
+vortia-cad = { path = "../vortia-cad" }
+vortia-cases = { path = "../vortia-cases" }
+vortia-core = { path = "../vortia-core" }
+vortia-fields = { path = "../vortia-fields" }
+vortia-mesh = { path = "../vortia-mesh" }
+vortia-post = { path = "../vortia-post" }
+vortia-sketch = { path = "../vortia-sketch" }
+vortia-solvers = { path = "../vortia-solvers" }
+
+[dev-dependencies]
+tempfile = "3"

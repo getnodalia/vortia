@@ -1,0 +1,603 @@
+{
+  "payload": {
+    "cases": [
+      {
+        "application": "potentialFoam",
+        "cells": 923,
+        "configuration_sha256": "1125b1013db88392007966824b3b55b7712de45977d9c878fb27334893490916",
+        "mesh": {
+          "quality": {
+            "cell_volume_max_m3": 0.000015014702922877186,
+            "cell_volume_min_m3": 9.56887998706664e-7,
+            "cells": 923,
+            "failed_checks": [],
+            "non_orthogonality_max_deg": 36.507540826115715,
+            "non_orthogonality_mean_deg": 10.810218390628076,
+            "points": 1094,
+            "skewness_max": 0.479819248257485,
+            "skewness_mean": 0.04468538144239601
+          },
+          "sha256": "98123ddd63e7eeb158685607cf54eff18bc3b4ccad853385275a5775592f7f76"
+        },
+        "model": "Incompressible potential flow (irrotational, inviscid; no boundary layer, no separation, no drag)",
+        "name": "potential",
+        "physics": "potential",
+        "result": {
+          "sha256": "51b409142d202cf1cb6f80ea0d6cc30addfe1d516c97f134c2b90cb8da180d21",
+          "time": "1"
+        },
+        "run": {
+          "converged": true,
+          "end_time_limit": 1.0,
+          "final_initial_residuals": {
+            "Phi": 1.0
+          },
+          "iterations": 1,
+          "log": "cases/potential/log.vortia",
+          "stop_reason": "direct solution: one linear solve of the potential, to a residual below 1e-12"
+        },
+        "verification": {
+          "inflow_m3_s": 0.060000000000000005,
+          "mass_balance_percent": -4.868790555908238e-12,
+          "monitored_last5_spread_relative": null,
+          "monitored_last_change_relative": null,
+          "monitored_samples": 1,
+          "monitored_section_x_m": 1.26,
+          "monitored_stable": null,
+          "section_flow_error_percent_max": 10.866277255155282,
+          "y_plus": null
+        }
+      },
+      {
+        "application": "simpleFoam",
+        "cells": 923,
+        "configuration_sha256": "1d3886f974469ff1426d204b09453eb0bce4f07b22da75e6d2e5b1dcb3598b98",
+        "mesh": {
+          "quality": {
+            "cell_volume_max_m3": 0.000015014702922877186,
+            "cell_volume_min_m3": 9.56887998706664e-7,
+            "cells": 923,
+            "failed_checks": [],
+            "non_orthogonality_max_deg": 36.507540826115715,
+            "non_orthogonality_mean_deg": 10.810218390628076,
+            "points": 1094,
+            "skewness_max": 0.479819248257485,
+            "skewness_mean": 0.04468538144239601
+          },
+          "sha256": "98123ddd63e7eeb158685607cf54eff18bc3b4ccad853385275a5775592f7f76"
+        },
+        "model": "Incompressible RANS, k-omega SST with wall functions (steady, viscous, turbulent)",
+        "name": "rans",
+        "physics": "rans",
+        "result": {
+          "sha256": "e7b5b5235cd7caf1dab327177145877f519bc452a4d826a6f1a8ccf4038d553a",
+          "time": "158"
+        },
+        "run": {
+          "converged": true,
+          "end_time_limit": 4000.0,
+          "final_initial_residuals": {
+            "Ux": 3.9515467511733805e-7,
+            "Uy": 9.994320591646982e-7,
+            "k": 1.3407968192105677e-7,
+            "omega": 9.814596279761967e-8,
+            "p": 5.7934755686662795e-6
+          },
+          "iterations": 158,
+          "log": "cases/rans/log.vortia",
+          "stop_reason": "residual controls met at iteration 158"
+        },
+        "verification": {
+          "inflow_m3_s": 0.060000000000000005,
+          "mass_balance_percent": 1.2228503245533092e-6,
+          "monitored_last5_spread_relative": 0.00001260259455089317,
+          "monitored_last_change_relative": 2.9374215296035394e-7,
+          "monitored_samples": 16,
+          "monitored_section_x_m": 1.26,
+          "monitored_stable": true,
+          "section_flow_error_percent_max": 1.5322934765478815,
+          "y_plus": {
+            "max": 479.04025878668904,
+            "mean": 254.3528779522757,
+            "min": 90.47676623680867
+          }
+        }
+      },
+      {
+        "application": "simpleFoam",
+        "cells": 2776,
+        "configuration_sha256": "1d3886f974469ff1426d204b09453eb0bce4f07b22da75e6d2e5b1dcb3598b98",
+        "mesh": {
+          "quality": {
+            "cell_volume_max_m3": 3.818067636646515e-6,
+            "cell_volume_min_m3": 2.442862003115114e-7,
+            "cells": 2776,
+            "failed_checks": [],
+            "non_orthogonality_max_deg": 36.63828194530261,
+            "non_orthogonality_mean_deg": 10.671055931355271,
+            "points": 3110,
+            "skewness_max": 0.562863675812197,
+            "skewness_mean": 0.044978181094950824
+          },
+          "sha256": "6e99deb014e22efad6d13fe9b356f3d2526eeae778dc7dd7bfea671e174609b8"
+        },
+        "model": "Incompressible RANS, k-omega SST with wall functions (steady, viscous, turbulent)",
+        "name": "rans-fine",
+        "physics": "rans",
+        "result": {
+          "sha256": "5d157f1c1bfb8d4ea4b5b73f37e499826b32c89e37f8d46d509bb1b7e6438efe",
+          "time": "237"
+        },
+        "run": {
+          "converged": true,
+          "end_time_limit": 4000.0,
+          "final_initial_residuals": {
+            "Ux": 4.373156223869302e-7,
+            "Uy": 8.517535918873899e-7,
+            "k": 9.456250109693684e-7,
+            "omega": 2.496264396717825e-7,
+            "p": 4.628484833038007e-6
+          },
+          "iterations": 237,
+          "log": "cases/rans-fine/log.vortia",
+          "stop_reason": "residual controls met at iteration 237"
+        },
+        "verification": {
+          "inflow_m3_s": 0.060000000000000005,
+          "mass_balance_percent": -2.3456213013584026e-6,
+          "monitored_last5_spread_relative": 2.0618905763114225e-6,
+          "monitored_last_change_relative": 5.324290690073128e-8,
+          "monitored_samples": 24,
+          "monitored_section_x_m": 1.26,
+          "monitored_stable": true,
+          "section_flow_error_percent_max": 0.9120743104017863,
+          "y_plus": {
+            "max": 296.11212183354934,
+            "mean": 142.19158862469058,
+            "min": 20.13393556811086
+          }
+        }
+      }
+    ],
+    "comparison": {
+      "common_sections_m": [
+        0.18000000000000002,
+        0.54,
+        0.9,
+        1.26,
+        1.62
+      ],
+      "quantities": [
+        {
+          "fine_vs_base_percent": 0.25254267845970496,
+          "potential": 0.058544473727462416,
+          "potential_vs_rans_percent": -2.58424699390259,
+          "quantity": "volume flow, section 1 (x = 0.180 m)",
+          "rans": 0.060097542667250155,
+          "rans_fine": 0.06024931461119049,
+          "unit": "m3/s"
+        },
+        {
+          "fine_vs_base_percent": 0.25254267845970196,
+          "potential": 19.514824575820803,
+          "potential_vs_rans_percent": -2.5842469939026023,
+          "quantity": "mean velocity, section 1 (x = 0.180 m)",
+          "rans": 20.03251422241672,
+          "rans_fine": 20.08310487039683,
+          "unit": "m/s"
+        },
+        {
+          "fine_vs_base_percent": -1.6694609842712722,
+          "potential": 575.4044355681266,
+          "potential_vs_rans_percent": -9.377777397653077,
+          "quantity": "mean kinematic pressure, section 1 (x = 0.180 m)",
+          "rans": 634.9484917104922,
+          "rans_fine": 624.3482743711667,
+          "unit": "m2/s2"
+        },
+        {
+          "fine_vs_base_percent": 0.2778969843887637,
+          "potential": 0.053707230903594604,
+          "potential_vs_rans_percent": -10.212401464222632,
+          "quantity": "volume flow, section 2 (x = 0.540 m)",
+          "rans": 0.05981586742426802,
+          "rans_fine": 0.05998209391602604,
+          "unit": "m3/s"
+        },
+        {
+          "fine_vs_base_percent": 0.2778969843887625,
+          "potential": 17.902410301198202,
+          "potential_vs_rans_percent": -10.212401464222623,
+          "quantity": "mean velocity, section 2 (x = 0.540 m)",
+          "rans": 19.938622474756006,
+          "rans_fine": 19.994031305342013,
+          "unit": "m/s"
+        },
+        {
+          "fine_vs_base_percent": -1.5269870708383957,
+          "potential": 606.7565532341266,
+          "potential_vs_rans_percent": -3.816972510601964,
+          "quantity": "mean kinematic pressure, section 2 (x = 0.540 m)",
+          "rans": 630.8353657312435,
+          "rans_fine": 621.2025912582513,
+          "unit": "m2/s2"
+        },
+        {
+          "fine_vs_base_percent": -0.7891914406967508,
+          "potential": 0.06504901975001381,
+          "potential_vs_rans_percent": 6.77886729873938,
+          "quantity": "volume flow, section 3 (x = 0.900 m)",
+          "rans": 0.060919376085928734,
+          "rans_fine": 0.06043860558413272,
+          "unit": "m3/s"
+        },
+        {
+          "fine_vs_base_percent": -0.7891914406967616,
+          "potential": 34.69281053334071,
+          "potential_vs_rans_percent": 6.778867298739393,
+          "quantity": "mean velocity, section 3 (x = 0.900 m)",
+          "rans": 32.49033391249533,
+          "rans_fine": 32.23392297820412,
+          "unit": "m/s"
+        },
+        {
+          "fine_vs_base_percent": -1.6486830460321151,
+          "potential": 132.81721509957185,
+          "potential_vs_rans_percent": -54.66595877475822,
+          "quantity": "mean kinematic pressure, section 3 (x = 0.900 m)",
+          "rans": 292.974576079972,
+          "rans_fine": 288.14435391495704,
+          "unit": "m2/s2"
+        },
+        {
+          "fine_vs_base_percent": 1.48946305657387,
+          "potential": 0.06618530860117919,
+          "potential_vs_rans_percent": 11.306146724995369,
+          "quantity": "volume flow, section 4 (x = 1.260 m)",
+          "rans": 0.05946240216607583,
+          "rans_fine": 0.06034807267889091,
+          "unit": "m3/s"
+        },
+        {
+          "fine_vs_base_percent": 1.4894630565738496,
+          "potential": 44.12353906745278,
+          "potential_vs_rans_percent": 11.306146724995353,
+          "quantity": "mean velocity, section 4 (x = 1.260 m)",
+          "rans": 39.64160144405055,
+          "rans_fine": 40.23204845259393,
+          "unit": "m/s"
+        },
+        {
+          "fine_vs_base_percent": -58.49061436057927,
+          "potential": -214.51129690300763,
+          "potential_vs_rans_percent": -10151.706519462401,
+          "quantity": "mean kinematic pressure, section 4 (x = 1.260 m)",
+          "rans": -2.0924447700074875,
+          "rans_fine": -3.316328571140677,
+          "unit": "m2/s2"
+        },
+        {
+          "fine_vs_base_percent": 0.06529326486339831,
+          "potential": 0.06651976635309317,
+          "potential_vs_rans_percent": 9.935967747491219,
+          "quantity": "volume flow, section 5 (x = 1.620 m)",
+          "rans": 0.060507737109187526,
+          "rans_fine": 0.06054724458624108,
+          "unit": "m3/s"
+        },
+        {
+          "fine_vs_base_percent": 0.06529326486341056,
+          "potential": 44.3465109020621,
+          "potential_vs_rans_percent": 9.935967747491222,
+          "quantity": "mean velocity, section 5 (x = 1.620 m)",
+          "rans": 40.338491406125,
+          "rans_fine": 40.36482972416071,
+          "unit": "m/s"
+        },
+        {
+          "fine_vs_base_percent": 36.39678522763923,
+          "potential": -220.0448382453304,
+          "potential_vs_rans_percent": -1456.9895536788842,
+          "quantity": "mean kinematic pressure, section 5 (x = 1.620 m)",
+          "rans": -14.132711277696393,
+          "rans_fine": -8.98885870711089,
+          "unit": "m2/s2"
+        },
+        {
+          "fine_vs_base_percent": -2.425593259738504,
+          "potential": 795.449273813457,
+          "potential_vs_rans_percent": 22.550039987513205,
+          "quantity": "pressure drop, first to last section",
+          "rans": 649.0812029881887,
+          "rans_fine": 633.3371330782776,
+          "unit": "m2/s2"
+        },
+        {
+          "fine_vs_base_percent": -5.495979809793982,
+          "potential": 52.01408696589138,
+          "potential_vs_rans_percent": 15.01343084477581,
+          "quantity": "peak speed over the profiles",
+          "rans": 45.22435908906198,
+          "rans_fine": 42.7388374444184,
+          "unit": "m/s"
+        }
+      ]
+    },
+    "engine": {
+      "name": "vortia-study",
+      "version": "0.25.0"
+    },
+    "exports": [
+      {
+        "file": "results/profiles.csv",
+        "sha256": "278cc22dae81306bdca35a23f2ca7aad90edb70ad5c322394b418d194d12fde8",
+        "what": "pressure and velocity profiles across the common sections"
+      },
+      {
+        "file": "results/sections.csv",
+        "sha256": "a75acabfe32cd65f6e9099412a6ee8cde494c6132c069b069330538e3f68436b",
+        "what": "flow, mean velocity and mean pressure through the common sections"
+      },
+      {
+        "file": "results/axis.csv",
+        "sha256": "01abeebaf70a2416565bf18ee60accc1dc1638a8dd92e361f42d43c905a1538f",
+        "what": "speed and pressure along the lowest edge of the domain"
+      },
+      {
+        "file": "results/residuals-rans.csv",
+        "sha256": "7dcbbf8825cbf08e75575739e5b133d442613523ffc145cfad95a6c0adb26669",
+        "what": "initial residual of every equation at every iteration"
+      },
+      {
+        "file": "results/residuals-rans-fine.csv",
+        "sha256": "d9a12f825c9e72ff9c10cafc6a4326d70743ecac6dc61d59affb215469232c68",
+        "what": "initial residual of every equation at every iteration"
+      },
+      {
+        "file": "results/monitor-potential.csv",
+        "sha256": "1624a46a638553a599202f5d6255f728d743f0684cc7fae32f2a0b04d022eded",
+        "what": "mean speed and pressure on the monitored section at each written time"
+      },
+      {
+        "file": "results/monitor-rans.csv",
+        "sha256": "067d52406f1cb4cd15b7f4e3343bdbff40ca345f7a9a6a6896bf45510c5a97f8",
+        "what": "mean speed and pressure on the monitored section at each written time"
+      },
+      {
+        "file": "results/monitor-rans-fine.csv",
+        "sha256": "6e78724a0fd4e9eb48903aa0e16959bab6a6b4cc4732c05d6d0a99de7db0a062",
+        "what": "mean speed and pressure on the monitored section at each written time"
+      },
+      {
+        "file": "results/comparison.csv",
+        "sha256": "7236973e9a4ba1d29af0bd8d29c1af340f472ce33c821c21c922c9dbda897a4c",
+        "what": "the same quantities from every case and the differences between them"
+      },
+      {
+        "file": "results/profile-speed-section-1.svg",
+        "sha256": "086a58dee08c9364fd9c89855b342f8cacbb0ecd089133d63132ca8149eee54c",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-pressure-section-1.svg",
+        "sha256": "a1b04aa9f5e6b2484775d381472fbd57f790cb67c3373a3eedb467b5397a1996",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-speed-section-2.svg",
+        "sha256": "b976d54fb47493643d93f0770aa867418e843627dacac3f8e1c3f427bf3035bb",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-pressure-section-2.svg",
+        "sha256": "53da2e55c1c770bb8d0a389bff97af80cae36c7bc7d872182d2e36dacc931413",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-speed-section-3.svg",
+        "sha256": "08c2c3da793d3af6fcad808fa964191cc4cc0f06f09aa14164e9466659451654",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-pressure-section-3.svg",
+        "sha256": "77492b923f6f123bc648bbf2237c2b96a8113f1527a1fac541833fe57266ac6f",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-speed-section-4.svg",
+        "sha256": "0ea6e7f3c24736fda67b5431fddab423303ba3b49657345119402cc3f6a5b2d3",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-pressure-section-4.svg",
+        "sha256": "eb3a5c792d28f44bf21b94ffefe83e61d3f8909fcd854a717f382168fd4c667f",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-speed-section-5.svg",
+        "sha256": "10ecd28a35b2429487403b6a06059b7d4c720b1ec954acdca251db5849a65e6d",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/profile-pressure-section-5.svg",
+        "sha256": "d042c0cf5dc3621d206eb45c1cd2f62afe484a12b55f669d7bc3f42edfb3d7cc",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/axis-speed.svg",
+        "sha256": "b6fb18920933629dd5b0fa25cfcc8edef12b858aef6af12998b5d97778f7f558",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/axis-pressure.svg",
+        "sha256": "a3adf28effc1e040f79f8e99018358078f93d1f24ef5ebf35b8f00f7457c7da9",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/residuals-rans.svg",
+        "sha256": "cab42428adba49b083dd4228200bce73d69d29e020f349099b9d7c0ac3408c89",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/residuals-rans-fine.svg",
+        "sha256": "a809b9b31ea814b361f7d41fe38f321760b0bcc7c0c23b8b6d069bdd5f9cc7c9",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/monitor-rans.svg",
+        "sha256": "3e51b575f906a85a093251e72daaff8c2ace96eeef0fdc4486599597c5fa6516",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/monitor-rans-fine.svg",
+        "sha256": "f7319912c9173c04f62c1eaffefdadaecbab5cd5454be9190c7a08ec0b812109",
+        "what": "figure (black and white, series told apart by dash and marker)"
+      },
+      {
+        "file": "results/potential.vtu",
+        "sha256": "5500f61530be5939746037a9527a276216d954376494ff3e093815a5fd282d6f",
+        "what": "mesh and fields at the last time, for ParaView"
+      },
+      {
+        "file": "results/rans.vtu",
+        "sha256": "dcec886fcc52a61f1e1e67fdd4639fee24596780f58454d8e9ad2af5265889a4",
+        "what": "mesh and fields at the last time, for ParaView"
+      },
+      {
+        "file": "results/rans-fine.vtu",
+        "sha256": "6173544f8ab01fad7669f3d07fd0949ab00d0f9c898000ae198b944ec7387c2b",
+        "what": "mesh and fields at the last time, for ParaView"
+      },
+      {
+        "file": "results/summary.md",
+        "sha256": "9e1ace13440d1fa86d330017e96b961b519a13e6bd6b7b38eb928b92dd85f3d5",
+        "what": "the results in words, with the limits of the study"
+      }
+    ],
+    "geometry": {
+      "boundaries": [
+        {
+          "edges": 1,
+          "length_mm": 300.0,
+          "name": "inlet",
+          "role": "inlet"
+        },
+        {
+          "edges": 3,
+          "length_mm": 1827.2001872658766,
+          "name": "wall",
+          "role": "wall"
+        },
+        {
+          "edges": 1,
+          "length_mm": 150.0,
+          "name": "outlet",
+          "role": "outlet"
+        },
+        {
+          "edges": 1,
+          "length_mm": 1800.0,
+          "name": "symmetry",
+          "role": "symmetry plane"
+        }
+      ],
+      "extent_mm": [
+        1800.0,
+        300.0
+      ],
+      "notes": [
+        "the file has no unit: millimetres assumed (scale= changes it)"
+      ]
+    },
+    "history": [],
+    "inputs": {
+      "drawing": "tunnel.dxf",
+      "drawing_sha256": "7764e22754b2273e7ccca212ed8de4a1f631c3ae5ab10419fe4cc971689bb4aa",
+      "settings": {
+        "cell_size": 18.0,
+        "far_cell_size": 36.0,
+        "intensity": 0.01,
+        "monitor": 0.7,
+        "refinement": 2.0,
+        "scale": 1.0,
+        "sections": [
+          0.1,
+          0.3,
+          0.5,
+          0.7,
+          0.9
+        ],
+        "speed": 20.0,
+        "thickness": 10.0,
+        "viscosity": 0.000015
+      },
+      "settings_sha256": "ace5127c64c6a4b41134ddc7bdffcbfe3cdee1cb2072f7d7bd4ad57cf9aa40a0"
+    },
+    "mesh_refinement": {
+      "base_cells": 923,
+      "cell_size_ratio": 2.0,
+      "fine_cells": 2776,
+      "largest_change_percent": 5.495979809793982,
+      "note": "two meshes give the change between them, not a grid convergence index (that needs three)",
+      "quantities": [
+        {
+          "base": 20.03251422241672,
+          "change_percent": 0.25254267845970196,
+          "fine": 20.08310487039683,
+          "quantity": "mean velocity, section 1 (x = 0.180 m)",
+          "unit": "m/s"
+        },
+        {
+          "base": 19.938622474756006,
+          "change_percent": 0.2778969843887625,
+          "fine": 19.994031305342013,
+          "quantity": "mean velocity, section 2 (x = 0.540 m)",
+          "unit": "m/s"
+        },
+        {
+          "base": 32.49033391249533,
+          "change_percent": -0.7891914406967616,
+          "fine": 32.23392297820412,
+          "quantity": "mean velocity, section 3 (x = 0.900 m)",
+          "unit": "m/s"
+        },
+        {
+          "base": 39.64160144405055,
+          "change_percent": 1.4894630565738496,
+          "fine": 40.23204845259393,
+          "quantity": "mean velocity, section 4 (x = 1.260 m)",
+          "unit": "m/s"
+        },
+        {
+          "base": 40.338491406125,
+          "change_percent": 0.06529326486341056,
+          "fine": 40.36482972416071,
+          "quantity": "mean velocity, section 5 (x = 1.620 m)",
+          "unit": "m/s"
+        },
+        {
+          "base": 649.0812029881887,
+          "change_percent": -2.425593259738504,
+          "fine": 633.3371330782776,
+          "quantity": "pressure drop, first to last section",
+          "unit": "m2/s2"
+        },
+        {
+          "base": 45.22435908906198,
+          "change_percent": -5.495979809793982,
+          "fine": 42.7388374444184,
+          "quantity": "peak speed over the profiles",
+          "unit": "m/s"
+        }
+      ]
+    },
+    "shared_mesh_potential_rans": true,
+    "state": "current",
+    "warnings": [
+      "potential: the flow through a section differs 10.9 % from the inflow (the section integrals use cell values; a finer mesh reduces it)"
+    ]
+  },
+  "schema": "vortia.study",
+  "sha256": "b81d999b44a278f7ea6ab4283cb1074c2a86eb580f6779a431a8abc480a70e78",
+  "version": 1
+}
