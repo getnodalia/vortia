@@ -1081,6 +1081,7 @@ impl VortiaApp {
         }
         // Applying the NDL style resets the sizes, so the suite's scale goes on after it.
         engineering::apply_text_styles(ctx);
+        ctx.all_styles_mut(|style| engineering::flat_controls(&mut style.visuals));
         self.applied = Some(self.prefs.theme);
     }
 
