@@ -14,6 +14,7 @@
 //! results/                CSV, VTU, SVG and a summary
 //! study.json              the sealed record: inputs, hashes, checks, state
 //! archive/NNN/            what an earlier run made, kept when its inputs changed
+//! .vortia-run-*/          retained diagnostics from an incomplete attempt
 //! ```
 
 #![forbid(unsafe_code)]
@@ -34,6 +35,7 @@ mod plot;
 mod run;
 mod settings;
 mod status;
+mod storage;
 
 use std::fmt;
 use std::path::{Path, PathBuf};
