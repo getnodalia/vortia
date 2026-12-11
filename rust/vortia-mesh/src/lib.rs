@@ -36,6 +36,7 @@ pub mod ply;
 pub mod polymesh;
 pub mod repair;
 pub mod stl;
+pub mod su2;
 pub mod tri2d;
 pub mod wall;
 pub mod workbench;

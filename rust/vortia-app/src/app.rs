@@ -29,6 +29,7 @@ use crate::summary::{self, Summary};
 use crate::surface;
 use crate::viewer::{Source, Viewer};
 
+mod drawn_view;
 mod heat;
 mod imported;
 mod modelled;
@@ -43,7 +44,9 @@ mod solids;
 mod stress;
 mod structures;
 mod structures_3d;
+mod structures_3d_dynamics;
 mod structures_3d_edit;
+mod structures_build;
 mod structures_cad;
 mod structures_response;
 mod structures_seismic;
@@ -610,7 +613,13 @@ impl VortiaApp {
     /// Shows the heat-conduction page on Home, started from this example (the first when the id
     /// is not one).
     pub fn show_heat(&mut self, example: &str) {
-        self.heat = Some(crate::heat::Heat::new(example));
+        let mut heat = crate::heat::Heat::new(example);
+        match example {
+            "drawn" => heat.demo_drawn(false),
+            "drawn-edit" => heat.demo_drawn(true),
+            _ => {}
+        }
+        self.heat = Some(heat);
         self.stress = None;
         self.solids = None;
         self.structures = None;
@@ -624,7 +633,13 @@ impl VortiaApp {
     /// Shows the stress page on Home, started from this example (the first when the id is not
     /// one).
     pub fn show_stress(&mut self, example: &str) {
-        self.stress = Some(crate::stress::Stress::new(example));
+        let mut stress = crate::stress::Stress::new(example);
+        match example {
+            "drawn" => stress.demo_drawn(false),
+            "drawn-edit" => stress.demo_drawn(true),
+            _ => {}
+        }
+        self.stress = Some(stress);
         self.solids = None;
         self.heat = None;
         self.structures = None;
@@ -638,7 +653,18 @@ impl VortiaApp {
     /// Shows the solids page on Home, started from this example (the first when the id is not
     /// one).
     pub fn show_solids(&mut self, example: &str) {
-        self.solids = Some(crate::solids::Solids::new(example));
+        let mut solids = crate::solids::Solids::new(example);
+        match example {
+            "drawn" => solids.demo_piece(false),
+            "drawn-edit" => solids.demo_piece(true),
+            deck if deck.to_ascii_lowercase().ends_with(".inp") => {
+                if let Err(message) = solids.open_deck(std::path::Path::new(deck)) {
+                    solids.deck_notice = Some(message);
+                }
+            }
+            _ => {}
+        }
+        self.solids = Some(solids);
         self.stress = None;
         self.heat = None;
         self.structures = None;
@@ -657,9 +683,36 @@ impl VortiaApp {
         // `modes` draws the first mode and `modes3` the third, still, at the peak of its swing.
         if let Some(number) = view.strip_prefix("modes") {
             page.view = crate::structures::View::Modes;
-            page.mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
+            page.space_view = crate::space3d::SpaceView::Modes;
+            let mode = number.parse::<usize>().map_or(0, |n| n.saturating_sub(1));
+            page.mode = mode;
+            page.space_mode = mode;
             page.swing.rewind();
             page.swing.frame = crate::app::structures::SWING_PEAK;
+            return;
+        }
+        // `buckling` draws the first buckled shape, still, at the peak of its swing; `second`
+        // turns the second-order solution on over the loads.
+        if view == "buckling" || view == "second" {
+            if view == "second" {
+                page.set_second_order(true);
+            }
+            page.view = if view == "second" {
+                crate::structures::View::Moment
+            } else {
+                crate::structures::View::Buckling
+            };
+            page.buckling_mode = 0;
+            page.swing.rewind();
+            page.swing.frame = crate::app::structures::SWING_PEAK;
+            return;
+        }
+        // `seismic` draws the combined peak of the ground motion, still, at the top of its swing.
+        if view == "seismic" {
+            page.view = crate::structures::View::Seismic;
+            page.space_view = crate::space3d::SpaceView::Seismic;
+            page.shake.rewind();
+            page.shake.frame = crate::app::structures::SWING_PEAK;
             return;
         }
         // `response` draws the motion in time, paused a little way in.

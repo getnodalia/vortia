@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 2 · 2026-12-09 · Vortia 0.21.0 (rama de desarrollo después de #310).
+Revisión 13 · 2026-12-10 · Vortia 0.25.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -30,7 +30,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Incompresible laminar estacionario y transitorio (SIMPLE, PISO, paso adaptable) | ✅ / 🧪 | Poiseuille (GCI 0,25 %), cavidad de Ghia, Blasius, igual que OpenFOAM v1912 en la placa | PIMPLE, esquemas de segundo orden en el tiempo, Taylor–Green y cilindro con desprendimiento |
 | RANS: k-ε, k-ω SST, Spalart–Allmaras | ✅ (plausibilidad) | Placa turbulenta −10 %, igual que OpenFOAM; NACA 0012: sustentación a 2–4 %, resistencia +16–27 %, desprendimiento no reproducido | Transición, bajo Reynolds, corrección de curvatura, estudio de malla por caso |
 | LES, DES, transición | ⬜ | — | Todo |
-| Compresible, basado en densidad (`rhoCentralFoam`) y en presión (`rhoSimpleFoam`) | ✅ (tubo de Sod) / 🧪 | Sod contra el solver de Riemann exacto, 100/200/400 celdas: error L1 relativo de ρ 0,96 → 0,52 → 0,29 %, orden observado 0,8–1,0 (`rho_central_exact.rs`); tubo de choque, cuña y tobera iguales que OpenFOAM; chorro isentrópico | **Faltan** el choque oblicuo de cuña y la tobera de de Laval isentrópica frente a su solución exacta |
+| Compresible, basado en densidad (`rhoCentralFoam`) y en presión (`rhoSimpleFoam`) | ✅ (tubo de Sod) / 🧪 | Sod contra el solver de Riemann exacto, 100/200/400 celdas: error L1 relativo de ρ 0,96 → 0,52 → 0,29 %, orden observado 0,8–1,0 (`rho_central_exact.rs`); choque oblicuo de cuña de 10° en Mach 2 con p₂/p₁, ρ₂/ρ₁, M₂ y β a menos de 0,3 % (`rho_central_oblique.rs`); tobera de Laval frente a la relación área-Mach, error de Mach 1,8 → 0,9 → 0,45 % en 50/100/200 celdas (`rho_central_nozzle.rs`); tubo de choque, cuña y tobera iguales que OpenFOAM; chorro isentrópico | Arranque de la tobera desde el estado uniforme de alimentación (hoy se para en temperatura negativa); entrada con presión total; choque normal en la parte divergente |
 | Regímenes transónico, supersónico, hipersónico, ondas de choque | 🔧 | Capturado por esquemas centrales con limitadores | Solver implícito acoplado, gas real, malla adaptativa a choques |
 | Convección natural (Boussinesq) | ✅ | Cavidad de de Vahl Davis, Ra de 1e3 a 1e6, Nusselt a 0,4–2,7 % | Convección en 3D, turbulenta |
 | Convección forzada con calor | ✅ (plausibilidad) | Placa calentada laminar (Pohlhausen +3,3 %) y turbulenta (−13 %) | Dittus–Boelter en canal, subcapa térmica |
@@ -47,15 +47,18 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Vigas, pórticos y cerchas planos, estática lineal | ✅ | `vortia-struct/tests/closed_form.rs` y `solver`: biapoyada, ménsula, continua, rótulas, asientos, cercha | Segundo orden, combinaciones, secciones variables |
 | Pórticos espaciales, estática lineal | ✅ | `tests/space.rs`: PL³/3EI en ambos planos, TL/GJ, PL/EA, pórtico plano coincide con el plano | Alabeo, cargas móviles |
 | Análisis modal de pórticos planos | ✅ | `tests/modal.rs`: frecuencias de Euler–Bernoulli de la ménsula, modos senoidales de la biapoyada, varilla axial, masa-muelle | Inercia rotatoria de la sección, deformación por cortante |
-| Análisis modal de pórticos espaciales | ✅ | `tests/space_modal.rs`: ménsula (flexión en ambos planos, axial, torsión con inercia polar), columna con masa en la punta (ejes de un miembro vertical), biapoyada con rótulas, pórtico plano idéntico al análisis plano a 10⁻⁹, giro de 37° invariante | Alabeo, inercia rotatoria, respuesta temporal y espectro en 3D |
+| Análisis modal de pórticos espaciales | ✅ | `tests/space_modal.rs`: ménsula (flexión en ambos planos, axial, torsión con inercia polar), columna con masa en la punta (ejes de un miembro vertical), biapoyada con rótulas, pórtico plano idéntico al análisis plano a 10⁻⁹, giro de 37° invariante | Alabeo, inercia rotatoria, respuesta temporal en 3D |
 | Respuesta temporal (superposición modal) | ✅ | `dynamic.rs`: escalón, resonancia, amortiguamiento y liberación contra las formas cerradas de Chopra | No lineal, integración directa |
 | Espectro de respuesta sísmico, plano (EC8, SRSS/CQC) | ✅ | `spectral.rs`: ménsula con masa en la punta, cortante en la base = Σ(m_eff·Sa), CQC con modos iguales | Otras normas (NCSE, ASCE 7), torsión, combinaciones de cargas |
-| Espectro de respuesta sísmico de pórticos espaciales (X, Y, Z; SRSS/CQC) | ✅ | `tests/space_seismic.rs`: columna con masa en la cabeza (flecha, cortante y momento en la base = fuerza estática), simetría X/Z, acortamiento vertical, cortante en la base de una torre arriostrada = raíz de Σ(m_eff·Sa)² en los tres ejes | Página en la aplicación, torsión accidental, combinación direccional (30 %), otras normas |
+| Espectro de respuesta sísmico de pórticos espaciales (X, Y, Z; SRSS/CQC) | ✅ | `tests/space_seismic.rs`: columna con masa en la cabeza (flecha, cortante y momento en la base = fuerza estática), simetría X/Z, acortamiento vertical, cortante en la base de una torre arriostrada = raíz de Σ(m_eff·Sa)² en los tres ejes | Torsión accidental, combinación direccional (30 %), otras normas |
 | Elasticidad 2D (tensión y deformación planas) | ✅ | `vortia-fem`: barra uniaxial, columna colgante, concentración de tensión de un agujero ≈ 3, convergencia de la ménsula | Elementos de orden alto, contacto |
-| Sólidos 3D (tetraedros lineales) | ✅ | `vortia_fem::solid`: barra uniaxial, columna, convergencia de la ménsula | Los tetraedros lineales se bloquean en flexión: exigir ≥3–8 celdas en el espesor; faltan tetraedros cuadráticos |
+| Sólidos 3D (tetraedros lineales y cuadráticos de diez nodos) | ✅ | `vortia_fem::solid`, `tet10` y `prism` (pieza dibujada): barra uniaxial exacta con ambos órdenes, columna colgante que carga su peso, convergencia de la ménsula, placa con agujero; la ménsula con 10×1×1 celdas cuadráticas queda entre 0,97 y 1,06 de la teoría de vigas (la lineal, bajo 0,5) | Contacto, orden superior a 2; los lineales siguen bloqueándose en flexión (por defecto la página usa los cuadráticos) |
 | Conducción térmica 2D, estacionaria y transitoria | ✅ | Pared, fuente, convección, cilindro hueco, enfriamiento, sólido semiinfinito | 3D, propiedades con T, radiación |
 | Termomecánica | ⬜ | Calor y tensión son módulos separados | Acoplamiento térmico → dilatación |
-| Pandeo, no linealidad geométrica, plasticidad, contacto, grandes deformaciones | ⬜ | — | Todo |
+| Pandeo lineal de pórticos espaciales (rigidez geométrica 3D, ejes fuerte y débil) | ✅ | `tests/space_buckling.rs`: Euler por eje, longitudes efectivas, pórtico plano idéntico al análisis plano; `vortia struct buckling`. Sin alabeo |
+| Pandeo lineal de pórticos planos (autovalores con rigidez geométrica) | ✅ | `tests/buckling.rs`: cargas de Euler de las cuatro condiciones de extremo (π²EI/L², π²EI/4L², 20,19 EI/L², 4π²EI/L²) a 10⁻³ con 8 elementos, modos superiores de la biapoyada como múltiplos enteros, forma de media sinusoide, la tracción no pandea | Pórticos espaciales, imperfecciones, pandeo lateral torsional |
+| Segundo orden P-Δ de pórticos planos | ✅ | `tests/buckling.rs`: ménsula con carga axial y lateral contra (H/Pk)(tan kL − kL) y momento en la base HL + Pδ, ménsula en tracción (tanh), biapoyada con carga central contra 3(tan u − u)/u³, amplificación ≈ 1/(1 − P/Pcr), error si la carga alcanza la crítica | Pórticos espaciales, imperfecciones, P-δ por barra con varios elementos finos |
+| Plasticidad, contacto, grandes deformaciones | ⬜ | — | Todo |
 | Placas, láminas, materiales compuestos | ⬜ | — | Todo |
 | Fatiga, fractura | ⬜ | — | Todo |
 | Impacto y dinámica explícita | ⬜ | — | Todo |
@@ -80,10 +83,11 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 |---|---|---|---|
 | Fluent `.msh`, `.cas.h5` | 🔧 | 🔧 | `.dat.h5` (resultados) sin implementar; el lector de `.cas.h5` solo con un fichero propio |
 | Casos OpenFOAM (`foamfile`, `polyMesh`) | 🔧 | 🔧 | Compatibilidad deliberada |
-| Gmsh `.msh`, CGNS, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | |
+| Gmsh `.msh` (3D y 2D), CGNS, SU2 `.su2`, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | SU2 y Gmsh 2D probados con archivos reales de meshio; el resto del corpus de SU2 (TestCases) y NASA TMR sin probar |
 | STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
 | VTK (resultados) | — | 🔧 | |
-| Nastran `.bdf`, Abaqus `.inp` (estructuras) | ⬜ | ⬜ | Las referencias más usadas del análisis estructural |
+| Nastran `.bdf`, Abaqus `.inp` (estructuras) | 🔧 | 🔧 | Nastran: pórticos planos y espaciales de barras (lectura, escritura y `vortia struct convert`; ROD/TUBE/BAR/BOX en PBARL y PBEAML constante); Abaqus: pórticos planos. 263 decks reales de pyNastran: 0 caídas, 12 leídos (muchos son fragmentos de una sola tarjeta o solo mallas de láminas/sólidos); el resto se rechaza con su motivo. Faltan láminas, sólidos, RBE/MPC, sistemas de coordenadas, secciones I/T/canal, cargas de barra en `.inp` |
+| Abaqus/CalculiX `.inp` (sólidos 3D) | 🔧 | 🔧 | Motor propio sobre malla general (`vortia_fem::mesh_solid`: tetraedros de 4 y 10 nodos, hexaedros de 8 y 20 nodos, 20 reducido, prismas de 6 y 15), cargas nodales, presión en caras, peso propio y desplazamientos impuestos; lector `vortia_fem::abaqus_solid` y `vortia solids FILE.inp`. Contra los 654 ejemplos de CalculiX 2.24: 11 coinciden con su resultado de referencia (`.dat.ref`) a ~1e-7 (C3D8, C3D10, C3D20, C3D20R; peso propio y presión), 1 difiere 1,6e-3 (la referencia usó un solver iterativo con tolerancia floja; el mismo modelo con solver directo coincide), el resto se rechaza con su motivo (contacto, no linealidad geométrica, térmico, frecuencias, EQUATION/TIE, otros pasos, C3D8R/C3D8I, láminas, axisimétricos). Falta: C3D8R/C3D8I, modal, térmico, contacto, ortotropía, láminas. Se abre desde la página «Sólidos» (`--solids FILE.inp` o el cuadro «Abrir»): superficie desde las caras de los elementos, apoyos y cargas marcados, campos suavizados, unidades m·N·Pa o mm·N·MPa a elegir; sin coeficiente de seguridad (el deck no trae el límite elástico) |
 | CGNS resultados, EnSight, Tecplot | ⬜ | ⬜ | |
 
 ## 5. Ciclos de trabajo (orden previsto)
@@ -91,15 +95,15 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 Cada ciclo es una pull request con su motor, sus pruebas contra solución cerrada o benchmark, su
 interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una fila sin su evidencia.
 
-1. **Cerrar la verificación de lo que ya hay:** (hecho: Sod contra Riemann exacto) choque
-   oblicuo de cuña y tobera isentrópica para el compresible; Taylor–Green y estudio de malla del
+1. **Cerrar la verificación de lo que ya hay:** (hecho: Sod contra Riemann exacto, choque
+   oblicuo de cuña y tobera isentrópica); Taylor–Green y estudio de malla del
    cilindro a Re = 40 y Re = 100; Dittus–Boelter. Es lo que hace que una fila pueda llamarse ✅.
 2. **Estructuras espaciales:** (hecho: modal y espectro) respuesta temporal para pórticos
    espaciales y su página en la aplicación.
-3. **Estructuras no lineales mínimas:** pandeo lineal (autovalores) y segundo orden P-Δ en pórticos.
-4. **Sólidos:** tetraedro cuadrático; termomecánica acoplada (calor → tensión).
-5. **Formatos:** Nastran `.bdf` y Abaqus `.inp` (lectura y escritura) para el módulo de estructuras y
-   sólidos; resultados de Fluent `.dat.h5`.
+3. **Estructuras no lineales mínimas:** (hecho: pandeo lineal y segundo orden P-Δ en pórticos planos, con su pestaña «Pandeo» y el interruptor «Segundo orden»; pandeo lineal de pórticos espaciales en el motor y la línea de comandos) segundo orden y pestaña en la aplicación para pórticos espaciales, imperfecciones.
+4. **Sólidos:** (hecho: tetraedro cuadrático) termomecánica acoplada (calor → tensión).
+5. **Formatos:** (hecho: Nastran y Abaqus de pórticos planos) pórticos espaciales, láminas y sólidos en
+   Nastran y Abaqus; resultados de Fluent `.dat.h5`.
 6. **Flujo de trabajo:** estudios paramétricos con tabla de resultados; GCI en cada benchmark.
 7. **Física nueva por orden de utilidad:** turbulencia transitoria (URANS, luego LES), VOF,
    radiación, turbomáquinas.
@@ -108,6 +112,16 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 13 | 2026-12-10 | Pandeo lineal de pórticos espaciales (✅, `vortia struct buckling` también para modelos espaciales) |
+| 12 | 2026-12-10 | Choque oblicuo de cuña y tobera de Laval frente a su solución exacta (compresible ✅ también en 2D y cuasi-1D); mallas SU2 y Gmsh 2D (🔧) |
+| 14 | 2026-12-10 | La página «Sólidos» abre decks `.inp` de Abaqus/CalculiX con el motor de malla general (🔧) |
+| 11 | 2026-12-10 | Sólidos 3D de malla general (tetraedros y hexaedros lineales y cuadráticos, prismas) con lector de Abaqus/CalculiX `.inp` y comando `vortia solids`; comprobado contra los resultados de referencia de 11 ejemplos reales de CalculiX (🔧) |
+| 10 | 2026-12-09 | Tetraedros cuadráticos de diez nodos en Sólidos y pieza dibujada (por defecto); intercambio Nastran `.bdf` (pórticos planos y espaciales) y Abaqus `.inp` (planos) con prueba sobre 263 decks reales (🔧) |
+| 9 | 2026-12-09 | Sólidos: pieza dibujada (contorno extruido con superficies con nombre, apoyos y cargas por superficie) con página en la aplicación |
+| 8 | 2026-12-09 | Constructores paramétricos de Estructuras (viga continua, pórtico, cercha, pórtico espacial, modelos en blanco) y motor de sólido extruido desde un contorno |
+| 7 | 2026-12-09 | Constructor de contorno propio (croquis con aristas con nombre y condición por línea) en Calor y Tensiones |
+| 6 | 2026-12-09 | Pandeo lineal y segundo orden P-Δ de pórticos planos con página en la aplicación (✅) |
+| 5 | 2026-12-09 | Modos y sismo de pórticos espaciales con página en la aplicación (pestañas «Modos» y «Sismo» del modelo 3D) |
 | 4 | 2026-12-09 | Espectro de respuesta sísmico de pórticos espaciales (✅) |
 | 3 | 2026-12-09 | Modal de pórticos espaciales (✅) y comando `vortia struct modes` para modelos espaciales |
 | 2 | 2026-12-09 | Sod contra la solución exacta de Riemann con estudio de tres mallas (compresible pasa a ✅ en el tubo de choque) |

@@ -531,6 +531,7 @@ mod tests {
             "vortia-struct/src/element.rs",
             "vortia-struct/src/modal.rs",
             "vortia-struct/src/space.rs",
+            "vortia-struct/src/space/buckling.rs",
             "vortia-struct/src/space_edit.rs",
             "vortia-struct/src/space_text.rs",
             "vortia-struct/src/model.rs",
@@ -548,8 +549,10 @@ mod tests {
             "vortia-eng/src/propulsion.rs",
             "vortia-eng/src/solve.rs",
             "vortia-eng/src/thermal.rs",
+            "vortia-fem/src/abaqus_solid.rs",
             "vortia-fem/src/elasticity.rs",
             "vortia-fem/src/heat.rs",
+            "vortia-fem/src/mesh_solid.rs",
             "vortia-fem/src/sparse.rs",
         ];
         let mut missing = Vec::new();

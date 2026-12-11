@@ -66,3 +66,43 @@ pub fn cavity_mesh_and_fields(dir: &Path, cells: usize) {
          }\n",
     );
 }
+
+/// The `system/` and `constant/` files of an inviscid air case for `rhoCentralFoam`: Kurganov
+/// fluxes, van Leer reconstruction, explicit Euler steps of `step` seconds up to `end`, and one
+/// write at the end.
+pub fn rho_central_dictionaries(dir: &Path, end: f64, step: f64) {
+    let write_every = (end / step).round() as usize;
+    write(
+        &dir.join("system/controlDict"),
+        &format!(
+            "{HEADER}application rhoCentralFoam; startFrom startTime; startTime 0; \
+             endTime {end}; deltaT {step}; writeControl timeStep; writeInterval {write_every}; \
+             writePrecision 17;"
+        ),
+    );
+    write(
+        &dir.join("system/fvSchemes"),
+        &format!(
+            "{HEADER}fluxScheme Kurganov; ddtSchemes {{ default Euler; }} \
+             gradSchemes {{ default Gauss linear; }} divSchemes {{ default none; }} \
+             laplacianSchemes {{ default Gauss linear corrected; }} \
+             interpolationSchemes {{ default linear; reconstruct(rho) vanLeer; \
+             reconstruct(U) vanLeerV; reconstruct(T) vanLeer; }} \
+             snGradSchemes {{ default corrected; }}"
+        ),
+    );
+    write(
+        &dir.join("system/fvSolution"),
+        &format!("{HEADER}solvers {{ \"(rho|rhoU|rhoE)\" {{ solver diagonal; }} }}"),
+    );
+    write(
+        &dir.join("constant/thermophysicalProperties"),
+        &format!(
+            "{HEADER}thermoType {{ type hePsiThermo; mixture pureMixture; transport const; \
+             thermo hConst; equationOfState perfectGas; specie specie; \
+             energy sensibleInternalEnergy; }} \
+             mixture {{ specie {{ nMoles 1; molWeight 28.96; }} \
+             thermodynamics {{ Cp 1004.5; Hf 0; }} transport {{ mu 0; Pr 1; }} }}"
+        ),
+    );
+}

@@ -182,6 +182,7 @@ sketch needs `template NAME FILE [NAME=VALUE...]` or `info FILE`	sketch necesita
 the sketch has no wall	el croquis no tiene pared
 struct has no example '{}'; `vortia struct examples` names them	struct no tiene el ejemplo '{}'; `vortia struct examples` los nombra
 cannot read {}: {}	no se puede leer {}: {}
+cannot write {}: {}	no se puede escribir {}: {}
 The density of {} must be between 0 and 100000 kg/m³	La densidad de {} debe estar entre 0 y 100000 kg/m³
 A mass refers to a node that does not exist	Una masa se refiere a un nudo que no existe
 A lumped mass must not be negative	Una masa concentrada no puede ser negativa
@@ -195,7 +196,10 @@ The model has no mass on its free degrees of freedom	El modelo no tiene masa en 
 Ask for between 1 and {} modes, got {}	Pide entre 1 y {} modos, no {}
 The model has {} modes with mass; {} were asked for.	El modelo tiene {} modos con masa; se pidieron {}.
 struct modes takes a whole number of modes, got '{}'	struct modes toma un número entero de modos, no '{}'
-struct takes examples, sections, example ID, modes FILE or a model FILE	struct toma examples, sections, example ID, modes ARCHIVO o el ARCHIVO de un modelo
+struct buckling takes a whole number of modes, got '{}'	struct buckling toma un número entero de modos, no '{}'
+{} takes plane models today; space frames have modes, buckling and seismic analysis	{} admite hoy modelos planos; los pórticos espaciales tienen modos, pandeo y sismo
+struct takes examples, sections, example ID, modes, buckling, second-order or a model FILE	struct toma examples, sections, example ID, modes, buckling, second-order o el ARCHIVO de un modelo
+struct takes examples, sections, example ID, modes, buckling, second-order, convert or a model FILE	struct toma examples, sections, example ID, modes, buckling, second-order, convert o el ARCHIVO de un modelo
 A member needs two nodes that are not in the same place	Una barra necesita dos nudos que no estén en el mismo sitio
 The structure needs at least two nodes and one member	La estructura necesita al menos dos nudos y una barra
 A space frame may have at most {} nodes, got {}	Un pórtico espacial puede tener como máximo {} nudos, no {}
@@ -294,3 +298,151 @@ The damping ratio of the combination must be between 0 and {}	El amortiguamiento
 The modes used carry {} % of the mass in this direction: the standard asks for 90 %, use more modes.	Los modos usados reúnen el {} % de la masa en esta dirección: la norma pide el 90 %, usa más modos.
 The mass of the members acts at their nodes: between nodes the diagrams follow the end forces.	La masa de las barras actúa en sus nudos: entre nudos los diagramas siguen los esfuerzos de extremo.
 Two modes have periods within 10 % of each other: the complete quadratic combination is the right one.	Dos modos tienen periodos a menos del 10 % uno del otro: la combinación cuadrática completa es la adecuada.
+The model has {} free degrees of freedom; the buckling analysis takes at most {}	El modelo tiene {} grados de libertad libres; el análisis de pandeo admite como máximo {}
+The structure has {} buckling modes under these loads; {} were asked for.	La estructura tiene {} modos de pandeo con estas cargas; se pidieron {}.
+No member is in compression under these loads, so nothing buckles: reverse the loads or load the structure in compression.	Ninguna barra está comprimida con estas cargas, así que nada pandea: invierte las cargas o carga la estructura a compresión.
+A truss bar in compression does not buckle by itself in this model: compare its force with its Euler load, or draw it as a frame member.	Una barra de cercha comprimida no pandea por sí sola en este modelo: compara su esfuerzo con su carga de Euler o dibújala como barra de pórtico.
+The loads reach the buckling load of the structure: there is no equilibrium on the deformed shape. Reduce the compression or stiffen the structure (the Buckling tab gives the load factor)	Las cargas alcanzan la carga de pandeo de la estructura: no hay equilibrio sobre la deformada. Reduce la compresión o rigidiza la estructura (la pestaña Pandeo da el factor de carga)
+The second-order iteration does not converge: the compression is too close to the buckling load. Reduce it or stiffen the structure	La iteración de segundo orden no converge: la compresión está demasiado cerca de la carga de pandeo. Redúcela o rigidiza la estructura
+Give at least one length (a span, a bay or a storey)	Da al menos una longitud (un vano, una crujía o una planta)
+A list takes at most {} values	Una lista admite como máximo {} valores
+Every length must be between 0 and 1000 m	Toda longitud debe estar entre 0 y 1000 m
+A load or force is not a usable number	Una carga o fuerza no es un número utilizable
+A material or section name is not valid	El nombre de un material o perfil no es válido
+A truss needs an even number of panels from 2 to {}	Una cercha necesita un número par de paneles de 2 a {}
+The space frame would have more than 2000 nodes	El pórtico espacial tendría más de 2000 nodos
+The mesh size must be positive	El tamaño de malla debe ser positivo
+The depth must be positive	El canto debe ser positivo
+The solid needs between 1 and {} layers along its depth	El sólido necesita entre 1 y {} capas a lo largo de su canto
+The solid is not held: give at least one patch a support	El sólido no está sujeto: da un apoyo al menos a una superficie
+There is no patch called '{}'	No hay ninguna superficie llamada '{}'
+The solid would have {} tetrahedra; the most is {}: make the mesh size larger or use fewer layers	El sólido tendría {} tetraedros; el máximo es {}: aumenta el tamaño de malla o usa menos capas
+The skin of the solid has a face that belongs to no line	La piel del sólido tiene una cara que no pertenece a ninguna línea
+A roller needs a flat patch parallel to an axis; '{}' is not	Un rodillo necesita una superficie plana paralela a un eje; '{}' no lo es
+The outline of the piece is not closed	El contorno de la pieza no está cerrado
+GRID {} is out of the x-y plane: only plane frames are supported	El nudo GRID {} está fuera del plano x-y: solo se admiten pórticos planos
+Node {} is out of the x-y plane: only plane frames are supported	El nudo {} está fuera del plano x-y: solo se admiten pórticos planos
+GRID {}: coordinate systems other than the basic one are not supported	GRID {}: no se admiten sistemas de coordenadas distintos del básico
+GRID {} is defined twice	GRID {} está definido dos veces
+Node {} is defined twice	El nudo {} está definido dos veces
+{}: this card is not supported and would change the answer	{}: esta tarjeta no se admite y cambiaría el resultado
+*{} is not supported and would change the answer	*{} no se admite y cambiaría el resultado
+{}: the deck refers to another file; open the deck as a file so that it can be found	{}: el archivo remite a otro archivo; ábrelo como archivo para que se encuentre
+{} refers to the grid {}, which does not exist	{} remite al nudo {}, que no existe
+{} refers to the property {}, which does not exist	{} remite a la propiedad {}, que no existe
+{} refers to the property {}, which does not exist (it is a {}, which is not supported)	{} remite a la propiedad {}, que no existe (es una {}, que no se admite)
+Property {} refers to the material {}, which does not exist	La propiedad {} remite al material {}, que no existe
+Element {} refers to a grid that does not exist	El elemento {} remite a un nudo que no existe
+SPC1 refers to the grid {}, which does not exist	SPC1 remite al nudo {}, que no existe
+PLOAD1 refers to the element {}, which is not a bar	PLOAD1 remite al elemento {}, que no es una barra
+PLOAD1 {} acts out of the plane of the frame	PLOAD1 {} actúa fuera del plano del pórtico
+PLOAD1: load type {} is not supported (FXE, FYE, FZE and MZE are, on bars)	PLOAD1: el tipo de carga {} no se admite (en barras se admiten FXE, FYE, FZE y MZE)
+PLOAD1: scale {} is not supported (LE and FR are)	PLOAD1: la escala {} no se admite (se admiten LE y FR)
+PLOAD1 FXE: only a uniform axial load over the whole bar is supported	PLOAD1 FXE: solo se admite una carga axial uniforme en toda la barra
+PLOAD1: a distributed moment is not supported	PLOAD1: no se admite un momento distribuido
+PBARL {}: the section type {} is not supported (ROD, TUBE, BAR and BOX are)	PBARL {}: el tipo de sección {} no se admite (se admiten ROD, TUBE, BAR y BOX)
+PBEAM {} is tapered: only beams of constant section are supported	PBEAM {} es de sección variable: solo se admiten vigas de sección constante
+PBAR {} has no second moment in the plane of bending	PBAR {} no tiene momento de inercia en el plano de flexión
+FORCE has a component along z: only plane frames are supported	FORCE tiene una componente según z: solo se admiten pórticos planos
+MOMENT has a component about x or y: only plane frames are supported	MOMENT tiene una componente según x o y: solo se admiten pórticos planos
+{}: loads in a coordinate system other than the basic one are not supported	{}: no se admiten cargas en un sistema de coordenadas distinto del básico
+CONM2: an offset of the mass is not supported	CONM2: no se admite una excentricidad de la masa
+CONM2: a coordinate system is not supported	CONM2: no se admite un sistema de coordenadas
+CBAR {}: axial and shear releases (pin flags 1-3) are not supported	CBAR {}: no se admiten liberaciones axiles ni de cortante (pasadores 1-3)
+CBAR {}: offsets of the ends are not supported	CBAR {}: no se admiten excentricidades en los extremos
+CBAR {}: only the basic system (offt GGG) is supported	CBAR {}: solo se admite el sistema básico (offt GGG)
+A CBAR starts and ends at the same point	Una CBAR empieza y acaba en el mismo punto
+The orientation vector of a CBAR is zero	El vector de orientación de una CBAR es nulo
+The orientation vector of a CBAR is along the bar	El vector de orientación de una CBAR va según la barra
+The orientation vector of a CBAR must lie in the x-y plane or point along z	El vector de orientación de una CBAR debe estar en el plano x-y o ir según z
+The deck has several load sets ({}) and its case control does not choose one with LOAD = n	El archivo tiene varios casos de carga ({}) y su control de casos no elige uno con LOAD = n
+The deck has several constraint sets ({}) and its case control does not choose one with SPC = n	El archivo tiene varios conjuntos de apoyos ({}) y su control de casos no elige uno con SPC = n
+{} = {}: thermal loads are not supported	{} = {}: no se admiten cargas térmicas
+{}: heat transfer analyses are not supported	{}: no se admiten análisis de transmisión de calor
+Springs at supports cannot be written to a Nastran deck yet	Los muelles en apoyos aún no se pueden escribir en un archivo Nastran
+Springs at supports cannot be written to an Abaqus deck yet	Los muelles en apoyos aún no se pueden escribir en un archivo Abaqus
+Hinges cannot be written to an Abaqus deck yet	Las articulaciones aún no se pueden escribir en un archivo Abaqus
+Loads on members cannot be written to an Abaqus deck yet: put them on nodes	Las cargas sobre barras aún no se pueden escribir en un archivo Abaqus: ponlas en los nudos
+Elements of type {} are not supported (B21, T2D2 and MASS are)	Los elementos de tipo {} no se admiten (se admiten B21, T2D2 y MASS)
+Element {} refers to the node {}, which does not exist	El elemento {} remite al nudo {}, que no existe
+The node {} does not exist	El nudo {} no existe
+The material {} does not exist	El material {} no existe
+The material {} has no *ELASTIC data	El material {} no tiene datos *ELASTIC
+The element {} has no section	El elemento {} no tiene sección
+Only *BEAM GENERAL SECTION, SECTION=GENERAL is supported	Solo se admite *BEAM GENERAL SECTION, SECTION=GENERAL
+The first section axis of a planar beam must be (0, 0, -1)	El primer eje de la sección de una viga plana debe ser (0, 0, -1)
+*BOUNDARY, TYPE=VELOCITY and the like are not supported	*BOUNDARY, TYPE=VELOCITY y similares no se admiten
+The boundary condition {} is not supported: give the degrees of freedom	La condición de contorno {} no se admite: indica los grados de libertad
+{} is not a degree of freedom of a plane beam (1, 2 and 6 are)	{} no es un grado de libertad de una viga plana (son 1, 2 y 6)
+Cannot read {}: {}	No se puede leer {}: {}
+The deck and its includes are too large	El archivo y sus inclusiones son demasiado grandes
+{}: the includes nest too deeply	{}: las inclusiones están anidadas a demasiada profundidad
+A continuation line comes before any card	Una línea de continuación aparece antes de cualquier tarjeta
+{} needs field {} ({})	{} necesita el campo {} ({})
+{} field {} ({}) must be a number, got "{}"	{} campo {} ({}) debe ser un número, no "{}"
+{} field {} ({}) must be an integer, got "{}"	{} campo {} ({}) debe ser un entero, no "{}"
+{} {}: the section type {} is not supported (ROD, TUBE, BAR and BOX are)	{} {}: el tipo de sección {} no se admite (se admiten ROD, TUBE, BAR y BOX)
+PBEAML {} is tapered: only beams of constant section are supported	PBEAML {} es de sección variable: solo se admiten vigas de sección constante
+{} {}: only the basic system (offt GGG) is supported	{} {}: solo se admite el sistema básico (offt GGG)
+{} {}: offsets of the ends are not supported	{} {}: no se admiten excentricidades en los extremos
+A bar starts and ends at the same point	Una barra empieza y acaba en el mismo punto
+The orientation vector of a bar is zero or along the bar	El vector de orientación de una barra es nulo o va a lo largo de la barra
+{} {}: only a release of both bending moments (pin flags 56) is supported	{} {}: solo se admite liberar los dos momentos flectores (banderas de articulación 56)
+The deck has {} grids: a space model holds at most {}	El archivo tiene {} nudos: un modelo espacial admite como máximo {}
+The deck has {} bars: a space model holds at most {}	El archivo tiene {} barras: un modelo espacial admite como máximo {}
+Property {} needs both second moments I1 and I2	La propiedad {} necesita los dos momentos de inercia I1 e I2
+Space frames cannot be written to an Abaqus file yet	Los pórticos espaciales aún no se pueden escribir en un archivo Abaqus
+PLOAD1: load type {} is not supported (FX, FY, FZ, FXE, FYE and FZE are)	PLOAD1: el tipo de carga {} no se admite (se admiten FX, FY, FZ, FXE, FYE y FZE)
+data before the first keyword	datos antes de la primera palabra clave
+{q} must be a whole number, got "{}"	{q} debe ser un número entero, no "{}"
+more than {} nodes	más de {} nudos
+more than {} elements	más de {} elementos
+node {} is defined twice	el nudo {} está definido dos veces
+element {} is defined twice	el elemento {} está definido dos veces
+*ELEMENT needs TYPE=	*ELEMENT necesita TYPE=
+elements of type {} are not supported (C3D4, C3D6, C3D8, C3D10, C3D15, C3D20 and C3D20R are)	los elementos de tipo {} no se admiten (se admiten C3D4, C3D6, C3D8, C3D10, C3D15, C3D20 y C3D20R)
+an element has too few or too many nodes	un elemento tiene demasiados o muy pocos nudos
+element {} uses node {}, which does not exist	el elemento {} usa el nudo {}, que no existe
+The deck has no solid elements	El archivo no tiene elementos sólidos
+*{} needs {}=	*{} necesita {}=
+a range is empty or too long	un intervalo está vacío o es demasiado largo
+"{}" is neither a node/element nor a set	"{}" no es un nudo ni un elemento ni un conjunto
+*MATERIAL needs NAME=	*MATERIAL necesita NAME=
+*ELASTIC outside a *MATERIAL	*ELASTIC fuera de un *MATERIAL
+*ELASTIC, TYPE={}: only isotropic stiffness is supported	*ELASTIC, TYPE={}: solo se admite rigidez isótropa
+*ELASTIC with a stiffness that depends on temperature is not supported	*ELASTIC con una rigidez que depende de la temperatura no se admite
+*DENSITY outside a *MATERIAL	*DENSITY fuera de un *MATERIAL
+a density that depends on temperature is not supported	una densidad que depende de la temperatura no se admite
+*{} is not used: the analysis has no temperatures	*{} no se usa: el análisis no tiene temperaturas
+*SOLID SECTION needs ELSET= and MATERIAL=	*SOLID SECTION necesita ELSET= y MATERIAL=
+a section with its own orientation is not supported	una sección con orientación propia no se admite
+the deck has more than one step; only a single static step is supported	el archivo tiene más de un paso; solo se admite un único paso estático
+a step with NLGEOM (large displacements) would change the answer and is not supported	un paso con NLGEOM (grandes desplazamientos) cambiaría el resultado y no se admite
+a boundary with an amplitude or user routine is not supported	una condición de contorno con amplitud o rutina de usuario no se admite
+a boundary line needs a degree of freedom	una línea de contorno necesita un grado de libertad
+degrees of freedom {} to {} are not displacements of a solid node	los grados de libertad {} a {} no son desplazamientos de un nudo sólido
+a load with an amplitude or user routine is not supported	una carga con amplitud o rutina de usuario no se admite
+degree of freedom {} of a solid node cannot be loaded	el grado de libertad {} de un nudo sólido no puede cargarse
+gravity on only some of the elements is not supported	la gravedad solo en algunos elementos no se admite
+the distributed load {} is not supported (GRAV and Pn are)	la carga repartida {} no se admite (se admiten GRAV y Pn)
+The deck has no *STATIC step: only a linear static analysis is supported	El archivo no tiene un paso *STATIC: solo se admite el análisis estático lineal
+the material {} is not defined	el material {} no está definido
+the element set {} is not defined	el conjunto de elementos {} no está definido
+Some elements have no *SOLID SECTION	Algunos elementos no tienen *SOLID SECTION
+A material has no *ELASTIC data	Un material no tiene datos de *ELASTIC
+Decks have no units: the numbers are used as written, so the answer is in the deck's own units	Los archivos no llevan unidades: los números se usan tal como están, así que el resultado está en las unidades del propio archivo
+The deck is too large to read	El archivo es demasiado grande para leerlo
+The mesh has a flat or collapsed element	La malla tiene un elemento plano o colapsado
+The mesh has an inverted element (its nodes run the wrong way round)	La malla tiene un elemento invertido (sus nudos van en sentido contrario)
+Element {} is flat, collapsed or inverted	El elemento {} es plano, está colapsado o invertido
+The model has no elements	El modelo no tiene elementos
+The model is too large: at most {} elements and {} nodes	El modelo es demasiado grande: como máximo {} elementos y {} nudos
+A node has a coordinate that is not a number	Un nudo tiene una coordenada que no es un número
+An element names a node that does not exist	Un elemento nombra un nudo que no existe
+An element has no material	Un elemento no tiene material
+A support or force is not valid	Un apoyo o una fuerza no es válido
+A pressure names a face that does not exist	Una presión nombra una cara que no existe
+Gravity is not a number	La gravedad no es un número
+The body is not held: give it at least one support	El cuerpo no está sujeto: dale al menos un apoyo
+{} nodes, {} elements, {} supports	{} nudos, {} elementos, {} apoyos
+solids takes a FILE.inp and, optionally, displacements	solids toma un FILE.inp y, opcionalmente, displacements

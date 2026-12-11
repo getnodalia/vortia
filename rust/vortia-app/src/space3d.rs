@@ -52,11 +52,15 @@ pub enum SpaceView {
     MomentZ,
     /// The deformed shape.
     Deflection,
+    /// The natural modes: frequencies and shapes of free vibration.
+    Modes,
+    /// The peak response to a ground motion, by the response-spectrum method.
+    Seismic,
 }
 
 impl SpaceView {
     /// The views in the order of the tabs.
-    pub const ALL: [SpaceView; 8] = [
+    pub const ALL: [SpaceView; 10] = [
         SpaceView::Loads,
         SpaceView::Axial,
         SpaceView::ShearY,
@@ -65,6 +69,8 @@ impl SpaceView {
         SpaceView::MomentY,
         SpaceView::MomentZ,
         SpaceView::Deflection,
+        SpaceView::Modes,
+        SpaceView::Seismic,
     ];
 
     /// The tab's name.
@@ -78,13 +84,15 @@ impl SpaceView {
             SpaceView::MomentY => "Moment My",
             SpaceView::MomentZ => "Moment Mz",
             SpaceView::Deflection => "Deflection",
+            SpaceView::Modes => "Modes",
+            SpaceView::Seismic => "Seismic",
         }
     }
 
     /// The unit the diagram is read in.
     pub fn unit(self) -> &'static str {
         match self {
-            SpaceView::Loads => "",
+            SpaceView::Loads | SpaceView::Modes | SpaceView::Seismic => "",
             SpaceView::Axial | SpaceView::ShearY | SpaceView::ShearZ => "kN",
             SpaceView::Torsion | SpaceView::MomentY | SpaceView::MomentZ => "kN·m",
             SpaceView::Deflection => "mm",
@@ -352,7 +360,7 @@ pub fn value_at(view: SpaceView, r: &vortia_struct::SpaceMemberResult, i: usize)
         SpaceView::MomentY => at(&r.my),
         SpaceView::MomentZ => at(&r.mz),
         SpaceView::Deflection => at(&r.dx).abs().max(at(&r.dy).abs()).max(at(&r.dz).abs()),
-        SpaceView::Loads => 0.0,
+        SpaceView::Loads | SpaceView::Modes | SpaceView::Seismic => 0.0,
     }
 }
 
@@ -428,6 +436,103 @@ pub fn diagram_points(
             }
             let off = sign * value_at(view, r, i) * k;
             std::array::from_fn(|c| a[c] + ex[c] * s + side_axis[c] * off)
+        })
+        .collect()
+}
+
+// --- shapes that move --------------------------------------------------------------------------
+
+/// How much of the structure's size the largest movement of a shape is drawn as.
+const SHAKE_SHARE: f64 = 0.12;
+
+/// Metres drawn per unit of a shape, so its largest translation is a fixed share of the
+/// structure's size. Zero for a shape that does not move.
+pub fn shake_scale(model: &SpaceModel, shape: &[[f64; 6]]) -> f64 {
+    let biggest = shape
+        .iter()
+        .map(|d| (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt())
+        .fold(0.0_f64, f64::max);
+    if biggest.is_finite() && biggest > 1e-30 {
+        extent(model) * SHAKE_SHARE / biggest
+    } else {
+        0.0
+    }
+}
+
+/// Where node `i` is when the shape is drawn `k` metres per unit: its position moved by its
+/// translation.
+pub fn shaken_node(model: &SpaceModel, shape: &[[f64; 6]], i: usize, k: f64) -> Option<V3> {
+    let p = model.nodes.get(i)?.position();
+    let d = shape.get(i)?;
+    Some(std::array::from_fn(|c| p[c] + d[c] * k))
+}
+
+/// The points of member `i` when the shape is drawn `k` metres per unit. A beam bends through its
+/// two end displacements and end rotations (the node's own, a hinge is not drawn as a kink) with
+/// the cubic of a beam, and stretches evenly along its length; a truss bar stays straight.
+pub fn shaken_member(
+    model: &SpaceModel,
+    shape: &[[f64; 6]],
+    i: usize,
+    k: f64,
+    steps: usize,
+) -> Vec<V3> {
+    let Some(m) = model.members.get(i) else {
+        return Vec::new();
+    };
+    let (Some(a), Some(b), Some(da), Some(db)) = (
+        model.nodes.get(m.start),
+        model.nodes.get(m.end),
+        shape.get(m.start),
+        shape.get(m.end),
+    ) else {
+        return Vec::new();
+    };
+    let (a, b) = (a.position(), b.position());
+    let along = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    let length = dot(along, along).sqrt();
+    if !(length.is_finite() && length > 1e-12) {
+        return Vec::new();
+    }
+    let e = [along[0] / length, along[1] / length, along[2] / length];
+    let steps = if m.kind == vortia_struct::Kind::Truss {
+        1
+    } else {
+        steps.max(1)
+    };
+    let part = |d: &[f64; 6]| -> (V3, V3, f64) {
+        let t = [d[0] * k, d[1] * k, d[2] * k];
+        let axial = dot(t, e);
+        let sideways = [
+            t[0] - axial * e[0],
+            t[1] - axial * e[1],
+            t[2] - axial * e[2],
+        ];
+        // A small rotation turns the member's axis by `θ × e`: the slope of its sideways shape.
+        let turn = cross([d[3] * k, d[4] * k, d[5] * k], e);
+        (sideways, turn, axial)
+    };
+    let (ta, sa, aa) = part(da);
+    let (tb, sb, ab) = part(db);
+    (0..=steps)
+        .map(|j| {
+            let x = j as f64 / steps as f64;
+            let (x2, x3) = (x * x, x * x * x);
+            let (h1, h2, h3, h4) = (
+                1.0 - 3.0 * x2 + 2.0 * x3,
+                x - 2.0 * x2 + x3,
+                3.0 * x2 - 2.0 * x3,
+                x3 - x2,
+            );
+            let stretch = (1.0 - x) * aa + x * ab;
+            std::array::from_fn(|c| {
+                let bend = if steps == 1 {
+                    (1.0 - x) * ta[c] + x * tb[c]
+                } else {
+                    h1 * ta[c] + h2 * length * sa[c] + h3 * tb[c] + h4 * length * sb[c]
+                };
+                a[c] + e[c] * (length * x + stretch) + bend
+            })
         })
         .collect()
 }
@@ -585,6 +690,50 @@ mod tests {
             .iter()
             .map(|p| p[axis])
             .fold(0.0_f64, |m, v| if v.abs() > m.abs() { v } else { m })
+    }
+
+    #[test]
+    fn a_cantilever_shape_bends_through_the_cubic_of_a_beam() {
+        let (model, _) = beam(SPAN_Y);
+        // Fixed at A; B moves 1 up and turns about z as the cantilever's cubic does, 3/(2L).
+        let l = 6.0;
+        let shape = vec![[0.0; 6], [0.0, 1.0, 0.0, 0.0, 0.0, 1.5 / l]];
+        let curve = shaken_member(&model, &shape, 0, 1.0, 10);
+        assert_eq!(curve.len(), 11);
+        let mid = curve[5];
+        assert!((mid[0] - 3.0).abs() < 1e-12, "no stretch: {}", mid[0]);
+        assert!((mid[1] - 0.3125).abs() < 1e-12, "mid {}", mid[1]);
+        assert!((curve[10][1] - 1.0).abs() < 1e-12);
+        // The rotation about +z tips the member's end up: a positive slope.
+        let fine = shaken_member(&model, &shape, 0, 1.0, 1000);
+        let slope = (fine[1000][1] - fine[999][1]) / (fine[1000][0] - fine[999][0]);
+        assert!((slope - 1.5 / l).abs() < 2e-3, "slope {slope}");
+    }
+
+    #[test]
+    fn a_plain_translation_moves_a_member_without_bending_it() {
+        let (model, _) = beam(SPAN_Z);
+        let shape = vec![[0.5, 0.2, -0.4, 0.0, 0.0, 0.0]; 2];
+        let curve = shaken_member(&model, &shape, 0, 2.0, 8);
+        for (j, q) in curve.iter().enumerate() {
+            let x = 6.0 * j as f64 / 8.0;
+            assert!((q[0] - (x + 1.0)).abs() < 1e-12);
+            assert!((q[1] - 0.4).abs() < 1e-12 && (q[2] + 0.8).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn the_largest_translation_is_drawn_as_a_share_of_the_structure() {
+        let (model, _) = beam(SPAN_Y);
+        let shape = vec![[0.0; 6], [0.0, 2.0, 0.0, 0.0, 0.0, 0.0]];
+        let k = shake_scale(&model, &shape);
+        assert!((2.0 * k - extent(&model) * 0.12).abs() < 1e-12);
+        assert_eq!(shake_scale(&model, &[[0.0; 6]; 2]), 0.0);
+        assert_eq!(shake_scale(&model, &[[f64::NAN; 6]; 2]), 0.0);
+        // Hostile shapes draw nothing rather than panic.
+        assert!(shaken_member(&model, &[], 0, 1.0, 4).is_empty());
+        assert!(shaken_member(&model, &shape, 9, 1.0, 4).is_empty());
+        assert!(shaken_node(&model, &shape, 7, 1.0).is_none());
     }
 
     #[test]

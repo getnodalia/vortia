@@ -7,6 +7,40 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Sólidos: la página abre un `.inp` de Abaqus o CalculiX (`vortia-app --solids FILE.inp` o el cuadro «Abrir» del bloque). Resuelve la malla con el motor de malla general, dibuja la superficie a partir de las caras de los elementos (aristas donde el ángulo pasa de 30°), colorea tensiones suavizadas a los nudos, marca los nudos apoyados y con fuerza y muestra el recuento por tipo de elemento y las notas del lector. Como un deck no lleva unidades, se elige entre m·N·Pa y mm·N·MPa y el modelo se convierte al SI antes de resolver; no hay coeficiente de seguridad porque el deck no trae el límite elástico. Probado con la barra de dos hexaedros (δ = σL/E, equilibrio, área de la superficie cerrada, masa) en ambas unidades y comprobado a mano con `segmentunsmooth.inp` de CalculiX (2 756 nudos, tetraedros de 10 nodos).
+
+### Corregido
+
+- `blockMesh`: los `blockMeshDict` reales de OpenFOAM comparten entradas con macros (`simpleGrading (1 $posY 1)`) y escriben la unidad con `units [mm];`; ambas se leían mal (el motor fallaba con «grading: expected a list» y habría dado la malla en milímetros tomados por metros). El `pitzDaily` de OpenFOAM-dev da ahora 12 225 celdas, 25 012 puntos y 49 180 caras, las cifras de OpenFOAM. `vortia solve` explica que los casos de OpenFOAM 13 (`solver incompressibleFluid;`, `foamRun`) aún no tienen contrapartida en el motor.
+
+## [0.25.0] — 2026-12-10
+### Añadido
+
+- Estructuras: pandeo lineal de pórticos espaciales (`vortia_struct::space_buckling`, `vortia struct buckling MODELO [N]`): rigidez geométrica de 12 grados de libertad (flexión en los dos planos y torsión), rótulas condensadas, cargas críticas de Euler por eje de cada barra. Verificado contra π²EI/L² por eje, longitudes efectivas y el análisis plano; sin alabeo.
+- Verificación del solver compresible: choque oblicuo de cuña de 10° en Mach 2 (presión, densidad, Mach y ángulo del choque a menos de 0,3 % de la teoría θ-β-M) y tobera de Laval frente a la relación área-Mach isentrópica (error de Mach 1,8 → 0,9 → 0,45 % al duplicar las celdas). La tobera arrancada desde el estado uniforme de alimentación sigue parándose en temperatura negativa y consta como pendiente.
+- Mallas: `vortia su2tofoam [-scale F] [-2D T] FILE [CASE]` lee mallas SU2 `.su2` (2D y 3D; triángulos, cuadriláteros, tetraedros, hexaedros, prismas y pirámides; cada marcador es un parche, `wall`/`symmetry` por el nombre; las mallas 2D se extruyen con un parche `empty`), y `gmshtofoam` acepta ahora mallas Gmsh 2D (triángulos y cuadriláteros con sus líneas de contorno; formatos 2.2 y 4.1, las superficies físicas son zonas de celdas). Probado con los archivos reales de meshio (`square.su2`, `mixgrid.su2`, `insulated-2.2.msh`, `insulated-4.1.msh`): `check-mesh` los da por buenos; el volumen extruido coincide con área × espesor.
+- Sólidos de malla general: tetraedros (4 y 10 nodos), hexaedros (8 y 20 nodos, también reducido) y prismas (6 y 15), con cargas nodales, presión en caras, peso propio y desplazamientos impuestos (`vortia_fem::mesh_solid`). Lector de Abaqus/CalculiX `.inp` (`abaqus_solid`) y `vortia solids FILE.inp [displacements]`; lo que cambiaría el resultado (contacto, NLGEOM, temperatura, varios pasos, elementos sin equivalente) se rechaza por su nombre. Probado contra los 654 ejemplos de CalculiX 2.24: 11 coinciden con su referencia a ~1e-7.
+- Sólidos: tetraedros cuadráticos de diez nodos (por defecto, con interruptor «Elementos»), también en la pieza dibujada. No se bloquean en flexión.
+- Estructuras: lectura y escritura de Nastran `.bdf` (pórticos planos y espaciales, con PBARL/PBEAML de ROD, TUBE, BAR y BOX) y Abaqus `.inp` (planos), en la aplicación (abrir/guardar) y con `vortia struct convert DESDE HACIA`; los archivos que no son pórticos planos se rechazan nombrando la tarjeta o la razón.
+
+## [0.24.0] — 2026-12-09
+
+### Añadido
+
+- **Constructores paramétricos de «Estructuras» (`vortia-struct::generate`):** la sección «Construir una estructura» escribe, a partir de los números del ingeniero, una viga continua (vanos y carga), un pórtico plano (crujías, plantas, carga en vigas, fuerza lateral, bases empotradas o articuladas), una cercha Pratt, Warren o Howe, o un pórtico espacial; el modelo resultante se sigue editando con el dibujo y el texto. «Nuevo» abre un modelo plano o espacial en blanco con las herramientas de dibujo activas. Verificado: la viga de dos vanos da 3wL/8 y 5wL/4, el pórtico reparte la carga y la fuerza lateral en sus bases, la cercha cumple el equilibrio y el esfuerzo del cordón inferior por el método de las secciones (40 kN en el ejemplo), y el pórtico espacial equilibra la fuerza lateral.
+- **Sólido extruido desde un contorno dibujado (`vortia-fem::prism`):** el contorno (con agujeros) se malla en el plano y se apila en capas de prismas de tres tetraedros conformes; las líneas del contorno más `@bottom` y `@top` son parches con apoyo o carga propia (empotrado, rodillo, tracción o presión; la presión usa la normal exterior de cada cara). Comparte el ensamblado con el bloque. Verificado contra la barra uniaxial y el volumen de una placa con agujero y con el equilibrio de reacciones.
+- **Página «Sólidos» con pieza dibujada:** «Forma → Dibujar el tuyo desde…» abre el editor de croquis y extruye el contorno (con agujeros) a un canto elegido; cada línea del contorno y los dos extremos (`@bottom`, `@top`) son superficies que se eligen en el dibujo 3D o en la lista y reciben su propia condición (empotrado, rodillo, presión o fuerza por área). La malla se engrosa sola hasta el límite de tetraedros de la finura elegida. Verificado contra la tracción uniaxial y el equilibrio de una pieza con agujero. Ejemplos `drawn` y `drawn-edit`.
+- **Constructor de contorno propio en «Calor» y «Tensiones» (`drawn_plate`, `vortia-sketch::templates`):** en vez de partir de un ejemplo, «Forma → Dibujar el tuyo desde…» abre el editor de croquis (líneas, arcos, rectángulos, círculos, ranuras, polígonos, empalmes, chaflanes, cotas y restricciones) a partir de un rectángulo, un rectángulo con agujero, una forma en L o un lienzo en blanco. Cada arista con nombre es una línea del contorno y recibe su propia condición (temperatura, flujo, convección, empotramiento, carga, rodillo…); el contorno exterior y los agujeros se mallan tal cual. Los rodillos solo se ofrecen en líneas horizontales o verticales. Verificado contra la solución 1D y el área de un contorno con agujero (Calor) y contra la tracción uniforme y el equilibrio de reacciones de una ménsula en L (Tensiones). Ejemplos `drawn` y `drawn-edit`.
+
+## [0.23.0] — 2026-12-09
+
+### Añadido
+
+- **Pandeo lineal y segundo orden P-Δ de pórticos planos (`vortia-struct::buckling`):** rigidez geométrica consistente de Hermite (y `N/L` en cerchas) con rótulas condensadas; los factores de carga de pandeo salen del problema generalizado `K φ = λ(−Kg) φ` y el segundo orden itera `(K + Kg(N)) u = F` hasta converger, con error si la carga alcanza la crítica. Verificado contra las cargas de Euler y las formas cerradas de viga-columna. Pestaña «Pandeo» (modos, factores, carga de Euler por barra) e interruptor «Segundo orden» en «Estructuras»; `vortia struct buckling` y `vortia struct second-order`; ejemplo `column`.
+- **Modos y sismo de pórticos espaciales en la página «Estructuras»:** dos pestañas nuevas en los modelos 3D. «Modos» dibuja la forma de cada modo (miembros a flexión con la cúbica de Hermite, cerchas rectas) con el reproductor común y una tabla de frecuencias, periodos, ω y masa movilizada en X, Y y Z. «Sismo» ofrece el mismo movimiento del suelo que en el plano más la dirección de la acción (X, Y o Z), el espectro con los modos marcados, la respuesta máxima, la deformada combinada o de cada modo, y una tabla de esfuerzos máximos por barra (N, Vy, Vz, T, My, Mz).
+
 ## [0.22.0] — 2026-12-09
 
 ### Añadido

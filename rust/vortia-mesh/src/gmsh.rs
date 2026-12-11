@@ -20,7 +20,9 @@ use vortia_foamfile::{
 
 use crate::blockmesh::shapes::{Cells, Shape, build};
 use crate::blockmesh::{cell_centre, face_area_normal};
+use crate::cgns::{QUAD_4, Section, TRI_3, mesh_of_sections};
 use crate::error::{MeshError, Result};
+use crate::fluent::{Kind, Options};
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(MeshError::Invalid(message.into()))
@@ -122,8 +124,20 @@ struct Msh {
     zone_cells: Vec<Vec<usize>>,
     phys_to_zone: HashMap<i64, usize>,
     physical_names: HashMap<i64, String>,
+    curve_entity_to_phys: HashMap<i64, i64>,
     surface_entity_to_phys: HashMap<i64, i64>,
     volume_entity_to_phys: HashMap<i64, i64>,
+    /// The surface elements and the lines, with their physical region, for a
+    /// flat mesh that has no volume elements.
+    flat: Flat,
+}
+
+/// What a 2-D mesh is made of: its triangles and quadrilaterals, and the
+/// lines of its boundary, each with the physical region it belongs to.
+#[derive(Default)]
+struct Flat {
+    surfaces: Vec<(i64, Vec<usize>)>,
+    lines: Vec<(i64, Vec<usize>)>,
 }
 
 impl Msh {
@@ -183,10 +197,12 @@ impl Msh {
         let mut nodes = |n: usize| -> Result<Vec<i64>> { (0..n).map(|_| fields.label()).collect() };
         match kind {
             LINE => {
-                nodes(2)?;
+                let line = self.renumber(&nodes(2)?)?;
+                self.flat.lines.push((phys, line));
             }
             TRI | QUAD => {
                 let face = self.renumber(&nodes(if kind == TRI { 3 } else { 4 })?)?;
+                self.flat.surfaces.push((phys, face.clone()));
                 self.add_face(phys, face);
             }
             TET | PYR | PRISM | HEX => {
@@ -390,11 +406,27 @@ fn read_entities(lines: &mut Lines<'_>, msh: &mut Msh) -> Result<()> {
     let mut head = Fields::new(lines.next(), lines.number());
     let (n_points, n_curves, n_surfaces, n_volumes) =
         (head.label()?, head.label()?, head.label()?, head.label()?);
-    for _ in 0..n_points.max(0).saturating_add(n_curves.max(0)) {
+    for _ in 0..n_points.max(0) {
         if lines.at_end() {
             return invalid("the file ends inside the entities");
         }
         lines.next();
+    }
+    // The curves only matter to a flat mesh, whose boundary they are: the
+    // first physical group of each, if it has one.
+    for _ in 0..n_curves.max(0) {
+        if lines.at_end() {
+            return invalid("the file ends inside the entities");
+        }
+        let mut f = Fields::new(lines.next(), lines.number());
+        let entity = f.label()?;
+        for _ in 0..6 {
+            f.scalar()?;
+        }
+        if f.label()? > 0 {
+            let phys = f.label()?;
+            msh.curve_entity_to_phys.entry(entity).or_insert(phys);
+        }
     }
     for (count, volumes) in [(n_surfaces, false), (n_volumes, true)] {
         for _ in 0..count.max(0) {
@@ -466,6 +498,7 @@ fn read_cells(lines: &mut Lines<'_>, msh: &mut Msh, keep_orientation: bool) -> R
         let phys = match dim {
             2 => msh.surface_entity_to_phys.get(&entity).copied(),
             3 => msh.volume_entity_to_phys.get(&entity).copied(),
+            1 => Some(msh.curve_entity_to_phys.get(&entity).copied().unwrap_or(0)),
             _ => Some(0),
         }
         .ok_or_else(|| {
@@ -538,11 +571,67 @@ pub fn gmsh_to_foam(text: &str, keep_orientation: bool) -> Result<RawPolyMesh> {
         }
     }
     if msh.cells.is_empty() {
-        return invalid(
-            "no cells were read: does the file hold any 3D elements (hex, prism, pyramid, tet)?",
-        );
+        if msh.flat.surfaces.is_empty() {
+            return invalid(
+                "no cells were read: does the file hold any 3D elements (hex, prism, pyramid, tet)?",
+            );
+        }
+        return flat(msh);
     }
     assemble(msh)
+}
+
+/// A mesh of triangles and quadrilaterals with no volume elements: each
+/// physical surface is a group of cells (a cell zone), each physical line a
+/// patch, and the mesh is extruded across its flat axis as the Fluent and
+/// CGNS importers do for a 2-D mesh.
+fn flat(msh: Msh) -> Result<RawPolyMesh> {
+    let name_of =
+        |phys: i64, default: String| msh.physical_names.get(&phys).cloned().unwrap_or(default);
+    let mut order: Vec<i64> = Vec::new();
+    for (phys, _) in &msh.flat.surfaces {
+        if !order.contains(phys) {
+            order.push(*phys);
+        }
+    }
+    let mut sections: Vec<Section> = Vec::new();
+    for (zone, phys) in order.iter().enumerate() {
+        sections.push(Section {
+            name: name_of(*phys, format!("cellZone_{zone}")),
+            cells: msh
+                .flat
+                .surfaces
+                .iter()
+                .filter(|(p, _)| p == phys)
+                .map(|(_, nodes)| (if nodes.len() == 3 { TRI_3 } else { QUAD_4 }, nodes.clone()))
+                .collect(),
+            faces: Vec::new(),
+        });
+    }
+    let mut lines: Vec<i64> = Vec::new();
+    for (phys, _) in &msh.flat.lines {
+        if !lines.contains(phys) {
+            lines.push(*phys);
+        }
+    }
+    for (patch, phys) in lines.iter().enumerate() {
+        sections.push(Section {
+            name: name_of(*phys, format!("patch{patch}")),
+            cells: Vec::new(),
+            faces: msh
+                .flat
+                .lines
+                .iter()
+                .filter(|(p, _)| p == phys)
+                .map(|(_, nodes)| nodes.clone())
+                .collect(),
+        });
+    }
+    let options = Options {
+        write_zones: true,
+        ..Options::default()
+    };
+    mesh_of_sections(msh.points, &sections, 2, &|_| Kind::Patch, options)
 }
 
 /// The mesh of the cells, its boundary faces put on the patches the surface
@@ -711,5 +800,38 @@ pub(crate) fn face_points(faces: &FaceList, face: usize) -> &[usize] {
     match (faces.offsets.get(face), faces.offsets.get(face + 1)) {
         (Some(&a), Some(&b)) => faces.points.get(a..b).unwrap_or_default(),
         _ => &[],
+    }
+}
+
+#[cfg(test)]
+mod flat_tests {
+    use super::*;
+    use crate::{MeshGeometry, PolyMesh};
+
+    /// Two triangles of the unit square, in the old and the new format, each
+    /// with a named surface and a named boundary line.
+    const V2: &str = "$MeshFormat\n2.2 0 8\n$EndMeshFormat\n$PhysicalNames\n2\n\
+        1 7 \"edge\"\n2 3 \"plate\"\n$EndPhysicalNames\n$Nodes\n4\n\
+        1 0 0 0\n2 1 0 0\n3 1 1 0\n4 0 1 0\n$EndNodes\n$Elements\n6\n\
+        1 1 2 7 1 1 2\n2 1 2 7 1 2 3\n3 1 2 7 1 3 4\n4 1 2 7 1 4 1\n\
+        5 2 2 3 1 1 2 3\n6 2 2 3 1 1 3 4\n$EndElements\n";
+
+    #[test]
+    fn a_flat_mesh_is_extruded_and_its_lines_are_a_patch() {
+        let m = PolyMesh::from_raw(gmsh_to_foam(V2, false).unwrap()).unwrap();
+        let names: Vec<_> = m.patches().iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["edge", "frontAndBackPlanes"]);
+        assert_eq!(m.patches().first().map(|p| p.size), Some(4));
+        // The unit square, as thick as 2 % of its diagonal.
+        let thickness = 0.02 * 2.0_f64.sqrt();
+        let volume = MeshGeometry::compute(&m).total_volume();
+        assert!((volume - thickness).abs() < 1e-12, "{volume}");
+    }
+
+    #[test]
+    fn a_file_with_no_elements_of_a_surface_or_a_volume_is_still_an_error() {
+        let text = "$MeshFormat\n2.2 0 8\n$EndMeshFormat\n$Nodes\n2\n1 0 0 0\n2 1 0 0\n\
+            $EndNodes\n$Elements\n1\n1 1 2 7 1 1 2\n$EndElements\n";
+        assert!(gmsh_to_foam(text, false).is_err());
     }
 }

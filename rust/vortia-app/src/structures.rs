@@ -7,8 +7,8 @@
 use crate::space3d::{Camera, SpaceView};
 use std::path::Path;
 use vortia_struct::{
-    Modal, Model, Solution, SpaceModel, SpaceSolution, examples, is_space, modal, parse_space,
-    solve, solve_space, text,
+    Modal, Model, Solution, SpaceDirection, SpaceModal, SpaceModel, SpaceSeismic, SpaceSolution,
+    examples, is_space, modal, parse_space, solve, solve_space, space_modal, space_seismic, text,
 };
 
 /// A model over this many nodes is solved when asked, not on every keystroke.
@@ -30,6 +30,8 @@ pub enum View {
     Deflection,
     /// The natural modes: frequencies and shapes of free vibration.
     Modes,
+    /// The buckling load factors and the buckled shapes.
+    Buckling,
     /// The motion of the structure in time under a load that changes.
     Response,
     /// The peak response to a ground motion, by the response-spectrum method.
@@ -38,13 +40,14 @@ pub enum View {
 
 impl View {
     /// The views in the order of the tabs.
-    pub const ALL: [View; 8] = [
+    pub const ALL: [View; 9] = [
         View::Loads,
         View::Axial,
         View::Shear,
         View::Moment,
         View::Deflection,
         View::Modes,
+        View::Buckling,
         View::Response,
         View::Seismic,
     ];
@@ -58,6 +61,7 @@ impl View {
             View::Moment => "Bending moment",
             View::Deflection => "Deflection",
             View::Modes => "Modes",
+            View::Buckling => "Buckling",
             View::Response => "Response",
             View::Seismic => "Seismic",
         }
@@ -66,7 +70,7 @@ impl View {
     /// The unit the diagram is read in.
     pub fn unit(self) -> &'static str {
         match self {
-            View::Loads | View::Modes | View::Response | View::Seismic => "",
+            View::Loads | View::Modes | View::Buckling | View::Response | View::Seismic => "",
             View::Axial | View::Shear => "kN",
             View::Moment => "kN·m",
             View::Deflection => "mm",
@@ -104,6 +108,14 @@ pub struct Structures {
     pub modal: Option<Result<Modal, String>>,
     /// The mode drawn, from 0.
     pub mode: usize,
+    /// The buckling load factors of the solved model, found when the Buckling view first asks.
+    pub buckling: Option<Result<vortia_struct::Buckling, String>>,
+    /// The buckling mode drawn, from 0.
+    pub buckling_mode: usize,
+    /// Whether the plane model is solved on its deformed shape (P-Δ).
+    pub second_order: bool,
+    /// How much the second-order solution moves more than the first-order one.
+    pub amplification: Option<f64>,
     /// The playback of the mode's swing: one frame per step of its cycle.
     pub swing: crate::player::Player,
     /// What load acts in the Response view, chosen once the modes are known.
@@ -122,6 +134,16 @@ pub struct Structures {
     pub quake_mode: Option<usize>,
     /// The playback of the shaking: one frame per step of the swing.
     pub shake: crate::player::Player,
+    /// The natural modes of the solved space frame, found when the Modes view first asks.
+    pub space_modal: Option<Result<SpaceModal, String>>,
+    /// The mode drawn over a space frame, from 0.
+    pub space_mode: usize,
+    /// What a space frame does under the ground motion, found when the Seismic view first asks.
+    pub space_quake: Option<Result<SpaceSeismic, String>>,
+    /// The axis the ground moves along for a space frame.
+    pub space_axis: SpaceDirection,
+    /// The mode drawn in the Seismic view of a space frame; none shows the combined peak.
+    pub space_quake_mode: Option<usize>,
     /// The diagram shown over a space frame.
     pub space_view: SpaceView,
     /// Where the 3D view looks from.
@@ -133,6 +155,8 @@ pub struct Structures {
     pub space_draft: Option<SpaceModel>,
     /// What the drawing's editing tools are doing.
     pub editor: crate::structures_edit::Editor,
+    /// The numbers of the "Build a structure" section.
+    pub builder: crate::structures_gen::Builder,
 }
 
 /// How many modes the page asks for.
@@ -144,13 +168,34 @@ impl Structures {
         let first = examples::find(example)
             .or_else(|| examples::find_space(example))
             .or_else(|| examples::ALL.first());
+        // `built-<kind>` starts from what the builder writes with its defaults (screenshots).
+        let built_kind = example.strip_prefix("built-").and_then(|k| match k {
+            "beam" => Some(crate::structures_gen::Kind::Beam),
+            "frame" => Some(crate::structures_gen::Kind::Frame),
+            "truss" => Some(crate::structures_gen::Kind::Truss),
+            "space" => Some(crate::structures_gen::Kind::SpaceFrame),
+            _ => None,
+        });
+        let built = built_kind.and_then(|kind| {
+            let b = crate::structures_gen::Builder {
+                kind,
+                ..Default::default()
+            };
+            b.generator().text().ok()
+        });
         let mut page = Self {
-            text: first.map(|e| e.text.to_owned()).unwrap_or_default(),
+            text: built
+                .or_else(|| first.map(|e| e.text.to_owned()))
+                .unwrap_or_default(),
             file: String::new(),
             view: View::default(),
             outcome: Outcome::Failed(String::new()),
             notice: None,
             modal: None,
+            buckling: None,
+            buckling_mode: 0,
+            second_order: false,
+            amplification: None,
             mode: 0,
             swing: crate::player::Player::swinging(),
             setup: None,
@@ -165,12 +210,21 @@ impl Structures {
             quake: None,
             quake_mode: None,
             shake: crate::player::Player::swinging(),
+            space_modal: None,
+            space_mode: 0,
+            space_quake: None,
+            space_axis: SpaceDirection::default(),
+            space_quake_mode: None,
             space_view: SpaceView::default(),
             camera: Camera::iso(),
             draft: None,
             space_draft: None,
             editor: crate::structures_edit::Editor::default(),
+            builder: crate::structures_gen::Builder::default(),
         };
+        if let Some(kind) = built_kind {
+            page.builder.kind = kind;
+        }
         page.edited();
         page
     }
@@ -186,13 +240,47 @@ impl Structures {
         }
     }
 
+    /// Starts from a text of the engineer's own making rather than from an example.
+    pub fn load_text(&mut self, text: String) {
+        self.text = text;
+        self.file.clear();
+        self.notice = None;
+        self.camera = Camera::iso();
+        self.editor = crate::structures_edit::Editor::default();
+        self.edited();
+    }
+
+    /// A blank model, plane or space, with the drawing tools on.
+    pub fn new_blank(&mut self, space: bool) {
+        self.load_text(
+            if space {
+                crate::structures_gen::BLANK_SPACE
+            } else {
+                crate::structures_gen::BLANK_PLANE
+            }
+            .to_owned(),
+        );
+        self.editor.on = true;
+    }
+
+    /// Writes the structure the builder describes into the model, or says why it cannot.
+    pub fn build(&mut self) {
+        match self.builder.generator().text() {
+            Ok(text) => self.load_text(text),
+            Err(e) => self.notice = Some(e.to_string()),
+        }
+    }
+
     /// The text changed: read it again, and solve it if it is small.
     pub fn edited(&mut self) {
         self.modal = None;
+        self.buckling = None;
         self.setup = None;
         self.response = None;
         self.response_node = None;
         self.quake = None;
+        self.space_modal = None;
+        self.space_quake = None;
         if is_space(&self.text) {
             self.draft = None;
             match parse_space(&self.text) {
@@ -231,24 +319,48 @@ impl Structures {
         self.outcome = if model.nodes.len() > AUTO_SOLVE_NODES {
             Outcome::Waiting(Box::new(model))
         } else {
-            match solve(&model) {
+            match self.solve_plane(&model) {
                 Ok(solution) => Outcome::Solved(Box::new((model, solution))),
-                Err(e) => Outcome::Failed(e.to_string()),
+                Err(e) => Outcome::Failed(e),
             }
         };
+    }
+
+    /// Solves a plane model: on its deformed shape when the second-order switch is on, which
+    /// also records how much that moves it.
+    fn solve_plane(&mut self, model: &Model) -> Result<Solution, String> {
+        self.amplification = None;
+        if self.second_order {
+            let r = vortia_struct::second_order(model).map_err(|e| e.to_string())?;
+            self.amplification = Some(r.amplification);
+            return Ok(r.solution);
+        }
+        solve(model).map_err(|e| e.to_string())
+    }
+
+    /// Turns the second-order solution on or off and solves the model again.
+    pub fn set_second_order(&mut self, on: bool) {
+        if self.second_order != on {
+            self.second_order = on;
+            self.edited();
+        }
     }
 
     /// Solves a model that was waiting.
     pub fn solve_now(&mut self) {
         self.modal = None;
+        self.buckling = None;
         self.setup = None;
         self.response = None;
         self.quake = None;
+        self.space_modal = None;
+        self.space_quake = None;
         match &self.outcome {
             Outcome::Waiting(model) => {
-                self.outcome = match solve(model) {
-                    Ok(solution) => Outcome::Solved(Box::new(((**model).clone(), solution))),
-                    Err(e) => Outcome::Failed(e.to_string()),
+                let model = (**model).clone();
+                self.outcome = match self.solve_plane(&model) {
+                    Ok(solution) => Outcome::Solved(Box::new((model, solution))),
+                    Err(e) => Outcome::Failed(e),
                 };
             }
             Outcome::SpaceWaiting(model) => {
@@ -272,6 +384,21 @@ impl Structures {
         self.modal = Some(modal(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
         if let Some(Ok(found)) = &self.modal {
             self.mode = self.mode.min(found.modes.len().saturating_sub(1));
+        }
+    }
+
+    /// Finds the buckling load factors of the solved model once, and keeps them until it changes.
+    pub fn ensure_buckling(&mut self) {
+        if self.buckling.is_some() {
+            return;
+        }
+        let Outcome::Solved(both) = &self.outcome else {
+            return;
+        };
+        self.buckling =
+            Some(vortia_struct::buckling(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
+        if let Some(Ok(found)) = &self.buckling {
+            self.buckling_mode = self.buckling_mode.min(found.modes.len().saturating_sub(1));
         }
     }
 
@@ -322,6 +449,44 @@ impl Structures {
         self.quake = Some(result.map_err(|e| e.to_string()));
     }
 
+    /// Finds the natural modes of the solved space frame once, and keeps them until it changes.
+    pub fn ensure_space_modes(&mut self) {
+        if self.space_modal.is_some() {
+            return;
+        }
+        let Outcome::Space(both) = &self.outcome else {
+            return;
+        };
+        self.space_modal = Some(space_modal(&both.0, MODES_SHOWN).map_err(|e| e.to_string()));
+        if let Some(Ok(found)) = &self.space_modal {
+            self.space_mode = self.space_mode.min(found.modes.len().saturating_sub(1));
+        }
+    }
+
+    /// Finds the peak response of the solved space frame to the ground motion once, and keeps it
+    /// until the choices or the model change. Taking it out (`self.space_quake = None`) asks for
+    /// it again.
+    pub fn ensure_space_quake(&mut self) {
+        if self.space_quake.is_some() {
+            return;
+        }
+        let Outcome::Space(both) = &self.outcome else {
+            return;
+        };
+        let setup = &self.quake_setup;
+        let result = space_seismic(
+            &both.0,
+            &setup.spectrum(),
+            self.space_axis,
+            setup.combination(),
+            crate::seismic::MODES,
+        );
+        if let Ok(found) = &result {
+            self.space_quake_mode = self.space_quake_mode.filter(|m| *m < found.modes.len());
+        }
+        self.space_quake = Some(result.map_err(|e| e.to_string()));
+    }
+
     /// The solved model and its solution.
     pub fn solved(&self) -> Option<(&Model, &Solution)> {
         match &self.outcome {
@@ -346,6 +511,15 @@ impl Structures {
     /// Reads a model file into the editor.
     pub fn open_file(&mut self, path: &Path) -> Result<(), FileError> {
         let shown = path.display().to_string();
+        if let Some(format) = vortia_struct::exchange::Format::of(path) {
+            self.text = vortia_struct::exchange::import_as_text(format, path)
+                .map_err(|e| FileError::Foreign(shown.clone(), e.to_string()))?;
+            // The deck stays where it is: saving goes to a model file of the same name.
+            self.file = path.with_extension("vstruct").display().to_string();
+            self.notice = None;
+            self.edited();
+            return Ok(());
+        }
         let bytes =
             std::fs::read(path).map_err(|e| FileError::Unreadable(shown.clone(), e.to_string()))?;
         if bytes.len() > 4 << 20 {
@@ -368,7 +542,23 @@ impl Structures {
         if target.extension().is_none() {
             target.set_extension("vstruct");
         }
-        std::fs::write(&target, &self.text)
+        let contents = match vortia_struct::exchange::Format::of(&target) {
+            Some(format) => {
+                let foreign = |e: vortia_struct::Error| {
+                    FileError::Foreign(target.display().to_string(), e.to_string())
+                };
+                if is_space(&self.text) {
+                    format
+                        .write_space(&parse_space(&self.text).map_err(foreign)?)
+                        .map_err(foreign)?
+                } else {
+                    let model = vortia_struct::text::parse(&self.text).map_err(foreign)?;
+                    format.write(&model).map_err(foreign)?
+                }
+            }
+            None => self.text.clone(),
+        };
+        std::fs::write(&target, contents)
             .map_err(|e| FileError::Unwritable(target.display().to_string(), e.to_string()))?;
         self.file = target.display().to_string();
         Ok(())
@@ -388,6 +578,8 @@ pub enum FileError {
     NoName,
     /// The file could not be written: its path and the system's reason.
     Unwritable(String, String),
+    /// A Nastran or Abaqus deck the engine refused: its path and what it said.
+    Foreign(String, String),
 }
 
 // --- geometry --------------------------------------------------------------------------------
@@ -464,7 +656,7 @@ fn value_at(view: View, result: &vortia_struct::MemberResult, i: usize) -> f64 {
         View::Shear => d.v.get(i).copied().unwrap_or(0.0),
         View::Moment => d.m.get(i).copied().unwrap_or(0.0),
         View::Deflection => d.defl.get(i).copied().unwrap_or(0.0),
-        View::Loads | View::Modes | View::Response | View::Seismic => 0.0,
+        View::Loads | View::Modes | View::Buckling | View::Response | View::Seismic => 0.0,
     }
 }
 
@@ -811,6 +1003,77 @@ mod tests {
         let p = page("simple");
         assert!(!p.is_space());
         assert!(p.solved().is_some() && p.solved_space().is_none());
+    }
+
+    #[test]
+    fn a_space_frame_finds_its_modes_and_its_quake_once_and_forgets_them_when_it_changes() {
+        let mut p = page("tower");
+        assert!(p.space_modal.is_none() && p.space_quake.is_none());
+        p.ensure_space_modes();
+        let Some(Ok(found)) = &p.space_modal else {
+            panic!("the tower has modes: {:?}", p.space_modal);
+        };
+        assert!(!found.modes.is_empty());
+        assert!(found.modes[0].frequency > 0.0);
+        p.ensure_space_quake();
+        let Some(Ok(quake)) = &p.space_quake else {
+            panic!("the tower has a seismic response: {:?}", p.space_quake);
+        };
+        assert!(quake.base_shear > 0.0);
+        // Another axis is another answer, asked for by taking the old one out.
+        p.space_axis = SpaceDirection::Z;
+        p.space_quake = None;
+        p.ensure_space_quake();
+        let Some(Ok(along_z)) = &p.space_quake else {
+            panic!("along Z: {:?}", p.space_quake);
+        };
+        assert!(along_z.base_shear > 0.0);
+        // A change of the text forgets both, and a plane page never fills them.
+        p.edited();
+        assert!(p.space_modal.is_none() && p.space_quake.is_none());
+        let mut plane = page("simple");
+        plane.ensure_space_modes();
+        plane.ensure_space_quake();
+        assert!(plane.space_modal.is_none() && plane.space_quake.is_none());
+    }
+
+    #[test]
+    fn the_column_buckles_once_and_the_second_order_switch_moves_it_more() {
+        let mut p = page("column");
+        let tip = |p: &Structures| p.solved().map(|(_, s)| s.displacements[4][0]);
+        let first = tip(&p).unwrap_or(0.0);
+        assert!(first > 0.0);
+        assert!(p.buckling.is_none());
+        p.ensure_buckling();
+        let Some(Ok(found)) = &p.buckling else {
+            panic!("the column has buckling modes: {:?}", p.buckling);
+        };
+        // A fixed-free HEA160 of 5 m under 120 kN: the Euler load is about 347 kN.
+        assert!((found.modes[0].factor - 2.89).abs() < 0.02, "{found:?}");
+        // Changing the model forgets it; the switch solves again on the deformed shape.
+        p.set_second_order(true);
+        assert!(p.buckling.is_none());
+        let amplification = p.amplification.unwrap_or(0.0);
+        let second = tip(&p).unwrap_or(0.0);
+        assert!(
+            amplification > 1.4 && amplification < 1.7,
+            "{amplification}"
+        );
+        assert!(second > first * 1.4, "{second} against {first}");
+        p.set_second_order(false);
+        assert_eq!(p.amplification, None);
+        assert!((tip(&p).unwrap_or(0.0) - first).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_column_beyond_its_buckling_load_says_so_instead_of_drawing() {
+        let mut p = page("column");
+        p.text = p.text.replace("fy=-120", "fy=-400");
+        p.set_second_order(true);
+        let Outcome::Failed(why) = &p.outcome else {
+            panic!("the load is beyond the Euler load");
+        };
+        assert!(why.contains("buckling"), "{why}");
     }
 
     #[test]
