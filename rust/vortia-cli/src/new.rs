@@ -158,6 +158,23 @@ fn is_dxf(file: &str) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case("dxf"))
 }
 
+/// Applies one `NAME=VALUE` of a drawn region: `model=laminar|sst|potential` is a word, the
+/// rest are numbers.
+/// Splits the `model=WORD` settings off, applying them, and returns the numeric ones.
+fn take_model<'a>(
+    drawn: &mut vortia_cases::Drawn,
+    settings: &[&'a str],
+) -> Result<Vec<&'a str>, String> {
+    let mut rest = Vec::new();
+    for setting in settings {
+        match setting.strip_prefix("model=") {
+            Some(word) => drawn.set_model(word).map_err(|e| e.to_string())?,
+            None => rest.push(*setting),
+        }
+    }
+    Ok(rest)
+}
+
 fn number_setting(setting: &str) -> Result<(&str, f64), String> {
     let (name, value) = setting
         .split_once('=')
@@ -175,6 +192,7 @@ fn number_setting(setting: &str) -> Result<(&str, f64), String> {
 fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     let build = || -> Result<vortia_cases::Drawn, String> {
         let mut drawn = vortia_cases::Drawn::default();
+        let settings = &take_model(&mut drawn, settings)?[..];
         if is_dxf(file) {
             let mut drawing = vortia_cad::dxf::read(Path::new(file)).map_err(|e| e.to_string())?;
             for setting in settings {
@@ -236,6 +254,7 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         let mut drawing = vortia_cad::dxf::read(Path::new(file)).map_err(|e| e.to_string())?;
         let mut tunnel = vortia_cad::dxf::Tunnel::default();
         let mut drawn = vortia_cases::Drawn::default();
+        let settings = &take_model(&mut drawn, settings)?[..];
         let mut sized = false;
         for setting in settings {
             let (name, number) = number_setting(setting)?;

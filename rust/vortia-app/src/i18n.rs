@@ -913,6 +913,37 @@ pub const ES: &[(&str, &str)] = &[
     ("Size {} × {} mm", "Tamaño {} × {} mm"),
     ("Layers: {}", "Capas: {}"),
     ("Kinematic viscosity", "Viscosidad cinemática"),
+    ("Size after the scale", "Tamaño tras la escala"),
+    ("{} × {} mm ({} × {} m)", "{} × {} mm ({} × {} m)"),
+    ("Role of the drawing", "Función del dibujo"),
+    (
+        "It is the tunnel: its layers inlet, outlet, symmetry and any other (a wall) name its edges",
+        "Es el túnel: sus capas inlet, outlet, symmetry y cualquier otra (una pared) nombran sus bordes",
+    ),
+    ("an inlet", "una entrada"),
+    ("an outlet", "una salida"),
+    ("a symmetry plane", "un plano de simetría"),
+    ("a wall", "una pared"),
+    ("Layer {}: {} ({} pieces)", "Capa {}: {} ({} piezas)"),
+    ("Physical model", "Modelo físico"),
+    ("k-ω SST RANS", "RANS k-ω SST"),
+    ("Potential flow", "Flujo potencial"),
+    (
+        "Viscous, no turbulence model: only meaningful at low Reynolds number.",
+        "Viscoso, sin modelo de turbulencia: solo tiene sentido con Reynolds bajo.",
+    ),
+    (
+        "Viscous and turbulent, with wall functions.",
+        "Viscoso y turbulento, con funciones de pared.",
+    ),
+    (
+        "Inviscid and irrotational: no boundary layer, no separation and no drag; the pressure is Bernoulli's.",
+        "No viscoso e irrotacional: sin capa límite, sin desprendimiento y sin resistencia; la presión es la de Bernoulli.",
+    ),
+    (
+        "Free-stream turbulence intensity",
+        "Intensidad de turbulencia de la corriente libre",
+    ),
     (
         "Cell size at the body (0: automatic)",
         "Tamaño de celda en el cuerpo (0: automático)",

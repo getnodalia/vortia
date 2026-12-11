@@ -300,7 +300,7 @@ impl Body {
 
         let mut files = match self.model {
             BodyModel::Laminar => laminar_settings(nu),
-            _ => self.turbulent_settings(nu),
+            model => turbulent_settings(model, nu),
         };
         files.extend(self.fields(&spec, &walls, speed, nu, intensity));
         if let (Some(heating), Some(solid)) = (heating, &solid) {
@@ -472,75 +472,75 @@ impl Body {
         }
         files
     }
-
-    /// The settings of a turbulent run: schemes, solvers and the model.
-    fn turbulent_settings(&self, nu: f64) -> Vec<File> {
-        let (model, schemes, solved, residuals, relaxation): (_, _, &[&str], _, _) = if self.model
-            == BodyModel::SpalartAllmaras
-        {
-            (
-                "SpalartAllmaras",
-                "    div(phi,nuTilda) bounded Gauss upwind;\n",
-                &["nuTilda"],
-                "        nuTilda         1e-06;\n",
-                "        nuTilda         0.5;\n",
-            )
-        } else {
-            (
-                "kOmegaSST",
-                "    div(phi,k)      bounded Gauss upwind;\n    div(phi,omega)  bounded Gauss upwind;\n",
-                &["k", "omega"],
-                "        k               1e-06;\n        omega           1e-06;\n",
-                "        k               0.5;\n        omega           0.5;\n",
-            )
-        };
-        let extra_solvers: String = solved
-            .iter()
-            .map(|name| {
-                format!(
-                    "    {name}\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n"
-                )
-            })
-            .collect();
-        vec![
-            File {
-                path: "system/controlDict",
-                text: format!(
-                    "{}application     simpleFoam;\nstartFrom       startTime;\nstartTime       0;\nstopAt          endTime;\nendTime         3000;\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   500;\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  8;\ntimeFormat      general;\ntimePrecision   6;\nrunTimeModifiable true;\n",
-                    header("dictionary", "system", "controlDict")
-                ),
-            },
-            File {
-                path: "system/fvSchemes",
-                text: format!(
-                    "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n    limited         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(phi,U)      bounded Gauss linearUpwind limited;\n{schemes}    div((nuEff*dev2(T(grad(U))))) Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear corrected;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n}}\n\nsnGradSchemes\n{{\n    default         corrected;\n}}\n\nwallDist\n{{\n    method          meshWave;\n}}\n",
-                    header("dictionary", "system", "fvSchemes")
-                ),
-            },
-            File {
-                path: "system/fvSolution",
-                text: format!(
-                    "{}solvers\n{{\n    p\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.2;\n    }}\n    equations\n    {{\n        U               0.5;\n{relaxation}    }}\n}}\n",
-                    header("dictionary", "system", "fvSolution")
-                ),
-            },
-            File {
-                path: "constant/transportProperties",
-                text: format!(
-                    "{}transportModel Newtonian;\n\nnu              {nu};\n",
-                    header("dictionary", "constant", "transportProperties")
-                ),
-            },
-            File {
-                path: "constant/turbulenceProperties",
-                text: format!(
-                    "{}simulationType RAS;\n\nRAS\n{{\n    RASModel        {model};\n    turbulence      on;\n    printCoeffs     on;\n}}\n",
-                    header("dictionary", "constant", "turbulenceProperties")
-                ),
-            },
-        ]
-    }
 }
 
 /// The patch on the body, for the force commands.
 pub const BODY_PATCH: &str = "body";
+
+/// The settings of a turbulent run: schemes, solvers and the model.
+pub(crate) fn turbulent_settings(model: BodyModel, nu: f64) -> Vec<File> {
+    let (model, schemes, solved, residuals, relaxation): (_, _, &[&str], _, _) = if model
+        == BodyModel::SpalartAllmaras
+    {
+        (
+            "SpalartAllmaras",
+            "    div(phi,nuTilda) bounded Gauss upwind;\n",
+            &["nuTilda"],
+            "        nuTilda         1e-06;\n",
+            "        nuTilda         0.5;\n",
+        )
+    } else {
+        (
+            "kOmegaSST",
+            "    div(phi,k)      bounded Gauss upwind;\n    div(phi,omega)  bounded Gauss upwind;\n",
+            &["k", "omega"],
+            "        k               1e-06;\n        omega           1e-06;\n",
+            "        k               0.5;\n        omega           0.5;\n",
+        )
+    };
+    let extra_solvers: String = solved
+        .iter()
+        .map(|name| {
+            format!(
+                "    {name}\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n"
+            )
+        })
+        .collect();
+    vec![
+        File {
+            path: "system/controlDict",
+            text: format!(
+                "{}application     simpleFoam;\nstartFrom       startTime;\nstartTime       0;\nstopAt          endTime;\nendTime         3000;\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   500;\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  8;\ntimeFormat      general;\ntimePrecision   6;\nrunTimeModifiable true;\n",
+                header("dictionary", "system", "controlDict")
+            ),
+        },
+        File {
+            path: "system/fvSchemes",
+            text: format!(
+                "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n    limited         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(phi,U)      bounded Gauss linearUpwind limited;\n{schemes}    div((nuEff*dev2(T(grad(U))))) Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear corrected;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n}}\n\nsnGradSchemes\n{{\n    default         corrected;\n}}\n\nwallDist\n{{\n    method          meshWave;\n}}\n",
+                header("dictionary", "system", "fvSchemes")
+            ),
+        },
+        File {
+            path: "system/fvSolution",
+            text: format!(
+                "{}solvers\n{{\n    p\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.2;\n    }}\n    equations\n    {{\n        U               0.5;\n{relaxation}    }}\n}}\n",
+                header("dictionary", "system", "fvSolution")
+            ),
+        },
+        File {
+            path: "constant/transportProperties",
+            text: format!(
+                "{}transportModel Newtonian;\n\nnu              {nu};\n",
+                header("dictionary", "constant", "transportProperties")
+            ),
+        },
+        File {
+            path: "constant/turbulenceProperties",
+            text: format!(
+                "{}simulationType RAS;\n\nRAS\n{{\n    RASModel        {model};\n    turbulence      on;\n    printCoeffs     on;\n}}\n",
+                header("dictionary", "constant", "turbulenceProperties")
+            ),
+        },
+    ]
+}

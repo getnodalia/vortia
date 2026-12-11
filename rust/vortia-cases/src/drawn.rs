@@ -1,5 +1,6 @@
 //! A region drawn in the sketch: closed lines and arcs whose edges have names, meshed with
-//! triangles and run as laminar incompressible flow.
+//! triangles and run as incompressible flow: laminar, k-ω SST RANS with wall functions, or
+//! potential flow (inviscid, irrotational; see [`DrawnModel`]).
 //!
 //! What an edge does follows its name: `inlet` is where the fluid comes in at the case's speed,
 //! straight through the edge; `outlet` is held at zero pressure; `symmetry` is a symmetry plane;
@@ -11,10 +12,56 @@ use vortia_core::Vec3;
 use vortia_mesh::tri2d::{self, Extrusion, Options, Region, Segment};
 use vortia_sketch::{Edge, Loops, Sketch};
 
+use crate::body::{BodyModel, turbulent_settings};
 use crate::channel::laminar_settings;
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::{MAX_CELLS, size};
+
+/// The physical model a drawn region is solved with. It is part of what a result means, so it is
+/// written into the case (`system/controlDict`'s application and `constant/turbulenceProperties`)
+/// and every report labels it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum DrawnModel {
+    /// Steady viscous flow with no turbulence model (`simpleFoam`, laminar): only meaningful at
+    /// low Reynolds number.
+    #[default]
+    Laminar,
+    /// Steady viscous RANS, k-ω SST with wall functions (`simpleFoam`).
+    KOmegaSst,
+    /// Incompressible, inviscid, irrotational flow (`potentialFoam`): no boundary layer, no
+    /// separation, no drag, slip walls, pressure from Bernoulli.
+    Potential,
+}
+
+impl DrawnModel {
+    /// The word the command line and the manifests use.
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::Laminar => "laminar",
+            Self::KOmegaSst => "sst",
+            Self::Potential => "potential",
+        }
+    }
+
+    pub fn parse(word: &str) -> Option<Self> {
+        match word {
+            "laminar" => Some(Self::Laminar),
+            "sst" | "komegasst" | "rans" => Some(Self::KOmegaSst),
+            "potential" | "inviscid" => Some(Self::Potential),
+            _ => None,
+        }
+    }
+
+    /// What the model is, in words, for labels.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Laminar => "incompressible laminar (viscous, no turbulence model)",
+            Self::KOmegaSst => "incompressible viscous RANS, k-omega SST with wall functions",
+            Self::Potential => "incompressible potential flow (inviscid, irrotational)",
+        }
+    }
+}
 
 /// A drawn region and the conditions it runs at. Lengths are in millimetres.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +78,9 @@ pub struct Drawn {
     pub speed: f64,
     /// Kinematic viscosity, in m²/s.
     pub viscosity: f64,
+    pub model: DrawnModel,
+    /// Free-stream turbulence intensity (a fraction of the speed), for k-ω SST.
+    pub intensity: f64,
 }
 
 impl Default for Drawn {
@@ -42,6 +92,8 @@ impl Default for Drawn {
             thickness: 10.0,
             speed: 1.0,
             viscosity: 1.0e-3,
+            model: DrawnModel::Laminar,
+            intensity: 0.01,
         }
     }
 }
@@ -94,8 +146,19 @@ impl Drawn {
             "thickness" => self.thickness = value,
             "speed" => self.speed = value,
             "viscosity" => self.viscosity = value,
+            "intensity" => self.intensity = value,
             _ => return Err(crate::unknown(name, "a drawn region")),
         }
+        Ok(())
+    }
+
+    /// Sets the physical model by its word (`laminar`, `sst`, `potential`).
+    pub fn set_model(&mut self, word: &str) -> Result<()> {
+        self.model = DrawnModel::parse(word).ok_or_else(|| {
+            CaseError::Invalid(format!(
+                "'{word}' is not a model of a drawn region (laminar, sst or potential)"
+            ))
+        })?;
         Ok(())
     }
 
@@ -177,8 +240,14 @@ impl Drawn {
             *p = Vec3::new(p.x * 1e-3, p.y * 1e-3, p.z * 1e-3);
         }
 
+        let intensity = size("the turbulence intensity", self.intensity, 1.0)?;
         let mut u = String::new();
         let mut p = String::new();
+        let mut k_text = String::new();
+        let mut omega_text = String::new();
+        let mut nut_text = String::new();
+        let k_in = 1.5 * (speed * intensity).powi(2);
+        let omega_in = k_in / (10.0 * nu.max(f64::MIN_POSITIVE));
         for name in &names {
             let (ut, pt) = match role(name) {
                 Role::Inlet => {
@@ -208,15 +277,63 @@ impl Drawn {
                     "type            symmetryPlane;".to_owned(),
                 ),
                 Role::Wall => (
-                    "type            noSlip;".to_owned(),
+                    if self.model == DrawnModel::Potential {
+                        // A flux of zero through the wall, which is all the potential asks of
+                        // it. The engine's slip condition is for planar patches, and a drawn
+                        // wall is not one; the tangential speed at the wall is left free.
+                        "type            fixedValue;\n        value           uniform (0 0 0);"
+                    } else {
+                        "type            noSlip;"
+                    }
+                    .to_owned(),
                     "type            zeroGradient;".to_owned(),
                 ),
             };
+            let (kt, ot, nt) = match role(name) {
+                Role::Inlet => (
+                    format!("type            fixedValue;\n        value           uniform {k_in};"),
+                    format!(
+                        "type            fixedValue;\n        value           uniform {omega_in};"
+                    ),
+                    "type            calculated;\n        value           uniform 0;".to_owned(),
+                ),
+                Role::Outlet => (
+                    format!(
+                        "type            inletOutlet;\n        inletValue      uniform {k_in};\n        value           uniform {k_in};"
+                    ),
+                    format!(
+                        "type            inletOutlet;\n        inletValue      uniform {omega_in};\n        value           uniform {omega_in};"
+                    ),
+                    "type            calculated;\n        value           uniform 0;".to_owned(),
+                ),
+                Role::Symmetry => (
+                    "type            symmetryPlane;".to_owned(),
+                    "type            symmetryPlane;".to_owned(),
+                    "type            symmetryPlane;".to_owned(),
+                ),
+                Role::Wall => (
+                    format!(
+                        "type            kqRWallFunction;\n        value           uniform {k_in};"
+                    ),
+                    format!(
+                        "type            omegaWallFunction;\n        value           uniform {omega_in};"
+                    ),
+                    "type            nutkWallFunction;\n        value           uniform 0;"
+                        .to_owned(),
+                ),
+            };
+            let _ = write!(k_text, "    {name}\n    {{\n        {kt}\n    }}\n");
+            let _ = write!(omega_text, "    {name}\n    {{\n        {ot}\n    }}\n");
+            let _ = write!(nut_text, "    {name}\n    {{\n        {nt}\n    }}\n");
             let _ = write!(u, "    {name}\n    {{\n        {ut}\n    }}\n");
             let _ = write!(p, "    {name}\n    {{\n        {pt}\n    }}\n");
         }
         let empty = "    frontAndBack\n    {\n        type            empty;\n    }\n";
-        let mut files = laminar_settings(nu);
+        let mut files = match self.model {
+            DrawnModel::Laminar => laminar_settings(nu),
+            DrawnModel::KOmegaSst => turbulent_settings(BodyModel::KOmegaSst, nu),
+            DrawnModel::Potential => potential_settings(),
+        };
         files.push(File {
             path: "0/U",
             text: format!(
@@ -231,12 +348,85 @@ impl Drawn {
                 header("volScalarField", "", "p")
             ),
         });
+        if self.model == DrawnModel::KOmegaSst {
+            for (path, name, dims, internal, text) in [
+                ("0/k", "k", "[0 2 -2 0 0 0 0]", k_in, &k_text),
+                (
+                    "0/omega",
+                    "omega",
+                    "[0 0 -1 0 0 0 0]",
+                    omega_in,
+                    &omega_text,
+                ),
+                (
+                    "0/nut",
+                    "nut",
+                    "[0 2 -1 0 0 0 0]",
+                    k_in / omega_in,
+                    &nut_text,
+                ),
+            ] {
+                files.push(File {
+                    path,
+                    text: format!(
+                        "{}dimensions      {dims};\n\ninternalField   uniform {internal};\n\nboundaryField\n{{\n{text}{empty}}}\n",
+                        header("volScalarField", "", name)
+                    ),
+                });
+            }
+        }
         Ok(FileSet {
             files,
             block_mesh_dict: String::new(),
             raw_mesh: Some(raw),
             solid_mesh: None,
-            application: "simpleFoam",
+            application: match self.model {
+                DrawnModel::Potential => "potentialFoam",
+                _ => "simpleFoam",
+            },
         })
     }
+}
+
+/// The settings of a potential-flow run: one linear solve for `Φ`, repeated for the
+/// non-orthogonality of the mesh. `nu` is zero and there is no turbulence model: the model is
+/// inviscid.
+fn potential_settings() -> Vec<File> {
+    vec![
+        File {
+            path: "system/controlDict",
+            text: format!(
+                "{}application     potentialFoam;\nstartFrom       startTime;\nstartTime       0;\nstopAt          endTime;\nendTime         1;\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   1;\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  10;\ntimeFormat      general;\ntimePrecision   6;\nrunTimeModifiable true;\n",
+                header("dictionary", "system", "controlDict")
+            ),
+        },
+        File {
+            path: "system/fvSchemes",
+            text: format!(
+                "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n}}\n\ndivSchemes\n{{\n    default         none;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear corrected;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n}}\n\nsnGradSchemes\n{{\n    default         corrected;\n}}\n",
+                header("dictionary", "system", "fvSchemes")
+            ),
+        },
+        File {
+            path: "system/fvSolution",
+            text: format!(
+                "{}solvers\n{{\n    Phi\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-12;\n        relTol          0;\n        maxIter         5000;\n    }}\n}}\n\npotentialFlow\n{{\n    nNonOrthogonalCorrectors 4;\n}}\n",
+                header("dictionary", "system", "fvSolution")
+            ),
+        },
+        File {
+            path: "constant/transportProperties",
+            text: format!(
+                "{}transportModel Newtonian;\n\nnu              0;\n",
+                header("dictionary", "constant", "transportProperties")
+            ),
+        },
+        File {
+            path: "constant/turbulenceProperties",
+            text: format!(
+                "{}simulationType laminar;\n",
+                header("dictionary", "constant", "turbulenceProperties")
+            ),
+        },
+    ]
 }

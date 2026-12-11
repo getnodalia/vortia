@@ -38,7 +38,7 @@ pub use airfoil::{Airfoil, AirfoilModel};
 pub use body::{BODY_PATCH, Body, BodyModel};
 pub use cavity::Cavity;
 pub use channel::Channel;
-pub use drawn::Drawn;
+pub use drawn::{Drawn, DrawnModel};
 pub use error::{CaseError, Result};
 pub use heating::{Heating, material_names};
 pub use jet::Jet;

@@ -42,12 +42,14 @@ macro_rules! fail {
 mod calc;
 mod forces;
 mod new;
+mod plot;
 mod post;
 mod repair;
 mod section;
 mod sketch;
 mod solid;
 mod structure;
+mod study;
 
 const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
@@ -141,6 +143,7 @@ fn main() -> ExitCode {
     {
         ["new", rest @ ..] => new::run(rest),
         ["sketch", rest @ ..] => sketch::run(rest),
+        ["study", rest @ ..] => study::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
         ["struct", rest @ ..] => structure::run(rest),
         ["solids", rest @ ..] => solid::run(rest),

@@ -90,6 +90,60 @@ impl Default for Tunnel {
     }
 }
 
+/// What an import error means for the person who drew the file, and what to do about it: the
+/// reader's message, then the advice. The command line and the app show the same text.
+pub fn explain_error(message: &str) -> String {
+    let message = message.trim_start_matches("invalid mesh: ");
+    let advice = if message.contains("not a DXF") {
+        "the file is not an ASCII DXF drawing. Export it again from the CAD program as DXF (not DWG, not binary DXF)"
+    } else if message.contains("no entities") {
+        "the drawing is empty, or everything is on a layer that is switched off or in paper space: put the outline in model space on a visible layer"
+    } else if message.contains("no closed outline")
+        || message.contains("does not close")
+        || message.contains("do not close")
+        || message.contains("is open")
+    {
+        "the lines of the outline do not close on themselves: look for a gap or an overlap at a corner (ends closer than a hundred-thousandth of the drawing's size are joined), or join the pieces into one closed polyline"
+    } else if message.contains("cannot read") {
+        "the file cannot be opened: check the path and the permissions"
+    } else if message.contains("MB") {
+        "the file is too large: remove hatches, text and unused blocks"
+    } else {
+        "the outline must be a closed loop of lines, arcs, polylines or splines in model space"
+    };
+    format!("{message}. What it means: {advice}")
+}
+
+/// A warning when the size of a drawing, `bounds_mm` as `[x0, y0, x1, y1]`, says its unit was
+/// misread: a tunnel is metres across, so a few hundredths of a millimetre or a few kilometres
+/// is a scale of 1000 or 1/1000 away.
+pub fn scale_warning(bounds_mm: [f64; 4]) -> Option<String> {
+    let size = (bounds_mm[2] - bounds_mm[0]).max(bounds_mm[3] - bounds_mm[1]);
+    if size < 20.0 {
+        Some(format!(
+            "The drawing is only {size:.3} mm across. If it was drawn in metres or inches with no unit set, use a scale of 1000 (metres) or 25.4 (inches)."
+        ))
+    } else if size > 1.0e5 {
+        Some(format!(
+            "The drawing is {:.1} m across. If it was drawn in micrometres, or metres read as millimetres, check the unit or use a scale of 0.001.",
+            size / 1000.0
+        ))
+    } else {
+        None
+    }
+}
+
+/// What a layer of a drawing is to a region: `inlet`, `outlet`, `symmetry`, or `wall` for any
+/// other name.
+pub fn layer_role(name: &str) -> &'static str {
+    match name {
+        "inlet" => "inlet",
+        "outlet" => "outlet",
+        "symmetry" => "symmetry",
+        _ => "wall",
+    }
+}
+
 /// The patch of the bodies in [`Drawing::around`].
 pub const BODY_PATCH: &str = "body";
 
@@ -879,6 +933,22 @@ impl Drawing {
             }
         }
         Ok(())
+    }
+
+    /// The layers the outlines are on, each with how many pieces it has.
+    pub fn layers(&self) -> Vec<(String, usize)> {
+        let mut count: BTreeMap<String, usize> = BTreeMap::new();
+        for outline in &self.outlines {
+            match outline {
+                Outline::Circle { layer, .. } => *count.entry(layer.clone()).or_default() += 1,
+                Outline::Loop(edges) => {
+                    for e in edges {
+                        *count.entry(e.layer.clone()).or_default() += 1;
+                    }
+                }
+            }
+        }
+        count.into_iter().collect()
     }
 
     /// The bounding box of everything drawn: lower left and upper right.

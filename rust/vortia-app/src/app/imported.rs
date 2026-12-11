@@ -8,7 +8,7 @@ use std::path::Path;
 
 use eframe::egui::{self, DragValue, Ui};
 use vortia_cad::dxf::{self, Drawing, Outline, Tunnel};
-use vortia_cases::{Body, BodyModel, Drawn, Geometry};
+use vortia_cases::{Body, BodyModel, Drawn, DrawnModel, Geometry};
 use vortia_mesh::stl::Summary;
 
 use super::newcase::{grid, row, value};
@@ -28,6 +28,9 @@ enum Loaded {
         tunnel: Tunnel,
         /// The size of the triangles along the bodies; 0 takes a fortieth of their size.
         cell_size: f64,
+        /// The drawing is the region itself (its layers name inlet, outlet, symmetry or wall),
+        /// not bodies in a tunnel drawn around them.
+        region: bool,
     },
 }
 
@@ -79,6 +82,7 @@ impl Imported {
                     drawn: Box::new(Drawn::default()),
                     tunnel: Tunnel::default(),
                     cell_size: 0.0,
+                    region: false,
                 }
             })
         } else {
@@ -93,6 +97,7 @@ impl Imported {
         };
         match read {
             Ok(loaded) => self.loaded = Some(loaded),
+            Err(e) if is_dxf(path) => self.problem = Some(dxf::explain_error(&e.to_string())),
             Err(e) => self.problem = Some(e.to_string()),
         }
     }
@@ -120,19 +125,31 @@ impl Imported {
                 drawn,
                 tunnel,
                 cell_size,
+                region,
             }) => {
                 let mut drawing = drawing.as_ref().clone();
                 if scale != 1.0 {
                     drawing.scale(scale).map_err(|e| e.to_string())?;
                 }
                 let mut drawn = drawn.as_ref().clone();
+                // Bodies in a tunnel get a fortieth of their size; a drawn region, which is
+                // the tunnel, a two-hundredth of it.
+                let share = if *region { 200.0 } else { 40.0 };
                 if *cell_size > 0.0 {
                     drawn.cell_size = *cell_size;
                 } else if let Some((lo, hi)) = drawing.bounds() {
-                    drawn.cell_size = ((hi.0 - lo.0).max(hi.1 - lo.1) / 40.0).max(1.0e-3);
+                    drawn.cell_size = ((hi.0 - lo.0).max(hi.1 - lo.1) / share).max(1.0e-3);
                 }
-                drawn.far_cell_size = Some(16.0 * drawn.cell_size);
-                drawn.sketch = drawing.around(*tunnel).map_err(|e| e.to_string())?;
+                drawn.far_cell_size = Some(if *region { 4.0 } else { 16.0 } * drawn.cell_size);
+                drawn.sketch = if *region {
+                    drawing
+                        .sketch()
+                        .map_err(|e| dxf::explain_error(&e.to_string()))?
+                } else {
+                    drawing
+                        .around(*tunnel)
+                        .map_err(|e| dxf::explain_error(&e.to_string()))?
+                };
                 Ok(Geometry::Drawn(drawn))
             }
         }
@@ -182,7 +199,8 @@ impl Imported {
                     drawn,
                     tunnel,
                     cell_size,
-                } => section_fields(ui, drawing, drawn, tunnel, cell_size),
+                    region,
+                } => section_fields(ui, drawing, drawn, (tunnel, cell_size, region), scale),
             }
         });
         match loaded {
@@ -371,27 +389,95 @@ fn section_fields(
     ui: &mut Ui,
     drawing: &Drawing,
     drawn: &mut Drawn,
-    tunnel: &mut Tunnel,
-    cell_size: &mut f64,
+    (tunnel, cell_size, region): (&mut Tunnel, &mut f64, &mut bool),
+    scale: f64,
 ) {
     let closed = drawing.outlines.len();
     row(ui, tr("The drawing"), |ui| {
         ui.label(trf("{} closed outlines", &[&closed]));
     });
+    // The size the drawing will have, so a wrong unit shows before the case is made.
+    if let Some((lo, hi)) = drawing.bounds() {
+        let (w, h) = ((hi.0 - lo.0) * scale, (hi.1 - lo.1) * scale);
+        row(ui, tr("Size after the scale"), |ui| {
+            ui.label(trf(
+                "{} × {} mm ({} × {} m)",
+                &[
+                    &format!("{w:.1}"),
+                    &format!("{h:.1}"),
+                    &format!("{:.3}", w / 1000.0),
+                    &format!("{:.3}", h / 1000.0),
+                ],
+            ));
+        });
+        if let Some(warning) =
+            dxf::scale_warning([lo.0 * scale, lo.1 * scale, hi.0 * scale, hi.1 * scale])
+        {
+            row(ui, "", |ui| {
+                ui.colored_label(ui.visuals().warn_fg_color, warning);
+            });
+        }
+    }
+    row(ui, tr("Role of the drawing"), |ui| {
+        ui.checkbox(
+            region,
+            tr("It is the tunnel: its layers inlet, outlet, symmetry and any other (a wall) name its edges"),
+        );
+    });
+    if *region {
+        for (layer, pieces) in drawing.layers() {
+            row(ui, "", |ui| {
+                let role = match dxf::layer_role(&layer) {
+                    "inlet" => tr("an inlet"),
+                    "outlet" => tr("an outlet"),
+                    "symmetry" => tr("a symmetry plane"),
+                    _ => tr("a wall"),
+                };
+                ui.label(trf("Layer {}: {} ({} pieces)", &[&layer, &role, &pieces]));
+            });
+        }
+    }
+    row(ui, tr("Physical model"), |ui| {
+        ui.horizontal_wrapped(|ui| {
+            for (model, name) in [
+                (DrawnModel::Laminar, tr("Laminar")),
+                (DrawnModel::KOmegaSst, tr("k-ω SST RANS")),
+                (DrawnModel::Potential, tr("Potential flow")),
+            ] {
+                ui.selectable_value(&mut drawn.model, model, name);
+            }
+        });
+    });
+    row(ui, "", |ui| {
+        ui.label(match drawn.model {
+            DrawnModel::Laminar => tr("Viscous, no turbulence model: only meaningful at low Reynolds number."),
+            DrawnModel::KOmegaSst => tr("Viscous and turbulent, with wall functions."),
+            DrawnModel::Potential => tr("Inviscid and irrotational: no boundary layer, no separation and no drag; the pressure is Bernoulli's."),
+        });
+    });
     row(ui, tr("Stream speed"), |ui| {
         value(ui, &mut drawn.speed, "m/s")
     });
-    row(ui, tr("Kinematic viscosity"), |ui| {
-        value(ui, &mut drawn.viscosity, "m²/s");
-    });
-    tunnel_rows(
-        ui,
-        [
-            &mut tunnel.upstream,
-            &mut tunnel.downstream,
-            &mut tunnel.lateral,
-        ],
-    );
+    if drawn.model != DrawnModel::Potential {
+        row(ui, tr("Kinematic viscosity"), |ui| {
+            value(ui, &mut drawn.viscosity, "m²/s");
+        });
+    }
+    if drawn.model == DrawnModel::KOmegaSst {
+        row(ui, tr("Free-stream turbulence intensity"), |ui| {
+            value(ui, &mut drawn.intensity, "");
+        });
+    }
+    if !*region {
+        tunnel_rows(
+            ui,
+            [
+                &mut tunnel.upstream,
+                &mut tunnel.downstream,
+                &mut tunnel.lateral,
+            ],
+        );
+    }
     row(ui, tr("Cell size at the body (0: automatic)"), |ui| {
         value(ui, cell_size, "mm");
     });

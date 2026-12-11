@@ -3001,6 +3001,8 @@ dependencies = [
 name = "vortia-cli"
 version = "0.25.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "tempfile",
  "vortia-cad",
  "vortia-cases",
