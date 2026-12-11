@@ -3,11 +3,18 @@
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::path::{Path, PathBuf};
 
-use crate::{MANIFEST_FILE, Result, StudyError, io_err};
+use crate::{MANIFEST_FILE, Result, SETTINGS_FILE, StudyError, io_err};
 
 const OUTPUTS: [&str; 3] = ["cases", "results", MANIFEST_FILE];
 
 pub(crate) fn lock(dir: &Path) -> Result<File> {
+    let settings = dir.join(SETTINGS_FILE);
+    if !settings.is_file() {
+        return Err(StudyError(format!(
+            "{} is missing the study settings file {SETTINGS_FILE}",
+            dir.display()
+        )));
+    }
     let path = dir.join(".vortia.lock");
     let file = OpenOptions::new()
         .read(true)

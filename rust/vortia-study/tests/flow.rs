@@ -112,6 +112,14 @@ fn a_drawing_without_an_inlet_is_refused_with_the_layers_found() {
 }
 
 #[test]
+fn checking_an_empty_directory_leaves_it_available_for_a_new_study() {
+    let tmp = tempfile::tempdir().unwrap();
+    assert!(status(tmp.path()).is_err());
+    assert!(run(tmp.path(), &mut |_| {}).is_err());
+    assert!(std::fs::read_dir(tmp.path()).unwrap().next().is_none());
+}
+
+#[test]
 fn an_incomplete_rerun_keeps_the_previous_record_and_solver_logs() {
     let tmp = tempfile::tempdir().unwrap();
     let dxf = tmp.path().join("tunnel.dxf");
