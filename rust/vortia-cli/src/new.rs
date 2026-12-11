@@ -168,6 +168,16 @@ fn number_setting(setting: &str) -> Result<(&str, f64), String> {
     Ok((name, number))
 }
 
+/// `physics=laminar|potential|rans`: what a drawn region is solved with. True when `setting` was one.
+fn physics_setting(drawn: &mut vortia_cases::Drawn, setting: &str) -> Result<bool, String> {
+    let Some(word) = setting.strip_prefix("physics=") else {
+        return Ok(false);
+    };
+    drawn.physics = vortia_cases::Physics::from_word(word)
+        .ok_or_else(|| format!("physics '{word}' is not one of laminar, potential, rans"))?;
+    Ok(true)
+}
+
 /// `vortia new region DIR FILE.sketch|.dxf [NAME=VALUE...]`: a case whose region is the closed
 /// outline of a sketch file or a DXF drawing, its edges (a DXF's layers) named `inlet`, `outlet`,
 /// `symmetry` or anything else for a wall. A DXF without a unit is read as millimetres; `scale=F`
@@ -178,6 +188,9 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         if is_dxf(file) {
             let mut drawing = vortia_cad::dxf::read(Path::new(file)).map_err(|e| e.to_string())?;
             for setting in settings {
+                if physics_setting(&mut drawn, setting)? {
+                    continue;
+                }
                 let (name, number) = number_setting(setting)?;
                 if name == "scale" {
                     drawing.scale(number).map_err(|e| e.to_string())?;
@@ -195,6 +208,9 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             sketch.solve().map_err(|e| e.to_string())?;
             drawn.sketch = sketch;
             for setting in settings {
+                if physics_setting(&mut drawn, setting)? {
+                    continue;
+                }
                 let (name, number) = number_setting(setting)?;
                 drawn.set(name, number).map_err(|e| e.to_string())?;
             }
@@ -238,6 +254,9 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         let mut drawn = vortia_cases::Drawn::default();
         let mut sized = false;
         for setting in settings {
+            if physics_setting(&mut drawn, setting)? {
+                continue;
+            }
             let (name, number) = number_setting(setting)?;
             match name {
                 "upstream" => tunnel.upstream = number,

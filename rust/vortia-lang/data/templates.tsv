@@ -446,3 +446,4 @@ Gravity is not a number	La gravedad no es un número
 The body is not held: give it at least one support	El cuerpo no está sujeto: dale al menos un apoyo
 {} nodes, {} elements, {} supports	{} nudos, {} elementos, {} apoyos
 solids takes a FILE.inp and, optionally, displacements	solids toma un FILE.inp y, opcionalmente, displacements
+physics '{}' is not one of laminar, potential, rans	la física '{}' no es ninguna de laminar, potential, rans

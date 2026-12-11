@@ -48,6 +48,7 @@ mod section;
 mod sketch;
 mod solid;
 mod structure;
+mod study;
 
 const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
@@ -56,6 +57,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia new body DIR FILE.stl|.obj|.ply|.gltf|.glb|.step [scale=F] [NAME=VALUE...]\n\
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
+    \x20      vortia study new DIR FILE.dxf [NAME=VALUE...] | inspect FILE.dxf [scale=F] | run DIR | status DIR\n\
     \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]\n\
     \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | convert FROM TO | ID|FILE]\n\
     \x20      vortia solids FILE.inp [displacements]\n\
@@ -90,6 +92,9 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            with its mesh, fields and settings (NAME=VALUE changes a size or a condition)\n\
     sketch       a dimensioned wall profile (lines, arcs and dimensions) in a file: start one from a\n\
     \x20            template, or solve one and read its wall; `new sketch` meshes it into a case\n\
+    study        a reproducible CFD study of a DXF: the same geometry as potential flow and as viscous\n\
+    \x20            RANS on two meshes, with checks, profiles, ParaView files, black-and-white figures and a\n\
+    \x20            sealed record that marks results stale when the drawing or settings change\n\
     calc         the engineering toolbox: atmosphere, shocks and nozzles, orbits, wings, heat
     \x20            transfer, pipes and channels; `vortia calc list` names every tool
     struct       beams, frames and trusses: reactions, shear, moment and deflection diagrams,\n\
@@ -141,6 +146,7 @@ fn main() -> ExitCode {
     {
         ["new", rest @ ..] => new::run(rest),
         ["sketch", rest @ ..] => sketch::run(rest),
+        ["study", rest @ ..] => study::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
         ["struct", rest @ ..] => structure::run(rest),
         ["solids", rest @ ..] => solid::run(rest),
