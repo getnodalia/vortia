@@ -31,6 +31,27 @@ fn manifest(dir: &Path) -> serde_json::Value {
 }
 
 #[test]
+fn a_curved_wind_tunnel_converges_on_the_default_meshes() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dxf = tmp.path().join("tunnel.dxf");
+    std::fs::write(&dxf, include_bytes!("data/curved-tunnel.dxf")).unwrap();
+    let dir = tmp.path().join("study");
+    new(&dir, &dxf, &[]).unwrap();
+    run(&dir, &mut |_| {}).unwrap();
+
+    let record = manifest(&dir);
+    let cases = record["payload"]["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 3);
+    for case in cases {
+        assert_eq!(case["run"]["converged"], true, "{case}");
+        let imbalance = case["verification"]["mass_balance_percent"]
+            .as_f64()
+            .unwrap();
+        assert!(imbalance.abs() < 0.1, "{case}");
+    }
+}
+
+#[test]
 fn a_study_runs_both_models_exports_and_goes_stale_when_an_input_changes() {
     let tmp = tempfile::tempdir().unwrap();
     let dxf = tmp.path().join("tunnel.dxf");

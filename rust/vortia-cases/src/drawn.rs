@@ -443,6 +443,9 @@ fn rans_settings(nu: f64) -> Vec<File> {
             "system/fvSolution" => {
                 f.text = f
                     .text
+                    // Drawn regions can have non-orthogonal cells near curves. Iterate the
+                    // pressure correction as in the other unstructured RANS templates.
+                    .replace("nNonOrthogonalCorrectors 0;", "nNonOrthogonalCorrectors 2;")
                     .replace(
                         "    U\n    {",
                         "    \"(k|omega)\"\n    {\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }\n\n    U\n    {",
