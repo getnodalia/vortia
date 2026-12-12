@@ -24,7 +24,7 @@ pub struct CellValues {
 }
 
 impl CellValues {
-    fn new(name: &str, time: &str, kind: &'static str, values: Vec<f32>) -> Self {
+    pub(crate) fn new(name: &str, time: &str, kind: &'static str, values: Vec<f32>) -> Self {
         let mut range: Option<(f32, f32)> = None;
         for &v in values.iter().filter(|v| v.is_finite()) {
             range = Some(match range {

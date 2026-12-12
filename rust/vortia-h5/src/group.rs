@@ -33,7 +33,7 @@ pub(crate) fn children(file: &File, address: u64) -> Result<Vec<(String, u64)>> 
                 }
                 let heap = cur.uint(o)?;
                 if !undefined(heap, o) {
-                    return unsupported("a group with its links in a fractal heap");
+                    dense(file, heap, cur.uint(o)?, &mut out)?;
                 }
             }
             _ => {}
@@ -135,4 +135,136 @@ fn entries(file: &File, node: u64, names: &[u8], out: &mut Vec<(String, u64)>) -
         out.push((name, object));
     }
     Ok(())
+}
+
+// Dense groups with a single name-index leaf and managed 7-byte heap IDs.
+// Accept only unfiltered direct blocks or one row of equal-sized direct blocks.
+fn dense(file: &File, heap: u64, tree: u64, out: &mut Vec<(String, u64)>) -> Result<()> {
+    if file.offset_size() != 8 || file.length_size() != 8 {
+        return unsupported("dense group address sizes");
+    }
+    let header = file.read(heap, 146)?;
+    let mut h = Cur::new(&header);
+    if h.take(10)? != b"FRHP\0\x07\0\0\0\x02" {
+        return unsupported("dense heap parameters");
+    }
+    h.skip(100)?;
+    let width = h.u16()? as usize;
+    let size = h.uint(8)?;
+    h.skip(8)?;
+    if h.u16()? != 32 || width == 0 || width > 64 || !(21..=65536).contains(&size) {
+        return unsupported("dense heap dimensions");
+    }
+    h.skip(2)?;
+    let root = h.uint(8)?;
+    let mut blocks = Vec::new();
+    match h.u16()? {
+        0 => blocks.push(root),
+        1 => {
+            let indirect = file.read(root, 17 + 8 * width)?;
+            let mut i = Cur::new(&indirect);
+            if i.take(5)? != b"FHIB\0" || i.uint(8)? != heap || i.uint(4)? != 0 {
+                return corrupt("dense indirect block");
+            }
+            for _ in 0..width {
+                blocks.push(i.uint(8)?);
+            }
+        }
+        _ => return unsupported("multi-row dense heap"),
+    }
+    let head = file.read(tree, 38)?;
+    let mut b = Cur::new(&head);
+    if b.take(6)? != b"BTHD\0\x05" {
+        return corrupt("dense name index");
+    }
+    let node = b.uint(4)?;
+    if b.u16()? != 11 || b.u16()? != 0 {
+        return unsupported("multi-level dense name index");
+    }
+    b.skip(2)?;
+    let leaf = b.uint(8)?;
+    let count = b.u16()? as usize;
+    if count > 4096 || (count * 11 + 10) as u64 > node || b.uint(8)? != count as u64 {
+        return corrupt("dense link count");
+    }
+    let data = file.read(leaf, 6 + count * 11)?;
+    let mut records = Cur::new(&data);
+    if records.take(6)? != b"BTLF\0\x05" {
+        return corrupt("dense name leaf");
+    }
+    let mut cache = std::collections::BTreeMap::new();
+    for _ in 0..count {
+        records.skip(4)?;
+        if records.u8()? != 0 {
+            return unsupported("non-managed heap ID");
+        }
+        let offset = records.uint(4)?;
+        let len = records.u16()? as usize;
+        let key = offset / size;
+        let start = (offset % size) as usize;
+        let Some(&addr) = blocks.get(key as usize) else {
+            return corrupt("dense block index");
+        };
+        if start < 21 || start + len > size as usize || len > 4096 {
+            return corrupt("dense link bounds");
+        }
+        if let std::collections::btree_map::Entry::Vacant(e) = cache.entry(key) {
+            let bytes = file.read(addr, size as usize)?;
+            let mut block = Cur::new(&bytes);
+            if block.take(5)? != b"FHDB\0" || block.uint(8)? != heap || block.uint(4)? != key * size
+            {
+                return corrupt("dense direct block");
+            }
+            e.insert(bytes);
+        }
+        let Some(bytes) = cache.get(&key).and_then(|v| v.get(start..start + len)) else {
+            return corrupt("dense link");
+        };
+        if let Some(item) = link(file, &mut Cur::new(bytes))? {
+            out.push(item);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod dense_tests {
+    use super::*;
+    #[test]
+    fn managed_link_stays_in_its_direct_block() -> Result<()> {
+        // Synthetic single-record index. A link crossing a block boundary must fail.
+        let mut bytes = vec![0u8; 512];
+        for (start, data) in [
+            (0, &b"FRHP\0\x07\0\0\0\x02"[..]),
+            (110, b"\x04\0\x40"),
+            (128, b"\x20"),
+            (132, b"\0\x01"),
+            (150, b"BTHD\0\x05\0\x02\0\0\x0b"),
+            (166, b"\xc8"),
+            (174, b"\x01\0\x01"),
+            (200, b"BTLF\0\x05"),
+            (211, b"\x15\0\0\0\x0c"),
+            (256, b"FHDB"),
+            (277, b"\x01\0\x01x\x2a"),
+        ] {
+            if let Some(dst) = bytes.get_mut(start..start + data.len()) {
+                dst.copy_from_slice(data);
+            }
+        }
+        let file = |data| File {
+            source: crate::Source::Memory(data),
+            origin: 0,
+            offset_size: 8,
+            length_size: 8,
+            root: 0,
+        };
+        let mut links = Vec::new();
+        dense(&file(bytes.clone()), 0, 150, &mut links)?;
+        assert_eq!(links, vec![("x".into(), 42)]);
+        if let Some(offset) = bytes.get_mut(211) {
+            *offset = 60;
+        }
+        assert!(dense(&file(bytes), 0, 150, &mut links).is_err());
+        Ok(())
+    }
 }

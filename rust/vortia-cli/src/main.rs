@@ -165,9 +165,9 @@ fn main() -> ExitCode {
         ["gmshtofoam", file] => gmshtofoam(Path::new(file), Path::new("."), false),
         ["gmshtofoam", file, case] => gmshtofoam(Path::new(file), Path::new(case), false),
         ["workbench", file] => workbench(Path::new(file)),
-        ["fluenttofoam", rest @ ..] => import("fluenttofoam", rest, |bytes, options| {
-            vortia_mesh::fluent::fluent_to_foam(&String::from_utf8_lossy(bytes), options)
-        }),
+        ["fluenttofoam", rest @ ..] => {
+            import("fluenttofoam", rest, vortia_mesh::fluent::from_bytes)
+        }
         ["cgnstofoam", rest @ ..] => import("cgnstofoam", rest, vortia_mesh::cgns::cgns_to_foam),
         ["su2tofoam", rest @ ..] => import("su2tofoam", rest, |bytes, options| {
             vortia_mesh::su2::su2_to_foam(&String::from_utf8_lossy(bytes), options)
