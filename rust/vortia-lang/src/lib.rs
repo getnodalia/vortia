@@ -215,6 +215,17 @@ mod tests {
     }
 
     #[test]
+    fn archive_messages_keep_the_file_name_and_explain_the_failure() {
+        let reason = es("no readable matching case");
+        assert_eq!(
+            es(&format!("cannot verify demo 1.dat.h5 ({reason})")),
+            "no se pudo verificar demo 1.dat.h5 (no se encontró un caso legible asociado)"
+        );
+        assert_eq!(es("empty mesh a.msh"), "malla vacía en a.msh");
+        assert_eq!(es("ambiguous case"), "hay varios casos posibles");
+    }
+
+    #[test]
     fn a_message_with_values_is_filled_in() {
         assert_eq!(
             es("Member AB has no section"),

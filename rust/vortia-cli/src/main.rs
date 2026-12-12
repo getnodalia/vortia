@@ -273,7 +273,7 @@ fn verify_archive(path: &Path) -> ExitCode {
                 }
             }
             Err(e) => {
-                fail!("{:?} {e}", file.path);
+                fail!("cannot verify {:?} ({})", file.path, say(&e));
                 errors += 1;
             }
         }
@@ -306,7 +306,7 @@ fn verify_archive(path: &Path) -> ExitCode {
                 scalars += count;
             }
             Err(e) => {
-                fail!("{:?} {e}", file.path);
+                fail!("cannot verify {:?} ({})", file.path, say(&e));
                 errors += 1;
             }
         }
