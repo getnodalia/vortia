@@ -498,8 +498,8 @@ pub const ES: &[(&str, &str)] = &[
         "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un caso de Fluent (.cas.h5, .msh) o un proyecto de Workbench (.wbpj)",
     ),
     (
-        "{} cells, {} faces, {} points",
-        "{} celdas, {} caras, {} puntos",
+        "Cells {}  ·  Faces {}  ·  Points {}",
+        "Celdas {}  ·  Caras {}  ·  Puntos {}",
     ),
     ("Boundaries: {}", "Contornos: {}"),
     (
@@ -525,6 +525,22 @@ pub const ES: &[(&str, &str)] = &[
     (
         "Its results ({}) are not shown yet: only the mesh.",
         "Sus resultados ({}) aún no se muestran: solo la malla.",
+    ),
+    ("{}  ·  Faces {}", "{}  ·  Caras {}"),
+    (
+        "Drag to rotate · Double-click to fit",
+        "Arrastra para girar · Doble clic para encajar",
+    ),
+    ("Workbench files", "Archivos de Workbench"),
+    ("{} data files on disk", "{} archivos de datos disponibles"),
+    ("{} missing references", "Referencias ausentes · {}"),
+    ("Choose a mesh", "Elegir una malla"),
+    ("Filter by file or folder", "Filtrar por archivo o carpeta"),
+    ("{} (missing)", "{} (ausente)"),
+    ("No matching files", "Sin coincidencias"),
+    (
+        "Mesh preview only. Solver settings and result fields are not loaded.",
+        "Vista previa de la malla. La configuración del cálculo y los campos de resultados quedan sin cargar.",
     ),
     ("Show geometry", "Ver geometría"),
     ("Close geometry", "Cerrar la geometría"),
@@ -609,7 +625,13 @@ pub const ES: &[(&str, &str)] = &[
     ("Fluid", "Fluido"),
     ("Flux out", "Flujo de salida"),
     ("Folder for the new case", "Carpeta del caso nuevo"),
-    ("Folder of a case", "Carpeta de un caso"),
+    ("File or case folder", "Archivo o carpeta de caso"),
+    ("Browse files…", "Explorar archivos…"),
+    ("Choose case folder…", "Elegir carpeta de caso…"),
+    (
+        "File picker unavailable. Paste a path or drop a file or case folder here.",
+        "No se pudo abrir el selector. Pega una ruta o arrastra aquí un archivo o una carpeta de caso.",
+    ),
     ("Follow the system", "Seguir el sistema"),
     ("Following…", "Siguiendo…"),
     (

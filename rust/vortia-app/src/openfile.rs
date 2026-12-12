@@ -48,6 +48,84 @@ pub fn classify(path: &Path) -> Kind {
     }
 }
 
+/// Resolve a selected OpenFOAM dictionary or marker to its case directory.
+/// A random file with the same name must not open an unrelated folder.
+pub fn selected_path(path: &Path) -> &Path {
+    if path.is_file()
+        && let Some(parent) = path.parent()
+    {
+        if path.file_name().is_some_and(|n| n == "controlDict")
+            && parent.ends_with("system")
+            && let Some(root) = parent.parent()
+            && classify(root) == Kind::Case
+        {
+            return root;
+        }
+        if extension(path).as_deref() == Some("foam") && classify(parent) == Kind::Case {
+            return parent;
+        }
+    }
+    path
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn pick(folder: bool) -> Result<Option<std::path::PathBuf>, ()> {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSModalResponseCancel, NSModalResponseOK, NSOpenPanel};
+    let panel = NSOpenPanel::openPanel(MainThreadMarker::new().ok_or(())?);
+    panel.setCanChooseDirectories(true);
+    panel.setCanChooseFiles(!folder);
+    panel.setAllowsMultipleSelection(false);
+    let response = panel.runModal();
+    if response == NSModalResponseOK {
+        panel
+            .URL()
+            .and_then(|u| u.to_file_path())
+            .map(Some)
+            .ok_or(())
+    } else if response == NSModalResponseCancel {
+        Ok(None)
+    } else {
+        Err(())
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn pick(folder: bool) -> Result<Option<std::path::PathBuf>, ()> {
+    let mut args = vec!["--file-selection"];
+    if folder {
+        args.push("--directory");
+    }
+    for (tool, options) in [
+        ("zenity", args),
+        (
+            "kdialog",
+            vec![if folder {
+                "--getexistingdirectory"
+            } else {
+                "--getopenfilename"
+            }],
+        ),
+    ] {
+        let Ok(out) = std::process::Command::new(tool).args(options).output() else {
+            continue;
+        };
+        if out.status.success() {
+            let name = String::from_utf8(out.stdout).map_err(|_| ())?;
+            let path = name.strip_suffix('\n').unwrap_or(&name);
+            return if path.is_empty() {
+                Ok(None)
+            } else {
+                Ok(Some(path.into()))
+            };
+        }
+        if out.status.code() == Some(1) && out.stderr.is_empty() {
+            return Ok(None);
+        }
+    }
+    Err(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +148,22 @@ mod tests {
         }
         assert_eq!(classify(Path::new("notes.txt")), Kind::Unknown);
         assert_eq!(classify(Path::new("no-extension")), Kind::Unknown);
+    }
+
+    #[test]
+    fn picker_resolves_markers_only_inside_a_case() {
+        let dir = tempfile::tempdir().unwrap();
+        let marker = dir.path().join("my case.foam");
+        let control = dir.path().join("system/controlDict");
+        std::fs::write(&marker, "").unwrap();
+        assert_eq!(selected_path(&marker), marker);
+        std::fs::create_dir(dir.path().join("system")).unwrap();
+        std::fs::write(&control, "").unwrap();
+        assert_eq!(selected_path(&control), dir.path());
+        assert_eq!(selected_path(&marker), dir.path());
+        assert_eq!(selected_path(dir.path()), dir.path());
+        let project = dir.path().join("demo.wbpj");
+        assert_eq!(selected_path(&project), project);
     }
 
     #[test]

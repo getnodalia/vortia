@@ -74,3 +74,65 @@ fn a_bad_call_or_a_bad_type_fails_with_a_message() {
     assert_eq!(out.status.code(), Some(1));
     assert!(!out.stderr.is_empty());
 }
+
+#[test]
+fn fluent_hdf5_and_ascii_import_the_same_scaled_mesh() {
+    let dir = tempfile::tempdir().unwrap();
+    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests");
+    let mut meshes = Vec::new();
+    for file in ["hex.msh", "hex.cas.h5", "hex.MSH.H5"] {
+        let source = if file == "hex.msh" {
+            "fluent/hex.msh"
+        } else {
+            "cff/hex.cas.h5"
+        };
+        let input = dir.path().join(file);
+        std::fs::copy(fixtures.join(source), &input).unwrap();
+        let out = dir.path().join(format!("{file}-case"));
+        let run = vortia(&[
+            "fluenttofoam",
+            "-scale",
+            "2",
+            input.to_str().unwrap(),
+            out.to_str().unwrap(),
+        ]);
+        assert!(run.status.success(), "{run:?}");
+        meshes.push(RawPolyMesh::read_case(&out).unwrap());
+    }
+    for m in &meshes[1..] {
+        assert_eq!(m.points, meshes[0].points);
+        assert_eq!(m.faces, meshes[0].faces);
+        assert_eq!(m.owner, meshes[0].owner);
+        assert_eq!(m.neighbour, meshes[0].neighbour);
+        assert_eq!(m.patches.len(), 3);
+    }
+    let out = dir.path().join("invalid");
+    for file in ["hex.dat.h5", "no-c0.cas.h5"] {
+        let run = vortia(&[
+            "fluenttofoam",
+            fixtures.join("cff").join(file).to_str().unwrap(),
+            out.to_str().unwrap(),
+        ]);
+        assert!(!run.status.success());
+        assert!(!out.exists());
+    }
+}
+
+#[test]
+fn workbench_reports_missing_references_without_reading_fields() {
+    let dir = tempfile::tempdir().unwrap();
+    let index = dir.path().join("P.wbpj");
+    let mut xml = String::from("<Storage>");
+    for (i, name) in ["a.cas.h5", "a-012.dat.h5"].iter().enumerate() {
+        xml.push_str(&format!(r#"<Object Name="/FileContainer/FileReference:F{i}"><member-data valType="String">{{"DisplayText": "{name}", "Location": "{name}"}}</member-data></Object>"#));
+    }
+    std::fs::write(&index, xml + "</Storage>").unwrap();
+    let check = || vortia(&["workbench", index.to_str().unwrap()]);
+    assert!(!check().status.success());
+    std::fs::write(dir.path().join("a.cas.h5"), "").unwrap();
+    assert_eq!(check().status.code(), Some(3));
+    std::fs::write(dir.path().join("a-012.dat.h5"), "").unwrap();
+    let run = check();
+    assert!(run.status.success());
+    assert!(String::from_utf8_lossy(&run.stdout).contains("Data candidate by name only"));
+}
