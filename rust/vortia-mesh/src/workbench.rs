@@ -151,11 +151,46 @@ impl Project {
             .or_else(|| present().find(|f| f.kind == Kind::Mesh))
     }
 
-    /// The results that go with the project's solved case, if they are on disk.
+    /// Only associate a unique sibling data file with the selected case. Workbench
+    /// may list several design points and time steps in arbitrary order.
     pub fn results(&self) -> Option<&ProjectFile> {
-        self.files
-            .iter()
-            .find(|f| f.kind == Kind::Data && f.exists())
+        let case = self.fluent_file()?;
+        if case.kind != Kind::Case {
+            return None;
+        }
+        let name = case.path.file_name()?.to_str()?.to_ascii_lowercase();
+        let stem = name.strip_suffix(".cas.h5")?;
+        let mut candidates = self.files.iter().filter(|file| {
+            if file.kind != Kind::Data || file.path.parent() != case.path.parent() || !file.exists()
+            {
+                return false;
+            }
+            let Some(name) = file.path.file_name().and_then(|n| n.to_str()) else {
+                return false;
+            };
+            let lower = name.to_ascii_lowercase();
+            let Some(data) = lower.strip_suffix(".dat.h5") else {
+                return false;
+            };
+            if data == stem {
+                return true;
+            }
+            // A numbered suffix may also be part of a different case's name.
+            data.strip_prefix(stem)
+                .and_then(|s| s.strip_prefix('-'))
+                .is_some_and(|step| !step.is_empty() && step.bytes().all(|c| c.is_ascii_digit()))
+                && !self.files.iter().any(|other| {
+                    other.kind == Kind::Case
+                        && other.path.parent() == file.path.parent()
+                        && other
+                            .path
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .is_some_and(|n| n.eq_ignore_ascii_case(&format!("{data}.cas.h5")))
+                })
+        });
+        let result = candidates.next()?;
+        candidates.all(|f| f.path == result.path).then_some(result)
     }
 
     /// The Fluent files the project lists, present or not.
@@ -361,6 +396,36 @@ mod tests {
         assert!(read().results().is_none());
         touch(&fluent.join("FFF-1-08120.dat.h5"));
         assert_eq!(read().results().unwrap().name, "FFF-1-08120.dat.h5");
+    }
+
+    #[test]
+    fn data_must_belong_to_one_case_and_one_step() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut p = Project::parse(&project(), "P", dir.path());
+        let mut data = p.files[4].clone();
+        let case_path = p.files[3].path.clone();
+        touch(&data.path);
+        touch(&p.files[1].path);
+        assert!(p.results().is_none());
+        touch(&p.files[3].path);
+        for name in ["FFF-10.dat.h5", "FFF-1-old.dat.h5", "other/FFF-1.dat.h5"] {
+            data.path = case_path.with_file_name(name);
+            touch(&data.path);
+            p.files.insert(0, data.clone());
+            assert_eq!(p.results().unwrap().name, "FFF-1-08120.dat.h5");
+        }
+        data.path = p
+            .fluent_file()
+            .unwrap()
+            .path
+            .with_file_name("FFF-1-08121.dat.h5");
+        touch(&data.path);
+        p.files.push(data.clone());
+        assert!(p.results().is_none());
+        data.kind = Kind::Case;
+        data.path.set_file_name("FFF-1-08121.cas.h5");
+        p.files.push(data);
+        assert_eq!(p.results().unwrap().name, "FFF-1-08120.dat.h5");
     }
 
     #[test]
