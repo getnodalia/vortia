@@ -6,13 +6,15 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use vortia_cad::dxf;
 use vortia_cases::{Drawn, Geometry, Physics};
-use vortia_post::{Case as PostCase, Sealed, seal};
+use vortia_post::{Case as PostCase, Sealed, seal, sha256_hex};
 
 use crate::hash::{self, CaseHashes};
 use crate::measure::{Measures, measure, stability};
 use crate::plot::{Chart, Series};
+use crate::storage;
 use crate::{
-    MANIFEST_FILE, Result, SCHEMA, SETTINGS_FILE, Settings, StudyError, drawing_path, io_err,
+    Import, MANIFEST_FILE, Result, SCHEMA, SETTINGS_FILE, Settings, StudyError, drawing_path,
+    io_err,
 };
 
 static NULL: Value = Value::Null;
@@ -161,6 +163,7 @@ fn opt(v: Option<f64>) -> String {
 /// run's cases, results and record are moved to `archive/NNN` and its record is kept as stale
 /// history in the new one.
 pub fn run(dir: &Path, log: &mut dyn FnMut(&str)) -> Result<RunSummary> {
+    let _lock = storage::lock(dir)?;
     let drawing_file = drawing_path(dir)?;
     let bytes = std::fs::read(&drawing_file).map_err(|e| io_err("read", &drawing_file, e))?;
     let settings_path = dir.join(SETTINGS_FILE);
@@ -176,16 +179,16 @@ pub fn run(dir: &Path, log: &mut dyn FnMut(&str)) -> Result<RunSummary> {
     }
     let inputs = json!({
         "drawing": drawing_file.file_name().map(|n| n.to_string_lossy().into_owned()),
-        "drawing_sha256": hash::file(&drawing_file)?,
-        "settings_sha256": hash::file(&settings_path)?,
+        "drawing_sha256": sha256_hex(&bytes),
+        "settings_sha256": sha256_hex(settings_text.as_bytes()),
         "settings": settings.to_json(),
     });
 
-    // An earlier run: keep it as history when its inputs differ, replace it when they do not.
+    // Record the previous run's history. Move its files only after the new run succeeds.
     let mut history: Vec<Value> = Vec::new();
     let mut archived = None;
     let manifest_path = dir.join(MANIFEST_FILE);
-    if manifest_path.is_file() {
+    if manifest_path.is_file() || dir.join("cases").exists() || dir.join("results").exists() {
         let old = std::fs::read_to_string(&manifest_path)
             .ok()
             .and_then(|t| Sealed::open(&t).ok());
@@ -203,18 +206,14 @@ pub fn run(dir: &Path, log: &mut dyn FnMut(&str)) -> Result<RunSummary> {
         if !same {
             let n = history.len() + 1;
             let target = dir.join("archive").join(format!("{n:03}"));
-            std::fs::create_dir_all(&target).map_err(|e| io_err("create", &target, e))?;
-            for part in ["cases", "results", MANIFEST_FILE] {
-                let from = dir.join(part);
-                if from.exists() {
-                    std::fs::rename(&from, target.join(part))
-                        .map_err(|e| io_err("move", &from, e))?;
-                }
-            }
             let mut entry = json!({
                 "run": n,
                 "state": "stale",
-                "stale_reason": "the drawing or the settings changed after this run; its results are kept with the inputs that made them and no longer describe the current study",
+                "stale_reason": if old.is_some() {
+                    "the drawing or the settings changed after this run"
+                } else {
+                    "the files of this attempt have no readable study record"
+                },
                 "archive": format!("archive/{n:03}"),
             });
             if let (Some(old), Some(map)) = (&old, entry.as_object_mut()) {
@@ -240,39 +239,86 @@ pub fn run(dir: &Path, log: &mut dyn FnMut(&str)) -> Result<RunSummary> {
                 );
             }
             history.push(entry);
-            log(&format!(
-                "The inputs changed: the previous run was set aside in {}\n",
-                target.display()
-            ));
             archived = Some(target);
-        } else {
-            for part in ["cases", "results", MANIFEST_FILE] {
-                let p = dir.join(part);
-                if p.is_dir() {
-                    std::fs::remove_dir_all(&p).map_err(|e| io_err("remove", &p, e))?;
-                } else if p.is_file() {
-                    std::fs::remove_file(&p).map_err(|e| io_err("remove", &p, e))?;
-                }
-            }
         }
     }
 
+    let staged = tempfile::Builder::new()
+        .prefix(".vortia-run-")
+        .tempdir_in(dir)
+        .map_err(|e| io_err("stage run in", dir, e))?;
+    let attempt = (|| {
+        let report = compute(
+            staged.path(),
+            &bytes,
+            settings,
+            found,
+            &inputs,
+            history,
+            log,
+        )?;
+        let current_drawing = drawing_path(dir)?;
+        if current_drawing != drawing_file
+            || hash::file(&current_drawing)?
+                != pt(&inputs, "/drawing_sha256").as_str().unwrap_or("")
+            || hash::file(&settings_path)? != pt(&inputs, "/settings_sha256").as_str().unwrap_or("")
+        {
+            return Err(StudyError(
+                "the inputs changed while the study was running".into(),
+            ));
+        }
+        storage::publish(dir, staged.path(), archived.as_deref())?;
+        Ok(report)
+    })();
+    let (summary, warnings) = match attempt {
+        Ok(report) => report,
+        Err(e) => {
+            let kept = staged.keep();
+            return Err(StudyError(format!(
+                "{e}. Incomplete attempt kept at {}",
+                kept.display()
+            )));
+        }
+    };
+    if let Some(target) = &archived {
+        log(&format!(
+            "The previous study files were kept in {}\n",
+            target.display()
+        ));
+    }
+    Ok(RunSummary {
+        summary,
+        warnings,
+        archived,
+    })
+}
+
+fn compute(
+    dir: &Path,
+    bytes: &[u8],
+    settings: Settings,
+    found: Import,
+    inputs: &Value,
+    history: Vec<Value>,
+    log: &mut dyn FnMut(&str),
+) -> Result<(String, Vec<String>)> {
     let mut done: Vec<Done> = Vec::new();
     for (name, physics, fine) in CASES {
         let cdir = dir.join("cases").join(name);
         log(&format!("== {name}: {}\n", physics.label()));
-        let (cells, _points) = build_case(&cdir, &bytes, &settings, physics, fine)?;
+        let (cells, _points) = build_case(&cdir, bytes, &settings, physics, fine)?;
         log(&format!("   mesh of {cells} cells\n"));
         let case = vortia_solvers::Case::open(&cdir).map_err(err)?;
         let end_time = case.scalar("endTime").unwrap_or(0.0);
         let application = case.application().unwrap_or("").to_owned();
         let mut parsed = Log::default();
         let outcome = vortia_solvers::run(&case, |l| parsed.feed(l));
-        let _ = std::fs::write(cdir.join(LOG_FILE), &parsed.text);
+        let log_path = cdir.join(LOG_FILE);
+        std::fs::write(&log_path, &parsed.text).map_err(|e| io_err("write", &log_path, e))?;
         outcome.map_err(|e| {
             StudyError(format!(
                 "{name}: the solver stopped: {e}. Its log is {}",
-                cdir.join(LOG_FILE).display()
+                log_path.display()
             ))
         })?;
         let walls: Vec<String> = if physics == Physics::Rans {
@@ -727,9 +773,9 @@ pub fn run(dir: &Path, log: &mut dyn FnMut(&str)) -> Result<RunSummary> {
             warnings.push(format!("{}: the flow through a section differs {flow_error:.1} % from the inflow (the section integrals use cell values; a finer mesh reduces it)", d.name));
         }
         if let Some((lo, mean, hi)) = m.y_plus
-            && !(30.0..=300.0).contains(&mean)
+            && (lo < 30.0 || hi > 300.0)
         {
-            warnings.push(format!("{}: mean y+ is {mean:.0} (from {lo:.0} to {hi:.0}), outside the 30 to 300 range the wall functions are calibrated for", d.name));
+            warnings.push(format!("{}: wall y+ ranges from {lo:.1} to {hi:.1} (mean {mean:.1}); some faces are outside the 30 to 300 wall-function range", d.name));
         }
         if !d.mesh_checks_ok {
             warnings.push(format!(
@@ -818,12 +864,9 @@ pub fn run(dir: &Path, log: &mut dyn FnMut(&str)) -> Result<RunSummary> {
         }
     }
     let text = seal(SCHEMA, payload);
+    let manifest_path = dir.join(MANIFEST_FILE);
     std::fs::write(&manifest_path, text + "\n").map_err(|e| io_err("write", &manifest_path, e))?;
-    Ok(RunSummary {
-        summary,
-        warnings,
-        archived,
-    })
+    Ok((summary, warnings))
 }
 
 fn note_summary(results: &Path, text: &str) -> Result<()> {
@@ -854,7 +897,7 @@ fn summary_text(p: &Value, done: &[Done]) -> String {
             pt(c, "/run/stop_reason").as_str().unwrap_or("")
         );
     }
-    s.push_str("\nThe potential-flow case has **no viscosity and no turbulence**: no boundary layer, no separation and no drag, and its pressure is Bernoulli's. It shares the RANS case's geometry, boundaries and mesh, so the comparison shows what viscosity changes and nothing else.\n\n## Checks\n\n| Case | Mass balance | Monitored speed, last change | Mesh checks |\n|---|---|---|---|\n");
+    s.push_str("\nThe potential-flow case is inviscid and irrotational, with pressure recovered from Bernoulli's equation. The RANS case includes viscous stresses, wall functions and turbulence. The comparison uses the base mesh and common sampling sections for both models.\n\n## Checks\n\n| Case | Mass balance | Monitored speed, last change | Mesh checks |\n|---|---|---|---|\n");
     for (c, d) in pt(p, "/cases").as_array().into_iter().flatten().zip(done) {
         let stable = pt(c, "/verification/monitored_last_change_relative")
             .as_f64()
