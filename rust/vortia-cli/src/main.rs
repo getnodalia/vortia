@@ -68,7 +68,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia blockmesh [CASE]\n\
     \x20      vortia setfields [CASE]\n\
     \x20      vortia gmshtofoam [-keepOrientation] FILE [CASE]\n\
-    \x20      vortia workbench PROJECT.wbpj\n\
+    \x20      vortia workbench [--verify-archive] PROJECT.wbpj\n\
     \x20      vortia fluenttofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
     \x20      vortia cgnstofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
     \x20      vortia su2tofoam [-scale F] [-2D T] FILE [CASE]\n\
@@ -164,6 +164,7 @@ fn main() -> ExitCode {
         }
         ["gmshtofoam", file] => gmshtofoam(Path::new(file), Path::new("."), false),
         ["gmshtofoam", file, case] => gmshtofoam(Path::new(file), Path::new(case), false),
+        ["workbench", "--verify-archive", file] => verify_archive(Path::new(file)),
         ["workbench", file] => workbench(Path::new(file)),
         ["fluenttofoam", rest @ ..] => {
             import("fluenttofoam", rest, vortia_mesh::fluent::from_bytes)
@@ -224,6 +225,105 @@ fn gmshtofoam(file: &Path, case: &Path, keep_orientation: bool) -> ExitCode {
                 .map_err(|e| e.to_string())
         });
     report_written_mesh(result)
+}
+
+/// Check archive readability independently of solver compatibility. Never run journals.
+fn verify_archive(path: &Path) -> ExitCode {
+    use vortia_mesh::workbench::{Kind, Project};
+    let project = match Project::read(path) {
+        Ok(p) => p,
+        Err(e) => {
+            fail!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut cases = Vec::new();
+    let mut errors = 0;
+    let mut meshes = 0;
+    let mut datasets = 0;
+    let mut scalars = 0;
+    for file in project.fluent_files().filter(|f| f.kind != Kind::Data) {
+        let options = vortia_mesh::fluent::Options::default();
+        let read = if file.kind == Kind::Mesh {
+            std::fs::read(&file.path)
+                .map_err(|e| e.to_string())
+                .and_then(|b| {
+                    vortia_mesh::fluent::from_bytes(&b, options).map_err(|e| e.to_string())
+                })
+        } else {
+            vortia_mesh::cff::cff_to_foam(&file.path, options).map_err(|e| e.to_string())
+        };
+        match read {
+            Ok(raw) => {
+                let cells = raw
+                    .owner
+                    .iter()
+                    .chain(&raw.neighbour)
+                    .max()
+                    .map_or(0, |m| m.saturating_add(1));
+                if cells == 0 {
+                    fail!("empty mesh {:?}", file.path);
+                    errors += 1;
+                    continue;
+                }
+                out!("mesh {:?} cells={cells}", file.path);
+                meshes += 1;
+                if file.kind == Kind::Case {
+                    cases.push((&file.path, cells));
+                }
+            }
+            Err(e) => {
+                fail!("{:?} {e}", file.path);
+                errors += 1;
+            }
+        }
+    }
+    for file in project.fluent_files().filter(|f| f.kind == Kind::Data) {
+        let result = (|| -> Result<usize, String> {
+            let saved =
+                vortia_mesh::cff::SavedFields::inspect(&file.path).map_err(|e| e.to_string())?;
+            let mut candidates = cases.iter().filter(|(p, _)| saved.matches(p));
+            let (case, cells) = candidates.next().ok_or("no readable matching case")?;
+            if candidates.next().is_some() {
+                return Err("ambiguous case".into());
+            }
+            for name in &saved.names {
+                saved
+                    .scalar(case, name, *cells)
+                    .map_err(|e| format!("{name} {e}"))?;
+            }
+            out!(
+                "data {:?} case={:?} scalar_fields={}",
+                file.path,
+                saved.case_name,
+                saved.names.len()
+            );
+            Ok(saved.names.len())
+        })();
+        match result {
+            Ok(count) => {
+                datasets += 1;
+                scalars += count;
+            }
+            Err(e) => {
+                fail!("{:?} {e}", file.path);
+                errors += 1;
+            }
+        }
+    }
+    if meshes == 0 || datasets == 0 {
+        fail!("no readable mesh and data pair");
+        errors += 1;
+    }
+    out!("meshes={meshes} data_files={datasets} scalar_fields={scalars} errors={errors}");
+    out!(
+        "Read-only check of first-phase single-part cell scalars. Geometry provenance, solver settings and convergence are unverified."
+    );
+    if errors == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(3)
+    }
 }
 
 /// Inspect the index without loading any mesh, settings or field data.

@@ -135,4 +135,8 @@ fn workbench_reports_missing_references_without_reading_fields() {
     let run = check();
     assert!(run.status.success());
     assert!(String::from_utf8_lossy(&run.stdout).contains("Data candidate by name only"));
+    let verify = vortia(&["workbench", "--verify-archive", index.to_str().unwrap()]);
+    assert_eq!(verify.status.code(), Some(3));
+    assert!(String::from_utf8_lossy(&verify.stdout).contains("data_files=0"));
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 3);
 }
