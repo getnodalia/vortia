@@ -174,7 +174,7 @@ fn workbench(path: &Path) -> Result<(PathBuf, Vec<String>), String> {
 /// What a Fluent case holds, as sentences.
 fn case_lines(mesh: &vortia_foamfile::RawPolyMesh, surface: &Surface) -> Vec<String> {
     let mut lines = vec![trf(
-        "{} cells, {} faces, {} points",
+        "Cells {}  ·  Faces {}  ·  Points {}",
         &[
             &grouped(surface.cells),
             &grouped(mesh.faces.len()),
@@ -341,7 +341,7 @@ impl StlView {
                 let (about, surface) = *solid;
                 self.state = State::Ready(Box::new(Loaded {
                     about,
-                    viewer: Viewer::new(surface),
+                    viewer: Viewer::preview(surface),
                 }));
             }
             Ok(Ok(Read::Flat(flat))) => self.state = State::Drawing(flat),

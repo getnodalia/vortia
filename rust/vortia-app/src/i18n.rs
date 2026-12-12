@@ -498,8 +498,8 @@ pub const ES: &[(&str, &str)] = &[
         "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un caso de Fluent (.cas.h5, .msh) o un proyecto de Workbench (.wbpj)",
     ),
     (
-        "{} cells, {} faces, {} points",
-        "{} celdas, {} caras, {} puntos",
+        "Cells {}  ·  Faces {}  ·  Points {}",
+        "Celdas {}  ·  Caras {}  ·  Puntos {}",
     ),
     ("Boundaries: {}", "Contornos: {}"),
     (
@@ -525,6 +525,11 @@ pub const ES: &[(&str, &str)] = &[
     (
         "Its results ({}) are not shown yet: only the mesh.",
         "Sus resultados ({}) aún no se muestran: solo la malla.",
+    ),
+    ("{}  ·  Faces {}", "{}  ·  Caras {}"),
+    (
+        "Drag to rotate · Double-click to fit",
+        "Arrastra para girar · Doble clic para encajar",
     ),
     ("Workbench files", "Archivos de Workbench"),
     ("{} data files on disk", "{} archivos de datos disponibles"),
