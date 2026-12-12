@@ -30,6 +30,7 @@ pub struct Flat {
 
 /// What a read gives back.
 enum Read {
+    Index(ProjectIndex),
     Solid(Box<(About, Surface)>),
     Flat(Box<Flat>),
 }
@@ -48,7 +49,56 @@ enum State {
 }
 
 /// One geometry file, from the first byte read to the picture.
+pub struct ProjectIndex {
+    pub entries: Vec<(PathBuf, String, bool)>,
+    pub selected: Option<usize>,
+    pub missing: usize,
+    pub data: usize,
+    pub filter: String,
+}
+
+impl ProjectIndex {
+    fn new(project: &vortia_mesh::workbench::Project) -> Self {
+        use vortia_mesh::workbench::Kind;
+        let mut entries = Vec::new();
+        let mut missing = 0;
+        let mut data = 0;
+        let mut selected = None;
+        let default = project.fluent_file().map(|f| &f.path);
+        for f in project.fluent_files() {
+            let present = f.exists();
+            if !present {
+                missing += 1;
+            }
+            if f.kind == Kind::Data {
+                if present {
+                    data += 1;
+                }
+                continue;
+            }
+            if default == Some(&f.path) {
+                selected = Some(entries.len());
+            }
+            let label = f
+                .path
+                .strip_prefix(&project.files_dir)
+                .unwrap_or(&f.path)
+                .display()
+                .to_string();
+            entries.push((f.path.clone(), label, present));
+        }
+        Self {
+            entries,
+            selected,
+            missing,
+            data,
+            filter: String::new(),
+        }
+    }
+}
+
 pub struct StlView {
+    pub project: Option<ProjectIndex>,
     pub path: PathBuf,
     state: State,
     source: Source,
@@ -77,33 +127,37 @@ fn fluent_mesh(path: &Path) -> Result<vortia_foamfile::RawPolyMesh, String> {
     vortia_mesh::fluent::fluent_to_foam(text, options).map_err(|e| e.to_string())
 }
 
-/// The Fluent file of a Workbench project, and what is said about the project first.
-fn workbench(path: &Path) -> Result<(PathBuf, Vec<String>), String> {
-    use vortia_mesh::workbench::Project;
-    let project = Project::read(path).map_err(|e| e.to_string())?;
+fn missing_project(project: &vortia_mesh::workbench::Project) -> String {
     let expected: Vec<&str> = project.fluent_files().map(|f| f.name.as_str()).collect();
     let folder = project
         .files_dir
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let Some(file) = project.fluent_file() else {
-        return Err(if expected.is_empty() {
-            trf(
-                "The Workbench project '{}' has no Fluent case or mesh.",
-                &[&project.name],
-            )
-        } else if project.files_dir.is_dir() {
-            trf(
-                "None of the Fluent files of the Workbench project is in '{}': {}.",
-                &[&folder, &expected.join(", ")],
-            )
-        } else {
-            trf(
-                "A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.",
-                &[&folder, &expected.join(", ")],
-            )
-        });
-    };
+    if expected.is_empty() {
+        trf(
+            "The Workbench project '{}' has no Fluent case or mesh.",
+            &[&project.name],
+        )
+    } else if project.files_dir.is_dir() {
+        trf(
+            "None of the Fluent files of the Workbench project is in '{}': {}.",
+            &[&folder, &expected.join(", ")],
+        )
+    } else {
+        trf(
+            "A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.",
+            &[&folder, &expected.join(", ")],
+        )
+    }
+}
+
+/// The Fluent file of a Workbench project, and what is said about the project first.
+fn workbench(path: &Path) -> Result<(PathBuf, Vec<String>), String> {
+    use vortia_mesh::workbench::Project;
+    let project = Project::read(path).map_err(|e| e.to_string())?;
+    let file = project
+        .fluent_file()
+        .ok_or_else(|| missing_project(&project))?;
     let mut lines = vec![trf(
         "Workbench project '{}': {}",
         &[&project.name, &file.name],
@@ -194,6 +248,15 @@ fn drawing(path: &Path) -> Result<Flat, String> {
     Ok(Flat { drawing, lines })
 }
 
+fn fluent_preview(path: &Path) -> Result<Read, String> {
+    let mesh = fluent_mesh(path)?;
+    let surface = Surface::from_mesh(&mesh);
+    Ok(Read::Solid(Box::new((
+        About::Case(case_lines(&mesh, &surface)),
+        surface,
+    ))))
+}
+
 /// Reads a geometry file of any kind.
 fn read(path: &Path) -> Result<Read, String> {
     if has_extension(path, "dxf") {
@@ -206,25 +269,62 @@ fn read(path: &Path) -> Result<Read, String> {
 impl StlView {
     /// Starts reading `path`; `wake` is called when it is done.
     pub fn open(path: PathBuf, wake: impl Fn() + Send + 'static) -> Self {
-        let (tx, rx) = channel();
-        let file = path.clone();
-        let spawned = std::thread::Builder::new()
-            .name("vortia-stl".into())
-            .spawn(move || {
-                let read = std::panic::catch_unwind(|| read(&file))
-                    .unwrap_or_else(|_| Err(tr("The file could not be read.").to_owned()));
-                let _ = tx.send(read);
-                wake();
-            });
-        let state = match spawned {
-            Ok(_) => State::Reading(rx),
-            Err(_) => State::Failed(tr("The file could not be read.").to_owned()),
-        };
+        let state = Self::start(path.clone(), false, wake);
         Self {
             path,
             state,
+            project: None,
             source: Source::default(),
         }
+    }
+    fn start(file: PathBuf, mesh_only: bool, wake: impl Fn() + Send + 'static) -> State {
+        let (tx, rx) = channel();
+        let spawned = std::thread::Builder::new()
+            .name("vortia-stl".into())
+            .spawn(move || {
+                let read = std::panic::catch_unwind(|| {
+                    if mesh_only {
+                        return fluent_preview(&file);
+                    }
+                    if has_extension(&file, "wbpj") {
+                        let project = vortia_mesh::workbench::Project::read(&file)
+                            .map_err(|e| e.to_string())?;
+                        let index = ProjectIndex::new(&project);
+                        let first = index
+                            .selected
+                            .and_then(|i| index.entries.get(i))
+                            .map(|e| e.0.clone());
+                        let _ = tx.send(Ok(Read::Index(index)));
+                        return match first {
+                            Some(path) => fluent_preview(&path),
+                            None => Err(missing_project(&project)),
+                        };
+                    }
+                    read(&file)
+                })
+                .unwrap_or_else(|_| Err(tr("The file could not be read.").to_owned()));
+                let _ = tx.send(read);
+                wake();
+            });
+        match spawned {
+            Ok(_) => State::Reading(rx),
+            Err(_) => State::Failed(tr("The file could not be read.").to_owned()),
+        }
+    }
+
+    pub fn select(&mut self, i: usize, wake: impl Fn() + Send + 'static) {
+        if self.reading() {
+            return;
+        }
+        let Some(index) = &mut self.project else {
+            return;
+        };
+        let Some((file, _, true)) = index.entries.get(i) else {
+            return;
+        };
+        index.selected = Some(i);
+        self.source = Source::default();
+        self.state = Self::start(file.clone(), true, wake);
     }
 
     /// Takes in a finished read.
@@ -233,6 +333,10 @@ impl StlView {
             return;
         };
         match rx.try_recv() {
+            Ok(Ok(Read::Index(index))) => {
+                self.project = Some(index);
+                self.poll();
+            }
             Ok(Ok(Read::Solid(solid))) => {
                 let (about, surface) = *solid;
                 self.state = State::Ready(Box::new(Loaded {
@@ -603,6 +707,44 @@ endsolid t
             "{lines:?}"
         );
         assert!(lines[1].contains("FFF-1-08120.dat.h5"), "{lines:?}");
+    }
+
+    #[test]
+    fn switch_project_mesh_after_a_failed_preview() {
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("P.wbpj");
+        std::fs::write(&project, wbpj()).unwrap();
+        let folder = dir.path().join("P_files/dp0/FFF/Fluent");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("FFF-1.cas.h5"), "bad").unwrap();
+        std::fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests/cff/hex.cas.h5"),
+            folder.join("FFF-Setup-Output.cas.h5"),
+        )
+        .unwrap();
+        let mut view = StlView::open(project.clone(), || {});
+        let wait = |v: &mut StlView| {
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while v.reading() {
+                assert!(std::time::Instant::now() < deadline);
+                v.poll();
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+        };
+        wait(&mut view);
+        assert!(view.failure().is_some());
+        let index = view.project.as_ref().unwrap();
+        assert_eq!(
+            (index.selected, index.entries.len(), index.missing),
+            (Some(1), 2, 1)
+        );
+        view.select(99, || {});
+        assert!(view.failure().is_some());
+        view.select(0, || {});
+        wait(&mut view);
+        assert!(view.loaded().is_some());
+        assert_eq!(view.path, project);
+        assert_eq!(view.project.unwrap().selected, Some(0));
     }
 
     #[test]

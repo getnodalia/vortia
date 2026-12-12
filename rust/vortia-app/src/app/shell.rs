@@ -190,16 +190,7 @@ impl VortiaApp {
                 self.notice = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
-            Cmd::Open => {
-                self.home = true;
-                self.new_case = None;
-                self.tools = None;
-                self.structures = None;
-                self.heat = None;
-                self.stress = None;
-                self.solids = None;
-                self.focus_open = true;
-            }
+            Cmd::Open => self.picker = Some(false),
             Cmd::Tools => self.show_tools(""),
             Cmd::Structures => self.show_structures(""),
             Cmd::Heat => self.show_heat(""),
@@ -587,7 +578,7 @@ impl VortiaApp {
         };
         let icon = self.icon(ctx).id();
         let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
-        let focus = std::mem::take(&mut self.focus_open);
+        let mut browse = None;
         let recent: Vec<(String, String)> = self
             .prefs
             .recent
@@ -638,6 +629,7 @@ impl VortiaApp {
                     && stress.is_none()
                     && solids.is_none()
                     && tools.is_none()
+                    && stl.is_none()
                     && new_case.as_ref().is_none_or(|form| form.in_gallery())
                 {
                     eng::home_header(ui, look, Some(icon), "Vortia", &version);
@@ -747,14 +739,25 @@ impl VortiaApp {
                         let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
                         let field = ui.add(
                             egui::TextEdit::singleline(&mut self.path_input)
-                                .hint_text(tr("Folder of a case"))
+                                .hint_text(tr("File or case folder"))
                                 .desired_width(width),
                         );
-                        if focus {
-                            field.request_focus();
-                        }
                         open |= field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                        open |= super::accent_button(ui, p, tr("Open case")).clicked();
+                        if super::accent_button(ui, p, tr("Open case")).clicked() {
+                            if self.path_input.trim().is_empty() {
+                                browse = Some(false);
+                            } else {
+                                open = true;
+                            }
+                        }
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(tr("Browse files…")).clicked() {
+                            browse = Some(false);
+                        }
+                        if ui.button(tr("Choose case folder…")).clicked() {
+                            browse = Some(true);
+                        }
                     });
                     if let Some(notice) = &self.notice {
                         ui.add_space(space::SM);
@@ -797,6 +800,9 @@ impl VortiaApp {
                 });
             })
         };
+        if browse.is_some() {
+            self.picker = browse;
+        }
         if let Some(path) = stl_path {
             self.show_stl(ctx, path);
         }
@@ -853,15 +859,7 @@ impl VortiaApp {
                 self.solids = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
-            Some("open") => {
-                self.new_case = None;
-                self.tools = None;
-                self.structures = None;
-                self.heat = None;
-                self.stress = None;
-                self.solids = None;
-                self.focus_open = true;
-            }
+            Some("open") => self.perform(ctx, Cmd::Open),
             Some("preferences") => self.dialog = Some(Dialog::Preferences),
             _ => {}
         }
@@ -876,9 +874,13 @@ impl VortiaApp {
         }
         if open {
             let dir = std::path::PathBuf::from(self.path_input.trim());
-            match self.open_case(&dir) {
-                Ok(()) => self.path_input.clear(),
-                Err(message) => self.notice = Some(message),
+            if dir.as_os_str().is_empty() {
+                self.perform(ctx, Cmd::Open);
+            } else {
+                self.open_path(ctx, &dir);
+                if self.notice.is_none() {
+                    self.path_input.clear();
+                }
             }
         }
         if let Some(dir) = picked.and_then(|i| self.prefs.recent.get(i).cloned())
@@ -1924,12 +1926,104 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
             .path
             .file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-        ui.label(RichText::new(name).size(font_size::TITLE).strong());
+        ui.add_sized(
+            [
+                (ui.available_width() - 175.0).max(64.0),
+                ui.spacing().interact_size.y,
+            ],
+            egui::Label::new(RichText::new(&name).size(font_size::TITLE).strong()).truncate(),
+        )
+        .on_hover_text(name);
         if ui.button(tr("Close geometry")).clicked() {
             close = true;
         }
     });
     ui.add_space(space::SM);
+    let reading = view.reading();
+    let mut choice = None;
+    if let Some(index) = &mut view.project {
+        Frame::NONE
+            .fill(for_egui::color(p.surface_sunken))
+            .corner_radius(super::corner(component::CONTROL_RADIUS))
+            .inner_margin(Margin::same(space::MD as i8))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.horizontal_wrapped(|ui| {
+                    ui.strong(tr("Workbench files"));
+                    ui.colored_label(
+                        muted(p),
+                        trf("{} data files on disk", &[&grouped(index.data)]),
+                    );
+                    if index.missing > 0 {
+                        ui.colored_label(
+                            for_egui::color(p.status_warning_fg),
+                            trf("{} missing references", &[&grouped(index.missing)]),
+                        );
+                    }
+                });
+                ui.add_space(space::SM);
+                let label = index
+                    .selected
+                    .and_then(|i| index.entries.get(i))
+                    .map_or(tr("Choose a mesh"), |e| e.1.as_str());
+                let width = ui.available_width();
+                ui.add_enabled_ui(!reading && !index.entries.is_empty(), |ui| {
+                    egui::ComboBox::from_id_salt(("wb-source", &view.path))
+                        .width(width)
+                        .truncate()
+                        .selected_text(label)
+                        .show_ui(ui, |ui| {
+                            ui.set_width(ui.available_width().min(width));
+                            if index.entries.len() > 5 {
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut index.filter)
+                                        .hint_text(tr("Filter by file or folder"))
+                                        .desired_width(f32::INFINITY),
+                                );
+                            }
+                            let query = index.filter.trim().to_lowercase();
+                            let mut found = false;
+                            for (i, (_, name, available)) in index.entries.iter().enumerate() {
+                                if !query.is_empty() && !name.to_lowercase().contains(&query) {
+                                    continue;
+                                }
+                                found = true;
+                                let title = if *available {
+                                    name.clone()
+                                } else {
+                                    trf("{} (missing)", &[name])
+                                };
+                                if ui
+                                    .add_enabled(
+                                        *available,
+                                        egui::Button::selectable(index.selected == Some(i), title)
+                                            .truncate(),
+                                    )
+                                    .on_hover_text(name)
+                                    .clicked()
+                                {
+                                    choice = Some(i);
+                                    index.filter.clear();
+                                }
+                            }
+                            if !found {
+                                ui.weak(tr("No matching files"));
+                            }
+                        })
+                        .response
+                        .on_hover_text(label);
+                });
+                ui.colored_label(
+                    muted(p),
+                    tr("Mesh preview only. Solver settings and result fields are not loaded."),
+                );
+            });
+        ui.add_space(space::SM);
+    }
+    if let Some(i) = choice {
+        let ctx = ui.ctx().clone();
+        view.select(i, move || ctx.request_repaint());
+    }
     if view.reading() {
         ui.horizontal(|ui| {
             ui.spinner();
@@ -2161,7 +2255,11 @@ mod tests {
         let mut app = app_with(dir.path());
         assert!(!app.home);
         app.perform(&ctx, Cmd::Open);
-        assert!(app.home && app.focus_open);
+        assert_eq!(app.picker.take(), Some(false));
+        app.accept_selection(&ctx, Ok(None));
+        assert!(!app.home);
+        app.accept_selection(&ctx, Ok(Some(dir.path().join("system/controlDict"))));
+        assert!(!app.home && app.notice.is_none());
         app.perform(&ctx, Cmd::Go(Tab::Schemes));
         assert!(!app.home);
         assert_eq!(view(&mut app).tab, Tab::Schemes);
@@ -2221,6 +2319,47 @@ mod tests {
         assert!(app.home && app.stl.is_some());
         assert_eq!(app.stl_input, file.display().to_string());
         assert!(app.notice.is_none());
+    }
+
+    #[test]
+    fn workbench_preview_keeps_partial_projects_browsable() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("Study.wbpj");
+        let mut xml = String::from("<Storage>");
+        for n in 0..7 {
+            xml.push_str(&format!(r#"<Object Name="/FileContainer/FileReference:F{n}"><member-data valType="String">{{"DisplayText": "hex.cas.h5", "Location": "Study_files/dp{n}/hex.cas.h5"}}</member-data></Object>"#));
+        }
+        std::fs::write(&file, xml + "</Storage>").unwrap();
+        let folder = dir.path().join("Study_files/dp3");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests/cff/hex.cas.h5"),
+            folder.join("hex.cas.h5"),
+        )
+        .unwrap();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        drop_on(&mut app, &ctx, &file);
+        let view = app.stl.as_mut().unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while view.reading() {
+            assert!(std::time::Instant::now() < deadline);
+            view.poll();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        let index = view.project.as_ref().unwrap();
+        assert_eq!((index.selected, index.missing), (Some(3), 6));
+        assert_ne!(index.entries[0].1, index.entries[3].1);
+        view.select(0, || {});
+        assert!(view.loaded().is_some());
+        for width in [340.0, 960.0] {
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                ui.set_width(width);
+                assert!(!stl_page(ui, &look_of(&ctx), view));
+            });
+            output.textures_delta.clear();
+            assert!(!output.shapes.is_empty());
+        }
     }
 
     #[test]
