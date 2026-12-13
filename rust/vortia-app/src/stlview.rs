@@ -2,6 +2,8 @@
 //! an ANSYS Workbench project (`.wbpj`) that holds one, read on a thread, what it is, and the
 //! surface to turn around with the mouse.
 
+mod setup;
+
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 
@@ -168,6 +170,7 @@ impl ProjectIndex {
 }
 
 pub struct StlView {
+    setup: Option<setup::Setup>,
     pub project: Option<ProjectIndex>,
     pub path: PathBuf,
     state: State,
@@ -193,7 +196,14 @@ fn is_case(path: &Path) -> bool {
 
 /// Reads a Fluent case or mesh: the common file format, or a traditional ASCII `.msh`.
 fn fluent_mesh(path: &Path) -> Result<vortia_foamfile::RawPolyMesh, String> {
-    let options = vortia_mesh::fluent::Options::default();
+    scaled_mesh(path, 1.0)
+}
+
+fn scaled_mesh(path: &Path, scale: f64) -> Result<vortia_foamfile::RawPolyMesh, String> {
+    let options = vortia_mesh::fluent::Options {
+        scale,
+        ..Default::default()
+    };
     if is_case(path) {
         return vortia_mesh::cff::cff_to_foam(path, options).map_err(|e| e.to_string());
     }
@@ -345,6 +355,7 @@ impl StlView {
             path,
             state,
             project: None,
+            setup: None,
             source: Source::default(),
         }
     }
@@ -404,6 +415,7 @@ impl StlView {
         let Some((file, _, true)) = index.entries.get(i) else {
             return;
         };
+        self.setup = None;
         index.selected = Some(i);
         index.saved = None;
         self.source = Source::default();

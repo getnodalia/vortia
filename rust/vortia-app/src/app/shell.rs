@@ -600,6 +600,8 @@ impl VortiaApp {
         let mut create = false;
         let mut stl_path = None;
         let mut close_stl = false;
+        let mut editable = None;
+        let busy = matches!(&self.screen, Screen::Case(case) if case.running());
         let mut close_tools = false;
         let mut close_structures = false;
         let mut close_heat = false;
@@ -643,6 +645,10 @@ impl VortiaApp {
                     return;
                 }
                 if let Some(view) = stl {
+                    editable = view.edit_mesh(ui, busy);
+                    if let Some(notice) = &self.notice {
+                        ui.colored_label(for_egui::color(p.status_danger_fg), notice);
+                    }
                     close_stl = stl_page(ui, look, view);
                     return;
                 }
@@ -805,6 +811,18 @@ impl VortiaApp {
         }
         if let Some(path) = stl_path {
             self.show_stl(ctx, path);
+        }
+        if let Some(dir) = editable {
+            match self.open_case(&dir) {
+                Ok(()) => {
+                    self.stl = None;
+                    if let Screen::Case(case) = &mut self.screen {
+                        case.tab = Tab::Conditions;
+                    }
+                    return;
+                }
+                Err(message) => self.notice = Some(message),
+            }
         }
         if close_stl {
             self.stl = None;
