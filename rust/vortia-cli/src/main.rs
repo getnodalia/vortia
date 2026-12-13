@@ -68,6 +68,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia blockmesh [CASE]\n\
     \x20      vortia setfields [CASE]\n\
     \x20      vortia gmshtofoam [-keepOrientation] FILE [CASE]\n\
+    \x20      vortia workbench --export-csv CASE.cas.h5 DATA.dat.h5 FIELD OUT.csv\n\
     \x20      vortia workbench [--verify-archive] PROJECT.wbpj\n\
     \x20      vortia fluenttofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
     \x20      vortia cgnstofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
@@ -164,6 +165,9 @@ fn main() -> ExitCode {
         }
         ["gmshtofoam", file] => gmshtofoam(Path::new(file), Path::new("."), false),
         ["gmshtofoam", file, case] => gmshtofoam(Path::new(file), Path::new(case), false),
+        ["workbench", "--export-csv", case, data, field, output] => {
+            export_saved_csv(Path::new(case), Path::new(data), field, Path::new(output))
+        }
         ["workbench", "--verify-archive", file] => verify_archive(Path::new(file)),
         ["workbench", file] => workbench(Path::new(file)),
         ["fluenttofoam", rest @ ..] => {
@@ -225,6 +229,33 @@ fn gmshtofoam(file: &Path, case: &Path, keep_orientation: bool) -> ExitCode {
                 .map_err(|e| e.to_string())
         });
     report_written_mesh(result)
+}
+
+fn export_saved_csv(case: &Path, data: &Path, field: &str, output: &Path) -> ExitCode {
+    use vortia_mesh::cff::{SavedFields, cff_to_foam};
+
+    let result = (|| -> Result<(), String> {
+        let saved = SavedFields::inspect(data).map_err(|e| e.to_string())?;
+        let raw = cff_to_foam(case, vortia_mesh::fluent::Options::default())
+            .map_err(|e| e.to_string())?;
+        let cells = raw
+            .owner
+            .iter()
+            .chain(&raw.neighbour)
+            .max()
+            .map_or(0, |m| m.saturating_add(1));
+        drop(raw);
+        saved
+            .export_csv(case, field, cells, output)
+            .map_err(|e| e.to_string())
+    })();
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 /// Check archive readability independently of solver compatibility. Never run journals.

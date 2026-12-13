@@ -2085,7 +2085,25 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
             Some(Err(e)) => {
                 ui.colored_label(for_egui::color(p.status_danger_fg), e);
             }
-            _ => {}
+            Some(Ok(_)) => {
+                if ui.small_button(tr("Save CSV")).clicked() {
+                    view.export_saved(ui.ctx());
+                }
+            }
+        }
+    }
+    if let Some(index) = &mut view.project {
+        if index.exporting() {
+            ui.spinner();
+        } else if let Some(note) = &index.export_note {
+            match note {
+                Ok(path) => {
+                    ui.label(trf("Saved to {}.", &[&path.display()]));
+                }
+                Err(message) => {
+                    ui.colored_label(for_egui::color(p.status_danger_fg), message);
+                }
+            }
         }
     }
     if let Some(i) = choice {

@@ -530,11 +530,74 @@ impl SavedFields {
         }
         Ok(values)
     }
+
+    /// Save a single field in original Fluent cell order, before display rounding.
+    pub fn export_csv(
+        &self,
+        case: &Path,
+        name: &str,
+        cells: usize,
+        output: &Path,
+    ) -> std::io::Result<()> {
+        let values = self
+            .scalar(case, name, cells)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string()))?;
+        write_csv(output, name, &values)
+    }
+}
+
+fn write_csv(output: &Path, name: &str, values: &[f64]) -> std::io::Result<()> {
+    use std::io::{BufWriter, Error, ErrorKind, Write};
+
+    if !output
+        .extension()
+        .is_some_and(|s| s.eq_ignore_ascii_case("csv"))
+        || !name.starts_with("SV_")
+        || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+        || values.is_empty()
+        || values.iter().any(|v| !v.is_finite())
+    {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    let file = std::fs::File::create_new(output)?;
+    let result = (move || -> std::result::Result<(), Error> {
+        let mut writer = BufWriter::new(file);
+        writeln!(writer, "cell_id,{name}")?;
+        for (i, value) in values.iter().enumerate() {
+            writeln!(writer, "{},{value}", i + 1)?;
+        }
+        writer.flush()
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(output);
+    }
+    result
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn csv_preserves_ids_precision_and_existing_files() {
+        let dir = std::env::temp_dir().join(format!("vortia-cff-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("field.csv");
+        let values = [1.0000000000000002, -2.5];
+        assert!(write_csv(&dir.join("field.h5"), "SV_P", &values).is_err());
+        assert!(write_csv(&path, "SV_P,extra", &values).is_err());
+        assert!(write_csv(&path, "SV_P", &[f64::NAN]).is_err());
+        assert!(write_csv(&path, "SV_P", &[]).is_err());
+        assert!(!path.exists());
+        write_csv(&path, "SV_P", &values).unwrap();
+        assert!(write_csv(&path, "SV_T", &[0.0]).is_err());
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "cell_id,SV_P\n1,1.0000000000000002\n2,-2.5\n"
+        );
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+
     #[test]
     fn result_names_do_not_cross_design_points() {
         let data = SavedFields {
