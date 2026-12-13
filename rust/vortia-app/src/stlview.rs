@@ -2,6 +2,8 @@
 //! an ANSYS Workbench project (`.wbpj`) that holds one, read on a thread, what it is, and the
 //! surface to turn around with the mouse.
 
+mod setup;
+
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 
@@ -168,6 +170,7 @@ impl ProjectIndex {
 }
 
 pub struct StlView {
+    setup: Option<setup::Setup>,
     pub project: Option<ProjectIndex>,
     pub path: PathBuf,
     state: State,
@@ -345,6 +348,7 @@ impl StlView {
             path,
             state,
             project: None,
+            setup: None,
             source: Source::default(),
         }
     }
@@ -404,6 +408,7 @@ impl StlView {
         let Some((file, _, true)) = index.entries.get(i) else {
             return;
         };
+        self.setup = None;
         index.selected = Some(i);
         index.saved = None;
         self.source = Source::default();
