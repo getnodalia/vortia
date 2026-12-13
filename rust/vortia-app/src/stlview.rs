@@ -76,6 +76,50 @@ impl ProjectIndex {
         false
     }
 
+    fn from_data(path: &Path) -> Result<Self, String> {
+        let field = vortia_mesh::cff::SavedFields::inspect(path).map_err(|e| e.to_string())?;
+        let parent = path.parent().unwrap_or(Path::new(""));
+        let folder = if parent.as_os_str().is_empty() {
+            Path::new(".")
+        } else {
+            parent
+        };
+        // Match actual directory entries, never resolve the path recorded by Fluent.
+        let mut found = None;
+        for entry in std::fs::read_dir(folder).map_err(|e| e.to_string())? {
+            let entry = entry.map_err(|e| e.to_string())?;
+            let case = parent.join(entry.file_name());
+            if !field.matches(&case) || !entry.file_type().map_err(|e| e.to_string())?.is_file() {
+                continue;
+            }
+            if found.replace(case).is_some() {
+                return Err(tr("Multiple matching Fluent cases in this folder.").into());
+            }
+        }
+        let case = found.ok_or_else(|| {
+            trf(
+                "Place the matching case '{}' beside the data file.",
+                &[&field.case_name],
+            )
+        })?;
+        let label = case
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        Ok(Self {
+            entries: vec![(case, label, true)],
+            selected: Some(0),
+            missing: 0,
+            data: 1,
+            saved: field.names.first().map(|name| (0, name.clone())),
+            fields: vec![field],
+            filter: String::new(),
+            exporting: None,
+            export_note: None,
+        })
+    }
+
     fn new(project: &vortia_mesh::workbench::Project) -> Self {
         use vortia_mesh::workbench::Kind;
         let mut entries = Vec::new();
@@ -128,6 +172,13 @@ pub struct StlView {
     pub path: PathBuf,
     state: State,
     source: Source,
+}
+
+pub fn is_data(path: &Path) -> bool {
+    has_extension(path, "h5")
+        && path
+            .file_stem()
+            .is_some_and(|s| has_extension(Path::new(s), "dat"))
 }
 
 fn has_extension(path: &Path, extension: &str) -> bool {
@@ -305,6 +356,17 @@ impl StlView {
                 let read = std::panic::catch_unwind(|| {
                     if mesh_only {
                         return fluent_preview(&file);
+                    }
+                    if is_data(&file) {
+                        let index = ProjectIndex::from_data(&file)?;
+                        let case = index
+                            .entries
+                            .first()
+                            .ok_or_else(|| tr("The file could not be read.").to_owned())?
+                            .0
+                            .clone();
+                        let _ = tx.send(Ok(Read::Index(index)));
+                        return fluent_preview(&case);
                     }
                     if has_extension(&file, "wbpj") {
                         let project = vortia_mesh::workbench::Project::read(&file)
@@ -780,6 +842,35 @@ endsolid t
             "{lines:?}"
         );
         assert!(lines[1].contains("FFF-1-08120.dat.h5"), "{lines:?}");
+    }
+
+    #[test]
+    fn open_data_with_its_sibling_case_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("step.DAT.H5");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        std::fs::copy(root.join("../vortia-cli/tests/step.dat.h5"), &data).unwrap();
+        assert!(is_data(&data));
+        assert!(!is_data(Path::new("other.cas.h5")));
+        assert!(ProjectIndex::from_data(&data).is_err());
+        let case = dir.path().join("HEX.cas.h5");
+        std::fs::copy(root.join("../vortia-mesh/tests/cff/hex.cas.h5"), &case).unwrap();
+        let mut view = StlView::open(data.clone(), || {});
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while view.reading() {
+            assert!(std::time::Instant::now() < deadline);
+            view.poll();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert!(view.loaded().is_some(), "{:?}", view.failure());
+        let index = view.project.unwrap();
+        assert_eq!(index.entries[0].0, case);
+        assert_eq!(index.saved, Some((0, "SV_P".into())));
+        let alias = dir.path().join("hex.cas.h5");
+        if !alias.exists() {
+            std::fs::copy(case, alias).unwrap();
+            assert!(ProjectIndex::from_data(&data).is_err());
+        }
     }
 
     #[test]

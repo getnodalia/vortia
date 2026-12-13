@@ -494,8 +494,8 @@ pub const ES: &[(&str, &str)] = &[
     ("Cell size", "Tamaño de celda"),
     ("Symmetry plane on the axis", "Plano de simetría en el eje"),
     (
-        "An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent case (.cas.h5, .msh) or a Workbench project (.wbpj)",
-        "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un caso de Fluent (.cas.h5, .msh) o un proyecto de Workbench (.wbpj)",
+        "An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)",
+        "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un archivo de Fluent (.cas.h5, .dat.h5, .msh) o un proyecto de Workbench (.wbpj)",
     ),
     (
         "Cells {}  ·  Faces {}  ·  Points {}",
@@ -523,6 +523,15 @@ pub const ES: &[(&str, &str)] = &[
     (
         "Drag to rotate · Double-click to fit",
         "Arrastra para girar · Doble clic para encajar",
+    ),
+    ("Fluent results", "Resultados de Fluent"),
+    (
+        "Multiple matching Fluent cases in this folder.",
+        "Hay varios casos de Fluent que coinciden en esta carpeta.",
+    ),
+    (
+        "Place the matching case '{}' beside the data file.",
+        "Coloca el caso «{}» en la misma carpeta que el archivo de datos.",
     ),
     ("Workbench files", "Archivos de Workbench"),
     ("{} data files on disk", "{} archivos de datos disponibles"),

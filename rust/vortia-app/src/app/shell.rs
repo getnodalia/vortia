@@ -769,7 +769,7 @@ impl VortiaApp {
                     let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
                     let field = ui.add(
                         egui::TextEdit::singleline(stl_input)
-                            .hint_text(tr("An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent case (.cas.h5, .msh) or a Workbench project (.wbpj)"))
+                            .hint_text(tr("An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)"))
                             .desired_width(width),
                     );
                     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
@@ -1919,6 +1919,7 @@ impl VortiaApp {
 /// An STL file on Home: what it is, then the surface. True when the user closes it.
 fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) -> bool {
     let p = &look.palette;
+    let pending = view.reading();
     view.poll();
     let mut close = false;
     ui.horizontal(|ui| {
@@ -1941,7 +1942,8 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
     ui.add_space(space::SM);
     let reading = view.reading();
     let mut choice = None;
-    let mut changed = false;
+    let direct = crate::stlview::is_data(&view.path);
+    let mut changed = direct && pending && !reading;
     if let Some(index) = &mut view.project {
         Frame::NONE
             .fill(for_egui::color(p.surface_sunken))
@@ -1950,7 +1952,11 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal_wrapped(|ui| {
-                    ui.strong(tr("Workbench files"));
+                    ui.strong(if direct {
+                        tr("Fluent results")
+                    } else {
+                        tr("Workbench files")
+                    });
                     ui.colored_label(
                         muted(p),
                         trf("{} data files on disk", &[&grouped(index.data)]),
