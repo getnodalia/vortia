@@ -106,6 +106,10 @@ impl Zones {
         } else {
             Vec::new()
         };
+        let name = match name.as_slice() {
+            [names] if id.len() > 1 => names.split(';').map(str::to_owned).collect(),
+            _ => name,
+        };
         if min.len() != id.len() || max.len() != id.len() {
             return invalid(format!(
                 "{group}/zoneTopology lists zones of different counts"
@@ -124,6 +128,44 @@ impl Zones {
         (0..self.id.len())
             .filter_map(|i| Some((i, *self.id.get(i)?, *self.min.get(i)?, *self.max.get(i)?)))
     }
+}
+
+fn expand_neighbours(
+    zones: &[(usize, i64, i64, i64)],
+    sides: &[i64],
+    values: &[i64],
+    count: usize,
+) -> Result<Vec<i64>> {
+    if zones.len() != sides.len() {
+        return invalid("missing face adjacency metadata");
+    }
+    let mut expanded = Vec::new();
+    let mut input = values.iter();
+    for &(row, _, first, last) in zones {
+        if first != expanded.len() as i64 + 1 || last < first || last > count as i64 {
+            return invalid("overlapping or incomplete face ranges");
+        }
+        let side = *sides
+            .get(row)
+            .ok_or_else(|| MeshError::Invalid("missing side".into()))?;
+        for _ in first..=last {
+            let other = if side == 0 && values.len() != count {
+                0
+            } else {
+                *input
+                    .next()
+                    .ok_or_else(|| MeshError::Invalid("short neighbour list".into()))?
+            };
+            if side < 0 || other < 0 || (side == 0) != (other == 0) {
+                return invalid("inconsistent neighbour list");
+            }
+            expanded.push(other);
+        }
+    }
+    if expanded.len() != count || input.next().is_some() {
+        return invalid("incorrect neighbour count");
+    }
+    Ok(expanded)
 }
 
 /// What a case holds, as the `.msh` reader gathers it.
@@ -182,19 +224,81 @@ pub(crate) fn read(file: &File) -> Result<Fluent> {
     if n_faces > 1 << 28 {
         return invalid("the case has too many faces");
     }
+    // A serial Fluent partition may hold the complete face list across zones.
+    // In that layout c1 contains only faces with a second adjacent cell.
+    let parts = zone_ids(file, &format!("{mesh}/faces/nodes"))?;
+    let packed = if let [part] = parts.as_slice()
+        && file.exists(&format!("{mesh}/faces/zoneTopology/c1"))
+    {
+        let path = |leaf: &str| format!("{mesh}/faces/{leaf}/{part}");
+        let sizes = ints(file, &format!("{}/nnodes", path("nodes")))?;
+        let labels = ints(file, &format!("{}/nodes", path("nodes")))?;
+        let c0 = ints(file, &path("c0"))?;
+        let c1 = if file.exists(&path("c1")) {
+            ints(file, &path("c1"))?
+        } else {
+            Vec::new()
+        };
+        let sides = ints(file, &format!("{mesh}/faces/zoneTopology/c1"))?;
+        if sizes.len() != n_faces || c0.len() != n_faces {
+            return invalid("incomplete packed face table");
+        }
+        let mut zones: Vec<_> = faces.rows().collect();
+        zones.sort_unstable_by_key(|r| r.2);
+        let c1 = expand_neighbours(&zones, &sides, &c1, n_faces)?;
+        let mut offsets = vec![0usize];
+        let mut total = 0usize;
+        for &size in &sizes {
+            total = usize::try_from(size)
+                .ok()
+                .and_then(|v| total.checked_add(v))
+                .filter(|&v| v <= labels.len())
+                .ok_or_else(|| MeshError::Invalid("invalid face offsets".into()))?;
+            offsets.push(total);
+        }
+        if total != labels.len() {
+            return invalid("unused face node labels");
+        }
+        Some((sizes, labels, c0, c1, offsets))
+    } else {
+        None
+    };
     f.faces = vec![Vec::new(); n_faces];
     f.owner = vec![-1; n_faces];
     f.neighbour = vec![-1; n_faces];
     for (row, id, first, last) in faces.rows() {
         let at = |leaf: &str| format!("{mesh}/faces/{leaf}/{id}");
-        let count = usize::try_from(last - first + 1)
-            .map_err(|_| MeshError::Invalid(format!("face zone {id} ends before it starts")))?;
+        if first < 1 || last < first {
+            return invalid(format!("invalid face zone {id}"));
+        }
         let first_face = usize::try_from(first - 1)
-            .map_err(|_| MeshError::Invalid(format!("face zone {id} starts at {first}")))?;
-        let sizes = ints(file, &format!("{mesh}/faces/nodes/{id}/nnodes"))?;
-        let labels = ints(file, &format!("{mesh}/faces/nodes/{id}/nodes"))?;
-        let c0 = ints(file, &at("c0"))?;
-        let c1 = ints(file, &at("c1"))?;
+            .map_err(|_| MeshError::Invalid("invalid first face".into()))?;
+        let end =
+            usize::try_from(last).map_err(|_| MeshError::Invalid("invalid last face".into()))?;
+        let count = end - first_face;
+        let (sizes, labels, c0, c1) = if let Some((sizes, labels, c0, c1, offsets)) = &packed {
+            let bounds = || MeshError::Invalid("face range outside partition".into());
+            let lo = *offsets.get(first_face).ok_or_else(bounds)?;
+            let hi = *offsets.get(end).ok_or_else(bounds)?;
+            let rows = |v: &Vec<i64>| {
+                v.get(first_face..end)
+                    .map(<[i64]>::to_vec)
+                    .ok_or_else(bounds)
+            };
+            (
+                rows(sizes)?,
+                labels.get(lo..hi).ok_or_else(bounds)?.to_vec(),
+                rows(c0)?,
+                rows(c1)?,
+            )
+        } else {
+            (
+                ints(file, &format!("{mesh}/faces/nodes/{id}/nnodes"))?,
+                ints(file, &format!("{mesh}/faces/nodes/{id}/nodes"))?,
+                ints(file, &at("c0"))?,
+                ints(file, &at("c1"))?,
+            )
+        };
         if sizes.len() != count || c0.len() != count || c1.len() != count {
             return invalid(format!(
                 "face zone {id} holds a different number of faces than it declares"
@@ -204,7 +308,13 @@ pub(crate) fn read(file: &File) -> Result<Fluent> {
         for (k, &size) in sizes.iter().enumerate() {
             let size = usize::try_from(size)
                 .ok()
-                .filter(|&s| (3..=labels.len().max(3)).contains(&s))
+                .filter(|&s| {
+                    if f.dimension == 2 {
+                        s == 2
+                    } else {
+                        (3..=labels.len()).contains(&s)
+                    }
+                })
                 .ok_or_else(|| {
                     MeshError::Invalid(format!("face {} has a bad size", first_face + k + 1))
                 })?;
@@ -215,6 +325,9 @@ pub(crate) fn read(file: &File) -> Result<Fluent> {
                         "face zone {id} has fewer points than its faces need"
                     ))
                 })?;
+                if label < 1 || label as u64 > f.points.len() as u64 {
+                    return invalid("node outside mesh");
+                }
                 vertices.push(usize::try_from(label - 1).map_err(|_| {
                     MeshError::Invalid(format!("face {} has a point {label}", first_face + k + 1))
                 })?);
@@ -227,11 +340,17 @@ pub(crate) fn read(file: &File) -> Result<Fluent> {
                 c0.get(k),
                 c1.get(k),
             ) {
+                if a < 0 || b < 0 || (a == 0 && b == 0) {
+                    return invalid("invalid face adjacency");
+                }
                 *v = vertices;
                 // As in the `.msh` file: the first cell is the neighbour, the second the owner.
                 *n = a - 1;
                 *o = b - 1;
             }
+        }
+        if next.next().is_some() {
+            return invalid("excess face labels");
         }
         f.face_groups.push((id, first, last));
         let type_name = faces.kind.get(row).map_or("", |&c| face_zone_type(c));
@@ -305,4 +424,142 @@ pub(crate) fn read(file: &File) -> Result<Fluent> {
 pub fn cff_to_foam(path: &Path, options: Options) -> Result<RawPolyMesh> {
     let file = File::open(path).map_err(from_h5)?;
     convert(read(&file)?, options)
+}
+
+/// A single-part, first-phase Fluent data file. This is a read-only
+/// association, never a request to execute the case settings.
+#[derive(Clone, Debug)]
+pub struct SavedFields {
+    pub path: std::path::PathBuf,
+    pub case_name: String,
+    pub names: Vec<String>,
+}
+
+const CELL_DATA: &str = "/results/1/phase-1/cells";
+
+fn declared_case(file: &File) -> Result<String> {
+    let names = dataset(file, "/settings/Case File")?
+        .read_strings()
+        .map_err(from_h5)?;
+    let [name] = names.as_slice() else {
+        return invalid("expected one referenced case");
+    };
+    let name = name.rsplit(['/', '\\']).next().unwrap_or_default();
+    if !name.to_ascii_lowercase().ends_with(".cas.h5") {
+        return invalid("invalid case reference");
+    }
+    Ok(name.to_owned())
+}
+
+impl SavedFields {
+    pub fn inspect(path: &Path) -> Result<Self> {
+        let file = File::open(path).map_err(from_h5)?;
+        let case_name = declared_case(&file)?;
+        let mut names = Vec::new();
+        for name in file.list(CELL_DATA).map_err(from_h5)? {
+            if !name.starts_with("SV_")
+                || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+            {
+                continue;
+            }
+            let group = format!("{CELL_DATA}/{name}");
+            if file.list(&group).map_err(from_h5)? != ["1"] {
+                continue;
+            }
+            let field = dataset(&file, &format!("{group}/1"))?;
+            if matches!(field.shape.as_slice(), [_] | [_, 1])
+                && matches!(field.dtype, vortia_h5::DType::Float { .. })
+            {
+                names.push(name);
+            }
+        }
+        names.sort();
+        if names.is_empty() {
+            return invalid("no supported scalar cell fields");
+        }
+        Ok(Self {
+            path: path.to_owned(),
+            case_name,
+            names,
+        })
+    }
+
+    pub fn matches(&self, case: &Path) -> bool {
+        self.path.parent() == case.parent()
+            && case
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|s| s.eq_ignore_ascii_case(&self.case_name))
+    }
+
+    /// Check the data file again at read time. Never use an embedded path to open a file.
+    pub fn scalar(&self, case: &Path, name: &str, cells: usize) -> Result<Vec<f64>> {
+        if !self.matches(case)
+            || !self.names.iter().any(|s| s == name)
+            || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+        {
+            return invalid("field or case mismatch");
+        }
+        let file = File::open(&self.path).map_err(from_h5)?;
+        if declared_case(&file)? != self.case_name {
+            return invalid("the recorded case has changed");
+        }
+        let group = format!("{CELL_DATA}/{name}");
+        if file.list(&group).map_err(from_h5)? != ["1"] {
+            return invalid("expected one field partition");
+        }
+        let path = format!("{group}/1");
+        let field = dataset(&file, &path)?;
+        if !matches!(field.shape.as_slice(), [_] | [_, 1])
+            || field.len() != cells as u64
+            || cells == 0
+        {
+            return invalid("field and mesh cell counts differ");
+        }
+        let attrs = file.attributes(&path).map_err(from_h5)?;
+        for (attr, expected) in [("minId", 1), ("maxId", cells as i64)] {
+            if let Some(a) = attrs.iter().find(|a| a.name == attr)
+                && a.read_i64().map_err(from_h5)? != [expected]
+            {
+                return invalid("field and mesh cell ranges differ");
+            }
+        }
+        let values = field.read_f64().map_err(from_h5)?;
+        if values.len() != cells || values.iter().any(|v| !v.is_finite()) {
+            return invalid("invalid or incomplete scalar field");
+        }
+        Ok(values)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn result_names_do_not_cross_design_points() {
+        let data = SavedFields {
+            path: "a/step.dat.h5".into(),
+            case_name: "part.cas.h5".into(),
+            names: vec![],
+        };
+        assert!(data.matches(Path::new("a/PART.cas.h5")));
+        assert!(!data.matches(Path::new("b/part.cas.h5")));
+        assert!(!data.matches(Path::new("a/other.cas.h5")));
+    }
+
+    #[test]
+    fn packed_neighbours_follow_ranges_and_skip_boundary_faces() {
+        let zones = [(1, 10, 1, 1), (0, 11, 2, 3), (2, 12, 4, 4)];
+        let sides = [0, 5, 5];
+        for v in [&[7, 8][..], &[7, 0, 0, 8]] {
+            assert_eq!(
+                expand_neighbours(&zones, &sides, v, 4).unwrap(),
+                [7, 0, 0, 8]
+            );
+        }
+        for v in [&[7][..], &[7, 8, 2], &[7, 9, 0, 8]] {
+            assert!(expand_neighbours(&zones, &sides, v, 4).is_err());
+        }
+        assert!(expand_neighbours(&zones, &sides, &[7, 8], 5).is_err());
+    }
 }

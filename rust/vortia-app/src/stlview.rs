@@ -54,6 +54,8 @@ pub struct ProjectIndex {
     pub selected: Option<usize>,
     pub missing: usize,
     pub data: usize,
+    pub fields: Vec<vortia_mesh::cff::SavedFields>,
+    pub saved: Option<(usize, String)>,
     pub filter: String,
 }
 
@@ -63,6 +65,7 @@ impl ProjectIndex {
         let mut entries = Vec::new();
         let mut missing = 0;
         let mut data = 0;
+        let mut fields = Vec::new();
         let mut selected = None;
         let default = project.fluent_file().map(|f| &f.path);
         for f in project.fluent_files() {
@@ -73,6 +76,9 @@ impl ProjectIndex {
             if f.kind == Kind::Data {
                 if present {
                     data += 1;
+                    if let Ok(meta) = vortia_mesh::cff::SavedFields::inspect(&f.path) {
+                        fields.push(meta);
+                    }
                 }
                 continue;
             }
@@ -92,6 +98,8 @@ impl ProjectIndex {
             selected,
             missing,
             data,
+            fields,
+            saved: None,
             filter: String::new(),
         }
     }
@@ -121,10 +129,7 @@ fn fluent_mesh(path: &Path) -> Result<vortia_foamfile::RawPolyMesh, String> {
         return vortia_mesh::cff::cff_to_foam(path, options).map_err(|e| e.to_string());
     }
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-    let text = std::str::from_utf8(&bytes).map_err(|_| {
-        tr("Only ASCII Fluent meshes (.msh) are read; this one is binary.").to_owned()
-    })?;
-    vortia_mesh::fluent::fluent_to_foam(text, options).map_err(|e| e.to_string())
+    vortia_mesh::fluent::from_bytes(&bytes, options).map_err(|e| e.to_string())
 }
 
 fn missing_project(project: &vortia_mesh::workbench::Project) -> String {
@@ -163,10 +168,7 @@ fn workbench(path: &Path) -> Result<(PathBuf, Vec<String>), String> {
         &[&project.name, &file.name],
     )];
     if let Some(results) = project.results() {
-        lines.push(trf(
-            "Its results ({}) are not shown yet: only the mesh.",
-            &[&results.name],
-        ));
+        lines.push(trf("Archived data file · {}", &[&results.name]));
     }
     Ok((file.path.clone(), lines))
 }
@@ -323,8 +325,25 @@ impl StlView {
             return;
         };
         index.selected = Some(i);
+        index.saved = None;
         self.source = Source::default();
         self.state = Self::start(file.clone(), true, wake);
+    }
+
+    pub fn apply_result(&mut self, ctx: &eframe::egui::Context) {
+        let Some(index) = &self.project else { return };
+        let Some((case, _, true)) = index.selected.and_then(|i| index.entries.get(i)) else {
+            return;
+        };
+        if let State::Ready(loaded) = &mut self.state {
+            let item = index.saved.as_ref().and_then(|(i, name)| {
+                index
+                    .fields
+                    .get(*i)
+                    .map(|meta| (case.clone(), meta.clone(), name.clone()))
+            });
+            loaded.viewer.saved_field(item, ctx);
+        }
     }
 
     /// Takes in a finished read.

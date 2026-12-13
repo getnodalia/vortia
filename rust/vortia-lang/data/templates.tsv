@@ -447,3 +447,8 @@ The body is not held: give it at least one support	El cuerpo no está sujeto: da
 {} nodes, {} elements, {} supports	{} nudos, {} elementos, {} apoyos
 solids takes a FILE.inp and, optionally, displacements	solids toma un FILE.inp y, opcionalmente, displacements
 physics '{}' is not one of laminar, potential, rans	la física '{}' no es ninguna de laminar, potential, rans
+empty mesh {}	malla vacía en {}
+cannot verify {} ({})	no se pudo verificar {} ({})
+no readable mesh and data pair	no se encontró una malla legible con datos asociados
+no readable matching case	no se encontró un caso legible asociado
+ambiguous case	hay varios casos posibles

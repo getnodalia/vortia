@@ -2,10 +2,10 @@
 //! Fluent's `.cas.h5` and `.dat.h5` files are written in.
 //!
 //! What is read: superblocks of versions 0 to 3; version 1 and 2 object headers; groups kept as a
-//! symbol table (B-tree version 1 and a local heap) or as link messages; datasets stored compact,
+//! symbol table (B-tree version 1 and a local heap) or as link messages or small dense groups; datasets stored compact,
 //! contiguous or chunked (layout version 3), with the deflate and shuffle filters; integer and
 //! floating-point numbers of any size and byte order; fixed-length strings; and attributes. What is
-//! not read yet comes back as [`H5Error::Unsupported`] naming it: groups with many links kept in a
+//! not read yet comes back as [`H5Error::Unsupported`] naming it: large multi-level groups kept in a
 //! fractal heap, the chunk indexes of layout version 4, compound and variable-length types.
 //!
 //! The file is read in pieces as it is asked for, never all at once, and every input is treated as

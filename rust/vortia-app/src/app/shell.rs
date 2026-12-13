@@ -1941,6 +1941,7 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
     ui.add_space(space::SM);
     let reading = view.reading();
     let mut choice = None;
+    let mut changed = false;
     if let Some(index) = &mut view.project {
         Frame::NONE
             .fill(for_egui::color(p.surface_sunken))
@@ -2013,12 +2014,79 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
                         .response
                         .on_hover_text(label);
                 });
+
+                if index.fields.len() < index.data {
+                    ui.colored_label(
+                        for_egui::color(p.status_warning_fg),
+                        tr("Some data files could not be indexed."),
+                    );
+                }
+                if !reading
+                    && let Some((case, _, true)) = index.selected.and_then(|i| index.entries.get(i))
+                    && index.fields.iter().any(|m| m.matches(case))
+                {
+                    let label = index
+                        .saved
+                        .as_ref()
+                        .and_then(|(i, name)| {
+                            index.fields.get(*i).map(|m| {
+                                format!(
+                                    "{} · {name}",
+                                    m.path.file_name().unwrap_or_default().to_string_lossy()
+                                )
+                            })
+                        })
+                        .unwrap_or_else(|| tr("Patches").to_owned());
+                    egui::ComboBox::from_id_salt(("wb-scalar", &view.path))
+                        .width(width)
+                        .truncate()
+                        .selected_text(label)
+                        .show_ui(ui, |ui| {
+                            changed |= ui
+                                .selectable_value(&mut index.saved, None, tr("Patches"))
+                                .changed();
+                            for (i, m) in index
+                                .fields
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, m)| m.matches(case))
+                            {
+                                ui.separator();
+                                ui.strong(m.path.file_name().unwrap_or_default().to_string_lossy());
+                                for name in &m.names {
+                                    changed |= ui
+                                        .selectable_value(
+                                            &mut index.saved,
+                                            Some((i, name.clone())),
+                                            name,
+                                        )
+                                        .changed();
+                                }
+                            }
+                        });
+                }
                 ui.colored_label(
                     muted(p),
-                    tr("Mesh preview only. Solver settings and result fields are not loaded."),
+                    tr("Read-only preview. Solver settings are not applied."),
                 );
             });
         ui.add_space(space::SM);
+    }
+    if changed {
+        view.apply_result(ui.ctx());
+    }
+    if view.project.as_ref().is_some_and(|i| i.saved.is_some())
+        && let Some((_, viewer, _)) = view.loaded()
+    {
+        match viewer.values() {
+            None => {
+                ui.spinner();
+            }
+            Some(Err(e)) => {
+                ui.colored_label(for_egui::color(p.status_danger_fg), e);
+            }
+            _ => {}
+        }
     }
     if let Some(i) = choice {
         let ctx = ui.ctx().clone();

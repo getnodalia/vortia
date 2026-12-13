@@ -1010,3 +1010,123 @@ pub(crate) fn join(
         face_zones,
     })
 }
+
+/// Read ASCII or classic little-endian ANSYS Meshing records. Consume payloads by
+/// length: parentheses and newlines in floating point values are ordinary bytes.
+pub fn from_bytes(bytes: &[u8], options: Options) -> Result<RawPolyMesh> {
+    if !bytes
+        .windows(6)
+        .any(|s| matches!(s, b"(3010 " | b"(2010 " | b"(2013 " | b"(2012 "))
+    {
+        return fluent_to_foam(&String::from_utf8_lossy(bytes), options);
+    }
+    fluent_to_foam(&decode_binary(bytes)?, options)
+}
+
+fn decode_binary(mut input: &[u8]) -> Result<String> {
+    use std::fmt::Write as _;
+    let bad = || MeshError::Invalid("invalid or unsupported binary Fluent mesh section".into());
+    let mut out = String::new();
+    while !input.is_empty() {
+        let end = input
+            .iter()
+            .position(|&b| b == b'\n')
+            .map_or(input.len(), |i| i + 1);
+        let (line, rest) = input.split_at(end);
+        input = rest;
+        let line = std::str::from_utf8(line).map_err(|_| bad())?;
+        let Some((tag, header)) = line
+            .trim()
+            .strip_prefix('(')
+            .and_then(|v| v.split_once(" ("))
+        else {
+            out.push_str(line);
+            continue;
+        };
+        let section = match tag {
+            "3010" | "2010" => 10,
+            "2012" => 12,
+            "2013" => 13,
+            _ => {
+                out.push_str(line);
+                continue;
+            }
+        };
+        let fields = header.strip_suffix(')').ok_or_else(bad)?;
+        let words: Vec<_> = fields.split_ascii_whitespace().collect();
+        let [_, start, end, _, kind] = words.as_slice() else {
+            return Err(bad());
+        };
+        let rows = hex(end)?
+            .checked_sub(hex(start)?)
+            .and_then(|n| n.checked_add(1))
+            .and_then(|n| usize::try_from(n).ok())
+            .ok_or_else(bad)?;
+        let kind = hex(kind)?;
+        let _ = write!(out, "({section} ({fields})");
+        if section == 12 {
+            if !(1..=6).contains(&kind) {
+                return Err(bad());
+            }
+        } else {
+            input = input.strip_prefix(b"(").ok_or_else(bad)?;
+            let columns = match (section, kind) {
+                (10, 2 | 3) => kind as usize,
+                (13, 2..=4) => kind as usize + 2,
+                _ => return Err(bad()),
+            };
+            let width = if tag == "3010" { 8 } else { 4 };
+            let len = rows.checked_mul(columns * width).ok_or_else(bad)?;
+            let (block, tail) = input.split_at_checked(len).ok_or_else(bad)?;
+            out.push_str("(\n");
+            for row in block.chunks_exact(columns * width) {
+                for word in row.chunks_exact(width) {
+                    if section == 13 {
+                        let value = u32::from_le_bytes(word.try_into().map_err(|_| bad())?);
+                        let _ = write!(out, "{value:x} ");
+                    } else {
+                        let value = if width == 8 {
+                            f64::from_le_bytes(word.try_into().map_err(|_| bad())?)
+                        } else {
+                            f64::from(f32::from_le_bytes(word.try_into().map_err(|_| bad())?))
+                        };
+                        if !value.is_finite() {
+                            return Err(bad());
+                        }
+                        let _ = write!(out, "{value:e} ");
+                    }
+                }
+                out.push('\n');
+            }
+            out.push(')');
+            input = tail.trim_ascii_start().strip_prefix(b")").ok_or_else(bad)?;
+        }
+        let marker = format!("End of Binary Section {tag})");
+        input = input
+            .trim_ascii_start()
+            .strip_prefix(marker.as_bytes())
+            .ok_or_else(bad)?;
+        out.push_str(")\n");
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod binary_tests {
+    use super::*;
+    #[test]
+    fn binary_records_use_counts_not_delimiters() {
+        let mut bytes = b"(3010 (1 1 1 1 2)\n(".to_vec();
+        bytes.extend(0.5f64.to_le_bytes());
+        bytes.extend(1.0f64.to_le_bytes());
+        bytes.extend(b"\n)\nEnd of Binary Section 3010)\n(2013 (1 1 1 2 2)\n(");
+        for id in [10u32, 41, 2, 0] {
+            bytes.extend(id.to_le_bytes());
+        }
+        bytes.extend(b")\nEnd of Binary Section 2013)");
+        let text = decode_binary(&bytes).unwrap();
+        assert!(text.contains("5e-1 1e0") && text.contains("a 29 2 0"));
+        bytes.pop();
+        assert!(decode_binary(&bytes).is_err());
+    }
+}

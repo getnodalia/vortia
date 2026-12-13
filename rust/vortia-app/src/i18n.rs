@@ -503,10 +503,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Boundaries: {}", "Contornos: {}"),
     (
-        "Only ASCII Fluent meshes (.msh) are read; this one is binary.",
-        "Solo se leen mallas de Fluent (.msh) en ASCII; esta es binaria.",
-    ),
-    (
         "The Workbench project '{}' has no Fluent case or mesh.",
         "El proyecto de Workbench «{}» no tiene ningún caso ni malla de Fluent.",
     ),
@@ -522,10 +518,7 @@ pub const ES: &[(&str, &str)] = &[
         "Workbench project '{}': {}",
         "Proyecto de Workbench «{}»: {}",
     ),
-    (
-        "Its results ({}) are not shown yet: only the mesh.",
-        "Sus resultados ({}) aún no se muestran: solo la malla.",
-    ),
+    ("Archived data file · {}", "Archivo de datos guardado · {}"),
     ("{}  ·  Faces {}", "{}  ·  Caras {}"),
     (
         "Drag to rotate · Double-click to fit",
@@ -539,8 +532,12 @@ pub const ES: &[(&str, &str)] = &[
     ("{} (missing)", "{} (ausente)"),
     ("No matching files", "Sin coincidencias"),
     (
-        "Mesh preview only. Solver settings and result fields are not loaded.",
-        "Vista previa de la malla. La configuración del cálculo y los campos de resultados quedan sin cargar.",
+        "Read-only preview. Solver settings are not applied.",
+        "Vista de solo lectura. No se aplica la configuración del cálculo.",
+    ),
+    (
+        "Some data files could not be indexed.",
+        "No se pudieron leer algunos archivos de datos.",
     ),
     ("Show geometry", "Ver geometría"),
     ("Close geometry", "Cerrar la geometría"),

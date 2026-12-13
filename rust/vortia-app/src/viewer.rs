@@ -90,6 +90,7 @@ pub struct Viewer {
     /// The time it is read at; the latest written when none is chosen.
     time: Option<String>,
     values: Option<Result<CellValues, String>>,
+    archived: bool,
     values_rx: Option<Receiver<Result<CellValues, String>>>,
     /// What `values` (or the read in flight) is of.
     requested: Option<(String, String)>,
@@ -175,6 +176,7 @@ impl Viewer {
             field: None,
             time: None,
             values: None,
+            archived: false,
             values_rx: None,
             paint: None,
             legend_open: true,
@@ -264,6 +266,43 @@ impl Viewer {
         self.values.as_ref()
     }
 
+    pub(crate) fn saved_field(
+        &mut self,
+        item: Option<(std::path::PathBuf, vortia_mesh::cff::SavedFields, String)>,
+        ctx: &egui::Context,
+    ) {
+        self.archived = item.is_some();
+        self.values = None;
+        self.values_rx = None;
+        self.requested = None;
+        self.field = None;
+        if let Some((case, meta, name)) = item {
+            let cells = self.surface.cells;
+            let (tx, rx) = std::sync::mpsc::channel();
+            self.values_rx = Some(rx);
+            let repaint = ctx.clone();
+            std::thread::spawn(move || {
+                let read = meta
+                    .scalar(&case, &name, cells)
+                    .map_err(|e| e.to_string())
+                    .and_then(|v| {
+                        let data: Vec<f32> = v.into_iter().map(|x| x as f32).collect();
+                        if data.iter().any(|x| !x.is_finite()) {
+                            return Err(name.clone());
+                        }
+                        Ok(CellValues::new(
+                            &name,
+                            &meta.path.file_name().unwrap_or_default().to_string_lossy(),
+                            "scalar",
+                            data,
+                        ))
+                    });
+                let _ = tx.send(read);
+                repaint.request_repaint();
+            });
+        }
+    }
+
     /// Takes a finished read, and starts the one the choices ask for if it is not the one held.
     fn sync_field(&mut self, ctx: &egui::Context, source: &Source) {
         if let Some(rx) = &self.values_rx
@@ -271,6 +310,9 @@ impl Viewer {
         {
             self.values = Some(read);
             self.values_rx = None;
+        }
+        if self.archived {
+            return;
         }
         let Some(name) = self.field.clone() else {
             self.values = None;
@@ -884,6 +926,12 @@ impl Viewer {
 
     /// The choice of field and time, and the colour scale of the field read.
     fn field_choices(&mut self, ui: &mut egui::Ui, p: &Palette, muted: Color32, source: &Source) {
+        if self.archived {
+            if let Some(Ok(v)) = &self.values {
+                scale_bar(ui, &v.name, v.range, muted);
+            }
+            return;
+        }
         if let Some(paint) = &self.paint {
             scale_bar(ui, &paint.name, paint.range(), muted);
             ui.add_space(6.0);

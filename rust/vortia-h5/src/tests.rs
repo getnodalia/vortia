@@ -129,7 +129,12 @@ fn a_newer_file_reads_what_it_can_and_names_what_it_cannot() {
         chunked.err()
     );
     let dense = open("dense.h5");
-    assert!(matches!(dense.list("/g"), Err(H5Error::Unsupported(_))));
+    let names: Vec<_> = (0..20).map(|i| format!("n{i:03}")).collect();
+    assert_eq!(dense.list("/g").unwrap(), names);
+    for (i, name) in names.iter().enumerate() {
+        let dataset = dense.dataset(&format!("/g/{name}")).unwrap();
+        assert_eq!(dataset.read_i64().unwrap(), [i as i64]);
+    }
 }
 
 #[test]
