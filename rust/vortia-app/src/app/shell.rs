@@ -2456,7 +2456,9 @@ mod tests {
                 events,
                 ..Default::default()
             };
-            ctx.run_ui(input, |ui| app.ui(ui))
+            let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+            output.textures_delta.clear();
+            output
         };
         for label in [tr("Create editable case"), tr("Create case")] {
             frame(&mut app, &ctx);
