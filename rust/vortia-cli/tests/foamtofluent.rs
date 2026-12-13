@@ -144,11 +144,11 @@ fn workbench_reports_missing_references_without_reading_fields() {
 #[test]
 fn export_archived_scalar_without_display_rounding() {
     let dir = tempfile::tempdir().unwrap();
-    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests/cff");
+    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests");
     let case = dir.path().join("hex.cas.h5");
     let data = dir.path().join("step.dat.h5");
     let output = dir.path().join("pressure.csv");
-    std::fs::copy(fixtures.join("hex.cas.h5"), &case).unwrap();
+    std::fs::copy(fixtures.join("cff/hex.cas.h5"), &case).unwrap();
     std::fs::copy("tests/step.dat.h5", &data).unwrap();
     let run = |name| {
         vortia(&[
