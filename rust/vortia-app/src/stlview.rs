@@ -57,9 +57,25 @@ pub struct ProjectIndex {
     pub fields: Vec<vortia_mesh::cff::SavedFields>,
     pub saved: Option<(usize, String)>,
     pub filter: String,
+    exporting: Option<Receiver<Result<PathBuf, String>>>,
+    pub export_note: Option<Result<PathBuf, String>>,
 }
 
 impl ProjectIndex {
+    pub fn exporting(&mut self) -> bool {
+        use std::sync::mpsc::TryRecvError;
+        let Some(rx) = &self.exporting else {
+            return false;
+        };
+        self.export_note = Some(match rx.try_recv() {
+            Ok(note) => note,
+            Err(TryRecvError::Empty) => return true,
+            Err(TryRecvError::Disconnected) => Err(std::io::ErrorKind::Interrupted.to_string()),
+        });
+        self.exporting = None;
+        false
+    }
+
     fn new(project: &vortia_mesh::workbench::Project) -> Self {
         use vortia_mesh::workbench::Kind;
         let mut entries = Vec::new();
@@ -101,6 +117,8 @@ impl ProjectIndex {
             fields,
             saved: None,
             filter: String::new(),
+            exporting: None,
+            export_note: None,
         }
     }
 }
@@ -328,6 +346,42 @@ impl StlView {
         index.saved = None;
         self.source = Source::default();
         self.state = Self::start(file.clone(), true, wake);
+    }
+
+    pub fn export_saved(&mut self, ctx: &eframe::egui::Context) {
+        let Some(index) = &mut self.project else {
+            return;
+        };
+        let State::Ready(loaded) = &self.state else {
+            return;
+        };
+        let Some((case, _, true)) = index.selected.and_then(|i| index.entries.get(i)) else {
+            return;
+        };
+        let Some((i, name)) = &index.saved else {
+            return;
+        };
+        let Some(meta) = index.fields.get(*i) else {
+            return;
+        };
+        if index.exporting.is_some() {
+            return;
+        }
+        let cells = loaded.viewer.surface().cells;
+        let (case, meta, name) = (case.clone(), meta.clone(), name.clone());
+        let (tx, rx) = channel();
+        index.exporting = Some(rx);
+        index.export_note = None;
+        let repaint = ctx.clone();
+        std::thread::spawn(move || {
+            let path = meta.path.with_extension(format!("{name}.csv"));
+            let result = meta
+                .export_csv(&case, &name, cells, &path)
+                .map(|()| path.clone())
+                .map_err(|e| format!("{} · {e}", path.display()));
+            let _ = tx.send(result);
+            repaint.request_repaint();
+        });
     }
 
     pub fn apply_result(&mut self, ctx: &eframe::egui::Context) {

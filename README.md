@@ -133,6 +133,25 @@ checks for updates once a day and from its menu.
 `vortia solve`, `vortia probe`, `vortia sample`, `vortia patch`, `vortia flux`,
 `vortia wall`, `vortia solid`, `vortia streamline`, `vortia export`. `vortia help` lists them.
 
+### Workbench archives (development branch)
+
+Keep the `.wbpj` file and its companion `_files` directory together. Open the project,
+select a readable Fluent case and choose a saved cell field. **Save CSV** creates
+a file beside the data file, for example `step.dat.SV_P.csv`. Use the CLI to choose
+a different destination, including when the project directory is read-only.
+
+```sh
+vortia workbench --verify-archive project.wbpj
+vortia workbench --export-csv hex.cas.h5 step.dat.h5 SV_P pressure.csv
+```
+
+The case and data must be in the same folder and the case name must match the
+reference in the data. The reader accepts single-partition floating-point cell
+scalars under `/results/1/phase-1/cells`. CSV rows use one-based cell IDs and
+the original stored values without display rounding or unit conversion. Existing
+outputs are never overwritten. Verification checks archive readability only.
+Opening an archive does not apply Fluent solver settings or run journals.
+
 ## Verification
 
 The verification cases (Poiseuille, Ghia cavity, Blasius, turbulent flat plate,
