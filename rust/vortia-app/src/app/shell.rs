@@ -2405,6 +2405,110 @@ mod tests {
     }
 
     #[test]
+    fn edit_solve_and_reopen_a_workbench_mesh() {
+        use std::time::{Duration, Instant};
+        use vortia_core::{Aabb, Vec3};
+        use vortia_mesh::{blocks, fluent_write};
+
+        let root = tempfile::tempdir().unwrap();
+        let file = root.path().join("Box.wbpj");
+        let folder = root.path().join("Box_files/dp0");
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut mesh = blocks::structured_box_raw(
+            Aabb {
+                min: Vec3::new(0.0, 0.0, 0.0),
+                max: Vec3::new(2.0, 1.0, 1.0),
+            },
+            [4, 2, 2],
+        )
+        .unwrap();
+        for patch in &mut mesh.patches {
+            if patch.name == "xMin" || patch.name == "xMax" {
+                patch.kind = "patch".into();
+                patch.name = if patch.name == "xMin" {
+                    "inlet"
+                } else {
+                    "outlet"
+                }
+                .into();
+            }
+        }
+        let msh = fluent_write::foam_to_fluent(&mesh, &Default::default()).unwrap();
+        std::fs::write(folder.join("Box.msh"), &msh.text).unwrap();
+        let xml = r#"<Storage><Object Name="/FileContainer/FileReference:F1"><member-data valType="String">{"DisplayText": "Box.msh", "Location": "Box_files/dp0/Box.msh"}</member-data></Object></Storage>"#;
+        std::fs::write(&file, xml).unwrap();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        drop_on(&mut app, &ctx, &file);
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let wait = || {
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        let view = app.stl.as_mut().unwrap();
+        while view.reading() {
+            view.poll();
+            wait();
+        }
+        assert!(view.loaded().is_some(), "{:?}", view.failure());
+        let draw = |app: &mut VortiaApp, events| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            ctx.run_ui(input, |ui| app.ui(ui))
+        };
+        for label in [tr("Create editable case"), tr("Create case")] {
+            frame(&mut app, &ctx);
+            let output = draw(&mut app, vec![]);
+            let pos = output.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == label => {
+                    Some(t.visual_bounding_rect().center())
+                }
+                _ => None,
+            });
+            assert!(pos.is_some(), "missing button {label}");
+            let pos = pos.unwrap();
+            for pressed in [true, false] {
+                let click = egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                let _ = draw(&mut app, vec![egui::Event::PointerMoved(pos), click]);
+            }
+        }
+        while !matches!(app.screen, Screen::Case(_)) {
+            frame(&mut app, &ctx);
+            wait();
+        }
+        let dir = file.with_extension("vortia");
+        assert!(matches!(&app.screen, Screen::Case(c) if c.tab == Tab::Conditions));
+        let control = dir.join("system/controlDict");
+        let settings = std::fs::read_to_string(&control).unwrap();
+        let short = settings.replace("2000;", "3;").replace("100;", "1;");
+        std::fs::write(control, short).unwrap();
+        app.start_run(&ctx);
+        if let Screen::Case(case) = &mut app.screen {
+            while case.session.is_some() {
+                case.poll();
+                wait();
+            }
+            assert!(matches!(case.outcome, Some(crate::session::Outcome::Done)));
+        }
+        assert!(dir.join("1/U").is_file() && dir.join("1/p").is_file());
+        assert_eq!(std::fs::read_to_string(file).unwrap(), xml);
+        assert_eq!(
+            std::fs::read_to_string(folder.join("Box.msh")).unwrap(),
+            msh.text
+        );
+        let mut reopened = app_with(&dir);
+        frame(&mut reopened, &ctx);
+        assert!(matches!(reopened.screen, Screen::Case(_)));
+    }
+
+    #[test]
     fn dropping_a_case_folder_opens_it_as_a_case() {
         let dir = case_dir();
         let ctx = Context::default();

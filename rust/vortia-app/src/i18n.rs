@@ -606,6 +606,15 @@ pub const ES: &[(&str, &str)] = &[
         "La convergencia aparece cuando el solver ha comprobado la ejecución.",
     ),
     ("Converging length", "Longitud convergente"),
+    ("2D depth (m)", "Espesor 2D (m)"),
+    (
+        "Enter a positive 2D depth in metres.",
+        "Introduce un espesor 2D positivo en metros.",
+    ),
+    (
+        "Required for volumes and flow rates. Use 1 for unit depth.",
+        "Necesario para volúmenes y caudales. Usa 1 para espesor unitario.",
+    ),
     ("Create editable case", "Crear caso editable"),
     (
         "Steady incompressible flow · Laminar",
