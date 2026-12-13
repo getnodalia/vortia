@@ -34,8 +34,11 @@ fn verified_copy(src: &Path, dst: &Path, depth: usize) -> io::Result<()> {
         if n == 0 {
             break;
         }
-        copy.read_exact(&mut right[..n])?;
-        if left[..n] != right[..n] {
+        let invalid = || io::Error::other("Invalid backup block size");
+        let expected = left.get(..n).ok_or_else(invalid)?;
+        let actual = right.get_mut(..n).ok_or_else(invalid)?;
+        copy.read_exact(actual)?;
+        if expected != actual {
             return Err(io::Error::other("Source changed during backup"));
         }
         total += n as u64;
