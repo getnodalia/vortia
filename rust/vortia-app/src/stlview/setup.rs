@@ -353,6 +353,25 @@ impl StlView {
             });
         if !complete {
             ui.label(tr("Assign a boundary type before creating the case."));
+            if ui
+                .button(tr("Set unassigned flow boundaries to walls"))
+                .clicked()
+            {
+                for p in &loaded.viewer.surface().patches {
+                    if p.kind == "patch"
+                        && target(
+                            &p.name,
+                            &p.kind,
+                            &form.inlet,
+                            &form.outlet,
+                            &form.assignments,
+                        )
+                        .is_none()
+                    {
+                        form.assignments.insert(p.name.clone(), "wall".into());
+                    }
+                }
+            }
         }
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Inlet velocity (m/s)"));

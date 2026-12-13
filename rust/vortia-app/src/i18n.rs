@@ -631,6 +631,10 @@ pub const ES: &[(&str, &str)] = &[
         "Required for volumes and flow rates. Use 1 for unit depth.",
         "Necesario para volúmenes y caudales. Usa 1 para espesor unitario.",
     ),
+    (
+        "Set unassigned flow boundaries to walls",
+        "Asignar como paredes los contornos de flujo pendientes",
+    ),
     ("Create editable case", "Crear caso editable"),
     (
         "Steady incompressible flow",

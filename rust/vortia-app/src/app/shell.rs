@@ -2460,9 +2460,16 @@ mod tests {
             output.textures_delta.clear();
             output
         };
-        for label in [tr("Create editable case"), tr("Create case")] {
+        for label in [
+            tr("Create editable case"),
+            tr("Set unassigned flow boundaries to walls"),
+            tr("Create case"),
+        ] {
             frame(&mut app, &ctx);
             let output = draw(&mut app, vec![]);
+            if label == tr("Set unassigned flow boundaries to walls") {
+                assert!(!file.with_extension("vortia").exists());
+            }
             let pos = output.shapes.iter().find_map(|s| match &s.shape {
                 egui::Shape::Text(t) if t.galley.text() == label => {
                     Some(t.visual_bounding_rect().center())
@@ -2487,6 +2494,8 @@ mod tests {
         }
         let dir = file.with_extension("vortia");
         assert!(matches!(&app.screen, Screen::Case(c) if c.tab == Tab::Conditions));
+        let report = std::fs::read_to_string(dir.join("import.txt")).unwrap();
+        assert_eq!(report.matches("\tpatch\twall\t").count(), 4);
         let control = dir.join("system/controlDict");
         let settings = std::fs::read_to_string(&control).unwrap();
         let short = settings.replace("2000;", "3;").replace("100;", "1;");
