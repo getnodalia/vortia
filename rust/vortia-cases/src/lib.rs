@@ -42,7 +42,7 @@ pub use channel::Channel;
 pub use drawn::{Drawn, Physics};
 pub use error::{CaseError, Result};
 pub use heating::{Heating, material_names};
-pub use import::create_from_mesh;
+pub use import::{MeshModel, create_from_mesh, create_mesh_case};
 pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;

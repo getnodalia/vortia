@@ -102,7 +102,7 @@ impl Default for Drawn {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Role {
+pub(crate) enum Role {
     Inlet,
     Outlet,
     Symmetry,
@@ -278,7 +278,12 @@ impl Drawn {
             Physics::Rans => rans_settings(nu),
         };
         if self.physics == Physics::Rans {
-            files.extend(turbulence_fields(&names, speed, nu, self.intensity)?);
+            let boundaries: Vec<_> = names
+                .iter()
+                .map(|n| (n.as_str(), Some(role(n))))
+                .chain([("frontAndBack", None)])
+                .collect();
+            files.extend(turbulence_fields(&boundaries, speed, nu, self.intensity)?);
         }
         files.push(File {
             path: "0/U",
@@ -309,7 +314,12 @@ impl Drawn {
 
 /// `k`, `omega` and `nut` for a k-ω SST run: a stream of the given intensity at the inlet, wall
 /// functions on every wall, symmetry planes where the drawing has them.
-fn turbulence_fields(names: &[String], speed: f64, nu: f64, intensity: f64) -> Result<Vec<File>> {
+pub(crate) fn turbulence_fields(
+    boundaries: &[(&str, Option<Role>)],
+    speed: f64,
+    nu: f64,
+    intensity: f64,
+) -> Result<Vec<File>> {
     if !(intensity.is_finite() && intensity > 0.0 && intensity < 1.0) {
         return Err(CaseError::Invalid(
             "the turbulence intensity must be between 0 and 1 (0.01 is 1 %)".into(),
@@ -318,7 +328,9 @@ fn turbulence_fields(names: &[String], speed: f64, nu: f64, intensity: f64) -> R
     let k = 1.5 * (speed * intensity).powi(2);
     let omega = k / (10.0 * nu);
     let nut = k / omega;
-    let empty = "    frontAndBack\n    {\n        type            empty;\n    }\n";
+    if [k, omega, nut].iter().any(|v| !v.is_finite() || *v <= 0.0) {
+        return Err(CaseError::Invalid("Invalid inlet turbulence values".into()));
+    }
     let make = |name: &'static str,
                 path: &'static str,
                 dims: &str,
@@ -327,9 +339,10 @@ fn turbulence_fields(names: &[String], speed: f64, nu: f64, intensity: f64) -> R
                 inlet: Option<f64>,
                 outlet: &str| {
         let mut body = String::new();
-        for patch in names {
-            let t = match role(patch) {
-                Role::Inlet => match inlet {
+        for &(patch, boundary) in boundaries {
+            let t = match boundary {
+                None => "type            empty;".to_owned(),
+                Some(Role::Inlet) => match inlet {
                     Some(v) => {
                         format!("type            fixedValue;\n        value           uniform {v};")
                     }
@@ -337,16 +350,16 @@ fn turbulence_fields(names: &[String], speed: f64, nu: f64, intensity: f64) -> R
                         "type            calculated;\n        value           uniform 0;".to_owned()
                     }
                 },
-                Role::Outlet => outlet.to_owned(),
-                Role::Symmetry => "type            symmetryPlane;".to_owned(),
-                Role::Wall => wall.to_owned(),
+                Some(Role::Outlet) => outlet.to_owned(),
+                Some(Role::Symmetry) => "type            symmetryPlane;".to_owned(),
+                Some(Role::Wall) => wall.to_owned(),
             };
             let _ = write!(body, "    {patch}\n    {{\n        {t}\n    }}\n");
         }
         File {
             path,
             text: format!(
-                "{}dimensions      {dims};\n\ninternalField   uniform {internal};\n\nboundaryField\n{{\n{body}{empty}}}\n",
+                "{}dimensions      {dims};\n\ninternalField   uniform {internal};\n\nboundaryField\n{{\n{body}}}\n",
                 header("volScalarField", "", name)
             ),
         }
@@ -391,7 +404,7 @@ fn turbulence_fields(names: &[String], speed: f64, nu: f64, intensity: f64) -> R
 }
 
 /// The settings of a potential-flow case (`potentialFoam`): one linear solve of `Φ`.
-fn potential_settings(nu: f64) -> Vec<File> {
+pub(crate) fn potential_settings(nu: f64) -> Vec<File> {
     let mut files = laminar_settings(nu);
     for f in &mut files {
         match f.path {
@@ -421,7 +434,7 @@ fn potential_settings(nu: f64) -> Vec<File> {
 
 /// The settings of a steady RANS case: `laminar_settings` with the k-ω SST model switched on and
 /// the transport equations of `k` and `omega`.
-fn rans_settings(nu: f64) -> Vec<File> {
+pub(crate) fn rans_settings(nu: f64) -> Vec<File> {
     let mut files = laminar_settings(nu);
     for f in &mut files {
         match f.path {
