@@ -606,6 +606,22 @@ pub const ES: &[(&str, &str)] = &[
         "La convergencia aparece cuando el solver ha comprobado la ejecución.",
     ),
     ("Converging length", "Longitud convergente"),
+    (
+        "Enter a turbulence intensity above 0 and below 100 %.",
+        "La intensidad de turbulencia debe ser mayor que 0 y menor que 100 %.",
+    ),
+    (
+        "SST requires nonzero inlet velocity.",
+        "SST requiere una velocidad de entrada distinta de cero.",
+    ),
+    (
+        "Wall functions · Inlet eddy viscosity ratio 10",
+        "Funciones de pared · Relación de viscosidad turbulenta a molecular de 10 en la entrada",
+    ),
+    (
+        "Inviscid model for comparing velocities. No boundary layer or drag prediction.",
+        "Modelo sin viscosidad para comparar velocidades. No predice la capa límite ni la resistencia.",
+    ),
     ("2D depth (m)", "Espesor 2D (m)"),
     (
         "Enter a positive 2D depth in metres.",
@@ -617,8 +633,8 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Create editable case", "Crear caso editable"),
     (
-        "Steady incompressible flow · Laminar",
-        "Flujo incompresible estacionario · Laminar",
+        "Steady incompressible flow",
+        "Flujo incompresible estacionario",
     ),
     (
         "Only the mesh is copied. Other flow boundaries become stationary walls. Symmetry and empty patches are preserved.",

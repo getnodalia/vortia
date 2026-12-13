@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use eframe::egui;
+use vortia_cases::{MeshModel, Physics};
 
 use super::{About, State, StlView};
 use crate::i18n::tr;
@@ -12,6 +13,8 @@ pub(super) struct Setup {
     inlet: String,
     outlet: String,
     velocity: [f64; 3],
+    physics: Physics,
+    intensity: String,
     viscosity: String,
     scale: String,
     depth: Option<String>,
@@ -39,6 +42,8 @@ impl Setup {
             outlet: named("outlet"),
             depth: planar.then(String::new),
             velocity: [1.0, 0.0, 0.0],
+            physics: Physics::Laminar,
+            intensity: "1".into(),
             viscosity: "0.000015".into(),
             scale: "1".into(),
             error: None,
@@ -54,9 +59,32 @@ impl Setup {
                 .ok()
                 .filter(|x| x.is_finite() && *x > 0.0)
         };
-        let (Some(nu), Some(scale)) = (positive(&self.viscosity), positive(&self.scale)) else {
+        let viscosity = if self.physics == Physics::Potential {
+            Some(1.5e-5)
+        } else {
+            positive(&self.viscosity)
+        };
+        let (Some(nu), Some(scale)) = (viscosity, positive(&self.scale)) else {
             self.error = Some(tr("Enter positive viscosity and scale.").into());
             return;
+        };
+        let model = match self.physics {
+            Physics::Laminar => MeshModel::Laminar,
+            Physics::Potential => MeshModel::Potential,
+            Physics::Rans => {
+                let Some(percent) = positive(&self.intensity).filter(|v| *v < 100.0) else {
+                    self.error =
+                        Some(tr("Enter a turbulence intensity above 0 and below 100 %.").into());
+                    return;
+                };
+                if self.velocity == [0.0; 3] {
+                    self.error = Some(tr("SST requires nonzero inlet velocity.").into());
+                    return;
+                }
+                MeshModel::Sst {
+                    intensity: percent / 100.0,
+                }
+            }
         };
         // The reader extrudes in file units before applying the length scale.
         let mut thickness = None;
@@ -78,7 +106,7 @@ impl Setup {
         self.task = Some(rx);
         std::thread::spawn(move || {
             let result = super::scaled_mesh(&file, scale, thickness).and_then(|mesh| {
-                vortia_cases::create_from_mesh(&dir, mesh, &inlet, &outlet, velocity, nu)
+                vortia_cases::create_mesh_case(&dir, mesh, &inlet, &outlet, velocity, nu, model)
                     .map(|_| dir)
                     .map_err(|e| e.to_string())
             });
@@ -122,7 +150,26 @@ impl StlView {
             }
             form.task = None;
         }
-        ui.strong(tr("Steady incompressible flow · Laminar"));
+        ui.horizontal_wrapped(|ui| {
+            ui.strong(tr("Steady incompressible flow"));
+            ui.selectable_value(&mut form.physics, Physics::Laminar, tr("Laminar"));
+            ui.selectable_value(&mut form.physics, Physics::Potential, tr("Potential flow"));
+            ui.selectable_value(&mut form.physics, Physics::Rans, "RANS · k-ω SST");
+        });
+        match form.physics {
+            Physics::Rans => {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Turbulence intensity"));
+                    ui.add(egui::TextEdit::singleline(&mut form.intensity).desired_width(68.0));
+                    ui.label("%");
+                    ui.label(tr("Wall functions · Inlet eddy viscosity ratio 10"));
+                });
+            }
+            Physics::Potential => {
+                ui.label(tr("Inviscid model for comparing velocities. No boundary layer or drag prediction."));
+            }
+            Physics::Laminar => {}
+        }
         ui.label(tr("Only the mesh is copied. Other flow boundaries become stationary walls. Symmetry and empty patches are preserved."));
         ui.label(tr("Folder for the new case"));
         ui.text_edit_singleline(&mut form.folder);
@@ -149,9 +196,11 @@ impl StlView {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Kinematic viscosity"));
-            ui.add(egui::TextEdit::singleline(&mut form.viscosity).desired_width(90.0));
-            ui.label("m²/s");
+            ui.add_enabled_ui(form.physics != Physics::Potential, |ui| {
+                ui.label(tr("Kinematic viscosity"));
+                ui.add(egui::TextEdit::singleline(&mut form.viscosity).desired_width(90.0));
+                ui.label("m²/s");
+            });
             ui.label(tr("Scale of the file"));
             ui.add(egui::TextEdit::singleline(&mut form.scale).desired_width(72.0));
             ui.label(tr("Metres per mesh unit"));
@@ -223,12 +272,30 @@ mod tests {
         }
         setup.scale = "0,001".into();
         setup.depth = Some("0,01".into());
-        setup.start(path, ctx);
+        setup.start(path.clone(), ctx.clone());
         let dir = setup.task.take().unwrap().recv().unwrap().unwrap();
         let result = RawPolyMesh::read_case(&dir).unwrap();
         assert_eq!(result.points.len(), raw.points.len());
         for point in result.points {
             assert!((point.z.abs() - 0.005).abs() < 1e-12);
+        }
+
+        let mut sst = Setup::new(&path, &surface);
+        sst.folder = root.path().join("sst").display().to_string();
+        sst.physics = Physics::Rans;
+        sst.depth = Some("0,01".into());
+        for bad in ["0", "-1", "NaN", "100"] {
+            sst.intensity = bad.into();
+            sst.start(path.clone(), ctx.clone());
+            assert!(sst.error.is_some() && sst.task.is_none());
+        }
+        sst.intensity = "1,5".into();
+        sst.start(path, ctx);
+        let case = sst.task.take().unwrap().recv().unwrap().unwrap();
+        for field in ["0/k", "0/nut", "0/omega"] {
+            let text = std::fs::read_to_string(case.join(field)).unwrap();
+            assert!(text.contains("frontAndBackPlanes"));
+            assert!(text.contains("empty;"));
         }
     }
 }

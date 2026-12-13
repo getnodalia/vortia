@@ -1,19 +1,44 @@
-//! A new steady, laminar case on a mesh with explicitly assigned flow boundaries.
+//! A new steady, incompressible case on a mesh with explicitly assigned flow boundaries.
 use std::path::Path;
 
 use vortia_foamfile::RawPolyMesh;
 
+use crate::drawn::Role;
 use crate::files::{self, File, header};
 use crate::{CaseError, Created, MAX_CELLS, Result};
 
+/// Flow model for a standalone mesh. Intensity is a fraction of inlet speed.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum MeshModel {
+    #[default]
+    Laminar,
+    Potential,
+    Sst {
+        intensity: f64,
+    },
+}
+
 /// Preserve the source mesh topology. Only create a previously absent folder.
 pub fn create_from_mesh(
+    dir: &Path,
+    mesh: RawPolyMesh,
+    inlet: &str,
+    outlet: &str,
+    velocity: [f64; 3],
+    nu: f64,
+) -> Result<Created> {
+    create_mesh_case(dir, mesh, inlet, outlet, velocity, nu, MeshModel::Laminar)
+}
+
+/// Start a selected model using explicit boundary assignments, irrespective of patch names.
+pub fn create_mesh_case(
     dir: &Path,
     mut mesh: RawPolyMesh,
     inlet: &str,
     outlet: &str,
     velocity: [f64; 3],
     nu: f64,
+    model: MeshModel,
 ) -> Result<Created> {
     let invalid = |why: &str| CaseError::Invalid(why.into());
     let cells = mesh
@@ -73,7 +98,32 @@ pub fn create_from_mesh(
         u.push_str(&format!("{name} {{ type {flow}; }}\n"));
         p.push_str(&format!("{name} {{ type {pressure}; }}\n"));
     }
-    let mut settings = crate::channel::laminar_settings(nu);
+    let (mut settings, application) = match model {
+        MeshModel::Laminar => (crate::channel::laminar_settings(nu), "simpleFoam"),
+        MeshModel::Potential => (crate::drawn::potential_settings(nu), "potentialFoam"),
+        MeshModel::Sst { intensity } => {
+            let mut settings = crate::drawn::rans_settings(nu);
+            let mut boundaries = Vec::new();
+            for patch in &mesh.patches {
+                let role = match patch.kind.as_str() {
+                    "empty" => None,
+                    "symmetryPlane" => Some(Role::Symmetry),
+                    "wall" => Some(Role::Wall),
+                    "patch" if patch.name == inlet => Some(Role::Inlet),
+                    "patch" if patch.name == outlet => Some(Role::Outlet),
+                    _ => return Err(invalid("Unsupported turbulence boundary")),
+                };
+                boundaries.push((patch.name.as_str(), role));
+            }
+            settings.extend(crate::drawn::turbulence_fields(
+                &boundaries,
+                x.hypot(y).hypot(z),
+                nu,
+                intensity,
+            )?);
+            (settings, "simpleFoam")
+        }
+    };
     for (path, mut text) in [("0/U", u), ("0/p", p)] {
         text.push_str("}\n");
         settings.push(File { path, text });
@@ -85,7 +135,7 @@ pub fn create_from_mesh(
         cells,
         points: mesh.points.len(),
         solid_cells: 0,
-        application: "simpleFoam",
+        application,
     })
 }
 
@@ -124,6 +174,61 @@ mod tests {
         let case = vortia_solvers::Case::open(&out)?;
         vortia_solvers::run(&case, |_| {})?;
         assert!(out.join("1/U").is_file());
+        Ok(())
+    }
+
+    #[test]
+    fn solve_imported_models() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let raw = blocks::structured_box_raw(
+            Aabb {
+                min: Vec3::new(0.0, 0.0, 0.0),
+                max: Vec3::new(2.0, 1.0, 1.0),
+            },
+            [8, 4, 4],
+        )?;
+        let msh = fluent_write::foam_to_fluent(&raw, &Default::default())?;
+        let mesh = fluent::fluent_to_foam(&msh.text, Default::default())?;
+        let create = |out: &Path, model| {
+            create_mesh_case(
+                out,
+                mesh.clone(),
+                "xMin",
+                "xMax",
+                [1.0, 0.0, 0.0],
+                1.5e-5,
+                model,
+            )
+        };
+        let out = dir.path().join("sst");
+        for intensity in [0.0, 1.0, f64::NAN] {
+            assert!(create(&out, MeshModel::Sst { intensity }).is_err());
+            assert!(!out.exists());
+        }
+        assert_eq!(
+            create(&out, MeshModel::Sst { intensity: 0.02 })?.application,
+            "simpleFoam"
+        );
+        for field in ["0/k", "0/omega", "0/nut"] {
+            let text = std::fs::read_to_string(out.join(field))?;
+            assert!(text.contains("xMin") && text.contains("xMax"));
+            assert!(!text.contains("frontAndBack"));
+        }
+        let control = out.join("system/controlDict");
+        let short = std::fs::read_to_string(&control)?
+            .replace("4000;", "3;")
+            .replace("writeInterval   10;", "writeInterval   1;");
+        std::fs::write(&control, short)?;
+        vortia_solvers::run(&vortia_solvers::Case::open(&out)?, |_| {})?;
+        assert!(out.join("1/U").is_file());
+        let pot = dir.path().join("potential");
+        assert_eq!(
+            create(&pot, MeshModel::Potential)?.application,
+            "potentialFoam"
+        );
+        assert!(!pot.join("0/k").exists());
+        vortia_solvers::run(&vortia_solvers::Case::open(&pot)?, |_| {})?;
+        assert!(pot.join("1/U").is_file());
         Ok(())
     }
 }
