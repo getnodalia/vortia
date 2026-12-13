@@ -607,7 +607,10 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Converging length", "Longitud convergente"),
     ("Create editable case", "Crear caso editable"),
-    ("Steady incompressible flow · Laminar", "Flujo incompresible estacionario · Laminar"),
+    (
+        "Steady incompressible flow · Laminar",
+        "Flujo incompresible estacionario · Laminar",
+    ),
     (
         "Only the mesh is copied. Other flow boundaries become stationary walls. Symmetry and empty patches are preserved.",
         "Se copia solo la malla. Los demás contornos de flujo pasan a ser paredes fijas. Se conservan las simetrías y los contornos vacíos.",
@@ -616,7 +619,10 @@ pub const ES: &[(&str, &str)] = &[
     ("Pressure outlet", "Salida de presión"),
     ("Inlet velocity (m/s)", "Velocidad de entrada (m/s)"),
     ("Metres per mesh unit", "Metros por unidad de malla"),
-    ("Enter positive viscosity and scale.", "Introduce una viscosidad y una escala positivas."),
+    (
+        "Enter positive viscosity and scale.",
+        "Introduce una viscosidad y una escala positivas.",
+    ),
     ("Create case", "Crear el caso"),
     ("Cutting the cells…", "Cortando las celdas…"),
     ("Cutting…", "Cortando…"),

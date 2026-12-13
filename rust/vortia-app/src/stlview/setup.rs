@@ -51,10 +51,7 @@ impl Setup {
         let (tx, rx) = channel();
         self.task = Some(rx);
         std::thread::spawn(move || {
-            let result = super::fluent_mesh(&file).and_then(|mut mesh| {
-                for point in &mut mesh.points {
-                    *point = *point * scale;
-                }
+            let result = super::scaled_mesh(&file, scale).and_then(|mesh| {
                 vortia_cases::create_from_mesh(&dir, mesh, &inlet, &outlet, velocity, nu)
                     .map(|_| dir)
                     .map_err(|e| e.to_string())

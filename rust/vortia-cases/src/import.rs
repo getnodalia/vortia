@@ -29,9 +29,9 @@ pub fn create_from_mesh(
         return Err(invalid("Invalid viscosity or inlet velocity"));
     }
     let eligible = |name: &str| {
-        mesh.patches.iter().any(|p| {
-            p.name == name && p.n_faces > 0 && matches!(p.kind.as_str(), "wall" | "patch")
-        })
+        mesh.patches
+            .iter()
+            .any(|p| p.name == name && p.n_faces > 0 && matches!(p.kind.as_str(), "wall" | "patch"))
     };
     if inlet == outlet || !eligible(inlet) || !eligible(outlet) {
         return Err(invalid("Choose distinct inlet and outlet patches"));
@@ -108,9 +108,8 @@ mod tests {
         )?;
         let msh = fluent_write::foam_to_fluent(&raw, &Default::default())?;
         let mesh = fluent::fluent_to_foam(&msh.text, Default::default())?;
-        let create = |end: &str, nu| {
-            create_from_mesh(&out, mesh.clone(), "xMin", end, [0.1, 0.0, 0.0], nu)
-        };
+        let create =
+            |end: &str, nu| create_from_mesh(&out, mesh.clone(), "xMin", end, [0.1, 0.0, 0.0], nu);
         assert!(create("xMin", 0.01).is_err());
         assert!(create("missing", 0.01).is_err());
         assert!(create("xMax", f64::NAN).is_err());
