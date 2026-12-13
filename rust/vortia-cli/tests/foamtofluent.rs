@@ -140,3 +140,33 @@ fn workbench_reports_missing_references_without_reading_fields() {
     assert!(String::from_utf8_lossy(&verify.stdout).contains("data_files=0"));
     assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 3);
 }
+
+#[test]
+fn export_archived_scalar_without_display_rounding() {
+    let dir = tempfile::tempdir().unwrap();
+    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests/cff");
+    let case = dir.path().join("hex.cas.h5");
+    let data = dir.path().join("step.dat.h5");
+    let output = dir.path().join("pressure.csv");
+    std::fs::copy(fixtures.join("hex.cas.h5"), &case).unwrap();
+    std::fs::copy("tests/step.dat.h5", &data).unwrap();
+    let run = |name| {
+        vortia(&[
+            "workbench",
+            "--export-csv",
+            case.to_str().unwrap(),
+            data.to_str().unwrap(),
+            name,
+            output.to_str().unwrap(),
+        ])
+    };
+    assert!(!run("SV_UNKNOWN").status.success());
+    assert!(!output.exists());
+    let saved = run("SV_P");
+    assert!(saved.status.success(), "{saved:?}");
+    assert!(!run("SV_P").status.success());
+    assert_eq!(
+        std::fs::read_to_string(output).unwrap(),
+        "cell_id,SV_P\n1,1.0000000000000002\n"
+    );
+}
