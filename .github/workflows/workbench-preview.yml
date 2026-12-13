@@ -1,0 +1,46 @@
+name: Workbench macOS preview
+on:
+  pull_request:
+    branches: [codex/review-workbench-boundaries]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.head_ref == 'codex/macos-archive-preview' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build Apple Silicon preview
+        run: |
+          test "$(uname -m)" = arm64
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          (cd rust && cargo test --locked -p vortia-cases --lib import::tests)
+          (cd rust && cargo test --locked -p vortia-app --lib -- stlview::setup:: edit_solve_and_reopen_a_workbench_mesh planar_depth_is_physical_and_independent_of_xy_scale)
+          VORTIA_VERSION=0.29.0-archive bash rust/packaging/macos/package.sh
+      - name: Verify the packaged app
+        run: |
+          set -euo pipefail
+          mount="$RUNNER_TEMP/Vortia-check"
+          mkdir -p "$mount"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" dist/rust/*.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          codesign --verify --deep --strict "$mount/Vortia.app"
+          cli="$mount/Vortia.app/Contents/MacOS/vortia"
+          "$cli" help 2>&1 | grep -- '--verify-archive'
+          "$cli" fluenttofoam rust/vortia-mesh/tests/cff/hex.cas.h5 "$RUNNER_TEMP/hex"
+          "$cli" check-mesh "$RUNNER_TEMP/hex"
+          cp rust/vortia-mesh/tests/cff/hex.cas.h5 "$RUNNER_TEMP/"
+          cp rust/vortia-cli/tests/step.dat.h5 "$RUNNER_TEMP/"
+          "$cli" workbench --export-csv "$RUNNER_TEMP/hex.cas.h5" "$RUNNER_TEMP/step.dat.h5" SV_P "$RUNNER_TEMP/output.csv"
+          printf 'cell_id,SV_P\n1,1.0000000000000002\n' | diff -u - "$RUNNER_TEMP/output.csv"
+          shasum -a 256 dist/rust/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vortia-0.29.0-archive-macos-arm64
+          path: dist/rust/*.dmg
+          if-no-files-found: error
+          retention-days: 14
