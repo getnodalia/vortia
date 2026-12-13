@@ -14,16 +14,30 @@ pub(super) struct Setup {
     velocity: [f64; 3],
     viscosity: String,
     scale: String,
+    depth: Option<String>,
     error: Option<String>,
     task: Option<Receiver<Result<PathBuf, String>>>,
 }
 
 impl Setup {
-    fn new(source: &Path) -> Self {
+    fn new(source: &Path, surface: &crate::surface::Surface) -> Self {
+        let named = |name: &str| {
+            surface
+                .patches
+                .iter()
+                .find(|p| p.kind == "patch" && p.faces > 0 && p.name.eq_ignore_ascii_case(name))
+                .map(|p| p.name.clone())
+                .unwrap_or_default()
+        };
+        let planar = surface
+            .patches
+            .iter()
+            .any(|p| p.name == "frontAndBackPlanes" && p.kind == "empty");
         Self {
             folder: source.with_extension("vortia").display().to_string(),
-            inlet: String::new(),
-            outlet: String::new(),
+            inlet: named("inlet"),
+            outlet: named("outlet"),
+            depth: planar.then(String::new),
             velocity: [1.0, 0.0, 0.0],
             viscosity: "0.000015".into(),
             scale: "1".into(),
@@ -35,6 +49,7 @@ impl Setup {
     fn start(&mut self, file: PathBuf, ctx: egui::Context) {
         let positive = |s: &str| {
             s.trim()
+                .replace(',', ".")
                 .parse::<f64>()
                 .ok()
                 .filter(|x| x.is_finite() && *x > 0.0)
@@ -43,6 +58,17 @@ impl Setup {
             self.error = Some(tr("Enter positive viscosity and scale.").into());
             return;
         };
+        // The reader extrudes in file units before applying the length scale.
+        let mut thickness = None;
+        if let Some(depth) = &self.depth {
+            thickness = positive(depth)
+                .map(|metres| metres / scale)
+                .filter(|t| t.is_finite() && *t > 0.0);
+            if thickness.is_none() {
+                self.error = Some(tr("Enter a positive 2D depth in metres.").into());
+                return;
+            }
+        }
         let dir = PathBuf::from(self.folder.trim());
         let inlet = self.inlet.clone();
         let outlet = self.outlet.clone();
@@ -51,7 +77,7 @@ impl Setup {
         let (tx, rx) = channel();
         self.task = Some(rx);
         std::thread::spawn(move || {
-            let result = super::scaled_mesh(&file, scale).and_then(|mesh| {
+            let result = super::scaled_mesh(&file, scale, thickness).and_then(|mesh| {
                 vortia_cases::create_from_mesh(&dir, mesh, &inlet, &outlet, velocity, nu)
                     .map(|_| dir)
                     .map_err(|e| e.to_string())
@@ -76,7 +102,7 @@ impl StlView {
         };
         if self.setup.is_none() {
             if ui.button(tr("Create editable case")).clicked() {
-                self.setup = Some(Setup::new(&self.path));
+                self.setup = Some(Setup::new(&self.path, loaded.viewer.surface()));
             } else {
                 return None;
             }
@@ -130,6 +156,15 @@ impl StlView {
             ui.add(egui::TextEdit::singleline(&mut form.scale).desired_width(72.0));
             ui.label(tr("Metres per mesh unit"));
         });
+        if let Some(depth) = &mut form.depth {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("2D depth (m)"));
+                ui.add(egui::TextEdit::singleline(depth).desired_width(90.0));
+                ui.label(tr(
+                    "Required for volumes and flow rates. Use 1 for unit depth.",
+                ));
+            });
+        }
         let ready = !running
             && !form.inlet.is_empty()
             && !form.outlet.is_empty()
@@ -157,5 +192,43 @@ impl StlView {
             self.setup = None;
         }
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vortia_cases::{Channel, Geometry};
+    use vortia_foamfile::RawPolyMesh;
+    use vortia_mesh::fluent_write;
+
+    #[test]
+    fn planar_depth_is_physical_and_independent_of_xy_scale() {
+        let root = tempfile::tempdir().unwrap();
+        let original = root.path().join("source");
+        vortia_cases::create(&original, &Geometry::Channel(Channel::default())).unwrap();
+        let raw = RawPolyMesh::read_case(&original).unwrap();
+        let msh = fluent_write::foam_to_fluent(&raw, &Default::default()).unwrap();
+        let path = root.path().join("channel.msh");
+        std::fs::write(&path, msh.text).unwrap();
+        let (_, surface) = super::super::load(&path).unwrap();
+        let mut setup = Setup::new(&path, &surface);
+        assert_eq!(setup.depth.as_deref(), Some(""));
+        let ctx = egui::Context::default();
+        for bad in ["", "-1", "NaN", "0"] {
+            setup.depth = Some(bad.into());
+            setup.start(path.clone(), ctx.clone());
+            assert!(setup.error.is_some() && setup.task.is_none());
+            assert!(!path.with_extension("vortia").exists());
+        }
+        setup.scale = "0,001".into();
+        setup.depth = Some("0,01".into());
+        setup.start(path, ctx);
+        let dir = setup.task.take().unwrap().recv().unwrap().unwrap();
+        let result = RawPolyMesh::read_case(&dir).unwrap();
+        assert_eq!(result.points.len(), raw.points.len());
+        for point in result.points {
+            assert!((point.z.abs() - 0.005).abs() < 1e-12);
+        }
     }
 }

@@ -196,12 +196,17 @@ fn is_case(path: &Path) -> bool {
 
 /// Reads a Fluent case or mesh: the common file format, or a traditional ASCII `.msh`.
 fn fluent_mesh(path: &Path) -> Result<vortia_foamfile::RawPolyMesh, String> {
-    scaled_mesh(path, 1.0)
+    scaled_mesh(path, 1.0, None)
 }
 
-fn scaled_mesh(path: &Path, scale: f64) -> Result<vortia_foamfile::RawPolyMesh, String> {
+fn scaled_mesh(
+    path: &Path,
+    scale: f64,
+    thickness: Option<f64>,
+) -> Result<vortia_foamfile::RawPolyMesh, String> {
     let options = vortia_mesh::fluent::Options {
         scale,
+        thickness,
         ..Default::default()
     };
     if is_case(path) {
