@@ -133,7 +133,10 @@ checks for updates once a day and from its menu.
 `vortia solve`, `vortia probe`, `vortia sample`, `vortia patch`, `vortia flux`,
 `vortia wall`, `vortia solid`, `vortia streamline`, `vortia export`. `vortia help` lists them.
 
-### Workbench archives (development branch)
+### Workbench archives and Fluent data
+
+Open a `.dat.h5` file directly to view the first supported scalar. Keep its referenced
+`.cas.h5` in the same folder. Ambiguous names and symbolic links are rejected.
 
 Keep the `.wbpj` file and its companion `_files` directory together. Open the project,
 select a readable Fluent case and choose a saved cell field. **Save CSV** creates
