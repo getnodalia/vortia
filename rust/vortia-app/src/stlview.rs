@@ -359,7 +359,12 @@ impl StlView {
                     }
                     if is_data(&file) {
                         let index = ProjectIndex::from_data(&file)?;
-                        let case = index.entries[0].0.clone();
+                        let case = index
+                            .entries
+                            .first()
+                            .ok_or_else(|| tr("The file could not be read.").to_owned())?
+                            .0
+                            .clone();
                         let _ = tx.send(Ok(Read::Index(index)));
                         return fluent_preview(&case);
                     }
