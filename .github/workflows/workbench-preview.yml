@@ -20,6 +20,17 @@ jobs:
           rustup default stable
           (cd rust && cargo test --locked -p vortia-cases --lib import::tests)
           (cd rust && cargo test --locked -p vortia-app --lib -- stlview::setup:: edit_solve_and_reopen_a_workbench_mesh planar_depth_is_physical_and_independent_of_xy_scale)
+          # Preview only: build a read-only image directly without Finder layout or a writable mount.
+          cat >packaging/macos/create_dmg.sh <<'SCRIPT'
+          #!/bin/bash
+          set -euo pipefail
+          stage=$(mktemp -d)
+          ditto "$1" "$stage/Vortia.app"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname "Vortia $3" -srcfolder "$stage" -format UDZO -ov "$2"
+          hdiutil verify "$2"
+          SCRIPT
+          chmod +x packaging/macos/create_dmg.sh
           VORTIA_VERSION=0.29.0-archive bash rust/packaging/macos/package.sh
       - name: Verify the packaged app
         run: |
