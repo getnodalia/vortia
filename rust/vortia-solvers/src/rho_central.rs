@@ -355,6 +355,68 @@ impl Pressure {
     }
 }
 
+/// Integral conservation check for inviscid physical-time Euler runs.
+/// State integrals use SI units. Boundary transfers are positive outwards.
+/// Pressure forces are part of the momentum flux even at a stationary end.
+#[derive(Default)]
+struct Inventory {
+    mass: f64,
+    momentum: Vec3,
+    energy: f64,
+}
+
+impl Inventory {
+    fn add(&mut self, scale: f64, mass: f64, momentum: Vec3, energy: f64) {
+        self.mass += scale * mass;
+        self.momentum = self.momentum + momentum * scale;
+        self.energy += scale * energy;
+    }
+
+    fn from_cells(volumes: &[f64], rho: &[f64], rho_u: &[Vec3], rho_e: &[f64]) -> Self {
+        let mut total = Self::default();
+        for (((&v, &r), &u), &e) in volumes.iter().zip(rho).zip(rho_u).zip(rho_e) {
+            total.add(v, r, u, e);
+        }
+        total
+    }
+
+    fn report(&self, end: &Self, outward: &Self, mut log: impl FnMut(&str)) -> Result<()> {
+        for (quantity, start, finish, flux) in [
+            ("mass_kg", self.mass, end.mass, outward.mass),
+            (
+                "momentum_x_kg_m_s",
+                self.momentum.x,
+                end.momentum.x,
+                outward.momentum.x,
+            ),
+            (
+                "momentum_y_kg_m_s",
+                self.momentum.y,
+                end.momentum.y,
+                outward.momentum.y,
+            ),
+            (
+                "momentum_z_kg_m_s",
+                self.momentum.z,
+                end.momentum.z,
+                outward.momentum.z,
+            ),
+            ("energy_J", self.energy, end.energy, outward.energy),
+        ] {
+            let defect = finish - start + flux;
+            if !defect.is_finite() {
+                return Err(SolverError::Setup(format!(
+                    "non-finite conservation balance for {quantity}"
+                )));
+            }
+            log(&format!(
+                "Conservation {quantity} initial={start:.15e} final={finish:.15e} outward={flux:.15e} defect={defect:.15e}\n"
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// The fluxes of one face, from its two directed states.
 struct FaceFlux {
     /// Mass.
@@ -665,6 +727,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     }
     let volumes = fv.volumes();
     let total_volume: f64 = volumes.iter().sum();
+    // Local time has no common elapsed time and viscous runs have extra surface terms.
+    let inventory = (stepping == Stepping::Euler && viscous.is_none())
+        .then(|| Inventory::from_cells(volumes, &rho, &rho_u, &rho_e));
+    let mut outward = Inventory::default();
 
     // The energy a candidate update may not reach down to, from the
     // pressure the run starts with (a perfect gas's does not depend on it).
@@ -768,6 +834,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             let sf = fv.geo.face_areas.get(f).copied().unwrap_or_default();
             let mag_sf = fv.mag_sf.get(f).copied().unwrap_or(0.0);
             let out = face_flux(schemes.flux, sf, mag_sf, pos, neg);
+            if f >= n_internal && inventory.is_some() {
+                outward.add(run.delta_t, out.phi, out.phi_up, out.phi_ep);
+            }
             if let (Some(a), Some(b), Some(c), Some(d)) = (
                 phi.get_mut(f),
                 phi_up.get_mut(f),
@@ -1214,6 +1283,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     }
     if let Some(m) = &monitor {
         m.finish(run.start_time + steps.len() as f64 * run.delta_t, &mut log);
+    }
+    if let Some(initial) = inventory {
+        let end = Inventory::from_cells(volumes, &rho, &rho_u, &rho_e);
+        initial.report(&end, &outward, &mut log)?;
     }
     log("End\n");
     let _ = (&mut p.bc, PatchKind::Empty);

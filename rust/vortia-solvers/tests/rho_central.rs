@@ -507,6 +507,7 @@ fn local_time_stepping_matches_openfoam() {
     let mut log = String::new();
     let steps = rho_central::run(&case, |line| log.push_str(line)).unwrap();
     assert_eq!(steps.len(), 20);
+    assert!(!log.contains("Conservation "));
     assert!(log.contains("Flow time scale min/max = 0.00066801786598665"));
     for (time, name, expected) in LTS_REFERENCE {
         let v = scalar(dir.path(), time, name);
@@ -1794,4 +1795,49 @@ fn convergence_controls_out_of_range_are_refused() {
             .to_string();
         assert!(e.contains("vortiaConvergence"), "{bad}: {e}");
     }
+}
+
+#[test]
+fn shock_tube_balance_includes_end_pressure_forces() {
+    let dir = tempfile::tempdir().unwrap();
+    tube(dir.path(), SOD, 0.0, "", VAN_LEER);
+    let case = Case::open(dir.path()).unwrap();
+    let mut lines = String::new();
+    rho_central::run(&case, |s| lines.push_str(s)).unwrap();
+    let balances: Vec<_> = lines
+        .lines()
+        .filter(|l| l.starts_with("Conservation "))
+        .collect();
+    assert_eq!(balances.len(), 5);
+    for line in balances {
+        eprintln!("{line}");
+        let read = |key: &str| {
+            line.split_whitespace()
+                .find_map(|s| s.strip_prefix(key))
+                .unwrap()
+                .parse::<f64>()
+                .unwrap()
+        };
+        let initial = read("initial=");
+        let end = read("final=");
+        let outward = read("outward=");
+        let scale = initial.abs().max(end.abs()).max(outward.abs()).max(1.0);
+        assert!(read("defect=").abs() < 1e-10 * scale, "{line}");
+        assert!((end - initial + outward).abs() < 1e-10 * scale, "{line}");
+        if line.contains("momentum_x_") {
+            assert!(end > 0.0 && outward < 0.0);
+            let impulse = (SOD.0.0 - SOD.1.0) * 4.0 * 0.008;
+            assert!((end - impulse).abs() < 1e-3 * impulse);
+        }
+    }
+}
+
+#[test]
+fn inviscid_balance_is_not_reported_for_a_viscous_run() {
+    let dir = tempfile::tempdir().unwrap();
+    skewed_cell(dir.path());
+    let case = Case::open(dir.path()).unwrap();
+    let mut log = String::new();
+    rho_central::run(&case, |s| log.push_str(s)).unwrap();
+    assert!(!log.contains("Conservation "));
 }
