@@ -635,6 +635,14 @@ pub const ES: &[(&str, &str)] = &[
         "Set unassigned flow boundaries to walls",
         "Asignar como paredes los contornos de flujo pendientes",
     ),
+    (
+        "This is an archived project. Reopen the enclosing native case to keep its saved settings and results.",
+        "Este proyecto está archivado. Vuelve a abrir el caso nativo que lo contiene para conservar sus ajustes y resultados guardados.",
+    ),
+    (
+        "Reopen saved native case",
+        "Volver a abrir el caso nativo guardado",
+    ),
     ("Create editable case", "Crear caso editable"),
     (
         "Steady incompressible flow",
