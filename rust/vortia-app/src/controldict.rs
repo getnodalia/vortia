@@ -140,8 +140,9 @@ pub(crate) fn code_of(line: &str, in_block: &mut bool) -> String {
             if c == '*' && chars.peek() == Some(&'/') {
                 chars.next();
                 *in_block = false;
+                code.push(' ');
             }
-            code.push(' ');
+            code.extend(std::iter::repeat_n(' ', c.len_utf8()));
         } else if c == '/' && chars.peek() == Some(&'*') {
             chars.next();
             *in_block = true;
@@ -149,7 +150,10 @@ pub(crate) fn code_of(line: &str, in_block: &mut bool) -> String {
         } else if c == '/' && chars.peek() == Some(&'/') {
             // The rest of the line is a comment; keep its length so positions still match.
             code.push(' ');
-            code.extend(chars.by_ref().map(|_| ' '));
+            code.extend(std::iter::repeat_n(
+                ' ',
+                chars.by_ref().map(char::len_utf8).sum::<usize>(),
+            ));
         } else {
             code.push(c);
         }
@@ -175,7 +179,7 @@ pub(crate) fn replace_in_line(
         return Ok(None);
     }
     let value_start = indent + key.len() + (after_key.len() - after_key.trim_start().len());
-    let Some(end) = code.rfind(';') else {
+    let Some(end) = code.find(';') else {
         return Err(trf(
             "'{}' is written over several lines; edit it in the file.",
             &[&key],
