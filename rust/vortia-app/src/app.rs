@@ -1017,7 +1017,14 @@ impl VortiaApp {
             self.notice = Some(tr("Open a case first.").into());
             return;
         };
-        let copied = crate::casefs::duplicate(&case.dir.clone());
+        if case.running() {
+            self.notice = Some(
+                tr("Stop the current run and wait for it to finish before opening another case.")
+                    .into(),
+            );
+            return;
+        }
+        let copied = crate::casefs::duplicate(&case.dir);
         self.notice = Some(match copied {
             Ok(copy) => match self.open_case(&copy) {
                 Ok(()) => trf("Copy of the case opened: {}", &[&copy.display()]),
@@ -1072,7 +1079,7 @@ impl VortiaApp {
         menu.set_enabled("pause", running && !stopping);
         menu.set_enabled("stop", running && !stopping);
         menu.set_enabled("close", open && !running);
-        menu.set_enabled("duplicate", open);
+        menu.set_enabled("duplicate", open && !running);
         for (_, action, _) in VIEWS {
             menu.set_enabled(action, open);
         }

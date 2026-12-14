@@ -27,20 +27,30 @@ fn is_output(name: &str) -> bool {
 }
 
 /// The folder next to `case` the copy goes to: `name-copy`, then `name-copy-2`…
-fn free_name(case: &Path) -> Result<PathBuf, String> {
+fn reserve_copy(case: &Path) -> Result<PathBuf, String> {
     let name = case
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .ok_or_else(|| tr("The case has no folder name.").to_owned())?;
     let parent = case.parent().unwrap_or(Path::new("."));
-    (1..=1000)
-        .map(|n| match n {
-            1 => format!("{name}-copy"),
-            n => format!("{name}-copy-{n}"),
-        })
-        .map(|n| parent.join(n))
-        .find(|p| !p.exists())
-        .ok_or_else(|| tr("There are too many copies of this case.").to_owned())
+    let (stem, extension) = match name.rsplit_once('.') {
+        Some((stem, ext)) if ext.eq_ignore_ascii_case("vortia") => (stem, format!(".{ext}")),
+        _ => (name.as_ref(), String::new()),
+    };
+    for n in 1..=1000 {
+        let suffix = if n == 1 {
+            String::new()
+        } else {
+            format!("-{n}")
+        };
+        let path = parent.join(format!("{stem}-copy{suffix}{extension}"));
+        match std::fs::create_dir(&path) {
+            Ok(()) => return Ok(path),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(trf("The case could not be copied: {}", &[&e])),
+        }
+    }
+    Err(tr("There are too many copies of this case.").to_owned())
 }
 
 fn copy_dir(
@@ -51,9 +61,14 @@ fn copy_dir(
     entries: &mut usize,
 ) -> std::io::Result<()> {
     if depth > MAX_DEPTH {
-        return Ok(());
+        return Err(std::io::Error::other(format!(
+            "folder too deep: {}",
+            from.display()
+        )));
     }
-    std::fs::create_dir_all(to)?;
+    if !top {
+        std::fs::create_dir(to)?;
+    }
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         *entries += 1;
@@ -65,6 +80,17 @@ fn copy_dir(
         let kind = entry.file_type()?;
         // A link could lead anywhere, out of the case or round in a circle.
         if kind.is_symlink() {
+            if !top
+                || matches!(
+                    name_text.as_ref(),
+                    "system" | "0" | "constant" | "Workbench" | "import.txt"
+                )
+            {
+                return Err(std::io::Error::other(format!(
+                    "linked input: {}",
+                    entry.path().display()
+                )));
+            }
             continue;
         }
         if kind.is_dir() {
@@ -75,7 +101,18 @@ fn copy_dir(
         } else if top && (name_text.starts_with("log.") || name_text.ends_with(".log")) {
             continue;
         } else {
-            std::fs::copy(entry.path(), to.join(&name))?;
+            if !kind.is_file() {
+                return Err(std::io::Error::other(format!(
+                    "unsupported file: {}",
+                    entry.path().display()
+                )));
+            }
+            let mut input = std::fs::File::open(entry.path())?;
+            let mut output = std::fs::File::create_new(to.join(&name))?;
+            let expected = input.metadata()?.len();
+            if std::io::copy(&mut input, &mut output)? != expected {
+                return Err(std::io::Error::other("source size changed during copy"));
+            }
         }
     }
     Ok(())
@@ -89,7 +126,7 @@ pub fn duplicate(case: &Path) -> Result<PathBuf, String> {
             &[&case.display()],
         ));
     }
-    let to = free_name(case)?;
+    let to = reserve_copy(case)?;
     let mut entries = 0;
     match copy_dir(case, &to, 0, true, &mut entries) {
         Ok(()) => Ok(to),
@@ -194,5 +231,47 @@ mod tests {
         ] {
             assert!(!is_output(case), "{case}");
         }
+    }
+
+    #[test]
+    fn native_copy_preserves_archive_and_extension_without_collisions() {
+        let dir = tempfile::tempdir().unwrap();
+        let case = dir.path().join("Case.v2.vortia");
+        std::fs::rename(sample(dir.path()), &case).unwrap();
+        write(&case.join("import.txt"), "mapping");
+        let archive = "Workbench/Case_files/dp0/100/field.dat.h5";
+        write(&case.join(archive), "archived");
+        let first = dir.path().join("Case.v2-copy.vortia");
+        write(&first, "existing");
+        let copy = duplicate(&case).unwrap();
+        assert_eq!(copy, dir.path().join("Case.v2-copy-2.vortia"));
+        assert_eq!(std::fs::read(first).unwrap(), b"existing");
+        assert_eq!(std::fs::read(copy.join(archive)).unwrap(), b"archived");
+        assert_eq!(std::fs::read(copy.join("import.txt")).unwrap(), b"mapping");
+        assert!(!copy.join("500").exists());
+    }
+
+    #[test]
+    fn excessive_depth_aborts_the_whole_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let case = sample(dir.path());
+        let mut deep = case.join("Workbench");
+        for _ in 0..MAX_DEPTH {
+            deep.push("nested");
+        }
+        write(&deep.join("source"), "intact");
+        assert!(duplicate(&case).is_err());
+        assert!(!dir.path().join("nozzle-copy").exists());
+        assert_eq!(std::fs::read(deep.join("source")).unwrap(), b"intact");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn linked_mesh_is_not_silently_discarded() {
+        let dir = tempfile::tempdir().unwrap();
+        let case = sample(dir.path());
+        std::os::unix::fs::symlink(case.join("0/p"), case.join("constant/link")).unwrap();
+        assert!(duplicate(&case).is_err());
+        assert!(!dir.path().join("nozzle-copy").exists());
     }
 }
