@@ -1,4 +1,6 @@
 //! Turn the selected mesh into an independent case without modifying the archive.
+mod archive;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
@@ -10,6 +12,9 @@ use crate::i18n::tr;
 
 pub(super) struct Setup {
     folder: String,
+    project: Option<PathBuf>,
+    backup: bool,
+    assignments: BTreeMap<String, String>,
     inlet: String,
     outlet: String,
     velocity: [f64; 3],
@@ -20,6 +25,28 @@ pub(super) struct Setup {
     depth: Option<String>,
     error: Option<String>,
     task: Option<Receiver<Result<PathBuf, String>>>,
+}
+
+fn target(
+    name: &str,
+    kind: &str,
+    inlet: &str,
+    outlet: &str,
+    assignments: &BTreeMap<String, String>,
+) -> Option<&'static str> {
+    match kind {
+        "empty" => Some("empty"),
+        "symmetry" | "symmetryPlane" => Some("symmetryPlane"),
+        "patch" | "wall" if name == inlet => Some("velocityInlet"),
+        "patch" | "wall" if name == outlet => Some("pressureOutlet"),
+        "patch" | "wall" => match assignments.get(name).map(String::as_str) {
+            Some("wall") => Some("wall"),
+            Some("symmetryPlane") => Some("symmetryPlane"),
+            _ if kind == "wall" => Some("wall"),
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 impl Setup {
@@ -37,6 +64,12 @@ impl Setup {
             .iter()
             .any(|p| p.name == "frontAndBackPlanes" && p.kind == "empty");
         Self {
+            project: source
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("wbpj"))
+                .then(|| source.to_path_buf()),
+            backup: false,
+            assignments: BTreeMap::new(),
             folder: source.with_extension("vortia").display().to_string(),
             inlet: named("inlet"),
             outlet: named("outlet"),
@@ -101,15 +134,81 @@ impl Setup {
         let inlet = self.inlet.clone();
         let outlet = self.outlet.clone();
         let velocity = self.velocity;
+        let assignments = self.assignments.clone();
+        let project = self.project.clone();
+        let backup = self.backup;
         self.error = None;
         let (tx, rx) = channel();
         self.task = Some(rx);
         std::thread::spawn(move || {
-            let result = super::scaled_mesh(&file, scale, thickness).and_then(|mesh| {
-                vortia_cases::create_mesh_case(&dir, mesh, &inlet, &outlet, velocity, nu, model)
-                    .map(|_| dir)
-                    .map_err(|e| e.to_string())
-            });
+            let result = (|| -> Result<PathBuf, String> {
+                let io_error = |e: std::io::Error| e.to_string();
+                let parent = dir
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .unwrap_or(Path::new("."));
+                if dir.try_exists().map_err(io_error)? {
+                    return Err(tr("Choose a new folder for the case.").into());
+                }
+                let stage = tempfile::tempdir_in(parent).map_err(io_error)?;
+                let input = if let Some(project) = project.as_ref().filter(|_| backup) {
+                    let archive_dir = stage.path().join("Workbench");
+                    std::fs::create_dir(&archive_dir).map_err(io_error)?;
+                    archive::snapshot(project, &archive_dir).map_err(io_error)?;
+                    let root = project.parent().unwrap_or(Path::new("."));
+                    let relative = file.strip_prefix(root).map_err(|e| e.to_string())?;
+                    if relative
+                        .components()
+                        .any(|c| !matches!(c, std::path::Component::Normal(_)))
+                    {
+                        return Err(tr("Invalid source path.").into());
+                    }
+                    archive_dir.join(relative)
+                } else {
+                    file.clone()
+                };
+                let mut mesh = super::scaled_mesh(&input, scale, thickness)?;
+                let mut report = format!(
+                    "Vortia | mesh import only\nFluent settings and results are not applied.\nsource={:?}\nmodel={model:?}\nvelocity_m_s={velocity:?}\nnu_m2_s={nu}\nscale={scale}\ndepth_m={:?}\nworkbench_backup={}\n\nname\tsource_kind\tnative_role\tfaces\n",
+                    file.file_name(),
+                    thickness.map(|t| t * scale),
+                    backup
+                );
+                for patch in &mut mesh.patches {
+                    let role = target(&patch.name, &patch.kind, &inlet, &outlet, &assignments)
+                        .ok_or_else(|| {
+                            format!(
+                                "{} · {}",
+                                patch.name,
+                                tr("Assign a boundary type before creating the case.")
+                            )
+                        })?;
+                    report.push_str(&format!(
+                        "{}\t{}\t{}\t{}\n",
+                        patch.name, patch.kind, role, patch.n_faces
+                    ));
+                    if matches!(role, "wall" | "symmetryPlane") {
+                        patch.kind = role.into();
+                    }
+                }
+                std::fs::write(stage.path().join("import.txt"), report).map_err(io_error)?;
+                let native = stage.path().join("native");
+                vortia_cases::create_mesh_case(&native, mesh, &inlet, &outlet, velocity, nu, model)
+                    .map_err(|e| e.to_string())?;
+                // Reserve the destination without replacing a pre-existing case.
+                std::fs::create_dir(&dir).map_err(io_error)?;
+                for entry in std::fs::read_dir(&native).map_err(io_error)? {
+                    let entry = entry.map_err(io_error)?;
+                    std::fs::rename(entry.path(), dir.join(entry.file_name())).map_err(io_error)?;
+                }
+                for name in ["import.txt", "Workbench"] {
+                    let path = stage.path().join(name);
+                    if path.try_exists().map_err(io_error)? {
+                        std::fs::rename(path, dir.join(name)).map_err(io_error)?;
+                    }
+                }
+                Ok(dir)
+            })();
             let _ = tx.send(result);
             ctx.request_repaint();
         });
@@ -170,7 +269,15 @@ impl StlView {
             }
             Physics::Laminar => {}
         }
-        ui.label(tr("Only the mesh is copied. Other flow boundaries become stationary walls. Symmetry and empty patches are preserved."));
+        ui.label(tr(
+            "New case from mesh only. Fluent materials, settings and results are not applied.",
+        ));
+        if form.project.is_some() {
+            ui.checkbox(
+                &mut form.backup,
+                tr("Include a verified copy of the Workbench project and its entire _files folder"),
+            );
+        }
         ui.label(tr("Folder for the new case"));
         ui.text_edit_singleline(&mut form.folder);
         ui.horizontal_wrapped(|ui| {
@@ -189,6 +296,83 @@ impl StlView {
                     });
             }
         });
+        let mut complete = true;
+        ui.label(tr("Boundary review · imported type → native role"));
+        egui::ScrollArea::vertical()
+            .id_salt("boundary-review")
+            .max_height(136.0)
+            .show(ui, |ui| {
+                for p in &loaded.viewer.surface().patches {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(format!("{} · {} →", p.name, p.kind));
+                        if matches!(p.kind.as_str(), "patch" | "wall")
+                            && p.name != form.inlet
+                            && p.name != form.outlet
+                        {
+                            let choice =
+                                form.assignments.entry(p.name.clone()).or_insert_with(|| {
+                                    if p.kind == "wall" {
+                                        "wall".into()
+                                    } else {
+                                        String::new()
+                                    }
+                                });
+                            ui.selectable_value(choice, "wall".into(), tr("Wall"));
+                            ui.selectable_value(
+                                choice,
+                                "symmetryPlane".into(),
+                                tr("Plane of symmetry"),
+                            );
+                        } else {
+                            ui.label(
+                                match target(
+                                    &p.name,
+                                    &p.kind,
+                                    &form.inlet,
+                                    &form.outlet,
+                                    &form.assignments,
+                                ) {
+                                    Some("velocityInlet") => tr("Velocity inlet"),
+                                    Some("pressureOutlet") => tr("Pressure outlet"),
+                                    Some("symmetryPlane") => tr("Plane of symmetry"),
+                                    Some("empty") => "empty",
+                                    _ => tr("Unsupported boundary"),
+                                },
+                            );
+                        }
+                        complete &= target(
+                            &p.name,
+                            &p.kind,
+                            &form.inlet,
+                            &form.outlet,
+                            &form.assignments,
+                        )
+                        .is_some();
+                    });
+                }
+            });
+        if !complete {
+            ui.label(tr("Assign a boundary type before creating the case."));
+            if ui
+                .button(tr("Set unassigned flow boundaries to walls"))
+                .clicked()
+            {
+                for p in &loaded.viewer.surface().patches {
+                    if p.kind == "patch"
+                        && target(
+                            &p.name,
+                            &p.kind,
+                            &form.inlet,
+                            &form.outlet,
+                            &form.assignments,
+                        )
+                        .is_none()
+                    {
+                        form.assignments.insert(p.name.clone(), "wall".into());
+                    }
+                }
+            }
+        }
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Inlet velocity (m/s)"));
             for (axis, value) in ["X ", "Y ", "Z "].into_iter().zip(&mut form.velocity) {
@@ -214,7 +398,8 @@ impl StlView {
                 ));
             });
         }
-        let ready = !running
+        let ready = complete
+            && !running
             && !form.inlet.is_empty()
             && !form.outlet.is_empty()
             && form.inlet != form.outlet
@@ -250,6 +435,23 @@ mod tests {
     use vortia_cases::{Channel, Geometry};
     use vortia_foamfile::RawPolyMesh;
     use vortia_mesh::fluent_write;
+
+    #[test]
+    fn ambiguous_boundaries_require_explicit_roles() {
+        let mut assignments = BTreeMap::new();
+        let role =
+            |kind: &str, a: &BTreeMap<String, String>| target("side", kind, "left", "right", a);
+        assert_eq!(role("patch", &assignments), None);
+        assert_eq!(role("wall", &assignments), Some("wall"));
+        assignments.insert("side".into(), "symmetryPlane".into());
+        assert_eq!(role("patch", &assignments), Some("symmetryPlane"));
+        assert_eq!(role("empty", &assignments), Some("empty"));
+        assert_eq!(role("unknown", &assignments), None);
+        assert_eq!(
+            target("side", "patch", "side", "right", &assignments),
+            Some("velocityInlet")
+        );
+    }
 
     #[test]
     fn planar_depth_is_physical_and_independent_of_xy_scale() {
@@ -290,8 +492,26 @@ mod tests {
             assert!(sst.error.is_some() && sst.task.is_none());
         }
         sst.intensity = "1,5".into();
-        sst.start(path, ctx);
+        let project = root.path().join("Class.wbpj");
+        let files = root.path().join("Class_files");
+        std::fs::create_dir(&files).unwrap();
+        std::fs::write(&project, b"index").unwrap();
+        let input = files.join("channel.msh");
+        std::fs::copy(&path, &input).unwrap();
+        sst.project = Some(project);
+        sst.backup = true;
+        sst.start(input, ctx);
         let case = sst.task.take().unwrap().recv().unwrap().unwrap();
+        assert_eq!(
+            std::fs::read(case.join("Workbench/Class_files/channel.msh")).unwrap(),
+            std::fs::read(&path).unwrap()
+        );
+        let report = std::fs::read_to_string(case.join("import.txt")).unwrap();
+        assert!(
+            report.contains("velocityInlet")
+                && report.contains("pressureOutlet")
+                && report.contains("workbench_backup=true")
+        );
         for field in ["0/k", "0/nut", "0/omega"] {
             let text = std::fs::read_to_string(case.join(field)).unwrap();
             assert!(text.contains("frontAndBackPlanes"));
