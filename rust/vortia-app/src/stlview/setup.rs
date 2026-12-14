@@ -215,6 +215,26 @@ impl Setup {
     }
 }
 
+/// Only offer a shortcut from inside an archived project, never from an unrelated
+/// neighbour with a similar name. The user still chooses whether to open it.
+fn containing_case(project: &Path) -> Option<&Path> {
+    let archive = project.parent()?;
+    if archive.file_name()? != "Workbench" || !project.extension()?.eq_ignore_ascii_case("wbpj") {
+        return None;
+    }
+    let case = archive.parent()?;
+    [
+        "import.txt",
+        "0/U",
+        "0/p",
+        "constant/polyMesh/boundary",
+        "system/controlDict",
+    ]
+    .iter()
+    .all(|path| case.join(path).is_file())
+    .then_some(case)
+}
+
 impl StlView {
     pub fn edit_mesh(&mut self, ui: &mut egui::Ui, running: bool) -> Option<PathBuf> {
         let State::Ready(loaded) = &self.state else {
@@ -228,6 +248,16 @@ impl StlView {
             None => &self.path,
         };
         if self.setup.is_none() {
+            if let Some(case) = containing_case(&self.path) {
+                ui.label(tr("This is an archived project. Reopen the enclosing native case to keep its saved settings and results."));
+                ui.label(case.display().to_string());
+                if ui
+                    .add_enabled(!running, egui::Button::new(tr("Reopen saved native case")))
+                    .clicked()
+                {
+                    return Some(case.to_path_buf());
+                }
+            }
             if ui.button(tr("Create editable case")).clicked() {
                 self.setup = Some(Setup::new(&self.path, loaded.viewer.surface()));
             } else {
@@ -506,12 +536,19 @@ mod tests {
             std::fs::read(case.join("Workbench/Class_files/channel.msh")).unwrap(),
             std::fs::read(&path).unwrap()
         );
+        let embedded = case.join("Workbench/Class.wbpj");
+        assert_eq!(containing_case(&embedded), Some(case.as_path()));
+        assert!(containing_case(&root.path().join("Class.wbpj")).is_none());
         let report = std::fs::read_to_string(case.join("import.txt")).unwrap();
         assert!(
             report.contains("velocityInlet")
                 && report.contains("pressureOutlet")
                 && report.contains("workbench_backup=true")
         );
+        let marker = case.join("import.txt");
+        std::fs::rename(&marker, case.join("record.txt")).unwrap();
+        assert!(containing_case(&embedded).is_none());
+        std::fs::rename(case.join("record.txt"), &marker).unwrap();
         for field in ["0/k", "0/nut", "0/omega"] {
             let text = std::fs::read_to_string(case.join(field)).unwrap();
             assert!(text.contains("frontAndBackPlanes"));
