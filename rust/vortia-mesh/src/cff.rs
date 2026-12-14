@@ -576,7 +576,11 @@ fn archive_centres(case: &Path) -> Result<(bool, Vec<Vec3>)> {
     let planar = source.dimension == 2;
     let mesh = crate::PolyMesh::from_raw(convert(source, Options::default())?)?;
     let geometry = crate::MeshGeometry::compute(&mesh);
-    if geometry.cell_volumes.iter().any(|v| !v.is_finite() || *v <= 0.0) {
+    if geometry
+        .cell_volumes
+        .iter()
+        .any(|v| !v.is_finite() || *v <= 0.0)
+    {
         return invalid("invalid cell volume");
     }
     Ok((planar, geometry.cell_centres))
@@ -592,7 +596,9 @@ fn write_table(
 
     if centres.is_empty()
         || columns.is_empty()
-        || centres.iter().any(|p| !p.x.is_finite() || !p.y.is_finite() || !p.z.is_finite())
+        || centres
+            .iter()
+            .any(|p| !p.x.is_finite() || !p.y.is_finite() || !p.z.is_finite())
         || columns.iter().any(|(_, values)| {
             values.len() != centres.len() || values.iter().any(|v| !v.is_finite())
         })

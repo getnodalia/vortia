@@ -166,9 +166,12 @@ fn main() -> ExitCode {
         }
         ["gmshtofoam", file] => gmshtofoam(Path::new(file), Path::new("."), false),
         ["gmshtofoam", file, case] => gmshtofoam(Path::new(file), Path::new(case), false),
-        ["workbench", "--export-csv", case, data, field, output] => {
-            export_saved_csv(Path::new(case), Path::new(data), Some(field), Path::new(output))
-        }
+        ["workbench", "--export-csv", case, data, field, output] => export_saved_csv(
+            Path::new(case),
+            Path::new(data),
+            Some(field),
+            Path::new(output),
+        ),
         ["workbench", "--export-table", case, data, output] => {
             export_saved_csv(Path::new(case), Path::new(data), None, Path::new(output))
         }
