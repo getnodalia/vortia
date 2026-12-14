@@ -2111,7 +2111,10 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
             }
             Some(Ok(_)) => {
                 if ui.small_button(tr("Save CSV")).clicked() {
-                    view.export_saved(ui.ctx());
+                    view.export_saved(ui.ctx(), false);
+                }
+                if ui.small_button(tr("All archived scalars to CSV")).clicked() {
+                    view.export_saved(ui.ctx(), true);
                 }
             }
         }

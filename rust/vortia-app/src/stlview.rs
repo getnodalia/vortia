@@ -427,7 +427,7 @@ impl StlView {
         self.state = Self::start(file.clone(), true, wake);
     }
 
-    pub fn export_saved(&mut self, ctx: &eframe::egui::Context) {
+    pub fn export_saved(&mut self, ctx: &eframe::egui::Context, all: bool) {
         let Some(index) = &mut self.project else {
             return;
         };
@@ -453,11 +453,15 @@ impl StlView {
         index.export_note = None;
         let repaint = ctx.clone();
         std::thread::spawn(move || {
-            let path = meta.path.with_extension(format!("{name}.csv"));
-            let result = meta
-                .export_csv(&case, &name, cells, &path)
-                .map(|()| path.clone())
-                .map_err(|e| format!("{} · {e}", path.display()));
+            let suffix = if all { "archived" } else { &name };
+            let path = meta.path.with_extension(format!("{suffix}.csv"));
+            let result = if all {
+                meta.export_table(&case, &path)
+            } else {
+                meta.export_csv(&case, &name, cells, &path)
+            }
+            .map(|()| path.clone())
+            .map_err(|e| format!("{} · {e}", path.display()));
             let _ = tx.send(result);
             repaint.request_repaint();
         });
