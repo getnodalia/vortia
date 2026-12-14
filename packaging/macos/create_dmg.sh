@@ -48,6 +48,18 @@ volume_icon="$app/Contents/Resources/$(/usr/libexec/PlistBuddy -c 'Print :CFBund
 [[ "$volume_icon" == *.icns ]] || volume_icon="$volume_icon.icns"
 [[ -f "$volume_icon" ]] && cp "$volume_icon" "$stage/.VolumeIcon.icns"
 
+# The build runner can remount a Finder volume while styling its window.
+# Keep the signed app, icon, Applications link and background in the staging
+# folder, then compress it directly. The release job mounts the final image
+# read-only and independently checks the contents and signature.
+if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  hdiutil create -srcfolder "$stage" -volname "$volname" -format UDZO \
+    -imagekey zlib-level=9 -ov "$out" >/dev/null
+  hdiutil verify "$out" >/dev/null
+  echo "Created $out"
+  exit 0
+fi
+
 # Room for the app plus file-system overhead, whatever the bundle weighs.
 stage_mb="$(du -sm "$stage" | cut -f1)"
 hdiutil create -srcfolder "$stage" -volname "$volname" -fs HFS+ \
