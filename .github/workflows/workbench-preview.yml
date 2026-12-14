@@ -51,14 +51,7 @@ jobs:
           "$cli" workbench --export-table "$RUNNER_TEMP/hex.cas.h5" "$RUNNER_TEMP/step.dat.h5" "$RUNNER_TEMP/table.csv"
           cat "$RUNNER_TEMP/table.csv"
           grep -Fx 'archived_cell_id,x,y,z,SV_P' "$RUNNER_TEMP/table.csv"
-          grep -E '^1,.*,1\.0000000000000002 -a 256 dist/rust/*.dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Vortia-0.30.0-table-macos-arm64
-          path: dist/rust/*.dmg
-          if-no-files-found: error
-          retention-days: 14
- "$RUNNER_TEMP/table.csv"
+          grep -E '^1,.*,1\.0000000000000002$' "$RUNNER_TEMP/table.csv"
           shasum -a 256 dist/rust/*.dmg
       - uses: actions/upload-artifact@v4
         with:
