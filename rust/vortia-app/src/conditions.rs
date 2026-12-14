@@ -624,7 +624,7 @@ boundaryField
     #[test]
     fn compact_edits_preserve_comments_and_neighbouring_entries() {
         let input = "boundaryField\n{\n left { type fixedValue; /* presión */ value uniform 1; other 2; } // ok\n}\n";
-        let edit = |s| set_in_patch(s, "left", "value", "uniform 5");
+        let edit = |s: &str| set_in_patch(s, "left", "value", "uniform 5");
         assert_eq!(
             edit(input).unwrap(),
             input.replace("uniform 1", "uniform 5")
