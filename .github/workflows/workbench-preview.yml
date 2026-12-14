@@ -7,7 +7,7 @@ permissions:
 jobs:
   preview:
     if: github.head_ref == 'codex/macos-edits-preview' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
