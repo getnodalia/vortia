@@ -48,6 +48,12 @@ pub enum VectorBc {
         face_t: [[f64; 3]; 3],
         cell_t: [[f64; 3]; 3],
     },
+    /// `slip` or `symmetry` on faces at any angle: the face takes the cell's
+    /// vector without its part along the face's unit normal. OpenFOAM's
+    /// `basicSymmetry`, a `transform` condition.
+    Slip {
+        normals: Vec<Vec3>,
+    },
 }
 
 impl VectorBc {
@@ -57,6 +63,23 @@ impl VectorBc {
     fn wedge_mask(cell_t: &[[f64; 3]; 3]) -> Vec3 {
         let [[xx, ..], [_, yy, _], [.., zz]] = *cell_t;
         Vec3::new(0.5 * (1.0 - xx), 0.5 * (1.0 - yy), 0.5 * (1.0 - zz))
+    }
+
+    /// A slip face's value: the cell value without its normal part.
+    pub(crate) fn slip_face(normals: &[Vec3], i: usize, inside: Vec3) -> Vec3 {
+        let n = normals.get(i).copied().unwrap_or_default();
+        inside - n * n.dot(inside)
+    }
+
+    /// The part of each component a slip face takes implicitly, `n_i²`.
+    fn slip_mask(normals: &[Vec3], i: usize) -> Vec3 {
+        let n = normals.get(i).copied().unwrap_or_default();
+        Vec3::new(n.x * n.x, n.y * n.y, n.z * n.z)
+    }
+
+    /// A slip face's surface-normal gradient, `−n (n·ψ) δ`.
+    pub(crate) fn slip_sn_grad(normals: &[Vec3], i: usize, inside: Vec3, delta: f64) -> Vec3 {
+        (Self::slip_face(normals, i, inside) - inside) * delta
     }
 
     /// A wedge's value on its face, from the cell value.
@@ -70,11 +93,11 @@ impl VectorBc {
     }
 }
 
-/// OpenFOAM's `slip`, `symmetry` and `symmetryPlane` on a plane that is normal to an axis: the
-/// normal component of the velocity is zero on the face and the others have no gradient, which
-/// is a `directionMixed` with the normal axis fixed at zero.
+/// OpenFOAM's `slip`, `symmetry` and `symmetryPlane`: the normal component of the velocity is
+/// zero on the face and the tangential ones have no gradient. On faces normal to an axis that is
+/// a `directionMixed` with the normal axis fixed at zero; on any other face it is [`VectorBc::Slip`].
 fn slip_condition(areas: &[Vec3], patch: &Patch) -> Result<VectorBc> {
-    let mut mask = Vec::with_capacity(patch.size);
+    let mut normals = Vec::with_capacity(patch.size);
     for f in patch.faces() {
         let a = areas.get(f).copied().unwrap_or_default();
         let len = a.norm();
@@ -84,21 +107,20 @@ fn slip_condition(areas: &[Vec3], patch: &Patch) -> Result<VectorBc> {
                 patch.name
             )));
         }
-        let n = a * (1.0 / len);
-        let axis = |c: f64| if c.abs() > 1.0 - 1.0e-6 { 1.0 } else { 0.0 };
-        let m = Vec3::new(axis(n.x), axis(n.y), axis(n.z));
-        if m.x + m.y + m.z != 1.0 {
-            return Err(FvError::Condition(format!(
-                "patch '{}': slip and symmetry are supported on planes normal to an axis, and a face of this one is not",
-                patch.name
-            )));
-        }
-        mask.push(m);
+        normals.push(a * (1.0 / len));
     }
-    Ok(VectorBc::Mixed {
-        ref_value: vec![Vec3::default(); mask.len()],
-        mask,
-    })
+    let axis = |c: f64| if c.abs() > 1.0 - 1.0e-6 { 1.0 } else { 0.0 };
+    let mask: Vec<Vec3> = normals
+        .iter()
+        .map(|n| Vec3::new(axis(n.x), axis(n.y), axis(n.z)))
+        .collect();
+    if mask.iter().all(|m| m.x + m.y + m.z == 1.0) {
+        return Ok(VectorBc::Mixed {
+            ref_value: vec![Vec3::default(); mask.len()],
+            mask,
+        });
+    }
+    Ok(VectorBc::Slip { normals })
 }
 
 /// One vector condition per mesh patch, in patch order.
@@ -232,6 +254,9 @@ impl VectorBoundary {
                     VectorBc::Empty => None,
                     VectorBc::Wedge { face_t, .. } => {
                         Some(VectorBc::wedge_face(face_t, inside(mesh, cells, f)))
+                    }
+                    VectorBc::Slip { normals } => {
+                        Some(VectorBc::slip_face(normals, i, inside(mesh, cells, f)))
                     }
                     VectorBc::Mixed { mask, ref_value } => {
                         let pif = inside(mesh, cells, f);
@@ -469,6 +494,13 @@ impl VectorMatrix {
                         let face = VectorBc::wedge_face(face_t, pif);
                         (internal, Some(face - mul_cmpt(internal, pif)))
                     }
+                    VectorBc::Slip { normals } => {
+                        let pif = psi.get(f_owner(mesh, f)).copied().unwrap_or_default();
+                        let mask = VectorBc::slip_mask(normals, i);
+                        let internal = Vec3::new(1.0 - mask.x, 1.0 - mask.y, 1.0 - mask.z);
+                        let face = VectorBc::slip_face(normals, i, pif);
+                        (internal, Some(face - mul_cmpt(internal, pif)))
+                    }
                     VectorBc::Empty => continue,
                 };
                 if let Some(c) = m.internal_coeffs.get_mut(k) {
@@ -551,6 +583,18 @@ impl VectorMatrix {
                         let mask = VectorBc::wedge_mask(cell_t);
                         let internal = mask * -dc;
                         let sn = VectorBc::wedge_sn_grad(cell_t, pif, dc);
+                        if let Some(c) = m.internal_coeffs.get_mut(k) {
+                            *c = internal * gm;
+                        }
+                        if let Some(c) = m.boundary_coeffs.get_mut(k) {
+                            *c = (sn - mul_cmpt(internal, pif)) * -gm;
+                        }
+                    }
+                    VectorBc::Slip { normals } => {
+                        let pif = psi.get(f_owner(mesh, f)).copied().unwrap_or_default();
+                        let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
+                        let internal = VectorBc::slip_mask(normals, i) * -dc;
+                        let sn = VectorBc::slip_sn_grad(normals, i, pif, dc);
                         if let Some(c) = m.internal_coeffs.get_mut(k) {
                             *c = internal * gm;
                         }
@@ -764,6 +808,23 @@ pub fn dot_interpolate(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A slip wall at an angle to the axes: its face keeps the tangential part
+    /// of the cell's velocity, and the matrices hold that same value and
+    /// gradient.
+    #[test]
+    fn a_slanted_slip_face_drops_only_the_normal_part() {
+        let n = Vec3::new(-0.6, 0.8, 0.0);
+        let normals = [n];
+        let inside = Vec3::new(10.0, 2.0, 1.0);
+        let face = VectorBc::slip_face(&normals, 0, inside);
+        assert!(n.dot(face).abs() < 1e-12);
+        let tangent = Vec3::new(0.8, 0.6, 0.0);
+        assert!((tangent.dot(face) - tangent.dot(inside)).abs() < 1e-12);
+        assert!((face.z - inside.z).abs() < 1e-12);
+        let sn = VectorBc::slip_sn_grad(&normals, 0, inside, 4.0);
+        assert!((sn - (face - inside) * 4.0).norm() < 1e-12);
+    }
 
     /// The nozzle's wedge mesh, and a boundary giving its two sides the
     /// wedge condition and everything else a zero gradient.

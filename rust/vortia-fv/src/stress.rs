@@ -146,6 +146,18 @@ pub fn grad_with(
             if let VectorBc::Wedge { face_t, .. } = cond {
                 gc = turn(face_t, &gc);
             }
+            // A slip face takes the mean of the tensor and its mirror image.
+            if let VectorBc::Slip { normals } = cond {
+                let n = normals.get(i).copied().unwrap_or_default();
+                // `I − 2 n nᵀ`.
+                let mirror = [
+                    [1.0 - 2.0 * n.x * n.x, -2.0 * n.x * n.y, -2.0 * n.x * n.z],
+                    [-2.0 * n.y * n.x, 1.0 - 2.0 * n.y * n.y, -2.0 * n.y * n.z],
+                    [-2.0 * n.z * n.x, -2.0 * n.z * n.y, 1.0 - 2.0 * n.z * n.z],
+                ];
+                let image = turn(&mirror, &gc);
+                gc = zip_with(&gc, &image, |a, b| 0.5 * (a + b));
+            }
             let s = sf.get(f).copied().unwrap_or_default();
             let mag = fv.mag_sf.get(f).copied().unwrap_or(1.0);
             let n = Vec3::new(s.x / mag, s.y / mag, s.z / mag);
@@ -165,6 +177,10 @@ pub fn grad_with(
                 VectorBc::Wedge { cell_t, .. } => {
                     let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
                     VectorBc::wedge_sn_grad(cell_t, inside, dc)
+                }
+                VectorBc::Slip { normals } => {
+                    let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
+                    VectorBc::slip_sn_grad(normals, i, inside, dc)
                 }
                 VectorBc::Mixed { mask, ref_value } => {
                     let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
