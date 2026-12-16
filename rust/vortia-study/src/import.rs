@@ -18,7 +18,7 @@ impl Role {
     pub fn of(name: &str) -> Self {
         match name {
             "inlet" => Role::Inlet,
-            "outlet" => Role::Outlet,
+            "outlet" | "exit" => Role::Outlet,
             "symmetry" => Role::Symmetry,
             _ => Role::Wall,
         }
@@ -173,6 +173,12 @@ pub fn inspect(bytes: &[u8], scale: f64) -> Result<Import> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exit_is_read_as_an_outlet() {
+        assert_eq!(Role::of("exit"), Role::Outlet);
+        assert_eq!(Role::of("axis"), Role::Wall);
+    }
 
     pub(crate) fn tunnel_dxf(layer_inlet: &str) -> String {
         let lines = [
