@@ -146,7 +146,15 @@ a different destination, including when the project directory is read-only.
 ```sh
 vortia workbench --verify-archive project.wbpj
 vortia workbench --export-csv hex.cas.h5 step.dat.h5 SV_P pressure.csv
+vortia workbench --export-table hex.cas.h5 step.dat.h5 archived.csv
 ```
+
+**All archived scalars to CSV** writes `step.dat.archived.csv` beside the selected
+data file. Each row gives the original one-based cell ID, the cell centre computed
+by Vortia in mesh units (x and y in 2D, plus z in 3D), and supported archived
+scalars in alphabetical order. These are imported values. No solver runs.
+The table rejects invalid cell volumes, incomplete columns and more than
+33,554,432 scalar values. Use single-field export for larger datasets.
 
 The case and data must be in the same folder and the case name must match the
 reference in the data. The reader accepts single-partition floating-point cell

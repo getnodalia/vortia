@@ -1334,6 +1334,10 @@ pub const ES: &[(&str, &str)] = &[
     ("Save", "Guardar"),
     ("Save CSV", "Guardar CSV"),
     (
+        "All archived scalars to CSV",
+        "Todos los escalares archivados a CSV",
+    ),
+    (
         "Say which folder the case goes in.",
         "Indica en qué carpeta va el caso.",
     ),

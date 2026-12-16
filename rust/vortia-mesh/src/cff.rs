@@ -531,6 +531,31 @@ impl SavedFields {
         Ok(values)
     }
 
+    /// Join the archived scalars to cell centres from the matching mesh.
+    /// Omit the artificial extrusion coordinate of planar meshes.
+    pub fn export_table(&self, case: &Path, output: &Path) -> std::io::Result<()> {
+        use std::io::Error;
+
+        let invalid_data = |e: MeshError| Error::new(std::io::ErrorKind::InvalidData, e);
+        let saved = Self::inspect(&self.path).map_err(invalid_data)?;
+        if !saved.matches(case) || saved.case_name != self.case_name || saved.names != self.names {
+            return Err(Error::other("archive selection changed or case mismatch"));
+        }
+        let (planar, centres) = archive_centres(case).map_err(invalid_data)?;
+        // Bound additional storage for the wide table. Single-field export remains available.
+        if centres.len().saturating_mul(saved.names.len()) > 32 * 1024 * 1024 {
+            return Err(Error::other("table exceeds 32M values; export one field"));
+        }
+        let mut columns = Vec::new();
+        for name in &saved.names {
+            let values = saved
+                .scalar(case, name, centres.len())
+                .map_err(|e| Error::other(format!("{name}: {e}")))?;
+            columns.push((name.as_str(), values));
+        }
+        write_table(output, planar, &centres, &columns)
+    }
+
     /// Save a single field in original Fluent cell order, before display rounding.
     pub fn export_csv(
         &self,
@@ -546,26 +571,99 @@ impl SavedFields {
     }
 }
 
-fn write_csv(output: &Path, name: &str, values: &[f64]) -> std::io::Result<()> {
-    use std::io::{BufWriter, Error, ErrorKind, Write};
+fn archive_centres(case: &Path) -> Result<(bool, Vec<Vec3>)> {
+    let source = read(&File::open(case).map_err(from_h5)?)?;
+    let planar = source.dimension == 2;
+    let mesh = crate::PolyMesh::from_raw(convert(source, Options::default())?)?;
+    let geometry = crate::MeshGeometry::compute(&mesh);
+    if geometry
+        .cell_volumes
+        .iter()
+        .any(|v| !v.is_finite() || *v <= 0.0)
+    {
+        return invalid("invalid cell volume");
+    }
+    Ok((planar, geometry.cell_centres))
+}
 
-    if !output
-        .extension()
-        .is_some_and(|s| s.eq_ignore_ascii_case("csv"))
-        || !name.starts_with("SV_")
+fn write_table(
+    output: &Path,
+    planar: bool,
+    centres: &[Vec3],
+    columns: &[(&str, Vec<f64>)],
+) -> std::io::Result<()> {
+    use std::io::{ErrorKind, Write};
+
+    if centres.is_empty()
+        || columns.is_empty()
+        || centres
+            .iter()
+            .any(|p| !p.x.is_finite() || !p.y.is_finite() || !p.z.is_finite())
+        || columns.iter().any(|(_, values)| {
+            values.len() != centres.len() || values.iter().any(|v| !v.is_finite())
+        })
+    {
+        return Err(ErrorKind::InvalidData.into());
+    }
+    save_csv(output, |writer| {
+        write!(writer, "archived_cell_id,x,y")?;
+        if !planar {
+            write!(writer, ",z")?;
+        }
+        for (name, _) in columns {
+            write!(writer, ",{name}")?;
+        }
+        writeln!(writer)?;
+        for (i, p) in centres.iter().enumerate() {
+            write!(writer, "{},{},{}", i + 1, p.x, p.y)?;
+            if !planar {
+                write!(writer, ",{}", p.z)?;
+            }
+            for (_, values) in columns {
+                let v = values.get(i).ok_or(ErrorKind::InvalidData)?;
+                write!(writer, ",{v}")?;
+            }
+            writeln!(writer)?;
+        }
+        Ok(())
+    })
+}
+
+fn write_csv(output: &Path, name: &str, values: &[f64]) -> std::io::Result<()> {
+    use std::io::{ErrorKind, Write};
+
+    if !name.starts_with("SV_")
         || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
         || values.is_empty()
         || values.iter().any(|v| !v.is_finite())
     {
         return Err(ErrorKind::InvalidInput.into());
     }
-    let file = std::fs::File::create_new(output)?;
-    let result = (move || -> std::result::Result<(), Error> {
-        let mut writer = BufWriter::new(file);
+    save_csv(output, |writer| {
         writeln!(writer, "cell_id,{name}")?;
         for (i, value) in values.iter().enumerate() {
             writeln!(writer, "{},{value}", i + 1)?;
         }
+        Ok(())
+    })
+}
+
+fn save_csv(
+    output: &Path,
+    write: impl FnOnce(&mut std::io::BufWriter<std::fs::File>) -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    use std::io::{BufWriter, Error, ErrorKind, Write};
+
+    if !output
+        .extension()
+        .is_some_and(|s| s.eq_ignore_ascii_case("csv"))
+    {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    let file = std::fs::File::create_new(output)?;
+    let result = (move || -> std::result::Result<(), Error> {
+        let mut writer = BufWriter::new(file);
+        write(&mut writer)?;
         writer.flush()
     })();
     if result.is_err() {
@@ -596,6 +694,22 @@ mod tests {
         );
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn planar_table_aligns_columns_and_rejects_partial_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("all.csv");
+        let points = [Vec3::new(1.0, 0.0, 0.2), Vec3::new(3.0, 2.0, 0.2)];
+        let columns = [("SV_A", vec![8.0, 9.0]), ("SV_B", vec![2.0, -3.0])];
+        assert!(write_table(&path, true, &points, &[("SV_A", vec![1.0])]).is_err());
+        assert!(!path.exists());
+        write_table(&path, true, &points, &columns).unwrap();
+        assert!(write_table(&path, false, &points, &columns).is_err());
+        assert_eq!(
+            std::fs::read_to_string(path).unwrap(),
+            "archived_cell_id,x,y,SV_A,SV_B\n1,1,0,8,2\n2,3,2,9,-3\n"
+        );
     }
 
     #[test]

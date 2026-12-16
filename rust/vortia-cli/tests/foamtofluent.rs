@@ -170,3 +170,44 @@ fn export_archived_scalar_without_display_rounding() {
         "cell_id,SV_P\n1,1.0000000000000002\n"
     );
 }
+
+#[test]
+fn archived_table_pairs_the_unit_cube_and_preserves_input() {
+    let dir = tempfile::tempdir().unwrap();
+    let case = dir.path().join("hex.cas.h5");
+    let wrong = dir.path().join("other.cas.h5");
+    let data = dir.path().join("step.dat.h5");
+    let out = dir.path().join("all.csv");
+    std::fs::copy("../vortia-mesh/tests/cff/hex.cas.h5", &case).unwrap();
+    std::fs::copy(&case, &wrong).unwrap();
+    std::fs::copy("tests/step.dat.h5", &data).unwrap();
+    let run = |mesh: &std::path::Path| {
+        vortia(&[
+            "workbench",
+            "--export-table",
+            mesh.to_str().unwrap(),
+            data.to_str().unwrap(),
+            out.to_str().unwrap(),
+        ])
+    };
+    assert!(!run(&wrong).status.success());
+    assert!(!out.exists());
+    let saved = run(&case);
+    assert!(saved.status.success(), "{saved:?}");
+    assert!(!run(&case).status.success());
+    let csv = std::fs::read_to_string(out).unwrap();
+    let mut lines = csv.lines();
+    assert_eq!(lines.next(), Some("archived_cell_id,x,y,z,SV_P"));
+    let row = lines.next().unwrap();
+    let mut fields = row.split(',');
+    assert_eq!(fields.next(), Some("1"));
+    for _ in 0..3 {
+        assert!((fields.next().unwrap().parse::<f64>().unwrap() - 0.5).abs() < 1e-12);
+    }
+    assert_eq!(fields.next(), Some("1.0000000000000002"));
+    assert!(fields.next().is_none() && lines.next().is_none());
+    assert_eq!(
+        std::fs::read(data).unwrap(),
+        std::fs::read("tests/step.dat.h5").unwrap()
+    );
+}
