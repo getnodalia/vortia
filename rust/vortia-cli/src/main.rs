@@ -71,7 +71,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia workbench --export-csv CASE.cas.h5 DATA.dat.h5 FIELD OUT.csv\n\
     \x20      vortia workbench --export-table CASE.cas.h5 DATA.dat.h5 OUT.csv\n\
     \x20      vortia workbench [--verify-archive] PROJECT.wbpj\n\
-    \x20      vortia fluenttofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
+    \x20      vortia fluenttofoam [-scale F] [-2D T] [-wedge DEG] [-writeZones] FILE [CASE]\n\
     \x20      vortia cgnstofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
     \x20      vortia su2tofoam [-scale F] [-2D T] FILE [CASE]\n\
     \x20      vortia foamtofluent [-type PATCH=TYPE]... FILE [CASE]\n\
@@ -113,7 +113,8 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     blockmesh    mesh CASE/system/blockMeshDict into CASE/constant/polyMesh\n\
     setfields    set the cells of the start time as CASE/system/setFieldsDict says\n\
     gmshtofoam   convert a Gmsh .msh file into CASE/constant/polyMesh\n\
-    fluenttofoam import mesh only (.msh, .cas.h5, .msh.h5) into CASE/constant/polyMesh\n\
+    fluenttofoam import mesh only (.msh, .cas.h5, .msh.h5) into CASE/constant/polyMesh;\n\
+    \x20            -wedge DEG turns a 2D axisymmetric mesh (axis y = 0) into a wedge\n\
     cgnstofoam   convert a CGNS (ADF) file into CASE/constant/polyMesh\n\
     su2tofoam    convert an SU2 .su2 mesh into CASE/constant/polyMesh\n\
     foamtofluent write CASE/constant/polyMesh as a Fluent .msh file (ASCII)\n\
@@ -415,11 +416,16 @@ fn import(
 ) -> ExitCode {
     let mut options = vortia_mesh::fluent::Options::default();
     let mut files = Vec::new();
+    let mut wedge = None;
     let mut it = args.iter();
     while let Some(&arg) = it.next() {
         let value =
             |it: &mut std::slice::Iter<'_, &str>| it.next().and_then(|v| v.parse::<f64>().ok());
         match arg {
+            "-wedge" => match value(&mut it) {
+                Some(v) => wedge = Some(v),
+                None => return usage_error("-wedge needs an angle in degrees"),
+            },
             "-scale" => match value(&mut it) {
                 Some(v) => options.scale = v,
                 None => return usage_error("-scale needs a number"),
@@ -447,6 +453,10 @@ fn import(
             .map_err(|e| format!("cannot read {file}: {e}"))
             .and_then(|bytes| convert(&bytes, options).map_err(|e| e.to_string()))
     }
+    .and_then(|mesh| match wedge {
+        Some(angle) => vortia_mesh::wedge::to_wedge(&mesh, angle).map_err(|e| e.to_string()),
+        None => Ok(mesh),
+    })
     .and_then(|mesh| {
         mesh.write_case(Path::new(case))
             .map(|()| mesh)

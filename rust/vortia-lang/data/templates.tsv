@@ -452,3 +452,4 @@ cannot verify {} ({})	no se pudo verificar {} ({})
 no readable mesh and data pair	no se encontró una malla legible con datos asociados
 no readable matching case	no se encontró un caso legible asociado
 ambiguous case	hay varios casos posibles
+-wedge needs an angle in degrees	-wedge necesita un ángulo en grados

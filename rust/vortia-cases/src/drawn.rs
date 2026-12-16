@@ -115,7 +115,7 @@ pub(crate) enum Role {
 fn role(name: &str) -> Role {
     match name {
         "inlet" => Role::Inlet,
-        "outlet" => Role::Outlet,
+        "outlet" | "exit" => Role::Outlet,
         "symmetry" => Role::Symmetry,
         _ => Role::Wall,
     }
@@ -231,9 +231,17 @@ impl Drawn {
         }
         let has = |r: Role| names.iter().any(|n| role(n) == r);
         if !has(Role::Inlet) || !has(Role::Outlet) {
-            return Err(CaseError::Invalid(
-                "a drawn region needs an edge named 'inlet' and one named 'outlet'".into(),
-            ));
+            // A layer named "axis" says the drawing is half of a round body, which a flat
+            // region cannot stand for.
+            let axis = if names.iter().any(|n| n == "axis") {
+                "; this drawing has an 'axis' layer, so it is axisymmetric: a drawn region is \
+                 planar (use `vortia new sketch DIR FILE axisymmetric` for a nozzle)"
+            } else {
+                ""
+            };
+            return Err(CaseError::Invalid(format!(
+                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit'){axis}"
+            )));
         }
         let inlets = Self::inlet_direction(&loops);
 
