@@ -9,6 +9,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Añadido
 
+- «Estudiar en…»: un mismo croquis pasa a Fluidos, Calor, Tensión o Sólidos sin volver a dibujarlo; los nombres de las aristas se conservan y las condiciones se ponen en el módulo de destino.
 - Editor de croquis: recortar y alargar aristas; referencia a extremos, intersecciones, puntos medios y cuadrantes; modo orto; línea de órdenes (`l`, `c`, `tr`, `x,y`, `@dx,dy`, `@longitud<ángulo`, en español o inglés); zum con la rueda y desplazamiento con el botón central. Una línea que termina en mitad de una arista la parte en dos, para que el contorno siga cerrado.
 - Los estudios de calor, tensión y sólidos se guardan en un archivo (`.vheat`, `.vstress`, `.vsolid`) y se vuelven a abrir desde su módulo o soltándolos en la ventana.
 

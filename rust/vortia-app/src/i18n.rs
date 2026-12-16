@@ -387,6 +387,7 @@ pub const ES: &[(&str, &str)] = &[
     ("Intersection", "Intersección"),
     ("Midpoint", "Punto medio"),
     ("Quadrant", "Cuadrante"),
+    ("Study in…", "Estudiar en…"),
     ("Colour scale", "Escala de color"),
     ("Preview", "Vista previa"),
     (

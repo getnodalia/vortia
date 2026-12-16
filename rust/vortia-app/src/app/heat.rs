@@ -26,6 +26,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
     let mut close = false;
     let mut pick = None;
     let mut save = false;
+    let mut send = None;
     let mut list_asked = false;
     close |= super::module_bar::header(
         ui,
@@ -36,6 +37,11 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
         |ui| {
             let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
             pick = pv::examples_menu(ui, "vortia_heat_examples", state.example, &list);
+            if state.setup.drawn.is_some()
+                && let Some(to) = super::studies::study_menu(ui, "heat")
+            {
+                send = Some(to);
+            }
             if ui.button(tr("Save")).clicked() {
                 save = true;
             }
@@ -45,6 +51,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
         },
     );
     state.save_asked |= save;
+    state.send = send.or(state.send);
     state.start |= list_asked;
     if let Some(id) = pick {
         state.load_example(id);

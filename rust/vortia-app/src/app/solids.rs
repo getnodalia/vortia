@@ -63,6 +63,7 @@ pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
 fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
     let mut pick = None;
     let mut save = false;
+    let mut send = None;
     let mut list_asked = false;
     let close = super::module_bar::header(
         ui,
@@ -73,6 +74,11 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
         |ui| {
             let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
             pick = pv::examples_menu(ui, "vortia_solids_examples", state.example, &list);
+            if state.setup.piece.is_some()
+                && let Some(to) = super::studies::study_menu(ui, "solids")
+            {
+                send = Some(to);
+            }
             if ui.button(tr("Save")).clicked() {
                 save = true;
             }
@@ -82,6 +88,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
         },
     );
     state.save_asked |= save;
+    state.send = send.or(state.send);
     state.start |= list_asked;
     if let Some(id) = pick {
         state.load_example(id);

@@ -654,6 +654,8 @@ pub struct Heat {
     pub file: Option<std::path::PathBuf>,
     /// The person pressed Save.
     pub save_asked: bool,
+    /// The module the drawing was asked to be studied in too.
+    pub send: Option<&'static str>,
 }
 
 impl Default for Heat {
@@ -682,6 +684,7 @@ impl Heat {
             start: false,
             file: None,
             save_asked: false,
+            send: None,
             asked: None,
             worker: None,
             last: None,
@@ -703,6 +706,18 @@ impl Heat {
     }
 
     /// Starts an outline of the person's own from `start`, in the place of the plate.
+    /// Starts a study of `sketch`, a drawing made elsewhere, open so its conditions can be set.
+    pub fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.draw_own(Start::Rectangle);
+        self.setup.drawn = Some(sketch.clone());
+        self.setup.line_conditions.clear();
+        self.setup.normalise();
+        self.draft = Some(Draft::of(sketch));
+        if let Some(draft) = &mut self.draft {
+            draft.editing = true;
+        }
+    }
+
     pub fn draw_own(&mut self, start: Start) {
         self.file = None;
         self.start = false;

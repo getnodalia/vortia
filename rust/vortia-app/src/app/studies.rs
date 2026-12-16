@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui::{self, Context};
 use nodalia_theme::engineering::Look;
+use vortia_sketch::Sketch;
 
-use super::VortiaApp;
 use super::module_start::{self, Module, New, Pick};
+use super::{VortiaApp, newcase};
 use crate::drawn_plate::Start;
 use crate::i18n::{tr, trf};
 use crate::project::{self, Study};
@@ -57,6 +58,30 @@ fn files(recent: &[PathBuf], extensions: &[&str]) -> Vec<PathBuf> {
 }
 
 type Chosen = Option<(&'static str, Pick)>;
+
+/// The physics a drawing can be studied in.
+const PHYSICS: [(&str, &str); 4] = [
+    ("fluids", "Fluids"),
+    ("heat", "Heat"),
+    ("stress", "Stress"),
+    ("solids", "Solids"),
+];
+
+/// The "Study in…" menu of a drawing made in `module`. Returns where it was asked to go.
+pub(super) fn study_menu(ui: &mut egui::Ui, module: &str) -> Option<&'static str> {
+    let mut to = None;
+    egui::ComboBox::from_id_salt(("vortia_study_in", module))
+        .selected_text(tr("Study in…"))
+        .width(140.0)
+        .show_ui(ui, |ui| {
+            for (id, name) in PHYSICS {
+                if id != module && ui.selectable_label(false, tr(name)).clicked() {
+                    to = Some(id);
+                }
+            }
+        });
+    to
+}
 
 pub(super) fn structures(
     ui: &mut egui::Ui,
@@ -165,6 +190,61 @@ impl VortiaApp {
                 if let Some(page) = &mut self.solids {
                     page.draw_own(start);
                 }
+            }
+        }
+    }
+
+    /// Takes the drawing of the page that asked for it to the physics chosen.
+    pub(super) fn send_sketches(&mut self) {
+        let from_heat = self.heat.as_mut().and_then(|p| {
+            let to = p.send.take()?;
+            Some((to, p.setup.drawn.clone()?))
+        });
+        let from_stress = self.stress.as_mut().and_then(|p| {
+            let to = p.send.take()?;
+            Some((to, p.setup.drawn.clone()?))
+        });
+        let from_solids = self.solids.as_mut().and_then(|p| {
+            let to = p.send.take()?;
+            Some((to, p.setup.piece.as_ref()?.sketch.clone()))
+        });
+        let from_fluids = self.new_case.as_mut().and_then(|f| f.send_sketch());
+        if let Some((to, sketch)) = from_heat.or(from_stress).or(from_solids).or(from_fluids) {
+            self.study_sketch(to, &sketch);
+        }
+    }
+
+    /// Opens `module` on a study of `sketch`.
+    pub(super) fn study_sketch(&mut self, module: &str, sketch: &Sketch) {
+        self.home = true;
+        self.notice = None;
+        self.structures = None;
+        self.heat = None;
+        self.stress = None;
+        self.solids = None;
+        self.tools = None;
+        self.new_case = None;
+        self.stl = None;
+        match module {
+            "heat" => {
+                let mut page = crate::heat::Heat::new("");
+                page.study_sketch(sketch);
+                self.heat = Some(page);
+            }
+            "stress" => {
+                let mut page = crate::stress::Stress::new("");
+                page.study_sketch(sketch);
+                self.stress = Some(page);
+            }
+            "solids" => {
+                let mut page = crate::solids::Solids::new("");
+                page.study_sketch(sketch);
+                self.solids = Some(page);
+            }
+            _ => {
+                let mut form = newcase::NewCase::new(&newcase::NewCase::default_base());
+                form.study_sketch(sketch);
+                self.new_case = Some(form);
             }
         }
     }
@@ -311,5 +391,27 @@ mod tests {
         assert_eq!(page.file.as_deref(), Some(file.as_path()));
         assert!((page.setup.width - 0.7).abs() < 1e-12);
         assert_eq!(app.prefs.recent.first(), Some(&file));
+    }
+
+    #[test]
+    fn one_drawing_goes_from_heat_to_stress_solids_and_fluids() {
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(crate::prefs::Prefs::default(), None);
+        app.show_heat("");
+        app.module_pick(&ctx, ("heat", Pick::New(2)));
+        let sketch = app.heat.as_ref().unwrap().setup.drawn.clone().unwrap();
+        app.heat.as_mut().unwrap().send = Some("stress");
+        app.send_sketches();
+        assert!(app.heat.is_none());
+        let stress = app.stress.as_ref().unwrap();
+        assert_eq!(stress.setup.drawn.as_ref(), Some(&sketch));
+        app.stress.as_mut().unwrap().send = Some("solids");
+        app.send_sketches();
+        let piece = app.solids.as_ref().unwrap().setup.piece.as_ref().unwrap();
+        assert_eq!(piece.sketch, sketch);
+        app.solids.as_mut().unwrap().send = Some("fluids");
+        app.send_sketches();
+        assert!(app.solids.is_none());
+        assert!(app.new_case.is_some());
     }
 }

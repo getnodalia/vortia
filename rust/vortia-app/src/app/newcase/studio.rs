@@ -180,6 +180,11 @@ impl NewCase {
                         self.modelled.studio_ribbon(ui, look);
                     } else {
                         region_tools(ui, look, &mut self.region);
+                        eng::ribbon_group(ui, look, tr("Study"), |ui| {
+                            if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
+                                self.send = Some(to);
+                            }
+                        });
                     }
                 });
             });
@@ -459,6 +464,16 @@ impl NewCase {
                 name: tr("Grid"),
                 active: editor.grid > 0.0,
             },
+            ViewItem::Tool {
+                icon: "snap",
+                name: tr("Object snap"),
+                active: editor.snaps,
+            },
+            ViewItem::Tool {
+                icon: "ortho",
+                name: tr("Ortho"),
+                active: editor.ortho,
+            },
             ViewItem::Separator,
             ViewItem::Tool {
                 icon: "undo",
@@ -480,14 +495,21 @@ impl NewCase {
         match clicked {
             Some(0) => editor.fit(),
             Some(1) => editor.grid = if editor.grid > 0.0 { 0.0 } else { 5.0 },
-            Some(3) => {
+            Some(2) => editor.snaps = !editor.snaps,
+            Some(3) => editor.ortho = !editor.ortho,
+            Some(5) => {
                 editor.undo();
             }
-            Some(4) => {
+            Some(6) => {
                 editor.redo();
             }
             _ => {}
         }
+        egui::Area::new(egui::Id::NULL.with("new_studio_command"))
+            .order(egui::Order::Foreground)
+            .pivot(Align2::LEFT_TOP)
+            .fixed_pos(rect.min + egui::vec2(12.0, 12.0))
+            .show(ui.ctx(), |ui| super::command_line(ui, editor));
     }
 
     // --- Status ------------------------------------------------------------------------------
@@ -565,7 +587,7 @@ impl NewCase {
 }
 
 /// The tools of a sketch in the groups a CAD has: draw, modify and hold, with the relations
-/// while the Constrain tool is the one in use, and the history and the view.
+/// while the Constrain tool is the one in use. The history and the view are on the canvas.
 fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
     for (title, tools) in [
         (tr("Draw"), &Tool::DRAW[..]),
@@ -602,21 +624,6 @@ fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
             }
         });
     }
-    eng::ribbon_group(ui, look, tr("View"), |ui| {
-        ui.add_enabled_ui(editor.can_undo(), |ui| {
-            if eng::ribbon_tool(ui, look, "undo", tr("Undo"), false).clicked() {
-                editor.undo();
-            }
-        });
-        ui.add_enabled_ui(editor.can_redo(), |ui| {
-            if eng::ribbon_tool(ui, look, "redo", tr("Redo"), false).clicked() {
-                editor.redo();
-            }
-        });
-        if eng::ribbon_tool(ui, look, "fit", tr("Fit view"), false).clicked() {
-            editor.fit();
-        }
-    });
 }
 
 #[cfg(test)]

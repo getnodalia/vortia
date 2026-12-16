@@ -182,6 +182,8 @@ pub(super) struct NewCase {
     sketch_axisymmetric: bool,
     segments: usize,
     region: RegionEditor,
+    /// The physics the drawn region was asked to be studied in instead.
+    send: Option<&'static str>,
     /// The saved sketch being typed for "Open sketch".
     region_file: String,
     /// The flow and mesh settings of the drawn region; its edges come from the sketch.
@@ -206,6 +208,19 @@ pub(super) enum Ask {
 }
 
 impl NewCase {
+    /// Where the drawn region was asked to go, with the drawing.
+    pub(super) fn send_sketch(&mut self) -> Option<(&'static str, vortia_sketch::Sketch)> {
+        let to = self.send.take()?;
+        Some((to, self.region.sketch().clone()))
+    }
+
+    /// Opens on a drawn region made of `sketch`.
+    pub(super) fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.choose(Kind::Region);
+        self.region = RegionEditor::solid(sketch.clone());
+        self.region.solid = false;
+    }
+
     /// A form that proposes `base/channel`, or the first name after it that is free.
     pub(super) fn new(base: &Path) -> Self {
         let mut form = Self {
@@ -223,6 +238,7 @@ impl NewCase {
             sketch_axisymmetric: true,
             segments: 60,
             region: RegionEditor::default(),
+            send: None,
             region_file: String::new(),
             drawn: Drawn::default(),
             imported: Imported::default(),
@@ -824,17 +840,22 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
         }
     });
     ui.horizontal(|ui| {
-        let field = ui.add(
-            egui::TextEdit::singleline(&mut editor.command)
-                .hint_text(tr("Command or x,y"))
-                .desired_width(180.0),
-        );
-        if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-            editor.run_command();
-            field.request_focus();
-        }
+        command_line(ui, editor);
         ui.label(egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak());
     });
+}
+
+/// The field a tool, a point or a size is typed in; Enter sends it.
+pub(super) fn command_line(ui: &mut Ui, editor: &mut RegionEditor) {
+    let field = ui.add(
+        egui::TextEdit::singleline(&mut editor.command)
+            .hint_text(tr("Command or x,y"))
+            .desired_width(180.0),
+    );
+    if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        editor.run_command();
+        field.request_focus();
+    }
 }
 
 /// What is wrong or missing in the drawing, and how much of it is still free to move.

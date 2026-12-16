@@ -889,6 +889,7 @@ impl VortiaApp {
             self.module_pick(ctx, pick);
         }
         self.save_studies();
+        self.send_sketches();
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("structures".to_owned()),
