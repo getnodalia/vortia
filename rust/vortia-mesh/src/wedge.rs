@@ -166,7 +166,8 @@ pub fn to_wedge(mesh: &RawPolyMesh, angle: f64) -> Result<RawPolyMesh> {
                     .get(i)
                     .and_then(|&s| mesh.faces.points.get(s));
                 let front = first.and_then(|&p| side.get(p)).copied().unwrap_or(false);
-                wedges[usize::from(front)].push((f, o));
+                let [back, top] = &mut wedges;
+                if front { top } else { back }.push((f, o));
             } else {
                 kept.push((f, o));
             }

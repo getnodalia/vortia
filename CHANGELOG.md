@@ -9,6 +9,14 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Añadido
 
+- `vortia fluenttofoam` y `cgnstofoam`: `-wedge GRADOS` convierte una malla 2D axisimétrica (eje en y = 0) en la cuña que leen los solvers y el posproceso. Sin ella, un caso axisimétrico de Fluent se importaba como flujo plano.
+
+### Corregido
+
+- Regiones dibujadas y `vortia study`: una capa `EXIT` se lee como salida. Si el dibujo trae una capa `AXIS`, el error explica que es axisimétrico.
+
+### Añadido
+
 - Sólidos: la página abre un `.inp` de Abaqus o CalculiX (`vortia-app --solids FILE.inp` o el cuadro «Abrir» del bloque). Resuelve la malla con el motor de malla general, dibuja la superficie a partir de las caras de los elementos (aristas donde el ángulo pasa de 30°), colorea tensiones suavizadas a los nudos, marca los nudos apoyados y con fuerza y muestra el recuento por tipo de elemento y las notas del lector. Como un deck no lleva unidades, se elige entre m·N·Pa y mm·N·MPa y el modelo se convierte al SI antes de resolver; no hay coeficiente de seguridad porque el deck no trae el límite elástico. Probado con la barra de dos hexaedros (δ = σL/E, equilibrio, área de la superficie cerrada, masa) en ambas unidades y comprobado a mano con `segmentunsmooth.inp` de CalculiX (2 756 nudos, tetraedros de 10 nodos).
 
 ### Corregido
