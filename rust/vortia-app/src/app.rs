@@ -34,6 +34,7 @@ mod heat;
 mod imported;
 mod modelled;
 mod module_bar;
+mod module_start;
 mod newcase;
 mod overview;
 mod plate_view;
@@ -50,6 +51,7 @@ mod structures_build;
 mod structures_cad;
 mod structures_response;
 mod structures_seismic;
+mod studies;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
@@ -675,7 +677,9 @@ impl VortiaApp {
     /// Shows the structures page on Home, with this example loaded (the first when the id is
     /// not one).
     pub fn show_structures(&mut self, example: &str) {
-        self.structures = Some(crate::structures::Structures::new(example));
+        let mut structures = crate::structures::Structures::new(example);
+        structures.start = example.is_empty();
+        self.structures = Some(structures);
         self.heat = None;
         self.stress = None;
         self.solids = None;
@@ -690,6 +694,7 @@ impl VortiaApp {
     /// is not one).
     pub fn show_heat(&mut self, example: &str) {
         let mut heat = crate::heat::Heat::new(example);
+        heat.start = example.is_empty();
         match example {
             "drawn" => heat.demo_drawn(false),
             "drawn-edit" => heat.demo_drawn(true),
@@ -710,6 +715,7 @@ impl VortiaApp {
     /// one).
     pub fn show_stress(&mut self, example: &str) {
         let mut stress = crate::stress::Stress::new(example);
+        stress.start = example.is_empty();
         match example {
             "drawn" => stress.demo_drawn(false),
             "drawn-edit" => stress.demo_drawn(true),
@@ -730,6 +736,7 @@ impl VortiaApp {
     /// one).
     pub fn show_solids(&mut self, example: &str) {
         let mut solids = crate::solids::Solids::new(example);
+        solids.start = example.is_empty();
         match example {
             "drawn" => solids.demo_piece(false),
             "drawn-edit" => solids.demo_piece(true),
@@ -916,6 +923,7 @@ impl VortiaApp {
                 }
                 self.home = true;
             }
+            Kind::Study => self.open_study(path),
             Kind::Unknown => {
                 self.notice = Some(trf(
                     "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",

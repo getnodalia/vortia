@@ -60,6 +60,14 @@ pub struct Draft {
 }
 
 impl Draft {
+    /// The draft of a saved drawing, shut so the results show.
+    pub fn of(sketch: &Sketch) -> Self {
+        Self {
+            editor: RegionEditor::solid(sketch.clone()),
+            editing: false,
+        }
+    }
+
     /// A draft started from `start`, open for editing.
     pub fn new(start: Start) -> Self {
         Self {
