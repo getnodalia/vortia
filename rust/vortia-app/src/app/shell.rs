@@ -439,7 +439,7 @@ impl VortiaApp {
                 ui,
                 menu::Item::new(tr("Duplicate the case"))
                     .icon("copy")
-                    .enabled(case_open),
+                    .enabled(case_open && !running),
                 Cmd::Duplicate,
             );
             item(
