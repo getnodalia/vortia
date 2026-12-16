@@ -429,6 +429,10 @@ pub(crate) fn constrained_boundary(
                     (Some(VectorBc::Wedge { face_t, .. }), Some(o)) => {
                         Some(vortia_fv::fvgeom::transform(face_t, o))
                     }
+                    (Some(VectorBc::Slip { normals }), Some(o)) => {
+                        let n = normals.get(j).copied().unwrap_or_default();
+                        Some(o - n * n.dot(o))
+                    }
                     // A slip or symmetry plane keeps the components its mask fixes at their
                     // reference (zero normal to the plane) and the cell's value in the others:
                     // no mass crosses it.

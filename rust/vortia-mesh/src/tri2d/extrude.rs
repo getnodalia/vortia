@@ -2,7 +2,7 @@
 //! of a given thickness (a planar case, the two ends `empty`) or a thin wedge of a body of
 //! revolution about the `x` axis (the two ends `wedge`, the axis collapsed).
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 
 use vortia_core::Vec3;
 use vortia_foamfile::{Dictionary, FaceList, RawPatch, RawPolyMesh};
@@ -37,6 +37,137 @@ impl Extrusion {
     }
 }
 
+/// A cell of a [`Flat`] mesh: a triangle, or a quadrilateral in the layers on a wall.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Cell {
+    /// The corners, counter-clockwise; the first `k` are used.
+    pub v: [usize; 4],
+    /// `n[i]` is the cell across the edge from `v[i]` to the next corner, or `NONE`.
+    pub n: [usize; 4],
+    pub k: usize,
+}
+
+impl Cell {
+    const NONE: Cell = Cell {
+        v: [NONE; 4],
+        n: [NONE; 4],
+        k: 0,
+    };
+
+    pub fn vertex(&self, i: usize) -> usize {
+        if self.k == 0 {
+            return NONE;
+        }
+        self.v.get(i % self.k).copied().unwrap_or(NONE)
+    }
+
+    pub fn neighbour(&self, i: usize) -> usize {
+        if self.k == 0 {
+            return NONE;
+        }
+        self.n.get(i % self.k).copied().unwrap_or(NONE)
+    }
+
+    /// The edge from corner `i` to the next, in counter-clockwise order.
+    pub fn edge(&self, i: usize) -> (usize, usize) {
+        (self.vertex(i), self.vertex(i + 1))
+    }
+}
+
+/// The cells of a region and nothing else: the points, the cells inside it and which edges are
+/// boundary, so a mesh that did not come from one triangulation can be extruded too.
+pub(super) struct Flat {
+    pub pts: Vec<P>,
+    pub tris: Vec<Cell>,
+    /// A boundary edge (the smaller corner first) and the patch it belongs to.
+    pub segs: HashMap<(usize, usize), usize>,
+}
+
+impl Flat {
+    /// The triangles inside `dt`.
+    pub fn from_dt(dt: &Dt) -> Self {
+        let mut at = vec![NONE; dt.tris.len()];
+        let mut tris = Vec::new();
+        for t in 0..dt.tris.len() {
+            let tri = dt.tri(t);
+            if tri.alive && tri.inside {
+                if let Some(slot) = at.get_mut(t) {
+                    *slot = tris.len();
+                }
+                // `tri.n[i]` is across the edge opposite corner `i`: the edge from corner `j`
+                // to the next is opposite corner `j + 2`.
+                tris.push(Cell {
+                    v: [tri.vertex(0), tri.vertex(1), tri.vertex(2), NONE],
+                    n: [tri.neighbour(2), tri.neighbour(0), tri.neighbour(1), NONE],
+                    k: 3,
+                });
+            }
+        }
+        for tri in &mut tris {
+            for n in &mut tri.n {
+                *n = if *n == NONE {
+                    NONE
+                } else {
+                    at.get(*n).copied().unwrap_or(NONE)
+                };
+            }
+        }
+        Self {
+            pts: dt.pts.clone(),
+            tris,
+            segs: dt.segs.clone(),
+        }
+    }
+
+    /// Cells given by their corners (three or four, counter-clockwise); neighbours are found by
+    /// the edges they share.
+    pub fn from_parts(
+        pts: Vec<P>,
+        corners: &[Vec<usize>],
+        segs: HashMap<(usize, usize), usize>,
+    ) -> Self {
+        let mut across: HashMap<(usize, usize), (usize, usize)> = HashMap::new();
+        let mut tris: Vec<Cell> = corners
+            .iter()
+            .map(|c| {
+                let mut v = [NONE; 4];
+                for (slot, &x) in v.iter_mut().zip(c) {
+                    *slot = x;
+                }
+                Cell {
+                    v,
+                    n: [NONE; 4],
+                    k: c.len().min(4),
+                }
+            })
+            .collect();
+        for t in 0..tris.len() {
+            let Some(tri) = tris.get(t).copied() else {
+                continue;
+            };
+            for i in 0..tri.k {
+                let (a, b) = tri.edge(i);
+                let k = if a < b { (a, b) } else { (b, a) };
+                if let Some((u, j)) = across.remove(&k) {
+                    if let Some(x) = tris.get_mut(t).and_then(|x| x.n.get_mut(i)) {
+                        *x = u;
+                    }
+                    if let Some(x) = tris.get_mut(u).and_then(|x| x.n.get_mut(j)) {
+                        *x = t;
+                    }
+                } else {
+                    across.insert(k, (t, i));
+                }
+            }
+        }
+        Self { pts, tris, segs }
+    }
+}
+
+fn tri_of(flat: &Flat, t: usize) -> Cell {
+    flat.tris.get(t).copied().unwrap_or(Cell::NONE)
+}
+
 /// A polygon with the repeats next to each other taken out; `None` if nothing like a face is left.
 fn face(mut ids: Vec<usize>) -> Option<Vec<usize>> {
     ids.dedup();
@@ -55,12 +186,27 @@ pub(super) fn prisms(
     tol: f64,
     max_cells: usize,
 ) -> Result<RawPolyMesh> {
-    let inside: Vec<usize> = (0..dt.tris.len())
-        .filter(|&t| {
-            let tri = dt.tri(t);
-            tri.alive && tri.inside
-        })
-        .collect();
+    prisms_flat(
+        &Flat::from_dt(dt),
+        patch_names,
+        patch_kinds,
+        extrusion,
+        to_world,
+        tol,
+        max_cells,
+    )
+}
+
+pub(super) fn prisms_flat(
+    dt: &Flat,
+    patch_names: &[String],
+    patch_kinds: &[String],
+    extrusion: &Extrusion,
+    to_world: impl Fn(P) -> P,
+    tol: f64,
+    max_cells: usize,
+) -> Result<RawPolyMesh> {
+    let inside: Vec<usize> = (0..dt.tris.len()).collect();
     if inside.is_empty() {
         return Err(MeshError::Invalid(
             "the boundary does not enclose any area".into(),
@@ -75,10 +221,11 @@ pub(super) fn prisms(
 
     // Number the cells breadth first from the left, so neighbours get near numbers.
     let centroid_x = |t: usize| {
-        let tri = dt.tri(t);
-        (0..3)
+        let tri = tri_of(dt, t);
+        (0..tri.k)
             .map(|i| dt.pts.get(tri.vertex(i)).map_or(0.0, |p| p[0]))
             .sum::<f64>()
+            / tri.k.max(1) as f64
     };
     let mut seeds = inside.clone();
     seeds.sort_by(|&a, &b| centroid_x(a).total_cmp(&centroid_x(b)));
@@ -98,10 +245,10 @@ pub(super) fn prisms(
                 *c = order.len();
             }
             order.push(t);
-            let tri = dt.tri(t);
-            for i in 0..3 {
+            let tri = tri_of(dt, t);
+            for i in 0..tri.k {
                 let nb = tri.neighbour(i);
-                if nb == NONE || !dt.tri(nb).inside {
+                if nb == NONE || !false {
                     continue;
                 }
                 if queued.get(nb).copied() == Some(false) {
@@ -120,8 +267,8 @@ pub(super) fn prisms(
     let (mut back, mut front): (Vec<usize>, Vec<usize>) = (Vec::new(), Vec::new());
     let mut points: Vec<Vec3> = Vec::new();
     for &t in &order {
-        let tri = dt.tri(t);
-        for i in 0..3 {
+        let tri = tri_of(dt, t);
+        for i in 0..tri.k {
             let v = tri.vertex(i);
             if vertex_of.get(v).copied() != Some(NONE) {
                 continue;
@@ -173,8 +320,8 @@ pub(super) fn prisms(
     let mut internal: Vec<(usize, usize, usize, usize)> = Vec::new();
     let mut boundary: Vec<Vec<(usize, usize, usize)>> = vec![Vec::new(); patch_names.len()];
     for (c, &t) in order.iter().enumerate() {
-        let tri = dt.tri(t);
-        for i in 0..3 {
+        let tri = tri_of(dt, t);
+        for i in 0..tri.k {
             let (a, b) = tri.edge(i);
             let nb = tri.neighbour(i);
             let k = if a < b { (a, b) } else { (b, a) };
@@ -234,25 +381,17 @@ pub(super) fn prisms(
             make(name, kind, start, &owner);
         }
     }
-    let corner = |list: &Vec<usize>, tri: &super::delaunay::Tri, i: usize| {
+    let corner = |list: &Vec<usize>, tri: &Cell, i: usize| {
         let v = vertex_of.get(tri.vertex(i)).copied().unwrap_or(NONE);
         list.get(v).copied().unwrap_or(0)
     };
     let ends = |front_side: bool, faces: &mut FaceList, owner: &mut Vec<usize>| {
         for (c, &t) in order.iter().enumerate() {
-            let tri = dt.tri(t);
-            let f = if front_side {
-                vec![
-                    corner(&front, &tri, 0),
-                    corner(&front, &tri, 1),
-                    corner(&front, &tri, 2),
-                ]
+            let tri = tri_of(dt, t);
+            let f: Vec<usize> = if front_side {
+                (0..tri.k).map(|i| corner(&front, &tri, i)).collect()
             } else {
-                vec![
-                    corner(&back, &tri, 0),
-                    corner(&back, &tri, 2),
-                    corner(&back, &tri, 1),
-                ]
+                (0..tri.k).rev().map(|i| corner(&back, &tri, i)).collect()
             };
             faces.points.extend_from_slice(&f);
             faces.offsets.push(faces.points.len());

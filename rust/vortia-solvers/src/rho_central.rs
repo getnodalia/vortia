@@ -646,6 +646,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 | VectorBc::ZeroGradient
                 | VectorBc::Mixed { .. }
                 | VectorBc::Wedge { .. }
+                | VectorBc::Slip { .. }
                 | VectorBc::Empty
         )
     }) {

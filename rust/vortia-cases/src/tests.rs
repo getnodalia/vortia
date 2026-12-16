@@ -824,6 +824,32 @@ fn a_region_drawn_with_named_edges_is_meshed_and_runs_with_the_flow_entering_at_
 }
 
 #[test]
+fn a_drawn_region_with_prism_layers_keeps_its_volume_and_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut drawn = Drawn {
+        sketch: drawn_duct(false),
+        cell_size: 5.0,
+        ..Drawn::default()
+    };
+    drawn.set("layers", 3.0).unwrap();
+    drawn.set("first-layer", 0.2).unwrap();
+    let made = create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geo = MeshGeometry::compute(&mesh);
+    assert!(check(&mesh, &geo).is_ok());
+    let volume = (0.2 * 0.05 - 0.01 * 0.01) * 0.01;
+    assert!((geo.total_volume() - volume).abs() < 1e-12);
+    assert!(made.cells > 100);
+    for name in ["floor", "ceiling", "block", "inlet", "outlet"] {
+        assert!(mesh.patch(name).is_some(), "no '{name}'");
+    }
+    end_at(dir.path(), 30);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("30/U").is_file());
+}
+
+#[test]
 fn a_drawn_region_without_an_inlet_and_an_outlet_or_with_an_open_outline_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let mut s = drawn_duct(false);

@@ -11,6 +11,7 @@
 
 mod delaunay;
 mod extrude;
+mod layers;
 
 use delaunay::{Dt, P, Sizer};
 use vortia_foamfile::RawPolyMesh;
@@ -18,6 +19,7 @@ use vortia_foamfile::RawPolyMesh;
 use crate::error::{MeshError, Result};
 
 pub use extrude::Extrusion;
+pub use layers::Layers;
 
 /// The most boundary points a region may have after its segments are cut into cells.
 pub const MAX_BOUNDARY_POINTS: usize = 20_000;
@@ -54,6 +56,8 @@ pub struct Options {
     /// The most cells the mesh may have.
     pub max_cells: usize,
     pub extrusion: Extrusion,
+    /// Prism layers on the walls, if asked for.
+    pub layers: Option<Layers>,
 }
 
 impl Options {
@@ -65,6 +69,7 @@ impl Options {
             min_angle: 20.0,
             max_cells: 2_000_000,
             extrusion,
+            layers: None,
         }
     }
 }
@@ -316,6 +321,26 @@ fn build(region: &Region, options: &Options) -> Result<Built> {
 /// Meshes the region: a prism for each triangle, in the order the solver needs, with a patch for
 /// each name the segments gave and the patches the extrusion adds.
 pub fn mesh(region: &Region, options: &Options) -> Result<RawPolyMesh> {
+    if let Some(layers) = &options.layers {
+        number("the cell size", options.size, 0.0, f64::MAX)?;
+        options.extrusion.validate()?;
+        let made = layers::mesh(region, options, layers)?;
+        let size = made
+            .flat
+            .pts
+            .iter()
+            .flatten()
+            .fold(0.0f64, |m, v| m.max(v.abs()));
+        return extrude::prisms_flat(
+            &made.flat,
+            &made.patches,
+            &made.kinds,
+            &options.extrusion,
+            |p| p,
+            1e-9 * size.max(1e-300),
+            options.max_cells,
+        );
+    }
     let Built {
         dt,
         boundary,
