@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Corregido
+
+- `slip` y `symmetry` funcionan en paredes a cualquier ángulo. Antes solo se admitían en planos perpendiculares a un eje, así que una tobera no viscosa (pared inclinada deslizante) no se podía resolver.
+
 ### Añadido
 
 - Sólidos: la página abre un `.inp` de Abaqus o CalculiX (`vortia-app --solids FILE.inp` o el cuadro «Abrir» del bloque). Resuelve la malla con el motor de malla general, dibuja la superficie a partir de las caras de los elementos (aristas donde el ángulo pasa de 30°), colorea tensiones suavizadas a los nudos, marca los nudos apoyados y con fuerza y muestra el recuento por tipo de elemento y las notas del lector. Como un deck no lleva unidades, se elige entre m·N·Pa y mm·N·MPa y el modelo se convierte al SI antes de resolver; no hay coeficiente de seguridad porque el deck no trae el límite elástico. Probado con la barra de dos hexaedros (δ = σL/E, equilibrio, área de la superficie cerrada, masa) en ambas unidades y comprobado a mano con `segmentunsmooth.inp` de CalculiX (2 756 nudos, tetraedros de 10 nodos).

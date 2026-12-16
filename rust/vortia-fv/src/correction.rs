@@ -129,6 +129,7 @@ pub fn face_sn_grad_vector(
                     Vec3::new(m.x * r.x, m.y * r.y, m.z * r.z) * dc
                 }
                 VectorBc::Wedge { cell_t, .. } => VectorBc::wedge_sn_grad(cell_t, inside, dc),
+                VectorBc::Slip { normals } => VectorBc::slip_sn_grad(normals, i, inside, dc),
                 VectorBc::ZeroGradient | VectorBc::Empty => Vec3::default(),
             });
         }
