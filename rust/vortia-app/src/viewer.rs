@@ -90,6 +90,7 @@ pub struct Viewer {
     /// The time it is read at; the latest written when none is chosen.
     time: Option<String>,
     values: Option<Result<CellValues, String>>,
+    archived: bool,
     values_rx: Option<Receiver<Result<CellValues, String>>>,
     /// What `values` (or the read in flight) is of.
     requested: Option<(String, String)>,
@@ -145,9 +146,27 @@ struct Picking {
 /// How near the pointer must be to an edge, in points, to mean it.
 const PICK_REACH: f32 = 8.0;
 
+/// The camera radius is half the longest side. Fit the full diagonal for
+/// 3D surfaces so even a rotated corner remains inside the viewport.
+fn fitted_camera(surface: &Surface) -> Camera {
+    let mut camera = Camera::fit(surface);
+    let [x, y, z] = surface.extent;
+    let longest = x.max(y).max(z);
+    if longest > 0.0 && z >= longest * 0.05 {
+        camera.zoom_by(longest / x.hypot(y).hypot(z));
+    }
+    camera
+}
+
 impl Viewer {
+    pub fn preview(surface: Surface) -> Self {
+        let mut viewer = Self::new(surface);
+        viewer.legend_open = false;
+        viewer
+    }
+
     pub fn new(surface: Surface) -> Self {
-        let camera = Camera::fit(&surface);
+        let camera = fitted_camera(&surface);
         let visible = vec![true; surface.patches.len()];
         Self {
             surface,
@@ -157,6 +176,7 @@ impl Viewer {
             field: None,
             time: None,
             values: None,
+            archived: false,
             values_rx: None,
             paint: None,
             legend_open: true,
@@ -246,6 +266,43 @@ impl Viewer {
         self.values.as_ref()
     }
 
+    pub(crate) fn saved_field(
+        &mut self,
+        item: Option<(std::path::PathBuf, vortia_mesh::cff::SavedFields, String)>,
+        ctx: &egui::Context,
+    ) {
+        self.archived = item.is_some();
+        self.values = None;
+        self.values_rx = None;
+        self.requested = None;
+        self.field = None;
+        if let Some((case, meta, name)) = item {
+            let cells = self.surface.cells;
+            let (tx, rx) = std::sync::mpsc::channel();
+            self.values_rx = Some(rx);
+            let repaint = ctx.clone();
+            std::thread::spawn(move || {
+                let read = meta
+                    .scalar(&case, &name, cells)
+                    .map_err(|e| e.to_string())
+                    .and_then(|v| {
+                        let data: Vec<f32> = v.into_iter().map(|x| x as f32).collect();
+                        if data.iter().any(|x| !x.is_finite()) {
+                            return Err(name.clone());
+                        }
+                        Ok(CellValues::new(
+                            &name,
+                            &meta.path.file_name().unwrap_or_default().to_string_lossy(),
+                            "scalar",
+                            data,
+                        ))
+                    });
+                let _ = tx.send(read);
+                repaint.request_repaint();
+            });
+        }
+    }
+
     /// Takes a finished read, and starts the one the choices ask for if it is not the one held.
     fn sync_field(&mut self, ctx: &egui::Context, source: &Source) {
         if let Some(rx) = &self.values_rx
@@ -253,6 +310,9 @@ impl Viewer {
         {
             self.values = Some(read);
             self.values_rx = None;
+        }
+        if self.archived {
+            return;
         }
         let Some(name) = self.field.clone() else {
             self.values = None;
@@ -681,7 +741,7 @@ impl Viewer {
             }
         }
         if response.double_clicked() {
-            self.camera = Camera::fit(&self.surface);
+            self.camera = fitted_camera(&self.surface);
         }
 
         let screen = [rect.width(), rect.height()];
@@ -785,15 +845,29 @@ impl Viewer {
         if self.surface.truncated {
             note.push_str(tr("  ·  the mesh is larger than the viewer shows"));
         }
-        // The hint is for the person at the screen, not for the saved picture.
+        // A short hint fits beside the controls. Keep the full instructions
+        // in a tooltip on narrow views.
         if self.picture_rx.is_none() {
-            painter.text(
-                Pos2::new(rect.min.x + 12.0, rect.max.y - 10.0),
-                egui::Align2::LEFT_BOTTOM,
-                note,
-                egui::FontId::proportional(11.0),
-                muted,
-            );
+            let width = rect.width() - 24.0 - if self.legend_open { PANEL + 36.0 } else { 0.0 };
+            let font = egui::FontId::proportional(11.0);
+            let mut hint = painter.layout_no_wrap(note.clone(), font.clone(), muted);
+            if hint.size().x > width {
+                hint = painter.layout_no_wrap(
+                    tr("Drag to rotate · Double-click to fit").into(),
+                    font,
+                    muted,
+                );
+                response.on_hover_text(note);
+            }
+            if hint.size().x <= width {
+                let pos = Pos2::new(rect.left() + 12.0, rect.bottom() - 10.0 - hint.size().y);
+                painter.rect_filled(
+                    egui::Rect::from_min_size(pos, hint.size()).expand(4.0),
+                    4,
+                    background,
+                );
+                painter.galley(pos, hint, muted);
+            }
         }
     }
 
@@ -852,6 +926,12 @@ impl Viewer {
 
     /// The choice of field and time, and the colour scale of the field read.
     fn field_choices(&mut self, ui: &mut egui::Ui, p: &Palette, muted: Color32, source: &Source) {
+        if self.archived {
+            if let Some(Ok(v)) = &self.values {
+                scale_bar(ui, &v.name, v.range, muted);
+            }
+            return;
+        }
         if let Some(paint) = &self.paint {
             scale_bar(ui, &paint.name, paint.range(), muted);
             ui.add_space(6.0);
@@ -1087,7 +1167,7 @@ impl Viewer {
             });
             ui.add_space(-4.0);
             ui.label(
-                egui::RichText::new(format!("{}  ·  {} faces", patch.kind, patch.faces))
+                egui::RichText::new(trf("{}  ·  Faces {}", &[&patch.kind, &patch.faces]))
                     .size(11.0)
                     .color(muted),
             );
@@ -1252,6 +1332,29 @@ fn shade(color: Color32, light: f32) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_keeps_rotated_box_corners_inside_the_canvas() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../vortia-mesh/tests/cff/hex.cas.h5");
+        let (_, surface) = crate::stlview::load(&path).unwrap();
+        let mut viewer = Viewer::preview(surface);
+        assert!(!viewer.legend_open);
+        for size in [[340.0, 680.0], [760.0, 360.0]] {
+            for _ in 0..12 {
+                let tris = viewer
+                    .camera
+                    .project(&viewer.surface, size, &viewer.visible);
+                assert!(!tris.is_empty());
+                for t in tris {
+                    for [x, y] in t.points {
+                        assert!(x >= 0.0 && y >= 0.0 && x <= size[0] && y <= size[1]);
+                    }
+                }
+                viewer.camera.orbit(0.47, 0.07);
+            }
+        }
+    }
 
     #[test]
     fn shading_darkens_and_never_overflows() {

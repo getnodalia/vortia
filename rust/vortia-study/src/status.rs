@@ -1,13 +1,15 @@
 //! Is a study's record still true? Compares what `study.json` recorded with what is on disk, and
 //! marks the results stale (keeping their provenance) when an input changed.
 
-use std::path::Path;
+use std::path::{Component, Path};
 
 use serde_json::{Value, json};
 use vortia_post::{Sealed, seal};
 
 use crate::run::pt;
-use crate::{MANIFEST_FILE, Result, SCHEMA, SETTINGS_FILE, StudyError, drawing_path, hash, io_err};
+use crate::{
+    MANIFEST_FILE, Result, SCHEMA, SETTINGS_FILE, StudyError, drawing_path, hash, io_err, storage,
+};
 
 /// Whether the results can be taken as describing the current inputs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,7 +18,7 @@ pub enum State {
     Current,
     /// The drawing or the settings changed: the results are of an earlier version of the study.
     Stale,
-    /// The inputs are the same but a case's mesh, configuration or result was edited afterwards.
+    /// The inputs are the same but a case or export differs from the recorded files.
     Modified,
 }
 
@@ -41,6 +43,7 @@ pub struct Status {
 /// (the record is sealed again), so the next reader sees it without recomputing. The old results
 /// and their inputs stay as they are: stale results are kept, not deleted.
 pub fn status(dir: &Path) -> Result<Status> {
+    let _lock = storage::lock(dir)?;
     let path = dir.join(MANIFEST_FILE);
     let text = std::fs::read_to_string(&path).map_err(|e| io_err("read", &path, e))?;
     let sealed = Sealed::open(&text)
@@ -100,6 +103,35 @@ pub fn status(dir: &Path) -> Result<Status> {
             }
         }
     }
+    let exports = dir.join("results");
+    let results_are_local = exports.symlink_metadata().is_ok_and(|m| m.is_dir());
+    for export in pt(&payload, "/exports").as_array().into_iter().flatten() {
+        let relative = pt(export, "/file").as_str().unwrap_or("");
+        let mut components = Path::new(relative).components();
+        let filename = match (components.next(), components.next(), components.next()) {
+            (Some(Component::Normal(folder)), Some(Component::Normal(name)), None)
+                if folder == "results" =>
+            {
+                name
+            }
+            _ => {
+                reasons.push(format!("invalid export path: {relative}"));
+                modified = true;
+                continue;
+            }
+        };
+        let file = exports.join(filename);
+        let recorded = pt(export, "/sha256").as_str().unwrap_or("");
+        let actual = (results_are_local && file.symlink_metadata().is_ok_and(|m| m.is_file()))
+            .then(|| hash::file(&file).ok())
+            .flatten();
+        if actual.as_deref() != Some(recorded) {
+            reasons.push(format!(
+                "export {relative}: missing or changed after the run"
+            ));
+            modified = true;
+        }
+    }
     let state = if inputs_changed {
         State::Stale
     } else if modified {
@@ -107,7 +139,10 @@ pub fn status(dir: &Path) -> Result<Status> {
     } else {
         State::Current
     };
-    if pt(&payload, "/state").as_str() != Some(state.word()) {
+    let state_changed = pt(&payload, "/state").as_str() != Some(state.word());
+    let reasons_changed =
+        state != State::Current && pt(&payload, "/state_reasons") != &json!(reasons);
+    if state_changed || reasons_changed {
         if let Some(map) = payload.as_object_mut() {
             map.insert("state".into(), json!(state.word()));
             map.insert("state_reasons".into(), json!(reasons));

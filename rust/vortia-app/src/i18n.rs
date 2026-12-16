@@ -494,18 +494,14 @@ pub const ES: &[(&str, &str)] = &[
     ("Cell size", "Tamaño de celda"),
     ("Symmetry plane on the axis", "Plano de simetría en el eje"),
     (
-        "An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent case (.cas.h5, .msh) or a Workbench project (.wbpj)",
-        "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un caso de Fluent (.cas.h5, .msh) o un proyecto de Workbench (.wbpj)",
+        "An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)",
+        "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un archivo de Fluent (.cas.h5, .dat.h5, .msh) o un proyecto de Workbench (.wbpj)",
     ),
     (
-        "{} cells, {} faces, {} points",
-        "{} celdas, {} caras, {} puntos",
+        "Cells {}  ·  Faces {}  ·  Points {}",
+        "Celdas {}  ·  Caras {}  ·  Puntos {}",
     ),
     ("Boundaries: {}", "Contornos: {}"),
-    (
-        "Only ASCII Fluent meshes (.msh) are read; this one is binary.",
-        "Solo se leen mallas de Fluent (.msh) en ASCII; esta es binaria.",
-    ),
     (
         "The Workbench project '{}' has no Fluent case or mesh.",
         "El proyecto de Workbench «{}» no tiene ningún caso ni malla de Fluent.",
@@ -522,9 +518,35 @@ pub const ES: &[(&str, &str)] = &[
         "Workbench project '{}': {}",
         "Proyecto de Workbench «{}»: {}",
     ),
+    ("Archived data file · {}", "Archivo de datos guardado · {}"),
+    ("{}  ·  Faces {}", "{}  ·  Caras {}"),
     (
-        "Its results ({}) are not shown yet: only the mesh.",
-        "Sus resultados ({}) aún no se muestran: solo la malla.",
+        "Drag to rotate · Double-click to fit",
+        "Arrastra para girar · Doble clic para encajar",
+    ),
+    ("Fluent results", "Resultados de Fluent"),
+    (
+        "Multiple matching Fluent cases in this folder.",
+        "Hay varios casos de Fluent que coinciden en esta carpeta.",
+    ),
+    (
+        "Place the matching case '{}' beside the data file.",
+        "Coloca el caso «{}» en la misma carpeta que el archivo de datos.",
+    ),
+    ("Workbench files", "Archivos de Workbench"),
+    ("{} data files on disk", "{} archivos de datos disponibles"),
+    ("{} missing references", "Referencias ausentes · {}"),
+    ("Choose a mesh", "Elegir una malla"),
+    ("Filter by file or folder", "Filtrar por archivo o carpeta"),
+    ("{} (missing)", "{} (ausente)"),
+    ("No matching files", "Sin coincidencias"),
+    (
+        "Read-only preview. Solver settings are not applied.",
+        "Vista de solo lectura. No se aplica la configuración del cálculo.",
+    ),
+    (
+        "Some data files could not be indexed.",
+        "No se pudieron leer algunos archivos de datos.",
     ),
     ("Show geometry", "Ver geometría"),
     ("Close geometry", "Cerrar la geometría"),
@@ -584,6 +606,79 @@ pub const ES: &[(&str, &str)] = &[
         "La convergencia aparece cuando el solver ha comprobado la ejecución.",
     ),
     ("Converging length", "Longitud convergente"),
+    (
+        "Enter a turbulence intensity above 0 and below 100 %.",
+        "La intensidad de turbulencia debe ser mayor que 0 y menor que 100 %.",
+    ),
+    (
+        "SST requires nonzero inlet velocity.",
+        "SST requiere una velocidad de entrada distinta de cero.",
+    ),
+    (
+        "Wall functions · Inlet eddy viscosity ratio 10",
+        "Funciones de pared · Relación de viscosidad turbulenta a molecular de 10 en la entrada",
+    ),
+    (
+        "Inviscid model for comparing velocities. No boundary layer or drag prediction.",
+        "Modelo sin viscosidad para comparar velocidades. No predice la capa límite ni la resistencia.",
+    ),
+    ("2D depth (m)", "Espesor 2D (m)"),
+    (
+        "Enter a positive 2D depth in metres.",
+        "Introduce un espesor 2D positivo en metros.",
+    ),
+    (
+        "Required for volumes and flow rates. Use 1 for unit depth.",
+        "Necesario para volúmenes y caudales. Usa 1 para espesor unitario.",
+    ),
+    (
+        "Set unassigned flow boundaries to walls",
+        "Asignar como paredes los contornos de flujo pendientes",
+    ),
+    (
+        "This is an archived project. Reopen the enclosing native case to keep its saved settings and results.",
+        "Este proyecto está archivado. Vuelve a abrir el caso nativo que lo contiene para conservar sus ajustes y resultados guardados.",
+    ),
+    (
+        "Reopen saved native case",
+        "Volver a abrir el caso nativo guardado",
+    ),
+    ("Create editable case", "Crear caso editable"),
+    (
+        "Steady incompressible flow",
+        "Flujo incompresible estacionario",
+    ),
+    (
+        "New case from mesh only. Fluent materials, settings and results are not applied.",
+        "Caso nuevo a partir de la malla. No se aplican los materiales, los ajustes ni los resultados de Fluent.",
+    ),
+    (
+        "Include a verified copy of the Workbench project and its entire _files folder",
+        "Incluir una copia verificada del proyecto Workbench y de toda su carpeta _files",
+    ),
+    (
+        "Boundary review · imported type → native role",
+        "Revisar contornos · tipo importado → función en Vortia",
+    ),
+    (
+        "Assign a boundary type before creating the case.",
+        "Asigna un tipo a cada contorno antes de crear el caso.",
+    ),
+    ("Invalid source path.", "Ruta de origen no válida."),
+    ("Plane of symmetry", "Plano de simetría"),
+    ("Unsupported boundary", "Contorno incompatible"),
+    (
+        "Choose a new folder for the case.",
+        "Elige una carpeta nueva para el caso.",
+    ),
+    ("Velocity inlet", "Entrada de velocidad"),
+    ("Pressure outlet", "Salida de presión"),
+    ("Inlet velocity (m/s)", "Velocidad de entrada (m/s)"),
+    ("Metres per mesh unit", "Metros por unidad de malla"),
+    (
+        "Enter positive viscosity and scale.",
+        "Introduce una viscosidad y una escala positivas.",
+    ),
     ("Create case", "Crear el caso"),
     ("Cutting the cells…", "Cortando las celdas…"),
     ("Cutting…", "Cortando…"),
@@ -609,7 +704,13 @@ pub const ES: &[(&str, &str)] = &[
     ("Fluid", "Fluido"),
     ("Flux out", "Flujo de salida"),
     ("Folder for the new case", "Carpeta del caso nuevo"),
-    ("Folder of a case", "Carpeta de un caso"),
+    ("File or case folder", "Archivo o carpeta de caso"),
+    ("Browse files…", "Explorar archivos…"),
+    ("Choose case folder…", "Elegir carpeta de caso…"),
+    (
+        "File picker unavailable. Paste a path or drop a file or case folder here.",
+        "No se pudo abrir el selector. Pega una ruta o arrastra aquí un archivo o una carpeta de caso.",
+    ),
     ("Follow the system", "Seguir el sistema"),
     ("Following…", "Siguiendo…"),
     (

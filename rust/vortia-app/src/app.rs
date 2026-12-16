@@ -380,8 +380,8 @@ pub struct VortiaApp {
     pref_section: preferences::Section,
     /// Home is showing over the open case (it always shows when there is none).
     home: bool,
-    /// The Open field of Home takes the keyboard on the next frame.
-    focus_open: bool,
+    /// Native picker request. True restricts selection to case folders.
+    picker: Option<bool>,
     /// Home is showing the engineering tools.
     tools: Option<crate::toolbox::Toolbox>,
     /// Home is showing the structures page.
@@ -458,6 +458,7 @@ fn global_menus() -> Vec<Menu> {
         Menu {
             title: tr("Case").into(),
             entries: vec![
+                Entry::action(tr("Open a case"), "open"),
                 Entry::action(tr("Run"), "run"),
                 Entry::action(tr("Pause or resume"), "pause"),
                 Entry::action(tr("Stop"), "stop"),
@@ -522,7 +523,7 @@ impl VortiaApp {
             dialog: None,
             pref_section: preferences::Section::default(),
             home: false,
-            focus_open: false,
+            picker: None,
             tools: None,
             structures: None,
             heat: None,
@@ -786,8 +787,33 @@ impl VortiaApp {
         }
     }
 
+    fn accept_selection(&mut self, ctx: &Context, result: Result<Option<PathBuf>, ()>) {
+        if let Ok(None) = result {
+            return;
+        }
+        self.home = true;
+        self.stl = None;
+        self.new_case = None;
+        self.tools = None;
+        self.structures = None;
+        self.heat = None;
+        self.stress = None;
+        self.solids = None;
+        match result {
+            Ok(Some(path)) => self.open_path(ctx, &path),
+            Err(()) => {
+                self.notice = Some(
+                    tr("File picker unavailable. Paste a path or drop a file or case folder here.")
+                        .into(),
+                )
+            }
+            Ok(None) => {}
+        }
+    }
+
     pub fn open_path(&mut self, ctx: &Context, path: &Path) {
         use crate::openfile::{Kind, classify};
+        let path = crate::openfile::selected_path(path);
         match classify(path) {
             Kind::Case => {
                 if let Err(message) = self.open_case(path) {
@@ -1017,6 +1043,7 @@ impl VortiaApp {
             "report" => self.dialog = Some(Dialog::Report),
             "updates" => self.updater.check_now(ctx),
             "quit" => ctx.send_viewport_cmd(ViewportCommand::Close),
+            "open" => self.perform(ctx, shell::Cmd::Open),
             "run" => self.start_run(ctx),
             "pause" => self.toggle_pause(),
             "stop" => self.stop_run(),
@@ -1092,6 +1119,9 @@ impl VortiaApp {
         }
         let command = |key| KeyboardShortcut::new(Modifiers::COMMAND, key);
         let take = |shortcut: KeyboardShortcut| ctx.input_mut(|i| i.consume_shortcut(&shortcut));
+        if self.dialog.is_none() && self.search.is_none() && take(command(Key::O)) {
+            self.perform(ctx, shell::Cmd::Open);
+        }
         if take(command(Key::Comma)) {
             self.dialog = Some(Dialog::Preferences);
         }
@@ -1223,7 +1253,8 @@ impl VortiaApp {
                         .spacing([space::XL, space::SM])
                         .show(ui, |ui| {
                             for (keys, what) in SHORTCUTS {
-                                ui.label(RichText::new(*keys).monospace());
+                                let label=if cfg!(target_os="macos"){keys.replace("Ctrl+","⌘")}else{(*keys).to_owned()};
+                                ui.label(RichText::new(label).monospace());
                                 ui.label(tr(what));
                                 ui.end_row();
                             }
@@ -1338,6 +1369,7 @@ impl VortiaApp {
 }
 
 const SHORTCUTS: &[(&str, &str)] = &[
+    ("Ctrl+O", "Open a case"),
     ("Ctrl+K", "Search commands"),
     ("Ctrl+R", "Run the case"),
     ("Ctrl+,", "Preferences"),
@@ -1951,6 +1983,11 @@ impl eframe::App for VortiaApp {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         VortiaApp::ui(self, ui);
+        if let Some(folder) = self.picker.take() {
+            let result = crate::openfile::pick(folder);
+            self.accept_selection(ui.ctx(), result);
+            ui.ctx().request_repaint();
+        }
     }
 }
 

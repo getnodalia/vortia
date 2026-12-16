@@ -35,7 +35,6 @@ nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "2
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
 
-[dev-dependencies]
 tempfile = "3"
 
 # The shell's global menu, over D-Bus.
@@ -43,3 +42,7 @@ tempfile = "3"
 zbus = "6"
 # The runtime zbus 6 runs on, to wait for its calls from the menu's own threads.
 zruntime = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSOpenPanel", "NSSavePanel", "NSWindow", "NSPanel", "NSResponder"] }
