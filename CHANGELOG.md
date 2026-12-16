@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Vortia para Windows x64: instalador MSI y zip portable en cada release.
+
 ### Corregido
 
 - `slip` y `symmetry` funcionan en paredes a cualquier ángulo. Antes solo se admitían en planos perpendiculares a un eje, así que una tobera no viscosa (pared inclinada deslizante) no se podía resolver.
