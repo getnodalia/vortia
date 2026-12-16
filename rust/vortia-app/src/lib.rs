@@ -17,6 +17,7 @@
 
 pub mod app;
 pub mod cad_command;
+pub mod cad_icons;
 pub mod casefs;
 pub mod conditions;
 pub mod controldict;

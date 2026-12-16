@@ -749,6 +749,7 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
         for (title, tools) in [
             (tr("Draw"), &Tool::DRAW[..]),
             (tr("Modify"), &Tool::MODIFY[..]),
+            (tr("Transform"), &Tool::TRANSFORM[..]),
             (tr("Hold"), &Tool::HOLD[..]),
         ] {
             ui.label(egui::RichText::new(title).weak());
@@ -786,6 +787,30 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
                         .suffix(" mm"),
                 );
             }
+            Tool::Offset => {
+                ui.label(tr("Distance"));
+                ui.add(
+                    DragValue::new(&mut editor.offset)
+                        .speed(0.5)
+                        .range(0.1..=10000.0)
+                        .suffix(" mm"),
+                );
+            }
+            Tool::Array => {
+                let (columns, rows, dx, dy) = &mut editor.array;
+                ui.label(tr("Columns"));
+                ui.add(DragValue::new(columns).range(1..=100));
+                ui.label(tr("Rows"));
+                ui.add(DragValue::new(rows).range(1..=100));
+                ui.label(tr("Step x"));
+                ui.add(DragValue::new(dx).suffix(" mm"));
+                ui.label(tr("Step y"));
+                ui.add(DragValue::new(dy).suffix(" mm"));
+            }
+            Tool::Polar => {
+                ui.label(tr("Copies"));
+                ui.add(DragValue::new(&mut editor.around).range(2..=360));
+            }
             Tool::Dimension => {
                 for (measure, label) in [
                     (Measure::Distance, tr("Distance")),
@@ -799,7 +824,7 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
                 for relation in region_editor::Relation::ALL {
                     if tool_button(
                         ui,
-                        Some(relation.icon()),
+                        relation.icon(),
                         relation.title(),
                         editor.relation == relation,
                     )
@@ -922,14 +947,13 @@ fn draw(ui: &mut Ui, outline: &Outline) {
     }
 }
 
-/// A tool or a relation: its icon (when the set has one) and name, lit when it is the one in use.
-fn tool_button(ui: &mut Ui, icon: Option<&str>, text: &str, active: bool) -> egui::Response {
+/// A tool or a relation: its icon and name, lit when it is the one in use.
+fn tool_button(ui: &mut Ui, icon: &str, text: &str, active: bool) -> egui::Response {
     let font = egui::TextStyle::Button.resolve(ui.style());
     let galley = ui
         .painter()
         .layout_no_wrap(text.to_owned(), font, ui.visuals().text_color());
-    let icon_width = if icon.is_some() { 20.0 } else { 0.0 };
-    let size = egui::vec2(galley.size().x + icon_width + 16.0, 26.0);
+    let size = egui::vec2(galley.size().x + 36.0, 26.0);
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
     let visuals = ui.visuals();
     let fill = if active {
@@ -944,15 +968,15 @@ fn tool_button(ui: &mut Ui, icon: Option<&str>, text: &str, active: bool) -> egu
     } else {
         visuals.text_color()
     };
+    let accent = visuals.hyperlink_color;
     let painter = ui.painter();
     painter.rect_filled(rect, 6.0, fill);
-    let mut x = rect.left() + 8.0;
-    if let Some(icon) = icon {
-        let square =
-            egui::Rect::from_min_size(egui::pos2(x, rect.center().y - 8.0), egui::vec2(16.0, 16.0));
-        super::paint_icon(painter, square, icon, ink);
-        x += icon_width;
-    }
+    let square = egui::Rect::from_min_size(
+        egui::pos2(rect.left() + 7.0, rect.center().y - 9.0),
+        egui::vec2(18.0, 18.0),
+    );
+    crate::cad_icons::paint(painter, square, icon, ink, accent);
+    let x = rect.left() + 28.0;
     painter.galley(
         egui::pos2(x, rect.center().y - galley.size().y / 2.0),
         galley,
@@ -1168,6 +1192,12 @@ pub(super) fn region_canvas_in(
             );
         }
     }
+    if response.hovered()
+        && ui.ctx().memory(|m| m.focused().is_none())
+        && ui.input(|i| i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace))
+    {
+        editor.delete_selection();
+    }
     let edges = editor.drawing();
     let lines: Vec<Vec<egui::Pos2>> = edges
         .iter()
@@ -1179,7 +1209,14 @@ pub(super) fn region_canvas_in(
         Role::Symmetry => visuals.weak_text_color(),
         Role::Wall => visuals.text_color(),
     };
-    for (edge, line) in edges.iter().zip(&lines) {
+    for (i, (edge, line)) in edges.iter().zip(&lines).enumerate() {
+        // What is picked for a transform has a wide soft line under it.
+        if editor.selection.contains(&i) {
+            painter.add(egui::Shape::line(
+                line.clone(),
+                egui::Stroke::new(8.0, visuals.selection.stroke.color.gamma_multiply(0.35)),
+            ));
+        }
         painter.add(egui::Shape::line(
             line.clone(),
             egui::Stroke::new(2.0, colour_of(&edge.patch)),
@@ -1294,7 +1331,7 @@ pub(super) fn region_canvas_in(
         use region_editor::Tool;
         if !matches!(
             editor.tool,
-            Tool::Move | Tool::Delete | Tool::Trim | Tool::Extend
+            Tool::Select | Tool::Delete | Tool::Trim | Tool::Extend | Tool::Offset
         ) {
             let (px, py) = world(p);
             match editor.snap_hit(px, py, tolerance) {

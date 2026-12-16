@@ -20,8 +20,18 @@ pub enum Command {
 }
 
 /// The names each tool answers to, in English and in Spanish, short ones first.
-const NAMES: [(Tool, &[&str]); 14] = [
-    (Tool::Move, &["m", "move", "mover"]),
+const NAMES: [(Tool, &[&str]); 24] = [
+    (Tool::Select, &["s", "select", "seleccionar"]),
+    (Tool::Translate, &["m", "move", "mover"]),
+    (Tool::Copy, &["co", "copy", "copiar"]),
+    (Tool::Rotate, &["ro", "rotate", "girar"]),
+    (Tool::Scale, &["sc", "scale", "escala"]),
+    (Tool::Mirror, &["mi", "mirror", "simetria", "simetría"]),
+    (Tool::Array, &["ar", "array", "matriz"]),
+    (Tool::Polar, &["polar", "circular"]),
+    (Tool::Offset, &["o", "offset", "desfase", "equidistancia"]),
+    (Tool::Arc3, &["a3", "arc3", "arco3"]),
+    (Tool::Circle3, &["c3", "circle3", "circulo3", "círculo3"]),
     (Tool::Line, &["l", "line", "linea", "línea"]),
     (Tool::Arc, &["a", "arc", "arco"]),
     (

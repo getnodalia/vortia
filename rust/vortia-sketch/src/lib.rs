@@ -22,6 +22,7 @@ mod profile;
 mod region;
 mod solve;
 pub mod templates;
+mod transform;
 mod trim;
 
 pub use draw::MAX_SIDES;
@@ -34,6 +35,7 @@ pub use model::{
 pub use profile::{Profile, stations};
 pub use region::{DEFAULT_PATCH, Edge, Loops};
 pub use solve::Solution;
+pub use transform::Transform;
 
 #[cfg(test)]
 mod tests;

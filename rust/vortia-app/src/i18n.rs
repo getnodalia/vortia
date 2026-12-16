@@ -379,6 +379,97 @@ pub const ES: &[(&str, &str)] = &[
         "Click a line near the end to carry on.",
         "Pulsa una línea cerca del extremo que quieres alargar.",
     ),
+    ("Select", "Seleccionar"),
+    ("Arc, 3 points", "Arco por 3 puntos"),
+    ("Circle, 3 points", "Círculo por 3 puntos"),
+    ("Offset", "Desfase"),
+    ("Copy", "Copiar"),
+    ("Rotate", "Girar"),
+    ("Scale", "Escalar"),
+    ("Mirror", "Simetría"),
+    ("Array", "Matriz"),
+    ("Polar array", "Matriz circular"),
+    (
+        "Click edges to select them, or drag a point.",
+        "Haz clic en aristas para seleccionarlas, o arrastra un punto.",
+    ),
+    (
+        "Click a point the arc passes through.",
+        "Haz clic en un punto por el que pase el arco.",
+    ),
+    ("Click where it ends.", "Haz clic donde termina."),
+    (
+        "Click a first point of the circle.",
+        "Haz clic en un primer punto del círculo.",
+    ),
+    (
+        "Click a second point of the circle.",
+        "Haz clic en un segundo punto del círculo.",
+    ),
+    (
+        "Click a third point of the circle.",
+        "Haz clic en un tercer punto del círculo.",
+    ),
+    (
+        "Click the side the parallel goes on.",
+        "Haz clic en el lado donde va la paralela.",
+    ),
+    (
+        "Select edges, then click a base point.",
+        "Selecciona aristas y haz clic en un punto base.",
+    ),
+    (
+        "Click where the base point goes.",
+        "Haz clic donde va el punto base.",
+    ),
+    (
+        "Select edges, then click the centre.",
+        "Selecciona aristas y haz clic en el centro.",
+    ),
+    (
+        "Click a reference point, or type the degrees.",
+        "Haz clic en un punto de referencia, o escribe los grados.",
+    ),
+    (
+        "Click where the reference point turns to.",
+        "Haz clic hacia donde gira el punto de referencia.",
+    ),
+    (
+        "Click a reference point, or type the factor.",
+        "Haz clic en un punto de referencia, o escribe el factor.",
+    ),
+    (
+        "Click where the reference point goes.",
+        "Haz clic donde va el punto de referencia.",
+    ),
+    (
+        "Select edges, then click a point of the mirror line.",
+        "Selecciona aristas y haz clic en un punto del eje de simetría.",
+    ),
+    (
+        "Click a second point of the mirror line.",
+        "Haz clic en un segundo punto del eje de simetría.",
+    ),
+    (
+        "Select edges, then click the drawing to repeat them.",
+        "Selecciona aristas y haz clic en el dibujo para repetirlas.",
+    ),
+    (
+        "Select edges, then click the centre of the circle.",
+        "Selecciona aristas y haz clic en el centro del círculo.",
+    ),
+    (
+        "The three points are in a line.",
+        "Los tres puntos están alineados.",
+    ),
+    ("Draw something first.", "Dibuja algo primero."),
+    ("Select the edges first.", "Selecciona antes las aristas."),
+    ("Transform", "Transformar"),
+    ("Columns", "Columnas"),
+    ("Rows", "Filas"),
+    ("Step x", "Paso en x"),
+    ("Step y", "Paso en y"),
+    ("Copies", "Copias"),
     ("Object snap", "Referencia a objetos"),
     ("Ortho", "Orto"),
     ("Command or x,y", "Orden o x,y"),
@@ -1238,7 +1329,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Click on a point.", "Pulsa sobre un punto."),
     ("Click on an edge.", "Pulsa sobre un borde."),
-    ("Drag a point.", "Arrastra un punto."),
     (
         "Click where the line starts.",
         "Pulsa donde empieza la línea.",

@@ -15,14 +15,14 @@ const SAME: f64 = 1.0e-7;
 
 /// An edge as exact geometry.
 #[derive(Clone, Copy, Debug)]
-enum Curve {
+pub(crate) enum Curve {
     Segment((f64, f64), (f64, f64)),
     /// Centre, radius, the angle it starts at and how far round it goes, counter-clockwise.
     Round((f64, f64), f64, f64, f64),
 }
 
 impl Curve {
-    fn size(self) -> f64 {
+    pub(crate) fn size(self) -> f64 {
         match self {
             Curve::Segment(a, b) => (b.0 - a.0).hypot(b.1 - a.1),
             Curve::Round(_, r, _, sweep) => r * sweep,
@@ -30,7 +30,7 @@ impl Curve {
     }
 
     /// The point at `t`, from `0` at the start to `1` at the end.
-    fn at(self, t: f64) -> (f64, f64) {
+    pub(crate) fn at(self, t: f64) -> (f64, f64) {
         match self {
             Curve::Segment(a, b) => (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t),
             Curve::Round(c, r, from, sweep) => {
@@ -41,7 +41,7 @@ impl Curve {
     }
 
     /// The `t` of the place on the curve nearest to `p`.
-    fn nearest(self, p: (f64, f64)) -> f64 {
+    pub(crate) fn nearest(self, p: (f64, f64)) -> f64 {
         match self {
             Curve::Segment(a, b) => {
                 let (dx, dy) = (b.0 - a.0, b.1 - a.1);
@@ -65,13 +65,13 @@ impl Curve {
         }
     }
 
-    fn distance(self, p: (f64, f64)) -> f64 {
+    pub(crate) fn distance(self, p: (f64, f64)) -> f64 {
         let q = self.at(self.nearest(p));
         (q.0 - p.0).hypot(q.1 - p.1)
     }
 
     /// Where the whole line or circle of `self` and of `other` meet, on either of them or not.
-    fn meetings(self, other: Curve) -> Vec<(f64, f64)> {
+    pub(crate) fn meetings(self, other: Curve) -> Vec<(f64, f64)> {
         match (self, other) {
             (Curve::Segment(a, b), Curve::Segment(c, d)) => {
                 let (r, s) = ((b.0 - a.0, b.1 - a.1), (d.0 - c.0, d.1 - c.1));
@@ -124,7 +124,7 @@ fn line_circle(a: (f64, f64), b: (f64, f64), c: (f64, f64), r: f64) -> Vec<(f64,
 }
 
 impl Sketch {
-    fn curve(&self, entity: usize) -> Option<Curve> {
+    pub(crate) fn curve(&self, entity: usize) -> Option<Curve> {
         let at = |id: PointId| self.points.get(id).map(|p| (p.x, p.y));
         match *self.entities.get(entity)? {
             Entity::Line { a, b } => Some(Curve::Segment(at(a)?, at(b)?)),

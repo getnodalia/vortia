@@ -6,7 +6,8 @@
 use std::path::Path;
 
 use vortia_sketch::{
-    Constraint, DEFAULT_PATCH, Entity, MAX_SIDES, Measure, PointId, Sketch, SketchError, templates,
+    Constraint, DEFAULT_PATCH, Entity, MAX_SIDES, Measure, PointId, Sketch, SketchError, Transform,
+    templates,
 };
 
 use crate::i18n::{tr, trf};
@@ -87,8 +88,27 @@ const MAX_HISTORY: usize = 200;
 /// What a click on the drawing does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
-    /// Drag a point; one a dimension holds comes back to where it is held.
-    Move,
+    /// Click edges to pick them for the transforms; drag a point to move it.
+    Select,
+    /// Click the start, a point on the arc and the end.
+    Arc3,
+    /// Click three points of the circle.
+    Circle3,
+    /// Click the side of an edge to draw the parallel of its chain.
+    Offset,
+    /// Move what is selected from one point to another.
+    Translate,
+    Copy,
+    /// Turn what is selected about a centre.
+    Rotate,
+    /// Size what is selected about a centre.
+    Scale,
+    /// Click two points of an axis to mirror what is selected.
+    Mirror,
+    /// Copy what is selected in rows and columns.
+    Array,
+    /// Copy what is selected around a centre.
+    Polar,
     /// Click where a line starts and where it ends; the next click goes on from the end.
     Line,
     /// Click the centre, where the arc starts and the direction of its end, counter-clockwise.
@@ -119,29 +139,57 @@ pub enum Tool {
 
 impl Tool {
     /// The tools that make shapes.
-    pub const DRAW: [Tool; 6] = [
+    pub const DRAW: [Tool; 8] = [
         Tool::Line,
         Tool::Arc,
+        Tool::Arc3,
         Tool::Rectangle,
         Tool::Circle,
+        Tool::Circle3,
         Tool::Slot,
         Tool::Polygon,
     ];
     /// The tools that change what is drawn.
-    pub const MODIFY: [Tool; 6] = [
-        Tool::Move,
+    pub const MODIFY: [Tool; 7] = [
+        Tool::Select,
         Tool::Trim,
         Tool::Extend,
         Tool::Fillet,
         Tool::Chamfer,
+        Tool::Offset,
         Tool::Delete,
+    ];
+    /// The tools that move or repeat what is selected.
+    pub const TRANSFORM: [Tool; 7] = [
+        Tool::Translate,
+        Tool::Copy,
+        Tool::Rotate,
+        Tool::Scale,
+        Tool::Mirror,
+        Tool::Array,
+        Tool::Polar,
     ];
     /// The tools that hold the drawing to a size or a relation.
     pub const HOLD: [Tool; 2] = [Tool::Dimension, Tool::Constrain];
 
+    /// Whether the tool works on the selection.
+    pub fn transforms(self) -> bool {
+        Self::TRANSFORM.contains(&self)
+    }
+
     pub fn title(self) -> &'static str {
         match self {
-            Tool::Move => tr("Move"),
+            Tool::Select => tr("Select"),
+            Tool::Arc3 => tr("Arc, 3 points"),
+            Tool::Circle3 => tr("Circle, 3 points"),
+            Tool::Offset => tr("Offset"),
+            Tool::Translate => tr("Move"),
+            Tool::Copy => tr("Copy"),
+            Tool::Rotate => tr("Rotate"),
+            Tool::Scale => tr("Scale"),
+            Tool::Mirror => tr("Mirror"),
+            Tool::Array => tr("Array"),
+            Tool::Polar => tr("Polar array"),
             Tool::Line => tr("Line"),
             Tool::Arc => tr("Arc"),
             Tool::Rectangle => tr("Rectangle"),
@@ -158,30 +206,58 @@ impl Tool {
         }
     }
 
-    /// The NDL icon the tool is drawn with, when the set has one.
-    pub fn icon(self) -> Option<&'static str> {
+    /// The name of the tool's icon in [`crate::cad_icons`].
+    pub fn icon(self) -> &'static str {
         match self {
-            Tool::Move => Some("move"),
-            Tool::Line => Some("line"),
-            Tool::Arc => Some("arc"),
-            Tool::Rectangle => Some("rectangle"),
-            Tool::Circle => Some("circle"),
-            Tool::Slot => None,
-            Tool::Polygon => Some("polygon"),
-            Tool::Fillet => Some("fillet"),
-            Tool::Chamfer => Some("chamfer"),
-            Tool::Dimension => Some("dimension"),
-            Tool::Constrain => Some("constraint"),
-            Tool::Delete => Some("delete"),
-            Tool::Trim => Some("trim"),
-            Tool::Extend => Some("extend"),
+            Tool::Select => "select",
+            Tool::Line => "line",
+            Tool::Arc => "arc",
+            Tool::Arc3 => "arc3",
+            Tool::Rectangle => "rectangle",
+            Tool::Circle => "circle",
+            Tool::Circle3 => "circle3",
+            Tool::Slot => "slot",
+            Tool::Polygon => "polygon",
+            Tool::Fillet => "fillet",
+            Tool::Chamfer => "chamfer",
+            Tool::Trim => "trim",
+            Tool::Extend => "extend",
+            Tool::Offset => "offset",
+            Tool::Delete => "delete",
+            Tool::Translate => "move",
+            Tool::Copy => "copy",
+            Tool::Rotate => "rotate",
+            Tool::Scale => "scale",
+            Tool::Mirror => "mirror",
+            Tool::Array => "array",
+            Tool::Polar => "polar",
+            Tool::Dimension => "dimension",
+            Tool::Constrain => "coincident",
         }
     }
 
     /// What the next click is for, in words; `picked` is how many the tool has been given.
     pub fn hint(self, picked: usize, relation: Relation) -> &'static str {
         match (self, picked) {
-            (Tool::Move, _) => tr("Drag a point."),
+            (Tool::Select, _) => tr("Click edges to select them, or drag a point."),
+            (Tool::Arc3, 0) => tr("Click where the arc starts."),
+            (Tool::Arc3, 1) => tr("Click a point the arc passes through."),
+            (Tool::Arc3, _) => tr("Click where it ends."),
+            (Tool::Circle3, 0) => tr("Click a first point of the circle."),
+            (Tool::Circle3, 1) => tr("Click a second point of the circle."),
+            (Tool::Circle3, _) => tr("Click a third point of the circle."),
+            (Tool::Offset, _) => tr("Click the side the parallel goes on."),
+            (Tool::Translate | Tool::Copy, 0) => tr("Select edges, then click a base point."),
+            (Tool::Translate | Tool::Copy, _) => tr("Click where the base point goes."),
+            (Tool::Rotate | Tool::Scale, 0) => tr("Select edges, then click the centre."),
+            (Tool::Rotate, 1) => tr("Click a reference point, or type the degrees."),
+            (Tool::Rotate, _) => tr("Click where the reference point turns to."),
+            (Tool::Scale, 1) => tr("Click a reference point, or type the factor."),
+            (Tool::Scale, _) => tr("Click where the reference point goes."),
+            (Tool::Mirror, 0) => tr("Select edges, then click a point of the mirror line."),
+            (Tool::Mirror, _) => tr("Click a second point of the mirror line."),
+            (Tool::Array, _) => tr("Select edges, then click the drawing to repeat them."),
+            (Tool::Polar, _) => tr("Select edges, then click the centre of the circle."),
             (Tool::Line, 0) => tr("Click where the line starts."),
             (Tool::Line, _) => tr("Click where it ends; Escape stops."),
             (Tool::Arc, 0) => tr("Click the centre of the arc."),
@@ -369,6 +445,14 @@ pub struct RegionEditor {
     pub command: String,
     /// Where the pointer last was over the drawing, in millimetres.
     pub pointer: Option<(f64, f64)>,
+    /// The edges picked for the transforms.
+    pub selection: Vec<usize>,
+    /// How far, in millimetres, the Offset tool draws the parallel.
+    pub offset: f64,
+    /// Columns, rows and the steps between them, in millimetres, of the Array tool.
+    pub array: (usize, usize, f64, f64),
+    /// How many there are around the centre, the original among them.
+    pub around: usize,
 }
 
 impl Default for RegionEditor {
@@ -386,7 +470,7 @@ impl RegionEditor {
             solid: false,
             sketch,
             problem,
-            tool: Tool::Move,
+            tool: Tool::Select,
             relation: Relation::Horizontal,
             sides: 6,
             radius: 10.0,
@@ -405,6 +489,10 @@ impl RegionEditor {
             ortho: false,
             command: String::new(),
             pointer: None,
+            selection: Vec::new(),
+            offset: 10.0,
+            array: (3, 1, 50.0, 50.0),
+            around: 6,
         };
         editor.fit();
         editor
@@ -491,6 +579,7 @@ impl RegionEditor {
     /// Keeps `before` for Undo when the sketch is no longer it.
     fn remember(&mut self, before: Sketch) {
         if before != self.sketch {
+            self.selection.clear();
             self.history.push(before);
             if self.history.len() > MAX_HISTORY {
                 self.history.remove(0);
@@ -520,6 +609,7 @@ impl RegionEditor {
     /// Takes back the last edit; whether there was one.
     pub fn undo(&mut self) -> bool {
         self.cancel();
+        self.selection.clear();
         let Some(before) = self.history.pop() else {
             return false;
         };
@@ -817,6 +907,14 @@ impl RegionEditor {
     fn type_number(&mut self, n: f64) {
         match (self.tool, self.anchor()) {
             (Tool::Fillet, _) if n > 0.0 => self.radius = n,
+            (Tool::Offset, _) if n > 0.0 => self.offset = n,
+            (Tool::Polar, None) if n >= 2.0 => self.around = (n.round() as usize).min(360),
+            (Tool::Rotate, Some(centre)) if self.picked.len() == 1 => {
+                self.apply(Transform::rotate(centre, n.to_radians()));
+            }
+            (Tool::Scale, Some(centre)) if self.picked.len() == 1 && n > 0.0 => {
+                self.apply(Transform::scale(centre, n));
+            }
             (Tool::Chamfer, _) if n > 0.0 => self.distance = n,
             (Tool::Polygon, None) if n >= 3.0 => {
                 self.sides = (n.round() as usize).min(MAX_SIDES);
@@ -876,7 +974,65 @@ impl RegionEditor {
 
     fn act(&mut self, x: f64, y: f64, (sx, sy): (f64, f64), tolerance: f64) {
         match self.tool {
-            Tool::Move => {}
+            Tool::Select => match self.sketch.entity_near(x, y, tolerance) {
+                Some(entity) => self.toggle(entity),
+                None => self.selection.clear(),
+            },
+            Tool::Arc3 => {
+                self.picked.push((sx, sy));
+                if let &[a, b, c] = self.picked.as_slice() {
+                    match circle_through(a, b, c) {
+                        Some(centre) => {
+                            // Arcs run counter-clockwise: start at the end that makes it pass by `b`.
+                            let angle = |p: (f64, f64)| (p.1 - centre.1).atan2(p.0 - centre.0);
+                            let turn = |to: (f64, f64)| {
+                                (angle(to) - angle(a)).rem_euclid(std::f64::consts::TAU)
+                            };
+                            let (from, to) = if turn(b) <= turn(c) { (a, c) } else { (c, a) };
+                            self.edit(|s| s.draw_arc(centre, from, to, tolerance));
+                        }
+                        None => self.problem = Some(tr("The three points are in a line.").into()),
+                    }
+                    self.picked.clear();
+                }
+            }
+            Tool::Circle3 => {
+                self.picked.push((sx, sy));
+                if let &[a, b, c] = self.picked.as_slice() {
+                    match circle_through(a, b, c) {
+                        Some(centre) => {
+                            self.edit(|s| s.draw_circle(centre, a, tolerance));
+                        }
+                        None => self.problem = Some(tr("The three points are in a line.").into()),
+                    }
+                    self.picked.clear();
+                }
+            }
+            Tool::Offset => match self.sketch.entity_near(x, y, f64::MAX) {
+                Some(entity) => {
+                    let distance = self.offset;
+                    self.edit(|s| s.offset(entity, distance, (x, y)));
+                }
+                None => self.problem = Some(tr("Draw something first.").into()),
+            },
+            Tool::Translate
+            | Tool::Copy
+            | Tool::Rotate
+            | Tool::Scale
+            | Tool::Mirror
+            | Tool::Array
+            | Tool::Polar => {
+                // With nothing selected yet, the first click picks the chain under it.
+                if self.selection.is_empty() {
+                    match self.sketch.entity_near(x, y, tolerance) {
+                        Some(entity) => self.toggle(entity),
+                        None => self.problem = Some(tr("Select the edges first.").into()),
+                    }
+                    return;
+                }
+                self.picked.push((sx, sy));
+                self.transform_picked();
+            }
             Tool::Line => match self.picked.first().copied() {
                 None => self.picked.push((sx, sy)),
                 Some(from) => {
@@ -994,6 +1150,127 @@ impl RegionEditor {
                 None => self.problem = Some(tr("Click on an edge.").into()),
             },
         }
+    }
+
+    /// Adds the chain of `entity` to the selection, or takes it out.
+    fn toggle(&mut self, entity: usize) {
+        let chain = self.sketch.chain(entity);
+        if self.selection.contains(&entity) {
+            self.selection.retain(|e| !chain.contains(e));
+        } else {
+            self.selection.extend(chain);
+        }
+        self.problem = None;
+    }
+
+    /// The change the transform in use makes when its last point is `to`.
+    fn change(&self, picked: &[(f64, f64)], to: (f64, f64)) -> Option<Transform> {
+        let angle = |c: (f64, f64), p: (f64, f64)| (p.1 - c.1).atan2(p.0 - c.0);
+        let apart = |c: (f64, f64), p: (f64, f64)| (p.0 - c.0).hypot(p.1 - c.1);
+        match (self.tool, picked) {
+            (Tool::Translate | Tool::Copy, &[from]) => {
+                Some(Transform::translate(to.0 - from.0, to.1 - from.1))
+            }
+            (Tool::Rotate, &[c, from]) => Some(Transform::rotate(c, angle(c, to) - angle(c, from))),
+            (Tool::Scale, &[c, from]) => {
+                let factor = apart(c, to) / apart(c, from);
+                (factor.is_finite() && factor > 0.0).then(|| Transform::scale(c, factor))
+            }
+            (Tool::Mirror, &[a]) => Transform::mirror(a, to),
+            _ => None,
+        }
+    }
+
+    /// Runs the transform once it has all its points.
+    fn transform_picked(&mut self) {
+        let picked = self.picked.clone();
+        let selection = self.selection.clone();
+        match self.tool {
+            Tool::Array => {
+                self.picked.clear();
+                let (columns, rows, dx, dy) = self.array;
+                let copies: Vec<Transform> = (0..rows)
+                    .flat_map(|r| (0..columns).map(move |c| (c, r)))
+                    .filter(|&(c, r)| (c, r) != (0, 0))
+                    .map(|(c, r)| Transform::translate(dx * c as f64, dy * r as f64))
+                    .collect();
+                self.repeat(&selection, &copies);
+            }
+            Tool::Polar => {
+                self.picked.clear();
+                let Some(&centre) = picked.first() else {
+                    return;
+                };
+                let count = self.around;
+                let copies: Vec<Transform> = (1..count)
+                    .map(|i| {
+                        let turn = std::f64::consts::TAU * i as f64 / count as f64;
+                        Transform::rotate(centre, turn)
+                    })
+                    .collect();
+                self.repeat(&selection, &copies);
+            }
+            tool => {
+                let Some((&to, before)) = picked.split_last() else {
+                    return;
+                };
+                let needed = match tool {
+                    Tool::Rotate | Tool::Scale => 2,
+                    _ => 1,
+                };
+                if before.len() < needed {
+                    return;
+                }
+                let Some(by) = self.change(before, to) else {
+                    self.picked.clear();
+                    return;
+                };
+                self.apply(by);
+            }
+        }
+    }
+
+    /// Applies `by` to the selection, as the tool in use does: moving it or copying it.
+    fn apply(&mut self, by: Transform) {
+        let selection = self.selection.clone();
+        let copy = matches!(self.tool, Tool::Copy | Tool::Mirror);
+        let done = self.edit(|s| s.transform(&selection, by, copy));
+        if let Some(edges) = done {
+            // A moved selection stays picked; a copy leaves the original picked to copy again.
+            self.selection = if copy { selection } else { edges };
+        }
+        if self.tool == Tool::Copy {
+            self.picked.truncate(1);
+        } else {
+            self.picked.clear();
+        }
+    }
+
+    fn repeat(&mut self, selection: &[usize], copies: &[Transform]) {
+        self.edit(|s| {
+            let mut next = s.clone();
+            for by in copies {
+                next.transform(selection, *by, true)?;
+            }
+            *s = next;
+            Ok(())
+        });
+    }
+
+    /// Takes the selected edges off the drawing.
+    pub fn delete_selection(&mut self) {
+        let mut edges = self.selection.clone();
+        edges.sort_unstable();
+        edges.dedup();
+        if edges.is_empty() {
+            return;
+        }
+        self.edit(|s| {
+            for &e in edges.iter().rev() {
+                s.remove_edge(e)?;
+            }
+            Ok(())
+        });
     }
 
     /// A click for the Constrain tool: it collects what the relation is between, then holds it.
@@ -1114,8 +1391,24 @@ impl RegionEditor {
                 })
                 .collect()
         };
+        if self.tool.transforms()
+            && let Some(by) = self.change(&self.picked, to)
+        {
+            let drawing = self.drawing();
+            return self
+                .selection
+                .iter()
+                .filter_map(|i| drawing.get(*i))
+                .map(|e| e.points.iter().map(|&p| by.apply(p)).collect())
+                .collect();
+        }
         match (self.tool, self.picked.as_slice()) {
-            (Tool::Line, &[from]) => vec![vec![from, to]],
+            (Tool::Line | Tool::Arc3 | Tool::Circle3, &[from]) => vec![vec![from, to]],
+            (Tool::Arc3 | Tool::Circle3, &[a, b]) => match circle_through(a, b, to) {
+                Some(c) => vec![circle(c, (a.0 - c.0).hypot(a.1 - c.1))],
+                None => vec![vec![a, b, to]],
+            },
+            (Tool::Rotate | Tool::Scale, &[c]) => vec![vec![c, to]],
             (Tool::Arc, &[c]) => vec![vec![c, to]],
             (Tool::Arc, &[c, start]) => {
                 let r = (start.0 - c.0).hypot(start.1 - c.1);
@@ -1193,7 +1486,7 @@ impl RegionEditor {
 
     /// The pointer went down at `(x, y)` with the Move tool: which point it takes, if any.
     pub fn begin_drag(&mut self, x: f64, y: f64, tolerance: f64) -> bool {
-        self.dragging = if self.tool == Tool::Move {
+        self.dragging = if self.tool == Tool::Select {
             self.sketch.point_near(x, y, tolerance)
         } else {
             None
@@ -1352,6 +1645,18 @@ pub fn bounds(drawing: &[DrawnEdge]) -> Option<(f64, f64, f64, f64)> {
     Some(it.fold((x, x, y, y), |(x0, x1, y0, y1), (x, y)| {
         (x0.min(x), x1.max(x), y0.min(y), y1.max(y))
     }))
+}
+
+/// The centre of the circle through three points, none when they are in a line.
+fn circle_through(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<(f64, f64)> {
+    let (bx, by) = (b.0 - a.0, b.1 - a.1);
+    let (cx, cy) = (c.0 - a.0, c.1 - a.1);
+    let d = 2.0 * (bx * cy - by * cx);
+    if d.abs() <= 1.0e-9 * bx.hypot(by) * cx.hypot(cy) || d == 0.0 {
+        return None;
+    }
+    let (b2, c2) = (bx * bx + by * by, cx * cx + cy * cy);
+    Some((a.0 + (cy * b2 - by * c2) / d, a.1 + (bx * c2 - cx * b2) / d))
 }
 
 #[cfg(test)]
@@ -1529,7 +1834,7 @@ mod tests {
         e.click(300.0, 50.0, TOL);
         assert!(e.problem.is_some(), "nothing there");
         // Drag the block's corner: it is held by dimensions, so it ends up where they hold it.
-        e.set_tool(Tool::Move);
+        e.set_tool(Tool::Select);
         assert!(e.begin_drag(120.0, 35.0, TOL));
         e.drag_to(300.0, 80.0);
         e.end_drag();
@@ -1585,7 +1890,7 @@ mod tests {
         clicks(&mut e, &[(0.0, 0.0), (100.0, 50.0)]);
         let drawn = e.sketch().clone();
         // A drag is one edit.
-        e.set_tool(Tool::Move);
+        e.set_tool(Tool::Select);
         assert!(e.begin_drag(100.0, 50.0, TOL));
         e.drag_to(150.0, 80.0);
         e.drag_to(160.0, 90.0);
@@ -1818,5 +2123,37 @@ mod tests {
         e.command = "nonsense".to_owned();
         e.run_command();
         assert!(e.problem.is_some());
+    }
+
+    #[test]
+    fn a_selected_outline_is_copied_mirrored_and_repeated() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["r", "0,0", "10,10", "copy"]);
+        e.click(5.0, 0.0, 1.0);
+        assert_eq!(e.selection.len(), 4);
+        typed(&mut e, &["0,0", "30,0"]);
+        assert_eq!(e.sketch().entities.len(), 8);
+        typed(&mut e, &["mirror", "0,20", "10,20"]);
+        assert_eq!(e.sketch().entities.len(), 12);
+        e.set_tool(Tool::Array);
+        e.array = (2, 2, 100.0, 100.0);
+        typed(&mut e, &["0,0"]);
+        assert_eq!(e.sketch().entities.len(), 24);
+    }
+
+    #[test]
+    fn arcs_and_circles_go_through_three_points_and_an_offset_follows() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["circle3", "10,0", "0,10", "-10,0"]);
+        assert!(
+            e.points()
+                .iter()
+                .any(|p| p.0.abs() < 1e-9 && p.1.abs() < 1e-9)
+        );
+        e.set_tool(Tool::Offset);
+        e.offset = 2.0;
+        e.click(0.0, 20.0, 1.0);
+        assert_eq!(e.problem, None);
+        assert_eq!(e.sketch().entities.len(), 2);
     }
 }

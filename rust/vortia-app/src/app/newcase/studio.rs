@@ -26,26 +26,6 @@ const PROPERTIES: f32 = 252.0;
 const PART_BROWSER: f32 = 264.0;
 const PART_PROPERTIES: f32 = 252.0;
 
-/// The icon of the shared set a tool is drawn with in the ribbon.
-fn icon_of(tool: Tool) -> &'static str {
-    match tool {
-        Tool::Move => "move",
-        Tool::Line => "line",
-        Tool::Arc => "arc3",
-        Tool::Rectangle => "rect",
-        Tool::Circle => "circle",
-        Tool::Slot => "slot",
-        Tool::Polygon => "polygon",
-        Tool::Fillet => "sketch-fillet",
-        Tool::Chamfer => "sketch-chamfer",
-        Tool::Dimension => "dimension",
-        Tool::Constrain => "auto-constrain",
-        Tool::Delete => "delete",
-        Tool::Trim => "trim",
-        Tool::Extend => "extend",
-    }
-}
-
 impl NewCase {
     /// Draws the studio over the whole window under the title bar. `notice` is what the last
     /// attempt to make the case said was wrong.
@@ -304,6 +284,32 @@ impl NewCase {
         let editor = &mut self.region;
         grid(ui, "studio_tool", |ui| {
             match editor.tool {
+                Tool::Offset => row(ui, tr("Distance"), |ui| {
+                    ui.add(
+                        egui::DragValue::new(&mut editor.offset)
+                            .speed(0.5)
+                            .range(0.1..=10000.0)
+                            .suffix(" mm"),
+                    );
+                }),
+                Tool::Array => {
+                    let (columns, rows, dx, dy) = &mut editor.array;
+                    row(ui, tr("Columns"), |ui| {
+                        ui.add(egui::DragValue::new(columns).range(1..=100));
+                    });
+                    row(ui, tr("Rows"), |ui| {
+                        ui.add(egui::DragValue::new(rows).range(1..=100));
+                    });
+                    row(ui, tr("Step x"), |ui| {
+                        ui.add(egui::DragValue::new(dx).suffix(" mm"));
+                    });
+                    row(ui, tr("Step y"), |ui| {
+                        ui.add(egui::DragValue::new(dy).suffix(" mm"));
+                    });
+                }
+                Tool::Polar => row(ui, tr("Copies"), |ui| {
+                    ui.add(egui::DragValue::new(&mut editor.around).range(2..=360));
+                }),
                 Tool::Polygon => row(ui, tr("Sides"), |ui| {
                     ui.add(DragValue::new(&mut editor.sides).range(3..=vortia_sketch::MAX_SIDES));
                 }),
@@ -586,29 +592,30 @@ impl NewCase {
     }
 }
 
-/// The tools of a sketch in the groups a CAD has: draw, modify and hold, with the relations
-/// while the Constrain tool is the one in use. The history and the view are on the canvas.
+/// Draw, modify, transform and hold, as the ribbon of a sketch has them: one large tool where a
+/// group has a main one and the rest small beside it, three to a column, each named in full when
+/// pointed at. The relations join them while the Constrain tool is the one in use.
 fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
     for (title, tools) in [
         (tr("Draw"), &Tool::DRAW[..]),
         (tr("Modify"), &Tool::MODIFY[..]),
+        (tr("Transform"), &Tool::TRANSFORM[..]),
         (tr("Hold"), &Tool::HOLD[..]),
     ] {
         eng::ribbon_group(ui, look, title, |ui| {
-            for &tool in tools {
-                if eng::ribbon_tool_3d(ui, look, icon_of(tool), tool.title(), editor.tool == tool)
-                    .clicked()
-                    && editor.tool != tool
-                {
-                    editor.set_tool(tool);
-                }
+            let mut pick = None;
+            tool_columns(ui, look, tools, editor.tool, &mut pick);
+            if let Some(tool) = pick
+                && editor.tool != tool
+            {
+                editor.set_tool(tool);
             }
         });
     }
     if editor.tool == Tool::Constrain {
         eng::ribbon_group(ui, look, tr("Relations"), |ui| {
             for relation in Relation::ALL {
-                if eng::ribbon_tool(
+                if small_tool(
                     ui,
                     look,
                     relation.icon(),
@@ -624,6 +631,48 @@ fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
             }
         });
     }
+}
+
+/// The tools in columns of two rows of icons.
+fn tool_columns(ui: &mut Ui, look: &Look, tools: &[Tool], active: Tool, pick: &mut Option<Tool>) {
+    ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+    for column in tools.chunks(2) {
+        ui.vertical(|ui| {
+            for &tool in column {
+                if small_tool(ui, look, tool.icon(), tool.title(), active == tool).clicked() {
+                    *pick = Some(tool);
+                }
+            }
+        });
+    }
+}
+
+/// An icon button of the ribbon, named when pointed at.
+fn small_tool(ui: &mut Ui, look: &Look, icon: &str, title: &str, active: bool) -> egui::Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(31.0, 25.0), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, title));
+    let painter = ui.painter();
+    if active {
+        painter.rect(
+            rect,
+            6.0,
+            for_egui::color(p.accent_subtle),
+            egui::Stroke::new(1.0, for_egui::color(p.accent_default)),
+            egui::StrokeKind::Inside,
+        );
+    } else if response.hovered() {
+        painter.rect_filled(rect, 6.0, ui.visuals().widgets.hovered.weak_bg_fill);
+    }
+    let square = egui::Rect::from_center_size(rect.center(), egui::vec2(20.0, 20.0));
+    crate::cad_icons::paint(
+        painter,
+        square,
+        icon,
+        for_egui::color(p.text_primary),
+        for_egui::color(p.accent_text),
+    );
+    response.on_hover_text(title)
 }
 
 #[cfg(test)]
