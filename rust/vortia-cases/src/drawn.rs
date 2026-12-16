@@ -8,7 +8,7 @@
 use std::fmt::Write as _;
 
 use vortia_core::Vec3;
-use vortia_mesh::tri2d::{self, Extrusion, Options, Region, Segment};
+use vortia_mesh::tri2d::{self, Extrusion, Layers, Options, Region, Segment};
 use vortia_sketch::{Edge, Loops, Sketch};
 
 use crate::channel::laminar_settings;
@@ -84,6 +84,8 @@ pub struct Drawn {
     pub physics: Physics,
     /// Turbulence intensity of the stream (RANS only), as a fraction of the speed.
     pub intensity: f64,
+    /// Prism layers on every wall, if asked for: thin cells that resolve the boundary layer.
+    pub layers: Option<Layers>,
 }
 
 impl Default for Drawn {
@@ -97,6 +99,7 @@ impl Default for Drawn {
             viscosity: 1.0e-3,
             physics: Physics::Laminar,
             intensity: 0.01,
+            layers: None,
         }
     }
 }
@@ -141,7 +144,7 @@ fn area(edges: &[Edge]) -> f64 {
 
 impl Drawn {
     /// Sets one number by its name (`cell-size`, `far-cell-size`, `thickness`, `speed`,
-    /// `viscosity`, `intensity`).
+    /// `viscosity`, `intensity`, `layers`, `first-layer`, `layer-growth`).
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         match name {
             "cell-size" => self.cell_size = value,
@@ -150,6 +153,32 @@ impl Drawn {
             "speed" => self.speed = value,
             "viscosity" => self.viscosity = value,
             "intensity" => self.intensity = value,
+            "layers" => {
+                self.layers = if value >= 1.0 {
+                    let mut l = self.layers.clone().unwrap_or(Layers {
+                        first: self.cell_size * 0.05,
+                        growth: 1.2,
+                        count: 1,
+                    });
+                    l.count = value as usize;
+                    Some(l)
+                } else {
+                    None
+                }
+            }
+            "first-layer" | "layer-growth" => {
+                let mut l = self.layers.clone().unwrap_or(Layers {
+                    first: self.cell_size * 0.05,
+                    growth: 1.2,
+                    count: 5,
+                });
+                if name == "first-layer" {
+                    l.first = value;
+                } else {
+                    l.growth = value;
+                }
+                self.layers = Some(l);
+            }
             _ => return Err(crate::unknown(name, "a drawn region")),
         }
         Ok(())
@@ -225,6 +254,7 @@ impl Drawn {
         };
         let mut options = Options::new(h, Extrusion::Planar { thickness: depth });
         options.max_cells = MAX_CELLS as usize;
+        options.layers = self.layers.clone();
         if let Some(f) = far {
             options.max_size = options.max_size.max(f);
         }
