@@ -58,24 +58,14 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
     }
     ui.add_space(space::SM);
     let height = super::module_bar::fit_height(ui, CANVAS_MIN, 1400.0);
-    let total = ui.available_width();
-    let panel_width = (total * 0.32).clamp(300.0, 400.0);
-    let main_width = (total - panel_width - space::LG).max(360.0);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(main_width);
-            drawing(ui, look, state, height);
-        });
-        ui.add_space(space::LG);
-        ui.vertical(|ui| {
-            ui.set_width(panel_width);
-            egui::ScrollArea::vertical()
-                .id_salt("vortia_heat_panel")
-                .max_height(height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| side_panel(ui, look, state));
-        });
-    });
+    super::module_bar::split(
+        ui,
+        "vortia_heat_panel",
+        height,
+        state,
+        |ui, state| drawing(ui, look, state, height),
+        |ui, state| side_panel(ui, look, state),
+    );
     close
 }
 
@@ -355,7 +345,7 @@ fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
         let Some(draft) = state.draft.as_mut() else {
             return;
         };
-        drawn_view::shape_editor(ui, look, "heat-plate", draft);
+        drawn_view::shape_editor(ui, "heat-plate", draft);
         ui.add_space(space::XS);
         let s = &mut state.setup;
         eng::properties(ui, "heat-plate-depth", |ui| {

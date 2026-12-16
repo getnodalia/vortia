@@ -10,7 +10,7 @@ use nodalia_theme::engineering::{self as eng, Look, TreeRow, ViewItem, layout};
 use nodalia_theme::{Palette, for_egui, space};
 use vortia_sketch::Measure;
 
-use super::{Ask, Kind, NewCase, grid, region_canvas_in, row, value};
+use super::{Ask, Kind, NewCase, grid, region_canvas_in, row, small_tool, tool_columns, value};
 use crate::i18n::{tr, trf};
 use crate::region_editor::{Outline, RegionEditor, Relation, Role, Tool};
 
@@ -25,6 +25,14 @@ const PROPERTIES: f32 = 252.0;
 /// need.
 const PART_BROWSER: f32 = 264.0;
 const PART_PROPERTIES: f32 = 252.0;
+
+/// The height under which Properties scrolls as one.
+const SHORT: f32 = 560.0;
+
+/// A side panel's width: its own on a wide window, a share of a narrow one.
+fn side(ui: &Ui, full: f32) -> f32 {
+    (ui.ctx().content_rect().width() * 0.23).clamp(176.0, full)
+}
 
 impl NewCase {
     /// Draws the studio over the whole window under the title bar. `notice` is what the last
@@ -63,7 +71,9 @@ impl NewCase {
 
         if !self.browser_shut {
             egui::Panel::left("new_studio_browser")
-                .exact_size(if part { PART_BROWSER } else { BROWSER } + 16.0 + layout::GAP)
+                .exact_size(
+                    side(ui, if part { PART_BROWSER } else { BROWSER }) + 16.0 + layout::GAP,
+                )
                 .resizable(false)
                 .show_separator_line(false)
                 .frame(island().outer_margin(Margin {
@@ -76,14 +86,19 @@ impl NewCase {
                     if part {
                         self.modelled.studio_browser(ui, look);
                     } else {
-                        self.region_browser(ui, look);
+                        egui::ScrollArea::vertical()
+                            .id_salt("new_studio_browser_rows")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| self.region_browser(ui, look));
                     }
                 });
         }
 
         if !self.properties_shut {
             egui::Panel::right("new_studio_properties")
-                .exact_size(if part { PART_PROPERTIES } else { PROPERTIES } + 16.0 + layout::GAP)
+                .exact_size(
+                    side(ui, if part { PART_PROPERTIES } else { PROPERTIES }) + 16.0 + layout::GAP,
+                )
                 .resizable(false)
                 .show_separator_line(false)
                 .frame(island().outer_margin(Margin {
@@ -93,6 +108,18 @@ impl NewCase {
                     bottom: g,
                 }))
                 .show(ui, |ui| {
+                    // On a short window the foot scrolls with the rest instead of squeezing it
+                    // away.
+                    if !part && ui.available_height() < SHORT {
+                        egui::ScrollArea::both()
+                            .id_salt("new_studio_short")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                self.region_properties(ui, look, false);
+                                self.save_row_below(ui, look, p, &mut ask);
+                            });
+                        return;
+                    }
                     // The folder and the button at the foot, the rest in the room that is left.
                     ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
                         self.save_row(ui, look, p, &mut ask);
@@ -100,7 +127,7 @@ impl NewCase {
                             if part {
                                 self.modelled.studio_properties(ui, look);
                             } else {
-                                self.region_properties(ui, look);
+                                self.region_properties(ui, look, true);
                             }
                         });
                     });
@@ -248,35 +275,41 @@ impl NewCase {
 
     // --- Properties --------------------------------------------------------------------------
 
-    fn region_properties(&mut self, ui: &mut Ui, look: &Look) {
-        egui::ScrollArea::both()
-            .auto_shrink([false, false])
-            .show(ui, |ui| {
-                eng::panel_header(ui, look, self.region.tool.title(), |_| {});
-                self.tool_options(ui);
-                ui.add_space(space::MD);
+    fn region_properties(&mut self, ui: &mut Ui, look: &Look, scrolls: bool) {
+        if scrolls {
+            egui::ScrollArea::both()
+                .auto_shrink([false, false])
+                .show(ui, |ui| self.region_sections(ui, look));
+        } else {
+            self.region_sections(ui, look);
+        }
+    }
 
-                eng::panel_header(ui, look, tr("Dimensions"), |_| {});
-                self.dimensions(ui, look);
-                ui.add_space(space::MD);
+    fn region_sections(&mut self, ui: &mut Ui, look: &Look) {
+        eng::panel_header(ui, look, self.region.tool.title(), |_| {});
+        self.tool_options(ui);
+        ui.add_space(space::MD);
 
-                eng::panel_header(ui, look, tr("Sketch"), |_| {});
-                self.sketch_file(ui);
-                ui.add_space(space::MD);
+        eng::panel_header(ui, look, tr("Dimensions"), |_| {});
+        self.dimensions(ui, look);
+        ui.add_space(space::MD);
 
-                eng::panel_header(ui, look, tr("The flow"), |_| {});
-                grid(ui, "studio_flow", |ui| {
-                    row(ui, tr("Size of the triangles"), |ui| {
-                        value(ui, &mut self.drawn.cell_size, "mm")
-                    });
-                    row(ui, tr("Inlet speed"), |ui| {
-                        value(ui, &mut self.drawn.speed, "m/s")
-                    });
-                    row(ui, tr("Viscosity"), |ui| {
-                        value(ui, &mut self.drawn.viscosity, "m²/s")
-                    });
-                });
+        eng::panel_header(ui, look, tr("Sketch"), |_| {});
+        self.sketch_file(ui);
+        ui.add_space(space::MD);
+
+        eng::panel_header(ui, look, tr("The flow"), |_| {});
+        grid(ui, "studio_flow", |ui| {
+            row(ui, tr("Size of the triangles"), |ui| {
+                value(ui, &mut self.drawn.cell_size, "mm")
             });
+            row(ui, tr("Inlet speed"), |ui| {
+                value(ui, &mut self.drawn.speed, "m/s")
+            });
+            row(ui, tr("Viscosity"), |ui| {
+                value(ui, &mut self.drawn.viscosity, "m²/s")
+            });
+        });
     }
 
     /// What the tool in use needs beside the clicks.
@@ -434,6 +467,23 @@ impl NewCase {
         });
     }
 
+    /// The same foot, read from the top down.
+    fn save_row_below(&mut self, ui: &mut Ui, look: &Look, p: &Palette, ask: &mut Ask) {
+        ui.label(
+            RichText::new(tr("Where it is saved"))
+                .font(eng::caption())
+                .color(for_egui::color(look.palette.text_secondary)),
+        );
+        ui.add(
+            egui::TextEdit::singleline(&mut self.folder)
+                .hint_text(tr("Folder for the new case"))
+                .desired_width(ui.available_width()),
+        );
+        if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+            *ask = Ask::Create;
+        }
+    }
+
     /// The folder the case goes in, at the foot of Properties, with the button that makes it.
     fn save_row(&mut self, ui: &mut Ui, look: &Look, p: &Palette, ask: &mut Ask) {
         if super::super::accent_button(ui, p, tr("Create case")).clicked() {
@@ -515,7 +565,17 @@ impl NewCase {
             .order(egui::Order::Foreground)
             .pivot(Align2::LEFT_TOP)
             .fixed_pos(rect.min + egui::vec2(12.0, 12.0))
-            .show(ui.ctx(), |ui| super::command_line(ui, editor));
+            .show(ui.ctx(), |ui| {
+                egui::Frame::NONE
+                    .fill(for_egui::color(look.palette.surface_raised))
+                    .stroke(egui::Stroke::new(
+                        1.0,
+                        for_egui::color(look.palette.border_subtle),
+                    ))
+                    .corner_radius(14)
+                    .inner_margin(Margin::same(4))
+                    .show(ui, |ui| super::command_line(ui, editor));
+            });
     }
 
     // --- Status ------------------------------------------------------------------------------
@@ -604,7 +664,7 @@ fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
     ] {
         eng::ribbon_group(ui, look, title, |ui| {
             let mut pick = None;
-            tool_columns(ui, look, tools, editor.tool, &mut pick);
+            tool_columns(ui, tools, editor.tool, &mut pick);
             if let Some(tool) = pick
                 && editor.tool != tool
             {
@@ -617,7 +677,6 @@ fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
             for relation in Relation::ALL {
                 if small_tool(
                     ui,
-                    look,
                     relation.icon(),
                     relation.title(),
                     editor.relation == relation,
@@ -631,48 +690,6 @@ fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
             }
         });
     }
-}
-
-/// The tools in columns of two rows of icons.
-fn tool_columns(ui: &mut Ui, look: &Look, tools: &[Tool], active: Tool, pick: &mut Option<Tool>) {
-    ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
-    for column in tools.chunks(2) {
-        ui.vertical(|ui| {
-            for &tool in column {
-                if small_tool(ui, look, tool.icon(), tool.title(), active == tool).clicked() {
-                    *pick = Some(tool);
-                }
-            }
-        });
-    }
-}
-
-/// An icon button of the ribbon, named when pointed at.
-fn small_tool(ui: &mut Ui, look: &Look, icon: &str, title: &str, active: bool) -> egui::Response {
-    let p = &look.palette;
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(31.0, 25.0), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, title));
-    let painter = ui.painter();
-    if active {
-        painter.rect(
-            rect,
-            6.0,
-            for_egui::color(p.accent_subtle),
-            egui::Stroke::new(1.0, for_egui::color(p.accent_default)),
-            egui::StrokeKind::Inside,
-        );
-    } else if response.hovered() {
-        painter.rect_filled(rect, 6.0, ui.visuals().widgets.hovered.weak_bg_fill);
-    }
-    let square = egui::Rect::from_center_size(rect.center(), egui::vec2(20.0, 20.0));
-    crate::cad_icons::paint(
-        painter,
-        square,
-        icon,
-        for_egui::color(p.text_primary),
-        for_egui::color(p.accent_text),
-    );
-    response.on_hover_text(title)
 }
 
 #[cfg(test)]

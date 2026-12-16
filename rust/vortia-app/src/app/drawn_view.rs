@@ -314,19 +314,21 @@ pub(super) fn shape_choice(
 
 /// The sketch of the outline with its tools, in the place of the results while it is edited.
 pub(super) fn editor_canvas(ui: &mut egui::Ui, draft: &mut Draft, height: f32) {
+    let top = ui.cursor().top();
     region_toolbar(ui, &mut draft.editor);
+    let tools = ui.cursor().top() - top;
     let width = ui.available_width().max(320.0);
     region_canvas_in(
         ui,
         &mut draft.editor,
-        egui::vec2(width, (height - 150.0).max(260.0)),
+        egui::vec2(width, (height - tools - 32.0).max(260.0)),
     );
     region_status(ui, &draft.editor);
 }
 
 /// The panel of a drawn outline: Edit or Done, and while it is edited the dimensions and the
 /// name of each edge. The edges that share a name are one line, and a line is what gets a condition.
-pub(super) fn shape_editor(ui: &mut egui::Ui, look: &Look, key: &str, draft: &mut Draft) {
+pub(super) fn shape_editor(ui: &mut egui::Ui, key: &str, draft: &mut Draft) {
     ui.horizontal(|ui| {
         let ready = drawn_plate::loops(draft.editor.sketch()).is_ok();
         if draft.editing {
@@ -346,41 +348,37 @@ pub(super) fn shape_editor(ui: &mut egui::Ui, look: &Look, key: &str, draft: &mu
     let mut edit = None;
     let mut remove = None;
     let mut rename = None;
-    eng::properties(ui, &format!("{key}-outline"), |ui| {
-        for mut d in draft.editor.dimensions() {
-            let speed = 0.01 * d.value.abs().max(1.0);
-            eng::property(ui, look, &d.label, |ui| {
-                ui.horizontal(|ui| {
-                    if ui
-                        .add(
-                            egui::DragValue::new(&mut d.value)
-                                .speed(speed)
-                                .suffix(format!(" {}", d.unit))
-                                .max_decimals(4),
-                        )
-                        .changed()
-                    {
-                        edit = Some((d.index, d.value));
-                    }
-                    if ui.small_button("×").clicked() {
-                        remove = Some(d.index);
-                    }
-                });
-            });
+    for mut d in draft.editor.dimensions() {
+        let speed = 0.01 * d.value.abs().max(1.0);
+        ui.add(egui::Label::new(egui::RichText::new(&d.label).weak()).wrap());
+        ui.horizontal(|ui| {
+            if ui
+                .add(
+                    egui::DragValue::new(&mut d.value)
+                        .speed(speed)
+                        .suffix(format!(" {}", d.unit))
+                        .max_decimals(4),
+                )
+                .changed()
+            {
+                edit = Some((d.index, d.value));
+            }
+            if ui.small_button("×").clicked() {
+                remove = Some(d.index);
+            }
+        });
+    }
+    for (entity, mut name) in draft.editor.names() {
+        ui.label(egui::RichText::new(trf("Name of edge {}", &[&entity])).weak());
+        let answer = ui.add(
+            egui::TextEdit::singleline(&mut name)
+                .id_salt((key, "edge", entity))
+                .desired_width(ui.available_width().min(240.0)),
+        );
+        if answer.changed() {
+            rename = Some((entity, name.clone()));
         }
-        for (entity, mut name) in draft.editor.names() {
-            eng::property(ui, look, &trf("Name of edge {}", &[&entity]), |ui| {
-                let answer = ui.add(
-                    egui::TextEdit::singleline(&mut name)
-                        .id_salt((key, "edge", entity))
-                        .desired_width(120.0),
-                );
-                if answer.changed() {
-                    rename = Some((entity, name.clone()));
-                }
-            });
-        }
-    });
+    }
     // A refused edit keeps the sketch as it was and says why under the drawing.
     if let Some((index, v)) = edit {
         let _ = draft.editor.set_dimension(index, v);

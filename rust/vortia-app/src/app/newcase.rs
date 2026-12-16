@@ -16,7 +16,7 @@ mod studio;
 
 use super::imported::Imported;
 use super::modelled::Modelled;
-use crate::region_editor::{self, Canvas, RegionEditor, Role};
+use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
 use crate::sketch_editor::{Outline, SketchEditor, Template};
 
 /// Which of the cases Home offers.
@@ -741,27 +741,29 @@ impl NewCase {
     }
 }
 
-/// The tools, in the three groups a CAD sketch has: draw, modify and hold. What a tool needs
-/// beside the clicks (sides, radius, distance, a relation) is set on the line under them.
+/// The tools of the sketch above a drawing: the icons of the studio's ribbon in the same four
+/// groups and the view's beside them, a group moving to the next line when the window is narrow.
+/// What a tool needs beside the clicks (sides, radius, distance, a relation) is set under them.
 pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
-    use region_editor::Tool;
     ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(12.0, 6.0);
         for (title, tools) in [
             (tr("Draw"), &Tool::DRAW[..]),
             (tr("Modify"), &Tool::MODIFY[..]),
             (tr("Transform"), &Tool::TRANSFORM[..]),
             (tr("Hold"), &Tool::HOLD[..]),
         ] {
-            ui.label(egui::RichText::new(title).weak());
-            for &tool in tools {
-                if tool_button(ui, tool.icon(), tool.title(), editor.tool == tool).clicked()
-                    && editor.tool != tool
-                {
-                    editor.set_tool(tool);
-                }
+            let mut pick = None;
+            tool_group(ui, title, tools.len().div_ceil(2), |ui| {
+                tool_columns(ui, tools, editor.tool, &mut pick);
+            });
+            if let Some(tool) = pick
+                && editor.tool != tool
+            {
+                editor.set_tool(tool);
             }
-            ui.add_space(space::MD);
         }
+        tool_group(ui, tr("View"), 3, |ui| view_tools(ui, editor));
     });
     ui.horizontal_wrapped(|ui| {
         match editor.tool {
@@ -822,7 +824,7 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
             }
             Tool::Constrain => {
                 for relation in region_editor::Relation::ALL {
-                    if tool_button(
+                    if small_tool(
                         ui,
                         relation.icon(),
                         relation.title(),
@@ -839,8 +841,6 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
             _ => {}
         }
         ui.add_space(space::MD);
-        ui.checkbox(&mut editor.snaps, tr("Object snap"));
-        ui.checkbox(&mut editor.ortho, tr("Ortho"));
         ui.label(tr("Grid"));
         ui.add(
             DragValue::new(&mut editor.grid)
@@ -848,25 +848,68 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
                 .range(0.0..=1000.0)
                 .suffix(" mm"),
         );
-        if ui.button(tr("Fit view")).clicked() {
-            editor.fit();
+    });
+    ui.horizontal_wrapped(|ui| {
+        command_line(ui, editor);
+        ui.add(
+            egui::Label::new(
+                egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak(),
+            )
+            .wrap(),
+        );
+    });
+}
+
+/// A named group of tools, `columns` icons wide.
+fn tool_group(ui: &mut Ui, title: &str, columns: usize, tools: impl FnOnce(&mut Ui)) {
+    let font = egui::TextStyle::Small.resolve(ui.style());
+    let ink = ui.visuals().weak_text_color();
+    let named = ui
+        .painter()
+        .layout_no_wrap(title.to_owned(), font.clone(), ink)
+        .size()
+        .x;
+    let width = (columns as f32 * 32.0).max(named + 4.0);
+    ui.allocate_ui(egui::vec2(width, 70.0), |ui| {
+        ui.vertical(|ui| {
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+            ui.allocate_ui(egui::vec2(width, 52.0), |ui| {
+                ui.set_min_height(52.0);
+                ui.horizontal_top(tools);
+            });
+            ui.label(egui::RichText::new(title).font(font).color(ink));
+        });
+    });
+}
+
+/// Snaps, ortho, the view and the history, as icons.
+fn view_tools(ui: &mut Ui, editor: &mut RegionEditor) {
+    ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+    ui.vertical(|ui| {
+        if small_tool(ui, "snap", tr("Object snap"), editor.snaps).clicked() {
+            editor.snaps = !editor.snaps;
         }
-        if ui
-            .add_enabled(editor.can_undo(), egui::Button::new(tr("Undo")))
-            .clicked()
-        {
-            editor.undo();
-        }
-        if ui
-            .add_enabled(editor.can_redo(), egui::Button::new(tr("Redo")))
-            .clicked()
-        {
-            editor.redo();
+        if small_tool(ui, "ortho", tr("Ortho"), editor.ortho).clicked() {
+            editor.ortho = !editor.ortho;
         }
     });
-    ui.horizontal(|ui| {
-        command_line(ui, editor);
-        ui.label(egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak());
+    ui.vertical(|ui| {
+        if small_tool(ui, "fit", tr("Fit view"), false).clicked() {
+            editor.fit();
+        }
+    });
+    ui.vertical(|ui| {
+        ui.add_enabled_ui(editor.can_undo(), |ui| {
+            if small_tool(ui, "undo", tr("Undo"), false).clicked() {
+                editor.undo();
+            }
+        });
+        ui.add_enabled_ui(editor.can_redo(), |ui| {
+            if small_tool(ui, "redo", tr("Redo"), false).clicked() {
+                editor.redo();
+            }
+        });
     });
 }
 
@@ -947,42 +990,56 @@ fn draw(ui: &mut Ui, outline: &Outline) {
     }
 }
 
-/// A tool or a relation: its icon and name, lit when it is the one in use.
-fn tool_button(ui: &mut Ui, icon: &str, text: &str, active: bool) -> egui::Response {
-    let font = egui::TextStyle::Button.resolve(ui.style());
-    let galley = ui
-        .painter()
-        .layout_no_wrap(text.to_owned(), font, ui.visuals().text_color());
-    let size = egui::vec2(galley.size().x + 36.0, 26.0);
-    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+/// The tools in columns of two rows of icons.
+pub(in crate::app) fn tool_columns(
+    ui: &mut Ui,
+    tools: &[Tool],
+    active: Tool,
+    pick: &mut Option<Tool>,
+) {
+    ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+    for column in tools.chunks(2) {
+        ui.vertical(|ui| {
+            for &tool in column {
+                if small_tool(ui, tool.icon(), tool.title(), active == tool).clicked() {
+                    *pick = Some(tool);
+                }
+            }
+        });
+    }
+}
+
+/// An icon button of the ribbon, named when pointed at.
+pub(in crate::app) fn small_tool(
+    ui: &mut Ui,
+    icon: &str,
+    title: &str,
+    active: bool,
+) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(31.0, 25.0), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, title));
     let visuals = ui.visuals();
-    let fill = if active {
-        visuals.selection.bg_fill
-    } else if response.hovered() {
-        visuals.widgets.hovered.weak_bg_fill
-    } else {
-        egui::Color32::TRANSPARENT
-    };
-    let ink = if active {
-        visuals.selection.stroke.color
-    } else {
-        visuals.text_color()
-    };
-    let accent = visuals.hyperlink_color;
+    let (ink, accent) = (visuals.text_color(), visuals.hyperlink_color);
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, fill);
-    let square = egui::Rect::from_min_size(
-        egui::pos2(rect.left() + 7.0, rect.center().y - 9.0),
-        egui::vec2(18.0, 18.0),
-    );
+    if active {
+        painter.rect(
+            rect,
+            6.0,
+            visuals.selection.bg_fill,
+            egui::Stroke::new(1.0, accent),
+            egui::StrokeKind::Inside,
+        );
+    } else if response.hovered() {
+        painter.rect_filled(rect, 6.0, visuals.widgets.hovered.weak_bg_fill);
+    }
+    let square = egui::Rect::from_center_size(rect.center(), egui::vec2(20.0, 20.0));
+    let ink = if ui.is_enabled() {
+        ink
+    } else {
+        ink.gamma_multiply(0.4)
+    };
     crate::cad_icons::paint(painter, square, icon, ink, accent);
-    let x = rect.left() + 28.0;
-    painter.galley(
-        egui::pos2(x, rect.center().y - galley.size().y / 2.0),
-        galley,
-        ink,
-    );
-    response
+    response.on_hover_text(title)
 }
 
 /// The drawing of the region, which the tool in use acts on: each edge is in the colour of what
@@ -1248,7 +1305,15 @@ pub(super) fn region_canvas_in(
     // What each constraint holds, marked where it holds: a chip on the inner side of the nearest
     // edge, and the next one along when two hold the same place.
     let mut chips: Vec<egui::Rect> = Vec::new();
-    for marker in editor.markers() {
+    // On a drawing too small for them the chips would hide it.
+    let span = points_on_screen
+        .iter()
+        .fold(egui::Rect::NOTHING, |mut r, p| {
+            r.extend_with(*p);
+            r
+        });
+    let roomy = span.width().max(span.height()) > 160.0;
+    for marker in editor.markers().into_iter().filter(|_| roomy) {
         let at = screen(marker.at.0, marker.at.1);
         let (along, inward) = side_of(&lines, at, centre);
         let mut chip = egui::Rect::from_center_size(at + inward * 13.0, egui::vec2(18.0, 18.0));
@@ -1303,6 +1368,12 @@ pub(super) fn region_canvas_in(
             at += outward * (pill.y + 4.0);
             label = egui::Rect::from_center_size(at, pill);
         }
+        // Inside the drawing, whatever side of the edge that leaves it on.
+        let room = rect.shrink(4.0);
+        label = label.translate(egui::vec2(
+            (room.left() - label.left()).max(0.0) - (label.right() - room.right()).max(0.0),
+            (room.top() - label.top()).max(0.0) - (label.bottom() - room.bottom()).max(0.0),
+        ));
         taken.push(label);
         painter.rect_filled(label, 5.0, visuals.extreme_bg_color.gamma_multiply(0.92));
         painter.rect_stroke(
@@ -1328,7 +1399,6 @@ pub(super) fn region_canvas_in(
             let line: Vec<_> = shape.iter().map(|&(x, y)| screen(x, y)).collect();
             painter.add(egui::Shape::line(line, stroke));
         }
-        use region_editor::Tool;
         if !matches!(
             editor.tool,
             Tool::Select | Tool::Delete | Tool::Trim | Tool::Extend | Tool::Offset

@@ -86,7 +86,9 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     let height = super::module_bar::fit_height(ui, CANVAS_MIN, 1400.0);
     let total = ui.available_width();
     let panel_width = (total * 0.32).clamp(300.0, 420.0);
-    let main_width = (total - panel_width - space::LG).max(360.0);
+    // The row puts its own spacing on both sides of the gap too.
+    let between = space::LG + 2.0 * ui.spacing().item_spacing.x;
+    let main_width = (total - panel_width - between).max(360.0);
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(main_width);
