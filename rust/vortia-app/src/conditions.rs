@@ -278,6 +278,37 @@ pub(crate) fn set_at(text: &str, path: &[&str], key: &str, value: &str) -> Resul
             out.push_str(line);
             continue;
         }
+        // Mesh imports use one complete patch per line. Edit the matching
+        // statement only, keeping the surrounding text and delimiters intact.
+        if !found
+            && let Some((leaf, parent)) = path.split_last()
+            && stack.iter().map(String::as_str).eq(parent.iter().copied())
+            && let Some((prefix, rest)) = code.split_once('{')
+            && prefix.trim() == *leaf
+            && let Some((body, tail)) = rest.split_once('}')
+            && tail.trim().is_empty()
+            && !body.contains(['{', '"', '#'])
+        {
+            let mut offset = prefix.len() + 1;
+            for statement in body.split_inclusive(';') {
+                let end = offset + statement.len();
+                if let Some(raw) = line.get(offset..end)
+                    && let Some(replaced) = replace_in_line(raw, statement, key, value)?
+                {
+                    if found {
+                        return Err(trf("'{}' could not be edited.", &[&key]));
+                    }
+                    let mut edited = line.to_owned();
+                    edited.replace_range(offset..end, &replaced);
+                    out.push_str(&edited);
+                    found = true;
+                }
+                offset = end;
+            }
+            if found {
+                continue;
+            }
+        }
         let inside = stack.iter().map(String::as_str).eq(path.iter().copied());
         if !found
             && inside
@@ -559,6 +590,47 @@ boundaryField
         std::fs::create_dir_all(dir.path().join("0")).unwrap();
         std::fs::write(dir.path().join("0").join(name), text).unwrap();
         dir
+    }
+
+    #[test]
+    fn compact_import_edits_only_one_vector_and_reopens() {
+        let text = "FoamFile { version 2.0; format ascii; class volVectorField; object U; }\ndimensions [0 1 -1 0 0 0 0];\ninternalField uniform (1 0 0);\nboundaryField\n{\ninlet { type fixedValue; value uniform (1 0 0); } // entrada\noutlet { type zeroGradient; }\n}\n";
+        let dir = case_with_field("U", text);
+        let mut field = read(dir.path(), "0", "U").unwrap();
+        let value = field
+            .patches
+            .iter_mut()
+            .find(|p| p.patch == "inlet")
+            .unwrap()
+            .items
+            .iter_mut()
+            .find(|i| i.key == "value")
+            .unwrap();
+        value.text = "uniform (0.8 0 0)".into();
+        save(dir.path(), "0", &field).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join("0/U")).unwrap(),
+            text.replace("value uniform (1", "value uniform (0.8")
+        );
+        let reopened = read(dir.path(), "0", "U").unwrap();
+        assert!(
+            reopened
+                .patches
+                .iter()
+                .any(|p| p.items.iter().any(|i| i.text == "uniform (0.8 0 0)"))
+        );
+    }
+
+    #[test]
+    fn compact_edits_preserve_comments_and_neighbouring_entries() {
+        let input = "boundaryField\n{\n left { type fixedValue; /* presión */ value uniform 1; other 2; } // ok\n}\n";
+        let edit = |s: &str| set_in_patch(s, "left", "value", "uniform 5");
+        assert_eq!(
+            edit(input).unwrap(),
+            input.replace("uniform 1", "uniform 5")
+        );
+        assert!(edit(&input.replace("other", "value")).is_err());
+        assert!(edit(&input.replace("left", "right")).is_err());
     }
 
     #[test]

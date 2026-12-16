@@ -205,6 +205,81 @@ enum Tab {
 }
 
 impl CaseView {
+    fn edited_field(&self) -> Option<&conditions::FieldConditions> {
+        self.conditions
+            .as_ref()?
+            .current
+            .as_ref()
+            .ok()
+            .filter(|field| {
+                field.internal.changed()
+                    || field
+                        .patches
+                        .iter()
+                        .any(|patch| patch.items.iter().any(|i| i.changed()))
+            })
+    }
+
+    fn edited_files(&self) -> impl Iterator<Item = (File, &[Group])> {
+        [
+            (File::Solution, &self.numerics),
+            (File::Schemes, &self.schemes),
+            (File::Fluid, &self.fluid),
+            (File::Turbulence, &self.turbulence),
+            (File::Transport, &self.transport),
+        ]
+        .into_iter()
+        .filter_map(|(file, edit)| {
+            let groups = edit.groups.as_ref()?.as_ref().ok()?;
+            groups
+                .iter()
+                .any(|g| g.items.iter().any(|item| item.changed()))
+                .then_some((file, groups.as_slice()))
+        })
+    }
+
+    fn edited_settings(&self) -> Option<&SettingsForm> {
+        let form = self.form.as_ref()?;
+        let original = SettingsForm::from_summary(self.summary.as_ref()?);
+        (form != &original).then_some(form)
+    }
+
+    fn pending_edits(&self) -> bool {
+        self.edited_field().is_some()
+            || self.edited_files().next().is_some()
+            || self.edited_settings().is_some()
+    }
+
+    fn copy_with_edits(&self) -> Result<PathBuf, String> {
+        let settings = self
+            .edited_settings()
+            .map(SettingsForm::parse)
+            .transpose()?;
+        if self.pending_edits()
+            && (self.start_time() != "0" || settings.as_ref().is_some_and(|s| s.start_time != 0.0))
+        {
+            return Err(tr("Copying pending edits requires a case starting at zero.").into());
+        }
+        let copy = crate::casefs::duplicate(&self.dir)?;
+        let save = || -> Result<(), String> {
+            if let Some(field) = self.edited_field() {
+                conditions::save(&copy, "0", field)?;
+            }
+            for (file, groups) in self.edited_files() {
+                numerics::save(&copy, file, groups)?;
+            }
+            if let Some(settings) = settings {
+                controldict::save(&copy, &settings)?;
+            }
+            Ok(())
+        };
+        if let Err(message) = save() {
+            let _ = std::fs::remove_dir_all(&copy);
+            return Err(message);
+        }
+        Ok(copy)
+    }
+
     fn new(dir: PathBuf, application: Option<String>) -> Self {
         Self {
             dir,
@@ -972,6 +1047,10 @@ impl VortiaApp {
         if case.running() {
             return;
         }
+        if case.pending_edits() {
+            self.notice = Some(tr("Save or revert your edits before running, or duplicate the case to run a new copy.").into());
+            return;
+        }
         let repaint = ctx.clone();
         match Session::start(&case.dir, move || repaint.request_repaint()) {
             Ok(session) => {
@@ -1024,7 +1103,7 @@ impl VortiaApp {
             );
             return;
         }
-        let copied = crate::casefs::duplicate(&case.dir);
+        let copied = case.copy_with_edits();
         self.notice = Some(match copied {
             Ok(copy) => match self.open_case(&copy) {
                 Ok(()) => trf("Copy of the case opened: {}", &[&copy.display()]),
@@ -1545,6 +1624,11 @@ fn file_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView, file: File) {
                     });
                 });
             ui.add_space(space::MD);
+            if dirty {
+                ui.label(tr(
+                    "Duplicate the case to save pending edits in a new copy.",
+                ));
+            }
             ui.add_enabled_ui(!running && dirty, |ui| {
                 ui.horizontal(|ui| {
                     save = accent_button(ui, p, tr("Save")).clicked();
@@ -1699,7 +1783,12 @@ fn conditions_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
         };
         ui.colored_label(for_egui::color(tone), message.as_str());
     }
-    if let Some(name) = pick {
+    if pick.is_some() && case.edited_field().is_some() {
+        case.conditions_message = Some((
+            false,
+            tr("Save or revert this field before switching fields.").into(),
+        ));
+    } else if let Some(name) = pick {
         case.conditions_field = Some(name);
         case.conditions = None;
         case.conditions_message = None;
@@ -2151,6 +2240,45 @@ mod tests {
         let text = std::fs::read_to_string(case.path().join("system/controlDict")).unwrap();
         assert!(text.contains("endTime 20;"), "{text}");
         assert!(text.contains("deltaT 0.5;"), "{text}");
+    }
+
+    #[test]
+    fn pending_edits_follow_the_copy_and_invalid_edits_leave_no_case() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = dir.path().join("Channel.vortia");
+        std::fs::create_dir_all(base.join("system")).unwrap();
+        std::fs::create_dir_all(base.join("0")).unwrap();
+        std::fs::write(
+            base.join("system/controlDict"),
+            "application simpleFoam;\nstartTime 0;\n",
+        )
+        .unwrap();
+        let text = "FoamFile { version 2.0; format ascii; class volVectorField; object U; }\ndimensions [0 1 -1 0 0 0 0];\ninternalField uniform (1 0 0);\nboundaryField\n{\ninlet { type fixedValue; value uniform (1 0 0); }\n}\n";
+        std::fs::write(base.join("0/U"), text).unwrap();
+        let mut view = CaseView::new(base.clone(), None);
+        let mut field = conditions::read(&base, "0", "U").unwrap();
+        field.patches[0].items[1].text = "uniform (0.8 0 0)".into();
+        view.conditions = Some(Loaded {
+            fields: vec!["U".into()],
+            current: Ok(field),
+        });
+        assert!(view.pending_edits());
+        let copy = view.copy_with_edits().unwrap();
+        assert_eq!(
+            std::fs::read_to_string(copy.join("0/U")).unwrap(),
+            text.replace("value uniform (1", "value uniform (0.8")
+        );
+        view.conditions
+            .as_mut()
+            .unwrap()
+            .current
+            .as_mut()
+            .unwrap()
+            .internal
+            .text = "invalid".into();
+        assert!(view.copy_with_edits().is_err());
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
+        assert_eq!(std::fs::read_to_string(base.join("0/U")).unwrap(), text);
     }
 
     #[test]

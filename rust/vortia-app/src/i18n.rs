@@ -1334,6 +1334,22 @@ pub const ES: &[(&str, &str)] = &[
     ("Save", "Guardar"),
     ("Save CSV", "Guardar CSV"),
     (
+        "Copying pending edits requires a case starting at zero.",
+        "Para copiar cambios pendientes, el caso debe empezar en cero.",
+    ),
+    (
+        "Save or revert your edits before running, or duplicate the case to run a new copy.",
+        "Guarda o deshaz los cambios antes de ejecutar, o duplica el caso para calcular una copia.",
+    ),
+    (
+        "Save or revert this field before switching fields.",
+        "Guarda o deshaz los cambios antes de cambiar de campo.",
+    ),
+    (
+        "Duplicate the case to save pending edits in a new copy.",
+        "Duplica el caso para guardar los cambios pendientes en una copia.",
+    ),
+    (
         "All archived scalars to CSV",
         "Todos los escalares archivados a CSV",
     ),

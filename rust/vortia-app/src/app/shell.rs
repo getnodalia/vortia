@@ -1771,6 +1771,19 @@ fn run_view(ui: &mut egui::Ui, p: &Palette, case: &CaseView) {
         .id_salt("run-view")
         .auto_shrink([false, false])
         .show(ui, |ui| {
+            if case.pending_edits() {
+                ui.colored_label(for_egui::color(p.status_danger_fg), tr("Save or revert your edits before running, or duplicate the case to run a new copy."));
+                if let Some(field) = case.edited_field() {
+                    ui.label(format!("{}/{}", case.start_time(),field.field));
+                }
+                for (file, _) in case.edited_files() {
+                    ui.label(format!("{}/{}",file.folder(),file.name()));
+                }
+                if case.edited_settings().is_some() {
+                    ui.label("system/controlDict");
+                }
+                ui.add_space(space::MD);
+            }
             convergence_card(ui, p, case.report.as_ref());
             ui.add_space(space::MD);
             residual_card(ui, p, &case.residuals, &case.dir);
