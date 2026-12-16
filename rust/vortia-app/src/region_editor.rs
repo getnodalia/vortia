@@ -9,7 +9,7 @@ use vortia_sketch::{
     Constraint, DEFAULT_PATCH, Entity, MAX_SIDES, Measure, PointId, Sketch, SketchError, templates,
 };
 
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use crate::sketch_editor::{Dimension, dimensions_of, with_dimension};
 
 /// The outlines the editor starts from.
@@ -111,6 +111,10 @@ pub enum Tool {
     Constrain,
     /// Click an edge to delete it.
     Delete,
+    /// Click the piece of an edge to take away, up to the edges that cross it.
+    Trim,
+    /// Click a line near the end to carry on to the next edge.
+    Extend,
 }
 
 impl Tool {
@@ -124,7 +128,14 @@ impl Tool {
         Tool::Polygon,
     ];
     /// The tools that change what is drawn.
-    pub const MODIFY: [Tool; 4] = [Tool::Move, Tool::Fillet, Tool::Chamfer, Tool::Delete];
+    pub const MODIFY: [Tool; 6] = [
+        Tool::Move,
+        Tool::Trim,
+        Tool::Extend,
+        Tool::Fillet,
+        Tool::Chamfer,
+        Tool::Delete,
+    ];
     /// The tools that hold the drawing to a size or a relation.
     pub const HOLD: [Tool; 2] = [Tool::Dimension, Tool::Constrain];
 
@@ -142,6 +153,8 @@ impl Tool {
             Tool::Dimension => tr("Dimension"),
             Tool::Constrain => tr("Constrain"),
             Tool::Delete => tr("Delete"),
+            Tool::Trim => tr("Trim"),
+            Tool::Extend => tr("Extend"),
         }
     }
 
@@ -160,6 +173,8 @@ impl Tool {
             Tool::Dimension => Some("dimension"),
             Tool::Constrain => Some("constraint"),
             Tool::Delete => Some("delete"),
+            Tool::Trim => Some("trim"),
+            Tool::Extend => Some("extend"),
         }
     }
 
@@ -187,6 +202,8 @@ impl Tool {
             (Tool::Dimension, _) => tr("Click the second point."),
             (Tool::Constrain, _) => relation.hint(picked),
             (Tool::Delete, _) => tr("Click an edge to delete it."),
+            (Tool::Trim, _) => tr("Click the piece of an edge to cut away."),
+            (Tool::Extend, _) => tr("Click a line near the end to carry on."),
         }
     }
 }
@@ -278,6 +295,26 @@ enum Pick {
     Edge,
 }
 
+/// What an object snap caught.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SnapKind {
+    End,
+    Intersection,
+    Midpoint,
+    Quadrant,
+}
+
+impl SnapKind {
+    pub fn title(self) -> &'static str {
+        match self {
+            SnapKind::End => tr("End"),
+            SnapKind::Intersection => tr("Intersection"),
+            SnapKind::Midpoint => tr("Midpoint"),
+            SnapKind::Quadrant => tr("Quadrant"),
+        }
+    }
+}
+
 /// A mark the canvas draws where a constraint holds, in millimetres.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Marker {
@@ -324,6 +361,14 @@ pub struct RegionEditor {
     /// The box the canvas shows, `(x0, x1, y0, y1)` in millimetres: it only grows as the drawing
     /// does, so what is drawn does not shift under the pointer.
     pub view: (f64, f64, f64, f64),
+    /// Points are caught on the ends, crossings, midpoints and quadrants of what is drawn.
+    pub snaps: bool,
+    /// The next point is level with the last one or straight above it.
+    pub ortho: bool,
+    /// What is typed on the command line and not sent yet.
+    pub command: String,
+    /// Where the pointer last was over the drawing, in millimetres.
+    pub pointer: Option<(f64, f64)>,
 }
 
 impl Default for RegionEditor {
@@ -356,6 +401,10 @@ impl RegionEditor {
             history: Vec::new(),
             future: Vec::new(),
             view: (0.0, 400.0, 0.0, 200.0),
+            snaps: true,
+            ortho: false,
+            command: String::new(),
+            pointer: None,
         };
         editor.fit();
         editor
@@ -613,6 +662,28 @@ impl RegionEditor {
         self.drag_origin = None;
     }
 
+    /// Shows `factor` times as much of the drawing, keeping `about` where it is.
+    pub fn zoom(&mut self, about: (f64, f64), factor: f64) {
+        let (x0, x1, y0, y1) = self.view;
+        let width = (x1 - x0) * factor;
+        if !(factor.is_finite() && factor > 0.0 && (1.0..=1.0e7).contains(&width)) {
+            return;
+        }
+        let (x, y) = about;
+        self.view = (
+            x + (x0 - x) * factor,
+            x + (x1 - x) * factor,
+            y + (y0 - y) * factor,
+            y + (y1 - y) * factor,
+        );
+    }
+
+    /// Moves what is shown by `(dx, dy)` millimetres.
+    pub fn pan(&mut self, dx: f64, dy: f64) {
+        let v = self.view;
+        self.view = (v.0 + dx, v.1 + dx, v.2 + dy, v.3 + dy);
+    }
+
     /// Shows the whole drawing, with room around it to draw more.
     pub fn fit(&mut self) {
         let edges = self.drawing();
@@ -627,21 +698,150 @@ impl RegionEditor {
         self.snap(x, y, tolerance)
     }
 
-    fn snap(&self, x: f64, y: f64, tolerance: f64) -> (f64, f64) {
+    /// What an object snap would catch at `(x, y)`: the ends and centres first, then crossings,
+    /// midpoints and quadrants.
+    pub fn snap_hit(&self, x: f64, y: f64, tolerance: f64) -> Option<(f64, f64, SnapKind)> {
+        let near = |p: (f64, f64)| (p.0 - x).hypot(p.1 - y);
         if let Some(p) = self
             .sketch
             .point_near(x, y, tolerance)
             .and_then(|id| self.sketch.points.get(id))
         {
-            return (p.x, p.y);
+            return Some((p.x, p.y, SnapKind::End));
         }
-        if self.grid > 0.0 {
+        if !self.snaps {
+            return None;
+        }
+        let nearest = |points: Vec<(f64, f64)>| {
+            points
+                .into_iter()
+                .filter(|p| near(*p) <= tolerance)
+                .min_by(|a, b| near(*a).total_cmp(&near(*b)))
+        };
+        if let Some(p) = nearest(self.sketch.crossings()) {
+            return Some((p.0, p.1, SnapKind::Intersection));
+        }
+        let drawing = self.drawing();
+        let middles = drawing
+            .iter()
+            .zip(&self.sketch.entities)
+            .filter(|(_, e)| !matches!(e, Entity::Circle { .. }))
+            .filter_map(|(edge, _)| edge.middle())
+            .collect();
+        if let Some(p) = nearest(middles) {
+            return Some((p.0, p.1, SnapKind::Midpoint));
+        }
+        let quadrants = self
+            .sketch
+            .entities
+            .iter()
+            .filter_map(|e| match *e {
+                Entity::Circle { center, rim } => {
+                    let c = self.sketch.points.get(center)?;
+                    let p = self.sketch.points.get(rim)?;
+                    let r = (p.x - c.x).hypot(p.y - c.y);
+                    Some([
+                        (c.x + r, c.y),
+                        (c.x, c.y + r),
+                        (c.x - r, c.y),
+                        (c.x, c.y - r),
+                    ])
+                }
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        nearest(quadrants).map(|p| (p.0, p.1, SnapKind::Quadrant))
+    }
+
+    /// The point the last click gave, that the next one is measured from.
+    pub fn anchor(&self) -> Option<(f64, f64)> {
+        self.picked.last().copied()
+    }
+
+    fn snap(&self, x: f64, y: f64, tolerance: f64) -> (f64, f64) {
+        if let Some((px, py, _)) = self.snap_hit(x, y, tolerance) {
+            return (px, py);
+        }
+        let (mut x, mut y) = if self.grid > 0.0 {
             (
                 (x / self.grid).round() * self.grid,
                 (y / self.grid).round() * self.grid,
             )
         } else {
             (x, y)
+        };
+        if self.ortho
+            && let Some((ax, ay)) = self.anchor()
+        {
+            if (x - ax).abs() >= (y - ay).abs() {
+                y = ay;
+            } else {
+                x = ax;
+            }
+        }
+        (x, y)
+    }
+
+    /// Does what is on the command line, and empties it when it was understood.
+    pub fn run_command(&mut self) {
+        use crate::cad_command::Command;
+        let Some(command) = crate::cad_command::read(&self.command, self.anchor()) else {
+            self.problem = Some(trf("Not a command: {}", &[&self.command.trim()]));
+            return;
+        };
+        self.command.clear();
+        match command {
+            Command::Use(tool) => self.set_tool(tool),
+            Command::Point(x, y) => self.type_point(x, y),
+            Command::Number(n) => self.type_number(n),
+            Command::Undo => {
+                self.undo();
+            }
+            Command::Redo => {
+                self.redo();
+            }
+            Command::Fit => self.fit(),
+            Command::Finish => self.cancel(),
+        }
+    }
+
+    /// A point typed as numbers: it goes exactly there, off the grid or not.
+    fn type_point(&mut self, x: f64, y: f64) {
+        let tolerance = 1.0e-6 * x.abs().max(y.abs()).max(1.0);
+        self.act(x, y, (x, y), tolerance);
+        self.grow();
+    }
+
+    /// A number on its own: the size the tool in use is waiting for.
+    fn type_number(&mut self, n: f64) {
+        match (self.tool, self.anchor()) {
+            (Tool::Fillet, _) if n > 0.0 => self.radius = n,
+            (Tool::Chamfer, _) if n > 0.0 => self.distance = n,
+            (Tool::Polygon, None) if n >= 3.0 => {
+                self.sides = (n.round() as usize).min(MAX_SIDES);
+            }
+            (Tool::Circle, Some((x, y))) if n > 0.0 => self.type_point(x + n, y),
+            // A distance from the last point, towards where the pointer is.
+            (Tool::Line, Some((x, y))) if n > 0.0 => {
+                let (tx, ty) = self.pointer.unwrap_or((x + 1.0, y));
+                let (mut dx, mut dy) = (tx - x, ty - y);
+                if self.ortho {
+                    if dx.abs() >= dy.abs() {
+                        dy = 0.0;
+                    } else {
+                        dx = 0.0;
+                    }
+                }
+                let length = dx.hypot(dy);
+                let (ux, uy) = if length > 0.0 {
+                    (dx / length, dy / length)
+                } else {
+                    (1.0, 0.0)
+                };
+                self.type_point(x + n * ux, y + n * uy);
+            }
+            _ => self.problem = Some(tr("Type a point as x,y.").into()),
         }
     }
 
@@ -661,7 +861,8 @@ impl RegionEditor {
     /// A click on the drawing at `(x, y)`; `tolerance` is how near, in millimetres, counts as on a
     /// point or an edge.
     pub fn click(&mut self, x: f64, y: f64, tolerance: f64) {
-        self.act(x, y, tolerance);
+        let landed = self.snap(x, y, tolerance);
+        self.act(x, y, landed, tolerance);
         self.grow();
     }
 
@@ -673,15 +874,23 @@ impl RegionEditor {
         }
     }
 
-    fn act(&mut self, x: f64, y: f64, tolerance: f64) {
-        let (sx, sy) = self.snap(x, y, tolerance);
+    fn act(&mut self, x: f64, y: f64, (sx, sy): (f64, f64), tolerance: f64) {
         match self.tool {
             Tool::Move => {}
             Tool::Line => match self.picked.first().copied() {
                 None => self.picked.push((sx, sy)),
                 Some(from) => {
                     if self
-                        .edit(|s| s.draw_line(from, (sx, sy), tolerance))
+                        .edit(|s| {
+                            s.draw_line(from, (sx, sy), tolerance)?;
+                            // An end in the middle of an edge makes a corner there.
+                            for (x, y) in [from, (sx, sy)] {
+                                if let Some(id) = s.point_near(x, y, tolerance) {
+                                    s.split_at(id)?;
+                                }
+                            }
+                            Ok(())
+                        })
                         .is_some()
                     {
                         // Go on from the end, unless it joined a corner that is complete.
@@ -768,6 +977,19 @@ impl RegionEditor {
             Tool::Delete => match self.sketch.entity_near(x, y, tolerance) {
                 Some(entity) => {
                     self.edit(|s| s.remove_edge(entity));
+                }
+                None => self.problem = Some(tr("Click on an edge.").into()),
+            },
+            Tool::Trim | Tool::Extend => match self.sketch.entity_near(x, y, tolerance) {
+                Some(entity) => {
+                    let trim = self.tool == Tool::Trim;
+                    self.edit(|s| {
+                        if trim {
+                            s.trim(entity, x, y)
+                        } else {
+                            s.extend(entity, x, y)
+                        }
+                    });
                 }
                 None => self.problem = Some(tr("Click on an edge.").into()),
             },
@@ -1551,5 +1773,50 @@ mod tests {
         // A view with no size does not divide by zero.
         let flat = Canvas::new(0.0, 0.0, 100.0, 100.0, (5.0, 5.0, 5.0, 5.0));
         assert!(flat.to_screen(5.0, 5.0).0.is_finite());
+    }
+
+    fn typed(e: &mut RegionEditor, lines: &[&str]) {
+        for line in lines {
+            e.command = (*line).to_owned();
+            e.run_command();
+            assert_eq!(e.problem, None, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_closed_outline_can_be_typed() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["l", "0,0", "@123<0", "@0,61", "@-123,0", "0,0"]);
+        assert_eq!(e.sketch().entities.len(), 4);
+        assert_eq!(e.open_because(), None);
+    }
+
+    #[test]
+    fn a_number_is_a_length_towards_the_pointer_and_a_circle_radius() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["l", "0,0"]);
+        e.pointer = Some((0.0, 50.0));
+        typed(&mut e, &["37", "", "c", "200,200", "12.5"]);
+        let points = e.points();
+        assert!(points.iter().any(|p| (p.0, p.1) == (0.0, 37.0)));
+        assert!(points.iter().any(|p| (p.0, p.1) == (212.5, 200.0)));
+    }
+
+    #[test]
+    fn object_snaps_catch_midpoints_and_crossings_and_trim_cuts_back_to_them() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["r", "0,0", "100,50", "l", "40,-10", "40,60", ""]);
+        let hit = |x, y| e.snap_hit(x, y, 2.0).map(|h| (h.0, h.1, h.2));
+        assert_eq!(hit(50.5, 0.5), Some((50.0, 0.0, SnapKind::Midpoint)));
+        assert_eq!(hit(40.5, 49.5), Some((40.0, 50.0, SnapKind::Intersection)));
+        e.set_tool(Tool::Trim);
+        e.click(40.0, -5.0, 2.0);
+        assert_eq!(e.problem, None);
+        assert!(e.points().iter().all(|p| p.1 >= 0.0));
+        e.set_tool(Tool::Line);
+        e.cancel();
+        e.command = "nonsense".to_owned();
+        e.run_command();
+        assert!(e.problem.is_some());
     }
 }

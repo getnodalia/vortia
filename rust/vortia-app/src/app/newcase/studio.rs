@@ -41,6 +41,8 @@ fn icon_of(tool: Tool) -> &'static str {
         Tool::Dimension => "dimension",
         Tool::Constrain => "auto-constrain",
         Tool::Delete => "delete",
+        Tool::Trim => "trim",
+        Tool::Extend => "extend",
     }
 }
 

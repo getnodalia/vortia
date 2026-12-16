@@ -22,6 +22,7 @@ mod profile;
 mod region;
 mod solve;
 pub mod templates;
+mod trim;
 
 pub use draw::MAX_SIDES;
 pub use edit::Measure;

@@ -798,6 +798,8 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
             _ => {}
         }
         ui.add_space(space::MD);
+        ui.checkbox(&mut editor.snaps, tr("Object snap"));
+        ui.checkbox(&mut editor.ortho, tr("Ortho"));
         ui.label(tr("Grid"));
         ui.add(
             DragValue::new(&mut editor.grid)
@@ -821,7 +823,18 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
             editor.redo();
         }
     });
-    ui.label(egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak());
+    ui.horizontal(|ui| {
+        let field = ui.add(
+            egui::TextEdit::singleline(&mut editor.command)
+                .hint_text(tr("Command or x,y"))
+                .desired_width(180.0),
+        );
+        if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+            editor.run_command();
+            field.request_focus();
+        }
+        ui.label(egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak());
+    });
 }
 
 /// What is wrong or missing in the drawing, and how much of it is still free to move.
@@ -1023,12 +1036,32 @@ pub(super) fn region_canvas_in(
         let (px, py) = canvas.to_screen(x, y);
         egui::pos2(px as f32, py as f32)
     };
+    if let Some(p) = response.hover_pos() {
+        editor.pointer = Some(world(p));
+        // The wheel and a pinch zoom about the pointer, and the page does not scroll with them.
+        let (wheel, pinch) = ui.input_mut(|i| {
+            let wheel = i.smooth_scroll_delta.y;
+            i.smooth_scroll_delta = egui::Vec2::ZERO;
+            (wheel, i.zoom_delta())
+        });
+        let factor = f64::from(-wheel * 0.003).exp() / f64::from(pinch);
+        if (factor - 1.0).abs() > 1.0e-6 {
+            editor.zoom(world(p), factor);
+        }
+    }
+    if response.dragged_by(egui::PointerButton::Middle) {
+        let by = response.drag_delta();
+        editor.pan(
+            -canvas.millimetres(f64::from(by.x)),
+            canvas.millimetres(f64::from(by.y)),
+        );
+    }
     if let Some(p) = response.interact_pointer_pos() {
         let (x, y) = world(p);
-        if response.drag_started() {
+        if response.drag_started_by(egui::PointerButton::Primary) {
             editor.begin_drag(x, y, tolerance);
         }
-        if response.dragged() {
+        if response.dragged_by(egui::PointerButton::Primary) {
             editor.drag_to(x, y);
         }
         if response.clicked() {
@@ -1237,11 +1270,71 @@ pub(super) fn region_canvas_in(
             let line: Vec<_> = shape.iter().map(|&(x, y)| screen(x, y)).collect();
             painter.add(egui::Shape::line(line, stroke));
         }
-        if editor.tool != region_editor::Tool::Move {
-            painter.circle_stroke(screen(hx, hy), 4.0, stroke);
+        use region_editor::Tool;
+        if !matches!(
+            editor.tool,
+            Tool::Move | Tool::Delete | Tool::Trim | Tool::Extend
+        ) {
+            let (px, py) = world(p);
+            match editor.snap_hit(px, py, tolerance) {
+                Some((x, y, kind)) => snap_mark(&painter, screen(x, y), kind, stroke.color),
+                None => {
+                    painter.circle_stroke(screen(hx, hy), 4.0, stroke);
+                }
+            }
         }
     }
     response.hover_pos().map(world)
+}
+
+/// The sign of an object snap, with its name beside it.
+fn snap_mark(
+    painter: &egui::Painter,
+    at: egui::Pos2,
+    kind: region_editor::SnapKind,
+    colour: egui::Color32,
+) {
+    use region_editor::SnapKind;
+    const R: f32 = 6.0;
+    let stroke = egui::Stroke::new(2.0, colour);
+    let corner = |dx: f32, dy: f32| at + egui::vec2(dx * R, dy * R);
+    let closed = |points: Vec<egui::Pos2>| egui::Shape::closed_line(points, stroke);
+    match kind {
+        SnapKind::End => {
+            painter.add(closed(vec![
+                corner(-1.0, -1.0),
+                corner(1.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ]));
+        }
+        SnapKind::Midpoint => {
+            painter.add(closed(vec![
+                corner(0.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ]));
+        }
+        SnapKind::Quadrant => {
+            painter.add(closed(vec![
+                corner(0.0, -1.0),
+                corner(1.0, 0.0),
+                corner(0.0, 1.0),
+                corner(-1.0, 0.0),
+            ]));
+        }
+        SnapKind::Intersection => {
+            painter.line_segment([corner(-1.0, -1.0), corner(1.0, 1.0)], stroke);
+            painter.line_segment([corner(-1.0, 1.0), corner(1.0, -1.0)], stroke);
+        }
+    }
+    painter.text(
+        at + egui::vec2(R + 4.0, R + 2.0),
+        egui::Align2::LEFT_TOP,
+        kind.title(),
+        egui::FontId::proportional(11.0),
+        colour,
+    );
 }
 
 /// The unit direction from `from` to `to`; none when they are the same point.
