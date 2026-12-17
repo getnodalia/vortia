@@ -97,8 +97,9 @@ starting transient out of the exterior.
 
 Without the data file the command starts the gas at rest at the lowest state on the boundary and
 blends the inlet's state in over the cells beside the inlet; a jump of the whole pressure ratio in
-one cell stops the solver at iteration 19 on this case. With the blend the first iterations of
-the viscous and the inviscid case run; these runs were not taken to a steady state.
+one cell stops the solver at iteration 19 on this case. With the blend the viscous
+and the inviscid case both ran the 3000 iterations they were given (39 and 96 steps rejected and
+retried); these runs were not taken to a steady state or compared with Fluent.
 
 ## Next cycles, by impact
 
