@@ -10,6 +10,11 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 ### Añadido
 
 - Vortia para Windows x64: instalador MSI y zip portable en cada release.
+- Los estudios de calor, tensión y sólidos se guardan en un archivo (`.vheat`, `.vstress`, `.vsolid`) y se vuelven a abrir desde su módulo o soltándolos en la ventana.
+
+### Cambiado
+
+- Estructuras, Calor, Tensión y Sólidos se abren en su página de estudios (empezar desde cero, abrir un archivo, recientes) en vez de cargar un ejemplo. Los ejemplos siguen ahí, plegados.
 
 ## [0.31.0] — 2026-12-16
 

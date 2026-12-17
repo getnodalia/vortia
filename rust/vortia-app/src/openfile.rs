@@ -14,6 +14,8 @@ pub enum Kind {
     Geometry,
     /// A structural model in the plain-text format.
     Structure,
+    /// A heat, stress or solids study.
+    Study,
     /// Something Vortia does not open.
     Unknown,
 }
@@ -44,6 +46,7 @@ pub fn classify(path: &Path) -> Kind {
     match extension(path).as_deref() {
         Some(e) if GEOMETRY.contains(&e) => Kind::Geometry,
         Some(e) if STRUCTURE.contains(&e) => Kind::Structure,
+        _ if crate::project::is_study(path) => Kind::Study,
         _ => Kind::Unknown,
     }
 }
@@ -108,6 +111,63 @@ pub(crate) fn pick(folder: bool) -> Result<Option<std::path::PathBuf>, ()> {
         ),
     ] {
         let Ok(out) = std::process::Command::new(tool).args(options).output() else {
+            continue;
+        };
+        if out.status.success() {
+            let name = String::from_utf8(out.stdout).map_err(|_| ())?;
+            let path = name.strip_suffix('\n').unwrap_or(&name);
+            return if path.is_empty() {
+                Ok(None)
+            } else {
+                Ok(Some(path.into()))
+            };
+        }
+        if out.status.code() == Some(1) && out.stderr.is_empty() {
+            return Ok(None);
+        }
+    }
+    Err(())
+}
+
+/// Asks where to save, proposing `name`. `Ok(None)` when the person cancels.
+#[cfg(target_os = "macos")]
+pub(crate) fn pick_save(name: &str) -> Result<Option<std::path::PathBuf>, ()> {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSModalResponseCancel, NSModalResponseOK, NSSavePanel};
+    use objc2_foundation::NSString;
+    let panel = NSSavePanel::savePanel(MainThreadMarker::new().ok_or(())?);
+    panel.setNameFieldStringValue(&NSString::from_str(name));
+    let response = panel.runModal();
+    if response == NSModalResponseOK {
+        panel
+            .URL()
+            .and_then(|u| u.to_file_path())
+            .map(Some)
+            .ok_or(())
+    } else if response == NSModalResponseCancel {
+        Ok(None)
+    } else {
+        Err(())
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn pick_save(name: &str) -> Result<Option<std::path::PathBuf>, ()> {
+    for (tool, args) in [
+        (
+            "zenity",
+            vec![
+                "--file-selection".to_owned(),
+                "--save".to_owned(),
+                format!("--filename={name}"),
+            ],
+        ),
+        (
+            "kdialog",
+            vec!["--getsavefilename".to_owned(), name.to_owned()],
+        ),
+    ] {
+        let Ok(out) = std::process::Command::new(tool).args(args).output() else {
             continue;
         };
         if out.status.success() {

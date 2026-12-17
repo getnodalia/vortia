@@ -1073,6 +1073,12 @@ pub struct Solids {
     pub deck_notice: Option<String>,
     job: Job<Setup, Solved>,
     last: Option<Arc<Solved>>,
+    /// The module shows its list of studies, not a study.
+    pub start: bool,
+    /// The study file this is kept in, once saved or opened.
+    pub file: Option<std::path::PathBuf>,
+    /// The person pressed Save.
+    pub save_asked: bool,
 }
 
 impl Default for Solids {
@@ -1099,6 +1105,9 @@ impl Solids {
             outcome: Outcome::Idle,
             player: Player::default(),
             example: chosen.map(|e| e.id),
+            start: false,
+            file: None,
+            save_asked: false,
             draft: None,
             deck_path: String::new(),
             deck_notice: None,
@@ -1117,6 +1126,8 @@ impl Solids {
     }
 
     pub fn load_example(&mut self, id: &str) {
+        self.file = None;
+        self.start = false;
         let fresh = Solids::new(id);
         if self.setup.imported.is_some() {
             // What is on show answers the mesh that is going away.
@@ -1134,6 +1145,8 @@ impl Solids {
     /// Replaces the block with an outline of the person's own, pushed out 100 mm to start with and
     /// held on its bottom end.
     pub fn draw_own(&mut self, start: Start) {
+        self.file = None;
+        self.start = false;
         let draft = Draft::new(start);
         let ready = drawn_plate::loops(draft.editor.sketch()).is_ok();
         self.setup.imported = None;

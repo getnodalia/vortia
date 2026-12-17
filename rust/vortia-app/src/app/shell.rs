@@ -608,6 +608,8 @@ impl VortiaApp {
         let mut close_stress = false;
         let mut close_solids = false;
         let mut start = None;
+        let mut module_pick = None;
+        let studies: Vec<PathBuf> = self.prefs.recent.clone();
         let new_case = &mut self.new_case;
         let tools = &mut self.tools;
         let structures = &mut self.structures;
@@ -657,19 +659,59 @@ impl VortiaApp {
                     return;
                 }
                 if let Some(state) = structures {
-                    close_structures = super::structures::page(ui, look, state);
+                    if state.start {
+                        module_pick = super::studies::structures(
+                            ui,
+                            look,
+                            &studies,
+                            &mut self.path_input,
+                            self.notice.as_deref(),
+                        );
+                    } else {
+                        close_structures = super::structures::page(ui, look, state);
+                    }
                     return;
                 }
                 if let Some(state) = heat {
-                    close_heat = super::heat::page(ui, look, state);
+                    if state.start {
+                        module_pick = super::studies::heat(
+                            ui,
+                            look,
+                            &studies,
+                            &mut self.path_input,
+                            self.notice.as_deref(),
+                        );
+                    } else {
+                        close_heat = super::heat::page(ui, look, state);
+                    }
                     return;
                 }
                 if let Some(state) = stress {
-                    close_stress = super::stress::page(ui, look, state);
+                    if state.start {
+                        module_pick = super::studies::stress(
+                            ui,
+                            look,
+                            &studies,
+                            &mut self.path_input,
+                            self.notice.as_deref(),
+                        );
+                    } else {
+                        close_stress = super::stress::page(ui, look, state);
+                    }
                     return;
                 }
                 if let Some(state) = solids {
-                    close_solids = super::solids::page(ui, look, state);
+                    if state.start {
+                        module_pick = super::studies::solids(
+                            ui,
+                            look,
+                            &studies,
+                            &mut self.path_input,
+                            self.notice.as_deref(),
+                        );
+                    } else {
+                        close_solids = super::solids::page(ui, look, state);
+                    }
                     return;
                 }
                 office::section(ui, &home, tr("Simulate"), |ui| {
@@ -843,6 +885,10 @@ impl VortiaApp {
         if close_solids {
             self.solids = None;
         }
+        if let Some(pick) = module_pick {
+            self.module_pick(ctx, pick);
+        }
+        self.save_studies();
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("structures".to_owned()),
@@ -901,10 +947,12 @@ impl VortiaApp {
                 }
             }
         }
-        if let Some(dir) = picked.and_then(|i| self.prefs.recent.get(i).cloned())
-            && let Err(message) = self.open_case(&dir)
-        {
-            self.notice = Some(message);
+        if let Some(path) = picked.and_then(|i| self.prefs.recent.get(i).cloned()) {
+            if crate::project::is_study(&path) {
+                self.open_study(&path);
+            } else if let Err(message) = self.open_case(&path) {
+                self.notice = Some(message);
+            }
         }
     }
 
