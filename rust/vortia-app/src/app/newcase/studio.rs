@@ -176,8 +176,11 @@ impl NewCase {
                     self.leave();
                 }
                 // On the title's line, where a narrow window still shows it.
-                if !part && let Some(to) = super::super::studies::study_menu(ui, "fluids") {
-                    self.send = Some(to);
+                if !part {
+                    ui.add_space(space::SM);
+                    if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
+                        self.send = Some(to);
+                    }
                 }
             });
         });

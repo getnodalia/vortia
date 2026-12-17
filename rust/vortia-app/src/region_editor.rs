@@ -536,16 +536,7 @@ impl RegionEditor {
             command: String::new(),
             pointer: None,
             selection: Vec::new(),
-            marquee: std::env::var("MQ").ok().map(|k| Marquee {
-                path: if k == "c" {
-                    vec![(330.0, 130.0), (120.0, 30.0)]
-                } else if k == "l" {
-                    vec![(60.0, 30.0), (150.0, 130.0), (260.0, 110.0), (240.0, 20.0)]
-                } else {
-                    vec![(130.0, 20.0), (280.0, 130.0)]
-                },
-                lasso: k == "l",
-            }),
+            marquee: None,
             offset: 10.0,
             array: (3, 1, 50.0, 50.0),
             around: 6,
