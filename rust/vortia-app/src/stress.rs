@@ -795,7 +795,6 @@ impl Stress {
         self.whole_load();
     }
 
-    /// Starts an outline of the person's own from `start`, in the place of the plate.
     /// Starts a study of `sketch`, a drawing made elsewhere, open so its conditions can be set.
     pub fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
         self.draw_own(Start::Rectangle);
@@ -805,6 +804,7 @@ impl Stress {
         self.draft = Some(Draft::of(sketch));
     }
 
+    /// Starts an outline of the person's own from `start`, in the place of the plate.
     pub fn draw_own(&mut self, start: Start) {
         self.file = None;
         self.start = false;

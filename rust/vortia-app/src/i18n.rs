@@ -343,6 +343,10 @@ pub const ES: &[(&str, &str)] = &[
         "El selector de archivos no está disponible.",
     ),
     (
+        "The study was saved, but not its DXF: {}",
+        "El estudio se guardó, pero su DXF no: {}",
+    ),
+    (
         "The study was not saved: {}",
         "No se ha guardado el estudio: {}",
     ),

@@ -2,8 +2,8 @@
 //! chain of edges.
 
 use crate::error::{Result, SketchError};
-use crate::model::{Entity, MAX_ENTITIES, PointId, Sketch};
-use crate::trim::Curve;
+use crate::model::{Constraint, Entity, MAX_ENTITIES, PointId, Sketch};
+use crate::trim::{Curve, WELD};
 
 fn invalid(message: impl Into<String>) -> SketchError {
     SketchError::Invalid(message.into())
@@ -65,6 +65,13 @@ impl Transform {
         self.m[0][0] * self.m[1][1] - self.m[0][1] * self.m[1][0] < 0.0
     }
 
+    /// How many times longer it makes a length.
+    fn factor(&self) -> f64 {
+        (self.m[0][0] * self.m[1][1] - self.m[0][1] * self.m[1][0])
+            .abs()
+            .sqrt()
+    }
+
     fn only_moves(&self) -> bool {
         self.m == [[1.0, 0.0], [0.0, 1.0]]
     }
@@ -110,7 +117,16 @@ impl Sketch {
                 .ok_or_else(|| invalid(format!("edge {entity} is not in the sketch")))?;
             let p = curve.at(curve.nearest((x, y)));
             let before = s.entities.len();
-            let id = s.point(p.0, p.1);
+            // Where edges cross there may be a point already; a second one on top of it would
+            // leave the drawing with edges of no length.
+            let id = s.point_at(p.0, p.1, WELD)?;
+            if s.entities
+                .get(entity)
+                .and_then(Entity::ends)
+                .is_some_and(|(a, b)| a == id || b == id)
+            {
+                return Err(invalid("this edge cannot be cut there"));
+            }
             s.split_at(id)?;
             if s.entities.len() == before {
                 return Err(invalid("this edge cannot be cut there"));
@@ -162,8 +178,11 @@ impl Sketch {
                 (point.x, point.y) = p;
             }
         }
-        // A dimension or relation reaching outside what moved would pull it back.
-        self.constraints.retain(|c| {
+        // A dimension or relation reaching outside what moved would pull it back. Inside it, a
+        // move keeps them all; a turn, a mirror or a new size keeps those that do not depend on
+        // which way the piece faces, their lengths scaled with it.
+        let factor = by.factor();
+        self.constraints.retain_mut(|c| {
             let seen = std::cell::RefCell::new(Vec::new());
             let _ = c.map_points(|p| {
                 seen.borrow_mut().push(p);
@@ -176,7 +195,24 @@ impl Sketch {
             let inside = used.iter().all(|p| points.contains(p))
                 && c.map_edges(|e| entities.contains(&e).then_some(e))
                     .is_some();
-            !touched || (inside && by.only_moves())
+            if !touched || (inside && by.only_moves()) {
+                return true;
+            }
+            if !inside {
+                return false;
+            }
+            match c {
+                Constraint::Distance { value, .. } | Constraint::Radius { value, .. } => {
+                    *value *= factor;
+                    true
+                }
+                Constraint::Coincident { .. }
+                | Constraint::Parallel { .. }
+                | Constraint::Perpendicular { .. }
+                | Constraint::Equal { .. }
+                | Constraint::Tangent { .. } => true,
+                _ => false,
+            }
         });
         if by.flips() {
             for &i in entities {
@@ -200,8 +236,7 @@ impl Sketch {
         for &id in points {
             let p = by.apply(self.place(id)?);
             // Where the copy meets the drawing, as halves do on a mirror line, they join.
-            let slack = 1.0e-7 * p.0.abs().max(p.1.abs()).max(1.0);
-            made.push((id, self.point_at(p.0, p.1, slack)?));
+            made.push((id, self.point_at(p.0, p.1, WELD)?));
         }
         let new = |old: PointId| {
             made.iter()
@@ -338,10 +373,7 @@ impl Sketch {
             }
             let ids: Vec<PointId> = corners
                 .iter()
-                .map(|p| {
-                    let slack = 1.0e-7 * p.0.abs().max(p.1.abs()).max(1.0);
-                    s.point_at(p.0, p.1, slack)
-                })
+                .map(|p| s.point_at(p.0, p.1, WELD))
                 .collect::<Result<_>>()?;
             let mut added = Vec::with_capacity(n);
             for (k, (&(i, forward), &(curve, _))) in path.iter().zip(&moved).enumerate() {

@@ -244,6 +244,32 @@ impl NewCase {
         Some((self.cad?, &self.region, self.left?))
     }
 
+    /// Leaves the CAD editor as its Done (`keep`) and Discard buttons do.
+    #[cfg(test)]
+    pub(super) fn leave_cad(&mut self, keep: bool) {
+        self.left = Some(keep);
+    }
+
+    /// A change to the drawing that keeps it closed: the first edge cut in two.
+    #[cfg(test)]
+    pub(super) fn break_first_edge(&mut self) {
+        let sketch = self.region.sketch().clone();
+        let mut broken = sketch.clone();
+        let ends = sketch
+            .entities
+            .first()
+            .and_then(vortia_sketch::Entity::ends);
+        let middle = ends.and_then(|(a, b)| {
+            let (a, b) = (sketch.points.get(a)?, sketch.points.get(b)?);
+            Some(((a.x + b.x) / 2.0, (a.y + b.y) / 2.0))
+        });
+        if let Some((x, y)) = middle
+            && broken.break_at(0, x, y).is_ok()
+        {
+            self.region = RegionEditor::solid(broken);
+        }
+    }
+
     /// Opens on a drawn region made of `sketch`.
     pub(super) fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
         self.choose(Kind::Region);

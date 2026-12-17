@@ -17,8 +17,12 @@ pub struct Marquee {
 
 impl Marquee {
     /// Dragged to the right it takes only what is wholly inside; to the left, whatever it
-    /// touches.
+    /// touches. A lasso is a closed loop that ends near where it began, so which way it went
+    /// says nothing: it always takes what is inside.
     pub fn crossing(&self) -> bool {
+        if self.lasso {
+            return false;
+        }
         match (self.path.first(), self.path.last()) {
             (Some(a), Some(b)) => b.0 < a.0,
             _ => false,

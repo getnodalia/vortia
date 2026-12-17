@@ -213,7 +213,12 @@ impl NewCase {
                 }
             }
             Some(Cad::Study(_)) => {
-                if super::super::accent_button(ui, p, tr("Done")).clicked() {
+                // An open outline cannot be studied: the page would go on with the old one.
+                let closed = self.region.open_because().is_none();
+                let done = ui.add_enabled_ui(closed, |ui| {
+                    super::super::accent_button(ui, p, tr("Done")).clicked()
+                });
+                if done.inner {
                     self.left = Some(true);
                 }
                 ui.add_space(space::SM);

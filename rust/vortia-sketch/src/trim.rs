@@ -4,7 +4,7 @@
 use std::f64::consts::TAU;
 
 use crate::error::{Result, SketchError};
-use crate::model::{Entity, MAX_ENTITIES, PointId, Sketch};
+use crate::model::{Constraint, Entity, MAX_ENTITIES, PointId, Sketch};
 
 fn invalid(message: impl Into<String>) -> SketchError {
     SketchError::Invalid(message.into())
@@ -12,6 +12,10 @@ fn invalid(message: impl Into<String>) -> SketchError {
 
 /// How near, as a part of an edge's own size, two places count as one.
 const SAME: f64 = 1.0e-7;
+
+/// How near, in millimetres, two places must be to share a point. Fixed, so that a small feature
+/// far from the origin is not welded together.
+pub(crate) const WELD: f64 = 1.0e-6;
 
 /// An edge as exact geometry.
 #[derive(Clone, Copy, Debug)]
@@ -145,6 +149,12 @@ impl Sketch {
         }
     }
 
+    /// The place on edge `entity` nearest to `(x, y)`.
+    pub fn foot(&self, entity: usize, x: f64, y: f64) -> Option<(f64, f64)> {
+        let curve = self.curve(entity)?;
+        Some(curve.at(curve.nearest((x, y))))
+    }
+
     /// The places where two edges cross or touch.
     pub fn crossings(&self) -> Vec<(f64, f64)> {
         let curves: Vec<Curve> = (0..self.entities.len())
@@ -198,8 +208,7 @@ impl Sketch {
 
     /// The point already at `p`, or a new one.
     fn corner(&mut self, p: (f64, f64)) -> Result<PointId> {
-        let slack = 1.0e-6 * p.0.abs().max(p.1.abs()).max(1.0);
-        self.point_at(p.0, p.1, slack)
+        self.point_at(p.0, p.1, WELD)
     }
 
     /// The piece of the edge `like` from `a` to `b`, added to the sketch under the same name.
@@ -224,7 +233,37 @@ impl Sketch {
         if let Some(name) = name {
             self.name(new, &name);
         }
+        self.inherit(like, new);
         Ok(())
+    }
+
+    /// Gives the piece `new` what held the edge `like` it was cut from: its radius, how it runs,
+    /// and whether it is level or upright.
+    fn inherit(&mut self, like: usize, new: usize) {
+        let round = !matches!(self.entities.get(like), Some(Entity::Line { .. }));
+        let ends = |s: &Self, i: usize| s.entities.get(i).and_then(Entity::ends);
+        let (old, piece) = (ends(self, like), ends(self, new));
+        let same = |a: PointId, b: PointId| old == Some((a, b)) || old == Some((b, a));
+        let kept: Vec<Constraint> = self
+            .constraints
+            .iter()
+            .filter_map(|c| match *c {
+                Constraint::Horizontal { a, b } if same(a, b) => {
+                    piece.map(|(a, b)| Constraint::Horizontal { a, b })
+                }
+                Constraint::Vertical { a, b } if same(a, b) => {
+                    piece.map(|(a, b)| Constraint::Vertical { a, b })
+                }
+                // A shorter line is no longer as long as its equal; an arc keeps its radius.
+                Constraint::Equal { .. } if !round => None,
+                c => c
+                    .map_edges(|e| (e != like).then_some(e))
+                    .is_none()
+                    .then(|| c.map_edges(|e| Some(if e == like { new } else { e })))
+                    .flatten(),
+            })
+            .collect();
+        self.constraints.extend(kept);
     }
 
     /// Splits every line or arc that passes through point `id` without ending there, so that the

@@ -152,6 +152,26 @@ pub enum Tool {
 }
 
 impl Tool {
+    /// Whether it puts new geometry on the drawing.
+    fn draws(self) -> bool {
+        matches!(
+            self,
+            Tool::Line
+                | Tool::Arc
+                | Tool::Arc3
+                | Tool::TangentArc
+                | Tool::Circle
+                | Tool::Circle3
+                | Tool::Rectangle
+                | Tool::CenterRectangle
+                | Tool::Rectangle3
+                | Tool::Slot
+                | Tool::Polygon
+        )
+    }
+}
+
+impl Tool {
     /// The tools that make shapes.
     pub const DRAW: [Tool; 11] = [
         Tool::Line,
@@ -442,6 +462,9 @@ pub struct Marker {
     pub relation: Relation,
 }
 
+/// A sketch and where its edges cross.
+type Crossed = (Sketch, Vec<(f64, f64)>);
+
 /// A sketch that is always solved and whose edits are whole or refused. It reads as a region once
 /// its outline is closed; until then it can still be drawn and dimensioned.
 #[derive(Clone, Debug)]
@@ -493,6 +516,8 @@ pub struct RegionEditor {
     pub pointer: Option<(f64, f64)>,
     /// The edges picked for the transforms.
     pub selection: Vec<usize>,
+    /// The crossings of the sketch they were worked out from.
+    crossed: std::cell::RefCell<Option<Crossed>>,
     /// The window or lasso being dragged.
     pub marquee: Option<Marquee>,
     /// How far, in millimetres, the Offset tool draws the parallel.
@@ -540,6 +565,7 @@ impl RegionEditor {
             pointer: None,
             selection: Vec::new(),
             marquee: None,
+            crossed: std::cell::RefCell::default(),
             offset: 10.0,
             array: (3, 1, 50.0, 50.0),
             around: 6,
@@ -659,6 +685,7 @@ impl RegionEditor {
     /// Takes back the last edit; whether there was one.
     pub fn undo(&mut self) -> bool {
         self.cancel();
+        let whole = self.shows_all();
         self.selection.clear();
         let Some(before) = self.history.pop() else {
             return false;
@@ -666,20 +693,26 @@ impl RegionEditor {
         self.future
             .push(std::mem::replace(&mut self.sketch, before));
         self.problem = None;
-        self.grow();
+        if whole {
+            self.grow();
+        }
         true
     }
 
     /// Does again what Undo took back; whether there was something.
     pub fn redo(&mut self) -> bool {
         self.cancel();
+        let whole = self.shows_all();
         let Some(after) = self.future.pop() else {
             return false;
         };
+        self.selection.clear();
         self.history
             .push(std::mem::replace(&mut self.sketch, after));
         self.problem = None;
-        self.grow();
+        if whole {
+            self.grow();
+        }
         true
     }
 
@@ -846,6 +879,9 @@ impl RegionEditor {
     /// midpoints and quadrants.
     pub fn snap_hit(&self, x: f64, y: f64, tolerance: f64) -> Option<(f64, f64, SnapKind)> {
         let near = |p: (f64, f64)| (p.0 - x).hypot(p.1 - y);
+        if !self.snaps {
+            return None;
+        }
         if let Some(p) = self
             .sketch
             .point_near(x, y, tolerance)
@@ -853,16 +889,13 @@ impl RegionEditor {
         {
             return Some((p.x, p.y, SnapKind::End));
         }
-        if !self.snaps {
-            return None;
-        }
         let nearest = |points: Vec<(f64, f64)>| {
             points
                 .into_iter()
                 .filter(|p| near(*p) <= tolerance)
                 .min_by(|a, b| near(*a).total_cmp(&near(*b)))
         };
-        if let Some(p) = nearest(self.sketch.crossings()) {
+        if let Some(p) = nearest(self.crossings()) {
             return Some((p.0, p.1, SnapKind::Intersection));
         }
         let drawing = self.drawing();
@@ -896,6 +929,20 @@ impl RegionEditor {
             .flatten()
             .collect();
         nearest(quadrants).map(|p| (p.0, p.1, SnapKind::Quadrant))
+    }
+
+    /// Where edges cross, worked out again only when the drawing has changed: it is asked for on
+    /// every frame the pointer is over the canvas, and takes every pair of edges.
+    fn crossings(&self) -> Vec<(f64, f64)> {
+        let mut cache = self.crossed.borrow_mut();
+        match &*cache {
+            Some((sketch, found)) if *sketch == self.sketch => found.clone(),
+            _ => {
+                let found = self.sketch.crossings();
+                *cache = Some((self.sketch.clone(), found.clone()));
+                found
+            }
+        }
     }
 
     /// The point the last click gave, that the next one is measured from.
@@ -1014,8 +1061,25 @@ impl RegionEditor {
     /// point or an edge.
     pub fn click(&mut self, x: f64, y: f64, tolerance: f64) {
         let landed = self.snap(x, y, tolerance);
+        let whole = self.shows_all();
+        // With object snap off, a new shape joins an old point only when it lands exactly on it.
+        let tolerance = if !self.snaps && self.tool.draws() {
+            1.0e-6
+        } else {
+            tolerance
+        };
         self.act(x, y, landed, tolerance);
-        self.grow();
+        if whole {
+            self.grow();
+        }
+    }
+
+    /// Whether everything drawn is on the canvas, as opposed to a part zoomed into.
+    fn shows_all(&self) -> bool {
+        bounds(&self.drawing()).is_none_or(|(x0, x1, y0, y1)| {
+            let v = self.view;
+            v.0 <= x0 && v.1 >= x1 && v.2 <= y0 && v.3 >= y1
+        })
     }
 
     /// Makes the canvas show everything that is drawn.
@@ -1101,9 +1165,20 @@ impl RegionEditor {
                 Some(from) => {
                     if self
                         .edit(|s| {
-                            s.draw_line(from, (sx, sy), tolerance)?;
+                            // The grid may land a hair off a slanted edge: put such an end
+                            // on it, so that it can be split there.
+                            let on_edge = |s: &Sketch, (x, y): (f64, f64)| {
+                                if s.point_near(x, y, tolerance).is_some() {
+                                    return (x, y);
+                                }
+                                s.entity_near(x, y, tolerance)
+                                    .and_then(|e| s.foot(e, x, y))
+                                    .unwrap_or((x, y))
+                            };
+                            let (from, to) = (on_edge(s, from), on_edge(s, (sx, sy)));
+                            s.draw_line(from, to, tolerance)?;
                             // An end in the middle of an edge makes a corner there.
-                            for (x, y) in [from, (sx, sy)] {
+                            for (x, y) in [from, to] {
                                 if let Some(id) = s.point_near(x, y, tolerance) {
                                     s.split_at(id)?;
                                 }
@@ -1598,9 +1673,12 @@ impl RegionEditor {
         } else {
             (x, y)
         };
+        let whole = self.shows_all();
         let result = self.sketch.move_point(id, x, y);
         self.keep_edit(result);
-        self.grow();
+        if whole {
+            self.grow();
+        }
     }
 
     pub fn end_drag(&mut self) {

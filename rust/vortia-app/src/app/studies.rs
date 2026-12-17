@@ -358,18 +358,20 @@ impl VortiaApp {
             Study::Stress(s) => s.drawn.as_ref(),
             Study::Solids(s) => s.piece.as_ref().map(|p| &p.sketch),
         };
-        // The piece is kept as a DXF beside the study.
-        let saved = study.save(&path).and_then(|()| match drawing {
-            Some(sketch) => vortia_foamfile::write::atomic(
-                &path.with_extension("dxf"),
-                sketch.to_dxf().as_bytes(),
-            )
-            .map_err(|e| e.to_string()),
-            None => Ok(()),
-        });
-        if let Err(message) = saved {
+        if let Err(message) = study.save(&path) {
             self.notice = Some(trf("The study was not saved: {}", &[&message]));
             return;
+        }
+        // The piece is kept as a DXF beside the study, under a name of its own
+        // (`bracket.vheat.dxf`) so that no other drawing is written over.
+        if let Some(sketch) = drawing {
+            let beside = path.with_extension(format!("{}.dxf", project::extension(module)));
+            if let Err(e) = vortia_foamfile::write::atomic(&beside, sketch.to_dxf().as_bytes()) {
+                self.notice = Some(trf(
+                    "The study was saved, but not its DXF: {}",
+                    &[&e.to_string()],
+                ));
+            }
         }
         match &study {
             Study::Heat(_) => {
@@ -513,5 +515,53 @@ mod tests {
         assert!(app.new_case.as_ref().is_some_and(|f| f.in_studio()));
         app.open_cad();
         assert!(app.new_case.is_some() && app.heat.is_some());
+    }
+
+    #[test]
+    fn leaving_the_editor_keeps_or_discards_the_drawing_of_a_study() {
+        let ctx = Context::default();
+        let open = |new: usize| {
+            let mut app = VortiaApp::with_prefs(crate::prefs::Prefs::default(), None);
+            app.show_heat("");
+            app.module_pick(&ctx, ("heat", Pick::New(new)));
+            if let Some(draft) = app.heat.as_mut().and_then(|p| p.draft.as_mut()) {
+                draft.editing = true;
+            }
+            app.open_cad();
+            app
+        };
+        let edges = |app: &VortiaApp| {
+            app.heat
+                .as_ref()
+                .and_then(|p| p.draft.as_ref())
+                .map(|d| d.editor.sketch().entities.len())
+        };
+        let leave = |app: &mut VortiaApp, keep: bool| {
+            if let Some(form) = &mut app.new_case {
+                form.leave_cad(keep);
+            }
+            app.open_cad();
+        };
+        // Done takes the closed outline back; Discard keeps the one there was.
+        for (keep, more) in [(true, 1), (false, 0)] {
+            let mut app = open(0);
+            let before = edges(&app);
+            if let Some(form) = &mut app.new_case {
+                form.break_first_edge();
+            }
+            leave(&mut app, keep);
+            assert_eq!(edges(&app), before.map(|n| n + more));
+            assert!(app.new_case.is_none() && app.heat.as_ref().is_some_and(|p| !p.start));
+        }
+        // A blank drawing leaves nothing to study, whichever way it is left.
+        for keep in [true, false] {
+            let mut app = open(3);
+            leave(&mut app, keep);
+            assert!(
+                app.heat
+                    .as_ref()
+                    .is_some_and(|p| p.start && p.draft.is_none())
+            );
+        }
     }
 }
