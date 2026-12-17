@@ -26,6 +26,7 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
     let mut close = false;
     let mut pick = None;
     let mut save = false;
+    let mut send = None;
     let mut list_asked = false;
     close |= super::module_bar::header(
         ui,
@@ -36,6 +37,11 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
         |ui| {
             let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
             pick = pv::examples_menu(ui, "vortia_heat_examples", state.example, &list);
+            if state.setup.drawn.is_some()
+                && let Some(to) = super::studies::study_menu(ui, "heat")
+            {
+                send = Some(to);
+            }
             if ui.button(tr("Save")).clicked() {
                 save = true;
             }
@@ -45,30 +51,21 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
         },
     );
     state.save_asked |= save;
+    state.send = send.or(state.send);
     state.start |= list_asked;
     if let Some(id) = pick {
         state.load_example(id);
     }
     ui.add_space(space::SM);
     let height = super::module_bar::fit_height(ui, CANVAS_MIN, 1400.0);
-    let total = ui.available_width();
-    let panel_width = (total * 0.32).clamp(300.0, 400.0);
-    let main_width = (total - panel_width - space::LG).max(360.0);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(main_width);
-            drawing(ui, look, state, height);
-        });
-        ui.add_space(space::LG);
-        ui.vertical(|ui| {
-            ui.set_width(panel_width);
-            egui::ScrollArea::vertical()
-                .id_salt("vortia_heat_panel")
-                .max_height(height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| side_panel(ui, look, state));
-        });
-    });
+    super::module_bar::split(
+        ui,
+        "vortia_heat_panel",
+        height,
+        state,
+        |ui, state| drawing(ui, look, state, height),
+        |ui, state| side_panel(ui, look, state),
+    );
     close
 }
 
@@ -108,10 +105,6 @@ fn condition_text(c: Condition) -> Option<String> {
 }
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
-    if let Some(draft) = state.draft.as_mut().filter(|d| d.editing) {
-        drawn_view::editor_canvas(ui, draft, height);
-        return;
-    }
     let p = &look.palette;
     let frames = state.shown().map_or(0, |s| s.frames());
     let timeline = frames > 1;
@@ -348,7 +341,7 @@ fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
         let Some(draft) = state.draft.as_mut() else {
             return;
         };
-        drawn_view::shape_editor(ui, look, "heat-plate", draft);
+        drawn_view::edit_button(ui, draft);
         ui.add_space(space::XS);
         let s = &mut state.setup;
         eng::properties(ui, "heat-plate-depth", |ui| {

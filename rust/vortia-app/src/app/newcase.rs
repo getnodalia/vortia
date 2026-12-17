@@ -12,12 +12,13 @@ use vortia_cases::{
 };
 use vortia_sketch::Measure;
 
+mod dimensions;
 mod studio;
 
 use super::imported::Imported;
 use super::modelled::Modelled;
-use crate::region_editor::{self, Canvas, RegionEditor, Role};
-use crate::sketch_editor::{Outline, SketchEditor, Template};
+use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
+use crate::sketch_editor::{SketchEditor, Template};
 
 /// Which of the cases Home offers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,7 +105,7 @@ impl Kind {
     /// Whether the case is drawn in the studio, with the ribbon, the Browser and the canvas of a
     /// CAD, rather than filled in on a page.
     pub(super) fn studio(self) -> bool {
-        matches!(self, Kind::Region | Kind::Modelled)
+        matches!(self, Kind::Sketch | Kind::Region | Kind::Modelled)
     }
 
     /// The groups the gallery lists, with what each holds.
@@ -176,12 +177,21 @@ pub(super) struct NewCase {
     planar: Nozzle,
     wedge: Nozzle,
     jet: Jet,
-    sketch: SketchEditor,
+    /// The template the duct wall starts from.
+    template: Template,
+    /// The drawing that is not on show: the duct wall while a region is drawn, and the other way.
+    parked: RegionEditor,
+    on_wall: bool,
     /// The flow and mesh settings of the sketched duct; its walls come from the sketch.
     sketched: Nozzle,
     sketch_axisymmetric: bool,
     segments: usize,
     region: RegionEditor,
+    /// The physics the drawn region was asked to be studied in instead.
+    send: Option<&'static str>,
+    cad: Option<Cad>,
+    /// Set when the studio is left: whether the drawing is kept.
+    left: Option<bool>,
     /// The saved sketch being typed for "Open sketch".
     region_file: String,
     /// The flow and mesh settings of the drawn region; its edges come from the sketch.
@@ -199,6 +209,15 @@ pub(super) struct NewCase {
     properties_shut: bool,
 }
 
+/// What the studio is open for, when it is not for a new fluids case.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Cad {
+    /// A drawing of its own: where it is studied is chosen once it is drawn.
+    Free,
+    /// The outline of the study open in this module.
+    Study(&'static str),
+}
+
 /// What the form asks for.
 pub(super) enum Ask {
     Nothing,
@@ -206,6 +225,58 @@ pub(super) enum Ask {
 }
 
 impl NewCase {
+    /// Where the drawn region was asked to go, with the drawing.
+    pub(super) fn send_sketch(&mut self) -> Option<(&'static str, vortia_sketch::Sketch)> {
+        let to = self.send.take()?;
+        Some((to, self.region.sketch().clone()))
+    }
+
+    /// The studio on `editor`, for a drawing or a study rather than a new case.
+    pub(super) fn draw(&mut self, cad: Cad, editor: RegionEditor) {
+        self.choose(Kind::Region);
+        self.region = editor;
+        self.cad = Some(cad);
+    }
+
+    /// Once the studio of a drawing or a study is left: what it was for, its editor, and whether
+    /// the drawing is kept.
+    pub(super) fn leaving(&self) -> Option<(Cad, &RegionEditor, bool)> {
+        Some((self.cad?, &self.region, self.left?))
+    }
+
+    /// Leaves the CAD editor as its Done (`keep`) and Discard buttons do.
+    #[cfg(test)]
+    pub(super) fn leave_cad(&mut self, keep: bool) {
+        self.left = Some(keep);
+    }
+
+    /// A change to the drawing that keeps it closed: the first edge cut in two.
+    #[cfg(test)]
+    pub(super) fn break_first_edge(&mut self) {
+        let sketch = self.region.sketch().clone();
+        let mut broken = sketch.clone();
+        let ends = sketch
+            .entities
+            .first()
+            .and_then(vortia_sketch::Entity::ends);
+        let middle = ends.and_then(|(a, b)| {
+            let (a, b) = (sketch.points.get(a)?, sketch.points.get(b)?);
+            Some(((a.x + b.x) / 2.0, (a.y + b.y) / 2.0))
+        });
+        if let Some((x, y)) = middle
+            && broken.break_at(0, x, y).is_ok()
+        {
+            self.region = RegionEditor::solid(broken);
+        }
+    }
+
+    /// Opens on a drawn region made of `sketch`.
+    pub(super) fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.choose(Kind::Region);
+        self.region = RegionEditor::solid(sketch.clone());
+        self.region.solid = false;
+    }
+
     /// A form that proposes `base/channel`, or the first name after it that is free.
     pub(super) fn new(base: &Path) -> Self {
         let mut form = Self {
@@ -218,11 +289,16 @@ impl NewCase {
             planar: Nozzle::new(NozzleKind::Planar),
             wedge: Nozzle::new(NozzleKind::Axisymmetric),
             jet: Jet::default(),
-            sketch: SketchEditor::default(),
+            template: Template::RoundedNozzle,
+            parked: wall_editor(Template::RoundedNozzle),
+            on_wall: false,
             sketched: Nozzle::new(NozzleKind::Axisymmetric),
             sketch_axisymmetric: true,
             segments: 60,
             region: RegionEditor::default(),
+            send: None,
+            cad: None,
+            left: None,
             region_file: String::new(),
             drawn: Drawn::default(),
             imported: Imported::default(),
@@ -282,7 +358,16 @@ impl NewCase {
             .map_or_else(Self::default_base, Path::to_path_buf);
         self.kind = kind;
         self.chosen = true;
+        self.show_drawing(kind == Kind::Sketch);
         self.propose(&base);
+    }
+
+    /// Puts the duct wall or the region in the editor.
+    fn show_drawing(&mut self, wall: bool) {
+        if wall != self.on_wall {
+            std::mem::swap(&mut self.region, &mut self.parked);
+            self.on_wall = wall;
+        }
     }
 
     /// Starts the kind a command line names (`channel`, `region`, `model`…); false if it names
@@ -344,7 +429,7 @@ impl NewCase {
         } else {
             NozzleKind::Planar
         };
-        let mut nozzle = Nozzle::from_sketch(kind, self.sketch.sketch(), self.segments)
+        let mut nozzle = Nozzle::from_sketch(kind, self.region.sketch(), self.segments)
             .map_err(|e| e.to_string())?;
         nozzle.inlet_speed = self.sketched.inlet_speed;
         nozzle.inlet_temperature = self.sketched.inlet_temperature;
@@ -373,11 +458,7 @@ impl NewCase {
         vortia_cases::create(&dir, &self.geometry()?).map_err(|e| e.to_string())?;
         // The drawing stays with the case it was meshed into.
         match self.kind {
-            Kind::Sketch => self
-                .sketch
-                .save(&dir.join("sketch.vortia-sketch"))
-                .map_err(|e| e.to_string())?,
-            Kind::Region => self
+            Kind::Sketch | Kind::Region => self
                 .region
                 .save(&dir.join("sketch.vortia-sketch"))
                 .map_err(|e| e.to_string())?,
@@ -495,7 +576,7 @@ impl NewCase {
             Kind::PlanarNozzle => nozzle_fields(ui, &mut self.planar),
             Kind::AxisymmetricNozzle => nozzle_fields(ui, &mut self.wedge),
             Kind::Jet => jet_fields(ui, &mut self.jet),
-            Kind::Sketch => self.sketch_fields(ui),
+            Kind::Sketch => {}
             Kind::Region => self.region_fields(ui),
             Kind::Imported => self.imported.ui(ui),
             Kind::Modelled => self.modelled.ui(ui, p),
@@ -655,21 +736,9 @@ impl NewCase {
         }
     }
 
-    fn sketch_fields(&mut self, ui: &mut Ui) {
-        ui.horizontal(|ui| {
-            ui.label(tr("Start from"));
-            for template in Template::ALL {
-                if ui
-                    .selectable_label(self.sketch.template == template, template.title())
-                    .clicked()
-                    && self.sketch.template != template
-                {
-                    self.sketch.restart(template);
-                }
-            }
-        });
-        ui.horizontal(|ui| {
-            ui.label(tr("Body"));
+    /// The body the drawn wall makes, how it is meshed and what flows through it.
+    fn wall_flow(&mut self, ui: &mut Ui) {
+        ui.horizontal_wrapped(|ui| {
             ui.selectable_value(
                 &mut self.sketch_axisymmetric,
                 true,
@@ -677,30 +746,7 @@ impl NewCase {
             );
             ui.selectable_value(&mut self.sketch_axisymmetric, false, tr("Planar slot"));
         });
-        ui.add_space(space::SM);
-        draw(ui, &self.sketch.outline());
-        if let Some(problem) = &self.sketch.problem {
-            ui.colored_label(ui.visuals().error_fg_color, problem);
-        }
-        ui.add_space(space::SM);
-        let mut edit = None;
-        grid(ui, "new_sketch_dimensions", |ui| {
-            for mut d in self.sketch.dimensions() {
-                let speed = 0.01 * d.value.abs().max(1.0);
-                row(ui, &d.label, |ui| {
-                    if ui
-                        .add(
-                            DragValue::new(&mut d.value)
-                                .speed(speed)
-                                .suffix(format!(" {}", d.unit))
-                                .max_decimals(4),
-                        )
-                        .changed()
-                    {
-                        edit = Some((d.index, d.value));
-                    }
-                });
-            }
+        grid(ui, "studio_wall", |ui| {
             row(ui, tr("Blocks along the wall"), |ui| {
                 ui.add(DragValue::new(&mut self.segments).speed(0.5).range(2..=400));
             });
@@ -718,33 +764,39 @@ impl NewCase {
                 value(ui, &mut self.sketched.outlet_pressure, "Pa")
             });
         });
-        if let Some((index, v)) = edit {
-            // A refused edit keeps the sketch as it was and says why above the dimensions.
-            let _ = self.sketch.set_dimension(index, v);
-        }
     }
 }
 
-/// The tools, in the three groups a CAD sketch has: draw, modify and hold. What a tool needs
-/// beside the clicks (sides, radius, distance, a relation) is set on the line under them.
+/// An editor holding the wall of `template`.
+fn wall_editor(template: Template) -> RegionEditor {
+    let mut editor = RegionEditor::solid(SketchEditor::new(template).sketch().clone());
+    editor.wall = true;
+    editor
+}
+
+/// The tools of the sketch above a drawing: the icons of the studio's ribbon in the same four
+/// groups and the view's beside them, a group moving to the next line when the window is narrow.
+/// What a tool needs beside the clicks (sides, radius, distance, a relation) is set under them.
 pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
-    use region_editor::Tool;
     ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(12.0, 6.0);
         for (title, tools) in [
             (tr("Draw"), &Tool::DRAW[..]),
             (tr("Modify"), &Tool::MODIFY[..]),
+            (tr("Transform"), &Tool::TRANSFORM[..]),
             (tr("Hold"), &Tool::HOLD[..]),
         ] {
-            ui.label(egui::RichText::new(title).weak());
-            for &tool in tools {
-                if tool_button(ui, tool.icon(), tool.title(), editor.tool == tool).clicked()
-                    && editor.tool != tool
-                {
-                    editor.set_tool(tool);
-                }
+            let mut pick = None;
+            tool_group(ui, title, tools.len().div_ceil(2), |ui| {
+                tool_columns(ui, tools, editor.tool, &mut pick);
+            });
+            if let Some(tool) = pick
+                && editor.tool != tool
+            {
+                editor.set_tool(tool);
             }
-            ui.add_space(space::MD);
         }
+        tool_group(ui, tr("View"), 3, |ui| view_tools(ui, editor));
     });
     ui.horizontal_wrapped(|ui| {
         match editor.tool {
@@ -770,6 +822,30 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
                         .suffix(" mm"),
                 );
             }
+            Tool::Offset => {
+                ui.label(tr("Distance"));
+                ui.add(
+                    DragValue::new(&mut editor.offset)
+                        .speed(0.5)
+                        .range(0.1..=10000.0)
+                        .suffix(" mm"),
+                );
+            }
+            Tool::Array => {
+                let (columns, rows, dx, dy) = &mut editor.array;
+                ui.label(tr("Columns"));
+                ui.add(DragValue::new(columns).range(1..=100));
+                ui.label(tr("Rows"));
+                ui.add(DragValue::new(rows).range(1..=100));
+                ui.label(tr("Step x"));
+                ui.add(DragValue::new(dx).suffix(" mm"));
+                ui.label(tr("Step y"));
+                ui.add(DragValue::new(dy).suffix(" mm"));
+            }
+            Tool::Polar => {
+                ui.label(tr("Copies"));
+                ui.add(DragValue::new(&mut editor.around).range(2..=360));
+            }
             Tool::Dimension => {
                 for (measure, label) in [
                     (Measure::Distance, tr("Distance")),
@@ -781,9 +857,9 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
             }
             Tool::Constrain => {
                 for relation in region_editor::Relation::ALL {
-                    if tool_button(
+                    if small_tool(
                         ui,
-                        Some(relation.icon()),
+                        relation.icon(),
                         relation.title(),
                         editor.relation == relation,
                     )
@@ -805,23 +881,82 @@ pub(super) fn region_toolbar(ui: &mut Ui, editor: &mut RegionEditor) {
                 .range(0.0..=1000.0)
                 .suffix(" mm"),
         );
-        if ui.button(tr("Fit view")).clicked() {
-            editor.fit();
+    });
+    ui.horizontal_wrapped(|ui| {
+        command_line(ui, editor);
+        ui.add(
+            egui::Label::new(
+                egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak(),
+            )
+            .wrap(),
+        );
+    });
+}
+
+/// A named group of tools, `columns` icons wide.
+fn tool_group(ui: &mut Ui, title: &str, columns: usize, tools: impl FnOnce(&mut Ui)) {
+    let font = egui::TextStyle::Small.resolve(ui.style());
+    let ink = ui.visuals().weak_text_color();
+    let named = ui
+        .painter()
+        .layout_no_wrap(title.to_owned(), font.clone(), ink)
+        .size()
+        .x;
+    let width = (columns as f32 * 32.0).max(named + 4.0);
+    ui.allocate_ui(egui::vec2(width, 70.0), |ui| {
+        ui.vertical(|ui| {
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+            ui.allocate_ui(egui::vec2(width, 52.0), |ui| {
+                ui.set_min_height(52.0);
+                ui.horizontal_top(tools);
+            });
+            ui.label(egui::RichText::new(title).font(font).color(ink));
+        });
+    });
+}
+
+/// Snaps, ortho, the view and the history, as icons.
+fn view_tools(ui: &mut Ui, editor: &mut RegionEditor) {
+    ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+    ui.vertical(|ui| {
+        if small_tool(ui, "snap", tr("Object snap"), editor.snaps).clicked() {
+            editor.snaps = !editor.snaps;
         }
-        if ui
-            .add_enabled(editor.can_undo(), egui::Button::new(tr("Undo")))
-            .clicked()
-        {
-            editor.undo();
-        }
-        if ui
-            .add_enabled(editor.can_redo(), egui::Button::new(tr("Redo")))
-            .clicked()
-        {
-            editor.redo();
+        if small_tool(ui, "ortho", tr("Ortho"), editor.ortho).clicked() {
+            editor.ortho = !editor.ortho;
         }
     });
-    ui.label(egui::RichText::new(editor.tool.hint(editor.progress(), editor.relation)).weak());
+    ui.vertical(|ui| {
+        if small_tool(ui, "fit", tr("Fit view"), false).clicked() {
+            editor.fit();
+        }
+    });
+    ui.vertical(|ui| {
+        ui.add_enabled_ui(editor.can_undo(), |ui| {
+            if small_tool(ui, "undo", tr("Undo"), false).clicked() {
+                editor.undo();
+            }
+        });
+        ui.add_enabled_ui(editor.can_redo(), |ui| {
+            if small_tool(ui, "redo", tr("Redo"), false).clicked() {
+                editor.redo();
+            }
+        });
+    });
+}
+
+/// The field a tool, a point or a size is typed in; Enter sends it.
+pub(super) fn command_line(ui: &mut Ui, editor: &mut RegionEditor) {
+    let field = ui.add(
+        egui::TextEdit::singleline(&mut editor.command)
+            .hint_text(tr("Command or x,y"))
+            .desired_width(180.0),
+    );
+    if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        editor.run_command();
+        field.request_focus();
+    }
 }
 
 /// What is wrong or missing in the drawing, and how much of it is still free to move.
@@ -846,85 +981,56 @@ pub(super) fn region_status(ui: &mut Ui, editor: &RegionEditor) {
     }
 }
 
-/// The wall of the sketch and its points, mirrored about the axis, in a box that fits the form.
-fn draw(ui: &mut Ui, outline: &Outline) {
-    let width = ui.available_width().clamp(200.0, 640.0);
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 200.0), egui::Sense::hover());
-    let painter = ui.painter_at(rect);
-    let visuals = ui.visuals();
-    painter.rect_filled(rect, 6.0, visuals.extreme_bg_color);
-    let Some((x0, x1, h)) = outline.bounds() else {
-        return;
-    };
-    let margin = 16.0;
-    let inner = rect.shrink(margin);
-    let scale = (inner.width() as f64 / (x1 - x0).max(1.0e-9))
-        .min(inner.height() as f64 / (2.0 * h).max(1.0e-9));
-    let at = |x: f64, y: f64| {
-        egui::pos2(
-            inner.left() + ((x - x0) * scale) as f32,
-            inner.center().y - (y * scale) as f32,
-        )
-    };
-    let axis = egui::Stroke::new(1.0, visuals.weak_text_color());
-    painter.line_segment([at(x0, 0.0), at(x1, 0.0)], axis);
-    let wall = egui::Stroke::new(2.0, visuals.text_color());
-    let ghost = egui::Stroke::new(1.0, visuals.weak_text_color());
-    let top: Vec<_> = outline.wall.iter().map(|&(x, y)| at(x, y)).collect();
-    let bottom: Vec<_> = outline.wall.iter().map(|&(x, y)| at(x, -y)).collect();
-    painter.add(egui::Shape::line(top, wall));
-    painter.add(egui::Shape::line(bottom, ghost));
-    for &(x, y, fixed) in &outline.points {
-        let c = at(x, y);
-        if fixed {
-            painter.rect_filled(
-                egui::Rect::from_center_size(c, egui::vec2(7.0, 7.0)),
-                1.0,
-                visuals.selection.stroke.color,
-            );
-        } else {
-            painter.circle_filled(c, 3.5, visuals.selection.stroke.color);
-        }
+/// The tools in columns of two rows of icons.
+pub(in crate::app) fn tool_columns(
+    ui: &mut Ui,
+    tools: &[Tool],
+    active: Tool,
+    pick: &mut Option<Tool>,
+) {
+    ui.spacing_mut().item_spacing = egui::vec2(1.0, 1.0);
+    for column in tools.chunks(2) {
+        ui.vertical(|ui| {
+            for &tool in column {
+                if small_tool(ui, tool.icon(), tool.title(), active == tool).clicked() {
+                    *pick = Some(tool);
+                }
+            }
+        });
     }
 }
 
-/// A tool or a relation: its icon (when the set has one) and name, lit when it is the one in use.
-fn tool_button(ui: &mut Ui, icon: Option<&str>, text: &str, active: bool) -> egui::Response {
-    let font = egui::TextStyle::Button.resolve(ui.style());
-    let galley = ui
-        .painter()
-        .layout_no_wrap(text.to_owned(), font, ui.visuals().text_color());
-    let icon_width = if icon.is_some() { 20.0 } else { 0.0 };
-    let size = egui::vec2(galley.size().x + icon_width + 16.0, 26.0);
-    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+/// An icon button of the ribbon, named when pointed at.
+pub(in crate::app) fn small_tool(
+    ui: &mut Ui,
+    icon: &str,
+    title: &str,
+    active: bool,
+) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(31.0, 25.0), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, title));
     let visuals = ui.visuals();
-    let fill = if active {
-        visuals.selection.bg_fill
-    } else if response.hovered() {
-        visuals.widgets.hovered.weak_bg_fill
-    } else {
-        egui::Color32::TRANSPARENT
-    };
-    let ink = if active {
-        visuals.selection.stroke.color
-    } else {
-        visuals.text_color()
-    };
+    let (ink, accent) = (visuals.text_color(), visuals.hyperlink_color);
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, fill);
-    let mut x = rect.left() + 8.0;
-    if let Some(icon) = icon {
-        let square =
-            egui::Rect::from_min_size(egui::pos2(x, rect.center().y - 8.0), egui::vec2(16.0, 16.0));
-        super::paint_icon(painter, square, icon, ink);
-        x += icon_width;
+    if active {
+        painter.rect(
+            rect,
+            6.0,
+            visuals.selection.bg_fill,
+            egui::Stroke::new(1.0, accent),
+            egui::StrokeKind::Inside,
+        );
+    } else if response.hovered() {
+        painter.rect_filled(rect, 6.0, visuals.widgets.hovered.weak_bg_fill);
     }
-    painter.galley(
-        egui::pos2(x, rect.center().y - galley.size().y / 2.0),
-        galley,
-        ink,
-    );
-    response
+    let square = egui::Rect::from_center_size(rect.center(), egui::vec2(20.0, 20.0));
+    let ink = if ui.is_enabled() {
+        ink
+    } else {
+        ink.gamma_multiply(0.4)
+    };
+    crate::cad_icons::paint(painter, square, icon, ink, accent);
+    response.on_hover_text(title)
 }
 
 /// The drawing of the region, which the tool in use acts on: each edge is in the colour of what
@@ -1023,12 +1129,33 @@ pub(super) fn region_canvas_in(
         let (px, py) = canvas.to_screen(x, y);
         egui::pos2(px as f32, py as f32)
     };
+    if let Some(p) = response.hover_pos() {
+        editor.pointer = Some(world(p));
+        // Two fingers slide the drawing; a pinch or the wheel zooms about the pointer.
+        let gesture = crate::gestures::read(ui, 0.003);
+        if gesture.pan != egui::Vec2::ZERO {
+            editor.pan(
+                -canvas.millimetres(f64::from(gesture.pan.x)),
+                canvas.millimetres(f64::from(gesture.pan.y)),
+            );
+        }
+        if (gesture.zoom - 1.0).abs() > 1.0e-6 {
+            editor.zoom(world(p), 1.0 / f64::from(gesture.zoom));
+        }
+    }
+    if response.dragged_by(egui::PointerButton::Middle) {
+        let by = response.drag_delta();
+        editor.pan(
+            -canvas.millimetres(f64::from(by.x)),
+            canvas.millimetres(f64::from(by.y)),
+        );
+    }
     if let Some(p) = response.interact_pointer_pos() {
         let (x, y) = world(p);
-        if response.drag_started() {
+        if response.drag_started_by(egui::PointerButton::Primary) {
             editor.begin_drag(x, y, tolerance);
         }
-        if response.dragged() {
+        if response.dragged_by(egui::PointerButton::Primary) {
             editor.drag_to(x, y);
         }
         if response.clicked() {
@@ -1114,6 +1241,18 @@ pub(super) fn region_canvas_in(
             );
         }
     }
+    if response.hovered()
+        && ui.ctx().memory(|m| m.focused().is_none())
+        && ui.input(|i| i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace))
+    {
+        editor.delete_selection();
+    }
+    if response.hovered()
+        && ui.ctx().memory(|m| m.focused().is_none())
+        && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::A))
+    {
+        editor.select_all();
+    }
     let edges = editor.drawing();
     let lines: Vec<Vec<egui::Pos2>> = edges
         .iter()
@@ -1125,7 +1264,14 @@ pub(super) fn region_canvas_in(
         Role::Symmetry => visuals.weak_text_color(),
         Role::Wall => visuals.text_color(),
     };
-    for (edge, line) in edges.iter().zip(&lines) {
+    for (i, (edge, line)) in edges.iter().zip(&lines).enumerate() {
+        // What is picked for a transform has a wide soft line under it.
+        if editor.selection.contains(&i) {
+            painter.add(egui::Shape::line(
+                line.clone(),
+                egui::Stroke::new(8.0, visuals.selection.stroke.color.gamma_multiply(0.35)),
+            ));
+        }
         painter.add(egui::Shape::line(
             line.clone(),
             egui::Stroke::new(2.0, colour_of(&edge.patch)),
@@ -1157,7 +1303,15 @@ pub(super) fn region_canvas_in(
     // What each constraint holds, marked where it holds: a chip on the inner side of the nearest
     // edge, and the next one along when two hold the same place.
     let mut chips: Vec<egui::Rect> = Vec::new();
-    for marker in editor.markers() {
+    // On a drawing too small for them the chips would hide it.
+    let span = points_on_screen
+        .iter()
+        .fold(egui::Rect::NOTHING, |mut r, p| {
+            r.extend_with(*p);
+            r
+        });
+    let roomy = span.width().max(span.height()) > 160.0;
+    for marker in editor.markers().into_iter().filter(|_| roomy) {
         let at = screen(marker.at.0, marker.at.1);
         let (along, inward) = side_of(&lines, at, centre);
         let mut chip = egui::Rect::from_center_size(at + inward * 13.0, egui::vec2(18.0, 18.0));
@@ -1212,6 +1366,12 @@ pub(super) fn region_canvas_in(
             at += outward * (pill.y + 4.0);
             label = egui::Rect::from_center_size(at, pill);
         }
+        // Inside the drawing, whatever side of the edge that leaves it on.
+        let room = rect.shrink(4.0);
+        label = label.translate(egui::vec2(
+            (room.left() - label.left()).max(0.0) - (label.right() - room.right()).max(0.0),
+            (room.top() - label.top()).max(0.0) - (label.bottom() - room.bottom()).max(0.0),
+        ));
         taken.push(label);
         painter.rect_filled(label, 5.0, visuals.extreme_bg_color.gamma_multiply(0.92));
         painter.rect_stroke(
@@ -1221,6 +1381,60 @@ pub(super) fn region_canvas_in(
             egui::StrokeKind::Inside,
         );
         painter.galley(label.center() - galley.size() / 2.0, galley, colour);
+    }
+    // A window to the right is solid and takes what it holds; to the left, dashed, what it
+    // crosses.
+    if let Some(marquee) = &editor.marquee {
+        let mut outline: Vec<_> = marquee
+            .outline()
+            .iter()
+            .map(|&(x, y)| screen(x, y))
+            .collect();
+        if outline.len() > 2 {
+            let colour = if marquee.crossing() {
+                egui::Color32::from_rgb(72, 199, 116)
+            } else {
+                visuals.selection.stroke.color
+            };
+            if !marquee.lasso {
+                painter.rect_filled(
+                    egui::Rect::from_points(&outline),
+                    0.0,
+                    colour.gamma_multiply(0.12),
+                );
+            }
+            if let Some(&first) = outline.first() {
+                outline.push(first);
+            }
+            let stroke = egui::Stroke::new(1.2, colour);
+            if marquee.crossing() {
+                painter.extend(egui::Shape::dashed_line(&outline, stroke, 6.0, 4.0));
+            } else {
+                painter.add(egui::Shape::line(outline, stroke));
+            }
+        }
+    }
+    dimensions::show(ui, editor, &canvas, rect);
+    // The distance being measured, written beside the line.
+    if editor.tool == Tool::Measure
+        && let &[a, b, ..] = editor.picked()
+    {
+        let ink = visuals.warn_fg_color;
+        painter.line_segment(
+            [screen(a.0, a.1), screen(b.0, b.1)],
+            egui::Stroke::new(1.5, ink),
+        );
+        let text = format!(
+            "{:.3} mm   Δx {:.3}   Δy {:.3}",
+            (b.0 - a.0).hypot(b.1 - a.1),
+            b.0 - a.0,
+            b.1 - a.1
+        );
+        let galley = painter.layout_no_wrap(text, egui::FontId::proportional(12.0), ink);
+        let middle = screen((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0) - egui::vec2(0.0, 16.0);
+        let pill = egui::Rect::from_center_size(middle, galley.size() + egui::vec2(12.0, 6.0));
+        painter.rect_filled(pill, 5.0, visuals.extreme_bg_color);
+        painter.galley(pill.center() - galley.size() / 2.0, galley, ink);
     }
     // What the tool has been given, and the shape it would make where the pointer is.
     for &picked in editor.picked() {
@@ -1237,11 +1451,70 @@ pub(super) fn region_canvas_in(
             let line: Vec<_> = shape.iter().map(|&(x, y)| screen(x, y)).collect();
             painter.add(egui::Shape::line(line, stroke));
         }
-        if editor.tool != region_editor::Tool::Move {
-            painter.circle_stroke(screen(hx, hy), 4.0, stroke);
+        if !matches!(
+            editor.tool,
+            Tool::Select | Tool::Delete | Tool::Trim | Tool::Extend | Tool::Offset
+        ) {
+            let (px, py) = world(p);
+            match editor.snap_hit(px, py, tolerance) {
+                Some((x, y, kind)) => snap_mark(&painter, screen(x, y), kind, stroke.color),
+                None => {
+                    painter.circle_stroke(screen(hx, hy), 4.0, stroke);
+                }
+            }
         }
     }
     response.hover_pos().map(world)
+}
+
+/// The sign of an object snap, with its name beside it.
+fn snap_mark(
+    painter: &egui::Painter,
+    at: egui::Pos2,
+    kind: region_editor::SnapKind,
+    colour: egui::Color32,
+) {
+    use region_editor::SnapKind;
+    const R: f32 = 6.0;
+    let stroke = egui::Stroke::new(2.0, colour);
+    let corner = |dx: f32, dy: f32| at + egui::vec2(dx * R, dy * R);
+    let closed = |points: Vec<egui::Pos2>| egui::Shape::closed_line(points, stroke);
+    match kind {
+        SnapKind::End => {
+            painter.add(closed(vec![
+                corner(-1.0, -1.0),
+                corner(1.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ]));
+        }
+        SnapKind::Midpoint => {
+            painter.add(closed(vec![
+                corner(0.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ]));
+        }
+        SnapKind::Quadrant => {
+            painter.add(closed(vec![
+                corner(0.0, -1.0),
+                corner(1.0, 0.0),
+                corner(0.0, 1.0),
+                corner(-1.0, 0.0),
+            ]));
+        }
+        SnapKind::Intersection => {
+            painter.line_segment([corner(-1.0, -1.0), corner(1.0, 1.0)], stroke);
+            painter.line_segment([corner(-1.0, 1.0), corner(1.0, -1.0)], stroke);
+        }
+    }
+    painter.text(
+        at + egui::vec2(R + 4.0, R + 2.0),
+        egui::Align2::LEFT_TOP,
+        kind.title(),
+        egui::FontId::proportional(11.0),
+        colour,
+    );
 }
 
 /// The unit direction from `from` to `to`; none when they are the same point.
@@ -1613,7 +1886,7 @@ mod tests {
         for kind in Kind::ALL {
             let base = tempfile::tempdir().unwrap();
             let mut form = NewCase::new(base.path());
-            form.kind = kind;
+            form.choose(kind);
             form.propose(base.path());
             if kind == Kind::Imported {
                 // The one kind that needs a file: a circle drawn in millimetres.
@@ -1639,25 +1912,25 @@ mod tests {
     fn a_sketched_case_keeps_its_sketch_and_follows_its_dimensions() {
         let base = tempfile::tempdir().unwrap();
         let mut form = NewCase::new(base.path());
-        form.kind = Kind::Sketch;
+        form.choose(Kind::Sketch);
         form.propose(base.path());
         let height = form
-            .sketch
+            .region
             .dimensions()
             .into_iter()
             .find(|d| d.label.starts_with("Height") && d.value > 55.0)
             .unwrap();
-        form.sketch.set_dimension(height.index, 80.0).unwrap();
+        form.region.set_dimension(height.index, 80.0).unwrap();
         let dir = form.create().unwrap();
         let kept = dir.join("sketch.vortia-sketch");
         assert!(kept.is_file());
         assert_eq!(
             &vortia_sketch::Sketch::open(&kept).unwrap(),
-            form.sketch.sketch()
+            form.region.sketch()
         );
         // A wall the mesher cannot read stops the case before anything is written.
         let mut broken = NewCase::new(base.path());
-        broken.kind = Kind::Sketch;
+        broken.choose(Kind::Sketch);
         broken.propose(base.path());
         broken.segments = 1;
         let folder = broken.folder.clone();
@@ -1669,7 +1942,7 @@ mod tests {
     fn a_drawn_region_keeps_its_sketch_and_needs_an_inlet_and_an_outlet() {
         let base = tempfile::tempdir().unwrap();
         let mut form = NewCase::new(base.path());
-        form.kind = Kind::Region;
+        form.choose(Kind::Region);
         form.propose(base.path());
         form.drawn.cell_size = 10.0;
         let (outlet, _) = form
@@ -1704,7 +1977,7 @@ mod tests {
         ] {
             let base = tempfile::tempdir().unwrap();
             let mut form = NewCase::new(base.path());
-            form.kind = Kind::Region;
+            form.choose(Kind::Region);
             form.propose(base.path());
             form.drawn.cell_size = 10.0;
             form.drawn.physics = physics;
@@ -1752,7 +2025,7 @@ mod tests {
         for kind in [Kind::PlanarNozzle, Kind::AxisymmetricNozzle, Kind::Sketch] {
             let base = tempfile::tempdir().unwrap();
             let mut form = NewCase::new(base.path());
-            form.kind = kind;
+            form.choose(kind);
             form.planar.cell_size = Some(8.0);
             form.wedge.cell_size = Some(8.0);
             form.sketched.cell_size = Some(8.0);

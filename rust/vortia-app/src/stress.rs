@@ -736,6 +736,8 @@ pub struct Stress {
     pub file: Option<std::path::PathBuf>,
     /// The person pressed Save.
     pub save_asked: bool,
+    /// The module the drawing was asked to be studied in too.
+    pub send: Option<&'static str>,
 }
 
 impl Default for Stress {
@@ -766,6 +768,7 @@ impl Stress {
             start: false,
             file: None,
             save_asked: false,
+            send: None,
             asked: None,
             worker: None,
             last: None,
@@ -790,6 +793,15 @@ impl Stress {
         self.selected = None;
         self.draft = None;
         self.whole_load();
+    }
+
+    /// Starts a study of `sketch`, a drawing made elsewhere, open so its conditions can be set.
+    pub fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.draw_own(Start::Rectangle);
+        self.setup.drawn = Some(sketch.clone());
+        self.setup.line_conditions.clear();
+        self.setup.normalise();
+        self.draft = Some(Draft::of(sketch));
     }
 
     /// Starts an outline of the person's own from `start`, in the place of the plate.

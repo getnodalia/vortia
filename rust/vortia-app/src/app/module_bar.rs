@@ -6,10 +6,14 @@
 use crate::i18n::tr;
 use eframe::egui::{self, Align, Rect, RichText, Sense, Stroke, StrokeKind, vec2};
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{font_size, for_egui, icons};
+use nodalia_theme::{font_size, for_egui, icons, space};
 
 /// The mark's side.
 const MARK: f32 = 40.0;
+/// The width under which a module's actions do not fit beside its title.
+const ONE_LINE: f32 = 960.0;
+/// The width under which a module's panel goes below its drawing instead of beside it.
+const SIDE_BY_SIDE: f32 = 720.0;
 
 /// Draws the bar. `actions` draws what belongs to the module (its examples, say) beside the Close
 /// button. Returns whether the person asked to leave the page.
@@ -23,6 +27,8 @@ pub(super) fn header(
 ) -> bool {
     let p = &look.palette;
     let mut close = false;
+    let narrow = ui.available_width() < ONE_LINE;
+    let mut actions = Some(actions);
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(vec2(MARK, MARK), Sense::hover());
         let painter = ui.painter();
@@ -66,10 +72,53 @@ pub(super) fn header(
             if ui.button(tr("Close")).clicked() {
                 close = true;
             }
-            actions(ui);
+            if !narrow && let Some(actions) = actions.take() {
+                actions(ui);
+            }
         });
     });
+    if let Some(actions) = actions {
+        ui.horizontal_wrapped(actions);
+    }
     close
+}
+
+/// A module's drawing and its panel: side by side when the window has room, else one under the
+/// other. `panel` scrolls within the drawing's height when it is beside it.
+pub(super) fn split<S>(
+    ui: &mut egui::Ui,
+    id: &str,
+    height: f32,
+    state: &mut S,
+    drawing: impl FnOnce(&mut egui::Ui, &mut S),
+    panel: impl FnOnce(&mut egui::Ui, &mut S),
+) {
+    let total = ui.available_width();
+    if total < SIDE_BY_SIDE {
+        drawing(ui, state);
+        ui.add_space(space::LG);
+        panel(ui, state);
+        return;
+    }
+    let panel_width = (total * 0.32).clamp(300.0, 400.0);
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            // The row puts its own spacing on both sides of the gap: count it, or the page
+            // comes out wider than the window.
+            let between = space::LG + 2.0 * ui.spacing().item_spacing.x;
+            ui.set_width(total - panel_width - between);
+            drawing(ui, state);
+        });
+        ui.add_space(space::LG);
+        ui.vertical(|ui| {
+            ui.set_width(panel_width);
+            egui::ScrollArea::vertical()
+                .id_salt(id)
+                .max_height(height)
+                .auto_shrink([false, false])
+                .show(ui, |ui| panel(ui, state));
+        });
+    });
 }
 
 /// A panel of a module's side column that folds: a header with a chevron, and under it the island
@@ -169,7 +218,7 @@ pub(super) fn tabs<T: Copy + PartialEq>(
 /// is visible. Returns what `page` returns.
 pub(super) fn wide<R>(ui: &mut egui::Ui, page: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let from = ui.cursor().min;
-    let right = (ui.clip_rect().right() - 28.0).max(from.x + 640.0);
+    let right = (ui.clip_rect().right() - 40.0).max(from.x + 360.0);
     let area = Rect::from_min_max(from, egui::pos2(right, from.y + 100_000.0));
     let mut inner = ui.new_child(
         egui::UiBuilder::new()

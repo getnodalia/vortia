@@ -1079,6 +1079,8 @@ pub struct Solids {
     pub file: Option<std::path::PathBuf>,
     /// The person pressed Save.
     pub save_asked: bool,
+    /// The module the drawing was asked to be studied in too.
+    pub send: Option<&'static str>,
 }
 
 impl Default for Solids {
@@ -1108,6 +1110,7 @@ impl Solids {
             start: false,
             file: None,
             save_asked: false,
+            send: None,
             draft: None,
             deck_path: String::new(),
             deck_notice: None,
@@ -1140,6 +1143,17 @@ impl Solids {
         self.draft = None;
         self.camera = fresh.camera;
         self.whole_load();
+    }
+
+    /// Starts a study of `sketch`, a drawing made elsewhere, open so its conditions can be set.
+    pub fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.draw_own(Start::Rectangle);
+        if let Some(piece) = &mut self.setup.piece {
+            piece.sketch = sketch.clone();
+            piece.conditions.clear();
+        }
+        self.setup.normalise();
+        self.draft = Some(Draft::of(sketch));
     }
 
     /// Replaces the block with an outline of the person's own, pushed out 100 mm to start with and

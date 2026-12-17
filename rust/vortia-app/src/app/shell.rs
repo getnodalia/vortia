@@ -608,6 +608,7 @@ impl VortiaApp {
         let mut close_stress = false;
         let mut close_solids = false;
         let mut start = None;
+        let mut drawing = false;
         let mut module_pick = None;
         let studies: Vec<PathBuf> = self.prefs.recent.clone();
         let new_case = &mut self.new_case;
@@ -714,6 +715,11 @@ impl VortiaApp {
                     }
                     return;
                 }
+                office::section(ui, &home, tr("Draw"), |ui| {
+                    if super::accent_button(ui, p, tr("New CAD drawing")).clicked() {
+                        drawing = true;
+                    }
+                });
                 office::section(ui, &home, tr("Simulate"), |ui| {
                     let flow_name = tr("Fluids");
                     let flow_detail = tr("Draw, mesh and solve");
@@ -888,7 +894,12 @@ impl VortiaApp {
         if let Some(pick) = module_pick {
             self.module_pick(ctx, pick);
         }
+        if drawing {
+            self.new_drawing();
+        }
         self.save_studies();
+        self.send_sketches();
+        self.open_cad();
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("structures".to_owned()),

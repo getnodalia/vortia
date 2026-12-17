@@ -735,9 +735,11 @@ impl Viewer {
             self.camera.pan[1] -= drag.y / pixels_per_radius;
         }
         if response.hovered() {
-            let wheel = ui.input(|i| i.smooth_scroll_delta.y);
-            if wheel != 0.0 {
-                self.camera.zoom_by((wheel * 0.002).exp());
+            let gesture = crate::gestures::read(ui, 0.002);
+            self.camera.pan[0] += gesture.pan.x / pixels_per_radius;
+            self.camera.pan[1] -= gesture.pan.y / pixels_per_radius;
+            if gesture.zoom != 1.0 {
+                self.camera.zoom_by(gesture.zoom);
             }
         }
         if response.double_clicked() {

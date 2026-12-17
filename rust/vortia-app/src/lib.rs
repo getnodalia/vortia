@@ -16,6 +16,8 @@
 )]
 
 pub mod app;
+pub mod cad_command;
+pub mod cad_icons;
 pub mod casefs;
 pub mod conditions;
 pub mod controldict;
@@ -26,6 +28,7 @@ pub mod engine_es;
 pub mod facepaint;
 pub mod fieldview;
 pub mod flowlines;
+pub mod gestures;
 #[cfg(target_os = "linux")]
 pub mod globalmenu;
 pub mod heat;

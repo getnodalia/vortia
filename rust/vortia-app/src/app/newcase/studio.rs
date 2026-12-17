@@ -10,7 +10,9 @@ use nodalia_theme::engineering::{self as eng, Look, TreeRow, ViewItem, layout};
 use nodalia_theme::{Palette, for_egui, space};
 use vortia_sketch::Measure;
 
-use super::{Ask, Kind, NewCase, grid, region_canvas_in, row, value};
+use super::{
+    Ask, Cad, Kind, NewCase, Template, grid, region_canvas_in, row, small_tool, tool_columns, value,
+};
 use crate::i18n::{tr, trf};
 use crate::region_editor::{Outline, RegionEditor, Relation, Role, Tool};
 
@@ -26,22 +28,15 @@ const PROPERTIES: f32 = 252.0;
 const PART_BROWSER: f32 = 264.0;
 const PART_PROPERTIES: f32 = 252.0;
 
-/// The icon of the shared set a tool is drawn with in the ribbon.
-fn icon_of(tool: Tool) -> &'static str {
-    match tool {
-        Tool::Move => "move",
-        Tool::Line => "line",
-        Tool::Arc => "arc3",
-        Tool::Rectangle => "rect",
-        Tool::Circle => "circle",
-        Tool::Slot => "slot",
-        Tool::Polygon => "polygon",
-        Tool::Fillet => "sketch-fillet",
-        Tool::Chamfer => "sketch-chamfer",
-        Tool::Dimension => "dimension",
-        Tool::Constrain => "auto-constrain",
-        Tool::Delete => "delete",
-    }
+/// The height under which Properties scrolls as one.
+const SHORT: f32 = 560.0;
+
+/// The space between two islands.
+const ISLE: f32 = 12.0;
+
+/// A side panel's width: its own on a wide window, a share of a narrow one.
+fn side(ui: &Ui, full: f32) -> f32 {
+    (ui.ctx().content_rect().width() * 0.23).clamp(176.0, full)
 }
 
 impl NewCase {
@@ -54,7 +49,7 @@ impl NewCase {
         p: &Palette,
         notice: Option<&str>,
     ) -> Ask {
-        let g = layout::GAP as i8;
+        let g = ISLE as i8;
         let island = || eng::island(look);
         let part = self.kind == Kind::Modelled;
         let mut ask = Ask::Nothing;
@@ -69,7 +64,7 @@ impl NewCase {
             .show(ui, |ui| self.status(ui, look, notice));
 
         egui::Panel::top("new_studio_ribbon")
-            .exact_size(layout::RIBBON + 12.0 + layout::GAP)
+            .exact_size(layout::RIBBON + 16.0 + ISLE)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
                 left: g,
@@ -81,7 +76,7 @@ impl NewCase {
 
         if !self.browser_shut {
             egui::Panel::left("new_studio_browser")
-                .exact_size(if part { PART_BROWSER } else { BROWSER } + 16.0 + layout::GAP)
+                .exact_size(side(ui, if part { PART_BROWSER } else { BROWSER }) + 16.0 + ISLE)
                 .resizable(false)
                 .show_separator_line(false)
                 .frame(island().outer_margin(Margin {
@@ -94,14 +89,17 @@ impl NewCase {
                     if part {
                         self.modelled.studio_browser(ui, look);
                     } else {
-                        self.region_browser(ui, look);
+                        egui::ScrollArea::vertical()
+                            .id_salt("new_studio_browser_rows")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| self.region_browser(ui, look));
                     }
                 });
         }
 
         if !self.properties_shut {
             egui::Panel::right("new_studio_properties")
-                .exact_size(if part { PART_PROPERTIES } else { PROPERTIES } + 16.0 + layout::GAP)
+                .exact_size(side(ui, if part { PART_PROPERTIES } else { PROPERTIES }) + 16.0 + ISLE)
                 .resizable(false)
                 .show_separator_line(false)
                 .frame(island().outer_margin(Margin {
@@ -111,6 +109,22 @@ impl NewCase {
                     bottom: g,
                 }))
                 .show(ui, |ui| {
+                    // On a short window the foot scrolls with the rest instead of squeezing it
+                    // away.
+                    if self.cad.is_some() {
+                        self.region_properties(ui, look, true);
+                        return;
+                    }
+                    if !part && ui.available_height() < SHORT {
+                        egui::ScrollArea::both()
+                            .id_salt("new_studio_short")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                self.region_properties(ui, look, false);
+                                self.save_row_below(ui, look, p, &mut ask);
+                            });
+                        return;
+                    }
                     // The folder and the button at the foot, the rest in the room that is left.
                     ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
                         self.save_row(ui, look, p, &mut ask);
@@ -118,7 +132,7 @@ impl NewCase {
                             if part {
                                 self.modelled.studio_properties(ui, look);
                             } else {
-                                self.region_properties(ui, look);
+                                self.region_properties(ui, look, true);
                             }
                         });
                     });
@@ -151,22 +165,7 @@ impl NewCase {
         ui.horizontal(|ui| {
             eng::ribbon_tab(ui, look, if part { tr("Part") } else { tr("Sketch") }, true);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if super::super::accent_button(ui, p, tr("Create case")).clicked() {
-                    ask = Ask::Create;
-                }
-                ui.add_space(space::SM);
-                if ui
-                    .add(
-                        egui::Button::new(
-                            RichText::new(format!("‹  {}", tr("All cases")))
-                                .color(for_egui::color(look.palette.accent_text)),
-                        )
-                        .frame(false),
-                    )
-                    .clicked()
-                {
-                    self.leave();
-                }
+                self.ribbon_actions(ui, look, p, &mut ask);
             });
         });
         egui::ScrollArea::horizontal()
@@ -182,6 +181,61 @@ impl NewCase {
                 });
             });
         ask
+    }
+
+    /// The buttons at the right of the ribbon's title, which depend on what the studio is for.
+    fn ribbon_actions(&mut self, ui: &mut Ui, look: &Look, p: &Palette, ask: &mut Ask) {
+        let back = |ui: &mut Ui, text: &str| {
+            ui.add(
+                egui::Button::new(
+                    RichText::new(format!("‹  {text}"))
+                        .color(for_egui::color(look.palette.accent_text)),
+                )
+                .frame(false),
+            )
+            .clicked()
+        };
+        match self.cad {
+            None => {
+                if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+                    *ask = Ask::Create;
+                }
+                ui.add_space(space::SM);
+                if back(ui, tr("All cases")) {
+                    self.leave();
+                }
+                // On the title's line, where a narrow window still shows it.
+                if self.kind == Kind::Region {
+                    ui.add_space(space::SM);
+                    if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
+                        self.send = Some(to);
+                    }
+                }
+            }
+            Some(Cad::Study(_)) => {
+                // An open outline cannot be studied: the page would go on with the old one.
+                let closed = self.region.open_because().is_none();
+                let done = ui.add_enabled_ui(closed, |ui| {
+                    super::super::accent_button(ui, p, tr("Done")).clicked()
+                });
+                if done.inner {
+                    self.left = Some(true);
+                }
+                ui.add_space(space::SM);
+                if back(ui, tr("Discard changes")) {
+                    self.left = Some(false);
+                }
+            }
+            Some(Cad::Free) => {
+                if let Some(to) = super::super::studies::study_menu(ui, "") {
+                    self.send = Some(to);
+                }
+                ui.add_space(space::SM);
+                if back(ui, tr("Home")) {
+                    self.left = Some(false);
+                }
+            }
+        }
     }
 
     // --- Browser -----------------------------------------------------------------------------
@@ -218,12 +272,17 @@ impl NewCase {
             );
         }
         ui.add_space(space::MD);
+        if self.kind == Kind::Sketch {
+            return;
+        }
         eng::panel_header(ui, look, tr("Edge names"), |_| {});
-        ui.label(
-            RichText::new(tr("inlet, outlet or symmetry; any other name is a wall."))
-                .font(eng::caption())
-                .color(for_egui::color(palette.text_secondary)),
-        );
+        if self.cad.is_none() {
+            ui.label(
+                RichText::new(tr("inlet, outlet or symmetry; any other name is a wall."))
+                    .font(eng::caption())
+                    .color(for_egui::color(palette.text_secondary)),
+            );
+        }
         ui.add_space(space::SM);
         let mut rename = None;
         egui::ScrollArea::vertical()
@@ -261,35 +320,48 @@ impl NewCase {
 
     // --- Properties --------------------------------------------------------------------------
 
-    fn region_properties(&mut self, ui: &mut Ui, look: &Look) {
-        egui::ScrollArea::both()
-            .auto_shrink([false, false])
-            .show(ui, |ui| {
-                eng::panel_header(ui, look, self.region.tool.title(), |_| {});
-                self.tool_options(ui);
-                ui.add_space(space::MD);
+    fn region_properties(&mut self, ui: &mut Ui, look: &Look, scrolls: bool) {
+        if scrolls {
+            egui::ScrollArea::both()
+                .auto_shrink([false, false])
+                .show(ui, |ui| self.region_sections(ui, look));
+        } else {
+            self.region_sections(ui, look);
+        }
+    }
 
-                eng::panel_header(ui, look, tr("Dimensions"), |_| {});
-                self.dimensions(ui, look);
-                ui.add_space(space::MD);
+    fn region_sections(&mut self, ui: &mut Ui, look: &Look) {
+        eng::panel_header(ui, look, self.region.tool.title(), |_| {});
+        self.tool_options(ui);
+        ui.add_space(space::MD);
 
-                eng::panel_header(ui, look, tr("Sketch"), |_| {});
-                self.sketch_file(ui);
-                ui.add_space(space::MD);
+        eng::panel_header(ui, look, tr("Dimensions"), |_| {});
+        self.dimensions(ui, look);
+        ui.add_space(space::MD);
 
-                eng::panel_header(ui, look, tr("The flow"), |_| {});
-                grid(ui, "studio_flow", |ui| {
-                    row(ui, tr("Size of the triangles"), |ui| {
-                        value(ui, &mut self.drawn.cell_size, "mm")
-                    });
-                    row(ui, tr("Inlet speed"), |ui| {
-                        value(ui, &mut self.drawn.speed, "m/s")
-                    });
-                    row(ui, tr("Viscosity"), |ui| {
-                        value(ui, &mut self.drawn.viscosity, "m²/s")
-                    });
-                });
+        eng::panel_header(ui, look, tr("Sketch"), |_| {});
+        self.sketch_file(ui);
+        if self.cad.is_some() {
+            return;
+        }
+        ui.add_space(space::MD);
+
+        eng::panel_header(ui, look, tr("The flow"), |_| {});
+        if self.kind == Kind::Sketch {
+            self.wall_flow(ui);
+            return;
+        }
+        grid(ui, "studio_flow", |ui| {
+            row(ui, tr("Size of the triangles"), |ui| {
+                value(ui, &mut self.drawn.cell_size, "mm")
             });
+            row(ui, tr("Inlet speed"), |ui| {
+                value(ui, &mut self.drawn.speed, "m/s")
+            });
+            row(ui, tr("Viscosity"), |ui| {
+                value(ui, &mut self.drawn.viscosity, "m²/s")
+            });
+        });
     }
 
     /// What the tool in use needs beside the clicks.
@@ -297,6 +369,32 @@ impl NewCase {
         let editor = &mut self.region;
         grid(ui, "studio_tool", |ui| {
             match editor.tool {
+                Tool::Offset => row(ui, tr("Distance"), |ui| {
+                    ui.add(
+                        egui::DragValue::new(&mut editor.offset)
+                            .speed(0.5)
+                            .range(0.1..=10000.0)
+                            .suffix(" mm"),
+                    );
+                }),
+                Tool::Array => {
+                    let (columns, rows, dx, dy) = &mut editor.array;
+                    row(ui, tr("Columns"), |ui| {
+                        ui.add(egui::DragValue::new(columns).range(1..=100));
+                    });
+                    row(ui, tr("Rows"), |ui| {
+                        ui.add(egui::DragValue::new(rows).range(1..=100));
+                    });
+                    row(ui, tr("Step x"), |ui| {
+                        ui.add(egui::DragValue::new(dx).suffix(" mm"));
+                    });
+                    row(ui, tr("Step y"), |ui| {
+                        ui.add(egui::DragValue::new(dy).suffix(" mm"));
+                    });
+                }
+                Tool::Polar => row(ui, tr("Copies"), |ui| {
+                    ui.add(egui::DragValue::new(&mut editor.around).range(2..=360));
+                }),
                 Tool::Polygon => row(ui, tr("Sides"), |ui| {
                     ui.add(DragValue::new(&mut editor.sides).range(3..=vortia_sketch::MAX_SIDES));
                 }),
@@ -391,6 +489,23 @@ impl NewCase {
     fn sketch_file(&mut self, ui: &mut Ui) {
         grid(ui, "studio_start", |ui| {
             row(ui, tr("Start from"), |ui| {
+                if self.kind == Kind::Sketch {
+                    egui::ComboBox::from_id_salt("studio_wall_template")
+                        .selected_text(self.template.title())
+                        .show_ui(ui, |ui| {
+                            for template in Template::ALL {
+                                if ui
+                                    .selectable_label(self.template == template, template.title())
+                                    .clicked()
+                                    && self.template != template
+                                {
+                                    self.template = template;
+                                    self.region = super::wall_editor(template);
+                                }
+                            }
+                        });
+                    return;
+                }
                 egui::ComboBox::from_id_salt("studio_outline")
                     .selected_text(self.region.outline.title())
                     .show_ui(ui, |ui| {
@@ -419,6 +534,23 @@ impl NewCase {
                     .open(std::path::Path::new(self.region_file.trim()));
             }
         });
+    }
+
+    /// The same foot, read from the top down.
+    fn save_row_below(&mut self, ui: &mut Ui, look: &Look, p: &Palette, ask: &mut Ask) {
+        ui.label(
+            RichText::new(tr("Where it is saved"))
+                .font(eng::caption())
+                .color(for_egui::color(look.palette.text_secondary)),
+        );
+        ui.add(
+            egui::TextEdit::singleline(&mut self.folder)
+                .hint_text(tr("Folder for the new case"))
+                .desired_width(ui.available_width()),
+        );
+        if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+            *ask = Ask::Create;
+        }
     }
 
     /// The folder the case goes in, at the foot of Properties, with the button that makes it.
@@ -457,6 +589,16 @@ impl NewCase {
                 name: tr("Grid"),
                 active: editor.grid > 0.0,
             },
+            ViewItem::Tool {
+                icon: "snap",
+                name: tr("Object snap"),
+                active: editor.snaps,
+            },
+            ViewItem::Tool {
+                icon: "ortho",
+                name: tr("Ortho"),
+                active: editor.ortho,
+            },
             ViewItem::Separator,
             ViewItem::Tool {
                 icon: "undo",
@@ -478,14 +620,31 @@ impl NewCase {
         match clicked {
             Some(0) => editor.fit(),
             Some(1) => editor.grid = if editor.grid > 0.0 { 0.0 } else { 5.0 },
-            Some(3) => {
+            Some(2) => editor.snaps = !editor.snaps,
+            Some(3) => editor.ortho = !editor.ortho,
+            Some(5) => {
                 editor.undo();
             }
-            Some(4) => {
+            Some(6) => {
                 editor.redo();
             }
             _ => {}
         }
+        egui::Area::new(egui::Id::NULL.with("new_studio_command"))
+            .order(egui::Order::Foreground)
+            .pivot(Align2::LEFT_TOP)
+            .fixed_pos(rect.min + egui::vec2(12.0, 12.0))
+            .show(ui.ctx(), |ui| {
+                egui::Frame::NONE
+                    .fill(for_egui::color(look.palette.surface_raised))
+                    .stroke(egui::Stroke::new(
+                        1.0,
+                        for_egui::color(look.palette.border_subtle),
+                    ))
+                    .corner_radius(14)
+                    .inner_margin(Margin::same(4))
+                    .show(ui, |ui| super::command_line(ui, editor));
+            });
     }
 
     // --- Status ------------------------------------------------------------------------------
@@ -562,31 +721,31 @@ impl NewCase {
     }
 }
 
-/// The tools of a sketch in the groups a CAD has: draw, modify and hold, with the relations
-/// while the Constrain tool is the one in use, and the history and the view.
+/// Draw, modify, transform and hold, as the ribbon of a sketch has them: one large tool where a
+/// group has a main one and the rest small beside it, three to a column, each named in full when
+/// pointed at. The relations join them while the Constrain tool is the one in use.
 fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
     for (title, tools) in [
         (tr("Draw"), &Tool::DRAW[..]),
         (tr("Modify"), &Tool::MODIFY[..]),
+        (tr("Transform"), &Tool::TRANSFORM[..]),
         (tr("Hold"), &Tool::HOLD[..]),
     ] {
         eng::ribbon_group(ui, look, title, |ui| {
-            for &tool in tools {
-                if eng::ribbon_tool_3d(ui, look, icon_of(tool), tool.title(), editor.tool == tool)
-                    .clicked()
-                    && editor.tool != tool
-                {
-                    editor.set_tool(tool);
-                }
+            let mut pick = None;
+            tool_columns(ui, tools, editor.tool, &mut pick);
+            if let Some(tool) = pick
+                && editor.tool != tool
+            {
+                editor.set_tool(tool);
             }
         });
     }
     if editor.tool == Tool::Constrain {
         eng::ribbon_group(ui, look, tr("Relations"), |ui| {
             for relation in Relation::ALL {
-                if eng::ribbon_tool(
+                if small_tool(
                     ui,
-                    look,
                     relation.icon(),
                     relation.title(),
                     editor.relation == relation,
@@ -600,21 +759,6 @@ fn region_tools(ui: &mut Ui, look: &Look, editor: &mut RegionEditor) {
             }
         });
     }
-    eng::ribbon_group(ui, look, tr("View"), |ui| {
-        ui.add_enabled_ui(editor.can_undo(), |ui| {
-            if eng::ribbon_tool(ui, look, "undo", tr("Undo"), false).clicked() {
-                editor.undo();
-            }
-        });
-        ui.add_enabled_ui(editor.can_redo(), |ui| {
-            if eng::ribbon_tool(ui, look, "redo", tr("Redo"), false).clicked() {
-                editor.redo();
-            }
-        });
-        if eng::ribbon_tool(ui, look, "fit", tr("Fit view"), false).clicked() {
-            editor.fit();
-        }
-    });
 }
 
 #[cfg(test)]
