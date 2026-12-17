@@ -184,6 +184,9 @@ pub(super) struct NewCase {
     region: RegionEditor,
     /// The physics the drawn region was asked to be studied in instead.
     send: Option<&'static str>,
+    cad: Option<Cad>,
+    /// Set when the studio is left: whether the drawing is kept.
+    left: Option<bool>,
     /// The saved sketch being typed for "Open sketch".
     region_file: String,
     /// The flow and mesh settings of the drawn region; its edges come from the sketch.
@@ -201,6 +204,15 @@ pub(super) struct NewCase {
     properties_shut: bool,
 }
 
+/// What the studio is open for, when it is not for a new fluids case.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Cad {
+    /// A drawing of its own: where it is studied is chosen once it is drawn.
+    Free,
+    /// The outline of the study open in this module.
+    Study(&'static str),
+}
+
 /// What the form asks for.
 pub(super) enum Ask {
     Nothing,
@@ -212,6 +224,19 @@ impl NewCase {
     pub(super) fn send_sketch(&mut self) -> Option<(&'static str, vortia_sketch::Sketch)> {
         let to = self.send.take()?;
         Some((to, self.region.sketch().clone()))
+    }
+
+    /// The studio on `editor`, for a drawing or a study rather than a new case.
+    pub(super) fn draw(&mut self, cad: Cad, editor: RegionEditor) {
+        self.choose(Kind::Region);
+        self.region = editor;
+        self.cad = Some(cad);
+    }
+
+    /// Once the studio of a drawing or a study is left: what it was for, its editor, and whether
+    /// the drawing is kept.
+    pub(super) fn leaving(&self) -> Option<(Cad, &RegionEditor, bool)> {
+        Some((self.cad?, &self.region, self.left?))
     }
 
     /// Opens on a drawn region made of `sketch`.
@@ -239,6 +264,8 @@ impl NewCase {
             segments: 60,
             region: RegionEditor::default(),
             send: None,
+            cad: None,
+            left: None,
             region_file: String::new(),
             drawn: Drawn::default(),
             imported: Imported::default(),

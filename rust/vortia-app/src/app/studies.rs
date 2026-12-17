@@ -10,9 +10,11 @@ use vortia_sketch::Sketch;
 
 use super::module_start::{self, Module, New, Pick};
 use super::{VortiaApp, newcase};
-use crate::drawn_plate::Start;
+use crate::drawn_plate::{Draft, Start};
 use crate::i18n::{tr, trf};
 use crate::project::{self, Study};
+use crate::region_editor::RegionEditor;
+use newcase::Cad;
 
 /// The four outlines a plate or a piece can start from, in the order of [`Start::ALL`].
 const OUTLINES: [New; 4] = [
@@ -157,6 +159,18 @@ plate_module!(
     "Stress and deformation in a solid"
 );
 
+fn heat_drawing(page: &crate::heat::Heat) -> Option<&Sketch> {
+    page.setup.drawn.as_ref()
+}
+
+fn stress_drawing(page: &crate::stress::Stress) -> Option<&Sketch> {
+    page.setup.drawn.as_ref()
+}
+
+fn solids_drawing(page: &crate::solids::Solids) -> Option<&Sketch> {
+    page.setup.piece.as_ref().map(|p| &p.sketch)
+}
+
 impl VortiaApp {
     /// Does what was chosen on a module's list of studies.
     pub(super) fn module_pick(&mut self, ctx: &Context, (module, pick): (&'static str, Pick)) {
@@ -191,6 +205,66 @@ impl VortiaApp {
                     page.draw_own(start);
                 }
             }
+        }
+    }
+
+    /// A CAD drawing of its own, to be studied wherever it is then sent.
+    pub(super) fn new_drawing(&mut self) {
+        let mut form = newcase::NewCase::new(&newcase::NewCase::default_base());
+        form.draw(Cad::Free, RegionEditor::solid(Start::Blank.sketch()));
+        self.notice = None;
+        self.new_case = Some(form);
+    }
+
+    /// Opens the CAD editor, the same for every module, on the study that asked for it, and
+    /// brings the drawing back once the editor is left.
+    pub(super) fn open_cad(&mut self) {
+        let asked = |draft: Option<&mut Draft>| {
+            let draft = draft.filter(|d| d.editing)?;
+            draft.editing = false;
+            Some(draft.editor.clone())
+        };
+        let wanted = asked(self.heat.as_mut().and_then(|p| p.draft.as_mut()))
+            .map(|e| ("heat", e))
+            .or_else(|| {
+                asked(self.stress.as_mut().and_then(|p| p.draft.as_mut())).map(|e| ("stress", e))
+            })
+            .or_else(|| {
+                asked(self.solids.as_mut().and_then(|p| p.draft.as_mut())).map(|e| ("solids", e))
+            });
+        if let Some((module, editor)) = wanted {
+            let mut form = newcase::NewCase::new(&newcase::NewCase::default_base());
+            form.draw(Cad::Study(module), editor);
+            self.new_case = Some(form);
+        }
+        let Some((cad, editor, keep)) = self.new_case.as_ref().and_then(|f| f.leaving()) else {
+            return;
+        };
+        let editor = editor.clone();
+        self.new_case = None;
+        let Cad::Study(module) = cad else {
+            return;
+        };
+        // An outline that never closed leaves the page nothing to study: back to its list.
+        let closed =
+            |sketch: Option<&Sketch>| sketch.is_some_and(|s| crate::drawn_plate::loops(s).is_ok());
+        macro_rules! back {
+            ($page:expr, $had:expr) => {
+                if let Some(page) = &mut $page {
+                    if keep && let Some(draft) = &mut page.draft {
+                        draft.editor = editor.clone();
+                    }
+                    if !(keep && closed(Some(editor.sketch())) || closed($had(page))) {
+                        page.draft = None;
+                        page.start = true;
+                    }
+                }
+            };
+        }
+        match module {
+            "heat" => back!(self.heat, heat_drawing),
+            "stress" => back!(self.stress, stress_drawing),
+            _ => back!(self.solids, solids_drawing),
         }
     }
 
@@ -279,7 +353,21 @@ impl VortiaApp {
                 }
             }
         };
-        if let Err(message) = study.save(&path) {
+        let drawing = match &study {
+            Study::Heat(s) => s.drawn.as_ref(),
+            Study::Stress(s) => s.drawn.as_ref(),
+            Study::Solids(s) => s.piece.as_ref().map(|p| &p.sketch),
+        };
+        // The piece is kept as a DXF beside the study.
+        let saved = study.save(&path).and_then(|()| match drawing {
+            Some(sketch) => vortia_foamfile::write::atomic(
+                &path.with_extension("dxf"),
+                sketch.to_dxf().as_bytes(),
+            )
+            .map_err(|e| e.to_string()),
+            None => Ok(()),
+        });
+        if let Err(message) = saved {
             self.notice = Some(trf("The study was not saved: {}", &[&message]));
             return;
         }
@@ -413,5 +501,17 @@ mod tests {
         app.send_sketches();
         assert!(app.solids.is_none());
         assert!(app.new_case.is_some());
+    }
+
+    #[test]
+    fn a_blank_drawing_of_a_study_opens_the_cad_editor() {
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(crate::prefs::Prefs::default(), None);
+        app.show_heat("");
+        app.module_pick(&ctx, ("heat", Pick::New(3)));
+        app.open_cad();
+        assert!(app.new_case.as_ref().is_some_and(|f| f.in_studio()));
+        app.open_cad();
+        assert!(app.new_case.is_some() && app.heat.is_some());
     }
 }

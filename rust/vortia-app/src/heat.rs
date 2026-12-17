@@ -713,9 +713,6 @@ impl Heat {
         self.setup.line_conditions.clear();
         self.setup.normalise();
         self.draft = Some(Draft::of(sketch));
-        if let Some(draft) = &mut self.draft {
-            draft.editing = true;
-        }
     }
 
     pub fn draw_own(&mut self, start: Start) {

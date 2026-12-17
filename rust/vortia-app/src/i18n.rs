@@ -502,6 +502,9 @@ pub const ES: &[(&str, &str)] = &[
         "Click an edge to break it.",
         "Haz clic en una arista para partirla.",
     ),
+    ("Discard changes", "Descartar cambios"),
+    ("Edit in CAD", "Editar en CAD"),
+    ("New CAD drawing", "Nuevo dibujo CAD"),
     ("Transform", "Transformar"),
     ("Columns", "Columnas"),
     ("Rows", "Filas"),
@@ -1260,7 +1263,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Draw your own from", "Dibujar el tuyo desde"),
     ("L shape", "Forma en L"),
     ("Done", "Hecho"),
-    ("Edit outline", "Editar contorno"),
     (
         "Edges that share a name are one line: give it one condition.",
         "Los bordes que comparten nombre son una línea: dale una sola condición.",

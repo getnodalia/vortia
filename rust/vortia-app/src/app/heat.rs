@@ -105,10 +105,6 @@ fn condition_text(c: Condition) -> Option<String> {
 }
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
-    if let Some(draft) = state.draft.as_mut().filter(|d| d.editing) {
-        drawn_view::editor_canvas(ui, draft, height);
-        return;
-    }
     let p = &look.palette;
     let frames = state.shown().map_or(0, |s| s.frames());
     let timeline = frames > 1;
@@ -345,7 +341,7 @@ fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
         let Some(draft) = state.draft.as_mut() else {
             return;
         };
-        drawn_view::shape_editor(ui, "heat-plate", draft);
+        drawn_view::edit_button(ui, draft);
         ui.add_space(space::XS);
         let s = &mut state.setup;
         eng::properties(ui, "heat-plate-depth", |ui| {

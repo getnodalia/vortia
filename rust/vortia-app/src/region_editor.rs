@@ -1633,7 +1633,10 @@ impl RegionEditor {
     }
 
     pub fn save(&self, path: &Path) -> Result<(), SketchError> {
-        self.sketch.save(path)
+        self.sketch.save(path)?;
+        // The piece travels as a DXF too, for any other CAD.
+        vortia_foamfile::write::atomic(&path.with_extension("dxf"), self.sketch.to_dxf().as_bytes())
+            .map_err(|e| SketchError::Invalid(e.to_string()))
     }
 
     /// Replaces the drawing with the sketch saved at `path` (one a case kept as
@@ -2277,5 +2280,21 @@ mod tests {
                 .iter()
                 .any(|p| (p.0 - 10.0).abs() < 1e-9 && (p.1 - 10.0).abs() < 1e-9)
         );
+    }
+
+    #[test]
+    fn a_saved_drawing_is_a_dxf_that_reads_back_with_its_edge_names() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["r", "0,0", "20,10"]);
+        e.set_tool(Tool::Circle);
+        typed(&mut e, &["10,5", "12,5"]);
+        e.rename(0, "inlet").unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        e.save(&dir.path().join("piece.vortia-sketch")).unwrap();
+        let drawing = vortia_cad::dxf::read(&dir.path().join("piece.dxf")).unwrap();
+        let ((x0, y0), (x1, y1)) = drawing.bounds().unwrap();
+        assert!(x0.abs() < 1e-9 && y0.abs() < 1e-9);
+        assert!((x1 - 20.0).abs() < 1e-9 && (y1 - 10.0).abs() < 1e-9);
+        assert!(e.sketch().to_dxf().contains("\n8\ninlet\n"));
     }
 }

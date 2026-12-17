@@ -14,6 +14,7 @@
 )]
 
 mod draw;
+mod dxf;
 mod edit;
 mod error;
 mod file;

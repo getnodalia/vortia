@@ -224,10 +224,6 @@ fn inside(points: &[Pos2; 4], pos: Pos2) -> bool {
 }
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
-    if let Some(draft) = state.draft.as_mut().filter(|d| d.editing) {
-        drawn_view::editor_canvas(ui, draft, height);
-        return;
-    }
     let p = &look.palette;
     let dt = ui.input(|i| i.stable_dt);
     state.player.tick(dt, RAMP);
@@ -1007,7 +1003,7 @@ fn block_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
                 state.draw_own(start);
             }
             if let Some(draft) = state.draft.as_mut() {
-                drawn_view::shape_editor(ui, "solids-piece", draft);
+                drawn_view::edit_button(ui, draft);
                 ui.add_space(space::XS);
             }
             deck_row(ui, look, state);

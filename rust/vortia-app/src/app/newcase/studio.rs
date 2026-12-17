@@ -10,7 +10,9 @@ use nodalia_theme::engineering::{self as eng, Look, TreeRow, ViewItem, layout};
 use nodalia_theme::{Palette, for_egui, space};
 use vortia_sketch::Measure;
 
-use super::{Ask, Kind, NewCase, grid, region_canvas_in, row, small_tool, tool_columns, value};
+use super::{
+    Ask, Cad, Kind, NewCase, grid, region_canvas_in, row, small_tool, tool_columns, value,
+};
 use crate::i18n::{tr, trf};
 use crate::region_editor::{Outline, RegionEditor, Relation, Role, Tool};
 
@@ -109,6 +111,10 @@ impl NewCase {
                 .show(ui, |ui| {
                     // On a short window the foot scrolls with the rest instead of squeezing it
                     // away.
+                    if self.cad.is_some() {
+                        self.region_properties(ui, look, true);
+                        return;
+                    }
                     if !part && ui.available_height() < SHORT {
                         egui::ScrollArea::both()
                             .id_salt("new_studio_short")
@@ -159,29 +165,7 @@ impl NewCase {
         ui.horizontal(|ui| {
             eng::ribbon_tab(ui, look, if part { tr("Part") } else { tr("Sketch") }, true);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if super::super::accent_button(ui, p, tr("Create case")).clicked() {
-                    ask = Ask::Create;
-                }
-                ui.add_space(space::SM);
-                if ui
-                    .add(
-                        egui::Button::new(
-                            RichText::new(format!("‹  {}", tr("All cases")))
-                                .color(for_egui::color(look.palette.accent_text)),
-                        )
-                        .frame(false),
-                    )
-                    .clicked()
-                {
-                    self.leave();
-                }
-                // On the title's line, where a narrow window still shows it.
-                if !part {
-                    ui.add_space(space::SM);
-                    if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
-                        self.send = Some(to);
-                    }
-                }
+                self.ribbon_actions(ui, look, p, &mut ask);
             });
         });
         egui::ScrollArea::horizontal()
@@ -197,6 +181,56 @@ impl NewCase {
                 });
             });
         ask
+    }
+
+    /// The buttons at the right of the ribbon's title, which depend on what the studio is for.
+    fn ribbon_actions(&mut self, ui: &mut Ui, look: &Look, p: &Palette, ask: &mut Ask) {
+        let back = |ui: &mut Ui, text: &str| {
+            ui.add(
+                egui::Button::new(
+                    RichText::new(format!("‹  {text}"))
+                        .color(for_egui::color(look.palette.accent_text)),
+                )
+                .frame(false),
+            )
+            .clicked()
+        };
+        match self.cad {
+            None => {
+                if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+                    *ask = Ask::Create;
+                }
+                ui.add_space(space::SM);
+                if back(ui, tr("All cases")) {
+                    self.leave();
+                }
+                // On the title's line, where a narrow window still shows it.
+                if self.kind != Kind::Modelled {
+                    ui.add_space(space::SM);
+                    if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
+                        self.send = Some(to);
+                    }
+                }
+            }
+            Some(Cad::Study(_)) => {
+                if super::super::accent_button(ui, p, tr("Done")).clicked() {
+                    self.left = Some(true);
+                }
+                ui.add_space(space::SM);
+                if back(ui, tr("Discard changes")) {
+                    self.left = Some(false);
+                }
+            }
+            Some(Cad::Free) => {
+                if let Some(to) = super::super::studies::study_menu(ui, "") {
+                    self.send = Some(to);
+                }
+                ui.add_space(space::SM);
+                if back(ui, tr("Home")) {
+                    self.left = Some(false);
+                }
+            }
+        }
     }
 
     // --- Browser -----------------------------------------------------------------------------
@@ -234,11 +268,13 @@ impl NewCase {
         }
         ui.add_space(space::MD);
         eng::panel_header(ui, look, tr("Edge names"), |_| {});
-        ui.label(
-            RichText::new(tr("inlet, outlet or symmetry; any other name is a wall."))
-                .font(eng::caption())
-                .color(for_egui::color(palette.text_secondary)),
-        );
+        if self.cad.is_none() {
+            ui.label(
+                RichText::new(tr("inlet, outlet or symmetry; any other name is a wall."))
+                    .font(eng::caption())
+                    .color(for_egui::color(palette.text_secondary)),
+            );
+        }
         ui.add_space(space::SM);
         let mut rename = None;
         egui::ScrollArea::vertical()
@@ -297,6 +333,9 @@ impl NewCase {
 
         eng::panel_header(ui, look, tr("Sketch"), |_| {});
         self.sketch_file(ui);
+        if self.cad.is_some() {
+            return;
+        }
         ui.add_space(space::MD);
 
         eng::panel_header(ui, look, tr("The flow"), |_| {});
