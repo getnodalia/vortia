@@ -1423,3 +1423,209 @@ fn a_body_without_a_material_has_no_solid() {
     assert!(!dir.path().join("constant/solid").exists());
     assert!(!dir.path().join("0/T").exists());
 }
+
+/// The half section of a conical nozzle, in millimetres: a chamber of radius 20, a throat of
+/// radius 10 at x = 30 and an exit whose area is 1.6875 throats (Mach 2 for air) at x = 60.
+fn nozzle_section(exit_name: &str) -> vortia_sketch::Sketch {
+    let mut s = vortia_sketch::Sketch::default();
+    let exit = 10.0 * 1.6875_f64.sqrt();
+    let corners = [
+        (0.0, 0.0),
+        (60.0, 0.0),
+        (60.0, exit),
+        (30.0, 10.0),
+        (10.0, 20.0),
+        (0.0, 20.0),
+    ];
+    let names = [
+        "axis",
+        exit_name,
+        "divergent",
+        "convergent",
+        "chamber",
+        "inlet",
+    ];
+    let ids: Vec<usize> = corners.iter().map(|&(x, y)| s.point(x, y)).collect();
+    for i in 0..corners.len() {
+        let e = s.line(ids[i], ids[(i + 1) % corners.len()]);
+        s.name(e, names[i]);
+    }
+    s
+}
+
+fn air_nozzle(back_pressure: f64) -> Revolved {
+    Revolved {
+        sketch: nozzle_section("exit"),
+        cell_size: 2.5,
+        total_pressure: 1.0e6,
+        total_temperature: 300.0,
+        back_pressure,
+        mol_weight: 28.9647,
+        cp: 1004.5,
+        iterations: 400,
+        ..Revolved::default()
+    }
+}
+
+#[test]
+fn a_section_with_an_axis_is_a_supersonic_nozzle_that_starts_from_the_isentropic_solution() {
+    let dir = tempfile::tempdir().unwrap();
+    let nozzle = air_nozzle(5.0e4);
+    assert!(Revolved::is_axisymmetric(&nozzle.sketch));
+    assert!(!Revolved::is_axisymmetric(&drawn_duct(false)));
+
+    // Isentropic tables for gamma = 1.4 at A/A* = 1.6875: Mach 2, p/p0 = 0.12780, T/T0 = 5/9.
+    let theory = nozzle.quasi_one_d().unwrap();
+    assert!((theory.gamma - 1.4).abs() < 2e-3, "{}", theory.gamma);
+    assert!(theory.choked);
+    assert!(
+        (theory.outlet_mach - 2.0).abs() < 5e-3,
+        "{}",
+        theory.outlet_mach
+    );
+    assert!((theory.outlet_pressure / 1.0e6 - 0.1278).abs() < 1e-3);
+    assert!((theory.outlet_temperature - 300.0 * 5.0 / 9.0).abs() < 0.5);
+    assert!((theory.throat_radius - 0.010).abs() < 1e-12);
+    // Choked mass flow: 0.6847 p0 A* / sqrt(R T0) for gamma = 1.4.
+    let area = std::f64::consts::PI * 1.0e-4;
+    let expected = 0.6847 * 1.0e6 * area / (theory.gas_constant * 300.0).sqrt();
+    assert!((theory.mass_flow / expected - 1.0).abs() < 2e-3);
+
+    let made = create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    assert_eq!(made.application, "vortiaCentralFoam");
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geo = MeshGeometry::compute(&mesh);
+    assert!(check(&mesh, &geo).is_ok());
+    for name in ["inlet", "outlet", "chamber", "convergent", "divergent"] {
+        assert!(mesh.patch(name).is_some(), "no '{name}'");
+    }
+    assert_eq!(mesh.patch("divergent").unwrap().kind.name(), "wall");
+    assert_eq!(mesh.patch("wedgeFront").unwrap().kind.name(), "wedge");
+
+    // The start is subsonic in the chamber and supersonic at the exit.
+    let p = read(dir.path(), "0/p");
+    let values: Vec<f64> = p
+        .lines()
+        .filter_map(|l| l.trim().parse::<f64>().ok())
+        .filter(|v| *v > 1.0e3)
+        .collect();
+    assert_eq!(values.len(), made.cells);
+    let (lo, hi) = values
+        .iter()
+        .fold((f64::MAX, 0.0_f64), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+    assert!(hi > 0.95e6 && hi < 1.0e6, "{hi}");
+    assert!(lo > 0.12e6 && lo < 0.16e6, "{lo}");
+    assert!(read(dir.path(), "0/p").contains("machAwarePressureOutlet"));
+    assert!(read(dir.path(), "0/U").contains("slip"));
+    assert!(read(dir.path(), "quasi1d.json").contains("\"choked\": true"));
+
+    // The engine runs it: the gas stays a gas and leaves faster than sound.
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("400/T").is_file());
+    let record = read(dir.path(), "vortia-convergence.json");
+    let number = |key: &str| -> f64 {
+        let at = record.find(key).unwrap() + key.len() + 2;
+        let rest = &record[at..];
+        rest[..rest.find([',', '}']).unwrap()].parse().unwrap()
+    };
+    let wedge = theory.mass_flow * 5.0 / 360.0;
+    let (incoming, outgoing) = (number("massIncoming"), number("massOutgoing"));
+    assert!(
+        (incoming / wedge - 1.0).abs() < 0.2,
+        "{incoming} against {wedge}"
+    );
+    assert!(
+        (outgoing / wedge - 1.0).abs() < 0.2,
+        "{outgoing} against {wedge}"
+    );
+}
+
+#[test]
+fn a_nozzle_whose_back_pressure_is_too_high_to_choke_starts_subsonic() {
+    let dir = tempfile::tempdir().unwrap();
+    let nozzle = air_nozzle(0.98e6);
+    let theory = nozzle.quasi_one_d().unwrap();
+    assert!(!theory.choked);
+    // p/p0 = 0.98 is Mach 0.1705 for gamma = 1.4.
+    assert!(
+        (theory.outlet_mach - 0.1705).abs() < 2e-3,
+        "{}",
+        theory.outlet_mach
+    );
+    assert!((theory.outlet_pressure - 0.98e6).abs() < 1.0);
+    let choked = air_nozzle(5.0e4).quasi_one_d().unwrap().mass_flow;
+    assert!(theory.mass_flow > 0.0 && theory.mass_flow < choked);
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    let p = read(dir.path(), "0/p");
+    let lowest = p
+        .lines()
+        .filter_map(|l| l.trim().parse::<f64>().ok())
+        .filter(|v| *v > 1.0e3)
+        .fold(f64::MAX, f64::min);
+    // Nowhere near the supersonic branch.
+    assert!(lowest > 0.9e6, "{lowest}");
+}
+
+#[test]
+fn an_axisymmetric_region_that_cannot_be_a_nozzle_is_refused_with_the_reason() {
+    let dir = tempfile::tempdir().unwrap();
+    let refuse = |nozzle: Revolved| {
+        create(dir.path(), &Geometry::Revolved(nozzle))
+            .unwrap_err()
+            .to_string()
+    };
+    // No axis at all.
+    let mut flat = air_nozzle(5.0e4);
+    flat.sketch = drawn_duct(false);
+    let e = refuse(flat);
+    assert!(e.contains("bodies inside") || e.contains("'axis'"), "{e}");
+    // An axis that is not on y = 0.
+    let mut s = vortia_sketch::Sketch::default();
+    let corners = [(0.0, 5.0), (60.0, 5.0), (60.0, 20.0), (0.0, 20.0)];
+    let names = ["axis", "outlet", "wall", "inlet"];
+    let ids: Vec<usize> = corners.iter().map(|&(x, y)| s.point(x, y)).collect();
+    for i in 0..4 {
+        let e = s.line(ids[i], ids[(i + 1) % 4]);
+        s.name(e, names[i]);
+    }
+    let mut lifted = air_nozzle(5.0e4);
+    lifted.sketch = s;
+    assert!(refuse(lifted).contains("y = 0"));
+    // No outlet.
+    let mut closed = air_nozzle(5.0e4);
+    closed.sketch = nozzle_section("lid");
+    assert!(refuse(closed).contains("'outlet'"));
+    // Conditions that cannot drive a flow, or a gas that cannot exist.
+    assert!(refuse(air_nozzle(2.0e6)).contains("back pressure"));
+    let mut gas = air_nozzle(5.0e4);
+    gas.cp = 200.0;
+    assert!(refuse(gas).contains("specific heat"));
+    let mut hot = air_nozzle(5.0e4);
+    hot.total_temperature = f64::NAN;
+    assert!(refuse(hot).contains("total temperature"));
+    let mut none = air_nozzle(5.0e4);
+    none.iterations = 0;
+    assert!(refuse(none).contains("iterations"));
+    let mut wrong = air_nozzle(5.0e4);
+    assert!(wrong.set("speed", 1.0).is_err());
+    assert!(wrong.set("mol-weight", 24.0).is_ok());
+}
+
+#[test]
+fn a_planar_drawn_region_refuses_a_drawing_with_an_axis_instead_of_walling_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let err = create(
+        dir.path(),
+        &Geometry::Drawn(Drawn {
+            sketch: nozzle_section("outlet"),
+            ..Drawn::default()
+        }),
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        err.contains("'axis'") && err.contains("revolution"),
+        "{err}"
+    );
+}

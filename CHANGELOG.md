@@ -7,6 +7,17 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.33.0] — 2026-12-17
+
+### Añadido
+
+- `vortia new region` con un dibujo que tiene una arista `axis` crea una tobera axisimétrica compresible no viscosa lista para `vortia solve`: malla en cuña, entrada de presión y temperatura totales, salida a contrapresión, campo inicial cuasi-1D isentrópico y `quasi1d.json` con la referencia. Ejemplo en `examples/supersonic-nozzle`.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: qué partes de la práctica de tobera de Ansys se reproducen y cuáles no.
+
+### Cambiado
+
+- Una región dibujada plana rechaza un dibujo con una arista `axis` en vez de mallarla como pared.
+
 ## [0.32.0] — 2026-12-17
 
 ### Añadido
