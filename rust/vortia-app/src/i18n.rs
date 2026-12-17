@@ -390,10 +390,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Array", "Matriz"),
     ("Polar array", "Matriz circular"),
     (
-        "Click edges to select them, or drag a point.",
-        "Haz clic en aristas para seleccionarlas, o arrastra un punto.",
-    ),
-    (
         "Click a point the arc passes through.",
         "Haz clic en un punto por el que pase el arco.",
     ),
@@ -464,6 +460,48 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Draw something first.", "Dibuja algo primero."),
     ("Select the edges first.", "Selecciona antes las aristas."),
+    ("Lasso select", "Selección con lazo"),
+    ("Rectangle from the centre", "Rectángulo desde el centro"),
+    ("Rectangle, 3 points", "Rectángulo por 3 puntos"),
+    ("Tangent arc", "Arco tangente"),
+    ("Break", "Partir"),
+    (
+        "Click or drag: rightwards takes what is inside, leftwards what it touches.",
+        "Clic o arrastra: a la derecha coge lo de dentro; a la izquierda, lo que toca.",
+    ),
+    (
+        "Drag an outline around the edges to pick.",
+        "Arrastra un contorno alrededor de las aristas.",
+    ),
+    ("Click the centre.", "Haz clic en el centro."),
+    (
+        "Click where a side starts.",
+        "Haz clic donde empieza un lado.",
+    ),
+    (
+        "Click where that side ends.",
+        "Haz clic donde termina ese lado.",
+    ),
+    (
+        "Click how far the other side reaches.",
+        "Haz clic hasta donde llega el otro lado.",
+    ),
+    (
+        "Click the end of a line or an arc.",
+        "Haz clic en el extremo de una línea o un arco.",
+    ),
+    (
+        "Click an edge where it is to be cut.",
+        "Haz clic en una arista por donde cortarla.",
+    ),
+    (
+        "Start at the end of a line or an arc.",
+        "Empieza en el extremo de una línea o un arco.",
+    ),
+    (
+        "Click an edge to break it.",
+        "Haz clic en una arista para partirla.",
+    ),
     ("Transform", "Transformar"),
     ("Columns", "Columnas"),
     ("Rows", "Filas"),

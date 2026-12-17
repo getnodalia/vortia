@@ -29,6 +29,9 @@ const PART_PROPERTIES: f32 = 252.0;
 /// The height under which Properties scrolls as one.
 const SHORT: f32 = 560.0;
 
+/// The space between two islands.
+const ISLE: f32 = 12.0;
+
 /// A side panel's width: its own on a wide window, a share of a narrow one.
 fn side(ui: &Ui, full: f32) -> f32 {
     (ui.ctx().content_rect().width() * 0.23).clamp(176.0, full)
@@ -44,7 +47,7 @@ impl NewCase {
         p: &Palette,
         notice: Option<&str>,
     ) -> Ask {
-        let g = layout::GAP as i8;
+        let g = ISLE as i8;
         let island = || eng::island(look);
         let part = self.kind == Kind::Modelled;
         let mut ask = Ask::Nothing;
@@ -59,7 +62,7 @@ impl NewCase {
             .show(ui, |ui| self.status(ui, look, notice));
 
         egui::Panel::top("new_studio_ribbon")
-            .exact_size(layout::RIBBON + 12.0 + layout::GAP)
+            .exact_size(layout::RIBBON + 16.0 + ISLE)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
                 left: g,
@@ -71,9 +74,7 @@ impl NewCase {
 
         if !self.browser_shut {
             egui::Panel::left("new_studio_browser")
-                .exact_size(
-                    side(ui, if part { PART_BROWSER } else { BROWSER }) + 16.0 + layout::GAP,
-                )
+                .exact_size(side(ui, if part { PART_BROWSER } else { BROWSER }) + 16.0 + ISLE)
                 .resizable(false)
                 .show_separator_line(false)
                 .frame(island().outer_margin(Margin {
@@ -96,9 +97,7 @@ impl NewCase {
 
         if !self.properties_shut {
             egui::Panel::right("new_studio_properties")
-                .exact_size(
-                    side(ui, if part { PART_PROPERTIES } else { PROPERTIES }) + 16.0 + layout::GAP,
-                )
+                .exact_size(side(ui, if part { PART_PROPERTIES } else { PROPERTIES }) + 16.0 + ISLE)
                 .resizable(false)
                 .show_separator_line(false)
                 .frame(island().outer_margin(Margin {
@@ -176,6 +175,10 @@ impl NewCase {
                 {
                     self.leave();
                 }
+                // On the title's line, where a narrow window still shows it.
+                if !part && let Some(to) = super::super::studies::study_menu(ui, "fluids") {
+                    self.send = Some(to);
+                }
             });
         });
         egui::ScrollArea::horizontal()
@@ -187,11 +190,6 @@ impl NewCase {
                         self.modelled.studio_ribbon(ui, look);
                     } else {
                         region_tools(ui, look, &mut self.region);
-                        eng::ribbon_group(ui, look, tr("Study"), |ui| {
-                            if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
-                                self.send = Some(to);
-                            }
-                        });
                     }
                 });
             });

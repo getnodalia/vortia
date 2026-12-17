@@ -10,8 +10,10 @@ use vortia_sketch::{
     templates,
 };
 
+mod more;
 use crate::i18n::{tr, trf};
 use crate::sketch_editor::{Dimension, dimensions_of, with_dimension};
+pub use more::Marquee;
 
 /// The outlines the editor starts from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,6 +96,18 @@ pub enum Tool {
     Arc3,
     /// Click three points of the circle.
     Circle3,
+    /// Drag an outline of any shape over what is to be picked.
+    Lasso,
+    /// Click the centre and a corner.
+    CenterRectangle,
+    /// Click two corners of a side, then how far the other side reaches.
+    Rectangle3,
+    /// Click the end of a line or arc, then where the arc ends.
+    TangentArc,
+    /// Click an edge where it is to be cut in two.
+    Break,
+    /// Click two points to read the distance between them.
+    Measure,
     /// Click the side of an edge to draw the parallel of its chain.
     Offset,
     /// Move what is selected from one point to another.
@@ -139,21 +153,26 @@ pub enum Tool {
 
 impl Tool {
     /// The tools that make shapes.
-    pub const DRAW: [Tool; 8] = [
+    pub const DRAW: [Tool; 11] = [
         Tool::Line,
         Tool::Arc,
         Tool::Arc3,
+        Tool::TangentArc,
         Tool::Rectangle,
+        Tool::CenterRectangle,
+        Tool::Rectangle3,
         Tool::Circle,
         Tool::Circle3,
         Tool::Slot,
         Tool::Polygon,
     ];
     /// The tools that change what is drawn.
-    pub const MODIFY: [Tool; 7] = [
+    pub const MODIFY: [Tool; 9] = [
         Tool::Select,
+        Tool::Lasso,
         Tool::Trim,
         Tool::Extend,
+        Tool::Break,
         Tool::Fillet,
         Tool::Chamfer,
         Tool::Offset,
@@ -170,7 +189,7 @@ impl Tool {
         Tool::Polar,
     ];
     /// The tools that hold the drawing to a size or a relation.
-    pub const HOLD: [Tool; 2] = [Tool::Dimension, Tool::Constrain];
+    pub const HOLD: [Tool; 3] = [Tool::Dimension, Tool::Constrain, Tool::Measure];
 
     /// Whether the tool works on the selection.
     pub fn transforms(self) -> bool {
@@ -183,6 +202,12 @@ impl Tool {
             Tool::Arc3 => tr("Arc, 3 points"),
             Tool::Circle3 => tr("Circle, 3 points"),
             Tool::Offset => tr("Offset"),
+            Tool::Lasso => tr("Lasso select"),
+            Tool::CenterRectangle => tr("Rectangle from the centre"),
+            Tool::Rectangle3 => tr("Rectangle, 3 points"),
+            Tool::TangentArc => tr("Tangent arc"),
+            Tool::Break => tr("Break"),
+            Tool::Measure => tr("Measure"),
             Tool::Translate => tr("Move"),
             Tool::Copy => tr("Copy"),
             Tool::Rotate => tr("Rotate"),
@@ -223,6 +248,12 @@ impl Tool {
             Tool::Trim => "trim",
             Tool::Extend => "extend",
             Tool::Offset => "offset",
+            Tool::Lasso => "lasso",
+            Tool::CenterRectangle => "rect-center",
+            Tool::Rectangle3 => "rect3",
+            Tool::TangentArc => "arc-tangent",
+            Tool::Break => "break",
+            Tool::Measure => "measure",
             Tool::Delete => "delete",
             Tool::Translate => "move",
             Tool::Copy => "copy",
@@ -239,7 +270,20 @@ impl Tool {
     /// What the next click is for, in words; `picked` is how many the tool has been given.
     pub fn hint(self, picked: usize, relation: Relation) -> &'static str {
         match (self, picked) {
-            (Tool::Select, _) => tr("Click edges to select them, or drag a point."),
+            (Tool::Select, _) => {
+                tr("Click or drag: rightwards takes what is inside, leftwards what it touches.")
+            }
+            (Tool::Lasso, _) => tr("Drag an outline around the edges to pick."),
+            (Tool::CenterRectangle, 0) => tr("Click the centre."),
+            (Tool::CenterRectangle, _) => tr("Click a corner."),
+            (Tool::Rectangle3, 0) => tr("Click where a side starts."),
+            (Tool::Rectangle3, 1) => tr("Click where that side ends."),
+            (Tool::Rectangle3, _) => tr("Click how far the other side reaches."),
+            (Tool::TangentArc, 0) => tr("Click the end of a line or an arc."),
+            (Tool::TangentArc, _) => tr("Click where it ends."),
+            (Tool::Break, _) => tr("Click an edge where it is to be cut."),
+            (Tool::Measure, 1) => tr("Click the second point."),
+            (Tool::Measure, _) => tr("Click the first point."),
             (Tool::Arc3, 0) => tr("Click where the arc starts."),
             (Tool::Arc3, 1) => tr("Click a point the arc passes through."),
             (Tool::Arc3, _) => tr("Click where it ends."),
@@ -447,6 +491,8 @@ pub struct RegionEditor {
     pub pointer: Option<(f64, f64)>,
     /// The edges picked for the transforms.
     pub selection: Vec<usize>,
+    /// The window or lasso being dragged.
+    pub marquee: Option<Marquee>,
     /// How far, in millimetres, the Offset tool draws the parallel.
     pub offset: f64,
     /// Columns, rows and the steps between them, in millimetres, of the Array tool.
@@ -490,6 +536,16 @@ impl RegionEditor {
             command: String::new(),
             pointer: None,
             selection: Vec::new(),
+            marquee: std::env::var("MQ").ok().map(|k| Marquee {
+                path: if k == "c" {
+                    vec![(330.0, 130.0), (120.0, 30.0)]
+                } else if k == "l" {
+                    vec![(60.0, 30.0), (150.0, 130.0), (260.0, 110.0), (240.0, 20.0)]
+                } else {
+                    vec![(130.0, 20.0), (280.0, 130.0)]
+                },
+                lasso: k == "l",
+            }),
             offset: 10.0,
             array: (3, 1, 50.0, 50.0),
             around: 6,
@@ -750,6 +806,7 @@ impl RegionEditor {
         self.picked_edges.clear();
         self.dragging = None;
         self.drag_origin = None;
+        self.marquee = None;
     }
 
     /// Shows `factor` times as much of the drawing, keeping `about` where it is.
@@ -1008,6 +1065,15 @@ impl RegionEditor {
                     self.picked.clear();
                 }
             }
+            Tool::Lasso => match self.sketch.entity_near(x, y, tolerance) {
+                Some(entity) => self.toggle(entity),
+                None => self.selection.clear(),
+            },
+            Tool::CenterRectangle
+            | Tool::Rectangle3
+            | Tool::TangentArc
+            | Tool::Break
+            | Tool::Measure => self.act_more(x, y, (sx, sy), tolerance),
             Tool::Offset => match self.sketch.entity_near(x, y, f64::MAX) {
                 Some(entity) => {
                     let distance = self.offset;
@@ -1409,6 +1475,15 @@ impl RegionEditor {
                 None => vec![vec![a, b, to]],
             },
             (Tool::Rotate | Tool::Scale, &[c]) => vec![vec![c, to]],
+            (Tool::CenterRectangle, &[c]) => {
+                let o = (2.0 * c.0 - to.0, 2.0 * c.1 - to.1);
+                vec![vec![o, (to.0, o.1), to, (o.0, to.1), o]]
+            }
+            (Tool::Rectangle3 | Tool::TangentArc | Tool::Measure, &[a]) => vec![vec![a, to]],
+            (Tool::Rectangle3, &[a, b]) => match more::rectangle3(a, b, to) {
+                Some([a, b, c, d]) => vec![vec![a, b, c, d, a]],
+                None => vec![vec![a, b]],
+            },
             (Tool::Arc, &[c]) => vec![vec![c, to]],
             (Tool::Arc, &[c, start]) => {
                 let r = (start.0 - c.0).hypot(start.1 - c.1);
@@ -1492,12 +1567,25 @@ impl RegionEditor {
             None
         };
         self.drag_origin = self.dragging.map(|_| self.sketch.clone());
+        // Off a point, a drag picks: in the selection tools, and in a transform with nothing
+        // picked yet.
+        let picks = matches!(self.tool, Tool::Select | Tool::Lasso)
+            || (self.tool.transforms() && self.selection.is_empty());
+        self.marquee = (self.dragging.is_none() && picks).then(|| Marquee {
+            path: vec![(x, y)],
+            lasso: self.tool == Tool::Lasso,
+        });
         self.dragging.is_some()
     }
 
-    /// The pointer moved to `(x, y)` with a point taken: the point goes there, or as near as
-    /// its dimensions let it.
     pub fn drag_to(&mut self, x: f64, y: f64) {
+        if let Some(marquee) = &mut self.marquee {
+            if !marquee.lasso {
+                marquee.path.truncate(1);
+            }
+            marquee.path.push((x, y));
+            return;
+        }
         let Some(id) = self.dragging else {
             return;
         };
@@ -1515,6 +1603,9 @@ impl RegionEditor {
     }
 
     pub fn end_drag(&mut self) {
+        if let Some(marquee) = self.marquee.take() {
+            self.pick_marquee(&marquee);
+        }
         self.dragging = None;
         if let Some(before) = self.drag_origin.take() {
             self.remember(before);
@@ -2155,5 +2246,45 @@ mod tests {
         e.click(0.0, 20.0, 1.0);
         assert_eq!(e.problem, None);
         assert_eq!(e.sketch().entities.len(), 2);
+    }
+
+    #[test]
+    fn a_window_takes_what_is_inside_and_a_crossing_what_it_touches() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["r", "0,0", "10,10"]);
+        e.set_tool(Tool::Select);
+        let drag = |e: &mut RegionEditor, from: (f64, f64), to: (f64, f64)| {
+            e.selection.clear();
+            e.begin_drag(from.0, from.1, 0.5);
+            e.drag_to(to.0, to.1);
+            e.end_drag();
+            e.selection.len()
+        };
+        assert_eq!(drag(&mut e, (-5.0, -5.0), (15.0, 15.0)), 4);
+        assert_eq!(drag(&mut e, (-5.0, -5.0), (5.0, 15.0)), 1);
+        assert_eq!(drag(&mut e, (5.0, 15.0), (-5.0, -5.0)), 3);
+    }
+
+    #[test]
+    fn rectangles_tangent_arcs_and_breaks_draw() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        e.set_tool(Tool::Rectangle3);
+        typed(&mut e, &["0,0", "10,10", "0,10"]);
+        assert_eq!(e.sketch().entities.len(), 4);
+        e.set_tool(Tool::Break);
+        e.click(5.0, 5.0, 0.5);
+        assert_eq!(e.problem, None);
+        assert_eq!(e.sketch().entities.len(), 5);
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["l", "0,0", "10,0"]);
+        e.set_tool(Tool::TangentArc);
+        e.click(10.0, 0.0, 0.5);
+        e.click(20.0, 10.0, 0.5);
+        assert_eq!(e.sketch().entities.len(), 2);
+        assert!(
+            e.points()
+                .iter()
+                .any(|p| (p.0 - 10.0).abs() < 1e-9 && (p.1 - 10.0).abs() < 1e-9)
+        );
     }
 }

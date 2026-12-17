@@ -102,6 +102,23 @@ impl Sketch {
         found
     }
 
+    /// Cuts `entity` in two at the place on it nearest to `(x, y)`.
+    pub fn break_at(&mut self, entity: usize, x: f64, y: f64) -> Result<()> {
+        self.transaction(|s| {
+            let curve = s
+                .curve(entity)
+                .ok_or_else(|| invalid(format!("edge {entity} is not in the sketch")))?;
+            let p = curve.at(curve.nearest((x, y)));
+            let before = s.entities.len();
+            let id = s.point(p.0, p.1);
+            s.split_at(id)?;
+            if s.entities.len() == before {
+                return Err(invalid("this edge cannot be cut there"));
+            }
+            Ok(())
+        })
+    }
+
     /// Transforms `entities`, or a copy of them. The edges that were made or moved.
     pub fn transform(
         &mut self,

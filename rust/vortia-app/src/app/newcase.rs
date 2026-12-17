@@ -1255,6 +1255,12 @@ pub(super) fn region_canvas_in(
     {
         editor.delete_selection();
     }
+    if response.hovered()
+        && ui.ctx().memory(|m| m.focused().is_none())
+        && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::A))
+    {
+        editor.select_all();
+    }
     let edges = editor.drawing();
     let lines: Vec<Vec<egui::Pos2>> = edges
         .iter()
@@ -1383,6 +1389,59 @@ pub(super) fn region_canvas_in(
             egui::StrokeKind::Inside,
         );
         painter.galley(label.center() - galley.size() / 2.0, galley, colour);
+    }
+    // A window to the right is solid and takes what it holds; to the left, dashed, what it
+    // crosses.
+    if let Some(marquee) = &editor.marquee {
+        let mut outline: Vec<_> = marquee
+            .outline()
+            .iter()
+            .map(|&(x, y)| screen(x, y))
+            .collect();
+        if outline.len() > 2 {
+            let colour = if marquee.crossing() {
+                egui::Color32::from_rgb(72, 199, 116)
+            } else {
+                visuals.selection.stroke.color
+            };
+            if !marquee.lasso {
+                painter.rect_filled(
+                    egui::Rect::from_points(&outline),
+                    0.0,
+                    colour.gamma_multiply(0.12),
+                );
+            }
+            if let Some(&first) = outline.first() {
+                outline.push(first);
+            }
+            let stroke = egui::Stroke::new(1.2, colour);
+            if marquee.crossing() {
+                painter.extend(egui::Shape::dashed_line(&outline, stroke, 6.0, 4.0));
+            } else {
+                painter.add(egui::Shape::line(outline, stroke));
+            }
+        }
+    }
+    // The distance being measured, written beside the line.
+    if editor.tool == Tool::Measure
+        && let &[a, b, ..] = editor.picked()
+    {
+        let ink = visuals.warn_fg_color;
+        painter.line_segment(
+            [screen(a.0, a.1), screen(b.0, b.1)],
+            egui::Stroke::new(1.5, ink),
+        );
+        let text = format!(
+            "{:.3} mm   Δx {:.3}   Δy {:.3}",
+            (b.0 - a.0).hypot(b.1 - a.1),
+            b.0 - a.0,
+            b.1 - a.1
+        );
+        let galley = painter.layout_no_wrap(text, egui::FontId::proportional(12.0), ink);
+        let middle = screen((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0) - egui::vec2(0.0, 16.0);
+        let pill = egui::Rect::from_center_size(middle, galley.size() + egui::vec2(12.0, 6.0));
+        painter.rect_filled(pill, 5.0, visuals.extreme_bg_color);
+        painter.galley(pill.center() - galley.size() / 2.0, galley, ink);
     }
     // What the tool has been given, and the shape it would make where the pointer is.
     for &picked in editor.picked() {
