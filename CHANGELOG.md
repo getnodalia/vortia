@@ -7,6 +7,8 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.32.0] — 2026-12-17
+
 ### Añadido
 
 - Vortia para Windows x64: instalador MSI y zip portable en cada release.
