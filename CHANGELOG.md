@@ -23,6 +23,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Cambiado
 
+- Calor, Tensión, Sólidos y Estructuras usan el mismo entorno que un caso de Fluidos: cinta de herramientas arriba, el dibujo a toda la ventana y las propiedades a la derecha.
+- El asistente «Construir una estructura» lista las longitudes una debajo de otra, así que ya no se salen del panel.
+
 - Estructuras, Calor, Tensión y Sólidos se abren en su página de estudios (empezar desde cero, abrir un archivo, recientes) en vez de cargar un ejemplo. Los ejemplos siguen ahí, plegados.
 
 ## [0.31.0] — 2026-12-16

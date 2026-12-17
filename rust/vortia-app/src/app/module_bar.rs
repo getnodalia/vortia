@@ -4,7 +4,7 @@
 //! all of them, so a page is recognised before it is read.
 
 use crate::i18n::tr;
-use eframe::egui::{self, Align, Rect, RichText, Sense, Stroke, StrokeKind, vec2};
+use eframe::egui::{self, Align, Margin, Rect, RichText, Sense, Stroke, StrokeKind, vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{font_size, for_egui, icons, space};
 
@@ -83,42 +83,104 @@ pub(super) fn header(
     close
 }
 
-/// A module's drawing and its panel: side by side when the window has room, else one under the
-/// other. `panel` scrolls within the drawing's height when it is beside it.
-pub(super) fn split<S>(
+/// The ribbon of a module's workspace: the module's name as its tab, its own tools under it and
+/// the way out at the right. The same island the case and the CAD editor have at the top. Returns
+/// whether the person asked to leave.
+pub(super) fn ribbon(
     ui: &mut egui::Ui,
+    look: &Look,
+    title: &str,
+    tools: impl FnOnce(&mut egui::Ui),
+) -> bool {
+    let mut close = false;
+    let g = gap();
+    egui::Panel::top(("module_ribbon", title))
+        .show_separator_line(false)
+        .frame(eng::island(look).outer_margin(Margin {
+            left: g,
+            right: g,
+            top: 0,
+            bottom: g,
+        }))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                eng::ribbon_tab(ui, look, title, true);
+                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+                    close = eng::ribbon_tool(ui, look, "close", tr("Close"), false).clicked();
+                });
+            });
+            // As tall as a ribbon tool from the start, so a menu among the tools sits centred.
+            ui.horizontal_wrapped(|ui| {
+                ui.set_min_height(nodalia_theme::engineering::layout::TOOL.y);
+                tools(ui);
+            });
+        });
+    close
+}
+
+/// The rest of a module's workspace: the drawing fills the middle island and its properties stand
+/// at the right, as in the case view. A narrow window puts them under the drawing.
+pub(super) fn body<S>(
+    ui: &mut egui::Ui,
+    look: &Look,
     id: &str,
-    height: f32,
     state: &mut S,
-    drawing: impl FnOnce(&mut egui::Ui, &mut S),
+    drawing: impl FnOnce(&mut egui::Ui, &mut S, f32),
     panel: impl FnOnce(&mut egui::Ui, &mut S),
 ) {
-    let total = ui.available_width();
-    if total < SIDE_BY_SIDE {
-        drawing(ui, state);
-        ui.add_space(space::LG);
-        panel(ui, state);
-        return;
+    let g = gap();
+    let island = || eng::island(look).inner_margin(Margin::same(12));
+    let narrow = ui.available_width() < SIDE_BY_SIDE;
+    let mut panel = Some(panel);
+    if !narrow {
+        let width = (ui.available_width() * 0.34).clamp(360.0, 440.0);
+        egui::Panel::right(("module_properties", id))
+            .exact_size(width)
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(island().outer_margin(Margin {
+                left: g,
+                right: g,
+                top: 0,
+                bottom: g,
+            }))
+            .show(ui, |ui| {
+                if let Some(panel) = panel.take() {
+                    egui::ScrollArea::vertical()
+                        .id_salt(id)
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| panel(ui, state));
+                }
+            });
     }
-    let panel_width = (total * 0.32).clamp(300.0, 400.0);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            // The row puts its own spacing on both sides of the gap: count it, or the page
-            // comes out wider than the window.
-            let between = space::LG + 2.0 * ui.spacing().item_spacing.x;
-            ui.set_width(total - panel_width - between);
-            drawing(ui, state);
+    egui::CentralPanel::default()
+        .frame(island().outer_margin(Margin {
+            left: g,
+            right: if narrow { g } else { 0 },
+            top: 0,
+            bottom: g,
+        }))
+        .show(ui, |ui| {
+            let height = ui.available_height();
+            match panel.take() {
+                Some(panel) => {
+                    egui::ScrollArea::vertical()
+                        .id_salt((id, "narrow"))
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            drawing(ui, state, height.max(360.0));
+                            ui.add_space(space::LG);
+                            panel(ui, state);
+                        });
+                }
+                None => drawing(ui, state, height),
+            }
         });
-        ui.add_space(space::LG);
-        ui.vertical(|ui| {
-            ui.set_width(panel_width);
-            egui::ScrollArea::vertical()
-                .id_salt(id)
-                .max_height(height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| panel(ui, state));
-        });
-    });
+}
+
+/// The gap between two islands.
+fn gap() -> i8 {
+    nodalia_theme::engineering::layout::GAP as i8
 }
 
 /// A panel of a module's side column that folds: a header with a chevron, and under it the island
@@ -201,7 +263,7 @@ pub(super) fn tabs<T: Copy + PartialEq>(
     current: &mut T,
 ) -> bool {
     let mut changed = false;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         for (value, name) in items {
             if eng::ribbon_tab(ui, look, name, *current == *value).clicked() && *current != *value {
@@ -228,13 +290,4 @@ pub(super) fn wide<R>(ui: &mut egui::Ui, page: impl FnOnce(&mut egui::Ui) -> R) 
     let result = page(&mut inner);
     ui.advance_cursor_after_rect(inner.min_rect());
     result
-}
-
-/// The height a module's workspace may take so that the page it sits in, under the Home shell's
-/// own padding, ends exactly at the window and never scrolls on its own.
-pub fn fit_height(ui: &egui::Ui, min: f32, max: f32) -> f32 {
-    // The page's bottom margin (32) and the island's gap below it, plus the module's own breathing room.
-    const PAGE_BOTTOM: f32 = 32.0 + 8.0;
-    (ui.ctx().content_rect().height() - ui.cursor().top() - PAGE_BOTTOM - nodalia_theme::space::LG)
-        .clamp(min, max)
 }

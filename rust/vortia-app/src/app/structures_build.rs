@@ -15,14 +15,17 @@ use vortia_struct::generate::{MAX_COUNT, TrussKind};
 
 /// A list of lengths: one field each, a button to take one away and one to add another.
 fn lengths(ui: &mut egui::Ui, values: &mut Vec<f64>) {
-    ui.horizontal_wrapped(|ui| {
+    // One a row: a property's cell does not wrap, and a long list would leave the panel.
+    ui.vertical(|ui| {
         let mut remove = None;
         let many = values.len() > 1;
         for (i, v) in values.iter_mut().enumerate() {
-            number(ui, v, 0.1, " m");
-            if many && ui.small_button("×").clicked() {
-                remove = Some(i);
-            }
+            ui.horizontal(|ui| {
+                number(ui, v, 0.1, " m");
+                if many && ui.small_button("×").clicked() {
+                    remove = Some(i);
+                }
+            });
         }
         if let Some(i) = remove {
             values.remove(i);
