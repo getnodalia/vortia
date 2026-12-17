@@ -17,7 +17,7 @@ mod studio;
 use super::imported::Imported;
 use super::modelled::Modelled;
 use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
-use crate::sketch_editor::{Outline, SketchEditor, Template};
+use crate::sketch_editor::{SketchEditor, Template};
 
 /// Which of the cases Home offers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,7 +104,7 @@ impl Kind {
     /// Whether the case is drawn in the studio, with the ribbon, the Browser and the canvas of a
     /// CAD, rather than filled in on a page.
     pub(super) fn studio(self) -> bool {
-        matches!(self, Kind::Region | Kind::Modelled)
+        matches!(self, Kind::Sketch | Kind::Region | Kind::Modelled)
     }
 
     /// The groups the gallery lists, with what each holds.
@@ -176,7 +176,11 @@ pub(super) struct NewCase {
     planar: Nozzle,
     wedge: Nozzle,
     jet: Jet,
-    sketch: SketchEditor,
+    /// The template the duct wall starts from.
+    template: Template,
+    /// The drawing that is not on show: the duct wall while a region is drawn, and the other way.
+    parked: RegionEditor,
+    on_wall: bool,
     /// The flow and mesh settings of the sketched duct; its walls come from the sketch.
     sketched: Nozzle,
     sketch_axisymmetric: bool,
@@ -258,7 +262,9 @@ impl NewCase {
             planar: Nozzle::new(NozzleKind::Planar),
             wedge: Nozzle::new(NozzleKind::Axisymmetric),
             jet: Jet::default(),
-            sketch: SketchEditor::default(),
+            template: Template::RoundedNozzle,
+            parked: wall_editor(Template::RoundedNozzle),
+            on_wall: false,
             sketched: Nozzle::new(NozzleKind::Axisymmetric),
             sketch_axisymmetric: true,
             segments: 60,
@@ -325,7 +331,16 @@ impl NewCase {
             .map_or_else(Self::default_base, Path::to_path_buf);
         self.kind = kind;
         self.chosen = true;
+        self.show_drawing(kind == Kind::Sketch);
         self.propose(&base);
+    }
+
+    /// Puts the duct wall or the region in the editor.
+    fn show_drawing(&mut self, wall: bool) {
+        if wall != self.on_wall {
+            std::mem::swap(&mut self.region, &mut self.parked);
+            self.on_wall = wall;
+        }
     }
 
     /// Starts the kind a command line names (`channel`, `region`, `model`…); false if it names
@@ -387,7 +402,7 @@ impl NewCase {
         } else {
             NozzleKind::Planar
         };
-        let mut nozzle = Nozzle::from_sketch(kind, self.sketch.sketch(), self.segments)
+        let mut nozzle = Nozzle::from_sketch(kind, self.region.sketch(), self.segments)
             .map_err(|e| e.to_string())?;
         nozzle.inlet_speed = self.sketched.inlet_speed;
         nozzle.inlet_temperature = self.sketched.inlet_temperature;
@@ -416,11 +431,7 @@ impl NewCase {
         vortia_cases::create(&dir, &self.geometry()?).map_err(|e| e.to_string())?;
         // The drawing stays with the case it was meshed into.
         match self.kind {
-            Kind::Sketch => self
-                .sketch
-                .save(&dir.join("sketch.vortia-sketch"))
-                .map_err(|e| e.to_string())?,
-            Kind::Region => self
+            Kind::Sketch | Kind::Region => self
                 .region
                 .save(&dir.join("sketch.vortia-sketch"))
                 .map_err(|e| e.to_string())?,
@@ -538,7 +549,7 @@ impl NewCase {
             Kind::PlanarNozzle => nozzle_fields(ui, &mut self.planar),
             Kind::AxisymmetricNozzle => nozzle_fields(ui, &mut self.wedge),
             Kind::Jet => jet_fields(ui, &mut self.jet),
-            Kind::Sketch => self.sketch_fields(ui),
+            Kind::Sketch => {}
             Kind::Region => self.region_fields(ui),
             Kind::Imported => self.imported.ui(ui),
             Kind::Modelled => self.modelled.ui(ui, p),
@@ -698,21 +709,9 @@ impl NewCase {
         }
     }
 
-    fn sketch_fields(&mut self, ui: &mut Ui) {
-        ui.horizontal(|ui| {
-            ui.label(tr("Start from"));
-            for template in Template::ALL {
-                if ui
-                    .selectable_label(self.sketch.template == template, template.title())
-                    .clicked()
-                    && self.sketch.template != template
-                {
-                    self.sketch.restart(template);
-                }
-            }
-        });
-        ui.horizontal(|ui| {
-            ui.label(tr("Body"));
+    /// The body the drawn wall makes, how it is meshed and what flows through it.
+    fn wall_flow(&mut self, ui: &mut Ui) {
+        ui.horizontal_wrapped(|ui| {
             ui.selectable_value(
                 &mut self.sketch_axisymmetric,
                 true,
@@ -720,30 +719,7 @@ impl NewCase {
             );
             ui.selectable_value(&mut self.sketch_axisymmetric, false, tr("Planar slot"));
         });
-        ui.add_space(space::SM);
-        draw(ui, &self.sketch.outline());
-        if let Some(problem) = &self.sketch.problem {
-            ui.colored_label(ui.visuals().error_fg_color, problem);
-        }
-        ui.add_space(space::SM);
-        let mut edit = None;
-        grid(ui, "new_sketch_dimensions", |ui| {
-            for mut d in self.sketch.dimensions() {
-                let speed = 0.01 * d.value.abs().max(1.0);
-                row(ui, &d.label, |ui| {
-                    if ui
-                        .add(
-                            DragValue::new(&mut d.value)
-                                .speed(speed)
-                                .suffix(format!(" {}", d.unit))
-                                .max_decimals(4),
-                        )
-                        .changed()
-                    {
-                        edit = Some((d.index, d.value));
-                    }
-                });
-            }
+        grid(ui, "studio_wall", |ui| {
             row(ui, tr("Blocks along the wall"), |ui| {
                 ui.add(DragValue::new(&mut self.segments).speed(0.5).range(2..=400));
             });
@@ -761,11 +737,14 @@ impl NewCase {
                 value(ui, &mut self.sketched.outlet_pressure, "Pa")
             });
         });
-        if let Some((index, v)) = edit {
-            // A refused edit keeps the sketch as it was and says why above the dimensions.
-            let _ = self.sketch.set_dimension(index, v);
-        }
     }
+}
+
+/// An editor holding the wall of `template`.
+fn wall_editor(template: Template) -> RegionEditor {
+    let mut editor = RegionEditor::solid(SketchEditor::new(template).sketch().clone());
+    editor.wall = true;
+    editor
 }
 
 /// The tools of the sketch above a drawing: the icons of the studio's ribbon in the same four
@@ -972,48 +951,6 @@ pub(super) fn region_status(ui: &mut Ui, editor: &RegionEditor) {
             )
         };
         ui.label(egui::RichText::new(text).weak());
-    }
-}
-
-/// The wall of the sketch and its points, mirrored about the axis, in a box that fits the form.
-fn draw(ui: &mut Ui, outline: &Outline) {
-    let width = ui.available_width().clamp(200.0, 640.0);
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 200.0), egui::Sense::hover());
-    let painter = ui.painter_at(rect);
-    let visuals = ui.visuals();
-    painter.rect_filled(rect, 6.0, visuals.extreme_bg_color);
-    let Some((x0, x1, h)) = outline.bounds() else {
-        return;
-    };
-    let margin = 16.0;
-    let inner = rect.shrink(margin);
-    let scale = (inner.width() as f64 / (x1 - x0).max(1.0e-9))
-        .min(inner.height() as f64 / (2.0 * h).max(1.0e-9));
-    let at = |x: f64, y: f64| {
-        egui::pos2(
-            inner.left() + ((x - x0) * scale) as f32,
-            inner.center().y - (y * scale) as f32,
-        )
-    };
-    let axis = egui::Stroke::new(1.0, visuals.weak_text_color());
-    painter.line_segment([at(x0, 0.0), at(x1, 0.0)], axis);
-    let wall = egui::Stroke::new(2.0, visuals.text_color());
-    let ghost = egui::Stroke::new(1.0, visuals.weak_text_color());
-    let top: Vec<_> = outline.wall.iter().map(|&(x, y)| at(x, y)).collect();
-    let bottom: Vec<_> = outline.wall.iter().map(|&(x, y)| at(x, -y)).collect();
-    painter.add(egui::Shape::line(top, wall));
-    painter.add(egui::Shape::line(bottom, ghost));
-    for &(x, y, fixed) in &outline.points {
-        let c = at(x, y);
-        if fixed {
-            painter.rect_filled(
-                egui::Rect::from_center_size(c, egui::vec2(7.0, 7.0)),
-                1.0,
-                visuals.selection.stroke.color,
-            );
-        } else {
-            painter.circle_filled(c, 3.5, visuals.selection.stroke.color);
-        }
     }
 }
 
@@ -1920,7 +1857,7 @@ mod tests {
         for kind in Kind::ALL {
             let base = tempfile::tempdir().unwrap();
             let mut form = NewCase::new(base.path());
-            form.kind = kind;
+            form.choose(kind);
             form.propose(base.path());
             if kind == Kind::Imported {
                 // The one kind that needs a file: a circle drawn in millimetres.
@@ -1946,25 +1883,25 @@ mod tests {
     fn a_sketched_case_keeps_its_sketch_and_follows_its_dimensions() {
         let base = tempfile::tempdir().unwrap();
         let mut form = NewCase::new(base.path());
-        form.kind = Kind::Sketch;
+        form.choose(Kind::Sketch);
         form.propose(base.path());
         let height = form
-            .sketch
+            .region
             .dimensions()
             .into_iter()
             .find(|d| d.label.starts_with("Height") && d.value > 55.0)
             .unwrap();
-        form.sketch.set_dimension(height.index, 80.0).unwrap();
+        form.region.set_dimension(height.index, 80.0).unwrap();
         let dir = form.create().unwrap();
         let kept = dir.join("sketch.vortia-sketch");
         assert!(kept.is_file());
         assert_eq!(
             &vortia_sketch::Sketch::open(&kept).unwrap(),
-            form.sketch.sketch()
+            form.region.sketch()
         );
         // A wall the mesher cannot read stops the case before anything is written.
         let mut broken = NewCase::new(base.path());
-        broken.kind = Kind::Sketch;
+        broken.choose(Kind::Sketch);
         broken.propose(base.path());
         broken.segments = 1;
         let folder = broken.folder.clone();
@@ -1976,7 +1913,7 @@ mod tests {
     fn a_drawn_region_keeps_its_sketch_and_needs_an_inlet_and_an_outlet() {
         let base = tempfile::tempdir().unwrap();
         let mut form = NewCase::new(base.path());
-        form.kind = Kind::Region;
+        form.choose(Kind::Region);
         form.propose(base.path());
         form.drawn.cell_size = 10.0;
         let (outlet, _) = form
@@ -2011,7 +1948,7 @@ mod tests {
         ] {
             let base = tempfile::tempdir().unwrap();
             let mut form = NewCase::new(base.path());
-            form.kind = Kind::Region;
+            form.choose(Kind::Region);
             form.propose(base.path());
             form.drawn.cell_size = 10.0;
             form.drawn.physics = physics;
@@ -2059,7 +1996,7 @@ mod tests {
         for kind in [Kind::PlanarNozzle, Kind::AxisymmetricNozzle, Kind::Sketch] {
             let base = tempfile::tempdir().unwrap();
             let mut form = NewCase::new(base.path());
-            form.kind = kind;
+            form.choose(kind);
             form.planar.cell_size = Some(8.0);
             form.wedge.cell_size = Some(8.0);
             form.sketched.cell_size = Some(8.0);

@@ -11,7 +11,7 @@ use nodalia_theme::{Palette, for_egui, space};
 use vortia_sketch::Measure;
 
 use super::{
-    Ask, Cad, Kind, NewCase, grid, region_canvas_in, row, small_tool, tool_columns, value,
+    Ask, Cad, Kind, NewCase, Template, grid, region_canvas_in, row, small_tool, tool_columns, value,
 };
 use crate::i18n::{tr, trf};
 use crate::region_editor::{Outline, RegionEditor, Relation, Role, Tool};
@@ -205,7 +205,7 @@ impl NewCase {
                     self.leave();
                 }
                 // On the title's line, where a narrow window still shows it.
-                if self.kind != Kind::Modelled {
+                if self.kind == Kind::Region {
                     ui.add_space(space::SM);
                     if let Some(to) = super::super::studies::study_menu(ui, "fluids") {
                         self.send = Some(to);
@@ -267,6 +267,9 @@ impl NewCase {
             );
         }
         ui.add_space(space::MD);
+        if self.kind == Kind::Sketch {
+            return;
+        }
         eng::panel_header(ui, look, tr("Edge names"), |_| {});
         if self.cad.is_none() {
             ui.label(
@@ -339,6 +342,10 @@ impl NewCase {
         ui.add_space(space::MD);
 
         eng::panel_header(ui, look, tr("The flow"), |_| {});
+        if self.kind == Kind::Sketch {
+            self.wall_flow(ui);
+            return;
+        }
         grid(ui, "studio_flow", |ui| {
             row(ui, tr("Size of the triangles"), |ui| {
                 value(ui, &mut self.drawn.cell_size, "mm")
@@ -477,6 +484,23 @@ impl NewCase {
     fn sketch_file(&mut self, ui: &mut Ui) {
         grid(ui, "studio_start", |ui| {
             row(ui, tr("Start from"), |ui| {
+                if self.kind == Kind::Sketch {
+                    egui::ComboBox::from_id_salt("studio_wall_template")
+                        .selected_text(self.template.title())
+                        .show_ui(ui, |ui| {
+                            for template in Template::ALL {
+                                if ui
+                                    .selectable_label(self.template == template, template.title())
+                                    .clicked()
+                                    && self.template != template
+                                {
+                                    self.template = template;
+                                    self.region = super::wall_editor(template);
+                                }
+                            }
+                        });
+                    return;
+                }
                 egui::ComboBox::from_id_salt("studio_outline")
                     .selected_text(self.region.outline.title())
                     .show_ui(ui, |ui| {

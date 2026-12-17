@@ -450,6 +450,8 @@ pub struct RegionEditor {
     /// Whether the region is a solid body (a plate): its edges are only named, and nothing in
     /// the sketch has to be an inlet or an outlet.
     pub solid: bool,
+    /// Whether the drawing is a duct wall, an open chain, rather than a closed outline.
+    pub wall: bool,
     sketch: Sketch,
     /// Why the last edit was refused, until the next one that works.
     pub problem: Option<String>,
@@ -514,6 +516,7 @@ impl RegionEditor {
         let mut editor = Self {
             outline,
             solid: false,
+            wall: false,
             sketch,
             problem,
             tool: Tool::Select,
@@ -768,6 +771,9 @@ impl RegionEditor {
 
     /// Why the sketch is not a region yet, or `None` when it is.
     pub fn open_because(&self) -> Option<String> {
+        if self.wall {
+            return None;
+        }
         self.sketch.loops(5.0).err().map(|e| e.to_string())
     }
 

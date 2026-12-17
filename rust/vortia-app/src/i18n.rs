@@ -769,7 +769,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Arrows", "Flechas"),
     ("Average", "Media"),
     ("Back to the case", "Volver al caso"),
-    ("Body", "Cuerpo"),
     ("Boundary conditions", "Condiciones de contorno"),
     ("Calculate", "Calcular"),
     ("Case", "Caso"),
