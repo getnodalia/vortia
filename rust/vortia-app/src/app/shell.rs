@@ -625,7 +625,25 @@ impl VortiaApp {
             create = matches!(ask, newcase::Ask::Create);
         }
         let studio = new_case.as_ref().is_some_and(|form| form.in_studio());
-        let nav_pick = if studio {
+        // A module's workspace takes the window too, with the same islands as a case.
+        let mut workspace = false;
+        if !studio && let Some(state) = structures.as_mut().filter(|state| !state.start) {
+            close_structures = super::structures::page(ui, look, state);
+            workspace = true;
+        }
+        if !studio && let Some(state) = heat.as_mut().filter(|state| !state.start) {
+            close_heat = super::heat::page(ui, look, state);
+            workspace = true;
+        }
+        if !studio && let Some(state) = stress.as_mut().filter(|state| !state.start) {
+            close_stress = super::stress::page(ui, look, state);
+            workspace = true;
+        }
+        if !studio && let Some(state) = solids.as_mut().filter(|state| !state.start) {
+            close_solids = super::solids::page(ui, look, state);
+            workspace = true;
+        }
+        let nav_pick = if studio || workspace {
             None
         } else {
             office::file_view(ui, &home, &nav, |ui| {
@@ -659,60 +677,44 @@ impl VortiaApp {
                     close_tools = super::tools::page(ui, look, toolbox);
                     return;
                 }
-                if let Some(state) = structures {
-                    if state.start {
-                        module_pick = super::studies::structures(
-                            ui,
-                            look,
-                            &studies,
-                            &mut self.path_input,
-                            self.notice.as_deref(),
-                        );
-                    } else {
-                        close_structures = super::structures::page(ui, look, state);
-                    }
+                if structures.is_some() {
+                    module_pick = super::studies::structures(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
-                if let Some(state) = heat {
-                    if state.start {
-                        module_pick = super::studies::heat(
-                            ui,
-                            look,
-                            &studies,
-                            &mut self.path_input,
-                            self.notice.as_deref(),
-                        );
-                    } else {
-                        close_heat = super::heat::page(ui, look, state);
-                    }
+                if heat.is_some() {
+                    module_pick = super::studies::heat(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
-                if let Some(state) = stress {
-                    if state.start {
-                        module_pick = super::studies::stress(
-                            ui,
-                            look,
-                            &studies,
-                            &mut self.path_input,
-                            self.notice.as_deref(),
-                        );
-                    } else {
-                        close_stress = super::stress::page(ui, look, state);
-                    }
+                if stress.is_some() {
+                    module_pick = super::studies::stress(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
-                if let Some(state) = solids {
-                    if state.start {
-                        module_pick = super::studies::solids(
-                            ui,
-                            look,
-                            &studies,
-                            &mut self.path_input,
-                            self.notice.as_deref(),
-                        );
-                    } else {
-                        close_solids = super::solids::page(ui, look, state);
-                    }
+                if solids.is_some() {
+                    module_pick = super::studies::solids(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
                 office::section(ui, &home, tr("Draw"), |ui| {

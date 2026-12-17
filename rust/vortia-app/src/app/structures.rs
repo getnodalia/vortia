@@ -16,8 +16,6 @@ use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_struct::{LoadKind, Modal, Model, Solution, examples};
 
-/// The least height of the drawing, however short the window.
-const CANVAS_MIN: f32 = 420.0;
 /// Empty margin around the drawing, in points.
 const MARGIN: f32 = 56.0;
 
@@ -26,7 +24,7 @@ const MARGIN: f32 = 56.0;
 /// Home keeps its pages to a reading column; a drawing wants the whole window, so the page lays
 /// itself out in a child that reaches the right edge of what is visible.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
-    super::module_bar::wide(ui, |ui| workspace(ui, look, state))
+    workspace(ui, look, state)
 }
 
 fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
@@ -34,73 +32,60 @@ fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
     let mut close = false;
     let mut pick = None;
     let mut new = None;
-    close |= super::module_bar::header(
-        ui,
-        look,
-        "chart",
-        tr("Structures"),
-        tr("Beams, frames, trusses and their diagrams"),
-        |ui| {
-            egui::ComboBox::from_id_salt("vortia_structure_new")
-                .selected_text(tr("New"))
-                .width(140.0)
-                .show_ui(ui, |ui| {
-                    if ui.selectable_label(false, tr("Plane model")).clicked() {
-                        new = Some(false);
+    close |= super::module_bar::ribbon(ui, look, tr("Structures"), |ui| {
+        egui::ComboBox::from_id_salt("vortia_structure_new")
+            .selected_text(tr("New"))
+            .width(140.0)
+            .show_ui(ui, |ui| {
+                if ui.selectable_label(false, tr("Plane model")).clicked() {
+                    new = Some(false);
+                }
+                if ui.selectable_label(false, tr("Space model")).clicked() {
+                    new = Some(true);
+                }
+            });
+        egui::ComboBox::from_id_salt("vortia_structure_examples")
+            .selected_text(tr("Examples"))
+            .width(220.0)
+            .show_ui(ui, |ui| {
+                for e in examples::ALL {
+                    if ui.selectable_label(false, tr(e.title)).clicked() {
+                        pick = Some(e.id);
                     }
-                    if ui.selectable_label(false, tr("Space model")).clicked() {
-                        new = Some(true);
+                }
+                ui.separator();
+                ui.label(
+                    RichText::new(tr("Space frames"))
+                        .size(font_size::SMALL)
+                        .color(for_egui::color(p.text_tertiary)),
+                );
+                for e in examples::SPACE {
+                    if ui.selectable_label(false, tr(e.title)).clicked() {
+                        pick = Some(e.id);
                     }
-                });
-            egui::ComboBox::from_id_salt("vortia_structure_examples")
-                .selected_text(tr("Examples"))
-                .width(220.0)
-                .show_ui(ui, |ui| {
-                    for e in examples::ALL {
-                        if ui.selectable_label(false, tr(e.title)).clicked() {
-                            pick = Some(e.id);
-                        }
-                    }
-                    ui.separator();
-                    ui.label(
-                        RichText::new(tr("Space frames"))
-                            .size(font_size::SMALL)
-                            .color(for_egui::color(p.text_tertiary)),
-                    );
-                    for e in examples::SPACE {
-                        if ui.selectable_label(false, tr(e.title)).clicked() {
-                            pick = Some(e.id);
-                        }
-                    }
-                });
-        },
-    );
+                }
+            });
+    });
     if let Some(id) = pick {
         state.load_example(id);
     }
     if let Some(space) = new {
         state.new_blank(space);
     }
-    ui.add_space(space::SM);
-    // The drawing takes the rest of the window: the page is a workspace, not a document.
-    let height = super::module_bar::fit_height(ui, CANVAS_MIN, 1400.0);
-    let total = ui.available_width();
-    let panel_width = (total * 0.32).clamp(300.0, 420.0);
-    // The row puts its own spacing on both sides of the gap too.
-    let between = space::LG + 2.0 * ui.spacing().item_spacing.x;
-    let main_width = (total - panel_width - between).max(360.0);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(main_width);
+    super::module_bar::body(
+        ui,
+        look,
+        "vortia_structures_panel",
+        state,
+        |ui, state, height| {
             solve_prompt(ui, p, state);
             results(ui, look, state, height);
-        });
-        ui.add_space(space::LG);
-        ui.vertical(|ui| {
-            ui.set_width(panel_width);
-            side_panel(ui, look, state, panel_width, height);
-        });
-    });
+        },
+        |ui, state| {
+            let (width, height) = (ui.available_width(), ui.available_height());
+            side_panel(ui, look, state, width, height);
+        },
+    );
     close
 }
 
@@ -300,11 +285,10 @@ fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) 
         super::structures_3d::results(ui, look, state, height);
         return;
     }
+    let items: Vec<(View, &str)> = View::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
+    super::module_bar::tabs(ui, look, &items, &mut state.view);
     ui.horizontal_wrapped(|ui| {
-        let items: Vec<(View, &str)> = View::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
-        super::module_bar::tabs(ui, look, &items, &mut state.view);
         if state.draft.is_some() {
-            ui.separator();
             cad::edit_toggle(ui, state);
             let second = state.second_order;
             if ui.selectable_label(second, tr("Second order")).clicked() {
