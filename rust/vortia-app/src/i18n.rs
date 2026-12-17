@@ -329,6 +329,46 @@ pub const ES: &[(&str, &str)] = &[
         "A case is kept in SI units (metres, kilograms, seconds, kelvin, pascals) and every value is shown in them.",
         "Un caso se guarda en unidades SI (metros, kilogramos, segundos, kelvin, pascales) y todos los valores se muestran en ellas.",
     ),
+    ("Studies", "Estudios"),
+    ("New study", "Estudio nuevo"),
+    ("Open a study", "Abrir un estudio"),
+    ("Study file", "Archivo del estudio"),
+    (
+        "Nothing here yet. Start a study or open one.",
+        "Todavía no hay nada. Empieza un estudio o abre uno.",
+    ),
+    ("Study", "Estudio"),
+    (
+        "File picker unavailable.",
+        "El selector de archivos no está disponible.",
+    ),
+    (
+        "The study was not saved: {}",
+        "No se ha guardado el estudio: {}",
+    ),
+    (
+        "The study did not open: {}",
+        "No se ha podido abrir el estudio: {}",
+    ),
+    ("Blank drawing", "Dibujo en blanco"),
+    (
+        "Start from a rectangle and change its sides",
+        "Parte de un rectángulo y cambia sus lados",
+    ),
+    (
+        "A plate with a round hole",
+        "Una placa con un agujero redondo",
+    ),
+    ("A corner piece", "Una pieza en escuadra"),
+    (
+        "Draw the outline line by line",
+        "Dibuja el contorno línea a línea",
+    ),
+    (
+        "Beams, frames and trusses in a plane",
+        "Vigas, pórticos y celosías en un plano",
+    ),
+    ("Frames in three dimensions", "Pórticos en tres dimensiones"),
     ("Colour scale", "Escala de color"),
     ("Preview", "Vista previa"),
     (

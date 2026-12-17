@@ -157,6 +157,8 @@ pub struct Structures {
     pub editor: crate::structures_edit::Editor,
     /// The numbers of the "Build a structure" section.
     pub builder: crate::structures_gen::Builder,
+    /// The module shows its list of studies, not a study.
+    pub start: bool,
 }
 
 /// How many modes the page asks for.
@@ -201,6 +203,7 @@ impl Structures {
             setup: None,
             response: None,
             response_node: None,
+            start: false,
             playback: {
                 let mut run = crate::player::Player::cycling();
                 run.playing = true;
@@ -231,6 +234,7 @@ impl Structures {
 
     /// Replaces the text with an example's.
     pub fn load_example(&mut self, id: &str) {
+        self.start = false;
         if let Some(e) = examples::find(id).or_else(|| examples::find_space(id)) {
             self.text = e.text.to_owned();
             self.notice = None;
@@ -242,6 +246,7 @@ impl Structures {
 
     /// Starts from a text of the engineer's own making rather than from an example.
     pub fn load_text(&mut self, text: String) {
+        self.start = false;
         self.text = text;
         self.file.clear();
         self.notice = None;
@@ -252,6 +257,7 @@ impl Structures {
 
     /// A blank model, plane or space, with the drawing tools on.
     pub fn new_blank(&mut self, space: bool) {
+        self.start = false;
         self.load_text(
             if space {
                 crate::structures_gen::BLANK_SPACE
@@ -511,6 +517,7 @@ impl Structures {
     /// Reads a model file into the editor.
     pub fn open_file(&mut self, path: &Path) -> Result<(), FileError> {
         let shown = path.display().to_string();
+        self.start = false;
         if let Some(format) = vortia_struct::exchange::Format::of(path) {
             self.text = vortia_struct::exchange::import_as_text(format, path)
                 .map_err(|e| FileError::Foreign(shown.clone(), e.to_string()))?;

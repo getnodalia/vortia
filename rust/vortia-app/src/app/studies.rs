@@ -1,0 +1,315 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! The studies of the structures, heat, stress and solids modules: what each one can start from,
+//! and opening and saving their files.
+
+use std::path::{Path, PathBuf};
+
+use eframe::egui::{self, Context};
+use nodalia_theme::engineering::Look;
+
+use super::VortiaApp;
+use super::module_start::{self, Module, New, Pick};
+use crate::drawn_plate::Start;
+use crate::i18n::{tr, trf};
+use crate::project::{self, Study};
+
+/// The four outlines a plate or a piece can start from, in the order of [`Start::ALL`].
+const OUTLINES: [New; 4] = [
+    New {
+        name: "Rectangle",
+        detail: "Start from a rectangle and change its sides",
+    },
+    New {
+        name: "Rectangle with a hole",
+        detail: "A plate with a round hole",
+    },
+    New {
+        name: "L shape",
+        detail: "A corner piece",
+    },
+    New {
+        name: "Blank drawing",
+        detail: "Draw the outline line by line",
+    },
+];
+
+const FRAMES: [New; 2] = [
+    New {
+        name: "Plane model",
+        detail: "Beams, frames and trusses in a plane",
+    },
+    New {
+        name: "Space model",
+        detail: "Frames in three dimensions",
+    },
+];
+
+fn files(recent: &[PathBuf], extensions: &[&str]) -> Vec<PathBuf> {
+    recent
+        .iter()
+        .filter(|p| {
+            p.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| extensions.iter().any(|x| e.eq_ignore_ascii_case(x)))
+        })
+        .cloned()
+        .collect()
+}
+
+type Chosen = Option<(&'static str, Pick)>;
+
+pub(super) fn structures(
+    ui: &mut egui::Ui,
+    look: &Look,
+    recent: &[PathBuf],
+    path: &mut String,
+    notice: Option<&str>,
+) -> Chosen {
+    let examples: Vec<_> = vortia_struct::examples::ALL
+        .iter()
+        .chain(vortia_struct::examples::SPACE.iter())
+        .map(|e| (e.id, e.title, e.title))
+        .collect();
+    let module = Module {
+        icon: "chart",
+        name: tr("Structures"),
+        detail: tr("Beams, frames, trusses and their diagrams"),
+        starts: &FRAMES,
+        examples: &examples,
+    };
+    let recent = files(recent, crate::openfile::STRUCTURE);
+    module_start::page(ui, look, &module, &recent, path, notice).map(|p| ("structures", p))
+}
+
+macro_rules! plate_module {
+    ($fn:ident, $id:literal, $examples:path, $icon:literal, $name:literal, $detail:literal) => {
+        pub(super) fn $fn(
+            ui: &mut egui::Ui,
+            look: &Look,
+            recent: &[PathBuf],
+            path: &mut String,
+            notice: Option<&str>,
+        ) -> Chosen {
+            let examples: Vec<_> = $examples
+                .iter()
+                .map(|e| (e.id, e.title, e.detail))
+                .collect();
+            let module = Module {
+                icon: $icon,
+                name: tr($name),
+                detail: tr($detail),
+                starts: &OUTLINES,
+                examples: &examples,
+            };
+            let recent = files(recent, &[project::extension($id)]);
+            module_start::page(ui, look, &module, &recent, path, notice).map(|p| ($id, p))
+        }
+    };
+}
+
+plate_module!(
+    heat,
+    "heat",
+    crate::heat::EXAMPLES,
+    "temperature",
+    "Heat",
+    "Conduction in a plate, steady or in time"
+);
+plate_module!(
+    stress,
+    "stress",
+    crate::stress::EXAMPLES,
+    "stretch",
+    "Stress",
+    "Stress and deformation in a plate"
+);
+plate_module!(
+    solids,
+    "solids",
+    crate::solids::EXAMPLES,
+    "cube",
+    "Solids",
+    "Stress and deformation in a solid"
+);
+
+impl VortiaApp {
+    /// Does what was chosen on a module's list of studies.
+    pub(super) fn module_pick(&mut self, ctx: &Context, (module, pick): (&'static str, Pick)) {
+        self.notice = None;
+        match pick {
+            Pick::Close => match module {
+                "structures" => self.structures = None,
+                "heat" => self.heat = None,
+                "stress" => self.stress = None,
+                _ => self.solids = None,
+            },
+            Pick::Browse => self.picker = Some(false),
+            Pick::Open(path) => self.open_path(ctx, &path),
+            Pick::Example(id) => match module {
+                "structures" => self.show_structures(id),
+                "heat" => self.show_heat(id),
+                "stress" => self.show_stress(id),
+                _ => self.show_solids(id),
+            },
+            Pick::New(i) => {
+                let start = Start::ALL.get(i).copied().unwrap_or(Start::Blank);
+                if let Some(page) = &mut self.structures {
+                    page.new_blank(i == 1);
+                }
+                if let Some(page) = &mut self.heat {
+                    page.draw_own(start);
+                }
+                if let Some(page) = &mut self.stress {
+                    page.draw_own(start);
+                }
+                if let Some(page) = &mut self.solids {
+                    page.draw_own(start);
+                }
+            }
+        }
+    }
+
+    /// Writes the study of the page whose Save button was pressed.
+    pub(super) fn save_studies(&mut self) {
+        let asked = |flag: Option<&mut bool>| flag.is_some_and(std::mem::take);
+        let (study, known) = if asked(self.heat.as_mut().map(|p| &mut p.save_asked)) {
+            let Some(page) = &self.heat else { return };
+            (Study::Heat(page.setup.clone()), page.file.clone())
+        } else if asked(self.stress.as_mut().map(|p| &mut p.save_asked)) {
+            let Some(page) = &self.stress else { return };
+            (Study::Stress(page.setup.clone()), page.file.clone())
+        } else if asked(self.solids.as_mut().map(|p| &mut p.save_asked)) {
+            let Some(page) = &self.solids else { return };
+            (Study::Solids(page.setup.clone()), page.file.clone())
+        } else {
+            return;
+        };
+        let module = study.module();
+        let path = match known {
+            Some(path) => path,
+            None => {
+                let name = format!("{}.{}", tr("Study"), project::extension(module));
+                match crate::openfile::pick_save(&name) {
+                    Ok(Some(path)) => path.with_extension(project::extension(module)),
+                    Ok(None) => return,
+                    Err(()) => {
+                        self.notice = Some(tr("File picker unavailable.").to_owned());
+                        return;
+                    }
+                }
+            }
+        };
+        if let Err(message) = study.save(&path) {
+            self.notice = Some(trf("The study was not saved: {}", &[&message]));
+            return;
+        }
+        match &study {
+            Study::Heat(_) => {
+                if let Some(page) = &mut self.heat {
+                    page.file = Some(path.clone());
+                }
+            }
+            Study::Stress(_) => {
+                if let Some(page) = &mut self.stress {
+                    page.file = Some(path.clone());
+                }
+            }
+            Study::Solids(_) => {
+                if let Some(page) = &mut self.solids {
+                    page.file = Some(path.clone());
+                }
+            }
+        }
+        self.prefs.remember(&path);
+        self.save_prefs();
+    }
+
+    /// Opens a study file on the page of its module.
+    pub(super) fn open_study(&mut self, path: &Path) {
+        self.home = true;
+        let study = match Study::load(path) {
+            Ok(study) => study,
+            Err(message) => {
+                self.notice = Some(trf("The study did not open: {}", &[&message]));
+                return;
+            }
+        };
+        self.structures = None;
+        self.heat = None;
+        self.stress = None;
+        self.solids = None;
+        self.tools = None;
+        self.new_case = None;
+        self.stl = None;
+        self.notice = None;
+        let file = Some(path.to_path_buf());
+        match study {
+            Study::Heat(setup) => {
+                let mut page = crate::heat::Heat::new("");
+                page.draft = setup.drawn.as_ref().map(crate::drawn_plate::Draft::of);
+                page.setup = setup;
+                page.example = None;
+                page.file = file;
+                self.heat = Some(page);
+            }
+            Study::Stress(setup) => {
+                let mut page = crate::stress::Stress::new("");
+                page.draft = setup.drawn.as_ref().map(crate::drawn_plate::Draft::of);
+                page.setup = setup;
+                page.example = None;
+                page.file = file;
+                self.stress = Some(page);
+            }
+            Study::Solids(setup) => {
+                let mut page = crate::solids::Solids::new("");
+                page.draft = setup
+                    .piece
+                    .as_ref()
+                    .map(|p| crate::drawn_plate::Draft::of(&p.sketch));
+                page.setup = setup;
+                page.example = None;
+                page.file = file;
+                self.solids = Some(page);
+            }
+        }
+        self.prefs.remember(path);
+        self.save_prefs();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_module_opens_on_its_list_and_new_starts_a_drawing() {
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(crate::prefs::Prefs::default(), None);
+        app.show_heat("");
+        assert!(app.heat.as_ref().is_some_and(|p| p.start));
+        app.module_pick(&ctx, ("heat", Pick::New(0)));
+        let page = app.heat.as_ref().unwrap();
+        assert!(!page.start && page.setup.drawn.is_some() && page.file.is_none());
+        app.show_solids("");
+        app.module_pick(&ctx, ("solids", Pick::New(1)));
+        let page = app.solids.as_ref().unwrap();
+        assert!(!page.start && page.setup.piece.is_some());
+    }
+
+    #[test]
+    fn a_saved_study_opens_on_the_page_of_its_module() {
+        let ctx = Context::default();
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("plate.vstress");
+        let mut setup = crate::stress::Stress::new("").setup;
+        setup.width = 0.7;
+        Study::Stress(setup).save(&file).unwrap();
+        let mut app = VortiaApp::with_prefs(crate::prefs::Prefs::default(), None);
+        app.open_path(&ctx, &file);
+        let page = app.stress.as_ref().unwrap();
+        assert!(!page.start);
+        assert_eq!(page.file.as_deref(), Some(file.as_path()));
+        assert!((page.setup.width - 0.7).abs() < 1e-12);
+        assert_eq!(app.prefs.recent.first(), Some(&file));
+    }
+}

@@ -36,6 +36,7 @@ pub mod openfile;
 pub mod picture;
 pub mod player;
 pub mod prefs;
+pub mod project;
 pub mod region_editor;
 pub mod report;
 pub mod residuals;
