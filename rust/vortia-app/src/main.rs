@@ -1,5 +1,7 @@
 //! Vortia, the desktop app of the Rust engine.
 
+// A window, not a console: on Windows the app starts without a terminal behind it.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
