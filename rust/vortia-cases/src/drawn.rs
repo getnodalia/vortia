@@ -230,18 +230,21 @@ impl Drawn {
             }
         }
         let has = |r: Role| names.iter().any(|n| role(n) == r);
+        // A layer named "axis" says the drawing is half of a round body, which a flat region
+        // cannot stand for: solved as one, the axis would be a wall.
+        if names.iter().any(|n| n == "axis") {
+            return Err(CaseError::Invalid(
+                "this drawing has an edge named 'axis', so it is the half section of a body of \
+                 revolution and a drawn region is planar: `vortia new region DIR FILE` makes it an \
+                 axisymmetric compressible case (rename the edge if it is a wall)"
+                    .to_owned(),
+            ));
+        }
         if !has(Role::Inlet) || !has(Role::Outlet) {
-            // A layer named "axis" says the drawing is half of a round body, which a flat
-            // region cannot stand for.
-            let axis = if names.iter().any(|n| n == "axis") {
-                "; this drawing has an 'axis' layer, so it is axisymmetric: a drawn region is \
-                 planar (use `vortia new sketch DIR FILE axisymmetric` for a nozzle)"
-            } else {
-                ""
-            };
-            return Err(CaseError::Invalid(format!(
-                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit'){axis}"
-            )));
+            return Err(CaseError::Invalid(
+                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit')"
+                    .to_owned(),
+            ));
         }
         let inlets = Self::inlet_direction(&loops);
 

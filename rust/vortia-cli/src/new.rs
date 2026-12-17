@@ -86,6 +86,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Drawn(d) => d.set(name, number),
             Geometry::Airfoil(a) => a.set(name, number),
             Geometry::Body(b) => b.set(name, number),
+            Geometry::Revolved(r) => r.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -183,53 +184,72 @@ fn physics_setting(drawn: &mut vortia_cases::Drawn, setting: &str) -> Result<boo
 /// `symmetry` or anything else for a wall. A DXF without a unit is read as millimetres; `scale=F`
 /// multiplies its lengths.
 fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
-    let build = || -> Result<vortia_cases::Drawn, String> {
-        let mut drawn = vortia_cases::Drawn::default();
-        if is_dxf(file) {
+    let build = || -> Result<Geometry, String> {
+        let sketch = if is_dxf(file) {
             let mut drawing = vortia_cad::dxf::read(Path::new(file)).map_err(|e| e.to_string())?;
             for setting in settings {
-                if physics_setting(&mut drawn, setting)? {
-                    continue;
-                }
-                let (name, number) = number_setting(setting)?;
-                if name == "scale" {
+                if let Some(value) = setting.strip_prefix("scale=") {
+                    let (_, number) = number_setting(setting)
+                        .map_err(|_| format!("'{value}' in '{setting}' is not a number"))?;
                     drawing.scale(number).map_err(|e| e.to_string())?;
-                } else {
-                    drawn.set(name, number).map_err(|e| e.to_string())?;
                 }
             }
-            drawn.sketch = drawing.sketch().map_err(|e| e.to_string())?;
+            let sketch = drawing.sketch().map_err(|e| e.to_string())?;
             for note in &drawing.notes {
                 fail!("{note}");
             }
+            sketch
         } else {
             let mut sketch =
                 vortia_sketch::Sketch::open(Path::new(file)).map_err(|e| e.to_string())?;
             sketch.solve().map_err(|e| e.to_string())?;
-            drawn.sketch = sketch;
-            for setting in settings {
-                if physics_setting(&mut drawn, setting)? {
-                    continue;
-                }
+            sketch
+        };
+        let rest = settings
+            .iter()
+            .filter(|s| !(is_dxf(file) && s.starts_with("scale=")));
+        // An edge named `axis` makes the drawing the half section of a body of revolution.
+        if vortia_cases::Revolved::is_axisymmetric(&sketch) {
+            let mut revolved = vortia_cases::Revolved {
+                sketch,
+                ..Default::default()
+            };
+            for setting in rest {
                 let (name, number) = number_setting(setting)?;
-                drawn.set(name, number).map_err(|e| e.to_string())?;
+                revolved.set(name, number).map_err(|e| e.to_string())?;
             }
+            return Ok(Geometry::Revolved(revolved));
         }
-        Ok(drawn)
+        let mut drawn = vortia_cases::Drawn {
+            sketch,
+            ..Default::default()
+        };
+        for setting in rest {
+            if physics_setting(&mut drawn, setting)? {
+                continue;
+            }
+            let (name, number) = number_setting(setting)?;
+            drawn.set(name, number).map_err(|e| e.to_string())?;
+        }
+        Ok(Geometry::Drawn(drawn))
     };
-    let drawn = match build() {
-        Ok(d) => d,
+    let geometry = match build() {
+        Ok(g) => g,
         Err(message) => {
             fail!("{message}");
             return ExitCode::from(2);
         }
     };
-    match vortia_cases::create(Path::new(dir), &Geometry::Drawn(drawn)) {
+    match vortia_cases::create(Path::new(dir), &geometry) {
         Ok(made) => {
+            let what = match geometry {
+                Geometry::Revolved(_) => "the axisymmetric region",
+                _ => "the drawn region",
+            };
             let _ = std::io::Write::write_fmt(
                 &mut std::io::stdout(),
                 format_args!(
-                    "Wrote the drawn region ({} cells, {} points) to {dir}; run it with `vortia solve {dir}` ({})\n",
+                    "Wrote {what} ({} cells, {} points) to {dir}; run it with `vortia solve {dir}` ({})\n",
                     made.cells, made.points, made.application
                 ),
             );
