@@ -453,3 +453,4 @@ no readable mesh and data pair	no se encontró una malla legible con datos asoci
 no readable matching case	no se encontró un caso legible asociado
 ambiguous case	hay varios casos posibles
 -wedge needs an angle in degrees	-wedge necesita un ángulo en grados
+new fluent takes wedge-angle=DEG and iterations=N, not '{arg}'	new fluent admite wedge-angle=GRADOS e iterations=N, no '{arg}'

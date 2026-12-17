@@ -1629,3 +1629,206 @@ fn a_planar_drawn_region_refuses_a_drawing_with_an_axis_instead_of_walling_it() 
         "{err}"
     );
 }
+
+/// The settings text of a Fluent case on the mesh of [`air_nozzle`]: its patches as zones.
+fn fluent_settings(viscous: bool) -> String {
+    let models = if viscous {
+        "(rp-inviscid? . #f) (rp-sa? . #t) (rp-turb? . #t)"
+    } else {
+        "(rp-inviscid? . #t) (rp-sa? . #f) (rp-turb? . #f)"
+    };
+    format!(
+        r#"(operating-pressure 1000)
+(materials ((gas fluid (density (ideal-gas . #f) (constant . 1.225)) (specific-heat (constant . 1004.5)) (thermal-conductivity (constant . 0.0242)) (viscosity (constant . 1.7894e-05)) (molecular-weight (constant . 28.9647)))))
+(case-config ((rp-seg? . #f) (rp-axi? . #t) (rf-energy? . #t) {models} (rp-3d? . #f)))
+(39 (3 fluid fluid 1)(
+ (material . gas)
+))
+(39 (7 pressure-inlet inlet 1)(
+ (p0 (constant . 999000) (profile "" ""))
+ (t0 (constant . 300) (profile "" ""))
+ (turb-viscosity-ratio-profile (constant . 10) (profile "" ""))
+))
+(39 (10 pressure-outlet outlet 1)(
+ (p (constant . 49000) (profile "" ""))
+ (t0 (constant . 290) (profile "" ""))
+ (turb-viscosity-ratio-profile (constant . 10) (profile "" ""))
+))
+(39 (4 wall chamber 1)(
+))
+(39 (5 wall convergent 1)(
+))
+(39 (6 wall divergent 1)(
+))
+"#
+    )
+}
+
+fn nozzle_mesh() -> vortia_foamfile::RawPolyMesh {
+    air_nozzle(5.0e4).files().unwrap().raw_mesh.unwrap()
+}
+
+#[test]
+fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
+    use vortia_mesh::fluent_setup::{Viscous, parse};
+    for viscous in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let setup = parse(&fluent_settings(viscous)).unwrap();
+        let made = fluent::write(dir.path(), &setup, nozzle_mesh(), None, 400).unwrap();
+        assert_eq!(made.created.application, "vortiaCentralFoam");
+        assert!(!made.from_saved_solution);
+        assert!((made.gamma - 1.4).abs() < 2e-3);
+        assert_eq!(made.boundaries.len(), 5);
+        // Gauge pressures get the operating pressure; the outlet is the engine's own.
+        let p = read(dir.path(), "0/p");
+        assert!(p.contains("p0              uniform 1000000.0;"), "{p}");
+        assert!(p.contains("machAwarePressureOutlet") && p.contains("this->refValue() = 50000.0;"));
+        // At rest: the outlet's state beside the outlet, the inlet's beside the inlet, and
+        // nothing outside them in between.
+        let values = |file: &str| -> Vec<f64> {
+            let text = read(dir.path(), file);
+            let list = text.split("boundaryField").next().unwrap();
+            list.lines().filter_map(|l| l.trim().parse().ok()).collect()
+        };
+        let (ps, ts) = (values("0/p"), values("0/T"));
+        assert_eq!(ps.len(), made.created.cells);
+        let range = |v: &[f64]| {
+            v.iter()
+                .fold((f64::MAX, f64::MIN), |a, x| (a.0.min(*x), a.1.max(*x)))
+        };
+        assert_eq!(range(&ps), (5.0e4, 1.0e6));
+        assert_eq!(range(&ts), (290.0, 300.0));
+        assert!(read(dir.path(), "0/U").contains("internalField   uniform (0 0 0);"));
+        let u = read(dir.path(), "0/U");
+        let turbulence = read(dir.path(), "constant/turbulenceProperties");
+        if viscous {
+            assert_eq!(made.viscous, Viscous::SpalartAllmaras);
+            assert!(u.contains("noSlip") && turbulence.contains("SpalartAllmaras"));
+            assert!(read(dir.path(), "0/nuTilda").contains("viscosityRatioNuTilda"));
+            assert!(read(dir.path(), "0/nut").contains("nutUSpaldingWallFunction"));
+            let thermo = read(dir.path(), "constant/thermophysicalProperties");
+            assert!(thermo.contains("mu              1.7894e-5;"), "{thermo}");
+        } else {
+            assert!(u.contains("slip") && !u.contains("noSlip"));
+            assert!(turbulence.contains("laminar"));
+            assert!(!dir.path().join("0/nuTilda").exists());
+        }
+        assert!(read(dir.path(), "fluent-import.json").contains("\"patch\": \"inlet\""));
+        end_at(dir.path(), 3);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("viscous {viscous}: {e}"));
+        assert!(dir.path().join("3/p").is_file());
+    }
+}
+
+#[test]
+fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas() {
+    use vortia_mesh::fluent_setup::parse;
+    let dir = tempfile::tempdir().unwrap();
+    // The outlet as a second pressure inlet, as a far field is set in Fluent.
+    let text = fluent_settings(true).replace(
+        "(39 (10 pressure-outlet outlet 1)(\n (p (constant . 49000)",
+        "(39 (10 pressure-inlet outlet 1)(\n (p0 (constant . 49000)",
+    );
+    let setup = parse(&text).unwrap();
+    let mesh = nozzle_mesh();
+    let cells = mesh.owner.iter().max().unwrap() + 1;
+    let start = fluent::Start {
+        p: vec![6.0e4; cells],
+        t: vec![280.0; cells],
+        axial: vec![1.5; cells],
+        radial: vec![0.0; cells],
+        nu_tilda: Some(vec![1.0e-4; cells]),
+    };
+    let made = fluent::write(dir.path(), &setup, mesh.clone(), Some(&start), 10).unwrap();
+    assert!(made.from_saved_solution);
+    let p = read(dir.path(), "0/p");
+    assert!(p.contains(&format!("nonuniform List<scalar> {cells}\n(\n60000.0\n")));
+    assert!(read(dir.path(), "0/U").contains("(1.5 0.0 0)"));
+    let u = read(dir.path(), "0/U");
+    assert!(u.contains("reservoirCharacteristicVelocity") && u.contains("totalT = 290.0;"));
+    assert!(read(dir.path(), "0/T").contains("inletOutletTotalTemperature"));
+    end_at(dir.path(), 2);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+
+    // A start of another size, or one that is not physical, is refused before anything is written.
+    let other = tempfile::tempdir().unwrap();
+    let mut short = start.clone();
+    short.t.pop();
+    assert!(fluent::write(other.path(), &setup, mesh.clone(), Some(&short), 10).is_err());
+    let mut cold = start.clone();
+    cold.t[0] = -1.0;
+    assert!(fluent::write(other.path(), &setup, mesh.clone(), Some(&cold), 10).is_err());
+    let mut bare = start;
+    bare.nu_tilda = None;
+    assert!(fluent::write(other.path(), &setup, mesh, Some(&bare), 10).is_err());
+    assert!(files::is_empty_dir(other.path()));
+}
+
+#[test]
+fn a_fluent_case_the_solver_would_not_solve_as_stated_is_refused_with_the_reason() {
+    use vortia_mesh::fluent_setup::parse;
+    let dir = tempfile::tempdir().unwrap();
+    let base = fluent_settings(true);
+    let refused = |text: String, why: &str| {
+        let setup = parse(&text).unwrap();
+        let e = fluent::write(dir.path(), &setup, nozzle_mesh(), None, 10)
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains(why), "expected '{why}' in '{e}'");
+    };
+    refused(
+        base.replace("(rp-axi? . #t)", "(rp-axi? . #f)"),
+        "axisymmetric",
+    );
+    refused(
+        base.replace("(rf-energy? . #t)", "(rf-energy? . #f)"),
+        "energy",
+    );
+    refused(
+        base.replace("(rp-sa? . #t)", "(rp-sa? . #f) (rp-kw? . #t)"),
+        "turbulence model",
+    );
+    refused(
+        base.replace("(ideal-gas . #f) (constant . 1.225)", "(constant . 1.225)"),
+        "ideal",
+    );
+    refused(
+        base.replace(
+            "(specific-heat (constant . 1004.5))",
+            "(specific-heat (polynomial 1 2))",
+        ),
+        "specific heat",
+    );
+    refused(
+        base.replace("(constant . 1004.5)", "(constant . 200)"),
+        "gas constant",
+    );
+    refused(
+        base.replace(
+            "(t0 (constant . 300) (profile \"\" \"\"))",
+            "(t0 (profile \"a\" \"b\"))",
+        ),
+        "total temperature",
+    );
+    refused(
+        base.replace("(39 (5 wall convergent 1)(\n))\n", ""),
+        "convergent",
+    );
+    refused(
+        base.replace("5 wall convergent", "5 velocity-inlet convergent"),
+        "velocity-inlet",
+    );
+    refused(
+        base.replace("pressure-inlet inlet", "wall inlet"),
+        "no pressure inlet",
+    );
+    refused(
+        base.replace("(p (constant . 49000)", "(p (constant . -1000)"),
+        "above zero",
+    );
+    let setup = parse(&base).unwrap();
+    assert!(fluent::write(dir.path(), &setup, nozzle_mesh(), None, 0).is_err());
+    assert!(files::is_empty_dir(dir.path()));
+}

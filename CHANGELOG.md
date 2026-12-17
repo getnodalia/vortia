@@ -7,6 +7,14 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.34.0] — 2026-12-18
+
+### Añadido
+
+- `vortia new fluent DIR CASO.cas.h5 [DATOS.dat.h5]`: crea un caso compresible ejecutable a partir de un caso de Fluent axisimétrico, estacionario, de un gas ideal de propiedades constantes, no viscoso o con Spalart-Allmaras. Lee del `.cas.h5` los modelos, el gas, la presión de operación y las condiciones de cada zona (entradas y salidas de presión, paredes); con el `.dat.h5`, la solución guardada es el campo inicial. `fluent-import.json` deja escrito en qué se convirtió cada zona. Lo que el solver no resolvería tal cual se rechaza con el motivo.
+- `vortia_mesh::fluent_setup`: lector de la física de un caso de Fluent.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: el caso no viscoso de Fluent de la práctica no está convergido; el viscoso de 30 kPa continuado en Vortia desde la solución de Fluent se mantiene cerca de ella; desde el arranque propio sigue sin reproducirse.
+
 ## [0.33.0] — 2026-12-17
 
 ### Añadido
