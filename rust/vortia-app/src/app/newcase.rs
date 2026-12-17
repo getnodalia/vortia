@@ -12,6 +12,7 @@ use vortia_cases::{
 };
 use vortia_sketch::Measure;
 
+mod dimensions;
 mod studio;
 
 use super::imported::Imported;
@@ -1104,15 +1105,16 @@ pub(super) fn region_canvas_in(
     };
     if let Some(p) = response.hover_pos() {
         editor.pointer = Some(world(p));
-        // The wheel and a pinch zoom about the pointer, and the page does not scroll with them.
-        let (wheel, pinch) = ui.input_mut(|i| {
-            let wheel = i.smooth_scroll_delta.y;
-            i.smooth_scroll_delta = egui::Vec2::ZERO;
-            (wheel, i.zoom_delta())
-        });
-        let factor = f64::from(-wheel * 0.003).exp() / f64::from(pinch);
-        if (factor - 1.0).abs() > 1.0e-6 {
-            editor.zoom(world(p), factor);
+        // Two fingers slide the drawing; a pinch or the wheel zooms about the pointer.
+        let gesture = crate::gestures::read(ui, 0.003);
+        if gesture.pan != egui::Vec2::ZERO {
+            editor.pan(
+                -canvas.millimetres(f64::from(gesture.pan.x)),
+                canvas.millimetres(f64::from(gesture.pan.y)),
+            );
+        }
+        if (gesture.zoom - 1.0).abs() > 1.0e-6 {
+            editor.zoom(world(p), 1.0 / f64::from(gesture.zoom));
         }
     }
     if response.dragged_by(egui::PointerButton::Middle) {
@@ -1386,6 +1388,7 @@ pub(super) fn region_canvas_in(
             }
         }
     }
+    dimensions::show(ui, editor, &canvas, rect);
     // The distance being measured, written beside the line.
     if editor.tool == Tool::Measure
         && let &[a, b, ..] = editor.picked()

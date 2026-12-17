@@ -15,6 +15,8 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Iconos nuevos en todo el editor de croquis y barra de herramientas compacta, agrupada en Dibujar, Modificar, Transformar y Fijar.
 - El editor de croquis usa los mismos iconos en todos los módulos y ya no queda nada cortado en ventanas estrechas: las cabeceras, los paneles y las etiquetas se reacomodan.
 - Un solo editor CAD, a ventana completa, para Fluidos (incluida la pared de tobera acotada), Calor, Tensión y Sólidos («Editar en CAD»), y «Nuevo dibujo CAD» en Inicio para dibujar primero y elegir después dónde estudiar la pieza. La pieza se guarda también en DXF junto al caso o al estudio.
+- Las cotas se dibujan sobre el croquis y se cambian escribiendo en ellas; la herramienta Cota acota también con un clic una línea (longitud), un arco o un círculo (radio).
+- En las vistas de malla, 3D y croquis, dos dedos en el trackpad desplazan y el pellizco acerca; la rueda del ratón sigue acercando.
 - Editor de croquis: selección arrastrando una ventana (a la derecha, lo de dentro; a la izquierda, lo que toca) o con lazo, ⌘A para todo; rectángulo desde el centro y por tres puntos, arco tangente, partir una arista y medir. Más espacio entre los paneles.
 - Los estudios de calor, tensión y sólidos se guardan en un archivo (`.vheat`, `.vstress`, `.vsolid`) y se vuelven a abrir desde su módulo o soltándolos en la ventana.
 

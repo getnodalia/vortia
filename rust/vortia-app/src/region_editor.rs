@@ -318,7 +318,7 @@ impl Tool {
             (Tool::Polygon, _) => tr("Click a corner."),
             (Tool::Fillet, _) => tr("Click the corner to round."),
             (Tool::Chamfer, _) => tr("Click the corner to cut."),
-            (Tool::Dimension, 0) => tr("Click the first point."),
+            (Tool::Dimension, 0) => tr("Click a line, an arc, a circle, or the first point."),
             (Tool::Dimension, _) => tr("Click the second point."),
             (Tool::Constrain, _) => relation.hint(picked),
             (Tool::Delete, _) => tr("Click an edge to delete it."),
@@ -1176,7 +1176,11 @@ impl RegionEditor {
             }
             Tool::Dimension => {
                 let Some(id) = self.sketch.point_near(x, y, tolerance) else {
-                    self.problem = Some(tr("Click on a point.").into());
+                    // An edge takes its own dimension: a length, or a radius.
+                    match self.sketch.entity_near(x, y, tolerance) {
+                        Some(edge) if self.picked_points.is_empty() => self.dimension_edge(edge),
+                        _ => self.problem = Some(tr("Click on a point or an edge.").into()),
+                    }
                     return;
                 };
                 match self.picked_points.first().copied() {
@@ -2302,5 +2306,27 @@ mod tests {
         assert!(x0.abs() < 1e-9 && y0.abs() < 1e-9);
         assert!((x1 - 20.0).abs() < 1e-9 && (y1 - 10.0).abs() < 1e-9);
         assert!(e.sketch().to_dxf().contains("\n8\ninlet\n"));
+    }
+
+    #[test]
+    fn the_dimension_tool_takes_an_edge_or_two_points() {
+        let mut e = RegionEditor::solid(Sketch::default());
+        typed(&mut e, &["r", "0,0", "40,20"]);
+        e.set_tool(Tool::Circle);
+        typed(&mut e, &["20,10", "25,10"]);
+        let before = e.dimensions().len();
+        e.set_tool(Tool::Dimension);
+        e.click(20.0, 0.0, 0.5);
+        e.click(20.0, 15.0, 0.5);
+        assert_eq!(e.problem, None);
+        let added = e.dimensions().split_off(before);
+        assert_eq!(added.len(), 2);
+        let values: Vec<f64> = added.iter().map(|d| d.value).collect();
+        assert!((values[0] - 40.0).abs() < 1e-9 && (values[1] - 5.0).abs() < 1e-9);
+        e.set_dimension(added[0].index, 60.0).unwrap();
+        let xs: Vec<f64> = e.sketch().points.iter().take(4).map(|p| p.x).collect();
+        let width = xs.iter().copied().fold(f64::MIN, f64::max)
+            - xs.iter().copied().fold(f64::MAX, f64::min);
+        assert!((width - 60.0).abs() < 1e-6, "{width}");
     }
 }

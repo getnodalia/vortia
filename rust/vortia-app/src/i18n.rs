@@ -505,6 +505,14 @@ pub const ES: &[(&str, &str)] = &[
     ("Discard changes", "Descartar cambios"),
     ("Edit in CAD", "Editar en CAD"),
     ("New CAD drawing", "Nuevo dibujo CAD"),
+    (
+        "Click on a point or an edge.",
+        "Haz clic en un punto o una arista.",
+    ),
+    (
+        "Click a line, an arc, a circle, or the first point.",
+        "Haz clic en una línea, un arco, un círculo o el primer punto.",
+    ),
     ("Transform", "Transformar"),
     ("Columns", "Columnas"),
     ("Rows", "Filas"),

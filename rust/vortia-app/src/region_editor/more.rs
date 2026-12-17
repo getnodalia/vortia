@@ -4,7 +4,7 @@
 
 use super::{RegionEditor, Tool};
 use crate::i18n::tr;
-use vortia_sketch::Entity;
+use vortia_sketch::{Constraint, Entity};
 
 /// What is being dragged over the drawing to pick what it covers.
 #[derive(Clone, Debug)]
@@ -95,6 +95,36 @@ impl RegionEditor {
 
     pub fn select_all(&mut self) {
         self.selection = (0..self.drawing().len()).collect();
+    }
+
+    /// Dimensions an edge by itself: the length of a line, the radius of an arc or a circle.
+    pub(super) fn dimension_edge(&mut self, edge: usize) {
+        match self.sketch().entities.get(edge).copied() {
+            Some(Entity::Line { a, b }) => {
+                let measure = self.measure;
+                self.edit(|s| s.dimension_points(a, b, measure));
+            }
+            Some(
+                Entity::Arc {
+                    start: rim, center, ..
+                }
+                | Entity::Circle { rim, center },
+            ) => {
+                self.edit(|s| {
+                    let radius = match (s.points.get(rim), s.points.get(center)) {
+                        (Some(p), Some(c)) => (p.x - c.x).hypot(p.y - c.y),
+                        _ => 0.0,
+                    };
+                    s.constrain(Constraint::Radius {
+                        arc: edge,
+                        value: radius,
+                    });
+                    s.solve().map(|_| ())
+                });
+            }
+            None => {}
+        }
+        self.cancel();
     }
 
     /// A click of the tools kept here.
