@@ -26,7 +26,7 @@ validated.
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
-| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet and the exterior's temperature is 18 % off | sections below |
+| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet and the exterior's temperature is 18 % off. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
 | Viscous cases at 20 and 40 kPa | Not run | — |
 | Convergence declared by the solver | Missing for this solver: runs end at the iteration limit | `vortia-convergence.json`, status `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
@@ -202,11 +202,74 @@ The inviscid 30 kPa case with the implicit step: the jet crosses the domain in 1
 (the explicit march never brought it across), and the run then stops at iteration 2229 at an
 exterior cell. Fluent's own inviscid solution is not converged either.
 
+## Where the jet's difference comes from (2026-12-18, after 0.35.0, Linux)
+
+Hand measurements on the viscous 30 kPa case, made with temporary switches in the solver that are
+not in the product. They narrow the difference down to the turbulence variable in the far jet,
+and they question the reference there.
+
+**The flow alone holds Fluent's jet.** Continued from Fluent's solution with the implicit step
+(`maxCo 5; maxDiffusionCo 5`) and the Spalart-Allmaras variable frozen at Fluent's values, the
+jet stays at p 5.2 %, 5.2 %, 5.3 % from Fluent at 500, 1000 and 1500 iterations (the exterior at
+0.2 to 0.3 %), and the axial speed on the axis at 2.0, 2.5, 3.0, 3.5 and 4.0 m is 2318, 2293,
+1976, 1673, 1415 m/s against Fluent's 2285, 2334, 2012, 1767, 1446. With the variable solved, the
+same run is 21.5 % off at 2000 iterations. So the implicit step and the large diffusion step are
+not what moves the jet: the turbulence variable is.
+
+**The turbulence equation alone does not stay at Fluent's values.** With Fluent's flow frozen and
+only the Spalart-Allmaras equation marched, the variable grows without settling: in the shear
+layer at 2 m its median goes from Fluent's 4.86 m²/s to 6.6, 8.6 and 10.0 at 500, 1000 and 1500
+iterations, in the jet at 3 m from 7.5 to 14.0, and it spreads into exterior cells where Fluent
+has the far-field value.
+
+**Vortia's terms are the model's.** On Fluent's cells, the wall distance from the mesh agrees
+with Fluent's own (`SV_WALL_DIST`, median difference 4e-8), the vorticity agrees with an
+independent least-squares estimate from Fluent's velocities (within 3 % outside the thin layer at
+the lip, where Vortia's limited gradient is lower), and the production and destruction terms are
+the standard formula's to four digits. Fluent's case uses the standard constants, vorticity-based
+production and first-order upwind for this variable, as Vortia does.
+
+**Fluent's stored far jet does not satisfy the model's balance.** This check uses only Fluent's
+data. In a steady state the flux of `rho u nuTilda` through a plane across the domain grows along
+x by the production between planes (destruction is under 1 % of it away from the wall, and what
+comes in through the far field carries almost none):
+
+| Slab (m) | Growth of the flux | Production | Ratio |
+|---|---|---|---|
+| 1.2 to 1.4 | 0.244 | 0.229 | 1.07 |
+| 1.6 to 1.8 | 0.431 | 0.401 | 1.07 |
+| 2.0 to 2.2 | 0.588 | 0.615 | 0.96 |
+| 2.4 to 2.6 | 0.623 | 0.813 | 0.77 |
+| 2.8 to 3.0 | 0.600 | 0.982 | 0.61 |
+| 3.2 to 3.4 | 0.434 | 1.033 | 0.42 |
+| 3.6 to 3.8 | 0.282 | 0.974 | 0.29 |
+| 4.0 to 4.2 | 0.089 | 1.026 | 0.09 |
+
+(per 5 degree wedge, kg m²/s² per slab). From 1.2 to 2.4 m Fluent's solution balances within
+7 %, which also confirms the production formula. From 2.4 m to the outlet it does not, by up to
+ten times: the turbulence variable there is lower than a steady solution of the model on that
+flow would have. Why is not known. The package does not hold Fluent's residual history; either
+the run stopped before the far jet had settled, or Fluent does something there that this
+document has not identified. Vortia's run from its own start agrees with Fluent up to 2 m, which
+is the part of the jet where the reference balances.
+
+Tried and not kept, because they change nothing: a limit on the eddy viscosity like Fluent's
+`turb-viscosity/max-limit`; the diffusion of the variable written without the squared-gradient
+source; a corrected Laplacian and an unlimited gradient; a low-Mach correction of the face
+velocities (the exterior moves at Mach 0.05), which made the turbulence equation diverge at
+iteration 582.
+
+One difference was found and removed: where gas comes in, Fluent's cells carry the zone's
+viscosity ratio times the laminar kinematic viscosity (10.3 to 10.6 times for a ratio of 10),
+and `vortia new fluent` wrote the value whose eddy viscosity is that ratio times the laminar one
+(12.05 times). It now writes the ratio times the laminar viscosity. It does not change the jet.
+
 ## Next cycles, by impact
 
-1. The step of the viscous terms: the viscous work without the `maxDiffusionCo` bound, and the
-   eddy viscosity the start leaves in the jet, so that the viscous 30 kPa case from Vortia's own
-   start reaches Fluent's jet. The implicit step keeps the exterior and does not stop (0.35.0).
+1. A reference for the far jet: an independent steady Spalart-Allmaras solution of this jet
+   (Vortia's own run taken to a steady state, checked with the flux balance above), since
+   Fluent's stored solution does not balance past 2.4 m. Until then the comparison that holds is
+   the nozzle, the exterior pressure and the jet up to 2 m.
 2. Convergence that can be declared for this solver.
 3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.

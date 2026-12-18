@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 18 · 2026-12-18 · Vortia 0.35.0.
+Revisión 19 · 2026-12-18 · Vortia 0.35.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -112,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 19 | 2026-12-18 | Práctica de Ansys, caso viscoso: medido que el flujo de Vortia mantiene el chorro de Fluent (presión al 5 %) con la turbulencia fijada en la de Fluent, y que la solución guardada de Fluent no cumple el balance del modelo Spalart-Allmaras de 2,4 m a la salida (sí entre 1,2 y 2,4 m, al 7 %); el chorro lejano queda sin referencia estacionaria. `vortia new fluent` da a lo que entra la relación de viscosidad por la viscosidad cinemática laminar, como las celdas de Fluent |
 | 18 | 2026-12-18 | Paso implícito (LU-SGS) en `vortiaCentralFoam`, contrastado en la tobera de solución exacta; `vortia new fluent` sin datos lo escribe por defecto. Práctica de Ansys desde el arranque propio: exterior a un 1 % de Fluent en presión y ningún paso rechazado en 9000 iteraciones; el chorro sigue sin reproducirse (lo frena el paso de los términos viscosos y la viscosidad turbulenta que deja el arranque), con las cifras en `ANSYS_NOZZLE_PRACTICE.md` |
 | 17 | 2026-12-18 | Caso de Fluent sin datos guardados: el arranque de 0.34.0 se detenía en la iteración 3296 en la práctica de Ansys; nueva condición de campo lejano (`farFieldCharacteristicVelocity`) y nuevo campo inicial (el gas de la entrada ya expandido hacia el exterior en reposo). Ya no se detiene; el chorro y el exterior siguen sin reproducirse desde el arranque propio (a 6000 iteraciones el exterior difiere un 21 % en presión), con las cifras en `ANSYS_NOZZLE_PRACTICE.md` |
 | 16 | 2026-12-18 | `vortia new fluent`: un caso de Fluent axisimétrico basado en densidad pasa a caso ejecutable con sus condiciones y, con su `.dat.h5`, arranca desde la solución guardada. Práctica de Ansys: el caso no viscoso de Fluent no está convergido; partiendo de la solución viscosa de Fluent, Vortia la mantiene (medido, sin prueba automática); desde el arranque propio sigue sin reproducirse |
