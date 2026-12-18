@@ -35,6 +35,7 @@ use crate::driven::{
 };
 use crate::error::{Result, SolverError};
 use crate::ico::{Step, switch};
+use crate::lusgs;
 use crate::rans::{Model, face_diffusivity};
 use crate::rho_simple::{WithBoundary, calculated_field, mul, mul_b, read_calculated};
 use crate::spalart::{self, SpalartAllmaras};
@@ -616,6 +617,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     .into(),
             ));
         }
+        if switch(&case.control, "implicit").is_none() && case.control.get("implicit").is_some() {
+            return Err(SolverError::Setup("implicit must be yes or no".into()));
+        }
         let co = case.control.scalar("maxDiffusionCo").unwrap_or(0.1);
         if !(co > 0.0 && co.is_finite()) {
             return Err(SolverError::Setup(
@@ -710,6 +714,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     let n_internal = mesh.n_internal_faces();
     let n_faces = mesh.n_faces();
     let mut r_delta_t = vec![1.0 / run.delta_t; mesh.n_cells()];
+    // `implicit yes`: each step's change goes through a lower-upper sweep, which lets `maxCo`
+    // be far above the explicit limit.
+    let implicit = (vortia && switch(&case.control, "implicit") == Some(true))
+        .then(|| lusgs::Sweep::new(&mesh));
     if let Some(t) = turbulence.as_mut() {
         t.evaluate_programmed(&mesh, &fv, &u_b, &rho_b);
         t.validate(
@@ -1015,16 +1023,51 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }};
             }
             // Density, momentum, then velocity.
-            let rho_new = advance(
-                &rho,
-                &ops::surface_integrate(&mesh, &fv, &phi),
-                volumes,
-                &r_delta_t,
-            );
+            let swept = implicit.as_ref().map(|links| {
+                let div_rho = ops::surface_integrate(&mesh, &fv, &phi);
+                let component = |pick: fn(&Vec3) -> f64| -> Vec<f64> {
+                    let flux: Vec<f64> = phi_up.iter().map(pick).collect();
+                    ops::surface_integrate(&mesh, &fv, &flux)
+                };
+                let (dx, dy, dz) = (component(|v| v.x), component(|v| v.y), component(|v| v.z));
+                let div_e = ops::surface_integrate(&mesh, &fv, &phi_ep);
+                let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
+                let div: Vec<lusgs::Conserved> = (0..mesh.n_cells())
+                    .map(|i| lusgs::Conserved {
+                        rho: at(&div_rho, i),
+                        rho_u: Vec3::new(
+                            if valid[0] { at(&dx, i) } else { 0.0 },
+                            if valid[1] { at(&dy, i) } else { 0.0 },
+                            if valid[2] { at(&dz, i) } else { 0.0 },
+                        ),
+                        rho_e: at(&div_e, i),
+                    })
+                    .collect();
+                let flow = lusgs::Flow {
+                    rho: &rho,
+                    rho_u: &rho_u,
+                    rho_e: &rho_e,
+                    p: &p_cells,
+                    c: &c,
+                };
+                lusgs::sweep(&mesh, &fv, links, &flow, &r_delta_t, &div)
+            });
+            let rho_new = match &swept {
+                Some(d) => rho.iter().zip(d).map(|(r, d)| r + d.rho).collect(),
+                None => advance(
+                    &rho,
+                    &ops::surface_integrate(&mesh, &fv, &phi),
+                    volumes,
+                    &r_delta_t,
+                ),
+            };
             if vortia && rho_new.iter().any(|&r| !r.is_finite() || r <= 1.0e-12) {
                 reject!("a non-positive density");
             }
-            let rho_u_new = advance_vector(&mesh, &fv, valid, &rho_u, &phi_up, &r_delta_t);
+            let rho_u_new = match &swept {
+                Some(d) => rho_u.iter().zip(d).map(|(m, d)| *m + d.rho_u).collect(),
+                None => advance_vector(&mesh, &fv, valid, &rho_u, &phi_up, &r_delta_t),
+            };
             rho_u = rho_u_new;
             rho = rho_new;
             // `rho.correctBoundaryConditions()` leaves the faces of the other
@@ -1086,6 +1129,15 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
 
             // Energy, temperature and pressure.
+            // The swept change of the energy, as the divergence that gives it over the step.
+            let div_energy: Vec<f64> = match &swept {
+                Some(d) => d
+                    .iter()
+                    .zip(&r_delta_t)
+                    .map(|(d, r)| -d.rho_e * r)
+                    .collect(),
+                None => ops::surface_integrate(&mesh, &fv, &phi_ep),
+            };
             let rho_e_new = match (&viscous, &viscous_start) {
                 (Some(v), Some(start)) => {
                     // The work of the viscous stress: σ·U on every face.
@@ -1105,18 +1157,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         .collect();
                     advance_with(
                         &rho_e,
-                        &ops::surface_integrate(&mesh, &fv, &phi_ep),
+                        &div_energy,
                         &ops::surface_integrate(&mesh, &fv, &sigma_dot_u),
                         volumes,
                         &r_delta_t,
                     )
                 }
-                _ => advance(
-                    &rho_e,
-                    &ops::surface_integrate(&mesh, &fv, &phi_ep),
-                    volumes,
-                    &r_delta_t,
-                ),
+                _ => advance(&rho_e, &div_energy, volumes, &r_delta_t),
             };
             rho_e = rho_e_new;
             let e: Vec<f64> = rho_e
