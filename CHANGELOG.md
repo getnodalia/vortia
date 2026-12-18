@@ -7,6 +7,15 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.34.1] — 2026-12-18
+
+### Corregido
+
+- `vortia new fluent` sin archivo de datos: en la práctica de tobera de Ansys el caso se detenía en la iteración 3296 («no positive conservative update») porque la onda del arranque vaciaba una celda del contorno lejano. Las entradas de presión más baja (campo lejano) llevan ahora `farFieldCharacteristicVelocity`: el gas sale solo tan deprisa como permite la presión exterior y vuelve a entrar si la celda queda por debajo.
+- El campo inicial sin datos ya no es gas en reposo con el estado de la entrada mezclado junto a ella: el gas de la entrada parte expandido sin pérdidas hacia el resto del dominio, que sigue en reposo (ecuación de Laplace para el reparto). En la práctica, 6000 iteraciones sin ningún paso rechazado.
+- `vortiaCentralFoam`: el error «no positive conservative update» dice en qué celda o cara de contorno está la energía más baja.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: corregido lo que decía 0.34.0 del arranque en reposo, y las cifras nuevas. Desde el arranque propio el chorro y el exterior siguen sin reproducirse; hace falta un paso implícito.
+
 ## [0.34.0] — 2026-12-18
 
 ### Añadido
