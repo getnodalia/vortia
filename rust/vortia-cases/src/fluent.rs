@@ -395,10 +395,12 @@ fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
     )
 }
 
-/// The velocity on the edge of still gas at `t0`; the text is the one `vortia-solvers` knows.
-fn reservoir_velocity(t0: f64, gamma: f64, r: f64) -> String {
+/// The velocity on the edge of still gas at `t0` and `p`: it comes in as from a reservoir and
+/// leaves only as fast as the pressure outside allows. The text is the one `vortia-solvers`
+/// knows.
+fn far_field_velocity(t0: f64, p: f64, gamma: f64, r: f64) -> String {
     format!(
-        "type            codedFixedValue;\nvalue           uniform (0 0 0);\nname            reservoirCharacteristicVelocity;\ncode\n#{{\n const scalar gamma = {gamma:?}, gasR = {r:?}, totalT = {t0:?};\n const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n const scalarField ti(T.patchInternalField());\n const vectorField ui(this->patchInternalField());\n const vectorField n(patch().nf());\n vectorField ub(ui);\n const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n forAll(ub,i) {{\n  const scalar un = ui[i]&n[i];\n  if (un <= 0) {{\n   const scalar ri = un+2*sqrt(gamma*gasR*max(ti[i],scalar(1)))/(gamma-1);\n   const scalar disc = -2*(gamma-1)*sqr(ri)+4*(gamma+1)*gamma*gasR*totalT/(gamma-1);\n   const scalar q = min(cstar,max(scalar(0),(-(gamma-1)*ri+sqrt(max(disc,scalar(0))))/(gamma+1)));\n   ub[i] = -n[i]*q;\n  }}\n }}\n operator==(ub);\n#}};"
+        "type            codedFixedValue;\nvalue           uniform (0 0 0);\nname            farFieldCharacteristicVelocity;\ncode\n#{{\n const scalar gamma = {gamma:?}, gasR = {r:?}, totalT = {t0:?}, pFar = {p:?};\n const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n const auto& p = patch().lookupPatchField<volScalarField>(\"p\");\n const scalarField ti(T.patchInternalField());\n const scalarField pi(p.patchInternalField());\n const vectorField ui(this->patchInternalField());\n const vectorField n(patch().nf());\n vectorField ub(ui);\n const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n forAll(ub,i) {{\n  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));\n  scalar un = ui[i]&n[i];\n  if (un > 0) {{\n   const scalar rho = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)));\n   const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/(rho*c)));\n   if (out > 0) {{ ub[i] = ui[i]+n[i]*(out-un); continue; }}\n   un = max(out,-c);\n  }}\n  const scalar ri = un+2*c/(gamma-1);\n  const scalar disc = -2*(gamma-1)*sqr(ri)+4*(gamma+1)*gamma*gasR*totalT/(gamma-1);\n  const scalar q = min(cstar,max(scalar(0),(-(gamma-1)*ri+sqrt(max(disc,scalar(0))))/(gamma+1)));\n  ub[i] = -n[i]*q;\n }}\n operator==(ub);\n#}};"
     )
 }
 
@@ -645,7 +647,7 @@ pub(crate) fn write(
                 &u_text,
                 &|role| match *role {
                     Role::Inlet { .. } | Role::Outlet { .. } => open_velocity(),
-                    Role::Reservoir { t0, .. } => reservoir_velocity(t0, g, r),
+                    Role::Reservoir { p0, t0, .. } => far_field_velocity(t0, p0, g, r),
                     Role::Wall if viscous => "type            noSlip;".to_owned(),
                     Role::Wall => "type            slip;".to_owned(),
                 },

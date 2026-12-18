@@ -989,7 +989,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let mut accepted = false;
         'attempt: while !accepted {
             macro_rules! reject {
-                ($what:expr) => {{
+                ($what:expr) => {
+                    reject!($what, String::new())
+                };
+                ($what:expr, $where:expr) => {{
                     log(&format!(
                         "Vortia: rejected {}; halving local steps\n",
                         $what
@@ -997,7 +1000,8 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     rejections += 1;
                     if rejections > MAX_REJECTIONS {
                         return Err(SolverError::Setup(format!(
-                            "no positive conservative update after {MAX_REJECTIONS} reductions"
+                            "no positive conservative update after {MAX_REJECTIONS} reductions{}",
+                            $where
                         )));
                     }
                     for r in &mut r_delta_t {
@@ -1045,7 +1049,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }
             }
             u_driven.update(&mesh, &fv, &mut u_bc, &rho_b, &phi);
-            programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t));
+            programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
             u_b = u_bc.face_values(&mesh, &u);
             // The momentum on the boundary takes the density the step began
             // with, which is not updated until the pressure is.
@@ -1071,7 +1075,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         v.z = 0.0;
                     }
                 }
-                programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t));
+                programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
                 u_b = u_bc.face_values(&mesh, &u);
                 rho_u = rho.iter().zip(&u).map(|(&r, &x)| x * r).collect();
                 rho_u_b = rho_b
@@ -1122,7 +1126,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .map(|((&re, &r), &v)| re / r - 0.5 * mag_sqr(v))
                 .collect();
             if vortia && !energy_is_physical(&e, &[], &minimum_e) {
-                reject!("an explicit energy below the minimum");
+                reject!(
+                    "an explicit energy below the minimum",
+                    lowest_energy(&e, &minimum_e.0, &fv.geo.cell_centres, "cell")
+                );
             }
             let set = thermo.set_energy(
                 &mesh,
@@ -1140,7 +1147,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 Err(e) => return Err(e),
             }
             if vortia && !energy_is_physical(&[], &thermo.he_b, &minimum_e) {
-                reject!("an explicit energy below the minimum");
+                let centres = fv.geo.face_centres.get(n_internal..).unwrap_or_default();
+                let he: Vec<f64> = thermo.he_b.iter().map(|e| e.unwrap_or(f64::MAX)).collect();
+                let least: Vec<f64> = minimum_e.1.iter().map(|m| m.unwrap_or(f64::MIN)).collect();
+                reject!(
+                    "an explicit energy below the minimum",
+                    lowest_energy(&he, &least, centres, "boundary face")
+                );
             }
             if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
                 let diffused = diffuse_energy(
@@ -1404,6 +1417,34 @@ fn energy_is_physical(
             (Some(e), Some(m)) => e.is_finite() && e > m,
             _ => true,
         })
+}
+
+/// Where the energy is furthest below its minimum, for the message of a run that stops:
+/// `: lowest at the cell at (x y z), energy E` or nothing when the lists are empty.
+fn lowest_energy(he: &[f64], minimum: &[f64], centres: &[Vec3], what: &str) -> String {
+    let worst = he
+        .iter()
+        .zip(minimum)
+        .zip(centres)
+        .map(|((e, m), c)| {
+            (
+                if e.is_finite() {
+                    e - m
+                } else {
+                    f64::NEG_INFINITY
+                },
+                *e,
+                *c,
+            )
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    match worst {
+        Some((_, e, c)) => format!(
+            ": lowest at the {what} at ({:.6} {:.6} {:.6}), energy {e:e} J/kg",
+            c.x, c.y, c.z
+        ),
+        None => String::new(),
+    }
 }
 
 /// `thermo.alphaEff(alphat)` of a gas solved for the internal energy:
