@@ -26,7 +26,7 @@ validated.
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
-| Viscous case from Vortia's own start | **Not reproduced**: runs without failing, but after 7000 iterations the exterior is still in the starting transient | section below |
+| Viscous case from Vortia's own start | **Not reproduced**: it runs without failing (0.34.1) and the nozzle agrees, but the jet does not cross the domain and the exterior settles away from Fluent's state | sections below |
 | Viscous cases at 20 and 40 kPa | Not run | — |
 | Convergence declared by the solver | Missing for this solver: runs end at the iteration limit | `vortia-convergence.json`, status `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
@@ -34,7 +34,8 @@ validated.
 
 So the whole practice **cannot yet be repeated in Vortia**. What runs end to end is the inviscid
 flow inside the nozzle; the Fluent case itself can now be opened as a Vortia case and continued
-from Fluent's solution, but Vortia does not yet reach that solution from its own start.
+from Fluent's solution, but Vortia does not yet reach that solution from its own start: the run
+no longer stops, and it settles in another state outside the nozzle.
 
 ## The run on Fluent's mesh (2026-12-17, Vortia 0.33.0, Linux)
 
@@ -95,17 +96,64 @@ the exterior differs from Fluent by 8.2 % in pressure and 9.4 % in temperature a
 22.6 % and 22.0 %, still changing. The explicit scheme with local time steps is slow to flush the
 starting transient out of the exterior.
 
-Without the data file the command starts the gas at rest at the lowest state on the boundary and
-blends the inlet's state in over the cells beside the inlet; a jump of the whole pressure ratio in
-one cell stops the solver at iteration 19 on this case. With the blend the viscous
-and the inviscid case both ran the 3000 iterations they were given (39 and 96 steps rejected and
-retried); these runs were not taken to a steady state or compared with Fluent.
+Without the data file, 0.34.0 started the gas at rest with the inlet's state blended in beside
+the inlet. Those runs were only taken to 3000 iterations then. Taken further, the viscous case
+**stopped at iteration 3296** (3598 with a Courant number of 0.45) with "no positive conservative
+update": see the next section.
+
+## The start from Vortia's own field (2026-12-18, Vortia 0.34.1, Linux)
+
+Why the run stopped: the error now names the cell, and it was a cell on the far-field boundary
+(x 1.57 m, r 2.15 m) at 0.25 Pa. The wave of the start left through the far field, whose velocity
+condition kept the outgoing speed of the cell whatever its pressure, so the cell went on emptying.
+The far field now has its own condition (`farFieldCharacteristicVelocity`): the gas leaves only as
+fast as the pressure outside allows, and comes back in when the cell is below it. With it, the same
+start ran 9000 iterations with no step given up. Started from Fluent's solution, the case stays
+where it stayed before (3000 iterations: nozzle p 0.7 %, T 1.1 %; jet p 1.9 %, T 1.5 %; exterior
+p 0.1 %, T 1.2 %, the same figures as the table above).
+
+That start from rest does not reach Fluent's solution, though. The first wave empties the
+exterior, the jet opens wide into the low pressure and goes out through the top boundary above
+the speed of sound, and the run stays there: at 5000, 7000 and 9000 iterations the median pressure
+outside is 19 kPa instead of 30 kPa (exterior p 39 %, 41 %, 43 % from Fluent).
+
+So the command now writes another start: Laplace's equation gives each cell the inlet's share (1
+beside the driving inlet, 0 beside the other open boundaries; it falls where the passage is
+narrow), the inlet's gas is expanded without loss to the pressure of its share and moves down it,
+and cells where the share is under 2 % are gas at rest. On this case that is close to the
+quasi-1D nozzle flow (exit: 35 kPa and 2280 m/s against 30.2 kPa) into still surroundings, with no
+first wave of the whole pressure ratio. Viscous 30 kPa case from that start, against Fluent's
+cells:
+
+| Iterations | Nozzle | Jet, r < 0.2 m | Exterior |
+|---|---|---|---|
+| 1000 | p 8.5 %, T 2.7 % | p 32.6 %, T 65.3 % | p 13.0 %, T 10.8 % |
+| 3000 | p 1.7 %, T 1.4 % | p 50.6 %, T 59.3 % | p 15.8 %, T 12.5 % |
+| 5000 | p 0.9 %, T 1.0 % | p 28.6 %, T 54.9 % | p 19.0 %, T 13.4 % |
+| 6000 | p 0.7 %, T 1.1 % | p 26.0 %, T 54.1 % | p 20.8 %, T 14.0 % |
+
+No step was rejected, and the nozzle reaches the same agreement as the run continued from Fluent.
+The jet and the exterior do **not**: at 3000 iterations the jet has slowed to 600 m/s two metres
+from the inlet and to under 100 m/s before the outlet, where Fluent's still moves at Mach 3, the
+gas it brings turns outwards, and the exterior moves away from Fluent's state instead of towards
+it. The earlier hand-made start (quasi-1D nozzle, exterior at rest) behaved the same way, more
+slowly (exterior p 7.0 % at 3000, 8.2 % at 4500).
+
+What this says: with local time steps each wave crosses about one cell every five iterations
+whatever the cell's size, so the head of the jet takes thousands of iterations to cross the fine
+cells of its path while the coarse exterior reacts at once, and the explicit march settles in a
+state that is not the one Fluent's implicit solver finds and that Vortia itself holds when started
+there. A better starting field does not fix that. The steady compressible solver needs an implicit
+step (or a time-accurate start it can afford), which is the next cycle.
+
+Raising the inlet's total pressure in stages from the ambient value (factors of 2 and of 1.2,
+restarting each time) was also tried: the restart fails at once at the inlet. Not followed up.
 
 ## Next cycles, by impact
 
-1. Reach the steady state from Vortia's own start: a damped steady density-based step (implicit)
-   and a faster solver, until the viscous 30 kPa case from rest agrees with Fluent as the run
-   continued from Fluent's solution does.
+1. An implicit step for the steady density-based solver, so that the jet crosses the domain and
+   the viscous 30 kPa case from Vortia's own start agrees with Fluent as the run continued from
+   Fluent's solution does. The start and the far field no longer stop it (0.34.1).
 2. Convergence that can be declared for this solver.
 3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.

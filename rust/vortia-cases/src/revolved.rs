@@ -620,7 +620,7 @@ fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
 }
 
 /// The middle of each cell: the mean of the middles of its faces.
-fn cell_centres(raw: &RawPolyMesh) -> Vec<Vec3> {
+pub(crate) fn cell_centres(raw: &RawPolyMesh) -> Vec<Vec3> {
     let cells = raw
         .owner
         .iter()

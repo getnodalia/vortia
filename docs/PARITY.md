@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 16 · 2026-12-18 · Vortia 0.34.0.
+Revisión 17 · 2026-12-18 · Vortia 0.34.1.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -81,7 +81,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 
 | Formato | Lectura | Escritura | Notas |
 |---|---|---|---|
-| Fluent `.msh`, `.cas.h5` | 🔧 | 🔧 | `.dat.h5`: se leen los campos escalares por celda (`vortia workbench --export-table`) y sirven de arranque; `vortia new fluent` crea un caso compresible ejecutable con las condiciones del `.cas.h5` solo si es axisimétrico, estacionario, de un gas ideal de propiedades constantes, no viscoso o Spalart-Allmaras, con entradas y salidas de presión y paredes (prueba automática con ajustes sintéticos; con los casos reales de la práctica, a mano); el resto de modelos y tipos de zona se rechaza; no se escribe `.dat.h5` |
+| Fluent `.msh`, `.cas.h5` | 🔧 | 🔧 | `.dat.h5`: se leen los campos escalares por celda (`vortia workbench --export-table`) y sirven de arranque; `vortia new fluent` crea un caso compresible ejecutable con las condiciones del `.cas.h5` solo si es axisimétrico, estacionario, de un gas ideal de propiedades constantes, no viscoso o Spalart-Allmaras, con entradas y salidas de presión y paredes (prueba automática con ajustes sintéticos; con los casos reales de la práctica, a mano); sin `.dat.h5` el caso corre sin detenerse pero en la práctica de Ansys no llega a la solución de Fluent fuera de la tobera; el resto de modelos y tipos de zona se rechaza; no se escribe `.dat.h5` |
 | Casos OpenFOAM (`foamfile`, `polyMesh`) | 🔧 | 🔧 | Compatibilidad deliberada |
 | Gmsh `.msh` (3D y 2D), CGNS, SU2 `.su2`, ANSYS Workbench `.wbpj` | 🔧 | ⬜ | SU2 y Gmsh 2D probados con archivos reales de meshio; el resto del corpus de SU2 (TestCases) y NASA TMR sin probar |
 | STL, OBJ, PLY, glTF, STEP, DXF (geometría) | 🔧 | parcial | |
@@ -112,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 17 | 2026-12-18 | Caso de Fluent sin datos guardados: el arranque de 0.34.0 se detenía en la iteración 3296 en la práctica de Ansys; nueva condición de campo lejano (`farFieldCharacteristicVelocity`) y nuevo campo inicial (el gas de la entrada ya expandido hacia el exterior en reposo). Ya no se detiene; el chorro y el exterior siguen sin reproducirse desde el arranque propio (a 6000 iteraciones el exterior difiere un 21 % en presión), con las cifras en `ANSYS_NOZZLE_PRACTICE.md` |
 | 16 | 2026-12-18 | `vortia new fluent`: un caso de Fluent axisimétrico basado en densidad pasa a caso ejecutable con sus condiciones y, con su `.dat.h5`, arranca desde la solución guardada. Práctica de Ansys: el caso no viscoso de Fluent no está convergido; partiendo de la solución viscosa de Fluent, Vortia la mantiene (medido, sin prueba automática); desde el arranque propio sigue sin reproducirse |
 | 15 | 2026-12-17 | Práctica de Ansys sobre la malla de Fluent: interior de la tobera contrastado con Fluent celda a celda (medido, sin prueba automática); chorro y región exterior no reproducidos, con las cifras |
 | 14 | 2026-12-17 | Tobera supersónica axisimétrica no viscosa desde un dibujo con eje (`vortia new region`, 🔧): caudal medido frente al cuasi-1D y límites; estado honesto de la práctica de Ansys |

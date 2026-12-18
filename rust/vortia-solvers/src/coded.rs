@@ -37,6 +37,35 @@ const RESERVOIR: &str = "
  operator==(ub);
 ";
 
+/// `farFieldCharacteristicVelocity` on U: the reservoir where the gas comes in, and where it
+/// leaves, the speed the pressure outside allows (a cell below that pressure is not emptied).
+const FAR_FIELD: &str = "
+ const scalar gamma = @GAMMA@, gasR = @R@, totalT = @T0@, pFar = @P@;
+ const auto& T = patch().lookupPatchField<volScalarField>(\"T\");
+ const auto& p = patch().lookupPatchField<volScalarField>(\"p\");
+ const scalarField ti(T.patchInternalField());
+ const scalarField pi(p.patchInternalField());
+ const vectorField ui(this->patchInternalField());
+ const vectorField n(patch().nf());
+ vectorField ub(ui);
+ const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));
+ forAll(ub,i) {
+  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));
+  scalar un = ui[i]&n[i];
+  if (un > 0) {
+   const scalar rho = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)));
+   const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/(rho*c)));
+   if (out > 0) { ub[i] = ui[i]+n[i]*(out-un); continue; }
+   un = max(out,-c);
+  }
+  const scalar ri = un+2*c/(gamma-1);
+  const scalar disc = -2*(gamma-1)*sqr(ri)+4*(gamma+1)*gamma*gasR*totalT/(gamma-1);
+  const scalar q = min(cstar,max(scalar(0),(-(gamma-1)*ri+sqrt(max(disc,scalar(0))))/(gamma+1)));
+  ub[i] = -n[i]*q;
+ }
+ operator==(ub);
+";
+
 /// `machAwarePressureOutlet` on p.
 const PRESSURE_OUTLET: &str = "
  const auto& u = patch().lookupPatchField<volVectorField>(\"U\");
@@ -101,6 +130,9 @@ pub(crate) struct Reservoir {
     gamma: f64,
     gas_r: f64,
     total_t: f64,
+    /// The pressure outside, for `farFieldCharacteristicVelocity`: the gas that leaves does so
+    /// at the speed that pressure allows.
+    p_far: Option<f64>,
 }
 
 /// The outlet whose pressure is fixed unless the flow is supersonic.
@@ -139,6 +171,15 @@ pub(crate) fn read(settings: &Dictionary, what: &str) -> Result<Program> {
                 gamma: get(&f, "GAMMA")?,
                 gas_r: get(&f, "R")?,
                 total_t: get(&f, "T0")?,
+                p_far: None,
+            }))
+        }),
+        "farFieldCharacteristicVelocity" => known(FAR_FIELD).and_then(|f| {
+            Some(Program::Reservoir(Reservoir {
+                gamma: get(&f, "GAMMA")?,
+                gas_r: get(&f, "R")?,
+                total_t: get(&f, "T0")?,
+                p_far: Some(get(&f, "P")?),
             }))
         }),
         "machAwarePressureOutlet" => known(PRESSURE_OUTLET).and_then(|f| {
@@ -164,7 +205,9 @@ pub(crate) fn read(settings: &Dictionary, what: &str) -> Result<Program> {
         ))
     })?;
     let valid = match &program {
-        Program::Reservoir(r) => r.gamma > 1.0 && r.gas_r > 0.0 && r.total_t > 0.0,
+        Program::Reservoir(r) => {
+            r.gamma > 1.0 && r.gas_r > 0.0 && r.total_t > 0.0 && r.p_far.is_none_or(|p| p > 0.0)
+        }
         Program::PressureOutlet(o) => o.gamma > 1.0 && o.gas_r > 0.0 && o.p_far > 0.0,
         Program::ViscosityRatio(m) => *m >= 0.0,
     };
@@ -287,7 +330,7 @@ impl Programmed {
         mesh: &PolyMesh,
         fv: &FvGeometry,
         bc: &mut VectorBoundary,
-        (u, t): (&[Vec3], &[f64]),
+        (u, t, p): (&[Vec3], &[f64], &[f64]),
     ) {
         for (index, r) in &self.reservoirs {
             let (Some(patch), Some(VectorBc::FixedValue(values))) =
@@ -304,15 +347,33 @@ impl Programmed {
                 let ui = u.get(cell).copied().unwrap_or_default();
                 let ti = t.get(cell).copied().unwrap_or(1.0);
                 let n = unit_normal(fv, f);
-                let un = ui.dot(n);
-                let value = if un <= 0.0 {
-                    let ri = un + 2.0 * (g * gas_r * ti.max(1.0)).sqrt() / (g - 1.0);
-                    let disc = -2.0 * (g - 1.0) * ri * ri
-                        + 4.0 * (g + 1.0) * g * gas_r * r.total_t / (g - 1.0);
-                    let q = (-(g - 1.0) * ri + disc.max(0.0).sqrt()) / (g + 1.0);
-                    n * -clamp(q, 0.0, cstar)
-                } else {
-                    ui
+                let c = (g * gas_r * ti.max(1.0)).sqrt();
+                let mut un = ui.dot(n);
+                let mut leaving = None;
+                if un > 0.0 {
+                    match r.p_far {
+                        None => leaving = Some(ui),
+                        Some(p_far) => {
+                            let pi = p.get(cell).copied().unwrap_or(p_far);
+                            let rho = pi.max(1.0e-12) / (gas_r * ti.max(1.0));
+                            let out = un + clamp((pi - p_far) / (rho * c), -2.0 * c, c);
+                            if out > 0.0 {
+                                leaving = Some(ui + n * (out - un));
+                            } else {
+                                un = out.max(-c);
+                            }
+                        }
+                    }
+                }
+                let value = match leaving {
+                    Some(v) => v,
+                    None => {
+                        let ri = un + 2.0 * c / (g - 1.0);
+                        let disc = -2.0 * (g - 1.0) * ri * ri
+                            + 4.0 * (g + 1.0) * g * gas_r * r.total_t / (g - 1.0);
+                        let q = (-(g - 1.0) * ri + disc.max(0.0).sqrt()) / (g + 1.0);
+                        n * -clamp(q, 0.0, cstar)
+                    }
                 };
                 if let Some(v) = values.get_mut(i) {
                     *v = value;
@@ -354,7 +415,8 @@ mod tests {
             Program::Reservoir(Reservoir {
                 gamma: 1.3,
                 gas_r: 346.5,
-                total_t: 300.0
+                total_t: 300.0,
+                p_far: None
             })
         );
         let code = filled(
@@ -424,6 +486,7 @@ mod tests {
                     gamma,
                     gas_r,
                     total_t,
+                    p_far: None,
                 },
             )],
         };
@@ -436,17 +499,27 @@ mod tests {
             other => panic!("{other:?}"),
         };
         // Patch 0 is xMin: its outward normal is -x.
-        program.update_velocity(&mesh, &fv, &mut bc, (&[Vec3::default()], &[total_t]));
+        program.update_velocity(
+            &mesh,
+            &fv,
+            &mut bc,
+            (&[Vec3::default()], &[total_t], &[3.0e4]),
+        );
         assert!(value(&bc).norm() < 1e-9, "{:?}", value(&bc));
         // Leaving: the cell's own velocity.
         let leaving = Vec3::new(-40.0, 3.0, 0.0);
-        program.update_velocity(&mesh, &fv, &mut bc, (&[leaving], &[total_t]));
+        program.update_velocity(&mesh, &fv, &mut bc, (&[leaving], &[total_t], &[3.0e4]));
         assert_eq!(value(&bc), leaving);
         // Coming in fast from a cold cell: along +x (against the normal), and
         // never above the critical speed.
         let cstar = (2.0 * gamma * gas_r * total_t / (gamma + 1.0)).sqrt();
         for (ux, t) in [(30.0, 250.0), (200.0, 150.0), (600.0, 100.0)] {
-            program.update_velocity(&mesh, &fv, &mut bc, (&[Vec3::new(ux, 7.0, 0.0)], &[t]));
+            program.update_velocity(
+                &mesh,
+                &fv,
+                &mut bc,
+                (&[Vec3::new(ux, 7.0, 0.0)], &[t], &[3.0e4]),
+            );
             let v = value(&bc);
             assert!(
                 v.x >= 0.0 && v.y == 0.0 && v.x <= cstar + 1e-9,
@@ -458,7 +531,7 @@ mod tests {
             &mesh,
             &fv,
             &mut bc,
-            (&[Vec3::new(50.0, 0.0, 0.0)], &[280.0]),
+            (&[Vec3::new(50.0, 0.0, 0.0)], &[280.0], &[3.0e4]),
         );
         let ri = -50.0 + 2.0 * (gamma * gas_r * 280.0_f64).sqrt() / (gamma - 1.0);
         let disc = -2.0 * (gamma - 1.0) * ri * ri
@@ -469,6 +542,90 @@ mod tests {
             "{} {q}",
             value(&bc).x
         );
+    }
+
+    /// The far field lets the gas out only as fast as the pressure outside allows: at that
+    /// pressure the cell's own velocity, above it faster, below it slower, and far enough
+    /// below it the gas comes back in as from the reservoir. The plain reservoir let a cell
+    /// that was already below the pressure outside go on emptying.
+    #[test]
+    fn the_far_field_does_not_let_a_cell_below_the_outside_pressure_empty() {
+        let (mesh, fv) = one_cell();
+        let (gamma, gas_r, total_t, p_far) = (1.3, 346.0, 300.0, 3.0e4);
+        let program = Programmed {
+            outlets: Vec::new(),
+            reservoirs: vec![(
+                0,
+                Reservoir {
+                    gamma,
+                    gas_r,
+                    total_t,
+                    p_far: Some(p_far),
+                },
+            )],
+        };
+        let mut bc = VectorBoundary {
+            conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); 6],
+            assignable: vec![false; 6],
+        };
+        let value = |bc: &VectorBoundary| match &bc.conditions[0] {
+            VectorBc::FixedValue(v) => v[0],
+            other => panic!("{other:?}"),
+        };
+        // Patch 0 is xMin: leaving is along -x.
+        let leaving = Vec3::new(-40.0, 3.0, 0.0);
+        let mut at = |p: f64, t: f64| {
+            program.update_velocity(&mesh, &fv, &mut bc, (&[leaving], &[t], &[p]));
+            value(&bc)
+        };
+        assert_eq!(at(p_far, total_t), leaving);
+        // 300 Pa above: faster out by dp / (rho c), the tangential part kept.
+        let c = (gamma * gas_r * total_t).sqrt();
+        let rho = (p_far + 300.0) / (gas_r * total_t);
+        let faster = at(p_far + 300.0, total_t);
+        assert!((faster.x + 40.0 + 300.0 / (rho * c)).abs() < 1e-9 && faster.y == 3.0);
+        // 300 Pa below: slower, still out.
+        let slower = at(p_far - 300.0, total_t);
+        assert!(slower.x > -40.0 && slower.x < 0.0, "{slower:?}");
+        // Nearly empty, as the cell the practice case lost: the gas comes in, along the
+        // normal, no faster than the critical speed.
+        let cstar = (2.0 * gamma * gas_r * total_t / (gamma + 1.0)).sqrt();
+        let back = at(0.25, 250.0);
+        assert!(
+            back.x > 0.0 && back.x <= cstar + 1e-9 && back.y == 0.0,
+            "{back:?}"
+        );
+        // Still gas at the reservoir state stays still.
+        program.update_velocity(
+            &mesh,
+            &fv,
+            &mut bc,
+            (&[Vec3::default()], &[total_t], &[p_far]),
+        );
+        assert!(value(&bc).norm() < 1e-9);
+    }
+
+    /// The far-field text is read with its four numbers, and refused with a pressure that
+    /// is not one.
+    #[test]
+    fn the_far_field_program_is_read_with_its_pressure() {
+        let read_with = |p: &str| {
+            let code = filled(
+                FAR_FIELD,
+                &[("GAMMA", "1.3"), ("R", "346.0"), ("T0", "300.0"), ("P", p)],
+            );
+            read(&settings("farFieldCharacteristicVelocity", &code), "U")
+        };
+        assert_eq!(
+            read_with("30000.0").unwrap(),
+            Program::Reservoir(Reservoir {
+                gamma: 1.3,
+                gas_r: 346.0,
+                total_t: 300.0,
+                p_far: Some(30000.0)
+            })
+        );
+        assert!(read_with("0.0").is_err());
     }
 
     /// The outlet takes its pressure from outside unless the flow leaves at

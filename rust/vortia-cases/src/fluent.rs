@@ -9,6 +9,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use vortia_core::Vec3;
 use vortia_foamfile::RawPolyMesh;
 use vortia_mesh::cff::{self, SavedFields};
 use vortia_mesh::fluent_setup::{self, Setup, Viscous, Zone};
@@ -54,8 +55,8 @@ pub struct FluentBoundary {
 pub struct FluentCase {
     pub created: Created,
     pub viscous: Viscous,
-    /// Whether the start is the solution saved in the data file (`false`: the gas at rest,
-    /// with the inlet's state blended in beside the inlet).
+    /// Whether the start is the solution saved in the data file (`false`: the inlet's gas
+    /// expanded towards the rest of the domain, which is at rest).
     pub from_saved_solution: bool,
     /// Ratio of specific heats of the gas.
     pub gamma: f64,
@@ -395,10 +396,12 @@ fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
     )
 }
 
-/// The velocity on the edge of still gas at `t0`; the text is the one `vortia-solvers` knows.
-fn reservoir_velocity(t0: f64, gamma: f64, r: f64) -> String {
+/// The velocity on the edge of still gas at `t0` and `p`: it comes in as from a reservoir and
+/// leaves only as fast as the pressure outside allows. The text is the one `vortia-solvers`
+/// knows.
+fn far_field_velocity(t0: f64, p: f64, gamma: f64, r: f64) -> String {
     format!(
-        "type            codedFixedValue;\nvalue           uniform (0 0 0);\nname            reservoirCharacteristicVelocity;\ncode\n#{{\n const scalar gamma = {gamma:?}, gasR = {r:?}, totalT = {t0:?};\n const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n const scalarField ti(T.patchInternalField());\n const vectorField ui(this->patchInternalField());\n const vectorField n(patch().nf());\n vectorField ub(ui);\n const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n forAll(ub,i) {{\n  const scalar un = ui[i]&n[i];\n  if (un <= 0) {{\n   const scalar ri = un+2*sqrt(gamma*gasR*max(ti[i],scalar(1)))/(gamma-1);\n   const scalar disc = -2*(gamma-1)*sqr(ri)+4*(gamma+1)*gamma*gasR*totalT/(gamma-1);\n   const scalar q = min(cstar,max(scalar(0),(-(gamma-1)*ri+sqrt(max(disc,scalar(0))))/(gamma+1)));\n   ub[i] = -n[i]*q;\n  }}\n }}\n operator==(ub);\n#}};"
+        "type            codedFixedValue;\nvalue           uniform (0 0 0);\nname            farFieldCharacteristicVelocity;\ncode\n#{{\n const scalar gamma = {gamma:?}, gasR = {r:?}, totalT = {t0:?}, pFar = {p:?};\n const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n const auto& p = patch().lookupPatchField<volScalarField>(\"p\");\n const scalarField ti(T.patchInternalField());\n const scalarField pi(p.patchInternalField());\n const vectorField ui(this->patchInternalField());\n const vectorField n(patch().nf());\n vectorField ub(ui);\n const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n forAll(ub,i) {{\n  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));\n  scalar un = ui[i]&n[i];\n  if (un > 0) {{\n   const scalar rho = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)));\n   const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/(rho*c)));\n   if (out > 0) {{ ub[i] = ui[i]+n[i]*(out-un); continue; }}\n   un = max(out,-c);\n  }}\n  const scalar ri = un+2*c/(gamma-1);\n  const scalar disc = -2*(gamma-1)*sqr(ri)+4*(gamma+1)*gamma*gasR*totalT/(gamma-1);\n  const scalar q = min(cstar,max(scalar(0),(-(gamma-1)*ri+sqrt(max(disc,scalar(0))))/(gamma+1)));\n  ub[i] = -n[i]*q;\n }}\n operator==(ub);\n#}};"
     )
 }
 
@@ -410,11 +413,24 @@ fn viscosity_ratio(chi_mu: f64, initial: f64) -> String {
 }
 
 /// How many times the share of the inlet state is averaged over the neighbours of each cell.
-const BLEND_SWEEPS: usize = 300;
+/// The share of the driving inlet below which a cell starts as gas at rest: the gas of the
+/// inlet reaches as far as its share does.
+const INLET_GAS_SHARE: f64 = 0.02;
+const SHARE_TOLERANCE: f64 = 1.0e-10;
+const SHARE_ITERATIONS: usize = 20_000;
 
-/// For each cell, a number from 1 beside the driving inlet to 0 beside every other open
-/// boundary and far from the inlet, smooth in between: the inlet's share of the starting state.
-fn blend(mesh: &RawPolyMesh, roles: &[(String, String, Role)], cells: usize) -> Vec<f64> {
+/// The inlet's share of each cell and the way its gas goes there.
+struct Reach {
+    /// From 1 beside the driving inlet to 0 beside every other open boundary: the solution of
+    /// Laplace's equation, which falls where the passage is narrow.
+    share: Vec<f64>,
+    /// The unit vector down the share, zero where it does not change.
+    away: Vec<Vec3>,
+}
+
+/// Solves Laplace's equation for the inlet's share with conjugate gradients, the cells beside
+/// the open boundaries held at 1 (driving inlet) and 0 (the others).
+fn reach(mesh: &RawPolyMesh, roles: &[(String, String, Role)], cells: usize) -> Reach {
     let mut share = vec![0.0_f64; cells];
     let mut fixed = vec![false; cells];
     for patch in &mesh.patches {
@@ -434,32 +450,126 @@ fn blend(mesh: &RawPolyMesh, roles: &[(String, String, Role)], cells: usize) -> 
             }
         }
     }
-    let mut sum = vec![0.0_f64; cells];
-    let mut count = vec![0u32; cells];
-    for _ in 0..BLEND_SWEEPS {
-        sum.fill(0.0);
-        count.fill(0);
-        // The faces between two cells come first, one neighbour each.
-        for (&a, &b) in mesh.owner.iter().zip(&mesh.neighbour) {
-            let (Some(&sa), Some(&sb)) = (share.get(a), share.get(b)) else {
-                continue;
-            };
-            if let (Some(s), Some(c)) = (sum.get_mut(a), count.get_mut(a)) {
-                *s += sb;
-                *c += 1;
+    let centres = crate::revolved::cell_centres(mesh);
+    let centre = |c: usize| centres.get(c).copied().unwrap_or_default();
+    // Each face between two cells: the cells, the vector between their middles and the
+    // face's area over that distance.
+    let links: Vec<(usize, usize, Vec3, f64)> = mesh
+        .owner
+        .iter()
+        .zip(&mesh.neighbour)
+        .enumerate()
+        .filter_map(|(f, (&a, &b))| {
+            let points: Vec<Vec3> = mesh
+                .faces
+                .face(f)
+                .iter()
+                .filter_map(|&i| mesh.points.get(i).copied())
+                .collect();
+            let area = vortia_mesh::geometry::face_centre_and_area(&points)
+                .1
+                .norm();
+            let d = centre(b) - centre(a);
+            let length = d.norm();
+            (a < cells && b < cells && area > 0.0 && length > 0.0).then(|| (a, b, d, area / length))
+        })
+        .collect();
+    let is_fixed = |c: usize| fixed.get(c).copied().unwrap_or(true);
+    // The matrix on the cells that are not held, applied to `x` (zero on the held ones).
+    let apply = |x: &[f64], out: &mut [f64]| {
+        out.fill(0.0);
+        for &(a, b, _, w) in &links {
+            let (xa, xb) = (
+                x.get(a).copied().unwrap_or(0.0),
+                x.get(b).copied().unwrap_or(0.0),
+            );
+            if let Some(o) = out.get_mut(a).filter(|_| !is_fixed(a)) {
+                *o += w * (xa - xb);
             }
-            if let (Some(s), Some(c)) = (sum.get_mut(b), count.get_mut(b)) {
-                *s += sa;
-                *c += 1;
+            if let Some(o) = out.get_mut(b).filter(|_| !is_fixed(b)) {
+                *o += w * (xb - xa);
             }
         }
-        for (((s, f), total), n) in share.iter_mut().zip(&fixed).zip(&sum).zip(&count) {
-            if !*f && *n > 0 {
-                *s = total / f64::from(*n);
+    };
+    let mut diagonal = vec![0.0_f64; cells];
+    let mut residual = vec![0.0_f64; cells];
+    for &(a, b, _, w) in &links {
+        for (cell, other) in [(a, b), (b, a)] {
+            if is_fixed(cell) {
+                continue;
+            }
+            if let Some(d) = diagonal.get_mut(cell) {
+                *d += w;
+            }
+            if let (Some(r), Some(s)) = (residual.get_mut(cell), share.get(other)) {
+                *r += w * s;
             }
         }
     }
-    share
+    let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<f64>();
+    let conditioned = |r: &[f64]| -> Vec<f64> {
+        r.iter()
+            .zip(&diagonal)
+            .map(|(r, d)| if *d > 0.0 { r / d } else { 0.0 })
+            .collect()
+    };
+    let mut x = vec![0.0_f64; cells];
+    let mut z = conditioned(&residual);
+    let mut direction = z.clone();
+    let mut rz = dot(&residual, &z);
+    let stop = SHARE_TOLERANCE * SHARE_TOLERANCE * rz;
+    let mut product = vec![0.0_f64; cells];
+    for _ in 0..SHARE_ITERATIONS {
+        if rz <= stop || rz <= 0.0 {
+            break;
+        }
+        apply(&direction, &mut product);
+        let curvature = dot(&direction, &product);
+        if curvature <= 0.0 {
+            break;
+        }
+        let step = rz / curvature;
+        for ((x, r), (d, q)) in x
+            .iter_mut()
+            .zip(&mut residual)
+            .zip(direction.iter().zip(&product))
+        {
+            *x += step * d;
+            *r -= step * q;
+        }
+        z = conditioned(&residual);
+        let next = dot(&residual, &z);
+        let ratio = next / rz;
+        rz = next;
+        for (d, z) in direction.iter_mut().zip(&z) {
+            *d = z + ratio * *d;
+        }
+    }
+    for ((s, x), f) in share.iter_mut().zip(&x).zip(&fixed) {
+        if !*f {
+            *s = x.clamp(0.0, 1.0);
+        }
+    }
+    let mut slope = vec![Vec3::default(); cells];
+    for &(a, b, d, w) in &links {
+        let (Some(&sa), Some(&sb)) = (share.get(a), share.get(b)) else {
+            continue;
+        };
+        let part = d * (w * (sb - sa) / d.dot(d));
+        for cell in [a, b] {
+            if let Some(g) = slope.get_mut(cell) {
+                *g = *g + part;
+            }
+        }
+    }
+    let away = slope
+        .into_iter()
+        .map(|g| {
+            let n = g.norm();
+            if n > 0.0 { g * (-1.0 / n) } else { g }
+        })
+        .collect();
+    Reach { share, away }
 }
 
 fn scalars(values: &[f64]) -> String {
@@ -496,7 +606,7 @@ pub(crate) fn write(
     let viscous = setup.viscous == Viscous::SpalartAllmaras;
     let (g, r) = (gas.gamma, gas.r);
 
-    // Without a saved solution the gas starts at rest, at the lowest state on the boundary.
+    // Without a saved solution the gas at rest is at the lowest state on the boundary.
     let rest = roles
         .iter()
         .filter_map(|(_, _, role)| match *role {
@@ -551,8 +661,10 @@ pub(crate) fn write(
             (scalars(&s.p), scalars(&s.t), u, nu)
         }
         None => {
-            // Between the driving inlet and the gas at rest, a state that changes over a few
-            // tens of cells: a jump of the whole pressure ratio in one cell stops the solver.
+            // The gas of the driving inlet, expanded without loss to the pressure its share
+            // of each cell gives and moving down that share; everywhere else the gas at rest.
+            // A nozzle then starts already flowing into still surroundings: started at rest,
+            // its first wave crosses the whole domain and can leave it in another state.
             let (p0, t0) = roles
                 .iter()
                 .find_map(|(_, _, role)| match *role {
@@ -560,14 +672,30 @@ pub(crate) fn write(
                     _ => None,
                 })
                 .unwrap_or(rest);
-            let share = blend(&mesh, &roles, cells);
-            let between = |low: f64, high: f64| -> Vec<f64> {
-                share.iter().map(|s| low * (high / low).powf(*s)).collect()
-            };
+            let reach = reach(&mesh, &roles, cells);
+            let exponent = (g - 1.0) / g;
+            let mut p = Vec::with_capacity(cells);
+            let mut t = Vec::with_capacity(cells);
+            let mut u = format!("nonuniform List<vector> {cells}\n(\n");
+            for (share, away) in reach.share.iter().zip(&reach.away) {
+                let pressure = rest.0 * (p0 / rest.0).powf(*share);
+                p.push(pressure);
+                if *share > INLET_GAS_SHARE && p0 > rest.0 {
+                    let expanded = t0 * (pressure / p0).powf(exponent);
+                    let speed = (2.0 * gas.cp * (t0 - expanded)).max(0.0).sqrt();
+                    let v = *away * speed;
+                    t.push(expanded);
+                    let _ = writeln!(u, "({:?} {:?} {:?})", v.x, v.y, v.z);
+                } else {
+                    t.push(rest.1);
+                    u.push_str("(0.0 0.0 0.0)\n");
+                }
+            }
+            u.push(')');
             (
-                scalars(&between(rest.0, p0)),
-                scalars(&between(rest.1, t0)),
-                "uniform (0 0 0)".to_owned(),
+                scalars(&p),
+                scalars(&t),
+                u,
                 format!("uniform {:?}", nu_of(rest_ratio, rest.0, rest.1)),
             )
         }
@@ -645,7 +773,7 @@ pub(crate) fn write(
                 &u_text,
                 &|role| match *role {
                     Role::Inlet { .. } | Role::Outlet { .. } => open_velocity(),
-                    Role::Reservoir { t0, .. } => reservoir_velocity(t0, g, r),
+                    Role::Reservoir { p0, t0, .. } => far_field_velocity(t0, p0, g, r),
                     Role::Wall if viscous => "type            noSlip;".to_owned(),
                     Role::Wall => "type            slip;".to_owned(),
                 },

@@ -473,7 +473,7 @@ fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
             let start = if made.from_saved_solution {
                 "starting from the saved solution"
             } else {
-                "starting from the gas at rest"
+                "starting from the inlet's gas expanding into gas at rest"
             };
             let _ = writeln!(
                 out,

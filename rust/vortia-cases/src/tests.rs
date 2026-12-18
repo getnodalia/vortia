@@ -1683,8 +1683,8 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
         let p = read(dir.path(), "0/p");
         assert!(p.contains("p0              uniform 1000000.0;"), "{p}");
         assert!(p.contains("machAwarePressureOutlet") && p.contains("this->refValue() = 50000.0;"));
-        // At rest: the outlet's state beside the outlet, the inlet's beside the inlet, and
-        // nothing outside them in between.
+        // The inlet's gas already expanding towards the outlet, and still gas at the
+        // outlet's state where the inlet's share does not reach.
         let values = |file: &str| -> Vec<f64> {
             let text = read(dir.path(), file);
             let list = text.split("boundaryField").next().unwrap();
@@ -1697,8 +1697,50 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
                 .fold((f64::MAX, f64::MIN), |a, x| (a.0.min(*x), a.1.max(*x)))
         };
         assert_eq!(range(&ps), (5.0e4, 1.0e6));
-        assert_eq!(range(&ts), (290.0, 300.0));
-        assert!(read(dir.path(), "0/U").contains("internalField   uniform (0 0 0);"));
+        let us: Vec<[f64; 3]> = read(dir.path(), "0/U")
+            .split("boundaryField")
+            .next()
+            .unwrap()
+            .lines()
+            .filter_map(|l| {
+                let v: Vec<f64> = l
+                    .trim()
+                    .strip_prefix('(')?
+                    .strip_suffix(')')?
+                    .split(' ')
+                    .filter_map(|x| x.parse().ok())
+                    .collect();
+                v.try_into().ok()
+            })
+            .collect();
+        assert_eq!(us.len(), ps.len());
+        let (mut moving, mut still, mut fastest) = (0, 0, [0.0_f64; 3]);
+        for ((p, t), u) in ps.iter().zip(&ts).zip(&us) {
+            let speed2 = u.iter().map(|x| x * x).sum::<f64>();
+            if speed2 == 0.0 {
+                // At rest, at the outlet's temperature unless it is the inlet's own cell.
+                assert!(*t == 290.0 || *p == 1.0e6, "{p} {t}");
+                still += 1;
+                continue;
+            }
+            moving += 1;
+            // No loss on the way from the inlet: its total temperature and its entropy.
+            let cp = 1.4 * 287.0 / 0.4;
+            assert!(
+                (t + speed2 / (2.0 * cp) - 300.0).abs() < 0.5,
+                "{t} {speed2}"
+            );
+            assert!(
+                (t / 300.0 - (p / 1.0e6).powf(0.4 / 1.4)).abs() < 2e-3,
+                "{p} {t}"
+            );
+            if speed2 > fastest.iter().map(|x| x * x).sum::<f64>() {
+                fastest = *u;
+            }
+        }
+        // The fastest gas is past the throat, above the speed of sound and going downstream.
+        assert!(moving > 100 && still > 10, "{moving} {still}");
+        assert!(fastest[0] > 400.0 && fastest[2].abs() < 1e-6, "{fastest:?}");
         let u = read(dir.path(), "0/U");
         let turbulence = read(dir.path(), "constant/turbulenceProperties");
         if viscous {
@@ -1746,7 +1788,7 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
     assert!(p.contains(&format!("nonuniform List<scalar> {cells}\n(\n60000.0\n")));
     assert!(read(dir.path(), "0/U").contains("(1.5 0.0 0)"));
     let u = read(dir.path(), "0/U");
-    assert!(u.contains("reservoirCharacteristicVelocity") && u.contains("totalT = 290.0;"));
+    assert!(u.contains("farFieldCharacteristicVelocity") && u.contains("totalT = 290.0, pFar = "));
     assert!(read(dir.path(), "0/T").contains("inletOutletTotalTemperature"));
     end_at(dir.path(), 2);
     let case = vortia_solvers::Case::open(dir.path()).unwrap();
