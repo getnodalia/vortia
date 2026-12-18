@@ -19,8 +19,6 @@ use crate::{CaseError, Created, MAX_CELLS, Result};
 
 /// J/(kmol K).
 const UNIVERSAL_GAS: f64 = 8314.462618;
-/// Spalart-Allmaras's `cv1`.
-const CV1: f64 = 7.1;
 
 /// How to make the case.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -232,22 +230,6 @@ fn gas(setup: &Setup) -> Result<Gas> {
     })
 }
 
-/// `chi` such that the turbulent viscosity is `ratio` times the laminar one:
-/// `chi fv1(chi) = ratio`, with `fv1 = chi^3 / (chi^3 + cv1^3)`.
-fn chi_of_ratio(ratio: f64) -> f64 {
-    let f = |chi: f64| chi.powi(4) / (chi.powi(3) + CV1.powi(3)) - ratio;
-    let (mut lo, mut hi) = (0.0_f64, ratio + 2.0 * CV1 + 1.0);
-    for _ in 0..200 {
-        let mid = 0.5 * (lo + hi);
-        if f(mid) > 0.0 {
-            hi = mid;
-        } else {
-            lo = mid;
-        }
-    }
-    0.5 * (lo + hi)
-}
-
 /// What a patch does.
 #[derive(Debug, Clone, PartialEq)]
 enum Role {
@@ -405,7 +387,8 @@ fn far_field_velocity(t0: f64, p: f64, gamma: f64, r: f64) -> String {
     )
 }
 
-/// What comes in carries `chi_mu / rho`; the text is the one `vortia-solvers` knows.
+/// What comes in carries `chi_mu / rho`, `chi_mu` being the zone's viscosity ratio times the
+/// laminar viscosity; the text is the one `vortia-solvers` knows.
 fn viscosity_ratio(chi_mu: f64, initial: f64) -> String {
     format!(
         "type            codedMixed;\nname            viscosityRatioNuTilda;\nrefValue        uniform {initial:?};\nrefGradient     uniform 0;\nvalueFraction   uniform 1;\nvalue           uniform {initial:?};\ncode\n#{{\n const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n const auto& rho = patch().lookupPatchField<volScalarField>(\"rho\");\n const vectorField n(patch().nf());\n this->refGrad() = 0;\n forAll(this->valueFraction(),i)\n {{\n  this->refValue()[i] = {chi_mu:?}/max(rho[i],scalar(1e-12));\n  this->valueFraction()[i] = ((u[i]&n[i]) <= 0) ? 1 : 0;\n }}\n#}};"
@@ -626,7 +609,10 @@ pub(crate) fn write(
             Role::Wall => None,
         })
         .fold((f64::INFINITY, 300.0), |a, b| if b.0 < a.0 { b } else { a });
-    let nu_of = |ratio: f64, p: f64, t: f64| chi_of_ratio(ratio) * gas.mu * r * t / p;
+    // Fluent's own cells carry `ratio` times the laminar kinematic viscosity where the
+    // gas comes in (10.3 to 10.6 times for a ratio of 10 in the practice's data), not the
+    // value whose eddy viscosity is `ratio` times the laminar one.
+    let nu_of = |ratio: f64, p: f64, t: f64| ratio * gas.mu * r * t / p;
     let rest_ratio = roles
         .iter()
         .find_map(|(_, _, role)| match *role {
@@ -858,10 +844,10 @@ pub(crate) fn write(
                 &nu_text,
                 &|role| match *role {
                     Role::Inlet { p0, t0, ratio } | Role::Reservoir { p0, t0, ratio } => {
-                        viscosity_ratio(chi_of_ratio(ratio) * gas.mu, nu_of(ratio, p0, t0))
+                        viscosity_ratio(ratio * gas.mu, nu_of(ratio, p0, t0))
                     }
                     Role::Outlet { p, t0, ratio } => {
-                        viscosity_ratio(chi_of_ratio(ratio) * gas.mu, nu_of(ratio, p, t0))
+                        viscosity_ratio(ratio * gas.mu, nu_of(ratio, p, t0))
                     }
                     Role::Wall => {
                         "type            fixedValue;\nvalue           uniform 0;".to_owned()

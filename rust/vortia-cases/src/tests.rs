@@ -1746,7 +1746,13 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
         if viscous {
             assert_eq!(made.viscous, Viscous::SpalartAllmaras);
             assert!(u.contains("noSlip") && turbulence.contains("SpalartAllmaras"));
-            assert!(read(dir.path(), "0/nuTilda").contains("viscosityRatioNuTilda"));
+            let nu_tilda = read(dir.path(), "0/nuTilda");
+            assert!(nu_tilda.contains("viscosityRatioNuTilda"));
+            // What comes in carries the ratio (10) times the laminar viscosity, as Fluent's cells do.
+            assert!(
+                nu_tilda.contains("refValue()[i] = 0.00017894/max(rho[i]"),
+                "{nu_tilda}"
+            );
             assert!(read(dir.path(), "0/nut").contains("nutUSpaldingWallFunction"));
             let thermo = read(dir.path(), "constant/thermophysicalProperties");
             assert!(thermo.contains("mu              1.7894e-5;"), "{thermo}");

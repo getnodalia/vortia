@@ -7,6 +7,11 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Cambiado
+
+- `vortia new fluent`: lo que entra por una zona lleva la relación de viscosidad de la zona por la viscosidad cinemática laminar, que es lo que llevan las celdas de Fluent (antes, el valor cuya viscosidad turbulenta era esa relación por la laminar, un 20 % mayor para una relación de 10).
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: de dónde viene la diferencia del chorro en el caso viscoso. Con la turbulencia fijada en la de Fluent, Vortia mantiene el chorro de Fluent (presión al 5 %); la solución guardada de Fluent no cumple el balance del modelo Spalart-Allmaras de 2,4 m a la salida.
+
 ## [0.35.0] — 2026-12-18
 
 ### Añadido
