@@ -27,7 +27,7 @@ validated.
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
 | Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet and the exterior's temperature is 18 % off. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
-| Viscous cases at 20 and 40 kPa | Not run | — |
+| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). Not run from Vortia's own start | hand run of 2026-12-18, Linux |
 | Convergence declared by the solver | Missing for this solver: runs end at the iteration limit | `vortia-convergence.json`, status `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
@@ -64,7 +64,8 @@ Fluent's inviscid 30 kPa case is not a converged solution: its residuals stay be
 1e-1 from iteration 7512 to the last one, 12 445. Its exterior is a snapshot of a flow that was
 still moving, so the cell-by-cell differences of the table above outside the nozzle are not all
 Vortia's. Fluent's viscous 30 kPa case does converge (residuals between 2e-4 and 1e-3 and falling
-at iteration 5363) and is the reference used from here on.
+at iteration 5363) and is the reference used from here on. It stopped at Fluent's default criterion,
+though, and its far jet was not steady yet: see "Where the jet's difference comes from" below.
 
 ## The Fluent case as a Vortia case (2026-12-18, Vortia 0.34.0, Linux)
 
@@ -248,10 +249,16 @@ comes in through the far field carries almost none):
 (per 5 degree wedge, kg m²/s² per slab). From 1.2 to 2.4 m Fluent's solution balances within
 7 %, which also confirms the production formula. From 2.4 m to the outlet it does not, by up to
 ten times: the turbulence variable there is lower than a steady solution of the model on that
-flow would have. Why is not known. The package does not hold Fluent's residual history; either
-the run stopped before the far jet had settled, or Fluent does something there that this
-document has not identified. Vortia's run from its own start agrees with Fluent up to 2 m, which
-is the part of the jet where the reference balances.
+flow would have. The same check on the other two viscous cases gives 0.95, 1.03, 0.87, 0.74,
+0.82, 1.04, 0.57 at 20 kPa and 0.86, 0.82, 0.73, 0.68, 0.86, 0.62, 0.34 at 40 kPa (slabs of
+0.4 m from 1.2 to 4.0 m; 1.00, 0.99, 0.93, 0.75, 0.48, 0.40, 0.23 at 30 kPa).
+
+The package's `SolutionMonitor.gz` files say why. Each viscous run ended at the iteration where
+its last scaled residual, the energy's, went under Fluent's default criterion of 0.001: 0.000997
+at iteration 5363 (30 kPa), 0.00100 at 6314 (20 kPa), 0.000999 at 5308 (40 kPa). The residuals
+were still falling, by about half every 500 iterations. So the runs stopped on the default
+criterion and not at a steady state, and the far jet had not settled. Vortia's run from its own
+start agrees with Fluent up to 2 m, which is the part of the jet where the reference balances.
 
 Tried and not kept, because they change nothing: a limit on the eddy viscosity like Fluent's
 `turb-viscosity/max-limit`; the diffusion of the variable written without the squared-gradient
