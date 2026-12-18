@@ -29,6 +29,7 @@ pub mod ico;
 pub(crate) mod kepsilon;
 pub(crate) mod komegasst;
 pub mod laplacian;
+mod lusgs;
 pub mod potential;
 pub(crate) mod rans;
 pub mod rho_central;

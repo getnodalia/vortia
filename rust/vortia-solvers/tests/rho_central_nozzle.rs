@@ -38,6 +38,8 @@ fn step(cells: usize) -> f64 {
     3.0e-6 * 100.0 / cells as f64
 }
 const END: f64 = 0.012;
+/// The inner radius of the ring the wedge duct is a slice of.
+const INNER: f64 = 0.5;
 
 /// `A / A*` at a Mach number.
 fn area_ratio(m: f64) -> f64 {
@@ -79,7 +81,10 @@ fn the_area_mach_relation_reproduces_the_textbook_values() {
     assert!((mach(2.0351, false) - 0.3).abs() < 1e-3);
 }
 
-fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
+/// Writes the duct with the exact steady flow, its pressure off by the fraction `disturbance` in
+/// one wave along the duct. As a `wedge` the duct is a 5 degree slice of a ring about the x axis
+/// with the same areas, which is the mesh `vortiaCentralFoam` asks for.
+fn duct(dir: &Path, cells: usize, disturbance: f64, wedge: bool) -> Vec<Vec3> {
     let bounds = Aabb {
         min: Vec3::new(0.0, 0.0, 0.0),
         max: Vec3::new(LENGTH, 1.0, 0.1),
@@ -87,8 +92,16 @@ fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
     let mut raw = structured_box_raw(bounds, [cells, 1, 1]).unwrap();
     // The height is the area ratio; the box is as high as the throat (0.1) at its narrowest.
     for p in &mut raw.points {
-        let h = 0.1 * area(p.x);
-        p.y = h * (p.y - 0.5);
+        if wedge {
+            // The area of a ring is that of its outer circle less that of its inner one.
+            let outer = (INNER * INNER + 0.1 * area(p.x)).sqrt();
+            let r = INNER + (outer - INNER) * p.y;
+            let side = if p.z > 0.05 { 1.0 } else { -1.0 };
+            (p.y, p.z) = (r, side * r * 2.5_f64.to_radians().tan());
+        } else {
+            let h = 0.1 * area(p.x);
+            p.y = h * (p.y - 0.5);
+        }
     }
     let p = raw.patches.clone();
     let part = |name: &str, kind: &str, from: &[RawPatch]| RawPatch {
@@ -104,8 +117,18 @@ fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
         part("inlet", "patch", &p[0..1]),
         part("outlet", "patch", &p[1..2]),
         part("walls", "wall", &p[2..4]),
-        part("sides", "empty", &p[4..6]),
     ];
+    if wedge {
+        raw.patches.push(part("front", "wedge", &p[4..5]));
+        raw.patches.push(part("back", "wedge", &p[5..6]));
+    } else {
+        raw.patches.push(part("sides", "empty", &p[4..6]));
+    }
+    let sides = if wedge {
+        "front { type wedge; } back { type wedge; }"
+    } else {
+        "sides { type empty; }"
+    };
     raw.write_case(dir).unwrap();
     let centres = MeshGeometry::compute(&PolyMesh::from_raw(raw).unwrap()).cell_centres;
 
@@ -117,7 +140,8 @@ fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
         let r = 1.0 + 0.5 * (GAMMA - 1.0) * m * m;
         let t = t0 / r;
         (
-            p0 / r.powf(GAMMA / (GAMMA - 1.0)),
+            p0 / r.powf(GAMMA / (GAMMA - 1.0))
+                * (1.0 + disturbance * (std::f64::consts::TAU * x / LENGTH).sin()),
             t,
             m * (GAMMA * R_GAS * t).sqrt(),
         )
@@ -130,6 +154,7 @@ fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
             rows.join("\n")
         )
     };
+    // The feed is the undisturbed one: the wave is zero at both ends.
     let feed = state(0.0);
     for (name, dims, class, internal, feed_type, wall) in [
         (
@@ -165,7 +190,7 @@ fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
                  dimensions {dims}; internalField {internal};\n\
                  boundaryField {{ inlet {{ {feed_type} }} \
                  outlet {{ type zeroGradient; }} walls {{ type {wall} }} \
-                 sides {{ type empty; }} }}\n"
+                 {sides} }}\n"
             ),
         );
     }
@@ -177,21 +202,26 @@ fn duct(dir: &Path, cells: usize) -> Vec<Vec3> {
 /// area-Mach relation.
 fn mach_error(cells: usize) -> f64 {
     let dir = tempfile::tempdir().unwrap();
-    let centres = duct(dir.path(), cells);
+    let centres = duct(dir.path(), cells, 0.0, false);
     let case = Case::open(dir.path()).unwrap();
     let steps = rho_central::run(&case, |_| {}).unwrap();
     assert_eq!(steps.len(), (END / step(cells)).round() as usize);
 
-    let time = format!("{END}");
+    error_at(dir.path(), &format!("{END}"), &centres)
+}
+
+/// The largest relative error of the Mach number written at `time` against the area-Mach relation.
+fn error_at(dir: &Path, time: &str, centres: &[Vec3]) -> f64 {
+    let cells = centres.len();
     let read = |name: &str| {
-        ScalarField::read(dir.path().join(&time).join(name))
+        ScalarField::read(dir.join(time).join(name))
             .unwrap()
             .internal
             .expand(cells)
             .unwrap()
     };
     let t = read("T");
-    let u = VectorField::read(dir.path().join(&time).join("U"))
+    let u = VectorField::read(dir.join(time).join("U"))
         .unwrap()
         .internal
         .expand(cells)
@@ -224,4 +254,74 @@ fn the_error_falls_as_the_nozzle_is_refined() {
         medium < 0.8 * coarse && fine < 0.8 * medium,
         "{coarse} {medium} {fine}"
     );
+}
+
+/// The duct marched to its steady state with a time step of its own in each cell, by
+/// `vortiaCentralFoam`, from a start whose pressure is 5 % off: the error after `iterations`.
+fn marched_error(iterations: usize, controls: &str) -> f64 {
+    let dir = tempfile::tempdir().unwrap();
+    let centres = duct(dir.path(), 100, 0.05, true);
+    let path = dir.path().join("system/controlDict");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let head = text.split("application").next().unwrap();
+    write(
+        &path,
+        &format!(
+            "{head}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+             endTime {iterations}; deltaT 1; writeControl timeStep; writeInterval {iterations}; \
+             writePrecision 17; maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; {controls}"
+        ),
+    );
+    let path = dir.path().join("system/fvSchemes");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, text.replace("default Euler", "default localEuler")).unwrap();
+    let case = Case::open(dir.path()).unwrap();
+    rho_central::run_vortia(&case, |_| {}).unwrap();
+    error_at(dir.path(), &iterations.to_string(), &centres)
+}
+
+/// The implicit sweep takes steps the explicit one cannot, and both settle on the same flow: in
+/// the iterations that bring the implicit march to the area-Mach relation, the explicit march at
+/// the Courant number it can hold is still far from it.
+#[test]
+fn the_implicit_march_reaches_the_steady_flow_the_explicit_one_does_in_fewer_iterations() {
+    let implicit = marched_error(ITERATIONS, "maxCo 5; implicit yes;");
+    let explicit = marched_error(ITERATIONS, "maxCo 0.2;");
+    let settled = marched_error(SETTLED, "maxCo 0.2;");
+    eprintln!("Mach error: implicit {implicit:.5}, explicit {explicit:.5}, settled {settled:.5}");
+    assert!(implicit < 0.015, "the implicit march is off by {implicit}");
+    assert!(settled < 0.015, "the explicit march is off by {settled}");
+    assert!(
+        (implicit - settled).abs() < 0.002,
+        "the two marches settle apart: {implicit} and {settled}"
+    );
+    assert!(explicit > 2.0 * implicit, "{explicit} against {implicit}");
+}
+
+/// The iterations given to both marches, and those the explicit one needs to settle.
+const ITERATIONS: usize = 400;
+const SETTLED: usize = 6000;
+
+#[test]
+fn the_implicit_switch_must_be_a_switch() {
+    let dir = tempfile::tempdir().unwrap();
+    duct(dir.path(), 20, 0.0, true);
+    let path = dir.path().join("system/controlDict");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        &path,
+        format!(
+            "{} maxCo 0.2; maxDeltaT 1; noSwirl true; implicit maybe;",
+            text.replace("rhoCentralFoam", "vortiaCentralFoam")
+        ),
+    )
+    .unwrap();
+    let path = dir.path().join("system/fvSchemes");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, text.replace("default Euler", "default localEuler")).unwrap();
+    let case = Case::open(dir.path()).unwrap();
+    let e = rho_central::run_vortia(&case, |_| {})
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("implicit"), "{e}");
 }

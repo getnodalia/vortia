@@ -1756,6 +1756,12 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
             assert!(!dir.path().join("0/nuTilda").exists());
         }
         assert!(read(dir.path(), "fluent-import.json").contains("\"patch\": \"inlet\""));
+        // From its own start the march is the implicit one.
+        let control = read(dir.path(), "system/controlDict");
+        assert!(
+            control.contains("implicit        yes;") && control.contains("maxCo           5;"),
+            "{control}"
+        );
         end_at(dir.path(), 3);
         let case = vortia_solvers::Case::open(dir.path()).unwrap();
         vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("viscous {viscous}: {e}"));
@@ -1790,6 +1796,12 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
     let u = read(dir.path(), "0/U");
     assert!(u.contains("farFieldCharacteristicVelocity") && u.contains("totalT = 290.0, pFar = "));
     assert!(read(dir.path(), "0/T").contains("inletOutletTotalTemperature"));
+    // From the saved solution the march is the explicit one, which holds it closest.
+    let control = read(dir.path(), "system/controlDict");
+    assert!(
+        !control.contains("implicit") && control.contains("maxCo           0.2;"),
+        "{control}"
+    );
     end_at(dir.path(), 2);
     let case = vortia_solvers::Case::open(dir.path()).unwrap();
     vortia_solvers::run(&case, |_| {}).unwrap();

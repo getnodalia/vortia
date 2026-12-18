@@ -581,6 +581,17 @@ fn scalars(values: &[f64]) -> String {
     s
 }
 
+/// The controls of the march. From the saved solution the explicit step holds it closest. From
+/// the command's own start the explicit step does not bring the jet across the domain, so the
+/// step is the implicit one, at the Courant numbers the practice case ran with no step given up.
+fn march(from_saved_solution: bool) -> &'static str {
+    if from_saved_solution {
+        "maxCo           0.2;\nmaxDiffusionCo  0.1;\n"
+    } else {
+        "maxCo           5;\nimplicit        yes;\nmaxDiffusionCo  5;\n"
+    }
+}
+
 /// Writes the case of `setup` on `mesh` (already a wedge) into `dir`.
 pub(crate) fn write(
     dir: &Path,
@@ -830,9 +841,10 @@ pub(crate) fn write(
         File {
             path: "system/controlDict",
             text: format!(
-                "{}application     vortiaCentralFoam;\nstartFrom       startTime;\nstartTime       0;\nendTime         {end};\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   {end};\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  9;\nwriteCompression off;\ntimeFormat      general;\ntimePrecision   9;\nmaxCo           0.2;\nmaxDeltaT       0.001;\nrDeltaTSmoothingCoeff 0.5;\nmaxDiffusionCo  0.1;\nnoSwirl         true;\n",
+                "{}application     vortiaCentralFoam;\nstartFrom       startTime;\nstartTime       0;\nendTime         {end};\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   {end};\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  9;\nwriteCompression off;\ntimeFormat      general;\ntimePrecision   9;\n{march}maxDeltaT       0.001;\nrDeltaTSmoothingCoeff 0.5;\nnoSwirl         true;\n",
                 header("dictionary", "system", "controlDict"),
-                end = iterations
+                end = iterations,
+                march = march(start.is_some())
             ),
         },
     ];
