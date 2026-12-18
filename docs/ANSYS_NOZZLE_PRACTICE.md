@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-17, Vortia 0.33.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-18, Vortia 0.34.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -24,14 +24,17 @@ validated.
 | Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value, cause not verified | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
 | Inviscid case on Fluent's own mesh (30 kPa): inside the nozzle | Agrees with Fluent cell by cell with first-order reconstruction: pressure 0.4 %, temperature 0.3 %, Mach 0.004 (volume-weighted mean difference over the 4588 nozzle cells) | run of 2026-12-17 below |
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
-| Viscous cases (Spalart-Allmaras) on that mesh | Not reproduced | not run to the end |
-| A runnable compressible case straight from the Fluent case, with its conditions | Missing: the importer only writes incompressible cases; conditions were written by hand | — |
+| A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
+| Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
+| Viscous case from Vortia's own start | **Not reproduced**: runs without failing, but after 7000 iterations the exterior is still in the starting transient | section below |
+| Viscous cases at 20 and 40 kPa | Not run | — |
 | Convergence declared by the solver | Missing for this solver: runs end at the iteration limit | `vortia-convergence.json`, status `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
 
-So the whole practice **cannot yet be repeated in Vortia**. The part that runs end to end is the
-inviscid flow inside the nozzle.
+So the whole practice **cannot yet be repeated in Vortia**. What runs end to end is the inviscid
+flow inside the nozzle; the Fluent case itself can now be opened as a Vortia case and continued
+from Fluent's solution, but Vortia does not yet reach that solution from its own start.
 
 ## The run on Fluent's mesh (2026-12-17, Vortia 0.33.0, Linux)
 
@@ -53,16 +56,57 @@ solution. Making the far field an open boundary at static pressure does not chan
 `upwind`, and with `Minmod` the run stops sooner (iteration 695). The explicit scheme with local
 time steps does not damp the exterior; Fluent's solver is implicit.
 
+## The reference itself (checked 2026-12-18)
+
+Fluent's inviscid 30 kPa case is not a converged solution: its residuals stay between 1e-2 and
+1e-1 from iteration 7512 to the last one, 12 445. Its exterior is a snapshot of a flow that was
+still moving, so the cell-by-cell differences of the table above outside the nozzle are not all
+Vortia's. Fluent's viscous 30 kPa case does converge (residuals between 2e-4 and 1e-3 and falling
+at iteration 5363) and is the reference used from here on.
+
+## The Fluent case as a Vortia case (2026-12-18, Vortia 0.34.0, Linux)
+
+`vortia new fluent DIR FFF-1.cas.h5 FFF-1-05363.dat.h5` reads the case's models, gas and zone
+conditions and writes the case: the mesh as a 5° wedge, the inlet at its total pressure and
+temperature, the far field (a pressure inlet at a lower total pressure) as still gas open both
+ways, the outlet at its pressure where the gas leaves below the speed of sound, no-slip adiabatic
+walls with wall functions and Spalart-Allmaras, and Fluent's saved pressure, temperature, velocity
+and turbulent viscosity as the start. `fluent-import.json` records what each zone became. What the
+solver would not solve as the case states it (planar or 3D, transient, another turbulence model,
+a gas that is not ideal or has properties that are not constant, a zone type not listed) is
+refused with the reason. The wall's own thermal condition is not read: walls are adiabatic.
+
+Viscous 30 kPa case continued from Fluent's solution, against Fluent's cells (volume-weighted mean
+difference):
+
+| Iterations in Vortia | Nozzle (4588 cells) | Jet, r < 0.2 m (18 002 cells) | Exterior (46 968 cells) |
+|---|---|---|---|
+| 1000 | p 0.6 %, T 0.9 %, Mach 0.028 | p 1.9 %, T 1.0 %, Mach 0.038 | p 0.1 %, T 0.5 %, Mach 0.002 |
+| 3000 | p 0.7 %, T 1.1 %, Mach 0.038 | p 1.9 %, T 1.5 %, Mach 0.056 | p 0.1 %, T 1.2 %, Mach 0.004 |
+| 5000 | p 0.7 %, T 1.1 %, Mach 0.038 | p 2.0 %, T 1.7 %, Mach 0.065 | p 0.1 %, T 1.9 %, Mach 0.006 |
+
+No step was rejected. The solution stays close to Fluent's, so the two programs' steady states are
+near each other, but the temperature outside keeps drifting slowly and the run's own check does
+not call it converged (mass in and out of the domain differ by about 4 % at iteration 5700).
+
+The same case from Vortia's own start (quasi-1D nozzle, exterior at rest, conditions by hand
+before the command existed): 7000 iterations with two rejected steps and no failure, but at 4500
+the exterior differs from Fluent by 8.2 % in pressure and 9.4 % in temperature and the jet by
+22.6 % and 22.0 %, still changing. The explicit scheme with local time steps is slow to flush the
+starting transient out of the exterior.
+
+Without the data file the command starts the gas at rest at the lowest state on the boundary and
+blends the inlet's state in over the cells beside the inlet; a jump of the whole pressure ratio in
+one cell stops the solver at iteration 19 on this case. With the blend the viscous
+and the inviscid case both ran the 3000 iterations they were given (39 and 96 steps rejected and
+retried); these runs were not taken to a steady state or compared with Fluent.
+
 ## Next cycles, by impact
 
-1. The exterior region: a steady density-based step that damps the exterior (implicit, or a
-   far-field condition built on the characteristics that neither reflects nor empties a cell),
-   until the jet and the exterior agree with Fluent's inviscid 30 kPa data as the nozzle does.
-2. Import a Fluent density-based case as a runnable case with its own conditions, so the
-   comparison needs no hand-written files.
-3. Viscous walls with Spalart-Allmaras for the axisymmetric case, compared with the three viscous
-   Fluent cases.
-4. Convergence that can be declared: remove the limit cycle of the explicit scheme or add an
-   implicit density-based step.
-5. The mass-flow difference at a sharp throat, checked against an independent solution.
-6. Deliverables: exit and axis profiles and the report, and the case in the application window.
+1. Reach the steady state from Vortia's own start: a damped steady density-based step (implicit)
+   and a faster solver, until the viscous 30 kPa case from rest agrees with Fluent as the run
+   continued from Fluent's solution does.
+2. Convergence that can be declared for this solver.
+3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
+4. The mass-flow difference at a sharp throat, checked against an independent solution.
+5. Deliverables: exit and axis profiles and the report, and the case in the application window.

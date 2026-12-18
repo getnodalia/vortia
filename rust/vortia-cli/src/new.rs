@@ -14,6 +14,9 @@ pub fn run(args: &[&str]) -> ExitCode {
     if let ["region", dir, file, settings @ ..] = args {
         return from_region(dir, file, settings);
     }
+    if let ["fluent", dir, case, rest @ ..] = args {
+        return from_fluent(dir, case, rest);
+    }
     if let ["body", dir, file, settings @ ..] = args {
         return from_body(dir, file, settings);
     }
@@ -424,6 +427,66 @@ fn from_body(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                     "Wrote the flow around the body ({} cells, {} points){solid} to {dir}; run it with `vortia solve {dir}` ({}), then {forces}\n",
                     made.cells, made.points, made.application,
                 ),
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// `vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N]`: the
+/// Fluent case as a case of this engine, with the conditions its zones set; with its data file,
+/// the saved solution is the start.
+fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
+    let mut options = vortia_cases::FluentOptions::default();
+    let mut data = None;
+    for arg in rest {
+        if !arg.contains('=') && data.is_none() {
+            data = Some(Path::new(arg));
+            continue;
+        }
+        match number_setting(arg) {
+            Ok(("wedge-angle", v)) => options.wedge_angle = v,
+            Ok(("iterations", v)) if (1.0..=1.0e7).contains(&v) && v.fract() == 0.0 => {
+                options.iterations = v as usize;
+            }
+            Ok(_) => {
+                fail!("new fluent takes wedge-angle=DEG and iterations=N, not '{arg}'");
+                return ExitCode::from(2);
+            }
+            Err(message) => {
+                fail!("{message}");
+                return ExitCode::from(2);
+            }
+        }
+    }
+    match vortia_cases::create_from_fluent(Path::new(dir), Path::new(case), data, &options) {
+        Ok(made) => {
+            let mut out = std::io::stdout();
+            let model = match made.viscous {
+                vortia_mesh::fluent_setup::Viscous::SpalartAllmaras => "Spalart-Allmaras",
+                _ => "inviscid",
+            };
+            let start = if made.from_saved_solution {
+                "starting from the saved solution"
+            } else {
+                "starting from the gas at rest"
+            };
+            let _ = writeln!(
+                out,
+                "Wrote the Fluent case ({} cells, {} points, {model}, gamma {:.4}) to {dir}, {start}",
+                made.created.cells, made.created.points, made.gamma
+            );
+            for b in &made.boundaries {
+                let _ = writeln!(out, "  {} ({}): {}", b.patch, b.kind, b.condition);
+            }
+            let _ = writeln!(
+                out,
+                "Run it with `vortia solve {dir}` ({})",
+                made.created.application
             );
             ExitCode::SUCCESS
         }
