@@ -28,7 +28,7 @@ validated.
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
 | Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet and the exterior's temperature is 18 % off. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
 | Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). Not run from Vortia's own start | hand run of 2026-12-18, Linux |
-| Convergence declared by the solver | Missing for this solver: runs end at the iteration limit | `vortia-convergence.json`, status `limit` |
+| Convergence declared by the solver | Not reached by any practice run: the solver has a monitor (`vortia-convergence.json`) and every run ends at the iteration limit; at 12 000 iterations from its own start the case reports global mass imbalance 0.60, local 1.13, field change 0.35 (tolerance 0.001 each) | `vortia-convergence.json`, status `checking` then `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
 
@@ -271,13 +271,45 @@ viscosity ratio times the laminar kinematic viscosity (10.3 to 10.6 times for a 
 and `vortia new fluent` wrote the value whose eddy viscosity is that ratio times the laminar one
 (12.05 times). It now writes the ratio times the laminar viscosity. It does not change the jet.
 
+### A steady jet of Vortia's own (2026-12-18, Linux)
+
+To have a reference for the far jet that does satisfy the model, the viscous 30 kPa case was run
+from Vortia's own start (`vortia new fluent`, no data, implicit `maxCo 5`, `maxDiffusionCo 5`)
+for 12 000 iterations, about 2.2 iterations per second, and the balance above was applied to its
+own cells (slabs of 0.4 m from 1.2 m; growth of the flux divided by production):
+
+| Iteration | 1.2-1.6 | 1.6-2.0 | 2.0-2.4 | 2.4-2.8 | 2.8-3.2 | 3.2-3.6 | 3.6-4.0 |
+|---|---|---|---|---|---|---|---|
+| 2000 | 0.97 | 1.20 | 1.18 | 1.67 | 2.63 | 1.61 | -0.17 |
+| 4000 | 1.12 | 1.30 | 1.38 | 1.17 | 1.34 | 1.64 | 1.78 |
+| 6000 | 1.04 | 1.07 | 1.05 | 0.89 | 1.01 | 0.97 | 0.73 |
+| 8000 | 1.03 | 1.03 | 0.99 | 0.83 | 0.93 | 0.88 | 0.44 |
+| 10 000 | 1.05 | 1.06 | 1.00 | 0.86 | 0.93 | 0.84 | 0.37 |
+| 12 000 | 1.08 | 1.08 | 1.01 | 0.88 | 0.94 | 0.85 | 0.36 |
+| Fluent (stored) | 1.00 | 0.99 | 0.93 | 0.75 | 0.48 | 0.40 | 0.23 |
+
+The jet's turbulence settles: from 6000 iterations on the balance holds within 15 % up to 3.6 m
+(the last slab is next to the outlet, where both fall), and the pressure field changes by 0.45 %
+(mean relative) between 8000 and 10 000 and 0.29 % between 10 000 and 12 000. So Vortia's own
+solution is a nearly steady solution of the model where Fluent's stored one is not. It is not
+Fluent's jet, though. Against Fluent's cells at 12 000 iterations: nozzle p 0.9 %, T 2.0 %;
+exterior p 1.1 %, T 22 % (still drifting up, 11 %, 14 %, 17 %, 19 %, 22 % at 4000, 6000, 8000,
+10 000, 12 000 iterations); jet p 9.9 %, T 13.7 %, Mach difference 0.62 on average over a mean
+Mach of 2.13. The case is not declared converged: the monitor reports a global mass imbalance of
+0.60 and a field change of 0.35 against tolerances of 0.001, mostly the slow exterior.
+
+What this says about the practice: to 2 m, where Fluent's own run balances, the two agree. Past
+that the stored Fluent jet is an unconverged state that stopped on the default criterion, and
+Vortia's is a different, more nearly steady one, so neither cell-by-cell agreement past 2 m nor
+the exterior's temperature can be asked of the comparison until Fluent's case is run on to
+steady state (needs Fluent) or the exterior's slow heating is explained.
+
 ## Next cycles, by impact
 
-1. A reference for the far jet: an independent steady Spalart-Allmaras solution of this jet
-   (Vortia's own run taken to a steady state, checked with the flux balance above), since
-   Fluent's stored solution does not balance past 2.4 m. Until then the comparison that holds is
-   the nozzle, the exterior pressure and the jet up to 2 m.
-2. Convergence that can be declared for this solver.
+1. The exterior's temperature, which drifts to 22 % over 12 000 iterations from Vortia's own
+   start while its pressure holds: find what heats it (wall thermal condition from the Fluent
+   case, the far-field temperature condition, entrainment), because Fluent keeps 340 to 385 K there.
+2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it; find out which measure (global mass through the open boundaries, field change) is the obstacle.
 3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.
 5. Deliverables: exit and axis profiles and the report, and the case in the application window.
