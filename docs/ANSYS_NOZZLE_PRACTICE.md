@@ -26,7 +26,7 @@ validated.
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
-| Viscous case from Vortia's own start | **Not reproduced**: it runs without failing (0.34.1) and the nozzle agrees, but the jet does not cross the domain and the exterior settles away from Fluent's state | sections below |
+| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet and the exterior's temperature is 18 % off | sections below |
 | Viscous cases at 20 and 40 kPa | Not run | — |
 | Convergence declared by the solver | Missing for this solver: runs end at the iteration limit | `vortia-convergence.json`, status `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
@@ -34,8 +34,9 @@ validated.
 
 So the whole practice **cannot yet be repeated in Vortia**. What runs end to end is the inviscid
 flow inside the nozzle; the Fluent case itself can now be opened as a Vortia case and continued
-from Fluent's solution, but Vortia does not yet reach that solution from its own start: the run
-no longer stops, and it settles in another state outside the nozzle.
+from Fluent's solution, but Vortia does not yet reach that solution from its own start: with the
+implicit step the exterior keeps Fluent's pressure, and the jet is still far from crossing the
+domain after 9000 iterations.
 
 ## The run on Fluent's mesh (2026-12-17, Vortia 0.33.0, Linux)
 
@@ -149,11 +150,63 @@ step (or a time-accurate start it can afford), which is the next cycle.
 Raising the inlet's total pressure in stages from the ambient value (factors of 2 and of 1.2,
 restarting each time) was also tried: the restart fails at once at the inlet. Not followed up.
 
+## The implicit step (2026-12-18, Vortia 0.35.0, Linux)
+
+`vortiaCentralFoam` has an implicit step: with `implicit yes` in `controlDict`, each step's change
+goes through a lower-upper sweep over the cells (LU-SGS, matrix-free), which lets `maxCo` pass 1.
+The change of a cell in one step is kept within a fifth of its density and of its internal energy;
+without that bound the practice case degenerated at any Courant number tried. On a duct with an
+exact solution (the area-Mach relation, `rho_central_nozzle.rs`), from a start whose pressure is
+5 % off, the implicit march at `maxCo 5` reaches in 400 iterations the flow the explicit march at
+`maxCo 0.2` reaches in 6000 (largest Mach error 0.85 % both), where the explicit one is still
+2.1 % off at 400.
+
+`vortia new fluent` without a data file now writes `maxCo 5; implicit yes; maxDiffusionCo 5`. The
+viscous 30 kPa case from Vortia's own start, with those controls, against Fluent's cells (hand
+runs, about 2.3 iterations a second):
+
+| Iterations | Nozzle | Jet, r < 0.2 m | Exterior | Axial speed on the axis at 2.0, 2.5, 3.0 m |
+|---|---|---|---|---|
+| 1500 | p 0.9 %, T 2.0 % | p 21.2 %, T 33.9 % | p 3.1 %, T 11.4 % | |
+| 3000 | p 0.9 %, T 2.0 % | p 10.6 %, T 26.2 % | p 1.0 %, T 10.2 % | 658, 443, 229 m/s |
+| 6000 | p 0.9 %, T 2.0 % | p 9.6 %, T 17.9 % | p 1.2 %, T 13.8 % | 2327, 752, 378 m/s |
+| 9000 | p 0.9 %, T 2.0 % | p 9.9 %, T 15.6 % | p 1.0 %, T 18.0 % | 2322, 1064, 536 m/s |
+| Fluent | | | | 2285, 2334, 2012 m/s |
+
+No step was rejected in 9000 iterations, and the exterior keeps its pressure: 1 % from Fluent
+where the explicit march was 21 % off and moving away (median pressure outside 29.7 kPa against
+29.99 kPa). The jet is still **not** reproduced. It reaches Fluent's speed two metres from the
+inlet and grows more slowly after that: at this rate it would take tens of thousands of
+iterations to reach the outlet, and the exterior's temperature moves away meanwhile (hot gas of
+the unfinished jet mixes outwards). The nozzle's temperature is 2.0 % from Fluent, against 1.1 %
+with the explicit march.
+
+What holds the jet back: past two metres the eddy viscosity of the run is three to seven times
+Fluent's (largest value at 3.5 m: 5.4 Pa s against 0.83 Pa s), left by the start of the jet. The
+viscous work is still taken explicitly, so the step of those cells is bound by `maxDiffusionCo`
+to about a microsecond, and the excess is carried out at half a millimetre an iteration. Other
+settings were tried and are worse: `maxDiffusionCo 50` (with or without a looser linear solve)
+and `maxCo 10` have rejected steps and move the jet back, and `maxDiffusionCo 0.1` leaves the jet
+near 1.2 m and the exterior 8.6 % off at 4000 iterations. Taking the viscous work into the sweep
+with a viscous term on the energy's diagonal was tried too: the energy went below its minimum at
+every step, so it was not kept.
+
+Continued from Fluent's solution, the implicit step holds it only with the small diffusion step:
+with `maxCo 5; maxDiffusionCo 0.1`, 1000 iterations leave the jet at p 1.8 %, T 1.2 % and the
+exterior at p 0.1 %, T 0.5 %, as the explicit march does; with `maxDiffusionCo 5` the jet leaves
+it (p 4.9 % at 1000 iterations, 21.5 % at 2000, 24.6 % at 3000). That is why a case made with the data file keeps
+the explicit controls. Whether the large diffusion step is unstable there or the shear layer of
+the jet is moving in a march that is not time-accurate is not known yet.
+
+The inviscid 30 kPa case with the implicit step: the jet crosses the domain in 1000 iterations
+(the explicit march never brought it across), and the run then stops at iteration 2229 at an
+exterior cell. Fluent's own inviscid solution is not converged either.
+
 ## Next cycles, by impact
 
-1. An implicit step for the steady density-based solver, so that the jet crosses the domain and
-   the viscous 30 kPa case from Vortia's own start agrees with Fluent as the run continued from
-   Fluent's solution does. The start and the far field no longer stop it (0.34.1).
+1. The step of the viscous terms: the viscous work without the `maxDiffusionCo` bound, and the
+   eddy viscosity the start leaves in the jet, so that the viscous 30 kPa case from Vortia's own
+   start reaches Fluent's jet. The implicit step keeps the exterior and does not stop (0.35.0).
 2. Convergence that can be declared for this solver.
 3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.

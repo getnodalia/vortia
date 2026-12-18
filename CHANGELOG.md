@@ -7,6 +7,15 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.35.0] — 2026-12-18
+
+### Añadido
+
+- `vortiaCentralFoam`: paso implícito opcional, `implicit yes` en `controlDict`. El cambio de cada paso pasa por un barrido inferior-superior sobre las celdas (LU-SGS sin matriz), lo que permite `maxCo` mayor que 1 con paso de tiempo local. El cambio de cada celda en un paso se limita a un quinto de su densidad y de su energía interna. `implicit` con otro valor que `yes` o `no` se rechaza.
+- Prueba frente a solución exacta (`rho_central_nozzle.rs`): en un conducto con la relación área-Mach, partiendo de una presión desviada un 5 %, la marcha implícita con `maxCo 5` llega en 400 iteraciones al flujo al que la explícita con `maxCo 0.2` llega en 6000 (error de Mach 0,85 %).
+- `vortia new fluent` sin archivo de datos escribe `maxCo 5; implicit yes; maxDiffusionCo 5`. Con archivo de datos mantiene los controles explícitos, que son los que conservan la solución de Fluent.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: caso viscoso de 30 kPa desde el arranque propio con el paso implícito. Ningún paso rechazado en 9000 iteraciones y la presión exterior a un 1 % de Fluent (antes 21 %); el chorro sigue sin reproducirse: alcanza la velocidad de Fluent hasta 2 m de la entrada. Lo frenan el paso de los términos viscosos y la viscosidad turbulenta que deja el arranque.
+
 ## [0.34.1] — 2026-12-18
 
 ### Corregido
