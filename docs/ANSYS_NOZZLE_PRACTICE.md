@@ -327,18 +327,40 @@ are at 378 K. Measured on that run (`vortia export` against Fluent's cells):
   the 99th percentile). This is why the convergence monitor, correctly, never declares the case
   converged (global mass imbalance 0.60, local 1.13, field change 0.35 against 0.001).
 
-What is not known is whether this is the model's true steady state, which Fluent's stored solution
-(stopped on its default criterion, with the same model) would also reach if run on, or a
-difference in the far-field boundary treatment (Vortia fixes total pressure and total temperature
-for what comes in, with a characteristic speed; Fluent's cells suggest a fixed static pressure).
-The first fits what was measured on Fluent's own data (the turbulence model alone, on Fluent's
-frozen flow, grows the exterior's nuTilda without settling), the second has not been tested.
+The far-field boundary was then tested, since it sets how much air the jet draws in. The own-start
+case at 12 000 iterations was continued for 9000 more with the far field written as a static
+pressure of 30 kPa (fixed value, zero-gradient velocity, 300 K for what comes in), instead of the
+total-pressure condition with a characteristic speed that `vortia new fluent` writes (Fluent's zone
+is a pressure inlet of 30 kPa total pressure, 300 K). Against Fluent's cells:
+
+| Iteration | Exterior p | Exterior T | Far band nut (m2/s) | Jet Mach difference (median) |
+|---|---|---|---|---|
+| 12 000 (total pressure) | 1.1 % | 22 % | 10 | 0.70 |
+| 15 000 | 0.2 % | 15.6 % | 6 | 0.31 |
+| 17 000 | 0.2 % | 11 % | 3 | 0.34 |
+| 19 000 | 0.2 % | 8.6 % | 0.2 | 0.48 |
+| 21 000 | 3.9 % | 7.0 % | 5e-4 | 0.40 |
+
+The exterior moves to Fluent's state (far band at 302 K, nuTilda at the far-field value), so the
+heating comes from the entrainment the far-field condition allows. But the jet does not follow:
+with the exterior's turbulence gone, the nuTilda in the jet's shear layer dies (maximum 0.14 at 1 m
+and 2.2 at 2 m at 17 000 iterations, 0.00 and 0.01 at 21 000; Fluent's cells have 0.3 at 1 m), the
+jet stays laminar for longer, and between 19 000 and 21 000 iterations it becomes violent (outgoing
+mass 5.8 against 2.3 incoming, 1016 exterior cells over 300 m/s, pressure 3.9 % off in the exterior).
+So the far jet in this case is set by how the shear layer is seeded from the exterior, and the
+model's solution depends on that seed: the total-pressure far field keeps a large turbulent
+exterior and a jet that is too turbulent, the static one removes it and the jet loses its
+turbulence. Fluent's stored state sits between the two (nuTilda 0.4 to 0.8 m2/s in the slow
+exterior, 0.3 at the shear layer's start), from a run that had not finished. Nothing here says
+which of the three is the model's steady state.
 
 ## Next cycles, by impact
 
-1. The far-field boundary: run the own-start case with a static-pressure far field like
-   Fluent's pressure outlet and see whether the entrainment, the exterior vorticity and the
-   heating fall to Fluent's. If they do, `vortia new fluent` should write that condition.
+1. A definite reference for the jet. Fluent's stored far jet is not steady and Vortia's own steady
+   states depend on the far-field condition, so the next step is to fix the seed: run the own-start
+   case with a stated free-stream turbulence (nuTilda in the exterior held at a chosen value) and
+   see whether the jet then reaches one steady state that does not depend on the far-field
+   condition. Until then the data to trust are the nozzle and the jet to 2 m.
 2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it; find out which measure (global mass through the open boundaries, field change) is the obstacle.
 3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.
