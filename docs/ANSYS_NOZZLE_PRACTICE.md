@@ -375,6 +375,27 @@ Vortia: 0.00 m 3.41, 3.45, 30.1, 28.8; 0.04 m 3.38, 3.39, 31.3, 31.9; 0.08 m 3.3
 centre line is within 0.05 in Mach and 6 % in pressure at the first throat stations; the exit
 differs up to 7 % in pressure and, in the wall's boundary layer, 0.4 in Mach.
 
+## The 20 and 40 kPa cases from Vortia's own start (2026-12-19, Linux)
+
+`vortia new fluent` on FFF-5 (20 kPa) and FFF-6 (40 kPa) without data, implicit maxCo 5 and
+maxDiffusionCo 5, 12 000 iterations (~2 it/s), compared with Fluent's cells:
+
+| case | iteration | nozzle p / T | exterior p / T | jet p / T | jet Mach diff (median) |
+|---|---|---|---|---|---|
+| 40 kPa | 2000 | 0.9 / 2.0 % | 2.1 / 11.9 % | 13.1 / 32.1 % | 0.94 |
+| 40 kPa | 8000 | 0.9 / 2.0 % | 1.0 / 20.1 % | 9.3 / 19.1 % | 0.77 |
+| 40 kPa | 12 000 | 0.9 / 2.0 % | 1.1 / 26.5 % | 9.2 / 17.1 % | 0.76 |
+| 20 kPa | 2000 | 0.7 / 1.1 % | 2.1 / 10.1 % | 19.6 / 28.9 % | 1.24 |
+| 20 kPa | 8000 | 0.7 / 1.1 % | 0.4 / 4.2 % | 8.8 / 8.7 % | 0.32 |
+| 20 kPa | 12 000 | 0.7 / 1.1 % | 0.3 / 3.1 % | 7.6 / 5.5 % | 0.16 |
+
+- The nozzle agrees as in the 30 kPa case. The 40 kPa case repeats the 30 kPa exterior heating
+  (T 26 %, still rising); the 20 kPa case does not (T 3 %) and its jet is the closest of the three.
+- The 20 kPa case diverged at iteration 190 with maxCo 5 ("smoothSolver ... Final residual = NaN"
+  in the nuTilda/energy solves, the known linear-solve fragility); with maxCo 2 it ran through.
+- Neither case meets the convergence monitor at 12 000 (status `limit`; 20 kPa global mass 0.09,
+  field change 0.79; 40 kPa global mass 0.66, field change 0.09).
+
 ## Next cycles, by impact
 
 1. A definite reference for the jet. Fluent's stored far jet is not steady and Vortia's own steady
