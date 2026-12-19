@@ -9,6 +9,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Cambiado
 
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa desde el arranque propio (12 000 iteraciones): tobera al 0,7 a 0,9 %; el de 40 kPa calienta el exterior como el de 30 kPa, el de 20 kPa no y es el chorro más cercano a Fluent; el de 20 kPa divergió con maxCo 5.
 - `vortia new fluent`: lo que entra por una zona lleva la relación de viscosidad de la zona por la viscosidad cinemática laminar, que es lo que llevan las celdas de Fluent (antes, el valor cuya viscosidad turbulenta era esa relación por la laminar, un 20 % mayor para una relación de 10).
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: de dónde viene la diferencia del chorro en el caso viscoso. Con la turbulencia fijada en la de Fluent, Vortia mantiene el chorro de Fluent (presión al 5 %); la solución guardada de Fluent no cumple el balance del modelo Spalart-Allmaras de 2,4 m a la salida.
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa continuados desde la solución de Fluent (chorro a un 2,7 % en presión), y el historial de residuos del paquete: Fluent paró los tres casos viscosos al cruzar el criterio por defecto 0,001, sin llegar al estado estacionario en el chorro lejano.
