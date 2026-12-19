@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 22 · 2026-12-19 · Vortia 0.35.0.
+Revisión 23 · 2026-12-19 · Vortia 0.35.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -112,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 23 | 2026-12-19 | Práctica de Ansys: perfiles del eje y de la salida de la tobera de Vortia frente a las celdas de Fluent (Mach a 0,05 en el eje, presión hasta el 7 % en la salida, 0,4 de Mach junto a la pared). Solo documentación. |
 | 22 | 2026-12-19 | Práctica de Ansys: por qué se calienta el exterior en la corrida propia (viscosidad turbulenta de 10 m2/s sostenida por una vorticidad de entrada de aire mayor que la de Fluent; el límite de relación de viscosidad de Fluent, 1e5, probado a mano, no lo detiene); el exterior y los choques del chorro siguen cambiando, de modo que el monitor de convergencia acierta al no declarar el caso. Probado un campo lejano de presión estática: el exterior se acerca a Fluent (presión 0,2 %, temperatura 7 %) pero el chorro pierde su turbulencia y acaba violento hacia las 20 000 iteraciones, así que el chorro lejano depende de cómo se siembre la turbulencia desde el exterior. Solo documentación. |
 | 21 | 2026-12-18 | Práctica de Ansys, caso viscoso de 30 kPa desde el arranque propio, 12 000 iteraciones (a mano, Linux): el balance de turbulencia del chorro se cumple dentro del 15 % hasta 3,6 m a partir de 6000 iteraciones y el campo cambia un 0,29 % entre 10 000 y 12 000, es decir, una solución casi estacionaria del modelo que no es la guardada de Fluent (chorro al 9,9 % en presión, exterior con la temperatura al 22 % y subiendo); el monitor de convergencia existe y no se cumple (masa global 0,60, cambio de campo 0,35). Solo documentación. |
 | 20 | 2026-12-18 | Práctica de Ansys: casos viscosos de 20 y 40 kPa creados desde Fluent y continuados 1000 iteraciones (tobera 0,6 %, exterior 0,1 a 0,2 %, chorro 2,7 % en presión, a mano); el historial de residuos del paquete muestra que Fluent paró los tres casos viscosos al cruzar el criterio por defecto 0,001 con los residuos aún bajando, y su chorro lejano tampoco cumple el balance de turbulencia a 20 y 40 kPa |

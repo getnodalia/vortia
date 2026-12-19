@@ -14,6 +14,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa continuados desde la solución de Fluent (chorro a un 2,7 % en presión), y el historial de residuos del paquete: Fluent paró los tres casos viscosos al cruzar el criterio por defecto 0,001, sin llegar al estado estacionario en el chorro lejano.
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: corrida de 12 000 iteraciones del caso viscoso de 30 kPa desde el arranque propio: el chorro de Vortia cumple el balance de turbulencia (dentro del 15 % hasta 3,6 m) y casi no cambia, pero no es el de Fluent (presión al 9,9 %); el exterior se calienta hasta un 22 % de diferencia; el monitor de convergencia no se cumple.
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: por qué se calienta el exterior en la corrida propia del caso viscoso (viscosidad turbulenta sostenida por una entrada de aire más fuerte que la de Fluent; el límite de viscosidad de Fluent no lo detiene) y por qué el monitor de convergencia no declara el caso.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: perfiles del eje y de la salida de la tobera frente a Fluent en la corrida propia del caso viscoso.
 
 ## [0.35.0] — 2026-12-18
 

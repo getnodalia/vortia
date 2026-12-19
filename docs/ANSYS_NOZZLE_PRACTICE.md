@@ -354,6 +354,27 @@ turbulence. Fluent's stored state sits between the two (nuTilda 0.4 to 0.8 m2/s 
 exterior, 0.3 at the shear layer's start), from a run that had not finished. Nothing here says
 which of the three is the model's steady state.
 
+## The nozzle itself: axis and exit profiles (2026-12-19, Linux)
+
+The part of the practice that does reproduce is the nozzle. Vortia's own-start viscous run at
+12 000 iterations against Fluent's cells (Mach number, pressure in kPa, temperature in K; axis
+means over cells with y under 0.02 m, within 0.01 m of the station):
+
+| x (m) | Mach Fluent | Mach Vortia | p Fluent | p Vortia | T Fluent | T Vortia |
+|---|---|---|---|---|---|---|
+| 0.10 | 0.25 | 0.26 | 2401.6 | 2397.8 | 2773 | 2773 |
+| 0.30 | 2.16 | 2.16 | 241.2 | 247.3 | 1645 | 1646 |
+| 0.50 | 2.82 | 2.79 | 79.9 | 85.8 | 1277 | 1291 |
+| 0.60 | 3.10 | 3.13 | 50.1 | 49.1 | 1148 | 1136 |
+| 0.70 | 3.31 | 3.36 | 35.0 | 33.3 | 1058 | 1039 |
+| 0.75 | 3.40 | 3.44 | 30.4 | 29.1 | 1025 | 1007 |
+
+Across the exit plane (x 0.745 to 0.7575 m), radius, Mach number and pressure (kPa), Fluent then
+Vortia: 0.00 m 3.41, 3.45, 30.1, 28.8; 0.04 m 3.38, 3.39, 31.3, 31.9; 0.08 m 3.35, 3.34, 32.3,
+34.5; 0.12 m 3.27, 3.26, 32.3, 34.6; 0.15 m (next to the wall) 3.03, 2.63, 32.2, 33.9. The
+centre line is within 0.05 in Mach and 6 % in pressure at the first throat stations; the exit
+differs up to 7 % in pressure and, in the wall's boundary layer, 0.4 in Mach.
+
 ## Next cycles, by impact
 
 1. A definite reference for the jet. Fluent's stored far jet is not steady and Vortia's own steady
