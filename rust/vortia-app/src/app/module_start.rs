@@ -70,6 +70,7 @@ pub(super) fn page(
             let width = (ui.available_width() - 260.0).clamp(160.0, 420.0);
             let field = ui.add(
                 egui::TextEdit::singleline(path)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("Study file"))
                     .desired_width(width),
             );

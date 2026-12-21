@@ -779,7 +779,11 @@ fn point_row(ui: &mut egui::Ui, label: &str, p: &Palette, form: &mut PointForm) 
     ui.label(RichText::new(label).color(muted(p)));
     for (text, axis) in form.0.iter_mut().zip(["x", "y", "z"]) {
         ui.label(RichText::new(axis).size(font_size::SMALL).color(muted(p)));
-        ui.add(egui::TextEdit::singleline(text).desired_width(86.0));
+        ui.add(
+            egui::TextEdit::singleline(text)
+                .frame(crate::app::field(ui))
+                .desired_width(86.0),
+        );
     }
 }
 
@@ -837,7 +841,11 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
                     .size(font_size::SMALL)
                     .color(muted(p)),
             );
-            ui.add(egui::TextEdit::singleline(&mut results.line.points).desired_width(56.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut results.line.points)
+                    .frame(crate::app::field(ui))
+                    .desired_width(56.0),
+            );
             ask = accent_button(ui, p, tr("Sample")).clicked();
         });
         match &results.profile {

@@ -302,6 +302,7 @@ impl NewCase {
                         let hint = trf("Edge {}", &[&entity]);
                         let answer = ui.add(
                             egui::TextEdit::singleline(&mut name)
+                                .frame(crate::app::field(ui))
                                 .id_salt(("studio_edge", entity))
                                 .hint_text(hint)
                                 .desired_width(ui.available_width()),
@@ -524,6 +525,7 @@ impl NewCase {
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.region_file)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("A saved sketch"))
                     .desired_width((ui.available_width() - 116.0).max(80.0)),
             );
@@ -545,6 +547,7 @@ impl NewCase {
         );
         ui.add(
             egui::TextEdit::singleline(&mut self.folder)
+                .frame(crate::app::field(ui))
                 .hint_text(tr("Folder for the new case"))
                 .desired_width(ui.available_width()),
         );
@@ -560,6 +563,7 @@ impl NewCase {
         }
         ui.add(
             egui::TextEdit::singleline(&mut self.folder)
+                .frame(crate::app::field(ui))
                 .hint_text(tr("Folder for the new case"))
                 .desired_width(ui.available_width()),
         );
@@ -641,7 +645,7 @@ impl NewCase {
                         1.0,
                         for_egui::color(look.palette.border_subtle),
                     ))
-                    .corner_radius(14)
+                    .corner_radius(egui::CornerRadius::same(eng::layout::ISLAND_RADIUS as u8))
                     .inner_margin(Margin::same(4))
                     .show(ui, |ui| super::command_line(ui, editor));
             });

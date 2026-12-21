@@ -111,7 +111,11 @@ impl SectionForm {
 
 pub(super) fn field(ui: &mut egui::Ui, p: &Palette, name: &str, unit: &str, text: &mut String) {
     ui.label(RichText::new(name).color(muted(p)));
-    ui.add(egui::TextEdit::singleline(text).desired_width(90.0));
+    ui.add(
+        egui::TextEdit::singleline(text)
+            .frame(crate::app::field(ui))
+            .desired_width(90.0),
+    );
     ui.label(RichText::new(unit).size(font_size::SMALL).color(muted(p)));
 }
 
@@ -138,7 +142,11 @@ pub(super) fn section_card(
             }
             ui.add_space(space::MD);
             ui.label(RichText::new("at").color(muted(p)));
-            ui.add(egui::TextEdit::singleline(&mut form.position).desired_width(90.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut form.position)
+                    .frame(crate::app::field(ui))
+                    .desired_width(90.0),
+            );
             ui.checkbox(&mut form.reverse, tr("positive against the axis"));
         });
         ui.horizontal_wrapped(|ui| {
@@ -146,7 +154,11 @@ pub(super) fn section_card(
             ui.selectable_value(&mut form.from_field, true, tr("from rho"));
             ui.selectable_value(&mut form.from_field, false, "constant");
             if !form.from_field {
-                ui.add(egui::TextEdit::singleline(&mut form.density).desired_width(70.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut form.density)
+                        .frame(crate::app::field(ui))
+                        .desired_width(70.0),
+                );
                 ui.label(
                     RichText::new("kg/m³")
                         .size(font_size::SMALL)

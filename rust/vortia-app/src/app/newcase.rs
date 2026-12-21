@@ -555,6 +555,7 @@ impl NewCase {
                 let width = (ui.available_width() - 140.0).max(160.0);
                 ui.add(
                     egui::TextEdit::singleline(&mut self.folder)
+                        .frame(crate::app::field(ui))
                         .hint_text(tr("Folder for the new case"))
                         .desired_width(width),
                 );
@@ -644,6 +645,7 @@ impl NewCase {
             ui.add_space(space::MD);
             ui.add(
                 egui::TextEdit::singleline(&mut self.region_file)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("A saved sketch"))
                     .desired_width(220.0),
             );
@@ -685,6 +687,7 @@ impl NewCase {
                 row(ui, &trf("Name of edge {}", &[&entity]), |ui| {
                     let answer = ui.add(
                         egui::TextEdit::singleline(&mut name)
+                            .frame(crate::app::field(ui))
                             .id_salt(("region_edge", entity))
                             .desired_width(140.0),
                     );
@@ -950,6 +953,7 @@ fn view_tools(ui: &mut Ui, editor: &mut RegionEditor) {
 pub(super) fn command_line(ui: &mut Ui, editor: &mut RegionEditor) {
     let field = ui.add(
         egui::TextEdit::singleline(&mut editor.command)
+            .frame(crate::app::field(ui))
             .hint_text(tr("Command or x,y"))
             .desired_width(180.0),
     );
