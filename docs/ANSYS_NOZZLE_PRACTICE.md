@@ -400,7 +400,7 @@ maxDiffusionCo 5, 12 000 iterations (~2 it/s), compared with Fluent's cells:
 - Neither case meets the convergence monitor at 12 000 (status `limit`; 20 kPa global mass 0.09,
   field change 0.79; 40 kPa global mass 0.66, field change 0.09).
 
-## The far field that let no air in (2026-12-21, after 0.35.0, Linux)
+## The far field that let no air in (2026-12-21, Vortia 0.36.1, Linux)
 
 The own-start runs above heated because of a defect in `farFieldCharacteristicVelocity`, the
 velocity condition `vortia new fluent` wrote on the far field since 0.34.1. Where air should come

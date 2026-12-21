@@ -3,6 +3,31 @@
 //! notches of a mouse wheel zoom it too.
 
 use eframe::egui::{self, Event, MouseWheelSource, MouseWheelUnit, Vec2};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
+
+/// How far a drag turns a view and how much a notch zooms, in percent of the normal, and whether
+/// the wheel zooms the other way round, set from the Preferences.
+static ORBIT: AtomicU16 = AtomicU16::new(100);
+static ZOOM: AtomicU16 = AtomicU16::new(100);
+static INVERT: AtomicBool = AtomicBool::new(false);
+
+/// Makes every view turn and zoom at these speeds (percent) from now on.
+pub fn configure(orbit: u16, zoom: u16, invert_wheel: bool) {
+    ORBIT.store(orbit, Ordering::Relaxed);
+    ZOOM.store(zoom, Ordering::Relaxed);
+    INVERT.store(invert_wheel, Ordering::Relaxed);
+}
+
+/// How many times the normal turn a drag gives a 3-D view.
+pub fn orbit_speed() -> f32 {
+    f32::from(ORBIT.load(Ordering::Relaxed)) / 100.0
+}
+
+/// How much a scroll of `points` of mouse wheel magnifies a view.
+fn wheel_zoom(points: f32, notch: f32, percent: u16, invert: bool) -> f32 {
+    let way = if invert { -1.0 } else { 1.0 };
+    (points * notch * way * f32::from(percent) / 100.0).exp()
+}
 
 /// What the wheel or the trackpad did over a view this frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -49,7 +74,13 @@ pub fn read(ui: &mut egui::Ui, notch: f32) -> Gesture {
     } else {
         Gesture {
             pan: Vec2::ZERO,
-            zoom: pinch * (scroll.y * notch).exp(),
+            zoom: pinch
+                * wheel_zoom(
+                    scroll.y,
+                    notch,
+                    ZOOM.load(Ordering::Relaxed),
+                    INVERT.load(Ordering::Relaxed),
+                ),
         }
     }
 }
@@ -78,6 +109,13 @@ mod tests {
             source: MouseWheelSource::Unknown,
             modifiers: egui::Modifiers::NONE,
         }
+    }
+
+    #[test]
+    fn the_wheel_zooms_faster_and_the_other_way_round_when_asked() {
+        let normal = wheel_zoom(40.0, 0.002, 100, false);
+        assert!(normal > 1.0 && wheel_zoom(40.0, 0.002, 200, false) > normal);
+        assert!((wheel_zoom(40.0, 0.002, 100, true) * normal - 1.0).abs() < 1e-6);
     }
 
     #[test]

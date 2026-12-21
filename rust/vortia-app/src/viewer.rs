@@ -180,7 +180,7 @@ impl Viewer {
             values_rx: None,
             paint: None,
             legend_open: true,
-            player: Player::default(),
+            player: Player::preferred(),
             requested: None,
             lines: false,
             arrows: false,
@@ -727,7 +727,8 @@ impl Viewer {
         let pixels_per_radius =
             (rect.width().min(rect.height()) / 2.0 * self.camera.zoom * 0.9).max(1.0);
         if response.dragged_by(PointerButton::Primary) {
-            self.camera.orbit(drag.x * 0.01, drag.y * 0.01);
+            let turn = 0.01 * crate::gestures::orbit_speed();
+            self.camera.orbit(drag.x * turn, drag.y * turn);
         } else if response.dragged_by(PointerButton::Secondary)
             || response.dragged_by(PointerButton::Middle)
         {
