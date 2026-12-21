@@ -66,6 +66,38 @@ const FAR_FIELD: &str = "
  operator==(ub);
 ";
 
+/// `farFieldPressureVelocity` on U: as [`FAR_FIELD`] where the gas leaves; where it comes in,
+/// the speed at which the pressure of the reservoir meets the pressure wave from the cell.
+/// The cell's temperature does not enter through an entropy it does not share with the gas
+/// outside: beside a hot cell, [`FAR_FIELD`] let nothing in.
+const FAR_FIELD_PRESSURE: &str = "
+ const scalar gamma = @GAMMA@, gasR = @R@, totalT = @T0@, pFar = @P@;
+ const auto& T = patch().lookupPatchField<volScalarField>(\"T\");
+ const auto& p = patch().lookupPatchField<volScalarField>(\"p\");
+ const scalarField ti(T.patchInternalField());
+ const scalarField pi(p.patchInternalField());
+ const vectorField ui(this->patchInternalField());
+ const vectorField n(patch().nf());
+ vectorField ub(ui);
+ const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));
+ const scalar cp = gamma*gasR/(gamma-1);
+ forAll(ub,i) {
+  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));
+  const scalar z = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)))*c;
+  const scalar un = ui[i]&n[i];
+  const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/z));
+  if (out > 0) { ub[i] = ui[i]+n[i]*(out-un); continue; }
+  scalar lo = 0, hi = cstar;
+  for (int k=0; k<60; ++k) {
+   const scalar q = 0.5*(lo+hi);
+   const scalar pb = pFar*pow(1-sqr(q)/(2*cp*totalT),gamma/(gamma-1));
+   if (pb > pi[i]+z*(un+q)) { lo = q; } else { hi = q; }
+  }
+  ub[i] = -n[i]*0.5*(lo+hi);
+ }
+ operator==(ub);
+";
+
 /// `machAwarePressureOutlet` on p.
 const PRESSURE_OUTLET: &str = "
  const auto& u = patch().lookupPatchField<volVectorField>(\"U\");
@@ -133,6 +165,42 @@ pub(crate) struct Reservoir {
     /// The pressure outside, for `farFieldCharacteristicVelocity`: the gas that leaves does so
     /// at the speed that pressure allows.
     p_far: Option<f64>,
+    /// `farFieldPressureVelocity`: the gas comes in at the speed that balances the pressures.
+    by_pressure: bool,
+}
+
+impl Reservoir {
+    /// The velocity [`FAR_FIELD_PRESSURE`] gives a face with normal `n` beside a cell with
+    /// velocity `ui`, pressure `pi`, temperature `ti` and speed of sound `c`.
+    fn pressure_velocity(
+        &self,
+        p_far: f64,
+        ui: Vec3,
+        n: Vec3,
+        (pi, ti, c): (f64, f64, f64),
+    ) -> Vec3 {
+        let (g, gas_r) = (self.gamma, self.gas_r);
+        let z = pi.max(1.0e-12) / (gas_r * ti.max(1.0)) * c;
+        let un = ui.dot(n);
+        let out = un + clamp((pi - p_far) / z, -2.0 * c, c);
+        if out > 0.0 {
+            return ui + n * (out - un);
+        }
+        let cp = g * gas_r / (g - 1.0);
+        let (mut lo, mut hi) = (0.0, (2.0 * g * gas_r * self.total_t / (g + 1.0)).sqrt());
+        // The pressure of the gas that comes in falls with its speed and the wave's rises, so
+        // they cross once; sixty halvings reach the last digit.
+        for _ in 0..60 {
+            let q = 0.5 * (lo + hi);
+            let pb = p_far * (1.0 - q * q / (2.0 * cp * self.total_t)).powf(g / (g - 1.0));
+            if pb > pi + z * (un + q) {
+                lo = q;
+            } else {
+                hi = q;
+            }
+        }
+        n * (-0.5 * (lo + hi))
+    }
 }
 
 /// The outlet whose pressure is fixed unless the flow is supersonic.
@@ -172,6 +240,7 @@ pub(crate) fn read(settings: &Dictionary, what: &str) -> Result<Program> {
                 gas_r: get(&f, "R")?,
                 total_t: get(&f, "T0")?,
                 p_far: None,
+                by_pressure: false,
             }))
         }),
         "farFieldCharacteristicVelocity" => known(FAR_FIELD).and_then(|f| {
@@ -180,6 +249,16 @@ pub(crate) fn read(settings: &Dictionary, what: &str) -> Result<Program> {
                 gas_r: get(&f, "R")?,
                 total_t: get(&f, "T0")?,
                 p_far: Some(get(&f, "P")?),
+                by_pressure: false,
+            }))
+        }),
+        "farFieldPressureVelocity" => known(FAR_FIELD_PRESSURE).and_then(|f| {
+            Some(Program::Reservoir(Reservoir {
+                gamma: get(&f, "GAMMA")?,
+                gas_r: get(&f, "R")?,
+                total_t: get(&f, "T0")?,
+                p_far: Some(get(&f, "P")?),
+                by_pressure: true,
             }))
         }),
         "machAwarePressureOutlet" => known(PRESSURE_OUTLET).and_then(|f| {
@@ -348,6 +427,13 @@ impl Programmed {
                 let ti = t.get(cell).copied().unwrap_or(1.0);
                 let n = unit_normal(fv, f);
                 let c = (g * gas_r * ti.max(1.0)).sqrt();
+                if let (true, Some(p_far)) = (r.by_pressure, r.p_far) {
+                    let pi = p.get(cell).copied().unwrap_or(p_far);
+                    if let Some(v) = values.get_mut(i) {
+                        *v = r.pressure_velocity(p_far, ui, n, (pi, ti, c));
+                    }
+                    continue;
+                }
                 let mut un = ui.dot(n);
                 let mut leaving = None;
                 if un > 0.0 {
@@ -416,7 +502,8 @@ mod tests {
                 gamma: 1.3,
                 gas_r: 346.5,
                 total_t: 300.0,
-                p_far: None
+                p_far: None,
+                by_pressure: false,
             })
         );
         let code = filled(
@@ -487,6 +574,7 @@ mod tests {
                     gas_r,
                     total_t,
                     p_far: None,
+                    by_pressure: false,
                 },
             )],
         };
@@ -561,6 +649,7 @@ mod tests {
                     gas_r,
                     total_t,
                     p_far: Some(p_far),
+                    by_pressure: false,
                 },
             )],
         };
@@ -605,6 +694,75 @@ mod tests {
         assert!(value(&bc).norm() < 1e-9);
     }
 
+    /// Air at the far field's own temperature comes in beside a hot cell as it does beside a
+    /// cold one: the face speed is the one that balances the pressures. The practice nozzle's
+    /// exterior heated because every face beside gas a few degrees warmer was shut.
+    #[test]
+    fn the_far_field_lets_cold_gas_in_beside_a_hot_cell() {
+        let (mesh, fv) = one_cell();
+        let (gamma, gas_r, total_t, p_far) = (1.3, 346.0, 300.0, 4.0e4);
+        let code = filled(
+            FAR_FIELD_PRESSURE,
+            &[
+                ("GAMMA", "1.3"),
+                ("R", "346.0"),
+                ("T0", "300.0"),
+                ("P", "40000.0"),
+            ],
+        );
+        let Program::Reservoir(r) =
+            read(&settings("farFieldPressureVelocity", &code), "U").unwrap()
+        else {
+            panic!("not a reservoir")
+        };
+        let run = |r: Reservoir, u: Vec3, t: f64, p: f64| {
+            let program = Programmed {
+                outlets: Vec::new(),
+                reservoirs: vec![(0, r)],
+            };
+            let mut bc = VectorBoundary {
+                conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); 6],
+                assignable: vec![false; 6],
+            };
+            program.update_velocity(&mesh, &fv, &mut bc, (&[u], &[t], &[p]));
+            match &bc.conditions[0] {
+                VectorBc::FixedValue(v) => v[0],
+                other => panic!("{other:?}"),
+            }
+        };
+        // Patch 0 is xMin: +x comes in. A steady inflow at 10 m/s: the cell holds the pressure
+        // the reservoir has at that speed, whatever its temperature.
+        let cp = gamma * gas_r / (gamma - 1.0);
+        let steady = p_far * (1.0_f64 - 100.0 / (2.0 * cp * total_t)).powf(gamma / (gamma - 1.0));
+        let inward = Vec3::new(10.0, 0.0, 0.0);
+        for t in [250.0, 300.0, 305.0, 378.0, 1500.0] {
+            let v = run(r.clone(), inward, t, steady);
+            assert!((v.x - 10.0).abs() < 1e-6 && v.y == 0.0, "{t} K: {v:?}");
+        }
+        // The older condition, which existing cases name, shuts the face at 305 K.
+        let older = Reservoir {
+            by_pressure: false,
+            ..r.clone()
+        };
+        assert_eq!(run(older, inward, 305.0, steady).norm(), 0.0);
+        // Still gas stays still, warm or not; a cell under pressure lets gas out though it was
+        // moving in; an empty one draws no more than the critical speed.
+        assert!(run(r.clone(), Vec3::default(), 378.0, p_far).norm() < 1e-9);
+        assert!(run(r.clone(), Vec3::new(1.0, 0.0, 0.0), 378.0, p_far + 1000.0).x < 0.0);
+        let cstar = (2.0 * gamma * gas_r * total_t / (gamma + 1.0)).sqrt();
+        let v = run(r.clone(), Vec3::default(), 250.0, 0.25);
+        assert!(v.x > 0.9 * cstar && v.x <= cstar + 1e-9, "{v:?} {cstar}");
+        // Out and in meet: no jump as the pressure passes the one that stops the flow.
+        let (a, b) = (
+            run(r.clone(), Vec3::default(), 350.0, p_far + 1e-3),
+            run(r, Vec3::default(), 350.0, p_far - 1e-3),
+        );
+        assert!(
+            (a.x - b.x).abs() < 1e-4 && a.x <= 0.0 && b.x >= 0.0,
+            "{a:?} {b:?}"
+        );
+    }
+
     /// The far-field text is read with its four numbers, and refused with a pressure that
     /// is not one.
     #[test]
@@ -622,7 +780,8 @@ mod tests {
                 gamma: 1.3,
                 gas_r: 346.0,
                 total_t: 300.0,
-                p_far: Some(30000.0)
+                p_far: Some(30000.0),
+                by_pressure: false,
             })
         );
         assert!(read_with("0.0").is_err());

@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Corregido
+
+- `vortia new fluent`: el campo lejano dejaba de admitir aire junto a celdas unos grados más calientes que el exterior, de modo que el exterior del chorro se comportaba como una caja cerrada y se calentaba. La velocidad de entrada sale ahora del equilibrio de presiones (`farFieldPressureVelocity`). Los casos ya creados siguen corriendo con la condición anterior; hay que volver a crearlos para usar la nueva.
+
 ### Cambiado
 
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa desde el arranque propio (12 000 iteraciones): tobera al 0,7 a 0,9 %; el de 40 kPa calienta el exterior como el de 30 kPa, el de 20 kPa no y es el chorro más cercano a Fluent; el de 20 kPa divergió con maxCo 5.
