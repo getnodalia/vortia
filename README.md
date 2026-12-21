@@ -197,6 +197,12 @@ The icon is a black-and-white portrait of Daniel Bernoulli over blue, part of
 the Nodalia icon family. The source is an 18th-century portrait in the public
 domain (ETH-Bibliothek, Wikimedia Commons, `ETH-BIB-Bernoulli, Daniel (1700-1782)-Portrait-Portr 10971.jpg`).
 
+### Loading banner
+
+`resources/splash/vortia.jpg` is the picture of the loading banner: the wake vortex of
+an agricultural aircraft made visible with coloured smoke, photographed at NASA Langley on 4 May 1990
+(public domain; edited by Fir0002; Wikimedia Commons, `Airplane vortex edit.jpg`), 1280 px wide.
+
 ## Project status
 
 Version **0.18.0**, experimental. What does not work yet:

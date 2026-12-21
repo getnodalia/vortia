@@ -230,11 +230,19 @@ impl VortiaApp {
                 tr("The menu bar the desktop owns changes language at the next start."),
             );
         });
-        office::section(ui, look, tr("Cases"), |ui| {
+        office::section(ui, look, tr("Startup"), |ui| {
             ui.checkbox(
                 &mut self.prefs.reopen_last,
                 tr("Open the last case when Vortia starts"),
             );
+            office::hint(ui, look, tr("Off, Vortia opens on Home."));
+            ui.add_space(space::SM);
+            ui.checkbox(
+                &mut self.prefs.loading_banner,
+                tr("Show the loading banner"),
+            );
+        });
+        office::section(ui, look, tr("Cases"), |ui| {
             ui.add_space(space::SM);
             let recent = self.prefs.recent.len();
             ui.horizontal(|ui| {

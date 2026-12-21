@@ -7,6 +7,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-21
+
+### Añadido
+
+- Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › General.
+
 ### Cambiado
 
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa desde el arranque propio (12 000 iteraciones): tobera al 0,7 a 0,9 %; el de 40 kPa calienta el exterior como el de 30 kPa, el de 20 kPa no y es el chorro más cercano a Fluent; el de 20 kPa divergió con maxCo 5.

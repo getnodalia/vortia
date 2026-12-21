@@ -42,6 +42,7 @@ mod preferences;
 mod results;
 mod shell;
 mod solids;
+mod splash;
 mod stress;
 mod structures;
 mod structures_3d;
@@ -55,6 +56,7 @@ mod studies;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
+pub use splash::banner;
 
 /// The accent of the app.
 const ACCENT: Accent = Accent::Vortia;
