@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 24 · 2026-12-19 · Vortia 0.35.0.
+Revisión 25 · 2026-12-21 · Vortia 0.36.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -112,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 25 | 2026-12-21 | Preferencias: navegación, reproducción, alto contraste, reducir movimiento, escala de colores invertida y límite de recientes. Sin cambios de puntuación |
 | 24 | 2026-12-19 | Práctica de Ansys: casos viscosos de 20 y 40 kPa desde el arranque propio, 12 000 iteraciones (a mano, Linux): tobera con p 0,7 a 0,9 %; 40 kPa repite el calentamiento del exterior (T 26 %), 20 kPa no (T 3 %, chorro a 7,6 % en presión); el de 20 kPa divergió con maxCo 5 y pasó con 2; ninguno cumple el monitor de convergencia. |
 | 23 | 2026-12-19 | Práctica de Ansys: perfiles del eje y de la salida de la tobera de Vortia frente a las celdas de Fluent (Mach a 0,05 en el eje, presión hasta el 7 % en la salida, 0,4 de Mach junto a la pared). Solo documentación. |
 | 22 | 2026-12-19 | Práctica de Ansys: por qué se calienta el exterior en la corrida propia (viscosidad turbulenta de 10 m2/s sostenida por una vorticidad de entrada de aire mayor que la de Fluent; el límite de relación de viscosidad de Fluent, 1e5, probado a mano, no lo detiene); el exterior y los choques del chorro siguen cambiando, de modo que el monitor de convergencia acierta al no declarar el caso. Probado un campo lejano de presión estática: el exterior se acerca a Fluent (presión 0,2 %, temperatura 7 %) pero el chorro pierde su turbulencia y acaba violento hacia las 20 000 iteraciones, así que el chorro lejano depende de cómo se siembre la turbulencia desde el exterior. Solo documentación. |

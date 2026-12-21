@@ -7,7 +7,15 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-21
+
+### Añadido
+
+- Preferencias: `recent_limit`, `high_contrast`, `reduced_motion`, `reverse_colours`, `orbit_speed`, `zoom_speed`, `invert_wheel`, `play_loop` y `play_speed` en `rust-app.conf`. Un archivo sin ellas conserva el comportamiento anterior.
+
 ### Cambiado
+
+- La ventana de Preferencias usa el marco, los grupos y las filas compartidos de la suite de ingeniería.
 
 - `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa desde el arranque propio (12 000 iteraciones): tobera al 0,7 a 0,9 %; el de 40 kPa calienta el exterior como el de 30 kPa, el de 20 kPa no y es el chorro más cercano a Fluent; el de 20 kPa divergió con maxCo 5.
 - `vortia new fluent`: lo que entra por una zona lleva la relación de viscosidad de la zona por la viscosidad cinemática laminar, que es lo que llevan las celdas de Fluent (antes, el valor cuya viscosidad turbulenta era esa relación por la laminar, un 20 % mayor para una relación de 10).
