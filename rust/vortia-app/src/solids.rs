@@ -1105,7 +1105,7 @@ impl Solids {
             magnification: None,
             camera: crate::space3d::Camera::iso(),
             outcome: Outcome::Idle,
-            player: Player::default(),
+            player: Player::preferred(),
             example: chosen.map(|e| e.id),
             start: false,
             file: None,

@@ -10,19 +10,30 @@
 use crate::i18n::tr;
 use eframe::egui::{self, Key, Sense, Vec2};
 use nodalia_theme::{Palette, for_egui, icons};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
 /// The speeds on offer, as a multiple of the normal one.
 pub const SPEEDS: [f32; 5] = [0.25, 0.5, 1.0, 2.0, 4.0];
 /// How they read in the speed menu.
-const SPEED_NAMES: [&str; 5] = ["¼×", "½×", "1×", "2×", "4×"];
+pub const SPEED_NAMES: [&str; 5] = ["¼×", "½×", "1×", "2×", "4×"];
 /// Where in [`SPEEDS`] a player starts: the normal speed.
-const NORMAL: usize = 2;
+pub const NORMAL: usize = 2;
 /// Where in [`SPEEDS`] a swinging motion starts: twice the normal speed.
 const SWING_SPEED: usize = 3;
 /// How long a whole run takes to play at the normal speed, in seconds.
 pub const RUN_SECONDS: f32 = 6.0;
 /// A long frame (a window dragged, a stall) is played as this much time, so playback never leaps.
 const LONGEST_FRAME: f32 = 0.1;
+
+/// How a run's player starts, set from the Preferences.
+static START_LOOPING: AtomicBool = AtomicBool::new(false);
+static START_SPEED: AtomicU8 = AtomicU8::new(NORMAL as u8);
+
+/// Makes the runs opened from now on start with this loop and speed (an index into [`SPEEDS`]).
+pub fn configure(looping: bool, speed: u8) {
+    START_LOOPING.store(looping, Ordering::Relaxed);
+    START_SPEED.store(speed, Ordering::Relaxed);
+}
 
 /// Where a run is, whether it is playing, how fast, and whether it starts over.
 #[derive(Clone, Debug, PartialEq)]
@@ -51,6 +62,23 @@ impl Default for Player {
 }
 
 impl Player {
+    /// The player of a run just opened, as the Preferences ask for it.
+    pub fn preferred() -> Self {
+        Self::starting(
+            START_LOOPING.load(Ordering::Relaxed),
+            START_SPEED.load(Ordering::Relaxed),
+        )
+    }
+
+    fn starting(looping: bool, speed: u8) -> Self {
+        let mut player = Self {
+            looping,
+            ..Self::default()
+        };
+        player.set_speed(usize::from(speed));
+        player
+    }
+
     /// A player that starts over at the end: for a motion that is a cycle, like a mode.
     pub fn cycling() -> Self {
         Self {
@@ -377,6 +405,15 @@ pub fn bar(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_run_starts_with_the_loop_and_the_speed_asked_for() {
+        let p = Player::starting(true, 4);
+        assert!(p.looping && !p.playing);
+        assert_eq!(p.speed(), 4.0);
+        // A place past the end is the fastest, never a panic.
+        assert_eq!(Player::starting(false, 200).speed(), 4.0);
+    }
 
     fn playing(frames_at: usize) -> Player {
         Player {

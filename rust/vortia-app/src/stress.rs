@@ -761,7 +761,7 @@ impl Stress {
             deformed: true,
             magnification: None,
             outcome: Outcome::Idle,
-            player: Player::default(),
+            player: Player::preferred(),
             dragging: false,
             draft: None,
             example: chosen.map(|e| e.id),
