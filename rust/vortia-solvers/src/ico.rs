@@ -219,7 +219,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (u_solver, u_controls) = LinearSolver::read(case, "U")?;
     let (p_solver, p_controls) = LinearSolver::read(case, "p")?;
     let (p_final_solver, p_final_controls) = LinearSolver::read(case, "pFinal")?;
-    let run = RunControl::read(case)?;
+    let run = RunControl::read_adjustable(case)?;
 
     let start = case.dir.join(&run.start_name);
     let FlowFields {

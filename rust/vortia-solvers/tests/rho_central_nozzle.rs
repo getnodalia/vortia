@@ -298,6 +298,15 @@ fn the_implicit_march_reaches_the_steady_flow_the_explicit_one_does_in_fewer_ite
     assert!(explicit > 2.0 * implicit, "{explicit} against {implicit}");
 }
 
+/// With `localEuler` each cell's step already follows its Courant number and OpenFOAM does not
+/// read `adjustTimeStep`. A case that says yes used to end at once, with no step and no error.
+#[test]
+fn local_time_stepping_ignores_adjust_time_step() {
+    let plain = marched_error(40, "maxCo 0.2;");
+    let adjusted = marched_error(40, "maxCo 0.2; adjustTimeStep yes;");
+    assert_eq!(plain.to_bits(), adjusted.to_bits());
+}
+
 /// The iterations given to both marches, and those the explicit one needs to settle.
 const ITERATIONS: usize = 400;
 const SETTLED: usize = 6000;

@@ -7,6 +7,16 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.36.2] — 2026-12-22
+
+### Corregido
+
+- `adjustTimeStep yes` en un caso de `simpleFoam`, `rhoSimpleFoam`, `buoyantBoussinesqSimpleFoam`, `laplacianFoam`, `scalarTransportFoam` o de paso local (`vortiaCentralFoam`, `rhoCentralFoam` con `localEuler`) hacía que la corrida acabara sin dar ningún paso y sin error. Ahora esos solvers no leen el ajuste, como los de OpenFOAM, y dan los pasos de `deltaT`. `icoFoam` lo sigue usando (`RunControl::read_adjustable`).
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20, 30 y 40 kPa con el campo lejano corregido, a 12 000 iteraciones.
+
 ## [0.36.1] — 2026-12-21
 
 ### Corregido
