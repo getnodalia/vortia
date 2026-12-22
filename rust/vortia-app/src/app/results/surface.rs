@@ -102,7 +102,11 @@ pub(super) fn surface_card(
             }
             ui.add_space(space::MD);
             ui.label(RichText::new(tr("Free-stream pressure")).color(muted(p)));
-            ui.add(egui::TextEdit::singleline(&mut form.free_pressure).desired_width(70.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut form.free_pressure)
+                    .frame(crate::app::field(ui))
+                    .desired_width(70.0),
+            );
         });
         ui.add_space(space::SM);
         ask = accent_button(ui, p, tr("Show the coefficients")).clicked();

@@ -50,6 +50,7 @@ fn list(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) {
     let p = &look.palette;
     ui.add(
         egui::TextEdit::singleline(&mut tools.filter)
+            .frame(crate::app::field(ui))
             .hint_text(tr("Search tools"))
             .desired_width(LIST_WIDTH),
     );
@@ -116,6 +117,7 @@ fn detail(ui: &mut egui::Ui, look: &Look, tools: &mut Toolbox) {
                     ui.horizontal(|ui| {
                         ui.add(
                             egui::TextEdit::singleline(text)
+                                .frame(crate::app::field(ui))
                                 .font(eng::value_font())
                                 .align(egui::Align2::RIGHT_CENTER)
                                 .desired_width(FIELD_WIDTH),

@@ -289,7 +289,11 @@ impl StlView {
             Physics::Rans => {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(tr("Turbulence intensity"));
-                    ui.add(egui::TextEdit::singleline(&mut form.intensity).desired_width(68.0));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut form.intensity)
+                            .frame(crate::app::field(ui))
+                            .desired_width(68.0),
+                    );
                     ui.label("%");
                     ui.label(tr("Wall functions · Inlet eddy viscosity ratio 10"));
                 });
@@ -412,17 +416,29 @@ impl StlView {
         ui.horizontal_wrapped(|ui| {
             ui.add_enabled_ui(form.physics != Physics::Potential, |ui| {
                 ui.label(tr("Kinematic viscosity"));
-                ui.add(egui::TextEdit::singleline(&mut form.viscosity).desired_width(90.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut form.viscosity)
+                        .frame(crate::app::field(ui))
+                        .desired_width(90.0),
+                );
                 ui.label("m²/s");
             });
             ui.label(tr("Scale of the file"));
-            ui.add(egui::TextEdit::singleline(&mut form.scale).desired_width(72.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut form.scale)
+                    .frame(crate::app::field(ui))
+                    .desired_width(72.0),
+            );
             ui.label(tr("Metres per mesh unit"));
         });
         if let Some(depth) = &mut form.depth {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("2D depth (m)"));
-                ui.add(egui::TextEdit::singleline(depth).desired_width(90.0));
+                ui.add(
+                    egui::TextEdit::singleline(depth)
+                        .frame(crate::app::field(ui))
+                        .desired_width(90.0),
+                );
                 ui.label(tr(
                     "Required for volumes and flow rates. Use 1 for unit depth.",
                 ));

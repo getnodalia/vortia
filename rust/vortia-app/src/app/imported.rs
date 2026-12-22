@@ -142,6 +142,7 @@ impl Imported {
         ui.horizontal_wrapped(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.file)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file"))
                     .desired_width(320.0),
             );
