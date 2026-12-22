@@ -1631,7 +1631,7 @@ pub const ES: &[(&str, &str)] = &[
         "Indica en qué carpeta va el caso.",
     ),
     ("Schemes", "Esquemas"),
-    ("Search commands", "Buscar órdenes"),
+    ("Search commands", "Buscar comandos"),
     ("Section", "Sección"),
     ("Settings", "Ajustes"),
     ("Settling", "Asentándose"),
