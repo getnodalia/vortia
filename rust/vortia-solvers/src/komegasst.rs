@@ -52,8 +52,7 @@ struct Coeffs {
     c1: f64,
     cmu: f64,
     f3: bool,
-    /// `compressibilityEffects`: Wilcox's dilatation dissipation.
-    compressible: bool,
+    compressibility: Compressibility,
 }
 
 impl Coeffs {
@@ -80,7 +79,7 @@ impl Coeffs {
             c1: get("c1", 10.0),
             cmu: get("Cmu", 0.09),
             f3: flag("F3")?,
-            compressible: flag("compressibilityEffects")?,
+            compressibility: Compressibility::read(d)?,
         })
     }
 }
@@ -99,14 +98,65 @@ fn blend(f1: f64, psi1: f64, psi2: f64) -> f64 {
     f1 * (psi1 - psi2) + psi2
 }
 
-/// `ζ* F(Mt)`, the part of the dissipation that compressing the eddies adds: with `Mt² = 2k/a²`,
-/// `F = Mt² − Mt0²` above `Mt0 = 0.25` and `ζ* = 1.5` (Wilcox; the form Fluent's theory guide
-/// gives for its "compressibility effects"). `β*` grows by `β* ζ* F` and `β` falls by as much.
-fn dilatation(k: f64, sound_squared: f64) -> f64 {
-    if sound_squared > 0.0 {
-        1.5 * (2.0 * k / sound_squared - 0.25 * 0.25).max(0.0)
-    } else {
-        0.0
+/// `compressibilityEffects`: what compressing the eddies takes from the turbulence of free shear
+/// layers, which the model leaves out.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Compressibility {
+    None,
+    /// Wilcox's dilatation dissipation, the form Fluent's theory guide gives.
+    Wilcox,
+    /// Suzen and Hoffmann's: Sarkar's dilatation dissipation and pressure dilatation, off beside
+    /// walls.
+    SuzenHoffmann,
+}
+
+/// A correction in one cell. `dissipation` multiplies `β*`: that much is added to the
+/// destruction of k and taken from that of ω. `pressure` multiplies the pressure dilatation.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+struct Dilatation {
+    dissipation: f64,
+    pressure: f64,
+}
+
+impl Compressibility {
+    /// Suzen and Hoffmann's `α2` and `α3`, the pressure dilatation's (`α1` is 1).
+    const ALPHA2: f64 = 0.4;
+    const ALPHA3: f64 = 0.2;
+
+    fn read(d: Option<&Dictionary>) -> Result<Self> {
+        let name = "compressibilityEffects";
+        let Some(d) = d.filter(|d| d.get(name).is_some()) else {
+            return Ok(Self::None);
+        };
+        match d.word(name) {
+            Some("none") => Ok(Self::None),
+            Some("Wilcox") => Ok(Self::Wilcox),
+            Some("SuzenHoffmann") => Ok(Self::SuzenHoffmann),
+            _ => Err(SolverError::Setup(
+                "kOmegaSST compressibilityEffects must be none, Wilcox or SuzenHoffmann".into(),
+            )),
+        }
+    }
+
+    /// The correction where the turbulent Mach number is `Mt² = 2k/a²`.
+    fn at(self, k: f64, sound_squared: f64, f1: f64) -> Dilatation {
+        let mt2 = if sound_squared > 0.0 {
+            2.0 * k / sound_squared
+        } else {
+            0.0
+        };
+        match self {
+            Self::None => Dilatation::default(),
+            // ζ* F(Mt) with ζ* = 1.5 and Mt0 = 0.25.
+            Self::Wilcox => Dilatation {
+                dissipation: 1.5 * (mt2 - 0.25 * 0.25).max(0.0),
+                pressure: 0.0,
+            },
+            Self::SuzenHoffmann => Dilatation {
+                dissipation: (1.0 - f1) * mt2,
+                pressure: (1.0 - f1) * mt2,
+            },
+        }
     }
 }
 
@@ -453,21 +503,11 @@ impl KOmegaSst {
     ) -> Result<Vec<(String, Performance)>> {
         let c = self.c;
         let n = mesh.n_cells();
-        let dilatation: Vec<f64> = match (c.compressible, step) {
-            (false, _) => vec![0.0; n],
-            (true, Some(step)) => self
-                .k
-                .cells
-                .iter()
-                .zip(step.sound_squared)
-                .map(|(&k, &a2)| dilatation(k, a2))
-                .collect(),
-            (true, None) => {
-                return Err(SolverError::Setup(
-                    "kOmegaSST compressibilityEffects needs vortiaCentralFoam".into(),
-                ));
-            }
-        };
+        if c.compressibility != Compressibility::None && step.is_none() {
+            return Err(SolverError::Setup(
+                "kOmegaSST compressibilityEffects needs vortiaCentralFoam".into(),
+            ));
+        }
         // ρ in a gas, 1 otherwise: the equations are ρ times the liquid's.
         let rho: Vec<f64> = match &self.density {
             Some(d) => d.cells.clone(),
@@ -555,6 +595,12 @@ impl KOmegaSst {
             })
             .collect();
         let f23 = self.f23_field();
+        let dilatation: Vec<Dilatation> = match step {
+            Some(step) => (self.k.cells.iter().zip(step.sound_squared).zip(&f1.cells))
+                .map(|((&k, &a2), &f1)| c.compressibility.at(k, a2, f1))
+                .collect(),
+            None => vec![Dilatation::default(); n],
+        };
 
         // ω: (div − laplacian) − (ρ γ GbyNu − SuSp − Sp − SuSp).
         let gamma = self.diffusivity(mesh, fv, &f1, c.alpha_omega1, c.alpha_omega2);
@@ -567,14 +613,24 @@ impl KOmegaSst {
             let get = |v: &[f64]| v.get(i).copied().unwrap_or(0.0);
             let (f1c, omega, rho) = (get(&f1.cells), get(&self.omega.cells), get(&rho));
             let gamma_c = blend(f1c, c.gamma1, c.gamma2);
+            let d = dilatation.get(i).copied().unwrap_or_default();
             // Past Mt = 0.8 the correction would turn the destruction into a source.
-            let beta_c = (blend(f1c, c.beta1, c.beta2) - c.beta_star * get(&dilatation)).max(0.0);
+            let beta_c = (blend(f1c, c.beta1, c.beta2) - c.beta_star * d.dissipation).max(0.0);
             let limit = (((c.c1 / c.a1) * c.beta_star) * omega)
                 * (c.a1 * omega).max((c.b1 * get(&f23.cells)) * get(&s2.cells).sqrt());
             let weighted = rho * gamma_c;
-            su.push(weighted * get(&g_by_nu0).min(limit));
+            let production = get(&g_by_nu0).min(limit);
+            su.push(
+                weighted * production + rho * Compressibility::ALPHA2 * d.pressure * production,
+            );
             susp.push((((2.0 / 3.0) * rho) * gamma_c) * get(&div_u));
-            sp.push((rho * beta_c) * omega);
+            let returned = if d.pressure > 0.0 {
+                let k_by_nut = get(&self.k.cells) / get(&self.nut.cells).max(f64::MIN_POSITIVE);
+                Compressibility::ALPHA3 * d.pressure * c.beta_star * k_by_nut
+            } else {
+                0.0
+            };
+            sp.push((rho * beta_c) * omega + rho * returned);
             cross.push(((rho * (f1c - 1.0)) * get(&cd_cells)) / omega);
         }
         let mut source = rhs(mesh, fv, &su, &susp, &sp, &self.omega.cells);
@@ -600,7 +656,11 @@ impl KOmegaSst {
             .iter()
             .zip(self.k.cells.iter().zip(&self.omega.cells))
             .zip(&rho)
-            .map(|((&g, (&k, &omega)), &rho)| rho * g.min(((c.c1 * c.beta_star) * k) * omega))
+            .zip(&dilatation)
+            .map(|(((&g, (&k, &omega)), &rho), d)| {
+                let kept = (1.0 - Compressibility::ALPHA2 * d.pressure).max(0.0);
+                rho * g.min(((c.c1 * c.beta_star) * k) * omega) * kept
+            })
             .collect();
         let susp: Vec<f64> = div_u
             .iter()
@@ -613,7 +673,10 @@ impl KOmegaSst {
             .iter()
             .zip(&rho)
             .zip(&dilatation)
-            .map(|((&w, &rho), &d)| rho * ((c.beta_star * (1.0 + d)) * w))
+            .map(|((&w, &rho), d)| {
+                let more = d.dissipation - Compressibility::ALPHA3 * d.pressure;
+                rho * ((c.beta_star * (1.0 + more)) * w)
+            })
             .collect();
         k_eqn.sub(&rhs(mesh, fv, &pk, &susp, &sp, &self.k.cells));
         add_time(&mut k_eqn, step, fv, &rho, &self.k.cells);
@@ -734,17 +797,29 @@ pub(crate) fn check_wall_dist(case: &Case) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::dilatation;
+    use super::{Compressibility, Dilatation};
 
     #[test]
-    fn dilatation_starts_at_a_turbulent_mach_number_of_a_quarter() {
-        let sound = 300.0_f64;
-        let k = |mt: f64| 0.5 * (mt * sound).powi(2);
-        assert_eq!(dilatation(k(0.2), sound * sound), 0.0);
-        assert_eq!(dilatation(k(0.25), sound * sound), 0.0);
-        let at_half = dilatation(k(0.5), sound * sound);
-        assert!((at_half - 1.5 * (0.25 - 0.0625)).abs() < 1e-12, "{at_half}");
-        assert_eq!(dilatation(1.0, 0.0), 0.0);
-        assert_eq!(dilatation(1.0, f64::NAN), 0.0);
+    fn the_corrections_follow_the_turbulent_mach_number() {
+        let a2 = 300.0_f64.powi(2);
+        let k = |mt: f64| 0.5 * mt * mt * a2;
+        let wilcox = |mt: f64| Compressibility::Wilcox.at(k(mt), a2, 0.0);
+        assert_eq!(wilcox(0.25), Dilatation::default());
+        assert!((wilcox(0.5).dissipation - 1.5 * (0.25 - 0.0625)).abs() < 1e-12);
+        assert_eq!(wilcox(0.5).pressure, 0.0);
+
+        let suzen = |mt: f64, f1: f64| Compressibility::SuzenHoffmann.at(k(mt), a2, f1);
+        assert!((suzen(0.5, 0.0).dissipation - 0.25).abs() < 1e-12);
+        assert!((suzen(0.5, 0.6).pressure - 0.1).abs() < 1e-12);
+        assert_eq!(suzen(0.5, 1.0), Dilatation::default());
+
+        for a2 in [0.0, f64::NAN] {
+            let at = Compressibility::SuzenHoffmann.at(1.0, a2, 0.0);
+            assert_eq!(at, Dilatation::default());
+        }
+        assert_eq!(
+            Compressibility::None.at(k(1.0), a2, 0.0),
+            Dilatation::default()
+        );
     }
 }

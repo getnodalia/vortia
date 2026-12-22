@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write Eggers' Mach 2.22 jet as a Vortia case.
 
-    make_case.py DIR [--model SpalartAllmaras|kOmegaSST] [--compressibility]
+    make_case.py DIR [--model SpalartAllmaras|kOmegaSST] [--compressibility Wilcox|SuzenHoffmann]
                  [--flux Kurganov|HLLC] [--level 1]
 
 The fields, the gas and the schemes are the files in `case/`; this adds the mesh, which opens
@@ -100,7 +100,7 @@ def main():
     )
     parser.add_argument(
         "--compressibility",
-        action="store_true",
+        choices=("Wilcox", "SuzenHoffmann"),
         help="kOmegaSST with the extra dissipation of compressible eddies",
     )
     parser.add_argument("--flux", choices=("Kurganov", "HLLC"), default="Kurganov")
@@ -114,7 +114,7 @@ def main():
     if options.compressibility:
         if options.model != "kOmegaSST":
             sys.exit("--compressibility goes with --model kOmegaSST")
-        model += "\n    kOmegaSSTCoeffs { compressibilityEffects yes; }"
+        model += "\n    kOmegaSSTCoeffs { compressibilityEffects %s; }" % options.compressibility
     shutil.copytree(Path(__file__).resolve().parent / "case", options.case)
     turbulence = options.case / "constant/turbulenceProperties"
     turbulence.write_text(turbulence.read_text().replace("SpalartAllmaras;", model))

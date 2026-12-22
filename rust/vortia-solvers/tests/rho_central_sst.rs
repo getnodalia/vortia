@@ -147,9 +147,8 @@ fn replace(dir: &Path, name: &str, from: &str, to: &str) {
     std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
 }
 
-/// Marches the stream to its steady state: the largest relative errors of k and ω. A `k0` above
-/// `K0` turns the compressibility effects on.
-fn errors(cells: usize, k0: f64, exact: impl Fn(f64) -> (f64, f64)) -> (f64, f64) {
+/// Marches the stream to its steady state: the largest relative errors of k and ω.
+fn errors(cells: usize, k0: f64, effects: &str, exact: impl Fn(f64) -> (f64, f64)) -> (f64, f64) {
     let dir = tempfile::tempdir().unwrap();
     let dir = dir.path();
     let centres = stream(dir, cells, k0);
@@ -183,14 +182,12 @@ fn errors(cells: usize, k0: f64, exact: impl Fn(f64) -> (f64, f64)) -> (f64, f64
         "solvers { \"(U|e|k|omega)\" { solver smoothSolver; smoother symGaussSeidel; \
          tolerance 1e-12; relTol 0; }",
     );
-    if k0 > K0 {
-        replace(
-            dir,
-            "constant/turbulenceProperties",
-            "turbulence on;",
-            "turbulence on; kOmegaSSTCoeffs { compressibilityEffects yes; }",
-        );
-    }
+    replace(
+        dir,
+        "constant/turbulenceProperties",
+        "turbulence on;",
+        &format!("turbulence on; kOmegaSSTCoeffs {{ compressibilityEffects {effects}; }}"),
+    );
     let case = Case::open(dir).unwrap();
     rho_central::run_vortia(&case, |_| {}).unwrap();
 
@@ -219,7 +216,10 @@ fn turbulence_decays_along_a_uniform_stream_as_the_model_says() {
         let decay = 1.0 + BETA * OMEGA0 * x / SPEED;
         (K0 * decay.powf(-BETA_STAR / BETA), OMEGA0 / decay)
     };
-    let (coarse, fine) = (errors(50, K0, exact), errors(100, K0, exact));
+    let (coarse, fine) = (
+        errors(50, K0, "none", exact),
+        errors(100, K0, "none", exact),
+    );
     eprintln!("50 cells: k {:.5}, omega {:.5}", coarse.0, coarse.1);
     eprintln!("100 cells: k {:.5}, omega {:.5}", fine.0, fine.1);
     assert!(coarse.0 < 0.03 && coarse.1 < 0.03, "{coarse:?}");
@@ -229,15 +229,14 @@ fn turbulence_decays_along_a_uniform_stream_as_the_model_says() {
     );
 }
 
-/// With the compressibility effects a strong turbulence (Mt = 0.41 at the inlet) dies sooner, as
-/// the same two equations integrated along the stream say. Without them k would be 10 % higher
-/// at the end, far outside the tolerance.
-#[test]
-fn compressible_eddies_die_sooner_by_what_the_correction_says() {
+/// With a correction for compressibility a strong turbulence (Mt = 0.41 at the inlet) dies
+/// sooner, as the model's two equations integrated along the stream say. `extra` is the share by
+/// which `Mt²` raises the destruction of k and lowers that of ω.
+fn compressible(effects: &str, extra: impl Fn(f64) -> f64) {
     let k0 = 1.0e4;
     let sound_squared = 1004.5 / (1004.5 - R_GAS) * R_GAS * 300.0;
     let slope = |[k, omega]: [f64; 2]| {
-        let extra = 1.5 * (2.0 * k / sound_squared - 0.0625).max(0.0);
+        let extra = extra(2.0 * k / sound_squared);
         [
             -BETA_STAR * (1.0 + extra) * k * omega / SPEED,
             -(BETA - BETA_STAR * extra) * omega * omega / SPEED,
@@ -255,14 +254,26 @@ fn compressible_eddies_die_sooner_by_what_the_correction_says() {
         (k, omega)
     };
     let plain = k0 * (1.0 + BETA * OMEGA0 / SPEED).powf(-BETA_STAR / BETA);
-    eprintln!(
-        "k at the end: {:.0}, without the effects {plain:.0}",
-        exact(1.0).0
-    );
-    let error = errors(100, k0, exact);
+    let end = exact(1.0).0;
+    let error = errors(100, k0, effects, exact);
+    eprintln!("{effects}: k at the end {end:.0}, without the effects {plain:.0}");
     eprintln!("100 cells: k {:.5}, omega {:.5}", error.0, error.1);
-    assert!(plain > 1.1 * exact(1.0).0);
+    assert!(
+        plain > 1.09 * end,
+        "the correction does not show: {plain} {end}"
+    );
     assert!(error.0 < 0.03 && error.1 < 0.03, "{error:?}");
+}
+
+#[test]
+fn wilcox_compressibility_shortens_the_life_of_the_turbulence() {
+    compressible("Wilcox", |mt2| 1.5 * (mt2 - 0.0625).max(0.0));
+}
+
+/// Without shear the pressure dilatation only gives back a fifth of the dissipation.
+#[test]
+fn suzen_hoffmann_compressibility_shortens_the_life_of_the_turbulence() {
+    compressible("SuzenHoffmann", |mt2| (1.0 - 0.2) * mt2);
 }
 
 /// `rhoCentralFoam` has not been checked with the model, and says where to run it.
