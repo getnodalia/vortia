@@ -15,6 +15,7 @@ use vortia_mesh::cff::{self, SavedFields};
 use vortia_mesh::fluent_setup::{self, Setup, Viscous, Zone};
 
 use crate::files::{self, File, header};
+use crate::revolved::{area_ratio, mach_of_pressure, outlet_behind_shock};
 use crate::{CaseError, Created, MAX_CELLS, Result};
 
 /// J/(kmol K).
@@ -625,6 +626,90 @@ fn reach(mesh: &RawPolyMesh, roles: &[(String, String, Role)], cells: usize) -> 
     Reach { share, away }
 }
 
+/// The jet of a nozzle whose walls end inside the domain, as the quasi-one-dimensional theory
+/// has it once the gas has expanded without loss to the pressure of the outlet.
+struct Jet {
+    /// Where the walls end and the way the gas goes along the axis, 1 or -1.
+    lip: f64,
+    along: f64,
+    radius: f64,
+    p: f64,
+    t: f64,
+    speed: f64,
+}
+
+impl Jet {
+    /// The jet of the driving inlet's gas, `None` when the walls reach the outlet, the nozzle is
+    /// not choked, or the pressure outside holds a shock inside it.
+    fn of(mesh: &RawPolyMesh, roles: &[(String, String, Role)], gas: &Gas) -> Option<Self> {
+        let g = gas.gamma;
+        let (p0, t0) = roles.iter().find_map(|(_, _, role)| match *role {
+            Role::Inlet { p0, t0, .. } => Some((p0, t0)),
+            _ => None,
+        })?;
+        let p = roles.iter().find_map(|(_, _, role)| match *role {
+            Role::Outlet { p, .. } => Some(p),
+            _ => None,
+        })?;
+        let points_on = |which: fn(&Role) -> bool| {
+            mesh.patches
+                .iter()
+                .filter(move |patch| {
+                    roles
+                        .iter()
+                        .any(|(name, _, role)| name == &patch.name && which(role))
+                })
+                .flat_map(|patch| patch.start_face..patch.start_face + patch.n_faces)
+                .flat_map(|f| mesh.faces.face(f))
+                .filter_map(|&i| mesh.points.get(i).copied())
+        };
+        let middle = |which: fn(&Role) -> bool| {
+            let (sum, n) = points_on(which).fold((0.0, 0.0), |(s, n), q| (s + q.x, n + 1.0));
+            (n > 0.0).then(|| sum / n)
+        };
+        let inlet = middle(|role| matches!(role, Role::Inlet { .. }))?;
+        let along = (middle(|role| matches!(role, Role::Outlet { .. }))? - inlet).signum();
+        let wall = |role: &Role| matches!(role, Role::Wall);
+        let last = |points: &mut dyn Iterator<Item = Vec3>| {
+            points.fold(f64::NEG_INFINITY, |m, q| m.max(along * q.x))
+        };
+        let lip = last(&mut points_on(wall));
+        let end = last(&mut points_on(|role| matches!(role, Role::Outlet { .. })));
+        let length = end - along * inlet;
+        let near = 1.0e-6 * length;
+        if !(lip.is_finite() && length > 0.0 && end - lip > near) {
+            return None;
+        }
+        let narrowest = |points: &mut dyn Iterator<Item = Vec3>| {
+            points.fold(f64::INFINITY, |m, q| m.min(q.y.hypot(q.z)))
+        };
+        let throat = narrowest(&mut points_on(wall));
+        let exit = narrowest(&mut points_on(wall).filter(|q| along * q.x > lip - near));
+        if !(throat > 0.0 && exit.is_finite()) {
+            return None;
+        }
+        let widening = (exit / throat).powi(2);
+        let (_, behind_shock) = outlet_behind_shock(widening, widening, g);
+        let mach = mach_of_pressure(p / p0, g);
+        if mach <= 1.0 || p >= behind_shock * p0 {
+            return None;
+        }
+        let t = t0 / (1.0 + 0.5 * (g - 1.0) * mach * mach);
+        Some(Self {
+            lip,
+            along,
+            radius: throat * area_ratio(mach, g).sqrt(),
+            p,
+            t,
+            speed: mach * (g * gas.r * t).sqrt(),
+        })
+    }
+
+    fn holds(&self, at: Vec3) -> bool {
+        self.along * at.x > self.lip && at.y.hypot(at.z) < self.radius
+    }
+}
+
 fn scalars(values: &[f64]) -> String {
     let mut s = format!("nonuniform List<scalar> {}\n(\n", values.len());
     for v in values {
@@ -758,8 +843,20 @@ pub(crate) fn write(
             let exponent = (g - 1.0) / g;
             let mut p = Vec::with_capacity(cells);
             let mut t = Vec::with_capacity(cells);
+            // A jet that has to cross still surroundings by itself pushes them aside and takes
+            // many times longer to reach the outlet than to settle once it is there.
+            let jet = Jet::of(&mesh, &roles, &gas);
+            let centres = crate::revolved::cell_centres(&mesh);
             let mut u = format!("nonuniform List<vector> {cells}\n(\n");
-            for (share, away) in reach.share.iter().zip(&reach.away) {
+            let mut speeds = Vec::with_capacity(cells);
+            for ((share, away), at) in reach.share.iter().zip(&reach.away).zip(&centres) {
+                if let Some(jet) = jet.as_ref().filter(|jet| jet.holds(*at)) {
+                    p.push(jet.p);
+                    t.push(jet.t);
+                    speeds.push(jet.speed);
+                    let _ = writeln!(u, "({:?} 0.0 0.0)", jet.along * jet.speed);
+                    continue;
+                }
                 let pressure = rest.0 * (p0 / rest.0).powf(*share);
                 p.push(pressure);
                 if *share > INLET_GAS_SHARE && p0 > rest.0 {
@@ -767,9 +864,11 @@ pub(crate) fn write(
                     let speed = (2.0 * gas.cp * (t0 - expanded)).max(0.0).sqrt();
                     let v = *away * speed;
                     t.push(expanded);
+                    speeds.push(speed);
                     let _ = writeln!(u, "({:?} {:?} {:?})", v.x, v.y, v.z);
                 } else {
                     t.push(rest.1);
+                    speeds.push(0.0);
                     u.push_str("(0.0 0.0 0.0)\n");
                 }
             }
@@ -779,10 +878,8 @@ pub(crate) fn write(
                 // Gas at rest starts with the turbulence of a breath of air of 1 m/s.
                 let mut k = Vec::with_capacity(cells);
                 let mut omega = Vec::with_capacity(cells);
-                for (p, t) in p.iter().zip(&t) {
-                    let speed2 = (2.0 * gas.cp * (t0 - t)).max(0.0);
-                    let moving = *p > rest.0 * (p0 / rest.0).powf(INLET_GAS_SHARE);
-                    let speed2 = if moving { speed2.max(1.0) } else { 1.0 };
+                for ((p, t), speed) in p.iter().zip(&t).zip(&speeds) {
+                    let speed2 = (speed * speed).max(1.0);
                     let here = 1.5 * rest_intensity * rest_intensity * speed2;
                     k.push(here);
                     omega.push(here / nu_of(rest_ratio, *p, *t));

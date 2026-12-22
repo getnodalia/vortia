@@ -93,7 +93,7 @@ pub struct QuasiOneD {
 }
 
 /// `A/A*` of isentropic flow at Mach number `m`.
-fn area_ratio(m: f64, g: f64) -> f64 {
+pub(crate) fn area_ratio(m: f64, g: f64) -> f64 {
     let t = (2.0 / (g + 1.0)) * (1.0 + 0.5 * (g - 1.0) * m * m);
     t.powf((g + 1.0) / (2.0 * (g - 1.0))) / m
 }
@@ -122,7 +122,7 @@ fn mach_at(ratio: f64, g: f64, supersonic: bool) -> f64 {
 }
 
 /// The Mach number at which the static over the total pressure is `ratio`.
-fn mach_of_pressure(ratio: f64, g: f64) -> f64 {
+pub(crate) fn mach_of_pressure(ratio: f64, g: f64) -> f64 {
     let t = ratio.powf(-(g - 1.0) / g) - 1.0;
     (2.0 * t.max(0.0) / (g - 1.0)).sqrt()
 }
@@ -137,7 +137,7 @@ fn shock_loss(m: f64, g: f64) -> f64 {
 
 /// The Mach number and the pressure over the inlet's total one at the outlet of a choked nozzle of
 /// area ratio `outlet` with a normal shock where the section is `shock` times the throat's.
-fn outlet_behind_shock(shock: f64, outlet: f64, g: f64) -> (f64, f64) {
+pub(crate) fn outlet_behind_shock(shock: f64, outlet: f64, g: f64) -> (f64, f64) {
     let loss = shock_loss(mach_at(shock, g, true), g);
     // The sonic area grows as the total pressure falls.
     let m = mach_at(outlet * loss, g, false);
