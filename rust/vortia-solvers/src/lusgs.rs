@@ -160,7 +160,8 @@ pub(crate) fn sweep(
         (w.rho_u.dot(s) / w.rho).abs() + sound(c) * mag
     };
     // The wave speed of each face between two cells, and half their sum on each cell with
-    // the cell's own on its boundary faces. A wedge's or an empty patch's faces carry no wave.
+    // the cell's own on its walls and the whole of it on its open faces. A wedge's or an
+    // empty patch's faces carry no wave.
     let n_internal = mesh.n_internal_faces();
     let lambda: Vec<f64> = (0..n_internal)
         .map(|f| {
@@ -195,7 +196,14 @@ pub(crate) fn sweep(
             let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
             let l = OMEGA * speed(o, s, mag);
             if let Some(d) = diagonal.get_mut(o).filter(|_| l.is_finite()) {
-                *d += 0.5 * l;
+                // An open face answers with the whole wave: its condition moves the speed with
+                // the cell's pressure. Half of it, as between two cells, let the cells at a
+                // far field swing for ever.
+                *d += if patch.kind == PatchKind::Wall {
+                    0.5 * l
+                } else {
+                    l
+                };
             }
         }
     }
