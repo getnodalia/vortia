@@ -221,6 +221,12 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                 let (name, number) = number_setting(setting)?;
                 revolved.set(name, number).map_err(|e| e.to_string())?;
             }
+            if revolved.quasi_one_d().is_ok_and(|theory| !theory.choked) {
+                fail!(
+                    "this nozzle does not choke; vortiaCentralFoam loses too much pressure in \
+                     so slow a flow and its mass flow comes out low, so do not rely on it"
+                );
+            }
             return Ok(Geometry::Revolved(revolved));
         }
         let mut drawn = vortia_cases::Drawn {

@@ -442,13 +442,16 @@ struct FaceFlux {
     u_face: Vec3,
 }
 
-/// The limited weights of a step's reconstructions, held from an iteration on (`freezeLimiters`).
+/// The slope limiters of a step's reconstructions, which from an iteration on may only close
+/// (`freezeLimiters`).
 ///
-/// A slope limiter answers to the last digits of the field it limits, so a run that is as good as
-/// steady goes on trading the same small imbalance between cells. With the weights held the
-/// scheme is a fixed one of the same order, whose balance can close.
+/// A limiter answers to the last digits of the field it limits, so a run that is as good as steady
+/// goes on trading the same small imbalance between cells. One that may close but not open again
+/// can only move so far, and the balance closes behind it. Keeping the values of one iteration
+/// does the same in a smooth flow, but a shock that still moves a little then meets limiters meant
+/// for somewhere else, and the run blows up.
 struct HeldLimiters {
-    /// The iteration of the run whose weights are kept; `None` never holds them.
+    /// The last iteration whose limiters are free; `None` never holds them.
     from: Option<i64>,
     kept: Vec<Vec<f64>>,
     /// The reconstruction the step is at.
@@ -477,30 +480,35 @@ impl HeldLimiters {
         })
     }
 
-    /// Starts iteration `step`; true when it is the one whose weights are kept.
+    /// Starts iteration `step`; true when it is the last one whose limiters are free.
     fn start(&mut self, step: i64) -> bool {
         self.next = 0;
         self.holding = self.from.is_some_and(|n| step > n);
         self.from == Some(step)
     }
 
-    /// The weights of the step's next reconstruction: the held ones, or those `make` gives.
-    fn weights(&mut self, make: impl FnOnce() -> Vec<f64>) -> Vec<f64> {
+    /// The weights of the step's next reconstruction, towards the owner's value where `direction`
+    /// is positive and the neighbour's where it is negative. While holding, each is the one that
+    /// limits most of those since the hold began.
+    fn hold(&mut self, direction: f64, mut weights: Vec<f64>) -> Vec<f64> {
         let at = self.next;
         self.next += 1;
-        if self.holding
-            && let Some(w) = self.kept.get(at)
-        {
-            return w.clone();
+        if self.from.is_none() {
+            return weights;
         }
-        let w = make();
-        if self.from.is_some() && !self.holding {
-            match self.kept.get_mut(at) {
-                Some(k) => k.clone_from(&w),
-                None => self.kept.push(w.clone()),
+        match self.kept.get_mut(at) {
+            Some(kept) => {
+                if self.holding {
+                    for (w, &k) in weights.iter_mut().zip(kept.iter()) {
+                        // Upwind is a weight of 1 on the owner's side and of 0 on the other.
+                        *w = if direction >= 0.0 { w.max(k) } else { w.min(k) };
+                    }
+                }
+                kept.clone_from(&weights);
             }
+            None => self.kept.push(weights.clone()),
         }
-        w
+        weights
     }
 }
 
@@ -761,6 +769,14 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             "rhoCentralFoam does not take freezeLimiters; use vortiaCentralFoam".into(),
         ));
     }
+    if case.control.get("freezeLimiters").is_some()
+        && switch(&case.control, "implicit") != Some(true)
+    {
+        // Held weights are a linear scheme, which the explicit step does not damp.
+        return Err(SolverError::Setup(
+            "freezeLimiters needs implicit yes".into(),
+        ));
+    }
     let mut limiters = HeldLimiters::read(&case.control)?;
     let run = RunControl::read(case)?;
     let start = case.dir.join(&run.start_name);
@@ -933,13 +949,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             .map(|r| r.map(|r| (gamma * r).sqrt()))
             .collect();
         if limiters.start(step as i64) {
-            log("Vortia: the slope limiters keep this iteration's values from now on\n");
+            log("Vortia: the slope limiters may only close from now on\n");
         }
         let mut scalar =
             |scheme: Reconstruction, cells: &[f64], boundary: &[Option<f64>], grad: GradScheme| {
                 let mut side = |dir: f64| {
                     let w =
-                        limiters.weights(|| scheme.weights(&mesh, &fv, dir, cells, boundary, grad));
+                        limiters.hold(dir, scheme.weights(&mesh, &fv, dir, cells, boundary, grad));
                     interpolate(&mesh, &w, cells, boundary)
                 };
                 (side(1.0), side(-1.0))
@@ -959,11 +975,12 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let (c_pos, c_neg) = scalar(schemes.t, &c, &c_b, schemes.grads[2]);
         let (e_pos, e_neg) = scalar(schemes.t, &thermo.he, &thermo.he_b, schemes.grads[3]);
         let mut vector = |dir: f64| {
-            let w = limiters.weights(|| {
+            let w = limiters.hold(
+                dir,
                 schemes
                     .u
-                    .weights_vector(&mesh, &fv, dir, &rho_u, &rho_u_b, schemes.grads[4])
-            });
+                    .weights_vector(&mesh, &fv, dir, &rho_u, &rho_u_b, schemes.grads[4]),
+            );
             interpolate(&mesh, &w, &rho_u, &rho_u_b)
         };
         let (rho_u_pos, rho_u_neg) = (vector(1.0), vector(-1.0));

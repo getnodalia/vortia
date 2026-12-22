@@ -1541,6 +1541,60 @@ fn a_section_with_an_axis_is_a_supersonic_nozzle_that_starts_from_the_isentropic
     );
 }
 
+/// The back pressure decides where the shock stands, which a start that is supersonic to the outlet
+/// would never learn, and the run ends because it has settled, not at its iteration limit.
+#[test]
+fn a_nozzle_with_a_shock_inside_leaves_at_the_back_pressure_and_converges() {
+    let dir = tempfile::tempdir().unwrap();
+    let nozzle = Revolved {
+        iterations: 12_000,
+        ..air_nozzle(0.75e6)
+    };
+    let theory = nozzle.quasi_one_d().unwrap();
+    assert!(theory.choked);
+    let section = theory.shock_area_ratio.unwrap();
+    assert!(section > 1.0 && section < 1.6875, "{section}");
+    assert!(theory.outlet_mach < 1.0 && theory.outlet_pressure == 0.75e6);
+    assert_eq!(
+        air_nozzle(5.0e4).quasi_one_d().unwrap().shock_area_ratio,
+        None
+    );
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    assert!(read(dir.path(), "quasi1d.json").contains("\"shockAreaRatio\": 1."));
+
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    let record = read(dir.path(), "vortia-convergence.json");
+    assert!(record.contains("\"status\":\"converged\""), "{record}");
+
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let last = std::fs::read_dir(dir.path())
+        .unwrap()
+        .filter_map(|e| e.unwrap().file_name().to_str()?.parse::<u32>().ok())
+        .max()
+        .unwrap();
+    assert!(last > 0 && last < 12_000, "{last}");
+    let text = read(dir.path(), &format!("{last}/p"));
+    let p: Vec<f64> = text
+        .lines()
+        .filter_map(|l| l.trim().parse::<f64>().ok())
+        .filter(|v| *v > 1.0e4)
+        .take(mesh.n_cells())
+        .collect();
+    assert_eq!(p.len(), mesh.n_cells());
+    let outlet: Vec<f64> = mesh
+        .patch("outlet")
+        .unwrap()
+        .faces()
+        .map(|f| p[mesh.owner()[f]])
+        .collect();
+    let mean = outlet.iter().sum::<f64>() / outlet.len() as f64;
+    assert!((mean / 0.75e6 - 1.0).abs() < 0.03, "{mean}");
+    // Ahead of the shock the gas has expanded well below the back pressure.
+    let lowest = p.iter().copied().fold(f64::MAX, f64::min);
+    assert!(lowest < 0.4e6, "{lowest}");
+}
+
 #[test]
 fn a_nozzle_whose_back_pressure_is_too_high_to_choke_starts_subsonic() {
     let dir = tempfile::tempdir().unwrap();

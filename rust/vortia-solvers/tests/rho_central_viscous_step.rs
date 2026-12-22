@@ -195,16 +195,22 @@ fn held_limiters_let_the_flow_close_its_mass() {
 }
 
 #[test]
-fn an_iteration_to_hold_the_limiters_from_must_be_a_positive_whole_number() {
+fn holding_the_limiters_takes_a_positive_whole_number_and_the_implicit_step() {
     let dir = tempfile::tempdir().unwrap();
     layer(dir.path());
-    for value in ["0", "-5", "soon", "2.5"] {
+    for (value, implicit) in [
+        ("0", "yes"),
+        ("-5", "yes"),
+        ("soon", "yes"),
+        ("2.5", "yes"),
+        ("5", "no"),
+    ] {
         write(
             &dir.path().join("system/controlDict"),
             &format!(
                 "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
                  endTime 1; deltaT 1; writeControl timeStep; writeInterval 1; maxCo 1; \
-                 implicit yes; maxDeltaT 1; noSwirl true; freezeLimiters {value};"
+                 implicit {implicit}; maxDeltaT 1; noSwirl true; freezeLimiters {value};"
             ),
         );
         let case = Case::open(dir.path()).unwrap();

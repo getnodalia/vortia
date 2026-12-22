@@ -455,3 +455,4 @@ ambiguous case	hay varios casos posibles
 -wedge needs an angle in degrees	-wedge necesita un ángulo en grados
 new fluent takes wedge-angle=DEG, iterations=N and turbulence=MODEL, not '{}'	new fluent admite wedge-angle=GRADOS, iterations=N y turbulence=MODELO, no '{}'
 turbulence '{}' is not one of fluent, kOmegaSST, kOmegaSST-SuzenHoffmann	la turbulencia '{}' no es ninguna de estas: fluent, kOmegaSST, kOmegaSST-SuzenHoffmann
+this nozzle does not choke; vortiaCentralFoam loses too much pressure in so slow a flow and its mass flow comes out low, so do not rely on it	esta tobera no se bloquea; vortiaCentralFoam pierde demasiada presión en un flujo tan lento y el caudal sale bajo, así que no te fíes de él
