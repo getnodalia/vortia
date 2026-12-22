@@ -25,7 +25,8 @@ pub struct RunControl {
     /// Significant digits in the names of the times written.
     pub precision: u32,
     pub end_time: f64,
-    /// `adjustTimeStep yes`: the step follows the Courant number.
+    /// `adjustTimeStep yes` in a solver that follows it: the step keeps to the
+    /// Courant number, and `n_steps` is zero because only a [`Clock`] finds it.
     pub adjust: Option<Adjust>,
     write: WriteControl,
 }
@@ -40,7 +41,20 @@ pub struct Adjust {
 }
 
 impl RunControl {
+    /// The times of a solver that takes `n_steps` steps of `deltaT`. It does not
+    /// read `adjustTimeStep`, as OpenFOAM's solvers without a Courant number to
+    /// follow, or with a time step in each cell, do not.
     pub fn read(case: &Case) -> Result<Self> {
+        Self::read_with(case, false)
+    }
+
+    /// The times of a solver that runs a [`Clock`], which `adjustTimeStep yes`
+    /// sets from the Courant number.
+    pub fn read_adjustable(case: &Case) -> Result<Self> {
+        Self::read_with(case, true)
+    }
+
+    fn read_with(case: &Case, adjustable: bool) -> Result<Self> {
         let times = vortia_fields::times(&case.dir)?;
         let delta_t = case.scalar("deltaT")?;
         if !(delta_t > 0.0 && delta_t.is_finite()) {
@@ -77,22 +91,23 @@ impl RunControl {
             }
         };
         let end_time = case.scalar("endTime")?;
-        let adjust = if crate::ico::switch(&case.control, "adjustTimeStep") == Some(true) {
-            let max_co = case.control.scalar("maxCo").unwrap_or(1.0);
-            let max_delta_t = case.control.scalar("maxDeltaT").unwrap_or(f64::MAX);
-            if !(max_co > 0.0 && max_co.is_finite()) {
-                return Err(SolverError::Setup("maxCo must be positive".into()));
-            }
-            if max_delta_t.is_nan() || max_delta_t <= 0.0 {
-                return Err(SolverError::Setup("maxDeltaT must be positive".into()));
-            }
-            Some(Adjust {
-                max_co,
-                max_delta_t,
-            })
-        } else {
-            None
-        };
+        let adjust =
+            if adjustable && crate::ico::switch(&case.control, "adjustTimeStep") == Some(true) {
+                let max_co = case.control.scalar("maxCo").unwrap_or(1.0);
+                let max_delta_t = case.control.scalar("maxDeltaT").unwrap_or(f64::MAX);
+                if !(max_co > 0.0 && max_co.is_finite()) {
+                    return Err(SolverError::Setup("maxCo must be positive".into()));
+                }
+                if max_delta_t.is_nan() || max_delta_t <= 0.0 {
+                    return Err(SolverError::Setup("maxDeltaT must be positive".into()));
+                }
+                Some(Adjust {
+                    max_co,
+                    max_delta_t,
+                })
+            } else {
+                None
+            };
         let steps = ((end_time - start_time) / delta_t).round();
         if !(0.0..=MAX_STEPS as f64).contains(&steps) {
             return Err(SolverError::Setup(format!("{steps} time steps")));

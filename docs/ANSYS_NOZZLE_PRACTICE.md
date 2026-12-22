@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-18, Vortia 0.34.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-22, Vortia 0.36.2. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -26,8 +26,8 @@ validated.
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
-| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet. The exterior no longer heats since the far-field fix of 2026-12-21 (T 5 to 7 % at 4000 iterations and falling in the far band; 18 % and rising before). Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
-| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). From Vortia's own start: nozzle p 0.7 to 0.9 %, jet not reproduced | hand runs of 2026-12-18 to 21, Linux |
+| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet. The exterior no longer heats since the far-field fix of 2026-12-21 (far band at 305 to 307 K at 12 000 iterations at the three pressures; 365 to 380 K before). The jet does not settle and is 20 to 29 % off in pressure at 12 000. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
+| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). From Vortia's own start: nozzle p 0.7 to 0.9 %, jet not reproduced | hand runs of 2026-12-18 to 22, Linux |
 | Convergence declared by the solver | Not reached by any practice run: the solver has a monitor (`vortia-convergence.json`) and every run ends at the iteration limit; at 12 000 iterations from its own start the case reports global mass imbalance 0.60, local 1.13, field change 0.35 (tolerance 0.001 each) | `vortia-convergence.json`, status `checking` then `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
@@ -445,10 +445,73 @@ The three viscous cases made again and run from Vortia's own start (implicit, `m
 - The far-jet comparisons in the sections above were made with the shut far field and have to be
   read with that in mind.
 
+## The corrected far field at 12 000 iterations (2026-12-22, Vortia 0.36.2, Linux)
+
+The three runs of the section above, taken on by hand to 12 000 iterations, against Fluent's cells:
+
+| Case | Nozzle p / T | Exterior p / T | T at y 1.5 to 2.2 m (Fluent) | Jet p | Jet Mach difference (median) | Global mass imbalance |
+|---|---|---|---|---|---|---|
+| 20 kPa | 0.9 / 2.0 % | 3.1 / 6.7 % | 305.2 K (304.9) | 28.5 % | 0.38 | 0.55 |
+| 30 kPa | 0.9 / 2.0 % | 2.2 / 7.2 % | 304.6 K (300.0) | 27.1 % | 0.34 | 0.63 |
+| 40 kPa | 0.9 / 2.0 % | 2.8 / 7.5 % | 306.8 K (300.5) | 20.3 % | 0.31 | 0.76 |
+
+The heating is gone at the three pressures, and it does not come back. **The jet is not
+reproduced and does not settle**: at 40 kPa its pressure changes by 20 to 130 % between 10 000 and
+12 000 iterations from 1.2 to 3.2 m. Its pressure is no closer to Fluent's than at 4000 (17 to
+22 % off then). The convergence monitor ends the runs at the iteration limit.
+
+**The jet is still pushing out its start-up.** On the axis the fast core ends in a slow, very
+turbulent stretch (nuTilda over 20 m2/s, Fluent's jet under 9) that fills the rest of the domain.
+The point where it begins moves downstream in the three runs, more and more slowly:
+
+| Where nuTilda passes 1 m2/s on the axis | 1000 it | 4000 | 8000 | 10 000 | 12 000 |
+|---|---|---|---|---|---|
+| 20 kPa | 1.37 m | 1.68 | 2.13 | 2.24 | 2.38 |
+| 30 kPa | 1.37 m | 2.00 | 2.19 | 2.27 | 2.53 |
+| 40 kPa | 1.54 m | 1.96 | 2.18 | 2.34 | 2.64 |
+
+The domain ends near 4.3 m, so 12 000 iterations are not a finished jet. Whether that stretch
+leaves the domain with more iterations, or stops somewhere, is not known.
+
+**A stop on the way, and its cause.** With 0.36.1 the 30 kPa run stopped at iteration 10 404 and
+the 20 kPa one at 10 579 with `singular matrix: symGaussSeidel: a zero diagonal` in the nuTilda
+equation. What comes in through the far field carries a fixed nuTilda, and the condition decided
+which faces those are by the velocity at the end of the step, while the equation carries the mass
+flux of its start. On a face whose flow turned round in between (4 to 15 of them in a typical step
+of the 20 kPa run) the value was held as if the air came in while the flux left. That takes the
+flux off the cell's diagonal: a corner cell with two such faces was measured at -0.009. The
+condition now follows the flux of the equation (0.36.2). Started again from the same state at 8000,
+both runs reach 12 000 without a failed solve. The 40 kPa run did not stop, and its row is from
+0.36.1.
+
+**What the jet lacks.** The boundary layer that leaves the nozzle is laminar in both codes (nuTilda
+under five times the laminar viscosity along most of the wall in Fluent, up to 14 times in Vortia).
+Fluent's jet becomes turbulent at the lip because the air it draws in there is turbulent already:
+nuTilda 0.15 m2/s at 40 kPa and 0.27 at 30 kPa beside the lip, against 0.003 in Vortia, where the
+jet's edge stays nearly laminar to about 2 m. Fluent did not start from that air: its case file
+says hybrid initialisation with a viscosity ratio of 10, so the turbulence grew during the run and
+stayed in the recirculating air.
+
+To test it, the 40 kPa state at 12 000 was continued twice for 2000 iterations: as it was, and
+with Fluent's nuTilda put in the slow air beside the jet where it was larger (9432 cells, y 0.1 to
+1.4 m).
+
+| 40 kPa at 14 000 | Exterior p | Jet p | Change of jet p in the last 1000 iterations, 1.2 to 3.2 m | Global mass imbalance |
+|---|---|---|---|---|
+| Continued as it was | 0.7 % | 12.3 % | 6 to 42 % | 0.14 |
+| With Fluent's nuTilda in the slow air | 0.1 % | 8.3 % | 1 to 5 % | 0.05 |
+
+With the turbulent air the jet is steadier and closer to Fluent. It is still not Fluent's: its core
+still ends in the slow stretch, from 2.74 m (1200 m/s on the axis at 2.8 to 3.2 m, Fluent 2020). So part of the
+difference is history: the two states come from the same case and differ only in the turbulence
+of the surrounding air. This was one test at one pressure, over 2000 iterations; whether the
+seeded state lasts is not known.
+
 ## Next cycles, by impact
 
-1. The own-start runs with the corrected far field taken to 12 000 iterations and beyond: whether
-   the jet settles, and its turbulence balance, now that the exterior does not heat.
+1. The jet from Vortia's own start: whether the air around it can reach a turbulent state of its
+   own, whether the seeded state lasts, and a start that does not leave the slow stretch in the
+   jet.
 2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it;
    find out which measure (global mass through the open boundaries, field change) is the obstacle.
 3. The wall's thermal condition from the Fluent case.
