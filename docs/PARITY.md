@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 30 · 2026-12-22 · Vortia 0.38.0.
+Revisión 31 · 2026-12-22 · Vortia 0.39.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -112,7 +112,8 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
-| 30 | 2026-12-22 | Inicio: imagen de cada caso (último resultado o malla) y de cada estudio reciente, en segundo plano y con preferencia para desactivarlas. Sin cambios de puntuación |
+| 31 | 2026-12-22 | Inicio: imagen de cada caso (último resultado o malla) y de cada estudio reciente, en segundo plano y con preferencia para desactivarlas. Sin cambios de puntuación |
+| 30 | 2026-12-22 | Arranque en Inicio con banner de carga desactivable en Preferencias › Apariencia. Sin cambios de puntuación |
 | 29 | 2026-12-22 | Compresible: nueva opción `fluxScheme HLLC` en `vortiaCentralFoam`, con pruebas automáticas (una línea de deslizamiento no deja pasar nada; tobera de solución exacta con error de Mach 0,86 %). En la práctica de Ansys a 40 kPa, a mano en Linux, conserva el ancho del borde del chorro en el labio (5 mm como Fluent; 22 mm con `Kurganov`), pero el chorro completo no se acerca (7,4 % en presión a 2200 iteraciones), así que no es el valor por defecto. Medido además que el aire que vuelve hacia la tobera en las soluciones guardadas de Fluent a 30 y 40 kPa no está en equilibrio: no sirve de referencia celda a celda. Ningún nivel de la matriz cambia. |
 | 28 | 2026-12-22 | Compresible con `implicit yes`: las celdas del borde abierto ya no oscilan sin fin (en la práctica de Ansys, hasta 2000 Pa en una esquina; ahora menos de 20), con prueba automática. Práctica de Ansys a 40 kPa, a mano en Linux: el chorro acaba a un 14 a 17 % en presión desde el arranque propio (18 000 iteraciones) y también desde la solución de Fluent (4000), así que la causa no es el arranque; en Vortia falta el aire que en Fluent vuelve hacia la tobera por fuera del chorro. La corrección del borde no acerca el chorro. Ningún nivel de la matriz cambia. |
 | 27 | 2026-12-22 | Compresible con Spalart-Allmaras: corregida la parada «singular matrix» en casos de `vortia new fluent` (el valor de entrada de `nuTilda` sigue el flujo de su ecuación, con prueba automática) y `adjustTimeStep yes`, que dejaba sin dar pasos a todos los solvers menos `icoFoam` (con pruebas). Práctica de Ansys a 12 000 iteraciones, a mano en Linux: el exterior ya no se calienta a 20, 30 y 40 kPa (305 a 307 K en la banda lejana); el chorro sigue sin reproducirse (presión a un 20 a 29 %) y no se asienta: aún empuja hacia fuera el tramo lento del arranque. A 40 kPa, con la turbulencia de Fluent en el aire de alrededor, queda a un 8,3 % y cambia mucho menos. Ningún nivel de la matriz cambia. |

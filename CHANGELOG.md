@@ -7,12 +7,18 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
-## [0.38.0] — 2026-12-22
+## [0.39.0] — 2026-12-22
 
 ### Añadido
 
 - Inicio y las listas de los módulos muestran una imagen de cada caso (campo `U`, `T` o `p` del último tiempo, o la malla) y de cada estudio (`app/recent_thumbs.rs`, sobre `nodalia_theme::thumbs`). Se dibujan en un hilo aparte y se guardan en la caché del usuario, con límite.
 - Preferencias: `recent_thumbnails` en `rust-app.conf` (activado si falta).
+
+## [0.38.0] — 2026-12-22
+
+### Añadido
+
+- Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
 
 ## [0.37.0] — 2026-12-22
 

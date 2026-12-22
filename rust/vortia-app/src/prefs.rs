@@ -110,6 +110,8 @@ pub struct Prefs {
     pub digits: u8,
     /// Whether the viewer starts with the cell edges drawn.
     pub cell_edges: bool,
+    /// Shows the loading banner while the app starts.
+    pub loading_banner: bool,
     /// Looks for a new version when the app starts.
     pub check_updates: bool,
     /// The most threads a run uses; 0 is all the machine offers.
@@ -147,6 +149,7 @@ impl Default for Prefs {
             colours: ColourScale::default(),
             digits: crate::fieldview::DEFAULT_DIGITS,
             cell_edges: true,
+            loading_banner: true,
             check_updates: true,
             threads: 0,
             recent_limit: RECENT_DEFAULT,
@@ -183,6 +186,7 @@ impl Prefs {
                 }
                 "reopen_last" => prefs.reopen_last = value.trim() == "true",
                 "cell_edges" => prefs.cell_edges = value.trim() != "false",
+                "loading_banner" => prefs.loading_banner = value.trim() != "false",
                 "check_updates" => prefs.check_updates = value.trim() != "false",
                 "ui_scale" => {
                     if let Ok(n) = value.trim().parse::<u8>() {
@@ -245,7 +249,7 @@ impl Prefs {
 
     pub fn to_text(&self) -> String {
         let mut text = format!(
-            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nrecent_thumbnails={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
+            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\nloading_banner={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nrecent_thumbnails={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
             self.theme.key(),
             self.lang.key(),
             self.reopen_last,
@@ -253,6 +257,7 @@ impl Prefs {
             self.colours.key(),
             self.digits,
             self.cell_edges,
+            self.loading_banner,
             self.check_updates,
             self.threads,
             self.recent_limit,
@@ -349,6 +354,7 @@ mod tests {
             colours: ColourScale::Viridis,
             digits: 6,
             cell_edges: false,
+            loading_banner: false,
             check_updates: false,
             threads: 4,
             recent_limit: 12,

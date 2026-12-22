@@ -1320,6 +1320,12 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Name of edge {}", "Nombre de la arista {}"),
     ("Size of the triangles", "Tamaño de los triángulos"),
+    ("Show the loading banner", "Mostrar el banner de carga"),
+    (
+        "The picture that covers the window while Vortia gets ready",
+        "La imagen que cubre la ventana mientras Vortia se prepara",
+    ),
+    ("Starting…", "Iniciando…"),
     ("Check for updates…", "Buscar actualizaciones…"),
     ("A saved sketch", "Un croquis guardado"),
     ("Open sketch", "Abrir croquis"),
