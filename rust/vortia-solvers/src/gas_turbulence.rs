@@ -170,7 +170,7 @@ impl Turbulence {
         (mesh, fv): (&PolyMesh, &FvGeometry),
         (u, u_bc): (&[Vec3], &VectorBoundary),
         phi: &[f64],
-        gas: &Gas,
+        (gas, sound_squared): (&Gas, &[f64]),
         log: &mut dyn FnMut(&str),
     ) -> Result<()> {
         match self {
@@ -182,6 +182,7 @@ impl Turbulence {
                 let step = LocalStep {
                     rho_old: gas.rho_old,
                     r_delta_t: gas.r_delta_t,
+                    sound_squared,
                 };
                 m.model.correct(mesh, fv, u, u_bc, phi, Some(step), log)?;
                 m.correct_alphat(mesh, gas.rho, gas.rho_b);

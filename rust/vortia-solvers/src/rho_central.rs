@@ -1321,18 +1321,22 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         }
         let _ = Location::Cells;
         if let (Some(t), Some(start)) = (turbulence.as_mut(), &viscous_start) {
+            let sound_squared: Vec<f64> = thermo.psi.iter().map(|&s| gamma / s).collect();
             t.correct(
                 (&mesh, &fv),
                 (&u, &u_bc),
                 &phi,
-                &spalart::Gas {
-                    rho: &rho,
-                    rho_b: &rho_b,
-                    rho_old: &start.rho,
-                    mu: &thermo.mu,
-                    mu_b: &thermo.mu_b,
-                    r_delta_t: &r_delta_t,
-                },
+                (
+                    &spalart::Gas {
+                        rho: &rho,
+                        rho_b: &rho_b,
+                        rho_old: &start.rho,
+                        mu: &thermo.mu,
+                        mu_b: &thermo.mu_b,
+                        r_delta_t: &r_delta_t,
+                    },
+                    &sound_squared,
+                ),
                 &mut log,
             )?;
         }

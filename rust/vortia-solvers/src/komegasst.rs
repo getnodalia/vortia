@@ -52,6 +52,8 @@ struct Coeffs {
     c1: f64,
     cmu: f64,
     f3: bool,
+    /// `compressibilityEffects`: Wilcox's dilatation dissipation.
+    compressible: bool,
 }
 
 impl Coeffs {
@@ -78,6 +80,7 @@ impl Coeffs {
             c1: get("c1", 10.0),
             cmu: get("Cmu", 0.09),
             f3: flag("F3")?,
+            compressible: flag("compressibilityEffects")?,
         })
     }
 }
@@ -94,6 +97,17 @@ fn mixed(source: InletSource) -> Kind {
 /// `F1 (ψ1 − ψ2) + ψ2`.
 fn blend(f1: f64, psi1: f64, psi2: f64) -> f64 {
     f1 * (psi1 - psi2) + psi2
+}
+
+/// `ζ* F(Mt)`, the part of the dissipation that compressing the eddies adds: with `Mt² = 2k/a²`,
+/// `F = Mt² − Mt0²` above `Mt0 = 0.25` and `ζ* = 1.5` (Wilcox; the form Fluent's theory guide
+/// gives for its "compressibility effects"). `β*` grows by `β* ζ* F` and `β` falls by as much.
+fn dilatation(k: f64, sound_squared: f64) -> f64 {
+    if sound_squared > 0.0 {
+        1.5 * (2.0 * k / sound_squared - 0.25 * 0.25).max(0.0)
+    } else {
+        0.0
+    }
 }
 
 /// `x⁴` as OpenFOAM's `pow4`, the square of the square.
@@ -154,11 +168,13 @@ pub(crate) enum Medium<'a> {
     },
 }
 
-/// The time step of a gas marched cell by cell: the density it started from and `1/Δt`.
+/// The time step of a gas marched cell by cell: the density it started from, `1/Δt` and the square of
+/// the speed of sound.
 #[derive(Clone, Copy)]
 pub(crate) struct LocalStep<'a> {
     pub(crate) rho_old: &'a [f64],
     pub(crate) r_delta_t: &'a [f64],
+    pub(crate) sound_squared: &'a [f64],
 }
 
 /// A field in the cells and on the boundary faces.
@@ -437,6 +453,21 @@ impl KOmegaSst {
     ) -> Result<Vec<(String, Performance)>> {
         let c = self.c;
         let n = mesh.n_cells();
+        let dilatation: Vec<f64> = match (c.compressible, step) {
+            (false, _) => vec![0.0; n],
+            (true, Some(step)) => self
+                .k
+                .cells
+                .iter()
+                .zip(step.sound_squared)
+                .map(|(&k, &a2)| dilatation(k, a2))
+                .collect(),
+            (true, None) => {
+                return Err(SolverError::Setup(
+                    "kOmegaSST compressibilityEffects needs vortiaCentralFoam".into(),
+                ));
+            }
+        };
         // ρ in a gas, 1 otherwise: the equations are ρ times the liquid's.
         let rho: Vec<f64> = match &self.density {
             Some(d) => d.cells.clone(),
@@ -536,7 +567,8 @@ impl KOmegaSst {
             let get = |v: &[f64]| v.get(i).copied().unwrap_or(0.0);
             let (f1c, omega, rho) = (get(&f1.cells), get(&self.omega.cells), get(&rho));
             let gamma_c = blend(f1c, c.gamma1, c.gamma2);
-            let beta_c = blend(f1c, c.beta1, c.beta2);
+            // Past Mt = 0.8 the correction would turn the destruction into a source.
+            let beta_c = (blend(f1c, c.beta1, c.beta2) - c.beta_star * get(&dilatation)).max(0.0);
             let limit = (((c.c1 / c.a1) * c.beta_star) * omega)
                 * (c.a1 * omega).max((c.b1 * get(&f23.cells)) * get(&s2.cells).sqrt());
             let weighted = rho * gamma_c;
@@ -580,7 +612,8 @@ impl KOmegaSst {
             .cells
             .iter()
             .zip(&rho)
-            .map(|(&w, &rho)| rho * (c.beta_star * w))
+            .zip(&dilatation)
+            .map(|((&w, &rho), &d)| rho * ((c.beta_star * (1.0 + d)) * w))
             .collect();
         k_eqn.sub(&rhs(mesh, fv, &pk, &susp, &sp, &self.k.cells));
         add_time(&mut k_eqn, step, fv, &rho, &self.k.cells);
@@ -697,4 +730,21 @@ pub(crate) fn check_wall_dist(case: &Case) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::dilatation;
+
+    #[test]
+    fn dilatation_starts_at_a_turbulent_mach_number_of_a_quarter() {
+        let sound = 300.0_f64;
+        let k = |mt: f64| 0.5 * (mt * sound).powi(2);
+        assert_eq!(dilatation(k(0.2), sound * sound), 0.0);
+        assert_eq!(dilatation(k(0.25), sound * sound), 0.0);
+        let at_half = dilatation(k(0.5), sound * sound);
+        assert!((at_half - 1.5 * (0.25 - 0.0625)).abs() < 1e-12, "{at_half}");
+        assert_eq!(dilatation(1.0, 0.0), 0.0);
+        assert_eq!(dilatation(1.0, f64::NAN), 0.0);
+    }
 }

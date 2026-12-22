@@ -21,11 +21,12 @@ const K0: f64 = 100.0;
 const OMEGA0: f64 = 2.0e4;
 const BETA: f64 = 0.0828;
 const BETA_STAR: f64 = 0.09;
+const R_GAS: f64 = 8314.46261815324 / 28.96;
 const ITERATIONS: usize = 200;
 
 /// Writes a straight 5 degree slice of a ring, one cell high and with no wall, holding a uniform
 /// supersonic stream along x.
-fn stream(dir: &Path, cells: usize) -> Vec<Vec3> {
+fn stream(dir: &Path, cells: usize, k0: f64) -> Vec<Vec3> {
     let bounds = Aabb {
         min: Vec3::new(0.0, 0.0, 0.0),
         max: Vec3::new(1.0, 1.0, 1.0),
@@ -83,8 +84,8 @@ fn stream(dir: &Path, cells: usize) -> Vec<Vec3> {
             "k",
             "[0 2 -2 0 0 0 0]",
             "Scalar",
-            K0.to_string(),
-            fixed(&K0.to_string()),
+            k0.to_string(),
+            fixed(&k0.to_string()),
             free.clone(),
         ),
         (
@@ -146,11 +147,12 @@ fn replace(dir: &Path, name: &str, from: &str, to: &str) {
     std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
 }
 
-/// Marches the stream to its steady state: the largest relative errors of k and ω.
-fn errors(cells: usize) -> (f64, f64) {
+/// Marches the stream to its steady state: the largest relative errors of k and ω. A `k0` above
+/// `K0` turns the compressibility effects on.
+fn errors(cells: usize, k0: f64, exact: impl Fn(f64) -> (f64, f64)) -> (f64, f64) {
     let dir = tempfile::tempdir().unwrap();
     let dir = dir.path();
-    let centres = stream(dir, cells);
+    let centres = stream(dir, cells, k0);
     write(
         &dir.join("system/controlDict"),
         &format!(
@@ -181,6 +183,14 @@ fn errors(cells: usize) -> (f64, f64) {
         "solvers { \"(U|e|k|omega)\" { solver smoothSolver; smoother symGaussSeidel; \
          tolerance 1e-12; relTol 0; }",
     );
+    if k0 > K0 {
+        replace(
+            dir,
+            "constant/turbulenceProperties",
+            "turbulence on;",
+            "turbulence on; kOmegaSSTCoeffs { compressibilityEffects yes; }",
+        );
+    }
     let case = Case::open(dir).unwrap();
     rho_central::run_vortia(&case, |_| {}).unwrap();
 
@@ -194,8 +204,7 @@ fn errors(cells: usize) -> (f64, f64) {
     let (k, omega) = (read("k"), read("omega"));
     let mut worst = (0.0_f64, 0.0_f64);
     for (c, (k, omega)) in centres.iter().zip(k.iter().zip(&omega)) {
-        let decay = 1.0 + BETA * OMEGA0 * c.x / SPEED;
-        let (want_k, want_omega) = (K0 * decay.powf(-BETA_STAR / BETA), OMEGA0 / decay);
+        let (want_k, want_omega) = exact(c.x);
         worst.0 = worst.0.max((k - want_k).abs() / want_k);
         worst.1 = worst.1.max((omega - want_omega).abs() / want_omega);
     }
@@ -206,7 +215,11 @@ fn errors(cells: usize) -> (f64, f64) {
 /// convection of the model should.
 #[test]
 fn turbulence_decays_along_a_uniform_stream_as_the_model_says() {
-    let (coarse, fine) = (errors(50), errors(100));
+    let exact = |x: f64| {
+        let decay = 1.0 + BETA * OMEGA0 * x / SPEED;
+        (K0 * decay.powf(-BETA_STAR / BETA), OMEGA0 / decay)
+    };
+    let (coarse, fine) = (errors(50, K0, exact), errors(100, K0, exact));
     eprintln!("50 cells: k {:.5}, omega {:.5}", coarse.0, coarse.1);
     eprintln!("100 cells: k {:.5}, omega {:.5}", fine.0, fine.1);
     assert!(coarse.0 < 0.03 && coarse.1 < 0.03, "{coarse:?}");
@@ -216,11 +229,47 @@ fn turbulence_decays_along_a_uniform_stream_as_the_model_says() {
     );
 }
 
+/// With the compressibility effects a strong turbulence (Mt = 0.41 at the inlet) dies sooner, as
+/// the same two equations integrated along the stream say. Without them k would be 10 % higher
+/// at the end, far outside the tolerance.
+#[test]
+fn compressible_eddies_die_sooner_by_what_the_correction_says() {
+    let k0 = 1.0e4;
+    let sound_squared = 1004.5 / (1004.5 - R_GAS) * R_GAS * 300.0;
+    let slope = |[k, omega]: [f64; 2]| {
+        let extra = 1.5 * (2.0 * k / sound_squared - 0.0625).max(0.0);
+        [
+            -BETA_STAR * (1.0 + extra) * k * omega / SPEED,
+            -(BETA - BETA_STAR * extra) * omega * omega / SPEED,
+        ]
+    };
+    // Midpoint rule with steps far below the mesh's.
+    let exact = |x: f64| {
+        let steps = 2000;
+        let h = x / f64::from(steps);
+        let [k, omega] = (0..steps).fold([k0, OMEGA0], |y, _| {
+            let a = slope(y);
+            let b = slope([y[0] + 0.5 * h * a[0], y[1] + 0.5 * h * a[1]]);
+            [y[0] + h * b[0], y[1] + h * b[1]]
+        });
+        (k, omega)
+    };
+    let plain = k0 * (1.0 + BETA * OMEGA0 / SPEED).powf(-BETA_STAR / BETA);
+    eprintln!(
+        "k at the end: {:.0}, without the effects {plain:.0}",
+        exact(1.0).0
+    );
+    let error = errors(100, k0, exact);
+    eprintln!("100 cells: k {:.5}, omega {:.5}", error.0, error.1);
+    assert!(plain > 1.1 * exact(1.0).0);
+    assert!(error.0 < 0.03 && error.1 < 0.03, "{error:?}");
+}
+
 /// `rhoCentralFoam` has not been checked with the model, and says where to run it.
 #[test]
 fn rho_central_foam_refuses_the_model() {
     let dir = tempfile::tempdir().unwrap();
-    stream(dir.path(), 4);
+    stream(dir.path(), 4, K0);
     let case = Case::open(dir.path()).unwrap();
     let error = rho_central::run(&case, |_| {}).unwrap_err().to_string();
     assert!(error.contains("use vortiaCentralFoam"), "{error}");

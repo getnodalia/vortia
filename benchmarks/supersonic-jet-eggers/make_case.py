@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write Eggers' Mach 2.22 jet as a Vortia case.
 
-    make_case.py DIR [--model SpalartAllmaras|kOmegaSST] [--flux Kurganov|HLLC] [--level 1]
+    make_case.py DIR [--model SpalartAllmaras|kOmegaSST] [--compressibility]
+                 [--flux Kurganov|HLLC] [--level 1]
 
 The fields, the gas and the schemes are the files in `case/`; this adds the mesh, which opens
 downstream with the jet, and the start: a column of jet as wide as the exit. `--level 0.5` halves
@@ -97,6 +98,11 @@ def main():
     parser.add_argument(
         "--model", choices=("SpalartAllmaras", "kOmegaSST"), default="SpalartAllmaras"
     )
+    parser.add_argument(
+        "--compressibility",
+        action="store_true",
+        help="kOmegaSST with the extra dissipation of compressible eddies",
+    )
     parser.add_argument("--flux", choices=("Kurganov", "HLLC"), default="Kurganov")
     parser.add_argument("--level", type=float, default=1.0)
     options = parser.parse_args()
@@ -104,9 +110,14 @@ def main():
         sys.exit("--level goes from 0.25 to 4")
     if options.case.exists():
         sys.exit(f"{options.case} already exists")
+    model = f"{options.model};"
+    if options.compressibility:
+        if options.model != "kOmegaSST":
+            sys.exit("--compressibility goes with --model kOmegaSST")
+        model += "\n    kOmegaSSTCoeffs { compressibilityEffects yes; }"
     shutil.copytree(Path(__file__).resolve().parent / "case", options.case)
     turbulence = options.case / "constant/turbulenceProperties"
-    turbulence.write_text(turbulence.read_text().replace("SpalartAllmaras;", f"{options.model};"))
+    turbulence.write_text(turbulence.read_text().replace("SpalartAllmaras;", model))
     schemes = options.case / "system/fvSchemes"
     text = schemes.read_text()
     schemes.write_text(text.replace("Kurganov;", f"{options.flux};"))
