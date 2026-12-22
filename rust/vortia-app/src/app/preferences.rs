@@ -2,23 +2,22 @@
 //! (`nodalia_theme::engineering::preferences`), the same as in Circuito, Ábaco and Forja. Every
 //! change applies at once and is kept in the preferences file; nothing here needs a restart.
 
-use eframe::egui::{
-    self, Color32, ComboBox, Context, DragValue, Pos2, Sense, Stroke, StrokeKind, Ui, vec2,
+use eframe::egui::{self, ComboBox, Context, DragValue, Slider, Stroke, Ui, vec2};
+use nodalia_theme::engineering::preferences::pictures::{
+    contrast, interface_size, motion, theme, theme_system,
 };
 use nodalia_theme::engineering::preferences::{self as prefs_ui, Cx};
+use nodalia_theme::engineering::preferences::{Card, Picture};
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{about, for_egui, space};
+use nodalia_theme::{Mode, about, for_egui, space};
 
-use super::{SHORTCUTS, VortiaApp, palette, theme_label};
+use super::{ACCENT, SHORTCUTS, VortiaApp, palette, theme_label};
 use crate::i18n::{Choice, tr, trf};
 use crate::player::SPEED_NAMES;
 use crate::prefs::{
     ColourScale, DIGITS_MAX, DIGITS_MIN, Prefs, RECENT_MAX, RECENT_MIN, SCALE_MAX, SCALE_MIN,
     SCALE_STEP, SPEED_MAX, SPEED_MIN, Theme,
 };
-
-/// How wide the strip that shows a colour scale is.
-const STRIP_WIDTH: f32 = 200.0;
 
 /// The sections, in the order of the suite's Preferences: the interface, then the work.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -84,6 +83,36 @@ impl Section {
         }
     }
 
+    fn icon(self) -> &'static str {
+        match self {
+            Section::General => "globe",
+            Section::Appearance => "palette",
+            Section::Files => "folder",
+            Section::Shortcuts => "keyboard",
+            Section::Updates => "refresh",
+            Section::View => "view",
+            Section::Navigation => "hand",
+            Section::Playback => "play",
+            Section::Units => "equal",
+            Section::Performance => "speed",
+        }
+    }
+
+    fn about(self) -> &'static str {
+        match self {
+            Section::General => tr("The language Vortia speaks."),
+            Section::Appearance => tr("How the window looks and how big it is."),
+            Section::Files => tr("What opens at start and what Home remembers."),
+            Section::Shortcuts => tr("The keys that do things."),
+            Section::Updates => tr("How you hear about new versions."),
+            Section::View => tr("How fields and meshes are drawn."),
+            Section::Navigation => tr("How the mouse and the trackpad move a view."),
+            Section::Playback => tr("How a run plays over time."),
+            Section::Units => tr("How numbers are written."),
+            Section::Performance => tr("How much of the machine a run may use."),
+        }
+    }
+
     fn group(self) -> &'static str {
         match self {
             Section::General
@@ -104,60 +133,32 @@ fn colours_label(colours: ColourScale) -> &'static str {
     }
 }
 
-/// A strip of the colour scale, for the choice to be seen and not only named.
-fn scale_strip(ui: &mut egui::Ui, colours: ColourScale, reverse: bool) {
-    let (rect, _) = ui.allocate_exact_size(vec2(STRIP_WIDTH, 14.0), Sense::hover());
-    let steps = 48;
-    let width = rect.width() / steps as f32;
-    for n in 0..steps {
-        let [r, g, b] = crate::fieldview::directed(colours, reverse, n as f32 / (steps - 1) as f32);
-        let left = rect.left() + n as f32 * width;
-        ui.painter().rect_filled(
-            egui::Rect::from_min_max(
-                Pos2::new(left, rect.top()),
-                Pos2::new(left + width + 0.5, rect.bottom()),
-            ),
-            0.0,
-            Color32::from_rgb(r, g, b),
-        );
-    }
-    ui.painter().rect_stroke(
-        rect,
-        3.0,
-        Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color),
-        StrokeKind::Inside,
-    );
-}
+mod pictures;
 
-/// A yes or no row.
+/// A yes or no row, as the suite's switch.
 fn flag(ui: &mut Ui, cx: &Cx, label: &str, hint: &str, value: &mut bool) {
-    cx.row(ui, label, hint, |ui| ui.checkbox(value, ""));
+    cx.switch(ui, label, hint, value);
 }
 
-/// A row whose choices are all in sight. Rows lay out from the right, so they go in backwards.
-fn choices<T: Copy + PartialEq>(
+/// A setting picked from two pictures, the first for on.
+fn two_cards(
     ui: &mut Ui,
     cx: &Cx,
-    label: &str,
-    hint: &str,
-    value: &mut T,
-    options: &[(T, String)],
+    (label, hint): (&str, &str),
+    (yes, yes_picture): (&str, Picture),
+    (no, no_picture): (&str, Picture),
+    value: &mut bool,
 ) {
-    cx.row(ui, label, hint, |ui| {
-        for (option, name) in options.iter().rev() {
-            ui.selectable_value(value, *option, name);
-        }
-    });
+    let cards = [Card::new(yes, yes_picture), Card::new(no, no_picture)];
+    if let Some(i) = cx.cards(ui, label, hint, &cards, usize::from(!*value)) {
+        *value = i == 0;
+    }
 }
 
 /// A speed in percent of the normal one.
 fn speed(ui: &mut Ui, cx: &Cx, label: &str, hint: &str, value: &mut u16) {
     cx.row(ui, label, hint, |ui| {
-        ui.add(
-            DragValue::new(value)
-                .range(SPEED_MIN..=SPEED_MAX)
-                .suffix(" %"),
-        );
+        ui.add(Slider::new(value, SPEED_MIN..=SPEED_MAX).suffix(" %"));
     });
 }
 
@@ -183,7 +184,11 @@ impl VortiaApp {
             ui.add_space(6.0);
             let pages: Vec<prefs_ui::Page> = Section::ALL
                 .iter()
-                .map(|s| prefs_ui::Page::new(s.key(), s.label(), s.group()))
+                .map(|s| {
+                    prefs_ui::Page::new(s.key(), s.label(), s.group())
+                        .icon(s.icon())
+                        .about(s.about())
+                })
                 .collect();
             let mut state: prefs_ui::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
             if Section::from_key(&state.page).is_none() {
@@ -282,29 +287,84 @@ fn general_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
 }
 
 fn appearance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
-    let themes = Theme::ALL.map(|t| (t, theme_label(t).to_owned()));
+    let system = theme_system(ACCENT);
+    let light = theme(Mode::Light, ACCENT);
+    let dark = theme(Mode::Dark, ACCENT);
+    let drawings: [Picture; 3] = [&system, &light, &dark];
+    let cards: Vec<Card> = Theme::ALL
+        .iter()
+        .zip(drawings)
+        .map(|(t, picture)| Card::new(theme_label(*t), picture))
+        .collect();
+    let selected = Theme::ALL.iter().position(|t| *t == p.theme).unwrap_or(0);
     let hint = tr("Light, dark or the desktop's own");
-    choices(ui, cx, tr("Appearance"), hint, &mut p.theme, &themes);
+    if let Some(i) = cx.cards(ui, tr("Appearance"), hint, &cards, selected)
+        && let Some(theme) = Theme::ALL.get(i)
+    {
+        p.theme = *theme;
+    }
+    let sizes: Vec<u8> = (SCALE_MIN..=SCALE_MAX)
+        .step_by(usize::from(SCALE_STEP))
+        .collect();
+    let drawings: Vec<_> = sizes
+        .iter()
+        .map(|n| interface_size(f32::from(*n) / 100.0))
+        .collect();
+    let names: Vec<String> = sizes.iter().map(|n| format!("{n} %")).collect();
+    let cards: Vec<Card> = names
+        .iter()
+        .zip(&drawings)
+        .map(|(name, picture)| Card::new(name, picture))
+        .collect();
+    let selected = sizes
+        .iter()
+        .position(|n| *n == p.ui_scale)
+        .unwrap_or(sizes.len());
     let hint = tr("Scales the text and the controls of the whole window");
-    cx.row(ui, tr("Interface size"), hint, |ui| {
-        ComboBox::from_id_salt("ui_scale")
-            .selected_text(format!("{} %", p.ui_scale))
-            .show_ui(ui, |ui| {
-                for percent in (SCALE_MIN..=SCALE_MAX).step_by(usize::from(SCALE_STEP)) {
-                    ui.selectable_value(&mut p.ui_scale, percent, format!("{percent} %"));
-                }
-            });
-    });
-    let hint = tr("Stronger borders and text for low vision");
-    flag(ui, cx, tr("High contrast"), hint, &mut p.high_contrast);
-    let hint = tr("Turns off the animations of the interface");
-    flag(ui, cx, tr("Reduce motion"), hint, &mut p.reduced_motion);
+    if let Some(i) = cx.cards(ui, tr("Interface size"), hint, &cards, selected)
+        && let Some(size) = sizes.get(i)
+    {
+        p.ui_scale = *size;
+    }
+    let (high, normal) = (contrast(true), contrast(false));
+    two_cards(
+        ui,
+        cx,
+        (
+            tr("High contrast"),
+            tr("Stronger borders and text for low vision"),
+        ),
+        (tr("Stronger"), &high),
+        (tr("Usual"), &normal),
+        &mut p.high_contrast,
+    );
+    let (still, moving) = (motion(false), motion(true));
+    two_cards(
+        ui,
+        cx,
+        (
+            tr("Reduce motion"),
+            tr("Turns off the animations of the interface"),
+        ),
+        (tr("Still"), &still),
+        (tr("Animated"), &moving),
+        &mut p.reduced_motion,
+    );
 }
 
 fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
-    let hint = tr("If it was moved or deleted, Home shows instead");
-    let label = tr("Open the last case when Vortia starts");
-    flag(ui, cx, label, hint, &mut p.reopen_last);
+    let (last, home) = (pictures::start(true), pictures::start(false));
+    two_cards(
+        ui,
+        cx,
+        (
+            tr("Open the last case when Vortia starts"),
+            tr("If it was moved or deleted, Home shows instead"),
+        ),
+        (tr("The last case"), &last),
+        (tr("Home"), &home),
+        &mut p.reopen_last,
+    );
     let hint = tr("How many cases and studies Home and the File menu list");
     cx.row(ui, tr("Recent cases kept"), hint, |ui| {
         ui.add(DragValue::new(&mut p.recent_limit).range(RECENT_MIN..=RECENT_MAX));
@@ -322,19 +382,42 @@ fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
 }
 
 fn view_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
-    let scales = ColourScale::ALL.map(|c| (c, colours_label(c).to_owned()));
+    let ink = for_egui::color(cx.look().palette.text_primary);
+    let shown = (p.colours, p.reverse_colours, p.cell_edges, p.digits);
+    cx.preview(ui, 200.0, |painter, rect| {
+        pictures::view_preview(painter, rect, shown, ink);
+    });
+    let drawings: Vec<_> = ColourScale::ALL.map(pictures::scale).into();
+    let cards: Vec<Card> = ColourScale::ALL
+        .iter()
+        .zip(&drawings)
+        .map(|(c, picture)| Card::new(colours_label(*c), picture))
+        .collect();
+    let selected = ColourScale::ALL
+        .iter()
+        .position(|c| *c == p.colours)
+        .unwrap_or(0);
     let hint = tr("Viridis and Greys also read in black and white");
-    choices(ui, cx, tr("Colour scale"), hint, &mut p.colours, &scales);
+    if let Some(i) = cx.cards(ui, tr("Colour scale"), hint, &cards, selected)
+        && let Some(colours) = ColourScale::ALL.get(i)
+    {
+        p.colours = *colours;
+    }
     let hint = tr("The colours of the low values go to the high ones");
     let label = tr("Reverse the colour scale");
     flag(ui, cx, label, hint, &mut p.reverse_colours);
-    let hint = tr("From the lowest value to the highest");
-    cx.row(ui, tr("Preview"), hint, |ui| {
-        scale_strip(ui, p.colours, p.reverse_colours);
-    });
-    let hint = tr("Each view can still show or hide them");
-    let label = tr("Draw the cell edges when a mesh opens");
-    flag(ui, cx, label, hint, &mut p.cell_edges);
+    let (drawn, bare) = (pictures::cell_edges(true), pictures::cell_edges(false));
+    two_cards(
+        ui,
+        cx,
+        (
+            tr("Draw the cell edges when a mesh opens"),
+            tr("Each view can still show or hide them"),
+        ),
+        (tr("With edges"), &drawn),
+        (tr("Without edges"), &bare),
+        &mut p.cell_edges,
+    );
 }
 
 fn navigation_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
@@ -342,28 +425,44 @@ fn navigation_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
     speed(ui, cx, tr("Turning speed"), hint, &mut p.orbit_speed);
     let hint = tr("How much a notch of the mouse wheel zooms");
     speed(ui, cx, tr("Wheel zoom speed"), hint, &mut p.zoom_speed);
-    let hint = tr("Rolling the wheel forward moves away instead of closer");
-    let label = tr("Reverse the wheel zoom");
-    flag(ui, cx, label, hint, &mut p.invert_wheel);
+    let (away, closer) = (pictures::wheel(false), pictures::wheel(true));
+    two_cards(
+        ui,
+        cx,
+        (
+            tr("Reverse the wheel zoom"),
+            tr("Rolling the wheel forward moves away instead of closer"),
+        ),
+        (tr("Moves away"), &away),
+        (tr("Comes closer"), &closer),
+        &mut p.invert_wheel,
+    );
 }
 
 fn playback_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
-    let speeds: Vec<(u8, String)> = (0_u8..)
-        .zip(SPEED_NAMES)
-        .map(|(i, name)| (i, name.to_owned()))
-        .collect();
     let hint = tr("The speed the runs opened from now on start playing at");
-    choices(
+    let names: Vec<&str> = SPEED_NAMES.to_vec();
+    if let Some(i) = cx.choice(
         ui,
-        cx,
         tr("Playback speed"),
         hint,
-        &mut p.play_speed,
-        &speeds,
+        &names,
+        usize::from(p.play_speed),
+    ) {
+        p.play_speed = u8::try_from(i).unwrap_or(p.play_speed);
+    }
+    let (again, once) = (pictures::playback(true), pictures::playback(false));
+    two_cards(
+        ui,
+        cx,
+        (
+            tr("Play in a loop"),
+            tr("The runs opened from now on start over when they reach the end"),
+        ),
+        (tr("Starts over"), &again),
+        (tr("Stops at the end"), &once),
+        &mut p.play_loop,
     );
-    let hint = tr("The runs opened from now on start over when they reach the end");
-    let label = tr("Play in a loop");
-    flag(ui, cx, label, hint, &mut p.play_loop);
 }
 
 fn units_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
@@ -373,15 +472,30 @@ fn units_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
         "On the labels of the colour scale: {}, {}, {}.",
         &[&sample(300.567_9), &sample(101_325.0), &sample(0.000_012_5)],
     );
-    cx.row(ui, tr("Significant digits"), &hint, |ui| {
-        ui.add(DragValue::new(&mut p.digits).range(DIGITS_MIN..=DIGITS_MAX));
-    });
+    let counts: Vec<u8> = (DIGITS_MIN..=DIGITS_MAX).collect();
+    let names: Vec<String> = counts.iter().map(u8::to_string).collect();
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    let selected = counts.iter().position(|n| *n == p.digits).unwrap_or(0);
+    if let Some(i) = cx.choice(ui, tr("Significant digits"), &hint, &names, selected)
+        && let Some(count) = counts.get(i)
+    {
+        p.digits = *count;
+    }
     let hint = tr("A case is kept and shown in metres, kilograms, seconds, kelvin and pascals");
     cx.row(ui, tr("Units"), hint, |ui| ui.label("SI"));
 }
 
 fn performance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
     let available = vortia_fv::available_threads();
+    let palette = cx.look().palette;
+    let (on, off) = (
+        for_egui::color(palette.accent_default),
+        for_egui::color(palette.control_track),
+    );
+    let used = usize::from(p.threads);
+    cx.preview(ui, 80.0, |painter, rect| {
+        pictures::cores(painter, rect.shrink(6.0), available, used, on, off);
+    });
     let all = trf("All ({})", &[&available]);
     let hint = tr("Changes how long the next runs take, never their answer");
     cx.row(ui, tr("Threads for a run"), hint, |ui| {

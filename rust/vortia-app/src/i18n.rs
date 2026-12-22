@@ -371,10 +371,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Reverse the colour scale", "Invertir la escala de colores"),
     (
-        "From the lowest value to the highest",
-        "Del valor más bajo al más alto",
-    ),
-    (
         "Each view can still show or hide them",
         "Cada vista puede mostrarlas u ocultarlas después",
     ),
@@ -382,6 +378,51 @@ pub const ES: &[(&str, &str)] = &[
         "How far a drag turns a 3-D view",
         "Cuánto gira una vista 3D al arrastrar",
     ),
+    (
+        "The language Vortia speaks.",
+        "El idioma en que habla Vortia.",
+    ),
+    (
+        "How the window looks and how big it is.",
+        "El aspecto y el tamaño de la ventana.",
+    ),
+    (
+        "What opens at start and what Home remembers.",
+        "Qué se abre al arrancar y qué recuerda Inicio.",
+    ),
+    ("The keys that do things.", "Las teclas que hacen cosas."),
+    (
+        "How you hear about new versions.",
+        "Cómo te enteras de las versiones nuevas.",
+    ),
+    (
+        "How fields and meshes are drawn.",
+        "Cómo se dibujan los campos y las mallas.",
+    ),
+    (
+        "How the mouse and the trackpad move a view.",
+        "Cómo mueven una vista el ratón y el panel táctil.",
+    ),
+    (
+        "How a run plays over time.",
+        "Cómo se reproduce un cálculo en el tiempo.",
+    ),
+    ("How numbers are written.", "Cómo se escriben los números."),
+    (
+        "How much of the machine a run may use.",
+        "Cuánto del equipo puede usar un cálculo.",
+    ),
+    ("Stronger", "Reforzado"),
+    ("Usual", "Normal"),
+    ("Still", "Quieta"),
+    ("Animated", "Animada"),
+    ("The last case", "El último caso"),
+    ("With edges", "Con aristas"),
+    ("Without edges", "Sin aristas"),
+    ("Moves away", "Se aleja"),
+    ("Comes closer", "Se acerca"),
+    ("Starts over", "Vuelve a empezar"),
+    ("Stops at the end", "Se para al final"),
     ("Turning speed", "Velocidad de giro"),
     (
         "How much a notch of the mouse wheel zooms",
@@ -607,7 +648,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Quadrant", "Cuadrante"),
     ("Study in…", "Estudiar en…"),
     ("Colour scale", "Escala de color"),
-    ("Preview", "Vista previa"),
     (
         "Viridis and Greys also read in black and white",
         "Viridis y Grises se leen también en blanco y negro",
