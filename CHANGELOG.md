@@ -14,6 +14,17 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Inicio y las listas de los módulos muestran una imagen de cada caso (campo `U`, `T` o `p` del último tiempo, o la malla) y de cada estudio (`app/recent_thumbs.rs`, sobre `nodalia_theme::thumbs`). Se dibujan en un hilo aparte y se guardan en la caché del usuario, con límite.
 - Preferencias: `recent_thumbnails` en `rust-app.conf` (activado si falta).
 
+## [0.36.2] — 2026-12-22
+
+### Corregido
+
+- `viscosityRatioNuTilda` (casos de `vortia new fluent` con Spalart-Allmaras): el valor de entrada se fija por el flujo de masa de la ecuación, no por la velocidad del borde al final del paso. En una cara cuyo sentido cambiaba dentro del paso, la diagonal de la celda podía quedar negativa y la ecuación de `nuTilda` divergía («singular matrix: symGaussSeidel: a zero diagonal»): a 20 kPa en la iteración 10 579 y a 30 kPa en la 10 404. Los casos ya creados lo aprovechan sin volver a crearlos.
+- `adjustTimeStep yes` en un caso de `simpleFoam`, `rhoSimpleFoam`, `buoyantBoussinesqSimpleFoam`, `laplacianFoam`, `scalarTransportFoam` o de paso local (`vortiaCentralFoam`, `rhoCentralFoam` con `localEuler`) hacía que la corrida acabara sin dar ningún paso y sin error. Ahora esos solvers no leen el ajuste, como los de OpenFOAM, y dan los pasos de `deltaT`. `icoFoam` lo sigue usando (`RunControl::read_adjustable`).
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20, 30 y 40 kPa con el campo lejano corregido, a 12 000 iteraciones: el exterior ya no se calienta; el chorro no se reproduce ni se asienta. Prueba a 40 kPa: depende de la turbulencia del aire de alrededor.
+
 ## [0.36.1] — 2026-12-21
 
 ### Corregido
