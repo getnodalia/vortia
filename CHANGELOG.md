@@ -7,6 +7,22 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.39.0] — 2026-12-22
+
+### Añadido
+
+- `vortiaCentralFoam`: `freezeLimiters N` en `controlDict`, solo con `implicit yes`. Desde la iteración `N` los limitadores de pendiente pueden cerrarse pero no volver a abrirse, y el balance llega a cerrarse. Pruebas en `rho_central_viscous_step.rs`.
+- `quasi1d.json` de las toberas dibujadas: `shockAreaRatio`, la sección del choque normal dentro del divergente entre la de la garganta, o `null`.
+- `vortia new region`: aviso cuando la tobera no se bloquea, porque el caudal de `vortiaCentralFoam` sale muy bajo en un flujo tan lento.
+
+### Cambiado
+
+- `vortia new region` escribe las toberas con `maxCo 2`, `implicit yes` y `freezeLimiters 2000`. Se declaran convergidas en 2450 a 4100 iteraciones; antes agotaban 20 000 sin cumplir el criterio.
+
+### Corregido
+
+- Toberas dibujadas con una presión exterior que mete el choque en el divergente: el arranque era supersónico hasta la salida, que así ignoraba la presión exterior, y a presiones altas el cálculo se paraba con un error. Ahora el arranque incluye el choque.
+
 ## [0.38.0] — 2026-12-22
 
 ### Añadido

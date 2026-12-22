@@ -772,7 +772,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     if case.control.get("freezeLimiters").is_some()
         && switch(&case.control, "implicit") != Some(true)
     {
-        // Held weights are a linear scheme, which the explicit step does not damp.
+        // Tried with the implicit step only; holding exact weights blew up with the explicit one.
         return Err(SolverError::Setup(
             "freezeLimiters needs implicit yes".into(),
         ));

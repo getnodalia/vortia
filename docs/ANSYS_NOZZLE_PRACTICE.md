@@ -641,8 +641,9 @@ What it changes in the practice, 40 kPa, from Fluent's solution at `maxCo 2; max
 The nozzle is a little closer to Fluent. **The jet still leaves Fluent's solution**, so the wrong step was
 not the reason for that difference.
 
-No run meets the convergence criterion yet: the slow outside air keeps moving by a few per cent of
-its own speed, and the slope limiters keep the last digits of the core moving.
+No run of the practice meets the convergence criterion yet: the slow outside air keeps moving by a few per
+cent of its own speed, and the slope limiters keep the last digits of the core moving. The section on
+`freezeLimiters` below deals with the second.
 
 ## k-omega SST for a Fluent case (2026-12-22, Vortia 0.38.0, Linux)
 
@@ -654,12 +655,28 @@ it is a k-omega model but not reliably which, so the person names it. Fluent's s
 not read for this model yet. The 40 kPa case is made this way and runs; it has not been taken across the
 domain, so there is no comparison yet.
 
+## A run that can close its balance: `freezeLimiters` (2026-12-22, Vortia 0.39.0, Linux)
+
+`freezeLimiters N;` in `controlDict`, with `implicit yes`, lets the slope limiters close but not open again
+after iteration `N`. What it does and what it costs is in [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md).
+
+- **Eggers' jet on the half mesh, k-omega SST with `SuzenHoffmann`, is declared converged**, the first
+  jet that is: 15 800 iterations after continuing a run without the option, with a local mass imbalance
+  near 1e-6. The speeds on the axis did not change in the third decimal. The last tolerance to be met was the
+  change of the fields, by the slow outside air. It takes unlimited gradients too: `gradSchemes { default Gauss linear; }`. With
+  `cellLimited` the velocity gradient of the viscous terms keeps the balance from closing.
+- **Spalart-Allmaras diverges with an unlimited gradient of `nuTilda`.** With
+  `grad(nuTilda) cellLimited Gauss linear 1;` beside the default above it runs. After 28 800 more iterations the
+  mass and the fields met their tolerances; the equations were at 1.7e-5 against 1e-5 when it was stopped. That
+  run used an earlier form of the option, which kept the limiters exactly as they were, and was not repeated.
+- The full mesh was not taken to convergence. **The practice's own cases have not been run this way yet**, so
+  `vortia new fluent` does not write the option.
+
 ## Next cycles, by impact
 
 1. The practice's cases at the three pressures again from Vortia's own start with the corrected step,
    with Spalart-Allmaras and with k-omega SST.
-2. Convergence that can be declared for this solver: what is left is the slow air outside and the
-   limiters.
+2. The practice's cases with `freezeLimiters`, until the solver declares them converged.
 3. The wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.
 5. Deliverables: exit and axis profiles and the report, and the case in the application window.
