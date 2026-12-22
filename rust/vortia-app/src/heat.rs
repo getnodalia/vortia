@@ -677,7 +677,7 @@ impl Heat {
             show_mesh: false,
             show_flux: false,
             outcome: Outcome::Idle,
-            player: Player::default(),
+            player: Player::preferred(),
             dragging: false,
             draft: None,
             example: chosen.map(|e| e.id),

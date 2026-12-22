@@ -124,7 +124,8 @@ pub(super) fn steer(
     {
         camera.slide(dx, dy, size);
     } else if response.dragged_by(egui::PointerButton::Primary) && !owns_drag {
-        camera.orbit(dx, dy);
+        let turn = f64::from(crate::gestures::orbit_speed());
+        camera.orbit(dx * turn, dy * turn);
     }
     if response.hovered() {
         let gesture = crate::gestures::read(ui, 0.002);

@@ -1,53 +1,67 @@
-//! The Preferences window: a column of sections on the left and the page of the chosen one on
-//! the right, as in Torno and Forja. Every change applies at once and is kept in the
-//! preferences file; nothing here needs a restart.
+//! The Preferences window: the modal, the sidebar with its groups and the rows are the suite's own
+//! (`nodalia_theme::engineering::preferences`), the same as in Circuito, Ábaco and Forja. Every
+//! change applies at once and is kept in the preferences file; nothing here needs a restart.
 
 use eframe::egui::{
-    self, Align, Color32, ComboBox, Context, Layout, Pos2, Sense, Stroke, StrokeKind, vec2,
+    self, Color32, ComboBox, Context, DragValue, Pos2, Sense, Stroke, StrokeKind, Ui, vec2,
 };
-use nodalia_theme::engineering::preferences as prefs_ui;
-use nodalia_theme::office::{self, Look};
-use nodalia_theme::{font_size, space};
+use nodalia_theme::engineering::preferences::{self as prefs_ui, Cx};
+use nodalia_theme::engineering::{self as eng, Look};
+use nodalia_theme::{about, for_egui, space};
 
-use super::{SHORTCUTS, VortiaApp, control, palette, theme_label};
+use super::{SHORTCUTS, VortiaApp, palette, theme_label};
 use crate::i18n::{Choice, tr, trf};
+use crate::player::SPEED_NAMES;
 use crate::prefs::{
-    ColourScale, DIGITS_MAX, DIGITS_MIN, Prefs, SCALE_MAX, SCALE_MIN, SCALE_STEP, Theme,
+    ColourScale, DIGITS_MAX, DIGITS_MIN, Prefs, RECENT_MAX, RECENT_MIN, SCALE_MAX, SCALE_MIN,
+    SCALE_STEP, SPEED_MAX, SPEED_MIN, Theme,
 };
 
-/// The sections, in the order of the suite's Preferences.
+/// How wide the strip that shows a colour scale is.
+const STRIP_WIDTH: f32 = 200.0;
+
+/// The sections, in the order of the suite's Preferences: the interface, then the work.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Section {
     #[default]
     General,
     Appearance,
-    Units,
-    View,
+    Files,
     Shortcuts,
-    Performance,
     Updates,
+    View,
+    Navigation,
+    Playback,
+    Units,
+    Performance,
 }
 
 impl Section {
-    const ALL: [Section; 7] = [
+    const ALL: [Section; 10] = [
         Section::General,
         Section::Appearance,
-        Section::Units,
-        Section::View,
+        Section::Files,
         Section::Shortcuts,
-        Section::Performance,
         Section::Updates,
+        Section::View,
+        Section::Navigation,
+        Section::Playback,
+        Section::Units,
+        Section::Performance,
     ];
 
     fn key(self) -> &'static str {
         match self {
             Section::General => "general",
             Section::Appearance => "appearance",
-            Section::Units => "units",
-            Section::View => "view",
+            Section::Files => "files",
             Section::Shortcuts => "shortcuts",
-            Section::Performance => "performance",
             Section::Updates => "updates",
+            Section::View => "view",
+            Section::Navigation => "navigation",
+            Section::Playback => "playback",
+            Section::Units => "units",
+            Section::Performance => "performance",
         }
     }
 
@@ -59,24 +73,25 @@ impl Section {
         match self {
             Section::General => tr("General"),
             Section::Appearance => tr("Appearance"),
-            Section::Units => tr("Units and precision"),
-            Section::View => tr("View"),
+            Section::Files => tr("Files"),
             Section::Shortcuts => tr("Keyboard shortcuts"),
-            Section::Performance => tr("Performance"),
             Section::Updates => tr("Updates"),
+            Section::View => tr("View"),
+            Section::Navigation => tr("Navigation"),
+            Section::Playback => tr("Playback"),
+            Section::Units => tr("Units and precision"),
+            Section::Performance => tr("Performance"),
         }
     }
 
-    /// What the section holds, lower case, for the search to find it.
-    fn keywords(self) -> &'static str {
+    fn group(self) -> &'static str {
         match self {
-            Section::General => "language idioma cases casos recent reopen",
-            Section::Appearance => "theme tema scale escala interface density",
-            Section::Units => "units unidades precision digits dígitos",
-            Section::View => "view vista colours colores edges mesh",
-            Section::Shortcuts => "keyboard shortcuts atajos teclado",
-            Section::Performance => "performance rendimiento threads hilos",
-            Section::Updates => "updates actualizaciones release",
+            Section::General
+            | Section::Appearance
+            | Section::Files
+            | Section::Shortcuts
+            | Section::Updates => tr("Interface"),
+            _ => tr("Design"),
         }
     }
 }
@@ -90,12 +105,12 @@ fn colours_label(colours: ColourScale) -> &'static str {
 }
 
 /// A strip of the colour scale, for the choice to be seen and not only named.
-fn scale_strip(ui: &mut egui::Ui, colours: ColourScale) {
-    let (rect, _) = ui.allocate_exact_size(vec2(office::CONTROL_WIDTH, 14.0), Sense::hover());
+fn scale_strip(ui: &mut egui::Ui, colours: ColourScale, reverse: bool) {
+    let (rect, _) = ui.allocate_exact_size(vec2(STRIP_WIDTH, 14.0), Sense::hover());
     let steps = 48;
     let width = rect.width() / steps as f32;
     for n in 0..steps {
-        let [r, g, b] = crate::fieldview::scale_of(colours, n as f32 / (steps - 1) as f32);
+        let [r, g, b] = crate::fieldview::directed(colours, reverse, n as f32 / (steps - 1) as f32);
         let left = rect.left() + n as f32 * width;
         ui.painter().rect_filled(
             egui::Rect::from_min_max(
@@ -114,51 +129,74 @@ fn scale_strip(ui: &mut egui::Ui, colours: ColourScale) {
     );
 }
 
+/// A yes or no row.
+fn flag(ui: &mut Ui, cx: &Cx, label: &str, hint: &str, value: &mut bool) {
+    cx.row(ui, label, hint, |ui| ui.checkbox(value, ""));
+}
+
+/// A row whose choices are all in sight. Rows lay out from the right, so they go in backwards.
+fn choices<T: Copy + PartialEq>(
+    ui: &mut Ui,
+    cx: &Cx,
+    label: &str,
+    hint: &str,
+    value: &mut T,
+    options: &[(T, String)],
+) {
+    cx.row(ui, label, hint, |ui| {
+        for (option, name) in options.iter().rev() {
+            ui.selectable_value(value, *option, name);
+        }
+    });
+}
+
+/// A speed in percent of the normal one.
+fn speed(ui: &mut Ui, cx: &Cx, label: &str, hint: &str, value: &mut u16) {
+    cx.row(ui, label, hint, |ui| {
+        ui.add(
+            DragValue::new(value)
+                .range(SPEED_MIN..=SPEED_MAX)
+                .suffix(" %"),
+        );
+    });
+}
+
 impl VortiaApp {
     /// The window. Returns whether it should close.
     pub(super) fn preferences_window(&mut self, ctx: &Context) -> bool {
         let look = Look::new(palette(ctx));
-        let p = look.palette;
         let screen = ctx.content_rect().size();
-        let width = (screen.x - 80.0).clamp(520.0, 880.0);
-        let height = (screen.y - 120.0).clamp(380.0, 580.0);
+        let width = (screen.x - 80.0).clamp(560.0, 860.0);
+        let height = (screen.y - 190.0).clamp(280.0, 520.0);
+        let frame = eng::island(&look).inner_margin(16).stroke(Stroke::new(
+            1.0,
+            for_egui::color(look.palette.border_subtle),
+        ));
         let before = self.prefs.clone();
         let mut close = false;
-        egui::Modal::new(egui::Id::unique("preferences")).show(ctx, |ui| {
-            ui.set_width(width);
-            ui.set_height(height);
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new(tr("Preferences"))
-                        .size(font_size::TITLE)
-                        .strong(),
-                );
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    close = control(ui, "close", p.status_danger_fg).clicked();
-                });
-            });
-            ui.add_space(space::MD);
-            let body = vec2(width - 2.0 * space::LG, ui.available_height().max(120.0));
-            let eng_look = nodalia_theme::engineering::Look::new(p);
+        let modal = egui::Modal::new(egui::Id::unique("preferences")).frame(frame);
+        let response = modal.show(ctx, |ui| {
+            ui.set_width(width.min(screen.x - 40.0));
+            let id = egui::Id::NULL.with("vortia-preferences-state");
+            let close_id = id.with("close");
+            close = about::heading(ui, &eng::about_look(&look), tr("Preferences"), close_id).closed;
+            ui.add_space(6.0);
             let pages: Vec<prefs_ui::Page> = Section::ALL
                 .iter()
-                .map(|s| prefs_ui::Page::new(s.key(), s.label(), tr("Preferences")))
+                .map(|s| prefs_ui::Page::new(s.key(), s.label(), s.group()))
                 .collect();
-            let id = egui::Id::NULL.with("vortia-preferences-state");
             let mut state: prefs_ui::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-            if state.page.is_empty() || Section::from_key(&state.page).is_none() {
+            if Section::from_key(&state.page).is_none() {
                 state.page = self.pref_section.key().to_owned();
             }
             let labels = prefs_ui::Labels {
                 search: tr("Search settings"),
                 no_match: tr("No setting matches"),
             };
-            ui.allocate_ui(body, |ui| {
-                prefs_ui::show(ui, &eng_look, &pages, &mut state, &labels, |ui, cx, key| {
+            ui.allocate_ui(vec2(width - 40.0, height), |ui| {
+                prefs_ui::show(ui, &look, &pages, &mut state, &labels, |ui, cx, key| {
                     if let Some(section) = Section::from_key(key) {
-                        cx.block(ui, section.keywords(), |ui| {
-                            self.preferences_page(ui, ctx, &look, section);
-                        });
+                        self.preferences_page(ui, cx, section);
                     }
                 });
             });
@@ -170,269 +208,208 @@ impl VortiaApp {
         if self.prefs != before {
             self.prefs_changed(ctx, &before);
         }
-        close
+        close || response.should_close()
     }
 
     /// Applies what changed in the preferences and keeps them.
     pub(super) fn prefs_changed(&mut self, ctx: &Context, before: &Prefs) {
-        if self.prefs.theme != before.theme {
-            self.apply_theme(ctx);
-        }
+        self.apply_theme(ctx);
         if self.prefs.lang != before.lang {
             crate::i18n::apply(self.prefs.lang);
         }
+        self.prefs.trim_recent();
         self.apply_display(ctx);
         self.save_prefs();
     }
 
     /// Hands the display and run choices to the parts that draw and solve.
     pub(super) fn apply_display(&self, ctx: &Context) {
-        ctx.set_zoom_factor(f32::from(self.prefs.ui_scale) / 100.0);
-        crate::fieldview::configure(self.prefs.colours, self.prefs.digits);
-        crate::viewer::set_default_cell_edges(self.prefs.cell_edges);
-        vortia_fv::set_thread_limit(usize::from(self.prefs.threads));
+        let p = &self.prefs;
+        ctx.set_zoom_factor(f32::from(p.ui_scale) / 100.0);
+        crate::fieldview::configure(p.colours, p.reverse_colours, p.digits);
+        crate::viewer::set_default_cell_edges(p.cell_edges);
+        crate::gestures::configure(p.orbit_speed, p.zoom_speed, p.invert_wheel);
+        crate::player::configure(p.play_loop, p.play_speed);
+        vortia_fv::set_thread_limit(usize::from(p.threads));
     }
 
-    fn preferences_page(
-        &mut self,
-        ui: &mut egui::Ui,
-        ctx: &Context,
-        look: &Look,
-        section: Section,
-    ) {
+    fn preferences_page(&mut self, ui: &mut Ui, cx: &Cx, section: Section) {
+        let p = &mut self.prefs;
         match section {
-            Section::General => self.general_page(ui, look),
-            Section::Appearance => self.appearance_page(ui, look),
-            Section::Units => self.units_page(ui, look),
-            Section::View => self.view_page(ui, look),
-            Section::Shortcuts => shortcuts_page(ui),
-            Section::Performance => self.performance_page(ui, look),
-            Section::Updates => self.updates_page(ui, ctx, look),
+            Section::General => cx.section(ui, tr("General"), |ui| general_page(ui, cx, p)),
+            Section::Appearance => cx.section(ui, tr("Theme"), |ui| appearance_page(ui, cx, p)),
+            Section::Files => cx.section(ui, tr("Cases"), |ui| files_page(ui, cx, p)),
+            Section::Shortcuts => shortcuts_page(ui, cx),
+            Section::Updates => cx.section(ui, tr("Updates"), |ui| self.updates_page(ui, cx)),
+            Section::View => cx.section(ui, tr("Fields"), |ui| view_page(ui, cx, p)),
+            Section::Navigation => {
+                cx.section(ui, tr("Navigation"), |ui| navigation_page(ui, cx, p));
+            }
+            Section::Playback => cx.section(ui, tr("Playback"), |ui| playback_page(ui, cx, p)),
+            Section::Units => cx.section(ui, tr("Numbers"), |ui| units_page(ui, cx, p)),
+            Section::Performance => cx.section(ui, tr("Run"), |ui| performance_page(ui, cx, p)),
         }
     }
 
-    fn general_page(&mut self, ui: &mut egui::Ui, look: &Look) {
-        office::section(ui, look, tr("Language"), |ui| {
-            office::settings(ui, "language", |ui| {
-                office::setting(ui, look, tr("Interface language"), |ui| {
-                    ComboBox::from_id_salt("language")
-                        .selected_text(self.prefs.lang.label())
-                        .show_ui(ui, |ui| {
-                            for lang in Choice::ALL {
-                                ui.selectable_value(&mut self.prefs.lang, lang, lang.label());
-                            }
-                        });
-                });
-            });
-            office::hint(
-                ui,
-                look,
-                tr("The menu bar the desktop owns changes language at the next start."),
-            );
-        });
-        office::section(ui, look, tr("Startup"), |ui| {
-            ui.checkbox(
-                &mut self.prefs.reopen_last,
-                tr("Open the last case when Vortia starts"),
-            );
-            office::hint(ui, look, tr("Off, Vortia opens on Home."));
-            ui.add_space(space::SM);
-            ui.checkbox(
-                &mut self.prefs.loading_banner,
-                tr("Show the loading banner"),
-            );
-        });
-        office::section(ui, look, tr("Cases"), |ui| {
-            ui.add_space(space::SM);
-            let recent = self.prefs.recent.len();
-            ui.horizontal(|ui| {
-                if ui
-                    .add_enabled(recent > 0, egui::Button::new(tr("Clear the recent cases")))
-                    .clicked()
-                {
-                    self.prefs.recent.clear();
-                }
-                office::hint(ui, look, &trf("{} on the list", &[&recent]));
-            });
-        });
-    }
-
-    fn appearance_page(&mut self, ui: &mut egui::Ui, look: &Look) {
-        office::section(ui, look, tr("Theme"), |ui| {
-            office::settings(ui, "theme", |ui| {
-                office::setting(ui, look, tr("Colours"), |ui| {
-                    ComboBox::from_id_salt("theme")
-                        .selected_text(theme_label(self.prefs.theme))
-                        .show_ui(ui, |ui| {
-                            for theme in Theme::ALL {
-                                ui.selectable_value(
-                                    &mut self.prefs.theme,
-                                    theme,
-                                    theme_label(theme),
-                                );
-                            }
-                        });
-                });
-            });
-        });
-        office::section(ui, look, tr("Size"), |ui| {
-            office::settings(ui, "size", |ui| {
-                office::setting(ui, look, tr("Interface size"), |ui| {
-                    ComboBox::from_id_salt("ui_scale")
-                        .selected_text(format!("{} %", self.prefs.ui_scale))
-                        .show_ui(ui, |ui| {
-                            for percent in (SCALE_MIN..=SCALE_MAX).step_by(usize::from(SCALE_STEP))
-                            {
-                                ui.selectable_value(
-                                    &mut self.prefs.ui_scale,
-                                    percent,
-                                    format!("{percent} %"),
-                                );
-                            }
-                        });
-                });
-            });
-            office::hint(
-                ui,
-                look,
-                tr("Makes text and controls larger or smaller, for a screen that is far or dense."),
-            );
-        });
-    }
-
-    fn units_page(&mut self, ui: &mut egui::Ui, look: &Look) {
-        office::section(ui, look, tr("Numbers"), |ui| {
-            office::settings(ui, "digits", |ui| {
-                office::setting(ui, look, tr("Significant digits"), |ui| {
-                    ComboBox::from_id_salt("digits")
-                        .selected_text(self.prefs.digits.to_string())
-                        .show_ui(ui, |ui| {
-                            for digits in DIGITS_MIN..=DIGITS_MAX {
-                                ui.selectable_value(
-                                    &mut self.prefs.digits,
-                                    digits,
-                                    digits.to_string(),
-                                );
-                            }
-                        });
-                });
-            });
-            let sample = |v: f32| crate::fieldview::label_with(self.prefs.digits, v);
-            office::hint(
-                ui,
-                look,
-                &trf(
-                    "On the labels of the colour scale: {}, {}, {}.",
-                    &[&sample(300.567_9), &sample(101_325.0), &sample(0.000_012_5)],
-                ),
-            );
-        });
-        office::section(ui, look, tr("Units"), |ui| {
-            office::hint(
-                ui,
-                look,
-                tr(
-                    "A case is kept in SI units (metres, kilograms, seconds, kelvin, pascals) and every value is shown in them.",
-                ),
-            );
-        });
-    }
-
-    fn view_page(&mut self, ui: &mut egui::Ui, look: &Look) {
-        office::section(ui, look, tr("Fields"), |ui| {
-            office::settings(ui, "colours", |ui| {
-                office::setting(ui, look, tr("Colour scale"), |ui| {
-                    ComboBox::from_id_salt("colours")
-                        .selected_text(colours_label(self.prefs.colours))
-                        .show_ui(ui, |ui| {
-                            for colours in ColourScale::ALL {
-                                ui.selectable_value(
-                                    &mut self.prefs.colours,
-                                    colours,
-                                    colours_label(colours),
-                                );
-                            }
-                        });
-                });
-                office::setting(ui, look, tr("Preview"), |ui| {
-                    scale_strip(ui, self.prefs.colours);
-                });
-            });
-            office::hint(
-                ui,
-                look,
-                tr(
-                    "Viridis and Greys stay readable in black and white and for colour-vision deficiencies.",
-                ),
-            );
-        });
-        office::section(ui, look, tr("Mesh"), |ui| {
-            ui.checkbox(
-                &mut self.prefs.cell_edges,
-                tr("Draw the cell edges when a mesh opens"),
-            );
-        });
-    }
-
-    fn performance_page(&mut self, ui: &mut egui::Ui, look: &Look) {
-        let available = vortia_fv::available_threads();
-        office::section(ui, look, tr("Run"), |ui| {
-            office::settings(ui, "threads", |ui| {
-                office::setting(ui, look, tr("Threads for a run"), |ui| {
-                    let text = match self.prefs.threads {
-                        0 => trf("All ({})", &[&available]),
-                        n => n.to_string(),
-                    };
-                    ComboBox::from_id_salt("threads")
-                        .selected_text(text)
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(
-                                &mut self.prefs.threads,
-                                0,
-                                trf("All ({})", &[&available]),
-                            );
-                            for n in (1..=available.min(64)).map(|n| n as u8) {
-                                ui.selectable_value(&mut self.prefs.threads, n, n.to_string());
-                            }
-                        });
-                });
-            });
-            office::hint(
-                ui,
-                look,
-                tr(
-                    "The answer of a run is the same with any number of threads; only the time changes. It applies to the runs that start from now on.",
-                ),
-            );
-        });
-    }
-
-    fn updates_page(&mut self, ui: &mut egui::Ui, ctx: &Context, look: &Look) {
-        office::section(ui, look, tr("Updates"), |ui| {
-            ui.checkbox(
-                &mut self.prefs.check_updates,
-                tr("Look for a new version when Vortia starts"),
-            );
-            ui.add_space(space::SM);
-            ui.horizontal(|ui| {
-                if ui.button(tr("Check for updates…")).clicked() {
-                    self.updater.check_now(ctx);
-                }
-                office::hint(ui, look, &trf("Version {}", &[&env!("CARGO_PKG_VERSION")]));
-            });
+    fn updates_page(&mut self, ui: &mut Ui, cx: &Cx) {
+        flag(
+            ui,
+            cx,
+            tr("Look for a new version when Vortia starts"),
+            tr("Looks for a new release in the background"),
+            &mut self.prefs.check_updates,
+        );
+        let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
+        cx.row(ui, tr("Look for a new version now"), &version, |ui| {
+            if ui.button(tr("Check for updates…")).clicked() {
+                self.updater.check_now(ui.ctx());
+            }
         });
     }
 }
 
-fn shortcuts_page(ui: &mut egui::Ui) {
-    egui::Grid::new("preferences_shortcuts")
-        .num_columns(2)
-        .spacing([space::XL, space::SM])
-        .show(ui, |ui| {
-            for (keys, what) in SHORTCUTS {
+fn general_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let hint = tr("The menu bar the desktop owns changes language at the next start.");
+    cx.row(ui, tr("Interface language"), hint, |ui| {
+        ComboBox::from_id_salt("language")
+            .selected_text(p.lang.label())
+            .show_ui(ui, |ui| {
+                for lang in Choice::ALL {
+                    ui.selectable_value(&mut p.lang, lang, lang.label());
+                }
+            });
+    });
+}
+
+fn appearance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let themes = Theme::ALL.map(|t| (t, theme_label(t).to_owned()));
+    let hint = tr("Light, dark or the desktop's own");
+    choices(ui, cx, tr("Appearance"), hint, &mut p.theme, &themes);
+    let hint = tr("Scales the text and the controls of the whole window");
+    cx.row(ui, tr("Interface size"), hint, |ui| {
+        ComboBox::from_id_salt("ui_scale")
+            .selected_text(format!("{} %", p.ui_scale))
+            .show_ui(ui, |ui| {
+                for percent in (SCALE_MIN..=SCALE_MAX).step_by(usize::from(SCALE_STEP)) {
+                    ui.selectable_value(&mut p.ui_scale, percent, format!("{percent} %"));
+                }
+            });
+    });
+    let hint = tr("Stronger borders and text for low vision");
+    flag(ui, cx, tr("High contrast"), hint, &mut p.high_contrast);
+    let hint = tr("Turns off the animations of the interface");
+    flag(ui, cx, tr("Reduce motion"), hint, &mut p.reduced_motion);
+    let hint = tr("The picture that covers the window while Vortia gets ready");
+    let label = tr("Show the loading banner");
+    flag(ui, cx, label, hint, &mut p.loading_banner);
+}
+
+fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let hint = tr("If it was moved or deleted, Home shows instead");
+    let label = tr("Open the last case when Vortia starts");
+    flag(ui, cx, label, hint, &mut p.reopen_last);
+    let hint = tr("How many cases and studies Home and the File menu list");
+    cx.row(ui, tr("Recent cases kept"), hint, |ui| {
+        ui.add(DragValue::new(&mut p.recent_limit).range(RECENT_MIN..=RECENT_MAX));
+    });
+    let recent = p.recent.len();
+    let hint = trf("{} on the list", &[&recent]);
+    cx.row(ui, tr("Forget the recent cases"), &hint, |ui| {
+        if ui
+            .add_enabled(recent > 0, egui::Button::new(tr("Clear")))
+            .clicked()
+        {
+            p.recent.clear();
+        }
+    });
+}
+
+fn view_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let scales = ColourScale::ALL.map(|c| (c, colours_label(c).to_owned()));
+    let hint = tr("Viridis and Greys also read in black and white");
+    choices(ui, cx, tr("Colour scale"), hint, &mut p.colours, &scales);
+    let hint = tr("The colours of the low values go to the high ones");
+    let label = tr("Reverse the colour scale");
+    flag(ui, cx, label, hint, &mut p.reverse_colours);
+    let hint = tr("From the lowest value to the highest");
+    cx.row(ui, tr("Preview"), hint, |ui| {
+        scale_strip(ui, p.colours, p.reverse_colours);
+    });
+    let hint = tr("Each view can still show or hide them");
+    let label = tr("Draw the cell edges when a mesh opens");
+    flag(ui, cx, label, hint, &mut p.cell_edges);
+}
+
+fn navigation_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let hint = tr("How far a drag turns a 3-D view");
+    speed(ui, cx, tr("Turning speed"), hint, &mut p.orbit_speed);
+    let hint = tr("How much a notch of the mouse wheel zooms");
+    speed(ui, cx, tr("Wheel zoom speed"), hint, &mut p.zoom_speed);
+    let hint = tr("Rolling the wheel forward moves away instead of closer");
+    let label = tr("Reverse the wheel zoom");
+    flag(ui, cx, label, hint, &mut p.invert_wheel);
+}
+
+fn playback_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let speeds: Vec<(u8, String)> = (0_u8..)
+        .zip(SPEED_NAMES)
+        .map(|(i, name)| (i, name.to_owned()))
+        .collect();
+    let hint = tr("The speed the runs opened from now on start playing at");
+    choices(
+        ui,
+        cx,
+        tr("Playback speed"),
+        hint,
+        &mut p.play_speed,
+        &speeds,
+    );
+    let hint = tr("The runs opened from now on start over when they reach the end");
+    let label = tr("Play in a loop");
+    flag(ui, cx, label, hint, &mut p.play_loop);
+}
+
+fn units_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let digits = p.digits;
+    let sample = |v: f32| crate::fieldview::label_with(digits, v);
+    let hint = trf(
+        "On the labels of the colour scale: {}, {}, {}.",
+        &[&sample(300.567_9), &sample(101_325.0), &sample(0.000_012_5)],
+    );
+    cx.row(ui, tr("Significant digits"), &hint, |ui| {
+        ui.add(DragValue::new(&mut p.digits).range(DIGITS_MIN..=DIGITS_MAX));
+    });
+    let hint = tr("A case is kept and shown in metres, kilograms, seconds, kelvin and pascals");
+    cx.row(ui, tr("Units"), hint, |ui| ui.label("SI"));
+}
+
+fn performance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+    let available = vortia_fv::available_threads();
+    let all = trf("All ({})", &[&available]);
+    let hint = tr("Changes how long the next runs take, never their answer");
+    cx.row(ui, tr("Threads for a run"), hint, |ui| {
+        let text = match p.threads {
+            0 => all.clone(),
+            n => n.to_string(),
+        };
+        ComboBox::from_id_salt("threads")
+            .selected_text(text)
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut p.threads, 0, &all);
+                for n in (1..=available.min(64)).map(|n| n as u8) {
+                    ui.selectable_value(&mut p.threads, n, n.to_string());
+                }
+            });
+    });
+}
+
+fn shortcuts_page(ui: &mut Ui, cx: &Cx) {
+    cx.section(ui, tr("Keyboard shortcuts"), |ui| {
+        for (keys, what) in SHORTCUTS {
+            cx.row(ui, tr(what), "", |ui| {
                 ui.label(egui::RichText::new(*keys).monospace());
-                ui.label(tr(what));
-                ui.end_row();
-            }
-        });
+            });
+        }
+    });
+    ui.add_space(space::SM);
 }

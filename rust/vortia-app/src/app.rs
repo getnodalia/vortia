@@ -5,6 +5,7 @@ use crate::i18n::{tr, trf};
 use std::collections::{HashSet, VecDeque};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use eframe::egui::{
@@ -450,7 +451,7 @@ enum Screen {
 pub struct VortiaApp {
     prefs: Prefs,
     prefs_file: Option<PathBuf>,
-    applied: Option<Theme>,
+    applied: Option<(Theme, bool, bool)>,
     path_input: String,
     notice: Option<String>,
     screen: Screen,
@@ -1178,26 +1179,25 @@ impl VortiaApp {
     }
 
     fn apply_theme(&mut self, ctx: &Context) {
-        if self.applied == Some(self.prefs.theme) {
+        let contrast = self.prefs.high_contrast;
+        let key = (self.prefs.theme, contrast, self.prefs.reduced_motion);
+        if self.applied == Some(key) {
             return;
         }
+        HIGH_CONTRAST.store(contrast, Ordering::Relaxed);
         let base = for_egui::Appearance {
             accent: ACCENT,
+            mode: mode_for(false, contrast),
+            reduced_motion: self.prefs.reduced_motion,
             ..for_egui::Appearance::default()
         };
         match self.prefs.theme {
             Theme::System => for_egui::apply_system(ctx, &base),
-            Theme::Light => for_egui::apply(
-                ctx,
-                &for_egui::Appearance {
-                    mode: Mode::Light,
-                    ..base
-                },
-            ),
+            Theme::Light => for_egui::apply(ctx, &base),
             Theme::Dark => for_egui::apply(
                 ctx,
                 &for_egui::Appearance {
-                    mode: Mode::Dark,
+                    mode: mode_for(true, contrast),
                     ..base
                 },
             ),
@@ -1205,7 +1205,7 @@ impl VortiaApp {
         // Applying the NDL style resets the sizes, so the suite's scale goes on after it.
         engineering::apply_text_styles(ctx);
         ctx.all_styles_mut(|style| engineering::flat_controls(&mut style.visuals));
-        self.applied = Some(self.prefs.theme);
+        self.applied = Some(key);
     }
 
     fn shortcuts(&mut self, ctx: &Context) {
@@ -2004,13 +2004,21 @@ fn tone_colors(p: &Palette, tone: Tone) -> (Color32, Color32) {
     (for_egui::color(fg), for_egui::color(bg))
 }
 
+/// Whether the high contrast palettes are the ones on show, for [`palette`].
+static HIGH_CONTRAST: AtomicBool = AtomicBool::new(false);
+
+fn mode_for(dark: bool, high_contrast: bool) -> Mode {
+    match (dark, high_contrast) {
+        (false, false) => Mode::Light,
+        (true, false) => Mode::Dark,
+        (false, true) => Mode::LightHc,
+        (true, true) => Mode::DarkHc,
+    }
+}
+
 pub(crate) fn palette(ctx: &Context) -> Palette {
-    let mode = if ctx.global_style().visuals.dark_mode {
-        Mode::Dark
-    } else {
-        Mode::Light
-    };
-    mode.palette_with(ACCENT)
+    let dark = ctx.global_style().visuals.dark_mode;
+    mode_for(dark, HIGH_CONTRAST.load(Ordering::Relaxed)).palette_with(ACCENT)
 }
 
 fn muted(p: &Palette) -> Color32 {
