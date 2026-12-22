@@ -6,7 +6,7 @@ use eframe::egui::{
     self, Color32, CornerRadius, Mesh, PointerButton, Pos2, Sense, Stroke, Vec2, vec2,
 };
 
-use nodalia_theme::{Palette, for_egui, icons};
+use nodalia_theme::{Palette, for_egui, icons, slider::Capsule};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
@@ -985,7 +985,7 @@ impl Viewer {
                 };
                 scale_bar(ui, &what, values.range, muted);
                 let vector = values.kind == "vector";
-                self.slice_controls(ui, p, muted);
+                self.slice_controls(ui, muted);
                 if vector {
                     ui.add_space(6.0);
                     ui.checkbox(&mut self.lines, tr("Streamlines"));
@@ -1047,7 +1047,7 @@ impl Viewer {
     }
 
     /// The slice: whether, along which axis, and where.
-    fn slice_controls(&mut self, ui: &mut egui::Ui, p: &Palette, muted: Color32) {
+    fn slice_controls(&mut self, ui: &mut egui::Ui, muted: Color32) {
         ui.add_space(10.0);
         ui.checkbox(&mut self.slice, tr("Slice"));
         if !self.slice {
@@ -1064,7 +1064,7 @@ impl Viewer {
                 }
             }
         });
-        rail_slider(ui, p, &mut self.slice_pos);
+        rail_slider(ui, &mut self.slice_pos);
         match &self.section {
             Some(Ok(s)) => {
                 ui.label(
@@ -1244,40 +1244,20 @@ fn rail_value(x: f32, from: f32, span: f32) -> f32 {
     ((x - from) / span.max(1.0)).clamp(0.0, 1.0)
 }
 
-/// A slider with its rail in sight: the track, the part before the handle in the accent, and a
-/// handle the size of a thumb.
-fn rail_slider(ui: &mut egui::Ui, p: &Palette, value: &mut f32) {
-    const HANDLE: f32 = 8.0;
+/// NDL's capsule slider over 0 to 1, as wide as the panel.
+fn rail_slider(ui: &mut egui::Ui, value: &mut f32) {
+    const HEIGHT: f32 = 22.0;
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::click_and_drag());
-    let from = rect.left() + HANDLE;
-    let span = (rect.width() - 2.0 * HANDLE).max(1.0);
+    let travel = rect.shrink2(vec2(Capsule::overhang(HEIGHT), 0.0));
     if (response.dragged() || response.clicked())
         && let Some(at) = response.interact_pointer_pos()
     {
-        *value = rail_value(at.x, from, span);
+        *value = rail_value(at.x, travel.left(), travel.width());
     }
-    let t = value.clamp(0.0, 1.0);
-    let x = from + span * t;
-    let y = rect.center().y;
-    let painter = ui.painter();
-    painter.rect_filled(
-        egui::Rect::from_min_max(Pos2::new(from, y - 2.0), Pos2::new(from + span, y + 2.0)),
-        2.0,
-        for_egui::color(p.control_track),
-    );
-    painter.rect_filled(
-        egui::Rect::from_min_max(Pos2::new(from, y - 2.0), Pos2::new(x, y + 2.0)),
-        2.0,
-        for_egui::color(p.accent_default),
-    );
-    let lit = response.hovered() || response.dragged();
-    painter.circle(
-        Pos2::new(x, y),
-        if lit { HANDLE } else { HANDLE - 1.0 },
-        for_egui::color(p.surface_raised),
-        Stroke::new(2.0, for_egui::color(p.accent_default)),
-    );
+    Capsule::new(travel, *value)
+        .height(HEIGHT)
+        .paint(ui, &response);
 }
 
 /// The colour scale as a bar, with the range under it.
@@ -1389,7 +1369,7 @@ mod tests {
                 for _ in 0..2 {
                     let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
                         assert!(!display_pill(ui, &p, open));
-                        rail_slider(ui, &p, &mut at);
+                        rail_slider(ui, &mut at);
                     });
                     out.textures_delta.clear();
                 }

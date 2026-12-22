@@ -1177,6 +1177,8 @@ impl VortiaApp {
     }
 
     fn apply_theme(&mut self, ctx: &Context) {
+        // The sliders fill with the accent itself, not the ink egui's selection stroke carries.
+        nodalia_theme::slider::set_accent(ctx, for_egui::color(palette(ctx).accent_default));
         let contrast = self.prefs.high_contrast;
         let key = (self.prefs.theme, contrast, self.prefs.reduced_motion);
         if self.applied == Some(key) {
