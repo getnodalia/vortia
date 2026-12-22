@@ -1800,7 +1800,7 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
     assert!(p.contains(&format!("nonuniform List<scalar> {cells}\n(\n60000.0\n")));
     assert!(read(dir.path(), "0/U").contains("(1.5 0.0 0)"));
     let u = read(dir.path(), "0/U");
-    assert!(u.contains("farFieldCharacteristicVelocity") && u.contains("totalT = 290.0, pFar = "));
+    assert!(u.contains("farFieldPressureVelocity") && u.contains("totalT = 290.0, pFar = "));
     assert!(read(dir.path(), "0/T").contains("inletOutletTotalTemperature"));
     // From the saved solution the march is the explicit one, which holds it closest.
     let control = read(dir.path(), "system/controlDict");

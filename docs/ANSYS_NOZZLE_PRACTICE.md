@@ -26,8 +26,8 @@ validated.
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
-| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet and the exterior's temperature is 18 % off. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
-| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). Not run from Vortia's own start | hand run of 2026-12-18, Linux |
+| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet. The exterior no longer heats since the far-field fix of 2026-12-21 (T 5 to 7 % at 4000 iterations and falling in the far band; 18 % and rising before). Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
+| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). From Vortia's own start: nozzle p 0.7 to 0.9 %, jet not reproduced | hand runs of 2026-12-18 to 21, Linux |
 | Convergence declared by the solver | Not reached by any practice run: the solver has a monitor (`vortia-convergence.json`) and every run ends at the iteration limit; at 12 000 iterations from its own start the case reports global mass imbalance 0.60, local 1.13, field change 0.35 (tolerance 0.001 each) | `vortia-convergence.json`, status `checking` then `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
@@ -306,6 +306,10 @@ steady state (needs Fluent) or the exterior's slow heating is explained.
 
 ### Why the exterior heats in Vortia's own run (2026-12-19, Linux)
 
+**Superseded on 2026-12-21**: the cause was a defect in the far-field condition, described in "The
+far field that let no air in" below. The measurements here stand; the strong exterior turbulence
+was a consequence of it, not the cause.
+
 At 12 000 iterations the whole exterior of the own-start run is hot, not only the part next to
 the jet: the far band (y 1.5 to 2.2 m) averages 365 to 377 K where Fluent's cells hold 300 K
 exactly, and the cells against the top boundary, which takes air in at 300 K total temperature,
@@ -396,14 +400,57 @@ maxDiffusionCo 5, 12 000 iterations (~2 it/s), compared with Fluent's cells:
 - Neither case meets the convergence monitor at 12 000 (status `limit`; 20 kPa global mass 0.09,
   field change 0.79; 40 kPa global mass 0.66, field change 0.09).
 
+## The far field that let no air in (2026-12-21, Vortia 0.36.1, Linux)
+
+The own-start runs above heated because of a defect in `farFieldCharacteristicVelocity`, the
+velocity condition `vortia new fluent` wrote on the far field since 0.34.1. Where air should come
+in it took the outgoing Riemann invariant, `u + 2c/(gamma - 1)`, with the speed of sound of the
+cell inside, and matched it to the total temperature outside. That is right only when both sides
+share their entropy. Beside a cell a few degrees warmer than the reservoir the match has no inflow
+solution, so the face was shut: with 300 K outside and the cell moving in at 10 m/s, the face got
+9.9 m/s beside a 300 K cell, 5.9 beside 301 K and nothing beside 305 K. Once the exterior was
+warm, no fresh air came in to cool it. Applying the formula to the stored cells beside the 275
+far-field faces:
+
+| Own-start run, old condition | Faces whose cell moves inward | Of those, shut | Exterior T from Fluent |
+|---|---|---|---|
+| 40 kPa, 12 000 iterations | 256 | 256 | 26.5 % |
+| 30 kPa, 12 000 iterations | 257 | 256 | 22 % |
+| 20 kPa, 12 000 iterations | 268 | 165 | 3.1 % |
+
+`farFieldPressureVelocity` replaces it: the air comes in at the speed `q` at which the pressure of
+the reservoir's gas, `p0 (1 - q^2 / (2 cp T0))^(gamma/(gamma-1))`, meets the pressure the wave from
+the cell carries, `p + rho c (u_n + q)`. The cell's temperature enters only through its impedance
+`rho c`. The unit test `the_far_field_lets_cold_gas_in_beside_a_hot_cell` checks that a steady
+10 m/s inflow is kept beside cells from 250 to 1500 K, and that the old condition gives zero at
+305 K. A case that names the old condition still runs with it; make the case again to get the new
+one.
+
+The three viscous cases made again and run from Vortia's own start (implicit, `maxCo 5`,
+`maxDiffusionCo 5`), against Fluent's cells:
+
+| Case, iteration | Exterior p | Exterior T | T at y 1.5 to 2.2 m (Fluent) | Jet p | Jet Mach difference (median) |
+|---|---|---|---|---|---|
+| 30 kPa, 2000 | 1.2 % | 8.4 % | 311.6 K (300.0) | 14.9 % | 0.64 |
+| 30 kPa, 4000 | 1.6 % | 7.3 % | 306.1 K | 17.4 % | 0.49 |
+| 40 kPa, 2000 | 1.5 % | 8.6 % | 311.6 K (300.5) | 17.2 % | 0.62 |
+| 40 kPa, 4000 | 1.1 % | 5.1 % | 304.4 K | 16.6 % | 0.45 |
+| 20 kPa, 2000 | 2.0 % | 7.0 % | 310.1 K (304.9) | 21.6 % | 1.20 |
+| 20 kPa, 4000 | 2.3 % | 7.4 % | 305.2 K | 21.9 % | 0.78 |
+
+- The far band cools towards the air outside instead of heating (it was at 365 to 380 K), and its
+  eddy viscosity is about 1e-3 m2/s instead of 10.
+- The 20 kPa case no longer diverges at iteration 190 with `maxCo 5`.
+- The jet is not reproduced: its pressure is still 17 to 22 % off and the runs are still changing.
+- The far-jet comparisons in the sections above were made with the shut far field and have to be
+  read with that in mind.
+
 ## Next cycles, by impact
 
-1. A definite reference for the jet. Fluent's stored far jet is not steady and Vortia's own steady
-   states depend on the far-field condition, so the next step is to fix the seed: run the own-start
-   case with a stated free-stream turbulence (nuTilda in the exterior held at a chosen value) and
-   see whether the jet then reaches one steady state that does not depend on the far-field
-   condition. Until then the data to trust are the nozzle and the jet to 2 m.
-2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it; find out which measure (global mass through the open boundaries, field change) is the obstacle.
-3. The 20 and 40 kPa cases, and the wall's thermal condition from the Fluent case.
+1. The own-start runs with the corrected far field taken to 12 000 iterations and beyond: whether
+   the jet settles, and its turbulence balance, now that the exterior does not heat.
+2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it;
+   find out which measure (global mass through the open boundaries, field change) is the obstacle.
+3. The wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.
 5. Deliverables: exit and axis profiles and the report, and the case in the application window.
