@@ -1664,6 +1664,13 @@ fn fluent_settings(viscous: bool) -> String {
     )
 }
 
+fn iterations(iterations: usize) -> fluent::FluentOptions {
+    fluent::FluentOptions {
+        iterations,
+        ..Default::default()
+    }
+}
+
 fn nozzle_mesh() -> vortia_foamfile::RawPolyMesh {
     air_nozzle(5.0e4).files().unwrap().raw_mesh.unwrap()
 }
@@ -1674,7 +1681,8 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
     for viscous in [false, true] {
         let dir = tempfile::tempdir().unwrap();
         let setup = parse(&fluent_settings(viscous)).unwrap();
-        let made = fluent::write(dir.path(), &setup, nozzle_mesh(), None, 400).unwrap();
+        let made =
+            fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(400)).unwrap();
         assert_eq!(made.created.application, "vortiaCentralFoam");
         assert!(!made.from_saved_solution);
         assert!((made.gamma - 1.4).abs() < 2e-3);
@@ -1776,6 +1784,66 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
 }
 
 #[test]
+fn a_fluent_case_is_made_with_k_omega_sst_when_asked() {
+    use fluent::FluentTurbulence::{KOmegaSst, KOmegaSstCompressible};
+    use vortia_mesh::fluent_setup::parse;
+    let with = |turbulence| fluent::FluentOptions {
+        iterations: 400,
+        turbulence,
+        ..Default::default()
+    };
+    // Also where Fluent used a model whose name is not read.
+    let text = fluent_settings(true).replace(
+        " (turb-viscosity-ratio-profile",
+        " (turb-intensity . 0.04)\n (turb-viscosity-ratio-profile",
+    );
+    let other = text.replace("(rp-sa? . #t)", "(rp-sa? . #f) (rp-kw? . #t)");
+    assert_ne!(text, other);
+    for (text, turbulence) in [(&text, KOmegaSst), (&other, KOmegaSstCompressible)] {
+        let dir = tempfile::tempdir().unwrap();
+        let setup = parse(text).unwrap();
+        fluent::write(dir.path(), &setup, nozzle_mesh(), None, &with(turbulence)).unwrap();
+        assert!(!dir.path().join("0/nuTilda").exists());
+        let model = read(dir.path(), "constant/turbulenceProperties");
+        assert!(model.contains("kOmegaSST;"), "{model}");
+        assert_eq!(
+            model.contains("SuzenHoffmann"),
+            turbulence == KOmegaSstCompressible
+        );
+        // ω takes the k of the step before: enough steps for the inlet to settle.
+        end_at(dir.path(), 80);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("{turbulence:?}: {e}"));
+        // What comes in has the intensity of the zone and ten times the laminar viscosity.
+        let inlet = |file: &str| -> Vec<f64> {
+            let text = read(dir.path(), file);
+            let patch = text.split("boundaryField").nth(1).unwrap();
+            let patch = patch.split("    inlet\n").nth(1).unwrap();
+            let list = patch.split("(\n").nth(1).unwrap();
+            let list = list.split("\n)").next().unwrap();
+            list.lines().map(|l| l.trim().parse().unwrap()).collect()
+        };
+        let (k, omega, nut) = (inlet("80/k"), inlet("80/omega"), inlet("80/nut"));
+        assert!(!k.is_empty());
+        let u = read(dir.path(), "0/k");
+        assert!(u.contains("intensity       0.04;"), "{u}");
+        for ((k, omega), nut) in k.iter().zip(&omega).zip(&nut) {
+            // The gas at 1 MPa and 300 K, but for the little the inlet's speed takes off.
+            let nu = 1.7894e-5 / (1.0e6 / (287.05 * 300.0));
+            assert!(*k > 0.0, "{k}");
+            assert!((k / omega / (10.0 * nu) - 1.0).abs() < 0.05, "{k} {omega}");
+            assert!(*nut <= 1.01 * k / omega, "{nut}");
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let inviscid = parse(&fluent_settings(false)).unwrap();
+    let e = fluent::write(dir.path(), &inviscid, nozzle_mesh(), None, &with(KOmegaSst))
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("no turbulence model"), "{e}");
+}
+
+#[test]
 fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas() {
     use vortia_mesh::fluent_setup::parse;
     let dir = tempfile::tempdir().unwrap();
@@ -1794,7 +1862,14 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
         radial: vec![0.0; cells],
         nu_tilda: Some(vec![1.0e-4; cells]),
     };
-    let made = fluent::write(dir.path(), &setup, mesh.clone(), Some(&start), 10).unwrap();
+    let made = fluent::write(
+        dir.path(),
+        &setup,
+        mesh.clone(),
+        Some(&start),
+        &iterations(10),
+    )
+    .unwrap();
     assert!(made.from_saved_solution);
     let p = read(dir.path(), "0/p");
     assert!(p.contains(&format!("nonuniform List<scalar> {cells}\n(\n60000.0\n")));
@@ -1816,13 +1891,31 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
     let other = tempfile::tempdir().unwrap();
     let mut short = start.clone();
     short.t.pop();
-    assert!(fluent::write(other.path(), &setup, mesh.clone(), Some(&short), 10).is_err());
+    assert!(
+        fluent::write(
+            other.path(),
+            &setup,
+            mesh.clone(),
+            Some(&short),
+            &iterations(10)
+        )
+        .is_err()
+    );
     let mut cold = start.clone();
     cold.t[0] = -1.0;
-    assert!(fluent::write(other.path(), &setup, mesh.clone(), Some(&cold), 10).is_err());
+    assert!(
+        fluent::write(
+            other.path(),
+            &setup,
+            mesh.clone(),
+            Some(&cold),
+            &iterations(10)
+        )
+        .is_err()
+    );
     let mut bare = start;
     bare.nu_tilda = None;
-    assert!(fluent::write(other.path(), &setup, mesh, Some(&bare), 10).is_err());
+    assert!(fluent::write(other.path(), &setup, mesh, Some(&bare), &iterations(10)).is_err());
     assert!(files::is_empty_dir(other.path()));
 }
 
@@ -1833,7 +1926,7 @@ fn a_fluent_case_the_solver_would_not_solve_as_stated_is_refused_with_the_reason
     let base = fluent_settings(true);
     let refused = |text: String, why: &str| {
         let setup = parse(&text).unwrap();
-        let e = fluent::write(dir.path(), &setup, nozzle_mesh(), None, 10)
+        let e = fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(10))
             .unwrap_err()
             .to_string();
         assert!(e.contains(why), "expected '{why}' in '{e}'");
@@ -1889,6 +1982,6 @@ fn a_fluent_case_the_solver_would_not_solve_as_stated_is_refused_with_the_reason
         "above zero",
     );
     let setup = parse(&base).unwrap();
-    assert!(fluent::write(dir.path(), &setup, nozzle_mesh(), None, 0).is_err());
+    assert!(fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(0)).is_err());
     assert!(files::is_empty_dir(dir.path()));
 }

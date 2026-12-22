@@ -27,6 +27,30 @@ pub struct FluentOptions {
     pub wedge_angle: f64,
     /// How many iterations the case is set to run.
     pub iterations: usize,
+    pub turbulence: FluentTurbulence,
+}
+
+/// The turbulence model of the case made from a Fluent case.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FluentTurbulence {
+    /// The Fluent case's own.
+    #[default]
+    AsInFluent,
+    KOmegaSst,
+    /// k-omega SST with Suzen and Hoffmann's correction for fast free jets.
+    KOmegaSstCompressible,
+}
+
+impl FluentTurbulence {
+    /// The names `vortia new fluent` takes.
+    pub fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "fluent" => Some(Self::AsInFluent),
+            "kOmegaSST" => Some(Self::KOmegaSst),
+            "kOmegaSST-SuzenHoffmann" => Some(Self::KOmegaSstCompressible),
+            _ => None,
+        }
+    }
 }
 
 impl Default for FluentOptions {
@@ -34,6 +58,7 @@ impl Default for FluentOptions {
         Self {
             wedge_angle: 5.0,
             iterations: 20_000,
+            turbulence: FluentTurbulence::AsInFluent,
         }
     }
 }
@@ -96,13 +121,18 @@ pub fn create_from_fluent(
     }
     let mesh_error = |e: vortia_mesh::MeshError| CaseError::Mesh(e.to_string());
     let setup = fluent_setup::read(case).map_err(mesh_error)?;
-    supported(&setup)?;
+    supported(&setup, options.turbulence)?;
     let plane =
         cff::cff_to_foam(case, vortia_mesh::fluent::Options::default()).map_err(mesh_error)?;
     let cells = cell_count(&plane);
     let mesh = vortia_mesh::wedge::to_wedge(&plane, options.wedge_angle).map_err(mesh_error)?;
     let start = match data {
         None => None,
+        Some(_) if options.turbulence != FluentTurbulence::AsInFluent => {
+            return invalid(
+                "the saved solution is not read for k-omega SST yet: leave the data file out",
+            );
+        }
         Some(data) => {
             let saved = SavedFields::inspect(data).map_err(mesh_error)?;
             if !saved.matches(case) {
@@ -131,7 +161,7 @@ pub fn create_from_fluent(
             })
         }
     };
-    write(dir, &setup, mesh, start.as_ref(), options.iterations)
+    write(dir, &setup, mesh, start.as_ref(), options)
 }
 
 fn cell_count(mesh: &RawPolyMesh) -> usize {
@@ -143,7 +173,7 @@ fn cell_count(mesh: &RawPolyMesh) -> usize {
 }
 
 /// Refuses what the compressible solver would not solve as the Fluent case states it.
-fn supported(setup: &Setup) -> Result<()> {
+fn supported(setup: &Setup, turbulence: FluentTurbulence) -> Result<()> {
     if setup.three_dimensional || !setup.axisymmetric {
         return invalid(
             "only axisymmetric Fluent cases are made into a case for now: this one is planar or 3D",
@@ -160,6 +190,13 @@ fn supported(setup: &Setup) -> Result<()> {
         );
     }
     match setup.viscous {
+        Viscous::SpalartAllmaras | Viscous::OtherTurbulence
+            if turbulence != FluentTurbulence::AsInFluent => {}
+        Viscous::Inviscid | Viscous::Laminar if turbulence != FluentTurbulence::AsInFluent => {
+            return invalid(
+                "the Fluent case has no turbulence model: it is not made into a k-omega SST case",
+            );
+        }
         Viscous::Inviscid | Viscous::SpalartAllmaras => {}
         Viscous::Laminar => {
             return invalid(
@@ -168,7 +205,7 @@ fn supported(setup: &Setup) -> Result<()> {
         }
         Viscous::OtherTurbulence => {
             return invalid(
-                "the Fluent case uses a turbulence model other than Spalart-Allmaras, which the compressible solver does not have yet",
+                "the Fluent case uses a turbulence model other than Spalart-Allmaras, whose name is not read: if it is k-omega SST, add turbulence=kOmegaSST",
             );
         }
     }
@@ -238,6 +275,7 @@ enum Role {
         p0: f64,
         t0: f64,
         ratio: f64,
+        intensity: f64,
     },
     /// A pressure inlet below the driving one: still gas at its total state, which the flow may
     /// enter from or leave to.
@@ -245,12 +283,14 @@ enum Role {
         p0: f64,
         t0: f64,
         ratio: f64,
+        intensity: f64,
     },
     /// A pressure outlet: its static pressure, and its total temperature for what comes back.
     Outlet {
         p: f64,
         t0: f64,
         ratio: f64,
+        intensity: f64,
     },
     Wall,
 }
@@ -282,6 +322,11 @@ fn roles(setup: &Setup, mesh: &RawPolyMesh) -> Result<Vec<(String, String, Role)
     let ratio = |zone: &Zone| match zone.viscosity_ratio {
         Some(r) if r.is_finite() && r > 0.0 => r,
         _ => 1.0,
+    };
+    // Fluent's own default is 5 %.
+    let intensity = |zone: &Zone| match zone.turbulent_intensity {
+        Some(i) if i.is_finite() && (0.0..=1.0).contains(&i) => i,
+        _ => 0.05,
     };
     let mut found = Vec::new();
     for patch in &mesh.patches {
@@ -315,6 +360,7 @@ fn roles(setup: &Setup, mesh: &RawPolyMesh) -> Result<Vec<(String, String, Role)
                     "total temperature",
                 )?,
                 ratio: ratio(zone),
+                intensity: intensity(zone),
             },
             "pressure-outlet" => Role::Outlet {
                 p: above_zero(
@@ -328,6 +374,7 @@ fn roles(setup: &Setup, mesh: &RawPolyMesh) -> Result<Vec<(String, String, Role)
                     "backflow total temperature",
                 )?,
                 ratio: ratio(zone),
+                intensity: intensity(zone),
             },
             other => {
                 return invalid(format!(
@@ -350,10 +397,20 @@ fn roles(setup: &Setup, mesh: &RawPolyMesh) -> Result<Vec<(String, String, Role)
         return invalid("the Fluent case has no pressure inlet: nothing drives the flow");
     }
     for (_, _, role) in &mut found {
-        if let Role::Inlet { p0, t0, ratio } = *role
+        if let Role::Inlet {
+            p0,
+            t0,
+            ratio,
+            intensity,
+        } = *role
             && p0 < highest
         {
-            *role = Role::Reservoir { p0, t0, ratio };
+            *role = Role::Reservoir {
+                p0,
+                t0,
+                ratio,
+                intensity,
+            };
         }
     }
     Ok(found)
@@ -581,9 +638,10 @@ pub(crate) fn write(
     setup: &Setup,
     mesh: RawPolyMesh,
     start: Option<&Start>,
-    iterations: usize,
+    options: &FluentOptions,
 ) -> Result<FluentCase> {
-    supported(setup)?;
+    let iterations = options.iterations;
+    supported(setup, options.turbulence)?;
     if iterations == 0 || iterations > 10_000_000 {
         return invalid(format!(
             "the iterations must be between 1 and 10000000, not {iterations}"
@@ -597,7 +655,11 @@ pub(crate) fn write(
     }
     let gas = gas(setup)?;
     let roles = roles(setup, &mesh)?;
-    let viscous = setup.viscous == Viscous::SpalartAllmaras;
+    let sst = options.turbulence != FluentTurbulence::AsInFluent;
+    let viscous = sst || setup.viscous == Viscous::SpalartAllmaras;
+    if sst && start.is_some() {
+        return invalid("a k-omega SST case does not start from a saved solution yet");
+    }
     let (g, r) = (gas.gamma, gas.r);
 
     // Without a saved solution the gas at rest is at the lowest state on the boundary.
@@ -621,6 +683,15 @@ pub(crate) fn write(
         })
         .unwrap_or(1.0);
 
+    let mut sst_start = (String::new(), String::new());
+    // The boundaries' own: Fluent gives every one the same unless told otherwise.
+    let rest_intensity = roles
+        .iter()
+        .find_map(|(_, _, role)| match *role {
+            Role::Inlet { intensity, .. } => Some(intensity),
+            _ => None,
+        })
+        .unwrap_or(0.05);
     let (p_text, t_text, u_text, nu_text) = match start {
         Some(s) => {
             let same = [s.p.len(), s.t.len(), s.axial.len(), s.radial.len()]
@@ -689,6 +760,21 @@ pub(crate) fn write(
                 }
             }
             u.push(')');
+            if sst {
+                // The intensity and the ratio of the driving gas everywhere it starts moving.
+                // Gas at rest starts with the turbulence of a breath of air of 1 m/s.
+                let mut k = Vec::with_capacity(cells);
+                let mut omega = Vec::with_capacity(cells);
+                for (p, t) in p.iter().zip(&t) {
+                    let speed2 = (2.0 * gas.cp * (t0 - t)).max(0.0);
+                    let moving = *p > rest.0 * (p0 / rest.0).powf(INLET_GAS_SHARE);
+                    let speed2 = if moving { speed2.max(1.0) } else { 1.0 };
+                    let here = 1.5 * rest_intensity * rest_intensity * speed2;
+                    k.push(here);
+                    omega.push(here / nu_of(rest_ratio, *p, *t));
+                }
+                sst_start = (scalars(&k), scalars(&omega));
+            }
             (
                 scalars(&p),
                 scalars(&t),
@@ -792,7 +878,13 @@ pub(crate) fn write(
             text: format!(
                 "{}{}",
                 header("dictionary", "constant", "turbulenceProperties"),
-                if viscous {
+                if sst {
+                    if options.turbulence == FluentTurbulence::KOmegaSstCompressible {
+                        "simulationType  RAS;\n\nRAS\n{\n    RASModel        kOmegaSST;\n    kOmegaSSTCoeffs { compressibilityEffects SuzenHoffmann; }\n    turbulence      on;\n    printCoeffs     on;\n}\n"
+                    } else {
+                        "simulationType  RAS;\n\nRAS\n{\n    RASModel        kOmegaSST;\n    turbulence      on;\n    printCoeffs     on;\n}\n"
+                    }
+                } else if viscous {
                     "simulationType  RAS;\n\nRAS\n{\n    RASModel        SpalartAllmaras;\n    turbulence      on;\n    printCoeffs     on;\n}\n"
                 } else {
                     "simulationType  laminar;\n"
@@ -804,7 +896,9 @@ pub(crate) fn write(
             text: format!(
                 "{}fluxScheme      Kurganov;\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n    default         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n{}}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) Minmod;\n    reconstruct(U)  Minmod;\n    reconstruct(T)  Minmod;\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n{}",
                 header("dictionary", "system", "fvSchemes"),
-                if viscous {
+                if sst {
+                    "    div(phi,k)      bounded Gauss upwind;\n    div(phi,omega)  bounded Gauss upwind;\n    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;\n"
+                } else if viscous {
                     "    div(phi,nuTilda) bounded Gauss upwind;\n    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;\n"
                 } else {
                     ""
@@ -821,7 +915,13 @@ pub(crate) fn write(
             text: format!(
                 "{}solvers\n{{\n    \"(rho|rhoU|rhoE)\"\n    {{\n        solver          diagonal;\n    }}\n    \"{}\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-9;\n        relTol          0;\n    }}\n}}\n",
                 header("dictionary", "system", "fvSolution"),
-                if viscous { "(U|e|nuTilda)" } else { "(U|e)" }
+                if sst {
+                    "(U|e|k|omega)"
+                } else if viscous {
+                    "(U|e|nuTilda)"
+                } else {
+                    "(U|e)"
+                }
             ),
         },
         File {
@@ -834,7 +934,46 @@ pub(crate) fn write(
             ),
         },
     ];
-    if viscous {
+    if sst {
+        out.push(File {
+            path: "0/k",
+            text: field(
+                "volScalarField",
+                "k",
+                "[0 2 -2 0 0 0 0]",
+                &sst_start.0,
+                &|role| match *role {
+                    Role::Inlet { intensity, .. }
+                    | Role::Reservoir { intensity, .. }
+                    | Role::Outlet { intensity, .. } => format!(
+                        "type            turbulentIntensityKineticEnergyInlet;\nintensity       {intensity:?};\nvalue           uniform 1;"
+                    ),
+                    Role::Wall => {
+                        "type            kqRWallFunction;\nvalue           uniform 1;".to_owned()
+                    }
+                },
+            ),
+        });
+        out.push(File {
+            path: "0/omega",
+            text: field(
+                "volScalarField",
+                "omega",
+                "[0 0 -1 0 0 0 0]",
+                &sst_start.1,
+                &|role| match *role {
+                    Role::Inlet { ratio, .. }
+                    | Role::Reservoir { ratio, .. }
+                    | Role::Outlet { ratio, .. } => format!(
+                        "type            turbulentViscosityRatioFrequencyInlet;\nviscosityRatio  {ratio:?};\nvalue           uniform 1000;"
+                    ),
+                    Role::Wall => {
+                        "type            omegaWallFunction;\nvalue           uniform 1000;".to_owned()
+                    }
+                },
+            ),
+        });
+    } else if viscous {
         out.push(File {
             path: "0/nuTilda",
             text: field(
@@ -843,10 +982,10 @@ pub(crate) fn write(
                 "[0 2 -1 0 0 0 0]",
                 &nu_text,
                 &|role| match *role {
-                    Role::Inlet { p0, t0, ratio } | Role::Reservoir { p0, t0, ratio } => {
+                    Role::Inlet { p0, t0, ratio, .. } | Role::Reservoir { p0, t0, ratio, .. } => {
                         viscosity_ratio(ratio * gas.mu, nu_of(ratio, p0, t0))
                     }
-                    Role::Outlet { p, t0, ratio } => {
+                    Role::Outlet { p, t0, ratio, .. } => {
                         viscosity_ratio(ratio * gas.mu, nu_of(ratio, p, t0))
                     }
                     Role::Wall => {
@@ -855,6 +994,8 @@ pub(crate) fn write(
                 },
             ),
         });
+    }
+    if viscous {
         out.push(File {
             path: "0/nut",
             text: field(
@@ -863,6 +1004,9 @@ pub(crate) fn write(
                 "[0 2 -1 0 0 0 0]",
                 "uniform 0",
                 &|role| match role {
+                    Role::Wall if sst => {
+                        "type            nutkWallFunction;\nvalue           uniform 0;".to_owned()
+                    }
                     Role::Wall => {
                         "type            nutUSpaldingWallFunction;\nvalue           uniform 0;"
                             .to_owned()
@@ -908,7 +1052,9 @@ pub(crate) fn write(
         .collect();
     let mut record = format!(
         "{{\n  \"schema\": 1,\n  \"model\": \"{}\",\n  \"fromSavedSolution\": {},\n  \"gamma\": {:?},\n  \"gasConstant\": {:?},\n  \"operatingPressure\": {:?},\n  \"boundaries\": [\n",
-        if viscous {
+        if sst {
+            "k-omega SST"
+        } else if viscous {
             "Spalart-Allmaras"
         } else {
             "inviscid"

@@ -453,4 +453,5 @@ no readable mesh and data pair	no se encontró una malla legible con datos asoci
 no readable matching case	no se encontró un caso legible asociado
 ambiguous case	hay varios casos posibles
 -wedge needs an angle in degrees	-wedge necesita un ángulo en grados
-new fluent takes wedge-angle=DEG and iterations=N, not '{}'	new fluent admite wedge-angle=GRADOS e iterations=N, no '{}'
+new fluent takes wedge-angle=DEG, iterations=N and turbulence=MODEL, not '{}'	new fluent admite wedge-angle=GRADOS, iterations=N y turbulence=MODELO, no '{}'
+turbulence '{}' is not one of fluent, kOmegaSST, kOmegaSST-SuzenHoffmann	la turbulencia '{}' no es ninguna de estas: fluent, kOmegaSST, kOmegaSST-SuzenHoffmann

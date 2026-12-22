@@ -262,6 +262,11 @@ impl KOmegaSst {
                 }
                 Some(mixed(InletSource::MixingLength(length)))
             }
+            "turbulentViscosityRatioFrequencyInlet" => {
+                let ratio = pf.settings.scalar("viscosityRatio")?;
+                (ratio.is_finite() && ratio > 0.0)
+                    .then(|| mixed(InletSource::FrequencyRatio(ratio)))
+            }
             "omegaWallFunction" => {
                 let blended = switch_or(&pf.settings, "blended", true, "").ok()?;
                 let beta1 = pf.settings.scalar("beta1").unwrap_or(0.075);
@@ -537,6 +542,8 @@ impl KOmegaSst {
         // ω's conditions that follow the flow take the k of the faces now.
         self.omega
             .update_inlets(mesh, phi, &u_b, Some(&self.k.faces), c.cmu);
+        self.omega
+            .update_frequency_ratio(mesh, &self.k.faces, &self.nu_b);
         let nu_b = &self.nu_b;
         let wall_cells = wall_function(
             mesh,

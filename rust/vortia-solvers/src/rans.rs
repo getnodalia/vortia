@@ -112,6 +112,9 @@ pub(crate) enum InletSource {
     Intensity(f64),
     /// `turbulentMixingLengthFrequencyInlet`: `√k / (Cmu^¼ L)`.
     MixingLength(f64),
+    /// `turbulentViscosityRatioFrequencyInlet`: the `ω` whose `k/ω` is this many times the laminar
+    /// viscosity.
+    FrequencyRatio(f64),
     /// The app's `viscosityRatioNuTilda` (`coded`): `chi μ / max(ρ, 1e-12)`
     /// where the velocity does not leave, with `chi μ` as given.
     ViscosityRatio(f64),
@@ -382,7 +385,9 @@ impl ModelField {
                     *w = 1.0 - if flux >= 0.0 { 1.0 } else { 0.0 };
                 }
                 let value = match source {
-                    InletSource::Value | InletSource::ViscosityRatio(_) => None,
+                    InletSource::Value
+                    | InletSource::ViscosityRatio(_)
+                    | InletSource::FrequencyRatio(_) => None,
                     InletSource::Intensity(intensity) => {
                         let u = u_b.get(b).copied().flatten().unwrap_or_default();
                         Some((1.5 * (*intensity * *intensity)) * u.dot(u))
@@ -394,6 +399,34 @@ impl ModelField {
                 };
                 if let (Some(v), Some(r)) = (value, ref_value.get_mut(i)) {
                     *r = v;
+                }
+            }
+        }
+    }
+
+    /// The reference of `turbulentViscosityRatioFrequencyInlet` from the `k` and the laminar
+    /// viscosity on the boundary. Still gas brings no `k`; its `ω` stays above zero.
+    pub(crate) fn update_frequency_ratio(
+        &mut self,
+        mesh: &PolyMesh,
+        k_b: &[Option<f64>],
+        nu_b: &[Option<f64>],
+    ) {
+        const LEAST_K: f64 = 1.0e-3;
+        let n_internal = mesh.n_internal_faces();
+        for (patch, kind) in mesh.patches().iter().zip(&mut self.kinds) {
+            let Kind::Mixed {
+                source: InletSource::FrequencyRatio(ratio),
+                ref_value,
+                ..
+            } = kind
+            else {
+                continue;
+            };
+            for (r, f) in ref_value.iter_mut().zip(patch.faces()) {
+                let at = |v: &[Option<f64>]| v.get(f - n_internal).copied().flatten();
+                if let (Some(k), Some(nu)) = (at(k_b), at(nu_b)) {
+                    *r = k.max(LEAST_K) / (*ratio * nu).max(f64::MIN_POSITIVE);
                 }
             }
         }
