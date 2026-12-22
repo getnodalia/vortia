@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-22, Vortia 0.36.3. The practice is a Workbench project with six solved Fluent
+State on 2026-12-22, Vortia 0.37.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -525,7 +525,7 @@ started from Fluent's own solution with the corrected far field and the implicit
   nozzle at about 15 m/s and carries the jet's turbulence with it (nuTilda 0.3 to 1 m2/s there).
   In Vortia that return flow is missing: the mean speed at y 0.3 to 1 m stays between 5 m/s back
   and 8 m/s forward, clean air from the far field takes its place, and nuTilda falls under
-  0.1 m2/s within 1000 iterations from Fluent's solution. Why the return flow is lost is not known.
+  0.1 m2/s within 1000 iterations from Fluent's solution. Why is looked at in the next section.
 
 **The edge of the domain swung for ever.** Found on the way: with the implicit step, the cells at
 the far field never settled. Beside the corner over the nozzle their pressure was scattered by up
@@ -539,10 +539,50 @@ A start without the turbulence model was tried too: the jet crosses to 3.2 m in 
 but the air outside is left far from Fluent's (exterior p 12 % off at 2000), and with the model
 switched on at 1000 the jet is 26 % off at 2000. It is not kept.
 
+## The lip and the return flow (2026-12-22, Vortia 0.37.0, Linux)
+
+Same case: 40 kPa, from Fluent's solution, implicit step.
+
+**The jet's edge thickened at the lip.** The mesh has cells of 10 to 20 mm there, for an edge that
+in Fluent is 5 mm wide. The central flux (`Kurganov`) spreads a slip line at the speed of sound:
+
+| At x = 0.8 m, 100 iterations | Fluent | `Kurganov` | `HLLC` |
+|---|---|---|---|
+| Width of the edge (20 to 80 % of the axis speed) | 5 mm | 22 mm | 5 mm |
+| Lowest and highest pressure beside the jet, x 1.2 to 1.4 m | -298 and 1083 Pa | -1709 and 8565 Pa | -1386 and 2023 Pa |
+
+`fluxScheme HLLC;` in `system/fvSchemes` is new in 0.37.0, for `vortiaCentralFoam` only. It adds the
+wave between the two sound waves, so a slip line at rest passes nothing. With it the edge keeps
+Fluent's width and the pressure pockets of thousands of Pa that rolled downstream do not form.
+
+**It is not the default, because the jet as a whole does not get closer.** At 1200 iterations the
+jet p is 3.2 % off (`Kurganov`: 3.6 % at 1000, 4.6 % at 1500), but at 2200 it is 7.4 % (7.6 % at
+2000), and the jet's temperature is 9.2 % off. The edge ends too sharp: the outside air has lost its
+turbulence and nothing thickens the edge any more, which the false spreading of `Kurganov` hid.
+
+**Fluent's return flow is not in balance.** The forces on a box of the outside air
+(x 0.8 to 2 m, y 0.5 to 1.2 m) were added up from Fluent's stored cells, per radian:
+
+| Fluent's solution | Momentum of the air in the box | Net force on it | Time in which that force stops it |
+|---|---|---|---|
+| 40 kPa | -3.5 kg m/s | +62 N | 0.06 s |
+| 30 kPa | -3.0 kg m/s | +75 N | 0.04 s |
+| 20 kPa | -1.0 kg m/s | +7 N | 0.15 s |
+
+In a finished solution the net force is zero. At 30 and 40 kPa it brakes the return flow, and it does
+so in the six boxes tried (at 40 kPa also with three spacings of the derivatives); the mass of the 40 kPa box closes
+to about 1 %. So the stored return flow was still dying out when Fluent stopped (its own criterion, energy
+residual under 1e-3), and Vortia losing it is what those forces ask for. With the far jet, which does
+not balance either, **the air outside at 30 and 40 kPa is not a reference to match cell by cell**.
+This is a balance worked out from the stored cells; Fluent was not run further to confirm it.
+
+Tried and not kept: a correction of the velocity jump at low speed (Thornber). No effect at 500
+iterations.
+
 ## Next cycles, by impact
 
-1. The return flow outside the jet: why Vortia loses it within 1000 iterations from Fluent's
-   solution (the low-speed behaviour of the central scheme, the open boundaries or the outlet).
+1. A reference for the jet that is finished: a published supersonic jet with measurements, since the
+   practice's stored solutions stop before the outside air and the far jet settle.
 2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it;
    find out which measure (global mass through the open boundaries, field change) is the obstacle.
 3. The wall's thermal condition from the Fluent case.
