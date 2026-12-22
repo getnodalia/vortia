@@ -7,6 +7,7 @@ use eframe::egui::{
 };
 use nodalia_theme::engineering::preferences::{self as prefs_ui, Cx};
 use nodalia_theme::engineering::{self as eng, Look};
+use nodalia_theme::thumbs::{self, Thumbs};
 use nodalia_theme::{about, for_egui, space};
 
 use super::{SHORTCUTS, VortiaApp, palette, theme_label};
@@ -238,7 +239,9 @@ impl VortiaApp {
         match section {
             Section::General => cx.section(ui, tr("General"), |ui| general_page(ui, cx, p)),
             Section::Appearance => cx.section(ui, tr("Theme"), |ui| appearance_page(ui, cx, p)),
-            Section::Files => cx.section(ui, tr("Cases"), |ui| files_page(ui, cx, p)),
+            Section::Files => cx.section(ui, tr("Cases"), |ui| {
+                files_page(ui, cx, p, &mut self.pictures.thumbs);
+            }),
             Section::Shortcuts => shortcuts_page(ui, cx),
             Section::Updates => cx.section(ui, tr("Updates"), |ui| self.updates_page(ui, cx)),
             Section::View => cx.section(ui, tr("Fields"), |ui| view_page(ui, cx, p)),
@@ -301,7 +304,7 @@ fn appearance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
     flag(ui, cx, tr("Reduce motion"), hint, &mut p.reduced_motion);
 }
 
-fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs, thumbs: &mut Thumbs) {
     let hint = tr("If it was moved or deleted, Home shows instead");
     let label = tr("Open the last case when Vortia starts");
     flag(ui, cx, label, hint, &mut p.reopen_last);
@@ -317,6 +320,17 @@ fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
             .clicked()
         {
             p.recent.clear();
+        }
+    });
+    let hint =
+        tr("Home shows the last result or the piece; made in the background and kept on disk");
+    let label = tr("Pictures of the recent cases");
+    flag(ui, cx, label, hint, &mut p.recent_thumbnails);
+    let size = thumbs::size_text(thumbs.cache_bytes());
+    let hint = trf("{} on disk; they are made again when needed", &[&size]);
+    cx.row(ui, tr("Delete the saved pictures"), &hint, |ui| {
+        if ui.button(tr("Delete")).clicked() {
+            thumbs.clear();
         }
     });
 }

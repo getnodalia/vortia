@@ -40,6 +40,7 @@ mod newcase;
 mod overview;
 mod plate_view;
 mod preferences;
+mod recent_thumbs;
 mod results;
 mod shell;
 mod solids;
@@ -449,6 +450,7 @@ enum Screen {
 pub struct VortiaApp {
     prefs: Prefs,
     prefs_file: Option<PathBuf>,
+    pictures: recent_thumbs::Pictures,
     applied: Option<(Theme, bool, bool)>,
     path_input: String,
     notice: Option<String>,
@@ -593,6 +595,11 @@ impl VortiaApp {
     pub fn with_prefs(prefs: Prefs, prefs_file: Option<PathBuf>) -> Self {
         Self {
             prefs,
+            // Without a preferences file (a test) nothing is written to disk.
+            pictures: match prefs_file {
+                Some(_) => recent_thumbs::Pictures::new(),
+                None => recent_thumbs::Pictures::in_memory(),
+            },
             prefs_file,
             applied: None,
             path_input: String::new(),

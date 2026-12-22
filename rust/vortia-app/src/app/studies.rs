@@ -2,13 +2,14 @@
 //! The studies of the structures, heat, stress and solids modules: what each one can start from,
 //! and opening and saving their files.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use eframe::egui::{self, Context};
 use nodalia_theme::engineering::Look;
 use vortia_sketch::Sketch;
 
 use super::module_start::{self, Module, New, Pick};
+use super::recent_thumbs::Recent;
 use super::{VortiaApp, newcase};
 use crate::drawn_plate::{Draft, Start};
 use crate::i18n::{tr, trf};
@@ -47,15 +48,15 @@ const FRAMES: [New; 2] = [
     },
 ];
 
-fn files(recent: &[PathBuf], extensions: &[&str]) -> Vec<PathBuf> {
+fn files<'a>(recent: &'a [Recent], extensions: &[&str]) -> Vec<&'a Recent> {
     recent
         .iter()
-        .filter(|p| {
-            p.extension()
+        .filter(|r| {
+            r.path
+                .extension()
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| extensions.iter().any(|x| e.eq_ignore_ascii_case(x)))
         })
-        .cloned()
         .collect()
 }
 
@@ -88,7 +89,7 @@ pub(super) fn study_menu(ui: &mut egui::Ui, module: &str) -> Option<&'static str
 pub(super) fn structures(
     ui: &mut egui::Ui,
     look: &Look,
-    recent: &[PathBuf],
+    recent: &[Recent],
     path: &mut String,
     notice: Option<&str>,
 ) -> Chosen {
@@ -113,7 +114,7 @@ macro_rules! plate_module {
         pub(super) fn $fn(
             ui: &mut egui::Ui,
             look: &Look,
-            recent: &[PathBuf],
+            recent: &[Recent],
             path: &mut String,
             notice: Option<&str>,
         ) -> Chosen {

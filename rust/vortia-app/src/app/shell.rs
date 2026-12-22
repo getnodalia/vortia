@@ -636,6 +636,10 @@ impl VortiaApp {
         let icon = self.icon(ctx).id();
         let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
         let mut browse = None;
+        self.pictures
+            .thumbs
+            .set_enabled(self.prefs.recent_thumbnails);
+        let studies = self.pictures.list(ctx, &self.prefs.recent);
         let recent: Vec<(String, String)> = self
             .prefs
             .recent
@@ -667,7 +671,6 @@ impl VortiaApp {
         let mut start = None;
         let mut drawing = false;
         let mut module_pick = None;
-        let studies: Vec<PathBuf> = self.prefs.recent.clone();
         let new_case = &mut self.new_case;
         let tools = &mut self.tools;
         let structures = &mut self.structures;
@@ -897,12 +900,13 @@ impl VortiaApp {
                 office::section(ui, &home, tr("Recent"), |ui| {
                     let docs: Vec<eng::RecentDocument> = recent
                         .iter()
-                        .map(|(name, folder)| eng::RecentDocument {
+                        .zip(&studies)
+                        .map(|((name, folder), file)| eng::RecentDocument {
                             name,
                             folder,
                             when: "",
                             icon: "nozzle",
-                            thumbnail: None,
+                            thumbnail: file.picture,
                         })
                         .collect();
                     picked = eng::recent_documents(

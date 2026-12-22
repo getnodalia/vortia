@@ -7,6 +7,13 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.37.0] — 2026-12-22
+
+### Añadido
+
+- Inicio y las listas de los módulos muestran una imagen de cada caso (campo `U`, `T` o `p` del último tiempo, o la malla) y de cada estudio (`app/recent_thumbs.rs`, sobre `nodalia_theme::thumbs`). Se dibujan en un hilo aparte y se guardan en la caché del usuario, con límite.
+- Preferencias: `recent_thumbnails` en `rust-app.conf` (activado si falta).
+
 ## [0.36.1] — 2026-12-21
 
 ### Corregido

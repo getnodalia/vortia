@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 26 · 2026-12-21 · Vortia 0.36.1.
+Revisión 27 · 2026-12-22 · Vortia 0.37.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -112,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 27 | 2026-12-22 | Inicio: imagen de cada caso (último resultado o malla) y de cada estudio reciente, en segundo plano y con preferencia para desactivarlas. Sin cambios de puntuación |
 | 26 | 2026-12-21 | Compresible: corregida la condición de campo lejano de `vortia new fluent`, que cerraba la entrada de aire junto a gas unos grados más caliente que el exterior y era la causa del calentamiento del exterior en la práctica de Ansys (256 de 256 caras cerradas a 40 kPa); condición nueva `farFieldPressureVelocity` con prueba automática. Con ella, a mano en Linux y a 4000 iteraciones, el exterior de los casos de 20, 30 y 40 kPa queda a 304-306 K en la banda lejana (antes 365-380 K) y el de 20 kPa ya no diverge con `maxCo 5`; el chorro sigue sin reproducirse (presión al 17-22 %). |
 | 25 | 2026-12-21 | Preferencias: navegación, reproducción, alto contraste, reducir movimiento, escala de colores invertida y límite de recientes. Sin cambios de puntuación |
 | 24 | 2026-12-19 | Práctica de Ansys: casos viscosos de 20 y 40 kPa desde el arranque propio, 12 000 iteraciones (a mano, Linux): tobera con p 0,7 a 0,9 %; 40 kPa repite el calentamiento del exterior (T 26 %), 20 kPa no (T 3 %, chorro a 7,6 % en presión); el de 20 kPa divergió con maxCo 5 y pasó con 2; ninguno cumple el monitor de convergencia. |
