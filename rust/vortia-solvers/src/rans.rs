@@ -684,7 +684,7 @@ impl Turbulence {
     ) -> Result<Vec<(String, Performance)>> {
         match self {
             Self::KEpsilon(m) => m.correct(mesh, fv, u, u_bc, phi, log),
-            Self::KOmegaSst(m) => m.correct(mesh, fv, u, u_bc, phi, log),
+            Self::KOmegaSst(m) => m.correct(mesh, fv, u, u_bc, phi, None, log),
             Self::SpalartAllmaras(m) => m.correct(mesh, fv, (u, u_bc), phi, log),
         }
     }

@@ -154,6 +154,13 @@ pub(crate) enum Medium<'a> {
     },
 }
 
+/// The time step of a gas marched cell by cell: the density it started from and `1/Δt`.
+#[derive(Clone, Copy)]
+pub(crate) struct LocalStep<'a> {
+    pub(crate) rho_old: &'a [f64],
+    pub(crate) r_delta_t: &'a [f64],
+}
+
 /// A field in the cells and on the boundary faces.
 struct Both {
     cells: Vec<f64>,
@@ -415,7 +422,9 @@ impl KOmegaSst {
 
     /// One `turbulence->correct()`: the ω and k equations, then ν_t. Logs
     /// each solve and returns it. `phi` is the mass flux in a gas and the
-    /// volumetric flux otherwise.
+    /// volumetric flux otherwise. With a `step` both equations carry their time
+    /// derivative; without one they are the steady equations.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn correct(
         &mut self,
         mesh: &PolyMesh,
@@ -423,6 +432,7 @@ impl KOmegaSst {
         u: &[Vec3],
         u_bc: &VectorBoundary,
         phi: &[f64],
+        step: Option<LocalStep>,
         log: &mut dyn FnMut(&str),
     ) -> Result<Vec<(String, Performance)>> {
         let c = self.c;
@@ -538,6 +548,7 @@ impl KOmegaSst {
         let mut source = rhs(mesh, fv, &su, &susp, &sp, &self.omega.cells);
         source.sub(&ScalarMatrix::su_sp(mesh, fv, &cross, &self.omega.cells));
         omega_eqn.sub(&source);
+        add_time(&mut omega_eqn, step, fv, &rho, &self.omega.cells);
         let mut solves = vec![solve(
             mesh,
             omega_eqn,
@@ -572,11 +583,33 @@ impl KOmegaSst {
             .map(|(&w, &rho)| rho * (c.beta_star * w))
             .collect();
         k_eqn.sub(&rhs(mesh, fv, &pk, &susp, &sp, &self.k.cells));
+        add_time(&mut k_eqn, step, fv, &rho, &self.k.cells);
         solves.push(solve(mesh, k_eqn, &mut self.k, &self.k_eqn, &[], "k", log)?);
         bound(mesh, fv, "k", &mut self.k, log);
 
         self.correct_nut(mesh, &s2);
         Ok(solves)
+    }
+}
+
+/// `fvm::ddt(ρ, x)` with each cell's own time step.
+fn add_time(
+    eqn: &mut ScalarMatrix,
+    step: Option<LocalStep>,
+    fv: &FvGeometry,
+    rho: &[f64],
+    old: &[f64],
+) {
+    let Some(step) = step else { return };
+    let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
+    for (i, &volume) in fv.volumes().iter().enumerate() {
+        let rate = at(step.r_delta_t, i) * volume;
+        if let Some(d) = eqn.ldu.diag.get_mut(i) {
+            *d += rate * at(rho, i);
+        }
+        if let Some(s) = eqn.ldu.source.get_mut(i) {
+            *s += rate * at(step.rho_old, i) * at(old, i);
+        }
     }
 }
 

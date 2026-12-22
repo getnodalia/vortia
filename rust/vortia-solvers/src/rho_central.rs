@@ -34,6 +34,7 @@ use crate::driven::{
     CENTRAL_PRESSURE_KINDS, CENTRAL_VELOCITY_KINDS, PressureVelocity, TotalPressure,
 };
 use crate::error::{Result, SolverError};
+use crate::gas_turbulence::{GasSst, Turbulence};
 use crate::ico::{Step, switch};
 use crate::lusgs;
 use crate::rans::{Model, face_diffusivity};
@@ -634,27 +635,32 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .into(),
         ));
     }
+    let model = Model::read(case)?;
+    if !vortia && matches!(model, Model::KOmegaSst(_)) {
+        return Err(SolverError::Setup(
+            "rhoCentralFoam runs laminar flow or SpalartAllmaras; use vortiaCentralFoam for kOmegaSST"
+                .into(),
+        ));
+    }
     let viscous = if gas.mu() > 0.0 {
         Some(Viscous::read(case)?)
     } else {
         None
     };
-    let turbulence_coeffs = match Model::read(case)? {
-        Model::Laminar => None,
-        Model::SpalartAllmaras(ras) => {
-            if viscous.is_none() {
-                return Err(SolverError::Setup(
-                    "SpalartAllmaras needs a viscous gas: set transport mu".into(),
-                ));
-            }
-            Some(ras.dict("SpalartAllmarasCoeffs").cloned().unwrap_or(ras))
-        }
-        _ => {
+    match &model {
+        Model::Laminar => {}
+        Model::SpalartAllmaras(_) | Model::KOmegaSst(_) if viscous.is_none() => {
             return Err(SolverError::Setup(
-                "rhoCentralFoam runs laminar flow or SpalartAllmaras only".into(),
+                "a turbulence model needs a viscous gas: set transport mu".into(),
             ));
         }
-    };
+        Model::SpalartAllmaras(_) | Model::KOmegaSst(_) => {}
+        Model::KEpsilon(_) => {
+            return Err(SolverError::Setup(
+                "kEpsilon is not supported in this solver; use SpalartAllmaras or kOmegaSST".into(),
+            ));
+        }
+    }
     let stepping = Stepping::read(case)?;
     if stepping == Stepping::Euler && switch(&case.control, "adjustTimeStep") == Some(true) {
         return Err(SolverError::Setup(
@@ -762,10 +768,27 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             "vortiaCentralFoam requires an x-axis wedge in the xy plane".into(),
         ));
     }
-    let mut turbulence = turbulence_coeffs
-        .as_ref()
-        .map(|coeffs| SpalartAllmaras::read(case, &mesh, &fv, &start, Some(coeffs), None, true))
-        .transpose()?;
+    let mut turbulence = match &model {
+        Model::SpalartAllmaras(ras) => {
+            let coeffs = ras.dict("SpalartAllmarasCoeffs").unwrap_or(ras);
+            let sa = SpalartAllmaras::read(case, &mesh, &fv, &start, Some(coeffs), None, true)?;
+            Some(Turbulence::SpalartAllmaras(Box::new(sa)))
+        }
+        Model::KOmegaSst(coeffs) => {
+            let (u_init, unevaluated) = u_driven.initial_boundary(&u_bc);
+            Some(Turbulence::KOmegaSst(Box::new(GasSst::read(
+                case,
+                (&mesh, &fv),
+                &start,
+                coeffs.as_ref(),
+                (&rho, &rho_b),
+                (&thermo.mu, &thermo.mu_b),
+                (&u_init, &u, &unevaluated),
+                [None, None],
+            )?)))
+        }
+        _ => None,
+    };
     let gamma = thermo.gas.cp_by_cpv();
     let n_internal = mesh.n_internal_faces();
     let n_faces = mesh.n_faces();
@@ -775,11 +798,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     let implicit = (vortia && switch(&case.control, "implicit") == Some(true))
         .then(|| lusgs::Sweep::new(&mesh));
     if let Some(t) = turbulence.as_mut() {
-        t.evaluate_programmed(&mesh, &fv, &u_b, &rho_b);
-        t.validate(
-            &mesh,
-            &fv,
+        t.start(
+            (&mesh, &fv),
             (&u, &u_bc),
+            &u_b,
             &spalart::Gas {
                 rho: &rho,
                 rho_b: &rho_b,
@@ -811,7 +833,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
 
     let mut steps = Vec::new();
     let mut monitor = if vortia {
-        let nu = turbulence.as_ref().map(|t| t.nu_tilda());
+        let nu = turbulence.as_ref().map(|t| t.monitored());
         Some(Monitor::new(
             &case.dir,
             Limits::read(&case.control)?,
@@ -1300,8 +1322,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let _ = Location::Cells;
         if let (Some(t), Some(start)) = (turbulence.as_mut(), &viscous_start) {
             t.correct(
-                &mesh,
-                &fv,
+                (&mesh, &fv),
                 (&u, &u_bc),
                 &phi,
                 &spalart::Gas {
@@ -1331,7 +1352,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     c.as_slice(),
                 )
             });
-            let nu = turbulence.as_ref().map(|t| t.nu_tilda());
+            let nu = turbulence.as_ref().map(|t| t.monitored());
             converged = m.check(
                 (&mesh, &fv),
                 &phi,
