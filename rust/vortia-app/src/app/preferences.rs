@@ -299,6 +299,9 @@ fn appearance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
     flag(ui, cx, tr("High contrast"), hint, &mut p.high_contrast);
     let hint = tr("Turns off the animations of the interface");
     flag(ui, cx, tr("Reduce motion"), hint, &mut p.reduced_motion);
+    let hint = tr("The picture that covers the window while Vortia gets ready");
+    let label = tr("Show the loading banner");
+    flag(ui, cx, label, hint, &mut p.loading_banner);
 }
 
 fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
