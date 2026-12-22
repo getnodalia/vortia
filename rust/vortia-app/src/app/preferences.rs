@@ -350,6 +350,9 @@ fn appearance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
         (tr("Animated"), &moving),
         &mut p.reduced_motion,
     );
+    let hint = tr("The picture that covers the window while Vortia gets ready");
+    let label = tr("Show the loading banner");
+    flag(ui, cx, label, hint, &mut p.loading_banner);
 }
 
 fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {

@@ -13,6 +13,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - Preferencias ilustradas: tarjetas con dibujo, vista previa en vivo de los colores sobre una tobera, núcleos que usará un cálculo y una frase por sección.
 
+## [0.38.0] — 2026-12-22
+
+### Añadido
+
+- Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
+
 ## [0.37.0] — 2026-12-22
 
 ### Añadido
