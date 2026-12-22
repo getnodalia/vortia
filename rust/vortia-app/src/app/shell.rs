@@ -1050,7 +1050,7 @@ impl VortiaApp {
             .show(ui, |ui| status_bar(ui, look, case));
 
         egui::Panel::top("vortia_ribbon")
-            .exact_size(layout::RIBBON + 12.0 + layout::GAP)
+            .exact_size(layout::RIBBON + 16.0 + layout::GAP)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
                 left: g,
@@ -1077,7 +1077,7 @@ impl VortiaApp {
             .exact_size(if open {
                 layout::PROPERTIES_WIDTH + 16.0 + layout::GAP
             } else {
-                RAIL_WIDTH + layout::GAP
+                RAIL_WIDTH + 2.0 * layout::GAP
             })
             .resizable(false)
             .show_separator_line(false)
@@ -2028,6 +2028,11 @@ pub(super) fn window_icon() -> egui::IconData {
     if cfg!(target_os = "macos") {
         return egui::IconData::default();
     }
+    portrait()
+}
+
+/// The app icon's pixels, for the window and the loading banner.
+pub(super) fn portrait() -> egui::IconData {
     image::load_from_memory_with_format(ICON, image::ImageFormat::Png)
         .map(|img| {
             let rgba = img.to_rgba8();
@@ -2912,5 +2917,70 @@ mod tests {
         view(&mut app).go(Tab::Mesh);
         frame(&mut app, &ctx);
         assert!(!view(&mut app).properties_open);
+    }
+
+    /// The islands painted in a frame of a window `size` points big: their fill and corner
+    /// radius are nobody else's at that size.
+    fn islands(app: &mut VortiaApp, ctx: &Context, size: egui::Vec2) -> Vec<egui::Rect> {
+        let look = look_of(ctx);
+        let fill = eng::island(&look).fill;
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+                ..Default::default()
+            },
+            |ui| app.ui(ui),
+        );
+        output.textures_delta.clear();
+        output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Rect(r)
+                    if r.fill == fill
+                        && r.corner_radius == eng::island(&look).corner_radius
+                        && r.rect.width() >= RAIL_WIDTH
+                        && r.rect.height() > 80.0 =>
+                {
+                    Some(r.rect)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_islands_of_a_case_keep_the_gap_between_them_and_to_the_window() {
+        let dir = case_dir();
+        let ctx = Context::default();
+        let mut app = app_with(dir.path());
+        for size in [egui::vec2(1440.0, 900.0), egui::vec2(1100.0, 650.0)] {
+            for open in [false, true] {
+                view(&mut app).properties_open = open;
+                islands(&mut app, &ctx, size);
+                let found = islands(&mut app, &ctx, size);
+                assert_eq!(
+                    found.len(),
+                    4,
+                    "ribbon, browser, view and case panel: {found:?}"
+                );
+                for (i, a) in found.iter().enumerate() {
+                    assert!(
+                        a.right() <= size.x - layout::GAP + 0.5,
+                        "{a:?} reaches the edge of a {size:?} window (open: {open})"
+                    );
+                    for b in &found[i + 1..] {
+                        let apart = (b.left() - a.right())
+                            .max(a.left() - b.right())
+                            .max(b.top() - a.bottom())
+                            .max(a.top() - b.bottom());
+                        assert!(
+                            apart >= layout::GAP - 0.5,
+                            "{a:?} and {b:?} are {apart} points apart (open: {open})"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

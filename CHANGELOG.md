@@ -14,36 +14,31 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `vortiaCentralFoam`: `freezeLimiters N` en `controlDict`, solo con `implicit yes`. Desde la iteración `N` los limitadores de pendiente pueden cerrarse pero no volver a abrirse, y el balance llega a cerrarse. Pruebas en `rho_central_viscous_step.rs`.
 - `quasi1d.json` de las toberas dibujadas: `shockAreaRatio`, la sección del choque normal dentro del divergente entre la de la garganta, o `null`.
 - `vortia new region`: aviso cuando la tobera no se bloquea, porque el caudal de `vortiaCentralFoam` sale muy bajo en un flujo tan lento.
+- `vortiaCentralFoam`: modelo de turbulencia `kOmegaSST`, con `k`, `omega` y `nut` como en los demás solvers. `rhoCentralFoam` lo rechaza y dice qué solver usar.
+- `kOmegaSST`: `compressibilityEffects` en `kOmegaSSTCoeffs`, con `none` (por defecto), `Wilcox` o `SuzenHoffmann`. Solo en `vortiaCentralFoam`.
+- `benchmarks/supersonic-jet-eggers`: el chorro a Mach 2,22 de Eggers (NASA TN D-3601), con el caso, la referencia y la comparación.
+- `vortia new fluent`: `turbulence=kOmegaSST` y `turbulence=kOmegaSST-SuzenHoffmann`, con la intensidad y la relación de viscosidades de las zonas de Fluent (`turbulentViscosityRatioFrequencyInlet` en `omega`).
 
 ### Cambiado
 
 - `vortia new region` escribe las toberas con `maxCo 2`, `implicit yes` y `freezeLimiters 2000`. Se declaran convergidas en 2450 a 4100 iteraciones; antes agotaban 20 000 sin cumplir el criterio.
+- `vortia new fluent` sin datos escribe `maxCo 2` en lugar de 5, con el que el núcleo del chorro podía oscilar sin fin.
 
 ### Corregido
 
 - Toberas dibujadas con una presión exterior que mete el choque en el divergente: el arranque era supersónico hasta la salida, que así ignoraba la presión exterior, y a presiones altas el cálculo se paraba con un error. Ahora el arranque incluye el choque.
+- `vortiaCentralFoam` con pasos locales: cuando una actualización deja una celda sin densidad, energía o temperatura positivas, el paso se acorta en esa celda y a su alrededor, no en todo el dominio; tras 15 intentos se acorta en todas, como antes. El aviso dice cuántas celdas son y dónde está la primera. Prueba en `rho_central_viscous_step.rs`.
+- `vortiaCentralFoam` con `implicit yes` y viscosidad: el barrido solo llevaba los flujos convectivos, así que el estado final dependía del paso y no cerraba la masa (en una capa de mezcla a Courant 5, un 23 % de la diferencia de velocidades). Afecta a los resultados viscosos implícitos de 0.35.0 a 0.38.0. Prueba: `rho_central_viscous_step.rs`.
+
+### Documentación
+
+- El chorro contrastado con ese ensayo, en `docs/ANSYS_NOZZLE_PRACTICE.md` y `docs/VALIDATION.md`: con `SuzenHoffmann` queda a 2,6 puntos de media en el eje; sin la corrección, a 19 y 20.
 
 ## [0.38.0] — 2026-12-22
 
 ### Añadido
 
-- `vortiaCentralFoam`: modelo de turbulencia `kOmegaSST`, con `k`, `omega` y `nut` como en los demás solvers. `rhoCentralFoam` lo rechaza y dice qué solver usar.
-- `kOmegaSST`: `compressibilityEffects` en `kOmegaSSTCoeffs`, con `none` (por defecto), `Wilcox` o `SuzenHoffmann`. Solo en `vortiaCentralFoam`.
-- `benchmarks/supersonic-jet-eggers`: el chorro a Mach 2,22 de Eggers (NASA TN D-3601), con el caso, la referencia y la comparación.
-
-- `vortia new fluent`: `turbulence=kOmegaSST` y `turbulence=kOmegaSST-SuzenHoffmann`, con la intensidad y la relación de viscosidades de las zonas de Fluent (`turbulentViscosityRatioFrequencyInlet` en `omega`).
-
-### Corregido
-
-- `vortiaCentralFoam` con `implicit yes` y viscosidad: el barrido solo llevaba los flujos convectivos, así que el estado final dependía del paso y no cerraba la masa (en una capa de mezcla a Courant 5, un 23 % de la diferencia de velocidades). Afecta a los resultados viscosos implícitos de 0.35.0 a 0.37.0. Prueba: `rho_central_viscous_step.rs`.
-
-### Cambiado
-
-- `vortia new fluent` sin datos escribe `maxCo 2` en lugar de 5, con el que el núcleo del chorro podía oscilar sin fin.
-
-### Documentación
-
-- El chorro contrastado con ese ensayo, en `docs/ANSYS_NOZZLE_PRACTICE.md` y `docs/VALIDATION.md`: con `SuzenHoffmann` queda a 2,6 puntos de media en el eje; sin la corrección, a 19 y 20.
+- Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
 
 ## [0.37.0] — 2026-12-22
 

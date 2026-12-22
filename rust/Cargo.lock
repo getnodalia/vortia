@@ -1097,6 +1097,8 @@ dependencies = [
  "num-traits",
  "png",
  "tiff",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -1458,6 +1460,16 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "serde_json",
+]
+
+[[package]]
+name = "nodalia-splash"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=a996063857f50d350b2d3acd0d3f9867caa31c02#a996063857f50d350b2d3acd0d3f9867caa31c02"
+dependencies = [
+ "eframe",
+ "egui",
+ "image",
 ]
 
 [[package]]
@@ -2946,6 +2958,7 @@ dependencies = [
  "eframe",
  "image",
  "nodalia-open",
+ "nodalia-splash",
  "nodalia-theme",
  "nodalia-update",
  "objc2 0.6.5",

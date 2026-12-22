@@ -42,7 +42,7 @@ level to `compare.py`. `--flux HLLC` changes the flux scheme and `--compressibil
 - The exit profile is uniform: the nozzle and its boundary layer are not in the mesh.
 - The turbulence at the exit was not measured; `case/0` sets a low value.
 
-## Results (2026-12-22, Vortia 0.38.0, Linux)
+## Results (2026-12-22, Vortia 0.39.0, Linux)
 
 Speed on the axis over the exit speed, and radius where the speed is half the axis's, both against
 the distance over the exit radius. Full mesh, 260 by 146 cells, `Kurganov` unless said.
