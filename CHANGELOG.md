@@ -7,11 +7,21 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
-## [0.37.0] — 2026-12-21
+## [0.38.0] — 2026-12-22
 
 ### Añadido
 
 - Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
+
+## [0.37.0] — 2026-12-22
+
+### Añadido
+
+- `vortiaCentralFoam`: `fluxScheme HLLC;` en `system/fvSchemes`. No ensancha los bordes entre dos corrientes que se deslizan, como el de un chorro. `Kurganov` sigue siendo el valor por defecto.
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: el borde del chorro en el labio de la tobera, y por qué el aire exterior de las soluciones guardadas de Fluent a 30 y 40 kPa no sirve de referencia celda a celda.
 
 ## [0.36.3] — 2026-12-22
 
