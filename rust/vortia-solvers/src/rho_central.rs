@@ -14,6 +14,7 @@
 
 use vortia_core::Vec3;
 use vortia_fields::{Data, Location, ScalarField, VectorField};
+use vortia_foamfile::Dictionary;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{self, SnGrad};
 use vortia_fv::reconstruct::{Reconstruction, interpolate};
@@ -441,6 +442,68 @@ struct FaceFlux {
     u_face: Vec3,
 }
 
+/// The limited weights of a step's reconstructions, held from an iteration on (`freezeLimiters`).
+///
+/// A slope limiter answers to the last digits of the field it limits, so a run that is as good as
+/// steady goes on trading the same small imbalance between cells. With the weights held the
+/// scheme is a fixed one of the same order, whose balance can close.
+struct HeldLimiters {
+    /// The iteration of the run whose weights are kept; `None` never holds them.
+    from: Option<i64>,
+    kept: Vec<Vec<f64>>,
+    /// The reconstruction the step is at.
+    next: usize,
+    holding: bool,
+}
+
+impl HeldLimiters {
+    fn read(control: &Dictionary) -> Result<Self> {
+        let from = match control.get("freezeLimiters") {
+            None => None,
+            Some(_) => match control.label("freezeLimiters") {
+                Some(n) if n >= 1 => Some(n),
+                _ => {
+                    return Err(SolverError::Setup(
+                        "freezeLimiters must be a whole number of iterations, 1 or more".into(),
+                    ));
+                }
+            },
+        };
+        Ok(Self {
+            from,
+            kept: Vec::new(),
+            next: 0,
+            holding: false,
+        })
+    }
+
+    /// Starts iteration `step`; true when it is the one whose weights are kept.
+    fn start(&mut self, step: i64) -> bool {
+        self.next = 0;
+        self.holding = self.from.is_some_and(|n| step > n);
+        self.from == Some(step)
+    }
+
+    /// The weights of the step's next reconstruction: the held ones, or those `make` gives.
+    fn weights(&mut self, make: impl FnOnce() -> Vec<f64>) -> Vec<f64> {
+        let at = self.next;
+        self.next += 1;
+        if self.holding
+            && let Some(w) = self.kept.get(at)
+        {
+            return w.clone();
+        }
+        let w = make();
+        if self.from.is_some() && !self.holding {
+            match self.kept.get_mut(at) {
+                Some(k) => k.clone_from(&w),
+                None => self.kept.push(w.clone()),
+            }
+        }
+        w
+    }
+}
+
 /// One side of a face: the reconstructed fields.
 #[derive(Clone, Copy)]
 struct Side {
@@ -693,6 +756,12 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         None
     };
     let schemes = Schemes::read(case, vortia)?;
+    if !vortia && case.control.get("freezeLimiters").is_some() {
+        return Err(SolverError::Setup(
+            "rhoCentralFoam does not take freezeLimiters; use vortiaCentralFoam".into(),
+        ));
+    }
+    let mut limiters = HeldLimiters::read(&case.control)?;
     let run = RunControl::read(case)?;
     let start = case.dir.join(&run.start_name);
 
@@ -863,10 +932,14 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             .iter()
             .map(|r| r.map(|r| (gamma * r).sqrt()))
             .collect();
-        let scalar =
+        if limiters.start(step as i64) {
+            log("Vortia: the slope limiters keep this iteration's values from now on\n");
+        }
+        let mut scalar =
             |scheme: Reconstruction, cells: &[f64], boundary: &[Option<f64>], grad: GradScheme| {
-                let side = |dir: f64| {
-                    let w = scheme.weights(&mesh, &fv, dir, cells, boundary, grad);
+                let mut side = |dir: f64| {
+                    let w =
+                        limiters.weights(|| scheme.weights(&mesh, &fv, dir, cells, boundary, grad));
                     interpolate(&mesh, &w, cells, boundary)
                 };
                 (side(1.0), side(-1.0))
@@ -885,10 +958,12 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let (r_psi_pos, r_psi_neg) = scalar(schemes.t, &r_psi, &r_psi_b, schemes.grads[1]);
         let (c_pos, c_neg) = scalar(schemes.t, &c, &c_b, schemes.grads[2]);
         let (e_pos, e_neg) = scalar(schemes.t, &thermo.he, &thermo.he_b, schemes.grads[3]);
-        let vector = |dir: f64| {
-            let w = schemes
-                .u
-                .weights_vector(&mesh, &fv, dir, &rho_u, &rho_u_b, schemes.grads[4]);
+        let mut vector = |dir: f64| {
+            let w = limiters.weights(|| {
+                schemes
+                    .u
+                    .weights_vector(&mesh, &fv, dir, &rho_u, &rho_u_b, schemes.grads[4])
+            });
             interpolate(&mesh, &w, &rho_u, &rho_u_b)
         };
         let (rho_u_pos, rho_u_neg) = (vector(1.0), vector(-1.0));

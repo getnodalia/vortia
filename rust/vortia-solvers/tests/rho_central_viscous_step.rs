@@ -86,30 +86,12 @@ fn layer(dir: &Path) {
     }
     rho_central_dictionaries(dir, 1.0, 1.0);
     replace(dir, "constant/thermophysicalProperties", "mu 0", "mu 0.08");
-}
-
-fn replace(dir: &Path, name: &str, from: &str, to: &str) {
-    let path = dir.join(name);
-    let text = std::fs::read_to_string(&path).unwrap();
-    assert!(text.contains(from), "{name} has no '{from}': {text}");
-    std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
-}
-
-/// The velocities the mixing layer settles on with this Courant number, for the waves and for
-/// the diffusion, and the mass its cells leave unbalanced.
-fn settled(courant: f64, implicit: &str, iterations: usize) -> (Vec<Vec3>, f64) {
-    let dir = tempfile::tempdir().unwrap();
-    let dir = dir.path();
-    layer(dir);
-    write(
-        &dir.join("system/controlDict"),
-        &format!(
-            "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
-             endTime {iterations}; deltaT 1; writeControl timeStep; writeInterval {iterations}; \
-             writePrecision 17; maxCo {courant}; implicit {implicit}; maxDiffusionCo {courant}; \
-             maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
-             vortiaConvergence {{ enabled no; }}"
-        ),
+    replace(
+        dir,
+        "system/fvSolution",
+        "solvers {",
+        "solvers { \"(U|e)\" { solver smoothSolver; smoother symGaussSeidel; \
+         tolerance 1e-14; relTol 0; }",
     );
     replace(
         dir,
@@ -123,21 +105,50 @@ fn settled(courant: f64, implicit: &str, iterations: usize) -> (Vec<Vec3>, f64) 
         "divSchemes { default none; }",
         "divSchemes { default none; div(tauMC) Gauss linear; }",
     );
+}
+
+fn replace(dir: &Path, name: &str, from: &str, to: &str) {
+    let path = dir.join(name);
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains(from), "{name} has no '{from}': {text}");
+    std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
+}
+
+/// The velocities the mixing layer settles on with this Courant number, for the waves and for
+/// the diffusion, and the mass its cells leave unbalanced. First order: a limiter would keep the
+/// last digits moving.
+fn settled(courant: f64, implicit: &str, iterations: usize) -> (Vec<Vec3>, f64) {
+    run(courant, implicit, iterations, "upwind", "")
+}
+
+/// The same with a `reconstruct` scheme and more entries for `controlDict`.
+fn run(
+    courant: f64,
+    implicit: &str,
+    iterations: usize,
+    limiter: &str,
+    more: &str,
+) -> (Vec<Vec3>, f64) {
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    layer(dir);
+    write(
+        &dir.join("system/controlDict"),
+        &format!(
+            "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+             endTime {iterations}; deltaT 1; writeControl timeStep; writeInterval {iterations}; \
+             writePrecision 17; maxCo {courant}; implicit {implicit}; maxDiffusionCo {courant}; \
+             maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; {more} \
+             vortiaConvergence {{ enabled no; }}"
+        ),
+    );
     for (field, scheme) in [("rho", "vanLeer"), ("U", "vanLeerV"), ("T", "vanLeer")] {
-        // First order: a limiter would keep the last digits moving.
         let (from, to) = (
             format!("reconstruct({field}) {scheme};"),
-            format!("reconstruct({field}) upwind;"),
+            format!("reconstruct({field}) {limiter};"),
         );
         replace(dir, "system/fvSchemes", &from, &to);
     }
-    replace(
-        dir,
-        "system/fvSolution",
-        "solvers {",
-        "solvers { \"(U|e)\" { solver smoothSolver; smoother symGaussSeidel; \
-         tolerance 1e-14; relTol 0; }",
-    );
     let case = Case::open(dir).unwrap();
     rho_central::run_vortia(&case, |_| {}).unwrap();
     let u = VectorField::read(dir.join(iterations.to_string()).join("U"))
@@ -163,5 +174,43 @@ fn the_settled_viscous_flow_does_not_depend_on_the_time_step() {
         eprintln!("courant {courant}: {worst:.2e} off, mass {mass:.2e} ({explicit_mass:.2e})");
         assert!(worst < 1e-9, "courant {courant}: {worst}");
         assert!(mass < 1e-9, "courant {courant}: {mass}");
+    }
+}
+
+/// With the limiters free the cells keep trading mass; held, they close it, and the flow is the
+/// one the free limiters were circling around.
+#[test]
+fn held_limiters_let_the_flow_close_its_mass() {
+    let (free, free_mass) = run(2.0, "yes", 1500, "Minmod", "");
+    let (held, held_mass) = run(2.0, "yes", 1500, "Minmod", "freezeLimiters 500;");
+    let apart = held
+        .iter()
+        .zip(&free)
+        .map(|(a, b)| (*a - *b).norm() / (FAST - SLOW))
+        .fold(0.0, f64::max);
+    eprintln!("mass {free_mass:.2e} free, {held_mass:.2e} held; {apart:.2e} apart");
+    assert!(held_mass < 1e-9, "{held_mass}");
+    assert!(held_mass < 1e-3 * free_mass, "{held_mass} {free_mass}");
+    assert!(apart < 0.01, "{apart}");
+}
+
+#[test]
+fn an_iteration_to_hold_the_limiters_from_must_be_a_positive_whole_number() {
+    let dir = tempfile::tempdir().unwrap();
+    layer(dir.path());
+    for value in ["0", "-5", "soon", "2.5"] {
+        write(
+            &dir.path().join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime 1; deltaT 1; writeControl timeStep; writeInterval 1; maxCo 1; \
+                 implicit yes; maxDeltaT 1; noSwirl true; freezeLimiters {value};"
+            ),
+        );
+        let case = Case::open(dir.path()).unwrap();
+        let error = rho_central::run_vortia(&case, |_| {})
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("freezeLimiters"), "{value}: {error}");
     }
 }
