@@ -1077,7 +1077,7 @@ impl VortiaApp {
             .show(ui, |ui| command = ribbon(ui, look, case));
 
         egui::Panel::left("vortia_browser")
-            .exact_size(layout::BROWSER_WIDTH + 16.0 + layout::GAP)
+            .exact_size(layout::BROWSER_WIDTH + layout::GAP)
             .resizable(false)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
@@ -1091,7 +1091,7 @@ impl VortiaApp {
         let open = case.properties_open;
         egui::Panel::right("vortia_properties")
             .exact_size(if open {
-                layout::PROPERTIES_WIDTH + 16.0 + layout::GAP
+                layout::PROPERTIES_WIDTH + 2.0 * layout::GAP
             } else {
                 RAIL_WIDTH + 2.0 * layout::GAP
             })
