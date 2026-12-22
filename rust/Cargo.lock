@@ -1435,6 +1435,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-caption"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e862fd8e6151bde3903a45d0f659fd0087652011#e862fd8e6151bde3903a45d0f659fd0087652011"
+dependencies = [
+ "egui",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
 name = "nodalia-codepage"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=a6eb9c3d814ac584f03725b2a0b1dabf70655b2d#a6eb9c3d814ac584f03725b2a0b1dabf70655b2d"
@@ -2957,6 +2966,7 @@ version = "0.40.0"
 dependencies = [
  "eframe",
  "image",
+ "nodalia-caption",
  "nodalia-open",
  "nodalia-splash",
  "nodalia-theme",
