@@ -2028,6 +2028,11 @@ pub(super) fn window_icon() -> egui::IconData {
     if cfg!(target_os = "macos") {
         return egui::IconData::default();
     }
+    portrait()
+}
+
+/// The app icon's pixels, for the window and the loading banner.
+pub(super) fn portrait() -> egui::IconData {
     image::load_from_memory_with_format(ICON, image::ImageFormat::Png)
         .map(|img| {
             let rgba = img.to_rgba8();
