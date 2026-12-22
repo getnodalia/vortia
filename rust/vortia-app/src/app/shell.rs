@@ -238,9 +238,15 @@ impl VortiaApp {
             .collect();
         // Nodalia's controls lead the bar when the desktop keeps its buttons at the left, and end
         // it otherwise.
-        let side = nodalia_theme::titlebar::system_side();
+        let side = if nodalia_caption::WANTED {
+            nodalia_theme::titlebar::Side::Right
+        } else {
+            nodalia_theme::titlebar::system_side()
+        };
         let controls_left = own_controls() && side == nodalia_theme::titlebar::Side::Left;
-        let controls_room = if own_controls() {
+        let controls_room = if nodalia_caption::WANTED {
+            nodalia_caption::WIDTH
+        } else if own_controls() {
             window_controls::WIDTH + 2.0 * space::SM
         } else {
             0.0
@@ -289,7 +295,17 @@ impl VortiaApp {
                 ctx.send_viewport_cmd(ViewportCommand::Maximized(!maximized));
             }
         }
-        if own_controls() {
+        if nodalia_caption::WANTED {
+            let labels = nodalia_caption::Labels {
+                minimize: tr("Minimize"),
+                maximize: tr("Maximize"),
+                restore: tr("Restore"),
+                close: tr("Close"),
+            };
+            if let Some(command) = nodalia_caption::show(ui, out.controls, labels) {
+                ctx.send_viewport_cmd(command);
+            }
+        } else if own_controls() {
             let focused = ctx.input(|i| i.focused);
             let mode = if ctx.global_style().visuals.dark_mode {
                 Mode::Dark
@@ -1061,7 +1077,7 @@ impl VortiaApp {
             .show(ui, |ui| command = ribbon(ui, look, case));
 
         egui::Panel::left("vortia_browser")
-            .exact_size(layout::BROWSER_WIDTH + 16.0 + layout::GAP)
+            .exact_size(layout::BROWSER_WIDTH + layout::GAP)
             .resizable(false)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
@@ -1075,7 +1091,7 @@ impl VortiaApp {
         let open = case.properties_open;
         egui::Panel::right("vortia_properties")
             .exact_size(if open {
-                layout::PROPERTIES_WIDTH + 16.0 + layout::GAP
+                layout::PROPERTIES_WIDTH + 2.0 * layout::GAP
             } else {
                 RAIL_WIDTH + 2.0 * layout::GAP
             })
