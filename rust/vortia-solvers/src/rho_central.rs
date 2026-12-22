@@ -1054,6 +1054,25 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
         });
 
+        let balance = match (&implicit, &viscous, &viscous_start) {
+            (Some(_), Some(v), Some(start)) => {
+                let flow = Flow {
+                    u_b: &u_b,
+                    phi: &phi,
+                };
+                let he_bc = thermo.energy_boundary(&mesh, &fv, &p_b, &flow);
+                let alphat = turbulence.as_ref().and_then(|t| t.alphat());
+                Some(Balance {
+                    force: viscous_force(&mesh, &fv, &u_bc, v, start, &u)?
+                        .residual(&mesh, &u, valid)?,
+                    work: viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face),
+                    heat: heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat)?
+                        .residual(&mesh, &thermo.he),
+                })
+            }
+            _ => None,
+        };
+
         // vortiaCentralFoam goes back to the state the step began with when
         // a candidate update leaves no positive density, energy or
         // temperature, and tries again with half the local steps.
@@ -1110,7 +1129,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 let (dx, dy, dz) = (component(|v| v.x), component(|v| v.y), component(|v| v.z));
                 let div_e = ops::surface_integrate(&mesh, &fv, &phi_ep);
                 let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
-                let div: Vec<lusgs::Conserved> = (0..mesh.n_cells())
+                let mut div: Vec<lusgs::Conserved> = (0..mesh.n_cells())
                     .map(|i| lusgs::Conserved {
                         rho: at(&div_rho, i),
                         rho_u: Vec3::new(
@@ -1121,6 +1140,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         rho_e: at(&div_e, i),
                     })
                     .collect();
+                if let Some(b) = &balance {
+                    for (i, (d, &vol)) in div.iter_mut().zip(volumes).enumerate() {
+                        let force = b.force.get(i).copied().unwrap_or_default();
+                        d.rho_u = d.rho_u - force / vol;
+                        d.rho_e -= at(&b.work, i) + at(&b.heat, i) / vol;
+                    }
+                }
                 let flow = lusgs::Flow {
                     rho: &rho,
                     rho_u: &rho_u,
@@ -1181,7 +1207,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .collect();
 
             if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
-                let eqn = momentum_equation(&mesh, &fv, &u_bc, v, start, (&rho, &u), &r_delta_t)?;
+                let mut eqn =
+                    momentum_equation(&mesh, &fv, &u_bc, v, start, (&rho, &u), &r_delta_t)?;
+                if let Some(b) = &balance {
+                    for (s, &force) in eqn.source.iter_mut().zip(&b.force) {
+                        *s = *s - force;
+                    }
+                }
                 let mut solved = u.clone();
                 let perfs = eqn.solve_segregated(&mesh, &mut solved, None, valid, |m, x, _| {
                     v.u_solver.0.solve(m, x, &v.u_solver.1)
@@ -1218,28 +1250,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             };
             let rho_e_new = match (&viscous, &viscous_start) {
                 (Some(v), Some(start)) => {
-                    // The work of the viscous stress: σ·U on every face.
-                    let (g, _) = stress::grad(v.velocity_grad, &mesh, &fv, &u_bc, &u);
-                    let sn =
-                        correction::face_sn_grad_vector(&mesh, &fv, &u_bc, &u, v.face_sn_grad, &g);
-                    let mu_f = face_diffusivity(&mesh, &fv, &start.mu_eff, &start.mu_eff_b);
-                    let sigma_dot_u: Vec<f64> = (0..n_faces)
-                        .map(|f| {
-                            let mu = mu_f.get(f).copied().unwrap_or(0.0);
-                            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-                            let sn = sn.get(f).copied().unwrap_or_default();
-                            let tau = start.tau_dot.get(f).copied().unwrap_or_default();
-                            let u = u_face.get(f).copied().unwrap_or_default();
-                            (sn * (mu * mag) + tau).dot(u)
-                        })
-                        .collect();
-                    advance_with(
-                        &rho_e,
-                        &div_energy,
-                        &ops::surface_integrate(&mesh, &fv, &sigma_dot_u),
-                        volumes,
-                        &r_delta_t,
-                    )
+                    let mut work = viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face);
+                    if let Some(b) = &balance {
+                        for (w, before) in work.iter_mut().zip(&b.work) {
+                            *w -= before;
+                        }
+                    }
+                    advance_with(&rho_e, &div_energy, &work, volumes, &r_delta_t)
                 }
                 _ => advance(&rho_e, &div_energy, volumes, &r_delta_t),
             };
@@ -1294,6 +1311,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     },
                     &r_delta_t,
                     turbulence.as_ref().and_then(|t| t.alphat()),
+                    balance.as_ref().map(|b| b.heat.as_slice()),
                     &mut log,
                 );
                 match diffused {
@@ -1435,22 +1453,17 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     Ok(steps)
 }
 
-/// `fvm::ddt(ρ, U) − fvc::ddt(ρ, U) − fvm::laplacian(μ, U) − fvc::div(tauMC)`
-/// with the velocity the inviscid update gave and the density it ended on.
-#[allow(clippy::too_many_arguments)]
-fn momentum_equation(
+/// `−fvm::laplacian(μ, U) − fvc::div(tauMC)`: what viscosity does to the momentum of each cell,
+/// with the viscosity and the transposed stress of the step's start.
+fn viscous_force(
     mesh: &PolyMesh,
     fv: &FvGeometry,
     u_bc: &VectorBoundary,
     v: &Viscous,
     start: &Start,
-    (rho, u): (&[f64], &[Vec3]),
-    r_delta_t: &[f64],
+    u: &[Vec3],
 ) -> Result<VectorMatrix> {
-    let (diag, source) = ddt_correction(rho, &start.rho, &start.u, u, fv.volumes(), r_delta_t);
     let mut eqn = VectorMatrix::new(mesh);
-    eqn.ldu.diag = diag;
-    eqn.source = source;
     let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
     let mut lap = VectorMatrix::laplacian(
         mesh,
@@ -1476,8 +1489,99 @@ fn momentum_equation(
     Ok(eqn)
 }
 
+/// `fvm::ddt(ρ, U) − fvc::ddt(ρ, U) − fvm::laplacian(μ, U) − fvc::div(tauMC)`
+/// with the velocity the inviscid update gave and the density it ended on.
+#[allow(clippy::too_many_arguments)]
+fn momentum_equation(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    u_bc: &VectorBoundary,
+    v: &Viscous,
+    start: &Start,
+    (rho, u): (&[f64], &[Vec3]),
+    r_delta_t: &[f64],
+) -> Result<VectorMatrix> {
+    let (diag, source) = ddt_correction(rho, &start.rho, &start.u, u, fv.volumes(), r_delta_t);
+    let mut eqn = VectorMatrix::new(mesh);
+    eqn.ldu.diag = diag;
+    eqn.source = source;
+    eqn.add(&viscous_force(mesh, fv, u_bc, v, start, u)?);
+    Ok(eqn)
+}
+
+/// The work of the viscous stress, `∇·(σ·U)`, in every cell: the stress of `u`, with the
+/// transposed part of the step's start, on the faces' velocities.
+fn viscous_work(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    v: &Viscous,
+    start: &Start,
+    (u, u_bc): (&[Vec3], &VectorBoundary),
+    u_face: &[Vec3],
+) -> Vec<f64> {
+    let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
+    let sn = correction::face_sn_grad_vector(mesh, fv, u_bc, u, v.face_sn_grad, &g);
+    let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
+    let sigma_dot_u: Vec<f64> = (0..mesh.n_faces())
+        .map(|f| {
+            let mu = mu_f.get(f).copied().unwrap_or(0.0);
+            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
+            let sn = sn.get(f).copied().unwrap_or_default();
+            let tau = start.tau_dot.get(f).copied().unwrap_or_default();
+            let u = u_face.get(f).copied().unwrap_or_default();
+            (sn * (mu * mag) + tau).dot(u)
+        })
+        .collect();
+    ops::surface_integrate(mesh, fv, &sigma_dot_u)
+}
+
+/// `−fvm::laplacian(αEff, e)`, with the diffusivity and the energy `thermo` holds.
+fn heat_diffusion(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    v: &Viscous,
+    thermo: &Thermo,
+    he_bc: &Boundary,
+    alphat: Option<&crate::rans::ModelField>,
+) -> Result<ScalarMatrix> {
+    let mut eqn = ScalarMatrix::new(mesh);
+    let (alpha_eff, alpha_eff_b) = alpha_eff(thermo, alphat);
+    let alpha_f = face_diffusivity(mesh, fv, &alpha_eff, &alpha_eff_b);
+    let mut lap = ScalarMatrix::laplacian(
+        mesh,
+        fv,
+        he_bc,
+        &alpha_f,
+        v.energy_sn_grad.0.without_correction(),
+    )?;
+    if v.energy_sn_grad.0 == SnGrad::Corrected {
+        let g = limited::grad(v.energy_grad, mesh, fv, &thermo.he, &thermo.he_b);
+        let mut corr = correction::sn_grad_correction(mesh, fv, &g);
+        if let Some(k) = v.energy_sn_grad.1 {
+            corr = correction::limit_correction(mesh, fv, &thermo.he, &corr, k, f64::abs);
+        }
+        let flux = correction::scale_by_gamma_mag_sf(fv, &alpha_f, &corr);
+        correction::subtract_divergence(&mut lap.ldu.source, mesh, &flux);
+    }
+    eqn.sub(&lap);
+    Ok(eqn)
+}
+
+/// What viscosity and conduction do to each cell at the start of a step. The implicit step
+/// sweeps them with the convective fluxes, and the equations after it solve only for how they
+/// change, so that a cell stops when all its fluxes balance. Left out of the sweep, the state a
+/// run settled on depended on its time step and did not balance the mass.
+struct Balance {
+    /// The viscous force on each cell.
+    force: Vec<Vec3>,
+    /// The work of the viscous stress, per unit volume.
+    work: Vec<f64>,
+    /// The heat conducted into each cell.
+    heat: Vec<f64>,
+}
+
 /// `fvm::ddt(ρ, e) − fvc::ddt(ρ, e) − fvm::laplacian(αEff, e)`, solved, and
-/// the temperature that follows.
+/// the temperature that follows. `counted` is the heat the step already has.
 #[allow(clippy::too_many_arguments)]
 fn diffuse_energy(
     mesh: &PolyMesh,
@@ -1489,6 +1593,7 @@ fn diffuse_energy(
     flow: &Flow<'_>,
     r_delta_t: &[f64],
     alphat: Option<&crate::rans::ModelField>,
+    counted: Option<&[f64]>,
     log: &mut impl FnMut(&str),
 ) -> Result<()> {
     let he_bc = thermo.energy_boundary(mesh, fv, p_b, flow);
@@ -1503,25 +1608,10 @@ fn diffuse_energy(
     let mut eqn = ScalarMatrix::new(mesh);
     eqn.ldu.diag = diag;
     eqn.ldu.source = source;
-    let (alpha_eff, alpha_eff_b) = alpha_eff(thermo, alphat);
-    let alpha_f = face_diffusivity(mesh, fv, &alpha_eff, &alpha_eff_b);
-    let mut lap = ScalarMatrix::laplacian(
-        mesh,
-        fv,
-        &he_bc,
-        &alpha_f,
-        v.energy_sn_grad.0.without_correction(),
-    )?;
-    if v.energy_sn_grad.0 == SnGrad::Corrected {
-        let g = limited::grad(v.energy_grad, mesh, fv, &thermo.he, &thermo.he_b);
-        let mut corr = correction::sn_grad_correction(mesh, fv, &g);
-        if let Some(k) = v.energy_sn_grad.1 {
-            corr = correction::limit_correction(mesh, fv, &thermo.he, &corr, k, f64::abs);
-        }
-        let flux = correction::scale_by_gamma_mag_sf(fv, &alpha_f, &corr);
-        correction::subtract_divergence(&mut lap.ldu.source, mesh, &flux);
+    eqn.add(&heat_diffusion(mesh, fv, v, thermo, &he_bc, alphat)?);
+    for (s, q) in eqn.ldu.source.iter_mut().zip(counted.unwrap_or_default()) {
+        *s -= q;
     }
-    eqn.sub(&lap);
     let perf = eqn.solve(mesh, &mut thermo.he, |m, x| {
         v.e_solver.0.solve(m, x, &v.e_solver.1)
     })?;

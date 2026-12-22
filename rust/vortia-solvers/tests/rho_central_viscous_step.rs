@@ -1,0 +1,167 @@
+//! The implicit step of `vortiaCentralFoam` with viscosity: the state a run settles on is the one
+//! whose fluxes balance, so it cannot depend on how long the local time steps were. Two parallel
+//! supersonic streams of one pressure and one temperature mix through a layer a few cells thick.
+
+use std::path::Path;
+
+use vortia_core::{Aabb, Vec3};
+use vortia_fields::VectorField;
+use vortia_mesh::blocks::structured_box_raw;
+use vortia_solvers::{Case, rho_central};
+
+mod common;
+
+use common::{HEADER, rho_central_dictionaries, write};
+
+const ALONG: usize = 24;
+const ACROSS: usize = 20;
+const LENGTH: f64 = 0.1;
+const FAST: f64 = 900.0;
+const SLOW: f64 = 600.0;
+
+/// Writes a 5 degree slice of a ring, one inlet speed on each half of its height.
+fn layer(dir: &Path) {
+    let bounds = Aabb {
+        min: Vec3::new(0.0, 0.0, 0.0),
+        max: Vec3::new(LENGTH, 1.0, 1.0),
+    };
+    let mut raw = structured_box_raw(bounds, [ALONG, ACROSS, 1]).unwrap();
+    for p in &mut raw.points {
+        let r = 0.05 + 0.02 * p.y;
+        let side = if p.z > 0.5 { 1.0 } else { -1.0 };
+        (p.y, p.z) = (r, side * r * 2.5_f64.to_radians().tan());
+    }
+    for (patch, (name, kind)) in raw.patches.iter_mut().zip([
+        ("inlet", "patch"),
+        ("outlet", "patch"),
+        ("inner", "patch"),
+        ("outer", "patch"),
+        ("front", "wedge"),
+        ("back", "wedge"),
+    ]) {
+        (patch.name, patch.kind) = (name.into(), kind.into());
+        patch.groups = vec![kind.into()];
+    }
+    raw.write_case(dir).unwrap();
+
+    let speeds: String = (0..ACROSS)
+        .map(|j| format!("({} 0 0) ", if j < ACROSS / 2 { FAST } else { SLOW }))
+        .collect();
+    for (name, dims, class, value, inlet, side) in [
+        (
+            "p",
+            "[1 -1 -2 0 0 0 0]",
+            "Scalar",
+            "1e5",
+            "uniform 1e5".to_string(),
+            "type zeroGradient;",
+        ),
+        (
+            "T",
+            "[0 0 0 1 0 0 0]",
+            "Scalar",
+            "300",
+            "uniform 300".into(),
+            "type zeroGradient;",
+        ),
+        (
+            "U",
+            "[0 1 -1 0 0 0 0]",
+            "Vector",
+            "(750 0 0)",
+            format!("nonuniform List<vector> {ACROSS} ( {speeds})"),
+            "type slip;",
+        ),
+    ] {
+        write(
+            &dir.join("0").join(name),
+            &format!(
+                "FoamFile {{ version 2.0; format ascii; class vol{class}Field; object {name}; }}\n\
+                 dimensions {dims}; internalField uniform {value};\n\
+                 boundaryField {{ inlet {{ type fixedValue; value {inlet}; }} \
+                 outlet {{ type zeroGradient; }} inner {{ {side} }} outer {{ {side} }} \
+                 front {{ type wedge; }} back {{ type wedge; }} }}\n"
+            ),
+        );
+    }
+    rho_central_dictionaries(dir, 1.0, 1.0);
+    replace(dir, "constant/thermophysicalProperties", "mu 0", "mu 0.08");
+}
+
+fn replace(dir: &Path, name: &str, from: &str, to: &str) {
+    let path = dir.join(name);
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains(from), "{name} has no '{from}': {text}");
+    std::fs::write(&path, text.replacen(from, to, 1)).unwrap();
+}
+
+/// The velocities the mixing layer settles on with this Courant number, for the waves and for
+/// the diffusion, and the mass its cells leave unbalanced.
+fn settled(courant: f64, implicit: &str, iterations: usize) -> (Vec<Vec3>, f64) {
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    layer(dir);
+    write(
+        &dir.join("system/controlDict"),
+        &format!(
+            "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+             endTime {iterations}; deltaT 1; writeControl timeStep; writeInterval {iterations}; \
+             writePrecision 17; maxCo {courant}; implicit {implicit}; maxDiffusionCo {courant}; \
+             maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
+             vortiaConvergence {{ enabled no; }}"
+        ),
+    );
+    replace(
+        dir,
+        "system/fvSchemes",
+        "default Euler",
+        "default localEuler",
+    );
+    replace(
+        dir,
+        "system/fvSchemes",
+        "divSchemes { default none; }",
+        "divSchemes { default none; div(tauMC) Gauss linear; }",
+    );
+    for (field, scheme) in [("rho", "vanLeer"), ("U", "vanLeerV"), ("T", "vanLeer")] {
+        // First order: a limiter would keep the last digits moving.
+        let (from, to) = (
+            format!("reconstruct({field}) {scheme};"),
+            format!("reconstruct({field}) upwind;"),
+        );
+        replace(dir, "system/fvSchemes", &from, &to);
+    }
+    replace(
+        dir,
+        "system/fvSolution",
+        "solvers {",
+        "solvers { \"(U|e)\" { solver smoothSolver; smoother symGaussSeidel; \
+         tolerance 1e-14; relTol 0; }",
+    );
+    let case = Case::open(dir).unwrap();
+    rho_central::run_vortia(&case, |_| {}).unwrap();
+    let u = VectorField::read(dir.join(iterations.to_string()).join("U"))
+        .unwrap()
+        .internal
+        .expand(ALONG * ACROSS)
+        .unwrap();
+    let report = std::fs::read_to_string(dir.join("vortia-convergence.json")).unwrap();
+    let mass = report.split("\"localMass\":").nth(1).unwrap();
+    (u, mass.split(',').next().unwrap().parse().unwrap())
+}
+
+#[test]
+fn the_settled_viscous_flow_does_not_depend_on_the_time_step() {
+    let (reference, explicit_mass) = settled(0.2, "no", 3000);
+    for courant in [1.0, 5.0] {
+        let (u, mass) = settled(courant, "yes", 600);
+        let worst = u
+            .iter()
+            .zip(&reference)
+            .map(|(a, b)| (*a - *b).norm() / (FAST - SLOW))
+            .fold(0.0, f64::max);
+        eprintln!("courant {courant}: {worst:.2e} off, mass {mass:.2e} ({explicit_mass:.2e})");
+        assert!(worst < 1e-9, "courant {courant}: {worst}");
+        assert!(mass < 1e-9, "courant {courant}: {mass}");
+    }
+}
