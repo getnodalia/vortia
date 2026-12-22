@@ -20,7 +20,7 @@ writePrecision  9;
 writeCompression off;
 timeFormat      general;
 timePrecision   9;
-maxCo           5;
+maxCo           2;
 implicit        yes;
 maxDiffusionCo  5;
 maxDeltaT       0.001;

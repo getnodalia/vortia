@@ -15,9 +15,19 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `kOmegaSST`: `compressibilityEffects` en `kOmegaSSTCoeffs`, con `none` (por defecto), `Wilcox` o `SuzenHoffmann`. Solo en `vortiaCentralFoam`.
 - `benchmarks/supersonic-jet-eggers`: el chorro a Mach 2,22 de Eggers (NASA TN D-3601), con el caso, la referencia y la comparación.
 
+- `vortia new fluent`: `turbulence=kOmegaSST` y `turbulence=kOmegaSST-SuzenHoffmann`, con la intensidad y la relación de viscosidades de las zonas de Fluent (`turbulentViscosityRatioFrequencyInlet` en `omega`).
+
+### Corregido
+
+- `vortiaCentralFoam` con `implicit yes` y viscosidad: el barrido solo llevaba los flujos convectivos, así que el estado final dependía del paso y no cerraba la masa (en una capa de mezcla a Courant 5, un 23 % de la diferencia de velocidades). Afecta a los resultados viscosos implícitos de 0.35.0 a 0.37.0. Prueba: `rho_central_viscous_step.rs`.
+
+### Cambiado
+
+- `vortia new fluent` sin datos escribe `maxCo 2` en lugar de 5, con el que el núcleo del chorro podía oscilar sin fin.
+
 ### Documentación
 
-- El chorro contrastado con ese ensayo, en `docs/ANSYS_NOZZLE_PRACTICE.md` y `docs/VALIDATION.md`: todos los modelos lo abren de más.
+- El chorro contrastado con ese ensayo, en `docs/ANSYS_NOZZLE_PRACTICE.md` y `docs/VALIDATION.md`: con `SuzenHoffmann` queda a 2,6 puntos de media en el eje; sin la corrección, a 19 y 20.
 
 ## [0.37.0] — 2026-12-22
 

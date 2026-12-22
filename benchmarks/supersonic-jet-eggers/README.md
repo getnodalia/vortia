@@ -33,7 +33,7 @@ vortia export /tmp/jet csv /tmp/jet.csv 20000
 python3 compare.py /tmp/jet.csv
 ```
 
-`--level 0.5` halves the cells in each direction and settles in 10 000 iterations; give the same
+`--level 0.5` halves the cells in each direction and runs about four times as fast; give the same
 level to `compare.py`. `--flux HLLC` changes the flux scheme and `--compressibility Wilcox` or
 `SuzenHoffmann` turns on a correction of k-omega SST.
 
@@ -47,30 +47,32 @@ level to `compare.py`. `--flux HLLC` changes the flux scheme and `--compressibil
 Speed on the axis over the exit speed, and radius where the speed is half the axis's, both against
 the distance over the exit radius. Full mesh, 260 by 146 cells, `Kurganov` unless said.
 
-| Run, last iteration | Core ends (0.99) | x/r1 26.9 | 43.9 | 52.0 | 61.6 | Half radius at 94.9 | at 121.3 |
-|---|---|---|---|---|---|---|---|
-| **Measured** | 23 to 25 | **0.941** | **0.664** | **0.557** | **0.453** | **6.26** | **8.38** |
-| Spalart-Allmaras, 20 000 | 20.6 | 0.898 | 0.548 | 0.449 | 0.367 | 9.12 | 11.91 |
-| The same with `HLLC`, 20 000 | 23.0 | 0.878 | 0.519 | 0.426 | 0.354 | 8.46 | 9.73 |
-| k-omega SST, 6000 | 10.8 | 0.883 | 0.506 | 0.425 | 0.361 | 9.17 | 11.91 |
-| k-omega SST with `SuzenHoffmann`, 8000 | 21.0 | 0.948 | 0.620 | 0.518 | 0.430 | 7.70 | 10.42 |
-| *Half mesh, 10 000:* Spalart-Allmaras | 13.7 | 0.890 | 0.598 | 0.501 | 0.415 | 8.72 | 12.12 |
-| *Half mesh:* k-omega SST | 11.3 | 0.790 | 0.497 | 0.424 | 0.362 | 9.15 | 11.67 |
-| *Half mesh:* k-omega SST with `Wilcox` | 13.2 | 0.794 | 0.503 | 0.428 | 0.365 | 9.08 | 11.61 |
-| *Half mesh:* k-omega SST with `SuzenHoffmann` | 13.7 | 0.851 | 0.575 | 0.490 | 0.417 | 7.84 | 10.36 |
+| Run | Core ends (0.99) | x/r1 26.9 | 43.9 | 52.0 | 61.6 | Half radius at 94.9 | at 121.3 | Mean difference on the axis, points |
+|---|---|---|---|---|---|---|---|---|
+| **Measured** | 23 to 25 | **0.941** | **0.664** | **0.557** | **0.453** | **6.26** | **8.38** | |
+| k-omega SST with `SuzenHoffmann` | 22.5 | 0.965 | 0.643 | 0.522 | 0.421 | 6.58 | 8.61 | 2.6 |
+| k-omega SST | 17.8 | 0.718 | 0.444 | 0.376 | 0.319 | 8.11 | 10.06 | 19.0 |
+| Spalart-Allmaras | 17.4 | 0.724 | 0.431 | 0.356 | 0.293 | 9.10 | 11.28 | 20.0 |
+| *Half mesh:* k-omega SST with `SuzenHoffmann` | 14.8 | 0.878 | 0.581 | 0.478 | 0.388 | 7.33 | 9.87 | 7.0 |
+| *Half mesh:* k-omega SST with `Wilcox` | 13.2 | 0.800 | 0.473 | 0.385 | 0.316 | 8.24 | 10.22 | 15.5 |
+| *Half mesh:* k-omega SST | 12.2 | 0.689 | 0.391 | 0.322 | 0.267 | 9.62 | 11.99 | 23.7 |
+| *Half mesh:* Spalart-Allmaras | 15.4 | 0.843 | 0.449 | 0.343 | 0.267 | 10.30 | 13.25 | 16.0 |
+| *Half mesh:* the same with `HLLC` | 16.6 | 0.663 | 0.386 | 0.312 | 0.247 | 12.31 | 16.49 | 25.1 |
 
-The full-mesh k-omega SST runs started from the settled half-mesh solution, each cell giving its
-values to four. None of the runs met the solver's convergence criterion: they are called settled
-because the table's values stopped moving. The exceptions are the `HLLC` run past 60 radii, which
-was still changing, and k-omega SST on the full mesh, whose core wavers around 0.99.
+Each run went on for 5000 to 8000 iterations at `maxCo 2` from the state an earlier run had reached
+with the implicit step of 0.37.0, which settled on a wrong flow (see the nozzle practice's page).
+None met the solver's convergence criterion: they are called settled because the table's values
+stopped moving. Spalart-Allmaras on the full mesh is the exception: past 40 radii it was still losing
+about 0.01 every thousand iterations.
 
-- Every model opens the jet more than the test. Spalart-Allmaras is known for it: NASA's own run of
-  this jet with that model [also spreads faster than the measurement](https://www.grc.nasa.gov/www/wind/valid/axinoz/axinoz01/axinoz01.html).
-- k-omega SST alone is no better, and Wilcox's correction barely acts: the eddies reach a Mach
-  number of 0.29 and it starts at 0.25.
-- Suzen and Hoffmann's correction leaves about a third of the gap on the axis, and almost none
-  before 30 radii. NASA found the same
-  with that family of corrections on this jet ([Pandya, Abdol-Hamid and
+- **With Suzen and Hoffmann's correction the jet is close to the test**: within 3 points on the axis
+  up to 44 radii and 3 to 5 % in the half radius. The mesh still counts: the half mesh is at 7 points.
+- **Without it both models open the jet far too fast.** Spalart-Allmaras is known for it: NASA's own
+  run of this jet with that model
+  [also spreads faster than the measurement](https://www.grc.nasa.gov/www/wind/valid/axinoz/axinoz01/axinoz01.html).
+  NASA found the same order between plain models and that family of corrections on this jet
+  ([Pandya, Abdol-Hamid and
   Frink](https://ntrs.nasa.gov/api/citations/20090007628/downloads/20090007628.pdf)).
-- The half mesh loses the core too early with every model; past 40 radii Spalart-Allmaras is
-  nearer the test there than on the full mesh, so that agreement is an accident of the coarse mesh.
+- Wilcox's correction acts less, as it only starts once the eddies pass a Mach number of 0.25.
+- With `maxCo 5` and `maxDiffusionCo 5` the core swings for ever with Spalart-Allmaras and with the
+  corrected k-omega SST (pressure waves up to 22 kPa); lowering either, to 2 or to 0.5, stops it. Why is not known.
