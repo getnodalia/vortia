@@ -68,8 +68,8 @@ const MAX_LOG: usize = 5_000;
 /// The edge of the window that resizes it, with the window's own decorations off.
 const GRIP: f32 = 6.0;
 
-/// The viewport the app opens in. Linux draws its own window controls (NDL), so it asks for
-/// no decorations; Windows keeps the system's. macOS keeps its traffic lights but lets the window's
+/// The viewport the app opens in. Linux draws its own window controls (NDL) and Windows caption
+/// buttons in its own style, so both ask for no decorations. macOS keeps its traffic lights but lets the window's
 /// content run under the title bar, so they sit on Vortia's own bar instead of on a system title
 /// bar above it.
 pub fn viewport() -> ViewportBuilder {
@@ -80,7 +80,10 @@ pub fn viewport() -> ViewportBuilder {
         .with_min_inner_size([760.0, 520.0])
         .with_icon(shell::window_icon());
     if own_controls() {
-        builder.with_decorations(false).with_transparent(true)
+        // Windows rounds and shades the window itself; Linux needs the corners see-through.
+        builder
+            .with_decorations(false)
+            .with_transparent(!nodalia_caption::WANTED)
     } else if lights_in_bar() {
         builder
             .with_fullsize_content_view(true)
@@ -92,7 +95,7 @@ pub fn viewport() -> ViewportBuilder {
 }
 
 fn own_controls() -> bool {
-    cfg!(all(unix, not(target_os = "macos")))
+    cfg!(not(target_os = "macos"))
 }
 
 /// macOS: the system's traffic lights are painted over the left end of Vortia's title bar.
@@ -1251,7 +1254,7 @@ impl VortiaApp {
 
         let p = palette(ctx);
         let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-        let round = if own_controls() && !maximized {
+        let round = if own_controls() && !maximized && !nodalia_caption::WANTED {
             radius::XXL
         } else {
             0.0
@@ -2147,11 +2150,9 @@ mod tests {
             assert_eq!(viewport.titlebar_shown, Some(false));
             assert_eq!(viewport.title_shown, Some(false));
             assert_ne!(viewport.decorations, Some(false));
-        } else if cfg!(target_os = "linux") {
-            assert_eq!(viewport.decorations, Some(false));
-            assert_eq!(viewport.fullsize_content_view, None);
         } else {
-            assert_eq!(viewport.decorations, None);
+            assert_eq!(viewport.decorations, Some(false));
+            assert_eq!(viewport.transparent, Some(!cfg!(windows)));
             assert_eq!(viewport.fullsize_content_view, None);
         }
     }
