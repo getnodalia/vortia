@@ -560,6 +560,11 @@ jet p is 3.2 % off (`Kurganov`: 3.6 % at 1000, 4.6 % at 1500), but at 2200 it is
 2000), and the jet's temperature is 9.2 % off. The edge ends too sharp: the outside air has lost its
 turbulence and nothing thickens the edge any more, which the false spreading of `Kurganov` hid.
 
+From Vortia's own start it runs, with no clear gain. After 2000 iterations at 40 kPa the jet p is 11.3 %
+off (`Kurganov` 17.2 %) and its T 31.6 % (30.9 %); at 20 kPa p 26.1 % (21.6 %) and T 33.8 % (29.3 %).
+At 20 kPa its log has 33 lines about rejected steps, all recovered, and `Kurganov`'s none. The jet is
+still crossing the domain in all four runs.
+
 **Fluent's return flow is not in balance.** The forces on a box of the outside air
 (x 0.8 to 2 m, y 0.5 to 1.2 m) were added up from Fluent's stored cells, per radian:
 
