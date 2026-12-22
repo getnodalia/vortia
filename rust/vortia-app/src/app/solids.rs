@@ -1028,6 +1028,7 @@ fn deck_row(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut state.deck_path)
+                .frame(crate::app::field(ui))
                 .hint_text(tr("An Abaqus or CalculiX .inp deck"))
                 .desired_width((ui.available_width() - 70.0).max(80.0)),
         );

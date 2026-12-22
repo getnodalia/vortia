@@ -38,7 +38,11 @@ fn lengths(ui: &mut egui::Ui, values: &mut Vec<f64>) {
 }
 
 fn name(ui: &mut egui::Ui, text: &mut String) {
-    ui.add(egui::TextEdit::singleline(text).desired_width(150.0));
+    ui.add(
+        egui::TextEdit::singleline(text)
+            .frame(crate::app::field(ui))
+            .desired_width(150.0),
+    );
 }
 
 pub(super) fn section(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {

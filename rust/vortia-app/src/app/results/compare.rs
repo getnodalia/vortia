@@ -296,6 +296,7 @@ pub(super) fn compare_card(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: 
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut form.extra)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("A report file from another run"))
                     .desired_width(320.0),
             );

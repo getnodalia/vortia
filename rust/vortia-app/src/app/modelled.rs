@@ -274,6 +274,7 @@ fn outline_helpers(ui: &mut Ui, id: egui::Id, corners: &mut Vec<[f64; 2]>, helpe
     ui.horizontal_wrapped(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut helpers.file)
+                .frame(crate::app::field(ui))
                 .hint_text(tr("A .dxf drawing"))
                 .desired_width(240.0),
         );
@@ -313,6 +314,7 @@ fn draw_outline(ui: &mut Ui, corners: &mut Vec<[f64; 2]>, helpers: &mut Helpers)
         }
         ui.add(
             egui::TextEdit::singleline(&mut helpers.sketch_file)
+                .frame(crate::app::field(ui))
                 .hint_text(tr("A saved sketch"))
                 .desired_width(220.0),
         );
@@ -1123,6 +1125,7 @@ impl Modelled {
         ui.horizontal_wrapped(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.part_file)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("A part file (.vortia-part)"))
                     .desired_width(260.0),
             );
@@ -1158,6 +1161,7 @@ impl Modelled {
         ui.horizontal_wrapped(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.save_to)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("File to export to"))
                     .desired_width(260.0),
             );

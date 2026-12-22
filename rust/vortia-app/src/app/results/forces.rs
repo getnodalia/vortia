@@ -163,7 +163,11 @@ pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, resu
         ui.horizontal_wrapped(|ui| {
             ui.checkbox(&mut form.give_density, tr("Density"));
             if form.give_density {
-                ui.add(egui::TextEdit::singleline(&mut form.density).desired_width(70.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut form.density)
+                        .frame(crate::app::field(ui))
+                        .desired_width(70.0),
+                );
                 ui.label(
                     RichText::new("kg/m³")
                         .size(font_size::SMALL)
@@ -173,7 +177,11 @@ pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, resu
             ui.add_space(space::MD);
             ui.label(RichText::new(tr("Moments about")).color(muted(p)));
             for c in &mut form.centre {
-                ui.add(egui::TextEdit::singleline(c).desired_width(50.0));
+                ui.add(
+                    egui::TextEdit::singleline(c)
+                        .frame(crate::app::field(ui))
+                        .desired_width(50.0),
+                );
             }
         });
         ui.add_space(space::SM);

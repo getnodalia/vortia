@@ -1191,20 +1191,12 @@ impl VortiaApp {
             reduced_motion: self.prefs.reduced_motion,
             ..for_egui::Appearance::default()
         };
-        match self.prefs.theme {
-            Theme::System => for_egui::apply_system(ctx, &base),
-            Theme::Light => for_egui::apply(ctx, &base),
-            Theme::Dark => for_egui::apply(
-                ctx,
-                &for_egui::Appearance {
-                    mode: mode_for(true, contrast),
-                    ..base
-                },
-            ),
-        }
-        // Applying the NDL style resets the sizes, so the suite's scale goes on after it.
-        engineering::apply_text_styles(ctx);
-        ctx.all_styles_mut(|style| engineering::flat_controls(&mut style.visuals));
+        let (mode, follow_system) = match self.prefs.theme {
+            Theme::System => (base.mode, true),
+            Theme::Light => (base.mode, false),
+            Theme::Dark => (mode_for(true, contrast), false),
+        };
+        engineering::apply(ctx, &for_egui::Appearance { mode, ..base }, follow_system);
         self.applied = Some(key);
     }
 
@@ -1332,7 +1324,7 @@ impl VortiaApp {
         };
         let mut close = false;
         let mut open_report = false;
-        egui::Modal::new(Id::unique("dialog")).show(ctx, |ui| {
+        egui::Modal::new(Id::unique("dialog")).frame(dialog_frame(ctx)).show(ctx, |ui| {
             ui.set_width(component_dialog_width());
             ui.horizontal(|ui| {
                 ui.label(RichText::new(title).size(font_size::TITLE).strong());
@@ -1364,7 +1356,7 @@ impl VortiaApp {
                         Screen::Welcome => None,
                     };
                     ui.label(RichText::new(tr("Title")).color(muted(p)));
-                    ui.add(egui::TextEdit::singleline(&mut self.report.0).desired_width(f32::INFINITY));
+                    ui.add(egui::TextEdit::singleline(&mut self.report.0).frame(crate::app::field(ui)).desired_width(f32::INFINITY));
                     ui.add_space(space::SM);
                     ui.label(RichText::new(tr("What happened")).color(muted(p)));
                     ui.add(
@@ -1416,47 +1408,49 @@ impl VortiaApp {
         let icon = self.icon(ctx).clone();
         let mut close = false;
         let mut link = None;
-        let response = egui::Modal::new(Id::unique("about")).show(ctx, |ui| {
-            ui.set_width(ndl::measures::WIDTH);
-            close = ndl::heading(
-                ui,
-                &look,
-                tr("About Vortia"),
-                Id::NULL.with("vortia.about.close"),
-            )
-            .closed;
-            let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
-            let links = [
-                ndl::Link {
-                    label: tr("Vortia page"),
-                    url: "https://getnodalia.com/vortia",
-                },
-                ndl::Link {
-                    label: tr("GitHub"),
-                    url: "https://github.com/getnodalia/vortia",
-                },
-                ndl::Link {
-                    label: tr("Report an issue"),
-                    url: "https://github.com/getnodalia/vortia/issues",
-                },
-            ];
-            let info = ndl::Info {
-                name: "Vortia",
-                version: &version,
-                tagline: tr("A compressible-flow solver and its desktop app, written in Rust."),
-                suite: tr("Part of the Nodalia suite of open engineering tools."),
-                links: &links,
-                footer: "GPL-3.0-or-later",
-            };
-            let page = ndl::page(ui, &look, &info, |ui, rect| {
-                egui::Image::new(&icon)
-                    .fit_to_exact_size(rect.size())
-                    .paint_at(ui, rect);
+        let response = egui::Modal::new(Id::unique("about"))
+            .frame(dialog_frame(ctx))
+            .show(ctx, |ui| {
+                ui.set_width(ndl::measures::WIDTH);
+                close = ndl::heading(
+                    ui,
+                    &look,
+                    tr("About Vortia"),
+                    Id::NULL.with("vortia.about.close"),
+                )
+                .closed;
+                let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
+                let links = [
+                    ndl::Link {
+                        label: tr("Vortia page"),
+                        url: "https://getnodalia.com/vortia",
+                    },
+                    ndl::Link {
+                        label: tr("GitHub"),
+                        url: "https://github.com/getnodalia/vortia",
+                    },
+                    ndl::Link {
+                        label: tr("Report an issue"),
+                        url: "https://github.com/getnodalia/vortia/issues",
+                    },
+                ];
+                let info = ndl::Info {
+                    name: "Vortia",
+                    version: &version,
+                    tagline: tr("A compressible-flow solver and its desktop app, written in Rust."),
+                    suite: tr("Part of the Nodalia suite of open engineering tools."),
+                    links: &links,
+                    footer: "GPL-3.0-or-later",
+                };
+                let page = ndl::page(ui, &look, &info, |ui, rect| {
+                    egui::Image::new(&icon)
+                        .fit_to_exact_size(rect.size())
+                        .paint_at(ui, rect);
+                });
+                if let Some(i) = page.picked {
+                    link = links.get(i).map(|l| l.url);
+                }
             });
-            if let Some(i) = page.picked {
-                link = links.get(i).map(|l| l.url);
-            }
-        });
         if let Some(url) = link {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
@@ -1834,6 +1828,7 @@ fn condition_row(ui: &mut egui::Ui, p: &Palette, key: &str, item: &mut condition
         if item.editable {
             ui.add(
                 egui::TextEdit::singleline(&mut item.text)
+                    .frame(crate::app::field(ui))
                     .id_salt((id, key))
                     .desired_width(ui.available_width().clamp(200.0, 420.0)),
             );
@@ -1921,7 +1916,11 @@ fn settings_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
                     ),
                 ] {
                     ui.label(RichText::new(label).color(muted(p)));
-                    ui.add(egui::TextEdit::singleline(text).desired_width(140.0));
+                    ui.add(
+                        egui::TextEdit::singleline(text)
+                            .frame(crate::app::field(ui))
+                            .desired_width(140.0),
+                    );
                     ui.label(RichText::new(unit).size(font_size::SMALL).color(muted(p)));
                     ui.end_row();
                 }
@@ -2018,7 +2017,20 @@ fn mode_for(dark: bool, high_contrast: bool) -> Mode {
 
 pub(crate) fn palette(ctx: &Context) -> Palette {
     let dark = ctx.global_style().visuals.dark_mode;
-    mode_for(dark, HIGH_CONTRAST.load(Ordering::Relaxed)).palette_with(ACCENT)
+    engineering::palette(
+        mode_for(dark, HIGH_CONTRAST.load(Ordering::Relaxed)),
+        ACCENT,
+    )
+}
+
+/// The frame of the app's dialogs: an island of the engineering suite.
+pub(crate) fn dialog_frame(ctx: &Context) -> egui::Frame {
+    engineering::island(&engineering::Look::new(palette(ctx))).inner_margin(16)
+}
+
+/// The frame every text field of the app wears: the engineering suite's.
+pub(crate) fn field(ui: &egui::Ui) -> egui::Frame {
+    engineering::field(&engineering::Look::new(palette(ui.ctx())))
 }
 
 fn muted(p: &Palette) -> Color32 {

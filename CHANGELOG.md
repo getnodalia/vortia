@@ -13,6 +13,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
 
+## [0.36.1] — 2026-12-21
+
+### Corregido
+
+- `vortia new fluent`: el campo lejano dejaba de admitir aire junto a celdas unos grados más calientes que el exterior, de modo que el exterior del chorro se comportaba como una caja cerrada y se calentaba. La velocidad de entrada sale ahora del equilibrio de presiones (`farFieldPressureVelocity`). Los casos ya creados siguen corriendo con la condición anterior; hay que volver a crearlos para usar la nueva.
+
 ## [0.36.0] — 2026-12-21
 
 ### Añadido

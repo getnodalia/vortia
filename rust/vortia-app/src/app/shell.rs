@@ -494,44 +494,101 @@ impl VortiaApp {
             return;
         };
         let p = &look.palette;
-        let mut chosen = None;
-        let mut close = false;
-        egui::Modal::new(Id::NULL.with("command-search")).show(ctx, |ui| {
-            ui.set_width(nodalia_theme::size::DIALOG);
+        let needle = query.trim().to_lowercase();
+        let hits: Vec<&(&str, Cmd)> = COMMANDS
+            .iter()
+            .filter(|(label, _)| needle.is_empty() || tr(label).to_lowercase().contains(&needle))
+            .collect();
+        // The arrows move through the matches and Enter runs the one that is marked.
+        let id = Id::NULL.with("command-search");
+        let mut marked = ctx
+            .data(|d| d.get_temp::<usize>(id.with("marked")))
+            .unwrap_or(0);
+        let (up, down, enter) = ctx.input(|i| {
+            (
+                i.key_pressed(Key::ArrowUp),
+                i.key_pressed(Key::ArrowDown),
+                i.key_pressed(Key::Enter),
+            )
+        });
+        if down {
+            marked += 1;
+        } else if up {
+            marked = marked.saturating_sub(1);
+        }
+        marked = marked.min(hits.len().saturating_sub(1));
+        let mut chosen = hits
+            .get(marked)
+            .filter(|_| enter)
+            .map(|(_, command)| *command);
+        let area = egui::Area::new(id)
+            .kind(egui::UiKind::Modal)
+            .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 96.0))
+            .order(egui::Order::Foreground);
+        let modal = egui::Modal::new(id)
+            .area(area)
+            .frame(super::dialog_frame(ctx));
+        let response = modal.show(ctx, |ui| {
+            let screen = ctx.content_rect().size();
+            ui.set_width(560.0_f32.min(screen.x - 40.0));
             let field = ui.add(
                 egui::TextEdit::singleline(query)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("Search commands"))
                     .desired_width(f32::INFINITY),
             );
             field.request_focus();
-            ui.add_space(space::SM);
-            let needle = query.trim().to_lowercase();
-            let hits: Vec<&(&str, Cmd)> = COMMANDS
-                .iter()
-                .filter(|(label, _)| {
-                    needle.is_empty() || tr(label).to_lowercase().contains(&needle)
-                })
-                .collect();
-            for (i, (label, command)) in hits.iter().enumerate() {
-                let row = ui.add(
-                    egui::Button::new(
-                        RichText::new(tr(label)).color(for_egui::color(p.text_primary)),
-                    )
-                    .frame(false)
-                    .min_size(Vec2::new(ui.available_width(), layout::TREE_ROW)),
-                );
-                if row.clicked() || (i == 0 && ctx.input(|i| i.key_pressed(Key::Enter))) {
-                    chosen = Some(*command);
-                }
+            if field.changed() {
+                marked = 0;
             }
+            ui.add_space(space::SM);
             if hits.is_empty() {
                 ui.label(RichText::new(tr("Nothing matches.")).color(muted(p)));
             }
-            if ctx.input(|i| i.key_pressed(Key::Escape)) {
-                close = true;
-            }
+            egui::ScrollArea::vertical()
+                .max_height(360.0_f32.min(screen.y - 220.0).max(120.0))
+                .id_salt("command-search-list")
+                .show(ui, |ui| {
+                    for (i, (label, command)) in hits.iter().enumerate() {
+                        let (rect, row) = ui.allocate_exact_size(
+                            egui::vec2(ui.available_width(), 28.0),
+                            egui::Sense::click(),
+                        );
+                        if i == marked || row.hovered() {
+                            ui.painter().rect_filled(
+                                rect,
+                                eng::layout::ROW_RADIUS,
+                                for_egui::color(p.accent_subtle),
+                            );
+                        }
+                        let ink = if i == marked {
+                            p.accent_text
+                        } else {
+                            p.text_primary
+                        };
+                        ui.painter().text(
+                            rect.left_center() + egui::vec2(10.0, 0.0),
+                            egui::Align2::LEFT_CENTER,
+                            tr(label),
+                            eng::body(),
+                            for_egui::color(ink),
+                        );
+                        row.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::Role::Button, true, tr(label))
+                        });
+                        if i == marked && (up || down) {
+                            row.scroll_to_me(None);
+                        }
+                        if row.clicked() {
+                            chosen = Some(*command);
+                        }
+                    }
+                });
         });
+        let close = response.should_close();
+        ctx.data_mut(|d| d.insert_temp(id.with("marked"), marked));
         if chosen.is_some() || close {
+            ctx.data_mut(|d| d.remove::<usize>(id.with("marked")));
             self.search = None;
         }
         if let Some(command) = chosen {
@@ -795,6 +852,7 @@ impl VortiaApp {
                         let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
                         let field = ui.add(
                             egui::TextEdit::singleline(&mut self.path_input)
+                                .frame(crate::app::field(ui))
                                 .hint_text(tr("File or case folder"))
                                 .desired_width(width),
                         );
@@ -824,7 +882,7 @@ impl VortiaApp {
                     ui.horizontal(|ui| {
                     let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
                     let field = ui.add(
-                        egui::TextEdit::singleline(stl_input)
+                        egui::TextEdit::singleline(stl_input).frame(crate::app::field(ui))
                             .hint_text(tr("An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)"))
                             .desired_width(width),
                     );
@@ -2081,6 +2139,7 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
                             if index.entries.len() > 5 {
                                 ui.add(
                                     egui::TextEdit::singleline(&mut index.filter)
+                                        .frame(crate::app::field(ui))
                                         .hint_text(tr("Filter by file or folder"))
                                         .desired_width(f32::INFINITY),
                                 );
@@ -2796,6 +2855,28 @@ mod tests {
             frame(&mut app, &ctx);
             assert!(app.search.is_some());
         }
+    }
+
+    /// Every command is listed when nothing is typed: the list scrolls, so the box to type in stays
+    /// on screen however many commands there are.
+    #[test]
+    fn the_command_search_fits_in_the_window() {
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        app.search = Some(String::new());
+        let window = egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(1100.0, 720.0));
+        for _ in 0..3 {
+            let input = egui::RawInput {
+                screen_rect: Some(window),
+                ..egui::RawInput::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+            output.textures_delta.clear();
+        }
+        let area = ctx
+            .memory(|m| m.area_rect(Id::NULL.with("command-search")))
+            .unwrap();
+        assert!(window.contains_rect(area), "{area:?}");
     }
 
     #[test]
