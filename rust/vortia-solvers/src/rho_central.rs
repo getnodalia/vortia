@@ -57,11 +57,13 @@ fn mag_sqr(v: Vec3) -> f64 {
     v.x * v.x + v.y * v.y + v.z * v.z
 }
 
-/// Which central flux the case asks for.
+/// Which flux the case asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum FluxScheme {
     Kurganov,
     Tadmor,
+    /// Vortia's own option, not one of `rhoCentralFoam`'s: see [`hllc`].
+    Hllc,
 }
 
 /// The schemes `rhoCentralFoam` reads.
@@ -77,13 +79,19 @@ struct Schemes {
 }
 
 impl Schemes {
-    fn read(case: &Case) -> Result<Self> {
+    fn read(case: &Case, vortia: bool) -> Result<Self> {
         let flux = match case.schemes.word("fluxScheme") {
             None | Some("Kurganov") => FluxScheme::Kurganov,
             Some("Tadmor") => FluxScheme::Tadmor,
+            Some("HLLC") if vortia => FluxScheme::Hllc,
+            Some("HLLC") => {
+                return Err(SolverError::Setup(
+                    "fluxScheme 'HLLC' needs the application vortiaCentralFoam".into(),
+                ));
+            }
             Some(other) => {
                 return Err(SolverError::Setup(format!(
-                    "fluxScheme '{other}' is not Tadmor or Kurganov"
+                    "fluxScheme '{other}' is not Tadmor, Kurganov or HLLC"
                 )));
             }
         };
@@ -467,7 +475,7 @@ fn face_flux(flux: FluxScheme, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> F
     let phiv_neg = phiv_neg * a_neg;
     let aphiv_pos = phiv_pos - a_sf;
     let aphiv_neg = phiv_neg + a_sf;
-    FaceFlux {
+    let central = FaceFlux {
         phi: aphiv_pos * pos.rho + aphiv_neg * neg.rho,
         phi_up: (pos.rho_u * aphiv_pos + neg.rho_u * aphiv_neg)
             + sf * (a_pos * p_pos + a_neg * p_neg),
@@ -477,6 +485,54 @@ fn face_flux(flux: FluxScheme, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> F
             - a_sf * p_neg,
         amax_sf: max(aphiv_pos.abs(), aphiv_neg.abs()),
         u_face: u_pos * a_pos + u_neg * a_neg,
+    };
+    match flux {
+        FluxScheme::Hllc => hllc(central, sf, mag_sf, pos, neg),
+        FluxScheme::Kurganov | FluxScheme::Tadmor => central,
+    }
+}
+
+/// The HLLC flux (Toro, Spruce and Speares, 1994; Toro, *Riemann Solvers and Numerical Methods
+/// for Fluid Dynamics*, chapter 10) with the mass, momentum and energy of `central` replaced.
+///
+/// The central fluxes know the two sound waves only and spread a slip line, such as the edge of a
+/// jet, at their speed. This one adds the wave between them, so a slip line at rest passes
+/// nothing. The Courant number and the velocity of the viscous work stay the central ones.
+fn hllc(central: FaceFlux, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> FaceFlux {
+    let normal = sf / mag_sf;
+    let speed = |s: Side| (s.rho_u / s.rho).dot(normal);
+    let (un_pos, un_neg) = (speed(pos), speed(neg));
+    let slowest = min(un_pos - pos.c, un_neg - neg.c);
+    let fastest = max(un_pos + pos.c, un_neg + neg.c);
+    // The mass each outer wave sweeps, and the speed of the wave between them.
+    let swept_pos = pos.rho * (slowest - un_pos);
+    let swept_neg = neg.rho * (fastest - un_neg);
+    let (p_pos, p_neg) = (pos.rho * pos.r_psi, neg.rho * neg.r_psi);
+    let middle =
+        (p_neg - p_pos + un_pos * swept_pos - un_neg * swept_neg) / (swept_pos - swept_neg);
+    // The state on the face's side of the middle wave.
+    let (side, un, p, wave, swept, behind) = if middle >= 0.0 {
+        (pos, un_pos, p_pos, slowest, swept_pos, slowest < 0.0)
+    } else {
+        (neg, un_neg, p_neg, fastest, swept_neg, fastest > 0.0)
+    };
+    let u = side.rho_u / side.rho;
+    let energy = side.e + 0.5 * mag_sqr(u);
+    let mut mass = side.rho * un;
+    let mut momentum = side.rho_u * un + normal * p;
+    let mut heat = (side.rho * energy + p) * un;
+    if behind {
+        let rho = swept / (wave - middle);
+        let e = energy + (middle - un) * (middle + p / swept);
+        mass += (rho - side.rho) * wave;
+        momentum = momentum + ((u + normal * (middle - un)) * rho - side.rho_u) * wave;
+        heat += (rho * e - side.rho * energy) * wave;
+    }
+    FaceFlux {
+        phi: mass * mag_sf,
+        phi_up: momentum * mag_sf,
+        phi_ep: heat * mag_sf,
+        ..central
     }
 }
 
@@ -630,7 +686,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     } else {
         None
     };
-    let schemes = Schemes::read(case)?;
+    let schemes = Schemes::read(case, vortia)?;
     let run = RunControl::read(case)?;
     let start = case.dir.join(&run.start_name);
 
@@ -1615,6 +1671,73 @@ mod tests {
     /// `6 Γ / h²`, and a corner cell, whose three boundary faces are half a
     /// cell away, `9 Γ / h²`. The larger of the viscous and the thermal
     /// diffusivity is the one that counts.
+    /// Air of one density, velocity and pressure.
+    fn side(rho: f64, u: Vec3, p: f64) -> Side {
+        Side {
+            rho,
+            rho_u: u * rho,
+            r_psi: p / rho,
+            c: (1.4 * p / rho).sqrt(),
+            e: p / rho / 0.4,
+        }
+    }
+
+    /// Two streams that slide along the face with one pressure: nothing crosses it with HLLC. The
+    /// central flux mixes them, which is what thickened the edge of a jet.
+    #[test]
+    fn a_slip_line_passes_nothing_with_hllc() {
+        let sf = Vec3::new(0.0, 2.0, 0.0);
+        let (jet, still) = (
+            side(0.3, Vec3::new(2000.0, 0.0, 0.0), 4.0e4),
+            side(0.4, Vec3::default(), 4.0e4),
+        );
+        let hllc = face_flux(FluxScheme::Hllc, sf, 2.0, jet, still);
+        assert!(hllc.phi.abs() < 1e-9 && hllc.phi_ep.abs() < 1e-3);
+        assert!(hllc.phi_up.x.abs() < 1e-6 && (hllc.phi_up.y - 8.0e4).abs() < 1e-6);
+        let central = face_flux(FluxScheme::Kurganov, sf, 2.0, jet, still);
+        assert!(central.phi_up.x > 1.0e5, "{}", central.phi_up.x);
+    }
+
+    /// One state gives its own flux, faster than sound takes the side upwind, and turning the
+    /// face round turns the flux.
+    #[test]
+    fn hllc_is_consistent_upwind_and_conservative() {
+        let near = |a: &FaceFlux, m: f64, mom: Vec3, e: f64| {
+            assert!((a.phi - m).abs() < 1e-9 * (1.0 + m.abs()), "{} {m}", a.phi);
+            assert!(mag_sqr(a.phi_up - mom).sqrt() < 1e-9 * (1.0 + mag_sqr(mom).sqrt()));
+            assert!((a.phi_ep - e).abs() < 1e-9 * (1.0 + e.abs()));
+        };
+        let exact = |s: Side, sf: Vec3| {
+            let u = s.rho_u / s.rho;
+            let (p, q) = (s.rho * s.r_psi, u.dot(sf));
+            let e = s.rho * (s.e + 0.5 * mag_sqr(u));
+            (s.rho * q, s.rho_u * q + sf * p, (e + p) * q)
+        };
+        let sf = Vec3::new(0.3, -0.4, 1.2);
+        let size = mag_sqr(sf).sqrt();
+        for v in [0.0, 60.0, -60.0, 900.0, -900.0] {
+            let s = side(1.1, sf * (v / size) + Vec3::new(4.0, 3.0, 0.0), 1.0e5);
+            let (m, mom, e) = exact(s, sf);
+            near(&face_flux(FluxScheme::Hllc, sf, size, s, s), m, mom, e);
+        }
+        let fast = side(1.0, sf * (900.0 / size), 1.0e5);
+        let other = side(0.7, sf * (800.0 / size), 0.8e5);
+        let (m, mom, e) = exact(fast, sf);
+        near(
+            &face_flux(FluxScheme::Hllc, sf, size, fast, other),
+            m,
+            mom,
+            e,
+        );
+        let (a, b) = (
+            side(1.0, Vec3::new(20.0, -50.0, 90.0), 1.0e5),
+            side(0.2, Vec3::new(-10.0, 5.0, 30.0), 0.2e5),
+        );
+        let there = face_flux(FluxScheme::Hllc, sf, size, a, b);
+        let back = face_flux(FluxScheme::Hllc, sf * -1.0, size, b, a);
+        near(&back, -there.phi, there.phi_up * -1.0, -there.phi_ep);
+    }
+
     #[test]
     fn the_diffusion_rate_is_the_sum_of_the_faces_diffusivity_over_the_cell() {
         let (mesh, fv) = cube();

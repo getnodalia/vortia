@@ -259,6 +259,11 @@ fn the_error_falls_as_the_nozzle_is_refined() {
 /// The duct marched to its steady state with a time step of its own in each cell, by
 /// `vortiaCentralFoam`, from a start whose pressure is 5 % off: the error after `iterations`.
 fn marched_error(iterations: usize, controls: &str) -> f64 {
+    marched_error_with("Kurganov", iterations, controls)
+}
+
+/// The same with a flux of one's choice.
+fn marched_error_with(flux: &str, iterations: usize, controls: &str) -> f64 {
     let dir = tempfile::tempdir().unwrap();
     let centres = duct(dir.path(), 100, 0.05, true);
     let path = dir.path().join("system/controlDict");
@@ -274,7 +279,10 @@ fn marched_error(iterations: usize, controls: &str) -> f64 {
     );
     let path = dir.path().join("system/fvSchemes");
     let text = std::fs::read_to_string(&path).unwrap();
-    std::fs::write(&path, text.replace("default Euler", "default localEuler")).unwrap();
+    let text = text.replace("default Euler", "default localEuler");
+    assert!(text.contains("fluxScheme Kurganov"));
+    let text = text.replace("fluxScheme Kurganov", &format!("fluxScheme {flux}"));
+    std::fs::write(&path, text).unwrap();
     let case = Case::open(dir.path()).unwrap();
     rho_central::run_vortia(&case, |_| {}).unwrap();
     error_at(dir.path(), &iterations.to_string(), &centres)
@@ -296,6 +304,14 @@ fn the_implicit_march_reaches_the_steady_flow_the_explicit_one_does_in_fewer_ite
         "the two marches settle apart: {implicit} and {settled}"
     );
     assert!(explicit > 2.0 * implicit, "{explicit} against {implicit}");
+}
+
+/// The HLLC flux settles on the exact flow too, through the throat and past it.
+#[test]
+fn the_implicit_march_reaches_the_steady_flow_with_hllc() {
+    let error = marched_error_with("HLLC", ITERATIONS, "maxCo 5; implicit yes;");
+    eprintln!("Mach error with HLLC: {error:.5}");
+    assert!(error < 0.015, "the march is off by {error}");
 }
 
 /// With `localEuler` each cell's step already follows its Courant number and OpenFOAM does not
