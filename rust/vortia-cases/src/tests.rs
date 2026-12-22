@@ -1830,6 +1830,10 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
             control.contains("implicit        yes;") && control.contains("maxCo           2;"),
             "{control}"
         );
+        // With what lets the balance close: limiters held, and none on the velocity's gradient.
+        assert!(control.contains("freezeLimiters  3000;"), "{control}");
+        let schemes = read(dir.path(), "system/fvSchemes");
+        assert!(schemes.contains("default         Gauss linear;\n    grad(nuTilda)   cellLimited"));
         end_at(dir.path(), 3);
         let case = vortia_solvers::Case::open(dir.path()).unwrap();
         vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("viscous {viscous}: {e}"));

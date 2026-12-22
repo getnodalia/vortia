@@ -722,12 +722,23 @@ fn scalars(values: &[f64]) -> String {
 /// The controls of the march. From the saved solution the explicit step holds it closest. From
 /// the command's own start the explicit step does not bring the jet across the domain, so the
 /// step is the implicit one. At `maxCo 5` the core of a jet with Spalart-Allmaras swings for ever;
-/// at 2 it settles (`benchmarks/supersonic-jet-eggers`).
+/// at 2 it settles (`benchmarks/supersonic-jet-eggers`). Slope limiters that keep switching stop
+/// the balance from closing, so they are held once the jet has taken its shape.
 fn march(from_saved_solution: bool) -> &'static str {
     if from_saved_solution {
         "maxCo           0.2;\nmaxDiffusionCo  0.1;\n"
     } else {
-        "maxCo           2;\nimplicit        yes;\nmaxDiffusionCo  5;\n"
+        "maxCo           2;\nimplicit        yes;\nmaxDiffusionCo  5;\nfreezeLimiters  3000;\n"
+    }
+}
+
+/// The gradients of the viscous terms. A limiter on the velocity's switches for ever too; without
+/// one on its own variable Spalart-Allmaras diverges.
+fn gradients(from_saved_solution: bool) -> &'static str {
+    if from_saved_solution {
+        "    default         cellLimited Gauss linear 1;\n"
+    } else {
+        "    default         Gauss linear;\n    grad(nuTilda)   cellLimited Gauss linear 1;\n"
     }
 }
 
@@ -1006,7 +1017,7 @@ pub(crate) fn write(
         File {
             path: "system/fvSchemes",
             text: format!(
-                "{}fluxScheme      Kurganov;\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n    default         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n{}}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) Minmod;\n    reconstruct(U)  Minmod;\n    reconstruct(T)  Minmod;\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n{}",
+                "{}fluxScheme      Kurganov;\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n{gradients}}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n{}}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) Minmod;\n    reconstruct(U)  Minmod;\n    reconstruct(T)  Minmod;\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n{}",
                 header("dictionary", "system", "fvSchemes"),
                 if sst {
                     "    div(phi,k)      bounded Gauss upwind;\n    div(phi,omega)  bounded Gauss upwind;\n    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;\n"
@@ -1019,7 +1030,8 @@ pub(crate) fn write(
                     "\nwallDist\n{\n    method          meshWave;\n}\n"
                 } else {
                     ""
-                }
+                },
+                gradients = gradients(start.is_some()),
             ),
         },
         File {
