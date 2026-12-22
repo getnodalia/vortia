@@ -623,12 +623,13 @@ fn scalars(values: &[f64]) -> String {
 
 /// The controls of the march. From the saved solution the explicit step holds it closest. From
 /// the command's own start the explicit step does not bring the jet across the domain, so the
-/// step is the implicit one, at the Courant numbers the practice case ran with no step given up.
+/// step is the implicit one. At `maxCo 5` the core of a jet with Spalart-Allmaras swings for ever;
+/// at 2 it settles (`benchmarks/supersonic-jet-eggers`).
 fn march(from_saved_solution: bool) -> &'static str {
     if from_saved_solution {
         "maxCo           0.2;\nmaxDiffusionCo  0.1;\n"
     } else {
-        "maxCo           5;\nimplicit        yes;\nmaxDiffusionCo  5;\n"
+        "maxCo           2;\nimplicit        yes;\nmaxDiffusionCo  5;\n"
     }
 }
 

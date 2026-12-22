@@ -1773,7 +1773,7 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
         // From its own start the march is the implicit one.
         let control = read(dir.path(), "system/controlDict");
         assert!(
-            control.contains("implicit        yes;") && control.contains("maxCo           5;"),
+            control.contains("implicit        yes;") && control.contains("maxCo           2;"),
             "{control}"
         );
         end_at(dir.path(), 3);
@@ -1811,7 +1811,7 @@ fn a_fluent_case_is_made_with_k_omega_sst_when_asked() {
             turbulence == KOmegaSstCompressible
         );
         // ω takes the k of the step before: enough steps for the inlet to settle.
-        end_at(dir.path(), 80);
+        end_at(dir.path(), 200);
         let case = vortia_solvers::Case::open(dir.path()).unwrap();
         vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("{turbulence:?}: {e}"));
         // What comes in has the intensity of the zone and ten times the laminar viscosity.
@@ -1823,7 +1823,7 @@ fn a_fluent_case_is_made_with_k_omega_sst_when_asked() {
             let list = list.split("\n)").next().unwrap();
             list.lines().map(|l| l.trim().parse().unwrap()).collect()
         };
-        let (k, omega, nut) = (inlet("80/k"), inlet("80/omega"), inlet("80/nut"));
+        let (k, omega, nut) = (inlet("200/k"), inlet("200/omega"), inlet("200/nut"));
         assert!(!k.is_empty());
         let u = read(dir.path(), "0/k");
         assert!(u.contains("intensity       0.04;"), "{u}");
