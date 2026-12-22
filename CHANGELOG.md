@@ -11,6 +11,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Corregido
 
+- `viscosityRatioNuTilda` (casos de `vortia new fluent` con Spalart-Allmaras): el valor de entrada se fija por el flujo de masa de la ecuación, no por la velocidad del borde al final del paso. En una cara cuyo sentido cambiaba dentro del paso, la diagonal de la celda podía quedar negativa y la ecuación de `nuTilda` divergía («singular matrix: symGaussSeidel: a zero diagonal»): a 20 kPa en la iteración 10 579 y a 30 kPa en la 10 404. Los casos ya creados lo aprovechan sin volver a crearlos.
 - `adjustTimeStep yes` en un caso de `simpleFoam`, `rhoSimpleFoam`, `buoyantBoussinesqSimpleFoam`, `laplacianFoam`, `scalarTransportFoam` o de paso local (`vortiaCentralFoam`, `rhoCentralFoam` con `localEuler`) hacía que la corrida acabara sin dar ningún paso y sin error. Ahora esos solvers no leen el ajuste, como los de OpenFOAM, y dan los pasos de `deltaT`. `icoFoam` lo sigue usando (`RunControl::read_adjustable`).
 
 ### Documentación

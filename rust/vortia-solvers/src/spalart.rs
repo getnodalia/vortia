@@ -259,7 +259,8 @@ impl SpalartAllmaras {
         u_b: &[Option<Vec3>],
         rho_b: &[Option<f64>],
     ) {
-        self.nu_tilda.update_viscosity_ratio(mesh, fv, u_b, rho_b);
+        self.nu_tilda
+            .update_viscosity_ratio(mesh, fv, u_b, rho_b, None);
         self.nu_tilda.follow_cells(mesh);
     }
 
@@ -419,7 +420,7 @@ impl SpalartAllmaras {
         let u_b = u_bc.face_values(mesh, u);
         self.nu_tilda.update_inlets(mesh, phi, &u_b, None, 0.09);
         self.nu_tilda
-            .update_viscosity_ratio(mesh, fv, &u_b, gas.rho_b);
+            .update_viscosity_ratio(mesh, fv, &u_b, gas.rho_b, Some(phi));
 
         let (grad_u, _) = stress::grad(self.u_grad, mesh, fv, u_bc, u);
         let grad_nt = limited::grad(
