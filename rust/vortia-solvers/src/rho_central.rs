@@ -1460,7 +1460,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             p_cells = rho.iter().zip(&thermo.psi).map(|(&r, &s)| r / s).collect();
             p.total
                 .update(&mesh, &mut p.bc, (&rho_b, &thermo.psi_b), &u_b, &phi);
-            programmed.update_pressure(&mesh, &fv, &mut p.bc, &u_b, &thermo.t_b);
+            programmed.update_pressure(&mesh, &fv, &mut p.bc, &u_b, &thermo.t_b, &p_cells);
             p_b = p.bc.face_values(&mesh, &p_cells, &fv.delta_coeffs);
             rho_b = mul_b(&thermo.psi_b, &p_b);
             accepted = true;

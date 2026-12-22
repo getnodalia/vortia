@@ -597,7 +597,8 @@ impl Revolved {
                     &u,
                     &|name, kind| {
                         match (name, kind) {
-                    ("inlet" | "outlet", _) => "type            pressureInletOutletVelocity;\nvalue           uniform (0 0 0);".to_owned(),
+                    ("outlet", _) => crate::fluent::outlet_velocity(tb, pb, g, r),
+                    ("inlet", _) => "type            pressureInletOutletVelocity;\nvalue           uniform (0 0 0);".to_owned(),
                     (_, "wall") => "type            slip;".to_owned(),
                     _ => zero.clone(),
                 }
@@ -672,12 +673,12 @@ impl Revolved {
     }
 }
 
-/// The engine's pressure outlet: the pressure outside where the gas leaves below the speed of
-/// sound, the pressure of the flow itself where it leaves above it. The text is the one
+/// The engine's pressure outlet: the pressure outside, except where the gas leaves above the speed
+/// of sound and fast enough for a normal shock to hold that pressure back. The text is the one
 /// `vortia-solvers` knows by its name.
-fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
+pub(crate) fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
     format!(
-        "type            codedMixed;\nname            machAwarePressureOutlet;\nrefValue        uniform {p:?};\nrefGradient     uniform 0;\nvalueFraction   uniform 1;\nvalue           uniform {p:?};\ncode\n#{{\n const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n const auto& t = patch().lookupPatchField<volScalarField>(\"T\");\n const vectorField n(patch().nf());\n this->refValue() = {p:?};\n this->refGrad() = 0;\n forAll(this->valueFraction(),i)\n {{\n  const scalar c = sqrt({gamma:?}*{r:?}*max(t[i],scalar(1)));\n  this->valueFraction()[i] = ((u[i]&n[i]) >= c) ? 0 : 1;\n }}\n#}};"
+        "type            codedMixed;\nname            shockAwarePressureOutlet;\nrefValue        uniform {p:?};\nrefGradient     uniform 0;\nvalueFraction   uniform 1;\nvalue           uniform {p:?};\ncode\n#{{\n const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n const auto& t = patch().lookupPatchField<volScalarField>(\"T\");\n const vectorField n(patch().nf());\n const scalarField pi(this->patchInternalField());\n const scalar gamma = {gamma:?}, gasR = {r:?}, pFar = {p:?};\n this->refGrad() = 0;\n forAll(this->valueFraction(),i)\n {{\n  const scalar un = u[i]&n[i];\n  const scalar m2 = sqr(un)/(gamma*gasR*max(t[i],scalar(1)));\n  this->refValue()[i] = un < 0 ? pFar*pow(1+0.5*(gamma-1)*m2,-gamma/(gamma-1)) : pFar;\n  const scalar shocked = pi[i]*(1+2*gamma/(gamma+1)*(m2-1));\n  this->valueFraction()[i] = (un > 0 && m2 >= 1 && shocked >= pFar) ? 0 : 1;\n }}\n#}};"
     )
 }
 

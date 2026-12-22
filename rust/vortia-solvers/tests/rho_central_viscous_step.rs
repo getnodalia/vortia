@@ -272,3 +272,111 @@ fn a_cell_that_fails_does_not_shorten_the_steps_far_from_it() {
     }
     assert!(rate[BAD] > 4.0 * even[BAD]);
 }
+
+/// The pair of the outlet's pressure, as `vortia new` writes it.
+const OUTLET_VELOCITY: &str = "type codedFixedValue; value uniform (0 0 0); \
+    name shockAwareOutletVelocity; code\n#{\n\
+    const scalar gamma = 1.4, gasR = 287.0, totalT = 300.0, pFar = 100000.0;\n\
+    const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n\
+    const auto& p = patch().lookupPatchField<volScalarField>(\"p\");\n\
+    const scalarField ti(T.patchInternalField());\n\
+    const scalarField pi(p.patchInternalField());\n\
+    const vectorField ui(this->patchInternalField());\n\
+    const vectorField n(patch().nf());\n\
+    vectorField ub(ui);\n\
+    const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n\
+    const scalar cp = gamma*gasR/(gamma-1);\n\
+    forAll(ub,i) {\n\
+    const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));\n\
+    const scalar z = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)))*c;\n\
+    const scalar un = ui[i]&n[i];\n\
+    const scalar m2 = sqr(un/c);\n\
+    if (un > 0 && m2 >= 1 && pi[i]*(1+2*gamma/(gamma+1)*(m2-1)) >= pFar) { continue; }\n\
+    const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/z));\n\
+    if (out > 0) { ub[i] = ui[i]+n[i]*(out-un); continue; }\n\
+    scalar lo = 0, hi = cstar;\n\
+    for (int k=0; k<60; ++k) {\n\
+    const scalar q = 0.5*(lo+hi);\n\
+    const scalar pb = pFar*pow(1-sqr(q)/(2*cp*totalT),gamma/(gamma-1));\n\
+    if (pb > pi[i]+z*(un+q)) { lo = q; } else { hi = q; }\n\
+    }\n\
+    ub[i] = -n[i]*0.5*(lo+hi);\n\
+    }\n\
+    operator==(ub);\n#};";
+
+/// A ring closed at one end, at a tenth of the pressure outside and with its hot gas on its way
+/// out below the speed of sound: the pressure outside fills it at once. With the velocity of the
+/// cell on the face its last cells first gave away gas as dense as the gas outside.
+#[test]
+fn a_ring_below_the_pressure_outside_takes_gas_in_through_the_outlet() {
+    const CELLS: usize = ALONG * ACROSS;
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    layer(dir);
+    replace(dir, "constant/thermophysicalProperties", "mu 0.08", "mu 0");
+    for (name, value, inlet, outlet) in [
+        (
+            "p",
+            "1e4",
+            "type zeroGradient;",
+            "type codedMixed; name shockAwarePressureOutlet; refValue uniform 1e5; \
+             refGradient uniform 0; valueFraction uniform 1; value uniform 1e5; code\n#{\n\
+             const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n\
+             const auto& t = patch().lookupPatchField<volScalarField>(\"T\");\n\
+             const vectorField n(patch().nf());\n\
+             const scalarField pi(this->patchInternalField());\n\
+             const scalar gamma = 1.4, gasR = 287.0, pFar = 100000.0;\n\
+             this->refGrad() = 0;\n\
+             forAll(this->valueFraction(),i)\n\
+             {\n\
+             const scalar un = u[i]&n[i];\n\
+             const scalar m2 = sqr(un)/(gamma*gasR*max(t[i],scalar(1)));\n\
+             this->refValue()[i] = un < 0 ? pFar*pow(1+0.5*(gamma-1)*m2,-gamma/(gamma-1)) : pFar;\n\
+             const scalar shocked = pi[i]*(1+2*gamma/(gamma+1)*(m2-1));\n\
+             this->valueFraction()[i] = (un > 0 && m2 >= 1 && shocked >= pFar) ? 0 : 1;\n\
+             }\n#};",
+        ),
+        (
+            "T",
+            "600",
+            "type zeroGradient;",
+            "type inletOutlet; phi phi; inletValue uniform 300; value uniform 300;",
+        ),
+        ("U", "(400 0 0)", "type slip;", OUTLET_VELOCITY),
+    ] {
+        let path = dir.join("0").join(name);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let (head, rest) = text.split_once("internalField uniform ").unwrap();
+        let (_, rest) = rest.split_once(';').unwrap();
+        let (_, sides) = rest.split_once("outlet { type zeroGradient; }").unwrap();
+        let text = format!(
+            "{head}internalField uniform {value};\nboundaryField {{ inlet {{ {inlet} }} \
+             outlet {{ {outlet} }}{sides}"
+        );
+        std::fs::write(&path, text).unwrap();
+    }
+    write(
+        &dir.join("system/controlDict"),
+        &format!(
+            "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+             endTime 600; deltaT 1; writeControl timeStep; writeInterval 1; \
+             writePrecision 17; maxCo 0.5; maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; \
+             noSwirl true; vortiaConvergence {{ enabled no; }}"
+        ),
+    );
+    rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+    let pressures = |time: &str| {
+        vortia_fields::ScalarField::read(dir.join(time).join("p"))
+            .unwrap()
+            .internal
+            .expand(CELLS)
+            .unwrap()
+    };
+    // Steps one to three: 14, 39 and 41 kPa, against 14, 17 and 23 with the cell's own velocity.
+    let early = pressures("3");
+    for c in (ALONG - 1..CELLS).step_by(ALONG) {
+        assert!(early[c] > 3.5e4, "cell {c}: {} Pa", early[c]);
+    }
+    let mean = pressures("600").iter().sum::<f64>() / CELLS as f64;
+    assert!((mean / 1.0e5 - 1.0).abs() < 0.1, "{mean} Pa");
+}

@@ -1515,7 +1515,7 @@ fn a_section_with_an_axis_is_a_supersonic_nozzle_that_starts_from_the_isentropic
         .fold((f64::MAX, 0.0_f64), |(lo, hi), &v| (lo.min(v), hi.max(v)));
     assert!(hi > 0.95e6 && hi < 1.0e6, "{hi}");
     assert!(lo > 0.12e6 && lo < 0.16e6, "{lo}");
-    assert!(read(dir.path(), "0/p").contains("machAwarePressureOutlet"));
+    assert!(read(dir.path(), "0/p").contains("shockAwarePressureOutlet"));
     assert!(read(dir.path(), "0/U").contains("slip"));
     assert!(read(dir.path(), "quasi1d.json").contains("\"choked\": true"));
 
@@ -1744,7 +1744,7 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
         // Gauge pressures get the operating pressure; the outlet is the engine's own.
         let p = read(dir.path(), "0/p");
         assert!(p.contains("p0              uniform 1000000.0;"), "{p}");
-        assert!(p.contains("machAwarePressureOutlet") && p.contains("this->refValue() = 50000.0;"));
+        assert!(p.contains("shockAwarePressureOutlet") && p.contains("pFar = 50000.0;"));
         // The inlet's gas already expanding towards the outlet, and still gas at the
         // outlet's state where the inlet's share does not reach.
         let values = |file: &str| -> Vec<f64> {

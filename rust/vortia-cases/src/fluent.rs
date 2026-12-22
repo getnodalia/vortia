@@ -428,19 +428,32 @@ fn total_temperature(kind: &str, t0: f64, gamma: f64) -> String {
     )
 }
 
-/// The engine's pressure outlet; the text is the one `vortia-solvers` knows by its name.
-fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
-    format!(
-        "type            codedMixed;\nname            machAwarePressureOutlet;\nrefValue        uniform {p:?};\nrefGradient     uniform 0;\nvalueFraction   uniform 1;\nvalue           uniform {p:?};\ncode\n#{{\n const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n const auto& t = patch().lookupPatchField<volScalarField>(\"T\");\n const vectorField n(patch().nf());\n this->refValue() = {p:?};\n this->refGrad() = 0;\n forAll(this->valueFraction(),i)\n {{\n  const scalar c = sqrt({gamma:?}*{r:?}*max(t[i],scalar(1)));\n  this->valueFraction()[i] = ((u[i]&n[i]) >= c) ? 0 : 1;\n }}\n#}};"
-    )
-}
-
 /// The velocity on the edge of still gas at `t0` and `p`: it comes in as from a reservoir and
 /// leaves only as fast as the pressure outside allows, whatever the temperature inside. The text is the one `vortia-solvers`
 /// knows.
 fn far_field_velocity(t0: f64, p: f64, gamma: f64, r: f64) -> String {
+    pressure_velocity("farFieldPressureVelocity", "", (t0, p), (gamma, r))
+}
+
+/// The velocity on an outlet to gas at `t0` and `p`, the pair of `shockAwarePressureOutlet`: as the
+/// far field's, except where a supersonic flow holds the pressure outside back.
+pub(crate) fn outlet_velocity(t0: f64, p: f64, gamma: f64, r: f64) -> String {
+    pressure_velocity(
+        "shockAwareOutletVelocity",
+        "  const scalar m2 = sqr(un/c);\n  if (un > 0 && m2 >= 1 && pi[i]*(1+2*gamma/(gamma+1)*(m2-1)) >= pFar) { continue; }\n",
+        (t0, p),
+        (gamma, r),
+    )
+}
+
+fn pressure_velocity(
+    name: &str,
+    keeps: &str,
+    (t0, p): (f64, f64),
+    (gamma, r): (f64, f64),
+) -> String {
     format!(
-        "type            codedFixedValue;\nvalue           uniform (0 0 0);\nname            farFieldPressureVelocity;\ncode\n#{{\n const scalar gamma = {gamma:?}, gasR = {r:?}, totalT = {t0:?}, pFar = {p:?};\n const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n const auto& p = patch().lookupPatchField<volScalarField>(\"p\");\n const scalarField ti(T.patchInternalField());\n const scalarField pi(p.patchInternalField());\n const vectorField ui(this->patchInternalField());\n const vectorField n(patch().nf());\n vectorField ub(ui);\n const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n const scalar cp = gamma*gasR/(gamma-1);\n forAll(ub,i) {{\n  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));\n  const scalar z = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)))*c;\n  const scalar un = ui[i]&n[i];\n  const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/z));\n  if (out > 0) {{ ub[i] = ui[i]+n[i]*(out-un); continue; }}\n  scalar lo = 0, hi = cstar;\n  for (int k=0; k<60; ++k) {{\n   const scalar q = 0.5*(lo+hi);\n   const scalar pb = pFar*pow(1-sqr(q)/(2*cp*totalT),gamma/(gamma-1));\n   if (pb > pi[i]+z*(un+q)) {{ lo = q; }} else {{ hi = q; }}\n  }}\n  ub[i] = -n[i]*0.5*(lo+hi);\n }}\n operator==(ub);\n#}};"
+        "type            codedFixedValue;\nvalue           uniform (0 0 0);\nname            {name};\ncode\n#{{\n const scalar gamma = {gamma:?}, gasR = {r:?}, totalT = {t0:?}, pFar = {p:?};\n const auto& T = patch().lookupPatchField<volScalarField>(\"T\");\n const auto& p = patch().lookupPatchField<volScalarField>(\"p\");\n const scalarField ti(T.patchInternalField());\n const scalarField pi(p.patchInternalField());\n const vectorField ui(this->patchInternalField());\n const vectorField n(patch().nf());\n vectorField ub(ui);\n const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));\n const scalar cp = gamma*gasR/(gamma-1);\n forAll(ub,i) {{\n  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));\n  const scalar z = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)))*c;\n  const scalar un = ui[i]&n[i];\n{keeps}  const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/z));\n  if (out > 0) {{ ub[i] = ui[i]+n[i]*(out-un); continue; }}\n  scalar lo = 0, hi = cstar;\n  for (int k=0; k<60; ++k) {{\n   const scalar q = 0.5*(lo+hi);\n   const scalar pb = pFar*pow(1-sqr(q)/(2*cp*totalT),gamma/(gamma-1));\n   if (pb > pi[i]+z*(un+q)) {{ lo = q; }} else {{ hi = q; }}\n  }}\n  ub[i] = -n[i]*0.5*(lo+hi);\n }}\n operator==(ub);\n#}};"
     )
 }
 
@@ -827,7 +840,7 @@ pub(crate) fn write(
                 &p_text,
                 &|role| match *role {
                     Role::Inlet { p0, .. } | Role::Reservoir { p0, .. } => total_pressure(p0, g),
-                    Role::Outlet { p, .. } => pressure_outlet(p, g, r),
+                    Role::Outlet { p, .. } => crate::revolved::pressure_outlet(p, g, r),
                     Role::Wall => zero(),
                 },
             ),
@@ -856,7 +869,8 @@ pub(crate) fn write(
                 "[0 1 -1 0 0 0 0]",
                 &u_text,
                 &|role| match *role {
-                    Role::Inlet { .. } | Role::Outlet { .. } => open_velocity(),
+                    Role::Inlet { .. } => open_velocity(),
+                    Role::Outlet { p, t0, .. } => outlet_velocity(t0, p, g, r),
                     Role::Reservoir { p0, t0, .. } => far_field_velocity(t0, p0, g, r),
                     Role::Wall if viscous => "type            noSlip;".to_owned(),
                     Role::Wall => "type            slip;".to_owned(),
