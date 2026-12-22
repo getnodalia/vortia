@@ -457,8 +457,21 @@ The three runs of the section above, taken on by hand to 12 000 iterations, agai
 
 The heating is gone at the three pressures, and it does not come back. **The jet is not
 reproduced and does not settle**: at 40 kPa its pressure changes by 20 to 130 % between 10 000 and
-12 000 iterations from 1.2 to 3.2 m. More iterations do not bring it closer: its pressure was 17 to
-22 % off at 4000. The convergence monitor ends the runs at the iteration limit.
+12 000 iterations from 1.2 to 3.2 m. Its pressure is no closer to Fluent's than at 4000 (17 to
+22 % off then). The convergence monitor ends the runs at the iteration limit.
+
+**The jet is still pushing out its start-up.** On the axis the fast core ends in a slow, very
+turbulent stretch (nuTilda over 20 m2/s, Fluent's jet under 9) that fills the rest of the domain.
+The point where it begins moves downstream in the three runs, more and more slowly:
+
+| Where nuTilda passes 1 m2/s on the axis | 1000 it | 4000 | 8000 | 10 000 | 12 000 |
+|---|---|---|---|---|---|
+| 20 kPa | 1.37 m | 1.68 | 2.13 | 2.24 | 2.38 |
+| 30 kPa | 1.37 m | 2.00 | 2.19 | 2.27 | 2.53 |
+| 40 kPa | 1.54 m | 1.96 | 2.18 | 2.34 | 2.64 |
+
+The domain ends near 4.3 m, so 12 000 iterations are not a finished jet. Whether that stretch
+leaves the domain with more iterations, or stops somewhere, is not known.
 
 **A stop on the way, and its cause.** With 0.36.1 the 30 kPa run stopped at iteration 10 404 and
 the 20 kPa one at 10 579 with `singular matrix: symGaussSeidel: a zero diagonal` in the nuTilda
@@ -489,7 +502,7 @@ with Fluent's nuTilda put in the slow air beside the jet where it was larger (94
 | With Fluent's nuTilda in the slow air | 0.1 % | 8.3 % | 1 to 5 % | 0.05 |
 
 With the turbulent air the jet is steadier and closer to Fluent. It is still not Fluent's: its core
-slows down a metre too early (1200 m/s on the axis at 2.8 to 3.2 m, Fluent 2020). So part of the
+still ends in the slow stretch, from 2.74 m (1200 m/s on the axis at 2.8 to 3.2 m, Fluent 2020). So part of the
 difference is history: the two states come from the same case and differ only in the turbulence
 of the surrounding air. This was one test at one pressure, over 2000 iterations; whether the
 seeded state lasts is not known.
@@ -497,7 +510,8 @@ seeded state lasts is not known.
 ## Next cycles, by impact
 
 1. The jet from Vortia's own start: whether the air around it can reach a turbulent state of its
-   own, whether the seeded state lasts, and why the core slows down a metre too early.
+   own, whether the seeded state lasts, and a start that does not leave the slow stretch in the
+   jet.
 2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it;
    find out which measure (global mass through the open boundaries, field change) is the obstacle.
 3. The wall's thermal condition from the Fluent case.
