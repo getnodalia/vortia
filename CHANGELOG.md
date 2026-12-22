@@ -13,6 +13,16 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
 
+## [0.36.3] — 2026-12-22
+
+### Corregido
+
+- `vortiaCentralFoam` con `implicit yes`: el barrido daba a una cara abierta la mitad de la onda con la que responde su condición, y las celdas del campo lejano oscilaban sin fin (en la tobera a 40 kPa, hasta 2000 Pa en una esquina y una corriente falsa de unos 17 m/s). Ahora cuenta la onda entera; solo cambia cómo se resuelve el paso, no las ecuaciones.
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: el arranque no explica la diferencia del chorro; también se aparta desde la solución de Fluent. Falta el aire que vuelve hacia la tobera por fuera del chorro.
+
 ## [0.36.2] — 2026-12-22
 
 ### Corregido
