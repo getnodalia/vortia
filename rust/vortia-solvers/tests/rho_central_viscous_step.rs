@@ -220,3 +220,55 @@ fn holding_the_limiters_takes_a_positive_whole_number_and_the_implicit_step() {
         assert!(error.contains("freezeLimiters"), "{value}: {error}");
     }
 }
+
+/// One cell whose update fails shortens the steps around itself, not those of the whole domain.
+#[test]
+fn a_cell_that_fails_does_not_shorten_the_steps_far_from_it() {
+    const CELLS: usize = ALONG * ACROSS;
+    const BAD: usize = ALONG * (ACROSS / 2) + ALONG - 4;
+    let steps = |speed: f64| {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        layer(dir);
+        let cells: String = (0..CELLS)
+            .map(|c| format!("({} 0 0) ", if c == BAD { speed } else { 750.0 }))
+            .collect();
+        replace(
+            dir,
+            "0/U",
+            "internalField uniform (750 0 0)",
+            &format!("internalField nonuniform List<vector> {CELLS} ( {cells})"),
+        );
+        write(
+            &dir.join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime 1; deltaT 1; writeControl timeStep; writeInterval 1; \
+                 writePrecision 17; maxCo 2; maxDiffusionCo 1e9; maxDeltaT 1; \
+                 rDeltaTSmoothingCoeff 0.5; noSwirl true; vortiaConvergence {{ enabled no; }}"
+            ),
+        );
+        let mut log = String::new();
+        rho_central::run_vortia(&Case::open(dir).unwrap(), |l| log.push_str(l)).unwrap();
+        let rate = vortia_fields::ScalarField::read(dir.join("1/rDeltaT"))
+            .unwrap()
+            .internal
+            .expand(CELLS)
+            .unwrap();
+        (rate, log)
+    };
+    let (even, quiet) = steps(750.0);
+    assert!(!quiet.contains("rejected"), "{quiet}");
+    let (rate, log) = steps(5000.0);
+    assert!(log.contains("halving local steps in 1 cells"), "{log}");
+    // Beside the inlet, twenty cells upstream, the step is the one it had.
+    for c in (0..CELLS).step_by(ALONG) {
+        assert!(
+            (rate[c] / even[c] - 1.0).abs() < 1e-6,
+            "cell {c}: {} against {}",
+            rate[c],
+            even[c]
+        );
+    }
+    assert!(rate[BAD] > 4.0 * even[BAD]);
+}

@@ -693,6 +693,8 @@ pub fn run_vortia(case: &Case, log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
 /// Candidate updates one step may reject, as `vortiaCentralFoam` allows.
 const MAX_REJECTIONS: usize = 30;
+/// How many of them shorten the step only where the update failed, when steps are local.
+const LOCAL_REJECTIONS: usize = 15;
 
 /// The temperature the energy is not allowed to reach down to.
 const MINIMUM_TEMPERATURE: f64 = 1.0e-6;
@@ -1039,7 +1041,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let mean_co = 0.5 * (sum_amax.iter().sum::<f64>() / total_volume) * run.delta_t;
         let co = 0.5 * max_co * run.delta_t;
         log(&format!("Mean and max Courant Numbers = {mean_co} {co}\n"));
+        let mut spread = None;
         if let Some(local) = stepping.at(run.start_time + (step - 1) as f64 * run.delta_t) {
+            spread = Some(local.smoothing);
             let mut r = local_r_delta_t(volumes, &sum_amax, local);
             // vortiaCentralFoam also bounds the time step of the explicit
             // viscous work and the heat diffusion, which the acoustic
@@ -1167,7 +1171,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
 
         // vortiaCentralFoam goes back to the state the step began with when
         // a candidate update leaves no positive density, energy or
-        // temperature, and tries again with half the local steps.
+        // temperature, and tries again with half the step: with local steps, in the
+        // cells at fault and by smoothing around them, so that one cell does not hold
+        // the whole domain still; in every cell once that has not been enough.
         let snapshot = vortia.then(|| {
             (
                 (rho.clone(), rho_b.clone(), rho_u.clone(), rho_e.clone()),
@@ -1186,13 +1192,15 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let mut accepted = false;
         'attempt: while !accepted {
             macro_rules! reject {
-                ($what:expr) => {
-                    reject!($what, String::new())
+                ($what:expr, $cells:expr) => {
+                    reject!($what, $cells, String::new())
                 };
-                ($what:expr, $where:expr) => {{
+                ($what:expr, $cells:expr, $where:expr) => {{
+                    let at_fault: Vec<usize> = $cells;
                     log(&format!(
-                        "Vortia: rejected {}; halving local steps\n",
-                        $what
+                        "Vortia: rejected {}; halving local steps{}\n",
+                        $what,
+                        place(&at_fault, &fv.geo.cell_centres)
                     ));
                     rejections += 1;
                     if rejections > MAX_REJECTIONS {
@@ -1201,8 +1209,22 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                             $where
                         )));
                     }
-                    for r in &mut r_delta_t {
-                        *r *= 2.0;
+                    match spread {
+                        Some(smoothing)
+                            if !at_fault.is_empty() && rejections <= LOCAL_REJECTIONS =>
+                        {
+                            for &cell in &at_fault {
+                                if let Some(r) = r_delta_t.get_mut(cell) {
+                                    *r *= 2.0;
+                                }
+                            }
+                            smooth(&mesh, &mut r_delta_t, smoothing);
+                        }
+                        _ => {
+                            for r in &mut r_delta_t {
+                                *r *= 2.0;
+                            }
+                        }
                     }
                     if let Some((first, second)) = &snapshot {
                         (rho, rho_b, rho_u, rho_e) = first.clone();
@@ -1257,8 +1279,11 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     &r_delta_t,
                 ),
             };
-            if vortia && rho_new.iter().any(|&r| !r.is_finite() || r <= 1.0e-12) {
-                reject!("a non-positive density");
+            if vortia {
+                let empty = failing(&rho_new, |_, r| r > 1.0e-12);
+                if !empty.is_empty() {
+                    reject!("a non-positive density", empty);
+                }
             }
             let rho_u_new = match &swept {
                 Some(d) => rho_u.iter().zip(d).map(|(m, d)| *m + d.rho_u).collect(),
@@ -1362,6 +1387,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             if vortia && !energy_is_physical(&e, &[], &minimum_e) {
                 reject!(
                     "an explicit energy below the minimum",
+                    failing(&e, |i, e| minimum_e.0.get(i).is_none_or(|&m| e > m)),
                     lowest_energy(&e, &minimum_e.0, &fv.geo.cell_centres, "cell")
                 );
             }
@@ -1377,7 +1403,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             );
             match set {
                 Ok(()) => {}
-                Err(_) if vortia => reject!("a temperature that is not positive"),
+                Err(_) if vortia => reject!(
+                    "a temperature that is not positive",
+                    unphysical(&mesh, &thermo, &minimum_e)
+                ),
                 Err(e) => return Err(e),
             }
             if vortia && !energy_is_physical(&[], &thermo.he_b, &minimum_e) {
@@ -1386,6 +1415,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 let least: Vec<f64> = minimum_e.1.iter().map(|m| m.unwrap_or(f64::MIN)).collect();
                 reject!(
                     "an explicit energy below the minimum",
+                    unphysical(&mesh, &thermo, &minimum_e),
                     lowest_energy(&he, &least, centres, "boundary face")
                 );
             }
@@ -1408,11 +1438,17 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 );
                 match diffused {
                     Ok(()) => {}
-                    Err(_) if vortia => reject!("a temperature that is not positive"),
+                    Err(_) if vortia => reject!(
+                        "a temperature that is not positive",
+                        unphysical(&mesh, &thermo, &minimum_e)
+                    ),
                     Err(e) => return Err(e),
                 }
                 if vortia && !energy_is_physical(&thermo.he, &thermo.he_b, &minimum_e) {
-                    reject!("a diffused energy below the minimum");
+                    reject!(
+                        "a diffused energy below the minimum",
+                        unphysical(&mesh, &thermo, &minimum_e)
+                    );
                 }
                 rho_e = rho
                     .iter()
@@ -1727,6 +1763,58 @@ fn energy_is_physical(
             (Some(e), Some(m)) => e.is_finite() && e > m,
             _ => true,
         })
+}
+
+/// The cells whose value is not finite or does not pass `good`.
+fn failing(values: &[f64], good: impl Fn(usize, f64) -> bool) -> Vec<usize> {
+    values
+        .iter()
+        .enumerate()
+        .filter(|&(i, &v)| !v.is_finite() || !good(i, v))
+        .map(|(i, _)| i)
+        .collect()
+}
+
+/// The cells with an energy that is not above its minimum, or beside a boundary face whose
+/// energy is not or whose temperature is not positive.
+fn unphysical(
+    mesh: &PolyMesh,
+    thermo: &Thermo,
+    minimum: &(Vec<f64>, Vec<Option<f64>>),
+) -> Vec<usize> {
+    let mut cells = failing(&thermo.he, |i, e| {
+        minimum.0.get(i).is_none_or(|&least| e > least)
+    });
+    let beside = mesh.owner().iter().skip(mesh.n_internal_faces());
+    for (k, &cell) in beside.enumerate() {
+        let cold = |t: f64| !t.is_finite() || t <= 0.0;
+        let low = |e: f64| {
+            let least = minimum.1.get(k).copied().flatten();
+            !e.is_finite() || least.is_some_and(|m| e <= m)
+        };
+        if thermo.t_b.get(k).copied().flatten().is_some_and(cold)
+            || thermo.he_b.get(k).copied().flatten().is_some_and(low)
+        {
+            cells.push(cell);
+        }
+    }
+    cells.sort_unstable();
+    cells.dedup();
+    cells
+}
+
+/// ` in N cells, the first at (x y z)` or nothing when there are none.
+fn place(cells: &[usize], centres: &[Vec3]) -> String {
+    match cells.first().and_then(|&c| centres.get(c)) {
+        Some(c) => format!(
+            " in {} cells, the first at ({:.6} {:.6} {:.6})",
+            cells.len(),
+            c.x,
+            c.y,
+            c.z
+        ),
+        None => String::new(),
+    }
 }
 
 /// Where the energy is furthest below its minimum, for the message of a run that stops:
