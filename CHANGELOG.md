@@ -16,7 +16,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Documentación
 
-- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20, 30 y 40 kPa con el campo lejano corregido, a 12 000 iteraciones.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20, 30 y 40 kPa con el campo lejano corregido, a 12 000 iteraciones: el exterior ya no se calienta; el chorro no se reproduce ni se asienta. Prueba a 40 kPa: depende de la turbulencia del aire de alrededor.
 
 ## [0.36.1] — 2026-12-21
 
