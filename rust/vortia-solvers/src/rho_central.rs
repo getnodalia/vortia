@@ -1158,15 +1158,33 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 };
                 let he_bc = thermo.energy_boundary(&mesh, &fv, &p_b, &flow);
                 let alphat = turbulence.as_ref().and_then(|t| t.alphat());
+                let force = |part| -> Result<Vec<Vec3>> {
+                    Ok(viscous_force(&mesh, &fv, &u_bc, v, start, &u, part)?
+                        .residual(&mesh, &u, valid)?)
+                };
+                let work = |part| viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part);
+                let heat = |part| -> Result<Vec<f64>> {
+                    Ok(
+                        heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat, part)?
+                            .residual(&mesh, &thermo.he),
+                    )
+                };
                 Some(Balance {
-                    force: viscous_force(&mesh, &fv, &u_bc, v, start, &u)?
-                        .residual(&mesh, &u, valid)?,
-                    work: viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face),
-                    heat: heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat)?
-                        .residual(&mesh, &thermo.he),
+                    force: force(Part::Whole)?,
+                    work: work(Part::Whole),
+                    heat: heat(Part::Whole)?,
+                    implicit_force: force(Part::Implicit)?,
+                    implicit_work: work(Part::Implicit),
+                    implicit_heat: heat(Part::Implicit)?,
                 })
             }
             _ => None,
+        };
+
+        let part_left = if balance.is_some() {
+            Part::Implicit
+        } else {
+            Part::Whole
         };
 
         // vortiaCentralFoam goes back to the state the step began with when
@@ -1324,10 +1342,18 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .collect();
 
             if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
-                let mut eqn =
-                    momentum_equation(&mesh, &fv, &u_bc, v, start, (&rho, &u), &r_delta_t)?;
+                let mut eqn = momentum_equation(
+                    &mesh,
+                    &fv,
+                    &u_bc,
+                    v,
+                    start,
+                    (&rho, &u),
+                    &r_delta_t,
+                    part_left,
+                )?;
                 if let Some(b) = &balance {
-                    for (s, &force) in eqn.source.iter_mut().zip(&b.force) {
+                    for (s, &force) in eqn.source.iter_mut().zip(&b.implicit_force) {
                         *s = *s - force;
                     }
                 }
@@ -1367,9 +1393,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             };
             let rho_e_new = match (&viscous, &viscous_start) {
                 (Some(v), Some(start)) => {
-                    let mut work = viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face);
+                    let mut work =
+                        viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part_left);
                     if let Some(b) = &balance {
-                        for (w, before) in work.iter_mut().zip(&b.work) {
+                        for (w, before) in work.iter_mut().zip(&b.implicit_work) {
                             *w -= before;
                         }
                     }
@@ -1433,7 +1460,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     },
                     &r_delta_t,
                     turbulence.as_ref().and_then(|t| t.alphat()),
-                    balance.as_ref().map(|b| b.heat.as_slice()),
+                    balance.as_ref().map(|b| b.implicit_heat.as_slice()),
                     &mut log,
                 );
                 match diffused {
@@ -1590,6 +1617,7 @@ fn viscous_force(
     v: &Viscous,
     start: &Start,
     u: &[Vec3],
+    part: Part,
 ) -> Result<VectorMatrix> {
     let mut eqn = VectorMatrix::new(mesh);
     let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
@@ -1601,7 +1629,7 @@ fn viscous_force(
         u,
         v.momentum_sn_grad.0.without_correction(),
     )?;
-    if v.momentum_sn_grad.0 == SnGrad::Corrected {
+    if part == Part::Whole && v.momentum_sn_grad.0 == SnGrad::Corrected {
         let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
         let mut corr = correction::sn_grad_correction_vector(mesh, fv, &g);
         if let Some(k) = v.momentum_sn_grad.1 {
@@ -1611,6 +1639,9 @@ fn viscous_force(
         correction::subtract_divergence(&mut lap.source, mesh, &flux);
     }
     eqn.sub(&lap);
+    if part == Part::Implicit {
+        return Ok(eqn);
+    }
     for ((s, &d), &vol) in eqn.source.iter_mut().zip(&start.div_tau).zip(fv.volumes()) {
         *s = *s + d * vol;
     }
@@ -1628,12 +1659,13 @@ fn momentum_equation(
     start: &Start,
     (rho, u): (&[f64], &[Vec3]),
     r_delta_t: &[f64],
+    part: Part,
 ) -> Result<VectorMatrix> {
     let (diag, source) = ddt_correction(rho, &start.rho, &start.u, u, fv.volumes(), r_delta_t);
     let mut eqn = VectorMatrix::new(mesh);
     eqn.ldu.diag = diag;
     eqn.source = source;
-    eqn.add(&viscous_force(mesh, fv, u_bc, v, start, u)?);
+    eqn.add(&viscous_force(mesh, fv, u_bc, v, start, u, part)?);
     Ok(eqn)
 }
 
@@ -1646,9 +1678,14 @@ fn viscous_work(
     start: &Start,
     (u, u_bc): (&[Vec3], &VectorBoundary),
     u_face: &[Vec3],
+    part: Part,
 ) -> Vec<f64> {
     let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
-    let sn = correction::face_sn_grad_vector(mesh, fv, u_bc, u, v.face_sn_grad, &g);
+    let scheme = match part {
+        Part::Whole => v.face_sn_grad,
+        Part::Implicit => (v.face_sn_grad.0.without_correction(), None),
+    };
+    let sn = correction::face_sn_grad_vector(mesh, fv, u_bc, u, scheme, &g);
     let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
     let sigma_dot_u: Vec<f64> = (0..mesh.n_faces())
         .map(|f| {
@@ -1671,6 +1708,7 @@ fn heat_diffusion(
     thermo: &Thermo,
     he_bc: &Boundary,
     alphat: Option<&crate::rans::ModelField>,
+    part: Part,
 ) -> Result<ScalarMatrix> {
     let mut eqn = ScalarMatrix::new(mesh);
     let (alpha_eff, alpha_eff_b) = alpha_eff(thermo, alphat);
@@ -1682,7 +1720,7 @@ fn heat_diffusion(
         &alpha_f,
         v.energy_sn_grad.0.without_correction(),
     )?;
-    if v.energy_sn_grad.0 == SnGrad::Corrected {
+    if part == Part::Whole && v.energy_sn_grad.0 == SnGrad::Corrected {
         let g = limited::grad(v.energy_grad, mesh, fv, &thermo.he, &thermo.he_b);
         let mut corr = correction::sn_grad_correction(mesh, fv, &g);
         if let Some(k) = v.energy_sn_grad.1 {
@@ -1706,6 +1744,23 @@ struct Balance {
     work: Vec<f64>,
     /// The heat conducted into each cell.
     heat: Vec<f64>,
+    /// The same three without what the matrices leave out: what the equations after the sweep
+    /// start from.
+    implicit_force: Vec<Vec3>,
+    implicit_work: Vec<f64>,
+    implicit_heat: Vec<f64>,
+}
+
+/// How much of the viscous fluxes. On a cell whose neighbour is not straight across the face
+/// they have a part the matrices do not hold, taken from the gradients. After the sweep only
+/// what the matrices hold may be solved for: the sweep has already taken the rest over the whole
+/// step, and taking it again from the swept state pushes the wrong way once the step is longer
+/// than the diffusion time of the cell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Part {
+    Whole,
+    /// The two-point differences alone, without the transposed stress either.
+    Implicit,
 }
 
 /// `fvm::ddt(ρ, e) − fvc::ddt(ρ, e) − fvm::laplacian(αEff, e)`, solved, and
@@ -1736,7 +1791,12 @@ fn diffuse_energy(
     let mut eqn = ScalarMatrix::new(mesh);
     eqn.ldu.diag = diag;
     eqn.ldu.source = source;
-    eqn.add(&heat_diffusion(mesh, fv, v, thermo, &he_bc, alphat)?);
+    let part = if counted.is_some() {
+        Part::Implicit
+    } else {
+        Part::Whole
+    };
+    eqn.add(&heat_diffusion(mesh, fv, v, thermo, &he_bc, alphat, part)?);
     for (s, q) in eqn.ldu.source.iter_mut().zip(counted.unwrap_or_default()) {
         *s -= q;
     }

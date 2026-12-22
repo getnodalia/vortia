@@ -709,8 +709,8 @@ at work: it had no rejection at all. A restart forgets the values the limiters w
 enough to miss the failure. What shows it is the automated test, and an artificial start with the jet laid
 out to the outlet: it froze from about iteration 1000 before the change and goes on after it.
 
-There the cell at fault was always the same one, at the outlet beside the jet: it empties to a vacuum, and the
-outlet never lets gas back in because it takes such a cold cell for supersonic. That is not corrected yet.
+There the cell at fault was always the same one, at the outlet beside the jet: it emptied to a vacuum. The next
+section has the cause and the correction.
 
 ## Next cycles, by impact
 

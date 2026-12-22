@@ -380,3 +380,80 @@ fn a_ring_below_the_pressure_outside_takes_gas_in_through_the_outlet() {
     let mean = pressures("600").iter().sum::<f64>() / CELLS as f64;
     assert!((mean / 1.0e5 - 1.0).abs() < 0.1, "{mean} Pa");
 }
+
+/// On cells far from square the viscous flux has a part the implicit matrix does not hold. A step
+/// longer than the diffusion time of a cell takes it once, from the start of the step: taken again
+/// from the swept velocity, it pushed the wrong way and a bump in still gas grew without end.
+#[test]
+fn a_bump_in_still_gas_dies_out_on_slanted_cells_whatever_the_step() {
+    let left = |courant: f64| {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        layer(dir);
+        let path = dir.join("constant/polyMesh/points");
+        let text = std::fs::read_to_string(&path).unwrap();
+        // Each row of cells moved along the axis by twice its height: slanted by 63 degrees.
+        let slanted: String = text
+            .lines()
+            .map(|line| {
+                let point = line
+                    .trim()
+                    .strip_prefix('(')
+                    .and_then(|l| l.strip_suffix(')'))
+                    .map(|l| {
+                        l.split_whitespace()
+                            .map(|v| v.parse().unwrap())
+                            .collect::<Vec<f64>>()
+                    });
+                match point.as_deref() {
+                    Some(&[x, y, z]) => format!("({:?} {y:?} {z:?})\n", x + 2.0 * (y - 0.05)),
+                    _ => format!("{line}\n"),
+                }
+            })
+            .collect();
+        assert_ne!(slanted, text);
+        std::fs::write(&path, slanted).unwrap();
+        const CELLS: usize = ALONG * ACROSS;
+        const BUMP: usize = ALONG * (ACROSS / 2) + ALONG / 2;
+        let cells: String = (0..CELLS)
+            .map(|c| if c == BUMP { "(1 1 0) " } else { "(0 0 0) " })
+            .collect();
+        for (from, to) in [
+            (
+                "internalField uniform (750 0 0)".to_owned(),
+                format!("internalField nonuniform List<vector> {CELLS} ( {cells})"),
+            ),
+            (
+                "inlet { type fixedValue;".to_owned(),
+                "inlet { type zeroGradient;".to_owned(),
+            ),
+        ] {
+            replace(dir, "0/U", &from, &to);
+        }
+        replace(dir, "constant/thermophysicalProperties", "mu 0.08", "mu 5");
+        write(
+            &dir.join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime 200; deltaT 1; writeControl timeStep; writeInterval 200; \
+                 writePrecision 17; maxCo 5; implicit yes; maxDiffusionCo {courant}; \
+                 maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
+                 vortiaConvergence {{ enabled no; }}"
+            ),
+        );
+        rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+        VectorField::read(dir.join("200/U"))
+            .unwrap()
+            .internal
+            .expand(CELLS)
+            .unwrap()
+            .iter()
+            .map(|u| u.norm())
+            .fold(0.0, f64::max)
+    };
+    for courant in [0.5, 5.0, 50.0] {
+        let u = left(courant);
+        eprintln!("courant {courant}: {u:.2e} m/s left of 1.4");
+        assert!(u < 0.01, "courant {courant}: {u}");
+    }
+}
