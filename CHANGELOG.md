@@ -7,6 +7,18 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.38.0] — 2026-12-22
+
+### Añadido
+
+- `vortiaCentralFoam`: modelo de turbulencia `kOmegaSST`, con `k`, `omega` y `nut` como en los demás solvers. `rhoCentralFoam` lo rechaza y dice qué solver usar.
+- `kOmegaSST`: `compressibilityEffects` en `kOmegaSSTCoeffs`, con `none` (por defecto), `Wilcox` o `SuzenHoffmann`. Solo en `vortiaCentralFoam`.
+- `benchmarks/supersonic-jet-eggers`: el chorro a Mach 2,22 de Eggers (NASA TN D-3601), con el caso, la referencia y la comparación.
+
+### Documentación
+
+- El chorro contrastado con ese ensayo, en `docs/ANSYS_NOZZLE_PRACTICE.md` y `docs/VALIDATION.md`: todos los modelos lo abren de más.
+
 ## [0.37.0] — 2026-12-22
 
 ### Añadido

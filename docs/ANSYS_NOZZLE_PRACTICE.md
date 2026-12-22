@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-22, Vortia 0.37.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-22, Vortia 0.38.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -584,12 +584,39 @@ This is a balance worked out from the stored cells; Fluent was not run further t
 Tried and not kept: a correction of the velocity jump at low speed (Thornber). No effect at 500
 iterations.
 
+## The jet against a published test (2026-12-22, Vortia 0.38.0, Linux)
+
+The practice's stored solutions stop before the far jet settles, so they cannot say whether
+Vortia's jet is right. A measured jet can: Eggers' of 1966, cold air at Mach 2.22 into still air
+at the same pressure. The case, the scripts, the sources and every run are in
+[`benchmarks/supersonic-jet-eggers`](../benchmarks/supersonic-jet-eggers/README.md).
+
+| Speed on the axis over the exit's | 26.9 radii | 43.9 | 52.0 | 61.6 |
+|---|---|---|---|---|
+| Measured | 0.941 | 0.664 | 0.557 | 0.453 |
+| Spalart-Allmaras, the practice's model | 0.898 | 0.548 | 0.449 | 0.367 |
+| k-omega SST | 0.883 | 0.506 | 0.425 | 0.361 |
+| k-omega SST with `SuzenHoffmann` | 0.948 | 0.620 | 0.518 | 0.430 |
+
+- **With the practice's model Vortia opens a jet too fast**, on a mesh fine enough to keep the
+  core to 20.6 radii (23 to 25 measured). The literature says the same of the model: for round jets
+  [NASA TM 110446](https://ntrs.nasa.gov/api/citations/19970017828/downloads/19970017828.pdf) gives a
+  spreading rate of 0.253 against 0.086 to 0.095 measured. So part of the early slowing of the
+  practice's jet can be the model's. This does not explain the difference with Fluent, which uses the same model.
+- **`vortiaCentralFoam` now takes `kOmegaSST`**, checked against the exact decay of turbulence in a
+  uniform stream (error 2.2 % with 50 cells, 1.2 % with 100).
+- **`kOmegaSSTCoeffs { compressibilityEffects SuzenHoffmann; }`** adds what compressing the eddies
+  takes from a fast jet's turbulence. It is off by default, as in Fluent, and it is meant for free
+  jets. `Wilcox`, the form in Fluent's theory guide, barely acts at this Mach number.
+
+The practice's nozzle has not been run with k-omega SST yet, and `vortia new fluent` still accepts
+only its inviscid and Spalart-Allmaras cases.
+
 ## Next cycles, by impact
 
-1. A reference for the jet that is finished: a published supersonic jet with measurements, since the
-   practice's stored solutions stop before the outside air and the far jet settle.
-2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it;
-   find out which measure (global mass through the open boundaries, field change) is the obstacle.
+1. Convergence that can be declared for this solver: the monitor exists and the runs never meet it,
+   not even Eggers' jet once its profile stops moving; that jet is the small case to find out why.
+2. The practice's nozzle with k-omega SST, and Fluent cases that use it in `vortia new fluent`.
 3. The wall's thermal condition from the Fluent case.
 4. The mass-flow difference at a sharp throat, checked against an independent solution.
 5. Deliverables: exit and axis profiles and the report, and the case in the application window.
