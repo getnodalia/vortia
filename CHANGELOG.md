@@ -7,11 +7,17 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
-## [0.37.1] — 2026-12-22
+## [0.38.1] — 2026-12-22
 
 ### Cambiado
 
 - En Windows la ventana ya no tiene la barra de título del sistema encima de la de Vortia: minimizar, maximizar y cerrar están en la propia barra, con el estilo de Windows (`nodalia-caption`).
+
+## [0.38.0] — 2026-12-22
+
+### Añadido
+
+- Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
 
 ## [0.37.0] — 2026-12-22
 
