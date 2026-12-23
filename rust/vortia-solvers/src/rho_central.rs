@@ -858,6 +858,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         ));
     }
     let mut limiters = HeldLimiters::read(&case.control)?;
+    let sweeps = read_sweeps(&case.control, vortia)?;
     let run = RunControl::read(case)?;
     let start = case.dir.join(&run.start_name);
 
@@ -962,9 +963,8 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     // be far above the explicit limit.
     let implicit = (vortia && switch(&case.control, "implicit") == Some(true))
         .then(|| lusgs::Sweep::new(&mesh));
-    let implicit_sweeps = case.control.label("implicitSweeps").map_or(1, |n| n.max(1) as usize);
-    let open_co = case.control.scalar("openCo").unwrap_or(1.0);
-    let coupled = case.control.get("implicitSweeps").is_some();
+    // `implicitSweeps`: that many sweeps, with friction and conduction in their matrix.
+    let coupled = sweeps.is_some();
     if let Some(t) = turbulence.as_mut() {
         t.start(
             (&mesh, &fv),
@@ -1163,17 +1163,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }
             }
             if coupled {
-                for patch in mesh.patches() {
-                    if matches!(patch.kind, PatchKind::Wall | PatchKind::Wedge | PatchKind::Empty) {
-                        continue;
-                    }
-                    for f in patch.faces() {
-                        let Some(&o) = mesh.owner().get(f) else { continue };
-                        if let (Some(r), Some(&s), Some(&v)) = (r.get_mut(o), sum_amax.get(o), volumes.get(o)) {
-                            *r = max(*r, s / (2.0 * open_co * v));
-                        }
-                    }
-                }
+                hold_open_cells(&mesh, &sum_amax, &mut r, volumes);
             }
             if vortia || local.smoothing < 1.0 {
                 smooth(&mesh, &mut r, local.smoothing);
@@ -1258,24 +1248,18 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 };
                 let he_bc = thermo.energy_boundary(&mesh, &fv, &p_b, &flow);
                 let alphat = turbulence.as_ref().and_then(|t| t.alphat());
-                let force = |part| -> Result<Vec<Vec3>> {
-                    Ok(viscous_force(&mesh, &fv, &u_bc, v, start, &u, part)?
-                        .residual(&mesh, &u, valid)?)
-                };
+                let force = |part| viscous_force(&mesh, &fv, &u_bc, v, start, &u, part);
                 let work = |part| viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part);
-                let heat = |part| -> Result<Vec<f64>> {
-                    Ok(
-                        heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat, part)?
-                            .residual(&mesh, &thermo.he),
-                    )
-                };
+                let heat = |part| heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat, part);
+                let (held_force, held_heat) = (force(Part::Implicit)?, heat(Part::Implicit)?);
                 Some(Balance {
-                    force: force(Part::Whole)?,
+                    force: force(Part::Whole)?.residual(&mesh, &u, valid)?,
                     work: work(Part::Whole),
-                    heat: heat(Part::Whole)?,
-                    implicit_force: force(Part::Implicit)?,
+                    heat: heat(Part::Whole)?.residual(&mesh, &thermo.he),
+                    implicit_force: held_force.residual(&mesh, &u, valid)?,
                     implicit_work: work(Part::Implicit),
-                    implicit_heat: heat(Part::Implicit)?,
+                    implicit_heat: held_heat.residual(&mesh, &thermo.he),
+                    matrix: coupled.then(|| conductances(&mesh, &held_force, &held_heat)),
                 })
             }
             _ => None,
@@ -1379,25 +1363,6 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         d.rho_e -= at(&b.work, i) + at(&b.heat, i) / vol;
                     }
                 }
-                let diffusion = (coupled).then_some(()).and(viscous_start.as_ref()).map(|start| {
-                    let (alpha, _) =
-                        alpha_eff(&thermo, turbulence.as_ref().and_then(|t| t.alphat()));
-                    let face = |x: &[f64]| -> Vec<f64> {
-                        mesh.owner().iter().zip(mesh.neighbour()).enumerate().map(|(f, (&o, &n))| {
-                            0.5 * (at(x, o) + at(x, n)) * at(&fv.mag_sf, f) * at(&fv.delta_coeffs, f)
-                        }).collect()
-                    };
-                    let mut wall = vec![0.0; mesh.n_cells()];
-                    for patch in mesh.patches().iter().filter(|p| p.kind == PatchKind::Wall) {
-                        for f in patch.faces() {
-                            let mu = start.mu_eff_b.get(f - n_internal).copied().flatten().unwrap_or(0.0);
-                            if let Some(w) = mesh.owner().get(f).and_then(|&o| wall.get_mut(o)) {
-                                *w += mu * at(&fv.mag_sf, f) * at(&fv.delta_coeffs, f);
-                            }
-                        }
-                    }
-                    lusgs::Diffusion { momentum: face(&start.mu_eff), heat: face(&alpha), wall }
-                });
                 let flow = lusgs::Flow {
                     rho: &rho,
                     rho_u: &rho_u,
@@ -1405,7 +1370,16 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     p: &p_cells,
                     c: &c,
                 };
-                lusgs::sweep(&mesh, &fv, links, &flow, &r_delta_t, &div, diffusion.as_ref(), implicit_sweeps)
+                lusgs::sweep(
+                    &mesh,
+                    &fv,
+                    links,
+                    &flow,
+                    &r_delta_t,
+                    &div,
+                    balance.as_ref().and_then(|b| b.matrix.as_ref()),
+                    sweeps.unwrap_or(1),
+                )
             });
             let rho_new = match &swept {
                 Some(d) => rho.iter().zip(d).map(|(r, d)| r + d.rho).collect(),
@@ -1677,11 +1651,12 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         if written {
             u_field.internal = Data::NonUniform(u.clone());
             u_field.drop_zero_gradient_values();
-            u_field.store_patch_values(&mesh, &[], &u_bc.face_values(&mesh, &u));
+            u_field.store_patch_values(&mesh, CENTRAL_VELOCITY_KINDS, &u_bc.face_values(&mesh, &u));
             u_field.write(&case.dir, &name)?;
             p.file.internal = Data::NonUniform(p_cells.clone());
             p.file.drop_zero_gradient_values();
-            p.file.store_patch_values(&mesh, &[], &p_b);
+            p.file
+                .store_patch_values(&mesh, CENTRAL_PRESSURE_KINDS, &p_b);
             p.file.write(&case.dir, &name)?;
             thermo.to_write(&mesh).write(&case.dir, &name)?;
             if let Some(t) = &turbulence {
@@ -1869,6 +1844,78 @@ struct Balance {
     implicit_force: Vec<Vec3>,
     implicit_work: Vec<f64>,
     implicit_heat: Vec<f64>,
+    /// What the sweeps hold of the three. With it there are no equations after them.
+    matrix: Option<lusgs::Diffusion>,
+}
+
+/// The sweeps of each implicit step (`implicitSweeps`), when the case asks for them.
+fn read_sweeps(control: &Dictionary, vortia: bool) -> Result<Option<usize>> {
+    /// Far past what any step gains from: a typing error, not a choice.
+    const MOST: i64 = 100;
+    if control.get("implicitSweeps").is_none() {
+        return Ok(None);
+    }
+    let refuse = |why: &str| Err(SolverError::Setup(why.into()));
+    if !vortia {
+        return refuse("rhoCentralFoam does not take implicitSweeps; use vortiaCentralFoam");
+    }
+    if switch(control, "implicit") != Some(true) {
+        return refuse("implicitSweeps needs implicit yes");
+    }
+    match control.label("implicitSweeps") {
+        Some(n) if (1..=MOST).contains(&n) => Ok(usize::try_from(n).ok()),
+        _ => refuse("implicitSweeps must be a whole number from 1 to 100"),
+    }
+}
+
+/// Keeps the step of the cells on open faces to a Courant number of 1. What a far field or an
+/// outlet answers to a change of its cell is known only after the step: with a longer one the
+/// cells there and their condition overshoot each other for ever.
+fn hold_open_cells(mesh: &PolyMesh, sum_amax: &[f64], r_delta_t: &mut [f64], volumes: &[f64]) {
+    let open = mesh.patches().iter().filter(|p| {
+        !matches!(
+            p.kind,
+            PatchKind::Wall
+                | PatchKind::Wedge
+                | PatchKind::Empty
+                | PatchKind::Symmetry
+                | PatchKind::SymmetryPlane
+        )
+    });
+    for &cell in open
+        .flat_map(|p| p.faces())
+        .filter_map(|f| mesh.owner().get(f))
+    {
+        if let (Some(r), Some(&s), Some(&v)) = (
+            r_delta_t.get_mut(cell),
+            sum_amax.get(cell),
+            volumes.get(cell),
+        ) {
+            *r = max(*r, 0.5 * s / v);
+        }
+    }
+}
+
+/// Friction and conduction as the sweeps take them, out of the matrices of their equations.
+fn conductances(mesh: &PolyMesh, force: &VectorMatrix, heat: &ScalarMatrix) -> lusgs::Diffusion {
+    let faces = |lower: &[f64]| -> Vec<f64> { lower.iter().map(|k| max(-k, 0.0)).collect() };
+    let mut edge = vec![Vec3::default(); mesh.n_cells()];
+    let mut edge_heat = vec![0.0; mesh.n_cells()];
+    let sides = mesh.owner().iter().skip(mesh.n_internal_faces());
+    for ((&cell, &k), &h) in sides.zip(&force.internal_coeffs).zip(&heat.internal_coeffs) {
+        if let Some(sum) = edge.get_mut(cell) {
+            *sum = *sum + Vec3::new(max(k.x, 0.0), max(k.y, 0.0), max(k.z, 0.0));
+        }
+        if let Some(sum) = edge_heat.get_mut(cell) {
+            *sum += max(h, 0.0);
+        }
+    }
+    lusgs::Diffusion {
+        momentum: faces(&force.ldu.lower),
+        heat: faces(&heat.ldu.lower),
+        edge,
+        edge_heat,
+    }
 }
 
 /// How much of the viscous fluxes. On a cell whose neighbour is not straight across the face

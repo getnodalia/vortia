@@ -1666,6 +1666,162 @@ fn an_axisymmetric_region_that_cannot_be_a_nozzle_is_refused_with_the_reason() {
     assert!(wrong.set("mol-weight", 24.0).is_ok());
 }
 
+/// A nozzle with the air it blows into, small enough for a test to run.
+fn nozzle_and_air(back_pressure: f64) -> Revolved {
+    Revolved {
+        exterior: true,
+        exterior_length: 4.0,
+        exterior_height: 3.0,
+        ..air_nozzle(back_pressure)
+    }
+}
+
+fn largest_radius(mesh: &PolyMesh, x: std::ops::Range<f64>) -> f64 {
+    mesh.points()
+        .iter()
+        .filter(|p| x.contains(&p.x))
+        .map(|p| p.y.hypot(p.z))
+        .fold(0.0, f64::max)
+}
+
+#[test]
+fn a_drawn_nozzle_can_blow_into_a_box_of_still_air_with_friction_and_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut nozzle = nozzle_and_air(5.0e4);
+    assert!(nozzle.set_word("physics", "rans").unwrap());
+    assert!(nozzle.set_word("order", "first").unwrap());
+    nozzle.iterations = 60;
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    assert!(check(&mesh, &MeshGeometry::compute(&mesh)).is_ok());
+    let kind = |name: &str| mesh.patch(name).map(|p| p.kind.name().to_owned());
+    assert_eq!(kind("farfield").as_deref(), Some("patch"));
+    assert_eq!(kind("outlet").as_deref(), Some("patch"));
+    assert_eq!(kind("divergent").as_deref(), Some("wall"));
+    // The exit is at 60 mm, 12.99 mm in radius: the box ends at 4 radii and is 3 of them high.
+    let exit = 0.010 * 1.6875_f64.sqrt();
+    let end = mesh.points().iter().map(|p| p.x).fold(0.0, f64::max);
+    assert!((end - (0.060 + 4.0 * exit)).abs() < 1.0e-9, "{end}");
+    let high = largest_radius(&mesh, 0.0601..1.0);
+    assert!((high - 3.0 * exit).abs() < 1.0e-3 * exit, "{high}");
+    assert!(largest_radius(&mesh, 0.0..0.0599) < 0.0201);
+
+    let schemes = read(dir.path(), "system/fvSchemes");
+    assert!(schemes.contains("reconstruct(U)  upwind"), "{schemes}");
+    assert!(read(dir.path(), "constant/turbulenceProperties").contains("SpalartAllmaras"));
+    assert!(read(dir.path(), "0/U").contains("noSlip"));
+    assert!(read(dir.path(), "0/p").contains("uniform 1000000"));
+    assert!(read(dir.path(), "quasi1d.json").contains("\"choked\": true"));
+    // It was made from a drawing: nothing says it came from Fluent.
+    assert!(!dir.path().join(fluent::RECORD).exists());
+
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("60/nuTilda").is_file());
+}
+
+#[test]
+fn the_air_goes_on_the_side_of_the_exit_whichever_way_the_nozzle_is_drawn() {
+    // The same half section, mirrored and drawn the other way round.
+    let dir = tempfile::tempdir().unwrap();
+    let exit = 10.0 * 1.6875_f64.sqrt();
+    let corners = [
+        (0.0, 20.0, "chamber"),
+        (-10.0, 20.0, "convergent"),
+        (-30.0, 10.0, "divergent"),
+        (-60.0, exit, "exit"),
+        (-60.0, 0.0, "axis"),
+        (0.0, 0.0, "inlet"),
+    ];
+    let mut s = vortia_sketch::Sketch::default();
+    let ids: Vec<usize> = corners.iter().map(|&(x, y, _)| s.point(x, y)).collect();
+    for (i, corner) in corners.iter().enumerate() {
+        let e = s.line(ids[i], ids[(i + 1) % corners.len()]);
+        s.name(e, corner.2);
+    }
+    let mut nozzle = nozzle_and_air(5.0e4);
+    nozzle.sketch = s;
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    assert!(check(&mesh, &MeshGeometry::compute(&mesh)).is_ok());
+    let end = mesh.points().iter().map(|p| p.x).fold(0.0, f64::min);
+    assert!((end + 0.060 + 4.0e-3 * exit).abs() < 1.0e-9, "{end}");
+}
+
+#[test]
+fn the_order_of_a_drawn_nozzle_is_written_with_and_without_its_air() {
+    for exterior in [false, true] {
+        for (word, limiter) in [("first", "upwind"), ("second", "Minmod")] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut nozzle = nozzle_and_air(5.0e4);
+            nozzle.exterior = exterior;
+            nozzle.set_word("order", word).unwrap();
+            create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+            let schemes = read(dir.path(), "system/fvSchemes");
+            assert!(
+                schemes.contains(&format!("reconstruct(rho) {limiter};")),
+                "{exterior} {word}: {schemes}"
+            );
+        }
+    }
+}
+
+#[test]
+fn air_around_a_nozzle_that_cannot_be_meshed_or_solved_is_refused_with_the_reason() {
+    let dir = tempfile::tempdir().unwrap();
+    let refuse = |change: &dyn Fn(&mut Revolved)| {
+        let mut nozzle = nozzle_and_air(5.0e4);
+        change(&mut nozzle);
+        create(dir.path(), &Geometry::Revolved(nozzle))
+            .unwrap_err()
+            .to_string()
+    };
+    let e = refuse(&|n| {
+        n.exterior = false;
+        n.physics = Physics::Rans;
+    });
+    assert!(e.contains("exterior=yes"), "{e}");
+    assert!(refuse(&|n| n.exterior_height = 1.2).contains("1.5 exit radii"));
+    assert!(refuse(&|n| n.exterior_length = f64::NAN).contains("exterior length"));
+    assert!(refuse(&|n| n.far_cell_size = Some(0.1)).contains("far cell size"));
+    let e = refuse(&|n| {
+        n.physics = Physics::Rans;
+        n.viscosity = -1.0;
+    });
+    assert!(e.contains("viscosity"), "{e}");
+
+    let mut nozzle = nozzle_and_air(5.0e4);
+    for (name, word) in [("exterior", "maybe"), ("physics", "les"), ("order", "3")] {
+        let e = nozzle.set_word(name, word).unwrap_err().to_string();
+        assert!(e.contains(name) && e.contains(word), "{e}");
+    }
+    assert!(!nozzle.set_word("cell-size", "2").unwrap());
+}
+
+#[test]
+fn an_exit_that_is_not_upright_cannot_have_air_around_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = vortia_sketch::Sketch::default();
+    let corners = [
+        (0.0, 0.0, "axis"),
+        (62.0, 0.0, "exit"),
+        (60.0, 13.0, "divergent"),
+        (30.0, 10.0, "convergent"),
+        (0.0, 20.0, "inlet"),
+    ];
+    let ids: Vec<usize> = corners.iter().map(|&(x, y, _)| s.point(x, y)).collect();
+    for (i, corner) in corners.iter().enumerate() {
+        let e = s.line(ids[i], ids[(i + 1) % corners.len()]);
+        s.name(e, corner.2);
+    }
+    let mut nozzle = nozzle_and_air(5.0e4);
+    nozzle.sketch = s;
+    let e = create(dir.path(), &Geometry::Revolved(nozzle))
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("upright"), "{e}");
+}
+
 #[test]
 fn a_planar_drawn_region_refuses_a_drawing_with_an_axis_instead_of_walling_it() {
     let dir = tempfile::tempdir().unwrap();
@@ -1945,6 +2101,7 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
         axial: vec![1.5; cells],
         radial: vec![0.0; cells],
         nu_tilda: Some(vec![1.0e-4; cells]),
+        saved: true,
     };
     let made = fluent::write(
         dir.path(),

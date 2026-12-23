@@ -20,6 +20,12 @@ its name. A drawing with no `axis` edge is still a planar drawn region, as befor
 | `cell-size` | triangle size, mm | 5 |
 | `wedge-angle` | angle of the sector that is meshed, degrees | 5 |
 | `iterations` | pseudo-time steps | 20000 |
+| `order` | `second` (Minmod, Kurganov's flux) or `first` (upwind, HLLC), which smears more and is there to be compared with a solution made with it | `second` |
+| `exterior` | `yes` also meshes the air the nozzle blows into | `no` |
+| `physics` | `potential` (no friction) or `rans` (Spalart-Allmaras with wall functions); `rans` needs `exterior=yes` | `potential` |
+| `exterior-length`, `exterior-height` | how far that air reaches downstream of the exit, and from the axis, in exit radii | 20, 12 |
+| `far-cell-size` | triangle size far from the walls, mm | 5 times `cell-size` |
+| `viscosity`, `conductivity` | of the gas with friction, Pa s and W/(m K), constant | 1.7894e-5, 0.0242 |
 
 ## What it writes
 
@@ -36,6 +42,11 @@ its name. A drawing with no `axis` edge is still a planar drawn region, as befor
   swirl, and `freezeLimiters 2000`, explained below).
 - `quasi1d.json`: the reference the run is compared with (γ, throat and outlet radius, whether it
   chokes, the section of the shock inside over the throat's or `null`, outlet Mach, pressure and temperature, mass flow for the full nozzle and for the wedge).
+
+With `exterior=yes` the box of air begins at the exit's plane, because the outside of the nozzle is not drawn, and the
+exit has to be one upright line from the axis to the lip. The box is open on every side (`farfield` and `outlet`) and
+starts still, at the back pressure and temperature, with the jet laid out to the outlet. The cells grow by a tenth of
+their distance to the lip. The conditions and settings are those of `vortia new fluent`.
 
 A drawing that cannot be a nozzle is refused with the reason: more than one outline, an axis off
 y = 0, geometry below the axis, or no inlet or outlet.
@@ -124,10 +135,13 @@ vortia nozzle case results time=6000 ambient=20000 reference=Exit_pressure.csv
 
 ## Limits
 
-- Inviscid only: slip walls, no turbulence model. The viscous Spalart-Allmaras cases of the Ansys
-  practice are not produced by this command yet.
-- The domain is the nozzle alone: no exterior region for the plume, so an over- or
-  under-expanded jet outside the nozzle is not simulated.
+- **The air around the nozzle takes far longer to settle than the nozzle.** With friction the nozzle is steady after
+  some 2000 iterations and the jet is not after 5000. Without friction (`physics=potential exterior=yes`) the air goes
+  in and out of the box for ever, and one run of three stopped with an error at iteration 3133. For a nozzle without friction
+  leave the air out: a supersonic exit does not feel it, and the run is declared converged.
+- With friction there is no layer of thin cells at the walls: the wall functions work from the first triangle, whose size is
+  `cell-size`. Repeat with smaller cells before using the friction losses.
+- The walls are adiabatic, smooth and still, and the gas has constant properties.
 - **A nozzle that does not choke is not resolved.** With the example at 1.99 MPa outside, Vortia gives
   0.0106 kg/s with 4 mm cells, 0.0142 with 2 mm and 0.0192 with 1 mm, and theory 0.0503. The flow is
   slow and the scheme's own losses are as large as the pressure that drives it. Such a run can still be

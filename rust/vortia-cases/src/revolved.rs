@@ -20,9 +20,13 @@ use vortia_foamfile::RawPolyMesh;
 use vortia_mesh::tri2d::{self, Extrusion, Options, Region, Segment};
 use vortia_sketch::Sketch;
 
+use crate::drawn::Physics;
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
+use crate::fluent::SpaceOrder;
 use crate::{MAX_CELLS, size};
+
+mod air;
 
 /// The universal gas constant, in J/(kmol K).
 const GAS_CONSTANT: f64 = 8314.462618;
@@ -49,6 +53,22 @@ pub struct Revolved {
     pub cp: f64,
     /// How many iterations the run takes at most.
     pub iterations: usize,
+    /// Whether the air the nozzle discharges into is meshed too, from the plane of the exit on.
+    pub exterior: bool,
+    /// How far the air reaches downstream of the exit and from the axis, in exit radii.
+    pub exterior_length: f64,
+    pub exterior_height: f64,
+    /// The size of the triangles far from the walls with the air meshed, five times `cell_size`
+    /// when it is not given.
+    pub far_cell_size: Option<f64>,
+    /// `Potential` is the gas without friction; `Rans`, Spalart-Allmaras with wall functions, needs
+    /// the air around the nozzle.
+    pub physics: Physics,
+    /// How the flow is carried to the faces.
+    pub order: SpaceOrder,
+    /// Viscosity (Pa s) and conductivity (W/(m K)) of the gas with friction.
+    pub viscosity: f64,
+    pub conductivity: f64,
 }
 
 impl Default for Revolved {
@@ -64,6 +84,14 @@ impl Default for Revolved {
             mol_weight: 28.966,
             cp: 1006.43,
             iterations: 20_000,
+            exterior: false,
+            exterior_length: 20.0,
+            exterior_height: 12.0,
+            far_cell_size: None,
+            physics: Physics::Potential,
+            order: SpaceOrder::Second,
+            viscosity: 1.7894e-5,
+            conductivity: 0.0242,
         }
     }
 }
@@ -197,6 +225,19 @@ impl Wall {
         best.unwrap_or(self.r_max)
     }
 
+    /// The slope of the flow at `x` and `y` from the axis: the wall's at the wall and none on the
+    /// axis.
+    fn slope(&self, x: f64, y: f64) -> f64 {
+        let radius = self.radius(x);
+        let dx = 1.0e-4 * (self.x_out - self.x_in).abs();
+        let slope = (self.radius(x + dx) - self.radius(x - dx)) / (2.0 * dx);
+        if radius > 0.0 && slope.is_finite() {
+            (slope * (y / radius).min(1.0)).clamp(-2.0, 2.0)
+        } else {
+            0.0
+        }
+    }
+
     /// Whether `x` is past the throat, going from the inlet to the outlet.
     fn after_throat(&self, x: f64) -> bool {
         (x - self.x_throat) * (self.x_out - self.x_in) > 0.0
@@ -226,9 +267,41 @@ impl Revolved {
             "mol-weight" => self.mol_weight = value,
             "cp" => self.cp = value,
             "iterations" => self.iterations = crate::whole(name, value)?,
+            "exterior-length" => self.exterior_length = value,
+            "exterior-height" => self.exterior_height = value,
+            "far-cell-size" => self.far_cell_size = Some(value),
+            "viscosity" => self.viscosity = value,
+            "conductivity" => self.conductivity = value,
             _ => return Err(crate::unknown(name, "an axisymmetric region")),
         }
         Ok(())
+    }
+
+    /// Sets one word by its name: `exterior=yes|no`, `physics=potential|rans` or
+    /// `order=first|second`. False when `name` is none of them.
+    pub fn set_word(&mut self, name: &str, word: &str) -> Result<bool> {
+        let bad = |of: &str| {
+            Err(CaseError::Invalid(format!(
+                "{name} '{word}' is not one of {of}"
+            )))
+        };
+        match name {
+            "exterior" => match word {
+                "yes" => self.exterior = true,
+                "no" => self.exterior = false,
+                _ => return bad("yes, no"),
+            },
+            "physics" => match Physics::from_word(word) {
+                Some(p @ (Physics::Potential | Physics::Rans)) => self.physics = p,
+                _ => return bad("potential, rans"),
+            },
+            "order" => match SpaceOrder::from_word(word) {
+                Some(order) => self.order = order,
+                None => return bad("first, second"),
+            },
+            _ => return Ok(false),
+        }
+        Ok(true)
     }
 
     /// Whether a sketch is the half section of a body of revolution: it has an edge named `axis`.
@@ -472,6 +545,29 @@ impl Revolved {
         }
     }
 
+    /// The theory the solved case is checked against.
+    fn theory_file(&self, theory: &QuasiOneD) -> File {
+        File {
+            path: "quasi1d.json",
+            text: format!(
+                "{{\n  \"gamma\": {},\n  \"gasConstant\": {},\n  \"throatRadius\": {},\n  \"outletRadius\": {},\n  \"choked\": {},\n  \"shockAreaRatio\": {},\n  \"outletMach\": {},\n  \"outletPressure\": {},\n  \"outletTemperature\": {},\n  \"massFlow\": {},\n  \"wedgeMassFlow\": {}\n}}\n",
+                theory.gamma,
+                theory.gas_constant,
+                theory.throat_radius,
+                theory.outlet_radius,
+                theory.choked,
+                theory
+                    .shock_area_ratio
+                    .map_or_else(|| "null".to_owned(), |a| a.to_string()),
+                theory.outlet_mach,
+                theory.outlet_pressure,
+                theory.outlet_temperature,
+                theory.mass_flow,
+                theory.mass_flow * self.wedge_angle / 360.0
+            ),
+        }
+    }
+
     pub(crate) fn files(&self) -> Result<FileSet> {
         let h = size("the cell size", self.cell_size, 1.0e6)?;
         if self.iterations == 0 || self.iterations > 10_000_000 {
@@ -480,8 +576,18 @@ impl Revolved {
                 self.iterations
             )));
         }
-        let (region, wall) = self.region()?;
+        if self.physics == Physics::Rans && !self.exterior {
+            return Err(CaseError::Invalid(
+                "a nozzle with friction needs the air around it: add exterior=yes".to_owned(),
+            ));
+        }
+        let (mut region, wall) = self.region()?;
         let theory = self.theory(&wall)?;
+        let mut largest = None;
+        if self.exterior {
+            let (whole, far) = self.with_air(region, &wall)?;
+            (region, largest) = (whole, Some(far));
+        }
         let mut options = Options::new(
             h,
             Extrusion::Wedge {
@@ -489,10 +595,30 @@ impl Revolved {
             },
         );
         options.max_cells = MAX_CELLS as usize;
+        if let Some(far) = largest {
+            options.max_size = far;
+            options.grading = air::GROWTH;
+        }
         let mut raw = tri2d::mesh(&region, &options).map_err(|e| CaseError::Mesh(e.to_string()))?;
         for p in &mut raw.points {
             *p = Vec3::new(p.x * 1e-3, p.y * 1e-3, p.z * 1e-3);
         }
+
+        if self.exterior {
+            return Ok(FileSet {
+                files: self.files_with_air(&wall, &theory, &raw)?,
+                block_mesh_dict: String::new(),
+                raw_mesh: Some(raw),
+                solid_mesh: None,
+                application: "vortiaCentralFoam",
+            });
+        }
+
+        // Upwind goes with the flux that keeps the edge of a wall layer, as in `fluent::compose`.
+        let (flux, limiter) = match self.order {
+            SpaceOrder::First => ("HLLC", "upwind"),
+            SpaceOrder::Second => ("Kurganov", "Minmod"),
+        };
 
         // The start, cell by cell.
         let centres = cell_centres(&raw);
@@ -501,15 +627,7 @@ impl Revolved {
         for c in &centres {
             let (x, y) = (c.x * 1.0e3, c.y.hypot(c.z) * 1.0e3);
             let s = self.start(&wall, &theory, x);
-            // The flow follows the wall at the wall and the axis on the axis.
-            let radius = wall.radius(x);
-            let dx = 1.0e-4 * (wall.x_out - wall.x_in).abs();
-            let slope = (wall.radius(x + dx) - wall.radius(x - dx)) / (2.0 * dx);
-            let slope = if radius > 0.0 && slope.is_finite() {
-                (slope * (y / radius).min(1.0)).clamp(-2.0, 2.0)
-            } else {
-                0.0
-            };
+            let slope = wall.slope(x, y);
             let along = towards_outlet * s.speed / slope.hypot(1.0);
             let _ = writeln!(p, "{}", s.p);
             let _ = writeln!(t, "{}", s.t);
@@ -624,8 +742,8 @@ impl Revolved {
             File {
                 path: "system/fvSchemes",
                 text: format!(
-                    "{}fluxScheme      Kurganov;\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n    default         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) Minmod;\n    reconstruct(U)  Minmod;\n    reconstruct(T)  Minmod;\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n",
-                    header("dictionary", "system", "fvSchemes")
+                    "{}fluxScheme      {flux};\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n    default         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) {limiter};\n    reconstruct(U)  {limiter};\n    reconstruct(T)  {limiter};\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n",
+                    header("dictionary", "system", "fvSchemes"),
                 ),
             },
             File {
@@ -643,25 +761,7 @@ impl Revolved {
                     end = self.iterations
                 ),
             },
-            File {
-                path: "quasi1d.json",
-                text: format!(
-                    "{{\n  \"gamma\": {},\n  \"gasConstant\": {},\n  \"throatRadius\": {},\n  \"outletRadius\": {},\n  \"choked\": {},\n  \"shockAreaRatio\": {},\n  \"outletMach\": {},\n  \"outletPressure\": {},\n  \"outletTemperature\": {},\n  \"massFlow\": {},\n  \"wedgeMassFlow\": {}\n}}\n",
-                    theory.gamma,
-                    theory.gas_constant,
-                    theory.throat_radius,
-                    theory.outlet_radius,
-                    theory.choked,
-                    theory
-                        .shock_area_ratio
-                        .map_or_else(|| "null".to_owned(), |a| a.to_string()),
-                    theory.outlet_mach,
-                    theory.outlet_pressure,
-                    theory.outlet_temperature,
-                    theory.mass_flow,
-                    theory.mass_flow * self.wedge_angle / 360.0
-                ),
-            },
+            self.theory_file(&theory),
         ];
         Ok(FileSet {
             files,

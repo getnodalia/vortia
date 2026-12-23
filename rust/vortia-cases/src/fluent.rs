@@ -157,6 +157,8 @@ pub(crate) struct Start {
     pub axial: Vec<f64>,
     pub radial: Vec<f64>,
     pub nu_tilda: Option<Vec<f64>>,
+    /// Whether it is a solution to hold on to, and not an estimate the run replaces.
+    pub saved: bool,
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
@@ -221,6 +223,7 @@ pub fn create_from_fluent(
                     Viscous::SpalartAllmaras => Some(field("SV_NUT")?),
                     _ => None,
                 },
+                saved: true,
             })
         }
     };
@@ -857,6 +860,17 @@ fn gradients(from_saved_solution: bool) -> &'static str {
     }
 }
 
+/// Where a case says what it was made from.
+pub(crate) const RECORD: &str = "fluent-import.json";
+
+/// The files of a case, before its mesh, and what its boundaries became.
+pub(crate) struct Composed {
+    pub files: Vec<File>,
+    gamma: f64,
+    boundaries: Vec<FluentBoundary>,
+    saved: bool,
+}
+
 /// Writes the case of `setup` on `mesh` (already a wedge) into `dir`.
 pub(crate) fn write(
     dir: &Path,
@@ -865,6 +879,31 @@ pub(crate) fn write(
     start: Option<&Start>,
     options: &FluentOptions,
 ) -> Result<FluentCase> {
+    let made = compose(setup, &mesh, start, options)?;
+    files::write_all(dir, &made.files)?;
+    let size = files::write_raw(dir, &mesh)?;
+    Ok(FluentCase {
+        created: Created {
+            cells: size.cells,
+            points: size.points,
+            solid_cells: 0,
+            application: "vortiaCentralFoam",
+        },
+        viscous: setup.viscous,
+        from_saved_solution: made.saved,
+        gamma: made.gamma,
+        boundaries: made.boundaries,
+    })
+}
+
+/// The files of the case of `setup` on `mesh`, a wedge.
+pub(crate) fn compose(
+    setup: &Setup,
+    mesh: &RawPolyMesh,
+    start: Option<&Start>,
+    options: &FluentOptions,
+) -> Result<Composed> {
+    let saved = start.is_some_and(|s| s.saved);
     let iterations = options.iterations;
     supported(setup, options.turbulence)?;
     if iterations == 0 || iterations > 10_000_000 {
@@ -872,14 +911,14 @@ pub(crate) fn write(
             "the iterations must be between 1 and 10000000, not {iterations}"
         ));
     }
-    let cells = cell_count(&mesh);
+    let cells = cell_count(mesh);
     if cells == 0 || cells as u64 > MAX_CELLS {
         return invalid(format!(
             "the mesh has {cells} cells: a case has between 1 and {MAX_CELLS}"
         ));
     }
     let gas = gas(setup)?;
-    let roles = roles(setup, &mesh, options)?;
+    let roles = roles(setup, mesh, options)?;
     let sst = options.turbulence != FluentTurbulence::AsInFluent;
     let viscous = sst || setup.viscous == Viscous::SpalartAllmaras;
     if sst && start.is_some() {
@@ -965,14 +1004,14 @@ pub(crate) fn write(
                     _ => None,
                 })
                 .unwrap_or(rest);
-            let reach = reach(&mesh, &roles, cells);
+            let reach = reach(mesh, &roles, cells);
             let exponent = (g - 1.0) / g;
             let mut p = Vec::with_capacity(cells);
             let mut t = Vec::with_capacity(cells);
             // A jet that has to cross still surroundings by itself pushes them aside and takes
             // many times longer to reach the outlet than to settle once it is there.
-            let jet = Jet::of(&mesh, &roles, &gas);
-            let centres = crate::revolved::cell_centres(&mesh);
+            let jet = Jet::of(mesh, &roles, &gas);
+            let centres = crate::revolved::cell_centres(mesh);
             let mut u = format!("nonuniform List<vector> {cells}\n(\n");
             let mut speeds = Vec::with_capacity(cells);
             for ((share, away), at) in reach.share.iter().zip(&reach.away).zip(&centres) {
@@ -1149,7 +1188,7 @@ pub(crate) fn write(
                 } else {
                     ""
                 },
-                gradients = gradients(start.is_some()),
+                gradients = gradients(saved),
                 limiter = options.order.scheme(),
                 flux = options.order.flux(),
             ),
@@ -1174,7 +1213,7 @@ pub(crate) fn write(
                 "{}application     vortiaCentralFoam;\nstartFrom       startTime;\nstartTime       0;\nendTime         {end};\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   {end};\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  9;\nwriteCompression off;\ntimeFormat      general;\ntimePrecision   9;\n{march}maxDeltaT       0.001;\nrDeltaTSmoothingCoeff 0.5;\nnoSwirl         true;\n",
                 header("dictionary", "system", "controlDict"),
                 end = iterations,
-                march = march(start.is_some(), options.order)
+                march = march(saved, options.order)
             ),
         },
     ];
@@ -1306,7 +1345,7 @@ pub(crate) fn write(
         } else {
             "inviscid"
         },
-        start.is_some(),
+        saved,
         g,
         r,
         setup.operating_pressure
@@ -1323,22 +1362,14 @@ pub(crate) fn write(
     }
     record.push_str("  ]\n}\n");
     out.push(File {
-        path: "fluent-import.json",
+        path: RECORD,
         text: record,
     });
 
-    files::write_all(dir, &out)?;
-    let size = files::write_raw(dir, &mesh)?;
-    Ok(FluentCase {
-        created: Created {
-            cells: size.cells,
-            points: size.points,
-            solid_cells: 0,
-            application: "vortiaCentralFoam",
-        },
-        viscous: setup.viscous,
-        from_saved_solution: start.is_some(),
+    Ok(Composed {
+        files: out,
         gamma: g,
         boundaries,
+        saved,
     })
 }

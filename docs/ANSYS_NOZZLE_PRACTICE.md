@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-22, Vortia 0.39.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-23, Vortia 0.45.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -13,6 +13,9 @@ validated.
   molar mass 24 with cp 1501.22 J/(kg K) (γ 1.30).
 - Three inviscid cases and three viscous ones (Spalart-Allmaras), one per exterior pressure.
 - Deliverables: contours, profiles across the exit and along the axis, mass flow.
+- **The six solved cases and the drawing are two different nozzles.** The cases' has a throat of 54.58 mm in radius and an exit of
+  158.9 mm at 2.50 MPa and 2800 K; the drawing's, 39.89 and 200.93 mm for 3.81 MPa and 2900 K. What is said below against Fluent is about
+  the first. The second is in the section "The drawn nozzle of 3.81 MPa".
 
 ## What Vortia does today
 
@@ -887,7 +890,8 @@ Vortia's solution, against the same file:
 - **At first order with HLLC, Vortia's nozzle is Fluent's:** the same mass flow to four figures and the thrust within 0.1 %.
 - The mass flow is 4.5 % under the one-dimensional theory in both programs, so in this nozzle it is not
   an error of Vortia's. The corner at the throat is the likely reason; it has not been isolated, nor other nozzles checked.
-- **The practice's files do not say in words which order was used.** They hold `(amg-c/scheme 0)`, which Fluent's manuals do not
+- **The practice's files do not say in words which order was used.** The Workbench script that prepares the drawn nozzle picks the first
+  entry of the *Flow* list of *Solution Methods*, which agrees with first order without naming it. The solved cases hold `(amg-c/scheme 0)`, which Fluent's manuals do not
   explain. That the solution is of first order is deduced from the agreement. In Fluent it is under *Solution → Methods → Spatial
   Discretization → Flow*.
 - First order is not more right. It is what repeats this practice. Which of the two is nearer the true flow has not been measured here,

@@ -8,6 +8,12 @@
 //! cell, by solving `(V/Δt + ½ Σ λ) ΔW = −V ∇·F − ½ Σ (ΔF_j·S − λ ΔW_j)` approximately, with
 //! `λ = ω (|u·S| + c |S|)` on each face. It lets the local time step be many times the explicit
 //! limit.
+//!
+//! One sweep still moves a disturbance as if the step were a few of the waves' own: a cell's
+//! change is divided by everything its faces let through, and what its neighbours send back is
+//! heard once. Sweeping several times (`implicitSweeps`) comes closer to the solution of that
+//! system. Friction and conduction are then in its matrix, so that all three equations take the
+//! whole step together.
 
 use vortia_core::Vec3;
 use vortia_fv::FvGeometry;
@@ -113,14 +119,18 @@ pub(crate) struct Flow<'a> {
     pub(crate) c: &'a [f64],
 }
 
-/// What friction and heat conduction add to the sweep: the conductance of each face between two
-/// cells (diffusivity × area / distance) and, on each cell, that of its walls.
+/// What friction and conduction add to the matrix: how much force, or heat, passes per unit of
+/// difference in velocity, or in internal energy (diffusivity × area / distance).
+#[derive(Debug, Clone, Default)]
 pub(crate) struct Diffusion {
-    /// For the velocity.
+    /// Friction across each face between two cells.
     pub(crate) momentum: Vec<f64>,
-    /// For the internal energy.
+    /// Conduction across the same faces.
     pub(crate) heat: Vec<f64>,
-    pub(crate) wall: Vec<f64>,
+    /// Friction of each cell with its boundary faces, for each component of the velocity.
+    pub(crate) edge: Vec<Vec3>,
+    /// Conduction from each cell through its boundary faces.
+    pub(crate) edge_heat: Vec<f64>,
 }
 
 /// The change of the velocity and of the internal energy per unit mass that a change `d` of
@@ -149,7 +159,9 @@ fn flux(w: Conserved, gamma_1: f64, s: Vec3) -> Option<Conserved> {
 }
 
 /// The change of each cell over its step `1 / r_delta_t` from the divergence `div` of the
-/// explicit fluxes (per unit volume), after one forward and one backward sweep.
+/// explicit fluxes (per unit volume), after `times` sweeps, each forward and back. With
+/// `diffusion` the matrix holds friction and conduction too.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn sweep(
     mesh: &PolyMesh,
     fv: &FvGeometry,
@@ -264,15 +276,18 @@ pub(crate) fn sweep(
         }
         sum
     };
-    // The conductances of each cell's faces together.
-    let own: Vec<(f64, f64)> = (0..cells)
+    // What holds back each cell: friction for each component of its velocity, and conduction.
+    let held: Vec<(Vec3, f64)> = (0..cells)
         .map(|cell| {
-            diffusion.map_or((0.0, 0.0), |v| {
-                let sum = |k: &[f64]| -> f64 {
+            diffusion.map_or_else(Default::default, |v| {
+                let faces = |k: &[f64]| -> f64 {
                     links.of(cell).iter().filter_map(|l| k.get(l.face)).sum()
                 };
-                let wall = v.wall.get(cell).copied().unwrap_or(0.0);
-                (sum(&v.momentum) + wall, sum(&v.heat))
+                let k = faces(&v.momentum);
+                (
+                    Vec3::new(k, k, k) + v.edge.get(cell).copied().unwrap_or_default(),
+                    faces(&v.heat) + v.edge_heat.get(cell).copied().unwrap_or(0.0),
+                )
             })
         })
         .collect();
@@ -298,14 +313,8 @@ pub(crate) fn sweep(
                 rhs = rhs.plus(from_neighbours(cell, &delta, false), -1.0);
             }
             if let Some(x) = delta.get_mut(cell) {
-                let (k, h) = own.get(cell).copied().unwrap_or((0.0, 0.0));
-                let w = state(cell);
-                let u = w.rho_u / w.rho;
-                x.rho = rhs.rho / d;
-                x.rho_u = (rhs.rho_u + u * (k * x.rho / w.rho)) / (d + k / w.rho);
-                let work = u.dot(x.rho_u - u * x.rho) / w.rho;
-                x.rho_e = (rhs.rho_e + h * (w.rho_e / w.rho * x.rho / w.rho + work) - k * work)
-                    / (d + h / w.rho);
+                let held = held.get(cell).copied().unwrap_or_default();
+                *x = solve_cell(state(cell), d, held, rhs);
             }
         }
     }
@@ -313,6 +322,29 @@ pub(crate) fn sweep(
         *d = Conserved::default().plus(*d, bounded(state(cell), *d));
     }
     delta
+}
+
+/// The change of a cell in the state `w` that balances `rhs`: `d`, the waves' part of the
+/// diagonal, holds the conserved change back, `k` that of the velocity and `h` that of the
+/// internal energy.
+fn solve_cell(w: Conserved, d: f64, (k, h): (Vec3, f64), rhs: Conserved) -> Conserved {
+    let rho = rhs.rho / d;
+    if w.rho.is_nan() || w.rho <= 0.0 || (k == Vec3::default() && h == 0.0) {
+        return Conserved::default().plus(rhs, 1.0 / d);
+    }
+    // Mass first, then momentum, then energy: each needs only those before it.
+    let u = w.rho_u / w.rho;
+    let part = |rhs: f64, u: f64, k: f64| (rhs + u * k * rho / w.rho) / (d + k / w.rho);
+    let rho_u = Vec3::new(
+        part(rhs.rho_u.x, u.x, k.x),
+        part(rhs.rho_u.y, u.y, k.y),
+        part(rhs.rho_u.z, u.z, k.z),
+    );
+    let du = (rho_u - u * rho) / w.rho;
+    let work = u.x * k.x * du.x + u.y * k.y * du.y + u.z * k.z * du.z;
+    let known = w.rho_e / w.rho * (rho / w.rho) + u.dot(du);
+    let rho_e = (rhs.rho_e + h * known - work) / (d + h / w.rho);
+    Conserved { rho, rho_u, rho_e }
 }
 
 /// The factor, at most 1, that keeps the change `d` of the state `w` within
@@ -436,6 +468,108 @@ mod tests {
         );
         assert!(out[3].rho != 0.0 && out[5].rho != 0.0);
         assert!(out.iter().all(|d| d.rho.is_finite() && d.rho_e.is_finite()));
+    }
+
+    /// One sweep only starts to solve for the step; more of them come ever closer, with and
+    /// without friction and conduction in the matrix.
+    #[test]
+    fn more_sweeps_come_closer_to_the_solution() {
+        let n = 30;
+        let (mesh, fv) = row(n);
+        let links = Sweep::new(&mesh);
+        let (rho, rho_u, rho_e, p, c) = uniform(n, 50.0);
+        let flow = Flow {
+            rho: &rho,
+            rho_u: &rho_u,
+            rho_e: &rho_e,
+            p: &p,
+            c: &c,
+        };
+        let r_delta_t = vec![390.0 / 20.0; n];
+        let mut div = vec![Conserved::default(); n];
+        div[14] = Conserved {
+            rho: 0.1,
+            rho_u: Vec3::new(5.0, 3.0, 0.0),
+            rho_e: 2.0e4,
+        };
+        let viscous = Diffusion {
+            momentum: vec![2000.0; n - 1],
+            heat: vec![3000.0; n - 1],
+            edge: vec![Vec3::default(); n],
+            edge_heat: vec![0.0; n],
+        };
+        for diffusion in [None, Some(&viscous)] {
+            let after = |times| {
+                sweep(
+                    &mesh, &fv, &links, &flow, &r_delta_t, &div, diffusion, times,
+                )
+            };
+            let solution = after(500);
+            let off = |out: &[Conserved]| -> f64 {
+                let gap = |a: &Conserved, b: &Conserved| {
+                    (a.rho - b.rho).abs()
+                        + (a.rho_u - b.rho_u).norm() / 340.0
+                        + (a.rho_e - b.rho_e).abs() / 1.2e5
+                };
+                out.iter().zip(&solution).map(|(a, b)| gap(a, b)).sum()
+            };
+            let errors = [1, 5, 20].map(|times| off(&after(times)));
+            assert!(errors[1] < 0.3 * errors[0], "{errors:?}");
+            assert!(errors[2] < 0.1 * errors[1], "{errors:?}");
+        }
+    }
+
+    /// A cell its walls hold tight keeps its velocity and its temperature however hard its
+    /// neighbours' fluxes push, and its mass still changes.
+    #[test]
+    fn friction_and_conduction_with_the_walls_hold_a_cell() {
+        let n = 5;
+        let (mesh, fv) = row(n);
+        let links = Sweep::new(&mesh);
+        let (rho, rho_u, rho_e, p, c) = uniform(n, 50.0);
+        let flow = Flow {
+            rho: &rho,
+            rho_u: &rho_u,
+            rho_e: &rho_e,
+            p: &p,
+            c: &c,
+        };
+        let mut div = vec![Conserved::default(); n];
+        div[2] = Conserved {
+            rho: 0.5,
+            rho_u: Vec3::new(40.0, -20.0, 0.0),
+            rho_e: 5.0e4,
+        };
+        let held = |k: f64| {
+            let matrix = Diffusion {
+                momentum: vec![0.0; n - 1],
+                heat: vec![0.0; n - 1],
+                edge: vec![Vec3::new(k, k, k); n],
+                edge_heat: vec![k; n],
+            };
+            let r_delta_t = vec![1000.0; n];
+            let out = sweep(
+                &mesh,
+                &fv,
+                &links,
+                &flow,
+                &r_delta_t,
+                &div,
+                Some(&matrix),
+                5,
+            );
+            let w = Conserved {
+                rho: rho[2],
+                rho_u: rho_u[2],
+                rho_e: rho_e[2],
+            };
+            let (du, de) = primitive(w, out[2]);
+            (out[2].rho, du.norm(), de.abs())
+        };
+        let (free, tight) = (held(0.0), held(1.0e9));
+        assert!(tight.0 < 0.0 && (tight.0 - free.0).abs() < 0.3 * free.0.abs());
+        assert!(tight.1 < 1e-4 * free.1, "{tight:?} {free:?}");
+        assert!(tight.2 < 1e-4 * free.2, "{tight:?} {free:?}");
     }
 
     /// A change that would more than halve the density or the internal energy is scaled

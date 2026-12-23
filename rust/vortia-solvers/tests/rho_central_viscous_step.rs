@@ -192,6 +192,25 @@ fn the_settled_viscous_flow_does_not_depend_on_the_time_step() {
     }
 }
 
+/// With friction and conduction in the matrix of several sweeps the steps can be much longer, and
+/// the flow is still the one whose fluxes balance.
+#[test]
+fn several_sweeps_settle_on_the_same_flow() {
+    let (reference, _) = settled(1.0, "yes", 1500);
+    for sweeps in [1, 5] {
+        let more = format!("implicitSweeps {sweeps};");
+        let (u, mass) = run(50.0, "yes", 600, "upwind", &more);
+        let worst = u
+            .iter()
+            .zip(&reference)
+            .map(|(a, b)| (*a - *b).norm() / (FAST - SLOW))
+            .fold(0.0, f64::max);
+        eprintln!("{sweeps} sweeps: {worst:.2e} off, mass {mass:.2e}");
+        assert!(worst < 1e-9, "{sweeps}: {worst}");
+        assert!(mass < 1e-9, "{sweeps}: {mass}");
+    }
+}
+
 /// With the limiters free the cells keep trading mass; held, they close it, and the flow is the
 /// one the free limiters were circling around.
 #[test]
@@ -259,6 +278,119 @@ fn a_run_that_goes_on_is_the_one_that_did_not_stop() {
     eprintln!("{kept:.2e} apart with the limiters kept, {lost:.2e} without");
     assert!(kept < 1e-7, "{kept}");
     assert!(lost > 100.0 * kept, "{lost}");
+}
+
+/// The gas an inlet lets in at a total pressure keeps its speed when a run stops there and goes on:
+/// a time directory that said it stood still hit the nozzle with its whole pressure again.
+#[test]
+fn an_inlet_at_a_total_pressure_goes_on_at_the_speed_it_had() {
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    layer(dir);
+    for (name, value, inlet, outlet) in [
+        (
+            "p",
+            "1.0e5",
+            "type totalPressure; p0 uniform 1.2e5; psi thermo:psi; gamma 1.4; value uniform 1.2e5;",
+            "type fixedValue; value uniform 1e5;",
+        ),
+        (
+            "T",
+            "300",
+            "type totalTemperature; T0 uniform 316; psi thermo:psi; gamma 1.4; value uniform 316;",
+            "type zeroGradient;",
+        ),
+        (
+            "U",
+            "(180 0 0)",
+            "type pressureInletOutletVelocity; value uniform (0 0 0);",
+            "type zeroGradient;",
+        ),
+    ] {
+        let path = dir.join("0").join(name);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let (head, rest) = text.split_once("internalField uniform ").unwrap();
+        let (_, sides) = rest.split_once("outlet { type zeroGradient; }").unwrap();
+        let text = format!(
+            "{head}internalField uniform {value};\nboundaryField {{ inlet {{ {inlet} }} \
+             outlet {{ {outlet} }}{sides}"
+        );
+        std::fs::write(&path, text).unwrap();
+    }
+    let control = |start: &str, end: usize, every: usize| {
+        write(
+            &dir.join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom {start}; startTime 0; \
+                 endTime {end}; deltaT 1; writeControl timeStep; writeInterval {every}; \
+                 writePrecision 17; maxCo 2; implicit yes; maxDeltaT 1; \
+                 rDeltaTSmoothingCoeff 0.5; noSwirl true; vortiaConvergence {{ enabled no; }}"
+            ),
+        );
+    };
+    let pressures = |time: &str| {
+        vortia_fields::ScalarField::read(dir.join(time).join("p"))
+            .unwrap()
+            .internal
+            .expand(ALONG * ACROSS)
+            .unwrap()
+    };
+    control("startTime", 400, 400);
+    rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+    control("latestTime", 405, 5);
+    rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+    let jump = pressures("405")
+        .iter()
+        .zip(pressures("400"))
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f64::max);
+    eprintln!("{jump:.2e} Pa after going on");
+    assert!(jump < 10.0, "{jump} Pa");
+    let inlet = VectorField::read(dir.join("400/U")).unwrap();
+    let mesh = vortia_mesh::PolyMesh::read_case(dir).unwrap();
+    let patch = mesh.patches().iter().find(|p| p.name == "inlet").unwrap();
+    let speeds = inlet.patch_field(patch).unwrap().value.clone().unwrap();
+    for u in speeds.expand(ACROSS).unwrap() {
+        assert!((100.0..250.0).contains(&u.x), "{u:?}");
+    }
+}
+
+#[test]
+fn the_sweeps_are_a_whole_number_of_implicit_ones() {
+    let dir = tempfile::tempdir().unwrap();
+    layer(dir.path());
+    let control = |value: &str, implicit: &str| {
+        write(
+            &dir.path().join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime 1; deltaT 1; writeControl timeStep; writeInterval 1; maxCo 1; \
+                 implicit {implicit}; maxDeltaT 1; noSwirl true; implicitSweeps {value};"
+            ),
+        );
+        Case::open(dir.path()).unwrap()
+    };
+    for (value, implicit) in [
+        ("0", "yes"),
+        ("-5", "yes"),
+        ("some", "yes"),
+        ("2.5", "yes"),
+        ("101", "yes"),
+        ("99999999999999999999", "yes"),
+        ("5", "no"),
+    ] {
+        let error = rho_central::run_vortia(&control(value, implicit), |_| {})
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("implicitSweeps"), "{value}: {error}");
+    }
+    let error = rho_central::run(&control("5", "yes"), |_| {})
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("implicitSweeps"), "{error}");
+    for value in ["1", "100"] {
+        rho_central::run_vortia(&control(value, "yes"), |_| {}).unwrap();
+    }
 }
 
 #[test]
@@ -453,7 +585,7 @@ fn a_ring_below_the_pressure_outside_takes_gas_in_through_the_outlet() {
 /// from the swept velocity, it pushed the wrong way and a bump in still gas grew without end.
 #[test]
 fn a_bump_in_still_gas_dies_out_on_slanted_cells_whatever_the_step() {
-    let left = |courant: f64| {
+    let left = |courant: f64, more: &str| {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         layer(dir);
@@ -503,7 +635,7 @@ fn a_bump_in_still_gas_dies_out_on_slanted_cells_whatever_the_step() {
             &format!(
                 "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
                  endTime 200; deltaT 1; writeControl timeStep; writeInterval 200; \
-                 writePrecision 17; maxCo 5; implicit yes; maxDiffusionCo {courant}; \
+                 writePrecision 17; maxCo 5; implicit yes; {more} maxDiffusionCo {courant}; \
                  maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
                  vortiaConvergence {{ enabled no; }}"
             ),
@@ -518,10 +650,12 @@ fn a_bump_in_still_gas_dies_out_on_slanted_cells_whatever_the_step() {
             .map(|u| u.norm())
             .fold(0.0, f64::max)
     };
-    for courant in [0.5, 5.0, 50.0] {
-        let u = left(courant);
-        eprintln!("courant {courant}: {u:.2e} m/s left of 1.4");
-        assert!(u < 0.01, "courant {courant}: {u}");
+    for more in ["", "implicitSweeps 1;", "implicitSweeps 5;"] {
+        for courant in [0.5, 5.0, 50.0, 500.0] {
+            let u = left(courant, more);
+            eprintln!("courant {courant} {more}: {u:.2e} m/s left of 1.4");
+            assert!(u < 0.01, "courant {courant} {more}: {u}");
+        }
     }
 }
 
@@ -600,7 +734,7 @@ fn the_implicit_step_by_the_axis_is_as_long_as_away_from_it() {
 #[test]
 fn walls_held_at_a_temperature_take_the_heat_of_friction_away() {
     const SPEED: f64 = 300.0;
-    let error = |iterations: usize| {
+    let error = |iterations: usize, more: &str| {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         layer(dir);
@@ -645,8 +779,8 @@ fn walls_held_at_a_temperature_take_the_heat_of_friction_away() {
             &format!(
                 "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
                  endTime {iterations}; deltaT 1; writeControl timeStep; \
-                 writeInterval {iterations}; writePrecision 17; maxCo 5; implicit yes; \
-                 maxDiffusionCo 5; maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
+                 writeInterval {iterations}; writePrecision 17; implicit yes; \
+                 {more} maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
                  vortiaConvergence {{ enabled no; }}"
             ),
         );
@@ -674,8 +808,13 @@ fn walls_held_at_a_temperature_take_the_heat_of_friction_away() {
             })
             .fold((0.0_f64, 0.0_f64), |a, b| (a.0.max(b.0), a.1.max(b.1)))
     };
-    let (t, u) = error(1000);
-    eprintln!("temperature {t:.2e}, speed {u:.2e} off");
-    // With twice the cells across it is 5e-3: the schemes round the hottest point off.
-    assert!(t < 0.04 && u < 1e-3, "{t} {u}");
+    for more in [
+        "maxCo 5; maxDiffusionCo 5;",
+        "maxCo 5; maxDiffusionCo 50; implicitSweeps 5;",
+    ] {
+        let (t, u) = error(2000, more);
+        eprintln!("{more} temperature {t:.2e}, speed {u:.2e} off");
+        // With twice the cells across it is 5e-3: the schemes round the hottest point off.
+        assert!(t < 0.04 && u < 1e-3, "{more} {t} {u}");
+    }
 }

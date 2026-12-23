@@ -218,6 +218,11 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                 ..Default::default()
             };
             for setting in rest {
+                if let Some((name, word)) = setting.split_once('=')
+                    && revolved.set_word(name, word).map_err(|e| e.to_string())?
+                {
+                    continue;
+                }
                 let (name, number) = number_setting(setting)?;
                 revolved.set(name, number).map_err(|e| e.to_string())?;
             }
