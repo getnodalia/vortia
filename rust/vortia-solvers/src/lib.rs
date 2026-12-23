@@ -24,6 +24,7 @@ pub(crate) mod convergence;
 pub(crate) mod driven;
 pub mod error;
 pub(crate) mod explicit;
+pub(crate) mod gas_turbulence;
 pub(crate) mod heat;
 pub mod ico;
 pub(crate) mod kepsilon;

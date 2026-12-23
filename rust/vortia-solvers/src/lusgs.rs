@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The implicit step of `vortiaCentralFoam`: one lower-upper symmetric Gauss-Seidel sweep
 //! (Yoon and Jameson, AIAA Journal 26(9), 1988; matrix-free as in Sharov and Nakahashi, AIAA
-//! paper 97-2102, 1997) over the explicit residual of mass, momentum and energy.
+//! paper 97-2102, 1997) over the residual of mass, momentum and energy, convection and viscosity
+//! together.
 //!
 //! The steady state is the explicit scheme's: the sweep only changes how far a step moves each
 //! cell, by solving `(V/Δt + ½ Σ λ) ΔW = −V ∇·F − ½ Σ (ΔF_j·S − λ ΔW_j)` approximately, with

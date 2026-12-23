@@ -28,12 +28,14 @@ its name. A drawing with no `axis` edge is still a planar drawn region, as befor
 - Inlet with total pressure and total temperature; outlet that fixes the back pressure where the
   flow leaves subsonic and extrapolates where it leaves supersonic; slip walls (inviscid).
 - An initial field that is the quasi-one-dimensional isentropic solution through the area of each
-  section: supersonic after the throat when the back pressure lets the nozzle choke, subsonic
-  everywhere when it does not. An impulsive start from the uniform back state does not work on
+  section: supersonic after the throat when the back pressure lets the nozzle choke, with a normal
+  shock where the back pressure holds one inside the divergent, subsonic everywhere when the nozzle
+  does not choke. An impulsive start from the uniform back state does not work on
   this solver (it stops with a non-physical state), which is why the case is never written that way.
-- `vortiaCentralFoam` settings (Kurganov fluxes, local time stepping, no swirl).
+- `vortiaCentralFoam` settings (Kurganov fluxes, local time stepping with the implicit step, no
+  swirl, and `freezeLimiters 2000`, explained below).
 - `quasi1d.json`: the reference the run is compared with (γ, throat and outlet radius, whether it
-  chokes, outlet Mach, pressure and temperature, mass flow for the full nozzle and for the wedge).
+  chokes, the section of the shock inside over the throat's or `null`, outlet Mach, pressure and temperature, mass flow for the full nozzle and for the wedge).
 
 A drawing that cannot be a nozzle is refused with the reason: more than one outline, an axis off
 y = 0, geometry below the axis, or no inlet or outlet.
@@ -43,12 +45,16 @@ y = 0, geometry below the axis, or no inlet or outlet.
 Mass flow through the wedge at the end of the run (`massOutgoing` in `vortia-convergence.json`)
 against the quasi-one-dimensional value in `quasi1d.json`:
 
-| Case | Cells | Vortia | Quasi-1D | Difference |
-|---|---|---|---|---|
-| `examples/supersonic-nozzle` (air, 2 MPa, 600 K, 30 kPa), 4 mm | 764 | 0.05399 kg/s | 0.05758 | −6.2 % |
-| same, 2 mm | 2064 | 0.05478 | 0.05758 | −4.9 % |
-| practice drawing (MW 24, γ 1.30, 3.81 MPa, 2900 K, 10 kPa), 8 mm | 2117 | 0.1588 | 0.1761 | −9.8 % |
-| same, 4 mm | 5670 | 0.1590 | 0.1761 | −9.7 % |
+| Case | Cells | Vortia | Quasi-1D | Difference | Iterations to converge |
+|---|---|---|---|---|---|
+| `examples/supersonic-nozzle` (air, 2 MPa, 600 K, 30 kPa), 4 mm | 764 | 0.05399 kg/s | 0.05758 | −6.2 % | 2550 |
+| same, 2 mm | 2064 | 0.05478 | 0.05758 | −4.9 % | 2550 |
+| same, 1 mm | 5568 | 0.05419 | 0.05758 | −5.9 % | 3150 |
+| practice drawing (MW 24, γ 1.30, 3.81 MPa, 2900 K, 10 kPa), 8 mm | 2117 | 0.1588 | 0.1761 | −9.8 % | 2450 |
+| same, 4 mm | 5670 | 0.1583 | 0.1761 | −10.1 % | 2800 |
+
+Measured with Vortia 0.39.0 on Linux. Every run meets the solver's convergence criterion and stops by
+itself; up to 0.38.0 none did and each used its 20 000 iterations. The 2 mm case takes 7 s.
 
 The global mass imbalance of every run is below 1e-4. The deficit barely moves with the mesh,
 which points to the two-dimensional flow at a sharp-cornered throat (a discharge coefficient below
@@ -57,18 +63,47 @@ it is reported here as an open difference, not as a validated result. An earlier
 practice drawing whose wall went through smoothed stations gave 0.1757 to 0.1761 kg/s, within
 0.3 % of the quasi-1D value.
 
+### A shock inside the nozzle
+
+The same example with a back pressure that pushes the shock into the divergent. The place of the shock
+is the radius of the section where the mean Mach number falls through 1:
+
+| Back pressure | Cells | Radius at the shock, Vortia | Quasi-1D | Exit pressure, Vortia |
+|---|---|---|---|---|
+| 0.7 MPa | 4 mm | 37.7 mm | 38.6 mm | 0.696 MPa |
+| 0.7 MPa | 2 mm | 37.9 | 38.6 | 0.698 |
+| 1.3 MPa | 4 mm | 26.8 | 27.5 | 1.297 |
+| 1.3 MPa | 2 mm | 26.6 | 27.5 | 1.299 |
+
+Until 0.38.0 the case started supersonic up to the exit, and a supersonic exit never learns what the
+pressure outside is: at 0.7 MPa the run went on as if the outside were empty, and at 1.3 MPa it stopped with an
+error. There is no wall friction here, so the shock does not detach the flow as in a real nozzle.
+
+## Why these runs converge now
+
+Slope limiters answer to the last digits of the field they limit, so a run that is as good as steady goes
+on trading a small imbalance between cells. `freezeLimiters N;` in `controlDict` lets each limiter
+close but not open again after iteration `N`. It needs `implicit yes`.
+
+- In the example (4 mm) the sum of the cells' mass imbalance falls from 4.6 % of the flow to 0.01 %.
+- It limits a little more: against the run with free limiters pressure changes by 0.3 % on average and
+  2.6 % in the worst cell.
+- When it starts hardly matters: starting at 2000 or at 8000 changes the pressure by 0.03 % on average.
+- Keeping the exact values of one iteration instead was tried and dropped: with a shock and 2 mm cells the
+  run blows up some two thousand iterations later.
+
 ## Limits
 
 - Inviscid only: slip walls, no turbulence model. The viscous Spalart-Allmaras cases of the Ansys
   practice are not produced by this command yet.
 - The domain is the nozzle alone: no exterior region for the plume, so an over- or
   under-expanded jet outside the nozzle is not simulated.
-- The automatic convergence monitor does not declare these runs converged. The field change
-  between samples stays at 2 to 5 % (a limit cycle of the explicit scheme) and the run ends at its
-  iteration limit with status `limit`. Mass flow is steady long before that.
+- **A nozzle that does not choke is not resolved.** With the example at 1.99 MPa outside, Vortia gives
+  0.0106 kg/s with 4 mm cells, 0.0142 with 2 mm and 0.0192 with 1 mm, and theory 0.0503. The flow is
+  slow and the scheme's own losses are as large as the pressure that drives it. Such a run can still be
+  declared converged, on its mesh. `vortia new region` warns when it writes one. Close to that limit it also
+  happens with a shock just past the throat: 0.0339 kg/s against 0.0576 at 1.95 MPa.
 - `vortia balance` cannot read the run (no flux field is written); take the mass flow from
   `vortia-convergence.json`. `vortia patch case outlet p` gives the boundary value (the back
   pressure), not the flow's: sample just inside the exit with `vortia sample`.
-- A normal shock inside the divergent part (a back pressure high enough to push it in) has not
-  been tested.
 - Nothing here has been run on macOS or Windows.

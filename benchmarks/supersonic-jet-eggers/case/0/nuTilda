@@ -1,0 +1,78 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object nuTilda; }
+dimensions      [0 2 -1 0 0 0 0];
+internalField uniform 0.00010754116619111606;
+boundaryField
+{
+    inlet
+    {
+        type            codedMixed;
+        name            viscosityRatioNuTilda;
+        refValue        uniform 6.93869552898263e-5;
+        refGradient     uniform 0;
+        valueFraction   uniform 1;
+        value           uniform 6.93869552898263e-5;
+        code
+        #{
+         const auto& u = patch().lookupPatchField<volVectorField>("U");
+         const auto& rho = patch().lookupPatchField<volScalarField>("rho");
+         const vectorField n(patch().nf());
+         this->refGrad() = 0;
+         forAll(this->valueFraction(),i)
+         {
+          this->refValue()[i] = 0.00013/max(rho[i],scalar(1e-12));
+          this->valueFraction()[i] = ((u[i]&n[i]) <= 0) ? 1 : 0;
+         }
+        #};
+    }
+    farfield
+    {
+        type            codedMixed;
+        name            viscosityRatioNuTilda;
+        refValue        uniform 0.0004649343565202875;
+        refGradient     uniform 0;
+        valueFraction   uniform 1;
+        value           uniform 0.0004649343565202875;
+        code
+        #{
+         const auto& u = patch().lookupPatchField<volVectorField>("U");
+         const auto& rho = patch().lookupPatchField<volScalarField>("rho");
+         const vectorField n(patch().nf());
+         this->refGrad() = 0;
+         forAll(this->valueFraction(),i)
+         {
+          this->refValue()[i] = 0.00013/max(rho[i],scalar(1e-12));
+          this->valueFraction()[i] = ((u[i]&n[i]) <= 0) ? 1 : 0;
+         }
+        #};
+    }
+    outlet
+    {
+        type            codedMixed;
+        name            viscosityRatioNuTilda;
+        refValue        uniform 0.0004649343565202875;
+        refGradient     uniform 0;
+        valueFraction   uniform 1;
+        value           uniform 0.0004649343565202875;
+        code
+        #{
+         const auto& u = patch().lookupPatchField<volVectorField>("U");
+         const auto& rho = patch().lookupPatchField<volScalarField>("rho");
+         const vectorField n(patch().nf());
+         this->refGrad() = 0;
+         forAll(this->valueFraction(),i)
+         {
+          this->refValue()[i] = 0.00013/max(rho[i],scalar(1e-12));
+          this->valueFraction()[i] = ((u[i]&n[i]) <= 0) ? 1 : 0;
+         }
+        #};
+    }
+    wedgeFront
+    {
+        type            wedge;
+    }
+    wedgeBack
+    {
+        type            wedge;
+    }
+    axis { type empty; }
+}
