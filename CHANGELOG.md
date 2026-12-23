@@ -11,6 +11,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - Preferencias ilustradas: tarjetas con dibujo, vista previa en vivo de los colores sobre una tobera, núcleos que usará un cálculo y una frase por sección.
 
+### Cambiado
+
+- La barra de reproducción y los controles del visor usan el deslizador cápsula de `nodalia-theme` (pulgar redondo dentro, sin bordes), el mismo que el resto de Nodalia.
+
 ## [0.41.0] — 2026-12-23
 
 ### Añadido
