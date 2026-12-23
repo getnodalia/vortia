@@ -116,7 +116,9 @@ impl Section {
             Section::Playback => tr("How a run plays over time."),
             Section::Units => tr("How numbers are written."),
             Section::Performance => tr("How much of the machine a run may use."),
-            Section::Assistant => tr("The provider, the permissions and access for other programs."),
+            Section::Assistant => {
+                tr("The provider, the permissions and access for other programs.")
+            }
         }
     }
 
