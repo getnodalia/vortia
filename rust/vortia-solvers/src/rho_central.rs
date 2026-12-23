@@ -480,11 +480,13 @@ impl HeldLimiters {
         })
     }
 
-    /// Starts iteration `step`; true when it is the last one whose limiters are free.
-    fn start(&mut self, step: i64) -> bool {
+    /// Starts iteration `iteration` of the case; true when the hold begins with it. A run that goes
+    /// on from past `from` begins it at once, from the limiters of its first step.
+    fn start(&mut self, iteration: i64) -> bool {
         self.next = 0;
-        self.holding = self.from.is_some_and(|n| step > n);
-        self.from == Some(step)
+        let was = self.holding;
+        self.holding = self.from.is_some_and(|n| iteration > n);
+        self.holding && !was
     }
 
     /// The weights of the step's next reconstruction, towards the owner's value where `direction`
@@ -950,7 +952,8 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             .iter()
             .map(|r| r.map(|r| (gamma * r).sqrt()))
             .collect();
-        if limiters.start(step as i64) {
+        // Of the case, not of this run: one that is continued goes on counting.
+        if limiters.start((run.time(step) / run.delta_t).round() as i64) {
             log("Vortia: the slope limiters may only close from now on\n");
         }
         let mut scalar =

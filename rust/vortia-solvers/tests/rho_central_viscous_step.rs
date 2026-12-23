@@ -130,7 +130,17 @@ fn run(
     more: &str,
 ) -> (Vec<Vec3>, f64) {
     let dir = tempfile::tempdir().unwrap();
-    let dir = dir.path();
+    run_in(dir.path(), courant, implicit, iterations, limiter, more)
+}
+
+fn run_in(
+    dir: &Path,
+    courant: f64,
+    implicit: &str,
+    iterations: usize,
+    limiter: &str,
+    more: &str,
+) -> (Vec<Vec3>, f64) {
     layer(dir);
     write(
         &dir.join("system/controlDict"),
@@ -149,6 +159,11 @@ fn run(
         );
         replace(dir, "system/fvSchemes", &from, &to);
     }
+    solve(dir, iterations)
+}
+
+/// Runs the case as it stands: the velocities at `iterations` and the mass left unbalanced.
+fn solve(dir: &Path, iterations: usize) -> (Vec<Vec3>, f64) {
     let case = Case::open(dir).unwrap();
     rho_central::run_vortia(&case, |_| {}).unwrap();
     let u = VectorField::read(dir.join(iterations.to_string()).join("U"))
@@ -192,6 +207,25 @@ fn held_limiters_let_the_flow_close_its_mass() {
     assert!(held_mass < 1e-9, "{held_mass}");
     assert!(held_mass < 1e-3 * free_mass, "{held_mass} {free_mass}");
     assert!(apart < 0.01, "{apart}");
+}
+
+/// `freezeLimiters` counts the iterations of the case, not those since it was last continued: a run
+/// that goes on from past it goes on held, and does not lose the balance it had.
+#[test]
+fn a_run_that_goes_on_keeps_its_limiters_held() {
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    let (_, held) = run_in(dir, 2.0, "yes", 1500, "Minmod", "freezeLimiters 500;");
+    for (from, to) in [
+        ("startFrom startTime;", "startFrom latestTime;"),
+        ("endTime 1500;", "endTime 1900;"),
+        ("writeInterval 1500;", "writeInterval 400;"),
+    ] {
+        replace(dir, "system/controlDict", from, to);
+    }
+    let (_, after) = solve(dir, 1900);
+    eprintln!("mass {held:.2e} held, {after:.2e} after 400 more");
+    assert!(after < 1e-7, "{after}");
 }
 
 #[test]
