@@ -245,7 +245,7 @@ fn heat_condition_to(c: HeatCondition) -> Value {
     }
 }
 
-fn heat_condition_from(v: &Value) -> Result<HeatCondition, String> {
+pub(crate) fn heat_condition_from(v: &Value) -> Result<HeatCondition, String> {
     Ok(match text(v, "kind")? {
         "insulated" => HeatCondition::Insulated,
         "temperature" => HeatCondition::Temperature(number(v, "value")?),
@@ -322,7 +322,7 @@ fn stress_condition_to(c: StressCondition) -> Value {
     }
 }
 
-fn stress_condition_from(v: &Value) -> Result<StressCondition, String> {
+pub(crate) fn stress_condition_from(v: &Value) -> Result<StressCondition, String> {
     let held = |key: &str| match v.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(_) => number(v, key).map(Some),
@@ -346,7 +346,7 @@ fn elastic_to(m: ElasticMaterial) -> Value {
     json!({"young": m.young, "poisson": m.poisson, "density": m.density})
 }
 
-fn elastic_from(v: &Value) -> Result<ElasticMaterial, String> {
+pub(crate) fn elastic_from(v: &Value) -> Result<ElasticMaterial, String> {
     Ok(ElasticMaterial {
         young: number(v, "young")?,
         poisson: number(v, "poisson")?,
@@ -411,7 +411,7 @@ fn face_condition_to(c: solids::Condition) -> Value {
     }
 }
 
-fn face_condition_from(v: &Value) -> Result<solids::Condition, String> {
+pub(crate) fn face_condition_from(v: &Value) -> Result<solids::Condition, String> {
     use solids::Condition;
     Ok(match text(v, "kind")? {
         "free" => Condition::Free,
