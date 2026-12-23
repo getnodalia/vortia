@@ -1033,7 +1033,8 @@ pub(in crate::app) fn small_tool(
     } else {
         ink.gamma_multiply(0.4)
     };
-    crate::cad_icons::paint(painter, square, icon, ink, accent);
+    let look = Look::new(crate::app::palette(ui.ctx()));
+    crate::cad_icons::paint(painter, square, &look, icon, ink);
     response.on_hover_text(title)
 }
 
