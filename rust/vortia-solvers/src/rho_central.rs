@@ -1070,6 +1070,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     (&mu_eff, &mu_eff_b),
                     (&alpha_eff, &alpha_eff_b),
                     gamma,
+                    implicit.is_none(),
                 );
                 for (r, d) in r.iter_mut().zip(&rate) {
                     *r = max(*r, d / co);
@@ -1934,6 +1935,11 @@ fn alpha_eff(
 /// would cross it, `Σ (Γ f |Sf| δ) / V` with `Γ = max(4/3 μEff/ρ,
 /// γ αEff/ρ)` interpolated to the faces: what `vortiaCentralFoam`'s
 /// `setRDeltaT.H` divides by `maxDiffusionCo`.
+///
+/// Without `sides` the wedge's two sides do not count. Nothing flows through them: what they
+/// carry is the hoop stress, which the implicit step solves for. By the axis they are a fraction
+/// of a millimetre apart, and counting them left the core of a turbulent jet marching hundreds
+/// of times slower than the gas around it.
 fn diffusion_rate(
     mesh: &PolyMesh,
     fv: &FvGeometry,
@@ -1941,6 +1947,7 @@ fn diffusion_rate(
     (mu_eff, mu_eff_b): (&[f64], &[Option<f64>]),
     (alpha_eff, alpha_eff_b): (&[f64], &[Option<f64>]),
     gamma: f64,
+    sides: bool,
 ) -> Vec<f64> {
     let diffusivity =
         |mu: f64, alpha: f64, rho: f64| max(4.0 / 3.0 * mu / rho, gamma * alpha / rho);
@@ -1960,7 +1967,7 @@ fn diffusion_rate(
         })
         .collect();
     let on_faces = face_diffusivity(mesh, fv, &cells, &faces);
-    let flux: Vec<f64> = on_faces
+    let mut flux: Vec<f64> = on_faces
         .iter()
         .enumerate()
         .map(|(f, g)| {
@@ -1969,6 +1976,16 @@ fn diffusion_rate(
             g * mag_sf * delta
         })
         .collect();
+    for patch in mesh.patches() {
+        if sides || patch.kind != PatchKind::Wedge {
+            continue;
+        }
+        for f in patch.faces() {
+            if let Some(x) = flux.get_mut(f) {
+                *x = 0.0;
+            }
+        }
+    }
     surface_sum(mesh, &flux)
         .iter()
         .zip(fv.volumes())
@@ -2106,6 +2123,7 @@ mod tests {
                 (&vec![mu; n], &vec![Some(mu); n_b]),
                 (&vec![alpha; n], &vec![Some(alpha); n_b]),
                 1.4,
+                true,
             )
         };
         let extremes = |r: Vec<f64>| {

@@ -457,3 +457,71 @@ fn a_bump_in_still_gas_dies_out_on_slanted_cells_whatever_the_step() {
         assert!(u < 0.01, "courant {courant}: {u}");
     }
 }
+
+/// By the axis the wedge is a hair thick, and nothing diffuses out through its sides: the implicit
+/// step there is as long as anywhere else in gas this viscous. Counting the sides, the core of a
+/// turbulent jet marched hundreds of times slower than the gas around it.
+#[test]
+fn the_implicit_step_by_the_axis_is_as_long_as_away_from_it() {
+    const CELLS: usize = ALONG * ACROSS;
+    let rates = |implicit: &str| {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        layer(dir);
+        let path = dir.join("constant/polyMesh/points");
+        let text = std::fs::read_to_string(&path).unwrap();
+        // The ring moved in, from 50 mm to 0.1 mm of the axis.
+        let inwards: String = text
+            .lines()
+            .map(|line| {
+                let point = line
+                    .trim()
+                    .strip_prefix('(')
+                    .and_then(|l| l.strip_suffix(')'))
+                    .map(|l| {
+                        l.split_whitespace()
+                            .map(|v| v.parse().unwrap())
+                            .collect::<Vec<f64>>()
+                    });
+                match point.as_deref() {
+                    Some(&[x, y, z]) => {
+                        let nearer = (y - 0.0499) / y;
+                        format!("({x:?} {:?} {:?})\n", y * nearer, z * nearer)
+                    }
+                    _ => format!("{line}\n"),
+                }
+            })
+            .collect();
+        assert_ne!(inwards, text);
+        std::fs::write(&path, inwards).unwrap();
+        replace(dir, "constant/thermophysicalProperties", "mu 0.08", "mu 5");
+        write(
+            &dir.join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime 1; deltaT 1; writeControl timeStep; writeInterval 1; \
+                 writePrecision 17; maxCo 5; implicit {implicit}; maxDiffusionCo 0.2; \
+                 maxDeltaT 1; rDeltaTSmoothingCoeff 1; noSwirl true; \
+                 vortiaConvergence {{ enabled no; }}"
+            ),
+        );
+        rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+        vortia_fields::ScalarField::read(dir.join("1/rDeltaT"))
+            .unwrap()
+            .internal
+            .expand(CELLS)
+            .unwrap()
+    };
+    let (implicit, explicit) = (rates("yes"), rates("no"));
+    let column = ALONG / 2;
+    let away = ALONG * (ACROSS / 2) + column;
+    let ratio = |rate: &[f64]| rate[column] / rate[away];
+    eprintln!(
+        "by the axis {:.2} implicit, {:.0} explicit",
+        ratio(&implicit),
+        ratio(&explicit)
+    );
+    assert!(ratio(&implicit) < 1.5, "{}", ratio(&implicit));
+    // The explicit step has the hoop stress in it and keeps the short one.
+    assert!(ratio(&explicit) > 50.0, "{}", ratio(&explicit));
+}
