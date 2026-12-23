@@ -591,14 +591,12 @@ impl NewCase {
         ui.painter()
             .rect_filled(badge, 12.0, for_egui::color(palette.accent_subtle));
         if let Some(glyph) = icons::get(self.kind.icon()) {
-            icons::paint(
+            icons::suite::paint_color_tool(
                 ui.painter(),
                 badge.shrink(10.0),
                 glyph,
-                icons::Style {
-                    accent: Some(for_egui::color(palette.accent_default)),
-                    ..icons::Style::regular(for_egui::color(palette.text_primary))
-                },
+                for_egui::color(palette.text_primary),
+                for_egui::color(palette.accent_default),
             );
         }
         ui.add_space(space::SM);

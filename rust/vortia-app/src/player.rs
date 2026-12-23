@@ -240,7 +240,7 @@ fn icon_button(
         painter.circle_filled(rect.center(), BUTTON / 2.0, fill);
     }
     if let Some(icon) = icons::get(name) {
-        icons::paint(painter, rect.shrink(8.0), icon, icons::Style::bold(ink));
+        icons::suite::paint_color_tool(painter, rect.shrink(8.0), icon, ink, ink);
     }
     response
 }

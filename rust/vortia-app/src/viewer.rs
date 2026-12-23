@@ -1288,7 +1288,13 @@ fn display_pill(ui: &mut egui::Ui, p: &Palette, open: bool) -> bool {
                     Pos2::new(rect.left() + 12.0 + 9.0, rect.center().y),
                     Vec2::splat(18.0),
                 );
-                icons::paint(painter, at, glyph, icons::Style::regular(ink));
+                icons::suite::paint_color_tool(
+                    painter,
+                    at,
+                    glyph,
+                    ink,
+                    for_egui::color(p.accent_default),
+                );
             }
             painter.galley(
                 Pos2::new(

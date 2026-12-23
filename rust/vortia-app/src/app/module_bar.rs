@@ -40,14 +40,12 @@ pub(super) fn header(
             StrokeKind::Inside,
         );
         if let Some(glyph) = icons::get(icon) {
-            icons::paint(
+            icons::suite::paint_color_tool(
                 painter,
                 Rect::from_center_size(rect.center(), vec2(MARK - 16.0, MARK - 16.0)),
                 glyph,
-                icons::Style {
-                    accent: Some(for_egui::color(p.accent_default)),
-                    ..icons::Style::regular(for_egui::color(p.text_primary))
-                },
+                for_egui::color(p.text_primary),
+                for_egui::color(p.accent_default),
             );
         }
         ui.add_space(4.0);
