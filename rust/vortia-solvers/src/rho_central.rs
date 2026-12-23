@@ -12,6 +12,8 @@
 //! viscous stress, as the original does. It reads `T`, `U` and `p`
 //! (and `rho` when present) and writes them back with `rho`.
 
+use std::path::Path;
+
 use vortia_core::Vec3;
 use vortia_fields::{Data, Location, ScalarField, VectorField};
 use vortia_foamfile::Dictionary;
@@ -459,6 +461,21 @@ struct HeldLimiters {
     holding: bool,
 }
 
+/// Where a time directory keeps the held limiters, beside its fields.
+const HELD_DIR: &str = "uniform";
+const HELD_FILE: &str = "heldLimiters";
+/// Two directions of `rho`, `rPsi`, `c`, `e` and the momentum.
+const RECONSTRUCTIONS: usize = 10;
+
+/// The first line of the file: what the limiters after it, little-endian `f32`, belong to. Those of
+/// another scheme or mesh would hold the run at values that mean nothing to it.
+fn held_head(s: &Schemes, faces: usize) -> String {
+    format!(
+        "vortia held limiters 1: {faces} faces, rho {:?}, U {:?}, T {:?}\n",
+        s.rho, s.u, s.t
+    )
+}
+
 impl HeldLimiters {
     fn read(control: &Dictionary) -> Result<Self> {
         let from = match control.get("freezeLimiters") {
@@ -480,11 +497,72 @@ impl HeldLimiters {
         })
     }
 
-    /// Starts iteration `step`; true when it is the last one whose limiters are free.
-    fn start(&mut self, step: i64) -> bool {
+    /// Goes on from the limiters kept in the start directory, when `iteration` is past the hold's
+    /// start and they are of this mesh and these reconstructions. True when it does.
+    fn resume(&mut self, start: &Path, iteration: i64, schemes: &Schemes, faces: usize) -> bool {
+        if self.from.is_none_or(|n| iteration <= n) {
+            return false;
+        }
+        let Ok(bytes) = std::fs::read(start.join(HELD_DIR).join(HELD_FILE)) else {
+            return false;
+        };
+        let head = held_head(schemes, faces);
+        let Some(values) = bytes.strip_prefix(head.as_bytes()) else {
+            return false;
+        };
+        let size = faces * size_of::<f32>();
+        if faces == 0 || values.len() != size * RECONSTRUCTIONS {
+            return false;
+        }
+        self.kept = values
+            .chunks_exact(size)
+            .map(|field| {
+                let (weights, _) = field.as_chunks();
+                weights
+                    .iter()
+                    .map(|&b| f64::from(f32::from_le_bytes(b)))
+                    .collect()
+            })
+            .collect();
+        self.holding = true;
+        true
+    }
+
+    /// Keeps the limiters with the state written in the time directory `time`, while they are held.
+    fn write(&self, time: &Path, schemes: &Schemes, faces: usize) -> Result<()> {
+        if !self.holding {
+            return Ok(());
+        }
+        let mut bytes = held_head(schemes, faces).into_bytes();
+        for &w in self.kept.iter().flatten() {
+            #[allow(clippy::cast_possible_truncation)]
+            bytes.extend((w as f32).to_le_bytes());
+        }
+        let dir = time.join(HELD_DIR);
+        let file = dir.join(HELD_FILE);
+        // A link would take the write elsewhere.
+        let linked = |p: &Path| {
+            p.symlink_metadata()
+                .is_ok_and(|m| m.file_type().is_symlink())
+        };
+        if linked(&dir) || linked(&file) {
+            return Err(SolverError::Setup(format!(
+                "{} is a link; the slope limiters are not written through it",
+                file.display()
+            )));
+        }
+        std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&file, bytes))
+            .map_err(|e| SolverError::Setup(format!("cannot write {}: {e}", file.display())))
+    }
+
+    /// Starts iteration `iteration` of the case; true when the hold begins with it. A run that goes
+    /// on from past `from` without the limiters it had begins it at once, from those of its first step.
+    fn start(&mut self, iteration: i64) -> bool {
         self.next = 0;
-        self.holding = self.from.is_some_and(|n| step > n);
-        self.from == Some(step)
+        let was = self.holding;
+        self.holding = self.from.is_some_and(|n| iteration > n);
+        self.holding && !was
     }
 
     /// The weights of the step's next reconstruction, towards the owner's value where `direction`
@@ -950,7 +1028,12 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             .iter()
             .map(|r| r.map(|r| (gamma * r).sqrt()))
             .collect();
-        if limiters.start(step as i64) {
+        // Of the case, not of this run: one that is continued goes on counting.
+        let iteration = (run.time(step) / run.delta_t).round() as i64;
+        if step == 1 && limiters.resume(&start, iteration, &schemes, n_internal) {
+            log("Vortia: the slope limiters go on from where they were held\n");
+        }
+        if limiters.start(iteration) {
             log("Vortia: the slope limiters may only close from now on\n");
         }
         let mut scalar =
@@ -1070,6 +1153,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     (&mu_eff, &mu_eff_b),
                     (&alpha_eff, &alpha_eff_b),
                     gamma,
+                    implicit.is_none(),
                 );
                 for (r, d) in r.iter_mut().zip(&rate) {
                     *r = max(*r, d / co);
@@ -1570,6 +1654,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
             calculated_field(&mesh, "rho", Location::Cells, DENSITY, &rho, &rho_b)
                 .write(&case.dir, &name)?;
+            limiters.write(&case.dir.join(&name), &schemes, n_internal)?;
             if stepping != Stepping::Euler {
                 let owner = mesh.owner();
                 let on_faces: Vec<Option<f64>> = (n_internal..n_faces)
@@ -1934,6 +2019,11 @@ fn alpha_eff(
 /// would cross it, `Σ (Γ f |Sf| δ) / V` with `Γ = max(4/3 μEff/ρ,
 /// γ αEff/ρ)` interpolated to the faces: what `vortiaCentralFoam`'s
 /// `setRDeltaT.H` divides by `maxDiffusionCo`.
+///
+/// Without `sides` the wedge's two sides do not count. Nothing flows through them: what they
+/// carry is the hoop stress, which the implicit step solves for. By the axis they are a fraction
+/// of a millimetre apart, and counting them left the core of a turbulent jet marching hundreds
+/// of times slower than the gas around it.
 fn diffusion_rate(
     mesh: &PolyMesh,
     fv: &FvGeometry,
@@ -1941,6 +2031,7 @@ fn diffusion_rate(
     (mu_eff, mu_eff_b): (&[f64], &[Option<f64>]),
     (alpha_eff, alpha_eff_b): (&[f64], &[Option<f64>]),
     gamma: f64,
+    sides: bool,
 ) -> Vec<f64> {
     let diffusivity =
         |mu: f64, alpha: f64, rho: f64| max(4.0 / 3.0 * mu / rho, gamma * alpha / rho);
@@ -1960,7 +2051,7 @@ fn diffusion_rate(
         })
         .collect();
     let on_faces = face_diffusivity(mesh, fv, &cells, &faces);
-    let flux: Vec<f64> = on_faces
+    let mut flux: Vec<f64> = on_faces
         .iter()
         .enumerate()
         .map(|(f, g)| {
@@ -1969,6 +2060,16 @@ fn diffusion_rate(
             g * mag_sf * delta
         })
         .collect();
+    for patch in mesh.patches() {
+        if sides || patch.kind != PatchKind::Wedge {
+            continue;
+        }
+        for f in patch.faces() {
+            if let Some(x) = flux.get_mut(f) {
+                *x = 0.0;
+            }
+        }
+    }
     surface_sum(mesh, &flux)
         .iter()
         .zip(fv.volumes())
@@ -2106,6 +2207,7 @@ mod tests {
                 (&vec![mu; n], &vec![Some(mu); n_b]),
                 (&vec![alpha; n], &vec![Some(alpha); n_b]),
                 1.4,
+                true,
             )
         };
         let extremes = |r: Vec<f64>| {
