@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-22, Vortia 0.37.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-22, Vortia 0.39.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -24,19 +24,17 @@ validated.
 | Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value, cause not verified | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
 | Inviscid case on Fluent's own mesh (30 kPa): inside the nozzle | Agrees with Fluent cell by cell with first-order reconstruction: pressure 0.4 %, temperature 0.3 %, Mach 0.004 (volume-weighted mean difference over the 4588 nozzle cells) | run of 2026-12-17 below |
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
-| A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid or Spalart-Allmaras, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
+| A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid, Spalart-Allmaras or, asked for by name, k-omega SST, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
 | Viscous case (Spalart-Allmaras, 30 kPa) started from Fluent's own solution | Vortia keeps it: after 1000 iterations the exterior differs by 0.1 % in pressure and 0.5 % in temperature, the jet by 1.9 % and 1.0 %; it drifts slowly after that and is not declared converged | section below |
-| Viscous case from Vortia's own start | **Not reproduced**: with the implicit step (0.35.0) it runs without a rejected step, the nozzle agrees and the exterior keeps its pressure (1 % from Fluent at 9000 iterations), but the jet reaches Fluent's speed only two metres from the inlet. The exterior no longer heats since the far-field fix of 2026-12-21 (far band at 305 to 307 K at 12 000 iterations at the three pressures; 365 to 380 K before). The jet is 20 to 29 % off in pressure at 12 000, and 14 to 17 % at 18 000 (40 kPa); from Fluent's own solution it also ends 17 % off, so the start is not the cause. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | sections below |
-| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). From Vortia's own start: nozzle p 0.7 to 0.9 %, jet not reproduced | hand runs of 2026-12-18 to 22, Linux |
+| Viscous cases from Vortia's own start | **Close, not converged**. Since 0.39.0 the jet crosses the domain at 20, 30 and 40 kPa without a rejected step. At 4000 iterations the nozzle is 0.7 % from Fluent in pressure, the exterior 0.3 to 1.2 % and the jet 12.1, 6.5 and 7.1 %; earlier versions left the jet 20 to 29 % off at 12 000. The exterior's temperature is still 5 to 7 % off and the jet's axis keeps moving from two metres on. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | section "The practice from Vortia's own start" |
+| Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). | hand runs of 2026-12-18 to 22, Linux |
 | Convergence declared by the solver | Not reached by any practice run: the solver has a monitor (`vortia-convergence.json`) and every run ends at the iteration limit; at 12 000 iterations from its own start the case reports global mass imbalance 0.60, local 1.13, field change 0.35 (tolerance 0.001 each) | `vortia-convergence.json`, status `checking` then `limit` |
 | Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
 
-So the whole practice **cannot yet be repeated in Vortia**. What runs end to end is the inviscid
-flow inside the nozzle; the Fluent case itself can now be opened as a Vortia case and continued
-from Fluent's solution, but Vortia does not yet reach that solution from its own start: with the
-implicit step the exterior keeps Fluent's pressure, and the jet is still far from crossing the
-domain after 9000 iterations.
+So the whole practice **cannot yet be called repeated in Vortia**. The Fluent case opens as a Vortia case and runs
+from Vortia's own start to a flow close to Fluent's, but the far jet does not settle, no case is declared
+converged, and the report is still made by hand.
 
 ## The run on Fluent's mesh (2026-12-17, Vortia 0.33.0, Linux)
 
@@ -162,7 +160,7 @@ exact solution (the area-Mach relation, `rho_central_nozzle.rs`), from a start w
 `maxCo 0.2` reaches in 6000 (largest Mach error 0.85 % both), where the explicit one is still
 2.1 % off at 400.
 
-`vortia new fluent` without a data file now writes `maxCo 5; implicit yes; maxDiffusionCo 5`. The
+`vortia new fluent` without a data file now writes (until 0.39.0, which writes `maxCo 2`) `maxCo 5; implicit yes; maxDiffusionCo 5`. The
 viscous 30 kPa case from Vortia's own start, with those controls, against Fluent's cells (hand
 runs, about 2.3 iterations a second):
 
@@ -584,12 +582,196 @@ This is a balance worked out from the stored cells; Fluent was not run further t
 Tried and not kept: a correction of the velocity jump at low speed (Thornber). No effect at 500
 iterations.
 
+## The jet against a published test (2026-12-22, Vortia 0.39.0, Linux)
+
+The practice's stored solutions stop before the far jet settles, so they cannot say whether
+Vortia's jet is right. A measured jet can: Eggers' of 1966, cold air at Mach 2.22 into still air
+at the same pressure. The case, the scripts, the sources and every run are in
+[`benchmarks/supersonic-jet-eggers`](../benchmarks/supersonic-jet-eggers/README.md).
+
+| Speed on the axis over the exit's | 26.9 radii | 43.9 | 52.0 | 61.6 |
+|---|---|---|---|---|
+| Measured | 0.941 | 0.664 | 0.557 | 0.453 |
+| k-omega SST with `SuzenHoffmann` | 0.965 | 0.643 | 0.522 | 0.421 |
+| k-omega SST | 0.718 | 0.444 | 0.376 | 0.319 |
+| Spalart-Allmaras, the practice's model | 0.724 | 0.431 | 0.356 | 0.293 |
+
+- **With the practice's model Vortia slows the jet much too early.** The literature says the same of
+  the model: for round jets
+  [NASA TM 110446](https://ntrs.nasa.gov/api/citations/19970017828/downloads/19970017828.pdf) gives a
+  spreading rate of 0.253 against 0.086 to 0.095 measured. This does not explain the difference with
+  Fluent, which uses the same model.
+- **`vortiaCentralFoam` now takes `kOmegaSST`**, checked against the exact decay of turbulence in a
+  uniform stream (error 2.2 % with 50 cells, 1.2 % with 100).
+- **`kOmegaSSTCoeffs { compressibilityEffects SuzenHoffmann; }`** adds what compressing the eddies
+  takes from a fast jet's turbulence. It is off by default, as in Fluent, and it is meant for free
+  jets. `Wilcox`, the form in Fluent's theory guide, acts less at this Mach number.
+
+## The implicit step settled on a wrong flow (2026-12-22, fixed in 0.39.0, Linux)
+
+Looking for why no run is ever declared converged, two causes were found.
+
+**Viscosity was applied outside the implicit sweep.** The sweep took the convective fluxes alone, and
+friction and conduction were added after it. A run then stopped where the two parts cancelled, not where
+the fluxes balance, and that place depended on the time step. In a small mixing layer of two
+supersonic streams, at Courant 5, the settled speeds were off by 23 % of the difference between the
+streams and the cells left 2.5 % of the mass unbalanced. The sweep now takes all the fluxes, and
+the equations after it solve only for how the viscous terms change. The same layer then settles on the
+same flow at Courant 0.2 (explicit), 1 and 5, to 5e-13, with the mass closed to 1e-14
+(`rust/vortia-solvers/tests/rho_central_viscous_step.rs`).
+
+**This touches every viscous result with `implicit yes` on this page before this section**
+(0.35.0 to 0.38.0): the jets from Vortia's own start, those continued from Fluent's solution
+with the large diffusion step, and the comparisons of `HLLC`. They are kept as the record of what was
+run, not as Vortia's answer. The explicit runs and the inviscid ones are not affected.
+
+**At `maxCo 5` the core of a jet swings for ever**, as Eggers' jet shows; at 2 it settles.
+`vortia new fluent` now writes `maxCo 2`.
+
+What it changes in the practice, 40 kPa, from Fluent's solution at `maxCo 2; maxDiffusionCo 5`:
+
+| Against Fluent | Nozzle p, T | Exterior p, T | Jet p, T |
+|---|---|---|---|
+| 500 iterations | 0.7 %, 1.1 % | 1.7 %, 1.9 % | 7.1 %, 6.2 % |
+| 1000 | 0.7 %, 1.1 % | 1.3 %, 4.5 % | 5.9 %, 9.5 % |
+| 2000 | 0.7 %, 1.1 % | 0.7 %, 6.5 % | 8.5 %, 9.6 % |
+
+The nozzle is a little closer to Fluent. **The jet still leaves Fluent's solution**, so the wrong step was
+not the reason for that difference.
+
+No run of the practice meets the convergence criterion yet: the slow outside air keeps moving by a few per
+cent of its own speed, and the slope limiters keep the last digits of the core moving. The section on
+`freezeLimiters` below deals with the second.
+
+## k-omega SST for a Fluent case (2026-12-22, Vortia 0.39.0, Linux)
+
+`vortia new fluent DIR X.cas.h5 turbulence=kOmegaSST` writes the case with k-omega SST, whatever
+Spalart-Allmaras the Fluent case had; `turbulence=kOmegaSST-SuzenHoffmann` adds the correction for
+fast jets. The turbulence that comes in has the intensity and the viscosity ratio of the
+Fluent zones. A Fluent case that already uses a two-equation model needs the option too: its file says that
+it is a k-omega model but not reliably which, so the person names it. Fluent's saved solution is
+not read for this model yet. The 40 kPa case is made this way and runs; it has not been taken across the
+domain, so there is no comparison yet.
+
+## A run that can close its balance: `freezeLimiters` (2026-12-22, Vortia 0.39.0, Linux)
+
+`freezeLimiters N;` in `controlDict`, with `implicit yes`, lets the slope limiters close but not open again
+after iteration `N`. What it does and what it costs is in [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md).
+
+- **Eggers' jet on the half mesh, k-omega SST with `SuzenHoffmann`, is declared converged**, the first
+  jet that is: 15 800 iterations after continuing a run without the option, with a local mass imbalance
+  near 1e-6. The speeds on the axis did not change in the third decimal. The last tolerance to be met was the
+  change of the fields, by the slow outside air. It takes unlimited gradients too: `gradSchemes { default Gauss linear; }`. With
+  `cellLimited` the velocity gradient of the viscous terms keeps the balance from closing.
+- **Spalart-Allmaras diverges with an unlimited gradient of `nuTilda`.** With
+  `grad(nuTilda) cellLimited Gauss linear 1;` beside the default above it runs. After 28 800 more iterations the
+  mass and the fields met their tolerances; the equations were at 1.7e-5 against 1e-5 when it was stopped. That
+  run used an earlier form of the option, which kept the limiters exactly as they were, and was not repeated.
+- The full mesh was not taken to convergence. The practice's own case is below: it does not
+  converge, so `vortia new fluent` does not write the option.
+
+## The 40 kPa case with the corrected step (2026-12-22, Vortia 0.39.0, Linux, by hand)
+
+Volume-weighted mean difference from Fluent's solved case, same cells, Spalart-Allmaras:
+
+| Run | Iterations | Nozzle p | Exterior p / T | Jet p / T |
+|---|---|---|---|---|
+| Vortia's own start | 5000 | | | 19.1 % / |
+| | 9000 | | | 17.6 % / |
+| | 12 000 | 0.7 % | 2.2 % / 6.6 % | 19.7 % / 22.7 % |
+| From Fluent's solution, no option | 3000 | 0.7 % | 0.3 % / | 7.2 % / 7.4 % |
+| The same, continued with `freezeLimiters` and unlimited velocity gradients | 5000 | | | 5.7 % / |
+| | 7000 | | | 4.7 % / |
+| | 9000 | 0.7 % | 0.3 % / 5.2 % | 4.7 % / 5.6 % |
+
+- **From Fluent's solution the jet no longer leaves it.** Before the correction it was 17 % off at 4000 iterations
+  and growing. On the axis the speed is within 5 % of Fluent's up to 2.8 m, and too low beyond (1183 m/s against
+  1623 at 3.6 m), where Fluent's stored solution is not a steady reference.
+- **It is not converged.** At 9400 iterations the mass imbalance of the worst cells is 1.5 and the change of the
+  fields 0.99, against tolerances of 0.001. `freezeLimiters` alone does not settle this case.
+- **From its own start the jet does not cross the domain.** Its head advances some 0.4 m per 1000
+  iterations and stalls near 2.4 m; the axis speed at 3.2 m is a third of Fluent's.
+- **k-omega SST with `SuzenHoffmann` from its own start is worse:** 41.8 % at 7000 iterations, and the run
+  stopped with an error at 7996 in a cell of the far field's top corner.
+
+### One cell held the whole domain still
+
+At about iteration 7500 the run from Fluent's solution began to reject updates, 314 in all. Each rejection halved
+the local step of every cell, and a step recovers by 10 % per iteration at most, so one bad cell all but stopped
+the calculation. The change of the fields then falls although nothing has settled; a large `equationError` beside a
+small `fieldChange` gives it away. Now the step is halved in the cells at fault and smoothed around them, and in
+every cell only after 15 attempts. The log says how many cells and where the first one is.
+
+The run from iteration 7000 was repeated with this change and went on to 9800, but that does not show the change
+at work: it had no rejection at all. A restart forgets the values the limiters were held at, and that alone was
+enough to miss the failure. What shows it is the automated test, and an artificial start with the jet laid
+out to the outlet: it froze from about iteration 1000 before the change and goes on after it.
+
+There the cell at fault was always the same one, at the outlet beside the jet: it emptied to a vacuum. The next
+section has the cause and the correction.
+
+## The practice from Vortia's own start (2026-12-22, Vortia 0.39.0, Linux, by hand)
+
+Three things kept a case with no Fluent data from getting its jet across the domain. Each has an automated test
+that fails without its correction.
+
+### An outlet that emptied cells
+
+The outlet used the pressure outside and the cell's own velocity. A subsonic cell that had fallen below that
+pressure was then asked for gas as dense as the gas outside, up to ten times what it held, and the emptier it was
+the worse. Now the outlet's velocity comes from the wave between the cell's pressure and the one outside, so such a
+cell fills again; and a supersonic flow keeps its own pressure only while a normal shock at its Mach number would
+reach the pressure outside (`shockAwareOutletVelocity`, `shockAwarePressureOutlet`). Cases made before keep the
+conditions they were written with: make them again to get these.
+
+### A jet that had to cross the domain cell by cell
+
+`vortia new fluent` without data now starts with the jet laid out from the lip to the outlet: gas expanded to the
+pressure outside, on the line that leaves the lip. A nozzle whose walls reach the outlet, one that does not choke,
+and one with a shock inside keep the start they had. The case also holds its limiters from iteration 3000 and
+does not limit the velocity gradients.
+
+### A viscous step that pushed the wrong way on slanted cells
+
+At 40 kPa a quiet cell of the exterior, far from the jet, cooled to nearly 0 K about iteration 5600; at 30 and
+20 kPa the same happened at 2800 and 950. On a mesh whose cells are not square to their faces the viscous force has
+a second part, the correction for that slant. The implicit step already takes it into account over the whole step,
+but the momentum and energy equations that follow added it again from the new velocity, explicitly. With
+`maxDiffusionCo 5` the sum had the wrong sign and grew by about 1.4 % per iteration. In the test, a 1.4 m/s bump
+in still gas reached 363 m/s; now it dies out with steps of 0.5, 5 and 50. It was found before 0.39.0
+was published; whether earlier versions had it was not checked. The converged Eggers jet on the half mesh does not change: 2000 iterations more leave its axis
+speed the same to three decimals.
+
+### What it gives
+
+Volume-weighted mean difference from Fluent's solved cases, same cells, Spalart-Allmaras, no step rejected:
+
+| Exterior pressure | Iterations | Nozzle p / T | Exterior p / T | Jet p / T | Jet p before, 12 000 iterations |
+|---|---|---|---|---|---|
+| 40 kPa | 3000 | 0.7 % / 1.1 % | 0.4 % / 7.0 % | 6.2 % / 11.7 % | |
+| | 4000 | 0.7 % / 1.1 % | 0.3 % / 5.5 % | 7.1 % / 8.7 % | 19.7 % |
+| 30 kPa | 3000 | 0.7 % / 1.1 % | 0.9 % / 8.2 % | 12.3 % / 9.1 % | |
+| | 4000 | 0.7 % / 1.1 % | 0.4 % / 6.7 % | 6.5 % / 6.1 % | 27.1 % |
+| 20 kPa | 3000 | 0.7 % / 1.1 % | 2.7 % / 10.9 % | 16.7 % / 8.7 % | |
+| | 4000 | 0.7 % / 1.1 % | 1.2 % / 6.3 % | 12.1 % / 6.7 % | 28.5 % |
+
+The last column is the own start of 0.36.2 at 20 and 30 kPa, and at 40 kPa the one of 0.39.0 before these three
+corrections.
+
+- **The jet now crosses the domain** at the three pressures, in a third of the iterations that used to leave it
+  half way. At 30 kPa the speed on the axis is within 3 % of Fluent's up to 2.8 m, and 5 to 13 % low beyond.
+- **At 40 kPa it goes on closing in.** Another run, which had taken its first 5400 iterations with the old viscous
+  step, was at 9400 within 0.1 % and 4.1 % in the exterior and 5.0 % and 4.2 % in the jet, with the axis at
+  Fluent's speed up to 2.4 m, 5 % over at 2.8, 3 % under at 3.2 and 14 to 28 % under beyond.
+- **None is converged, and none is declared so.** In that run, between 7400 and 8400 iterations, the pressure on
+  the axis from two metres on still moved by 1.5 to 3.6 kPa on average, while the jet's first half metre
+  past the lip moved by 3 to 30 Pa and the air more than half a metre from the axis by 6 to 150 Pa.
+- Beyond 2.4 m Fluent's stored solutions are not a steady reference, so part of the far difference is theirs.
+
 ## Next cycles, by impact
 
-1. A reference for the jet that is finished: a published supersonic jet with measurements, since the
-   practice's stored solutions stop before the outside air and the far jet settle.
-2. Convergence that can be declared for this solver: the monitor exists and the runs never meet it;
-   find out which measure (global mass through the open boundaries, field change) is the obstacle.
-3. The wall's thermal condition from the Fluent case.
-4. The mass-flow difference at a sharp throat, checked against an independent solution.
-5. Deliverables: exit and axis profiles and the report, and the case in the application window.
+1. What keeps the jet moving on its axis from two metres on, until the solver declares the case converged, and why
+   its speed there falls below Fluent's.
+2. The wall's thermal condition from the Fluent case.
+3. The mass-flow difference at a sharp throat, checked against an independent solution.
+4. Deliverables: exit and axis profiles and the report, and the case in the application window.

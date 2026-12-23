@@ -1,0 +1,28 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+
+application     vortiaCentralFoam;
+startFrom       latestTime;
+startTime       0;
+endTime         20000;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   2000;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  9;
+writeCompression off;
+timeFormat      general;
+timePrecision   9;
+maxCo           2;
+implicit        yes;
+maxDiffusionCo  5;
+maxDeltaT       0.001;
+rDeltaTSmoothingCoeff 0.5;
+noSwirl         true;
