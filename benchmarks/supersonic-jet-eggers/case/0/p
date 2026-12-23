@@ -1,0 +1,52 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object p; }
+dimensions      [1 -1 -2 0 0 0 0];
+internalField uniform 101325.0;
+boundaryField
+{
+    inlet
+    {
+ type fixedValue; value uniform 101325.0;
+    }
+    farfield
+    {
+        type            totalPressure;
+        p0              uniform 101325.0;
+        U               U;
+        phi             phi;
+        rho             rho;
+        psi             thermo:psi;
+        gamma           1.4001073697345126;
+        value           uniform 101325.0;
+    }
+    outlet
+    {
+        type            codedMixed;
+        name            machAwarePressureOutlet;
+        refValue        uniform 101325.0;
+        refGradient     uniform 0;
+        valueFraction   uniform 1;
+        value           uniform 101325.0;
+        code
+        #{
+         const auto& u = patch().lookupPatchField<volVectorField>("U");
+         const auto& t = patch().lookupPatchField<volScalarField>("T");
+         const vectorField n(patch().nf());
+         this->refValue() = 101325.0;
+         this->refGrad() = 0;
+         forAll(this->valueFraction(),i)
+         {
+          const scalar c = sqrt(1.4001073697345126*287.05502276909476*max(t[i],scalar(1)));
+          this->valueFraction()[i] = ((u[i]&n[i]) >= c) ? 0 : 1;
+         }
+        #};
+    }
+    wedgeFront
+    {
+        type            wedge;
+    }
+    wedgeBack
+    {
+        type            wedge;
+    }
+    axis { type empty; }
+}

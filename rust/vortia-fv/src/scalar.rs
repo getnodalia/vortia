@@ -386,6 +386,15 @@ impl ScalarMatrix {
             ))
             .into());
         }
+        solve(&self.with_boundaries(mesh), psi)
+    }
+
+    /// What `psi` leaves of each cell's equation, `source − A ψ` with the boundaries counted.
+    pub fn residual(&self, mesh: &PolyMesh, psi: &[f64]) -> Vec<f64> {
+        self.with_boundaries(mesh).residual(psi)
+    }
+
+    fn with_boundaries(&self, mesh: &PolyMesh) -> LduMatrix {
         let mut m = self.ldu.clone();
         for (c, k) in Self::boundary_faces(mesh) {
             if let (Some(d), Some(&ic)) = (m.diag.get_mut(c), self.internal_coeffs.get(k)) {
@@ -397,7 +406,7 @@ impl ScalarMatrix {
                 *s += bc;
             }
         }
-        solve(&m, psi)
+        m
     }
 }
 

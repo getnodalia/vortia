@@ -221,6 +221,12 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                 let (name, number) = number_setting(setting)?;
                 revolved.set(name, number).map_err(|e| e.to_string())?;
             }
+            if revolved.quasi_one_d().is_ok_and(|theory| !theory.choked) {
+                fail!(
+                    "this nozzle does not choke; vortiaCentralFoam loses too much pressure in \
+                     so slow a flow and its mass flow comes out low, so do not rely on it"
+                );
+            }
             return Ok(Geometry::Revolved(revolved));
         }
         let mut drawn = vortia_cases::Drawn {
@@ -437,7 +443,8 @@ fn from_body(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     }
 }
 
-/// `vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N]`: the
+/// `vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N]
+/// [turbulence=MODEL]`: the
 /// Fluent case as a case of this engine, with the conditions its zones set; with its data file,
 /// the saved solution is the start.
 fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
@@ -448,13 +455,25 @@ fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
             data = Some(Path::new(arg));
             continue;
         }
+        if let Some(word) = arg.strip_prefix("turbulence=") {
+            let Some(model) = vortia_cases::FluentTurbulence::from_word(word) else {
+                fail!(
+                    "turbulence '{word}' is not one of fluent, kOmegaSST, kOmegaSST-SuzenHoffmann"
+                );
+                return ExitCode::from(2);
+            };
+            options.turbulence = model;
+            continue;
+        }
         match number_setting(arg) {
             Ok(("wedge-angle", v)) => options.wedge_angle = v,
             Ok(("iterations", v)) if (1.0..=1.0e7).contains(&v) && v.fract() == 0.0 => {
                 options.iterations = v as usize;
             }
             Ok(_) => {
-                fail!("new fluent takes wedge-angle=DEG and iterations=N, not '{arg}'");
+                fail!(
+                    "new fluent takes wedge-angle=DEG, iterations=N and turbulence=MODEL, not '{arg}'"
+                );
                 return ExitCode::from(2);
             }
             Err(message) => {
@@ -467,6 +486,9 @@ fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
         Ok(made) => {
             let mut out = std::io::stdout();
             let model = match made.viscous {
+                _ if options.turbulence != vortia_cases::FluentTurbulence::AsInFluent => {
+                    "k-omega SST"
+                }
                 vortia_mesh::fluent_setup::Viscous::SpalartAllmaras => "Spalart-Allmaras",
                 _ => "inviscid",
             };

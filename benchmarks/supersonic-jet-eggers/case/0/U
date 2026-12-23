@@ -1,0 +1,58 @@
+FoamFile { version 2.0; format ascii; class volVectorField; object U; }
+dimensions      [0 1 -1 0 0 0 0];
+internalField uniform (0 0 0);
+boundaryField
+{
+    inlet
+    {
+ type fixedValue; value uniform (538.0 0 0);
+    }
+    farfield
+    {
+        type            codedFixedValue;
+        value           uniform (0 0 0);
+        name            farFieldPressureVelocity;
+        code
+        #{
+         const scalar gamma = 1.4001073697345126, gasR = 287.05502276909476, totalT = 292.0, pFar = 101325.0;
+         const auto& T = patch().lookupPatchField<volScalarField>("T");
+         const auto& p = patch().lookupPatchField<volScalarField>("p");
+         const scalarField ti(T.patchInternalField());
+         const scalarField pi(p.patchInternalField());
+         const vectorField ui(this->patchInternalField());
+         const vectorField n(patch().nf());
+         vectorField ub(ui);
+         const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));
+         const scalar cp = gamma*gasR/(gamma-1);
+         forAll(ub,i) {
+          const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));
+          const scalar z = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)))*c;
+          const scalar un = ui[i]&n[i];
+          const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/z));
+          if (out > 0) { ub[i] = ui[i]+n[i]*(out-un); continue; }
+          scalar lo = 0, hi = cstar;
+          for (int k=0; k<60; ++k) {
+           const scalar q = 0.5*(lo+hi);
+           const scalar pb = pFar*pow(1-sqr(q)/(2*cp*totalT),gamma/(gamma-1));
+           if (pb > pi[i]+z*(un+q)) { lo = q; } else { hi = q; }
+          }
+          ub[i] = -n[i]*0.5*(lo+hi);
+         }
+         operator==(ub);
+        #};
+    }
+    outlet
+    {
+        type            pressureInletOutletVelocity;
+        value           uniform (0 0 0);
+    }
+    wedgeFront
+    {
+        type            wedge;
+    }
+    wedgeBack
+    {
+        type            wedge;
+    }
+    axis { type empty; }
+}
