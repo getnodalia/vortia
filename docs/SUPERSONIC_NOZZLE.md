@@ -89,6 +89,11 @@ close but not open again after iteration `N`. It needs `implicit yes`.
 - It limits a little more: against the run with free limiters pressure changes by 0.3 % on average and
   2.6 % in the worst cell.
 - When it starts hardly matters: starting at 2000 or at 8000 changes the pressure by 0.03 % on average.
+- `N` counts the iterations of the case, not those since it was last continued. Up to 0.39.0 a run that
+  was stopped and continued let the limiters go again for another `N` iterations, and lost the balance it had.
+- How far each limiter has closed is saved with every written time, in `TIME/uniform/heldLimiters`, so a run that is
+  stopped and continued is the same as one that is not. Without that file, or with other `reconstruct` schemes or
+  another mesh, the hold begins again from the limiters of the first step.
 - Keeping the exact values of one iteration instead was tried and dropped: with a shock and 2 mm cells the
   run blows up some two thousand iterations later.
 
