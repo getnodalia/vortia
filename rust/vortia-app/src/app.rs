@@ -463,6 +463,8 @@ pub struct VortiaApp {
     prefs: Prefs,
     prefs_file: Option<PathBuf>,
     pictures: recent_thumbs::Pictures,
+    /// Seconds the loading banner stays at least, as Preferences shows it.
+    banner_stay: u64,
     applied: Option<(Theme, bool, bool)>,
     path_input: String,
     notice: Option<String>,
@@ -613,6 +615,7 @@ impl VortiaApp {
                 Some(_) => recent_thumbs::Pictures::new(),
                 None => recent_thumbs::Pictures::in_memory(),
             },
+            banner_stay: splash::stay(prefs_file.as_deref()),
             prefs_file,
             applied: None,
             path_input: String::new(),

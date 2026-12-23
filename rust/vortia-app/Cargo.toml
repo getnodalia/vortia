@@ -32,7 +32,7 @@ serde_json = "1"
 image = { version = "0.25", default-features = false, features = ["png"] }
 eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
 # The loading banner and the eframe wrapper that shows it while the app gets ready.
-nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "a996063857f50d350b2d3acd0d3f9867caa31c02", features = ["glow", "jpeg"] }
+nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d", features = ["glow", "jpeg"] }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui", "engineering"] }
 # The suite's AI assistant: the chat, the provider and the MCP door, over the tools of `app/assistant`.
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }

@@ -145,6 +145,10 @@ fn colours_label(colours: ColourScale) -> &'static str {
 
 mod pictures;
 
+use nodalia_splash::preference::STAYS;
+
+use super::splash;
+
 /// A yes or no row, as the suite's switch.
 fn flag(ui: &mut Ui, cx: &Cx, label: &str, hint: &str, value: &mut bool) {
     cx.switch(ui, label, hint, value);
@@ -162,6 +166,17 @@ fn two_cards(
     let cards = [Card::new(yes, yes_picture), Card::new(no, no_picture)];
     if let Some(i) = cx.cards(ui, label, hint, &cards, usize::from(!*value)) {
         *value = i == 0;
+    }
+}
+
+/// How long the loading banner stays at least, under its switch on the appearance page.
+fn banner_stay(ui: &mut Ui, cx: &Cx, prefs_file: Option<&std::path::Path>, current: &mut u64) {
+    let texts = nodalia_splash::texts(splash::language());
+    let names: Vec<String> = STAYS.iter().map(|&s| texts.stay_option(s)).collect();
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    let selected = STAYS.iter().position(|s| s == current).unwrap_or(0);
+    if let Some(i) = cx.choice(ui, texts.stay, "", &names, selected) {
+        splash::choose_stay(prefs_file, current, i);
     }
 }
 
@@ -252,7 +267,11 @@ impl VortiaApp {
         let p = &mut self.prefs;
         match section {
             Section::General => cx.section(ui, tr("General"), |ui| general_page(ui, cx, p)),
-            Section::Appearance => cx.section(ui, tr("Theme"), |ui| appearance_page(ui, cx, p)),
+            Section::Appearance => cx.section(ui, tr("Theme"), |ui| {
+                appearance_page(ui, cx, p);
+                let file = self.prefs_file.as_deref();
+                banner_stay(ui, cx, file, &mut self.banner_stay);
+            }),
             Section::Files => cx.section(ui, tr("Cases"), |ui| {
                 files_page(ui, cx, p, &mut self.pictures.thumbs);
             }),
