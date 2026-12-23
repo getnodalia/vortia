@@ -247,7 +247,7 @@ impl VortiaApp {
         let controls_room = if nodalia_caption::WANTED {
             nodalia_caption::WIDTH
         } else if own_controls() {
-            window_controls::WIDTH + 2.0 * space::SM
+            window_controls::WIDTH + space::SM
         } else {
             0.0
         };
@@ -318,17 +318,14 @@ impl VortiaApp {
                 restore: tr("Restore"),
                 close: tr("Close"),
             };
-            let controls = if controls_left {
-                let bar = ui.max_rect();
-                nodalia_theme::titlebar::Placement::nodalia(side).controls_rect(
-                    egui::Rect::from_min_max(
-                        Pos2::new(bar.left(), out.controls.top()),
-                        Pos2::new(bar.right(), out.controls.bottom()),
-                    ),
-                )
-            } else {
-                out.controls
-            };
+            // The buttons keep NDL's margin from the window's edge, whichever end they are at.
+            let bar = ui.max_rect();
+            let controls = nodalia_theme::titlebar::Placement::nodalia(side).controls_rect(
+                egui::Rect::from_min_max(
+                    Pos2::new(bar.left(), out.controls.top()),
+                    Pos2::new(bar.right(), out.controls.bottom()),
+                ),
+            );
             let action = window_controls::show_on(
                 ui,
                 controls,
@@ -349,7 +346,7 @@ impl VortiaApp {
             }
         }
         let bottom = ui.min_rect().bottom();
-        let at = |x: f32| Pos2::new(x, bottom);
+        let at = |x: f32| Pos2::new(x, bottom - 4.0);
         let pointer_x = ctx.pointer_interact_pos().map(|p| p.x);
         match out.action {
             Some(TitleAction::Home) => self.home = true,
@@ -470,27 +467,25 @@ impl VortiaApp {
         });
         popup(app_menu()).show(|ui| {
             ui.set_min_width(menu::metric::MIN_WIDTH);
-            for (label, icon, dialog) in [
-                (tr("Preferences"), "settings", Dialog::Preferences),
-                (tr("Keyboard shortcuts"), "keyboard", Dialog::Shortcuts),
-                (tr("Report a problem"), "flag", Dialog::Report),
-                (tr("About Vortia"), "info", Dialog::About),
+            for (label, icon, command) in [
+                (
+                    tr("Preferences"),
+                    "settings",
+                    Cmd::Show(Dialog::Preferences),
+                ),
+                (
+                    tr("Keyboard shortcuts"),
+                    "keyboard",
+                    Cmd::Show(Dialog::Shortcuts),
+                ),
+                (tr("Report a problem"), "flag", Cmd::Show(Dialog::Report)),
+                (tr("Check for updates…"), "refresh", Cmd::CheckUpdates),
+                (tr("About Vortia"), "info", Cmd::Show(Dialog::About)),
             ] {
                 if menu::item(ui, look, &menu::Item::new(label).icon(icon)).clicked() {
-                    chosen = Some(Cmd::Show(dialog));
+                    chosen = Some(command);
                     ui.close();
                 }
-            }
-            menu::separator(ui, look);
-            if menu::item(
-                ui,
-                look,
-                &menu::Item::new(tr("Check for updates…")).icon("refresh"),
-            )
-            .clicked()
-            {
-                chosen = Some(Cmd::CheckUpdates);
-                ui.close();
             }
         });
         if let Some(command) = chosen {
@@ -622,7 +617,6 @@ impl VortiaApp {
             back: if has_case { tr("Back to the case") } else { "" },
             top: vec![
                 Entry::item("home", tr("Home"), "home"),
-                Entry::item("open", tr("Open"), "folder"),
                 Entry::Separator,
                 Entry::item("new", tr("Fluids"), "mesh"),
                 Entry::item("structures", tr("Structures"), "chart"),
@@ -632,7 +626,10 @@ impl VortiaApp {
                 Entry::Separator,
                 Entry::item("tools", tr("Tools"), "calculator"),
             ],
-            bottom: vec![Entry::item("preferences", tr("Preferences"), "settings")],
+            bottom: vec![
+                Entry::item("open", tr("Open…"), "folder"),
+                Entry::item("preferences", tr("Preferences"), "settings"),
+            ],
             selected: Some(if self.new_case.is_some() {
                 "new"
             } else if self.tools.is_some() {
@@ -790,11 +787,6 @@ impl VortiaApp {
                     );
                     return;
                 }
-                office::section(ui, &home, tr("Draw"), |ui| {
-                    if super::accent_button(ui, p, tr("New CAD drawing")).clicked() {
-                        drawing = true;
-                    }
-                });
                 office::section(ui, &home, tr("Simulate"), |ui| {
                     let flow_name = tr("Fluids");
                     let flow_detail = tr("Draw, mesh and solve");
@@ -804,64 +796,92 @@ impl VortiaApp {
                     let heat_detail = tr("Conduction in a plate, steady or in time");
                     let tools_name = tr("Engineering tools");
                     let tools_detail = tr("Shocks, nozzles, wings, pipes");
-                    let flow_facts = tr("Finite volumes · compressible and incompressible");
-                    let structures_facts = tr("Matrix stiffness · 2D and 3D frames");
-                    let heat_facts = tr("Finite elements · steady and transient");
                     let stress_name = tr("Stress");
                     let stress_detail = tr("Stress and deformation in a plate");
-                    let stress_facts = tr("Finite elements · plane stress and strain");
                     let solids_name = tr("Solids");
                     let solids_detail = tr("Stress and deformation in a 3D block");
-                    let solids_facts = tr("Finite elements · tetrahedra in 3D");
-                    let tools_facts = trf(
-                        "Closed-form engines · {} calculators",
-                        &[&vortia_eng::calc::tools().len()],
-                    );
                     let cards = [
                         overview::Card {
                             icon: "mesh",
                             name: flow_name,
                             detail: flow_detail,
-                            facts: flow_facts,
                             art: overview::Art::Flow,
                         },
                         overview::Card {
                             icon: "chart",
                             name: structures_name,
                             detail: structures_detail,
-                            facts: structures_facts,
                             art: overview::Art::Structures,
                         },
                         overview::Card {
                             icon: "temperature",
                             name: heat_name,
                             detail: heat_detail,
-                            facts: heat_facts,
                             art: overview::Art::Heat,
                         },
                         overview::Card {
                             icon: "stretch",
                             name: stress_name,
                             detail: stress_detail,
-                            facts: stress_facts,
                             art: overview::Art::Stress,
                         },
                         overview::Card {
                             icon: "cube",
                             name: solids_name,
                             detail: solids_detail,
-                            facts: solids_facts,
                             art: overview::Art::Solids,
                         },
                         overview::Card {
                             icon: "solver",
                             name: tools_name,
                             detail: tools_detail,
-                            facts: &tools_facts,
                             art: overview::Art::Tools,
                         },
                     ];
                     start = overview::cards(ui, look, &cards);
+                });
+                office::section(ui, &home, tr("Start"), |ui| {
+                    let cards = [
+                        eng::StartCard {
+                            icon: "line",
+                            name: tr("New CAD drawing"),
+                            detail: tr("Lines, arcs and splines"),
+                        },
+                        eng::StartCard {
+                            icon: "nozzle",
+                            name: tr("Open a file…"),
+                            detail: tr("Study, geometry or mesh"),
+                        },
+                        eng::StartCard {
+                            icon: "folder",
+                            name: tr("Open a case folder…"),
+                            detail: tr("With its mesh and results"),
+                        },
+                    ];
+                    match eng::start_cards(ui, look, &cards) {
+                        Some(0) => drawing = true,
+                        Some(1) => browse = Some(false),
+                        Some(2) => browse = Some(true),
+                        _ => {}
+                    }
+                });
+                office::section(ui, &home, tr("Recent"), |ui| {
+                    let docs: Vec<eng::RecentDocument> = recent
+                        .iter()
+                        .map(|(name, folder)| eng::RecentDocument {
+                            name,
+                            folder,
+                            when: "",
+                            icon: "nozzle",
+                            thumbnail: None,
+                        })
+                        .collect();
+                    picked = eng::recent_documents(
+                        ui,
+                        look,
+                        &docs,
+                        tr("Nothing here yet. Open a case folder to get started."),
+                    );
                 });
                 office::section(ui, &home, tr("Open a case"), |ui| {
                     ui.horizontal(|ui| {
@@ -879,14 +899,6 @@ impl VortiaApp {
                             } else {
                                 open = true;
                             }
-                        }
-                    });
-                    ui.horizontal_wrapped(|ui| {
-                        if ui.button(tr("Browse files…")).clicked() {
-                            browse = Some(false);
-                        }
-                        if ui.button(tr("Choose case folder…")).clicked() {
-                            browse = Some(true);
                         }
                     });
                     if let Some(notice) = &self.notice {
@@ -909,24 +921,6 @@ impl VortiaApp {
                         stl_path = Some(PathBuf::from(stl_input.trim()));
                     }
                 });
-                });
-                office::section(ui, &home, tr("Recent"), |ui| {
-                    let docs: Vec<eng::RecentDocument> = recent
-                        .iter()
-                        .map(|(name, folder)| eng::RecentDocument {
-                            name,
-                            folder,
-                            when: "",
-                            icon: "nozzle",
-                            thumbnail: None,
-                        })
-                        .collect();
-                    picked = eng::recent_documents(
-                        ui,
-                        look,
-                        &docs,
-                        tr("Nothing here yet. Open a case folder to get started."),
-                    );
                 });
             })
         };
@@ -2401,6 +2395,45 @@ mod tests {
     fn frame(app: &mut VortiaApp, ctx: &Context) {
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| app.ui(ui));
         output.textures_delta.clear();
+    }
+
+    /// The close button keeps NDL's 8 points from the window's edge, as in the rest of the suite.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_close_button_stands_clear_of_the_windows_edge() {
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        let ctx = Context::default();
+        let size = egui::vec2(1200.0, 800.0);
+        let mut commands = Vec::new();
+        // The left end of the button when it ends 8 points in: 36 to 8 points from the edge.
+        let pos = egui::pos2(size.x - 34.0, layout::TITLE_BAR / 2.0);
+        let press = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        for event in [
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerMoved(pos),
+            press(true),
+            press(false),
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+                events: vec![event],
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+            output.textures_delta.clear();
+            commands.extend(
+                output
+                    .viewport_output
+                    .into_values()
+                    .flat_map(|v| v.commands),
+            );
+        }
+        assert!(commands.contains(&ViewportCommand::Close), "{commands:?}");
     }
 
     #[test]
