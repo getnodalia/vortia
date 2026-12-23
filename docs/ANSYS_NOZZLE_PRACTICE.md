@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-23, Vortia 0.45.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-23, after Vortia 0.41.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -24,6 +24,7 @@ validated.
 | Open the Workbench project and list its cases and conditions | Works | `vortia workbench PROJECT.wbpj` |
 | Read Fluent's mesh and write it as a wedge | Works | `vortia fluenttofoam -wedge 5 X.cas.h5 DIR`: 69 558 cells |
 | Read Fluent's solved cell data for comparison | Works | `vortia workbench --export-table CAS DAT OUT.csv` |
+| Drawn nozzle with friction and the air it blows into | Runs from the DXF with one command; the nozzle settles, the jet does not in the iterations tried | `vortia new region ... exterior=yes physics=rans`, section "The drawn nozzle of 3.81 MPa" |
 | Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value. In the practice's nozzle Fluent's own is 4.5 % under, and Vortia's the same | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
 | Inviscid case on Fluent's own mesh (30 kPa): inside the nozzle | Agrees with Fluent cell by cell with first-order reconstruction: pressure 0.4 %, temperature 0.3 %, Mach 0.004 (volume-weighted mean difference over the 4588 nozzle cells) | run of 2026-12-17 below |
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
@@ -904,10 +905,42 @@ From the command's own start the nozzle gets there at once: at 1000 iterations i
 and 0.005 in Mach, and at 2000 its mass flow is 15.140 kg/s. The jet had not crossed the domain by then (13.9 % off in pressure), so nothing
 is said here about the far jet at first order.
 
+## The drawn nozzle of 3.81 MPa (2026-12-23, Linux, by hand)
+
+The practice's drawing is a cone of 10° for 3.81 MPa and 2900 K, designed for 10 kPa outside. It was run from the DXF, without
+Fluent's mesh or solutions, so there is nothing of Fluent's to set it against. Vacuum thrust is the thrust with nothing outside; with an
+ambient pressure `p` it is that less `p` times the exit's area, 0.12683 m².
+
+| Run | Cells in the nozzle | Mass flow, kg/s | Vacuum thrust, N | Exit pressure, Pa | Exit speed, m/s | State |
+|---|---|---|---|---|---|---|
+| One-dimensional theory | | 12.682 | 33 595 | 10 000 | 2549 | |
+| No friction, nozzle alone, second order | 4 mm | 11.426 | 30 047 | 9078 | 2549 | declared converged |
+| | 2 mm | 11.600 | 30 517 | 9171 | 2551 | declared converged |
+| | 1 mm | 11.549 | 30 400 | 9055 | 2554 | declared converged |
+| Same, first order | 4 mm | 11.612 | 30 454 | 9487 | 2539 | declared converged |
+| | 2 mm | 11.666 | 30 633 | 9421 | 2543 | declared converged |
+| | 1 mm | 11.632 | 30 583 | 9258 | 2549 | declared converged |
+| Friction (Spalart-Allmaras), small box of air at 10 kPa, second order | 4 mm | 11.522 | 29 960 | 10 296 | 2491 | nozzle steady, not declared |
+| | 2 mm | 11.577 | 30 135 | 10 271 | 2491 | nozzle steady, not declared |
+| | 1 mm | 11.515 | 30 006 | 10 102 | 2489 | nozzle steady to 0.1 % from iteration 2000 to 4000, not declared |
+
+- **The mass flow is 0.90 to 0.92 of the theory's** in every run. The throat has sharp corners, which is the likely reason; no published
+  measurement of this shape has been found to check it.
+- **Friction costs 1.3 % of the vacuum thrust** with 1 mm and with 2 mm cells, and 0.3 % with 4 mm, where it cannot be told from the mesh's own
+  error. The first cell at the wall is the mesh's, with wall functions, so take the figure with care.
+- **The air outside does not reach the nozzle's walls.** With the whole box of air, first order and 4 mm cells, at 10, 20, 30 and 40 kPa
+  the mass flow is 11.548 to 11.550 kg/s and the vacuum thrust 29 925 to 29 930 N.
+- **The gas does not separate from the wall in any of them.** Tests of rocket engines suggest it could at 40 kPa: the wall pressure by the
+  exit is 0.25 of the ambient one, and engines at similar Mach numbers separated at about 0.31
+  ([NASA TM X-64890](https://ntrs.nasa.gov/citations/19750003989)). With 4 mm cells and wall functions the runs do not settle it.
+- **The jets had not settled** after 2000 to 3500 iterations. Without friction the air goes in and out of the box for ever, so that nozzle is run
+  alone.
+
 ## Next cycles, by impact
 
 1. Why the jet's edge holds less turbulence than Fluent's and what keeps the outside air moving, until the solver
    declares the case converged.
-2. The mass flow of the drawn nozzles, 5 to 10 % under the theory, checked against an independent solution. In the
+2. The mass flow of the drawn nozzles, 5 to 10 % under the theory, checked against an independent solution or a measurement. In the
    practice's nozzle Fluent gives the same flow as Vortia.
-3. The case in the application window.
+3. A layer of thin cells at the walls of a drawn nozzle, and whether the gas separates at 30 and 40 kPa with it.
+4. The case in the application window.

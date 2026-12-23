@@ -7,17 +7,20 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
-## [0.44.0] — 2026-12-23
-
 ### Añadido
 
+- Preferencias ilustradas: tarjetas con dibujo, vista previa en vivo de los colores sobre una tobera, núcleos que usará un cálculo y una frase por sección.
 - `vortia nozzle CASO [CARPETA] [time=T] [exit=X] [ambient=PA] [reference=GRÁFICA.csv]...`: los resultados de una tobera axisimétrica en una carpeta: perfiles en la salida y en el eje (CSV y SVG), mapas, caudal, empuje, impulso específico, la teoría unidimensional con la misma pared, `nozzle.json` sellado y una página que lo reúne. `reference` lee las gráficas que exporta CFD-Post, las dibuja encima y mide la diferencia.
 - `vortia new fluent`: `order=first` escribe el caso a primer orden (`upwind`, flujo HLLC, sin `freezeLimiters`) para reproducir soluciones hechas así. Por defecto sigue siendo `order=second`.
 - `vortia new fluent`: `wall-temperature=K` mantiene las paredes a esa temperatura y `wall-temperature=adiabatic` las deja aisladas, diga lo que diga el caso de Fluent.
+- `vortia new region` con `exterior=yes` malla también el aire al que descarga una tobera dibujada, y con `physics=rans` la calcula con fricción (Spalart-Allmaras y funciones de pared). Medidas del exterior, tamaño de celda lejano, viscosidad y conductividad se eligen con `exterior-length`, `exterior-height`, `far-cell-size`, `viscosity` y `conductivity`. El aire de fuera tarda mucho más en asentarse que la tobera; sin fricción no llega a hacerlo (`docs/SUPERSONIC_NOZZLE.md`).
+- `vortia new region`: `order=first|second` elige el orden del esquema de una tobera dibujada.
+- `vortiaCentralFoam`: `implicitSweeps N` en `controlDict`, con `implicit yes`. Resuelve cada paso con `N` barridos de ida y vuelta y con la fricción y la conducción dentro del mismo sistema, para seguir un flujo ya formado con pasos mucho más largos.
 
 ### Corregido
 
 - `vortia new fluent` tomaba todas las paredes por quietas, lisas y aisladas sin mirar el caso de Fluent. Ahora un caso viscoso con una pared que se mueve, es rugosa, desliza o intercambia calor se rechaza con el motivo; en el último caso, salvo que se diga con `wall-temperature` qué hace.
+- Al continuar un cálculo de `vortiaCentralFoam` con entrada a presión total, el gas de la entrada volvía a partir de cero velocidad y golpeaba la tobera con toda su presión. Ahora sigue con la que tenía; prueba en `rho_central_viscous_step.rs`.
 
 ## [0.41.0] — 2026-12-23
 
