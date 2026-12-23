@@ -1008,12 +1008,12 @@ impl VortiaApp {
             Some("preferences") => self.dialog = Some(Dialog::Preferences),
             _ => {}
         }
-        if create && let Some(form) = &self.new_case {
-            match form.create() {
-                Ok(dir) => match self.open_case(&dir) {
-                    Ok(()) => self.new_case = None,
-                    Err(message) => self.notice = Some(message),
-                },
+        if create && let Some(form) = &mut self.new_case {
+            self.notice = form.create(ctx).err();
+        }
+        if let Some(made) = self.new_case.as_mut().and_then(newcase::NewCase::made) {
+            match made.and_then(|dir| self.open_case(&dir)) {
+                Ok(()) => self.new_case = None,
                 Err(message) => self.notice = Some(message),
             }
         }
