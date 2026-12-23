@@ -113,6 +113,25 @@ pub(crate) struct Flow<'a> {
     pub(crate) c: &'a [f64],
 }
 
+/// What friction and heat conduction add to the sweep: the conductance of each face between two
+/// cells (diffusivity × area / distance) and, on each cell, that of its walls.
+pub(crate) struct Diffusion {
+    /// For the velocity.
+    pub(crate) momentum: Vec<f64>,
+    /// For the internal energy.
+    pub(crate) heat: Vec<f64>,
+    pub(crate) wall: Vec<f64>,
+}
+
+/// The change of the velocity and of the internal energy per unit mass that a change `d` of
+/// the state `w` makes, to first order.
+fn primitive(w: Conserved, d: Conserved) -> (Vec3, f64) {
+    let u = w.rho_u / w.rho;
+    let du = (d.rho_u - u * d.rho) / w.rho;
+    let de = (d.rho_e - w.rho_e / w.rho * d.rho) / w.rho - u.dot(du);
+    (du, de)
+}
+
 /// The flux of an ideal gas through the area vector `s`: the pressure is `(γ − 1)` times the
 /// internal energy, with the cell's own `γ − 1`.
 fn flux(w: Conserved, gamma_1: f64, s: Vec3) -> Option<Conserved> {
@@ -138,6 +157,8 @@ pub(crate) fn sweep(
     flow: &Flow<'_>,
     r_delta_t: &[f64],
     div: &[Conserved],
+    diffusion: Option<&Diffusion>,
+    times: usize,
 ) -> Vec<Conserved> {
     let cells = mesh.n_cells();
     let volumes = fv.volumes();
@@ -233,29 +254,59 @@ pub(crate) fn sweep(
             if let (Some(before), Some(after)) = (flux(w, g, s), flux(w.plus(d, 1.0), g, s)) {
                 sum = sum.plus(after, 0.5).plus(before, -0.5);
             }
+            if let Some(v) = diffusion {
+                let of = |k: &[f64]| k.get(link.face).copied().unwrap_or(0.0);
+                let (k, h) = (of(&v.momentum), of(&v.heat));
+                let (du, de) = primitive(w, d);
+                sum.rho_u = sum.rho_u - du * k;
+                sum.rho_e -= h * de + k * (w.rho_u / w.rho).dot(du);
+            }
         }
         sum
     };
+    // The conductances of each cell's faces together.
+    let own: Vec<(f64, f64)> = (0..cells)
+        .map(|cell| {
+            diffusion.map_or((0.0, 0.0), |v| {
+                let sum = |k: &[f64]| -> f64 {
+                    links.of(cell).iter().filter_map(|l| k.get(l.face)).sum()
+                };
+                let wall = v.wall.get(cell).copied().unwrap_or(0.0);
+                (sum(&v.momentum) + wall, sum(&v.heat))
+            })
+        })
+        .collect();
     let mut delta = vec![Conserved::default(); cells];
-    for cell in 0..cells {
-        let (Some(&v), Some(&d), Some(&r)) = (volumes.get(cell), diagonal.get(cell), div.get(cell))
-        else {
-            continue;
-        };
-        let rhs = Conserved::default()
-            .plus(r, -v)
-            .plus(from_neighbours(cell, &delta, true), -1.0);
-        if let Some(x) = delta.get_mut(cell).filter(|_| d > 0.0) {
-            *x = Conserved::default().plus(rhs, 1.0 / d);
-        }
-    }
-    for cell in (0..cells).rev() {
-        let Some(&d) = diagonal.get(cell).filter(|d| **d > 0.0) else {
-            continue;
-        };
-        let back = from_neighbours(cell, &delta, false);
-        if let Some(x) = delta.get_mut(cell) {
-            *x = x.plus(back, -1.0 / d);
+    for round in 0..times.max(1) {
+        for step in 0..2 * cells {
+            // Forward through the cells, then back.
+            let forward = step < cells;
+            let cell = if forward { step } else { 2 * cells - 1 - step };
+            let (Some(&v), Some(&d), Some(&r)) =
+                (volumes.get(cell), diagonal.get(cell), div.get(cell))
+            else {
+                continue;
+            };
+            if d <= 0.0 {
+                continue;
+            }
+            let mut rhs = Conserved::default()
+                .plus(r, -v)
+                .plus(from_neighbours(cell, &delta, true), -1.0);
+            // The first way forward has nothing to hear from the cells after this one.
+            if round > 0 || !forward {
+                rhs = rhs.plus(from_neighbours(cell, &delta, false), -1.0);
+            }
+            if let Some(x) = delta.get_mut(cell) {
+                let (k, h) = own.get(cell).copied().unwrap_or((0.0, 0.0));
+                let w = state(cell);
+                let u = w.rho_u / w.rho;
+                x.rho = rhs.rho / d;
+                x.rho_u = (rhs.rho_u + u * (k * x.rho / w.rho)) / (d + k / w.rho);
+                let work = u.dot(x.rho_u - u * x.rho) / w.rho;
+                x.rho_e = (rhs.rho_e + h * (w.rho_e / w.rho * x.rho / w.rho + work) - k * work)
+                    / (d + h / w.rho);
+            }
         }
     }
     for (cell, d) in delta.iter_mut().enumerate() {
@@ -338,6 +389,8 @@ mod tests {
             &flow,
             &r_delta_t,
             &vec![Conserved::default(); n],
+            None,
+            1,
         );
         assert!(still.iter().all(|d| *d == Conserved::default()));
         let mut div = vec![Conserved::default(); n];
@@ -346,7 +399,7 @@ mod tests {
             rho_u: Vec3::new(-30.0, 0.0, 0.0),
             rho_e: 4.0e5,
         };
-        let out = sweep(&mesh, &fv, &links, &flow, &r_delta_t, &div);
+        let out = sweep(&mesh, &fv, &links, &flow, &r_delta_t, &div, None, 1);
         let explicit = Conserved::default().plus(div[3], -1.0e-9);
         assert!((out[3].rho - explicit.rho).abs() < 1e-5 * explicit.rho.abs());
         assert!((out[3].rho_u.x - explicit.rho_u.x).abs() < 1e-5 * explicit.rho_u.x.abs());
@@ -374,7 +427,7 @@ mod tests {
         let r_delta_t = vec![390.0 / 1000.0; n];
         let mut div = vec![Conserved::default(); n];
         div[4].rho = 1.0;
-        let out = sweep(&mesh, &fv, &links, &flow, &r_delta_t, &div);
+        let out = sweep(&mesh, &fv, &links, &flow, &r_delta_t, &div, None, 1);
         let explicit = -1.0 / r_delta_t[4];
         assert!(
             out[4].rho < 0.0 && out[4].rho > 1.0e-2 * explicit,

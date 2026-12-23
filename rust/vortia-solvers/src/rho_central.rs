@@ -962,6 +962,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     // be far above the explicit limit.
     let implicit = (vortia && switch(&case.control, "implicit") == Some(true))
         .then(|| lusgs::Sweep::new(&mesh));
+    let implicit_sweeps = case.control.label("implicitSweeps").map_or(1, |n| n.max(1) as usize);
+    let open_co = case.control.scalar("openCo").unwrap_or(1.0);
+    let coupled = case.control.get("implicitSweeps").is_some();
     if let Some(t) = turbulence.as_mut() {
         t.start(
             (&mesh, &fv),
@@ -1157,6 +1160,19 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 );
                 for (r, d) in r.iter_mut().zip(&rate) {
                     *r = max(*r, d / co);
+                }
+            }
+            if coupled {
+                for patch in mesh.patches() {
+                    if matches!(patch.kind, PatchKind::Wall | PatchKind::Wedge | PatchKind::Empty) {
+                        continue;
+                    }
+                    for f in patch.faces() {
+                        let Some(&o) = mesh.owner().get(f) else { continue };
+                        if let (Some(r), Some(&s), Some(&v)) = (r.get_mut(o), sum_amax.get(o), volumes.get(o)) {
+                            *r = max(*r, s / (2.0 * open_co * v));
+                        }
+                    }
                 }
             }
             if vortia || local.smoothing < 1.0 {
@@ -1363,6 +1379,25 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         d.rho_e -= at(&b.work, i) + at(&b.heat, i) / vol;
                     }
                 }
+                let diffusion = (coupled).then_some(()).and(viscous_start.as_ref()).map(|start| {
+                    let (alpha, _) =
+                        alpha_eff(&thermo, turbulence.as_ref().and_then(|t| t.alphat()));
+                    let face = |x: &[f64]| -> Vec<f64> {
+                        mesh.owner().iter().zip(mesh.neighbour()).enumerate().map(|(f, (&o, &n))| {
+                            0.5 * (at(x, o) + at(x, n)) * at(&fv.mag_sf, f) * at(&fv.delta_coeffs, f)
+                        }).collect()
+                    };
+                    let mut wall = vec![0.0; mesh.n_cells()];
+                    for patch in mesh.patches().iter().filter(|p| p.kind == PatchKind::Wall) {
+                        for f in patch.faces() {
+                            let mu = start.mu_eff_b.get(f - n_internal).copied().flatten().unwrap_or(0.0);
+                            if let Some(w) = mesh.owner().get(f).and_then(|&o| wall.get_mut(o)) {
+                                *w += mu * at(&fv.mag_sf, f) * at(&fv.delta_coeffs, f);
+                            }
+                        }
+                    }
+                    lusgs::Diffusion { momentum: face(&start.mu_eff), heat: face(&alpha), wall }
+                });
                 let flow = lusgs::Flow {
                     rho: &rho,
                     rho_u: &rho_u,
@@ -1370,7 +1405,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     p: &p_cells,
                     c: &c,
                 };
-                lusgs::sweep(&mesh, &fv, links, &flow, &r_delta_t, &div)
+                lusgs::sweep(&mesh, &fv, links, &flow, &r_delta_t, &div, diffusion.as_ref(), implicit_sweeps)
             });
             let rho_new = match &swept {
                 Some(d) => rho.iter().zip(d).map(|(r, d)| r + d.rho).collect(),
@@ -1425,7 +1460,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .map(|(r, v)| r.zip(*v).map(|(r, v)| v * r))
                 .collect();
 
-            if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
+            if let (Some(v), Some(start), false) = (&viscous, &viscous_start, coupled) {
                 let mut eqn = momentum_equation(
                     &mesh,
                     &fv,
@@ -1476,7 +1511,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 None => ops::surface_integrate(&mesh, &fv, &phi_ep),
             };
             let rho_e_new = match (&viscous, &viscous_start) {
-                (Some(v), Some(start)) => {
+                (Some(v), Some(start)) if !coupled => {
                     let mut work =
                         viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part_left);
                     if let Some(b) = &balance {
@@ -1530,7 +1565,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     lowest_energy(&he, &least, centres, "boundary face")
                 );
             }
-            if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
+            if let (Some(v), Some(start), false) = (&viscous, &viscous_start, coupled) {
                 let diffused = diffuse_energy(
                     &mesh,
                     &fv,
