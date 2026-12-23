@@ -80,10 +80,7 @@ pub fn viewport() -> ViewportBuilder {
         .with_min_inner_size([760.0, 520.0])
         .with_icon(shell::window_icon());
     if own_controls() {
-        // Windows rounds and shades the window itself; Linux needs the corners see-through.
-        builder
-            .with_decorations(false)
-            .with_transparent(!nodalia_caption::WANTED)
+        builder.with_decorations(false)
     } else if lights_in_bar() {
         builder
             .with_fullsize_content_view(true)
@@ -1256,14 +1253,7 @@ impl VortiaApp {
 
         let p = palette(ctx);
         let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-        let round = if own_controls() && !maximized && !nodalia_caption::WANTED {
-            radius::XXL
-        } else {
-            0.0
-        };
-        let frame = Frame::NONE
-            .fill(for_egui::color(p.surface_window))
-            .corner_radius(corner(round));
+        let frame = Frame::NONE.fill(for_egui::color(p.surface_window));
 
         egui::CentralPanel::default()
             .frame(frame)
@@ -2107,9 +2097,8 @@ fn resize_edges(ctx: &Context) {
 }
 
 impl eframe::App for VortiaApp {
-    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        // The window is transparent where its corners are rounded.
-        egui::Rgba::TRANSPARENT.to_array()
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        egui::Rgba::from(visuals.panel_fill).to_array()
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -2154,7 +2143,8 @@ mod tests {
             assert_ne!(viewport.decorations, Some(false));
         } else {
             assert_eq!(viewport.decorations, Some(false));
-            assert_eq!(viewport.transparent, Some(!cfg!(windows)));
+            // Square corners, like the rest of the Engineering suite.
+            assert_ne!(viewport.transparent, Some(true));
             assert_eq!(viewport.fullsize_content_view, None);
         }
     }

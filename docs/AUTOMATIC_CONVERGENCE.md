@@ -52,7 +52,7 @@ A non-aligned final manual/cap step does not acquire an extra successful window.
 
 A run whose local mass error stops falling at about 1e-3 to 1e-1 is often held there by its slope
 limiters. In `vortiaCentralFoam` with `implicit yes`, `freezeLimiters N;` lets them only close after
-iteration `N`; see [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md).
+iteration `N` of the case, also when the run is stopped and continued; see [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md).
 
 `writeNow()` saves the actual final fields, even off the normal write interval.
 The versioned JSON `vortia-convergence.json` and `VORTIA_CONVERGENCE` log marker
