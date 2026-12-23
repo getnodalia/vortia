@@ -118,6 +118,8 @@ pub struct Prefs {
     pub threads: u8,
     /// How many cases the recent list keeps.
     pub recent_limit: u8,
+    /// Whether the recent list shows a picture of each case and study.
+    pub recent_thumbnails: bool,
     /// Stronger borders and text.
     pub high_contrast: bool,
     /// Turns the animations of the interface off.
@@ -151,6 +153,7 @@ impl Default for Prefs {
             check_updates: true,
             threads: 0,
             recent_limit: RECENT_DEFAULT,
+            recent_thumbnails: true,
             high_contrast: false,
             reduced_motion: false,
             reverse_colours: false,
@@ -200,6 +203,7 @@ impl Prefs {
                         prefs.recent_limit = n.clamp(RECENT_MIN, RECENT_MAX);
                     }
                 }
+                "recent_thumbnails" => prefs.recent_thumbnails = value.trim() != "false",
                 "high_contrast" => prefs.high_contrast = value.trim() == "true",
                 "reduced_motion" => prefs.reduced_motion = value.trim() == "true",
                 "reverse_colours" => prefs.reverse_colours = value.trim() == "true",
@@ -245,7 +249,7 @@ impl Prefs {
 
     pub fn to_text(&self) -> String {
         let mut text = format!(
-            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\nloading_banner={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
+            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\nloading_banner={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nrecent_thumbnails={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
             self.theme.key(),
             self.lang.key(),
             self.reopen_last,
@@ -257,6 +261,7 @@ impl Prefs {
             self.check_updates,
             self.threads,
             self.recent_limit,
+            self.recent_thumbnails,
             self.high_contrast,
             self.reduced_motion,
             self.reverse_colours,
@@ -353,6 +358,7 @@ mod tests {
             check_updates: false,
             threads: 4,
             recent_limit: 12,
+            recent_thumbnails: false,
             high_contrast: true,
             reduced_motion: true,
             reverse_colours: true,
