@@ -19,6 +19,13 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - `vortia new fluent` tomaba todas las paredes por quietas, lisas y aisladas sin mirar el caso de Fluent. Ahora un caso viscoso con una pared que se mueve, es rugosa, desliza o intercambia calor se rechaza con el motivo; en el último caso, salvo que se diga con `wall-temperature` qué hace.
 
+## [0.41.0] — 2026-12-23
+
+### Añadido
+
+- Inicio y las listas de los módulos muestran una imagen de cada caso (campo `U`, `T` o `p` del último tiempo, o la malla) y de cada estudio (`app/recent_thumbs.rs`, sobre `nodalia_theme::thumbs`). Se dibujan en un hilo aparte y se guardan en la caché del usuario, con límite.
+- Preferencias: `recent_thumbnails` en `rust-app.conf` (activado si falta).
+
 ## [0.39.1] — 2026-12-23
 
 ### Corregido
