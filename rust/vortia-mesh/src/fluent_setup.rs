@@ -59,6 +59,8 @@ pub struct Zone {
     pub total_temperature: Option<f64>,
     /// Ratio of turbulent to laminar viscosity of what comes in.
     pub viscosity_ratio: Option<f64>,
+    /// Turbulent intensity of what comes in, over 1.
+    pub turbulent_intensity: Option<f64>,
 }
 
 /// The physics of a Fluent case.
@@ -204,6 +206,9 @@ fn zones(text: &str) -> Vec<(Zone, Option<String>)> {
                 total_temperature: constant(body, "t0"),
                 viscosity_ratio: constant(body, "turb-viscosity-ratio-profile")
                     .or_else(|| word(body, "turb-viscosity-ratio").and_then(finite)),
+                turbulent_intensity: constant(body, "turb-intensity-profile")
+                    .or_else(|| constant(body, "turb-intensity"))
+                    .or_else(|| word(body, "turb-intensity").and_then(finite)),
             },
             word(body, "material").map(str::to_owned),
         ));

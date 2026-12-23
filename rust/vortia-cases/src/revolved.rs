@@ -80,8 +80,11 @@ pub struct QuasiOneD {
     pub outlet_radius: f64,
     /// Whether the outside pressure is low enough for the throat to be sonic.
     pub choked: bool,
-    /// Mach number, static pressure and static temperature at the outlet, for isentropic flow
-    /// (supersonic when choked).
+    /// Where the outside pressure holds a normal shock inside the divergent: the section of the
+    /// shock over the throat's. `None` when the divergent has none.
+    pub shock_area_ratio: Option<f64>,
+    /// Mach number, static pressure and static temperature at the outlet (supersonic when choked
+    /// with no shock inside).
     pub outlet_mach: f64,
     pub outlet_pressure: f64,
     pub outlet_temperature: f64,
@@ -90,7 +93,7 @@ pub struct QuasiOneD {
 }
 
 /// `A/A*` of isentropic flow at Mach number `m`.
-fn area_ratio(m: f64, g: f64) -> f64 {
+pub(crate) fn area_ratio(m: f64, g: f64) -> f64 {
     let t = (2.0 / (g + 1.0)) * (1.0 + 0.5 * (g - 1.0) * m * m);
     t.powf((g + 1.0) / (2.0 * (g - 1.0))) / m
 }
@@ -119,9 +122,46 @@ fn mach_at(ratio: f64, g: f64, supersonic: bool) -> f64 {
 }
 
 /// The Mach number at which the static over the total pressure is `ratio`.
-fn mach_of_pressure(ratio: f64, g: f64) -> f64 {
+pub(crate) fn mach_of_pressure(ratio: f64, g: f64) -> f64 {
     let t = ratio.powf(-(g - 1.0) / g) - 1.0;
     (2.0 * t.max(0.0) / (g - 1.0)).sqrt()
+}
+
+/// The total pressure behind a normal shock over the one ahead of it, whose Mach number is `m`.
+fn shock_loss(m: f64, g: f64) -> f64 {
+    let m2 = m * m;
+    let density = (g + 1.0) * m2 / ((g - 1.0) * m2 + 2.0);
+    let pressure = (2.0 * g * m2 - (g - 1.0)) / (g + 1.0);
+    density.powf(g / (g - 1.0)) * pressure.powf(-1.0 / (g - 1.0))
+}
+
+/// The Mach number and the pressure over the inlet's total one at the outlet of a choked nozzle of
+/// area ratio `outlet` with a normal shock where the section is `shock` times the throat's.
+pub(crate) fn outlet_behind_shock(shock: f64, outlet: f64, g: f64) -> (f64, f64) {
+    let loss = shock_loss(mach_at(shock, g, true), g);
+    // The sonic area grows as the total pressure falls.
+    let m = mach_at(outlet * loss, g, false);
+    let p = loss * (1.0 + 0.5 * (g - 1.0) * m * m).powf(-g / (g - 1.0));
+    (m, p)
+}
+
+/// Where the shock stands for the outlet to be at `pressure` over the total one; `None` when the
+/// pressure is too low to push it inside.
+fn shock_section(outlet: f64, pressure: f64, g: f64) -> Option<f64> {
+    if outlet_behind_shock(outlet, outlet, g).1 >= pressure {
+        return None;
+    }
+    let (mut lo, mut hi) = (1.0, outlet);
+    for _ in 0..100 {
+        let mid = 0.5 * (lo + hi);
+        // The further down the shock, the lower the pressure it leaves.
+        if outlet_behind_shock(mid, outlet, g).1 > pressure {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Some(0.5 * (lo + hi))
 }
 
 /// The drawn wall as the radius along the axis, in millimetres.
@@ -368,7 +408,10 @@ impl Revolved {
         // Above this back pressure the throat stays subsonic.
         let choking = p0 * static_over_total(mach_at(ratio, g, false));
         let choked = pb < choking;
-        let (m_out, throat_mach) = if choked {
+        let shock = choked.then(|| shock_section(ratio, pb / p0, g)).flatten();
+        let (m_out, throat_mach) = if let Some(section) = shock {
+            (outlet_behind_shock(section, ratio, g).0, 1.0)
+        } else if choked {
             (mach_at(ratio, g, true), 1.0)
         } else {
             let m = mach_of_pressure(pb / p0, g);
@@ -387,14 +430,20 @@ impl Revolved {
             throat_radius: wall.r_throat * 1.0e-3,
             outlet_radius: wall.r_out * 1.0e-3,
             choked,
+            shock_area_ratio: shock,
             outlet_mach: m_out,
-            outlet_pressure: p0 * static_over_total(m_out),
+            outlet_pressure: match shock {
+                Some(_) => pb,
+                None => p0 * static_over_total(m_out),
+            },
             outlet_temperature: t0 / (1.0 + 0.5 * (g - 1.0) * m_out * m_out),
             mass_flow,
         })
     }
 
-    /// The start at `x` (millimetres): isentropic flow through the section the wall leaves there.
+    /// The start at `x` (millimetres): isentropic flow through the section the wall leaves there,
+    /// with the normal shock the back pressure holds in the divergent. Started without it the
+    /// outlet is supersonic, and a supersonic outlet never learns what the pressure outside is.
     fn start(&self, wall: &Wall, theory: &QuasiOneD, x: f64) -> State {
         let g = theory.gamma;
         // The area of the sonic throat: the drawn one when choked, a smaller one when not.
@@ -404,10 +453,20 @@ impl Revolved {
             wall.r_out.powi(2) / area_ratio(theory.outlet_mach.max(1.0e-9), g)
         };
         let ratio = wall.radius(x).powi(2) / sonic;
-        let m = mach_at(ratio, g, theory.choked && wall.after_throat(x));
+        let past_throat = theory.choked && wall.after_throat(x);
+        let loss = theory
+            .shock_area_ratio
+            .filter(|&section| past_throat && ratio > section)
+            .map(|section| shock_loss(mach_at(section, g, true), g));
+        let m = match loss {
+            Some(loss) => mach_at(ratio * loss, g, false),
+            None => mach_at(ratio, g, past_throat),
+        };
         let t = self.total_temperature / (1.0 + 0.5 * (g - 1.0) * m * m);
         State {
-            p: self.total_pressure * (t / self.total_temperature).powf(g / (g - 1.0)),
+            p: loss.unwrap_or(1.0)
+                * self.total_pressure
+                * (t / self.total_temperature).powf(g / (g - 1.0)),
             t,
             speed: m * (g * theory.gas_constant * t).sqrt(),
         }
@@ -538,7 +597,8 @@ impl Revolved {
                     &u,
                     &|name, kind| {
                         match (name, kind) {
-                    ("inlet" | "outlet", _) => "type            pressureInletOutletVelocity;\nvalue           uniform (0 0 0);".to_owned(),
+                    ("outlet", _) => crate::fluent::outlet_velocity(tb, pb, g, r),
+                    ("inlet", _) => "type            pressureInletOutletVelocity;\nvalue           uniform (0 0 0);".to_owned(),
                     (_, "wall") => "type            slip;".to_owned(),
                     _ => zero.clone(),
                 }
@@ -578,7 +638,7 @@ impl Revolved {
             File {
                 path: "system/controlDict",
                 text: format!(
-                    "{}application     vortiaCentralFoam;\nstartFrom       startTime;\nstartTime       0;\nendTime         {end};\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   {end};\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  9;\nwriteCompression off;\ntimeFormat      general;\ntimePrecision   9;\nmaxCo           0.2;\nmaxDeltaT       0.001;\nrDeltaTSmoothingCoeff 0.5;\nmaxDiffusionCo  0.1;\nnoSwirl         true;\n",
+                    "{}application     vortiaCentralFoam;\nstartFrom       startTime;\nstartTime       0;\nendTime         {end};\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   {end};\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  9;\nwriteCompression off;\ntimeFormat      general;\ntimePrecision   9;\nmaxCo           2;\nimplicit        yes;\nfreezeLimiters  2000;\nmaxDeltaT       0.001;\nrDeltaTSmoothingCoeff 0.5;\nmaxDiffusionCo  0.1;\nnoSwirl         true;\n",
                     header("dictionary", "system", "controlDict"),
                     end = self.iterations
                 ),
@@ -586,12 +646,15 @@ impl Revolved {
             File {
                 path: "quasi1d.json",
                 text: format!(
-                    "{{\n  \"gamma\": {},\n  \"gasConstant\": {},\n  \"throatRadius\": {},\n  \"outletRadius\": {},\n  \"choked\": {},\n  \"outletMach\": {},\n  \"outletPressure\": {},\n  \"outletTemperature\": {},\n  \"massFlow\": {},\n  \"wedgeMassFlow\": {}\n}}\n",
+                    "{{\n  \"gamma\": {},\n  \"gasConstant\": {},\n  \"throatRadius\": {},\n  \"outletRadius\": {},\n  \"choked\": {},\n  \"shockAreaRatio\": {},\n  \"outletMach\": {},\n  \"outletPressure\": {},\n  \"outletTemperature\": {},\n  \"massFlow\": {},\n  \"wedgeMassFlow\": {}\n}}\n",
                     theory.gamma,
                     theory.gas_constant,
                     theory.throat_radius,
                     theory.outlet_radius,
                     theory.choked,
+                    theory
+                        .shock_area_ratio
+                        .map_or_else(|| "null".to_owned(), |a| a.to_string()),
                     theory.outlet_mach,
                     theory.outlet_pressure,
                     theory.outlet_temperature,
@@ -610,12 +673,12 @@ impl Revolved {
     }
 }
 
-/// The engine's pressure outlet: the pressure outside where the gas leaves below the speed of
-/// sound, the pressure of the flow itself where it leaves above it. The text is the one
+/// The engine's pressure outlet: the pressure outside, except where the gas leaves above the speed
+/// of sound and fast enough for a normal shock to hold that pressure back. The text is the one
 /// `vortia-solvers` knows by its name.
-fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
+pub(crate) fn pressure_outlet(p: f64, gamma: f64, r: f64) -> String {
     format!(
-        "type            codedMixed;\nname            machAwarePressureOutlet;\nrefValue        uniform {p:?};\nrefGradient     uniform 0;\nvalueFraction   uniform 1;\nvalue           uniform {p:?};\ncode\n#{{\n const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n const auto& t = patch().lookupPatchField<volScalarField>(\"T\");\n const vectorField n(patch().nf());\n this->refValue() = {p:?};\n this->refGrad() = 0;\n forAll(this->valueFraction(),i)\n {{\n  const scalar c = sqrt({gamma:?}*{r:?}*max(t[i],scalar(1)));\n  this->valueFraction()[i] = ((u[i]&n[i]) >= c) ? 0 : 1;\n }}\n#}};"
+        "type            codedMixed;\nname            shockAwarePressureOutlet;\nrefValue        uniform {p:?};\nrefGradient     uniform 0;\nvalueFraction   uniform 1;\nvalue           uniform {p:?};\ncode\n#{{\n const auto& u = patch().lookupPatchField<volVectorField>(\"U\");\n const auto& t = patch().lookupPatchField<volScalarField>(\"T\");\n const vectorField n(patch().nf());\n const scalarField pi(this->patchInternalField());\n const scalar gamma = {gamma:?}, gasR = {r:?}, pFar = {p:?};\n this->refGrad() = 0;\n forAll(this->valueFraction(),i)\n {{\n  const scalar un = u[i]&n[i];\n  const scalar m2 = sqr(un)/(gamma*gasR*max(t[i],scalar(1)));\n  this->refValue()[i] = un < 0 ? pFar*pow(1+0.5*(gamma-1)*m2,-gamma/(gamma-1)) : pFar;\n  const scalar shocked = pi[i]*(1+2*gamma/(gamma+1)*(m2-1));\n  this->valueFraction()[i] = (un > 0 && m2 >= 1 && shocked >= pFar) ? 0 : 1;\n }}\n#}};"
     )
 }
 
@@ -667,7 +730,9 @@ pub(crate) fn cell_centres(raw: &RawPolyMesh) -> Vec<Vec3> {
 
 #[cfg(test)]
 mod theory_tests {
-    use super::{area_ratio, mach_at, mach_of_pressure};
+    use super::{
+        area_ratio, mach_at, mach_of_pressure, outlet_behind_shock, shock_loss, shock_section,
+    };
 
     #[test]
     fn the_area_ratio_and_its_inverse_agree_with_the_tables_for_air() {
@@ -679,5 +744,20 @@ mod theory_tests {
         assert_eq!(mach_at(0.9, 1.4, true), 1.0);
         // p/p0 at Mach 2 is 0.1278.
         assert!((mach_of_pressure(0.127_804_525, 1.4) - 2.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_shock_agrees_with_the_tables_for_air_and_stands_where_the_pressure_puts_it() {
+        // NACA Report 1135, gamma = 1.4: p02/p01 across a normal shock at Mach 2 is 0.7209.
+        assert!((shock_loss(2.0, 1.4) - 0.7209).abs() < 1e-4);
+        assert!((shock_loss(1.0, 1.4) - 1.0).abs() < 1e-12);
+        for section in [1.2, 2.0, 2.9] {
+            let (_, p) = outlet_behind_shock(section, 3.0, 1.4);
+            let found = shock_section(3.0, p, 1.4).unwrap();
+            assert!((found - section).abs() < 1e-9, "{found} {section}");
+        }
+        // Below the pressure behind a shock at the outlet the divergent has none.
+        let (_, at_outlet) = outlet_behind_shock(3.0, 3.0, 1.4);
+        assert_eq!(shock_section(3.0, 0.99 * at_outlet, 1.4), None);
     }
 }

@@ -31,10 +31,11 @@ use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::driven::{PRESSURE_KINDS, PressureVelocity, TotalPressure, VELOCITY_KINDS};
 use crate::error::{Result, SolverError};
 use crate::explicit;
+use crate::gas_turbulence::GasSst;
 use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, switch};
-use crate::komegasst::{KOmegaSst, Medium};
+use crate::komegasst::Medium;
 use crate::laplacian::Ddt;
-use crate::rans::{Kind, Model, ModelField, face_diffusivity};
+use crate::rans::{Model, face_diffusivity};
 use crate::simple::{Relaxation, check_options, residual_control};
 use crate::thermo::{DENSITY, Flow, Gas, PRESSURE, Thermo};
 
@@ -192,92 +193,6 @@ fn check_models(case: &Case) -> Result<Model> {
     Ok(model)
 }
 
-/// The turbulence of a run: the k-ω SST model and the turbulent thermal
-/// diffusivity `αt = ρ ν_t / Prt` it gives the energy equation.
-struct Ras {
-    model: KOmegaSst,
-    alphat: ModelField,
-    /// `Prt` of the cells and of the faces that follow `ν_t`.
-    prt: f64,
-}
-
-/// `[1 -1 -1 0 0 0 0]`.
-const DYNAMIC_DIFFUSIVITY: [i32; 7] = [1, -1, -1, 0, 0, 0, 0];
-
-impl Ras {
-    fn read(
-        case: &Case,
-        (mesh, fv): (&PolyMesh, &FvGeometry),
-        dir: &std::path::Path,
-        coeffs: Option<&Dictionary>,
-        gas: (&WithBoundary, &WithBoundary),
-        flow: (&VectorBoundary, &[Vec3], &[usize]),
-        relaxation: &Relaxation,
-    ) -> Result<Self> {
-        let ((rho, rho_b), (mu, mu_b)) = gas;
-        let model = KOmegaSst::read(
-            case,
-            mesh,
-            fv,
-            dir,
-            coeffs,
-            Medium::Gas {
-                rho,
-                rho_b,
-                mu,
-                mu_b,
-            },
-            [relaxation.equation("k"), relaxation.equation("omega")],
-            flow,
-        )?;
-        let alphat = ModelField::read(mesh, dir, "alphat", DYNAMIC_DIFFUSIVITY, |pf| {
-            match pf.kind.as_str() {
-                "calculated" => Some(Kind::Calculated),
-                "compressible::alphatWallFunction" => Some(Kind::AlphatWall {
-                    prt: pf.settings.scalar("Prt").unwrap_or(0.85),
-                }),
-                _ => None,
-            }
-        })?;
-        let mut ras = Self {
-            model,
-            alphat,
-            prt: coeffs.and_then(|d| d.scalar("Prt")).unwrap_or(1.0),
-        };
-        ras.correct_alphat(mesh, rho, rho_b);
-        Ok(ras)
-    }
-
-    /// `alphat = ρ ν_t / Prt`, on the walls with their own `Prt`.
-    fn correct_alphat(&mut self, mesh: &PolyMesh, rho: &[f64], rho_b: &[Option<f64>]) {
-        let nut = self.model.nut();
-        for ((a, &r), &t) in self.alphat.cells.iter_mut().zip(rho).zip(&nut.cells) {
-            *a = (r * t) / self.prt;
-        }
-        let n_internal = mesh.n_internal_faces();
-        for (patch, kind) in mesh.patches().iter().zip(&self.alphat.kinds) {
-            let prt = match kind {
-                Kind::Calculated => self.prt,
-                Kind::AlphatWall { prt } => *prt,
-                _ => continue,
-            };
-            for f in patch.faces() {
-                let b = f - n_internal;
-                let value = rho_b
-                    .get(b)
-                    .copied()
-                    .flatten()
-                    .zip(nut.faces.get(b).copied().flatten())
-                    .map(|(r, t)| (r * t) / prt);
-                if let Some(v) = self.alphat.faces.get_mut(b) {
-                    *v = value;
-                }
-            }
-        }
-        self.alphat.follow_cells(mesh);
-    }
-}
-
 /// Runs the case and returns what each iteration did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
@@ -349,17 +264,15 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
     let (u_init, u_unevaluated) = u_driven.initial_boundary(&u_bc);
     let mut ras = match &model {
-        Model::KOmegaSst(coeffs) => Some(Ras::read(
+        Model::KOmegaSst(coeffs) => Some(GasSst::read(
             case,
             (&mesh, &fv),
             &start,
             coeffs.as_ref(),
-            (
-                &(rho.clone(), rho_b.clone()),
-                &(thermo.mu.clone(), thermo.mu_b.clone()),
-            ),
+            (&rho, &rho_b),
+            (&thermo.mu, &thermo.mu_b),
             (&u_init, &u, &u_unevaluated),
-            &relaxation,
+            [relaxation.equation("k"), relaxation.equation("omega")],
         )?),
         _ => None,
     };
@@ -707,7 +620,10 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 mu: &thermo.mu,
                 mu_b: &thermo.mu_b,
             });
-            solves.extend(r.model.correct(&mesh, &fv, &u, &u_bc, &phi, &mut log)?);
+            solves.extend(
+                r.model
+                    .correct(&mesh, &fv, &u, &u_bc, &phi, None, &mut log)?,
+            );
             r.correct_alphat(&mesh, &rho, &rho_b);
         }
 
