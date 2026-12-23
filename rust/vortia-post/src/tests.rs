@@ -1378,3 +1378,312 @@ fn a_second_region_has_its_own_mesh_and_fields() {
     assert!(Case::open_region(dir.path(), "../x").is_err());
     assert!(Case::open_region(dir.path(), "none").is_err());
 }
+
+mod nozzle {
+    use tempfile::TempDir;
+    use vortia_core::{Aabb, Vec3};
+    use vortia_foamfile::{FaceList, RawPatch, RawPolyMesh};
+    use vortia_mesh::blocks::structured_box_raw;
+
+    use crate::{Case, Line, MapText, NozzleOptions, Quantity, Reference, Window};
+
+    const GAMMA: f64 = 1.4;
+    const R: f64 = 8_314.462_618 / 28.96;
+    const P0: f64 = 1.0e6;
+    const T0: f64 = 600.0;
+    const AIR: f64 = 2.0e4;
+    const EXIT: f64 = 1.0;
+    const THROAT: f64 = 0.4;
+    const ANGLE: f64 = 5.0;
+
+    /// The wall: 8 cm at the inlet, 5 cm at the throat and 9 cm at the exit.
+    fn wall(x: f64) -> f64 {
+        if x < THROAT {
+            0.05 + 0.03 * (1.0 - x / THROAT)
+        } else {
+            0.05 + 0.04 * ((x - THROAT) / (EXIT - THROAT)).min(1.0)
+        }
+    }
+
+    /// The Mach number that fills a section `ratio` times the throat's, by a slow march.
+    fn mach(ratio: f64, supersonic: bool) -> f64 {
+        let section = |m: f64| (((1.0 + 0.2 * m * m) / 1.2).powi(3)) / m;
+        let mut m: f64 = 1.0;
+        while section(m) < ratio {
+            m += if supersonic { 1.0e-5 } else { -1.0e-5 };
+        }
+        m
+    }
+
+    /// `(p, T, speed)` of the theory at x.
+    fn gas(x: f64) -> (f64, f64, f64) {
+        let m = mach((wall(x) / 0.05).powi(2), x > THROAT);
+        let t = T0 / (1.0 + 0.2 * m * m);
+        (P0 * (t / T0).powf(3.5), t, m * (GAMMA * R * t).sqrt())
+    }
+
+    /// A nozzle in still air: the air goes round it and the jet leaves into it. The wall is a
+    /// sheet between two layers of cells.
+    fn nozzle() -> (TempDir, Case) {
+        let bounds = Aabb {
+            min: Vec3::new(0.0, 0.0, -1.0),
+            max: Vec3::new(1.5, 2.0, 1.0),
+        };
+        let mut raw = structured_box_raw(bounds, [60, 20, 1]).unwrap();
+        let on_wall = |raw: &RawPolyMesh, f: usize| {
+            raw.faces.face(f).iter().all(|&i| {
+                let p = raw.points[i];
+                (p.y - 1.0).abs() < 1.0e-9 && p.x < EXIT + 1.0e-9
+            })
+        };
+        let internal = raw.neighbour.len();
+        let mut faces: Vec<Vec<usize>> = Vec::new();
+        let (mut owner, mut neighbour, mut sheet) = (Vec::new(), Vec::new(), Vec::new());
+        for f in 0..internal {
+            let face = raw.faces.face(f).to_vec();
+            if on_wall(&raw, f) {
+                let back = face.iter().rev().copied().collect();
+                sheet.push((face, raw.owner[f]));
+                sheet.push((back, raw.neighbour[f]));
+            } else {
+                faces.push(face);
+                owner.push(raw.owner[f]);
+                neighbour.push(raw.neighbour[f]);
+            }
+        }
+        let gone = internal - neighbour.len();
+        for f in internal..raw.owner.len() {
+            faces.push(raw.faces.face(f).to_vec());
+            owner.push(raw.owner[f]);
+        }
+        let side = |name: &str| {
+            if name.starts_with('z') {
+                "wedge"
+            } else {
+                "patch"
+            }
+        };
+        for patch in &mut raw.patches {
+            patch.start_face -= gone;
+            patch.kind = side(&patch.name).into();
+        }
+        raw.patches.push(RawPatch {
+            name: "nozzle".into(),
+            kind: "wall".into(),
+            start_face: faces.len(),
+            n_faces: sheet.len(),
+            groups: Vec::new(),
+            dict: Default::default(),
+        });
+        for (face, cell) in sheet {
+            faces.push(face);
+            owner.push(cell);
+        }
+        raw.faces = FaceList {
+            offsets: vec![0],
+            points: Vec::new(),
+        };
+        for face in faces {
+            raw.faces.points.extend(face);
+            raw.faces.offsets.push(raw.faces.points.len());
+        }
+        raw.owner = owner;
+        raw.neighbour = neighbour;
+        let half = 0.5 * ANGLE.to_radians();
+        for p in &mut raw.points {
+            let radius = if p.y <= 1.0 {
+                p.y.max(1.0e-9) * wall(p.x)
+            } else {
+                wall(p.x) + 0.5 * (p.y - 1.0)
+            };
+            *p = Vec3::new(p.x, radius * half.cos(), p.z * radius * half.sin());
+        }
+        let dir = TempDir::new().unwrap();
+        raw.write_case(dir.path()).unwrap();
+        for folder in ["constant", "0"] {
+            std::fs::create_dir_all(dir.path().join(folder)).unwrap();
+        }
+        std::fs::write(
+            dir.path().join("constant/thermophysicalProperties"),
+            format!(
+                "FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class dictionary;\n    object thermophysicalProperties;\n}}\n\
+                 mixture\n{{\n    specie {{ molWeight 28.96; }}\n    thermodynamics {{ Cp {}; Hf 0; }}\n}}\n",
+                3.5 * R
+            ),
+        )
+        .unwrap();
+        let case = Case::open(dir.path()).unwrap();
+        let states: Vec<(f64, f64, f64)> = case
+            .geometry()
+            .cell_centres
+            .iter()
+            .map(|c| {
+                if c.y < wall(c.x) {
+                    gas(c.x)
+                } else {
+                    (AIR, 300.0, 0.0)
+                }
+            })
+            .collect();
+        let write = |name: &str,
+                     class: &str,
+                     kind: &str,
+                     value: &dyn Fn(&(f64, f64, f64)) -> String| {
+            let values: Vec<String> = states.iter().map(value).collect();
+            let mut patches = String::new();
+            for p in ["xMin", "xMax", "yMin", "yMax", "nozzle"] {
+                patches += &format!("    {p} {{ type zeroGradient; }}\n");
+            }
+            std::fs::write(
+                dir.path().join("0").join(name),
+                format!(
+                    "FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class {class};\n    object {name};\n}}\n\
+                     dimensions [0 0 0 0 0 0 0];\ninternalField nonuniform List<{kind}> {}({});\n\
+                     boundaryField\n{{\n{patches}    zMin {{ type wedge; }}\n    zMax {{ type wedge; }}\n}}\n",
+                    values.len(),
+                    values.join(" ")
+                ),
+            )
+            .unwrap();
+        };
+        write("p", "volScalarField", "scalar", &|s| s.0.to_string());
+        write("T", "volScalarField", "scalar", &|s| s.1.to_string());
+        write("U", "volVectorField", "vector", &|s| {
+            format!("({} 0 0)", s.2)
+        });
+        (dir, case)
+    }
+
+    #[test]
+    fn a_nozzle_gives_the_flow_and_the_thrust_it_was_made_with() {
+        let (_dir, case) = nozzle();
+        let n = case.nozzle("0", &NozzleOptions::default()).unwrap();
+        assert!((n.gamma - GAMMA).abs() < 1.0e-9, "{}", n.gamma);
+        assert!((n.throat_x - THROAT).abs() < 1.0e-9 && (n.throat_radius - 0.05).abs() < 1.0e-9);
+        assert!((n.exit_x - EXIT).abs() < 1.0e-9 && (n.exit_radius - 0.09).abs() < 1.0e-9);
+        // The plane of the exit runs along faces, so the gas there is the mean of the two sides. The
+        // cells before it widen, so their centres are a little past their middles: 2e-4.
+        let (before, after) = (gas(EXIT - 0.0125), gas(EXIT + 0.0125));
+        let area = std::f64::consts::PI * 0.09 * 0.09;
+        let mean = |f: &dyn Fn(&(f64, f64, f64)) -> f64| 0.5 * (f(&before) + f(&after));
+        let flow = area * mean(&|s| s.0 / (R * s.1) * s.2);
+        let push = area * mean(&|s| s.0 + s.0 / (R * s.1) * s.2 * s.2);
+        assert!(
+            (n.mass_flow / flow - 1.0).abs() < 2.0e-4,
+            "{} {flow}",
+            n.mass_flow
+        );
+        assert!((n.vacuum_thrust / push - 1.0).abs() < 2.0e-4);
+        assert_eq!(n.ambient, Some(AIR));
+        assert!((n.thrust.unwrap() / (push - AIR * area) - 1.0).abs() < 2.0e-4);
+        assert_eq!(n.exit.len(), 10);
+        assert!(
+            n.exit
+                .iter()
+                .all(|g| (g.pressure / mean(&|s| s.0) - 1.0).abs() < 1.0e-3)
+        );
+        assert_eq!(n.axis.len(), 60);
+        // What was put in is the theory, so the theory gives it back: the choked flow of NACA 1135.
+        let ideal = n.ideal.as_ref().unwrap();
+        let choked = 0.684_731 * P0 * std::f64::consts::PI * 0.0025 / (R * T0).sqrt();
+        assert!(
+            (ideal.mass_flow / choked - 1.0).abs() < 1.0e-3,
+            "{}",
+            ideal.mass_flow
+        );
+        assert!((ideal.total_pressure / P0 - 1.0).abs() < 1.0e-3);
+        assert!((ideal.exit_pressure / gas(EXIT).0 - 1.0).abs() < 2.0e-3);
+        // The cell before the exit has 1.8 % less section, and counts for half.
+        assert!((n.mass_flow / ideal.mass_flow - 1.0093).abs() < 1.0e-3);
+        let half_way = case
+            .nozzle(
+                "0",
+                &NozzleOptions {
+                    exit: Some(0.7),
+                    ambient: Some(0.0),
+                },
+            )
+            .unwrap();
+        assert!((half_way.exit_radius - 0.07).abs() < 1.0e-9);
+        assert_eq!(half_way.thrust, Some(half_way.vacuum_thrust));
+    }
+
+    #[test]
+    fn a_nozzle_that_cannot_be_read_says_why() {
+        let (dir, case) = nozzle();
+        for exit in [f64::NAN, -1.0, 1.4] {
+            let options = NozzleOptions {
+                exit: Some(exit),
+                ambient: None,
+            };
+            assert!(case.nozzle("0", &options).is_err());
+        }
+        std::fs::remove_file(dir.path().join("constant/thermophysicalProperties")).unwrap();
+        let e = case.nozzle("0", &NozzleOptions::default()).unwrap_err();
+        assert!(e.to_string().contains("its gas is not known"), "{e}");
+        let (_box, plain) = super::case();
+        let e = plain.nozzle("0", &NozzleOptions::default()).unwrap_err();
+        assert!(e.to_string().contains("axisymmetric"), "{e}");
+    }
+
+    #[test]
+    fn a_chart_of_cfd_post_is_set_against_the_case() {
+        let (_dir, case) = nozzle();
+        let n = case.nozzle("0", &NozzleOptions::default()).unwrap();
+        let p = n.exit[0].pressure;
+        let chart = format!(
+            "[Name]\r\nSeries 1\r\n\r\n[Data]\r\nPressure [ Pa ],Y [ m ]\r\n{:e},5.0e-02\r\n{p:e},-1.0e-09\r\n{p:e},1.0e-01\r\n",
+            1.1 * p
+        );
+        let r = Reference::cfd_post(&chart).unwrap();
+        assert_eq!(
+            (r.quantity, r.line, r.points.len()),
+            (Quantity::Pressure, Line::Exit, 3)
+        );
+        let d = r.against(&n).unwrap();
+        assert_eq!((d.points, d.left_out, d.worst_at), (2, 1, 0.05));
+        assert!((d.worst - 0.1 / 1.05).abs() < 1.0e-9 && (d.mean - 0.05 / 1.05).abs() < 1.0e-9);
+        let along =
+            Reference::cfd_post("[Data]\nX [ m ], Velocity [ m s^-1 ]\n0.5, 700\n").unwrap();
+        assert_eq!((along.quantity, along.line), (Quantity::Speed, Line::Axis));
+        for bad in [
+            "",
+            "[Data]",
+            "[Data]\nPressure [ Pa ],Y [ m ]\n",
+            "[Data]\nPressure [ Pa ],Y [ mm ]\n1,2\n",
+            "[Data]\nPressure [ psi ],Y [ m ]\n1,2\n",
+            "[Data]\nPressure [ Pa ],Y [ m ]\n1,nan\n",
+            "[Data]\nPressure [ Pa ],Y [ m ]\n1,2,3\n",
+            "[Data]\nX [ m ],Y [ m ]\n1,2\n",
+        ] {
+            assert!(Reference::cfd_post(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_map_carries_the_whole_picture_in_one_file() {
+        let (_dir, case) = nozzle();
+        let values = case.gas_values("0", Quantity::Pressure).unwrap();
+        let text = MapText {
+            title: "p < p0".into(),
+            along: "x".into(),
+            across: "r".into(),
+            logarithmic: true,
+        };
+        let window = Window {
+            from: 0.0,
+            to: 1.5,
+            radius: 0.3,
+        };
+        let svg = case.map_svg(&values, window, &text).unwrap();
+        assert!(svg.contains("data:image/png;base64,iVBORw0KGgo") && svg.contains("p &lt; p0"));
+        assert!(svg.contains(">100000<") && !svg.contains("NaN"), "no scale");
+        assert!(case.map_svg(&values[1..], window, &text).is_err());
+        let nowhere = Window {
+            from: 2.0,
+            to: 2.0,
+            radius: 0.3,
+        };
+        assert!(case.map_svg(&values, nowhere, &text).is_err());
+    }
+}

@@ -42,6 +42,7 @@ macro_rules! fail {
 mod calc;
 mod forces;
 mod new;
+mod nozzle;
 mod post;
 mod repair;
 mod section;
@@ -55,7 +56,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new body DIR FILE.stl|.obj|.ply|.gltf|.glb|.step [scale=F] [NAME=VALUE...]\n\
-    \x20      vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N] [turbulence=fluent|kOmegaSST|kOmegaSST-SuzenHoffmann] [wall-temperature=K|adiabatic]\n\
+    \x20      vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N] [turbulence=fluent|kOmegaSST|kOmegaSST-SuzenHoffmann] [order=first|second] [wall-temperature=K|adiabatic]\n\
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
     \x20      vortia study new DIR FILE.dxf [NAME=VALUE...] | inspect FILE.dxf [scale=F] | run DIR | status DIR\n\
@@ -85,6 +86,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia balance CASE [WINDOW]\n\
     \x20      vortia section CASE x|y|z POSITION [-time T] [-density D] [-kinematic] [-reverse]\n\
     \x20             [-pref P] [-rhoref R] [-uref U] [-aref A] [-wedge DEG] [-report json|csv|html FILE]\n\
+    \x20      vortia nozzle CASE [FOLDER] [time=T] [exit=X] [ambient=PA] [reference=CHART.csv]...\n\
     \x20      vortia forces CASE WALL[,WALL...] [-time T] [-rho R] [-uref U] [-aref A] [-lref L]\n\
     \x20             [-drag X Y Z] [-lift X Y Z] [-cofr X Y Z] [-report json|csv|html FILE]\n\
     \x20      vortia airfoil CASE [-time T] [-csv FILE]\n\
@@ -130,6 +132,9 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            written, from phi: the net flux as a percentage of the larger side\n\
     section      mass and volume flow, momentum flux, pressure load, power and coefficients\n\
     \x20            through the plane across the domain, and its report as JSON, CSV or HTML\n\
+    nozzle       the results of an axisymmetric nozzle in one folder: profiles across the exit and\n\
+    \x20            along the axis, maps, mass flow, thrust and theory, as CSV, SVG and a page;\n\
+    \x20            `reference` puts a chart exported from Ansys CFD-Post next to them\n\
     forces       force and moment on walls, pressure and viscous, along drag and lift, and as\n\
     \x20            coefficients; its report as JSON, CSV or HTML\n\
     airfoil      lift, drag and moment coefficients of an airfoil case and its Cp and Cf along the\n\
@@ -153,6 +158,7 @@ fn main() -> ExitCode {
         ["sketch", rest @ ..] => sketch::run(rest),
         ["study", rest @ ..] => study::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
+        ["nozzle", rest @ ..] => nozzle::run(rest),
         ["struct", rest @ ..] => structure::run(rest),
         ["solids", rest @ ..] => solid::run(rest),
         ["repair", rest @ ..] => repair::run(rest),

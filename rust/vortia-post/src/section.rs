@@ -96,7 +96,7 @@ fn along(v: Vec3, axis: usize) -> f64 {
 }
 
 /// The area and the centre of a convex polygon.
-fn area_and_centre(points: &[Vec3]) -> Option<(f64, Vec3)> {
+pub(crate) fn area_and_centre(points: &[Vec3]) -> Option<(f64, Vec3)> {
     let first = *points.first()?;
     let mut weighted = Vec3::default();
     let mut area = 0.0;

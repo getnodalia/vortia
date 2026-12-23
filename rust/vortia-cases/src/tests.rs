@@ -1841,6 +1841,32 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
     }
 }
 
+/// The order of the scheme changes the reconstruction and leaves out the limiters it has not got.
+#[test]
+fn a_fluent_case_is_made_at_first_order_when_asked() {
+    use vortia_mesh::fluent_setup::parse;
+    let settings =
+        fluent_settings(true).replace("wall chamber", "wall lip 1)(\n))\n(39 (8 wall chamber");
+    let dir = tempfile::tempdir().unwrap();
+    let options = fluent::FluentOptions {
+        order: fluent::SpaceOrder::First,
+        ..iterations(400)
+    };
+    let setup = parse(&settings).unwrap();
+    fluent::write(dir.path(), &setup, nozzle_and_air_mesh(), None, &options).unwrap();
+    let schemes = read(dir.path(), "system/fvSchemes");
+    assert_eq!(schemes.matches(" upwind;\n    reconstruct").count(), 2);
+    assert!(
+        !schemes.contains("Minmod") && schemes.contains("HLLC;"),
+        "{schemes}"
+    );
+    assert!(!read(dir.path(), "system/controlDict").contains("freezeLimiters"));
+    end_at(dir.path(), 20);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("20/p").is_file());
+}
+
 #[test]
 fn a_fluent_case_is_made_with_k_omega_sst_when_asked() {
     use fluent::FluentTurbulence::{KOmegaSst, KOmegaSstCompressible};

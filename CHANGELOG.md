@@ -7,8 +7,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.44.0] — 2026-12-23
+
 ### Añadido
 
+- `vortia nozzle CASO [CARPETA] [time=T] [exit=X] [ambient=PA] [reference=GRÁFICA.csv]...`: los resultados de una tobera axisimétrica en una carpeta: perfiles en la salida y en el eje (CSV y SVG), mapas, caudal, empuje, impulso específico, la teoría unidimensional con la misma pared, `nozzle.json` sellado y una página que lo reúne. `reference` lee las gráficas que exporta CFD-Post, las dibuja encima y mide la diferencia.
+- `vortia new fluent`: `order=first` escribe el caso a primer orden (`upwind`, flujo HLLC, sin `freezeLimiters`) para reproducir soluciones hechas así. Por defecto sigue siendo `order=second`.
 - `vortia new fluent`: `wall-temperature=K` mantiene las paredes a esa temperatura y `wall-temperature=adiabatic` las deja aisladas, diga lo que diga el caso de Fluent.
 
 ### Corregido

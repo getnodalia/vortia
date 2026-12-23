@@ -97,6 +97,31 @@ close but not open again after iteration `N`. It needs `implicit yes`.
 - Keeping the exact values of one iteration instead was tried and dropped: with a shock and 2 mm cells the
   run blows up some two thousand iterations later.
 
+## The report
+
+```sh
+vortia nozzle case                       # writes case/postProcessing/nozzle/TIME/
+vortia nozzle case results time=6000 ambient=20000 reference=Exit_pressure.csv
+```
+
+| File | What it holds |
+|---|---|
+| `index.html` | Everything below in one page that needs no other file |
+| `exit.csv`, `axis.csv` | Pressure, temperature, speed and Mach number by cell, across the exit and along the axis |
+| `axis-theory.csv` | The one-dimensional theory along the same walls, when the gas leaves faster than sound |
+| `exit-*.svg`, `axis-*.svg` | A chart of each quantity; the pressure along the axis by powers of ten |
+| `map-*-nozzle.svg`, `map-*-jet.svg` | A map of each quantity, of the nozzle and of the jet |
+| `nozzle.json` | Mass flow, thrust, specific impulse, exit averages and the differences, sealed; `vortia compare` reads it |
+
+- **The exit is where the wall ends** and the throat where it is narrowest. `exit=X` (m) puts the exit elsewhere along the wall.
+- **The thrust** needs the pressure around the nozzle: it is read from the gas beside the exit, or given with `ambient=PA`. The thrust in a
+  vacuum is always written.
+- **`reference=FILE.csv`**, as many times as needed, reads a chart exported from Ansys CFD-Post across the exit (`Y [ m ]`) or along the axis
+  (`X [ m ]`) of pressure (Pa), temperature (K), velocity (m s^-1) or Mach number. What it holds is read from its columns, not from its
+  name.
+- It reads an axisymmetric case about the x axis of a perfect gas with a constant Cp, and says whether the solver declared it converged.
+- Each value is that of a cell, not interpolated: a profile shows the steps of the mesh.
+
 ## Limits
 
 - Inviscid only: slip walls, no turbulence model. The viscous Spalart-Allmaras cases of the Ansys
@@ -109,6 +134,6 @@ close but not open again after iteration `N`. It needs `implicit yes`.
   declared converged, on its mesh. `vortia new region` warns when it writes one. Close to that limit it also
   happens with a shock just past the throat: 0.0339 kg/s against 0.0576 at 1.95 MPa.
 - `vortia balance` cannot read the run (no flux field is written); take the mass flow from
-  `vortia-convergence.json`. `vortia patch case outlet p` gives the boundary value (the back
-  pressure), not the flow's: sample just inside the exit with `vortia sample`.
+  `vortia nozzle`. `vortia patch case outlet p` gives the boundary value (the back
+  pressure), not the flow's: `vortia nozzle` reads the cells at the exit.
 - Nothing here has been run on macOS or Windows.

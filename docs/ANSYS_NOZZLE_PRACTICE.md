@@ -21,7 +21,7 @@ validated.
 | Open the Workbench project and list its cases and conditions | Works | `vortia workbench PROJECT.wbpj` |
 | Read Fluent's mesh and write it as a wedge | Works | `vortia fluenttofoam -wedge 5 X.cas.h5 DIR`: 69 558 cells |
 | Read Fluent's solved cell data for comparison | Works | `vortia workbench --export-table CAS DAT OUT.csv` |
-| Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value, cause not verified | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
+| Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value. In the practice's nozzle Fluent's own is 4.5 % under, and Vortia's the same | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
 | Inviscid case on Fluent's own mesh (30 kPa): inside the nozzle | Agrees with Fluent cell by cell with first-order reconstruction: pressure 0.4 %, temperature 0.3 %, Mach 0.004 (volume-weighted mean difference over the 4588 nozzle cells) | run of 2026-12-17 below |
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid, Spalart-Allmaras or, asked for by name, k-omega SST, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
@@ -29,12 +29,12 @@ validated.
 | Viscous cases from Vortia's own start | **Close, not converged**. The jet crosses the domain at 20, 30 and 40 kPa without a rejected step. With 0.39.1, the jet is 7.9, 5.8 and 4.7 % from Fluent in pressure and 2.7, 3.6 and 4.2 % in temperature at 7000 iterations. The nozzle is 0.7 % from Fluent in pressure and the exterior 0.1 to 0.2 % (its temperature 3.3 to 6.6 %). Earlier versions left the jet 20 to 29 % off at 12 000 iterations. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | section "The practice with the axis free" |
 | Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). | hand runs of 2026-12-18 to 22, Linux |
 | Convergence declared by the solver | Not reached by any practice run: the solver has a monitor (`vortia-convergence.json`) and every run ends at the iteration limit. At 40 kPa from its own start, at 9000 iterations, the global mass imbalance is 0.02, the local one 0.08 and the field change 0.87 (tolerance 0.001 each); before 0.39.0 they were 0.60, 1.13 and 0.35 at 12 000 | `vortia-convergence.json`, status `checking` then `limit` |
-| Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
+| Exit and axis profiles, contours, thrust and mass flow, next to the practice's own charts | Works: one command writes the CSV files, the charts, the maps and a page with all of them, and reads the charts CFD-Post saved to put them side by side | `vortia nozzle CASE reference=CHART.csv`, section "The report, and what it uncovered" |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
 
 So the whole practice **cannot yet be called repeated in Vortia**. The Fluent case opens as a Vortia case and runs
 from Vortia's own start to a flow close to Fluent's, but no case is declared converged, the far jet is still
-faster than Fluent's, and the report is still made by hand.
+faster than Fluent's, and the application window has no page for it.
 
 ## The run on Fluent's mesh (2026-12-17, Vortia 0.33.0, Linux)
 
@@ -856,9 +856,54 @@ Walls held at a temperature are checked against an exact solution, gas dragged a
 temperature is 3.4 % of its rise off with 20 cells across (`rho_central_viscous_step.rs`) and 0.5 % with 40 (by hand); the speed,
 0.05 %. That is laminar. The heat through a turbulent wall with wall functions has not been compared with anything.
 
+## The report, and what it uncovered (2026-12-23, Linux, by hand)
+
+`vortia nozzle CASE [FOLDER]` writes what the practice asks for from a solved case: the profiles across the exit and along the
+axis, the maps, the mass flow, the thrust and the one-dimensional theory for the same walls. `reference=CHART.csv` adds a chart
+exported from CFD-Post, drawn over Vortia's and with the difference in numbers. It reads what each file says it holds:
+the practice's "velocidad" chart at 30 kPa holds pressure, and is compared as pressure. The point on the wall is left out, because Vortia's
+last value is that of the last cell.
+
+### Vortia's exit was 10 % low on the axis
+
+Set against the practice's nine viscous charts, the results of the section above gave: pressure 3.4 to 4.1 % off on average and 10 % on the
+axis, temperature 1.9 % and 3.1 %, speed 0.6 % and 0.9 %. The mean over the nozzle's cells, 0.7 %, had hidden it.
+
+The cause is the order of the scheme. The throat is a corner, and sends a wave to the axis that crosses the
+nozzle to the exit. With slopes limited in the cells (second order) Vortia keeps it sharp; in Fluent's solution it is spread over
+several cells, as a first-order scheme does. The same 30 kPa case at first order, continued from
+Vortia's solution, against the same file:
+
+| 30 kPa, viscous | Fluent's cells | Vortia, second order | First order, Kurganov flux | First order, HLLC flux |
+|---|---|---|---|---|
+| Iterations | converged at 5363 | 9000 | 9000 + 1000 | 9000 + 2000 |
+| Nozzle, 4588 cells: p / T / Mach | | 0.7 % / 1.1 % / — | 0.4 % / 0.7 % / 0.018 | **0.2 % / 0.2 % / 0.005** |
+| Exit pressure against the chart: mean / worst | 1.4 % / 1.9 % | 4.1 % / 10.2 % | 0.3 % / 1.1 % | 1.0 % / 1.7 % |
+| Exit temperature against the chart: mean / worst | 0.4 % / 0.7 % | 1.9 % / 3.1 % | 0.8 % / 1.3 % | 0.2 % / 0.4 % |
+| Mass flow, kg/s (theory 15.86) | 15.140 | 15.250 | 14.934 | **15.140** |
+| Thrust against 30 kPa, N | 34 320 | 34 705 | 33 815 | **34 344** |
+
+- Fluent's own cells are 1.4 % from its own chart, because CFD-Post interpolates to a line. Below that a difference says nothing.
+- **At first order with HLLC, Vortia's nozzle is Fluent's:** the same mass flow to four figures and the thrust within 0.1 %.
+- The mass flow is 4.5 % under the one-dimensional theory in both programs, so in this nozzle it is not
+  an error of Vortia's. The corner at the throat is the likely reason; it has not been isolated, nor other nozzles checked.
+- **The practice's files do not say in words which order was used.** They hold `(amg-c/scheme 0)`, which Fluent's manuals do not
+  explain. That the solution is of first order is deduced from the agreement. In Fluent it is under *Solution → Methods → Spatial
+  Discretization → Flow*.
+- First order is not more right. It is what repeats this practice. Which of the two is nearer the true flow has not been measured here,
+  with a finer mesh for instance; in general the second order is.
+
+`vortia new fluent ... order=first` writes the case that way: `upwind` reconstruction, HLLC flux and no limiters to hold. The default
+is still `order=second`.
+
+From the command's own start the nozzle gets there at once: at 1000 iterations it is 0.2 % from Fluent in pressure and temperature
+and 0.005 in Mach, and at 2000 its mass flow is 15.140 kg/s. The jet had not crossed the domain by then (13.9 % off in pressure), so nothing
+is said here about the far jet at first order.
+
 ## Next cycles, by impact
 
 1. Why the jet's edge holds less turbulence than Fluent's and what keeps the outside air moving, until the solver
    declares the case converged.
-2. The mass-flow difference at a sharp throat, checked against an independent solution.
-3. Deliverables: exit and axis profiles and the report, and the case in the application window.
+2. The mass flow of the drawn nozzles, 5 to 10 % under the theory, checked against an independent solution. In the
+   practice's nozzle Fluent gives the same flow as Vortia.
+3. The case in the application window.

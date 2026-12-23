@@ -29,8 +29,47 @@ pub struct FluentOptions {
     /// How many iterations the case is set to run.
     pub iterations: usize,
     pub turbulence: FluentTurbulence,
+    pub order: SpaceOrder,
     /// What the walls do with heat, `None` as the Fluent case says.
     pub wall_temperature: Option<WallHeat>,
+}
+
+/// How the flow is carried from the cells to their faces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SpaceOrder {
+    /// Upwind: each face takes its cell's value. It smears waves over several cells; it is here to
+    /// be compared with a solution somebody else got with it.
+    First,
+    /// Limited slopes in the cells.
+    #[default]
+    Second,
+}
+
+impl SpaceOrder {
+    /// The names `vortia new fluent` takes.
+    pub fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "first" => Some(Self::First),
+            "second" => Some(Self::Second),
+            _ => None,
+        }
+    }
+
+    fn scheme(self) -> &'static str {
+        match self {
+            Self::First => "upwind",
+            Self::Second => "Minmod",
+        }
+    }
+
+    /// Without slopes the central flux also smears the layers the gas slides along, so the first
+    /// order goes with the one that keeps them.
+    fn flux(self) -> &'static str {
+        match self {
+            Self::First => "HLLC",
+            Self::Second => "Kurganov",
+        }
+    }
 }
 
 /// What every wall of a viscous case does with heat, whatever the Fluent case says.
@@ -81,6 +120,7 @@ impl Default for FluentOptions {
             wedge_angle: 5.0,
             iterations: 20_000,
             turbulence: FluentTurbulence::AsInFluent,
+            order: SpaceOrder::Second,
             wall_temperature: None,
         }
     }
@@ -793,12 +833,17 @@ fn scalars(values: &[f64]) -> String {
 /// the command's own start the explicit step does not bring the jet across the domain, so the
 /// step is the implicit one. At `maxCo 5` the core of a jet with Spalart-Allmaras swings for ever;
 /// at 2 it settles (`benchmarks/supersonic-jet-eggers`). Slope limiters that keep switching stop
-/// the balance from closing, so they are held once the jet has taken its shape.
-fn march(from_saved_solution: bool) -> &'static str {
-    if from_saved_solution {
-        "maxCo           0.2;\nmaxDiffusionCo  0.1;\n"
-    } else {
-        "maxCo           2;\nimplicit        yes;\nmaxDiffusionCo  5;\nfreezeLimiters  3000;\n"
+/// the balance from closing, so they are held once the jet has taken its shape; the first order
+/// has none.
+fn march(from_saved_solution: bool, order: SpaceOrder) -> &'static str {
+    match (from_saved_solution, order) {
+        (true, _) => "maxCo           0.2;\nmaxDiffusionCo  0.1;\n",
+        (false, SpaceOrder::Second) => {
+            "maxCo           2;\nimplicit        yes;\nmaxDiffusionCo  5;\nfreezeLimiters  3000;\n"
+        }
+        (false, SpaceOrder::First) => {
+            "maxCo           2;\nimplicit        yes;\nmaxDiffusionCo  5;\n"
+        }
     }
 }
 
@@ -1090,7 +1135,7 @@ pub(crate) fn write(
         File {
             path: "system/fvSchemes",
             text: format!(
-                "{}fluxScheme      Kurganov;\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n{gradients}}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n{}}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) Minmod;\n    reconstruct(U)  Minmod;\n    reconstruct(T)  Minmod;\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n{}",
+                "{}fluxScheme      {flux};\n\nddtSchemes\n{{\n    default         localEuler;\n}}\n\ngradSchemes\n{{\n{gradients}}}\n\ndivSchemes\n{{\n    default         none;\n    div(tauMC)      Gauss linear;\n{}}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear limited 0.5;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n    reconstruct(rho) {limiter};\n    reconstruct(U)  {limiter};\n    reconstruct(T)  {limiter};\n}}\n\nsnGradSchemes\n{{\n    default         limited 0.5;\n}}\n{}",
                 header("dictionary", "system", "fvSchemes"),
                 if sst {
                     "    div(phi,k)      bounded Gauss upwind;\n    div(phi,omega)  bounded Gauss upwind;\n    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;\n"
@@ -1105,6 +1150,8 @@ pub(crate) fn write(
                     ""
                 },
                 gradients = gradients(start.is_some()),
+                limiter = options.order.scheme(),
+                flux = options.order.flux(),
             ),
         },
         File {
@@ -1127,7 +1174,7 @@ pub(crate) fn write(
                 "{}application     vortiaCentralFoam;\nstartFrom       startTime;\nstartTime       0;\nendTime         {end};\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   {end};\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  9;\nwriteCompression off;\ntimeFormat      general;\ntimePrecision   9;\n{march}maxDeltaT       0.001;\nrDeltaTSmoothingCoeff 0.5;\nnoSwirl         true;\n",
                 header("dictionary", "system", "controlDict"),
                 end = iterations,
-                march = march(start.is_some())
+                march = march(start.is_some(), options.order)
             ),
         },
     ];
