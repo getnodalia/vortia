@@ -78,14 +78,14 @@ fn read(path: &Path) -> Result<(Loaded, Vec<String>), String> {
         };
         return Ok((loaded, notes));
     }
-    let surface = vortia_cad::load(path).map_err(|e| e.to_string())?;
+    let (surface, notes) = vortia_cad::load_with_notes(path).map_err(|e| e.to_string())?;
     let summary = surface.summary();
     let loaded = Loaded::Body {
         body: Box::new(Body::new(surface)),
         summary,
         repaired: Vec::new(),
     };
-    Ok((loaded, Vec::new()))
+    Ok((loaded, notes))
 }
 
 fn is_dxf(path: &Path) -> bool {
