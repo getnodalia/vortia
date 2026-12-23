@@ -209,22 +209,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Heat", "Calor"),
     ("Fluids", "Fluidos"),
     ("Simulate", "Simular"),
-    (
-        "Finite volumes · compressible and incompressible",
-        "Volúmenes finitos · compresible e incompresible",
-    ),
-    (
-        "Matrix stiffness · 2D and 3D frames",
-        "Rigidez matricial · pórticos 2D y 3D",
-    ),
-    (
-        "Finite elements · steady and transient",
-        "Elementos finitos · estacionario y transitorio",
-    ),
-    (
-        "Closed-form engines · {} calculators",
-        "Motores analíticos · {} calculadoras",
-    ),
     ("Solving…", "Resolviendo…"),
     (
         "Drag the hole to move it. Pick a line to give it a condition.",
@@ -994,8 +978,13 @@ pub const ES: &[(&str, &str)] = &[
     ("Flux out", "Flujo de salida"),
     ("Folder for the new case", "Carpeta del caso nuevo"),
     ("File or case folder", "Archivo o carpeta de caso"),
+    ("Open a file…", "Abrir un archivo…"),
+    ("Open a case folder…", "Abrir carpeta de caso…"),
+    ("Lines, arcs and splines", "Líneas, arcos y splines"),
+    ("Study, geometry or mesh", "Estudio, geometría o malla"),
+    ("With its mesh and results", "Con su malla y resultados"),
+    ("Open…", "Abrir…"),
     ("Browse files…", "Explorar archivos…"),
-    ("Choose case folder…", "Elegir carpeta de caso…"),
     (
         "File picker unavailable. Paste a path or drop a file or case folder here.",
         "No se pudo abrir el selector. Pega una ruta o arrastra aquí un archivo o una carpeta de caso.",
@@ -2124,10 +2113,6 @@ pub const ES: &[(&str, &str)] = &[
         "Stress and deformation in a plate",
         "Tensiones y deformación en una placa",
     ),
-    (
-        "Finite elements · plane stress and strain",
-        "Elementos finitos · tensión y deformación planas",
-    ),
     ("Plane stress", "Tensión plana"),
     ("Plane strain", "Deformación plana"),
     (
@@ -2150,10 +2135,6 @@ pub const ES: &[(&str, &str)] = &[
     (
         "Stress and deformation in a 3D block",
         "Tensiones y deformación en un bloque 3D",
-    ),
-    (
-        "Finite elements · tetrahedra in 3D",
-        "Elementos finitos · tetraedros en 3D",
     ),
     ("Block", "Bloque"),
     ("Length x", "Largo x"),
