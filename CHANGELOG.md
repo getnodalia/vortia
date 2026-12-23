@@ -7,6 +7,8 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.42.0] — 2026-12-23
+
 ### Añadido
 
 - Asistente de IA en la ventana (`nodalia-assistant` de nodalia-design): botón en la barra de título, comando «Asistente de IA» y página en Preferencias. 18 herramientas en `vortia-app/src/app/assistant`: `list_calculators`, `calculate`, `build_structure`, `analyse_structure`, `study_plate`, `study_solid`, `study_results`, `create_flow_case`, `list_cases`, `open_case`, `read_case`, `edit_case`, `run_case`, `stop_case`, `case_results` y `view`, más `get_state` y `check_work` del componente común.
@@ -28,6 +30,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 ### Cambiado
 
 - La barra de reproducción y los controles del visor usan el deslizador cápsula de `nodalia-theme` (pulgar redondo dentro, sin bordes), el mismo que el resto de Nodalia.
+
+## [0.41.1] — 2026-12-23
+
+### Corregido
+
+- Nuevo caso «Alrededor de un archivo CAD»: leer el archivo, `Reparar la superficie` y `Crear caso` corren en un hilo (`results::spawn`) y no en el de la interfaz. Medido con un STL real de 77 MB y 1.547.104 triángulos (Zenodo 17065590): lectura 0,9 s, reparación 9,2 s y creación 5,3 s que antes paraban la ventana. `Crear caso` va por el mismo hilo para todos los tipos de caso.
 
 ## [0.41.0] — 2026-12-23
 

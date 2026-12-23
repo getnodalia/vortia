@@ -3,7 +3,7 @@
 use crate::i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 
-use eframe::egui::{self, DragValue, Frame, Margin, RichText, Ui};
+use eframe::egui::{self, Context, DragValue, Frame, Margin, RichText, Ui};
 use nodalia_theme::engineering::{self as eng, Look, layout};
 use nodalia_theme::office;
 use nodalia_theme::{Palette, for_egui, icons, space};
@@ -15,8 +15,9 @@ use vortia_sketch::Measure;
 mod dimensions;
 mod studio;
 
-use super::imported::Imported;
+use super::imported::{Imported, Recipe};
 use super::modelled::Modelled;
+use super::results::{Slot, spawn};
 use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
 use crate::sketch_editor::{SketchEditor, Template};
 
@@ -200,6 +201,8 @@ pub(super) struct NewCase {
     imported: Imported,
     /// The part modelled here.
     modelled: Modelled,
+    /// The case being written, on its thread.
+    making: Slot<PathBuf>,
     /// Whether a kind was picked: until then the form is the gallery of kinds.
     chosen: bool,
     /// Where the pointer is over the studio's canvas, in millimetres, as of the last frame.
@@ -303,6 +306,7 @@ impl NewCase {
             drawn: Drawn::default(),
             imported: Imported::default(),
             modelled: Modelled::default(),
+            making: Slot::Idle,
             chosen: false,
             cursor: None,
             browser_shut: false,
@@ -406,8 +410,9 @@ impl NewCase {
         self.chosen && self.kind.studio()
     }
 
-    pub(super) fn geometry(&self) -> Result<Geometry, String> {
-        Ok(match self.kind {
+    /// How to work out what the form describes, or why it cannot be made yet.
+    fn recipe(&self) -> Result<Recipe, String> {
+        let geometry = match self.kind {
             Kind::Channel => Geometry::Channel(self.channel.clone()),
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
@@ -417,9 +422,10 @@ impl NewCase {
             Kind::Jet => Geometry::Jet(self.jet.clone()),
             Kind::Sketch => Geometry::Nozzle(self.sketched_nozzle()?),
             Kind::Region => Geometry::Drawn(self.drawn_region()?),
-            Kind::Imported => self.imported.geometry()?,
+            Kind::Imported => return self.imported.recipe(),
             Kind::Modelled => self.modelled.geometry()?,
-        })
+        };
+        Ok(Box::new(move || Ok(geometry)))
     }
 
     /// The nozzle the sketch makes, with the flow and mesh settings of the form.
@@ -449,22 +455,58 @@ impl NewCase {
         Ok(drawn)
     }
 
-    /// Writes the case; the folder it made, or why not.
-    pub(super) fn create(&self) -> Result<PathBuf, String> {
+    /// Starts writing the case: meshing around a scan takes seconds, and the window goes on.
+    pub(super) fn create(&mut self, ctx: &Context) -> Result<(), String> {
+        if !self.making.is_working() {
+            self.making = spawn(ctx, self.maker()?);
+        }
+        Ok(())
+    }
+
+    /// The folder of the case once it is written, or why it was not; once.
+    pub(super) fn made(&mut self) -> Option<Result<PathBuf, String>> {
+        self.making.take()
+    }
+
+    /// Writes the case before going on.
+    #[cfg(test)]
+    fn create_now(&self) -> Result<PathBuf, String> {
+        self.maker()?()
+    }
+
+    /// The button that makes the case, or that it is being made; true when it is clicked.
+    fn create_button(&self, ui: &mut Ui, p: &Palette) -> bool {
+        if self.making.is_working() {
+            ui.spinner();
+            ui.label(tr("Making the case…"));
+            return false;
+        }
+        // Nothing to make while the file is read or its surface repaired.
+        let ready = self.kind != Kind::Imported || !self.imported.is_busy();
+        ui.add_enabled_ui(ready, |ui| {
+            super::accent_button(ui, p, tr("Create case")).clicked()
+        })
+        .inner
+    }
+
+    /// Writes the case the form describes now, on any thread; the folder it made, or why not.
+    fn maker(&self) -> Result<impl FnOnce() -> Result<PathBuf, String> + Send + 'static, String> {
         let dir = PathBuf::from(self.folder.trim());
         if self.folder.trim().is_empty() {
             return Err(tr("Say which folder the case goes in.").into());
         }
-        vortia_cases::create(&dir, &self.geometry()?).map_err(|e| e.to_string())?;
+        let recipe = self.recipe()?;
         // The drawing stays with the case it was meshed into.
-        match self.kind {
-            Kind::Sketch | Kind::Region => self
-                .region
-                .save(&dir.join("sketch.vortia-sketch"))
-                .map_err(|e| e.to_string())?,
-            _ => {}
-        }
-        Ok(dir)
+        let sketch =
+            matches!(self.kind, Kind::Sketch | Kind::Region).then(|| self.region.sketch().clone());
+        Ok(move || {
+            vortia_cases::create(&dir, &recipe()?).map_err(|e| e.to_string())?;
+            if let Some(sketch) = sketch {
+                RegionEditor::save_sketch(&sketch, &dir.join("sketch.vortia-sketch"))
+                    .map_err(|e| e.to_string())?;
+            }
+            Ok(dir)
+        })
     }
 
     /// The page of New: the gallery of kinds, then the form of the one picked. The studio kinds
@@ -559,7 +601,7 @@ impl NewCase {
                         .hint_text(tr("Folder for the new case"))
                         .desired_width(width),
                 );
-                if super::accent_button(ui, p, tr("Create case")).clicked() {
+                if self.create_button(ui, p) {
                     ask = Ask::Create;
                 }
             });
@@ -1896,7 +1938,7 @@ mod tests {
                 let file = base.path().join("circle.dxf");
                 std::fs::write(&file, crate::app::imported::CIRCLE_DXF).unwrap();
                 form.imported.file = file.display().to_string();
-                form.imported.load();
+                form.imported.load_now();
                 form.propose(base.path());
             }
             if kind == Kind::Modelled {
@@ -1904,11 +1946,39 @@ mod tests {
                 form.modelled.prepare_for_test();
                 form.propose(base.path());
             }
-            let dir = form.create().unwrap();
+            let dir = form.create_now().unwrap();
             assert!(dir.starts_with(base.path()));
             assert!(dir.join("system/controlDict").is_file(), "{kind:?}");
             assert!(dir.join("constant/polyMesh/points").is_file(), "{kind:?}");
         }
+    }
+
+    #[test]
+    fn a_case_is_made_away_from_the_window_and_told_once() {
+        let base = tempfile::tempdir().unwrap();
+        let ctx = Context::default();
+        let mut form = NewCase::new(base.path());
+        form.create(&ctx).unwrap();
+        assert!(form.making.is_working(), "the button's frame does not wait");
+        // Asked again meanwhile, it is not made twice.
+        form.create(&ctx).unwrap();
+        let made = loop {
+            if let Some(made) = form.made() {
+                break made;
+            }
+            std::thread::yield_now();
+        };
+        assert!(made.unwrap().join("system/controlDict").is_file());
+        assert!(form.made().is_none());
+        // The folder is taken now: the refusal arrives the same way.
+        form.create(&ctx).unwrap();
+        let refused = loop {
+            if let Some(made) = form.made() {
+                break made;
+            }
+            std::thread::yield_now();
+        };
+        assert!(refused.is_err());
     }
 
     #[test]
@@ -1924,7 +1994,7 @@ mod tests {
             .find(|d| d.label.starts_with("Height") && d.value > 55.0)
             .unwrap();
         form.region.set_dimension(height.index, 80.0).unwrap();
-        let dir = form.create().unwrap();
+        let dir = form.create_now().unwrap();
         let kept = dir.join("sketch.vortia-sketch");
         assert!(kept.is_file());
         assert_eq!(
@@ -1937,7 +2007,7 @@ mod tests {
         broken.propose(base.path());
         broken.segments = 1;
         let folder = broken.folder.clone();
-        assert!(broken.create().is_err());
+        assert!(broken.create_now().is_err());
         assert!(!Path::new(&folder).exists());
     }
 
@@ -1957,10 +2027,10 @@ mod tests {
         // Without an outlet nothing is written.
         form.region.rename(outlet, "wall").unwrap();
         let folder = form.folder.clone();
-        assert!(form.create().unwrap_err().contains("outlet"));
+        assert!(form.create_now().unwrap_err().contains("outlet"));
         assert!(!Path::new(&folder).exists());
         form.region.rename(outlet, "outlet").unwrap();
-        let dir = form.create().unwrap();
+        let dir = form.create_now().unwrap();
         assert!(dir.join("0/U").is_file());
         let kept = dir.join("sketch.vortia-sketch");
         assert_eq!(
@@ -1984,7 +2054,7 @@ mod tests {
             form.propose(base.path());
             form.drawn.cell_size = 10.0;
             form.drawn.physics = physics;
-            let dir = form.create().unwrap();
+            let dir = form.create_now().unwrap();
             let control = std::fs::read_to_string(dir.join("system/controlDict")).unwrap();
             assert!(control.contains(application), "{physics:?}: {control}");
             assert_eq!(
@@ -1999,13 +2069,13 @@ mod tests {
         let base = tempfile::tempdir().unwrap();
         let mut form = NewCase::new(base.path());
         assert!(form.folder.ends_with("channel"));
-        let first = form.create().unwrap();
+        let first = form.create_now().unwrap();
         form.propose(base.path());
         assert_ne!(PathBuf::from(&form.folder), first);
         assert!(form.folder.ends_with("channel-2"));
         // Creating over a case that is there is refused and leaves it alone.
         form.folder = first.display().to_string();
-        let err = form.create().unwrap_err();
+        let err = form.create_now().unwrap_err();
         assert!(err.contains("not empty"), "{err}");
         assert!(first.join("system/controlDict").is_file());
     }
@@ -2015,10 +2085,10 @@ mod tests {
         let base = tempfile::tempdir().unwrap();
         let mut form = NewCase::new(base.path());
         form.folder = "  ".into();
-        assert!(form.create().is_err());
+        assert!(form.create_now().is_err());
         form.propose(base.path());
         form.channel.length = -1.0;
-        let err = form.create().unwrap_err();
+        let err = form.create_now().unwrap_err();
         assert!(err.contains("length"), "{err}");
         assert!(!Path::new(form.folder.trim()).exists());
     }
@@ -2033,7 +2103,7 @@ mod tests {
             form.wedge.cell_size = Some(8.0);
             form.sketched.cell_size = Some(8.0);
             form.propose(base.path());
-            let dir = form.create().unwrap();
+            let dir = form.create_now().unwrap();
             // The mesh came from the unstructured mesher, not from a blockMeshDict.
             assert!(!dir.join("system/blockMeshDict").exists(), "{kind:?}");
             assert!(dir.join("constant/polyMesh/points").exists(), "{kind:?}");

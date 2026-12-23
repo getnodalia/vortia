@@ -52,7 +52,7 @@ pub(super) enum Card {
 
 /// A calculation on a thread: not asked for, running, or done.
 #[derive(Default)]
-enum Slot<T> {
+pub(super) enum Slot<T> {
     #[default]
     Idle,
     Working(mpsc::Receiver<Result<T, String>>),
@@ -79,9 +79,25 @@ impl<T> Slot<T> {
     fn is_idle(&self) -> bool {
         matches!(self, Slot::Idle)
     }
+
+    pub(super) fn is_working(&self) -> bool {
+        matches!(self, Slot::Working(_))
+    }
+
+    /// What the calculation gave, once; the slot is free again afterwards.
+    pub(super) fn take(&mut self) -> Option<Result<T, String>> {
+        self.poll();
+        if !matches!(self, Slot::Done(_)) {
+            return None;
+        }
+        match std::mem::take(self) {
+            Slot::Done(result) => Some(result),
+            _ => None,
+        }
+    }
 }
 
-fn spawn<T: Send + 'static>(
+pub(super) fn spawn<T: Send + 'static>(
     ctx: &Context,
     job: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Slot<T> {

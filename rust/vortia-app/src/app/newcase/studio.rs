@@ -197,7 +197,7 @@ impl NewCase {
         };
         match self.cad {
             None => {
-                if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+                if self.create_button(ui, p) {
                     *ask = Ask::Create;
                 }
                 ui.add_space(space::SM);
@@ -551,14 +551,14 @@ impl NewCase {
                 .hint_text(tr("Folder for the new case"))
                 .desired_width(ui.available_width()),
         );
-        if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+        if self.create_button(ui, p) {
             *ask = Ask::Create;
         }
     }
 
     /// The folder the case goes in, at the foot of Properties, with the button that makes it.
     fn save_row(&mut self, ui: &mut Ui, look: &Look, p: &Palette, ask: &mut Ask) {
-        if super::super::accent_button(ui, p, tr("Create case")).clicked() {
+        if self.create_button(ui, p) {
             *ask = Ask::Create;
         }
         ui.add(
