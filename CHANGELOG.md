@@ -9,6 +9,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Añadido
 
+- Asistente de IA en la ventana (`nodalia-assistant` de nodalia-design): botón en la barra de título, comando «Asistente de IA» y página en Preferencias. 18 herramientas en `vortia-app/src/app/assistant`: `list_calculators`, `calculate`, `build_structure`, `analyse_structure`, `study_plate`, `study_solid`, `study_results`, `create_flow_case`, `list_cases`, `open_case`, `read_case`, `edit_case`, `run_case`, `stop_case`, `case_results` y `view`, más `get_state` y `check_work` del componente común.
+- `vortia-app --mcp`: las mismas herramientas por MCP sobre la ventana abierta. Apagado por defecto; se activa en Preferencias. Solo escucha en el propio equipo y pide una clave nueva en cada arranque.
+- Cada cambio del asistente es un paso que se deshace. Un caso deshecho se cierra, pero su carpeta se queda en el disco; un archivo que la persona ha tocado después no se sobrescribe.
 - Preferencias ilustradas: tarjetas con dibujo, vista previa en vivo de los colores sobre una tobera, núcleos que usará un cálculo y una frase por sección.
 - `vortia nozzle CASO [CARPETA] [time=T] [exit=X] [ambient=PA] [reference=GRÁFICA.csv]...`: los resultados de una tobera axisimétrica en una carpeta: perfiles en la salida y en el eje (CSV y SVG), mapas, caudal, empuje, impulso específico, la teoría unidimensional con la misma pared, `nozzle.json` sellado y una página que lo reúne. `reference` lee las gráficas que exporta CFD-Post, las dibuja encima y mide la diferencia.
 - `vortia new fluent`: `order=first` escribe el caso a primer orden (`upwind`, flujo HLLC, sin `freezeLimiters`) para reproducir soluciones hechas así. Por defecto sigue siendo `order=second`.
@@ -21,6 +24,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - `vortia new fluent` tomaba todas las paredes por quietas, lisas y aisladas sin mirar el caso de Fluent. Ahora un caso viscoso con una pared que se mueve, es rugosa, desliza o intercambia calor se rechaza con el motivo; en el último caso, salvo que se diga con `wall-temperature` qué hace.
 - Al continuar un cálculo de `vortiaCentralFoam` con entrada a presión total, el gas de la entrada volvía a partir de cero velocidad y golpeaba la tobera con toda su presión. Ahora sigue con la que tenía; prueba en `rho_central_viscous_step.rs`.
+
+### Cambiado
+
+- La barra de reproducción y los controles del visor usan el deslizador cápsula de `nodalia-theme` (pulgar redondo dentro, sin bordes), el mismo que el resto de Nodalia.
 
 ## [0.41.0] — 2026-12-23
 
