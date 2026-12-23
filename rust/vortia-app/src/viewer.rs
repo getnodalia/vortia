@@ -158,6 +158,54 @@ fn fitted_camera(surface: &Surface) -> Camera {
     camera
 }
 
+/// The boundary of a mesh as a small still picture filling `rect`, in the colours of a field, or
+/// of its patches when there is none.
+pub fn picture(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    surface: &Surface,
+    values: Option<&CellValues>,
+) {
+    let screen = [rect.width(), rect.height()];
+    let mut camera = fitted_camera(surface);
+    let [x, y, z] = surface.extent;
+    if camera.yaw == 0.0 && z < x.max(y) * 0.05 {
+        // Seen face on, a wide case can use the width: the camera fits it to the shorter side.
+        let scale = (screen[0] / x).min(screen[1] / y);
+        camera.zoom_by(scale * 2.0 * surface.radius / screen[0].min(screen[1]));
+    }
+    let kind = |patch: usize| surface.patches.get(patch).map_or("", |p| p.kind.as_str());
+    let at = |[x, y]: [f32; 2]| Pos2::new(rect.min.x + x, rect.min.y + y);
+    let mut mesh = Mesh::default();
+    for triangle in camera.project(surface, screen, &[]) {
+        let color = match values.and_then(|v| v.fraction(triangle.cell)) {
+            Some(t) => {
+                let [r, g, b] = fieldview::scale(t);
+                shade(Color32::from_rgb(r, g, b), 0.85 + 0.15 * triangle.light)
+            }
+            None => shade(
+                patch_color(kind(triangle.patch), triangle.patch),
+                0.4 + 0.6 * triangle.light,
+            ),
+        };
+        let first = mesh.vertices.len() as u32;
+        for point in triangle.points {
+            mesh.colored_vertex(at(point), color);
+        }
+        mesh.add_triangle(first, first + 1, first + 2);
+    }
+    painter.add(egui::Shape::mesh(mesh));
+    if values.is_some() {
+        return;
+    }
+    for ([a, b], patch) in camera.borders(surface, screen, &[]) {
+        if !is_closing(kind(patch)) {
+            let stroke = Stroke::new(2.0, patch_color(kind(patch), patch));
+            painter.line_segment([at(a), at(b)], stroke);
+        }
+    }
+}
+
 impl Viewer {
     pub fn preview(surface: Surface) -> Self {
         let mut viewer = Self::new(surface);
