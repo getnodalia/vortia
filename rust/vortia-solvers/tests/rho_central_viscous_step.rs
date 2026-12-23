@@ -130,7 +130,17 @@ fn run(
     more: &str,
 ) -> (Vec<Vec3>, f64) {
     let dir = tempfile::tempdir().unwrap();
-    let dir = dir.path();
+    run_in(dir.path(), courant, implicit, iterations, limiter, more)
+}
+
+fn run_in(
+    dir: &Path,
+    courant: f64,
+    implicit: &str,
+    iterations: usize,
+    limiter: &str,
+    more: &str,
+) -> (Vec<Vec3>, f64) {
     layer(dir);
     write(
         &dir.join("system/controlDict"),
@@ -149,6 +159,11 @@ fn run(
         );
         replace(dir, "system/fvSchemes", &from, &to);
     }
+    solve(dir, iterations)
+}
+
+/// Runs the case as it stands: the velocities at `iterations` and the mass left unbalanced.
+fn solve(dir: &Path, iterations: usize) -> (Vec<Vec3>, f64) {
     let case = Case::open(dir).unwrap();
     rho_central::run_vortia(&case, |_| {}).unwrap();
     let u = VectorField::read(dir.join(iterations.to_string()).join("U"))
@@ -192,6 +207,58 @@ fn held_limiters_let_the_flow_close_its_mass() {
     assert!(held_mass < 1e-9, "{held_mass}");
     assert!(held_mass < 1e-3 * free_mass, "{held_mass} {free_mass}");
     assert!(apart < 0.01, "{apart}");
+}
+
+/// `freezeLimiters` counts the iterations of the case, not those since it was last continued: a run
+/// that goes on from past it goes on held, and does not lose the balance it had.
+#[test]
+fn a_run_that_goes_on_keeps_its_limiters_held() {
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    let (_, held) = run_in(dir, 2.0, "yes", 1500, "Minmod", "freezeLimiters 500;");
+    for (from, to) in [
+        ("startFrom startTime;", "startFrom latestTime;"),
+        ("endTime 1500;", "endTime 1900;"),
+        ("writeInterval 1500;", "writeInterval 400;"),
+    ] {
+        replace(dir, "system/controlDict", from, to);
+    }
+    let (_, after) = solve(dir, 1900);
+    eprintln!("mass {held:.2e} held, {after:.2e} after 400 more");
+    assert!(after < 1e-7, "{after}");
+}
+
+/// Stopping and going on is the same as not stopping: how far each limiter had closed is kept with
+/// the state, so the flow does not start to settle again.
+#[test]
+fn a_run_that_goes_on_is_the_one_that_did_not_stop() {
+    let held = "freezeLimiters 100;";
+    let (whole, _) = run(2.0, "yes", 400, "Minmod", held);
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    run_in(dir, 2.0, "yes", 300, "Minmod", held);
+    for (from, to) in [
+        ("startFrom startTime;", "startFrom latestTime;"),
+        ("endTime 300;", "endTime 400;"),
+        ("writeInterval 300;", "writeInterval 100;"),
+    ] {
+        replace(dir, "system/controlDict", from, to);
+    }
+    let apart = |u: &[Vec3]| {
+        u.iter()
+            .zip(&whole)
+            .map(|(a, b)| (*a - *b).norm() / (FAST - SLOW))
+            .fold(0.0, f64::max)
+    };
+    let (kept, _) = solve(dir, 400);
+    // Without the file, as in a case an earlier version wrote, it goes on from open limiters.
+    std::fs::remove_file(dir.join("300/uniform/heldLimiters")).unwrap();
+    std::fs::remove_dir_all(dir.join("400")).unwrap();
+    let (lost, _) = solve(dir, 400);
+    let (kept, lost) = (apart(&kept), apart(&lost));
+    eprintln!("{kept:.2e} apart with the limiters kept, {lost:.2e} without");
+    assert!(kept < 1e-7, "{kept}");
+    assert!(lost > 100.0 * kept, "{lost}");
 }
 
 #[test]
@@ -456,4 +523,72 @@ fn a_bump_in_still_gas_dies_out_on_slanted_cells_whatever_the_step() {
         eprintln!("courant {courant}: {u:.2e} m/s left of 1.4");
         assert!(u < 0.01, "courant {courant}: {u}");
     }
+}
+
+/// By the axis the wedge is a hair thick, and nothing diffuses out through its sides: the implicit
+/// step there is as long as anywhere else in gas this viscous. Counting the sides, the core of a
+/// turbulent jet marched hundreds of times slower than the gas around it.
+#[test]
+fn the_implicit_step_by_the_axis_is_as_long_as_away_from_it() {
+    const CELLS: usize = ALONG * ACROSS;
+    let rates = |implicit: &str| {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        layer(dir);
+        let path = dir.join("constant/polyMesh/points");
+        let text = std::fs::read_to_string(&path).unwrap();
+        // The ring moved in, from 50 mm to 0.1 mm of the axis.
+        let inwards: String = text
+            .lines()
+            .map(|line| {
+                let point = line
+                    .trim()
+                    .strip_prefix('(')
+                    .and_then(|l| l.strip_suffix(')'))
+                    .map(|l| {
+                        l.split_whitespace()
+                            .map(|v| v.parse().unwrap())
+                            .collect::<Vec<f64>>()
+                    });
+                match point.as_deref() {
+                    Some(&[x, y, z]) => {
+                        let nearer = (y - 0.0499) / y;
+                        format!("({x:?} {:?} {:?})\n", y * nearer, z * nearer)
+                    }
+                    _ => format!("{line}\n"),
+                }
+            })
+            .collect();
+        assert_ne!(inwards, text);
+        std::fs::write(&path, inwards).unwrap();
+        replace(dir, "constant/thermophysicalProperties", "mu 0.08", "mu 5");
+        write(
+            &dir.join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime 1; deltaT 1; writeControl timeStep; writeInterval 1; \
+                 writePrecision 17; maxCo 5; implicit {implicit}; maxDiffusionCo 0.2; \
+                 maxDeltaT 1; rDeltaTSmoothingCoeff 1; noSwirl true; \
+                 vortiaConvergence {{ enabled no; }}"
+            ),
+        );
+        rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+        vortia_fields::ScalarField::read(dir.join("1/rDeltaT"))
+            .unwrap()
+            .internal
+            .expand(CELLS)
+            .unwrap()
+    };
+    let (implicit, explicit) = (rates("yes"), rates("no"));
+    let column = ALONG / 2;
+    let away = ALONG * (ACROSS / 2) + column;
+    let ratio = |rate: &[f64]| rate[column] / rate[away];
+    eprintln!(
+        "by the axis {:.2} implicit, {:.0} explicit",
+        ratio(&implicit),
+        ratio(&explicit)
+    );
+    assert!(ratio(&implicit) < 1.5, "{}", ratio(&implicit));
+    // The explicit step has the hoop stress in it and keeps the short one.
+    assert!(ratio(&explicit) > 50.0, "{}", ratio(&explicit));
 }

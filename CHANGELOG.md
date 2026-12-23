@@ -15,6 +15,18 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `vortia-app --mcp`: las mismas herramientas por MCP sobre la ventana abierta. Apagado por defecto; se activa en Preferencias. Solo escucha en el propio equipo y pide una clave nueva en cada arranque.
 - Cada cambio del asistente es un paso que se deshace. Un caso deshecho se cierra, pero su carpeta se queda en el disco; un archivo que la persona ha tocado después no se sobrescribe.
 
+## [0.39.1] — 2026-12-23
+
+### Corregido
+
+- `vortiaCentralFoam` con `implicit yes` y viscosidad: `maxDiffusionCo` contaba también las dos caras laterales de la cuña, que junto al eje están a décimas de milímetro. Donde la viscosidad turbulenta es alta, el eje avanzaba con pasos unas 150 veces más cortos que el resto y el núcleo del chorro se quedaba parado. El tensor de aro que llevan esas caras ya se resuelve implícito, así que no limita el paso. El paso explícito no cambia. Prueba en `rho_central_viscous_step.rs`.
+- `freezeLimiters N` contaba las iteraciones desde la última vez que se continuó el cálculo: al parar y continuar, los limitadores quedaban libres otras `N` iteraciones y se perdía el balance alcanzado. Ahora cuenta las del caso, y lo que se había cerrado cada limitador se guarda con cada resultado (`TIEMPO/uniform/heldLimiters`), así que continuar da lo mismo que no haber parado: 6e-9 de diferencia frente a 2,5e-3 sin ese archivo. Pruebas en `rho_central_viscous_step.rs`.
+
+### Documentación
+
+- La práctica de tobera desde el arranque propio con estos arreglos, en `docs/ANSYS_NOZZLE_PRACTICE.md`.
+- Corregido el radio de media velocidad del chorro de Eggers en la malla completa, que se dio por asentado demasiado pronto: queda un 13 y un 18 % por encima del ensayo (`benchmarks/supersonic-jet-eggers`).
+
 ## [0.39.0] — 2026-12-22
 
 ### Añadido
