@@ -143,14 +143,12 @@ fn tile(ui: &mut egui::Ui, look: &Look, icon: &str, name: &str, detail: &str) ->
     let badge = Rect::from_min_size(rect.min + vec2(14.0, 14.0), vec2(34.0, 34.0));
     painter.rect_filled(badge, 9.0, for_egui::color(p.accent_subtle));
     if let Some(glyph) = icons::get(icon) {
-        icons::paint(
+        icons::suite::paint_color_tool(
             painter,
             badge.shrink(7.0),
             glyph,
-            icons::Style {
-                accent: Some(for_egui::color(p.accent_default)),
-                ..icons::Style::regular(for_egui::color(p.text_primary))
-            },
+            for_egui::color(p.text_primary),
+            for_egui::color(p.accent_default),
         );
     }
     let left = badge.right() + 12.0;
