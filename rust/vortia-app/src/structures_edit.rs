@@ -79,17 +79,17 @@ impl Tool {
         }
     }
 
-    /// The name of its icon in the Nodalia set.
+    /// The name of its icon in the drafting set the Engineering suite shares.
     pub fn icon(self) -> &'static str {
         match self {
             Tool::Move => "move",
             Tool::Select => "select",
             Tool::Node => "point",
             Tool::Member => "line",
-            Tool::Support => "triangle",
-            Tool::Hinge => "circle",
-            Tool::Load => "arrow-down",
-            Tool::Erase => "eraser",
+            Tool::Support => "support",
+            Tool::Hinge => "hinge",
+            Tool::Load => "load",
+            Tool::Erase => "erase",
         }
     }
 
@@ -794,6 +794,14 @@ mod tests {
     use super::*;
     use crate::structures::Outcome;
     use vortia_struct::{LoadKind, edit::SupportKind};
+
+    #[test]
+    fn every_drawing_tool_has_an_icon_of_the_drafting_set() {
+        for tool in Tool::PLANE.iter().chain(&Tool::SPACE) {
+            let icon = nodalia_theme::icons::drafting::get(tool.icon());
+            assert!(icon.is_some(), "{}", tool.title());
+        }
+    }
 
     fn page(id: &str) -> Structures {
         let mut s = Structures::new(id);
