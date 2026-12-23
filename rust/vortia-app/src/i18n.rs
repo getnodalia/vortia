@@ -350,6 +350,19 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Forget the recent cases", "Olvidar los casos recientes"),
     (
+        "Home shows the last result or the piece; made in the background and kept on disk",
+        "Inicio muestra el último resultado o la pieza; se crean en segundo plano y se guardan en disco",
+    ),
+    (
+        "Pictures of the recent cases",
+        "Imágenes de los casos recientes",
+    ),
+    (
+        "{} on disk; they are made again when needed",
+        "{} en disco; se vuelven a crear cuando hacen falta",
+    ),
+    ("Delete the saved pictures", "Borrar las imágenes guardadas"),
+    (
         "The colours of the low values go to the high ones",
         "Los colores de los valores bajos pasan a los altos",
     ),

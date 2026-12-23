@@ -45,7 +45,7 @@ pub(super) fn page(
     ui: &mut egui::Ui,
     look: &Look,
     module: &Module,
-    recent: &[PathBuf],
+    recent: &[&super::recent_thumbs::Recent],
     path: &mut String,
     notice: Option<&str>,
 ) -> Option<Pick> {
@@ -88,22 +88,23 @@ pub(super) fn page(
         }
     });
     nodalia_theme::office::section(ui, &home, tr("Recent"), |ui| {
-        let names: Vec<(String, String)> = recent.iter().map(|f| split(f)).collect();
+        let names: Vec<(String, String)> = recent.iter().map(|f| split(&f.path)).collect();
         let docs: Vec<eng::RecentDocument> = names
             .iter()
-            .map(|(name, folder)| eng::RecentDocument {
+            .zip(recent)
+            .map(|((name, folder), file)| eng::RecentDocument {
                 name,
                 folder,
                 when: "",
                 icon: module.icon,
-                thumbnail: None,
+                thumbnail: file.picture,
             })
             .collect();
         let empty = tr("Nothing here yet. Start a study or open one.");
         if let Some(file) =
             eng::recent_documents(ui, look, &docs, empty).and_then(|i| recent.get(i))
         {
-            pick = Some(Pick::Open(file.clone()));
+            pick = Some(Pick::Open(file.path.clone()));
         }
     });
     if !module.examples.is_empty() {

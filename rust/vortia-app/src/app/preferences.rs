@@ -9,6 +9,7 @@ use nodalia_theme::engineering::preferences::pictures::{
 use nodalia_theme::engineering::preferences::{self as prefs_ui, Cx};
 use nodalia_theme::engineering::preferences::{Card, Picture};
 use nodalia_theme::engineering::{self as eng, Look};
+use nodalia_theme::thumbs::{self, Thumbs};
 use nodalia_theme::{Mode, about, for_egui, space};
 
 use super::{ACCENT, SHORTCUTS, VortiaApp, palette, theme_label};
@@ -243,7 +244,9 @@ impl VortiaApp {
         match section {
             Section::General => cx.section(ui, tr("General"), |ui| general_page(ui, cx, p)),
             Section::Appearance => cx.section(ui, tr("Theme"), |ui| appearance_page(ui, cx, p)),
-            Section::Files => cx.section(ui, tr("Cases"), |ui| files_page(ui, cx, p)),
+            Section::Files => cx.section(ui, tr("Cases"), |ui| {
+                files_page(ui, cx, p, &mut self.pictures.thumbs);
+            }),
             Section::Shortcuts => shortcuts_page(ui, cx),
             Section::Updates => cx.section(ui, tr("Updates"), |ui| self.updates_page(ui, cx)),
             Section::View => cx.section(ui, tr("Fields"), |ui| view_page(ui, cx, p)),
@@ -355,7 +358,7 @@ fn appearance_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
     flag(ui, cx, label, hint, &mut p.loading_banner);
 }
 
-fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
+fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs, thumbs: &mut Thumbs) {
     let (last, home) = (pictures::start(true), pictures::start(false));
     two_cards(
         ui,
@@ -380,6 +383,17 @@ fn files_page(ui: &mut Ui, cx: &Cx, p: &mut Prefs) {
             .clicked()
         {
             p.recent.clear();
+        }
+    });
+    let hint =
+        tr("Home shows the last result or the piece; made in the background and kept on disk");
+    let label = tr("Pictures of the recent cases");
+    flag(ui, cx, label, hint, &mut p.recent_thumbnails);
+    let size = thumbs::size_text(thumbs.cache_bytes());
+    let hint = trf("{} on disk; they are made again when needed", &[&size]);
+    cx.row(ui, tr("Delete the saved pictures"), &hint, |ui| {
+        if ui.button(tr("Delete")).clicked() {
+            thumbs.clear();
         }
     });
 }
