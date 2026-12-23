@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Preferencias ilustradas: tarjetas con dibujo, vista previa en vivo de los colores sobre una tobera, núcleos que usará un cálculo y una frase por sección.
+
 ## [0.41.0] — 2026-12-23
 
 ### Añadido

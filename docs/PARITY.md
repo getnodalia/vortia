@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 35 · 2026-12-23 · Vortia 0.41.0.
+Revisión 36 · 2026-12-23 · Vortia 0.41.0, con cambios sin publicar.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -112,6 +112,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 36 | 2026-12-23 | Preferencias ilustradas (sin publicar): tarjetas con dibujo y vista previa en vivo. Sin cambios de puntuación |
 | 35 | 2026-12-23 | Inicio: imagen de cada caso (último resultado o malla) y de cada estudio reciente, en segundo plano y con preferencia para desactivarlas. Sin cambios de puntuación |
 | 34 | 2026-12-23 | Compresible: dos correcciones, cada una con prueba automática que falla sin ella: el paso implícito de `vortiaCentralFoam` ya no cuenta las caras laterales de la cuña, que frenaban el eje unas 150 veces donde la viscosidad turbulenta es alta; y `freezeLimiters` cuenta las iteraciones del caso y guarda el estado de los limitadores, así que continuar un cálculo da lo mismo que no pararlo. A mano en Linux: el chorro de Eggers en malla media se declara convergido en 4300 iteraciones en lugar de 11 800, con la misma velocidad en el eje. La malla completa cierra masa y ecuaciones, pero no llega a declararse, y corrige lo publicado: el radio de media velocidad lejano queda un 13 y un 18 % por encima del ensayo, no un 5 y un 3 %. Práctica de Ansys desde el arranque propio, sin pasos rechazados: a 7000 iteraciones el chorro queda a un 7,9, 5,8 y 4,7 % de Fluent en presión a 20, 30 y 40 kPa (temperatura, 2,7, 3,6 y 4,2 %); a 40 kPa se mantiene ahí hasta la 9500. El solver no la declara convergida y a partir de 3 m el chorro va más rápido que el de Fluent a 30 y 40 kPa. Ningún nivel de la matriz cambia. |
 | 33 | 2026-12-22 | Compresible: tres correcciones, cada una con prueba automática que falla sin ella: la salida ya no vacía una celda subsónica que está por debajo de la presión exterior (`shockAwareOutletVelocity` y `shockAwarePressureOutlet`); `vortia new fluent` sin datos arranca con el chorro extendido hasta la salida y fija los limitadores desde la iteración 3000; y el paso viscoso implícito de `vortiaCentralFoam` ya no empuja en sentido contrario en celdas inclinadas. Práctica de Ansys desde el arranque propio, a mano en Linux: el chorro cruza el dominio a 20, 30 y 40 kPa sin ningún paso rechazado y a 4000 iteraciones queda a un 12,1, 6,5 y 7,1 % de Fluent en presión (antes, a 12 000, a un 28,5, 27,1 y 19,7 %). No converge: el eje del chorro sigue moviéndose a partir de 2 m. Ningún nivel de la matriz cambia. |
