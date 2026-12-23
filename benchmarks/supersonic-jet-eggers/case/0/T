@@ -1,0 +1,39 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object T; }
+dimensions      [0 0 0 1 0 0 0];
+internalField uniform 292.0;
+boundaryField
+{
+    inlet
+    {
+ type fixedValue; value uniform 147.2;
+    }
+    farfield
+    {
+        type            inletOutletTotalTemperature;
+        T0              uniform 292.0;
+        U               U;
+        phi             phi;
+        psi             thermo:psi;
+        gamma           1.4001073697345126;
+        value           uniform 292.0;
+    }
+    outlet
+    {
+        type            inletOutletTotalTemperature;
+        T0              uniform 292.0;
+        U               U;
+        phi             phi;
+        psi             thermo:psi;
+        gamma           1.4001073697345126;
+        value           uniform 292.0;
+    }
+    wedgeFront
+    {
+        type            wedge;
+    }
+    wedgeBack
+    {
+        type            wedge;
+    }
+    axis { type empty; }
+}

@@ -18,6 +18,7 @@ benchmarks/
   poiseuille-laminar-2d/
   lid-driven-cavity-ghia-re100/
   blasius-flat-plate/
+  supersonic-jet-eggers/
 ```
 
 Each case contains: problem definition, reference data, how to generate the OpenFOAM case via Vortia APIs, compare scripts, and acceptance criteria set **before** solving.

@@ -734,8 +734,34 @@ impl VectorMatrix {
         psi: &mut [Vec3],
         extra: Option<&[Vec3]>,
         valid: [bool; 3],
-        mut solve: impl FnMut(&LduMatrix, &mut [f64], usize) -> std::result::Result<Performance, E>,
+        solve: impl FnMut(&LduMatrix, &mut [f64], usize) -> std::result::Result<Performance, E>,
     ) -> std::result::Result<Vec<(usize, Performance)>, E> {
+        self.each_component(mesh, psi, extra, valid, solve)
+    }
+
+    /// What `psi` leaves of each cell's equation, `source − A ψ` with the boundaries counted;
+    /// zero in the directions that are not solved.
+    pub fn residual(&self, mesh: &PolyMesh, psi: &[Vec3], valid: [bool; 3]) -> Result<Vec<Vec3>> {
+        let mut out = vec![Vec3::default(); psi.len()];
+        let mut x = psi.to_vec();
+        self.each_component(mesh, &mut x, None, valid, |m, x, cmpt| {
+            for (o, r) in out.iter_mut().zip(m.residual(x)) {
+                o[cmpt] = r;
+            }
+            Ok::<_, FvError>(())
+        })?;
+        Ok(out)
+    }
+
+    /// Hands `each` the scalar equation of every valid component, with its boundaries in it.
+    fn each_component<R, E: From<FvError>>(
+        &self,
+        mesh: &PolyMesh,
+        psi: &mut [Vec3],
+        extra: Option<&[Vec3]>,
+        valid: [bool; 3],
+        mut each: impl FnMut(&LduMatrix, &mut [f64], usize) -> std::result::Result<R, E>,
+    ) -> std::result::Result<Vec<(usize, R)>, E> {
         if psi.len() != self.source.len() {
             return Err(FvError::Shape(format!(
                 "{} unknowns for {} rows",
@@ -769,11 +795,11 @@ impl VectorMatrix {
             });
             m.source = source.iter().map(|s| s[cmpt]).collect();
             let mut x: Vec<f64> = psi.iter().map(|p| p[cmpt]).collect();
-            let perf = solve(&m, &mut x, cmpt)?;
+            let result = each(&m, &mut x, cmpt)?;
             for (p, v) in psi.iter_mut().zip(x) {
                 p[cmpt] = v;
             }
-            out.push((cmpt, perf));
+            out.push((cmpt, result));
         }
         Ok(out)
     }
