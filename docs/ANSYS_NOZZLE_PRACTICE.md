@@ -808,8 +808,10 @@ From Vortia's own start, no step rejected. Volume-weighted mean difference from 
 | | 9500 | 0.7 % / 1.1 % | 0.1 % / 4.3 % | 4.7 % / 4.6 % | |
 | 30 kPa | 4000 | 0.7 % / 1.1 % | 0.4 % / 6.6 % | 5.4 % / 5.0 % | 6.5 % / 6.1 % |
 | | 7000 | 0.7 % / 1.1 % | 0.1 % / 6.6 % | 5.8 % / 3.6 % | |
+| | 9000 | 0.7 % / 1.1 % | 0.1 % / 6.8 % | 6.2 % / 3.9 % | |
 | 20 kPa | 4000 | 0.7 % / 1.1 % | 1.3 % / 6.3 % | 16.2 % / 5.2 % | 12.1 % / 6.7 % |
 | | 7000 | 0.7 % / 1.1 % | 0.2 % / 3.3 % | 7.9 % / 2.7 % | |
+| | 9000 | 0.7 % / 1.1 % | 0.2 % / 2.5 % | 5.7 % / 2.4 % | |
 
 The 40 kPa run did not stop from the start to 9500. Those at 20 and 30 kPa stopped with the machine that ran them and
 went on from 3000, the iteration at which the limiters begin to be held, so nothing was lost. They used builds with the first
@@ -832,9 +834,10 @@ Speed on the axis at 40 kPa, m/s:
 - **Beyond that Vortia's jet is now too fast**, 5 % at 2.8 m and 21 to 32 % from 3.2 m on. Its edge carries less
   turbulence than Fluent's near the lip and opens later. Fluent's stored solution is not steady there, so how much of this is
   Vortia's is not known.
-- **At 30 kPa it is much the same:** within 5 % up to 2.8 m, 17 to 36 % too fast beyond, and the difference in the jet
-  has stayed near 6 % since 6000. **At 20 kPa the jet is still on its way:** within 3 % up to 3.2 m, 8 % slow at 3.6
-  and 34 % at 4.0, both rising.
+- **At 30 kPa it is much the same:** within 5 % up to 2.8 m, 17 to 39 % too fast beyond, and the difference in the jet
+  has stayed near 6 % since 6000.
+- **At 20 kPa the whole axis agrees:** at 9000 iterations the speed is within 3 % of Fluent's from the exit to 4 m. At 7000
+  the jet was still on its way there, 34 % slow at 4 m.
 - **None is converged, and none is declared so.**
 
 ## The walls of a Fluent case (2026-12-23, Linux)
