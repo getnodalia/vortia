@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 36 · 2026-12-23 · Vortia 0.41.0, con cambios sin publicar.
+Revisión 37 · 2026-12-23 · Vortia 0.41.0, con cambios sin publicar.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -76,6 +76,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Estudios paramétricos, diseño de experimentos | ⬜ | — |
 | Estimación de incertidumbre y error numérico | ⬜ | Solo el GCI manual |
 | Reproductor temporal común para toda simulación | 🔧 | `Player`; Estructuras (modos, respuesta, sismo), Calor, Tensión, Sólidos |
+| Asistente de IA y control por agentes (MCP) en la ventana abierta | 🔧 | `vortia-app/src/app/assistant`, 18 herramientas (calculadoras, pórticos, placas, sólidos, casos de flujo de principio a fin e imagen de la pantalla) con pruebas que crean, resuelven y leen cada tipo de estudio; a mano en Linux por `vortia-app --mcp`: pórtico de nave, placa con agujero y perfil NACA 2412. **Sin probar con un proveedor de IA real** ni en Windows o macOS. Fuera de su alcance: geometrías y mallas 3D modeladas en la app, estudios paramétricos y exportar archivos |
 
 ## 4. Formatos de las herramientas de referencia
 
@@ -112,6 +113,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 37 | 2026-12-23 | Fila nueva: asistente de IA y control por agentes (MCP) en la ventana abierta (🔧), con el mismo juego de herramientas para los dos (sin publicar). Ningún otro nivel cambia. |
 | 36 | 2026-12-23 | Preferencias ilustradas (sin publicar): tarjetas con dibujo y vista previa en vivo. Sin cambios de puntuación |
 | 35 | 2026-12-23 | Inicio: imagen de cada caso (último resultado o malla) y de cada estudio reciente, en segundo plano y con preferencia para desactivarlas. Sin cambios de puntuación |
 | 34 | 2026-12-23 | Compresible: dos correcciones, cada una con prueba automática que falla sin ella: el paso implícito de `vortiaCentralFoam` ya no cuenta las caras laterales de la cuña, que frenaban el eje unas 150 veces donde la viscosidad turbulenta es alta; y `freezeLimiters` cuenta las iteraciones del caso y guarda el estado de los limitadores, así que continuar un cálculo da lo mismo que no pararlo. A mano en Linux: el chorro de Eggers en malla media se declara convergido en 4300 iteraciones en lugar de 11 800, con la misma velocidad en el eje. La malla completa cierra masa y ecuaciones, pero no llega a declararse, y corrige lo publicado: el radio de media velocidad lejano queda un 13 y un 18 % por encima del ensayo, no un 5 y un 3 %. Práctica de Ansys desde el arranque propio, sin pasos rechazados: a 7000 iteraciones el chorro queda a un 7,9, 5,8 y 4,7 % de Fluent en presión a 20, 30 y 40 kPa (temperatura, 2,7, 3,6 y 4,2 %); a 40 kPa se mantiene ahí hasta la 9500. El solver no la declara convergida y a partir de 3 m el chorro va más rápido que el de Fluent a 30 y 40 kPa. Ningún nivel de la matriz cambia. |
