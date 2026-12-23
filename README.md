@@ -194,7 +194,7 @@ by `tools/app-icon` in nodalia-design. `resources/icons/vortia-macos.png` is the
 `resources/icons/vortia-macos-icon.png` (1024 px) the same at that size, which the macOS
 bundle's `Vortia.icns` and the DMG volume use because macOS does not mask app icons.
 
-The icon is a drawing of Daniel Bernoulli in straight facets over streamlines, part of
+The icon is a drawing of Daniel Bernoulli in front of thick streamlines, part of
 the Nodalia icon family. The source is an 18th-century portrait in the public
 domain (ETH-Bibliothek, Wikimedia Commons, `ETH-BIB-Bernoulli, Daniel (1700-1782)-Portrait-Portr 10971.jpg`).
 
