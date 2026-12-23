@@ -29,6 +29,7 @@ pub(super) enum Section {
     Files,
     Shortcuts,
     Updates,
+    Assistant,
     View,
     Navigation,
     Playback,
@@ -37,12 +38,13 @@ pub(super) enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 10] = [
+    const ALL: [Section; 11] = [
         Section::General,
         Section::Appearance,
         Section::Files,
         Section::Shortcuts,
         Section::Updates,
+        Section::Assistant,
         Section::View,
         Section::Navigation,
         Section::Playback,
@@ -57,6 +59,7 @@ impl Section {
             Section::Files => "files",
             Section::Shortcuts => "shortcuts",
             Section::Updates => "updates",
+            Section::Assistant => "assistant",
             Section::View => "view",
             Section::Navigation => "navigation",
             Section::Playback => "playback",
@@ -76,6 +79,7 @@ impl Section {
             Section::Files => tr("Files"),
             Section::Shortcuts => tr("Keyboard shortcuts"),
             Section::Updates => tr("Updates"),
+            Section::Assistant => tr("AI assistant"),
             Section::View => tr("View"),
             Section::Navigation => tr("Navigation"),
             Section::Playback => tr("Playback"),
@@ -90,7 +94,8 @@ impl Section {
             | Section::Appearance
             | Section::Files
             | Section::Shortcuts
-            | Section::Updates => tr("Interface"),
+            | Section::Updates
+            | Section::Assistant => tr("Interface"),
             _ => tr("Design"),
         }
     }
@@ -241,6 +246,7 @@ impl VortiaApp {
             Section::Files => cx.section(ui, tr("Cases"), |ui| files_page(ui, cx, p)),
             Section::Shortcuts => shortcuts_page(ui, cx),
             Section::Updates => cx.section(ui, tr("Updates"), |ui| self.updates_page(ui, cx)),
+            Section::Assistant => self.assistant_preferences(ui, cx),
             Section::View => cx.section(ui, tr("Fields"), |ui| view_page(ui, cx, p)),
             Section::Navigation => {
                 cx.section(ui, tr("Navigation"), |ui| navigation_page(ui, cx, p));

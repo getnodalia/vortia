@@ -30,6 +30,7 @@ use crate::summary::{self, Summary};
 use crate::surface;
 use crate::viewer::{Source, Viewer};
 
+mod assistant;
 mod drawn_view;
 mod heat;
 mod imported;
@@ -167,6 +168,8 @@ struct CaseView {
     /// A section through the volume to open with, asked for on the command line: the axis and
     /// how far through the mesh.
     first_slice: Option<(usize, f32)>,
+    /// A point of the mesh to open near, and how much of what is around it to show.
+    first_near: Option<([f32; 3], f32)>,
     /// The mesh is read the first time it is looked at.
     viewer: Option<Result<Viewer, String>>,
     /// A quantity of the surface asked for on the body, waiting for the viewer to be there.
@@ -316,6 +319,7 @@ impl CaseView {
             results: Results::default(),
             first_field: None,
             first_slice: None,
+            first_near: None,
             viewer: None,
             pending_paint: None,
             viewer_rx: None,
@@ -368,11 +372,15 @@ impl CaseView {
         {
             let first_field = self.first_field.take();
             let first_slice = self.first_slice.take();
+            let first_near = self.first_near.take();
             self.viewer = Some(read.map(|surface| {
                 let mut viewer = Viewer::new(surface);
                 viewer.colour_by(first_field.as_deref(), None);
                 if let Some((axis, at)) = first_slice {
                     viewer.show_slice(axis, at);
+                }
+                if let Some((at, across)) = first_near {
+                    viewer.look_near(at, across);
                 }
                 viewer
             }));
@@ -449,6 +457,8 @@ enum Screen {
 }
 
 pub struct VortiaApp {
+    /// The AI assistant and what it has done.
+    assistant_rt: assistant::Runtime,
     prefs: Prefs,
     prefs_file: Option<PathBuf>,
     applied: Option<(Theme, bool, bool)>,
@@ -594,6 +604,7 @@ impl VortiaApp {
 
     pub fn with_prefs(prefs: Prefs, prefs_file: Option<PathBuf>) -> Self {
         Self {
+            assistant_rt: assistant::Runtime::default(),
             prefs,
             prefs_file,
             applied: None,
@@ -1245,6 +1256,7 @@ impl VortiaApp {
                 ctx.request_repaint_after(Duration::from_millis(250));
             }
         }
+        self.assistant_tick(ctx);
         #[cfg(target_os = "linux")]
         self.sync_global_menu(ctx);
         self.shortcuts(ctx);

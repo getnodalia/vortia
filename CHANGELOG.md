@@ -7,6 +7,14 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.43.0] — 2026-12-23
+
+### Añadido
+
+- Asistente de IA en la ventana (`nodalia-assistant` de nodalia-design): botón en la barra de título, comando «Asistente de IA» y página en Preferencias. 18 herramientas en `vortia-app/src/app/assistant`: `list_calculators`, `calculate`, `build_structure`, `analyse_structure`, `study_plate`, `study_solid`, `study_results`, `create_flow_case`, `list_cases`, `open_case`, `read_case`, `edit_case`, `run_case`, `stop_case`, `case_results` y `view`, más `get_state` y `check_work` del componente común.
+- `vortia-app --mcp`: las mismas herramientas por MCP sobre la ventana abierta. Apagado por defecto; se activa en Preferencias. Solo escucha en el propio equipo y pide una clave nueva en cada arranque.
+- Cada cambio del asistente es un paso que se deshace. Un caso deshecho se cierra, pero su carpeta se queda en el disco; un archivo que la persona ha tocado después no se sobrescribe.
+
 ## [0.39.0] — 2026-12-22
 
 ### Añadido

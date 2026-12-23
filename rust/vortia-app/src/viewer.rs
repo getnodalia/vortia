@@ -253,6 +253,17 @@ impl Viewer {
         };
     }
 
+    /// Opens or shuts the choices over the picture, and says whether they were open. Shut, the
+    /// colour scale stays.
+    pub(crate) fn open_legend(&mut self, open: bool) -> bool {
+        std::mem::replace(&mut self.legend_open, open)
+    }
+
+    /// Brings what is around a point of the mesh to the middle, `across` metres wide.
+    pub fn look_near(&mut self, at: [f32; 3], across: f32) {
+        self.camera.look_near(&self.surface, at, across);
+    }
+
     /// Paints a number for each face of some walls on the surface (`None`: back to the field).
     pub fn paint(&mut self, paint: Option<FacePaint>) {
         self.paint = paint;
@@ -1016,6 +1027,11 @@ impl Viewer {
         }
     }
 
+    /// Whether something of the picture is still being read from the disk.
+    pub(crate) fn reading(&self) -> bool {
+        self.values_rx.is_some() || self.flow_rx.is_some() || self.solid_rx.is_some()
+    }
+
     /// The player over the times the solver wrote, when it wrote more than one. It moves on
     /// only when the picture of the last time has been read, so a slow disk slows the playback
     /// down and does not make it skip.
@@ -1033,7 +1049,7 @@ impl Viewer {
         if !self.player.playing {
             self.player.frame = at;
         }
-        let ready = self.values_rx.is_none() && self.flow_rx.is_none() && self.solid_rx.is_none();
+        let ready = !self.reading();
         let dt = ui.input(|i| i.stable_dt);
         let mut moved = self.player.tick_loaded(dt, frames, ready);
         let label = source

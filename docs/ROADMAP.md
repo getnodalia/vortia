@@ -54,6 +54,7 @@ OpenFOAM) se retiró del repositorio y queda en el historial de git.
 - ⬜ Perfiles NACA, aerodinámica externa, estudios paramétricos
 
 ## Fase 7 — Profesional
+- 🟡 Asistente de IA y servidor MCP en la aplicación (0.43.0): estructuras, calor, tensiones, sólidos y casos de flujo; pendientes el modelador 3D y los estudios paramétricos
 - ⬜ MPI, remoto/HPC, automatización Python, plugins
 
 ## Fase 8 — Lanzamiento

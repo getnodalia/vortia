@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 33 · 2026-12-22 · Vortia 0.39.0.
+Revisión 34 · 2026-12-23 · Vortia 0.43.0.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -76,6 +76,7 @@ encima **y** hay un estudio de malla. Hoy **ninguna fila está en 🏛**.
 | Estudios paramétricos, diseño de experimentos | ⬜ | — |
 | Estimación de incertidumbre y error numérico | ⬜ | Solo el GCI manual |
 | Reproductor temporal común para toda simulación | 🔧 | `Player`; Estructuras (modos, respuesta, sismo), Calor, Tensión, Sólidos |
+| Asistente de IA y control por agentes (MCP) en la ventana abierta | 🔧 | `vortia-app/src/app/assistant`, 18 herramientas (calculadoras, pórticos, placas, sólidos, casos de flujo de principio a fin e imagen de la pantalla) con pruebas que crean, resuelven y leen cada tipo de estudio; a mano en Linux por `vortia-app --mcp`: pórtico de nave, placa con agujero y perfil NACA 2412. **Sin probar con un proveedor de IA real** ni en Windows o macOS. Fuera de su alcance: geometrías y mallas 3D modeladas en la app, estudios paramétricos y exportar archivos |
 
 ## 4. Formatos de las herramientas de referencia
 
@@ -112,6 +113,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 34 | 2026-12-23 | Fila nueva: asistente de IA y control por agentes (MCP) en la ventana abierta (🔧), con el mismo juego de herramientas para los dos. Ningún otro nivel cambia. |
 | 33 | 2026-12-22 | Compresible: tres correcciones, cada una con prueba automática que falla sin ella: la salida ya no vacía una celda subsónica que está por debajo de la presión exterior (`shockAwareOutletVelocity` y `shockAwarePressureOutlet`); `vortia new fluent` sin datos arranca con el chorro extendido hasta la salida y fija los limitadores desde la iteración 3000; y el paso viscoso implícito de `vortiaCentralFoam` ya no empuja en sentido contrario en celdas inclinadas. Práctica de Ansys desde el arranque propio, a mano en Linux: el chorro cruza el dominio a 20, 30 y 40 kPa sin ningún paso rechazado y a 4000 iteraciones queda a un 12,1, 6,5 y 7,1 % de Fluent en presión (antes, a 12 000, a un 28,5, 27,1 y 19,7 %). No converge: el eje del chorro sigue moviéndose a partir de 2 m. Ningún nivel de la matriz cambia. |
 | 32 | 2026-12-22 | Compresible: `freezeLimiters N` en `vortiaCentralFoam` (con `implicit yes`): los limitadores de pendiente solo pueden cerrarse desde la iteración `N`, y el cálculo llega a cumplir el criterio de convergencia. `vortia new region` lo escribe en las toberas dibujadas, que se declaran convergidas en 2450 a 4100 iteraciones; antes agotaban 20 000. El arranque de esas toberas incluye el choque normal que sostiene la presión exterior; hasta ahora la salida supersónica la ignoraba. Hallado al probarlo: una tobera sin bloquear pierde demasiada presión por el esquema (0,0106 a 0,0192 kg/s frente a 0,0503) y el programa lo avisa. El chorro de Eggers en la malla media también se declara convergido, a mano. Práctica de Ansys a 40 kPa con el paso corregido, a mano en Linux: partiendo de la solución de Fluent el chorro queda a un 5 a 7 % en presión durante 6000 iteraciones (antes acababa a un 17 %), sin converger; desde el arranque propio sigue sin reproducirse (19,7 % a 12 000). Cuando una actualización falla en una celda, los pasos locales se acortan solo a su alrededor y no en todo el dominio, con prueba automática. Ningún nivel de la matriz cambia. |
 | 31 | 2026-12-22 | Compresible: corregido el paso implícito con viscosidad de `vortiaCentralFoam`, que de la 0.35.0 a la 0.38.0 acababa en un flujo que dependía del paso y no cerraba la masa, con prueba automática; los resultados viscosos implícitos anteriores de la práctica quedan por repetir. `kOmegaSST` en `vortiaCentralFoam` (contrastado con el decaimiento exacto) y en `vortia new fluent`, con dos correcciones por compresibilidad apagadas por defecto. Primer contraste del chorro con un ensayo publicado, el de Eggers (NASA TN D-3601), a mano en Linux: a 26,9 radios 0,941 medido, 0,965 con k-ω SST y `SuzenHoffmann`, 0,718 con k-ω SST y 0,724 con Spalart–Allmaras. Ningún nivel de la matriz cambia. |

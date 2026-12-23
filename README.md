@@ -164,6 +164,24 @@ the original stored values without display rounding or unit conversion. Existing
 outputs are never overwritten. Verification checks archive readability only.
 Opening an archive does not apply Fluent solver settings or run journals.
 
+## AI assistant
+
+The button beside the search opens a chat that works in the window: it builds and solves plane
+frames and trusses, heat and stress studies of plates and solids, and flow cases (channels, airfoils, nozzles,
+jets, a region or a body drawn or read from a file), waits for the results, reads them and looks at
+the picture. Each change is one step that can be undone. It needs an AI provider of your own, set in
+Preferences › AI assistant.
+
+Another program can use the same tools over [MCP](https://modelcontextprotocol.io). Turn on access
+for other programs in that page and register `vortia-app --mcp` in the program:
+
+```json
+{ "mcpServers": { "vortia": { "command": "/path/to/vortia-app", "args": ["--mcp"] } } }
+```
+
+It is off until you turn it on, listens only on your own computer and works on the open window.
+Check the numbers it gives you as you would check your own.
+
 ## Verification
 
 The verification cases (Poiseuille, Ghia cavity, Blasius, turbulent flat plate,
