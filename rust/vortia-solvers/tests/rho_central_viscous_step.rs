@@ -228,6 +228,39 @@ fn a_run_that_goes_on_keeps_its_limiters_held() {
     assert!(after < 1e-7, "{after}");
 }
 
+/// Stopping and going on is the same as not stopping: how far each limiter had closed is kept with
+/// the state, so the flow does not start to settle again.
+#[test]
+fn a_run_that_goes_on_is_the_one_that_did_not_stop() {
+    let held = "freezeLimiters 100;";
+    let (whole, _) = run(2.0, "yes", 400, "Minmod", held);
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    run_in(dir, 2.0, "yes", 300, "Minmod", held);
+    for (from, to) in [
+        ("startFrom startTime;", "startFrom latestTime;"),
+        ("endTime 300;", "endTime 400;"),
+        ("writeInterval 300;", "writeInterval 100;"),
+    ] {
+        replace(dir, "system/controlDict", from, to);
+    }
+    let apart = |u: &[Vec3]| {
+        u.iter()
+            .zip(&whole)
+            .map(|(a, b)| (*a - *b).norm() / (FAST - SLOW))
+            .fold(0.0, f64::max)
+    };
+    let (kept, _) = solve(dir, 400);
+    // Without the file, as in a case an earlier version wrote, it goes on from open limiters.
+    std::fs::remove_file(dir.join("300/uniform/heldLimiters")).unwrap();
+    std::fs::remove_dir_all(dir.join("400")).unwrap();
+    let (lost, _) = solve(dir, 400);
+    let (kept, lost) = (apart(&kept), apart(&lost));
+    eprintln!("{kept:.2e} apart with the limiters kept, {lost:.2e} without");
+    assert!(kept < 1e-7, "{kept}");
+    assert!(lost > 100.0 * kept, "{lost}");
+}
+
 #[test]
 fn holding_the_limiters_takes_a_positive_whole_number_and_the_implicit_step() {
     let dir = tempfile::tempdir().unwrap();

@@ -12,6 +12,8 @@
 //! viscous stress, as the original does. It reads `T`, `U` and `p`
 //! (and `rho` when present) and writes them back with `rho`.
 
+use std::path::Path;
+
 use vortia_core::Vec3;
 use vortia_fields::{Data, Location, ScalarField, VectorField};
 use vortia_foamfile::Dictionary;
@@ -459,6 +461,21 @@ struct HeldLimiters {
     holding: bool,
 }
 
+/// Where a time directory keeps the held limiters, beside its fields.
+const HELD_DIR: &str = "uniform";
+const HELD_FILE: &str = "heldLimiters";
+/// Two directions of `rho`, `rPsi`, `c`, `e` and the momentum.
+const RECONSTRUCTIONS: usize = 10;
+
+/// The first line of the file: what the limiters after it, little-endian `f32`, belong to. Those of
+/// another scheme or mesh would hold the run at values that mean nothing to it.
+fn held_head(s: &Schemes, faces: usize) -> String {
+    format!(
+        "vortia held limiters 1: {faces} faces, rho {:?}, U {:?}, T {:?}\n",
+        s.rho, s.u, s.t
+    )
+}
+
 impl HeldLimiters {
     fn read(control: &Dictionary) -> Result<Self> {
         let from = match control.get("freezeLimiters") {
@@ -480,8 +497,67 @@ impl HeldLimiters {
         })
     }
 
+    /// Goes on from the limiters kept in the start directory, when `iteration` is past the hold's
+    /// start and they are of this mesh and these reconstructions. True when it does.
+    fn resume(&mut self, start: &Path, iteration: i64, schemes: &Schemes, faces: usize) -> bool {
+        if self.from.is_none_or(|n| iteration <= n) {
+            return false;
+        }
+        let Ok(bytes) = std::fs::read(start.join(HELD_DIR).join(HELD_FILE)) else {
+            return false;
+        };
+        let head = held_head(schemes, faces);
+        let Some(values) = bytes.strip_prefix(head.as_bytes()) else {
+            return false;
+        };
+        let size = faces * size_of::<f32>();
+        if faces == 0 || values.len() != size * RECONSTRUCTIONS {
+            return false;
+        }
+        self.kept = values
+            .chunks_exact(size)
+            .map(|field| {
+                let (weights, _) = field.as_chunks();
+                weights
+                    .iter()
+                    .map(|&b| f64::from(f32::from_le_bytes(b)))
+                    .collect()
+            })
+            .collect();
+        self.holding = true;
+        true
+    }
+
+    /// Keeps the limiters with the state written in the time directory `time`, while they are held.
+    fn write(&self, time: &Path, schemes: &Schemes, faces: usize) -> Result<()> {
+        if !self.holding {
+            return Ok(());
+        }
+        let mut bytes = held_head(schemes, faces).into_bytes();
+        for &w in self.kept.iter().flatten() {
+            #[allow(clippy::cast_possible_truncation)]
+            bytes.extend((w as f32).to_le_bytes());
+        }
+        let dir = time.join(HELD_DIR);
+        let file = dir.join(HELD_FILE);
+        // A link would take the write elsewhere.
+        let linked = |p: &Path| {
+            p.symlink_metadata()
+                .is_ok_and(|m| m.file_type().is_symlink())
+        };
+        if linked(&dir) || linked(&file) {
+            return Err(SolverError::Setup(format!(
+                "{} is a link; the slope limiters are not written through it",
+                file.display()
+            )));
+        }
+        std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&file, bytes))
+            .map_err(|e| SolverError::Setup(format!("cannot write {}: {e}", file.display())))
+    }
+
     /// Starts iteration `iteration` of the case; true when the hold begins with it. A run that goes
-    /// on from past `from` begins it at once, from the limiters of its first step.
+    /// on from past `from` without the limiters it had begins it at once, from those of its first step.
     fn start(&mut self, iteration: i64) -> bool {
         self.next = 0;
         let was = self.holding;
@@ -953,7 +1029,11 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             .map(|r| r.map(|r| (gamma * r).sqrt()))
             .collect();
         // Of the case, not of this run: one that is continued goes on counting.
-        if limiters.start((run.time(step) / run.delta_t).round() as i64) {
+        let iteration = (run.time(step) / run.delta_t).round() as i64;
+        if step == 1 && limiters.resume(&start, iteration, &schemes, n_internal) {
+            log("Vortia: the slope limiters go on from where they were held\n");
+        }
+        if limiters.start(iteration) {
             log("Vortia: the slope limiters may only close from now on\n");
         }
         let mut scalar =
@@ -1574,6 +1654,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
             calculated_field(&mesh, "rho", Location::Cells, DENSITY, &rho, &rho_b)
                 .write(&case.dir, &name)?;
+            limiters.write(&case.dir.join(&name), &schemes, n_internal)?;
             if stepping != Stepping::Euler {
                 let owner = mesh.owner();
                 let on_faces: Vec<Option<f64>> = (n_internal..n_faces)
