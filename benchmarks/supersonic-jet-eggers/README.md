@@ -42,7 +42,7 @@ level to `compare.py`. `--flux HLLC` changes the flux scheme and `--compressibil
 - The exit profile is uniform: the nozzle and its boundary layer are not in the mesh.
 - The turbulence at the exit was not measured; `case/0` sets a low value.
 
-## Results (2026-12-22, Vortia 0.39.0, Linux)
+## Results (2026-12-22 and 23, Vortia 0.39.0 and 0.39.1, Linux)
 
 Speed on the axis over the exit speed, and radius where the speed is half the axis's, both against
 the distance over the exit radius. Full mesh, 260 by 146 cells, `Kurganov` unless said.
@@ -50,7 +50,7 @@ the distance over the exit radius. Full mesh, 260 by 146 cells, `Kurganov` unles
 | Run | Core ends (0.99) | x/r1 26.9 | 43.9 | 52.0 | 61.6 | Half radius at 94.9 | at 121.3 | Mean difference on the axis, points |
 |---|---|---|---|---|---|---|---|---|
 | **Measured** | 23 to 25 | **0.941** | **0.664** | **0.557** | **0.453** | **6.26** | **8.38** | |
-| k-omega SST with `SuzenHoffmann` | 22.5 | 0.965 | 0.643 | 0.522 | 0.421 | 6.58 | 8.61 | 2.6 |
+| k-omega SST with `SuzenHoffmann` | 22.5 | 0.965 | 0.642 | 0.522 | 0.418 | 7.09 | 9.89 | 2.7 |
 | k-omega SST | 17.8 | 0.718 | 0.444 | 0.376 | 0.319 | 8.11 | 10.06 | 19.0 |
 | Spalart-Allmaras | 17.4 | 0.724 | 0.431 | 0.356 | 0.293 | 9.10 | 11.28 | 20.0 |
 | *Half mesh:* k-omega SST with `SuzenHoffmann` | 14.8 | 0.878 | 0.581 | 0.478 | 0.388 | 7.33 | 9.87 | 7.0 |
@@ -65,8 +65,14 @@ None met the solver's convergence criterion: they are called settled because the
 stopped moving. Spalart-Allmaras on the full mesh is the exception: past 40 radii it was still losing
 about 0.01 every thousand iterations.
 
+**Corrected on 2026-12-23.** The first row now comes from a longer run, whose last 10 000 iterations have the
+corrections of 0.39.1: the mass and the equations meet their tolerances and nothing in the table moved between 18 000
+and 22 000. The first version of this page gave 6.58 and 8.61 for its half radii: the far jet had not
+settled yet, although the axis had. The other rows of the full mesh were not continued, so their half radii may be too small as
+well. The half mesh, run to declared convergence, only goes from 7.33 and 9.87 to 7.35 and 10.07.
+
 - **With Suzen and Hoffmann's correction the jet is close to the test**: within 3 points on the axis
-  up to 44 radii and 3 to 5 % in the half radius. The mesh still counts: the half mesh is at 7 points.
+  up to 44 radii, and 13 to 18 % too wide far down. The mesh still counts: the half mesh is at 7 points.
 - **Without it both models open the jet far too fast.** Spalart-Allmaras is known for it: NASA's own
   run of this jet with that model
   [also spreads faster than the measurement](https://www.grc.nasa.gov/www/wind/valid/axinoz/axinoz01/axinoz01.html).
