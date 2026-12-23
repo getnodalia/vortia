@@ -2039,6 +2039,27 @@ fn a_fluent_case_the_solver_would_not_solve_as_stated_is_refused_with_the_reason
         base.replace("(p (constant . 49000)", "(p (constant . -1000)"),
         "above zero",
     );
+    let wall = |body: &str| {
+        base.replace(
+            "(39 (6 wall divergent 1)(\n))",
+            &format!("(39 (6 wall divergent 1)(\n {body}\n))"),
+        )
+    };
+    refused(wall("(moving? . #t)"), "moves");
+    refused(wall("(shear-bc . 1)"), "no-slip");
+    refused(wall("(rough-bc . 1)"), "rough");
+    refused(
+        wall("(thermal-bc . 0) (t (constant . 600))"),
+        "wall-temperature=K",
+    );
+    refused(
+        wall("(thermal-bc . 1) (q (constant . 5000))"),
+        "wall-temperature=K",
+    );
+    refused(
+        wall("(thermal-bc . 1) (q (profile \"a\" \"b\"))"),
+        "wall-temperature=K",
+    );
     let setup = parse(&base).unwrap();
     assert!(fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(0)).is_err());
     assert!(files::is_empty_dir(dir.path()));
@@ -2177,4 +2198,52 @@ fn a_nozzle_that_blows_into_still_air_starts_with_its_jet_laid_out_to_the_outlet
         .position(|c| c.x > 0.35 && c.y.hypot(c.z) < 0.5 * radius)
         .unwrap();
     assert!(u[3 * far] < 0.2 * speed, "{}", u[3 * far]);
+}
+
+/// A wall the Fluent case holds at a temperature is not made adiabatic without a word: the person
+/// states what it does, and the case does that and says so. Without friction no wall is felt.
+#[test]
+fn the_walls_of_a_fluent_case_are_held_at_the_temperature_that_is_asked() {
+    use fluent::WallHeat;
+    use vortia_mesh::fluent_setup::parse;
+    let warm = |viscous: bool| {
+        fluent_settings(viscous).replace(
+            "(39 (6 wall divergent 1)(\n))",
+            "(39 (6 wall divergent 1)(\n (thermal-bc . 0) (t (constant . 250)) (moving? . #f)\n))",
+        )
+    };
+    let with = |heat| fluent::FluentOptions {
+        iterations: 20,
+        wall_temperature: heat,
+        ..Default::default()
+    };
+    let make = |text: &str, heat| {
+        let dir = tempfile::tempdir().unwrap();
+        let setup = parse(text).unwrap();
+        fluent::write(dir.path(), &setup, nozzle_mesh(), None, &with(heat)).map(|made| (dir, made))
+    };
+
+    let (dir, made) = make(&warm(true), WallHeat::from_word("250")).unwrap();
+    let t = read(dir.path(), "0/T");
+    assert_eq!(t.matches("uniform 250.0;").count(), 3, "{t}");
+    let says = |made: &fluent::FluentCase, what: &str| {
+        made.boundaries
+            .iter()
+            .filter(|b| b.condition.contains(what))
+            .count()
+    };
+    assert_eq!(says(&made, "held at 250 K"), 3);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::rho_central::run_vortia(&case, |_| {}).unwrap();
+
+    let (dir, made) = make(&warm(true), WallHeat::from_word("adiabatic")).unwrap();
+    assert!(!read(dir.path(), "0/T").contains("250.0"));
+    assert_eq!(says(&made, "adiabatic"), 3);
+
+    assert!(make(&warm(true), None).is_err());
+    assert!(make(&warm(false), None).is_ok());
+    assert!(make(&warm(false), WallHeat::from_word("250")).is_err());
+    for word in ["0", "-3", "hot", "nan", "inf", "10000"] {
+        assert_eq!(WallHeat::from_word(word), None, "{word}");
+    }
 }

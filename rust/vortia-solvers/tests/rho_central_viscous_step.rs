@@ -592,3 +592,90 @@ fn the_implicit_step_by_the_axis_is_as_long_as_away_from_it() {
     // The explicit step has the hoop stress in it and keeps the short one.
     assert!(ratio(&explicit) > 50.0, "{}", ratio(&explicit));
 }
+
+/// Gas dragged along a ring between a wall that slides and one that does not, both held at one
+/// temperature: friction heats it, and the heat leaves through the walls. The laws of friction and
+/// conduction give the exact profiles, `u = U s` and `T - Tw = Pr U^2 / (2 cp) s (1 - s)` with
+/// `s = ln(r / inner) / ln(outer / inner)`.
+#[test]
+fn walls_held_at_a_temperature_take_the_heat_of_friction_away() {
+    const SPEED: f64 = 300.0;
+    let error = |iterations: usize| {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        layer(dir);
+        for (name, open, inner, outer, start) in [
+            (
+                "p",
+                "type fixedValue; value uniform 1e5;",
+                "type zeroGradient;",
+                "type zeroGradient;",
+                "uniform 1e5",
+            ),
+            (
+                "T",
+                "type zeroGradient;",
+                "type fixedValue; value uniform 300;",
+                "type fixedValue; value uniform 300;",
+                "uniform 300",
+            ),
+            (
+                "U",
+                "type zeroGradient;",
+                "type noSlip;",
+                "type fixedValue; value uniform (300 0 0);",
+                "uniform (150 0 0)",
+            ),
+        ] {
+            let path = dir.join("0").join(name);
+            let text = std::fs::read_to_string(&path).unwrap();
+            let head = text.split("internalField").next().unwrap();
+            std::fs::write(
+                &path,
+                format!(
+                    "{head}internalField {start};\nboundaryField {{ inlet {{ {open} }} \
+                     outlet {{ {open} }} inner {{ {inner} }} outer {{ {outer} }} \
+                     front {{ type wedge; }} back {{ type wedge; }} }}\n"
+                ),
+            )
+            .unwrap();
+        }
+        write(
+            &dir.join("system/controlDict"),
+            &format!(
+                "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+                 endTime {iterations}; deltaT 1; writeControl timeStep; \
+                 writeInterval {iterations}; writePrecision 17; maxCo 5; implicit yes; \
+                 maxDiffusionCo 5; maxDeltaT 1; rDeltaTSmoothingCoeff 0.5; noSwirl true; \
+                 vortiaConvergence {{ enabled no; }}"
+            ),
+        );
+        rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+        let end = dir.join(iterations.to_string());
+        let t = vortia_fields::ScalarField::read(end.join("T"))
+            .unwrap()
+            .internal
+            .expand(ALONG * ACROSS)
+            .unwrap();
+        let u = VectorField::read(end.join("U"))
+            .unwrap()
+            .internal
+            .expand(ALONG * ACROSS)
+            .unwrap();
+        // Pr 1, cp 1004.5: the most the gas is warmer than its walls.
+        let hottest = SPEED * SPEED / (8.0 * 1004.5);
+        (0..ACROSS)
+            .map(|j| {
+                let r = 0.05 + 0.02 * (j as f64 + 0.5) / ACROSS as f64;
+                let s = (r / 0.05_f64).ln() / (0.07_f64 / 0.05).ln();
+                let cell = ALONG * j + ALONG / 2;
+                let warm = (t[cell] - 300.0 - 4.0 * hottest * s * (1.0 - s)).abs() / hottest;
+                (warm, (u[cell].x - SPEED * s).abs() / SPEED)
+            })
+            .fold((0.0_f64, 0.0_f64), |a, b| (a.0.max(b.0), a.1.max(b.1)))
+    };
+    let (t, u) = error(1000);
+    eprintln!("temperature {t:.2e}, speed {u:.2e} off");
+    // With twice the cells across it is 5e-3: the schemes round the hottest point off.
+    assert!(t < 0.04 && u < 1e-3, "{t} {u}");
+}

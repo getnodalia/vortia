@@ -453,6 +453,7 @@ no readable mesh and data pair	no se encontró una malla legible con datos asoci
 no readable matching case	no se encontró un caso legible asociado
 ambiguous case	hay varios casos posibles
 -wedge needs an angle in degrees	-wedge necesita un ángulo en grados
-new fluent takes wedge-angle=DEG, iterations=N and turbulence=MODEL, not '{}'	new fluent admite wedge-angle=GRADOS, iterations=N y turbulence=MODELO, no '{}'
+new fluent takes wedge-angle=DEG, iterations=N, turbulence=MODEL and wall-temperature=K, not '{}'	new fluent admite wedge-angle=GRADOS, iterations=N, turbulence=MODELO y wall-temperature=K, no '{}'
+wall-temperature '{}' is not a temperature in K between 0 and 10000, nor adiabatic	wall-temperature '{}' no es una temperatura en K entre 0 y 10000, ni adiabatic
 turbulence '{}' is not one of fluent, kOmegaSST, kOmegaSST-SuzenHoffmann	la turbulencia '{}' no es ninguna de estas: fluent, kOmegaSST, kOmegaSST-SuzenHoffmann
 this nozzle does not choke; vortiaCentralFoam loses too much pressure in so slow a flow and its mass flow comes out low, so do not rely on it	esta tobera no se bloquea; vortiaCentralFoam pierde demasiada presión en un flujo tan lento y el caudal sale bajo, así que no te fíes de él

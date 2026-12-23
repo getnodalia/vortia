@@ -29,6 +29,27 @@ pub struct FluentOptions {
     /// How many iterations the case is set to run.
     pub iterations: usize,
     pub turbulence: FluentTurbulence,
+    /// What the walls do with heat, `None` as the Fluent case says.
+    pub wall_temperature: Option<WallHeat>,
+}
+
+/// What every wall of a viscous case does with heat, whatever the Fluent case says.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum WallHeat {
+    Adiabatic,
+    /// Held at this temperature, K.
+    Held(f64),
+}
+
+impl WallHeat {
+    /// `adiabatic` or a temperature in K, above 0 and below 10 000.
+    pub fn from_word(word: &str) -> Option<Self> {
+        if word == "adiabatic" {
+            return Some(Self::Adiabatic);
+        }
+        let t = word.parse::<f64>().ok()?;
+        (t > 0.0 && t < 10_000.0).then_some(Self::Held(t))
+    }
 }
 
 /// The turbulence model of the case made from a Fluent case.
@@ -60,6 +81,7 @@ impl Default for FluentOptions {
             wedge_angle: 5.0,
             iterations: 20_000,
             turbulence: FluentTurbulence::AsInFluent,
+            wall_temperature: None,
         }
     }
 }
@@ -293,7 +315,49 @@ enum Role {
         ratio: f64,
         intensity: f64,
     },
-    Wall,
+    /// A wall, held at a temperature (K) or taking no heat.
+    Wall { temperature: Option<f64> },
+}
+
+/// What the wall of a viscous case is held at, `None` when it takes no heat. Refuses what this case
+/// would not do as Fluent's: a wall that is not still, smooth and without slip, or one whose heat the person has to state.
+fn wall_temperature(zone: &Zone, setup: &Setup, asked: Option<WallHeat>) -> Result<Option<f64>> {
+    // A gas without friction does not conduct heat either: nothing of the wall is felt.
+    if setup.viscous == Viscous::Inviscid {
+        if asked.is_some() {
+            return invalid(
+                "the Fluent case is inviscid: its gas does not conduct heat, so leave wall-temperature out",
+            );
+        }
+        return Ok(None);
+    }
+    let wall = zone.wall.unwrap_or_default();
+    let name = &zone.name;
+    if wall.moving {
+        return invalid(format!(
+            "the wall '{name}' moves in the Fluent case: only still walls are taken"
+        ));
+    }
+    if wall.shear.unwrap_or(0) != 0 {
+        return invalid(format!(
+            "the wall '{name}' is not a no-slip wall in the Fluent case (shear-bc is not 0): only no-slip walls are taken"
+        ));
+    }
+    if wall.rough.unwrap_or(0) != 0 {
+        return invalid(format!(
+            "the wall '{name}' is rough in the Fluent case (rough-bc is not 0): only smooth walls are taken"
+        ));
+    }
+    match (asked, wall.thermal.unwrap_or(1), wall.heat_flux) {
+        (Some(WallHeat::Held(t)), _, _) => Ok(Some(t)),
+        (Some(WallHeat::Adiabatic), _, _) => Ok(None),
+        (None, 1, Some(0.0)) => Ok(None),
+        // A case that says nothing of its wall has the one Fluent starts with.
+        (None, 1, None) if wall.thermal.is_none() => Ok(None),
+        _ => invalid(format!(
+            "the wall '{name}' exchanges heat in the Fluent case, in a way this program does not read: add wall-temperature=K to hold it at a temperature, or wall-temperature=adiabatic to leave the heat out"
+        )),
+    }
 }
 
 fn finite(v: Option<f64>, zone: &Zone, what: &str) -> Result<f64> {
@@ -318,7 +382,11 @@ fn above_zero(v: f64, zone: &Zone, what: &str) -> Result<f64> {
 }
 
 /// The role of each patch of `mesh` that is neither a wedge side nor empty, in the mesh's order.
-fn roles(setup: &Setup, mesh: &RawPolyMesh) -> Result<Vec<(String, String, Role)>> {
+fn roles(
+    setup: &Setup,
+    mesh: &RawPolyMesh,
+    options: &FluentOptions,
+) -> Result<Vec<(String, String, Role)>> {
     let op = setup.operating_pressure;
     let ratio = |zone: &Zone| match zone.viscosity_ratio {
         Some(r) if r.is_finite() && r > 0.0 => r,
@@ -348,7 +416,9 @@ fn roles(setup: &Setup, mesh: &RawPolyMesh) -> Result<Vec<(String, String, Role)
             ));
         };
         let role = match zone.kind.as_str() {
-            "wall" => Role::Wall,
+            "wall" => Role::Wall {
+                temperature: wall_temperature(zone, setup, options.wall_temperature)?,
+            },
             "pressure-inlet" => Role::Inlet {
                 p0: above_zero(
                     finite(zone.total_pressure, zone, "total pressure")? + op,
@@ -494,7 +564,7 @@ fn reach(mesh: &RawPolyMesh, roles: &[(String, String, Role)], cells: usize) -> 
         let value = match role {
             Role::Inlet { .. } => 1.0,
             Role::Reservoir { .. } | Role::Outlet { .. } => 0.0,
-            Role::Wall => continue,
+            Role::Wall { .. } => continue,
         };
         let owners = mesh.owner.iter().skip(patch.start_face).take(patch.n_faces);
         for &cell in owners {
@@ -669,7 +739,7 @@ impl Jet {
         };
         let inlet = middle(|role| matches!(role, Role::Inlet { .. }))?;
         let along = (middle(|role| matches!(role, Role::Outlet { .. }))? - inlet).signum();
-        let wall = |role: &Role| matches!(role, Role::Wall);
+        let wall = |role: &Role| matches!(role, Role::Wall { .. });
         let last = |points: &mut dyn Iterator<Item = Vec3>| {
             points.fold(f64::NEG_INFINITY, |m, q| m.max(along * q.x))
         };
@@ -764,7 +834,7 @@ pub(crate) fn write(
         ));
     }
     let gas = gas(setup)?;
-    let roles = roles(setup, &mesh)?;
+    let roles = roles(setup, &mesh, options)?;
     let sst = options.turbulence != FluentTurbulence::AsInFluent;
     let viscous = sst || setup.viscous == Viscous::SpalartAllmaras;
     if sst && start.is_some() {
@@ -778,7 +848,7 @@ pub(crate) fn write(
         .filter_map(|(_, _, role)| match *role {
             Role::Inlet { p0, t0, .. } | Role::Reservoir { p0, t0, .. } => Some((p0, t0)),
             Role::Outlet { p, t0, .. } => Some((p, t0)),
-            Role::Wall => None,
+            Role::Wall { .. } => None,
         })
         .fold((f64::INFINITY, 300.0), |a, b| if b.0 < a.0 { b } else { a });
     // Fluent's own cells carry `ratio` times the laminar kinematic viscosity where the
@@ -949,7 +1019,7 @@ pub(crate) fn write(
                 &|role| match *role {
                     Role::Inlet { p0, .. } | Role::Reservoir { p0, .. } => total_pressure(p0, g),
                     Role::Outlet { p, .. } => crate::revolved::pressure_outlet(p, g, r),
-                    Role::Wall => zero(),
+                    Role::Wall { .. } => zero(),
                 },
             ),
         },
@@ -965,7 +1035,10 @@ pub(crate) fn write(
                     Role::Reservoir { t0, .. } | Role::Outlet { t0, .. } => {
                         total_temperature("inletOutletTotalTemperature", t0, g)
                     }
-                    Role::Wall => zero(),
+                    Role::Wall {
+                        temperature: Some(t),
+                    } => format!("type            fixedValue;\nvalue           uniform {t:?};"),
+                    Role::Wall { .. } => zero(),
                 },
             ),
         },
@@ -980,8 +1053,8 @@ pub(crate) fn write(
                     Role::Inlet { .. } => open_velocity(),
                     Role::Outlet { p, t0, .. } => outlet_velocity(t0, p, g, r),
                     Role::Reservoir { p0, t0, .. } => far_field_velocity(t0, p0, g, r),
-                    Role::Wall if viscous => "type            noSlip;".to_owned(),
-                    Role::Wall => "type            slip;".to_owned(),
+                    Role::Wall { .. } if viscous => "type            noSlip;".to_owned(),
+                    Role::Wall { .. } => "type            slip;".to_owned(),
                 },
             ),
         },
@@ -1072,7 +1145,7 @@ pub(crate) fn write(
                     | Role::Outlet { intensity, .. } => format!(
                         "type            turbulentIntensityKineticEnergyInlet;\nintensity       {intensity:?};\nvalue           uniform 1;"
                     ),
-                    Role::Wall => {
+                    Role::Wall { .. } => {
                         "type            kqRWallFunction;\nvalue           uniform 1;".to_owned()
                     }
                 },
@@ -1091,7 +1164,7 @@ pub(crate) fn write(
                     | Role::Outlet { ratio, .. } => format!(
                         "type            turbulentViscosityRatioFrequencyInlet;\nviscosityRatio  {ratio:?};\nvalue           uniform 1000;"
                     ),
-                    Role::Wall => {
+                    Role::Wall { .. } => {
                         "type            omegaWallFunction;\nvalue           uniform 1000;".to_owned()
                     }
                 },
@@ -1112,7 +1185,7 @@ pub(crate) fn write(
                     Role::Outlet { p, t0, ratio, .. } => {
                         viscosity_ratio(ratio * gas.mu, nu_of(ratio, p, t0))
                     }
-                    Role::Wall => {
+                    Role::Wall { .. } => {
                         "type            fixedValue;\nvalue           uniform 0;".to_owned()
                     }
                 },
@@ -1128,10 +1201,10 @@ pub(crate) fn write(
                 "[0 2 -1 0 0 0 0]",
                 "uniform 0",
                 &|role| match role {
-                    Role::Wall if sst => {
+                    Role::Wall { .. } if sst => {
                         "type            nutkWallFunction;\nvalue           uniform 0;".to_owned()
                     }
-                    Role::Wall => {
+                    Role::Wall { .. } => {
                         "type            nutUSpaldingWallFunction;\nvalue           uniform 0;"
                             .to_owned()
                     }
@@ -1147,7 +1220,7 @@ pub(crate) fn write(
                 "[1 -1 -1 0 0 0 0]",
                 "uniform 0",
                 &|role| match role {
-                    Role::Wall => "type            compressible::alphatWallFunction;\nPrt             0.85;\nvalue           uniform 0;".to_owned(),
+                    Role::Wall { .. } => "type            compressible::alphatWallFunction;\nPrt             0.85;\nvalue           uniform 0;".to_owned(),
                     _ => calculated(),
                 },
             ),
@@ -1169,8 +1242,11 @@ pub(crate) fn write(
                 Role::Outlet { p, t0, .. } => format!(
                     "pressure {p} Pa where the gas leaves below the speed of sound, {t0} K for what comes back"
                 ),
-                Role::Wall if viscous => "no-slip adiabatic wall with wall functions".to_owned(),
-                Role::Wall => "slip wall".to_owned(),
+                Role::Wall {
+                    temperature: Some(t),
+                } => format!("no-slip wall held at {t} K, with wall functions"),
+                Role::Wall { .. } if viscous => "no-slip adiabatic wall with wall functions".to_owned(),
+                Role::Wall { .. } => "slip wall".to_owned(),
             },
         })
         .collect();

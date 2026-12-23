@@ -444,8 +444,7 @@ fn from_body(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
 }
 
 /// `vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N]
-/// [turbulence=MODEL]`: the
-/// Fluent case as a case of this engine, with the conditions its zones set; with its data file,
+/// [turbulence=MODEL] [wall-temperature=K|adiabatic]`: the Fluent case as a case of this engine, with the conditions its zones set; with its data file,
 /// the saved solution is the start.
 fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
     let mut options = vortia_cases::FluentOptions::default();
@@ -465,6 +464,16 @@ fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
             options.turbulence = model;
             continue;
         }
+        if let Some(word) = arg.strip_prefix("wall-temperature=") {
+            let Some(heat) = vortia_cases::WallHeat::from_word(word) else {
+                fail!(
+                    "wall-temperature '{word}' is not a temperature in K between 0 and 10000, nor adiabatic"
+                );
+                return ExitCode::from(2);
+            };
+            options.wall_temperature = Some(heat);
+            continue;
+        }
         match number_setting(arg) {
             Ok(("wedge-angle", v)) => options.wedge_angle = v,
             Ok(("iterations", v)) if (1.0..=1.0e7).contains(&v) && v.fract() == 0.0 => {
@@ -472,7 +481,7 @@ fn from_fluent(dir: &str, case: &str, rest: &[&str]) -> ExitCode {
             }
             Ok(_) => {
                 fail!(
-                    "new fluent takes wedge-angle=DEG, iterations=N and turbulence=MODEL, not '{arg}'"
+                    "new fluent takes wedge-angle=DEG, iterations=N, turbulence=MODEL and wall-temperature=K, not '{arg}'"
                 );
                 return ExitCode::from(2);
             }

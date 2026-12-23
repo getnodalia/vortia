@@ -7,6 +7,14 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- `vortia new fluent`: `wall-temperature=K` mantiene las paredes a esa temperatura y `wall-temperature=adiabatic` las deja aisladas, diga lo que diga el caso de Fluent.
+
+### Corregido
+
+- `vortia new fluent` tomaba todas las paredes por quietas, lisas y aisladas sin mirar el caso de Fluent. Ahora un caso viscoso con una pared que se mueve, es rugosa, desliza o intercambia calor se rechaza con el motivo; en el último caso, salvo que se diga con `wall-temperature` qué hace.
+
 ## [0.39.1] — 2026-12-23
 
 ### Corregido

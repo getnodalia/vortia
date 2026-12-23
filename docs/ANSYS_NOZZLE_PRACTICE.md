@@ -837,10 +837,25 @@ Speed on the axis at 40 kPa, m/s:
   and 34 % at 4.0, both rising.
 - **None is converged, and none is declared so.**
 
+## The walls of a Fluent case (2026-12-23, Linux)
+
+`vortia new fluent` made every wall still, smooth and adiabatic without looking at what the Fluent case said. The
+practice's six cases have that wall, so their results stand, but another case could be solved wrongly in silence.
+
+- A viscous case whose wall moves, is rough or is not no-slip is refused, with the wall's name and the reason.
+- A wall that exchanges heat is refused too, unless the person says what it does:
+  `wall-temperature=K` holds every wall at that temperature and `wall-temperature=adiabatic` leaves the heat out. Fluent's
+  file names each thermal condition by a number (`thermal-bc`) that its manuals do not list. Only the one of a new wall, a
+  heat flux of zero, is known from the practice's files, so the others are not guessed.
+- An inviscid gas does not conduct heat and feels no wall: nothing is checked there.
+
+Walls held at a temperature are checked against an exact solution, gas dragged along a ring between two of them: the
+temperature is 3.4 % of its rise off with 20 cells across (`rho_central_viscous_step.rs`) and 0.5 % with 40 (by hand); the speed,
+0.05 %. That is laminar. The heat through a turbulent wall with wall functions has not been compared with anything.
+
 ## Next cycles, by impact
 
 1. Why the jet's edge holds less turbulence than Fluent's and what keeps the outside air moving, until the solver
    declares the case converged.
-2. The wall's thermal condition from the Fluent case.
-3. The mass-flow difference at a sharp throat, checked against an independent solution.
-4. Deliverables: exit and axis profiles and the report, and the case in the application window.
+2. The mass-flow difference at a sharp throat, checked against an independent solution.
+3. Deliverables: exit and axis profiles and the report, and the case in the application window.
