@@ -6,12 +6,14 @@
 
 use std::path::Path;
 
-use eframe::egui::{self, DragValue, Ui};
+use eframe::egui::{self, Context, DragValue, Ui};
 use vortia_cad::dxf::{self, Drawing, Outline, Tunnel};
 use vortia_cases::{Body, BodyModel, Drawn, Geometry};
-use vortia_mesh::stl::Summary;
+use vortia_mesh::repair::{self, Report};
+use vortia_mesh::stl::{Stl, Summary};
 
 use super::newcase::{grid, row, value};
+use super::results::{Slot, spawn};
 use crate::i18n::{tr, trf};
 
 /// What was read from the file.
@@ -38,6 +40,9 @@ pub(super) struct Imported {
     /// What every length of the file is multiplied by: 0.001 for the millimetres of an STL.
     scale: f64,
     loaded: Option<Loaded>,
+    /// The file being read, and the surface being repaired, each on its thread.
+    reading: Slot<(Loaded, Vec<String>)>,
+    repairing: Slot<(Stl, Report)>,
     problem: Option<String>,
     /// What the reader had to say about the file (a unit assumed, an entity left out).
     notes: Vec<String>,
@@ -49,10 +54,38 @@ impl Default for Imported {
             file: String::new(),
             scale: 1.0,
             loaded: None,
+            reading: Slot::Idle,
+            repairing: Slot::Idle,
             problem: None,
             notes: Vec::new(),
         }
     }
+}
+
+/// Works out a case, on any thread.
+pub(super) type Recipe = Box<dyn FnOnce() -> Result<Geometry, String> + Send>;
+
+/// The body or the drawing in the file at `path`, with what its reader had to say about it.
+fn read(path: &Path) -> Result<(Loaded, Vec<String>), String> {
+    if is_dxf(path) {
+        let drawing = dxf::read(path).map_err(|e| e.to_string())?;
+        let notes = drawing.notes.clone();
+        let loaded = Loaded::Section {
+            drawing: Box::new(drawing),
+            drawn: Box::new(Drawn::default()),
+            tunnel: Tunnel::default(),
+            cell_size: 0.0,
+        };
+        return Ok((loaded, notes));
+    }
+    let (surface, notes) = vortia_cad::load_with_notes(path).map_err(|e| e.to_string())?;
+    let summary = surface.summary();
+    let loaded = Loaded::Body {
+        body: Box::new(Body::new(surface)),
+        summary,
+        repaired: Vec::new(),
+    };
+    Ok((loaded, notes))
 }
 
 fn is_dxf(path: &Path) -> bool {
@@ -61,59 +94,101 @@ fn is_dxf(path: &Path) -> bool {
 }
 
 impl Imported {
-    /// The file named, read: the form's fields for it, or why not.
-    pub(super) fn load(&mut self) {
-        self.loaded = None;
-        self.notes.clear();
-        self.problem = None;
-        let path = Path::new(self.file.trim());
-        if self.file.trim().is_empty() {
+    /// Starts reading the file named: a scan or an assembly takes seconds, and the window goes on.
+    fn load(&mut self, ctx: &Context) {
+        self.forget();
+        let file = self.file.trim().to_owned();
+        if file.is_empty() {
             self.problem = Some(tr("Say which file to read.").into());
             return;
         }
-        let read = if is_dxf(path) {
-            dxf::read(path).map(|drawing| {
-                self.notes.clone_from(&drawing.notes);
-                Loaded::Section {
-                    drawing: Box::new(drawing),
-                    drawn: Box::new(Drawn::default()),
-                    tunnel: Tunnel::default(),
-                    cell_size: 0.0,
-                }
-            })
-        } else {
-            vortia_cad::load(path).map(|surface| {
-                let summary = surface.summary();
-                Loaded::Body {
-                    body: Box::new(Body::new(surface)),
-                    summary,
-                    repaired: Vec::new(),
-                }
-            })
-        };
+        self.reading = spawn(ctx, move || read(Path::new(&file)));
+    }
+
+    /// Reads the file named before going on.
+    #[cfg(test)]
+    pub(super) fn load_now(&mut self) {
+        self.forget();
+        let read = read(Path::new(self.file.trim()));
+        self.accept(read);
+    }
+
+    /// Whether a file is being read or its surface repaired.
+    pub(super) fn is_busy(&self) -> bool {
+        self.reading.is_working() || self.repairing.is_working()
+    }
+
+    /// Lets go of the file read before, and of what was being done to it.
+    fn forget(&mut self) {
+        self.reading = Slot::Idle;
+        self.repairing = Slot::Idle;
+        self.loaded = None;
+        self.notes.clear();
+        self.problem = None;
+    }
+
+    fn accept(&mut self, read: Result<(Loaded, Vec<String>), String>) {
         match read {
-            Ok(loaded) => self.loaded = Some(loaded),
-            Err(e) => self.problem = Some(e.to_string()),
+            Ok((loaded, notes)) => {
+                self.loaded = Some(loaded);
+                self.notes = notes;
+            }
+            Err(e) => self.problem = Some(e),
+        }
+    }
+
+    /// Takes in the file read and the surface repaired since the last frame.
+    fn poll(&mut self) {
+        if let Some(read) = self.reading.take() {
+            self.accept(read);
+        }
+        if let Some(result) = self.repairing.take()
+            && let Some(Loaded::Body {
+                body,
+                summary,
+                repaired,
+            }) = &mut self.loaded
+        {
+            match result {
+                Ok((surface, report)) => {
+                    body.surface = surface;
+                    *repaired = repair_lines(&report);
+                    *summary = report.after;
+                }
+                Err(e) => *repaired = vec![e],
+            }
         }
     }
 
     /// The case the form describes, or why it cannot be made yet.
+    #[cfg(test)]
     pub(super) fn geometry(&self) -> Result<Geometry, String> {
+        self.recipe()?()
+    }
+
+    /// How to work out the case the form describes, away from the window, or why it cannot be
+    /// made yet.
+    pub(super) fn recipe(&self) -> Result<Recipe, String> {
         let scale = if self.scale.is_finite() && self.scale > 0.0 {
             self.scale
         } else {
             return Err(tr("The scale of the file must be a positive number.").into());
         };
+        if self.repairing.is_working() {
+            return Err(tr("The surface is still being repaired.").into());
+        }
         match &self.loaded {
             None => Err(tr("Read a file first.").into()),
             Some(Loaded::Body { body, .. }) => {
                 let mut body = body.as_ref().clone();
-                if scale != 1.0 {
-                    body.surface.scale(scale).map_err(|e| e.to_string())?;
-                }
-                // Refuse here, with the mesher's own words, rather than after a folder is made.
-                body.spec().map_err(|e| e.to_string())?;
-                Ok(Geometry::Body(body))
+                Ok(Box::new(move || {
+                    if scale != 1.0 {
+                        body.surface.scale(scale).map_err(|e| e.to_string())?;
+                    }
+                    // Refuse here, with the mesher's own words, rather than after a folder is made.
+                    body.spec().map_err(|e| e.to_string())?;
+                    Ok(Geometry::Body(body))
+                }))
             }
             Some(Loaded::Section {
                 drawing,
@@ -132,13 +207,18 @@ impl Imported {
                     drawn.cell_size = ((hi.0 - lo.0).max(hi.1 - lo.1) / 40.0).max(1.0e-3);
                 }
                 drawn.far_cell_size = Some(16.0 * drawn.cell_size);
-                drawn.sketch = drawing.around(*tunnel).map_err(|e| e.to_string())?;
-                Ok(Geometry::Drawn(drawn))
+                let tunnel = *tunnel;
+                Ok(Box::new(move || {
+                    drawn.sketch = drawing.around(tunnel).map_err(|e| e.to_string())?;
+                    Ok(Geometry::Drawn(drawn))
+                }))
             }
         }
     }
 
     pub(super) fn ui(&mut self, ui: &mut Ui) {
+        self.poll();
+        let reading = self.reading.is_working();
         ui.horizontal_wrapped(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.file)
@@ -146,8 +226,15 @@ impl Imported {
                     .hint_text(tr("A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file"))
                     .desired_width(320.0),
             );
-            if ui.button(tr("Read file")).clicked() {
-                self.load();
+            if ui
+                .add_enabled(!reading, egui::Button::new(tr("Read file")))
+                .clicked()
+            {
+                self.load(ui.ctx());
+            }
+            if self.reading.is_working() {
+                ui.spinner();
+                ui.label(tr("Reading the geometry…"));
             }
         });
         if let Some(problem) = &self.problem {
@@ -195,34 +282,43 @@ impl Imported {
                 body,
                 summary,
                 repaired,
-            } => repair_ui(ui, body, summary, repaired),
+            } => repair_ui(ui, body, summary, repaired, &mut self.repairing),
         }
     }
 }
 
 /// The "Repair the surface" button, shown while the surface is not closed (or once it was
 /// repaired, to say what was done), and what the repair found.
-fn repair_ui(ui: &mut Ui, body: &mut Body, summary: &mut Summary, repaired: &mut Vec<String>) {
+fn repair_ui(
+    ui: &mut Ui,
+    body: &Body,
+    summary: &Summary,
+    repaired: &[String],
+    repairing: &mut Slot<(Stl, Report)>,
+) {
+    if repairing.is_working() {
+        ui.horizontal(|ui| {
+            ui.spinner();
+            ui.label(tr("Repairing the surface…"));
+        });
+        return;
+    }
     if !summary.closed() && ui.button(tr("Repair the surface")).on_hover_text(tr(
         "Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.",
     )).clicked()
     {
-        match vortia_mesh::repair::repair(&body.surface, vortia_mesh::repair::Options::default()) {
-            Ok((surface, report)) => {
-                body.surface = surface;
-                *summary = report.after.clone();
-                *repaired = repair_lines(&report);
-            }
-            Err(e) => *repaired = vec![e.to_string()],
-        }
+        let surface = body.surface.clone();
+        *repairing = spawn(ui.ctx(), move || {
+            repair::repair(&surface, repair::Options::default()).map_err(|e| e.to_string())
+        });
     }
-    for line in repaired.iter() {
+    for line in repaired {
         ui.label(line);
     }
 }
 
 /// What a repair found and did, in the app's words.
-fn repair_lines(report: &vortia_mesh::repair::Report) -> Vec<String> {
+fn repair_lines(report: &Report) -> Vec<String> {
     let mut lines = Vec::new();
     let mut done = |n: usize, template: &'static str| {
         if n > 0 {
@@ -481,7 +577,7 @@ mod tests {
             file: path.display().to_string(),
             ..Imported::default()
         };
-        form.load();
+        form.load_now();
         let Some(Loaded::Body { body, summary, .. }) = &mut form.loaded else {
             panic!("the file reads: {:?}", form.problem);
         };
@@ -511,7 +607,7 @@ mod tests {
             file: path.display().to_string(),
             ..Imported::default()
         };
-        form.load();
+        form.load_now();
         form
     }
 
@@ -520,11 +616,29 @@ mod tests {
         let form = Imported::default();
         assert!(form.geometry().is_err());
         let mut form = Imported::default();
-        form.load();
+        form.load_now();
         assert!(form.problem.is_some());
         form.file = "/no/such/file.stl".into();
-        form.load();
+        form.load_now();
         assert!(form.problem.is_some() && form.geometry().is_err());
+    }
+
+    #[test]
+    fn a_file_is_read_away_from_the_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut form = Imported {
+            file: written(&dir, "cube.stl", &cube()).display().to_string(),
+            ..Imported::default()
+        };
+        form.load(&Context::default());
+        assert!(form.loaded.is_none() && form.is_busy());
+        assert!(form.geometry().is_err(), "nothing to mesh until it is read");
+        while form.is_busy() {
+            form.poll();
+            std::thread::yield_now();
+        }
+        assert!(form.problem.is_none(), "{:?}", form.problem);
+        assert!(matches!(form.geometry(), Ok(Geometry::Body(_))));
     }
 
     #[test]

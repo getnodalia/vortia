@@ -1189,7 +1189,13 @@ pub const ES: &[(&str, &str)] = &[
         "The surface is not closed: {} open edges, {} shared by more than two triangles.",
         "La superficie no es cerrada: {} aristas abiertas, {} compartidas por más de dos triángulos.",
     ),
+    ("Making the case…", "Creando el caso…"),
     ("Repair the surface", "Reparar la superficie"),
+    ("Repairing the surface…", "Reparando la superficie…"),
+    (
+        "The surface is still being repaired.",
+        "La superficie todavía se está reparando.",
+    ),
     (
         "Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.",
         "Une las esquinas escritas dos veces, quita los triángulos sin área y los repetidos, gira los triángulos para que concuerden y rellena los agujeros pequeños. Lo que no puede decidir se deja y se cuenta.",

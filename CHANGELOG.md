@@ -7,6 +7,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.41.1] — 2026-12-23
+
+### Corregido
+
+- Nuevo caso «Alrededor de un archivo CAD»: leer el archivo, `Reparar la superficie` y `Crear caso` corren en un hilo (`results::spawn`) y no en el de la interfaz. Medido con un STL real de 77 MB y 1.547.104 triángulos (Zenodo 17065590): lectura 0,9 s, reparación 9,2 s y creación 5,3 s que antes paraban la ventana. `Crear caso` va por el mismo hilo para todos los tipos de caso.
+
 ## [0.41.0] — 2026-12-23
 
 ### Añadido

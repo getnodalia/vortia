@@ -1721,9 +1721,13 @@ impl RegionEditor {
     }
 
     pub fn save(&self, path: &Path) -> Result<(), SketchError> {
-        self.sketch.save(path)?;
-        // The piece travels as a DXF too, for any other CAD.
-        vortia_foamfile::write::atomic(&path.with_extension("dxf"), self.sketch.to_dxf().as_bytes())
+        Self::save_sketch(&self.sketch, path)
+    }
+
+    /// Saves `sketch` at `path`, with a DXF of it beside: the piece travels to any other CAD.
+    pub fn save_sketch(sketch: &Sketch, path: &Path) -> Result<(), SketchError> {
+        sketch.save(path)?;
+        vortia_foamfile::write::atomic(&path.with_extension("dxf"), sketch.to_dxf().as_bytes())
             .map_err(|e| SketchError::Invalid(e.to_string()))
     }
 
