@@ -1823,6 +1823,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-app-icon"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=78e5aad7bb3fb241d80b66b5eb6102df0c8ce9ab#78e5aad7bb3fb241d80b66b5eb6102df0c8ce9ab"
+dependencies = [
+ "egui",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "png",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=011120c7b1f10d776bd5383918013b0120861979#011120c7b1f10d776bd5383918013b0120861979"
@@ -3515,6 +3528,7 @@ version = "0.42.0"
 dependencies = [
  "eframe",
  "image",
+ "nodalia-app-icon",
  "nodalia-assistant",
  "nodalia-caption",
  "nodalia-open",

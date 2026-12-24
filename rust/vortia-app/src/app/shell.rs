@@ -2044,30 +2044,11 @@ const ICON: &[u8] = include_bytes!("../../../../resources/icons/vortia.png");
 /// The side the icon is kept at: it is drawn at 24 and 52 points, so 128 serves both at 2x.
 const ICON_SIDE: u32 = 128;
 
-/// The icon the window manager gets. eframe puts its own black egui logo there when a viewport
-/// has none, and on macOS that replaces the bundle's icon in the Dock. macOS therefore passes an
-/// empty icon, which eframe leaves alone, so the Dock keeps the `Vortia.icns` of the bundle; the
-/// other systems get the portrait.
-pub(super) fn window_icon() -> egui::IconData {
-    if cfg!(target_os = "macos") {
-        return egui::IconData::default();
-    }
-    portrait()
-}
-
-/// The app icon's pixels, for the window and the loading banner.
-pub(super) fn portrait() -> egui::IconData {
-    image::load_from_memory_with_format(ICON, image::ImageFormat::Png)
-        .map(|img| {
-            let rgba = img.to_rgba8();
-            egui::IconData {
-                width: rgba.width(),
-                height: rgba.height(),
-                rgba: rgba.into_raw(),
-            }
-        })
-        // A broken icon is the same as none: the window still opens.
-        .unwrap_or_default()
+/// The app's icon, in the drawing the person chose in Preferences (La cara until they do). The
+/// macOS and Windows bundles carry the official one in `assets/app-icon`.
+pub fn app_icon() -> nodalia_app_icon::Chooser {
+    let folder = crate::prefs::default_file().and_then(|file| file.parent().map(PathBuf::from));
+    nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::VORTIA, folder)
 }
 
 fn load_icon(ctx: &Context) -> egui::TextureHandle {

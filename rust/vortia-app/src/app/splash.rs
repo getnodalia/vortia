@@ -1,4 +1,4 @@
-//! The loading banner: Vortia's portrait over a photograph of a wing's tip vortex while the window
+//! The loading banner: Vortia's icon over a photograph of a wing's tip vortex while the window
 //! gets ready.
 
 use std::path::Path;
@@ -75,7 +75,7 @@ pub fn banner(ctx: &Context) -> Option<Splash> {
         )
         .with_backdrop_jpeg(BACKDROP)
         .with_credit(CREDIT);
-    let icon = shell::portrait();
+    let icon = shell::app_icon().picture(256);
     if icon.width > 0 {
         splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
     }

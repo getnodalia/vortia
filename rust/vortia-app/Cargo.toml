@@ -36,6 +36,8 @@ nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui", "engineering"] }
 # The suite's AI assistant: the chat, the provider and the MCP door, over the tools of `app/assistant`.
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
+# The three drawings of the app icon and the choice in Preferences.
+nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "78e5aad7bb3fb241d80b66b5eb6102df0c8ce9ab", features = ["egui"] }
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }

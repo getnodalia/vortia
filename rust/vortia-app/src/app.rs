@@ -59,6 +59,7 @@ mod studies;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
+pub use shell::app_icon;
 pub use splash::banner;
 
 /// The accent of the app.
@@ -80,7 +81,7 @@ pub fn viewport() -> ViewportBuilder {
         .with_app_id("dev.danielmiguelt.Vortia")
         .with_inner_size([1100.0, 720.0])
         .with_min_inner_size([760.0, 520.0])
-        .with_icon(shell::window_icon());
+        .with_icon(shell::app_icon().window_icon());
     if own_controls() {
         builder.with_decorations(false)
     } else if lights_in_bar() {
@@ -2140,7 +2141,7 @@ mod tests {
     #[test]
     fn the_window_never_gets_eframes_default_icon() {
         // A viewport without an icon makes eframe use its own egui logo, which on macOS hides
-        // the bundle's icon in the Dock. macOS asks for none; the others carry the portrait.
+        // the bundle's icon in the Dock. macOS asks for none; the others carry the chosen drawing.
         let icon = viewport()
             .icon
             .expect("the viewport sets an icon explicitly");
