@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  de mesh is groter dan de viewer toont
+% chord	% koorde
+'{}' cannot be set for {}.	'{}' kan niet worden ingesteld voor {}.
+'{}' could not be edited.	'{}' kon niet worden bewerkt.
+'{}' has no value to replace.	'{}' heeft geen waarde om te vervangen.
+'{}' is not a case: it has no system/controlDict.	'{}' is geen case: er ontbreekt system/controlDict.
+'{}' is not a folder.	'{}' is geen map.
+'{}' is not a number.	'{}' is geen getal.
+'{}' is written over several lines; edit it in the file.	'{}' is over meerdere regels geschreven; bewerk het in het bestand.
+'{}' of {} is not written the way the editor reads; edit it in the file.	'{}' van {} is niet geschreven zoals de editor het leest; bewerk het in het bestand.
+'{}/{}' is not a field of the case.	'{}/{}' is geen veld van de case.
+({} {} {}) is outside the mesh	({} {} {}) ligt buiten de mesh
+2D depth (m)	2D-diepte (m)
+3D	3D
+A .dxf drawing	Een .dxf-tekening
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Een .stl-, .obj-, .ply-, .gltf-, .glb-, .step- of .dxf-bestand
+A .vstruct, .bdf or .inp file	Een .vstruct-, .bdf- of .inp-bestand
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Een .wbpj bevat geen mesh of case: die staan in de map '{}', die ernaast moet staan. Kopieer het hele project (of archiveer het vanuit Workbench als .wbpz). Het somt {} op.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Een NACA-vleugelprofiel met 4 cijfers in een stroming onder elke aanvalshoek, op een C-rooster dat Vortia zelf meshed: turbulent, onsamendrukbaar, stationair (simpleFoam) met Spalart–Allmaras of k-ω SST. Lift-, weerstands- en momentcoëfficiënten en de Cp-curve komen uit `vortia airfoil`. Standaard de NACA 0012 bij Reynoldsgetal 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Een blok met een volumetrische warmtebron, van onder en boven gekoeld.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Een lichaam dat uit een bestand is ingelezen in een windtunnel die eromheen is gebouwd: een STL-, OBJ-, PLY-, glTF- of STEP-oppervlak wordt in 3D gemesht met octreeverfijning (Spalart–Allmaras of k-ω SST), een DXF-tekening, bijvoorbeeld de zijkant van een auto of een vleugelsectie, in 2D met driehoeken (laminair, onsamendrukbaar). De weerstand is de kracht op het vlak `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Een case wordt bewaard en getoond in meter, kilogram, seconde, kelvin en pascal
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Een gesloten omtrek die je in een schets bemaat, met een naam op elke rand: `inlet` is waar de vloeistof binnenkomt, `outlet` waar hij weggaat, `symmetry` een symmetrievlak en elke andere naam een wand. Gemesht met driehoeken door Vortia zelf en gerekend als laminaire, onsamendrukbare, stationaire stroming (simpleFoam). De schets wordt in de case bewaard.
+A cold wall heated from one face for a day.	Een koude wand die een dag lang aan één zijde wordt verwarmd.
+A compressible-flow solver and its desktop app, written in Rust.	Een solver voor samendrukbare stroming en de bijbehorende desktop-app, geschreven in Rust.
+A concrete column held at the top, loaded by gravity alone.	Een betonnen kolom die bovenaan wordt vastgehouden en alleen door de zwaartekracht wordt belast.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Een convergerend-divergerend mondstuk als een wig van 5° van zijn omwentelingslichaam: samendrukbare lucht, k-ω SST, stationair (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Een convergerende-divergerende spleet tussen twee wanden: samendrukbare lucht, k-ω SST, stationair (rhoSimpleFoam).
+A corner piece	Een hoekstuk
+A deep beam held at one end and loaded along its top.	Een diepe balk die aan één uiteinde vastgehouden wordt en langs de bovenkant wordt belast.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Een kanaal met wrijvingsparameter 4fL/D: het Machgetal aan de uitgang, en of het kanaal verstikt.
+A duct wall you dimension	Een kanaalwand die je bemaat
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Een kanaal waarvan je de wand in een schets bemaat: lijnen en bogen vastgelegd met lengtes, hoogtes en stralen, door Vortia zelf gemesht en als mondstuk gerekend (rhoSimpleFoam). De schets wordt in de case bewaard.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	Een vlakke plaat in een uniforme stroming met een glijwand ervoor: laminair, onsamendrukbaar, stationair (simpleFoam). Reynoldsgetal op de plaat standaard 10⁵, de grenslaag die Blasius oploste.
+A hot block losing heat by convection, in time.	Een warm blok dat in de tijd warmte verliest door convectie.
+A hot side, a cold side and a hole the heat has to go round.	Een warme zijde, een koude zijde en een gat waar de warmte omheen moet.
+A long body whose ends are held	Een lang lichaam waarvan de uiteinden zijn vastgehouden
+A long body with a bore under pressure, in plane strain.	Een lang lichaam met een boring onder druk, in vlakke rek.
+A part file (.vortia-part)	Een onderdeelbestand (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Een onderdeel dat je hier modelleert met de eigen kernel van Nodalia, zoals de onderdelen van Torno en Forja: dozen, cilinders, kegels, bollen, torussen, een vleugelsectie of een DXF-omtrek langs een as geduwd, een omtrek rond een as gedraaid, elk toegevoegd aan het onderdeel, eruit gesneden of ermee doorsneden. De stroming eromheen wordt in 3D gemesht met octreeverfijning (Spalart–Allmaras of k-ω SST); het onderdeel kan ook als STL worden opgeslagen. De weerstand is de kracht op het vlak `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Een buis op 80 °C in een betonnen wand die door de buitenlucht wordt afgekoeld.
+A plate with a round hole	Een plaat met een rond gat
+A point of the axis (along z)	Een punt van de as (langs z)
+A point on each edge	Een punt op elke rand
+A pressure on the top and the column's own weight, held at the foot.	Een druk op de bovenkant en het eigen gewicht van de kolom, vastgehouden aan de voet.
+A report file from another run	Een rapportbestand van een andere run
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Een gewalste naam (IPE300, HEA200) of Naam rect b=200 h=400 (mm).
+A saved sketch	Een bewaarde schets
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Een kleine opening in een wand die lucht de open atmosfeer in laat, als een wig van 5° van het omwentelingslichaam: samendrukbaar, k-ω SST, stationair (rhoSimpleFoam). Het oefengeval van een straal bij een drukverhouding van 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Een ruimtelijk raamwerk begint met de regel ruimte. Knooppunten nemen x y z met y omhoog; staven kunnen om hun as worden gedraaid. Belastingen zijn in kN, kN/m en kN·m, langs de globale assen wanneer een belasting globaal zegt.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Een vierkante doos die aan alle kanten gesloten is en waarvan de bovenwand schuift: laminair, onsamendrukbaar, stationair (simpleFoam). Reynoldsgetal standaard 100, het geval van Ghia et al. (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	Een stalen plaat die aan één uiteinde wordt getrokken: de spanning hoopt zich op bij het gat.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Een rechte 2D-kanaal met vloeistof die van links binnenkomt: laminair, onsamendrukbaar, stationair (simpleFoam).
+A thin plate loaded in its own plane	Een dunne plaat belast in zijn eigen vlak
+A wall for each of the {} parts, to read their forces apart	Een wand voor elk van de {} onderdelen, om hun krachten apart af te lezen
+A wing	Een vleugel
+A wing of constant NACA 2412 section: a metre of chord, two of span.	Een vleugel met constant NACA 2412-profiel: een meter koorde, twee meter spanwijdte.
+A · Rock	A · Rots
+AI assistant	AI-assistent
+AI provider, model and API key	AI-provider, model en API-sleutel
+About Vortia	Over Vortia
+About this case	Over deze case
+Absolute roughness	Absolute ruwheid
+Active coils	Actieve windingen
+Add	Toevoegen
+Add a corner	Hoek toevoegen
+Add a shape from the ribbon to start the part.	Voeg een vorm toe vanaf het lint om het onderdeel te beginnen.
+Add an edge	Een rand toevoegen
+Adding up the faces…	De vlakken worden opgeteld…
+Adding up the field…	Het veld wordt opgeteld…
+Adiabatic duct with friction (Fanno)	Adiabatisch kanaal met wrijving (Fanno)
+Aerodynamics	Aerodynamica
+Air speed	Luchtsnelheid
+Airfoil	Vleugelprofiel
+All ({})	Alle ({})
+All archived scalars to CSV	Alle gearchiveerde scalars naar CSV
+All cases	Alle cases
+Allowed pressure drop	Toegestane drukval
+Along X (horizontal)	Langs X (horizontaal)
+Along Y (vertical)	Langs Y (verticaal)
+Along Z (horizontal)	Langs Z (horizontaal)
+Along the member	Langs de staaf
+Along x	Langs x
+Altitude	Hoogte
+Aluminium	Aluminium
+Aluminium held at the foot and pulled sideways on top.	Aluminium dat aan de voet wordt vastgehouden en aan de bovenkant opzij getrokken.
+Aluminium held on one side and sheared on the other: the corners take the load.	Aluminium dat aan één zijde wordt vastgehouden en aan de andere zijde wordt afgeschoven: de hoeken nemen de belasting op.
+Ambient	Omgeving
+Ambient pressure	Omgevingsdruk
+Amplification	Versterking
+An Abaqus or CalculiX .inp deck	Een Abaqus- of CalculiX-.inp-deck
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Een STL-, OBJ-, PLY-, glTF-, STEP- of DXF-bestand, een Fluent-bestand (.cas.h5, .dat.h5, .msh) of een Workbench-project (.wbpj)
+Analyse	Analyseren
+Analyse the structure	Analyseer de constructie
+Analysis	Analyse
+Angle between copies	Hoek tussen kopieën
+Angle of attack	Aanvalshoek
+Angle of twist	Torsiehoek
+Angle, point {} to {}	Hoek, punt {} tot {}
+Animated	Geanimeerd
+Appearance	Weergave
+Applied	Toegepast
+Arc	Boog
+Arc, 3 points	Boog, 3 punten
+Archived data file · {}	Gearchiveerd gegevensbestand · {}
+Area	Vlak
+Area {}	Oppervlakte {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Oppervlak, tweede momenten, doorsnedemodules en traagheidsstraal van een massieve rechthoek.
+Around a CAD file	Rond een CAD-bestand
+Array	Patroon
+Arrows	Pijlen
+Aspect ratio	Slankheidsverhouding
+Assign a boundary type before creating the case.	Wijs een randtype toe voordat je de case maakt.
+At	Bij
+At the click	Bij de klik
+Atmosphere	Atmosfeer
+Atmosphere length	Lengte van de atmosfeer
+Atmosphere radius	Straal van de atmosfeer
+Auto	Automatisch
+Average	Gemiddelde
+Average heat transfer coefficient of an isothermal plate in an air stream.	Gemiddelde warmteoverdrachtscoëfficiënt van een isotherme plaat in een luchtstroom.
+Average shear stress	Gemiddelde schuifspanning
+Axial force	Normaalkracht
+Axial force (kN)	Normaalkracht (kN)
+Axial force (tension +)	Normaalkracht (trek +)
+Axial {} kN at {} m	Normaalkracht {} kN bij {} m
+Axial {} kN/m	Normaalkracht {} kN/m
+Axial, bending and shear stress	Normaal-, buig- en schuifspanning
+Axisymmetric nozzle	Axiaalsymmetrisch mondstuk
+B · Very dense sand or stiff clay	B · Zeer dicht zand of stijve klei
+Back (ambient) pressure	Tegendruk (omgevingsdruk)
+Back to the block	Terug naar het blok
+Back to the case	Terug naar de case
+Back to the field	Terug naar het veld
+Bar	Balk
+Base cells along the length	Basiscellen langs de lengte
+Base shear	Basisdwarskracht
+Base temperature above the fluid	Basistemperatuur boven de vloeistof
+Baseline	Basislijn
+Bays	Vakken
+Bays along x	Vakken langs x
+Bays along z	Vakken langs z
+Beam	Straal
+Beam grid under a central load	Balkenrooster onder een centrale belasting
+Beam section	Balkdoorsnede
+Beams, frames and trusses in a plane	Balken, raamwerken en vakwerken in een vlak
+Beams, frames, trusses and their diagrams	Balken, raamwerken, vakwerken en hun diagrammen
+Bed slope	Bodemhelling
+Behaviour factor q	Gedragsfactor q
+Bending moment	Buigmoment
+Bending moment (sagging +)	Buigmoment (doorzakkend +)
+Blank	Leeg
+Blank drawing	Lege tekening
+Block	Blok
+Block sheared on its top face	Blok dat aan de bovenvlak wordt afgeschoven
+Blocks along the wall	Blokken langs de wand
+Bore (0 for solid)	Boring (0 voor massief)
+Bottom end (z = 0)	Onderste uiteinde (z = 0)
+Bottom side	Onderste zijde
+Bottom width	Bodembreedte
+Boundaries: {}	Randen: {}
+Boundary conditions	Randvoorwaarden
+Boundary layer on a plate	Grenslaag op een plaat
+Boundary lines	Randlijnen
+Boundary review · imported type → native role	Controle van randen · geïmporteerd type → eigen rol
+Box	Vak
+Braced tower with floor and wind loads	Geschoorde toren met vloer- en windbelastingen
+Break	Breken
+Bring or model a part	Een onderdeel aanbrengen of modelleren
+Browse files…	Bestanden bladeren…
+Browser	Browser
+Buckling	Knik
+Buckling load factors	Knikbelastingsfactoren
+Buckling mode	Knikmodus
+Build	Build
+Build a structure	Een constructie bouwen
+Build and solve a structure	Bouw en los een constructie op
+Building the part…	Het onderdeel wordt gebouwd…
+C · Dense sand or stiff clay	C · Dicht zand of stijve klei
+CQC (any modes)	CQC (alle modi)
+Calculate	Berekenen
+Calculate: {}	Bereken: {}
+Calibrated airspeed	Gekalibreerde luchtsnelheid
+Cantilever	Uitkragend
+Cantilever block under a tip load	Uitkragend blok onder een belasting aan het uiteinde
+Cantilever under a load	Uitkragende balk onder een belasting
+Cantilever with a tip load	Uitkragende balk met een belasting aan het uiteinde
+Case	Hoofdletters
+Case report	Caserapport
+Cases	Cases
+Cavity	Holte
+Cell edges	Celranden
+Cell size	Celgrootte
+Cell size at the body (0: automatic)	Celgrootte bij het lichaam (0: automatisch)
+Cells	Cellen
+Cells across	Cellen dwars
+Cells across the orifice	Cellen dwars over de opening
+Cells ahead	Cellen vooruit
+Cells along	Cellen langs
+Cells along a side	Cellen langs een zijde
+Cells along each surface	Cellen langs elk oppervlak
+Cells along the axis	Cellen langs de as
+Cells along the plate	Cellen langs de plaat
+Cells along the wake	Cellen langs de zog
+Cells outside the orifice	Cellen buiten de opening
+Cells to the far field	Cellen tot het verre veld
+Cells {}  ·  Faces {}  ·  Points {}	Cellen {}  ·  vlakken {}  ·  punten {}
+Centre	Middelpunt
+Centre of the base	Midden van de basis
+Cf, lowest and highest	Cf, laagste en hoogste
+Chamfer	Afschuining
+Chamfer edges	Randen afschuinen
+Change {}	Wijzig {}
+Changes how long the next runs take, never their answer	Verandert hoe lang de volgende berekeningen duren, nooit hun antwoord
+Channel	Kanaal
+Channel with a block	Kanaal met een blok
+Check for updates…	Controleren op updates…
+Checking	Controleren
+Chip generating heat	Chip die warmte genereert
+Choose a mesh	Kies een mesh
+Choose a new folder for the case.	Kies een nieuwe map voor de case.
+Choose a support above, then click a node. The same one again takes it off.	Kies hierboven een steun en klik op een knooppunt. Dezelfde nogmaals verwijdert hem.
+Choose at least one wall.	Kies minstens één wand.
+Chord	Koord
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Churchill–Bernstein-gemiddelde warmteoverdrachtscoëfficiënt van een cilinder in een luchtstroom.
+Circle	Cirkel
+Circle, 3 points	Cirkel, 3 punten
+Clear	Wissen
+Click a corner of the rectangle.	Klik op een hoek van de rechthoek.
+Click a corner.	Klik op een hoek.
+Click a first point of the circle.	Klik op een eerste punt van de cirkel.
+Click a line near the end to carry on.	Klik op een lijn nabij het einde om door te gaan.
+Click a line, an arc, a circle, or the first point.	Klik op een lijn, een boog, een cirkel of het eerste punt.
+Click a member near the end where the hinge goes. Again takes it off.	Klik op een staaf dicht bij het uiteinde waar het scharnier komt. Nogmaals klikken verwijdert het.
+Click a node for a load in kN, or a member for one in kN/m.	Klik op een knooppunt voor een belasting in kN, of op een staaf voor een belasting in kN/m.
+Click a node or a member to remove it.	Klik op een knooppunt of een staaf om hem te verwijderen.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Klik op een knooppunt of een staaf om die te bekijken en te wijzigen. Sleep een knooppunt om het te verplaatsen. Houd Shift ingedrukt om het rooster te verlaten.
+Click a node to change its support: pin, fixed, none.	Klik op een knooppunt om de steun te wijzigen: scharnier, vast of geen.
+Click a node, or a member, to put the load above on it.	Klik op een knooppunt of een staaf om de belasting erboven erop te zetten.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Klik op een knooppunt en daarna op een ander knooppunt of op lege ruimte om een staaf te tekenen. Esc stopt.
+Click a point as far from the axis as the slot is wide.	Klik op een punt dat zo ver van de as ligt als de gleuf breed is.
+Click a point on the circle.	Klik op een punt op de cirkel.
+Click a point the arc passes through.	Klik op een punt waar de boog doorheen gaat.
+Click a reference point, or type the degrees.	Klik op een referentiepunt, of typ de graden.
+Click a reference point, or type the factor.	Klik op een referentiepunt, of typ de factor.
+Click a second point of the circle.	Klik op een tweede punt van de cirkel.
+Click a second point of the mirror line.	Klik op een tweede punt van de spiegellijn.
+Click a third point of the circle.	Klik op een derde punt van de cirkel.
+Click an edge to break it.	Klik op een rand om hem te breken.
+Click an edge to delete it.	Klik op een rand om hem te verwijderen.
+Click an edge where it is to be cut.	Klik op een rand waar hij moet worden doorgeknipt.
+Click how far the other side reaches.	Klik hoe ver de andere zijde reikt.
+Click on a corner.	Klik op een hoek.
+Click on a point or an edge.	Klik op een punt of een rand.
+Click on a point.	Klik op een punt.
+Click on an edge.	Klik op een rand.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Klik of sleep: naar rechts neemt wat erin ligt, naar links wat het raakt.
+Click the centre of one round end.	Klik op het middelpunt van één ronde kant.
+Click the centre of the arc.	Klik op het middelpunt van de boog.
+Click the centre of the circle.	Klik op het middelpunt van de cirkel.
+Click the centre of the other end.	Klik op het middelpunt van het andere eind.
+Click the centre of the polygon.	Klik op het middelpunt van de veelhoek.
+Click the centre.	Klik op het middelpunt.
+Click the corner to cut.	Klik op de hoek die moet worden afgesneden.
+Click the corner to round.	Klik op de hoek die moet worden afgerond.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Klik op de randen om af te ronden of af te schuinen; klik een gekozen rand nog eens om hem los te laten. Het beeld toont het onderdeel zoals het vóór deze stap is.
+Click the end of a line or an arc.	Klik op het eind van een lijn of boog.
+Click the first edge.	Klik op de eerste rand.
+Click the first point.	Klik op het eerste punt.
+Click the opposite corner.	Klik op de tegenovergestelde hoek.
+Click the piece of an edge to cut away.	Klik op het stuk van een rand dat je wilt wegknippen.
+Click the point to hold in place.	Klik op het punt dat op zijn plaats moet blijven.
+Click the second edge.	Klik op de tweede rand.
+Click the second point.	Klik op het tweede punt.
+Click the side the parallel goes on.	Klik aan de kant waar de parallel komt te liggen.
+Click to put a node down.	Klik om een knooppunt te plaatsen.
+Click towards where it ends, counter-clockwise.	Klik in de richting van het eind, tegen de klok in.
+Click where a side starts.	Klik waar een zijde begint.
+Click where it ends.	Klik waar hij eindigt.
+Click where it ends; Escape stops.	Klik waar hij eindigt; Escape stopt.
+Click where that side ends.	Klik waar die zijde eindigt.
+Click where the arc starts.	Klik waar de boog begint.
+Click where the base point goes.	Klik waar het basispunt naartoe gaat.
+Click where the line starts.	Klik waar de lijn begint.
+Click where the reference point goes.	Klik waar het referentiepunt naartoe gaat.
+Click where the reference point turns to.	Klik waar het referentiepunt naartoe draait.
+Close	Sluiten
+Close a dialog	Sluit een dialoog
+Close case	Case sluiten
+Close geometry	Geometrie sluiten
+Close the case	De case sluiten
+Close the outline to give its lines a condition.	Sluit de omtrek om zijn lijnen een voorwaarde te geven.
+Closed solid, volume {}	Gesloten vaste stof, volume {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Gesloten-vorm- en motoren met weinig iteraties, geschreven voor Vortia en gecontroleerd tegen tabellen uit leerboeken.
+Coarse	Grof
+Coefficient h	Coëfficiënt h
+Coincident	Samenvallend
+Coldest	Koudst
+Colour by	Kleuren op
+Colour scale	Kleurenschaal
+Column buckling (Euler)	Knik van een kolom (Euler)
+Column hanging by its own weight	Kolom die door zijn eigen gewicht hangt
+Column section	Kolomdoorsnede
+Columns	Kolommen
+Combination	Combinatie
+Combined	Gecombineerd
+Combined peak	Gecombineerde piek
+Comes closer	Komt dichterbij
+Command or x,y	Opdracht of x,y
+Compare	Vergelijken
+Compressible slot nozzle	Samendrukbaar sleufmondstuk
+Compressible, as a wedge	Samendrukbaar, als een wig
+Concrete	Beton
+Concrete column under compression	Betonnen kolom onder druk
+Condition	Voorwaarde
+Conditions	Voorwaarden
+Conduction in a plate, steady or in time	Geleiding in een plaat, stationair of in de tijd
+Conductivity	Geleidbaarheid
+Cone	Kegel
+Cone half-angle	Halve kegelhoek
+Conical nozzle	Conisch mondstuk
+Constrain	Beperken
+Continuous beam	Doorlopende balk
+Convection	Convectie
+Convection coefficient	Convectiecoëfficiënt
+Converged	Geconvergeerd
+Convergence appears once the solver has checked the run.	Convergentie verschijnt zodra de solver de berekening heeft gecontroleerd.
+Converging length	Convergerende lengte
+Converging–diverging nozzle	Convergent-divergent mondstuk
+Copies	Kopieën
+Copies in all	Kopieën in totaal
+Copies round an axis	Kopieën rond een as
+Copper	Koper
+Copy	Kopiëren
+Copy of the case opened: {}	Kopie van de case geopend: {}
+Copying pending edits requires a case starting at zero.	Het kopiëren van openstaande wijzigingen vereist een case die bij nul begint.
+Could not read {}: {}	{} kon niet worden gelezen: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp en Cf op de vlakken van de wanden gekozen in Krachten.
+Cp, lowest and highest	Cp, laagste en hoogste
+Create case	Case maken
+Create editable case	Bewerkbare case maken
+Create the flow case {}	Maak de stromingscase {} aan
+Critical closure time	Kritische sluitingstijd
+Critical depth	Kritieke diepte
+Critical load	Kritieke belasting
+Critical load (%)	Kritieke belasting (%)
+Critical stress	Kritieke spanning
+Cross-flow over a cylinder (air)	Kruisstroming over een cilinder (lucht)
+Custom	Aangepast
+Cut away	Wegsnijden
+Cutting the cells…	Cellen snijden…
+Cutting…	Snijden…
+Cylinder	Cilinder
+D · Loose sand or soft clay	D · Los zand of zachte klei
+Damping	Demping
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Darcy–Weisbach-wrijving (Colebrook) en passtukverliezen van water in een recht buisstuk.
+Dark	Donker
+Deflection	Doorbuiging
+Deflection (mm)	Doorbuiging (mm)
+Deflection at	Doorbuiging bij
+Deformed shape	Vervormde vorm
+Delete	Verwijderen
+Delete the saved pictures	De opgeslagen afbeeldingen verwijderen
+Density	Dichtheid
+Density ratio σ	Dichtheidsverhouding σ
+Depth	Diepte
+Depth of the one cell	Diepte van de ene cel
+Design	Ontwerp
+Design a converging-diverging nozzle for Mach 2	Ontwerp een convergerend-divergerend mondstuk voor Mach 2
+Design back pressure	Ontwerptegendruk
+Diameter	Diameter
+Different section or reference definitions: compare the assumptions before interpreting a change.	Verschillende doorsnede- of referentiedefinities: vergelijk de aannames voordat je een verandering interpreteert.
+Dimension	Maat
+Dimensions	Maten
+Direction	Richting
+Discard changes	Wijzigingen weggooien
+Displacement	Verplaatsing
+Display	Weergave
+Distance	Afstand
+Distance to the bottom fibre	Afstand tot de onderste vezel
+Distance to the far field	Afstand tot het verre veld
+Distance to the top fibre	Afstand tot de bovenste vezel
+Distance, point {} to {}	Afstand, punt {} tot {}
+Distributed {} to {} kN/m from {} to {} m	Verdeeld {} tot {} kN/m van {} tot {} m
+Diverging length	Divergerende lengte
+Done	Klaar
+Downstream Mach	Stroomafwaarts Mach
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Sleep een knooppunt over de vloer. Ctrl tilt het op, Shift laat het rooster los.
+Drag a node to move it. Hold Shift to leave the grid.	Sleep een knooppunt om het te verplaatsen. Houd Shift ingedrukt om het rooster te verlaten.
+Drag an outline around the edges to pick.	Sleep een omtrek om de randen heen om ze te kiezen.
+Drag the hole to move it. Pick a line to give it a condition.	Sleep het gat om het te verplaatsen. Kies een lijn om er een voorwaarde aan te geven.
+Drag the hole to move it. Pick a line to hold it or load it.	Sleep het gat om het te verplaatsen. Kies een lijn om hem vast te houden of te belasten.
+Drag to rotate · Double-click to fit	Slepen om te draaien · dubbelklikken om te passen
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Slepen om te draaien, Shift-slepen om te verschuiven, scrollen om in te zoomen, dubbelklikken om te herstellen.
+Draw	Tekenen
+Draw something first.	Teken eerst iets.
+Draw the cell edges when a mesh opens	Teken de celranden wanneer een mesh opent
+Draw the outline	De omtrek tekenen
+Draw the outline line by line	Teken de omtrek lijn voor lijn
+Draw the region	Het gebied tekenen
+Draw your own from	Zelf tekenen vanaf
+Draw, mesh and solve	Tekenen, meshen en oplossen
+Drawn outline	Getekende omtrek
+Drawn region	Getekend gebied
+Drop a case folder or a geometry file to open it	Zet een casemap of een geometriebestand neer om het te openen
+Duct with heat addition (Rayleigh)	Kanaal met warmtetoevoer (Rayleigh)
+Duplicate case	Case dupliceren
+Duplicate the case	De case dupliceren
+Duplicate the case to save pending edits in a new copy.	Dupliceer de case om openstaande wijzigingen in een nieuwe kopie op te slaan.
+Duration	Duur
+Dynamic pressure	Dynamische druk
+Dynamic viscosity	Dynamische viscositeit
+E · Soft alluvium over stiffer ground	E · Zachte alluvium op steviger grond
+Each view can still show or hide them	Elke weergave kan ze nog steeds tonen of verbergen
+Edge names	Randnamen
+Edge {}	Rand {}
+Edges that share a name are one line: give it one condition.	Randen die een naam delen, vormen één lijn: geef die één voorwaarde.
+Edit	Bewerken
+Edit in CAD	Bewerken in CAD
+Effective-length factor	Factor effectieve lengte
+Effectiveness	Effectiviteit
+Efficiency	Rendement
+Elastic section modulus	Elastische doorsnedemodulus
+Elements	Elementen
+End	Einde
+End time	Eindtijd
+Engineering tools	Technische hulpmiddelen
+Enter a positive 2D depth in metres.	Voer een positieve 2D-diepte in meters in.
+Enter a turbulence intensity above 0 and below 100 %.	Voer een turbulentie-intensiteit in boven 0 en onder 100 %.
+Enter positive viscosity and scale.	Voer een positieve viscositeit en schaal in.
+Equal	Gelijk
+Equations	Vergelijkingen
+Equilibrium check failed: {} N out of balance.	Evenwichtscontrole mislukt: {} N uit balans.
+Equilibrium check passed: the loads and the reactions balance.	Evenwichtscontrole geslaagd: de belastingen en de reacties zijn in balans.
+Equivalent airspeed	Equivalente luchtsnelheid
+Erase	Gummen
+Euler load (kN)	Euler-belasting (kN)
+Event	Gebeurtenis
+Every setting has to be a number.	Elke instelling moet een getal zijn.
+Examples	Voorbeelden
+Exhaust velocity	Uitlaatsnelheid
+Exit Mach	Uitgangs-Mach
+Exit area	Uitgangsoppervlak
+Exit pressure	Uitgangsdruk
+Exit temperature	Uitgangstemperatuur
+Exit velocity	Uitgangssnelheid
+Expansion coefficient	Uitzettingscoëfficiënt
+Extend	Verlengen
+Extruded outline	Geëxtrudeerde omtrek
+Face +x	Vlak +x
+Face +y	Vlak +y
+Face +z (top)	Vlak +z (boven)
+Face −x	Vlak −x
+Face −y	Vlak −y
+Face −z (bottom)	Vlak −z (onder)
+Faces	Vlakken
+Failed	Mislukt
+Features	Kenmerken
+Field	Veld
+Field change	Veldwijziging
+Fields	Velden
+File	Bestand
+File or case folder	Bestand of casemap
+File picker unavailable.	Bestandskiezer niet beschikbaar.
+File picker unavailable. Paste a path or drop a file or case folder here.	Bestandskiezer niet beschikbaar. Plak een pad of zet een bestand of casemap hier neer.
+File to export to	Bestand om naar te exporteren
+Files	Bestanden
+Fillet	Afronding
+Film temperature	Filmtemperatuur
+Filter by file or folder	Filteren op bestand of map
+Fin parameter m	Vinparameter m
+Final altitude	Eindhoogte
+Final mass	Eindmassa
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Bepaal de spanning rond een gat van 20 mm in een plaat die met 50 kN wordt getrokken
+Fine	Fijn
+Finish picking	Kiezen voltooien
+Finished	Voltooid
+Finite wing (lifting line)	Eindige vleugel (draagelement)
+First burn	Eerste verbranding
+First cell y+	Eerste cel y+
+First critical back pressure	Eerste kritieke tegendruk
+First layer for y+ (0: a tenth of the cell)	Eerste laag voor y+ (0: een tiende van de cel)
+Fit	Passend
+Fit view	Beeld passend maken
+Fitting drop	Passtukverlies
+Fix	Vastzetten
+Fixed	Vast
+Fixed bases	Vaste voetstukken
+Fixed temperature	Vaste temperatuur
+Fixed-end moment	Inklemmingsmoment
+Fixed-end reaction	Inklemmingsreactie
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Inklemmingsreactie en moment en de doorbuiging en helling aan het uiteinde van een uitkragende balk onder een gelijkmatig verdeelde en een puntlast.
+Fixed-fixed beam with a point load and a moment	Vastvaste balk met een puntlast en een moment
+Flange thickness	Flensdikte
+Flange width	Flensbreedte
+Flat plate	Vlakke plaat
+Flow	Stroming
+Flow deflection	Stroomafbuiging
+Flow depth	Stroomdiepte
+Flow turning round a convex corner through an expansion fan.	Stroming die rond een convexe hoek draait via een expansieventilator.
+Flow velocity stopped	Stroomsnelheid gestopt
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Stroming, normale en kritieke diepte en Froude-getal van een trapeziumvormig kanaal.
+Fluent results	Fluent-resultaten
+Fluid	Vloeistof
+Fluids	Vloeistoffen
+Flux out	Uitstroom
+Flux out of all patches	Flux uit alle randvlakken
+Flux out of all patches: {} (zero when what comes in goes out)	Flux uit alle vlakken: {} (nul wanneer wat erin komt er ook uit gaat)
+Folder for the new case	Map voor de nieuwe case
+Follow node	Knooppunt volgen
+Follow the system	Het systeem volgen
+Following…	Volgen…
+Force and moment on the walls, with their coefficients.	Kracht en moment op de wanden, met hun coëfficiënten.
+Force per area	Kracht per oppervlak
+Force per area in x	Kracht per oppervlakte in x
+Force per area in y	Kracht per oppervlakte in y
+Force per area in z	Kracht per oppervlakte in z
+Force x	Kracht x
+Force y	Kracht y
+Forced convection over a flat plate (air)	Gedwongen convectie over een vlakke plaat (lucht)
+Forces	Krachten
+Forces on nodes	Krachten op knooppunten
+Forces on plate	Krachten op plaat
+Forces on {}	Krachten op {}
+Forget the recent cases	Recente cases vergeten
+Frames in three dimensions	Raamwerken in drie dimensies
+Free	Vrij
+Free expansion	Vrije uitzetting
+Free-stream Mach number	Machgetal van de vrije stroom
+Free-stream pressure	Druk van de vrije stroom
+Frequency	Frequentie
+Frequency (Hz)	Frequentie (Hz)
+Friction along the stream	Wrijving langs de stroom
+Friction drop	Wrijvingsverlies
+Friction factor f	Wrijvingsfactor f
+Friction parameter 4 f L / D	Wrijvingsparameter 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Wrijvingsloos kanaal verwarmd tot de totale temperatuur met een verhouding stijgt: het Machgetal aan de uitgang.
+From	Van
+From an outline	Uit een omtrek
+From sketch	Uit schets
+Front	Voor
+Froude number	Froude-getal
+Fully defined	Volledig gedefinieerd
+Fully defined: nothing can move.	Volledig gedefinieerd: niets kan bewegen.
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	Gasconstante
+Gas dynamics	Gasdynamica
+General	Algemeen
+Generated	Gegenereerd
+Gerber beam (beam with hinges)	Gerberbalk (balk met scharnieren)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Geef de afmetingen en belastingen; het model wordt geschreven zodat je het kunt blijven bewerken.
+Glass	Glas
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauerts draagelementoplossing voor een taps toelopende vleugel: lift, geïnduceerde weerstand en spanwijdte-efficiëntie.
+Go to the boundary conditions	Naar de randvoorwaarden gaan
+Go to the fluid	Naar de vloeistof gaan
+Go to the mesh	Naar de mesh gaan
+Go to the results	Naar de resultaten gaan
+Go to the run	Naar de berekening gaan
+Go to the run settings	Naar de berekeningsinstellingen gaan
+Go to the schemes	Naar de schema's gaan
+Go to the solver numbers	Naar de solvergetallen gaan
+Go to the turbulence model	Naar het turbulentiemodel gaan
+Go to the viscosity	Naar de viscositeit gaan
+Greys	Grijstinten
+Grid	Raster
+Ground acceleration	Grondversnelling
+Ground motion	Grondbeweging
+Ground type	Grondtype
+Growth of each layer	Groei van elke laag
+Half section	Halve doorsnede
+Half side	Halve zijde
+Half-sine pulse	Halve-sinuspuls
+Harmonic force	Harmonische kracht
+Head loss	Drukhoogteverlies
+Heat	Warmte
+Heat flux	Warmteflux
+Heat flux in	Warmteflux in
+Heat generated	Opgewekte warmte
+Heat in	Warmte erin
+Heat into the plate	Warmte in de plaat
+Heat lost	Verloren warmte
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Verloren warmte, rendement en effectiviteit van een cilindrische vin met geïsoleerde punt.
+Heat out	Warmte uit
+Heat soaking into a wall	Warmte die in een wand dringt
+Heat source	Warmtebron
+Heat transfer	Warmteoverdracht
+Heat transfer coefficient	Warmteoverdrachtscoëfficiënt
+Height	Hoogte
+Height z	Hoogte z
+Height, point {} to {}	Hoogte, punt {} tot {}
+Held displacements	Vastgehouden verplaatsingen
+Helical compression spring	Helixvormige drukveer
+Hexahedra of 20 nodes	Hexaëders met 20 knooppunten
+Hexahedra of 20 nodes, reduced integration	Hexaëders met 20 knooppunten, gereduceerde integratie
+Hexahedra of 8 nodes	Hexaëders met 8 knooppunten
+Hide	Verbergen
+Hide the case panel	Het casepaneel verbergen
+High contrast	Hoog contrast
+Highest	Hoogste
+Hinge	Scharnier
+Hinges	Scharnieren
+Hohmann transfer around Earth	Hohmann-overdracht rond de aarde
+Hold	Hold
+Hole	Gat
+Home	Start
+Home shows the last result or the piece; made in the background and kept on disk	Start toont het laatste resultaat of onderdeel; wordt op de achtergrond gemaakt en op schijf bewaard
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Omtrek- en langsspanning van een cilinder en de spanning van een bol onder inwendige druk.
+Hoop stress	Omtrekspanning
+Horizontal	Horizontaal
+Hot pipe through a wall	Hete buis door een wand
+Hottest	Heetst
+How a run plays over time.	Hoe een berekening in de tijd wordt afgespeeld.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Hoe ver een staaf uitzet met de temperatuur, en de spanning die hij draagt als beide uiteinden vastgehouden worden.
+How far a drag turns a 3-D view	Hoe ver een sleep een 3D-weergave draait
+How fields and meshes are drawn.	Hoe velden en meshes worden getekend.
+How many cases and studies Home and the File menu list	Hoeveel cases en studies Start en het Bestand-menu tonen
+How much a notch of the mouse wheel zooms	Hoeveel een klik van het muiswiel inzoomt
+How much of the machine a run may use.	Hoeveel van de machine een berekening mag gebruiken.
+How numbers are written.	Hoe getallen worden geschreven.
+How the mouse and the trackpad move a view.	Hoe de muis en het touchpad een weergave verplaatsen.
+How the window looks and how big it is.	Hoe het venster eruitziet en hoe groot het is.
+How you hear about new versions.	Hoe je hoort over nieuwe versies.
+I or H section	I- of H-profiel
+If it was moved or deleted, Home shows instead	Als hij is verplaatst of verwijderd, toont Start in plaats daarvan
+Imbalance	Onbalans
+Impact pressure	Staudruk
+In time	In de tijd
+Include a verified copy of the Workbench project and its entire _files folder	Een geverifieerde kopie van het Workbench-project en de volledige _files-map meenemen
+Induced drag coefficient	Geïnduceerde weerstandscoëfficiënt
+Initial	Begin
+Initial altitude	Beginhoogte
+Initial mass	Beginmassa
+Initial orbital speed	Beginbaansnelheid
+Initial residual	Beginresidu
+Inlet Mach number	Machgetal aan de ingang
+Inlet diameter	Diameter van de inlaat
+Inlet speed	Inlaatsnelheid
+Inlet temperature	Inlaattemperatuur
+Inlet velocity (m/s)	Inlaatsnelheid (m/s)
+Inputs	Ingangen
+Inside	Binnen
+Inside diameter	Binnendiameter
+Insulated	Geïsoleerd
+Integral	Integraal
+Interface	Interface
+Interface language	Taal van de interface
+Interface size	Grootte van de interface
+Internal gauge pressure	Inwendige overdruk
+Intersection	Snijpunt
+Invalid source path.	Ongeldig bronpad.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Inviscid model om snelheden te vergelijken. Geen voorspelling van grenslaag of weerstand.
+Isentropic flow	Isentropische stroming
+It appears once a run has written the flux (phi).	Hij verschijnt zodra een berekening de flux (phi) heeft weggeschreven.
+It was changed after the assistant worked on it, so it stays as it is.	Het is gewijzigd nadat de assistent eraan heeft gewerkt, dus het blijft zoals het is.
+Iterations	Iteraties
+Jet into the atmosphere	Straal de atmosfeer in
+Joins	Verbindingen
+Keep what both share	Bewaar wat beide delen gemeen hebben
+Keyboard shortcuts	Sneltoetsen
+Kind	Soort
+Kinematic viscosity	Kinematische viscositeit
+L shape	L-vorm
+L-shaped arm in torsion	L-vormige arm op torsie
+Laminar	Laminair
+Laminar flow in a duct	Laminaire stroming in een kanaal
+Largest attached deflection	Grootste aanliggende afbuiging
+Largest bending moment	Grootste buigmoment
+Largest compression σ2	Grootste druk σ2
+Largest compression σ3	Grootste drukspanning σ3
+Largest deflection	Grootste doorbuiging
+Largest displacement	Grootste verplaatsing
+Largest movement	Grootste beweging
+Largest tension σ1	Grootste trek σ1
+Largest von Mises	Grootste von Mises
+Lasso select	Lassoselectie
+Lateral force per floor	Horizontale kracht per verdieping
+Layers: {}	Lagen: {}
+Leading Mach angle	Voorste Machhoek
+Left reaction	Linker reactie
+Left side	Linker zijde
+Length	Lengte
+Length (m)	Lengte (m)
+Length along, point {} to {}	Lengte langs, punt {} tot {}
+Length it is pushed along z	Lengte waarover hij langs z wordt geduwd
+Length x	Lengte x
+Length y	Lengte y
+Library	Bibliotheek
+Lid speed	Snelheid van het deksel
+Lid-driven square box	Vierkante doos met bewegende deksel
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Lift en moment van een gebogen dunne vleugelprofiel, uit de dunne-vleugelprofieltheorie.
+Lift coefficient	Liftcoëfficiënt
+Lift-curve slope	Helling van de liftcurve
+Light	Licht
+Light, dark or the desktop's own	Licht, donker of de eigen instelling van het bureaublad
+Line	Lijn
+Lines, arcs and splines	Lijnen, bogen en splines
+Load	Belasting
+Load factor	Belastingsfactor
+Load in time	Belasting in de tijd
+Load on beams	Belasting op balken
+Load per top node	Belasting per bovenste knooppunt
+Loads	Belastingen
+Loads on it	Belastingen erop
+Local mass	Lokale massa
+Log	Logboek
+Longitudinal stress	Langsspanning
+Look again	Opnieuw kijken
+Look at the cases there are	Bekijk de bestaande cases
+Look at the screen	Kijk naar het scherm
+Look for a new version now	Nu zoeken naar een nieuwe versie
+Look for a new version when Vortia starts	Zoek bij het starten van Vortia naar een nieuwe versie
+Look through the calculators	Bekijk de rekenmachines
+Looks for a new release in the background	Zoekt op de achtergrond naar een nieuwe versie
+Loop	Lus
+Lower corner	Linkerhoek onder
+Lowest	Laagste
+M min…max (kN·m)	M min…max (kN·m)
+Mach before the shock	Mach vóór de schok
+Mach number	Machgetal
+Making the case…	De case wordt gemaakt…
+Manning n	Manning n
+Mass	Massa
+Mass (%)	Massa (%)
+Mass balance	Massabalans
+Mass flow	Massastroom
+Mass in the modes	Massa in de modi
+Mass of the structure	Massa van de constructie
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Massa van de constructie: {} kg. Deze modi bewegen {} % ervan langs X, {} % langs Y en {} % langs Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Massa van de constructie: {} kg. Deze modi bewegen {} % ervan horizontaal en {} % verticaal.
+Mass ratio	Massaverhouding
+Mass x (%)	Massa x (%)
+Mass y (%)	Massa y (%)
+Mass z (%)	Massa z (%)
+Material	Materiaal
+Maximize	Maximaliseren
+Maximum	Maximum
+Maximum camber	Maximale welving
+Maximum shear	Maximale schuifspanning
+Mean	Gemiddelde
+Mean coil diameter	Gemiddelde windingsdiameter
+Mean diameter	Gemiddelde diameter
+Mean shear	Gemiddelde schuifspanning
+Measure	Meten
+Medium	Gemiddeld
+Member	Lid
+Member section	Staafdoorsnede
+Members	Leden
+Menu	Menu
+Mesh	Mesh
+Metres per mesh unit	Meter per mesh-eenheid
+Midpoint	Middelpunt
+Minimize	Minimaliseren
+Minimum	Minimum
+Mirror	Spiegel
+Mixing length	Mengweglengte
+Mode	Modus
+Model	Model
+Model a part	Een onderdeel modelleren
+Model a part first: add a feature.	Modelleer eerst een onderdeel: voeg een kenmerk toe.
+Modes	Modi
+Modes used	Gebruikte modi
+Modify	Wijzigen
+Moment	Moment
+Moment My	Moment My
+Moment Mz	Moment Mz
+Moment about quarter chord	Moment om het kwartkoorde
+Moment at	Moment bij
+Moment {} kN·m at {} m	Moment {} kN·m bij {} m
+Moments about	Momenten om
+Move	Verplaatsen
+Move down	Omlaag verplaatsen
+Move up	Omhoog verplaatsen
+Moves away	Beweegt weg
+Multiple matching Fluent cases in this folder.	Meerdere passende Fluent-cases in deze map.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Vermenigvuldigt elke lengte in het bestand: 0,001 maakt de millimeters van een STL-, OBJ-, PLY- of glTF-bestand tot meters. Een STEP-bestand heeft zijn eigen eenheid.
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My max (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz max (kN·m)
+N min…max (kN)	N min…max (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA 4-cijferig, elke hoek
+NACA profile	NACA-profiel
+Name	Naam
+Name of edge {}	Naam van rand {}
+Name one edge inlet: the fluid comes in there.	Noem één rand inlaat: daar komt de vloeistof binnen.
+Name one edge outlet: the fluid leaves there.	Noem één rand uitlaat: daar verlaat de vloeistof de geometrie.
+Natural frequencies	Eigenfrequenties
+Natural modes	Eigenmodi
+Navigation	Navigatie
+Needs {} in the time folder.	Heeft {} nodig in de tijdmap.
+Net	Net
+New	Nieuw
+New CAD drawing	Nieuwe CAD-tekening
+New case	Nieuwe case
+New case from mesh only. Fluent materials, settings and results are not applied.	Nieuwe case alleen vanuit de mesh. Fluent-materialen, instellingen en resultaten worden niet toegepast.
+New study	Nieuwe studie
+No finite values.	Geen eindige waarden.
+No hole	Geen gat
+No matching files	Geen passende bestanden
+No setting matches	Geen instelling komt overeen
+No tool matches.	Geen enkel hulpmiddel komt overeen.
+Node	Knooppunt
+Nodes	Knooppunten
+None	Geen
+None of the Fluent files of the Workbench project is in '{}': {}.	Geen van de Fluent-bestanden van het Workbench-project staat in '{}': {}.
+None yet: pick the Dimension tool and click two points.	Nog geen: kies het maatgereedschap en klik op twee punten.
+Normal shock	Normale schok
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Normaalspanning in de boven- en onderste vezel en gemiddelde schuifspanning van een doorsnede met een normaalkracht, een moment en een dwarskracht.
+Normal stress σx	Normaalspanning σx
+Normal stress σy	Normaalspanning σy
+Not a command: {}	Geen opdracht: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Niet gesloten: {} open randen, {} randen gedeeld door meer dan twee driehoeken
+Not worked out: {}	Niet uitgerekend: {}
+Nothing here yet. Open a case folder to get started.	Hier is nog niets. Open een casemap om te beginnen.
+Nothing here yet. Start a study or open one.	Hier is nog niets. Start een studie of open er een.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Vanaf hier wordt niets verstuurd: GitHub opent met deze tekst zodat je hem kunt controleren. De versie, het systeem en de solver worden toegevoegd; geen pad en geen casenaam.
+Nothing matches.	Niets komt overeen.
+Nothing needed repairing.	Er hoefde niets te worden hersteld.
+Nothing to draw yet: the model is not a structure.	Nog niets om te tekenen: het model is geen constructie.
+Nothing to save yet.	Er is nog niets om op te slaan.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Nog niets. Voeg een vorm toe, of een vleugel om mee te beginnen; elke volgende vorm kan aan het onderdeel worden toegevoegd, eruit worden gesneden of ermee worden doorsneden.
+Number	Nummer
+Numbers	Getallen
+Numerics	Numeriek
+Nusselt number	Nusselt-getal
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusselt-getal en warmteoverdrachtscoëfficiënt in een buis met water.
+Object snap	Objectsnap
+Oblique shock	Schuine schok
+Offset	Verschuiving
+On the labels of the colour scale: {}, {}, {}.	Op de labels van de kleurenschaal: {}, {}, {}.
+Once	Eenmaal
+One number of saved reports side by side, against the baseline.	Eén getal van bewaarde rapporten naast elkaar, tegenover de referentie.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Eén instructie per regel: knooppunt, staaf, steun, belasting, doorsnede, materiaal, massa. De eenheden zijn kN, m, GPa, MPa, mm en kg. Staafbelastingen volgen de staaf: een neerwaartse belasting op een balk die van links naar rechts is getekend, is negatief.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Alleen de vorm van een modus en de frequentie betekenen iets: de vorm wordt vergroot getekend, en de schommeling is een beeld van de beweging, niet van de snelheid.
+Open	Openen
+Open a case	Een case openen
+Open a case first.	Open eerst een case.
+Open a case folder…	Een casemap openen…
+Open a file…	Een bestand openen…
+Open a geometry	Een geometrie openen
+Open a study	Open een studie
+Open case	Case openen
+Open channel (Manning)	Open kanaal (Manning)
+Open on GitHub	Openen op GitHub
+Open part	Onderdeel openen
+Open recent	Recent openen
+Open sketch	Schets openen
+Open the case {}	Open de case {}
+Open the last case when Vortia starts	Open de laatste case wanneer Vortia start
+Opened {}	{} geopend
+Open…	Openen…
+Orifice into the open air	Opening naar de open lucht
+Orifice radius	Straal van de opening
+Ortho	Orthogonaal
+Outer diameter	Buitendiameter
+Outlet diameter	Diameter van de uitlaat
+Outlet pressure	Uitlaatdruk
+Outline	Overzicht
+Outline with named edges	Omtrek met benoemde randen
+Overall depth	Totale hoogte
+Overview	Overzicht
+Paint Cf on the body	Cf op het lichaam schilderen
+Paint Cp on the body	Cp op het lichaam schilderen
+Panels	Panelen
+Parallel	Evenwijdig
+Part	Onderdeel
+Part of the Nodalia suite of open engineering tools.	Onderdeel van de Nodalia-reeks open technische hulpmiddelen.
+Patch	Vlak
+Patches	Vlakken
+Pause	Pauzeren
+Pause or resume	Pauzeren of hervatten
+Pause or resume the run	De berekening pauzeren of hervatten
+Paused	Gepauzeerd
+Peak forces	Piekkrachten
+Peak response	Piekrespons
+Per unit density (m²/s², m³/s²): the solver is incompressible.	Per eenheid dichtheid (m²/s², m³/s²): de solver is onsamendrukbaar.
+Per unit density: give a density to have them in newtons.	Per eenheid dichtheid: geef een dichtheid op om ze in newton te krijgen.
+Performance	Prestaties
+Period (s)	Periode (s)
+Perpendicular	Loodrecht
+Perpendicular to	Loodrecht op
+Physics	Fysica
+Pick a face here or on the drawing to hold it or load it.	Kies hier of op de tekening een vlak om het vast te houden of te belasten.
+Pick a line and an arc or circle.	Kies een lijn en een boog of cirkel.
+Pick a line here or on the drawing to change its condition.	Kies hier of op de tekening een lijn om de voorwaarde te wijzigen.
+Pick a line here or on the drawing to hold it or load it.	Kies hier of op de tekening een lijn om hem vast te houden of te belasten.
+Pick a line to give it a condition.	Kies een lijn om er een voorwaarde aan te geven.
+Pick a line to hold it or load it.	Kies een lijn om hem vast te houden of te belasten.
+Pick a node or a member with the select tool to see and change it.	Kies een knooppunt of een staaf met het selectiegereedschap om het te zien en te wijzigen.
+Pick a surface here or on the drawing to hold it or load it.	Kies hier of op de tekening een oppervlak om het vast te houden of te belasten.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Kies een oppervlak om het vast te houden of te belasten. Slepen om te draaien, Shift-slepen om te verschuiven, scrollen om in te zoomen.
+Pick in the viewer	Kiezen in de weergave
+Pick two different edges.	Kies twee verschillende randen.
+Pick two different points.	Kies twee verschillende punten.
+Pick two lines, or two arcs or circles.	Kies twee lijnen, of twee bogen of cirkels.
+Pick two lines.	Kies twee lijnen.
+Pictures of the recent cases	Voorbeelden van de recente cases
+Piece	Stuk
+Pin	Speld
+Pin fin	Pinvin
+Pipe diameter for a pressure budget	Buisdiameter voor een drukbudget
+Pipe length	Buislengte
+Pipes and channels	Buizen en kanalen
+Place the matching case '{}' beside the data file.	Zet de passende case '{}' naast het gegevensbestand.
+Planar nozzle	Vlak mondstuk
+Planar slot	Vlakke spleet
+Plane frame	Vlak raamwerk
+Plane model	Vlak model
+Plane of symmetry	Symmetrievlak
+Plane of the outline (z)	Vlak van de omtrek (z)
+Plane strain	Vlakke rek
+Plane stress	Vlakke spanning
+Plane stress and Mohr's circle	Vlakke spanning en de cirkel van Mohr
+Plastic section modulus	Plastische doorsnedemodulus
+Plate	Plaat
+Plate length	Lengte van de plaat
+Plate with a hole between two temperatures	Plaat met een gat tussen twee temperaturen
+Plate with a hole in tension	Plaat met een gat onder trek
+Play in a loop	In een lus afspelen
+Playback	Afspelen
+Playback speed	Afspeelsnelheid
+Plot along	Uitzetten langs
+Point load (downwards)	Puntlast (naar beneden)
+Point load from the left support	Puntlast vanaf de linker steun
+Point {} kN at {} m	Punt {} kN bij {} m
+Points	Punten
+Poisson's ratio	Dwarscontractiecoëfficiënt van Poisson
+Polar array	Cirkelpatroon
+Polar second moment	Poolse tweede moment
+Polygon	Veelhoek
+Portal frame with wind and roof load	Portaalraamwerk met wind- en dakbelasting
+Position of maximum camber	Positie van de maximale welving
+Potential flow	Potentiaalstroming
+Power	Voeding
+Prandtl number	Prandtl-getal
+Prandtl–Meyer expansion	Prandtl–Meyer-expansie
+Preferences	Voorkeuren
+Pressure	Druk
+Pressure and friction on the surface	Druk en wrijving op het oppervlak
+Pressure coefficient (suction up)	Drukcoëfficiënt (zuiging omhoog)
+Pressure drop in a water pipe	Drukval in een waterleiding
+Pressure outlet	Drukuitlaat
+Pressures on faces	Drukken op vlakken
+Pressurised hole in a plate	Plaat met een gat onder druk
+Principal angle	Hoofdhoek
+Principal stress σ1	Hoofdspanning σ1
+Principal stress σ2	Hoofdspanning σ2
+Principal stress σ3	Hoofdspanning σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Hoofdspanningen, maximale schuifspanning en de von Mises- en Tresca-equivalenten van een vlakke spanningstoestand.
+Prism layers on the wall	Prismalagen op de wand
+Prisms of 15 nodes	Prisma's met 15 knooppunten
+Prisms of 6 nodes	Prisma's met 6 knooppunten
+Probe	Sonde
+Probes	Sondes
+Profile	Profiel
+Propellant	Stuwstof
+Properties	Eigenschappen
+Propulsion and orbits	Voortstuwing en banen
+Pulse length	Pulslengte
+Quadrant	Kwadrant
+Quadratic	Kwadratisch
+Quit	Afsluiten
+Radius	Straal
+Radius at the base	Straal aan de basis
+Radius at the top	Straal aan de bovenkant
+Radius of edge {}	Straal van rand {}
+Radius of gyration	Traagheidsstraal
+Radius of the ring	Straal van de ring
+Radius of the tube	Straal van de buis
+Rainbow	Regenboog
+Ramp	Ramp
+Ratio of specific heats	Verhouding van soortelijke warmten
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re ligt tussen 2300 en 4000: de wrijvingsfactor is in dit gebied onzeker.
+Reactions	Reacties
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reacties, piekbuigmoment en grootste doorbuiging van een balk op twee steunen onder een gelijkmatig verdeelde en een puntlast.
+Read	Gelezen
+Read a file first.	Lees eerst een bestand.
+Read file	Bestand lezen
+Read the case	Lees de case
+Read the results of the case	Lees de resultaten van de case
+Read the results of the study	Lees de resultaten van de studie
+Read {}	Lees {}
+Read-only preview. Solver settings are not applied.	Alleen-lezen voorbeeld. Solverinstellingen worden niet toegepast.
+Reading the case…	De case wordt gelezen…
+Reading the faces…	Vlakken worden gelezen…
+Reading the field…	Het veld wordt gelezen…
+Reading the geometry…	Geometrie lezen…
+Reading the mesh…	De mesh wordt gelezen…
+Reading…	Lezen…
+Ready	Gereed
+Ready-made cases	Kant-en-klare cases
+Recent	Recent
+Recent cases kept	Bewaarde recente cases
+Rectangle	Rechthoek
+Rectangle from the centre	Rechthoek vanuit het middelpunt
+Rectangle with a hole	Rechthoek met een gat
+Rectangle, 3 points	Rechthoek, 3 punten
+Rectangular pulse	Rechthoekige puls
+Rectangular section	Rechthoekige doorsnede
+Redo	Opnieuw uitvoeren
+Reduce motion	Beweging verminderen
+Reference length (0: along the stream)	Referentielengte (0: langs de stroom)
+Reference values	Referentiewaarden
+Refinements at the body	Verfijningen bij het lichaam
+Refinements in the wake	Verfijningen in de zog
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Regime, massastroom en stuwkracht van een mondstuk dat vanuit een reservoir wordt gevoed, bij een gegeven tegendruk.
+Regime: choked, the shock is at the exit plane.	Regime: verstikt, de schok ligt in het uitgangsvlak.
+Regime: choked, with a normal shock in the diverging part.	Regime: verstikt, met een normale schok in het divergerende deel.
+Regime: no flow.	Regime: geen stroming.
+Regime: over-expanded, with oblique shocks outside the exit.	Regime: overexpandeerd, met schuine schokken buiten de uitgang.
+Regime: perfectly expanded (the design point).	Regime: perfect geëxpandeerd (het ontwerppunt).
+Regime: subsonic throughout, the throat is not choked.	Regime: overal subsonisch, de keel is niet verstikt.
+Regime: under-expanded, with expansion fans outside the exit.	Regime: underexpandeerd, met expansieventilatoren buiten de uitgang.
+Relations	Relaties
+Release from the static shape	Vrijgave uit de statische vorm
+Reload	Opnieuw laden
+Remove	Verwijderen
+Remove corner	Hoek verwijderen
+Reopen saved native case	Bewaarde eigen case opnieuw openen
+Repair the surface	Oppervlak herstellen
+Repairing the surface…	Oppervlak wordt hersteld…
+Report	Rapport
+Report a problem	Een probleem melden
+Report an issue	Een probleem melden
+Required for volumes and flow rates. Use 1 for unit depth.	Nodig voor volumes en debieten. Gebruik 1 voor eenheidsdiepte.
+Reservoir pressure	Reservoirdruk
+Reservoir temperature	Reservoirtemperatuur
+Reset values	Waarden resetten
+Residuals	Residuen
+Response	Respons
+Response spectrum: acceleration (g) against period	Responsspectrum: versnelling (g) tegen periode
+Restore	Herstellen
+Results	Resultaten
+Resume	Hervatten
+Reverse the colour scale	Kleurenschaal omkeren
+Reverse the wheel zoom	Zoom met het wiel omkeren
+Revert	Terugzetten
+Revolved (5° wedge)	Gedraaid (5°-wig)
+Reynolds number	Reynoldsgetal
+Right reaction	Rechter reactie
+Right side	Rechter zijde
+Rise time	Stijgtijd
+Rocket equation	Raketvergelijking
+Roller	Rol
+Roller H	Rol H
+Roller V	Rol V
+Rolling the wheel forward moves away instead of closer	Het wiel naar voren draaien beweegt weg in plaats van dichterbij
+Root chord	Wortelkoorde
+Rotate	Draaien
+Round edges	Randen afronden
+Round hole	Rond gat
+Rounded throat	Afgeronde keel
+Row of copies	Rij kopieën
+Rows	Rijen
+Run	Uitvoeren
+Run settings	Berekeningsinstellingen
+Run the case	De case uitvoeren
+Run the case to see the solid's temperatures.	Voer de case uit om de temperaturen van het vaste lichaam te zien.
+Running	Bezig
+Running · {}	Bezig · {}
+Running…	Bezig…
+SRSS (modes far apart)	SRSS (modi ver uit elkaar)
+SST requires nonzero inlet velocity.	SST vereist een instroomsnelheid ongelijk aan nul.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Veiligheidsfactor
+Sample	Voorbeeld
+Sampling	Steekproef
+Sampling…	Monsters nemen…
+Save	Opslaan
+Save CSV	CSV opslaan
+Save a Section or Forces report, or add a report file, to compare runs.	Bewaar een doorsnede- of krachtrapport, of voeg een rapportbestand toe, om runs te vergelijken.
+Save as STEP	Opslaan als STEP
+Save as STL	Opslaan als STL
+Save or revert this field before switching fields.	Sla dit veld op of draai het terug voordat je van veld wisselt.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Sla je wijzigingen op of draai ze terug voordat je uitvoert, of dupliceer de case om een nieuwe kopie uit te voeren.
+Save part	Onderdeel opslaan
+Save picture	Afbeelding opslaan
+Save report	Rapport opslaan
+Save {}	{} opslaan
+Saved to system/controlDict.	Opgeslagen in system/controlDict.
+Saved to {}.	Opgeslagen in {}.
+Saved to {}/{}.	Opgeslagen in {}/{}.
+Saved {}	Opgeslagen {}
+Say which file to read.	Zeg welk bestand er moet worden gelezen.
+Say which file to save to.	Zeg naar welk bestand er moet worden opgeslagen.
+Say which folder the case goes in.	Zeg in welke map de case moet komen.
+Scale	Schaal
+Scale of the file	Schaal van het bestand
+Scales the text and the controls of the whole window	Schaalt de tekst en de bedieningselementen van het hele venster
+Schemes	Schema's
+Search commands	Opdrachten zoeken
+Search settings	Instellingen zoeken
+Search tools	Hulpmiddelen zoeken
+Second burn	Tweede verbranding
+Second critical back pressure	Tweede kritieke tegendruk
+Second moment about the strong axis	Tweede moment om de sterke as
+Second moment about the weak axis	Tweede moment om de zwakke as
+Second moment of area	Tweede oppervlaktemoment
+Second order	Tweede orde
+Section	Sectie
+Section at {} {}	Doorsnede bij {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Doorsnede-eigenschappen van een gelaste I- of H-doorsnede uit de plaatafmetingen (wortelradii niet meegerekend).
+Seismic	Seismisch
+Select	Selecteren
+Select edges, then click a base point.	Selecteer randen en klik daarna op een basispunt.
+Select edges, then click a point of the mirror line.	Selecteer randen en klik daarna op een punt van de spiegellijn.
+Select edges, then click the centre of the circle.	Selecteer randen en klik daarna op het middelpunt van de cirkel.
+Select edges, then click the centre.	Selecteer randen en klik daarna op het middelpunt.
+Select edges, then click the drawing to repeat them.	Selecteer randen en klik daarna op de tekening om ze te herhalen.
+Select the edges first.	Selecteer eerst de randen.
+Self weight	Eigen gewicht
+Set unassigned flow boundaries to walls	Niet-toegewezen stroomrandvlakken als wanden instellen
+Set up the heat study of a plate	Stel de warmtestudie van een plaat in
+Set up the stress study of a plate	Stel de spanningsstudie van een plaat in
+Set up the study of a solid	Stel de studie van een vast lichaam in
+Settings	Instellingen
+Settlement x	Zetting x
+Settlement y	Zetting y
+Settlement θ	Zetting θ
+Settling	Bezinking
+Setup	Instelling
+Shaft in torsion	As op torsie
+Shape	Vorm
+Share of the area with reversed flow	Aandeel van het oppervlak met omgekeerde stroming
+Share of the weight	Aandeel van het gewicht
+Shear (kN)	Dwarskracht (kN)
+Shear Vy	Dwarskracht Vy
+Shear Vz	Dwarskracht Vz
+Shear area	Schuifoppervlak
+Shear force	Dwarskracht
+Shear modulus	Glijdingsmodulus
+Shear stress	Schuifspanning
+Shear stress τxy	Schuifspanning τxy
+Shear stress τyz	Schuifspanning τyz
+Shear stress τzx	Schuifspanning τzx
+Shear, y+, forces and heat flux of this wall are under Results.	De schuifspanning, y+, krachten en warmteflux van deze wand staan onder Resultaten.
+Shock angle	Schokhoek
+Shock position A / A*	Schokpositie A / A*
+Shocks, nozzles, wings, pipes	Schokken, mondstukken, vleugels, leidingen
+Show	Tonen
+Show geometry	Geometrie tonen
+Show heat flow	Warmtestroom tonen
+Show mesh	Mesh tonen
+Show the case panel	Het casepaneel tonen
+Show the coefficients	De coëfficiënten tonen
+Show the grid	Het raster tonen
+Show the loading banner	De laadbanner tonen
+Side	Zijkant
+Side slope (horizontal per vertical)	Zijhelling (horizontaal per verticaal)
+Sides	Zijden
+Significant digits	Significante cijfers
+Simply supported beam	Eenvoudig ondersteunde balk
+Simply supported beam, uniform load	Eenvoudig ondersteunde balk, gelijkmatige belasting
+Simulate	Simuleer
+Size	Grootte
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimensioneer een 6 m stalen balk die 12 kN/m draagt en controleer de doorbuiging
+Size of the triangles	Grootte van de driehoeken
+Size {} × {} mm	Grootte {} × {} mm
+Size {} × {} × {}	Grootte {} × {} × {}
+Sketch	Schets
+Slenderness	Slankheid
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Slankheid onder ongeveer 90: de kolom bezwijkt voordat hij elastisch knikt, dus de formule van Euler overschat wat hij draagt.
+Slice	Snede
+Slider H	Schuif H
+Slider V	Schuif V
+Slip wall ahead	Glijwand vooraan
+Slot	Gleuf
+Snap to the grid	Vastklikken aan het raster
+Solid	Volume
+Solid ({} cells)	Vast ({} cellen)
+Solids	Vaste lichamen
+Solve	Oplossen
+Solver	Solver
+Solver numbers	Solvergetallen
+Solving…	Bezig met oplossen…
+Some data files could not be indexed.	Sommige gegevensbestanden konden niet worden geïndexeerd.
+Space frame	Ruimtelijk raamwerk
+Space frames	Ruimtelijke raamwerken
+Space model	Ruimtelijk model
+Space truss: a tripod under a load	Ruimtefachwerk: een driepoot onder een belasting
+Span	Overspanning
+Span efficiency e	Overspanningsefficiëntie e
+Spans	Overspanningen
+Specific heat	Soortelijke warmte
+Specific impulse	Specifieke impuls
+Spectrum	Spectrum
+Speed	Snelheid
+Speed of sound	Geluidssnelheid
+Sphere	Bol
+Sphere stress	Bolspanning
+Spring	Veer
+Spring index	Veerindex
+Spring rate	Veerconstante
+Square hole	Vierkant gat
+Square hole in a plate in shear	Vierkant gat in een plaat onder schuifspanning
+Standard atmosphere	Standaardatmosfeer
+Start	Start
+Start at the end of a line or an arc.	Begin bij het eind van een lijn of boog.
+Start from	Beginnen vanaf
+Start from a rectangle and change its sides	Begin met een rechthoek en wijzig de zijden
+Start time	Starttijd
+Starting…	Opstarten…
+Starts over	Begint opnieuw
+Steady	Stationair
+Steady incompressible flow	Stationaire onsamendrukbare stroming
+Steel	Staal
+Steel bar hanging by its own weight	Stalen staaf die door zijn eigen gewicht hangt
+Steel block cooling in the air	Stalen blok dat in de lucht afkoelt
+Steel held at one end and sheared at the other: the root takes the bending.	Staal dat aan één uiteinde wordt vastgehouden en aan het andere uiteinde wordt afgeschoven: de inklemming neemt de buiging op.
+Step between copies	Stap tussen kopieën
+Step x	Stap x
+Step y	Stap y
+Steps	Stappen
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Stijfheid, doorbuiging en de met Wahl gecorrigeerde schuifspanning van een ronddraadveer.
+Still	Stil
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Nog steeds niet gesloten: {} open randen, {} gedeeld door meer dan twee driehoeken, {} randen gewikkeld tegen hun buur.
+Stop	Stoppen
+Stop the current run	De lopende berekening stoppen
+Stop the current run and wait for it to finish before opening another case.	Stop de lopende berekening en wacht tot ze klaar is voordat je een andere case opent.
+Stop the run	Uitvoering stoppen
+Stopped	Gestopt
+Stopping	Stoppen
+Stops at the end	Stopt aan het einde
+Storeys	Verdiepingen
+Straight duct	Rechte kanaal
+Stream along	Stroom langs
+Stream speed	Stroomsnelheid
+Streamlines	Stroomlijnen
+Stress	Spanning
+Stress (MPa)	Spanning (MPa)
+Stress and deformation in a 3D block	Spanning en vervorming in een 3D-blok
+Stress and deformation in a plate	Spanning en vervorming in een plaat
+Stress and deformation in a solid	Spanning en vervorming in een vast lichaam
+Stress at the bottom fibre	Spanning in de onderste vezel
+Stress at the top fibre	Spanning in de bovenste vezel
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Spanning in Pa, kracht in N. De schuifspanning is de trek van de wand op de vloeistof, dus ze is negatief langs de stroming.
+Stress when held at both ends	Spanning bij inklemming aan beide uiteinden
+Stress σx	Spanning σx
+Stress σy	Spanning σy
+Stress σz	Spanning σz
+Strong solution (1) or weak (0)	Sterke oplossing (1) of zwakke (0)
+Stronger	Sterker
+Stronger borders and text for low vision	Sterkere randen en tekst voor slechtzienden
+Structures	Constructies
+Structures and materials	Constructies en materialen
+Studies	Studies
+Study	Studie
+Study file	Studiebestand
+Study in…	Studie in…
+Study, geometry or mesh	Analyse, geometrie of mesh
+Subcritical flow (mild slope).	Subkritieke stroming (zachte helling).
+Sudden load	Plotselinge belasting
+Sum of fitting loss coefficients	Som van de passtukverliescoëfficiënten
+Supercritical flow (steep slope).	Superkritieke stroming (steile helling).
+Supersonic flow over a cone	Supersonische stroming over een kegel
+Support	Steun
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Steunpunten en belastingen komen uit het deck. Slepen om te draaien, Shift-slepen om te verschuiven, scrollen om in te zoomen.
+Supports, loads and materials come from the deck and are not edited here.	Steunpunten, belastingen en materialen komen uit het deck en worden hier niet bewerkt.
+Surface	Oppervlak
+Surface Mach	Oppervlakte-Mach
+Surface T / T∞	Oppervlakte T / T∞
+Surface p / p∞	Oppervlakte p / p∞
+Surfaces	Oppervlakken
+Surge pressure	Pulsdruk
+Symmetry plane on the axis	Symmetrievlak op de as
+T (kN·m)	T (kN·m)
+T max (kN·m)	T max (kN·m)
+Tangent	Raaklijn
+Tangent arc	Raakboog
+Temperature	Temperatuur
+Temperature change	Temperatuurverandering
+Temperature offset from ISA	Temperatuurafwijking ten opzichte van ISA
+Tetrahedra	Tetraëders
+Tetrahedra of 10 nodes	Tetraëders met 10 knooppunten
+Tetrahedra of 4 nodes	Tetraëders met 4 knooppunten
+That is not a field of the case.	Dat is geen veld van de case.
+That report is already in the list.	Dat rapport staat al in de lijst.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	De Internationale Standaardatmosfeer van 1976 op een geopotentiële hoogte, met een optionele temperatuurafwijking.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	De oplossing van Taylor–Maccoll: schokhoek en oppervlaktetoestand van een kegel in een supersonische stroom.
+The Workbench project '{}' has no Fluent case or mesh.	Het Workbench-project '{}' heeft geen Fluent-case of mesh.
+The assistant is not available here.	De assistent is hier niet beschikbaar.
+The block of {} is not written the way the editor reads; edit it in the file.	Het blok van {} is niet geschreven zoals de editor het leest; bewerk het in het bestand.
+The body	Het lichaam
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	De grenslaag wordt een stuk langs de plaat turbulent; de gemengde correlatie wordt gebruikt.
+The calculation stopped unexpectedly.	De berekening is onverwacht gestopt.
+The case could not be copied: {}	De case kon niet worden gekopieerd: {}
+The case could not be read.	De case kon niet worden gelezen.
+The case has no folder name.	De case heeft geen mapnaam.
+The case has no mesh yet.	De case heeft nog geen mesh.
+The case has no results yet. Run it first.	De case heeft nog geen resultaten. Voer hem eerst uit.
+The case has no solid.	De case heeft geen vast lichaam.
+The case has no wall with results.	De case heeft geen wand met resultaten.
+The centre of rotation	Het rotatiecentrum
+The colours of the low values go to the high ones	De kleuren van de lage waarden gaan naar de hoge
+The condition type of {} is decided by the mesh.	Het randvoorwaardetype van {} wordt door de mesh bepaald.
+The conditions cannot change while the case runs.	De voorwaarden kunnen niet veranderen terwijl de case draait.
+The corners in order, in the plane of the outline.	De hoeken in volgorde, in het vlak van de omtrek.
+The corners in order: the distance from the axis, then the height.	De hoeken in volgorde: de afstand tot de as, dan de hoogte.
+The critical load of a slender column from its length, end conditions and section.	De kritieke belasting van een slanke kolom uit lengte, randvoorwaarden en doorsnede.
+The density	De dichtheid
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	De diameter is kleiner dan 20 wanddiktes: de dunwandformules zijn niet meer nauwkeurig, gebruik de dikwandoplossing van Lamé.
+The dots are the modes of the structure.	De stippen zijn de eigenmodi van de constructie.
+The drawing	De tekening
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	De rand die het dichtst bij elk punt ligt, binnen een millimeter, wordt afgerond: typ een punt erop, zoals het midden van de rand.
+The end time has to be after the start time.	De eindtijd moet na de starttijd liggen.
+The engine checks these entries when a run starts.	De solver controleert deze items wanneer een berekening start.
+The engine could not start: {}	De motor kon niet starten: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	De uitlaatdruk ligt onder 0,4 van de omgevingsdruk (Summerfield): de stroming zal waarschijnlijk loslaten binnen het mondstuk.
+The field could not be read.	Het veld kon niet worden gelezen.
+The file could not be read.	Het bestand kon niet worden gelezen.
+The flow	De stroming
+The flow comes along x.	De stroming komt langs x.
+The flow could not be computed.	De stroming kon niet worden berekend.
+The free-stream pressure	De druk van de vrije stroom
+The grey line is the load, as the movement it would cause if it acted slowly.	De grijze lijn is de belasting, als de beweging die zij zou veroorzaken als zij langzaam werkte.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	De sprong in Machgetal, druk, dichtheid, temperatuur en totale druk over een normale schok.
+The kernel stopped on this part: change the last feature.	De kernel is gestopt bij dit onderdeel: wijzig het laatste kenmerk.
+The keys that do things.	De toetsen die iets doen.
+The language Vortia speaks.	De taal die Vortia spreekt.
+The last case	De laatste case
+The line is outside the mesh	De lijn ligt buiten de mesh
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	De belastingen van het model maal de belastingsfactor doen de constructie knikken. Een belastingsfactor onder 10 betekent dat effecten van de tweede orde meetellen; de schakelaar Tweede orde toont ze.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	De laagste modus ligt bij {} Hz: een kracht op die frequentie laat hem resoneren.
+The menu bar the desktop owns changes language at the next start.	De menubalk van het bureaublad wisselt bij de volgende start van taal.
+The mesh could not be read.	De mesh kon niet worden gelezen.
+The mesh has no boundary patches.	De mesh heeft geen randvlakken.
+The number of points is between 1 and {}.	Het aantal punten ligt tussen 1 en {}.
+The part could not be built.	Het onderdeel kon niet worden gebouwd.
+The part is still being built.	Het onderdeel wordt nog gebouwd.
+The picture could not be taken.	De afbeelding kon niet worden gemaakt.
+The picture that covers the window while Vortia gets ready	Het beeld dat het venster bedekt terwijl Vortia zich voorbereidt
+The position	De positie
+The position needs a number.	De positie heeft een getal nodig.
+The provider, the permissions and access for other programs.	De aanbieder, de rechten en de toegang voor andere programma's.
+The reference area	Het referentieoppervlak
+The reference density	De referentiedichtheid
+The reference length	De referentielengte
+The reference pressure	De referentiedruk
+The reference speed	De referentiesnelheid
+The reference speed needs a number.	De referentiesnelheid heeft een getal nodig.
+The report is json, csv or html, not '{}'.	Het rapport is json, csv of html, niet '{}'.
+The run finished.	De berekening is klaar.
+The run was stopped; what was written before stays in the case.	De berekening is gestopt; wat er al is geschreven, blijft in de case staan.
+The runs opened from now on start over when they reach the end	De berekeningen die vanaf nu worden geopend, beginnen opnieuw wanneer ze het einde bereiken
+The scale of the file must be a positive number.	De schaal van het bestand moet een positief getal zijn.
+The section could not be computed.	De doorsnede kon niet worden berekend.
+The settings cannot change while the case runs.	De instellingen kunnen niet veranderen terwijl de case draait.
+The smallest inside diameter that carries a flow within a pressure drop.	De kleinste binnendiameter die een stroming draagt binnen een drukval.
+The solution left its physical range	De oplossing verliet haar fysieke bereik
+The solver's output appears here.	De uitvoer van de solver verschijnt hier.
+The speed the runs opened from now on start playing at	De snelheid waarmee de berekeningen die vanaf nu worden geopend, beginnen af te spelen
+The stream and the lift cannot be along the same axis.	De stroom en de lift kunnen niet langs dezelfde as liggen.
+The stress grows towards the top, where the bar is held.	De spanning neemt toe richting de bovenkant, waar de staaf wordt vastgehouden.
+The study did not open: {}	De studie kon niet worden geopend: {}
+The study was not saved: {}	De studie is niet opgeslagen: {}
+The study was saved, but not its DXF: {}	De studie is opgeslagen, maar niet de DXF: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Het oppervlak is niet gesloten: {} open randen, {} gedeeld door meer dan twee driehoeken.
+The surface is now closed and consistently wound: {} triangles.	Het oppervlak is nu gesloten en consistent gewikkeld: {} driehoeken.
+The surface is still being repaired.	Het oppervlak wordt nog hersteld.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	De tekst was te lang voor het adres: hij staat op het klembord, plak hem in het issue.
+The three points are in a line.	De drie punten liggen op één lijn.
+The time is not a folder name.	De tijd is geen mapnaam.
+The time step has to be greater than zero.	De tijdstap moet groter zijn dan nul.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	De snelheid is hoger dan 3 m/s, meestal de grens voor geluid en erosie in waterleidingen.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	De zwakke (of sterke) schok die een wig maakt in een supersonische stroming, uit de θ–β–M-relatie.
+The wedge angle	De wighoek
+The write interval has to be greater than zero.	Het schrijfinterval moet groter zijn dan nul.
+The {} folder holds no fields.	De map {} bevat geen velden.
+The {} needs three numbers.	De {} heeft drie getallen nodig.
+Theme	Thema
+There are no faces to plot	Er zijn geen vlakken om uit te zetten
+There are no reports to compare.	Er zijn geen rapporten om te vergelijken.
+There are too many copies of this case.	Er zijn te veel kopieën van deze case.
+There are too many reports in the list.	Er staan te veel rapporten in de lijst.
+Thermal expansion and restrained stress	Thermische uitzetting en belemmerde spanning
+Thermal strain	Thermische rek
+They appear as the solver reports each step.	Ze verschijnen terwijl de solver elke stap meldt.
+Thin airfoil (NACA four-digit camber)	Dunne vleugel (NACA vier-cijferige welving)
+Thin-walled pressure vessel	Dunwandig drukvat
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dit is een gearchiveerd project. Open de bijbehorende eigen case opnieuw om de bewaarde instellingen en resultaten te behouden.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	Dit model heeft {} knooppunten: het wordt opgelost wanneer je erom vraagt, niet bij elke toetsaanslag.
+This patch is not in the mesh.	Dit vlak zit niet in de mesh.
+Threads for a run	Threads voor een berekening
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Drie rollen vervangen de rest van het blok: de spanning is overal gelijk.
+Three-span continuous beam	Doorlopende balk over drie overspanningen
+Three-storey frame with floor masses (try its modes)	Drieverdiepingen-raamwerk met vloermassa's (probeer de modi)
+Throat	Keel
+Throat area	Keeloppervlak
+Throat diameter	Keeldiameter
+Thrust	Stuwkracht
+Thrust coefficient	Stuwkrachtcoëfficiënt
+Tick at least one more report of the same kind.	Vink minstens één extra rapport van hetzelfde soort aan.
+Time	Tijd
+Time followed	Gevolgde tijd
+Time limit reached	Tijdslimiet bereikt
+Time step	Tijdstap
+Time {}	Tijd {}
+Times {} to {} ({} written): mean {} %, worst {} %	Tijden {} tot {} ({} geschreven): gemiddeld {} %, slechtst {} %
+Tip chord	Topkoorde
+Tip deflection	Doorbuiging van het uiteinde
+Tip load (downwards)	Puntlast aan het uiteinde (naar beneden)
+Tip rotation	Rotatie van het uiteinde
+Tip temperature excess ratio	Verhouding van de temperatuuroverschrijding aan de top
+Titanium	Titanium
+Title	Titel
+To	Naar
+Tools	Gereedschappen
+Top	Boven
+Top end (z = depth)	Bovenste uiteinde (z = diepte)
+Top side	Bovenste zijde
+Torque	Koppel
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Koppel uit vermogen en toerental, de oppervlakteschuifspanning en de torsiehoek van een massieve of holle as.
+Torus	Torus
+Total	Totaal
+Total drop	Totale daling
+Total pressure	Totale druk
+Total temperature	Totale temperatuur
+Total temperature ratio T02/T01	Verhouding totale temperatuur T02/T01
+Total Δv	Totaal Δv
+Total-to-static ratios and the area ratio at a Mach number.	Verhoudingen totaal-tot-statisch en het oppervlakteverhouding bij een Machgetal.
+Trailing Mach angle	Achterste Machhoek
+Transfer time	Overdrachtstijd
+Transform	Transformeren
+Tresca stress	Tresca-spanning
+Triangles	Driehoeken
+Triangles (unstructured)	Driehoeken (ongestructureerd)
+Trim	Bijsnijden
+True airspeed	Ware luchtsnelheid
+True, calibrated and equivalent airspeed	Ware, gekalibreerde en equivalente luchtsnelheid
+Truss	Vakwerk
+Truss bar	Fachwerkstaaf
+Truss span	Vakwerkoverspanning
+Tunnel ahead of the body	Tunnel voor het lichaam
+Tunnel at each side	Tunnel aan elke kant
+Tunnel behind the body	Tunnel achter het lichaam
+Turbulence	Turbulentie
+Turbulence intensity	Turbulentie-intensiteit
+Turbulence model	Turbulentiemodel
+Turbulent (RANS)	Turbulent (RANS)
+Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, wandfuncties)
+Turbulent pipe flow of water (Gnielinski)	Turbulente buisstroming van water (Gnielinski)
+Turned outline	Gedraaide omtrek
+Turned through	Gedraaid over
+Turning angle	Draaihoek
+Turning speed	Draaisnelheid
+Turns off the animations of the interface	Schakelt de animaties van de interface uit
+Two burns between circular, coplanar orbits at given altitudes.	Twee verbrandingen tussen cirkelvormige, coplanaire banen op gegeven hoogten.
+Two-level space frame with floor and wind loads	Ruimtelijk fachwerk op twee niveaus met vloer- en windbelastingen
+Two-span beam with a settling support	Balk over twee overspanningen met een zakkende steun
+Type	Type
+Type 1 (large, distant earthquakes)	Type 1 (grote, verre aardbevingen)
+Type 2 (small, near earthquakes)	Type 2 (kleine, nabije aardbevingen)
+Type a point as x,y.	Typ een punt als x,y.
+Undo	Ongedaan maken
+Uniform compression between symmetry planes	Gelijkmatige druk tussen symmetrievlakken
+Uniform load (downwards)	Gelijkmatig verdeelde belasting (naar beneden)
+Uniform {} kN/m	Uniform {} kN/m
+Units	Eenheden
+Units and precision	Eenheden en precisie
+Units of the deck	Eenheden van het deck
+Unknown	Onbekend
+Unsupported boundary	Niet-ondersteunde rand
+Updates	Updates
+Upstream Mach number	Stroomopwaarts Machgetal
+Use its largest outline	De grootste omtrek gebruiken
+Use of yield	Benutting van de vloeigrens
+Use the drawn outline	De getekende omtrek gebruiken
+Use this wing section	Deze vleugelsectie gebruiken
+Usual	Gebruikelijk
+V max (kN)	V max (kN)
+Value	Waarde
+Velocity	Snelheid
+Velocity change of a stage from its specific impulse and mass ratio.	Snelheidsverandering van een trap uit zijn specifieke impuls en massaverhouding.
+Velocity inlet	Snelheidsinlaat
+Version {}	Versie {}
+Vertical	Verticaal
+View	Weergave
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis en Greys zijn ook in zwart-wit leesbaar
+Viscosity	Viscositeit
+Viscous	Viskeus
+Volume	Volume
+Volume flow	Volumestroom
+Volume {} m³, surface {} m²	Volume {} m³, oppervlak {} m²
+Von Mises stress	Von Mises-spanning
+Von Mises stress of the cylinder	Von Mises-spanning van de cilinder
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan '{}' niet openen: zet een casemap, een constructie (.vstruct) of een STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- of Workbench-bestand neer.
+Vortia page	Vortia-pagina
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy max (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz max (kN)
+Wahl factor	Wahl-factor
+Wake length	Lengte van de zog
+Wall	Wand
+Wall by part	Wand per onderdeel
+Wall functions · Inlet eddy viscosity ratio 10	Wandfuncties · Verhouding van wervelviscositeit bij instroom 10
+Wall thickness	Wanddikte
+Walls	Wanden
+Warming up	Aan het opwarmen
+Warren truss	Warren-fachwerk
+Water hammer	Waterslag
+Water temperature	Watertemperatuur
+Wave angle β	Golfhoek β
+Wave speed	Golfsnelheid
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Golfsnelheid in een elastische buis en de Joukowsky-pulsdruk bij een plotselinge stop.
+Web shear area	Lijfschuifoppervlak
+Web thickness	Lijfdikte
+Wedge angle	Wighoek
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Last de hoekpunten die twee keer zijn geschreven samen, verwijdert driehoeken zonder oppervlakte en dubbele, draait driehoeken zodat ze overeenkomen, en vult kleine gaten. Wat het niet kan beslissen, blijft staan en wordt geteld.
+What goes through a plane across the domain.	Wat door een vlak over het domein gaat.
+What happened	Wat er gebeurde
+What opens at start and what Home remembers.	Wat bij het starten opent en wat Start onthoudt.
+What the indicator reads, the true speed and the Mach number for one flight condition.	Wat de indicator aangeeft, de ware snelheid en het Machgetal voor één vluchtconditie.
+Wheel zoom speed	Zoomsnelheid van het wiel
+Where it is saved	Waar hij wordt opgeslagen
+Width	Breedte
+Wing area	Vleugeloppervlak
+Wire diameter	Draaddiameter
+With Nodalia's own kernel	Met de eigen kernel van Nodalia
+With edges	Met randen
+With its mesh and results	Met zijn mesh en resultaten
+Without edges	Zonder randen
+Wood	Hout
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Bereken de lift en de weerstand van een NACA 2412 onder 5 graden
+Workbench files	Workbench-bestanden
+Workbench project '{}': {}	Workbench-project '{}': {}
+Write interval	Schrijfinterval
+Writes every	Schrijft elke
+Written up to	Geschreven tot
+Yield stress	Vloeigrens
+Young's modulus	Elasticiteitsmodulus
+Young's modulus of the wall	Elasticiteitsmodulus van de wand
+Your own agents over MCP	Je eigen agenten via MCP
+Zero-lift angle	Nullifthoek
+axis {} is not x, y or z	as {} is niet x, y of z
+deformation	vervorming
+enlarged	vergroot
+from rho	vanuit rho
+from the {} folder	uit de map {}
+horizontal movement (mm)	horizontale beweging (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet of symmetry; elke andere naam is een wand.
+largest movement	grootste verplaatsing
+lift along	lift langs
+line's end	einde van de lijn
+line's start	begin van de lijn
+load factor	belastingsfactor
+magnification	vergroting
+movement enlarged	beweging vergroot
+node	knooppunt
+nonuniform (a value for every cell)	niet-uniform (een waarde per cel)
+peak	piek
+per deg	per graad
+point	punt
+positive against the axis	positief tegen de as
+steps or s, as the case writes	stappen of s, zoals de case schrijft
+the engine stopped unexpectedly; the case was left as it was	de motor is onverwacht gestopt; de case is gelaten zoals hij was
+the file	het bestand
+the position of the section is not a number	de positie van de doorsnede is geen getal
+vertical movement (mm)	verticale beweging (mm)
+y+ (min, mean, max)	y+ (min, gemiddeld, max)
+yields	bezwijkt
+{}  ·  Faces {}	{}  ·  vlakken {}
+{} (missing)	{} (ontbreekt)
+{} at {}	{} bij {}
+{} cannot be shown on the mesh: {}	{} kan niet op de mesh worden getoond: {}
+{} cannot change while the case runs.	{} kan niet veranderen terwijl de case draait.
+{} cells	{} cellen
+{} closed outlines	{} gesloten omtrekken
+{} closed pieces turned right way out	{} gesloten delen de goede kant op gezet
+{} constraints	{} beperkingen
+{} corners	{} hoeken
+{} corners welded into their neighbours	{} hoekpunten samengevoegd met hun buren
+{} data files on disk	{} gegevensbestanden op schijf
+{} degrees of freedom	{} vrijheidsgraden
+{} degrees of freedom: dimension or constrain more.	{} vrijheidsgraden: voeg meer maten of beperkingen toe.
+{} edges	{} randen
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} vlakken  ·  slepen om te draaien, rechtsklik-slepen om te verschuiven, wiel om in te zoomen, dubbelklik om te herstellen
+{} features	{} kenmerken
+{} files were not reports.	{} bestanden waren geen rapporten.
+{} has a value on each face, not on each cell.	{} heeft een waarde per vlak, niet per cel.
+{} has no boundaryField.	{} heeft geen boundaryField.
+{} has no internalField.	{} heeft geen internalField.
+{} has {} values, but the mesh has {} cells.	{} heeft {} waarden, maar de mesh heeft {} cellen.
+{} holes filled with {} triangles	{} gaten gevuld met {} driehoeken
+{} in cell {}	{} in cel {}
+{} is larger than 4 MB: it is not a structure	{} is groter dan 4 MB: het is geen constructie
+{} is not a report this build can read.	{} is geen rapport dat deze versie kan lezen.
+{} is not a vector field, so it has no flow lines.	{} is geen vectorveld, dus het heeft geen stroomlijnen.
+{} is not in the {} folder.	{} staat niet in de map {}.
+{} is not text	{} is geen tekst
+{} missing references	{} ontbrekende verwijzingen
+{} modes carry {} % of the mass in this direction.	{} modi dragen {} % van de massa in deze richting.
+{} must keep its form, like '{}'.	{} moet zijn vorm behouden, zoals '{}'.
+{} needs a number.	{} heeft een getal nodig.
+{} needs a scheme.	{} heeft een schema nodig.
+{} nodes · {} members	{} knooppunten · {} staven
+{} of {} checks in a row	{} van {} controles achter elkaar
+{} on disk; they are made again when needed	{} op schijf; ze worden opnieuw gemaakt wanneer dat nodig is
+{} on the list	{} in de lijst
+{} points	{} punten
+{} repeated triangles removed	{} dubbele driehoeken verwijderd
+{} to {} s	{} tot {} s
+{} triangles have no area	{} driehoeken hebben geen oppervlakte
+{} triangles turned to agree with their neighbours	{} driehoeken gedraaid om overeen te komen met hun buren
+{} triangles with no area removed	{} driehoeken zonder oppervlakte verwijderd
+{} triangles, {} vertices	{} driehoeken, {} hoekpunten
+{} triangles, {} × {} × {} m	{} driehoeken, {} × {} × {} m
+{} — replaced on save	{} — wordt bij opslaan vervangen
+{}: '{}' cannot be part of a scheme.	{}: '{}' kan geen deel van een schema zijn.
+ω (rad/s)	ω (rad/s)

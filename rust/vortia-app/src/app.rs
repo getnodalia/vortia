@@ -1299,10 +1299,7 @@ impl VortiaApp {
         let safe = self.dialog.is_none()
             && self.search.is_none()
             && !matches!(&self.screen, Screen::Case(case) if case.running());
-        let language = match crate::i18n::current() {
-            crate::i18n::Lang::Es => nodalia_update::Language::Spanish,
-            crate::i18n::Lang::En => nodalia_update::Language::English,
-        };
+        let language = nodalia_update::Language::from_code(crate::i18n::current().code());
         match self.updater.show(ctx, language, safe) {
             nodalia_update::egui::Action::OpenUrl(url) => {
                 ctx.open_url(egui::OpenUrl::new_tab(url));

@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  メッシュがビューアの表示範囲より大きくなっています
+% chord	弦長の %
+'{}' cannot be set for {}.	{} に対して '{}' を設定できません。
+'{}' could not be edited.	'{}' は編集できませんでした。
+'{}' has no value to replace.	'{}' に置き換える値がありません。
+'{}' is not a case: it has no system/controlDict.	'{}' はケースではありません: system/controlDict がありません。
+'{}' is not a folder.	'{}' はフォルダーではありません。
+'{}' is not a number.	'{}' は数値ではありません。
+'{}' is written over several lines; edit it in the file.	'{}' は複数行にわたって書かれています。ファイルで編集してください。
+'{}' of {} is not written the way the editor reads; edit it in the file.	{} の '{}' はエディターが読める形式で書かれていません。ファイルで編集してください。
+'{}/{}' is not a field of the case.	'{}/{}' はケースのフィールドではありません。
+({} {} {}) is outside the mesh	({} {} {}) はメッシュの外にあります
+2D depth (m)	2D 奥行き (m)
+3D	3D
+A .dxf drawing	.dxf 図面
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step、または .dxf ファイル
+A .vstruct, .bdf or .inp file	.vstruct、.bdf、.inp ファイル
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj にはメッシュもケースも含まれていません。それらはフォルダー '{}' にあり、プロジェクトの隣になければなりません。プロジェクト全体をコピーするか (Workbench から .wbpz としてアーカイブ)、してください。{} 件が列挙されています。
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	あらゆる迎角の流れの中にある 4 桁 NACA 翼型。Vortia が自ら生成する C 型格子上で、乱流・非圧縮性・定常 (simpleFoam)、Spalart–Allmaras または k-ω SST モデル。揚力、抗力、モーメント係数と Cp 曲線は `vortia airfoil` から出力されます。既定は Reynolds 数 6·10⁶ の NACA 0012。
+A block with a volumetric heat source, cooled from below and above.	体積熱源を持つブロック、下と上から冷却される。
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	周囲に組み立てた風洞内で、ファイルから読み込む物体です。STL、OBJ、PLY、glTF、STEP の表面は octree 細分化による 3D メッシュで生成されます (Spalart–Allmaras または k-ω SST)。DXF 図面 (例: 車の側面や翼型断面) は三角形による 2D メッシュになります (層流・非圧縮性)。抗力は境界 `body` に作用する力です。
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	ケースはメートル、キログラム、秒、ケルビン、パスカルで保存され、表示されます
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	スケッチで寸法を指定する閉じた輪郭で、各辺に名前を付けます: `inlet` は流体が入る場所、`outlet` は流体が出る場所、`symmetry` は対称面、その他の名前は壁になります。Vortia 自身が三角形でメッシュを作成し、層流・非圧縮性・定常の流れ (simpleFoam) として解きます。スケッチはケースに保存されます。
+A cold wall heated from one face for a day.	1 日かけて片面から加熱される低温の壁。
+A compressible-flow solver and its desktop app, written in Rust.	Rust で書かれた圧縮性流れのソルバーとそのデスクトップアプリ。
+A concrete column held at the top, loaded by gravity alone.	上端で保持され、重力のみで荷重を受けるコンクリート柱。
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	回転体の 5° 扇形として表した末広ノズル: 圧縮性空気、k-ω SST、定常 (rhoSimpleFoam)。
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	2 つの壁の間の末広ノズル状の隙間: 圧縮性空気、k-ω SST、定常 (rhoSimpleFoam)。
+A corner piece	角の部品
+A deep beam held at one end and loaded along its top.	一端で固定され、上面に沿って荷重を受ける深い梁。
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	摩擦パラメータ 4fL/D のダクト: 出口マッハ数と、ダクトが閉塞するかどうか。
+A duct wall you dimension	寸法を指定したダクト壁
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	スケッチで壁の寸法を指定するダクト: 長さ・高さ・半径で拘束された線と円弧で、Vortia 自身がメッシュを作成し、ノズルとして解きます (rhoSimpleFoam)。スケッチはケースに保存されます。
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	一様流の中の平板で、前方にすべり壁がある: 層流・非圧縮性・定常 (simpleFoam)。既定では板上のレイノルズ数 10⁵、Blasius が解いた境界層です。
+A hot block losing heat by convection, in time.	対流により時間とともに熱を失う高温のブロック。
+A hot side, a cold side and a hole the heat has to go round.	高温側、低温側、そして熱が回り込まなければならない穴。
+A long body whose ends are held	両端が固定された長い物体
+A long body with a bore under pressure, in plane strain.	内圧を受ける穴のある長い物体 (平面ひずみ)。
+A part file (.vortia-part)	部品ファイル (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	ここで Nodalia 独自のカーネルでモデル化する部品です。Torno や Forja のものと同様に、箱、円柱、円錐、球、トーラス、翼型断面、または軸に沿って押し出した DXF 輪郭、軸の周りに回転させた輪郭などを作成でき、それぞれ部品に追加、切り取り、または交差させられます。周囲の流れは octree 細分化による 3D メッシュで生成されます (Spalart–Allmaras または k-ω SST)。部品は STL として保存することもできます。抗力は境界 `body` に作用する力です。
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	外気で冷却されるコンクリート壁の中で 80 °C に保たれた管。
+A plate with a round hole	丸い穴のある板
+A point of the axis (along z)	軸上の点 (z 方向)
+A point on each edge	各辺上の点
+A pressure on the top and the column's own weight, held at the foot.	上面の圧力と柱自身の重さがあり、基部で保持されています。
+A report file from another run	別の計算のレポートファイル
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	規格名 (IPE300、HEA200) または 名前 rect b=200 h=400 (mm)。
+A saved sketch	保存されたスケッチ
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	外気へ空気を排出する壁の小さなオリフィスを、回転体の 5° 扇形として表したもの: 圧縮性、k-ω SST、定常 (rhoSimpleFoam)。圧力比 1.18 の噴流の実習事例です。
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空間フレームは space 行で始まります。節点は y を上向きとする x y z を取ります。部材は軸の周りに回転できます。荷重は kN、kN/m、kN·m で、荷重に global と指定されている場合は全体座標軸に沿います。
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四方が閉じ、上壁が滑る正方形の箱: 層流・非圧縮性・定常 (simpleFoam)。既定のレイノルズ数は 100 で、Ghia ら (1982) の事例です。
+A steel plate pulled from one end: the stress piles up at the hole.	鋼板の一端を引っ張る: 応力は穴に集中します。
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左から流体が流入する、直線的な 2D チャネル: 層流・非圧縮性・定常 (simpleFoam)。
+A thin plate loaded in its own plane	自身の面内で荷重を受ける薄い板
+A wall for each of the {} parts, to read their forces apart	{} 個の部品それぞれに壁を作成し、力を個別に読み取れるようにします
+A wing	翼
+A wing of constant NACA 2412 section: a metre of chord, two of span.	一定の NACA 2412 断面の翼: 翼弦 1 m、スパン 2 m。
+A · Rock	A · 岩盤
+AI assistant	AI アシスタント
+AI provider, model and API key	AI プロバイダー、モデル、API キー
+About Vortia	Vortia について
+About this case	このケースについて
+Absolute roughness	絶対粗さ
+Active coils	有効巻数
+Add	追加
+Add a corner	角を追加
+Add a shape from the ribbon to start the part.	部品を始めるには、リボンから形状を追加してください。
+Add an edge	辺を追加
+Adding up the faces…	面を集計中…
+Adding up the field…	フィールドを集計中…
+Adiabatic duct with friction (Fanno)	摩擦を伴う断熱ダクト (Fanno)
+Aerodynamics	空気力学
+Air speed	風速
+Airfoil	翼型
+All ({})	すべて ({})
+All archived scalars to CSV	アーカイブされたすべてのスカラーを CSV に
+All cases	すべてのケース
+Allowed pressure drop	許容圧力損失
+Along X (horizontal)	X 方向 (水平)
+Along Y (vertical)	Y 方向 (鉛直)
+Along Z (horizontal)	Z 方向 (水平)
+Along the member	部材に沿って
+Along x	x 方向
+Altitude	高度
+Aluminium	アルミニウム
+Aluminium held at the foot and pulled sideways on top.	アルミニウムは下端で保持され、上部で横方向に引っ張られます。
+Aluminium held on one side and sheared on the other: the corners take the load.	一方で固定され、もう一方でせん断されるアルミニウム: 角が荷重を受けます。
+Ambient	周囲
+Ambient pressure	周囲圧力
+Amplification	増幅
+An Abaqus or CalculiX .inp deck	Abaqus または CalculiX の .inp デッキ
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL、OBJ、PLY、glTF、STEP、DXF のファイル、Fluent ファイル (.cas.h5、.dat.h5、.msh)、または Workbench プロジェクト (.wbpj)
+Analyse	解析
+Analyse the structure	構造物を解析
+Analysis	分析
+Angle between copies	コピー間の角度
+Angle of attack	迎角
+Angle of twist	ねじれ角
+Angle, point {} to {}	角度、点 {} から {}
+Animated	アニメーション
+Appearance	外観
+Applied	適用
+Arc	円弧
+Arc, 3 points	円弧、3 点
+Archived data file · {}	アーカイブされたデータファイル · {}
+Area	面
+Area {}	面積 {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	中実長方形の面積、断面二次モーメント、断面係数、断面二次半径。
+Around a CAD file	CAD ファイルの周囲
+Array	配列
+Arrows	矢印
+Aspect ratio	アスペクト比
+Assign a boundary type before creating the case.	ケースを作成する前に境界の種類を割り当ててください。
+At	位置
+At the click	クリック位置で
+Atmosphere	大気
+Atmosphere length	大気の長さ
+Atmosphere radius	大気の半径
+Auto	自動
+Average	平均
+Average heat transfer coefficient of an isothermal plate in an air stream.	空気流中の等温平板の平均熱伝達係数。
+Average shear stress	平均せん断応力
+Axial force	軸力
+Axial force (kN)	軸力 (kN)
+Axial force (tension +)	軸力 (引張 +)
+Axial {} kN at {} m	軸力 {} kN、位置 {} m
+Axial {} kN/m	軸力 {} kN/m
+Axial, bending and shear stress	軸応力、曲げ応力、せん断応力
+Axisymmetric nozzle	軸対称ノズル
+B · Very dense sand or stiff clay	B · 非常に密な砂または硬い粘土
+Back (ambient) pressure	背圧 (周囲)
+Back to the block	ブロックに戻る
+Back to the case	ケースに戻る
+Back to the field	フィールドに戻る
+Bar	棒
+Base cells along the length	長さ方向の基本セル数
+Base shear	ベースせん断力
+Base temperature above the fluid	流体より高い基準温度
+Baseline	ベースライン
+Bays	ベイ
+Bays along x	x 方向のベイ
+Bays along z	z 方向のベイ
+Beam	梁
+Beam grid under a central load	中央荷重を受ける梁格子
+Beam section	梁の断面
+Beams, frames and trusses in a plane	平面内の梁、フレーム、トラス
+Beams, frames, trusses and their diagrams	梁、フレーム、トラスとその図
+Bed slope	河床勾配
+Behaviour factor q	応答修正係数 q
+Bending moment	曲げモーメント
+Bending moment (sagging +)	曲げモーメント (下に凸 +)
+Blank	空白
+Blank drawing	空の図面
+Block	ブロック
+Block sheared on its top face	上面でせん断されるブロック
+Blocks along the wall	壁に沿ったブロック
+Bore (0 for solid)	内径 (中実は 0)
+Bottom end (z = 0)	下端 (z = 0)
+Bottom side	下辺
+Bottom width	底幅
+Boundaries: {}	境界: {}
+Boundary conditions	境界条件
+Boundary layer on a plate	平板の境界層
+Boundary lines	境界線
+Boundary review · imported type → native role	境界の確認 · 読み込んだ種類 → ネイティブの役割
+Box	ボックス
+Braced tower with floor and wind loads	床荷重と風荷重を受けるブレース付きの塔
+Break	分割
+Bring or model a part	部品を持ち込むかモデル化
+Browse files…	ファイルを参照…
+Browser	ブラウザー
+Buckling	座屈
+Buckling load factors	座屈荷重係数
+Buckling mode	座屈モード
+Build	ビルド
+Build a structure	構造物を作成
+Build and solve a structure	構造物を作成して解く
+Building the part…	部品を作成中…
+C · Dense sand or stiff clay	C · 密な砂または硬い粘土
+CQC (any modes)	CQC (任意のモード)
+Calculate	計算
+Calculate: {}	計算: {}
+Calibrated airspeed	修正対気速度
+Cantilever	片持ち梁
+Cantilever block under a tip load	先端荷重を受ける片持ちブロック
+Cantilever under a load	荷重を受ける片持ち梁
+Cantilever with a tip load	先端荷重を受ける片持ち梁
+Case	ケース
+Case report	ケースのレポート
+Cases	ケース
+Cavity	空洞
+Cell edges	セルの辺
+Cell size	セルサイズ
+Cell size at the body (0: automatic)	物体でのセルサイズ (0: 自動)
+Cells	セル
+Cells across	横方向のセル数
+Cells across the orifice	オリフィスを横切るセル数
+Cells ahead	前方のセル数
+Cells along	沿った方向のセル数
+Cells along a side	辺に沿ったセル数
+Cells along each surface	各表面に沿ったセル数
+Cells along the axis	軸に沿ったセル数
+Cells along the plate	板に沿ったセル数
+Cells along the wake	後流に沿ったセル数
+Cells outside the orifice	オリフィスの外側のセル数
+Cells to the far field	遠方場までのセル数
+Cells {}  ·  Faces {}  ·  Points {}	セル {}  ·  面 {}  ·  点 {}
+Centre	中心
+Centre of the base	底面の中心
+Cf, lowest and highest	Cf の最小値と最大値
+Chamfer	面取り
+Chamfer edges	辺を面取り
+Change {}	{} を変更
+Changes how long the next runs take, never their answer	次の計算にかかる時間を変えますが、結果は変わりません
+Channel	チャンネル
+Channel with a block	ブロックのあるチャネル
+Check for updates…	アップデートを確認…
+Checking	確認中
+Chip generating heat	熱を発生するチップ
+Choose a mesh	メッシュを選択
+Choose a new folder for the case.	ケースの新しいフォルダーを選択してください。
+Choose a support above, then click a node. The same one again takes it off.	上で支持条件を選び、節点をクリックします。同じものをもう一度選ぶと解除されます。
+Choose at least one wall.	少なくとも 1 つの壁を選んでください。
+Chord	和音
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	空気流中の円柱の Churchill–Bernstein 平均熱伝達係数。
+Circle	円
+Circle, 3 points	円、3 点
+Clear	消去
+Click a corner of the rectangle.	長方形の角をクリックします。
+Click a corner.	角をクリックします。
+Click a first point of the circle.	円の最初の点をクリックします。
+Click a line near the end to carry on.	続けるには、端に近い線をクリックします。
+Click a line, an arc, a circle, or the first point.	線、円弧、円、または最初の点をクリックします。
+Click a member near the end where the hinge goes. Again takes it off.	ヒンジのある位置の端近くで部材をクリックします。もう一度クリックすると解除されます。
+Click a node for a load in kN, or a member for one in kN/m.	kN の荷重は節点を、kN/m の荷重は部材をクリックして指定します。
+Click a node or a member to remove it.	節点または部材をクリックして削除します。
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	節点または部材をクリックして表示・変更します。節点をドラッグして移動します。Shift を押すと格子から外れます。
+Click a node to change its support: pin, fixed, none.	節点をクリックして支持条件を変更します: ピン、固定、なし。
+Click a node, or a member, to put the load above on it.	節点または部材をクリックして、上の荷重を載せます。
+Click a node, then another node or empty space to draw a member. Esc to stop.	節点をクリックし、次に別の節点または空白をクリックして部材を描きます。Esc で終了します。
+Click a point as far from the axis as the slot is wide.	長穴の幅と同じ距離だけ軸から離れた点をクリックします。
+Click a point on the circle.	円上の点をクリックします。
+Click a point the arc passes through.	円弧が通る点をクリックします。
+Click a reference point, or type the degrees.	基準点をクリックするか、角度を入力します。
+Click a reference point, or type the factor.	基準点をクリックするか、倍率を入力します。
+Click a second point of the circle.	円の 2 番目の点をクリックします。
+Click a second point of the mirror line.	鏡映線上の 2 番目の点をクリックします。
+Click a third point of the circle.	円の 3 番目の点をクリックします。
+Click an edge to break it.	分割する辺をクリックします。
+Click an edge to delete it.	削除する辺をクリックします。
+Click an edge where it is to be cut.	切断する位置の辺をクリックします。
+Click how far the other side reaches.	もう一方の辺が届く位置をクリックします。
+Click on a corner.	角をクリックします。
+Click on a point or an edge.	点または辺をクリックします。
+Click on a point.	点をクリックします。
+Click on an edge.	辺をクリックします。
+Click or drag: rightwards takes what is inside, leftwards what it touches.	クリックまたはドラッグ: 右方向は内側にあるもの、左方向は触れるものを選択します。
+Click the centre of one round end.	丸い端の一方の中心をクリックします。
+Click the centre of the arc.	円弧の中心をクリックします。
+Click the centre of the circle.	円の中心をクリックします。
+Click the centre of the other end.	もう一方の端の中心をクリックします。
+Click the centre of the polygon.	多角形の中心をクリックします。
+Click the centre.	中心をクリックします。
+Click the corner to cut.	切り取る角をクリックします。
+Click the corner to round.	丸める角をクリックします。
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	辺をクリックして丸めまたは面取りします。選んだ辺をもう一度クリックすると解除されます。画像はこの手順の前の部品の状態を示します。
+Click the end of a line or an arc.	線または円弧の端をクリックします。
+Click the first edge.	最初の辺をクリックします。
+Click the first point.	最初の点をクリックします。
+Click the opposite corner.	反対側の角をクリックします。
+Click the piece of an edge to cut away.	切り取る辺の部分をクリックします。
+Click the point to hold in place.	固定したままにする点をクリックします。
+Click the second edge.	2 番目の辺をクリックします。
+Click the second point.	2 番目の点をクリックします。
+Click the side the parallel goes on.	平行線を配置する側をクリックします。
+Click to put a node down.	クリックして節点を置きます。
+Click towards where it ends, counter-clockwise.	終点の方向へ反時計回りにクリックします。
+Click where a side starts.	辺の始点をクリックします。
+Click where it ends.	円弧が終わる位置をクリックします。
+Click where it ends; Escape stops.	終点をクリックします。Escape で終了します。
+Click where that side ends.	その辺の終点をクリックします。
+Click where the arc starts.	円弧の始点をクリックします。
+Click where the base point goes.	基点を置く位置をクリックします。
+Click where the line starts.	線の始点をクリックします。
+Click where the reference point goes.	基準点を置く位置をクリックします。
+Click where the reference point turns to.	基準点が回転する向きをクリックします。
+Close	閉じる
+Close a dialog	ダイアログを閉じる
+Close case	ケースを閉じる
+Close geometry	ジオメトリを閉じる
+Close the case	ケースを閉じる
+Close the outline to give its lines a condition.	線に条件を設定するには、輪郭を閉じてください。
+Closed solid, volume {}	閉じた立体、体積 {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	閉形式と小反復の計算エンジン。Vortia 用に書かれ、教科書の表と照合されています。
+Coarse	粗い
+Coefficient h	係数 h
+Coincident	一致
+Coldest	最低
+Colour by	色分けの基準
+Colour scale	カラースケール
+Column buckling (Euler)	柱の座屈 (Euler)
+Column hanging by its own weight	自重でぶら下がる柱
+Column section	柱の断面
+Columns	列
+Combination	組み合わせ
+Combined	合成
+Combined peak	合成ピーク
+Comes closer	近づく
+Command or x,y	コマンドまたは x,y
+Compare	比較
+Compressible slot nozzle	圧縮性の隙間ノズル
+Compressible, as a wedge	くさびとしての圧縮性
+Concrete	コンクリート
+Concrete column under compression	圧縮を受けるコンクリート柱
+Condition	条件
+Conditions	条件
+Conduction in a plate, steady or in time	板の伝導、定常または時間変化
+Conductivity	熱伝導率
+Cone	円錐
+Cone half-angle	円錐の半頂角
+Conical nozzle	円錐ノズル
+Constrain	拘束
+Continuous beam	連続梁
+Convection	対流
+Convection coefficient	対流熱伝達係数
+Converged	収束
+Convergence appears once the solver has checked the run.	ソルバーが実行を確認すると収束が表示されます。
+Converging length	収束長さ
+Converging–diverging nozzle	末広ノズル
+Copies	コピー数
+Copies in all	コピーの総数
+Copies round an axis	軸の周りのコピー
+Copper	銅
+Copy	コピー
+Copy of the case opened: {}	開いたケースのコピー: {}
+Copying pending edits requires a case starting at zero.	保留中の編集をコピーするには、ゼロから始まるケースが必要です。
+Could not read {}: {}	{} を読み込めません: {}
+Cp and Cf on the faces of the walls chosen in Forces.	力で選んだ壁の面における Cp と Cf。
+Cp, lowest and highest	Cp の最小値と最大値
+Create case	ケースを作成
+Create editable case	編集可能なケースを作成
+Create the flow case {}	流れケース {} を作成
+Critical closure time	臨界閉鎖時間
+Critical depth	限界水深
+Critical load	臨界荷重
+Critical load (%)	臨界荷重 (%)
+Critical stress	臨界応力
+Cross-flow over a cylinder (air)	円柱まわりの横断流 (空気)
+Custom	カスタム
+Cut away	切り取る
+Cutting the cells…	セルを切断中…
+Cutting…	切断中…
+Cylinder	円柱
+D · Loose sand or soft clay	D · 緩い砂または軟らかい粘土
+Damping	減衰
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	直管の水の Darcy–Weisbach 摩擦 (Colebrook) と継手損失。
+Dark	ダーク
+Deflection	たわみ
+Deflection (mm)	たわみ (mm)
+Deflection at	たわみの位置
+Deformed shape	変形形状
+Delete	削除
+Delete the saved pictures	保存された画像を削除
+Density	密度
+Density ratio σ	密度比 σ
+Depth	奥行き
+Depth of the one cell	1 セルの深さ
+Design	デザイン
+Design a converging-diverging nozzle for Mach 2	マッハ 2 用の末広ノズルを設計する
+Design back pressure	設計背圧
+Diameter	直径
+Different section or reference definitions: compare the assumptions before interpreting a change.	セクションまたは基準の定義が異なります: 変化を解釈する前に前提を比較してください。
+Dimension	寸法
+Dimensions	寸法
+Direction	方向
+Discard changes	変更を破棄
+Displacement	変位
+Display	表示
+Distance	距離
+Distance to the bottom fibre	下縁繊維までの距離
+Distance to the far field	遠方場までの距離
+Distance to the top fibre	上縁繊維までの距離
+Distance, point {} to {}	距離、点 {} から {}
+Distributed {} to {} kN/m from {} to {} m	分布 {} から {} kN/m、{} から {} m
+Diverging length	発散長さ
+Done	完了
+Downstream Mach	下流マッハ数
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	節点を床に沿ってドラッグします。Ctrl で持ち上げ、Shift で格子から外れます。
+Drag a node to move it. Hold Shift to leave the grid.	節点をドラッグして移動します。Shift を押すと格子から外れます。
+Drag an outline around the edges to pick.	辺の周りに輪郭をドラッグして選択します。
+Drag the hole to move it. Pick a line to give it a condition.	穴をドラッグして移動します。線を選ぶと条件を設定できます。
+Drag the hole to move it. Pick a line to hold it or load it.	穴をドラッグして移動します。線を選ぶと固定または荷重を与えられます。
+Drag to rotate · Double-click to fit	ドラッグで回転 · ダブルクリックで全体表示
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	ドラッグで回転、Shift+ドラッグで平行移動、ホイールで拡大縮小、ダブルクリックでリセット。
+Draw	描画
+Draw something first.	先に何かを描いてください。
+Draw the cell edges when a mesh opens	メッシュを開いたときにセルの辺を描画
+Draw the outline	輪郭を描く
+Draw the outline line by line	輪郭を線ごとに描く
+Draw the region	領域を描く
+Draw your own from	自分で描く元
+Draw, mesh and solve	作図、メッシュ作成、解析
+Drawn outline	描いた輪郭
+Drawn region	描いた領域
+Drop a case folder or a geometry file to open it	ケースフォルダーまたはジオメトリファイルをここにドロップして開く
+Duct with heat addition (Rayleigh)	熱付加を伴うダクト (Rayleigh)
+Duplicate case	ケースを複製
+Duplicate the case	ケースを複製
+Duplicate the case to save pending edits in a new copy.	保留中の編集を新しいコピーに保存するには、ケースを複製してください。
+Duration	期間
+Dynamic pressure	動圧
+Dynamic viscosity	動粘性係数
+E · Soft alluvium over stiffer ground	E · より硬い地盤の上の軟らかい沖積層
+Each view can still show or hide them	各ビューで表示・非表示を切り替えられます
+Edge names	辺の名前
+Edge {}	辺 {}
+Edges that share a name are one line: give it one condition.	同じ名前の辺は 1 本の線になります: 条件は 1 つだけ指定してください。
+Edit	編集
+Edit in CAD	CAD で編集
+Effective-length factor	有効長係数
+Effectiveness	有効性
+Efficiency	効率
+Elastic section modulus	弾性断面係数
+Elements	要素
+End	終了
+End time	終了時刻
+Engineering tools	技術ツール
+Enter a positive 2D depth in metres.	メートル単位の正の 2D 奥行きを入力してください。
+Enter a turbulence intensity above 0 and below 100 %.	0 より大きく 100 % 未満の乱流強度を入力してください。
+Enter positive viscosity and scale.	正の粘性と尺度を入力してください。
+Equal	等しい
+Equations	方程式
+Equilibrium check failed: {} N out of balance.	釣り合いチェックに失敗: {} N の不釣り合いがあります。
+Equilibrium check passed: the loads and the reactions balance.	釣り合いチェックに合格: 荷重と反力がつり合っています。
+Equivalent airspeed	等価対気速度
+Erase	消去
+Euler load (kN)	Euler 荷重 (kN)
+Event	イベント
+Every setting has to be a number.	すべての設定は数値でなければなりません。
+Examples	例題
+Exhaust velocity	排気速度
+Exit Mach	出口マッハ数
+Exit area	出口面積
+Exit pressure	出口圧力
+Exit temperature	出口温度
+Exit velocity	出口速度
+Expansion coefficient	膨張係数
+Extend	延長
+Extruded outline	押し出した輪郭
+Face +x	面 +x
+Face +y	面 +y
+Face +z (top)	面 +z (上)
+Face −x	面 −x
+Face −y	面 −y
+Face −z (bottom)	面 −z (下)
+Faces	面
+Failed	失敗
+Features	機能
+Field	フィールド
+Field change	フィールドの変更
+Fields	フィールド
+File	ファイル
+File or case folder	ファイルまたはケースフォルダー
+File picker unavailable.	ファイル選択を利用できません。
+File picker unavailable. Paste a path or drop a file or case folder here.	ファイル選択を利用できません。パスを貼り付けるか、ファイルまたはケースフォルダーをここにドロップしてください。
+File to export to	書き出し先のファイル
+Files	ファイル
+Fillet	フィレット
+Film temperature	膜温度
+Filter by file or folder	ファイルまたはフォルダーで絞り込む
+Fin parameter m	フィン係数 m
+Final altitude	最終高度
+Final mass	最終質量
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	50 kN で引張られる板の 20 mm 穴の周りの応力を求める
+Fine	細かい
+Finish picking	選択を終了
+Finished	完了
+Finite wing (lifting line)	有限翼 (揚力線)
+First burn	第 1 燃焼
+First cell y+	最初のセルの y+
+First critical back pressure	第 1 臨界背圧
+First layer for y+ (0: a tenth of the cell)	y+ のための最初の層 (0: セルの 10 分の 1)
+Fit	合わせる
+Fit view	ビューを合わせる
+Fitting drop	継手の損失
+Fix	固定
+Fixed	固定
+Fixed bases	固定された基礎
+Fixed temperature	固定温度
+Fixed-end moment	固定端モーメント
+Fixed-end reaction	固定端反力
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	等分布荷重と先端荷重を受ける片持ち梁の固定端反力とモーメント、先端のたわみと傾き。
+Fixed-fixed beam with a point load and a moment	点荷重とモーメントを受ける両端固定梁
+Flange thickness	フランジ厚
+Flange width	フランジ幅
+Flat plate	平板
+Flow	流れ
+Flow deflection	流れの偏向
+Flow depth	流れの深さ
+Flow turning round a convex corner through an expansion fan.	凸の角を膨張扇を通って回る流れ。
+Flow velocity stopped	流速が停止
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	台形水路の流れ、等流水深、限界水深、フルード数。
+Fluent results	Fluent の結果
+Fluid	流体
+Fluids	流体
+Flux out	流出
+Flux out of all patches	すべてのパッチからの流出
+Flux out of all patches: {} (zero when what comes in goes out)	すべてのパッチからの流出: {} (流入と流出が同じときはゼロ)
+Folder for the new case	新しいケースのフォルダー
+Follow node	節点を追跡
+Follow the system	システムに従う
+Following…	追従中…
+Force and moment on the walls, with their coefficients.	壁に作用する力とモーメント、およびその係数。
+Force per area	面単位の力
+Force per area in x	x 方向の面単位の力
+Force per area in y	y 方向の面単位の力
+Force per area in z	z 方向の面単位の力
+Force x	力 x
+Force y	力 y
+Forced convection over a flat plate (air)	平板上の強制対流 (空気)
+Forces	力
+Forces on nodes	節点に作用する力
+Forces on plate	板に作用する力
+Forces on {}	{} に作用する力
+Forget the recent cases	最近のケースを忘れる
+Frames in three dimensions	空間フレーム
+Free	自由
+Free expansion	自由膨張
+Free-stream Mach number	自由流マッハ数
+Free-stream pressure	自由流の圧力
+Frequency	周波数
+Frequency (Hz)	振動数 (Hz)
+Friction along the stream	流れに沿った摩擦
+Friction drop	摩擦による損失
+Friction factor f	摩擦係数 f
+Friction parameter 4 f L / D	摩擦パラメータ 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	全温度が比率で上がるまで加熱される摩擦のないダクト: 出口マッハ数。
+From	開始
+From an outline	輪郭から
+From sketch	スケッチから
+Front	正面
+Froude number	フルード数
+Fully defined	完全に定義されています
+Fully defined: nothing can move.	完全に定義されています: 動くものはありません。
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	気体定数
+Gas dynamics	気体力学
+General	全般
+Generated	発生
+Gerber beam (beam with hinges)	ゲルバー梁 (ヒンジ付きの梁)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	寸法と荷重を指定してください。モデルは後から編集できるように書き出されます。
+Glass	ガラス
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	テーパー翼の Glauert 揚力線解: 揚力、誘導抗力、スパン効率。
+Go to the boundary conditions	境界条件へ移動
+Go to the fluid	流体へ移動
+Go to the mesh	メッシュへ移動
+Go to the results	結果へ移動
+Go to the run	実行へ移動
+Go to the run settings	実行設定へ移動
+Go to the schemes	スキームへ移動
+Go to the solver numbers	ソルバーの数値へ移動
+Go to the turbulence model	乱流モデルへ移動
+Go to the viscosity	粘性へ移動
+Greys	グレー
+Grid	グリッド
+Ground acceleration	地動加速度
+Ground motion	地動
+Ground type	地盤種別
+Growth of each layer	各層の成長率
+Half section	半断面
+Half side	半辺
+Half-sine pulse	半正弦パルス
+Harmonic force	調和力
+Head loss	水頭損失
+Heat	熱
+Heat flux	熱流束
+Heat flux in	流入熱流束
+Heat generated	発生する熱
+Heat in	入口の熱
+Heat into the plate	板に入る熱
+Heat lost	失われた熱
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	断熱された先端の円柱フィンの失われた熱、効率、有効性。
+Heat out	流出熱
+Heat soaking into a wall	壁に熱がしみ込む
+Heat source	熱源
+Heat transfer	熱伝達
+Heat transfer coefficient	熱伝達係数
+Height	高さ
+Height z	高さ z
+Height, point {} to {}	高さ、点 {} から {}
+Held displacements	固定変位
+Helical compression spring	らせん圧縮ばね
+Hexahedra of 20 nodes	20 節点の六面体
+Hexahedra of 20 nodes, reduced integration	20 節点の六面体、低減積分
+Hexahedra of 8 nodes	8 節点の六面体
+Hide	非表示
+Hide the case panel	ケースパネルを隠す
+High contrast	ハイコントラスト
+Highest	最高
+Hinge	ヒンジ
+Hinges	ヒンジ
+Hohmann transfer around Earth	地球を回る Hohmann 遷移
+Hold	Hold
+Hole	穴
+Home	ホーム
+Home shows the last result or the piece; made in the background and kept on disk	ホームには最後の結果または部品を表示します。バックグラウンドで作成され、ディスクに保存されます
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	内圧を受ける円筒の周方向応力と長手方向応力、および球の応力。
+Hoop stress	周方向応力
+Horizontal	水平
+Hot pipe through a wall	壁を貫く高温の管
+Hottest	最高
+How a run plays over time.	計算を時間に沿って再生する方法です。
+How far a bar grows with temperature, and the stress it carries when both ends are held.	温度による棒の伸びと、両端を拘束したときに生じる応力。
+How far a drag turns a 3-D view	ドラッグで 3D ビューが回転する量
+How fields and meshes are drawn.	フィールドとメッシュの描画方法です。
+How many cases and studies Home and the File menu list	ホームとファイルメニューに表示するケースと解析の数
+How much a notch of the mouse wheel zooms	マウスホイール 1 目盛りでの拡大量
+How much of the machine a run may use.	計算が使用できるマシンのリソースの量です。
+How numbers are written.	数値の表記方法です。
+How the mouse and the trackpad move a view.	マウスとトラックパッドでビューを動かす方法です。
+How the window looks and how big it is.	ウィンドウの外観と大きさです。
+How you hear about new versions.	新しいバージョンの通知方法です。
+I or H section	I 形または H 形断面
+If it was moved or deleted, Home shows instead	移動または削除された場合は、代わりにホームを表示します
+Imbalance	不均衡
+Impact pressure	衝撃圧
+In time	時間変化
+Include a verified copy of the Workbench project and its entire _files folder	Workbench プロジェクトの検証済みコピーと、その _files フォルダー全体を含める
+Induced drag coefficient	誘導抗力係数
+Initial	初期値
+Initial altitude	初期高度
+Initial mass	初期質量
+Initial orbital speed	初期軌道速度
+Initial residual	初期残差
+Inlet Mach number	入口マッハ数
+Inlet diameter	入口の直径
+Inlet speed	入口の速度
+Inlet temperature	入口の温度
+Inlet velocity (m/s)	入口速度 (m/s)
+Inputs	入力
+Inside	内側
+Inside diameter	内径
+Insulated	断熱
+Integral	積分
+Interface	インターフェース
+Interface language	表示言語
+Interface size	表示サイズ
+Internal gauge pressure	内部ゲージ圧力
+Intersection	交点
+Invalid source path.	ソースパスが無効です。
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	速度を比較するための非粘性モデル。境界層や抗力の予測はありません。
+Isentropic flow	等エントロピー流れ
+It appears once a run has written the flux (phi).	実行がフラックス (phi) を書き出すと表示されます。
+It was changed after the assistant worked on it, so it stays as it is.	アシスタントが作業した後に変更されたため、そのままになります。
+Iterations	反復回数
+Jet into the atmosphere	大気への噴出
+Joins	接合
+Keep what both share	両方が共有する部分を残す
+Keyboard shortcuts	キーボードショートカット
+Kind	種類
+Kinematic viscosity	動粘度
+L shape	L 字形
+L-shaped arm in torsion	ねじりを受ける L 字形の腕
+Laminar	層流
+Laminar flow in a duct	ダクト内の層流
+Largest attached deflection	最大付着偏向角
+Largest bending moment	最大曲げモーメント
+Largest compression σ2	最大圧縮応力 σ2
+Largest compression σ3	最大圧縮主応力 σ3
+Largest deflection	最大たわみ
+Largest displacement	最大変位
+Largest movement	最大変位
+Largest tension σ1	最大引張応力 σ1
+Largest von Mises	最大フォン・ミーゼス応力
+Lasso select	投げ縄選択
+Lateral force per floor	階ごとの水平力
+Layers: {}	層: {}
+Leading Mach angle	先行マッハ角
+Left reaction	左反力
+Left side	左辺
+Length	長さ
+Length (m)	長さ (m)
+Length along, point {} to {}	長さ方向、点 {} から {}
+Length it is pushed along z	z 方向に押し出す長さ
+Length x	長さ x
+Length y	長さ y
+Library	ライブラリ
+Lid speed	蓋の速度
+Lid-driven square box	蓋付きの正方形の箱
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	反り付き薄翼型の揚力とモーメント (薄翼理論)。
+Lift coefficient	揚力係数
+Lift-curve slope	揚力傾斜
+Light	ライト
+Light, dark or the desktop's own	ライト、ダーク、またはデスクトップの設定
+Line	線
+Lines, arcs and splines	線、円弧、スプライン
+Load	荷重
+Load factor	荷重係数
+Load in time	時間に沿った荷重
+Load on beams	梁への荷重
+Load per top node	上側の節点ごとの荷重
+Loads	荷重
+Loads on it	その上の荷重
+Local mass	局所質量
+Log	ログ
+Longitudinal stress	長手方向応力
+Look again	見直す
+Look at the cases there are	既存のケースを見る
+Look at the screen	画面を見る
+Look for a new version now	今すぐ新しいバージョンを確認
+Look for a new version when Vortia starts	Vortia の起動時に新しいバージョンを確認
+Look through the calculators	計算ツールを見る
+Looks for a new release in the background	バックグラウンドで新しいリリースを確認
+Loop	ループ
+Lower corner	下の角
+Lowest	最低
+M min…max (kN·m)	M 最小…最大 (kN·m)
+Mach before the shock	衝撃波前のマッハ数
+Mach number	マッハ数
+Making the case…	ケースを作成中…
+Manning n	マニング n
+Mass	質量
+Mass (%)	質量 (%)
+Mass balance	質量収支
+Mass flow	質量流量
+Mass in the modes	モードの質量
+Mass of the structure	構造物の質量
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	構造物の質量: {} kg。これらのモードは X 方向に {} %、Y 方向に {} %、Z 方向に {} % を動かします。
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	構造物の質量: {} kg。これらのモードは水平方向に {} %、鉛直方向に {} % を動かします。
+Mass ratio	質量比
+Mass x (%)	質量 x (%)
+Mass y (%)	質量 y (%)
+Mass z (%)	質量 z (%)
+Material	材料
+Maximize	最大化
+Maximum	最大
+Maximum camber	最大キャンバー
+Maximum shear	最大せん断
+Mean	平均
+Mean coil diameter	コイルの平均直径
+Mean diameter	平均直径
+Mean shear	平均せん断
+Measure	測定
+Medium	中
+Member	メンバー
+Member section	部材の断面
+Members	メンバー
+Menu	メニュー
+Mesh	メッシュ
+Metres per mesh unit	メッシュ単位あたりのメートル
+Midpoint	中点
+Minimize	最小化
+Minimum	最小
+Mirror	ミラー
+Mixing length	混合長
+Mode	モード
+Model	モデル
+Model a part	部品をモデル化
+Model a part first: add a feature.	先に部品をモデル化してください: 機能を追加します。
+Modes	モード
+Modes used	使用するモード
+Modify	修正
+Moment	モーメント
+Moment My	モーメント My
+Moment Mz	モーメント Mz
+Moment about quarter chord	1/4 弦まわりのモーメント
+Moment at	位置のモーメント
+Moment {} kN·m at {} m	モーメント {} kN·m、位置 {} m
+Moments about	周りのモーメント
+Move	移動
+Move down	下へ移動
+Move up	上へ移動
+Moves away	遠ざかる
+Multiple matching Fluent cases in this folder.	このフォルダーに一致する Fluent ケースが複数あります。
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	ファイルのすべての長さに掛けられます: 0.001 にすると、STL、OBJ、PLY、glTF のミリメートルがメートルに変換されます。STEP ファイルは独自の単位を持ちます。
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My 最大 (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz 最大 (kN·m)
+N min…max (kN)	N 最小…最大 (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA 4 桁、任意の角度
+NACA profile	NACA 翼型
+Name	名前
+Name of edge {}	辺 {} の名前
+Name one edge inlet: the fluid comes in there.	入口の辺に名前を付けてください: 流体はそこから入ります。
+Name one edge outlet: the fluid leaves there.	出口の辺に名前を付けてください: 流体はそこから出ます。
+Natural frequencies	固有振動数
+Natural modes	固有モード
+Navigation	ナビゲーション
+Needs {} in the time folder.	時刻フォルダーに {} が必要です。
+Net	ネット
+New	新規
+New CAD drawing	新しい CAD 図面
+New case	新しいケース
+New case from mesh only. Fluent materials, settings and results are not applied.	メッシュのみからの新しいケース。Fluent の材料、設定、結果は適用されません。
+New study	新しい解析
+No finite values.	有限の値がありません。
+No hole	穴なし
+No matching files	一致するファイルはありません
+No setting matches	一致する設定はありません
+No tool matches.	一致するツールがありません。
+Node	節点
+Nodes	節点
+None	なし
+None of the Fluent files of the Workbench project is in '{}': {}.	Workbench プロジェクトの Fluent ファイルは '{}' にありません: {}。
+None yet: pick the Dimension tool and click two points.	まだありません: 寸法ツールを選び、2 点をクリックしてください。
+Normal shock	垂直衝撃波
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	軸力、モーメント、せん断力を受ける断面の上下繊維の垂直応力と平均せん断応力。
+Normal stress σx	垂直応力 σx
+Normal stress σy	垂直応力 σy
+Not a command: {}	コマンドではありません: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	閉じていません: 開いた辺 {}、3 つ以上の三角形が共有する辺 {}
+Not worked out: {}	未計算: {}
+Nothing here yet. Open a case folder to get started.	まだ何もありません。ケースフォルダーを開いて始めてください。
+Nothing here yet. Start a study or open one.	まだ何もありません。解析を作成するか、既存の解析を開いてください。
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	ここからは何も送信されません: GitHub が、確認できるようにこのテキストを入れた状態で開きます。バージョン、システム、ソルバーが追加されますが、パスやケース名は含まれません。
+Nothing matches.	一致する項目はありません。
+Nothing needed repairing.	修復の必要はありませんでした。
+Nothing to draw yet: the model is not a structure.	描画するものがありません: モデルが構造物ではありません。
+Nothing to save yet.	保存するものがまだありません。
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	まだ何もありません。形状、または出発点となる翼を追加してください。その後の各形状は部品に追加、部品から切り取り、または部品と交差させられます。
+Number	数値
+Numbers	数値
+Numerics	数値
+Nusselt number	ヌセルト数
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	水を流す管内のヌセルト数と熱伝達係数。
+Object snap	オブジェクトスナップ
+Oblique shock	斜め衝撃波
+Offset	オフセット
+On the labels of the colour scale: {}, {}, {}.	カラースケールのラベル: {}、{}、{}。
+Once	1 回
+One number of saved reports side by side, against the baseline.	基準に対する保存済みレポートを並べて比較する 1 つの数値。
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	1 行に 1 つの文: 節点、部材、支点、荷重、断面、材料、質量。単位は kN、m、GPa、MPa、mm、kg。部材荷重は部材に従います。左から右へ描いた梁の下向きの荷重は負です。
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	意味を持つのはモードの形状と固有振動数だけです: 形状は拡大して描かれ、その揺れは運動の図であって、速さではありません。
+Open	開く
+Open a case	ケースを開く
+Open a case first.	先にケースを開いてください。
+Open a case folder…	ケースフォルダーを開く…
+Open a file…	ファイルを開く…
+Open a geometry	ジオメトリを開く
+Open a study	解析を開く
+Open case	ケースを開く
+Open channel (Manning)	開水路 (マニング)
+Open on GitHub	GitHub で開く
+Open part	部品を開く
+Open recent	最近使用したものを開く
+Open sketch	スケッチを開く
+Open the case {}	ケース {} を開く
+Open the last case when Vortia starts	Vortia の起動時に前回のケースを開く
+Opened {}	{} を開きました
+Open…	開く…
+Orifice into the open air	大気への噴出オリフィス
+Orifice radius	オリフィス半径
+Ortho	直交
+Outer diameter	外径
+Outlet diameter	出口の直径
+Outlet pressure	出口の圧力
+Outline	アウトライン
+Outline with named edges	名前付きの辺を持つ輪郭
+Overall depth	全高
+Overview	概要
+Paint Cf on the body	物体に Cf を描画
+Paint Cp on the body	物体に Cp を描画
+Panels	パネル
+Parallel	平行
+Part	部品
+Part of the Nodalia suite of open engineering tools.	Nodalia のオープンな技術ツール群の一部です。
+Patch	パッチ
+Patches	パッチ
+Pause	一時停止
+Pause or resume	一時停止または再開
+Pause or resume the run	実行を一時停止または再開
+Paused	一時停止中
+Peak forces	ピーク力
+Peak response	ピーク応答
+Per unit density (m²/s², m³/s²): the solver is incompressible.	密度あたり (m²/s²、m³/s²): ソルバーは非圧縮性です。
+Per unit density: give a density to have them in newtons.	密度あたり: 密度を指定すると、ニュートン単位で得られます。
+Performance	パフォーマンス
+Period (s)	周期 (s)
+Perpendicular	垂直
+Perpendicular to	に垂直
+Physics	物理
+Pick a face here or on the drawing to hold it or load it.	ここまたは図面で面を選ぶと、固定または荷重を与えられます。
+Pick a line and an arc or circle.	線と、円弧または円を選んでください。
+Pick a line here or on the drawing to change its condition.	ここまたは図面上で線を選ぶと条件を変更できます。
+Pick a line here or on the drawing to hold it or load it.	ここまたは図面で線を選ぶと、固定または荷重を与えられます。
+Pick a line to give it a condition.	線を選んで条件を設定します。
+Pick a line to hold it or load it.	固定または荷重を与える線を選んでください。
+Pick a node or a member with the select tool to see and change it.	選択ツールで節点または部材を選ぶと、表示・変更できます。
+Pick a surface here or on the drawing to hold it or load it.	ここまたは図面で面を選ぶと、固定または荷重を与えられます。
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	面を選ぶと固定または荷重を与えられます。ドラッグで回転、Shift+ドラッグで平行移動、ホイールで拡大縮小。
+Pick in the viewer	ビューで選択
+Pick two different edges.	異なる 2 つの辺を選んでください。
+Pick two different points.	異なる 2 つの点を選んでください。
+Pick two lines, or two arcs or circles.	2 本の線、または 2 つの円弧または円を選んでください。
+Pick two lines.	2 本の線を選んでください。
+Pictures of the recent cases	最近のケースのプレビュー画像
+Piece	部品
+Pin	ピン
+Pin fin	ピンフィン
+Pipe diameter for a pressure budget	圧力損失の予算に基づく管径
+Pipe length	管長
+Pipes and channels	管路と水路
+Place the matching case '{}' beside the data file.	一致するケース '{}' をデータファイルの隣に配置してください。
+Planar nozzle	平面ノズル
+Planar slot	平面の隙間
+Plane frame	平面フレーム
+Plane model	平面モデル
+Plane of symmetry	対称面
+Plane of the outline (z)	輪郭の平面 (z)
+Plane strain	平面ひずみ
+Plane stress	平面応力
+Plane stress and Mohr's circle	平面応力とモールの応力円
+Plastic section modulus	塑性断面係数
+Plate	板
+Plate length	板の長さ
+Plate with a hole between two temperatures	2 つの温度の間にある穴付きの板
+Plate with a hole in tension	引張を受ける穴付きの板
+Play in a loop	ループ再生
+Playback	再生
+Playback speed	再生速度
+Plot along	沿ってプロット
+Point load (downwards)	点荷重 (下向き)
+Point load from the left support	左支点からの点荷重
+Point {} kN at {} m	集中 {} kN、位置 {} m
+Points	ポイント
+Poisson's ratio	ポアソン比
+Polar array	円形配列
+Polar second moment	極二次モーメント
+Polygon	多角形
+Portal frame with wind and roof load	風荷重と屋根荷重を受けるラーメン
+Position of maximum camber	最大キャンバーの位置
+Potential flow	ポテンシャル流
+Power	電源
+Prandtl number	プラントル数
+Prandtl–Meyer expansion	Prandtl–Meyer 膨張
+Preferences	環境設定
+Pressure	圧力
+Pressure and friction on the surface	表面の圧力と摩擦
+Pressure coefficient (suction up)	圧力係数 (負圧は上向き)
+Pressure drop in a water pipe	水道管の圧力損失
+Pressure outlet	圧力出口
+Pressures on faces	面に作用する圧力
+Pressurised hole in a plate	板の中の加圧された穴
+Principal angle	主方向の角度
+Principal stress σ1	主応力 σ1
+Principal stress σ2	主応力 σ2
+Principal stress σ3	主応力 σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	平面応力状態の主応力、最大せん断応力、フォン・ミーゼス応力とトレスカ応力。
+Prism layers on the wall	壁上のプリズム層
+Prisms of 15 nodes	15 節点のプリズム
+Prisms of 6 nodes	6 節点のプリズム
+Probe	プローブ
+Probes	プローブ
+Profile	プロフィール
+Propellant	推進剤
+Properties	プロパティ
+Propulsion and orbits	推進と軌道
+Pulse length	パルス幅
+Quadrant	象限点
+Quadratic	2 次
+Quit	終了
+Radius	半径
+Radius at the base	底面の半径
+Radius at the top	上面の半径
+Radius of edge {}	辺 {} の半径
+Radius of gyration	断面二次半径
+Radius of the ring	リングの半径
+Radius of the tube	チューブの半径
+Rainbow	レインボー
+Ramp	ランプ
+Ratio of specific heats	比熱比
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re が 2300 から 4000 の間: この範囲では摩擦係数は不確かです。
+Reactions	反力
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	2 支点梁の等分布荷重と点荷重下での反力、最大曲げモーメント、最大たわみ。
+Read	既読
+Read a file first.	先にファイルを読み込んでください。
+Read file	ファイルを読み込む
+Read the case	ケースを読む
+Read the results of the case	ケースの結果を読む
+Read the results of the study	解析結果を読む
+Read {}	{} を読む
+Read-only preview. Solver settings are not applied.	読み取り専用のプレビューです。ソルバーの設定は適用されません。
+Reading the case…	ケースを読み込み中…
+Reading the faces…	面を読み込み中…
+Reading the field…	フィールドを読み込み中…
+Reading the geometry…	ジオメトリを読み込み中…
+Reading the mesh…	メッシュを読み込み中…
+Reading…	読み込み中…
+Ready	準備完了
+Ready-made cases	作成済みのケース
+Recent	最近使ったもの
+Recent cases kept	保持する最近のケース
+Rectangle	長方形
+Rectangle from the centre	中心からの長方形
+Rectangle with a hole	穴のある長方形
+Rectangle, 3 points	長方形、3 点
+Rectangular pulse	矩形パルス
+Rectangular section	長方形断面
+Redo	やり直し
+Reduce motion	アニメーションを減らす
+Reference length (0: along the stream)	基準長さ (0: 流れの方向)
+Reference values	基準値
+Refinements at the body	物体での細分化
+Refinements in the wake	後流での細分化
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	タンクから供給されるノズルの流れの領域、質量流量、推力 (与えられた背圧で)。
+Regime: choked, the shock is at the exit plane.	領域: 閉塞、衝撃波は出口面にあります。
+Regime: choked, with a normal shock in the diverging part.	領域: 閉塞、拡大部に垂直衝撃波があります。
+Regime: no flow.	領域: 流れなし。
+Regime: over-expanded, with oblique shocks outside the exit.	領域: 過膨張、出口の外に斜め衝撃波があります。
+Regime: perfectly expanded (the design point).	領域: 完全膨張 (設計点)。
+Regime: subsonic throughout, the throat is not choked.	領域: 全域亜音速、のどは閉塞していません。
+Regime: under-expanded, with expansion fans outside the exit.	領域: 不足膨張、出口の外に膨張扇があります。
+Relations	関係
+Release from the static shape	静的形状からの解放
+Reload	再読み込み
+Remove	削除
+Remove corner	角を削除
+Reopen saved native case	保存されたネイティブのケースを開き直す
+Repair the surface	表面を修復
+Repairing the surface…	表面を修復中…
+Report	レポート
+Report a problem	問題を報告
+Report an issue	問題を報告
+Required for volumes and flow rates. Use 1 for unit depth.	体積と流量に必要です。単位奥行きには 1 を使ってください。
+Reservoir pressure	タンク圧力
+Reservoir temperature	タンク温度
+Reset values	値をリセット
+Residuals	残差
+Response	応答
+Response spectrum: acceleration (g) against period	応答スペクトル: 加速度 (g) 対 周期
+Restore	復元
+Results	結果
+Resume	再開
+Reverse the colour scale	カラースケールを反転
+Reverse the wheel zoom	ホイールズームを反転
+Revert	元に戻す
+Revolved (5° wedge)	回転 (5° 扇形)
+Reynolds number	レイノルズ数
+Right reaction	右反力
+Right side	右辺
+Rise time	立ち上がり時間
+Rocket equation	ロケットの方程式
+Roller	ローラー
+Roller H	ローラー H
+Roller V	ローラー V
+Rolling the wheel forward moves away instead of closer	ホイールを手前に回すと、近づかずに遠ざかります
+Root chord	付け根の翼弦
+Rotate	回転
+Round edges	辺を丸める
+Round hole	丸い穴
+Rounded throat	丸みのあるのど部
+Row of copies	コピーの列
+Rows	行
+Run	実行
+Run settings	実行設定
+Run the case	ケースを実行
+Run the case to see the solid's temperatures.	固体の温度を見るには、ケースを実行してください。
+Running	実行中
+Running · {}	実行中 · {}
+Running…	実行中…
+SRSS (modes far apart)	SRSS (離れたモード)
+SST requires nonzero inlet velocity.	SST には 0 でない入口速度が必要です。
+STL, OBJ, STEP, DXF…	STL、OBJ、STEP、DXF…
+Safety factor	安全率
+Sample	サンプル
+Sampling	標本抽出
+Sampling…	サンプリング中…
+Save	保存
+Save CSV	CSV を保存
+Save a Section or Forces report, or add a report file, to compare runs.	セクションまたは力のレポートを保存するか、レポートファイルを追加して、計算を比較してください。
+Save as STEP	STEP として保存
+Save as STL	STL として保存
+Save or revert this field before switching fields.	別のフィールドに切り替える前に、このフィールドを保存または元に戻してください。
+Save or revert your edits before running, or duplicate the case to run a new copy.	実行前に編集を保存または元に戻すか、ケースを複製して新しいコピーを実行してください。
+Save part	部品を保存
+Save picture	画像を保存
+Save report	レポートを保存
+Save {}	{} を保存
+Saved to system/controlDict.	system/controlDict に保存しました。
+Saved to {}.	{} に保存しました。
+Saved to {}/{}.	{}/{} に保存しました。
+Saved {}	{} を保存しました
+Say which file to read.	読み込むファイルを指定してください。
+Say which file to save to.	保存先のファイルを指定してください。
+Say which folder the case goes in.	ケースを保存するフォルダーを指定してください。
+Scale	尺度変更
+Scale of the file	ファイルの尺度
+Scales the text and the controls of the whole window	ウィンドウ全体の文字と操作部の大きさを拡大縮小します
+Schemes	スキーム
+Search commands	コマンドを検索
+Search settings	設定を検索
+Search tools	ツールを検索
+Second burn	第 2 燃焼
+Second critical back pressure	第 2 臨界背圧
+Second moment about the strong axis	強軸まわりの断面二次モーメント
+Second moment about the weak axis	弱軸まわりの断面二次モーメント
+Second moment of area	断面二次モーメント
+Second order	二次
+Section	セクション
+Section at {} {}	{} {} の位置の断面
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	板厚から求めた溶接 I 形または H 形断面の断面性能 (ルート半径は含まない)。
+Seismic	耐震
+Select	選択
+Select edges, then click a base point.	辺を選び、次に基点をクリックします。
+Select edges, then click a point of the mirror line.	辺を選び、次に鏡映線上の点をクリックします。
+Select edges, then click the centre of the circle.	辺を選び、次に円の中心をクリックします。
+Select edges, then click the centre.	辺を選び、次に中心をクリックします。
+Select edges, then click the drawing to repeat them.	辺を選び、次に図面をクリックして繰り返します。
+Select the edges first.	先に辺を選択してください。
+Self weight	自重
+Set unassigned flow boundaries to walls	割り当てられていない流れ境界を壁に設定
+Set up the heat study of a plate	板の熱解析を設定
+Set up the stress study of a plate	板の応力解析を設定
+Set up the study of a solid	固体の解析を設定
+Settings	設定
+Settlement x	沈下 x
+Settlement y	沈下 y
+Settlement θ	沈下 θ
+Settling	沈降
+Setup	セットアップ
+Shaft in torsion	ねじりを受ける軸
+Shape	シェイプ
+Share of the area with reversed flow	逆流領域の面積割合
+Share of the weight	重量の割合
+Shear (kN)	せん断力 (kN)
+Shear Vy	せん断 Vy
+Shear Vz	せん断 Vz
+Shear area	せん断面積
+Shear force	せん断力
+Shear modulus	せん断弾性係数
+Shear stress	せん断応力
+Shear stress τxy	せん断応力 τxy
+Shear stress τyz	せん断応力 τyz
+Shear stress τzx	せん断応力 τzx
+Shear, y+, forces and heat flux of this wall are under Results.	この壁のせん断、y+、力、熱流束は結果の下にあります。
+Shock angle	衝撃波角
+Shock position A / A*	衝撃波位置 A / A*
+Shocks, nozzles, wings, pipes	衝撃波、ノズル、翼、配管
+Show	表示
+Show geometry	ジオメトリを表示
+Show heat flow	熱流を表示
+Show mesh	メッシュを表示
+Show the case panel	ケースパネルを表示
+Show the coefficients	係数を表示
+Show the grid	グリッドを表示
+Show the loading banner	読み込みバナーを表示
+Side	側
+Side slope (horizontal per vertical)	側面勾配 (水平/鉛直)
+Sides	辺の数
+Significant digits	有効数字
+Simply supported beam	単純支持梁
+Simply supported beam, uniform load	等分布荷重を受ける単純支持梁
+Simulate	シミュレート
+Size	サイズ
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m を受ける長さ 6 m の鋼製梁を寸法決めし、たわみを確認する
+Size of the triangles	三角形のサイズ
+Size {} × {} mm	サイズ {} × {} mm
+Size {} × {} × {}	大きさ {} × {} × {}
+Sketch	スケッチ
+Slenderness	細長比
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	細長比がおよそ 90 未満では、柱は弾性座屈の前に降伏します。そのため Euler 荷重は実際に支えられる荷重を過大評価します。
+Slice	スライス
+Slider H	スライダー H
+Slider V	スライダー V
+Slip wall ahead	前方のすべり壁
+Slot	長穴
+Snap to the grid	グリッドにスナップ
+Solid	実線
+Solid ({} cells)	固体 ({} セル)
+Solids	固体
+Solve	解く
+Solver	ソルバー
+Solver numbers	ソルバーの数値
+Solving…	計算中…
+Some data files could not be indexed.	一部のデータファイルはインデックス化できませんでした。
+Space frame	空間フレーム
+Space frames	空間フレーム
+Space model	空間モデル
+Space truss: a tripod under a load	空間トラス: 荷重を受ける三脚
+Span	スパン
+Span efficiency e	スパン効率 e
+Spans	スパン
+Specific heat	比熱
+Specific impulse	比推力
+Spectrum	スペクトル
+Speed	速度
+Speed of sound	音速
+Sphere	球
+Sphere stress	球の応力
+Spring	スプリング
+Spring index	ばね指数
+Spring rate	ばね定数
+Square hole	角い穴
+Square hole in a plate in shear	せん断を受ける板の角い穴
+Standard atmosphere	標準大気
+Start	開始
+Start at the end of a line or an arc.	線または円弧の端から始めます。
+Start from	開始元
+Start from a rectangle and change its sides	長方形から始めて辺を変更する
+Start time	開始時間
+Starting…	起動中…
+Starts over	最初に戻る
+Steady	定常
+Steady incompressible flow	定常の非圧縮性流れ
+Steel	鋼
+Steel bar hanging by its own weight	自重でぶら下がる鋼棒
+Steel block cooling in the air	空気中で冷える鋼のブロック
+Steel held at one end and sheared at the other: the root takes the bending.	一端で固定され、もう一端でせん断される鋼: 根元が曲げを受けます。
+Step between copies	コピー間の間隔
+Step x	x の間隔
+Step y	y の間隔
+Steps	手順
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	丸線コイルばねの剛性、たわみ、Wahl 補正のせん断応力。
+Still	静止
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	まだ閉じていません: 開いた辺 {}、3 つ以上の三角形が共有する辺 {}、隣と逆向きの辺 {}。
+Stop	停止
+Stop the current run	現在の実行を停止
+Stop the current run and wait for it to finish before opening another case.	現在の実行を停止し、終了を待ってから別のケースを開いてください。
+Stop the run	実行を停止
+Stopped	停止しました
+Stopping	停止中
+Stops at the end	終端で停止
+Storeys	階数
+Straight duct	直線ダクト
+Stream along	流れに沿って
+Stream speed	流速
+Streamlines	流線
+Stress	応力
+Stress (MPa)	応力 (MPa)
+Stress and deformation in a 3D block	3D ブロックの応力と変形
+Stress and deformation in a plate	板の応力と変形
+Stress and deformation in a solid	固体の応力と変形
+Stress at the bottom fibre	下縁繊維の応力
+Stress at the top fibre	上縁繊維の応力
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	応力は Pa、力は N。せん断は流れに対する壁の引張りなので、流れ方向に沿って負になります。
+Stress when held at both ends	両端を拘束したときの応力
+Stress σx	応力 σx
+Stress σy	応力 σy
+Stress σz	応力 σz
+Strong solution (1) or weak (0)	強い解 (1) または弱い解 (0)
+Stronger	強め
+Stronger borders and text for low vision	弱視向けに境界線と文字を強調
+Structures	構造物
+Structures and materials	構造物と材料
+Studies	解析
+Study	解析
+Study file	解析ファイル
+Study in…	解析の場所…
+Study, geometry or mesh	解析、ジオメトリ、またはメッシュ
+Subcritical flow (mild slope).	常流 (緩い勾配)。
+Sudden load	急荷重
+Sum of fitting loss coefficients	継手損失係数の合計
+Supercritical flow (steep slope).	射流 (急な勾配)。
+Supersonic flow over a cone	円錐まわりの超音速流
+Support	支点
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	支持条件と荷重はデッキのものです。ドラッグで回転、Shift+ドラッグで平行移動、ホイールで拡大縮小。
+Supports, loads and materials come from the deck and are not edited here.	支持条件、荷重、材料はデッキから読み込まれ、ここでは編集しません。
+Surface	表面
+Surface Mach	表面マッハ数
+Surface T / T∞	表面 T / T∞
+Surface p / p∞	表面 p / p∞
+Surfaces	面
+Surge pressure	サージ圧力
+Symmetry plane on the axis	軸上の対称面
+T (kN·m)	T (kN·m)
+T max (kN·m)	T 最大 (kN·m)
+Tangent	接線
+Tangent arc	接線円弧
+Temperature	温度
+Temperature change	温度変化
+Temperature offset from ISA	ISA からの温度オフセット
+Tetrahedra	四面体
+Tetrahedra of 10 nodes	10 節点の四面体
+Tetrahedra of 4 nodes	4 節点の四面体
+That is not a field of the case.	それはケースのフィールドではありません。
+That report is already in the list.	そのレポートはすでに一覧にあります。
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	幾何ポテンシャル高度における 1976 年国際標準大気、任意の温度オフセット付き。
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll 解: 超音速流中の円錐の衝撃波角と表面状態。
+The Workbench project '{}' has no Fluent case or mesh.	Workbench プロジェクト '{}' に Fluent のケースもメッシュもありません。
+The assistant is not available here.	ここではアシスタントを利用できません。
+The block of {} is not written the way the editor reads; edit it in the file.	{} のブロックはエディターが読める形式で書かれていません。ファイルで編集してください。
+The body	物体
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	境界層は板に沿って途中から乱流になります。混合相関を使用します。
+The calculation stopped unexpectedly.	計算が予期せず停止しました。
+The case could not be copied: {}	ケースをコピーできませんでした: {}
+The case could not be read.	ケースを読み込めませんでした。
+The case has no folder name.	ケースにフォルダー名がありません。
+The case has no mesh yet.	ケースにはまだメッシュがありません。
+The case has no results yet. Run it first.	ケースにはまだ結果がありません。先に実行してください。
+The case has no solid.	ケースに固体がありません。
+The case has no wall with results.	ケースには結果のある壁がありません。
+The centre of rotation	回転中心
+The colours of the low values go to the high ones	低い値の色が高い値の色へ移ります
+The condition type of {} is decided by the mesh.	{} の条件の種類はメッシュによって決まります。
+The conditions cannot change while the case runs.	ケースの実行中は条件を変更できません。
+The corners in order, in the plane of the outline.	輪郭の平面内で、順番に並べた角。
+The corners in order: the distance from the axis, then the height.	順番に並べた角: 軸からの距離、次に高さ。
+The critical load of a slender column from its length, end conditions and section.	細長い柱の長さ、端部条件、断面から求めた臨界荷重。
+The density	密度
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	直径が肉厚の 20 倍未満です: 薄肉の式はもう正確ではありません。Lamé の厚肉解を使用してください。
+The dots are the modes of the structure.	点は構造物のモードです。
+The drawing	図面
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	1 mm 以内で各点に最も近い辺が丸められます: その上の点 (辺の中点など) を入力してください。
+The end time has to be after the start time.	終了時刻は開始時刻より後でなければなりません。
+The engine checks these entries when a run starts.	エンジンは、実行開始時にこれらの項目を確認します。
+The engine could not start: {}	エンジンを開始できませんでした: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口圧力は周囲の 0.4 倍を下回ります (Summerfield): ノズル内で流れが剥離する可能性があります。
+The field could not be read.	フィールドを読み込めませんでした。
+The file could not be read.	ファイルを読み込めませんでした。
+The flow	流れ
+The flow comes along x.	流れは x 方向に流れます。
+The flow could not be computed.	流れを計算できませんでした。
+The free-stream pressure	自由流の圧力
+The grey line is the load, as the movement it would cause if it acted slowly.	灰色の線は荷重で、ゆっくり作用した場合に生じる変位を示します。
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	垂直衝撃波の前後でのマッハ数、圧力、密度、温度、全圧の変化。
+The kernel stopped on this part: change the last feature.	この部品ではカーネルが停止しました: 最後の機能を変更してください。
+The keys that do things.	操作を実行するキーです。
+The language Vortia speaks.	Vortia が使用する言語です。
+The last case	前回のケース
+The line is outside the mesh	線がメッシュの外にあります
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	モデルの荷重に荷重係数を掛けたものが構造物を座屈させます。荷重係数が 10 未満の場合は二次効果が効くので、「二次」スイッチで表示します。
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	最低次モードは {} Hz です: その振動数の力は共振を起こします。
+The menu bar the desktop owns changes language at the next start.	デスクトップが管理するメニューバーの言語は、次回起動時に変わります。
+The mesh could not be read.	メッシュを読み込めませんでした。
+The mesh has no boundary patches.	メッシュに境界パッチがありません。
+The number of points is between 1 and {}.	点の数は 1 から {} の間でなければなりません。
+The part could not be built.	部品を作成できませんでした。
+The part is still being built.	部品はまだ作成中です。
+The picture could not be taken.	画像を取得できませんでした。
+The picture that covers the window while Vortia gets ready	Vortia の準備中にウィンドウを覆う画像
+The position	位置
+The position needs a number.	位置には数値が必要です。
+The provider, the permissions and access for other programs.	プロバイダー、権限、他のプログラムからのアクセスです。
+The reference area	基準面積
+The reference density	基準密度
+The reference length	基準長さ
+The reference pressure	基準圧力
+The reference speed	基準速度
+The reference speed needs a number.	基準速度には数値が必要です。
+The report is json, csv or html, not '{}'.	レポートは json、csv、html のいずれかで、'{}' は不可です。
+The run finished.	実行が終了しました。
+The run was stopped; what was written before stays in the case.	実行は停止されました。それまでに書き込まれた内容はケースに残ります。
+The runs opened from now on start over when they reach the end	今後開く計算は、終端に達すると最初から再生されます
+The scale of the file must be a positive number.	ファイルの尺度は正の数でなければなりません。
+The section could not be computed.	断面を計算できませんでした。
+The settings cannot change while the case runs.	ケースの実行中は設定を変更できません。
+The smallest inside diameter that carries a flow within a pressure drop.	圧力損失の範囲内で流れを通す最小の内径。
+The solution left its physical range	解が物理的な範囲から外れました
+The solver's output appears here.	ソルバーの出力はここに表示されます。
+The speed the runs opened from now on start playing at	今後開く計算の再生速度
+The stream and the lift cannot be along the same axis.	流れと揚力を同じ軸上に置くことはできません。
+The stress grows towards the top, where the bar is held.	応力は棒が保持されている上部に向かって増大します。
+The study did not open: {}	解析を開けませんでした: {}
+The study was not saved: {}	解析は保存されませんでした: {}
+The study was saved, but not its DXF: {}	解析は保存されましたが、その DXF は保存されませんでした: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	表面が閉じていません: 開いた辺 {}、3 つ以上の三角形が共有する辺 {}。
+The surface is now closed and consistently wound: {} triangles.	表面は閉じて一貫した向きになりました: 三角形 {} 個。
+The surface is still being repaired.	表面はまだ修復中です。
+The text was too long for the address: it is on the clipboard, paste it into the issue.	テキストがアドレスには長すぎました: クリップボードにあります。Issue に貼り付けてください。
+The three points are in a line.	3 点が一直線上にあります。
+The time is not a folder name.	時刻はフォルダー名ではありません。
+The time step has to be greater than zero.	タイムステップは 0 より大きくなければなりません。
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速は 3 m/s を超えています。通常、水配管の騒音と侵食の限界です。
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	超音速流中でくさびが作る弱い (または強い) 衝撃波。θ–β–M の関係から求めます。
+The wedge angle	くさびの角度
+The write interval has to be greater than zero.	書き込み間隔は 0 より大きくなければなりません。
+The {} folder holds no fields.	{} フォルダーにはフィールドがありません。
+The {} needs three numbers.	{} には 3 つの数値が必要です。
+Theme	テーマ
+There are no faces to plot	プロットする面がありません
+There are no reports to compare.	比較するレポートがありません。
+There are too many copies of this case.	このケースのコピーが多すぎます。
+There are too many reports in the list.	一覧にレポートが多すぎます。
+Thermal expansion and restrained stress	熱膨張と拘束された応力
+Thermal strain	熱ひずみ
+They appear as the solver reports each step.	ソルバーが各ステップを報告すると表示されます。
+Thin airfoil (NACA four-digit camber)	薄翼型 (NACA 4 桁キャンバー)
+Thin-walled pressure vessel	薄肉圧力容器
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	これはアーカイブされたプロジェクトです。保存された設定と結果を保つには、ネイティブのケースを開き直してください。
+This model has {} nodes: it is solved when you ask, not on every keystroke.	このモデルには {} 個の節点があります: キーを押すたびではなく、要求されたときに解きます。
+This patch is not in the mesh.	このパッチはメッシュにありません。
+Threads for a run	計算に使うスレッド
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	3 つのローラーがブロックの残りを代用します: 応力はどこでも同じです。
+Three-span continuous beam	3 径間連続梁
+Three-storey frame with floor masses (try its modes)	床質量を持つ 3 階建てフレーム (そのモードを試す)
+Throat	のど部
+Throat area	のど面積
+Throat diameter	のど部の直径
+Thrust	推力
+Thrust coefficient	推力係数
+Tick at least one more report of the same kind.	同じ種類のレポートをあと 1 つ以上チェックしてください。
+Time	時間
+Time followed	追跡時間
+Time limit reached	時間制限に達しました
+Time step	タイムステップ
+Time {}	時刻 {}
+Times {} to {} ({} written): mean {} %, worst {} %	時刻 {} から {} まで ({} 件書き込み): 平均 {} %、最悪 {} %
+Tip chord	翼端翼弦
+Tip deflection	先端のたわみ
+Tip load (downwards)	先端荷重 (下向き)
+Tip rotation	先端の回転
+Tip temperature excess ratio	翼端温度上昇比
+Titanium	チタン
+Title	タイトル
+To	変更先
+Tools	ツール
+Top	上
+Top end (z = depth)	上端 (z = 深さ)
+Top side	上辺
+Torque	トルク
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	動力と回転数から求めたトルク、中実または中空軸の表面せん断応力とねじれ角。
+Torus	トーラス
+Total	合計
+Total drop	全降下量
+Total pressure	全圧
+Total temperature	全温度
+Total temperature ratio T02/T01	全温度比 T02/T01
+Total Δv	総 Δv
+Total-to-static ratios and the area ratio at a Mach number.	マッハ数における全圧と静圧の比、および面積比。
+Trailing Mach angle	後縁マッハ角
+Transfer time	移行時間
+Transform	変形
+Tresca stress	トレスカ応力
+Triangles	三角形
+Triangles (unstructured)	三角形 (非構造)
+Trim	トリム
+True airspeed	真対気速度
+True, calibrated and equivalent airspeed	真対気速度、修正対気速度、等価対気速度
+Truss	トラス
+Truss bar	トラス棒
+Truss span	トラスのスパン
+Tunnel ahead of the body	物体の前方のトンネル
+Tunnel at each side	両側のトンネル
+Tunnel behind the body	物体の後方のトンネル
+Turbulence	乱流
+Turbulence intensity	乱流強度
+Turbulence model	乱流モデル
+Turbulent (RANS)	乱流 (RANS)
+Turbulent (k-ω SST, wall functions)	乱流 (k-ω SST、壁関数)
+Turbulent pipe flow of water (Gnielinski)	管内の水の乱流 (Gnielinski)
+Turned outline	回転させた輪郭
+Turned through	回転角
+Turning angle	旋回角
+Turning speed	回転速度
+Turns off the animations of the interface	インターフェースのアニメーションを無効にします
+Two burns between circular, coplanar orbits at given altitudes.	指定の高度にある同一平面の円軌道間の 2 回の燃焼。
+Two-level space frame with floor and wind loads	床荷重と風荷重を受ける 2 層の空間フレーム
+Two-span beam with a settling support	沈下する支点を持つ 2 径間梁
+Type	種類
+Type 1 (large, distant earthquakes)	タイプ 1 (大きく、遠方の地震)
+Type 2 (small, near earthquakes)	タイプ 2 (小さく、近傍の地震)
+Type a point as x,y.	点を x,y の形式で入力します。
+Undo	元に戻す
+Uniform compression between symmetry planes	対称面の間の一様な圧縮
+Uniform load (downwards)	等分布荷重 (下向き)
+Uniform {} kN/m	一様 {} kN/m
+Units	単位
+Units and precision	単位と精度
+Units of the deck	デッキの単位系
+Unknown	不明
+Unsupported boundary	サポートされていない境界
+Updates	アップデート
+Upstream Mach number	上流マッハ数
+Use its largest outline	最大の輪郭を使用
+Use of yield	降伏の使用率
+Use the drawn outline	描いた輪郭を使用
+Use this wing section	この翼型を使用
+Usual	通常
+V max (kN)	V 最大 (kN)
+Value	値
+Velocity	速度
+Velocity change of a stage from its specific impulse and mass ratio.	段の比推力と質量比から求めた速度変化。
+Velocity inlet	速度入口
+Version {}	バージョン {}
+Vertical	垂直
+View	表示
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis と Greys は白黒でも読めます
+Viscosity	粘性
+Viscous	粘性の
+Volume	音量
+Volume flow	体積流量
+Volume {} m³, surface {} m²	体積 {} m³、表面積 {} m²
+Von Mises stress	フォン・ミーゼス応力
+Von Mises stress of the cylinder	円筒のフォン・ミーゼス応力
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia は '{}' を開けません: ケースフォルダー、構造物 (.vstruct)、または STL、OBJ、PLY、glTF、STEP、DXF、Fluent、Workbench のファイルをドロップしてください。
+Vortia page	Vortia のページ
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy 最大 (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz 最大 (kN)
+Wahl factor	Wahl 係数
+Wake length	後流の長さ
+Wall	壁
+Wall by part	部品ごとの壁
+Wall functions · Inlet eddy viscosity ratio 10	壁関数 · 入口の渦粘性比 10
+Wall thickness	壁厚
+Walls	壁
+Warming up	準備中
+Warren truss	ワーレントラス
+Water hammer	水撃
+Water temperature	水温
+Wave angle β	波の角度 β
+Wave speed	波速
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	弾性管内の波速と、急停止時の Joukowsky サージ圧力。
+Web shear area	ウェブのせん断面積
+Web thickness	ウェブ厚
+Wedge angle	くさびの角度
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	二度書かれた角を溶接し、面積のない三角形と重複したものを取り除き、三角形の向きをそろえ、小さな穴を埋めます。決定できないものは残され、数えられます。
+What goes through a plane across the domain.	領域内の断面を通過するもの。
+What happened	発生したこと
+What opens at start and what Home remembers.	起動時に開くものと、ホームが記憶するものです。
+What the indicator reads, the true speed and the Mach number for one flight condition.	計器の指示値、真の速度、ある飛行状態のマッハ数。
+Wheel zoom speed	ホイールズームの速度
+Where it is saved	保存先
+Width	幅
+Wing area	翼面積
+Wire diameter	線径
+With Nodalia's own kernel	Nodalia 独自のカーネル付き
+With edges	辺あり
+With its mesh and results	メッシュと結果を含む
+Without edges	辺なし
+Wood	木材
+Work out the lift and the drag of a NACA 2412 at 5 degrees	迎角 5 度の NACA 2412 の揚力と抗力を求める
+Workbench files	Workbench ファイル
+Workbench project '{}': {}	Workbench プロジェクト '{}': {}
+Write interval	書き込み間隔
+Writes every	書き込み間隔
+Written up to	書き込み済みの上限
+Yield stress	降伏応力
+Young's modulus	ヤング率
+Young's modulus of the wall	壁のヤング率
+Your own agents over MCP	MCP で接続する独自のエージェント
+Zero-lift angle	零揚力角
+axis {} is not x, y or z	軸 {} は x、y、z のいずれでもありません
+deformation	変形
+enlarged	拡大
+from rho	rho から
+from the {} folder	{} フォルダーから
+horizontal movement (mm)	水平変位 (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet、outlet、または symmetry。その他の名前は壁です。
+largest movement	最大変位
+lift along	軸に沿った揚力
+line's end	線の終点
+line's start	線の始点
+load factor	荷重係数
+magnification	拡大率
+movement enlarged	変位を拡大
+node	節点
+nonuniform (a value for every cell)	不均一 (セルごとの値)
+peak	ピーク
+per deg	度あたり
+point	点
+positive against the axis	軸に対して正
+steps or s, as the case writes	ケースが書き出すステップ数または s
+the engine stopped unexpectedly; the case was left as it was	エンジンが予期せず停止しました。ケースはそのままにされました。
+the file	ファイル
+the position of the section is not a number	断面の位置が数値ではありません
+vertical movement (mm)	鉛直変位 (mm)
+y+ (min, mean, max)	y+ (最小、平均、最大)
+yields	降伏
+{}  ·  Faces {}	{}  ·  面 {}
+{} (missing)	{} (欠落)
+{} at {}	{} ({})
+{} cannot be shown on the mesh: {}	{} はメッシュに表示できません: {}
+{} cannot change while the case runs.	{} はケースの実行中には変更できません。
+{} cells	{} セル
+{} closed outlines	{} 個の閉じた輪郭
+{} closed pieces turned right way out	正しい向きに戻した閉じた部分 {} 個
+{} constraints	拘束 {} 個
+{} corners	{} 個の角
+{} corners welded into their neighbours	隣接する角に溶接された角 {}
+{} data files on disk	ディスク上のデータファイル {} 件
+{} degrees of freedom	自由度 {}
+{} degrees of freedom: dimension or constrain more.	自由度 {}: さらに寸法または拘束を追加してください。
+{} edges	辺 {} 本
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} 面  ·  ドラッグで回転、右ドラッグで平行移動、ホイールで拡大縮小、ダブルクリックでリセット
+{} features	機能 {}
+{} files were not reports.	{} 件のファイルはレポートではありませんでした。
+{} has a value on each face, not on each cell.	{} は各セルではなく各面に値を持ちます。
+{} has no boundaryField.	{} に boundaryField がありません。
+{} has no internalField.	{} に internalField がありません。
+{} has {} values, but the mesh has {} cells.	{} は {} 個の値を持ちますが、メッシュには {} 個のセルがあります。
+{} holes filled with {} triangles	{} 個の三角形で埋めた穴 {} 個
+{} in cell {}	セル {} の {}
+{} is larger than 4 MB: it is not a structure	{} は 4 MB を超えているため、構造物ではありません
+{} is not a report this build can read.	{} はこのビルドで読み取れないレポートです。
+{} is not a vector field, so it has no flow lines.	{} はベクトル場ではないため、流線がありません。
+{} is not in the {} folder.	{} は {} フォルダーにありません。
+{} is not text	{} はテキストではありません
+{} missing references	参照先が欠落 {} 件
+{} modes carry {} % of the mass in this direction.	{} 個のモードがこの方向の質量の {} % を担います。
+{} must keep its form, like '{}'.	{} は '{}' のように形式を保つ必要があります。
+{} needs a number.	{} には数値が必要です。
+{} needs a scheme.	{} にはスキームが必要です。
+{} nodes · {} members	節点 {} 個 · 部材 {} 本
+{} of {} checks in a row	{} / {} 件のチェックが連続で成功
+{} on disk; they are made again when needed	ディスク上に {}。必要に応じて再作成されます
+{} on the list	{} (一覧内)
+{} points	点 {} 個
+{} repeated triangles removed	重複した三角形 {} 個を削除
+{} to {} s	{} から {} s
+{} triangles have no area	三角形 {} 個は面積がありません
+{} triangles turned to agree with their neighbours	隣の三角形と向きをそろえた三角形 {} 個
+{} triangles with no area removed	面積のない三角形 {} 個を削除
+{} triangles, {} vertices	三角形 {}、頂点 {}
+{} triangles, {} × {} × {} m	三角形 {}、{} × {} × {} m
+{} — replaced on save	{} — 保存時に置き換えられます
+{}: '{}' cannot be part of a scheme.	{}: '{}' はスキームの一部にできません。
+ω (rad/s)	ω (rad/s)

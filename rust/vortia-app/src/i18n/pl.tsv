@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  siatka jest większa, niż pokazuje podgląd
+% chord	% cięciwy
+'{}' cannot be set for {}.	Nie można ustawić „{}” dla {}.
+'{}' could not be edited.	„{}” nie mogło zostać edytowane.
+'{}' has no value to replace.	„{}” nie ma wartości do zastąpienia.
+'{}' is not a case: it has no system/controlDict.	„{}” nie jest przypadkiem: brak w nim pliku system/controlDict.
+'{}' is not a folder.	„{}” nie jest folderem.
+'{}' is not a number.	„{}” nie jest liczbą.
+'{}' is written over several lines; edit it in the file.	„{}” jest zapisane w kilku wierszach; edytuj je w pliku.
+'{}' of {} is not written the way the editor reads; edit it in the file.	„{}” z {} nie jest zapisane w sposób, który edytor odczytuje; edytuj go w pliku.
+'{}/{}' is not a field of the case.	„{}/{}” nie jest polem przypadku.
+({} {} {}) is outside the mesh	({} {} {}) jest poza siatką
+2D depth (m)	Głębokość 2D (m)
+3D	3D
+A .dxf drawing	Rysunek .dxf
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Plik .stl, .obj, .ply, .gltf, .glb, .step lub .dxf
+A .vstruct, .bdf or .inp file	Plik .vstruct, .bdf lub .inp
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Plik .wbpj nie zawiera siatki ani przypadku: znajdują się one w folderze „{}”, który musi być obok niego. Skopiuj cały projekt (albo zarchiwizuj go z Workbencha jako .wbpz). Wymienia on {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Profil NACA czterocyfrowy w strumieniu pod dowolnym kątem natarcia, na siatce typu C, którą Vortia generuje sama: turbulentny, nieściśliwy, ustalony (simpleFoam) z modelem Spalart–Allmaras lub k-ω SST. Współczynniki siły nośnej, oporu i momentu oraz krzywa Cp wychodzą z `vortia airfoil`. Domyślnie NACA 0012 przy liczbie Reynoldsa 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Blok z objętościowym źródłem ciepła, chłodzony od dołu i od góry.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Bryła wczytana z pliku w tunelu aerodynamicznym zbudowanym wokół niej: powierzchnia STL, OBJ, PLY, glTF lub STEP jest siatkowana w 3D przez zagęszczanie ośmiornicowe (Spalart–Allmaras lub k-ω SST), rysunek DXF, na przykład bok samochodu lub profil skrzydła, w 2D trójkątami (laminarny, nieściśliwy). Opór to siła na łacie `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Przypadek jest przechowywany i pokazywany w metrach, kilogramach, sekundach, kelwinach i paskalach
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Zamknięty obrys, który wymiarujesz w szkicu, z nazwą na każdej krawędzi: `inlet` to miejsce wpływu płynu, `outlet` miejsce wypływu, `symmetry` płaszczyzna symetrii, a każda inna nazwa to ściana. Siatkowany trójkątami przez samą Vortię i liczony jako laminarny, nieściśliwy, ustalony przepływ (simpleFoam). Szkic jest zapisany w przypadku.
+A cold wall heated from one face for a day.	Zimna ściana ogrzewana z jednej strony przez dzień.
+A compressible-flow solver and its desktop app, written in Rust.	Solwer przepływów ściśliwych i jego aplikacja desktopowa, napisane w Rust.
+A concrete column held at the top, loaded by gravity alone.	Betonowy słup utrzymywany u góry, obciążony tylko grawitacją.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Zbieżno-rozbieżna dysza jako klin 5° jej bryły obrotowej: ściśliwe powietrze, k-ω SST, ustalony (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Zbieżno-rozbieżna szczelina między dwiema ścianami: ściśliwe powietrze, k-ω SST, ustalony (rhoSimpleFoam).
+A corner piece	Element narożnika
+A deep beam held at one end and loaded along its top.	Głęboka belka utrzymywana na jednym końcu i obciążona wzdłuż góry.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Kanał o parametrze tarcia 4fL/D: liczba Macha na wylocie i to, czy kanał się dławi.
+A duct wall you dimension	Ścianka kanału, którą wymiarujesz
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Kanał, którego ściankę wymiarujesz w szkicu: linie i łuki utrzymywane długościami, wysokościami i promieniami, siatkowane przez samą Vortię i liczone jako dysza (rhoSimpleFoam). Szkic jest zapisany w przypadku.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	Płaska płyta w jednorodnym strumieniu z ścianą poślizgową przed nią: laminarny, nieściśliwy, ustalony (simpleFoam). Domyślna liczba Reynoldsa na płycie 10⁵, rozwiązana warstwa przyścienna Blasiusa.
+A hot block losing heat by convection, in time.	Gorący blok tracący ciepło przez konwekcję w czasie.
+A hot side, a cold side and a hole the heat has to go round.	Gorąca strona, zimna strona i otwór, dookoła którego musi przejść ciepło.
+A long body whose ends are held	Długie ciało, którego końce są utwierdzone
+A long body with a bore under pressure, in plane strain.	Długie ciało z otworem pod ciśnieniem, w płaskim stanie odkształcenia.
+A part file (.vortia-part)	Plik części (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Część, którą modelujesz tutaj jądrem Nodalii, jak części w Torno i Forja: prostopadłościany, walce, stożki, kule, torusy, profil skrzydła albo obrys DXF wypchnięty wzdłuż osi, obrys obrócony wokół niej, każdy dodany do części, wycięty z niej lub przecięty nią. Przepływ wokół niej jest siatkowany w 3D przez zagęszczanie ośmiornicowe (Spalart–Allmaras lub k-ω SST); część można też zapisać jako STL. Opór to siła na łacie `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Rura utrzymywana w 80 °C w betonowej ścianie chłodzonej powietrzem na zewnątrz.
+A plate with a round hole	Płyta z okrągłym otworem
+A point of the axis (along z)	Punkt osi (wzdłuż z)
+A point on each edge	Punkt na każdej krawędzi
+A pressure on the top and the column's own weight, held at the foot.	Ciśnienie na górze i ciężar własny słupa, utrzymywany u podstawy.
+A report file from another run	Plik raportu z innego obliczenia
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Nazwa walcowana (IPE300, HEA200) albo Nazwa prostokąt b=200 h=400 (mm).
+A saved sketch	Zapisany szkic
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Mały otwór w ścianie, przez który powietrze wypływa do otwartej atmosfery, jako klin 5° bryły obrotowej: ściśliwy, k-ω SST, ustalony (rhoSimpleFoam). Przypadek praktyczny strumienia przy stosunku ciśnień 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Rama przestrzenna zaczyna się od linii space. Węzły przyjmują x y z z osią y skierowaną w górę; pręty mogą być obrócone wokół swojej osi. Obciążenia są w kN, kN/m i kN·m, wzdłuż osi globalnych, gdy obciążenie mówi global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kwadratowe pudło zamknięte z każdej strony, którego górna ścianka się przesuwa: laminarny, nieściśliwy, ustalony (simpleFoam). Domyślna liczba Reynoldsa 100, przypadek Ghia i in. (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	Stalowa płyta ciągnięta z jednego końca: naprężenie piętrzy się przy otworze.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Prosty kanał 2D z płynem wpływającym od lewej: laminarny, nieściśliwy, ustalony (simpleFoam).
+A thin plate loaded in its own plane	Cienka płyta obciążona w swojej płaszczyźnie
+A wall for each of the {} parts, to read their forces apart	Ściana dla każdej z {} części, aby odczytać ich siły osobno
+A wing	Skrzydło
+A wing of constant NACA 2412 section: a metre of chord, two of span.	Skrzydło o stałym profilu NACA 2412: cięciwa jeden metr, rozpiętość dwa metry.
+A · Rock	A · Skała
+AI assistant	Asystent AI
+AI provider, model and API key	Dostawca AI, model i klucz API
+About Vortia	O Vortii
+About this case	O tym przypadku
+Absolute roughness	Chropowatość bezwzględna
+Active coils	Czynne zwoje
+Add	Dodaj
+Add a corner	Dodaj narożnik
+Add a shape from the ribbon to start the part.	Dodaj kształt z wstążki, aby zacząć część.
+Add an edge	Dodaj krawędź
+Adding up the faces…	Sumowanie ścian…
+Adding up the field…	Sumowanie pola…
+Adiabatic duct with friction (Fanno)	Adiabatyczny kanał z tarciem (Fanno)
+Aerodynamics	Aerodynamika
+Air speed	Prędkość powietrza
+Airfoil	Profil lotniczy
+All ({})	Wszystkie ({})
+All archived scalars to CSV	Wszystkie zarchiwizowane skalary do CSV
+All cases	Wszystkie przypadki
+Allowed pressure drop	Dopuszczalny spadek ciśnienia
+Along X (horizontal)	Wzdłuż X (poziomo)
+Along Y (vertical)	Wzdłuż Y (pionowo)
+Along Z (horizontal)	Wzdłuż Z (poziomo)
+Along the member	Wzdłuż pręta
+Along x	Wzdłuż x
+Altitude	Wysokość
+Aluminium	Aluminium
+Aluminium held at the foot and pulled sideways on top.	Aluminium utrzymywane u podstawy i ciągnięte bokiem na górze.
+Aluminium held on one side and sheared on the other: the corners take the load.	Aluminium utrzymywane z jednej strony i ścinane z drugiej: narożniki przenoszą obciążenie.
+Ambient	Otoczenie
+Ambient pressure	Ciśnienie otoczenia
+Amplification	Wzmocnienie
+An Abaqus or CalculiX .inp deck	Plik Abaqus lub CalculiX .inp
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Plik STL, OBJ, PLY, glTF, STEP lub DXF, plik Fluent (.cas.h5, .dat.h5, .msh) albo projekt Workbench (.wbpj)
+Analyse	Analizuj
+Analyse the structure	Przeanalizuj konstrukcję
+Analysis	Analiza
+Angle between copies	Kąt między kopiami
+Angle of attack	Kąt natarcia
+Angle of twist	Kąt skręcenia
+Angle, point {} to {}	Kąt, punkt {} do {}
+Animated	Animowane
+Appearance	Wygląd
+Applied	Przyłożone
+Arc	Łuk
+Arc, 3 points	Łuk, 3 punkty
+Archived data file · {}	Zarchiwizowany plik danych · {}
+Area	Warstwowy
+Area {}	Pole powierzchni {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Pole, drugie momenty, wskaźniki przekroju i promień bezwładności pełnego prostokąta.
+Around a CAD file	Wokół pliku CAD
+Array	Szyk
+Arrows	Strzałki
+Aspect ratio	Smukłość
+Assign a boundary type before creating the case.	Przypisz typ brzegu przed utworzeniem przypadku.
+At	W
+At the click	W miejscu kliknięcia
+Atmosphere	Atmosfera
+Atmosphere length	Długość atmosfery
+Atmosphere radius	Promień atmosfery
+Auto	Auto
+Average	Średnia
+Average heat transfer coefficient of an isothermal plate in an air stream.	Średni współczynnik wymiany ciepła izotermicznej płyty w strumieniu powietrza.
+Average shear stress	Średnie naprężenie ścinające
+Axial force	Siła osiowa
+Axial force (kN)	Siła osiowa (kN)
+Axial force (tension +)	Siła osiowa (rozciąganie +)
+Axial {} kN at {} m	Osiowe {} kN w {} m
+Axial {} kN/m	Osiowe {} kN/m
+Axial, bending and shear stress	Naprężenie osiowe, zginające i ścinające
+Axisymmetric nozzle	Dysza osiowosymetryczna
+B · Very dense sand or stiff clay	B · Bardzo zagęszczony piasek lub sztywna glina
+Back (ambient) pressure	Ciśnienie przeciwne (otoczenia)
+Back to the block	Wróć do bloku
+Back to the case	Wróć do przypadku
+Back to the field	Wróć do pola
+Bar	Pręt
+Base cells along the length	Komórki bazowe wzdłuż długości
+Base shear	Siła ścinająca u podstawy
+Base temperature above the fluid	Temperatura podstawy powyżej cieczy
+Baseline	Linia bazowa
+Bays	Pola
+Bays along x	Pola wzdłuż x
+Bays along z	Pola wzdłuż z
+Beam	Belka
+Beam grid under a central load	Ruszt belkowy pod obciążeniem centralnym
+Beam section	Przekrój belki
+Beams, frames and trusses in a plane	Belki, ramy i kratownice w płaszczyźnie
+Beams, frames, trusses and their diagrams	Belki, ramy, kratownice i ich wykresy
+Bed slope	Nachylenie dna
+Behaviour factor q	Współczynnik zachowania q
+Bending moment	Moment zginający
+Bending moment (sagging +)	Moment zginający (uginający +)
+Blank	Pusty
+Blank drawing	Pusty rysunek
+Block	Blok
+Block sheared on its top face	Blok ścinany na górnej powierzchni
+Blocks along the wall	Bloki wzdłuż ściany
+Bore (0 for solid)	Otwór (0 dla pełnego)
+Bottom end (z = 0)	Dolny koniec (z = 0)
+Bottom side	Dolny bok
+Bottom width	Szerokość dna
+Boundaries: {}	Brzegi: {}
+Boundary conditions	Warunki brzegowe
+Boundary layer on a plate	Warstwa przyścienna na płycie
+Boundary lines	Linie brzegowe
+Boundary review · imported type → native role	Przegląd brzegów · typ zaimportowany → rola natywna
+Box	Pudełko
+Braced tower with floor and wind loads	Usztywniona wieża z obciążeniem stropów i wiatrem
+Break	Przerwij
+Bring or model a part	Wczytaj lub zamodeluj część
+Browse files…	Przeglądaj pliki…
+Browser	Przeglądarka
+Buckling	Wyboczenie
+Buckling load factors	Współczynniki wyboczenia
+Buckling mode	Postać wyboczenia
+Build	Budowanie
+Build a structure	Zbuduj konstrukcję
+Build and solve a structure	Zbuduj i rozwiąż konstrukcję
+Building the part…	Budowanie części…
+C · Dense sand or stiff clay	C · Zagęszczony piasek lub sztywna glina
+CQC (any modes)	CQC (dowolne postacie)
+Calculate	Oblicz
+Calculate: {}	Oblicz: {}
+Calibrated airspeed	Prędkość kalibrowana
+Cantilever	Wspornik
+Cantilever block under a tip load	Blok wspornikowy pod obciążeniem na końcu
+Cantilever under a load	Wspornik pod obciążeniem
+Cantilever with a tip load	Wspornik z obciążeniem na końcu
+Case	Przypadek
+Case report	Raport przypadku
+Cases	Przypadki
+Cavity	Wnęka
+Cell edges	Krawędzie komórek
+Cell size	Rozmiar komórki
+Cell size at the body (0: automatic)	Rozmiar komórki przy bryle (0: automatycznie)
+Cells	Komórki
+Cells across	Komórki w poprzek
+Cells across the orifice	Komórki w poprzek otworu
+Cells ahead	Komórki z przodu
+Cells along	Komórki wzdłuż
+Cells along a side	Komórki wzdłuż boku
+Cells along each surface	Komórki wzdłuż każdej powierzchni
+Cells along the axis	Komórki wzdłuż osi
+Cells along the plate	Komórki wzdłuż płyty
+Cells along the wake	Komórki wzdłuż śladu
+Cells outside the orifice	Komórki poza otworem
+Cells to the far field	Komórki do dalekiego pola
+Cells {}  ·  Faces {}  ·  Points {}	Komórki {}  ·  Ściany {}  ·  Punkty {}
+Centre	Środek
+Centre of the base	Środek podstawy
+Cf, lowest and highest	Cf, najniższy i najwyższy
+Chamfer	Fazka
+Chamfer edges	Fazuj krawędzie
+Change {}	Zmień {}
+Changes how long the next runs take, never their answer	Zmienia, jak długo trwają kolejne obliczenia, nigdy ich wynik
+Channel	Kanał
+Channel with a block	Kanał z blokiem
+Check for updates…	Sprawdź aktualizacje…
+Checking	Sprawdzanie
+Chip generating heat	Wiór wydzielający ciepło
+Choose a mesh	Wybierz siatkę
+Choose a new folder for the case.	Wybierz nowy folder dla przypadku.
+Choose a support above, then click a node. The same one again takes it off.	Wybierz powyżej podporę, a potem kliknij węzeł. Ta sama ponownie ją zdejmuje.
+Choose at least one wall.	Wybierz co najmniej jedną ścianę.
+Chord	Wycinek koła
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Średni współczynnik wymiany ciepła walca w strumieniu powietrza wg Churchilla–Bernsteina.
+Circle	Koło
+Circle, 3 points	Okrąg, 3 punkty
+Clear	Wyczyść
+Click a corner of the rectangle.	Kliknij narożnik prostokąta.
+Click a corner.	Kliknij narożnik.
+Click a first point of the circle.	Kliknij pierwszy punkt okręgu.
+Click a line near the end to carry on.	Kliknij linię blisko końca, aby kontynuować.
+Click a line, an arc, a circle, or the first point.	Kliknij linię, łuk, okrąg lub pierwszy punkt.
+Click a member near the end where the hinge goes. Again takes it off.	Kliknij pręt blisko końca, gdzie ma być przegub. Ponowne kliknięcie go zdejmuje.
+Click a node for a load in kN, or a member for one in kN/m.	Kliknij węzeł, aby dodać obciążenie w kN, albo pręt, aby dodać je w kN/m.
+Click a node or a member to remove it.	Kliknij węzeł lub pręt, aby go usunąć.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Kliknij węzeł lub pręt, aby go zobaczyć i zmienić. Przeciągnij węzeł, aby go przesunąć. Przytrzymaj Shift, aby opuścić siatkę.
+Click a node to change its support: pin, fixed, none.	Kliknij węzeł, aby zmienić jego podporę: przegub, utwierdzenie lub brak.
+Click a node, or a member, to put the load above on it.	Kliknij węzeł lub pręt, aby położyć na nim obciążenie powyżej.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Kliknij węzeł, a potem inny węzeł lub puste miejsce, aby narysować pręt. Esc kończy.
+Click a point as far from the axis as the slot is wide.	Kliknij punkt tak daleko od osi, jak szeroka jest wnęka.
+Click a point on the circle.	Kliknij punkt na okręgu.
+Click a point the arc passes through.	Kliknij punkt, przez który przechodzi łuk.
+Click a reference point, or type the degrees.	Kliknij punkt odniesienia lub wpisz stopnie.
+Click a reference point, or type the factor.	Kliknij punkt odniesienia lub wpisz współczynnik.
+Click a second point of the circle.	Kliknij drugi punkt okręgu.
+Click a second point of the mirror line.	Kliknij drugi punkt osi lustra.
+Click a third point of the circle.	Kliknij trzeci punkt okręgu.
+Click an edge to break it.	Kliknij krawędź, aby ją przerwać.
+Click an edge to delete it.	Kliknij krawędź, aby ją usunąć.
+Click an edge where it is to be cut.	Kliknij krawędź, w miejscu gdzie ma zostać przecięta.
+Click how far the other side reaches.	Kliknij, jak daleko sięga drugi bok.
+Click on a corner.	Kliknij narożnik.
+Click on a point or an edge.	Kliknij punkt lub krawędź.
+Click on a point.	Kliknij punkt.
+Click on an edge.	Kliknij krawędź.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Kliknij lub przeciągnij: w prawo zaznacza to, co jest w środku, w lewo to, czego dotyka.
+Click the centre of one round end.	Kliknij środek jednego zaokrąglonego końca.
+Click the centre of the arc.	Kliknij środek łuku.
+Click the centre of the circle.	Kliknij środek okręgu.
+Click the centre of the other end.	Kliknij środek drugiego końca.
+Click the centre of the polygon.	Kliknij środek wielokąta.
+Click the centre.	Kliknij środek.
+Click the corner to cut.	Kliknij narożnik do wycięcia.
+Click the corner to round.	Kliknij narożnik do zaokrąglenia.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Kliknij krawędzie, aby je zaokrąglić lub sfazować; kliknij ponownie wybraną krawędź, aby ją zwolnić. Obraz pokazuje część taką, jaka jest przed tym krokiem.
+Click the end of a line or an arc.	Kliknij koniec linii lub łuku.
+Click the first edge.	Kliknij pierwszą krawędź.
+Click the first point.	Kliknij pierwszy punkt.
+Click the opposite corner.	Kliknij przeciwległy narożnik.
+Click the piece of an edge to cut away.	Kliknij fragment krawędzi, aby go odciąć.
+Click the point to hold in place.	Kliknij punkt, który ma pozostać na miejscu.
+Click the second edge.	Kliknij drugą krawędź.
+Click the second point.	Kliknij drugi punkt.
+Click the side the parallel goes on.	Kliknij stronę, po której ma leżeć równoległa.
+Click to put a node down.	Kliknij, aby położyć węzeł.
+Click towards where it ends, counter-clockwise.	Kliknij w stronę, gdzie się kończy, przeciwnie do ruchu wskazówek zegara.
+Click where a side starts.	Kliknij, gdzie zaczyna się bok.
+Click where it ends.	Kliknij, gdzie się kończy.
+Click where it ends; Escape stops.	Kliknij, gdzie się kończy; Escape zatrzymuje.
+Click where that side ends.	Kliknij, gdzie kończy się ten bok.
+Click where the arc starts.	Kliknij, gdzie zaczyna się łuk.
+Click where the base point goes.	Kliknij, gdzie ma trafić punkt bazowy.
+Click where the line starts.	Kliknij, gdzie zaczyna się linia.
+Click where the reference point goes.	Kliknij, gdzie ma trafić punkt odniesienia.
+Click where the reference point turns to.	Kliknij, w którą stronę obróci się punkt odniesienia.
+Close	Zamknij
+Close a dialog	Zamknij okno dialogowe
+Close case	Zamknij przypadek
+Close geometry	Zamknij geometrię
+Close the case	Zamknij przypadek
+Close the outline to give its lines a condition.	Zamknij obrys, aby nadać jego liniom warunek.
+Closed solid, volume {}	Zamknięta bryła, objętość {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Silniki o postaci zamkniętej i małej liczbie iteracji, napisane dla Vortii i sprawdzone względem tablic z podręczników.
+Coarse	Gruba
+Coefficient h	Współczynnik h
+Coincident	Pokrywające się
+Coldest	Najzimniejsza
+Colour by	Koloruj według
+Colour scale	Skala kolorów
+Column buckling (Euler)	Wyboczenie słupa (Euler)
+Column hanging by its own weight	Słup zawieszony na własnym ciężarze
+Column section	Przekrój słupa
+Columns	Kolumny
+Combination	Kombinacja
+Combined	Łącznie
+Combined peak	Szczyt łączny
+Comes closer	Przybliża
+Command or x,y	Polecenie lub x,y
+Compare	Porównaj
+Compressible slot nozzle	Dysza szczelinowa ściśliwa
+Compressible, as a wedge	Ściśliwy, jako klin
+Concrete	Beton
+Concrete column under compression	Betonowy słup pod ściskaniem
+Condition	Warunek
+Conditions	Warunki
+Conduction in a plate, steady or in time	Przewodzenie ciepła w płycie, ustalone lub w czasie
+Conductivity	Przewodność
+Cone	Stożek
+Cone half-angle	Połowa kąta stożka
+Conical nozzle	Dysza stożkowa
+Constrain	Więzy
+Continuous beam	Belka ciągła
+Convection	Konwekcja
+Convection coefficient	Współczynnik konwekcji
+Converged	Zbieżne
+Convergence appears once the solver has checked the run.	Zbieżność pojawi się, gdy solwer sprawdzi obliczenie.
+Converging length	Długość zbieżna
+Converging–diverging nozzle	Dysza zbieżno-rozbieżna
+Copies	Kopie
+Copies in all	Kopie łącznie
+Copies round an axis	Kopie wokół osi
+Copper	Miedź
+Copy	Kopiuj
+Copy of the case opened: {}	Utworzono kopię otwartego przypadku: {}
+Copying pending edits requires a case starting at zero.	Kopiowanie oczekujących zmian wymaga przypadku zaczynającego od zera.
+Could not read {}: {}	Nie udało się odczytać {}: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp i Cf na ścianach wybranych w Siłach.
+Cp, lowest and highest	Cp, najniższy i najwyższy
+Create case	Utwórz przypadek
+Create editable case	Utwórz edytowalny przypadek
+Create the flow case {}	Utwórz przypadek przepływu {}
+Critical closure time	Czas krytycznego zamknięcia
+Critical depth	Głębokość krytyczna
+Critical load	Obciążenie krytyczne
+Critical load (%)	Obciążenie krytyczne (%)
+Critical stress	Naprężenie krytyczne
+Cross-flow over a cylinder (air)	Opływ poprzeczny walca (powietrze)
+Custom	Niestandardowy
+Cut away	Wytnij
+Cutting the cells…	Cięcie komórek…
+Cutting…	Cięcie…
+Cylinder	Walec
+D · Loose sand or soft clay	D · Luźny piasek lub miękka glina
+Damping	Tłumienie
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Tarcie Darcy–Weisbacha (Colebrook) i straty kształtek wody w prostej rurze.
+Dark	Ciemny
+Deflection	Ugięcie
+Deflection (mm)	Ugięcie (mm)
+Deflection at	Ugięcie przy
+Deformed shape	Kształt odkształcony
+Delete	Usuń
+Delete the saved pictures	Usuń zapisane obrazy
+Density	Gęstość
+Density ratio σ	Stosunek gęstości σ
+Depth	Głębokość
+Depth of the one cell	Głębokość jednej komórki
+Design	Projekt
+Design a converging-diverging nozzle for Mach 2	Zaprojektuj dyszę zbieżno-rozbieżną dla liczby Macha 2
+Design back pressure	Projektowe ciśnienie przeciwne
+Diameter	Średnica
+Different section or reference definitions: compare the assumptions before interpreting a change.	Różne definicje przekroju lub odniesienia: porównaj założenia przed interpretacją zmiany.
+Dimension	Wymiar
+Dimensions	Wymiary
+Direction	Kierunek
+Discard changes	Odrzuć zmiany
+Displacement	Przemieszczenie
+Display	Wyświetlanie
+Distance	Odległość
+Distance to the bottom fibre	Odległość do dolnego włókna
+Distance to the far field	Odległość do dalekiego pola
+Distance to the top fibre	Odległość do górnego włókna
+Distance, point {} to {}	Odległość, punkt {} do {}
+Distributed {} to {} kN/m from {} to {} m	Rozłożone {} do {} kN/m od {} do {} m
+Diverging length	Długość rozbieżna
+Done	Gotowe
+Downstream Mach	Liczba Macha za strumieniem
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Przeciągnij węzeł po stropie. Ctrl podnosi go, Shift zostawia siatkę.
+Drag a node to move it. Hold Shift to leave the grid.	Przeciągnij węzeł, aby go przesunąć. Przytrzymaj Shift, aby opuścić siatkę.
+Drag an outline around the edges to pick.	Przeciągnij obrys wokół krawędzi, aby je wybrać.
+Drag the hole to move it. Pick a line to give it a condition.	Przeciągnij otwór, aby go przesunąć. Wybierz linię, aby nadać jej warunek.
+Drag the hole to move it. Pick a line to hold it or load it.	Przeciągnij otwór, aby go przesunąć. Wybierz linię, aby ją przytrzymać lub obciążyć.
+Drag to rotate · Double-click to fit	Przeciągnij, aby obrócić · Dwukrotne kliknięcie, aby dopasować
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Przeciągnij, aby obrócić, Shift i przeciągnij, aby przesunąć, przewiń, aby powiększyć, dwukrotne kliknięcie, aby zresetować.
+Draw	Rysuj
+Draw something first.	Najpierw coś narysuj.
+Draw the cell edges when a mesh opens	Rysuj krawędzie komórek, gdy otwiera się siatka
+Draw the outline	Narysuj obrys
+Draw the outline line by line	Narysuj zarys linia po linii
+Draw the region	Narysuj obszar
+Draw your own from	Narysuj własny z
+Draw, mesh and solve	Rysuj, siatkuj i rozwiązuj
+Drawn outline	Narysowany obrys
+Drawn region	Narysowany obszar
+Drop a case folder or a geometry file to open it	Upuść folder przypadku lub plik geometrii, aby go otworzyć
+Duct with heat addition (Rayleigh)	Kanał z doprowadzeniem ciepła (Rayleigh)
+Duplicate case	Duplikuj przypadek
+Duplicate the case	Duplikuj przypadek
+Duplicate the case to save pending edits in a new copy.	Zduplikuj przypadek, aby zapisać oczekujące zmiany w nowej kopii.
+Duration	Czas trwania
+Dynamic pressure	Ciśnienie dynamiczne
+Dynamic viscosity	Lepkość dynamiczna
+E · Soft alluvium over stiffer ground	E · Miękki aluwium na sztywniejszym podłożu
+Each view can still show or hide them	Każdy widok nadal może je pokazać lub ukryć
+Edge names	Nazwy krawędzi
+Edge {}	Krawędź {}
+Edges that share a name are one line: give it one condition.	Krawędzie o tej samej nazwie tworzą jedną linię: nadaj jej jeden warunek.
+Edit	Edytuj
+Edit in CAD	Edytuj w CAD
+Effective-length factor	Współczynnik długości wyboczeniowej
+Effectiveness	Skuteczność
+Efficiency	Sprawność
+Elastic section modulus	Sprężysty wskaźnik wytrzymałości przekroju
+Elements	Elementy
+End	Koniec
+End time	Czas końcowy
+Engineering tools	Narzędzia inżynierskie
+Enter a positive 2D depth in metres.	Wpisz dodatnią głębokość 2D w metrach.
+Enter a turbulence intensity above 0 and below 100 %.	Wpisz intensywność turbulencji większą niż 0 i mniejszą niż 100 %.
+Enter positive viscosity and scale.	Wpisz dodatnią lepkość i skalę.
+Equal	Równe
+Equations	Równania
+Equilibrium check failed: {} N out of balance.	Kontrola równowagi nieudana: {} N niezrównoważenia.
+Equilibrium check passed: the loads and the reactions balance.	Kontrola równowagi zaliczona: obciążenia i reakcje się równoważą.
+Equivalent airspeed	Równoważna prędkość powietrza
+Erase	Wymaż
+Euler load (kN)	Obciążenie Eulera (kN)
+Event	Wydarzenie
+Every setting has to be a number.	Każde ustawienie musi być liczbą.
+Examples	Przykłady
+Exhaust velocity	Prędkość wylotowa
+Exit Mach	Liczba Macha na wylocie
+Exit area	Pole wylotu
+Exit pressure	Ciśnienie na wylocie
+Exit temperature	Temperatura na wylocie
+Exit velocity	Prędkość na wylocie
+Expansion coefficient	Współczynnik rozszerzalności
+Extend	Wydłuż
+Extruded outline	Wyciągnięty obrys
+Face +x	Ściana +x
+Face +y	Ściana +y
+Face +z (top)	Ściana +z (górna)
+Face −x	Ściana −x
+Face −y	Ściana −y
+Face −z (bottom)	Ściana −z (dolna)
+Faces	Ściany
+Failed	Nieudane
+Features	Cechy
+Field	Pole
+Field change	Zmiana pola
+Fields	Pola
+File	Plik
+File or case folder	Plik lub folder przypadku
+File picker unavailable.	Wybór pliku jest niedostępny.
+File picker unavailable. Paste a path or drop a file or case folder here.	Wybór pliku jest niedostępny. Wklej ścieżkę albo upuść tutaj plik lub folder przypadku.
+File to export to	Plik do eksportu
+Files	Pliki
+Fillet	Zaokrąglenie
+Film temperature	Temperatura filmu
+Filter by file or folder	Filtruj według pliku lub folderu
+Fin parameter m	Parametr żebra m
+Final altitude	Wysokość końcowa
+Final mass	Masa końcowa
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Wyznacz naprężenia wokół otworu 20 mm w płycie rozciąganej siłą 50 kN
+Fine	Drobna
+Finish picking	Zakończ wybieranie
+Finished	Zakończone
+Finite wing (lifting line)	Skończone skrzydło (linia nośna)
+First burn	Pierwsze spalanie
+First cell y+	Pierwsza komórka y+
+First critical back pressure	Pierwsze krytyczne ciśnienie przeciwne
+First layer for y+ (0: a tenth of the cell)	Pierwsza warstwa dla y+ (0: jedna dziesiąta komórki)
+Fit	Dopasuj
+Fit view	Dopasuj widok
+Fitting drop	Spadek na kształtce
+Fix	Ustal
+Fixed	Utwierdzenie
+Fixed bases	Utwierdzone podstawy
+Fixed temperature	Stała temperatura
+Fixed-end moment	Moment utwierdzenia
+Fixed-end reaction	Reakcja utwierdzenia
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Reakcja utwierdzenia i moment oraz ugięcie i kąt na końcu wspornika pod obciążeniem równomiernym i siłą na końcu.
+Fixed-fixed beam with a point load and a moment	Belka obustronnie utwierdzona z siłą skupioną i momentem
+Flange thickness	Grubość półki
+Flange width	Szerokość półki
+Flat plate	Płaska płyta
+Flow	Przepływ
+Flow deflection	Odchylenie strumienia
+Flow depth	Głębokość przepływu
+Flow turning round a convex corner through an expansion fan.	Strumień skręcający wokół wypukłego narożnika przez wachlarz rozprężny.
+Flow velocity stopped	Prędkość przepływu zatrzymana
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Przepływ, głębokość normalna i krytyczna oraz liczba Froude'a dla kanału trapezowego.
+Fluent results	Wyniki Fluent
+Fluid	Płyn
+Fluids	Płyny
+Flux out	Strumień wyjściowy
+Flux out of all patches	Strumień wychodzący ze wszystkich łat
+Flux out of all patches: {} (zero when what comes in goes out)	Strumień wychodzący ze wszystkich łat: {} (zero, gdy to, co wpływa, wypływa)
+Folder for the new case	Folder nowego przypadku
+Follow node	Śledź węzeł
+Follow the system	Zgodnie z systemem
+Following…	Trwa…
+Force and moment on the walls, with their coefficients.	Siła i moment na ścianach wraz z ich współczynnikami.
+Force per area	Siła na powierzchnię
+Force per area in x	Siła na powierzchnię w x
+Force per area in y	Siła na powierzchnię w y
+Force per area in z	Siła na powierzchnię w z
+Force x	Siła x
+Force y	Siła y
+Forced convection over a flat plate (air)	Konwekcja wymuszona na płaskiej płycie (powietrze)
+Forces	Siły
+Forces on nodes	Siły w węzłach
+Forces on plate	Siły na płycie
+Forces on {}	Siły na {}
+Forget the recent cases	Zapomnij ostatnie przypadki
+Frames in three dimensions	Ramy w trzech wymiarach
+Free	Wolny
+Free expansion	Swobodne rozszerzanie
+Free-stream Mach number	Liczba Macha strumienia swobodnego
+Free-stream pressure	Ciśnienie swobodnego strumienia
+Frequency	Częstotliwość
+Frequency (Hz)	Częstotliwość (Hz)
+Friction along the stream	Tarcie wzdłuż strumienia
+Friction drop	Strata tarcia
+Friction factor f	Współczynnik tarcia f
+Friction parameter 4 f L / D	Parametr tarcia 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Kanał bez tarcia ogrzewany, aż jego temperatura całkowita wzrośnie o stosunek: liczba Macha na wylocie.
+From	Od
+From an outline	Z obrysu
+From sketch	Ze szkicu
+Front	Przód
+Froude number	Liczba Froude'a
+Fully defined	W pełni zdefiniowany
+Fully defined: nothing can move.	W pełni zdefiniowany: nic nie może się poruszyć.
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	Stała gazowa
+Gas dynamics	Dynamika gazów
+General	Ogólne
+Generated	Wygenerowane
+Gerber beam (beam with hinges)	Belka Gerbera (belka z przegubami)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Podaj jej wymiary i obciążenia; model zostanie zapisany, abyś mógł go dalej edytować.
+Glass	Szkło
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Rozwiązanie linii nośnej Glauerta dla skrzydła zwężającego się: siła nośna, opór indukowany i sprawność rozpiętości.
+Go to the boundary conditions	Przejdź do warunków brzegowych
+Go to the fluid	Przejdź do płynu
+Go to the mesh	Przejdź do siatki
+Go to the results	Przejdź do wyników
+Go to the run	Przejdź do obliczenia
+Go to the run settings	Przejdź do ustawień obliczenia
+Go to the schemes	Przejdź do schematów
+Go to the solver numbers	Przejdź do parametrów solwera
+Go to the turbulence model	Przejdź do modelu turbulencji
+Go to the viscosity	Przejdź do lepkości
+Greys	Odcienie szarości
+Grid	Siatka
+Ground acceleration	Przyspieszenie gruntu
+Ground motion	Ruch podłoża
+Ground type	Rodzaj gruntu
+Growth of each layer	Wzrost każdej warstwy
+Half section	Połowa przekroju
+Half side	Połowa boku
+Half-sine pulse	Impuls półsinusoidalny
+Harmonic force	Siła harmoniczna
+Head loss	Strata ciśnienia (wysokość słupa)
+Heat	Ciepło
+Heat flux	Strumień ciepła
+Heat flux in	Strumień ciepła wejściowy
+Heat generated	Wytworzone ciepło
+Heat in	Ciepło do środka
+Heat into the plate	Ciepło wpływające do płyty
+Heat lost	Utracone ciepło
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Utracone ciepło, sprawność i skuteczność żebra walcowego z izolowanym czubkiem.
+Heat out	Ciepło na zewnątrz
+Heat soaking into a wall	Ciepło wnikające w ścianę
+Heat source	Źródło ciepła
+Heat transfer	Przenikanie ciepła
+Heat transfer coefficient	Współczynnik przenikania ciepła
+Height	Wysokość
+Height z	Wysokość z
+Height, point {} to {}	Wysokość, punkt {} do {}
+Held displacements	Zadane przemieszczenia
+Helical compression spring	Sprężyna śrubowa naciskowa
+Hexahedra of 20 nodes	Sześciany o 20 węzłach
+Hexahedra of 20 nodes, reduced integration	Sześciany o 20 węzłach, integracja zredukowana
+Hexahedra of 8 nodes	Sześciany o 8 węzłach
+Hide	Ukryj
+Hide the case panel	Ukryj panel przypadku
+High contrast	Wysoki kontrast
+Highest	Najwyższa
+Hinge	Przegub
+Hinges	Przeguby
+Hohmann transfer around Earth	Przelot Hohmanna wokół Ziemi
+Hold	Hold
+Hole	Otwór
+Home	Start
+Home shows the last result or the piece; made in the background and kept on disk	Start pokazuje ostatni wynik lub element; wynik jest liczony w tle i zapisywany na dysku
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Naprężenie obwodowe i wzdłużne walca oraz naprężenie kuli pod ciśnieniem wewnętrznym.
+Hoop stress	Naprężenie obwodowe
+Horizontal	Poziomo
+Hot pipe through a wall	Gorąca rura przez ścianę
+Hottest	Najgorętsza
+How a run plays over time.	Jak przebiega odtwarzanie wyników w czasie.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Jak bardzo pręt wydłuża się wraz z temperaturą i jakie naprężenie niesie, gdy oba jego końce są utrzymywane.
+How far a drag turns a 3-D view	Jak bardzo przeciągnięcie obraca widok 3D
+How fields and meshes are drawn.	Jak rysowane są pola i siatki.
+How many cases and studies Home and the File menu list	Ile przypadków i badań listują Start i menu Plik
+How much a notch of the mouse wheel zooms	Jak bardzo jeden przeskok kółka myszy powiększa
+How much of the machine a run may use.	Jaką część komputera może używać obliczenie.
+How numbers are written.	Jak zapisywane są liczby.
+How the mouse and the trackpad move a view.	Jak mysz i gładzik przesuwają widok.
+How the window looks and how big it is.	Wygląd okna i jego rozmiar.
+How you hear about new versions.	Jak dowiadujesz się o nowych wersjach.
+I or H section	Profil I lub H
+If it was moved or deleted, Home shows instead	Jeśli został przeniesiony lub usunięty, zamiast niego pokazywany jest Start
+Imbalance	Niezrównoważenie
+Impact pressure	Ciśnienie dynamiczne
+In time	W czasie
+Include a verified copy of the Workbench project and its entire _files folder	Dołącz sprawdzoną kopię projektu Workbench i cały jego folder _files
+Induced drag coefficient	Współczynnik oporu indukowanego
+Initial	Początkowa
+Initial altitude	Wysokość początkowa
+Initial mass	Masa początkowa
+Initial orbital speed	Początkowa prędkość orbitalna
+Initial residual	Reszta początkowa
+Inlet Mach number	Liczba Macha na wlocie
+Inlet diameter	Średnica wlotu
+Inlet speed	Prędkość na wlocie
+Inlet temperature	Temperatura na wlocie
+Inlet velocity (m/s)	Prędkość na wlocie (m/s)
+Inputs	Wejścia
+Inside	Wewnątrz
+Inside diameter	Średnica wewnętrzna
+Insulated	Izolowany
+Integral	Całka
+Interface	Interfejs
+Interface language	Język interfejsu
+Interface size	Rozmiar interfejsu
+Internal gauge pressure	Ciśnienie manometryczne wewnętrzne
+Intersection	Przecięcie
+Invalid source path.	Nieprawidłowa ścieżka źródłowa.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Model nielepki do porównywania prędkości. Nie przewiduje warstwy przyściennej ani oporu.
+Isentropic flow	Przepływ izentropowy
+It appears once a run has written the flux (phi).	Pojawia się, gdy obliczenie zapisze strumień (phi).
+It was changed after the assistant worked on it, so it stays as it is.	Zmieniono ją po pracy asystenta, więc pozostaje bez zmian.
+Iterations	Iteracje
+Jet into the atmosphere	Strumień wylotowy do atmosfery
+Joins	Połączenia
+Keep what both share	Zachowaj to, co wspólne dla obu
+Keyboard shortcuts	Skróty klawiaturowe
+Kind	Rodzaj
+Kinematic viscosity	Lepkość kinematyczna
+L shape	Kształt L
+L-shaped arm in torsion	Ramię w kształcie litery L na skręcanie
+Laminar	Laminarny
+Laminar flow in a duct	Przepływ laminarny w kanale
+Largest attached deflection	Największe przyczepne odchylenie
+Largest bending moment	Największy moment zginający
+Largest compression σ2	Największe ściskanie σ2
+Largest compression σ3	Największe ściskanie σ3
+Largest deflection	Największe ugięcie
+Largest displacement	Największe przemieszczenie
+Largest movement	Największy ruch
+Largest tension σ1	Największe rozciąganie σ1
+Largest von Mises	Największe von Mises
+Lasso select	Zaznaczenie lassem
+Lateral force per floor	Siła boczna na kondygnację
+Layers: {}	Warstwy: {}
+Leading Mach angle	Przednia płaszczyzna Macha
+Left reaction	Reakcja lewa
+Left side	Lewy bok
+Length	Długość
+Length (m)	Długość (m)
+Length along, point {} to {}	Długość wzdłuż, punkt {} do {}
+Length it is pushed along z	Długość, o którą jest wypychany wzdłuż z
+Length x	Długość x
+Length y	Długość y
+Library	Biblioteka
+Lid speed	Prędkość pokrywy
+Lid-driven square box	Kwadratowe pudło z ruchomą pokrywą
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Siła nośna i moment cienkiego profilu wypukłego z teorii cienkiego profilu.
+Lift coefficient	Współczynnik siły nośnej
+Lift-curve slope	Nachylenie krzywej siły nośnej
+Light	Jasny
+Light, dark or the desktop's own	Jasny, ciemny lub systemowy
+Line	Linia
+Lines, arcs and splines	Linie, łuki i splajny
+Load	Obciążenie
+Load factor	Współczynnik obciążenia
+Load in time	Obciążenie w czasie
+Load on beams	Obciążenie na belkach
+Load per top node	Obciążenie na górny węzeł
+Loads	Obciążenia
+Loads on it	Obciążenia na nim
+Local mass	Lokalny bilans masy
+Log	Dziennik
+Longitudinal stress	Naprężenie wzdłużne
+Look again	Spójrz jeszcze raz
+Look at the cases there are	Zobacz dostępne przypadki
+Look at the screen	Spójrz na ekran
+Look for a new version now	Sprawdź teraz, czy jest nowsza wersja
+Look for a new version when Vortia starts	Sprawdź, czy jest nowa wersja, gdy Vortia się uruchamia
+Look through the calculators	Przejrzyj kalkulatory
+Looks for a new release in the background	Szuka nowej wersji w tle
+Loop	Pętla
+Lower corner	Dolny narożnik
+Lowest	Najniższa
+M min…max (kN·m)	M min…maks. (kN·m)
+Mach before the shock	Liczba Macha przed uderzeniem
+Mach number	Liczba Macha
+Making the case…	Tworzenie przypadku…
+Manning n	Współczynnik Manninga n
+Mass	Masa
+Mass (%)	Masa (%)
+Mass balance	Bilans masy
+Mass flow	Przepływ masowy
+Mass in the modes	Masa w postaciach drgań
+Mass of the structure	Masa konstrukcji
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Masa konstrukcji: {} kg. Te postacie poruszają {} % jej masy wzdłuż X, {} % wzdłuż Y i {} % wzdłuż Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Masa konstrukcji: {} kg. Te postacie poruszają {} % jej masy w poziomie i {} % w pionie.
+Mass ratio	Stosunek masy
+Mass x (%)	Masa x (%)
+Mass y (%)	Masa y (%)
+Mass z (%)	Masa z (%)
+Material	Materiał
+Maximize	Maksymalizuj
+Maximum	Maksimum
+Maximum camber	Największe wygięcie
+Maximum shear	Maksymalne ścinanie
+Mean	Średnia
+Mean coil diameter	Średnia średnica zwoju
+Mean diameter	Średnia średnica
+Mean shear	Średnie ścinanie
+Measure	Zmierz
+Medium	Średni
+Member	Członek
+Member section	Przekrój pręta
+Members	Członkowie
+Menu	Menu
+Mesh	Siatka
+Metres per mesh unit	Metry na jednostkę siatki
+Midpoint	Punkt środkowy
+Minimize	Minimalizuj
+Minimum	Minimum
+Mirror	Lustro
+Mixing length	Długość mieszania
+Mode	Tryb
+Model	Model
+Model a part	Modeluj część
+Model a part first: add a feature.	Najpierw zamodeluj część: dodaj cechę.
+Modes	Postacie drgań
+Modes used	Użyte postacie
+Modify	Modyfikuj
+Moment	Moment
+Moment My	Moment My
+Moment Mz	Moment Mz
+Moment about quarter chord	Moment względem ćwiartki cięciwy
+Moment at	Moment przy
+Moment {} kN·m at {} m	Moment {} kN·m w {} m
+Moments about	Momenty względem
+Move	Przesuń
+Move down	Przesuń w dół
+Move up	Przesuń w górę
+Moves away	Oddala
+Multiple matching Fluent cases in this folder.	W tym folderze jest wiele pasujących przypadków Fluent.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Mnoży każdą długość w pliku: 0,001 zamienia milimetry z STL, OBJ, PLY lub glTF na metry. Plik STEP ma własną jednostkę.
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My maks. (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz maks. (kN·m)
+N min…max (kN)	N min…maks. (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA czterocyfrowy, dowolny kąt
+NACA profile	Profil NACA
+Name	Nazwa
+Name of edge {}	Nazwa krawędzi {}
+Name one edge inlet: the fluid comes in there.	Nazwij jedną krawędź wlotową: tam wpływa płyn.
+Name one edge outlet: the fluid leaves there.	Nazwij jedną krawędź wylotową: tam płyn wypływa.
+Natural frequencies	Częstotliwości własne
+Natural modes	Postacie własne
+Navigation	Nawigacja
+Needs {} in the time folder.	Wymaga {} w folderze czasu.
+Net	Sieć
+New	Nowy
+New CAD drawing	Nowy rysunek CAD
+New case	Nowy przypadek
+New case from mesh only. Fluent materials, settings and results are not applied.	Nowy przypadek tylko z siatki. Materiały, ustawienia i wyniki Fluent nie są stosowane.
+New study	Nowe badanie
+No finite values.	Brak skończonych wartości.
+No hole	Bez otworu
+No matching files	Brak pasujących plików
+No setting matches	Żadne ustawienie nie pasuje
+No tool matches.	Żadne narzędzie nie pasuje.
+Node	Węzeł
+Nodes	Węzły
+None	Brak
+None of the Fluent files of the Workbench project is in '{}': {}.	Żaden z plików Fluent projektu Workbench nie znajduje się w „{}”: {}.
+None yet: pick the Dimension tool and click two points.	Na razie nic: wybierz narzędzie Wymiar i kliknij dwa punkty.
+Normal shock	Fala uderzeniowa prosta
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Naprężenie normalne w górnym i dolnym włóknie oraz średnie naprężenie ścinające przekroju przenoszącego siłę osiową, moment i ścinanie.
+Normal stress σx	Naprężenie normalne σx
+Normal stress σy	Naprężenie normalne σy
+Not a command: {}	To nie jest polecenie: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Nie zamknięta: {} otwartych krawędzi, {} krawędzi współdzielonych przez więcej niż dwa trójkąty
+Not worked out: {}	Nie wyliczono: {}
+Nothing here yet. Open a case folder to get started.	Na razie nic tu nie ma. Otwórz folder przypadku, aby zacząć.
+Nothing here yet. Start a study or open one.	Na razie nic tu nie ma. Rozpocznij badanie lub otwórz istniejące.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Stąd nic nie jest wysyłane: GitHub otwiera się z tym tekstem, abyś mógł go przejrzeć. Dodawane są wersja, system i solwer; nie ma ścieżki ani nazwy przypadku.
+Nothing matches.	Nic nie pasuje.
+Nothing needed repairing.	Nic nie wymagało naprawy.
+Nothing to draw yet: the model is not a structure.	Nic jeszcze do narysowania: model nie jest konstrukcją.
+Nothing to save yet.	Nie ma jeszcze nic do zapisania.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Na razie nic. Dodaj kształt albo skrzydło, od którego zaczniesz; każdy kolejny kształt można dodać do części, wyciąć z niej lub przeciąć nią.
+Number	Liczba
+Numbers	Liczby
+Numerics	Numeryka
+Nusselt number	Liczba Nusselta
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Liczba Nusselta i współczynnik wymiany ciepła wewnątrz rury z wodą.
+Object snap	Przyciąganie do obiektów
+Oblique shock	Fala uderzeniowa ukośna
+Offset	Odsunięcie
+On the labels of the colour scale: {}, {}, {}.	Na etykietach skali kolorów: {}, {}, {}.
+Once	Jednorazowo
+One number of saved reports side by side, against the baseline.	Jedna liczba zapisanych raportów obok siebie, w porównaniu z wzorcem.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna instrukcja w wierszu: węzeł, pręt, podpora, obciążenie, przekrój, materiał, masa. Jednostki to kN, m, GPa, MPa, mm i kg. Obciążenia prętów podążają za prętem: obciążenie skierowane w dół na belce rysowanej od lewej do prawej jest ujemne.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Znaczenie ma tylko kształt postaci i jej częstotliwość: kształt jest rysowany powiększony, a jego wychylenie jest obrazem ruchu, a nie jego prędkością.
+Open	Otwórz
+Open a case	Otwórz przypadek
+Open a case first.	Najpierw otwórz przypadek.
+Open a case folder…	Otwórz folder przypadku…
+Open a file…	Otwórz plik…
+Open a geometry	Otwórz geometrię
+Open a study	Otwórz badanie
+Open case	Otwórz przypadek
+Open channel (Manning)	Kanał otwarty (Manning)
+Open on GitHub	Otwórz na GitHubie
+Open part	Otwórz część
+Open recent	Ostatnio otwarte
+Open sketch	Otwórz szkic
+Open the case {}	Otwórz przypadek {}
+Open the last case when Vortia starts	Otwieraj ostatni przypadek po uruchomieniu Vortii
+Opened {}	Otwarto {}
+Open…	Otwórz…
+Orifice into the open air	Otwór do otwartego powietrza
+Orifice radius	Promień otworu
+Ortho	Ortogonalnie
+Outer diameter	Średnica zewnętrzna
+Outlet diameter	Średnica wylotu
+Outlet pressure	Ciśnienie na wylocie
+Outline	Kontur
+Outline with named edges	Obrys z nazwanymi krawędziami
+Overall depth	Wysokość całkowita
+Overview	Przegląd
+Paint Cf on the body	Pokaż Cf na bryle
+Paint Cp on the body	Pokaż Cp na bryle
+Panels	Panele
+Parallel	Równolegle
+Part	Część
+Part of the Nodalia suite of open engineering tools.	Część zestawu narzędzi inżynierskich o otwartym kodzie Nodalii.
+Patch	Łata
+Patches	Łaty
+Pause	Wstrzymaj
+Pause or resume	Wstrzymaj lub wznów
+Pause or resume the run	Wstrzymaj lub wznów obliczenie
+Paused	Wstrzymano
+Peak forces	Szczytowe siły
+Peak response	Szczytowa odpowiedź
+Per unit density (m²/s², m³/s²): the solver is incompressible.	Na jednostkę gęstości (m²/s², m³/s²): solwer jest nieściśliwy.
+Per unit density: give a density to have them in newtons.	Na jednostkę gęstości: podaj gęstość, aby mieć je w niutonach.
+Performance	Wydajność
+Period (s)	Okres (s)
+Perpendicular	Prostopadle
+Perpendicular to	Prostopadle do
+Physics	Fizyka
+Pick a face here or on the drawing to hold it or load it.	Wskaż tutaj lub na rysunku ścianę, aby ją utwierdzić lub obciążyć.
+Pick a line and an arc or circle.	Wskaż linię i łuk lub okrąg.
+Pick a line here or on the drawing to change its condition.	Wybierz linię tutaj lub na rysunku, aby zmienić jej warunek.
+Pick a line here or on the drawing to hold it or load it.	Wybierz tutaj lub na rysunku linię, aby ją przytrzymać lub obciążyć.
+Pick a line to give it a condition.	Wybierz linię, aby nadać jej warunek.
+Pick a line to hold it or load it.	Wybierz linię, aby ją przytrzymać lub obciążyć.
+Pick a node or a member with the select tool to see and change it.	Wybierz węzeł lub pręt narzędziem wyboru, aby go zobaczyć i zmienić.
+Pick a surface here or on the drawing to hold it or load it.	Wskaż tutaj lub na rysunku powierzchnię, aby ją utwierdzić lub obciążyć.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Wskaż powierzchnię, aby ją utwierdzić lub obciążyć. Przeciągnij, aby obrócić, Shift i przeciągnij, aby przesunąć, przewiń, aby powiększyć.
+Pick in the viewer	Wybierz w podglądzie
+Pick two different edges.	Wskaż dwie różne krawędzie.
+Pick two different points.	Wskaż dwa różne punkty.
+Pick two lines, or two arcs or circles.	Wskaż dwie linie albo dwa łuki lub okręgi.
+Pick two lines.	Wskaż dwie linie.
+Pictures of the recent cases	Podglądy ostatnich przypadków
+Piece	Część
+Pin	Przypnij
+Pin fin	Żebro kołkowe
+Pipe diameter for a pressure budget	Średnica rury dla budżetu ciśnienia
+Pipe length	Długość rury
+Pipes and channels	Rury i kanały
+Place the matching case '{}' beside the data file.	Umieść pasujący przypadek „{}” obok pliku danych.
+Planar nozzle	Dysza płaska
+Planar slot	Szczelina płaska
+Plane frame	Rama płaska
+Plane model	Model płaski
+Plane of symmetry	Płaszczyzna symetrii
+Plane of the outline (z)	Płaszczyzna obrysu (z)
+Plane strain	Płaski stan odkształcenia
+Plane stress	Płaski stan naprężenia
+Plane stress and Mohr's circle	Naprężenie płaskie i koło Mohra
+Plastic section modulus	Plastyczny wskaźnik wytrzymałości przekroju
+Plate	Płyta
+Plate length	Długość płyty
+Plate with a hole between two temperatures	Płyta z otworem między dwiema temperaturami
+Plate with a hole in tension	Płyta z otworem pod rozciąganiem
+Play in a loop	Odtwarzaj w pętli
+Playback	Odtwarzanie
+Playback speed	Prędkość odtwarzania
+Plot along	Wykres wzdłuż
+Point load (downwards)	Obciążenie skupione (w dół)
+Point load from the left support	Obciążenie skupione od lewej podpory
+Point {} kN at {} m	Punktowe {} kN w {} m
+Points	Punkty
+Poisson's ratio	Liczba Poissona
+Polar array	Szyk kołowy
+Polar second moment	Biegunowy moment bezwładności
+Polygon	Wielokąt
+Portal frame with wind and roof load	Rama portalowa z obciążeniem wiatrem i dachem
+Position of maximum camber	Położenie największego wygięcia
+Potential flow	Przepływ potencjalny
+Power	Zasilanie
+Prandtl number	Liczba Prandtla
+Prandtl–Meyer expansion	Rozprężenie Prandtla–Meyera
+Preferences	Preferencje
+Pressure	Ciśnienie
+Pressure and friction on the surface	Ciśnienie i tarcie na powierzchni
+Pressure coefficient (suction up)	Współczynnik ciśnienia (ssanie w górę)
+Pressure drop in a water pipe	Spadek ciśnienia w rurociągu wodnym
+Pressure outlet	Wylot ciśnienia
+Pressures on faces	Ciśnienia na ścianach
+Pressurised hole in a plate	Ciśnieniowy otwór w płycie
+Principal angle	Kąt główny
+Principal stress σ1	Naprężenie główne σ1
+Principal stress σ2	Naprężenie główne σ2
+Principal stress σ3	Naprężenie główne σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Naprężenia główne, maksymalne ścinanie oraz równoważniki von Mises i Tresca stanu naprężenia płaskiego.
+Prism layers on the wall	Warstwy graniczne na ścianie
+Prisms of 15 nodes	Pryzmaty o 15 węzłach
+Prisms of 6 nodes	Pryzmaty o 6 węzłach
+Probe	Sonda
+Probes	Sondy
+Profile	Profil
+Propellant	Paliwo
+Properties	Właściwości
+Propulsion and orbits	Napęd i orbity
+Pulse length	Długość impulsu
+Quadrant	Ćwiartka
+Quadratic	Kwadratowy
+Quit	Zakończ
+Radius	Promień
+Radius at the base	Promień przy podstawie
+Radius at the top	Promień u góry
+Radius of edge {}	Promień krawędzi {}
+Radius of gyration	Promień bezwładności
+Radius of the ring	Promień pierścienia
+Radius of the tube	Promień rury
+Rainbow	Tęcza
+Ramp	Rampa
+Ratio of specific heats	Stosunek ciepeł właściwych
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re mieści się między 2300 a 4000: współczynnik tarcia w tym zakresie jest niepewny.
+Reactions	Reakcje
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reakcje, szczytowy moment zginający i największe ugięcie belki na dwóch podporach pod obciążeniem równomiernym i skupionym.
+Read	Przeczytane
+Read a file first.	Najpierw wczytaj plik.
+Read file	Wczytaj plik
+Read the case	Odczytaj przypadek
+Read the results of the case	Odczytaj wyniki przypadku
+Read the results of the study	Odczytaj wyniki badania
+Read {}	Odczytaj {}
+Read-only preview. Solver settings are not applied.	Podgląd tylko do odczytu. Ustawienia solwera nie są stosowane.
+Reading the case…	Odczytywanie przypadku…
+Reading the faces…	Odczytywanie ścian…
+Reading the field…	Odczytywanie pola…
+Reading the geometry…	Odczytywanie geometrii…
+Reading the mesh…	Odczytywanie siatki…
+Reading…	Odczytywanie…
+Ready	Gotowe
+Ready-made cases	Gotowe przypadki
+Recent	Ostatnie
+Recent cases kept	Liczba zachowanych ostatnich przypadków
+Rectangle	Prostokąt
+Rectangle from the centre	Prostokąt od środka
+Rectangle with a hole	Prostokąt z otworem
+Rectangle, 3 points	Prostokąt, 3 punkty
+Rectangular pulse	Impuls prostokątny
+Rectangular section	Przekrój prostokątny
+Redo	Ponów
+Reduce motion	Ogranicz animacje
+Reference length (0: along the stream)	Długość odniesienia (0: wzdłuż strumienia)
+Reference values	Wartości odniesienia
+Refinements at the body	Zagęszczenia przy bryle
+Refinements in the wake	Zagęszczenia w śladzie
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Reżim, przepływ masowy i ciąg dyszy zasilanej ze zbiornika przy danym ciśnieniu przeciwnym.
+Regime: choked, the shock is at the exit plane.	Reżim: zadławiony, fala uderzeniowa leży w płaszczyźnie wylotu.
+Regime: choked, with a normal shock in the diverging part.	Reżim: zadławiony, z falą prostą w części rozbieżnej.
+Regime: no flow.	Reżim: brak przepływu.
+Regime: over-expanded, with oblique shocks outside the exit.	Reżim: nadmiernie rozprężona, z ukośnymi falami poza wylotem.
+Regime: perfectly expanded (the design point).	Reżim: idealnie rozprężona (punkt projektowy).
+Regime: subsonic throughout, the throat is not choked.	Reżim: poddźwiękowy na całej długości, gardziel nie jest zadławiona.
+Regime: under-expanded, with expansion fans outside the exit.	Reżim: niedostatecznie rozprężona, z wachlarzami rozprężnymi poza wylotem.
+Relations	Relacje
+Release from the static shape	Zwolnienie z kształtu statycznego
+Reload	Przeładuj
+Remove	Usuń
+Remove corner	Usuń narożnik
+Reopen saved native case	Otwórz ponownie zapisany natywny przypadek
+Repair the surface	Napraw powierzchnię
+Repairing the surface…	Naprawianie powierzchni…
+Report	Raport
+Report a problem	Zgłoś problem
+Report an issue	Zgłoś problem
+Required for volumes and flow rates. Use 1 for unit depth.	Wymagane dla objętości i natężeń przepływu. Użyj 1 dla jednostkowej głębokości.
+Reservoir pressure	Ciśnienie w zbiorniku
+Reservoir temperature	Temperatura w zbiorniku
+Reset values	Przywróć wartości
+Residuals	Reszty
+Response	Odpowiedź
+Response spectrum: acceleration (g) against period	Widmo odpowiedzi: przyspieszenie (g) względem okresu
+Restore	Przywróć
+Results	Wyniki
+Resume	Wznów
+Reverse the colour scale	Odwróć skalę kolorów
+Reverse the wheel zoom	Odwróć powiększanie kółkiem
+Revert	Przywróć
+Revolved (5° wedge)	Obrotowy (klin 5°)
+Reynolds number	Liczba Reynoldsa
+Right reaction	Reakcja prawa
+Right side	Prawy bok
+Rise time	Czas narastania
+Rocket equation	Równanie rakiety
+Roller	Wałek
+Roller H	Wałek H
+Roller V	Wałek V
+Rolling the wheel forward moves away instead of closer	Przewinięcie kółka do przodu oddala zamiast przybliżać
+Root chord	Cięciwa nasady
+Rotate	Obróć
+Round edges	Zaokrąglij krawędzie
+Round hole	Okrągły otwór
+Rounded throat	Zaokrąglone gardziel
+Row of copies	Rząd kopii
+Rows	Wiersze
+Run	Uruchom
+Run settings	Ustawienia obliczenia
+Run the case	Uruchom przypadek
+Run the case to see the solid's temperatures.	Uruchom przypadek, aby zobaczyć temperatury bryły.
+Running	Trwa
+Running · {}	Trwa · {}
+Running…	Uruchamianie…
+SRSS (modes far apart)	SRSS (postacie daleko od siebie)
+SST requires nonzero inlet velocity.	SST wymaga niezerowej prędkości na wlocie.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Współczynnik bezpieczeństwa
+Sample	Próbka
+Sampling	Próbkowanie
+Sampling…	Pobieranie próbek…
+Save	Zapisz
+Save CSV	Zapisz CSV
+Save a Section or Forces report, or add a report file, to compare runs.	Zapisz raport Przekrój lub Siły albo dodaj plik raportu, aby porównać obliczenia.
+Save as STEP	Zapisz jako STEP
+Save as STL	Zapisz jako STL
+Save or revert this field before switching fields.	Zapisz lub cofnij to pole przed przełączeniem pól.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Zapisz lub cofnij zmiany przed uruchomieniem albo zduplikuj przypadek, aby uruchomić nową kopię.
+Save part	Zapisz część
+Save picture	Zapisz obraz
+Save report	Zapisz raport
+Save {}	Zapisz {}
+Saved to system/controlDict.	Zapisano w system/controlDict.
+Saved to {}.	Zapisano w {}.
+Saved to {}/{}.	Zapisano w {}/{}.
+Saved {}	Zapisano {}
+Say which file to read.	Wskaż plik do wczytania.
+Say which file to save to.	Wskaż plik, do którego zapisać.
+Say which folder the case goes in.	Wskaż, do którego folderu trafi przypadek.
+Scale	Skala
+Scale of the file	Skala pliku
+Scales the text and the controls of the whole window	Skaluje tekst i elementy sterujące całego okna
+Schemes	Schematy
+Search commands	Szukaj poleceń
+Search settings	Szukaj ustawień
+Search tools	Szukaj narzędzi
+Second burn	Drugie spalanie
+Second critical back pressure	Drugie krytyczne ciśnienie przeciwne
+Second moment about the strong axis	Drugi moment względem mocnej osi
+Second moment about the weak axis	Drugi moment względem słabej osi
+Second moment of area	Drugi moment pola
+Second order	Drugi rząd
+Section	Sekcja
+Section at {} {}	Przekrój w {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Własności przekroju spawanego profilu I lub H z wymiarów blach (promienie przy korzeniu nie są uwzględnione).
+Seismic	Sejsmika
+Select	Zaznacz
+Select edges, then click a base point.	Zaznacz krawędzie, a następnie kliknij punkt bazowy.
+Select edges, then click a point of the mirror line.	Zaznacz krawędzie, a następnie kliknij punkt osi lustra.
+Select edges, then click the centre of the circle.	Zaznacz krawędzie, a następnie kliknij środek okręgu.
+Select edges, then click the centre.	Zaznacz krawędzie, a następnie kliknij środek.
+Select edges, then click the drawing to repeat them.	Zaznacz krawędzie, a następnie kliknij rysunek, aby je powtórzyć.
+Select the edges first.	Najpierw zaznacz krawędzie.
+Self weight	Ciężar własny
+Set unassigned flow boundaries to walls	Ustaw nieprzypisane brzegi przepływu jako ściany
+Set up the heat study of a plate	Przygotuj badanie cieplne płyty
+Set up the stress study of a plate	Przygotuj badanie naprężeń płyty
+Set up the study of a solid	Przygotuj badanie bryły
+Settings	Ustawienia
+Settlement x	Osiadanie x
+Settlement y	Osiadanie y
+Settlement θ	Osiadanie θ
+Settling	Osiadanie
+Setup	Ustawienia
+Shaft in torsion	Wał na skręcanie
+Shape	Kształt
+Share of the area with reversed flow	Udział powierzchni z odwróconym przepływem
+Share of the weight	Udział w ciężarze
+Shear (kN)	Ścinanie (kN)
+Shear Vy	Ścinanie Vy
+Shear Vz	Ścinanie Vz
+Shear area	Pole ścinania
+Shear force	Siła tnąca
+Shear modulus	Moduł sprężystości postaciowej
+Shear stress	Naprężenie ścinające
+Shear stress τxy	Naprężenie ścinające τxy
+Shear stress τyz	Naprężenie ścinające τyz
+Shear stress τzx	Naprężenie ścinające τzx
+Shear, y+, forces and heat flux of this wall are under Results.	Ścinanie, y+, siły i strumień ciepła tej ściany są w Wynikach.
+Shock angle	Kąt fali uderzeniowej
+Shock position A / A*	Położenie fali A / A*
+Shocks, nozzles, wings, pipes	Fale uderzeniowe, dysze, skrzydła, rury
+Show	Pokaż
+Show geometry	Pokaż geometrię
+Show heat flow	Pokaż przepływ ciepła
+Show mesh	Pokaż siatkę
+Show the case panel	Pokaż panel przypadku
+Show the coefficients	Pokaż współczynniki
+Show the grid	Pokaż siatkę
+Show the loading banner	Pokaż baner ładowania
+Side	Bok
+Side slope (horizontal per vertical)	Nachylenie boku (poziomo na pionowo)
+Sides	Boki
+Significant digits	Cyfry znaczące
+Simply supported beam	Belka swobodnie podparta
+Simply supported beam, uniform load	Belka swobodnie podparta, obciążenie równomierne
+Simulate	Symuluj
+Size	Rozmiar
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dobierz stalową belkę 6 m obciążoną 12 kN/m i sprawdź jej ugięcie
+Size of the triangles	Rozmiar trójkątów
+Size {} × {} mm	Rozmiar {} × {} mm
+Size {} × {} × {}	Rozmiar {} × {} × {}
+Sketch	Szkic
+Slenderness	Smukłość
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Smukłość poniżej około 90: słup ulega uplastycznieniu, zanim wyboczy sprężyście, więc obciążenie Eulera przeszacowuje to, co przenosi.
+Slice	Przekrój
+Slider H	Suwak H
+Slider V	Suwak V
+Slip wall ahead	Ściana poślizgowa przed
+Slot	Wnęka
+Snap to the grid	Przyciągaj do siatki
+Solid	Jednolity
+Solid ({} cells)	Bryła ({} komórek)
+Solids	Bryły
+Solve	Rozwiąż
+Solver	Solwer
+Solver numbers	Parametry solwera
+Solving…	Obliczanie…
+Some data files could not be indexed.	Nie udało się zindeksować niektórych plików danych.
+Space frame	Rama przestrzenna
+Space frames	Ramy przestrzenne
+Space model	Model przestrzenny
+Space truss: a tripod under a load	Kratownica przestrzenna: trójnóg pod obciążeniem
+Span	Rozpiętość
+Span efficiency e	Sprawność rozpiętości e
+Spans	Przęsła
+Specific heat	Ciepło właściwe
+Specific impulse	Impuls właściwy
+Spectrum	Widmo
+Speed	Szybkość
+Speed of sound	Prędkość dźwięku
+Sphere	Kula
+Sphere stress	Naprężenie w kuli
+Spring	Sprężyna
+Spring index	Wskaźnik sprężyny
+Spring rate	Sztywność sprężyny
+Square hole	Kwadratowy otwór
+Square hole in a plate in shear	Kwadratowy otwór w płycie przy ścinaniu
+Standard atmosphere	Atmosfera standardowa
+Start	Start
+Start at the end of a line or an arc.	Zacznij od końca linii lub łuku.
+Start from	Zacznij od
+Start from a rectangle and change its sides	Zacznij od prostokąta i zmień jego boki
+Start time	Czas początkowy
+Starting…	Uruchamianie…
+Starts over	Zaczyna od nowa
+Steady	Ustalone
+Steady incompressible flow	Ustalony przepływ nieściśliwy
+Steel	Stal
+Steel bar hanging by its own weight	Stalowy pręt zwisający pod własnym ciężarem
+Steel block cooling in the air	Stalowy blok stygnący w powietrzu
+Steel held at one end and sheared at the other: the root takes the bending.	Stal utrzymywana na jednym końcu i ścinana na drugim: korzeń przenosi zginanie.
+Step between copies	Krok między kopiami
+Step x	Krok x
+Step y	Krok y
+Steps	Kroki
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Sztywność, ugięcie i skorygowane wzorem Wahla naprężenie ścinające sprężyny ze drutu okrągłego.
+Still	Spokojnie
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Wciąż nie zamknięta: {} otwartych krawędzi, {} współdzielonych przez więcej niż dwa trójkąty, {} krawędzi zorientowanych wbrew sąsiadowi.
+Stop	Zatrzymaj
+Stop the current run	Zatrzymaj bieżące obliczenie
+Stop the current run and wait for it to finish before opening another case.	Zatrzymaj bieżące obliczenie i poczekaj, aż się zakończy, zanim otworzysz inny przypadek.
+Stop the run	Zatrzymaj uruchomienie
+Stopped	Zatrzymano
+Stopping	Zatrzymywanie
+Stops at the end	Zatrzymuje się na końcu
+Storeys	Kondygnacje
+Straight duct	Prosty kanał
+Stream along	Strumień wzdłuż
+Stream speed	Prędkość strumienia
+Streamlines	Linie prądu
+Stress	Naprężenia
+Stress (MPa)	Naprężenie (MPa)
+Stress and deformation in a 3D block	Naprężenia i odkształcenia w bloku 3D
+Stress and deformation in a plate	Naprężenia i odkształcenia w płycie
+Stress and deformation in a solid	Naprężenia i odkształcenia w bryle
+Stress at the bottom fibre	Naprężenie w dolnym włóknie
+Stress at the top fibre	Naprężenie w górnym włóknie
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Naprężenie w Pa, siła w N. Ścinanie to ciągnięcie ściany za płyn, więc wzdłuż przepływu jest ujemne.
+Stress when held at both ends	Naprężenie przy utwierdzeniu na obu końcach
+Stress σx	Naprężenie σx
+Stress σy	Naprężenie σy
+Stress σz	Naprężenie σz
+Strong solution (1) or weak (0)	Rozwiązanie silne (1) lub słabe (0)
+Stronger	Mocniejsza
+Stronger borders and text for low vision	Mocniejsze obramowania i tekst dla słabowidzących
+Structures	Konstrukcje
+Structures and materials	Konstrukcje i materiały
+Studies	Badania
+Study	Badanie
+Study file	Plik badania
+Study in…	Badanie w…
+Study, geometry or mesh	Badanie, geometria lub siatka
+Subcritical flow (mild slope).	Przepływ poddkrytyczny (łagodne nachylenie).
+Sudden load	Obciążenie nagłe
+Sum of fitting loss coefficients	Suma współczynników strat kształtek
+Supercritical flow (steep slope).	Przepływ nadkrytyczny (strome nachylenie).
+Supersonic flow over a cone	Przepływ naddźwiękowy wokół stożka
+Support	Podpora
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Podpory i obciążenia pochodzą z pliku. Przeciągnij, aby obrócić, Shift i przeciągnij, aby przesunąć, przewiń, aby powiększyć.
+Supports, loads and materials come from the deck and are not edited here.	Podpory, obciążenia i materiały pochodzą z pliku i nie są tu edytowane.
+Surface	Powierzchnia
+Surface Mach	Liczba Macha na powierzchni
+Surface T / T∞	Temperatura powierzchni T / T∞
+Surface p / p∞	Ciśnienie powierzchni p / p∞
+Surfaces	Powierzchnie
+Surge pressure	Ciśnienie udarowe
+Symmetry plane on the axis	Płaszczyzna symetrii na osi
+T (kN·m)	T (kN·m)
+T max (kN·m)	T maks. (kN·m)
+Tangent	Styczne
+Tangent arc	Łuk styczny
+Temperature	Temperatura
+Temperature change	Zmiana temperatury
+Temperature offset from ISA	Odchylenie temperatury od ISA
+Tetrahedra	Czworościany
+Tetrahedra of 10 nodes	Czworościany o 10 węzłach
+Tetrahedra of 4 nodes	Czworościany o 4 węzłach
+That is not a field of the case.	To nie jest pole przypadku.
+That report is already in the list.	Ten raport jest już na liście.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Międzynarodowa Atmosfera Standardowa z 1976 na wysokości geopotencjalnej, z opcjonalnym odchyleniem temperatury.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Rozwiązanie Taylora–Macalla: kąt fali i stan powierzchni stożka w strumieniu naddźwiękowym.
+The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench „{}” nie ma przypadku ani siatki Fluent.
+The assistant is not available here.	Asystent nie jest tutaj dostępny.
+The block of {} is not written the way the editor reads; edit it in the file.	Blok {} nie jest zapisany w sposób, który edytor odczytuje; edytuj go w pliku.
+The body	Bryła
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Warstwa przyścienna staje się częściowo turbulentna wzdłuż płyty; używana jest korelacja mieszana.
+The calculation stopped unexpectedly.	Obliczenie zatrzymało się nieoczekiwanie.
+The case could not be copied: {}	Nie udało się skopiować przypadku: {}
+The case could not be read.	Nie udało się odczytać przypadku.
+The case has no folder name.	Przypadek nie ma nazwy folderu.
+The case has no mesh yet.	Przypadek nie ma jeszcze siatki.
+The case has no results yet. Run it first.	Przypadek nie ma jeszcze wyników. Najpierw go uruchom.
+The case has no solid.	Przypadek nie ma bryły.
+The case has no wall with results.	Przypadek nie ma ściany z wynikami.
+The centre of rotation	Środek obrotu
+The colours of the low values go to the high ones	Kolory niskich wartości przechodzą na wysokie
+The condition type of {} is decided by the mesh.	Typ warunku {} wyznacza siatka.
+The conditions cannot change while the case runs.	Warunki nie mogą się zmieniać, gdy przypadek jest uruchomiony.
+The corners in order, in the plane of the outline.	Narożniki po kolei, w płaszczyźnie obrysu.
+The corners in order: the distance from the axis, then the height.	Narożniki po kolei: odległość od osi, potem wysokość.
+The critical load of a slender column from its length, end conditions and section.	Obciążenie krytyczne smukłego słupa z jego długości, warunków podparcia i przekroju.
+The density	Gęstość
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	Średnica jest mniejsza niż 20 grubości ścianki: wzory cienkościenne nie są już dokładne, użyj rozwiązania Lamégo dla grubych ścianek.
+The dots are the modes of the structure.	Kropki to postacie drgań konstrukcji.
+The drawing	Rysunek
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Krawędź najbliższa każdemu punktowi, w odległości milimetra, zostanie zaokrąglona: wpisz punkt na niej, na przykład środek krawędzi.
+The end time has to be after the start time.	Czas końcowy musi być późniejszy niż czas początkowy.
+The engine checks these entries when a run starts.	Silnik sprawdza te wpisy przy starcie obliczenia.
+The engine could not start: {}	Silnik nie mógł się uruchomić: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Ciśnienie na wylocie jest poniżej 0,4 ciśnienia otoczenia (Summerfield): przepływ prawdopodobnie oderwie się wewnątrz dyszy.
+The field could not be read.	Nie udało się odczytać pola.
+The file could not be read.	Nie udało się odczytać pliku.
+The flow	Przepływ
+The flow comes along x.	Przepływ biegnie wzdłuż x.
+The flow could not be computed.	Przepływu nie udało się obliczyć.
+The free-stream pressure	Ciśnienie swobodnego strumienia
+The grey line is the load, as the movement it would cause if it acted slowly.	Szara linia to obciążenie, jako ruch, jaki spowodowałoby ono, gdyby działało powoli.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Skok liczby Macha, ciśnienia, gęstości, temperatury i ciśnienia całkowitego na prostej fali uderzeniowej.
+The kernel stopped on this part: change the last feature.	Jądro przerwało pracę nad tą częścią: zmień ostatnią cechę.
+The keys that do things.	Klawisze wykonujące działania.
+The language Vortia speaks.	Język, w którym mówi Vortia.
+The last case	Ostatni przypadek
+The line is outside the mesh	Linia leży poza siatką
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	Obciążenia modelu pomnożone przez współczynnik obciążenia powodują wyboczenie konstrukcji. Współczynnik poniżej 10 oznacza, że efekty drugiego rzędu mają znaczenie; przełącznik Drugi rząd je pokazuje.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	Najniższa postać jest przy {} Hz: siła o tej częstotliwości wprawi ją w rezonans.
+The menu bar the desktop owns changes language at the next start.	Pasek menu, którym zarządza system, zmienia język przy następnym uruchomieniu.
+The mesh could not be read.	Nie udało się odczytać siatki.
+The mesh has no boundary patches.	Siatka nie ma łat brzegowych.
+The number of points is between 1 and {}.	Liczba punktów wynosi od 1 do {}.
+The part could not be built.	Nie udało się zbudować części.
+The part is still being built.	Część jest wciąż budowana.
+The picture could not be taken.	Nie udało się wykonać zrzutu obrazu.
+The picture that covers the window while Vortia gets ready	Obraz, który zakrywa okno, gdy Vortia się przygotowuje
+The position	Położenie
+The position needs a number.	Położenie wymaga liczby.
+The provider, the permissions and access for other programs.	Dostawca, uprawnienia i dostęp dla innych programów.
+The reference area	Pole przekroju
+The reference density	Gęstość odniesienia
+The reference length	Długość odniesienia
+The reference pressure	Ciśnienie odniesienia
+The reference speed	Prędkość odniesienia
+The reference speed needs a number.	Prędkość odniesienia wymaga liczby.
+The report is json, csv or html, not '{}'.	Raport może być w formacie json, csv lub html, a nie „{}”.
+The run finished.	Obliczenie zakończone.
+The run was stopped; what was written before stays in the case.	Obliczenie zostało zatrzymane; to, co zapisano wcześniej, pozostaje w przypadku.
+The runs opened from now on start over when they reach the end	Otwierane od teraz obliczenia zaczynają od nowa po dojściu do końca
+The scale of the file must be a positive number.	Skala pliku musi być dodatnią liczbą.
+The section could not be computed.	Nie udało się obliczyć przekroju.
+The settings cannot change while the case runs.	Ustawienia nie mogą się zmieniać, gdy przypadek jest uruchomiony.
+The smallest inside diameter that carries a flow within a pressure drop.	Najmniejsza średnica wewnętrzna, która przenosi przepływ w ramach spadku ciśnienia.
+The solution left its physical range	Rozwiązanie wyszło poza swój zakres fizyczny
+The solver's output appears here.	Wyjście solwera pojawi się tutaj.
+The speed the runs opened from now on start playing at	Prędkość, z jaką zaczynają się odtwarzać od teraz otwierane obliczenia
+The stream and the lift cannot be along the same axis.	Strumień i siła nośna nie mogą leżeć na tej samej osi.
+The stress grows towards the top, where the bar is held.	Naprężenie rośnie ku górze, gdzie pręt jest utrzymywany.
+The study did not open: {}	Nie udało się otworzyć badania: {}
+The study was not saved: {}	Badanie nie zostało zapisane: {}
+The study was saved, but not its DXF: {}	Badanie zostało zapisane, ale nie jego plik DXF: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Powierzchnia nie jest zamknięta: {} otwartych krawędzi, {} współdzielonych przez więcej niż dwa trójkąty.
+The surface is now closed and consistently wound: {} triangles.	Powierzchnia jest teraz zamknięta i spójnie zorientowana: {} trójkątów.
+The surface is still being repaired.	Powierzchnia jest wciąż naprawiana.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	Tekst był za długi dla adresu: znajduje się w schowku, wklej go do zgłoszenia.
+The three points are in a line.	Te trzy punkty leżą na jednej linii.
+The time is not a folder name.	Czas nie jest nazwą folderu.
+The time step has to be greater than zero.	Krok czasowy musi być większy od zera.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Prędkość przekracza 3 m/s, zwykle granicę hałasu i erozji w przewodach wodnych.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Słaba (lub silna) fala uderzeniowa, którą tworzy klin w strumieniu naddźwiękowym, z zależności θ–β–M.
+The wedge angle	Kąt klina
+The write interval has to be greater than zero.	Interwał zapisu musi być większy od zera.
+The {} folder holds no fields.	Folder {} nie zawiera pól.
+The {} needs three numbers.	{} potrzebuje trzech liczb.
+Theme	Motyw
+There are no faces to plot	Brak ścian do wykreślenia
+There are no reports to compare.	Brak raportów do porównania.
+There are too many copies of this case.	Istnieje zbyt wiele kopii tego przypadku.
+There are too many reports in the list.	Na liście jest zbyt wiele raportów.
+Thermal expansion and restrained stress	Rozszerzalność cieplna i naprężenie przy ograniczeniu
+Thermal strain	Odkształcenie termiczne
+They appear as the solver reports each step.	Pojawiają się, gdy solwer zgłasza każdy krok.
+Thin airfoil (NACA four-digit camber)	Cienki profil (NACA czterocyfrowe wygięcie)
+Thin-walled pressure vessel	Cienkościenny zbiornik ciśnieniowy
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	To jest zarchiwizowany projekt. Otwórz ponownie natywny przypadek, aby zachować jego zapisane ustawienia i wyniki.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	Ten model ma {} węzłów: jest rozwiązywany na żądanie, a nie przy każdym naciśnięciu klawisza.
+This patch is not in the mesh.	Ta łata nie jest w siatce.
+Threads for a run	Wątki dla obliczeń
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Trzy wałki zastępują resztę bloku: naprężenie jest wszędzie takie samo.
+Three-span continuous beam	Belka ciągła o trzech przęsłach
+Three-storey frame with floor masses (try its modes)	Trzykondygnacyjna rama z masami stropów (wypróbuj jej postacie)
+Throat	Gardziel
+Throat area	Pole gardzieli
+Throat diameter	Średnica gardzieli
+Thrust	Ciąg
+Thrust coefficient	Współczynnik ciągu
+Tick at least one more report of the same kind.	Zaznacz co najmniej jeszcze jeden raport tego samego rodzaju.
+Time	Czas
+Time followed	Śledzony czas
+Time limit reached	Osiągnięto limit czasu
+Time step	Krok czasowy
+Time {}	Czas {}
+Times {} to {} ({} written): mean {} %, worst {} %	Czasy od {} do {} (zapisanych: {}): średnia {} %, najgorsza {} %
+Tip chord	Cięciwa końcowa
+Tip deflection	Ugięcie końca
+Tip load (downwards)	Obciążenie końca (w dół)
+Tip rotation	Obrót końca
+Tip temperature excess ratio	Stosunek przegrzania czubka
+Titanium	Tytan
+Title	Tytuł
+To	Do
+Tools	Narzędzia
+Top	Góra
+Top end (z = depth)	Górny koniec (z = głębokość)
+Top side	Górny bok
+Torque	Moment skręcający
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Moment skręcający z mocy i prędkości obrotowej, naprężenie ścinające na powierzchni oraz kąt skręcenia wału pełnego lub drążonego.
+Torus	Torus
+Total	Razem
+Total drop	Całkowity spadek
+Total pressure	Ciśnienie całkowite
+Total temperature	Temperatura całkowita
+Total temperature ratio T02/T01	Stosunek temperatury całkowitej T02/T01
+Total Δv	Całkowite Δv
+Total-to-static ratios and the area ratio at a Mach number.	Stosunki całkowitego do statycznego i stosunek pól przy liczbie Macha.
+Trailing Mach angle	Tylna płaszczyzna Macha
+Transfer time	Czas przejścia
+Transform	Przekształć
+Tresca stress	Naprężenie Tresci
+Triangles	Trójkąty
+Triangles (unstructured)	Trójkąty (niestrukturalne)
+Trim	Przytnij
+True airspeed	Prawdziwa prędkość powietrza
+True, calibrated and equivalent airspeed	Prawdziwa, kalibrowana i równoważna prędkość powietrza
+Truss	Kratownica
+Truss bar	Pręt kratownicy
+Truss span	Rozpiętość kratownicy
+Tunnel ahead of the body	Tunel przed bryłą
+Tunnel at each side	Tunel po każdej stronie
+Tunnel behind the body	Tunel za bryłą
+Turbulence	Turbulencja
+Turbulence intensity	Intensywność turbulencji
+Turbulence model	Model turbulencji
+Turbulent (RANS)	Turbulentny (RANS)
+Turbulent (k-ω SST, wall functions)	Turbulentny (k-ω SST, funkcje ścienne)
+Turbulent pipe flow of water (Gnielinski)	Turbulentny przepływ wody w rurze (Gnielinski)
+Turned outline	Obrys toczony
+Turned through	Obrócone o
+Turning angle	Kąt skrętu
+Turning speed	Prędkość obrotu
+Turns off the animations of the interface	Wyłącza animacje interfejsu
+Two burns between circular, coplanar orbits at given altitudes.	Dwa spalania między kołowymi, współpłaszczyznowymi orbitami na podanych wysokościach.
+Two-level space frame with floor and wind loads	Dwupoziomowa rama przestrzenna z obciążeniem stropów i wiatrem
+Two-span beam with a settling support	Belka o dwóch przęsłach z osiadającą podporą
+Type	Typ
+Type 1 (large, distant earthquakes)	Typ 1 (silne, odległe trzęsienia ziemi)
+Type 2 (small, near earthquakes)	Typ 2 (słabe, bliskie trzęsienia ziemi)
+Type a point as x,y.	Wpisz punkt jako x,y.
+Undo	Cofnij
+Uniform compression between symmetry planes	Jednorodne ściskanie między płaszczyznami symetrii
+Uniform load (downwards)	Obciążenie równomierne (w dół)
+Uniform {} kN/m	Równomierne {} kN/m
+Units	Jednostki
+Units and precision	Jednostki i precyzja
+Units of the deck	Jednostki pliku
+Unknown	Nieznane
+Unsupported boundary	Nieobsługiwany brzeg
+Updates	Aktualizacje
+Upstream Mach number	Liczba Macha na wlocie strumienia
+Use its largest outline	Użyj jego największego obrysu
+Use of yield	Wykorzystanie granicy plastyczności
+Use the drawn outline	Użyj narysowanego obrysu
+Use this wing section	Użyj tego profilu skrzydła
+Usual	Zwykła
+V max (kN)	V maks. (kN)
+Value	Wartość
+Velocity	Prędkość
+Velocity change of a stage from its specific impulse and mass ratio.	Zmiana prędkości stopnia z jego impulsu właściwego i stosunku masy.
+Velocity inlet	Wlot prędkości
+Version {}	Wersja {}
+Vertical	Pionowo
+View	Widok
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis i Szarości czytelne również w czerni i bieli
+Viscosity	Lepkość
+Viscous	Lepki
+Volume	Głośność
+Volume flow	Przepływ objętościowy
+Volume {} m³, surface {} m²	Objętość {} m³, powierzchnia {} m²
+Von Mises stress	Naprężenie von Mises
+Von Mises stress of the cylinder	Naprężenie von Mises walca
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nie otworzy „{}”: upuść folder przypadku, konstrukcję (.vstruct) lub plik STL, OBJ, PLY, glTF, STEP, DXF, Fluent albo Workbench.
+Vortia page	Strona Vortii
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy maks. (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz maks. (kN)
+Wahl factor	Współczynnik Wahla
+Wake length	Długość śladu
+Wall	Ściana
+Wall by part	Ściana według części
+Wall functions · Inlet eddy viscosity ratio 10	Funkcje ścienne · Stosunek lepkości wirowej na wlocie 10
+Wall thickness	Grubość ścianki
+Walls	Ściany
+Warming up	Rozgrzewanie
+Warren truss	Kratownica Warrena
+Water hammer	Uderzenie hydrauliczne
+Water temperature	Temperatura wody
+Wave angle β	Kąt fali β
+Wave speed	Prędkość fali
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Prędkość fali w rurze sprężystej i ciśnienie udarowe Joukowsky'ego przy nagłym zatrzymaniu.
+Web shear area	Pole ścinania środnika
+Web thickness	Grubość środnika
+Wedge angle	Kąt klina
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Łączy narożniki zapisane dwukrotnie, usuwa trójkąty bez pola i powtórzone, obraca trójkąty, aby zgadzały się z sąsiadami, i wypełnia małe dziury. Tego, czego nie da się rozstrzygnąć, nie rusza się, tylko liczy.
+What goes through a plane across the domain.	Co przechodzi przez płaszczyznę w poprzek obszaru.
+What happened	Co się stało
+What opens at start and what Home remembers.	Co otwiera się na starcie i co pamięta Start.
+What the indicator reads, the true speed and the Mach number for one flight condition.	Co pokazuje wskaźnik, prawdziwa prędkość i liczba Macha dla jednego warunku lotu.
+Wheel zoom speed	Prędkość powiększania kółkiem
+Where it is saved	Gdzie jest zapisany
+Width	Szerokość
+Wing area	Powierzchnia skrzydła
+Wire diameter	Średnica drutu
+With Nodalia's own kernel	Jądrem Nodalii
+With edges	Z krawędziami
+With its mesh and results	Wraz z siatką i wynikami
+Without edges	Bez krawędzi
+Wood	Drewno
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Wyznacz siłę nośną i opór profilu NACA 2412 pod kątem 5 stopni
+Workbench files	Pliki Workbench
+Workbench project '{}': {}	Projekt Workbench „{}”: {}
+Write interval	Interwał zapisu
+Writes every	Zapisuje co
+Written up to	Zapisano do
+Yield stress	Granica plastyczności
+Young's modulus	Moduł Younga
+Young's modulus of the wall	Moduł sprężystości ścianki
+Your own agents over MCP	Własne agenty przez MCP
+Zero-lift angle	Kąt zerowej siły nośnej
+axis {} is not x, y or z	oś {} nie jest x, y ani z
+deformation	odkształcenie
+enlarged	powiększone
+from rho	z rho
+from the {} folder	z folderu {}
+horizontal movement (mm)	ruch poziomy (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet lub symmetry; każda inna nazwa to ściana.
+largest movement	największe przemieszczenie
+lift along	siła nośna wzdłuż
+line's end	koniec linii
+line's start	początek linii
+load factor	współczynnik obciążenia
+magnification	powiększenie
+movement enlarged	ruch powiększony
+node	węzeł
+nonuniform (a value for every cell)	nierównomierne (wartość dla każdej komórki)
+peak	szczyt
+per deg	na stopień
+point	punkt
+positive against the axis	dodatnia względem osi
+steps or s, as the case writes	kroki lub s, zgodnie z zapisem przypadku
+the engine stopped unexpectedly; the case was left as it was	silnik zatrzymał się nieoczekiwanie; przypadek pozostawiono bez zmian
+the file	plik
+the position of the section is not a number	położenie przekroju nie jest liczbą
+vertical movement (mm)	ruch pionowy (mm)
+y+ (min, mean, max)	y+ (min, średnia, maks.)
+yields	ulega uplastycznieniu
+{}  ·  Faces {}	{}  ·  Ściany {}
+{} (missing)	{} (brak)
+{} at {}	{} o {}
+{} cannot be shown on the mesh: {}	{} nie może być pokazane na siatce: {}
+{} cannot change while the case runs.	{} nie może się zmieniać, gdy przypadek jest uruchomiony.
+{} cells	{} komórki
+{} closed outlines	{} zamkniętych obrysów
+{} closed pieces turned right way out	{} zamkniętych fragmentów odwrócono właściwą stroną
+{} constraints	{} więzów
+{} corners	{} narożników
+{} corners welded into their neighbours	{} narożników połączono z sąsiadami
+{} data files on disk	{} plików danych na dysku
+{} degrees of freedom	{} stopni swobody
+{} degrees of freedom: dimension or constrain more.	{} stopni swobody: dodaj wymiar lub więzy.
+{} edges	{} krawędzi
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} ścian  ·  przeciągnij, aby obrócić, prawym przyciskiem, aby przesunąć, kółkiem, aby powiększyć, dwukrotne kliknięcie, aby zresetować
+{} features	{} cech
+{} files were not reports.	{} plików nie było raportami.
+{} has a value on each face, not on each cell.	{} ma wartość na każdej ścianie, a nie na każdej komórce.
+{} has no boundaryField.	{} nie ma boundaryField.
+{} has no internalField.	{} nie ma internalField.
+{} has {} values, but the mesh has {} cells.	{} ma {} wartości, ale siatka ma {} komórek.
+{} holes filled with {} triangles	Wypełniono {} dziur za pomocą {} trójkątów
+{} in cell {}	{} w komórce {}
+{} is larger than 4 MB: it is not a structure	{} jest większy niż 4 MB: to nie jest konstrukcja
+{} is not a report this build can read.	{} nie jest raportem, który ta wersja potrafi odczytać.
+{} is not a vector field, so it has no flow lines.	{} nie jest polem wektorowym, więc nie ma linii przepływu.
+{} is not in the {} folder.	{} nie ma w folderze {}.
+{} is not text	{} nie jest plikiem tekstowym
+{} missing references	{} brakujących odwołań
+{} modes carry {} % of the mass in this direction.	{} postaci drgań przenosi {} % masy w tym kierunku.
+{} must keep its form, like '{}'.	{} musi zachować swoją postać, jak „{}”.
+{} needs a number.	{} wymaga liczby.
+{} needs a scheme.	{} wymaga schematu.
+{} nodes · {} members	{} węzłów · {} prętów
+{} of {} checks in a row	{} z {} sprawdzeń z rzędu
+{} on disk; they are made again when needed	{} na dysku; są tworzone ponownie w razie potrzeby
+{} on the list	{} na liście
+{} points	{} punktów
+{} repeated triangles removed	Usunięto {} powtórzonych trójkątów
+{} to {} s	{} do {} s
+{} triangles have no area	{} trójkątów nie ma pola
+{} triangles turned to agree with their neighbours	{} trójkątów obrócono zgodnie z sąsiadami
+{} triangles with no area removed	Usunięto {} trójkątów bez pola
+{} triangles, {} vertices	{} trójkątów, {} wierzchołków
+{} triangles, {} × {} × {} m	{} trójkątów, {} × {} × {} m
+{} — replaced on save	{} — zastąpione przy zapisie
+{}: '{}' cannot be part of a scheme.	{}: „{}” nie może być częścią schematu.
+ω (rad/s)	ω (rad/s)

@@ -14,8 +14,9 @@ pub fn message(english: &str) -> String {
 /// The message in `lang`: English as it is, Spanish through the templates.
 pub fn translate(lang: Lang, english: &str) -> String {
     match lang {
-        Lang::En => english.to_owned(),
         Lang::Es => vortia_lang::spanish(english),
+        // The engines' own messages have Spanish only.
+        _ => english.to_owned(),
     }
 }
 

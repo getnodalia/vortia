@@ -171,10 +171,7 @@ fn paint_soon(ctx: &Context) {
 
 /// The language the component speaks.
 fn lang() -> Lang {
-    match i18n::current() {
-        i18n::Lang::Es => Lang::from_code("es"),
-        i18n::Lang::En => Lang::from_code("en"),
-    }
+    Lang::from_code(i18n::current().code())
 }
 
 fn office_look(look: &Look) -> nodalia_theme::office::Look {
