@@ -491,7 +491,6 @@ pub struct VortiaApp {
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
     search: Option<String>,
-    icon: Option<egui::TextureHandle>,
     /// The geometry file Home is showing, and the path being typed for the next one.
     stl: Option<crate::stlview::StlView>,
     stl_input: String,
@@ -633,7 +632,6 @@ impl VortiaApp {
             solids: None,
             new_case: None,
             search: None,
-            icon: None,
             updater: nodalia_update::egui::Updater::new(UPDATE_APP)
                 .with_style(nodalia_update::egui::Style::Engineering),
             check_updates_at_start: false,
@@ -1420,7 +1418,6 @@ impl VortiaApp {
     fn about_window(&mut self, ctx: &Context) -> bool {
         use nodalia_theme::about as ndl;
         let look = engineering::about_look(&engineering::Look::new(palette(ctx)));
-        let icon = self.icon(ctx).clone();
         let mut close = false;
         let mut link = None;
         let response = egui::Modal::new(Id::unique("about"))
@@ -1458,9 +1455,11 @@ impl VortiaApp {
                     footer: "GPL-3.0-or-later",
                 };
                 let page = ndl::page(ui, &look, &info, |ui, rect| {
-                    egui::Image::new(&icon)
-                        .fit_to_exact_size(rect.size())
-                        .paint_at(ui, rect);
+                    if let Some(icon) = shell::mark(ui.ctx(), rect.width()) {
+                        egui::Image::new(&icon)
+                            .fit_to_exact_size(rect.size())
+                            .paint_at(ui, rect);
+                    }
                 });
                 if let Some(i) = page.picked {
                     link = links.get(i).map(|l| l.url);

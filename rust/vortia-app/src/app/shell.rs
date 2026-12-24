@@ -265,10 +265,10 @@ impl VortiaApp {
         } else {
             super::lights_room()
         };
-        let icon = self.icon(ctx).id();
+        let icon = mark(ctx, 24.0).map(|icon| icon.id());
         let bar = TitleBar {
             app: "Vortia",
-            icon: Some(icon),
+            icon,
             documents: &documents,
             active: (!self.home && !documents.is_empty()).then_some(0),
             labels: TitleLabels {
@@ -656,7 +656,7 @@ impl VortiaApp {
                 "home"
             }),
         };
-        let icon = self.icon(ctx).id();
+        let icon = mark(ctx, 52.0).map(|icon| icon.id());
         let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
         let mut browse = None;
         self.pictures
@@ -738,7 +738,7 @@ impl VortiaApp {
                     && stl.is_none()
                     && new_case.as_ref().is_none_or(|form| form.in_gallery())
                 {
-                    eng::home_header(ui, look, Some(icon), "Vortia", &version);
+                    eng::home_header(ui, look, icon, "Vortia", &version);
                 }
                 if let Some(form) = new_case {
                     create = matches!(form.ui(ui, look, p), newcase::Ask::Create);
@@ -2038,12 +2038,6 @@ impl CaseView {
     }
 }
 
-/// The app's icon, as the title bar and Home draw it.
-const ICON: &[u8] = include_bytes!("../../../../resources/icons/vortia.png");
-
-/// The side the icon is kept at: it is drawn at 24 and 52 points, so 128 serves both at 2x.
-const ICON_SIDE: u32 = 128;
-
 /// The app's icon, in the drawing the person chose in Preferences (La cara until they do). The
 /// macOS and Windows bundles carry the official one in `assets/app-icon`.
 pub fn app_icon() -> nodalia_app_icon::Chooser {
@@ -2051,29 +2045,14 @@ pub fn app_icon() -> nodalia_app_icon::Chooser {
     nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::VORTIA, folder)
 }
 
-fn load_icon(ctx: &Context) -> egui::TextureHandle {
-    let image = image::load_from_memory_with_format(ICON, image::ImageFormat::Png)
-        .map(|img| {
-            let small = image::imageops::resize(
-                &img.to_rgba8(),
-                ICON_SIDE,
-                ICON_SIDE,
-                image::imageops::FilterType::Lanczos3,
-            );
-            egui::ColorImage::from_rgba_unmultiplied(
-                [ICON_SIDE as usize, ICON_SIDE as usize],
-                small.as_raw(),
-            )
-        })
-        // A broken icon leaves the space empty rather than stopping the window.
-        .unwrap_or_else(|_| egui::ColorImage::filled([1, 1], Color32::TRANSPARENT));
-    ctx.load_texture("vortia-icon", image, egui::TextureOptions::LINEAR)
-}
-
-impl VortiaApp {
-    pub(super) fn icon(&mut self, ctx: &Context) -> &egui::TextureHandle {
-        self.icon.get_or_insert_with(|| load_icon(ctx))
-    }
+/// The app's official icon at `points`, drawn at that size so it stays sharp; made once per size.
+pub(super) fn mark(ctx: &Context, points: f32) -> Option<egui::TextureHandle> {
+    nodalia_app_icon::texture(
+        ctx,
+        &nodalia_app_icon::apps::VORTIA,
+        nodalia_app_icon::Style::Face,
+        points,
+    )
 }
 
 /// An STL file on Home: what it is, then the surface. True when the user closes it.
