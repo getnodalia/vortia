@@ -22,41 +22,6 @@ pub enum Choice {
 }
 
 impl Choice {
-    /// "Follow the system", then every language.
-    pub const ALL: [Choice; Lang::ALL.len() + 1] = [
-        Choice::System,
-        Choice::Fixed(Lang::En),
-        Choice::Fixed(Lang::Es),
-        Choice::Fixed(Lang::Ar),
-        Choice::Fixed(Lang::Bg),
-        Choice::Fixed(Lang::Bs),
-        Choice::Fixed(Lang::Cs),
-        Choice::Fixed(Lang::Da),
-        Choice::Fixed(Lang::De),
-        Choice::Fixed(Lang::Fi),
-        Choice::Fixed(Lang::Fr),
-        Choice::Fixed(Lang::He),
-        Choice::Fixed(Lang::Hu),
-        Choice::Fixed(Lang::Id),
-        Choice::Fixed(Lang::It),
-        Choice::Fixed(Lang::Ja),
-        Choice::Fixed(Lang::Ka),
-        Choice::Fixed(Lang::Ko),
-        Choice::Fixed(Lang::Nb),
-        Choice::Fixed(Lang::Nl),
-        Choice::Fixed(Lang::Pl),
-        Choice::Fixed(Lang::PtBr),
-        Choice::Fixed(Lang::Ro),
-        Choice::Fixed(Lang::Ru),
-        Choice::Fixed(Lang::Sr),
-        Choice::Fixed(Lang::Sv),
-        Choice::Fixed(Lang::Tr),
-        Choice::Fixed(Lang::Uk),
-        Choice::Fixed(Lang::Vi),
-        Choice::Fixed(Lang::ZhHans),
-        Choice::Fixed(Lang::ZhHant),
-    ];
-
     pub fn key(self) -> &'static str {
         match self {
             Choice::System => "system",
@@ -85,146 +50,74 @@ impl Choice {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Lang {
-    En,
-    Es,
-    Ar,
-    Bg,
-    Bs,
-    Cs,
-    Da,
-    De,
-    Fi,
-    Fr,
-    He,
-    Hu,
-    Id,
-    It,
-    Ja,
-    Ka,
-    Ko,
-    Nb,
-    Nl,
-    Pl,
-    PtBr,
-    Ro,
-    Ru,
-    Sr,
-    Sv,
-    Tr,
-    Uk,
-    Vi,
-    ZhHans,
-    ZhHant,
+/// One row for each language of the suite: the code the preferences file and the shared
+/// Nodalia crates use (`pt-br`, `zh-hans`), and the language's own name.
+macro_rules! languages {
+    ($($lang:ident $code:literal $name:literal),+ $(,)?) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Lang {
+            $($lang),+
+        }
+
+        impl Lang {
+            pub const ALL: [Lang; Choice::ALL.len() - 1] = [$(Lang::$lang),+];
+
+            /// The language's own name.
+            pub fn name(self) -> &'static str {
+                match self {
+                    $(Lang::$lang => $name),+
+                }
+            }
+
+            pub fn code(self) -> &'static str {
+                match self {
+                    $(Lang::$lang => $code),+
+                }
+            }
+        }
+
+        impl Choice {
+            /// "Follow the system", then every language.
+            pub const ALL: [Choice; [$($code),+].len() + 1] =
+                [Choice::System, $(Choice::Fixed(Lang::$lang)),+];
+        }
+    };
+}
+
+languages! {
+    En "en" "English",
+    Es "es" "Español",
+    Ar "ar" "العربية",
+    Bg "bg" "Български",
+    Bs "bs" "Bosanski",
+    Cs "cs" "Čeština",
+    Da "da" "Dansk",
+    De "de" "Deutsch",
+    Fi "fi" "Suomi",
+    Fr "fr" "Français",
+    He "he" "עברית",
+    Hu "hu" "Magyar",
+    Id "id" "Bahasa Indonesia",
+    It "it" "Italiano",
+    Ja "ja" "日本語",
+    Ka "ka" "ქართული",
+    Ko "ko" "한국어",
+    Nb "nb" "Norsk bokmål",
+    Nl "nl" "Nederlands",
+    Pl "pl" "Polski",
+    PtBr "pt-br" "Português (Brasil)",
+    Ro "ro" "Română",
+    Ru "ru" "Русский",
+    Sr "sr" "Српски",
+    Sv "sv" "Svenska",
+    Tr "tr" "Türkçe",
+    Uk "uk" "Українська",
+    Vi "vi" "Tiếng Việt",
+    ZhHans "zh-hans" "简体中文",
+    ZhHant "zh-hant" "繁體中文",
 }
 
 impl Lang {
-    pub const ALL: [Lang; 30] = [
-        Lang::En,
-        Lang::Es,
-        Lang::Ar,
-        Lang::Bg,
-        Lang::Bs,
-        Lang::Cs,
-        Lang::Da,
-        Lang::De,
-        Lang::Fi,
-        Lang::Fr,
-        Lang::He,
-        Lang::Hu,
-        Lang::Id,
-        Lang::It,
-        Lang::Ja,
-        Lang::Ka,
-        Lang::Ko,
-        Lang::Nb,
-        Lang::Nl,
-        Lang::Pl,
-        Lang::PtBr,
-        Lang::Ro,
-        Lang::Ru,
-        Lang::Sr,
-        Lang::Sv,
-        Lang::Tr,
-        Lang::Uk,
-        Lang::Vi,
-        Lang::ZhHans,
-        Lang::ZhHant,
-    ];
-
-    /// The language's own name.
-    pub fn name(self) -> &'static str {
-        match self {
-            Lang::En => "English",
-            Lang::Es => "Español",
-            Lang::Ar => "العربية",
-            Lang::Bg => "Български",
-            Lang::Bs => "Bosanski",
-            Lang::Cs => "Čeština",
-            Lang::Da => "Dansk",
-            Lang::De => "Deutsch",
-            Lang::Fi => "Suomi",
-            Lang::Fr => "Français",
-            Lang::He => "עברית",
-            Lang::Hu => "Magyar",
-            Lang::Id => "Bahasa Indonesia",
-            Lang::It => "Italiano",
-            Lang::Ja => "日本語",
-            Lang::Ka => "ქართული",
-            Lang::Ko => "한국어",
-            Lang::Nb => "Norsk bokmål",
-            Lang::Nl => "Nederlands",
-            Lang::Pl => "Polski",
-            Lang::PtBr => "Português (Brasil)",
-            Lang::Ro => "Română",
-            Lang::Ru => "Русский",
-            Lang::Sr => "Српски",
-            Lang::Sv => "Svenska",
-            Lang::Tr => "Türkçe",
-            Lang::Uk => "Українська",
-            Lang::Vi => "Tiếng Việt",
-            Lang::ZhHans => "简体中文",
-            Lang::ZhHant => "繁體中文",
-        }
-    }
-
-    /// The code the preferences file and the shared Nodalia crates use (`pt-br`, `zh-hans`).
-    pub fn code(self) -> &'static str {
-        match self {
-            Lang::En => "en",
-            Lang::Es => "es",
-            Lang::Ar => "ar",
-            Lang::Bg => "bg",
-            Lang::Bs => "bs",
-            Lang::Cs => "cs",
-            Lang::Da => "da",
-            Lang::De => "de",
-            Lang::Fi => "fi",
-            Lang::Fr => "fr",
-            Lang::He => "he",
-            Lang::Hu => "hu",
-            Lang::Id => "id",
-            Lang::It => "it",
-            Lang::Ja => "ja",
-            Lang::Ka => "ka",
-            Lang::Ko => "ko",
-            Lang::Nb => "nb",
-            Lang::Nl => "nl",
-            Lang::Pl => "pl",
-            Lang::PtBr => "pt-br",
-            Lang::Ro => "ro",
-            Lang::Ru => "ru",
-            Lang::Sr => "sr",
-            Lang::Sv => "sv",
-            Lang::Tr => "tr",
-            Lang::Uk => "uk",
-            Lang::Vi => "vi",
-            Lang::ZhHans => "zh-hans",
-            Lang::ZhHant => "zh-hant",
-        }
-    }
-
     /// The catalog of a language that has one: English is the source and Spanish is [`ES`].
     fn catalog_text(self) -> &'static str {
         match self {
