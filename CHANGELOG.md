@@ -7,6 +7,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Incompresible transitorio con PIMPLE (`pimpleFoam` y `foamRun` con `solver incompressibleFluid;`): PISO con derivada de Euler, laminar o con k-ε transitorio, una corrección externa (`nOuterCorrectors 1`). Lee el formato de OpenFOAM 13: `physicalProperties`, `momentumTransport`, dimensiones con unidades (`[m^2/s]`) y con nombre (`[velocity]`), `#print`, claves regulares de `fvSolution` (`"(U|k|epsilon)Final"` con `$U;`) y Laplacianos corregidos para k y ε; GAMG se resuelve con el Krylov equivalente del mismo sistema. Verificado con el arranque de Couette (serie analítica, primer orden en el tiempo), el decaimiento homogéneo de k-ε (forma cerrada) y el estado estacionario de SIMPLE (diferencia del 2 % de la velocidad de la tapa localizada en las esquinas, por el acoplamiento `ddtCorr`). El `pitzDaily` de OpenFOAM 13 (12 225 celdas, k-ε, paso adaptable Co ≤ 5) corre hasta 0,3 s; falta compararlo con una referencia de OpenFOAM y los esquemas TVD (`limitedLinear`), con lo que la cavidad de OpenFOAM 13 aún no corre.
+
 ## [0.41.1] — 2026-12-23
 
 ### Corregido

@@ -66,7 +66,7 @@ impl Heat {
         nu: f64,
         relax: impl Fn(&str) -> Option<f64>,
     ) -> Result<Option<Self>> {
-        let props = read_dict(&case.dir.join("constant").join("transportProperties"))?;
+        let props = read_dict(&case.constant_file("transportProperties"))?;
         let Some(pr) = number(&props, "Pr") else {
             return Ok(None);
         };

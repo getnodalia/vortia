@@ -38,6 +38,13 @@ impl ScalarMatrix {
         }
     }
 
+    /// Implicit Euler `∂ψ/∂t` with step `dt`, from the cell values `old`.
+    pub fn ddt_euler(mesh: &PolyMesh, fv: &FvGeometry, old: &[f64], dt: f64) -> Result<Self> {
+        let mut m = Self::new(mesh);
+        crate::ops::ddt_euler(&mut m.ldu, fv, old, dt)?;
+        Ok(m)
+    }
+
     fn zip(a: &mut [f64], b: &[f64], f: impl Fn(f64, f64) -> f64) {
         for (x, &y) in a.iter_mut().zip(b) {
             *x = f(*x, y);

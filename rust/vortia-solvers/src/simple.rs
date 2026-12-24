@@ -47,14 +47,23 @@ impl Schemes {
     /// The schemes of a steady solver whose pressure is the field `p`
     /// (`p_rgh` for the buoyant ones).
     pub(crate) fn read(case: &Case, p: &str) -> Result<Self> {
-        if Ddt::read(case, "ddt(U)")? != Ddt::Steady {
-            return Err(SolverError::Setup(
-                "a steady solver needs ddt(U) steadyState".into(),
-            ));
+        Self::read_for(case, p, Ddt::Steady)
+    }
+
+    /// The schemes of a solver whose `ddt(U)` is `ddt`.
+    pub(crate) fn read_for(case: &Case, p: &str, ddt: Ddt) -> Result<Self> {
+        if Ddt::read(case, "ddt(U)")? != ddt {
+            return Err(SolverError::Setup(match ddt {
+                Ddt::Steady => "a steady solver needs ddt(U) steadyState".into(),
+                Ddt::Euler => "a transient solver needs ddt(U) Euler".into(),
+            }));
         }
         case.require_linear_interpolation()?;
         let convection = case.convection_with_grad("div(phi,U)")?;
-        let stress = case.scheme("divSchemes", "div((nuEff*dev2(T(grad(U)))))")?;
+        // OpenFOAM 13 names it without the outer parentheses.
+        let stress = case
+            .scheme("divSchemes", "div((nuEff*dev2(T(grad(U)))))")
+            .or_else(|_| case.scheme("divSchemes", "div(nuEff*dev2(T(grad(U))))"))?;
         if stress != ["Gauss", "linear"] {
             return Err(SolverError::Setup(format!(
                 "div scheme '{}' for the viscous stress is not supported yet; use Gauss linear",
@@ -148,7 +157,14 @@ pub(crate) fn residual_control(case: &Case) -> Vec<(String, f64)> {
 pub(crate) fn check_models(case: &Case) -> Result<()> {
     Model::read(case)?;
     check_options(case)?;
-    let transport = read_dict(&case.dir.join("constant").join("transportProperties"))?;
+    let transport = read_dict(&case.constant_file("transportProperties"))?;
+    if let Some(model) = transport.word("viscosityModel")
+        && model != "constant"
+    {
+        return Err(SolverError::Setup(format!(
+            "viscosityModel '{model}' is not supported yet; use constant"
+        )));
+    }
     match transport.word("transportModel") {
         None | Some("Newtonian") => Ok(()),
         Some(other) => Err(SolverError::Setup(format!(
