@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  הרשת גדולה ממה שהמציג מראה
+% chord	% מהמיתר
+'{}' cannot be set for {}.	אי אפשר להגדיר את '{}' עבור {}.
+'{}' could not be edited.	לא ניתן לערוך את '{}'.
+'{}' has no value to replace.	ל-'{}' אין ערך להחליף.
+'{}' is not a case: it has no system/controlDict.	'{}' אינו מקרה: אין לו system/controlDict.
+'{}' is not a folder.	'{}' אינו תיקייה.
+'{}' is not a number.	'{}' אינו מספר.
+'{}' is written over several lines; edit it in the file.	'{}' כתוב על פני כמה שורות; ערוך אותו בקובץ.
+'{}' of {} is not written the way the editor reads; edit it in the file.	'{}' של {} אינו כתוב בצורה שהעורך קורא; ערוך אותו בקובץ.
+'{}/{}' is not a field of the case.	'{}/{}' אינו שדה של המקרה.
+({} {} {}) is outside the mesh	({} {} {}) נמצא מחוץ לרשת
+2D depth (m)	עומק דו-ממדי (מ')
+3D	3D
+A .dxf drawing	שרטוט .dxf
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	קובץ .stl, .obj, .ply, .gltf, .glb, .step או .dxf
+A .vstruct, .bdf or .inp file	קובץ .vstruct, .bdf או .inp
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	קובץ .wbpj אינו מכיל רשת או מקרה: הם נמצאים בתיקייה '{}', שחייבת להיות לידו. העתק את הפרויקט כולו (או ארכב אותו מ-Workbench כקובץ .wbpz). הוא מפרט {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	פרופיל NACA בעל ארבע ספרות בזרימה בכל זווית התקפה, על רשת C ש-Vortia מייצרת בעצמה: טורבולנטי, בלתי דחיס, יציב (simpleFoam) עם Spalart–Allmaras או k-ω SST. מקדמי עילוי, גרר ומומנט וגרף Cp יוצאים מ-`vortia airfoil`. ברירת המחדל היא NACA 0012 במספר ריינולדס 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	בלוק עם מקור חום נפחי, מקורר מלמטה ומלמעלה.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	גוף שנקרא מקובץ בתוך מנהרת רוח שנבנית סביבו: משטח STL, OBJ, PLY, glTF או STEP מרושת בתלת-ממד באמצעות עידון אוקטלי (Spalart–Allmaras או k-ω SST); שרטוט DXF, למשל צד של מכונית או חתך כנף, מרושת בדו-ממד במשולשים (למינרי, בלתי דחיס). הגרר הוא הכוח על הטלאי `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	מקרה נשמר ומוצג במטרים, קילוגרמים, שניות, קלווין ופסקל
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	מתאר סגור שאתה ממדד בסקיצה, עם שם בכל קצה: `inlet` הוא המקום שבו הנוזל נכנס, `outlet` המקום שבו הוא יוצא, `symmetry` הוא מישור סימטריה וכל שם אחר הוא קיר. Vortia עצמה מרשתת אותו במשולשים ומריצה אותו כזרימה למינרית, בלתי דחיסה ויציבה (simpleFoam). הסקיצה נשמרת במקרה.
+A cold wall heated from one face for a day.	קיר קר המחומם מפנים אחד במשך יום.
+A compressible-flow solver and its desktop app, written in Rust.	פותר זרימה דחיסה וכלי השולחן שלו, שנכתבו ב-Rust.
+A concrete column held at the top, loaded by gravity alone.	עמוד בטון מוחזק בראשו, נטען בכובד בלבד.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	זרבובית מתכנסת-מתפשטת כטריז של 5° מגוף הסיבוב שלה: אוויר דחיס, k-ω SST, יציב (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	חריץ מתכנס-מתפשט בין שני קירות: אוויר דחיס, k-ω SST, יציב (rhoSimpleFoam).
+A corner piece	חלק פינה
+A deep beam held at one end and loaded along its top.	קורה עמוקה מוחזקת בקצה אחד ונטענת לאורך הצד העליון שלה.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	צינור עם פרמטר חיכוך 4fL/D: מספר מאך ביציאה, והאם הצינור נחנק.
+A duct wall you dimension	קיר של צינור שאתה ממדד
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	תעלה שאת הקיר שלה אתה ממדד בסקיצה: קווים וקשתות הקשורים באורכים, בגבהים וברדיוסים, מרושתים על ידי Vortia בעצמה ומחושבים כזרבובית (rhoSimpleFoam). הסקיצה נשמרת במקרה.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	לוח שטוח בזרימה אחידה עם קיר מחליק לפניו: למינרי, בלתי דחיס, יציב (simpleFoam). מספר ריינולדס 10⁵ על הלוח כברירת מחדל, שכבת הגבול ש-Blasius פתר.
+A hot block losing heat by convection, in time.	בלוק חם שמאבד חום בהסעה, לאורך זמן.
+A hot side, a cold side and a hole the heat has to go round.	צד חם, צד קר וחור שהחום צריך לעקוף.
+A long body whose ends are held	גוף ארוך שקצותיו מוחזקים
+A long body with a bore under pressure, in plane strain.	גוף ארוך עם חור לחוץ, במצב עיוות מישורי.
+A part file (.vortia-part)	קובץ חלק (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	חלק שאתה מדגמן כאן בליבה של Nodalia עצמה, כמו אלה של Torno ו-Forja: קופסאות, גלילים, חרוטים, כדורים, טורוסים, חתך כנף או מתאר DXF הנדחף לאורך ציר, מתאר המסתובב סביבו, שכל אחד מהם מתווסף לחלק, נחתך ממנו או נחתך איתו. הזרימה סביבו מרושתת בתלת-ממד באמצעות עידון אוקטלי (Spalart–Allmaras או k-ω SST); החלק יכול להישמר גם כ-STL. הגרר הוא הכוח על הטלאי `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	צינור המוחזק ב-80 °C בקיר בטון שהאוויר שבחוץ מקרר.
+A plate with a round hole	לוח עם חור עגול
+A point of the axis (along z)	נקודה על הציר (לאורך z)
+A point on each edge	נקודה על כל קצה
+A pressure on the top and the column's own weight, held at the foot.	לחץ בראש ומשקל העמוד עצמו, מוחזק בבסיס.
+A report file from another run	קובץ דוח מהרצה אחרת
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	שם של פרופיל מגולגל (IPE300, HEA200) או Name rect b=200 h=400 (מ"מ).
+A saved sketch	סקיצה שמורה
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	פתח קטן בקיר שמוציא אוויר לאטמוספרה הפתוחה, כטריז של 5° מגוף הסיבוב: דחיס, k-ω SST, יציב (rhoSimpleFoam). מקרה תרגול של סילון ביחס לחצים של 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	מסגרת מרחבית מתחילה בשורה space. צמתים לוקחים x y z כש-y מצביע למעלה; מוטות יכולים להסתובב סביב הציר שלהם. עומסים הם בקילוניוטון, קילוניוטון למטר וקילוניוטון-מטר, לאורך הצירים הגלובליים כשעומס אומר global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	קופסה מרובעת סגורה מכל צד שהקיר העליון שלה מחליק: למינרי, בלתי דחיס, יציב (simpleFoam). מספר ריינולדס 100 כברירת מחדל, המקרה של Ghia וחב' (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	לוח פלדה נמשך מקצה אחד: המאמץ מצטבר בחור.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	ערוץ דו-ממדי ישר שהנוזל נכנס אליו מהשמאל: למינרי, בלתי דחיס, יציב (simpleFoam).
+A thin plate loaded in its own plane	לוח דק הנטען במישורו
+A wall for each of the {} parts, to read their forces apart	קיר לכל אחד מ-{} החלקים, כדי לקרוא את הכוחות שלהם בנפרד
+A wing	כנף
+A wing of constant NACA 2412 section: a metre of chord, two of span.	כנף בחתך NACA 2412 קבוע: מיתר של מטר, מוטה של שני מטרים.
+A · Rock	A · סלע
+AI assistant	עוזר בינה מלאכותית
+AI provider, model and API key	ספק בינה מלאכותית, מודל ומפתח API
+About Vortia	אודות Vortia
+About this case	על המקרה הזה
+Absolute roughness	מחספסות מוחלטת
+Active coils	סלילים פעילים
+Add	הוסף
+Add a corner	הוסף פינה
+Add a shape from the ribbon to start the part.	הוסף צורה מהסרט כדי להתחיל את החלק.
+Add an edge	הוסף קצה
+Adding up the faces…	מחבר את הפאות…
+Adding up the field…	מחבר את השדה…
+Adiabatic duct with friction (Fanno)	צינור אדיאבטי עם חיכוך (Fanno)
+Aerodynamics	אווירודינמיקה
+Air speed	מהירות האוויר
+Airfoil	פרופיל כנף
+All ({})	הכול ({})
+All archived scalars to CSV	כל הסקלרים המאורכבים ל-CSV
+All cases	כל המקרים
+Allowed pressure drop	ירידת לחץ מותרת
+Along X (horizontal)	בכיוון X (אופקי)
+Along Y (vertical)	בכיוון Y (אנכי)
+Along Z (horizontal)	בכיוון Z (אופקי)
+Along the member	לאורך המוט
+Along x	לאורך x
+Altitude	גובה
+Aluminium	אלומיניום
+Aluminium held at the foot and pulled sideways on top.	אלומיניום מוחזק בבסיס ונמשך הצידה בראש.
+Aluminium held on one side and sheared on the other: the corners take the load.	אלומיניום מוחזק בצד אחד ונגזר בצד השני: הפינות נושאות את העומס.
+Ambient	סביבה
+Ambient pressure	לחץ סביבתי
+Amplification	הגברה
+An Abaqus or CalculiX .inp deck	קובץ .inp של Abaqus או CalculiX
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	קובץ STL, OBJ, PLY, glTF, STEP או DXF, קובץ Fluent (.cas.h5, .dat.h5, .msh) או פרויקט Workbench (.wbpj)
+Analyse	נתח
+Analyse the structure	נתח את המבנה
+Analysis	ניתוח
+Angle between copies	זווית בין עותקים
+Angle of attack	זווית התקפה
+Angle of twist	זווית הסיבוב
+Angle, point {} to {}	זווית, נקודה {}–{}
+Animated	מונפש
+Appearance	מראה
+Applied	מופעל
+Arc	קשת
+Arc, 3 points	קשת, 3 נקודות
+Archived data file · {}	קובץ נתונים מאורכב · {}
+Area	שטח
+Area {}	שטח {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	שטח, מומנטים שניים, מודולי חתך ורדיוס ג'ירציה של מלבן מלא.
+Around a CAD file	סביב קובץ CAD
+Array	מערך
+Arrows	חצים
+Aspect ratio	התארכות
+Assign a boundary type before creating the case.	הגדר סוג גבול לפני יצירת המקרה.
+At	ב-
+At the click	בנקודת הלחיצה
+Atmosphere	אטמוספרה
+Atmosphere length	אורך האטמוספרה
+Atmosphere radius	רדיוס האטמוספרה
+Auto	אוטומטי
+Average	ממוצע
+Average heat transfer coefficient of an isothermal plate in an air stream.	מקדם העברת חום ממוצע של לוח איזותרמי בזרם אוויר.
+Average shear stress	מאמץ גזירה ממוצע
+Axial force	כוח צירי
+Axial force (kN)	כוח צירי (קילוניוטון)
+Axial force (tension +)	כוח צירי (מתיחה +)
+Axial {} kN at {} m	כוח צירי {} קילוניוטון ב-{} מ'
+Axial {} kN/m	כוח צירי {} קילוניוטון למטר
+Axial, bending and shear stress	מאמץ נורמלי, כפיפה וגזירה
+Axisymmetric nozzle	זרבובית סימטרית סיבובית
+B · Very dense sand or stiff clay	B · חול צפוף מאוד או חימר קשיח
+Back (ambient) pressure	לחץ אחורי (סביבתי)
+Back to the block	חזור לבלוק
+Back to the case	חזור למקרה
+Back to the field	חזור לשדה
+Bar	פס
+Base cells along the length	תאי בסיס לאורך האורך
+Base shear	גזירת בסיס
+Base temperature above the fluid	טמפרטורת הבסיס מעל הנוזל
+Baseline	קו בסיס
+Bays	מפתחים
+Bays along x	מפתחים לאורך x
+Bays along z	מפתחים לאורך z
+Beam	קרן
+Beam grid under a central load	רשת קורות תחת עומס מרכזי
+Beam section	חתך קורה
+Beams, frames and trusses in a plane	קורות, מסגרות ומסבכים במישור
+Beams, frames, trusses and their diagrams	קורות, מסגרות, מסבכים והדיאגרמות שלהם
+Bed slope	שיפוע הקרקעית
+Behaviour factor q	מקדם התנהגות q
+Bending moment	מומנט כפיפה
+Bending moment (sagging +)	מומנט כפיפה (כיפוף כלפי מטה +)
+Blank	ריק
+Blank drawing	שרטוט ריק
+Block	בלוק
+Block sheared on its top face	בלוק הנגזר בפני השטח העליון שלו
+Blocks along the wall	בלוקים לאורך הקיר
+Bore (0 for solid)	קוטר פנימי (0 למוצק)
+Bottom end (z = 0)	קצה תחתון (z = 0)
+Bottom side	הצד התחתון
+Bottom width	רוחב הקרקעית
+Boundaries: {}	גבולות: {}
+Boundary conditions	תנאי גבול
+Boundary layer on a plate	שכבת גבול על לוח
+Boundary lines	קווי גבול
+Boundary review · imported type → native role	בדיקת גבולות · סוג שיובא ← תפקיד מקורי
+Box	תיבה
+Braced tower with floor and wind loads	מגדל מיוצב עם עומסי קומות ורוח
+Break	שבור
+Bring or model a part	ייבא או מדל חלק
+Browse files…	עיין בקבצים…
+Browser	דפדפן
+Buckling	קריסה
+Buckling load factors	מקדמי עומס לקריסה
+Buckling mode	צורת קריסה
+Build	בנייה
+Build a structure	בנה מבנה
+Build and solve a structure	בנה ופתור מבנה
+Building the part…	בונה את החלק…
+C · Dense sand or stiff clay	C · חול צפוף או חימר קשיח
+CQC (any modes)	CQC (צורות כלשהן)
+Calculate	חשב
+Calculate: {}	חשב: {}
+Calibrated airspeed	מהירות אוויר מכוילת
+Cantilever	קורת זרוע
+Cantilever block under a tip load	בלוק זרוע תחת עומס בקצה
+Cantilever under a load	זרוע תחת עומס
+Cantilever with a tip load	זרוע עם עומס בקצה
+Case	רישיות
+Case report	דוח מקרה
+Cases	מקרים
+Cavity	חלל
+Cell edges	קצוות תא
+Cell size	גודל התא
+Cell size at the body (0: automatic)	גודל התא בגוף (0: אוטומטי)
+Cells	תאים
+Cells across	תאים לרוחב
+Cells across the orifice	תאים על פני הפתח
+Cells ahead	תאים לפנים
+Cells along	תאים לאורך
+Cells along a side	תאים לאורך צד
+Cells along each surface	תאים לאורך כל משטח
+Cells along the axis	תאים לאורך הציר
+Cells along the plate	תאים לאורך הלוח
+Cells along the wake	תאים לאורך השביל
+Cells outside the orifice	תאים מחוץ לפתח
+Cells to the far field	תאים עד השדה הרחוק
+Cells {}  ·  Faces {}  ·  Points {}	תאים {}  ·  פאות {}  ·  נקודות {}
+Centre	מרכז
+Centre of the base	מרכז הבסיס
+Cf, lowest and highest	Cf, הנמוך והגבוה
+Chamfer	שיפוע
+Chamfer edges	שיפוע קצוות
+Change {}	שנה {}
+Changes how long the next runs take, never their answer	משנה כמה זמן ייקחו החישובים הבאים, אף פעם לא את התוצאה שלהם
+Channel	ערוץ
+Channel with a block	ערוץ עם בלוק
+Check for updates…	בדוק עדכונים…
+Checking	בודק
+Chip generating heat	שבב המייצר חום
+Choose a mesh	בחר רשת
+Choose a new folder for the case.	בחר תיקייה חדשה למקרה.
+Choose a support above, then click a node. The same one again takes it off.	בחר תמיכה למעלה, ואז לחץ על צומת. אותה תמיכה שוב מסירה אותה.
+Choose at least one wall.	בחר לפחות קיר אחד.
+Chord	קטע מעגלי
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	מקדם העברת חום ממוצע של גליל בזרם אוויר לפי Churchill–Bernstein.
+Circle	עיגול
+Circle, 3 points	מעגל, 3 נקודות
+Clear	נקה
+Click a corner of the rectangle.	לחץ על פינה של המלבן.
+Click a corner.	לחץ על פינה.
+Click a first point of the circle.	לחץ על נקודה ראשונה של המעגל.
+Click a line near the end to carry on.	לחץ על קו קרוב לקצה כדי להמשיך.
+Click a line, an arc, a circle, or the first point.	לחץ על קו, קשת, מעגל או הנקודה הראשונה.
+Click a member near the end where the hinge goes. Again takes it off.	לחץ על מוט קרוב לקצה שבו יושב הציר. לחיצה נוספת מסירה אותו.
+Click a node for a load in kN, or a member for one in kN/m.	לחץ על צומת לעומס בקילוניוטון, או על מוט לעומס בקילוניוטון למטר.
+Click a node or a member to remove it.	לחץ על צומת או מוט כדי להסיר אותו.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	לחץ על צומת או מוט כדי לראות ולשנות אותו. גרור צומת כדי להזיז אותו. החזק Shift כדי לצאת מהרשת.
+Click a node to change its support: pin, fixed, none.	לחץ על צומת כדי לשנות את התמיכה שלו: ציר, קבוע או ללא כלום.
+Click a node, or a member, to put the load above on it.	לחץ על צומת או מוט כדי להניח עליו את העומס שלמעלה.
+Click a node, then another node or empty space to draw a member. Esc to stop.	לחץ על צומת ואז על צומת אחר או על מקום ריק כדי לצייר מוט. Esc עוצר.
+Click a point as far from the axis as the slot is wide.	לחץ על נקודה הרחוקה מהציר כמו רוחב החריץ.
+Click a point on the circle.	לחץ על נקודה במעגל.
+Click a point the arc passes through.	לחץ על נקודה שהקשת עוברת בה.
+Click a reference point, or type the degrees.	לחץ על נקודת ייחוס, או הקלד את המעלות.
+Click a reference point, or type the factor.	לחץ על נקודת ייחוס, או הקלד את המקדם.
+Click a second point of the circle.	לחץ על נקודה שנייה של המעגל.
+Click a second point of the mirror line.	לחץ על נקודה שנייה של קו הסימטריה.
+Click a third point of the circle.	לחץ על נקודה שלישית של המעגל.
+Click an edge to break it.	לחץ על קצה כדי לשבור אותו.
+Click an edge to delete it.	לחץ על קצה כדי למחוק אותו.
+Click an edge where it is to be cut.	לחץ על קצה במקום שבו הוא ייחתך.
+Click how far the other side reaches.	לחץ עד היכן הצד השני מגיע.
+Click on a corner.	לחץ על פינה.
+Click on a point or an edge.	לחץ על נקודה או על קצה.
+Click on a point.	לחץ על נקודה.
+Click on an edge.	לחץ על קצה.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	לחץ או גרור: ימינה לוקח מה שבפנים, שמאלה מה שהוא נוגע בו.
+Click the centre of one round end.	לחץ על מרכז קצה עגול אחד.
+Click the centre of the arc.	לחץ על מרכז הקשת.
+Click the centre of the circle.	לחץ על מרכז המעגל.
+Click the centre of the other end.	לחץ על מרכז הקצה השני.
+Click the centre of the polygon.	לחץ על מרכז המצולע.
+Click the centre.	לחץ על המרכז.
+Click the corner to cut.	לחץ על הפינה לחיתוך.
+Click the corner to round.	לחץ על הפינה לעיגול.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	לחץ על הקצוות כדי לעגל או לשפע; לחץ שוב על קצה שנבחר כדי לשחרר אותו. התמונה מציגה את החלק כפי שהוא לפני שלב זה.
+Click the end of a line or an arc.	לחץ על קצה של קו או קשת.
+Click the first edge.	לחץ על הקצה הראשון.
+Click the first point.	לחץ על הנקודה הראשונה.
+Click the opposite corner.	לחץ על הפינה שמנגד.
+Click the piece of an edge to cut away.	לחץ על חלק של קצה כדי לחתוך אותו.
+Click the point to hold in place.	לחץ על הנקודה שתישאר במקומה.
+Click the second edge.	לחץ על הקצה השני.
+Click the second point.	לחץ על הנקודה השנייה.
+Click the side the parallel goes on.	לחץ על הצד שאליו הקו המקביל הולך.
+Click to put a node down.	לחץ כדי להניח צומת.
+Click towards where it ends, counter-clockwise.	לחץ לכיוון הסיום, נגד כיוון השעון.
+Click where a side starts.	לחץ היכן צד מתחיל.
+Click where it ends.	לחץ היכן שהיא מסתיימת.
+Click where it ends; Escape stops.	לחץ היכן הוא מסתיים; Escape עוצר.
+Click where that side ends.	לחץ היכן הצד הזה מסתיים.
+Click where the arc starts.	לחץ היכן הקשת מתחילה.
+Click where the base point goes.	לחץ היכן נקודת הבסיס הולכת.
+Click where the line starts.	לחץ היכן הקו מתחיל.
+Click where the reference point goes.	לחץ היכן נקודת הייחוס הולכת.
+Click where the reference point turns to.	לחץ היכן נקודת הייחוס מסתובבת.
+Close	סגור
+Close a dialog	סגור תיבת דו-שיח
+Close case	סגור מקרה
+Close geometry	סגור גיאומטריה
+Close the case	סגור את המקרה
+Close the outline to give its lines a condition.	סגור את המתאר כדי לתת לקווים שלו תנאי.
+Closed solid, volume {}	גוף מוצק סגור, נפח {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	מנועי חישוב של צורה סגורה ואיטרציות קטנות, שנכתבו עבור Vortia ונבדקו מול טבלאות ספר לימוד.
+Coarse	גס
+Coefficient h	מקדם h
+Coincident	מתלכד
+Coldest	הקר ביותר
+Colour by	צבע לפי
+Colour scale	סולם צבעים
+Column buckling (Euler)	קריסת עמוד (Euler)
+Column hanging by its own weight	עמוד תלוי ממשקלו שלו
+Column section	חתך עמוד
+Columns	עמודות
+Combination	צירוף
+Combined	משולב
+Combined peak	שיא משולב
+Comes closer	מתקרב
+Command or x,y	פקודה או x,y
+Compare	השוואה
+Compressible slot nozzle	זרבובית חריץ דחיסה
+Compressible, as a wedge	דחיסה, כטריז
+Concrete	בטון
+Concrete column under compression	עמוד בטון בלחיצה
+Condition	תנאי
+Conditions	תנאים
+Conduction in a plate, steady or in time	הולכה בלוח, יציבה או לאורך זמן
+Conductivity	מוליכות
+Cone	חרוט
+Cone half-angle	חצי זווית חרוט
+Conical nozzle	זרבובית חרוטית
+Constrain	הגבל
+Continuous beam	קורה רציפה
+Convection	הסעה
+Convection coefficient	מקדם הסעה
+Converged	התכנס
+Convergence appears once the solver has checked the run.	ההתכנסות מופיעה לאחר שהפותר בדק את החישוב.
+Converging length	אורך ההתכנסות
+Converging–diverging nozzle	זרבובית מתכנסת-מתפשטת
+Copies	עותקים
+Copies in all	עותקים בסך הכול
+Copies round an axis	עותקים סביב ציר
+Copper	נחושת
+Copy	העתק
+Copy of the case opened: {}	עותק של המקרה הפתוח: {}
+Copying pending edits requires a case starting at zero.	העתקת עריכות ממתינות דורשת מקרה שמתחיל מאפס.
+Could not read {}: {}	לא ניתן לקרוא את {}: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp ו-Cf על הפנים של הקירות שנבחרו ב-Forces.
+Cp, lowest and highest	Cp, הנמוך והגבוה
+Create case	צור מקרה
+Create editable case	צור מקרה הניתן לעריכה
+Create the flow case {}	צור מקרה זרימה {}
+Critical closure time	זמן סגירה קריטי
+Critical depth	עומק קריטי
+Critical load	עומס קריטי
+Critical load (%)	עומס קריטי (%)
+Critical stress	מאמץ קריטי
+Cross-flow over a cylinder (air)	זרימה רוחבית על גליל (אוויר)
+Custom	מותאם אישית
+Cut away	חתוך החוצה
+Cutting the cells…	החיתוך של התאים…
+Cutting…	חותך…
+Cylinder	גליל
+D · Loose sand or soft clay	D · חול רופף או חימר רך
+Damping	שיכוך
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	חיכוך Darcy–Weisbach (Colebrook) ואובדני מחברים של מים בצינור ישר.
+Dark	כהה
+Deflection	תזוזה
+Deflection (mm)	תזוזה (מ"מ)
+Deflection at	תזוזה ב-
+Deformed shape	צורה מעוותת
+Delete	מחק
+Delete the saved pictures	מחיקת התמונות השמורות
+Density	צפיפות
+Density ratio σ	יחס צפיפויות σ
+Depth	עומק
+Depth of the one cell	עומק התא האחד
+Design	עיצוב
+Design a converging-diverging nozzle for Mach 2	תכנן זרבובית מתכנסת-מתפשטת למספר מאך 2
+Design back pressure	לחץ אחורי תכנוני
+Diameter	קוטר
+Different section or reference definitions: compare the assumptions before interpreting a change.	הגדרות חתך או התייחסות שונות: השווה את ההנחות לפני פירוש שינוי.
+Dimension	ממד
+Dimensions	מידות
+Direction	כיוון
+Discard changes	בטל שינויים
+Displacement	הזזה
+Display	תצוגה
+Distance	מרחק
+Distance to the bottom fibre	מרחק לסיב התחתון
+Distance to the far field	מרחק לשדה הרחוק
+Distance to the top fibre	מרחק לסיב העליון
+Distance, point {} to {}	מרחק, נקודה {}–{}
+Distributed {} to {} kN/m from {} to {} m	מפוזר {} עד {} קילוניוטון למטר מ-{} עד {} מ'
+Diverging length	אורך ההתרחבות
+Done	בוצע
+Downstream Mach	מאך במורד הזרם
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	גרור צומת על פני הרצפה. Ctrl מרים אותו, Shift משחרר אותו מחוץ לרשת.
+Drag a node to move it. Hold Shift to leave the grid.	גרור צומת כדי להזיז אותו. החזק Shift כדי לצאת מהרשת.
+Drag an outline around the edges to pick.	גרור מתאר סביב הקצוות כדי לבחור אותם.
+Drag the hole to move it. Pick a line to give it a condition.	גרור את החור כדי להזיז אותו. בחר קו כדי לתת לו תנאי.
+Drag the hole to move it. Pick a line to hold it or load it.	גרור את החור כדי להזיז אותו. בחר קו כדי להחזיק אותו או לטעון אותו.
+Drag to rotate · Double-click to fit	גרור כדי לסובב · לחיצה כפולה כדי להתאים
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	גרור כדי לסובב, Shift וגרירה כדי להזיז, גלילה כדי לזום, לחיצה כפולה כדי לאפס.
+Draw	ציור
+Draw something first.	שרטט משהו קודם.
+Draw the cell edges when a mesh opens	צייר את קצוות התאים כשרשת נפתחת
+Draw the outline	שרטט מתאר
+Draw the outline line by line	שרטט את המתאר קו אחר קו
+Draw the region	שרטט את האזור
+Draw your own from	צייר משלך מתוך
+Draw, mesh and solve	צייר, רשת ופתור
+Drawn outline	מתאר מצויר
+Drawn region	אזור מצויר
+Drop a case folder or a geometry file to open it	גרור תיקיית מקרה או קובץ גיאומטריה כדי לפתוח אותו
+Duct with heat addition (Rayleigh)	צינור עם הוספת חום (Rayleigh)
+Duplicate case	שכפל מקרה
+Duplicate the case	שכפל את המקרה
+Duplicate the case to save pending edits in a new copy.	שכפל את המקרה כדי לשמור עריכות ממתינות בעותק חדש.
+Duration	משך
+Dynamic pressure	לחץ דינמי
+Dynamic viscosity	צמיגות דינמית
+E · Soft alluvium over stiffer ground	E · קרקע רכה מעל קרקע מוצקה יותר
+Each view can still show or hide them	כל תצוגה עדיין יכולה להציג או להסתיר אותם
+Edge names	שמות הקצוות
+Edge {}	קצה {}
+Edges that share a name are one line: give it one condition.	קצוות בעלי אותו שם יוצרים קו אחד: תן לו תנאי אחד.
+Edit	ערוך
+Edit in CAD	ערוך ב-CAD
+Effective-length factor	מקדם אורך אפקטיבי
+Effectiveness	יעילות
+Efficiency	נצילות
+Elastic section modulus	מודולוס חתך אלסטי
+Elements	רכיבים
+End	סוף
+End time	זמן סיום
+Engineering tools	כלים הנדסיים
+Enter a positive 2D depth in metres.	הזן עומק דו-ממדי חיובי במטרים.
+Enter a turbulence intensity above 0 and below 100 %.	הזן עוצמת טורבולנציה גדולה מ-0 וקטנה מ-100 %.
+Enter positive viscosity and scale.	הזן צמיגות וקנה מידה חיוביים.
+Equal	שווה
+Equations	משוואות
+Equilibrium check failed: {} N out of balance.	בדיקת השיווי המשקלי נכשלה: {} ניוטון מחוץ לאיזון.
+Equilibrium check passed: the loads and the reactions balance.	בדיקת השיווי המשקלי עברה: העומסים והתגובות מאזנים זה את זה.
+Equivalent airspeed	מהירות אוויר שווה ערך
+Erase	מחיקה
+Euler load (kN)	עומס אוילר (קילוניוטון)
+Event	אירוע
+Every setting has to be a number.	כל הגדרה חייבת להיות מספר.
+Examples	דוגמאות
+Exhaust velocity	מהירות פליטה
+Exit Mach	מאך ביציאה
+Exit area	שטח יציאה
+Exit pressure	לחץ יציאה
+Exit temperature	טמפרטורת יציאה
+Exit velocity	מהירות יציאה
+Expansion coefficient	מקדם התפשטות
+Extend	הארך
+Extruded outline	מתאר מוחלץ
+Face +x	פאה +x
+Face +y	פאה +y
+Face +z (top)	פאה +z (עליונה)
+Face −x	פאה −x
+Face −y	פאה −y
+Face −z (bottom)	פאה −z (תחתונה)
+Faces	פאות
+Failed	נכשל
+Features	תכונות
+Field	שדה
+Field change	שינוי שדה
+Fields	שדות
+File	קובץ
+File or case folder	קובץ או תיקיית מקרה
+File picker unavailable.	בורר הקבצים אינו זמין.
+File picker unavailable. Paste a path or drop a file or case folder here.	בורר הקבצים אינו זמין. הדבק נתיב או גרור לכאן קובץ או תיקיית מקרה.
+File to export to	קובץ לייצוא
+Files	קבצים
+Fillet	עיגול פינה
+Film temperature	טמפרטורת הסרט
+Filter by file or folder	סנן לפי קובץ או תיקייה
+Fin parameter m	פרמטר סנפיר m
+Final altitude	גובה סופי
+Final mass	מסה סופית
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	מצא את המאמץ סביב חור של 20 מ"מ בלוח הנמשך בכוח של 50 קילוניוטון
+Fine	עדין
+Finish picking	סיים בחירה
+Finished	הסתיים
+Finite wing (lifting line)	כנף סופית (קו עילוי)
+First burn	שריפה ראשונה
+First cell y+	התא הראשון y+
+First critical back pressure	לחץ אחורי קריטי ראשון
+First layer for y+ (0: a tenth of the cell)	שכבה ראשונה עבור y+ (0: עשירית מהתא)
+Fit	התאמה
+Fit view	התאם תצוגה
+Fitting drop	אובדן מחבר
+Fix	נעל
+Fixed	קבוע
+Fixed bases	בסיסים קבועים
+Fixed temperature	טמפרטורה קבועה
+Fixed-end moment	מומנט בקצה מקובע
+Fixed-end reaction	תגובה בקצה מקובע
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	תגובה ומומנט בקצה מקובע, וההסטה והשיפוע בקצה של זרוע תחת עומס אחיד ועומס בקצה.
+Fixed-fixed beam with a point load and a moment	קורה מקובעת בשני קצותיה עם עומס נקודתי ומומנט
+Flange thickness	עובי כנף
+Flange width	רוחב כנף
+Flat plate	לוח שטוח
+Flow	זרימה
+Flow deflection	הטיית הזרימה
+Flow depth	עומק הזרימה
+Flow turning round a convex corner through an expansion fan.	הטיית זרימה סביב פינה קמורה דרך מניפת התרחבות.
+Flow velocity stopped	מהירות הזרימה נעצרה
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	זרימה, עומק נורמלי וקריטי ומספר פרוד של תעלה טרפזית.
+Fluent results	תוצאות Fluent
+Fluid	נוזל
+Fluids	נוזלים
+Flux out	זרם יוצא
+Flux out of all patches	זרם יוצא מכל הטלאים
+Flux out of all patches: {} (zero when what comes in goes out)	זרם יוצא מכל הטלאים: {} (אפס כשמה שנכנס יוצא)
+Folder for the new case	תיקייה למקרה החדש
+Follow node	עקוב אחר הצומת
+Follow the system	עקוב אחר המערכת
+Following…	עוקב…
+Force and moment on the walls, with their coefficients.	כוח ומומנט על הקירות, עם המקדמים שלהם.
+Force per area	כוח לשטח
+Force per area in x	כוח לשטח בכיוון x
+Force per area in y	כוח לשטח בכיוון y
+Force per area in z	כוח לשטח בכיוון z
+Force x	כוח x
+Force y	כוח y
+Forced convection over a flat plate (air)	הסעה מאולצת על לוח שטוח (אוויר)
+Forces	כוחות
+Forces on nodes	כוחות בצמתים
+Forces on plate	כוחות על הלוח
+Forces on {}	כוחות על {}
+Forget the recent cases	שכח את המקרים האחרונים
+Frames in three dimensions	מסגרות בשלושה ממדים
+Free	חופשי
+Free expansion	התפשטות חופשית
+Free-stream Mach number	מספר מאך של הזרם החופשי
+Free-stream pressure	לחץ הזרם החופשי
+Frequency	תדר
+Frequency (Hz)	תדר (הרץ)
+Friction along the stream	חיכוך לאורך הזרם
+Friction drop	אובדן חיכוך
+Friction factor f	מקדם חיכוך f
+Friction parameter 4 f L / D	פרמטר חיכוך 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	צינור ללא חיכוך שמחממים עד שהטמפרטורה הכוללת שלו עולה ביחס מסוים: מספר מאך ביציאה.
+From	מ-
+From an outline	ממתאר
+From sketch	מהסקיצה
+Front	קדמי
+Froude number	מספר פרוד
+Fully defined	מוגדר במלואו
+Fully defined: nothing can move.	מוגדר במלואו: שום דבר לא יכול לזוז.
+Fx (kN)	Fx (קילוניוטון)
+Fy (kN)	Fy (קילוניוטון)
+Fz (kN)	Fz (קילוניוטון)
+Gas constant	קבוע הגז
+Gas dynamics	דינמיקת גזים
+General	כללי
+Generated	נוצר
+Gerber beam (beam with hinges)	קורת Gerber (קורה עם צירים)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	תן לו מידות ועומסים; המודל נכתב כדי שתוכל להמשיך לערוך אותו.
+Glass	זכוכית
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	פתרון קו עילוי של Glauert לכנף מחודדת: עילוי, גרר מושרה ויעילות מוטה.
+Go to the boundary conditions	עבור לתנאי הגבול
+Go to the fluid	עבור לנוזל
+Go to the mesh	עבור לרשת
+Go to the results	עבור לתוצאות
+Go to the run	עבור לחישוב
+Go to the run settings	עבור להגדרות החישוב
+Go to the schemes	עבור לסכמות
+Go to the solver numbers	עבור למספרי הפותר
+Go to the turbulence model	עבור למודל הטורבולנציה
+Go to the viscosity	עבור לצמיגות
+Greys	גוונים של אפור
+Grid	רשת
+Ground acceleration	תאוצת הקרקע
+Ground motion	תנועת הקרקע
+Ground type	סוג קרקע
+Growth of each layer	צמיחת כל שכבה
+Half section	חתך חצי
+Half side	חצי צד
+Half-sine pulse	דופק חצי גל סינוסי
+Harmonic force	כוח הרמוני
+Head loss	אובדן גובה לחץ
+Heat	חום
+Heat flux	זרם חום
+Heat flux in	זרם חום פנימה
+Heat generated	חום שנוצר
+Heat in	חום פנימה
+Heat into the plate	חום אל הלוח
+Heat lost	חום שאבד
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	חום שאבד, יעילות ואפקטיביות של סנפיר גלילי עם קצה מבודד.
+Heat out	חום יוצא
+Heat soaking into a wall	חום חודר לקיר
+Heat source	מקור חום
+Heat transfer	העברת חום
+Heat transfer coefficient	מקדם העברת חום
+Height	גובה
+Height z	גובה z
+Height, point {} to {}	גובה, נקודה {}–{}
+Held displacements	תזוזות מוחזקות
+Helical compression spring	קפיץ סליל לדחיסה
+Hexahedra of 20 nodes	הקסהדרות בעלות 20 צמתים
+Hexahedra of 20 nodes, reduced integration	הקסהדרות בעלות 20 צמתים, אינטגרציה מצומצמת
+Hexahedra of 8 nodes	הקסהדרות בעלות 8 צמתים
+Hide	הסתר
+Hide the case panel	הסתר את חלונית המקרה
+High contrast	ניגודיות גבוהה
+Highest	הגבוה ביותר
+Hinge	ציר
+Hinges	ציריים
+Hohmann transfer around Earth	מעבר הוהמן סביב כדור הארץ
+Hold	החזקה
+Hole	חור
+Home	בית
+Home shows the last result or the piece; made in the background and kept on disk	דף הבית מציג את התוצאה או החלק האחרון; מחושב ברקע ונשמר בדיסק
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	מאמץ היקפי וצירי של גליל והמאמץ של כדור תחת לחץ פנימי.
+Hoop stress	מאמץ היקפי
+Horizontal	אופקי
+Hot pipe through a wall	צינור חם דרך קיר
+Hottest	החם ביותר
+How a run plays over time.	איך חישוב מתנגן לאורך זמן.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	כמה מוט גדל עם הטמפרטורה, והמאמץ שהוא נושא כששני קצותיו מוחזקים.
+How far a drag turns a 3-D view	כמה רחוק גרירה מסובבת תצוגה תלת-ממדית
+How fields and meshes are drawn.	איך שדות ורשתות מצוירים.
+How many cases and studies Home and the File menu list	כמה מקרים וחקירות דף הבית ותפריט הקובץ מפרטים
+How much a notch of the mouse wheel zooms	כמה מזום גלגלת העכבר מבצע בכל נקישה
+How much of the machine a run may use.	כמה מהמחשב חישוב רשאי להשתמש.
+How numbers are written.	איך מספרים נכתבים.
+How the mouse and the trackpad move a view.	איך העכבר וכרית המגע מזיזים תצוגה.
+How the window looks and how big it is.	איך החלון נראה וכמה הוא גדול.
+How you hear about new versions.	איך תדע על גרסאות חדשות.
+I or H section	חתך I או H
+If it was moved or deleted, Home shows instead	אם הוא הוזז או נמחק, דף הבית מציג משהו אחר במקומו
+Imbalance	חוסר איזון
+Impact pressure	לחץ פגיעה
+In time	לאורך זמן
+Include a verified copy of the Workbench project and its entire _files folder	כלול עותק מאומת של פרויקט Workbench ואת כל תיקיית _files שלו
+Induced drag coefficient	מקדם גרר מושרה
+Initial	התחלתי
+Initial altitude	גובה התחלתי
+Initial mass	מסה התחלתית
+Initial orbital speed	מהירות מסלול התחלתית
+Initial residual	שארית התחלתית
+Inlet Mach number	מספר מאך בכניסה
+Inlet diameter	קוטר כניסה
+Inlet speed	מהירות כניסה
+Inlet temperature	טמפרטורת כניסה
+Inlet velocity (m/s)	מהירות כניסה (מ'/שנ')
+Inputs	קלטים
+Inside	בפנים
+Inside diameter	קוטר פנימי
+Insulated	מבודד
+Integral	אינטגרל
+Interface	ממשק
+Interface language	שפת ממשק
+Interface size	גודל ממשק
+Internal gauge pressure	לחץ פנימי יחסי
+Intersection	חיתוך
+Invalid source path.	נתיב מקור לא חוקי.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	מודל לא צמיג להשוואת מהירויות. אינו מנבא שכבת גבול או גרר.
+Isentropic flow	זרימה איזנטרופית
+It appears once a run has written the flux (phi).	מופיע לאחר שהחישוב כתב את הזרם (phi).
+It was changed after the assistant worked on it, so it stays as it is.	הוא השתנה אחרי שהעוזר עבד עליו, ולכן הוא נשאר כפי שהוא.
+Iterations	איטרציות
+Jet into the atmosphere	סילון לאטמוספרה
+Joins	חיבורים
+Keep what both share	שמור את מה ששניהם חולקים
+Keyboard shortcuts	קיצורי מקלדת
+Kind	סוג
+Kinematic viscosity	צמיגות קינמטית
+L shape	צורת L
+L-shaped arm in torsion	זרוע בצורת L בפיתול
+Laminar	למינרי
+Laminar flow in a duct	זרימה למינרית בצינור
+Largest attached deflection	הטיה מקסימלית מחוברת
+Largest bending moment	מומנט כפיפה מקסימלי
+Largest compression σ2	דחיסה מקסימלית σ2
+Largest compression σ3	דחיסה מקסימלית σ3
+Largest deflection	תזוזה מקסימלית
+Largest displacement	תזוזה מקסימלית
+Largest movement	תנועה מקסימלית
+Largest tension σ1	מתיחה מקסימלית σ1
+Largest von Mises	פון מיזס מקסימלי
+Lasso select	בחירת לאסו
+Lateral force per floor	כוח אופקי לכל קומה
+Layers: {}	שכבות: {}
+Leading Mach angle	זווית מאך מובילה
+Left reaction	תגובה שמאלית
+Left side	הצד השמאלי
+Length	אורך
+Length (m)	אורך (מ')
+Length along, point {} to {}	אורך לאורך, נקודה {}–{}
+Length it is pushed along z	אורך הדחיפה לאורך z
+Length x	אורך x
+Length y	אורך y
+Library	ספרייה
+Lid speed	מהירות המכסה
+Lid-driven square box	קופסה מרובעת שהמכסה מניע
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	עילוי ומומנט של כנף דקה מקומרת, מתורת הכנף הדקה.
+Lift coefficient	מקדם עילוי
+Lift-curve slope	שיפוע עקומת העילוי
+Light	בהיר
+Light, dark or the desktop's own	בהיר, כהה או כמו שולחן העבודה
+Line	קו
+Lines, arcs and splines	קווים, קשתות וספליינים
+Load	טען
+Load factor	מקדם עומס
+Load in time	עומס לאורך זמן
+Load on beams	עומס על קורות
+Load per top node	עומס לכל צומת עליון
+Loads	עומסים
+Loads on it	עומסים עליו
+Local mass	מסה מקומית
+Log	יומן
+Longitudinal stress	מאמץ אורכי
+Look again	הסתכל שוב
+Look at the cases there are	הצג את המקרים הקיימים
+Look at the screen	הביטו במסך
+Look for a new version now	חפש גרסה חדשה עכשיו
+Look for a new version when Vortia starts	חפש גרסה חדשה כש-Vortia מופעלת
+Look through the calculators	עיין במחשבונים
+Looks for a new release in the background	מחפש גרסה חדשה ברקע
+Loop	לולאה
+Lower corner	פינה תחתונה
+Lowest	הנמוך ביותר
+M min…max (kN·m)	M מינ…מקס (קילוניוטון-מטר)
+Mach before the shock	מאך לפני הגל
+Mach number	מספר מאך
+Making the case…	יוצר מקרה…
+Manning n	מקדם מאנינג n
+Mass	מסה
+Mass (%)	מסה (%)
+Mass balance	מאזן מסה
+Mass flow	ספיקה מסית
+Mass in the modes	מסה בצורות התנודה
+Mass of the structure	מסת המבנה
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	מסת המבנה: {} ק"ג. צורות אלה מזיזות {} % ממנה לאורך X, {} % לאורך Y ו-{} % לאורך Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	מסת המבנה: {} ק"ג. צורות אלה מזיזות {} % ממנה אופקית ו-{} % אנכית.
+Mass ratio	יחס מסות
+Mass x (%)	מסה x (%)
+Mass y (%)	מסה y (%)
+Mass z (%)	מסה z (%)
+Material	חומר
+Maximize	הגדל
+Maximum	מקסימום
+Maximum camber	קמור מקסימלי
+Maximum shear	גזירה מקסימלית
+Mean	ממוצע
+Mean coil diameter	קוטר ממוצע של הברגה
+Mean diameter	קוטר ממוצע
+Mean shear	גזירה ממוצעת
+Measure	מדוד
+Medium	בינוני
+Member	חבר
+Member section	חתך מוט
+Members	חברים
+Menu	תפריט
+Mesh	רשת
+Metres per mesh unit	מטרים ליחידת רשת
+Midpoint	אמצע
+Minimize	מזער
+Minimum	מינימום
+Mirror	מראה
+Mixing length	אורך ערבוב
+Mode	מצב
+Model	מודל
+Model a part	מדל חלק
+Model a part first: add a feature.	מדל קודם חלק: הוסף תכונה.
+Modes	מצבים
+Modes used	צורות בשימוש
+Modify	שינוי
+Moment	מומנט
+Moment My	מומנט My
+Moment Mz	מומנט Mz
+Moment about quarter chord	מומנט סביב רבע המיתר
+Moment at	מומנט ב-
+Moment {} kN·m at {} m	מומנט {} קילוניוטון-מטר ב-{} מ'
+Moments about	מומנטים סביב
+Move	העברה
+Move down	הזז למטה
+Move up	הזז למעלה
+Moves away	מתרחק
+Multiple matching Fluent cases in this folder.	יש כמה מקרי Fluent תואמים בתיקייה זו.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	מכפיל כל אורך בקובץ: 0.001 הופך את המילימטרים של STL, OBJ, PLY או glTF למטרים. קובץ STEP נושא את היחידה שלו.
+Mx (kN·m)	Mx (קילוניוטון-מטר)
+My (kN·m)	My (קילוניוטון-מטר)
+My max (kN·m)	My מקס' (קילוניוטון-מטר)
+Mz (kN·m)	Mz (קילוניוטון-מטר)
+Mz max (kN·m)	Mz מקס' (קילוניוטון-מטר)
+N min…max (kN)	N מינ…מקס (קילוניוטון)
+NACA	NACA
+NACA 4-digit, any angle	NACA בעל ארבע ספרות, כל זווית
+NACA profile	פרופיל NACA
+Name	שם
+Name of edge {}	שם הקצה {}
+Name one edge inlet: the fluid comes in there.	תן שם לקצה אחד כקלט: הנוזל נכנס משם.
+Name one edge outlet: the fluid leaves there.	תן שם לקצה אחד כפלט: הנוזל יוצא משם.
+Natural frequencies	תדרים טבעיים
+Natural modes	צורות תנודה טבעיות
+Navigation	ניווט
+Needs {} in the time folder.	דורש {} בתיקיית הזמן.
+Net	רשת
+New	חדש
+New CAD drawing	שרטוט CAD חדש
+New case	מקרה חדש
+New case from mesh only. Fluent materials, settings and results are not applied.	מקרה חדש מהרשת בלבד. חומרי Fluent, הגדרות ותוצאות אינם מיושמים.
+New study	חקירה חדשה
+No finite values.	אין ערכים סופיים.
+No hole	ללא חור
+No matching files	אין קבצים תואמים
+No setting matches	אין הגדרה תואמת
+No tool matches.	אין כלי תואם.
+Node	צומת
+Nodes	צמתים
+None	ללא
+None of the Fluent files of the Workbench project is in '{}': {}.	אף אחד מקבצי ה-Fluent של פרויקט Workbench אינו בתיקייה '{}': {}.
+None yet: pick the Dimension tool and click two points.	עדיין אין כלום: בחר בכלי המידה ולחץ על שתי נקודות.
+Normal shock	גל הלם נורמלי
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	מאמץ נורמלי בסיבים העליון והתחתון ומאמץ גזירה ממוצע של חתך הנושא כוח צירי, מומנט וגזירה.
+Normal stress σx	מאמץ נורמלי σx
+Normal stress σy	מאמץ נורמלי σy
+Not a command: {}	לא פקודה: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	לא סגור: {} קצוות פתוחים, {} קצוות שחולקים יותר משני משולשים
+Not worked out: {}	לא חושב: {}
+Nothing here yet. Open a case folder to get started.	אין כאן עדיין כלום. פתח תיקיית מקרה כדי להתחיל.
+Nothing here yet. Start a study or open one.	אין כאן עדיין כלום. התחל חקירה או פתח אחת.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	שום דבר לא נשלח מכאן: GitHub נפתח עם הטקסט הזה לבדיקה. הגרסה, המערכת והפותר מתווספים; נתיב או שם מקרה לא.
+Nothing matches.	שום דבר לא תואם.
+Nothing needed repairing.	שום דבר לא היה צריך תיקון.
+Nothing to draw yet: the model is not a structure.	אין עדיין מה לצייר: המודל אינו מבנה.
+Nothing to save yet.	אין עדיין מה לשמור.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	עדיין אין כלום. הוסף צורה או כנף כדי להתחיל; כל צורה נוספת יכולה להתווסף לחלק, להיחתך ממנו או להיחתך איתו.
+Number	מספר
+Numbers	מספרים
+Numerics	נומריקה
+Nusselt number	מספר נוסלט
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	מספר נוסלט ומקדם העברת חום בתוך צינור המוביל מים.
+Object snap	הצמדה לאובייקטים
+Oblique shock	גל הלם אלכסוני
+Offset	היסט
+On the labels of the colour scale: {}, {}, {}.	על התוויות של סולם הצבעים: {}, {}, {}.
+Once	פעם אחת
+One number of saved reports side by side, against the baseline.	מספר אחד של דוחות שמורים זה לצד זה, מול הבסיס.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	הצהרה אחת בכל שורה: צומת, מוט, תומך, עומס, חתך, חומר, מסה. היחידות הן קילוניוטון, מטר, GPa, MPa, מ"מ וק"ג. עומסי מוטות עוקבים אחר המוט: עומס כלפי מטה על קורה המצוירת משמאל לימין הוא שלילי.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	רק הצורה של צורת תנודה והתדר שלה משמעותיים: הצורה מצוירת מוגדלת, והנדנוד שלה הוא תמונה של התנועה, לא של המהירות.
+Open	פתח
+Open a case	פתח מקרה
+Open a case first.	פתח קודם מקרה.
+Open a case folder…	פתח תיקיית מקרה…
+Open a file…	פתח קובץ…
+Open a geometry	פתח גיאומטריה
+Open a study	פתח חקירה
+Open case	פתח מקרה
+Open channel (Manning)	תעלה פתוחה (Manning)
+Open on GitHub	פתח ב-GitHub
+Open part	פתח חלק
+Open recent	פתח אחרון
+Open sketch	פתח סקיצה
+Open the case {}	פתח את המקרה {}
+Open the last case when Vortia starts	פתח את המקרה האחרון כשVortia מופעלת
+Opened {}	נפתח {}
+Open…	פתח…
+Orifice into the open air	פתח לאוויר הפתוח
+Orifice radius	רדיוס הפתח
+Ortho	אורתוגונלי
+Outer diameter	קוטר חיצוני
+Outlet diameter	קוטר יציאה
+Outlet pressure	לחץ יציאה
+Outline	מתאר
+Outline with named edges	מתאר עם קצוות בעלי שם
+Overall depth	גובה כולל
+Overview	סקירה כללית
+Paint Cf on the body	צבע Cf על הגוף
+Paint Cp on the body	צבע Cp על הגוף
+Panels	לוחות
+Parallel	מקביל
+Part	חלק
+Part of the Nodalia suite of open engineering tools.	חלק מחבילת הכלים ההנדסיים הפתוחים של Nodalia.
+Patch	טלאי
+Patches	טלאים
+Pause	השהה
+Pause or resume	השהה או המשך
+Pause or resume the run	השהה או המשך את החישוב
+Paused	מושהה
+Peak forces	כוחות שיא
+Peak response	תגובת שיא
+Per unit density (m²/s², m³/s²): the solver is incompressible.	ליחידת צפיפות (מ"ר/שנ"ר, מ"ק/שנ"ר): הפותר בלתי דחיס.
+Per unit density: give a density to have them in newtons.	ליחידת צפיפות: תן צפיפות כדי לקבל אותם בניוטון.
+Performance	ביצועים
+Period (s)	מחזור (שנ')
+Perpendicular	מאונך
+Perpendicular to	מאונך ל-
+Physics	פיזיקה
+Pick a face here or on the drawing to hold it or load it.	בחר פאה כאן או בשרטוט כדי להחזיק אותה או לטעון אותה.
+Pick a line and an arc or circle.	בחר קו וקשת או מעגל.
+Pick a line here or on the drawing to change its condition.	בחר קו כאן או בשרטוט כדי לשנות את התנאי שלו.
+Pick a line here or on the drawing to hold it or load it.	בחר קו כאן או בשרטוט כדי להחזיק אותו או לטעון אותו.
+Pick a line to give it a condition.	בחר קו כדי לתת לו תנאי.
+Pick a line to hold it or load it.	בחר קו כדי להחזיק אותו או לטעון אותו.
+Pick a node or a member with the select tool to see and change it.	בחר צומת או מוט בכלי הבחירה כדי לראות אותו ולשנות אותו.
+Pick a surface here or on the drawing to hold it or load it.	בחר משטח כאן או בשרטוט כדי להחזיק אותו או לטעון אותו.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	בחר משטח כדי להחזיק אותו או לטעון אותו. גרור כדי לסובב, Shift וגרירה כדי להזיז, גלילה כדי לזום.
+Pick in the viewer	בחר במציג
+Pick two different edges.	בחר שני קצוות שונים.
+Pick two different points.	בחר שתי נקודות שונות.
+Pick two lines, or two arcs or circles.	בחר שני קווים, או שתי קשתות או מעגלים.
+Pick two lines.	בחר שני קווים.
+Pictures of the recent cases	תמונות של המקרים האחרונים
+Piece	חלק
+Pin	הצמדה
+Pin fin	סנפיר סיכה
+Pipe diameter for a pressure budget	קוטר צינור לתקציב לחץ
+Pipe length	אורך צינור
+Pipes and channels	צינורות ותעלות
+Place the matching case '{}' beside the data file.	הנח את המקרה התואם '{}' לצד קובץ הנתונים.
+Planar nozzle	זרבובית מישורית
+Planar slot	חריץ מישורי
+Plane frame	מסגרת מישורית
+Plane model	מודל מישורי
+Plane of symmetry	מישור סימטריה
+Plane of the outline (z)	מישור המתאר (z)
+Plane strain	עיוות מישורי
+Plane stress	מאמץ מישורי
+Plane stress and Mohr's circle	מאמץ מישורי ועיגול מור
+Plastic section modulus	מודולוס חתך פלסטי
+Plate	לוח
+Plate length	אורך הלוח
+Plate with a hole between two temperatures	לוח עם חור בין שתי טמפרטורות
+Plate with a hole in tension	לוח עם חור במתיחה
+Play in a loop	נגן בלולאה
+Playback	נגינה
+Playback speed	מהירות ניגון
+Plot along	שרטט לאורך
+Point load (downwards)	עומס נקודתי (כלפי מטה)
+Point load from the left support	עומס נקודתי מהתמך השמאלי
+Point {} kN at {} m	עומס נקודתי {} קילוניוטון ב-{} מ'
+Points	נקודות
+Poisson's ratio	מקדם פואסון
+Polar array	מערך קוטבי
+Polar second moment	מומנט שני קוטבי
+Polygon	מצולע
+Portal frame with wind and roof load	מסגרת פורטל עם עומס רוח וגג
+Position of maximum camber	מיקום הקמור המקסימלי
+Potential flow	זרימה פוטנציאלית
+Power	הספק
+Prandtl number	מספר פרנדטל
+Prandtl–Meyer expansion	התרחבות Prandtl–Meyer
+Preferences	העדפות
+Pressure	לחץ
+Pressure and friction on the surface	לחץ וחיכוך על המשטח
+Pressure coefficient (suction up)	מקדם לחץ (שאיבה כלפי מעלה)
+Pressure drop in a water pipe	ירידת לחץ בצינור מים
+Pressure outlet	יציאה בלחץ
+Pressures on faces	לחצים על פנים
+Pressurised hole in a plate	חור בלחץ בלוח
+Principal angle	זווית ראשית
+Principal stress σ1	מאמץ ראשי σ1
+Principal stress σ2	מאמץ ראשי σ2
+Principal stress σ3	מאמץ ראשי σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	מאמצים ראשיים, גזירה מקסימלית ושוויונות פון מיזס ותרסקה של מצב מאמץ מישורי.
+Prism layers on the wall	שכבות מנסרתיות על הקיר
+Prisms of 15 nodes	מנסרות בעלות 15 צמתים
+Prisms of 6 nodes	מנסרות בעלות 6 צמתים
+Probe	בדיקה
+Probes	בדיקות
+Profile	פרופיל
+Propellant	דלק הנעה
+Properties	מאפיינים
+Propulsion and orbits	הנעה ומסלולים
+Pulse length	אורך דופק
+Quadrant	רבע
+Quadratic	ריבועי
+Quit	צא
+Radius	רדיוס
+Radius at the base	רדיוס בבסיס
+Radius at the top	רדיוס בחלק העליון
+Radius of edge {}	רדיוס הקצה {}
+Radius of gyration	רדיוס ג'ירציה
+Radius of the ring	רדיוס הטבעת
+Radius of the tube	רדיוס הצינור
+Rainbow	קשת בענן
+Ramp	מדרגה
+Ratio of specific heats	יחס החום הסגולי
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re נמצא בין 2300 ל-4000: מקדם החיכוך אינו ודאי בטווח הזה.
+Reactions	תגובות
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	תגובות, מומנט כפיפה שיא ותזוזה מקסימלית לקורה על שני תמכים תחת עומס אחיד ועומס נקודתי.
+Read	קרא
+Read a file first.	קרא קובץ קודם.
+Read file	קרא קובץ
+Read the case	קרא את המקרה
+Read the results of the case	קרא את תוצאות המקרה
+Read the results of the study	קרא את תוצאות החקירה
+Read {}	קרא {}
+Read-only preview. Solver settings are not applied.	תצוגה מקדימה לקריאה בלבד. הגדרות הפותר אינן מיושמות.
+Reading the case…	קורא מקרה…
+Reading the faces…	קורא פנים…
+Reading the field…	קורא שדה…
+Reading the geometry…	הגיאומטריה נקראת…
+Reading the mesh…	קורא רשת…
+Reading…	קורא…
+Ready	מוכן
+Ready-made cases	מקרים מוכנים
+Recent	אחרונים
+Recent cases kept	מקרים אחרונים שנשמרים
+Rectangle	מלבן
+Rectangle from the centre	מלבן מהמרכז
+Rectangle with a hole	מלבן עם חור
+Rectangle, 3 points	מלבן, 3 נקודות
+Rectangular pulse	דופק מלבני
+Rectangular section	חתך מלבני
+Redo	בצע שוב
+Reduce motion	הפחת תנועה
+Reference length (0: along the stream)	אורך ייחוס (0: לאורך הזרם)
+Reference values	ערכי ייחוס
+Refinements at the body	עידונים בגוף
+Refinements in the wake	עידונים בשביל
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	משטר, ספיקה מסית ודחף של זרבובית המוזנת ממאגר, בלחץ אחורי נתון.
+Regime: choked, the shock is at the exit plane.	משטר: חנוק, גל ההלם נמצא במישור היציאה.
+Regime: choked, with a normal shock in the diverging part.	משטר: חנוק, עם גל הלם נורמלי בחלק המתפשט.
+Regime: no flow.	משטר: אין זרימה.
+Regime: over-expanded, with oblique shocks outside the exit.	משטר: מורחב יתר על המידה, עם גלי הלם אלכסוניים מחוץ ליציאה.
+Regime: perfectly expanded (the design point).	משטר: מורחב באופן מושלם (נקודת התכנון).
+Regime: subsonic throughout, the throat is not choked.	משטר: תת-קולי לכל אורכו, הגרון אינו חנוק.
+Regime: under-expanded, with expansion fans outside the exit.	משטר: מורחב חסר, עם מניפות התרחבות מחוץ ליציאה.
+Relations	יחסים
+Release from the static shape	שחרור מהצורה הסטטית
+Reload	טעינה מחדש
+Remove	הסר
+Remove corner	הסר פינה
+Reopen saved native case	פתח מחדש את המקרה המקורי השמור
+Repair the surface	תקן את המשטח
+Repairing the surface…	מתקן את המשטח…
+Report	דוח
+Report a problem	דיווח על בעיה
+Report an issue	דווח על בעיה
+Required for volumes and flow rates. Use 1 for unit depth.	נדרש לנפחים ולקצב זרימה. השתמש ב-1 לעומק יחידה.
+Reservoir pressure	לחץ המאגר
+Reservoir temperature	טמפרטורת המאגר
+Reset values	אפס ערכים
+Residuals	שאריות
+Response	תגובה
+Response spectrum: acceleration (g) against period	ספקטרום תגובה: תאוצה (g) כנגד מחזור
+Restore	שחזר
+Results	תוצאות
+Resume	המשך
+Reverse the colour scale	הפוך את סולם הצבעים
+Reverse the wheel zoom	הפוך את זום הגלגלת
+Revert	החזר לגרסה שמורה
+Revolved (5° wedge)	מסתובב (טריז של 5°)
+Reynolds number	מספר ריינולדס
+Right reaction	תגובה ימנית
+Right side	הצד הימני
+Rise time	זמן עלייה
+Rocket equation	משוואת הרקטה
+Roller	גלגלת
+Roller H	גלגלת H
+Roller V	גלגלת V
+Rolling the wheel forward moves away instead of closer	גלילה קדימה מתרחקת במקום להתקרב
+Root chord	מיתר שורש
+Rotate	סיבוב
+Round edges	עגל קצוות
+Round hole	חור עגול
+Rounded throat	גרון מעוגל
+Row of copies	שורה של עותקים
+Rows	שורות
+Run	הפעל
+Run settings	הגדרות חישוב
+Run the case	הרץ את המקרה
+Run the case to see the solid's temperatures.	הרץ את המקרה כדי לראות את הטמפרטורות של המוצק.
+Running	פועל
+Running · {}	פועל · {}
+Running…	מתבצע…
+SRSS (modes far apart)	SRSS (צורות רחוקות זו מזו)
+SST requires nonzero inlet velocity.	SST דורש מהירות כניסה שאינה אפס.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	מקדם בטיחות
+Sample	דוגמה
+Sampling	דגימה
+Sampling…	דוגם…
+Save	שמור
+Save CSV	שמור CSV
+Save a Section or Forces report, or add a report file, to compare runs.	שמור דוח חתך או כוחות, או הוסף קובץ דוח, כדי להשוות הרצות.
+Save as STEP	שמור כ-STEP
+Save as STL	שמור כ-STL
+Save or revert this field before switching fields.	שמור או בטל את השדה הזה לפני שתחליף שדה.
+Save or revert your edits before running, or duplicate the case to run a new copy.	שמור או בטל את העריכות לפני ההרצה, או שכפל את המקרה כדי להריץ עותק חדש.
+Save part	שמור חלק
+Save picture	שמור תמונה
+Save report	שמור דוח
+Save {}	שמור {}
+Saved to system/controlDict.	נשמר ב-system/controlDict.
+Saved to {}.	נשמר ב-{}.
+Saved to {}/{}.	נשמר ב-{}/{}.
+Saved {}	נשמר {}
+Say which file to read.	אמור איזה קובץ לקרוא.
+Say which file to save to.	אמור לאיזה קובץ לשמור.
+Say which folder the case goes in.	אמור לאיזו תיקייה המקרה שייך.
+Scale	קנה מידה
+Scale of the file	קנה המידה של הקובץ
+Scales the text and the controls of the whole window	מקנה את הטקסט והפקדים של החלון כולו
+Schemes	סכמות
+Search commands	חפש פקודות
+Search settings	חיפוש הגדרות
+Search tools	חפש כלים
+Second burn	שריפה שנייה
+Second critical back pressure	לחץ אחורי קריטי שני
+Second moment about the strong axis	מומנט שני סביב הציר החזק
+Second moment about the weak axis	מומנט שני סביב הציר החלש
+Second moment of area	מומנט שני של שטח
+Second order	סדר שני
+Section	קטע
+Section at {} {}	חתך ב-{} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	תכונות חתך של פרופיל I או H מרותך לפי מידות הפלטות שלו (רדיוסי השורש אינם כלולים).
+Seismic	סיסמי
+Select	בחר
+Select edges, then click a base point.	בחר קצוות, ואז לחץ על נקודת בסיס.
+Select edges, then click a point of the mirror line.	בחר קצוות, ואז לחץ על נקודה של קו הסימטריה.
+Select edges, then click the centre of the circle.	בחר קצוות, ואז לחץ על מרכז המעגל.
+Select edges, then click the centre.	בחר קצוות, ואז לחץ על המרכז.
+Select edges, then click the drawing to repeat them.	בחר קצוות, ואז לחץ על השרטוט כדי לשכפל אותם.
+Select the edges first.	בחר את הקצוות קודם.
+Self weight	משקל עצמי
+Set unassigned flow boundaries to walls	הגדר גבולות זרימה לא מוקצים כקירות
+Set up the heat study of a plate	הכן חקירת חום של לוח
+Set up the stress study of a plate	הכן חקירת מאמצים של לוח
+Set up the study of a solid	הכן חקירה של גוף מוצק
+Settings	הגדרות
+Settlement x	שקיעה x
+Settlement y	שקיעה y
+Settlement θ	שקיעה θ
+Settling	שקיעה
+Setup	הגדרות
+Shaft in torsion	פיר בפיתול
+Shape	צורה
+Share of the area with reversed flow	חלק השטח עם זרימה הפוכה
+Share of the weight	חלק מהמשקל
+Shear (kN)	גזירה (קילוניוטון)
+Shear Vy	גזירה Vy
+Shear Vz	גזירה Vz
+Shear area	שטח גזירה
+Shear force	כוח גזירה
+Shear modulus	מודול גזירה
+Shear stress	מאמץ גזירה
+Shear stress τxy	מאמץ גזירה τxy
+Shear stress τyz	מאמץ גזירה τyz
+Shear stress τzx	מאמץ גזירה τzx
+Shear, y+, forces and heat flux of this wall are under Results.	הגזירה, y+, הכוחות וזרם החום של הקיר הזה נמצאים בתוצאות.
+Shock angle	זווית גל הלם
+Shock position A / A*	מיקום גל הלם A / A*
+Shocks, nozzles, wings, pipes	גלי הלם, זרבוביות, כנפיים, צינורות
+Show	הצג
+Show geometry	הצג גיאומטריה
+Show heat flow	הצג זרם חום
+Show mesh	הצג רשת
+Show the case panel	הצג את חלונית המקרה
+Show the coefficients	הצג את המקדמים
+Show the grid	הצגת הרשת
+Show the loading banner	הצגת באנר הטעינה
+Side	צד
+Side slope (horizontal per vertical)	שיפוע צדדי (אופקי לאנכי)
+Sides	צלעות
+Significant digits	ספרות מובהקות
+Simply supported beam	קורה על שני תמכים פשוטים
+Simply supported beam, uniform load	קורה על שני תמכים פשוטים, עומס אחיד
+Simulate	הרץ
+Size	גודל
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	מדוד קורת פלדה באורך 6 מ' הנושאת 12 קילוניוטון למטר ובדוק את תזוזתה
+Size of the triangles	גודל המשולשים
+Size {} × {} mm	גודל {} × {} מ"מ
+Size {} × {} × {}	גודל {} × {} × {}
+Sketch	סקיצה
+Slenderness	רזון
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	רזון מתחת לכ-90: העמוד נכנע לפני שהוא קורס באלסטיות, ולכן עומס אוילר מעריך יתר על המידה את מה שהוא נושא.
+Slice	פרוסה
+Slider H	תמיכה מחליקה H
+Slider V	תמיכה מחליקה V
+Slip wall ahead	קיר מחליק לפנים
+Slot	חריץ
+Snap to the grid	הצמד לרשת
+Solid	מלבן מלא
+Solid ({} cells)	מוצק ({} תאים)
+Solids	גופים מוצקים
+Solve	פתור
+Solver	פותר
+Solver numbers	מספרי הפותר
+Solving…	פותר…
+Some data files could not be indexed.	לא ניתן היה לאנדקס חלק מקבצי הנתונים.
+Space frame	מסגרת מרחבית
+Space frames	מסגרות מרחביות
+Space model	מודל מרחבי
+Space truss: a tripod under a load	מסבך מרחבי: חצובה תחת עומס
+Span	מוטה
+Span efficiency e	יעילות מוטה e
+Spans	מפתחים
+Specific heat	חום סגולי
+Specific impulse	דחף סגולי
+Spectrum	ספקטרום
+Speed	מהירות
+Speed of sound	מהירות הקול
+Sphere	כדור
+Sphere stress	מאמץ כדורי
+Spring	קפיץ
+Spring index	אינדקס הקפיץ
+Spring rate	קשיחות הקפיץ
+Square hole	חור מרובע
+Square hole in a plate in shear	חור מרובע בלוח בגזירה
+Standard atmosphere	אטמוספרה תקנית
+Start	התחלה
+Start at the end of a line or an arc.	התחל מקצה של קו או קשת.
+Start from	התחל מ-
+Start from a rectangle and change its sides	התחל ממלבן ושנה את צלעותיו
+Start time	זמן התחלה
+Starting…	מתחיל…
+Starts over	מתחיל מחדש
+Steady	יציב
+Steady incompressible flow	זרימה בלתי דחיסה יציבה
+Steel	פלדה
+Steel bar hanging by its own weight	מוט פלדה תלוי ממשקלו שלו
+Steel block cooling in the air	בלוק פלדה מתקרר באוויר
+Steel held at one end and sheared at the other: the root takes the bending.	פלדה מוחזקת בקצה אחד ונגזרת בקצה השני: השורש נושא את הכפיפה.
+Step between copies	מרווח בין עותקים
+Step x	צעד x
+Step y	צעד y
+Steps	שלבים
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	קשיחות, תזוזה ומאמץ גזירה מתוקן Wahl של קפיץ סליל מחוט עגול.
+Still	עומד
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	עדיין לא סגור: {} קצוות פתוחים, {} שחולקים יותר משני משולשים, {} קצוות מכוונים נגד שכנם.
+Stop	עצור
+Stop the current run	עצור את החישוב הנוכחי
+Stop the current run and wait for it to finish before opening another case.	עצור את החישוב הנוכחי והמתן לסיומו לפני שתפתח מקרה אחר.
+Stop the run	עצירת ההרצה
+Stopped	נעצר
+Stopping	עוצר
+Stops at the end	נעצר בסוף
+Storeys	קומות
+Straight duct	צינור ישר
+Stream along	זרימה לאורך
+Stream speed	מהירות הזרם
+Streamlines	קווי זרם
+Stress	מאמץ
+Stress (MPa)	מאמץ (MPa)
+Stress and deformation in a 3D block	מאמץ ועיוות בבלוק תלת-ממדי
+Stress and deformation in a plate	מאמץ ועיוות בלוח
+Stress and deformation in a solid	מאמץ ועיוות בגוף מוצק
+Stress at the bottom fibre	מאמץ בסיב התחתון
+Stress at the top fibre	מאמץ בסיב העליון
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	מאמץ ב-Pa, כוח ב-N. הגזירה היא המשיכה של הקיר על הנוזל, שלילית לאורך הזרימה.
+Stress when held at both ends	מאמץ כשהוא מוחזק בשני הקצוות
+Stress σx	מאמץ σx
+Stress σy	מאמץ σy
+Stress σz	מאמץ σz
+Strong solution (1) or weak (0)	פתרון חזק (1) או חלש (0)
+Stronger	חזק יותר
+Stronger borders and text for low vision	קווים וטקסט חזקים יותר לליקויי ראייה
+Structures	מבנים
+Structures and materials	מבנים וחומרים
+Studies	חקירות
+Study	חקירה
+Study file	קובץ חקירה
+Study in…	חקירה ב…
+Study, geometry or mesh	חקירה, גיאומטריה או רשת
+Subcritical flow (mild slope).	זרימה תת-קריטית (שיפוע עדין).
+Sudden load	עומס פתאומי
+Sum of fitting loss coefficients	סכום מקדמי אובדן המחברים
+Supercritical flow (steep slope).	זרימה על-קריטית (שיפוע תלול).
+Supersonic flow over a cone	זרימה על-קולית סביב חרוט
+Support	תומך
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	התמיכות והעומסים שייכים לתכנית ואינם נערכים כאן. גרור כדי לסובב, Shift וגרירה כדי להזיז, גלילה כדי לזום.
+Supports, loads and materials come from the deck and are not edited here.	התמיכות, העומסים והחומרים מגיעים מהתכנית ואינם נערכים כאן.
+Surface	משטח
+Surface Mach	מאך על המשטח
+Surface T / T∞	T / T∞ על המשטח
+Surface p / p∞	p / p∞ על המשטח
+Surfaces	משטחים
+Surge pressure	לחץ גאות
+Symmetry plane on the axis	מישור סימטריה על הציר
+T (kN·m)	T (קילוניוטון-מטר)
+T max (kN·m)	T מקס' (קילוניוטון-מטר)
+Tangent	משיק
+Tangent arc	קשת משיקה
+Temperature	טמפרטורה
+Temperature change	שינוי טמפרטורה
+Temperature offset from ISA	סטיית טמפרטורה מ-ISA
+Tetrahedra	טטרהדרות
+Tetrahedra of 10 nodes	טטרהדרות בעלות 10 צמתים
+Tetrahedra of 4 nodes	טטרהדרות בעלות 4 צמתים
+That is not a field of the case.	זה אינו שדה של המקרה.
+That report is already in the list.	הדוח הזה כבר ברשימה.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	האטמוספרה הבינלאומית התקנית של 1976 בגובה גיאופוטנציאלי, עם סטיית טמפרטורה אופציונלית.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	פתרון Taylor–Maccoll: זווית גל הלם ומצב המשטח של חרוט בזרם על-קולי.
+The Workbench project '{}' has no Fluent case or mesh.	לפרויקט Workbench '{}' אין מקרה Fluent או רשת.
+The assistant is not available here.	העוזר אינו זמין כאן.
+The block of {} is not written the way the editor reads; edit it in the file.	הבלוק של {} אינו כתוב בצורה שהעורך קורא; ערוך אותו בקובץ.
+The body	הגוף
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	שכבת הגבול הופכת לטורבולנטית בחלקה לאורך הלוח; משתמשים בקורלציה המעורבת.
+The calculation stopped unexpectedly.	החישוב נעצר באופן בלתי צפוי.
+The case could not be copied: {}	לא ניתן היה להעתיק את המקרה: {}
+The case could not be read.	לא ניתן היה לקרוא את המקרה.
+The case has no folder name.	למקרה אין שם תיקייה.
+The case has no mesh yet.	למקרה עדיין אין רשת.
+The case has no results yet. Run it first.	למקרה עדיין אין תוצאות. הרץ אותו קודם.
+The case has no solid.	למקרה אין מוצק.
+The case has no wall with results.	למקרה אין קיר עם תוצאות.
+The centre of rotation	מרכז הסיבוב
+The colours of the low values go to the high ones	הצבעים של הערכים הנמוכים עוברים לגבוהים
+The condition type of {} is decided by the mesh.	סוג תנאי הגבול של {} נקבע על ידי הרשת.
+The conditions cannot change while the case runs.	התנאים אינם יכולים להשתנות בזמן שהמקרה רץ.
+The corners in order, in the plane of the outline.	הפינות בסדר, במישור המתאר.
+The corners in order: the distance from the axis, then the height.	הפינות בסדר: המרחק מהציר, ואז הגובה.
+The critical load of a slender column from its length, end conditions and section.	העומס הקריטי של עמוד דק לפי אורכו, תנאי קצותיו וחתכו.
+The density	הצפיפות
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	הקוטר קטן מ-20 עוביי קיר: הנוסחאות של הקיר הדק כבר אינן מדויקות, השתמש בפתרון Lamé לקיר העבה.
+The dots are the modes of the structure.	הנקודות הן צורות התנודה של המבנה.
+The drawing	השרטוט
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	הקצה הקרוב ביותר לכל נקודה, בתוך מילימטר, יעוגל: הקלד נקודה עליו, למשל אמצע הקצה.
+The end time has to be after the start time.	זמן הסיום חייב להיות אחרי זמן ההתחלה.
+The engine checks these entries when a run starts.	המנוע בודק את הערכים האלה כשחישוב מתחיל.
+The engine could not start: {}	המנוע לא הצליח להתחיל: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	לחץ היציאה נמוך מ-0.4 מהסביבתי (Summerfield): הזרימה עלולה להיפרד בתוך הזרבובית.
+The field could not be read.	לא ניתן היה לקרוא את השדה.
+The file could not be read.	לא ניתן היה לקרוא את הקובץ.
+The flow	זרימה
+The flow comes along x.	הזרימה באה לאורך x.
+The flow could not be computed.	לא ניתן היה לחשב את הזרימה.
+The free-stream pressure	לחץ הזרם החופשי
+The grey line is the load, as the movement it would cause if it acted slowly.	הקו האפור הוא העומס, כתנועה שהיה גורם לו אילו פעל לאט.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	הקפיצה במספר מאך, בלחץ, בצפיפות, בטמפרטורה ובלחץ הכולל דרך גל הלם נורמלי.
+The kernel stopped on this part: change the last feature.	הליבה קרסה על החלק הזה: שנה את התכונה האחרונה.
+The keys that do things.	המקשים שמבצעים פעולות.
+The language Vortia speaks.	השפה שVortia מדברת.
+The last case	המקרה האחרון
+The line is outside the mesh	הקו נמצא מחוץ לרשת
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	עומסי המודל כפול מקדם העומס קורסים את המבנה. מקדם עומס מתחת ל-10 פירושו שההשפעות מסדר שני חשובות; המתג סדר שני מציג אותן.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	הצורה הנמוכה ביותר היא ב-{} הרץ: כוח בתדר הזה גורם לה להתנדנד בתהודה.
+The menu bar the desktop owns changes language at the next start.	שורת התפריטים שהשולחן מנהל משנה שפה בהפעלה הבאה.
+The mesh could not be read.	לא ניתן היה לקרוא את הרשת.
+The mesh has no boundary patches.	לרשת אין טלאי גבול.
+The number of points is between 1 and {}.	מספר הנקודות הוא בין 1 ל-{}.
+The part could not be built.	לא ניתן היה לבנות את החלק.
+The part is still being built.	החלק עדיין נבנה.
+The picture could not be taken.	לא ניתן היה לצלם את התמונה.
+The picture that covers the window while Vortia gets ready	התמונה שמכסה את החלון בזמן ש-Vortia מתכוננת
+The position	המיקום
+The position needs a number.	המיקום חייב להיות מספר.
+The provider, the permissions and access for other programs.	הספק, ההרשאות והגישה לתוכניות אחרות.
+The reference area	שטח הייחוס
+The reference density	צפיפות הייחוס
+The reference length	אורך הייחוס
+The reference pressure	לחץ הייחוס
+The reference speed	מהירות הייחוס
+The reference speed needs a number.	מהירות הייחוס חייבת להיות מספר.
+The report is json, csv or html, not '{}'.	הדוח הוא בפורמט json, csv או html, לא '{}'.
+The run finished.	החישוב הסתיים.
+The run was stopped; what was written before stays in the case.	החישוב נעצר; מה שנכתב לפני כן נשאר במקרה.
+The runs opened from now on start over when they reach the end	חישובים שייפתחו מעתה מתחילים מחדש כשהם מגיעים לסוף
+The scale of the file must be a positive number.	קנה המידה של הקובץ חייב להיות מספר חיובי.
+The section could not be computed.	לא ניתן היה לחשב את החתך.
+The settings cannot change while the case runs.	ההגדרות אינן יכולות להשתנות בזמן שהמקרה רץ.
+The smallest inside diameter that carries a flow within a pressure drop.	הקוטר הפנימי הקטן ביותר שמוביל זרימה בתוך ירידת לחץ נתונה.
+The solution left its physical range	הפתרון יצא מטווח הפיזיקלי שלו
+The solver's output appears here.	הפלט של הפותר מופיע כאן.
+The speed the runs opened from now on start playing at	המהירות שבה חישובים שייפתחו מעתה יתחילו להתנגן
+The stream and the lift cannot be along the same axis.	הגרר והעילוי אינם יכולים להיות על אותו ציר.
+The stress grows towards the top, where the bar is held.	המאמץ גדל כלפי מעלה, לשם שבו המוט מוחזק.
+The study did not open: {}	החקירה לא נפתחה: {}
+The study was not saved: {}	החקירה לא נשמרה: {}
+The study was saved, but not its DXF: {}	החקירה נשמרה, אבל לא קובץ ה-DXF שלה: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	המשטח אינו סגור: {} קצוות פתוחים, {} שחולקים יותר משני משולשים.
+The surface is now closed and consistently wound: {} triangles.	המשטח סגור כעת ומכוון באופן עקבי: {} משולשים.
+The surface is still being repaired.	המשטח עדיין מתוקן.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	הטקסט היה ארוך מדי לכתובת: הוא בלוח הגזירים, הדבק אותו בבעיה.
+The three points are in a line.	שלוש הנקודות נמצאות על קו ישר אחד.
+The time is not a folder name.	הזמן אינו שם של תיקייה.
+The time step has to be greater than zero.	צעד הזמן חייב להיות גדול מאפס.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	המהירות מעל 3 מ'/שנ', בדרך כלל הגבול לרעש ולשחיקה בקווי מים.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	גל ההלם החלש (או החזק) שהטריז יוצר בזרם על-קולי, מתוך הקשר θ–β–M.
+The wedge angle	זווית הטריז
+The write interval has to be greater than zero.	מרווח הכתיבה חייב להיות גדול מאפס.
+The {} folder holds no fields.	התיקייה {} אינה מכילה שדות.
+The {} needs three numbers.	{} דורש שלושה מספרים.
+Theme	ערכת נושא
+There are no faces to plot	אין פנים לשרטוט
+There are no reports to compare.	אין דוחות להשוואה.
+There are too many copies of this case.	יש יותר מדי עותקים של מקרה זה.
+There are too many reports in the list.	יש יותר מדי דוחות ברשימה.
+Thermal expansion and restrained stress	התפשטות תרמית ומאמץ מעוכב
+Thermal strain	עיוות תרמי
+They appear as the solver reports each step.	הם מופיעים כשהפותר מדווח על כל צעד.
+Thin airfoil (NACA four-digit camber)	כנף דקה (קמור NACA בעל ארבע ספרות)
+Thin-walled pressure vessel	כלי לחץ בעל קיר דק
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	זהו פרויקט מאורכב. פתח מחדש את המקרה המקורי שמכיל אותו כדי לשמור את ההגדרות והתוצאות השמורות.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	למודל זה {} צמתים: הוא נפתר כשאתה מבקש, לא בכל הקשה.
+This patch is not in the mesh.	הטלאי הזה אינו ברשת.
+Threads for a run	חוטים לחישובים
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	שלוש גלגלות מחליפות את שאר הבלוק: המאמץ זהה בכל מקום.
+Three-span continuous beam	קורה רציפה בשלושה מפתחים
+Three-storey frame with floor masses (try its modes)	מסגרת בת שלוש קומות עם מסות קומות (נסה את הצורות שלה)
+Throat	גרון
+Throat area	שטח הגרון
+Throat diameter	קוטר הגרון
+Thrust	דחף
+Thrust coefficient	מקדם דחף
+Tick at least one more report of the same kind.	סמן לפחות דוח נוסף מאותו סוג.
+Time	זמן
+Time followed	זמן במעקב
+Time limit reached	הגיע מגבלת הזמן
+Time step	צעד זמן
+Time {}	זמן {}
+Times {} to {} ({} written): mean {} %, worst {} %	זמנים {} עד {} ({} נכתבו): ממוצע {} %, הגרוע {} %
+Tip chord	מיתר קצה
+Tip deflection	תזוזה בקצה
+Tip load (downwards)	עומס בקצה (כלפי מטה)
+Tip rotation	סיבוב בקצה
+Tip temperature excess ratio	יחס חום יתר בקצה הלהב
+Titanium	טיטניום
+Title	כותרת
+To	אל
+Tools	כלים
+Top	עליון
+Top end (z = depth)	קצה עליון (z = עומק)
+Top side	הצד העליון
+Torque	מומנט פיתול
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	מומנט מהספק ומהירות, מאמץ הגזירה על המשטח וזווית הפיתול של פיר מלא או חלול.
+Torus	טורוס
+Total	סך הכול
+Total drop	אובדן כולל
+Total pressure	לחץ כולל
+Total temperature	טמפרטורה כוללת
+Total temperature ratio T02/T01	יחס טמפרטורות כוללות T02/T01
+Total Δv	Δv כולל
+Total-to-static ratios and the area ratio at a Mach number.	יחסי לחץ כולל וסטטי ויחס השטח במספר מאך.
+Trailing Mach angle	זווית מאך אחורית
+Transfer time	זמן העברה
+Transform	טרנספורמציה
+Tresca stress	מאמץ תרסקה
+Triangles	משולשים
+Triangles (unstructured)	משולשים (לא מובנים)
+Trim	חיתוך
+True airspeed	מהירות אוויר אמיתית
+True, calibrated and equivalent airspeed	מהירות אוויר אמיתית, מכוילת ושווה ערך
+Truss	מסבך
+Truss bar	מוט מסבך
+Truss span	מפתח המסבך
+Tunnel ahead of the body	מנהרה לפני הגוף
+Tunnel at each side	מנהרה בכל צד
+Tunnel behind the body	מנהרה אחרי הגוף
+Turbulence	טורבולנציה
+Turbulence intensity	עוצמת טורבולנציה
+Turbulence model	מודל טורבולנציה
+Turbulent (RANS)	טורבולנטי (RANS)
+Turbulent (k-ω SST, wall functions)	טורבולנטי (k-ω SST, פונקציות קיר)
+Turbulent pipe flow of water (Gnielinski)	זרימה טורבולנטית של מים בצינור (Gnielinski)
+Turned outline	מתאר מסתובב
+Turned through	מסתובב בזווית
+Turning angle	זווית הסיבוב
+Turning speed	מהירות סיבוב
+Turns off the animations of the interface	כבה את האנימציות של הממשק
+Two burns between circular, coplanar orbits at given altitudes.	שתי שריפות בין מסלולים מעגליים ומישוריים בגבהים נתונים.
+Two-level space frame with floor and wind loads	מסגרת מרחבית דו-קומתית עם עומסי קומות ורוח
+Two-span beam with a settling support	קורה בשני מפתחים עם תמך שוקע
+Type	סוג
+Type 1 (large, distant earthquakes)	סוג 1 (רעידות אדמה גדולות ורחוקות)
+Type 2 (small, near earthquakes)	סוג 2 (רעידות אדמה קטנות וקרובות)
+Type a point as x,y.	הקלד נקודה בצורה x,y.
+Undo	בטל
+Uniform compression between symmetry planes	לחיצה אחידה בין מישורי סימטריה
+Uniform load (downwards)	עומס אחיד (כלפי מטה)
+Uniform {} kN/m	אחיד {} קילוניוטון למטר
+Units	יחידות
+Units and precision	יחידות ודיוק
+Units of the deck	יחידות התכנית
+Unknown	לא ידוע
+Unsupported boundary	גבול לא נתמך
+Updates	עדכונים
+Upstream Mach number	מספר מאך במעלה הזרם
+Use its largest outline	השתמש במתאר הגדול ביותר שלו
+Use of yield	ניצול המצמיש
+Use the drawn outline	השתמש במתאר שצויר
+Use this wing section	השתמש בחתך כנף זה
+Usual	רגיל
+V max (kN)	V מקס (קילוניוטון)
+Value	ערך
+Velocity	מהירות
+Velocity change of a stage from its specific impulse and mass ratio.	שינוי מהירות של שלב מתוך הדחף הסגולי ויחס המסה שלו.
+Velocity inlet	כניסה במהירות
+Version {}	גרסה {}
+Vertical	אנכי
+View	תצוגה
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis ו-Greys נקראים גם בשחור-לבן
+Viscosity	צמיגות
+Viscous	צמיג
+Volume	עוצמת קול
+Volume flow	ספיקה נפחית
+Volume {} m³, surface {} m²	נפח {} מ"ק, שטח {} מ"ר
+Von Mises stress	מאמץ פון מיזס
+Von Mises stress of the cylinder	מאמץ פון מיזס של הגליל
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia אינה פותחת את '{}': גרור תיקיית מקרה, מבנה (.vstruct) או קובץ STL, OBJ, PLY, glTF, STEP, DXF, Fluent או Workbench.
+Vortia page	דף Vortia
+Vy (kN)	Vy (קילוניוטון)
+Vy max (kN)	Vy מקס' (קילוניוטון)
+Vz (kN)	Vz (קילוניוטון)
+Vz max (kN)	Vz מקס' (קילוניוטון)
+Wahl factor	מקדם Wahl
+Wake length	אורך השביל
+Wall	קיר
+Wall by part	קיר לפי חלק
+Wall functions · Inlet eddy viscosity ratio 10	פונקציות קיר · יחס צמיגות מערבולתית בכניסה 10
+Wall thickness	עובי קיר
+Walls	קירות
+Warming up	מתחמם
+Warren truss	מסבך Warren
+Water hammer	פטיש מים
+Water temperature	טמפרטורת המים
+Wave angle β	זווית הגל β
+Wave speed	מהירות הגל
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	מהירות הגל בצינור אלסטי ולחץ הגאות של Joukowsky בעצירה פתאומית.
+Web shear area	שטח גזירה של הניב
+Web thickness	עובי הניב
+Wedge angle	זווית הטריז
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	מלחים פינות שנכתבו פעמיים, מסירים משולשים ללא שטח ומשולשים חוזרים, הופכים משולשים כך שיתאימו לשכניהם וממלאים חורים קטנים. מה שאינו ניתן להכרעה נשאר וייספר.
+What goes through a plane across the domain.	מה שעובר דרך מישור חותך את התחום.
+What happened	מה קרה
+What opens at start and what Home remembers.	מה נפתח בהפעלה ומה דף הבית זוכר.
+What the indicator reads, the true speed and the Mach number for one flight condition.	מה שהמד מראה, המהירות האמיתית ומספר המאך למצב טיסה אחד.
+Wheel zoom speed	מהירות זום בגלגלת
+Where it is saved	איפה הוא נשמר
+Width	רוחב
+Wing area	שטח הכנף
+Wire diameter	קוטר החוט
+With Nodalia's own kernel	בליבה של Nodalia עצמה
+With edges	עם קצוות
+With its mesh and results	עם הרשת והתוצאות שלו
+Without edges	בלי קצוות
+Wood	עץ
+Work out the lift and the drag of a NACA 2412 at 5 degrees	חשב את העילוי והגרר של NACA 2412 בזווית של 5 מעלות
+Workbench files	קבצי Workbench
+Workbench project '{}': {}	פרויקט Workbench '{}': {}
+Write interval	מרווח כתיבה
+Writes every	כותב כל
+Written up to	נכתב עד
+Yield stress	מאמץ מצמיש
+Young's modulus	מודול יאנג
+Young's modulus of the wall	מודול יאנג של הקיר
+Your own agents over MCP	הסוכנים שלכם דרך MCP
+Zero-lift angle	זווית עילוי אפס
+axis {} is not x, y or z	הציר {} אינו x, y או z
+deformation	עיוות
+enlarged	מוגדל
+from rho	מ-rho
+from the {} folder	מהתיקייה {}
+horizontal movement (mm)	תנועה אופקית (מ"מ)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet או symmetry; כל שם אחר הוא קיר.
+largest movement	התנועה הגדולה ביותר
+lift along	עילוי לאורך
+line's end	סוף הקו
+line's start	תחילת הקו
+load factor	מקדם עומס
+magnification	הגדלה
+movement enlarged	תנועה מוגדלת
+node	צומת
+nonuniform (a value for every cell)	לא אחיד (ערך לכל תא)
+peak	שיא
+per deg	לכל מעלה
+point	נקודה
+positive against the axis	חיובי נגד הציר
+steps or s, as the case writes	צעדים או s, כפי שהמקרה כותב
+the engine stopped unexpectedly; the case was left as it was	המנוע נעצר באופן בלתי צפוי; המקרה נשאר כפי שהיה
+the file	הקובץ
+the position of the section is not a number	מיקום החתך אינו מספר
+vertical movement (mm)	תנועה אנכית (מ"מ)
+y+ (min, mean, max)	y+ (מינ', ממוצע, מקס')
+yields	מגיע לכניעה
+{}  ·  Faces {}	{}  ·  פאות {}
+{} (missing)	{} (חסר)
+{} at {}	{} ב-{}
+{} cannot be shown on the mesh: {}	לא ניתן להציג את {} ברשת: {}
+{} cannot change while the case runs.	{} אינו יכול להשתנות בזמן שהמקרה רץ.
+{} cells	{} תאים
+{} closed outlines	{} מתארים סגורים
+{} closed pieces turned right way out	{} חלקים סגורים הופכו לכיוון הנכון
+{} constraints	{} אילוצים
+{} corners	{} פינות
+{} corners welded into their neighbours	{} פינות מולחמות לשכניהן
+{} data files on disk	{} קבצי נתונים בדיסק
+{} degrees of freedom	{} דרגות חופש
+{} degrees of freedom: dimension or constrain more.	{} דרגות חופש: הוסף מידות או אילוצים.
+{} edges	{} קצוות
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} פאות  ·  גרור כדי לסובב, גרירה ימנית כדי להזיז, גלילה כדי לזום, לחיצה כפולה כדי לאפס
+{} features	{} תכונות
+{} files were not reports.	ב-{} קבצים לא היו דוחות.
+{} has a value on each face, not on each cell.	ל-{} יש ערך על כל פאה, לא על כל תא.
+{} has no boundaryField.	ל-{} אין boundaryField.
+{} has no internalField.	ל-{} אין internalField.
+{} has {} values, but the mesh has {} cells.	ל-{} יש {} ערכים, אבל ברשת יש {} תאים.
+{} holes filled with {} triangles	{} חורים מולאו ב-{} משולשים
+{} in cell {}	{} בתא {}
+{} is larger than 4 MB: it is not a structure	{} גדול מ-4 MB: הוא אינו מבנה
+{} is not a report this build can read.	{} אינו דוח שהגרסה הזאת יכולה לקרוא.
+{} is not a vector field, so it has no flow lines.	{} אינו שדה וקטורי, ולכן אין לו קווי זרם.
+{} is not in the {} folder.	{} אינו נמצא בתיקייה {}.
+{} is not text	{} אינו טקסט
+{} missing references	{} הפניות חסרות
+{} modes carry {} % of the mass in this direction.	{} צורות נושאות {} % מהמסה בכיוון זה.
+{} must keep its form, like '{}'.	{} חייב לשמור על צורתו, כמו '{}'.
+{} needs a number.	{} דורש מספר.
+{} needs a scheme.	{} צריך סכמה.
+{} nodes · {} members	{} צמתים · {} מוטות
+{} of {} checks in a row	{} מתוך {} בדיקות ברצף
+{} on disk; they are made again when needed	{} בדיסק; הם נוצרים מחדש לפי הצורך
+{} on the list	{} ברשימה
+{} points	{} נקודות
+{} repeated triangles removed	{} משולשים חוזרים הוסרו
+{} to {} s	{} עד {} שנ'
+{} triangles have no area	ל-{} משולשים אין שטח
+{} triangles turned to agree with their neighbours	{} משולשים הופכו כך שיתאימו לשכניהם
+{} triangles with no area removed	{} משולשים ללא שטח הוסרו
+{} triangles, {} vertices	{} משולשים, {} קודקודים
+{} triangles, {} × {} × {} m	{} משולשים, {} × {} × {} מ'
+{} — replaced on save	{} — מוחלף בשמירה
+{}: '{}' cannot be part of a scheme.	{}: '{}' לא יכול להיות חלק מסכמה.
+ω (rad/s)	ω (רד/שנ')

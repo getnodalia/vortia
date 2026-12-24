@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  síť je větší, než zobrazuje prohlížeč
+% chord	% tětivy
+'{}' cannot be set for {}.	'{}' nelze nastavit pro {}.
+'{}' could not be edited.	'{}' nelze upravit.
+'{}' has no value to replace.	'{}' nemá hodnotu k nahrazení.
+'{}' is not a case: it has no system/controlDict.	'{}' není případ: nemá system/controlDict.
+'{}' is not a folder.	'{}' není složka.
+'{}' is not a number.	'{}' není číslo.
+'{}' is written over several lines; edit it in the file.	'{}' je zapsáno na více řádcích; uprav ho v souboru.
+'{}' of {} is not written the way the editor reads; edit it in the file.	'{}' z {} není zapsáno tak, jak ho editor čte; uprav ho v souboru.
+'{}/{}' is not a field of the case.	'{}/{}' není pole případu.
+({} {} {}) is outside the mesh	({} {} {}) je mimo síť
+2D depth (m)	2D hloubka (m)
+3D	3D
+A .dxf drawing	Výkres .dxf
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Soubor .stl, .obj, .ply, .gltf, .glb, .step nebo .dxf
+A .vstruct, .bdf or .inp file	Soubor .vstruct, .bdf nebo .inp
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj neobsahuje síť ani případ: ty jsou ve složce '{}', která musí být vedle něj. Zkopíruj celý projekt (nebo ho z Workbenche zarchivuj jako .wbpz). Uvádí {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Čtyřmístný profil NACA v proudu pod libovolným úhlem náběhu, na C-síti, kterou Vortia sám generuje: turbulentní, nestlačitelný, ustálený (simpleFoam) s modelem Spalart–Allmaras nebo k-ω SST. Součinitele vztlaku, odporu a momentu a křivka Cp vycházejí z příkazu `vortia airfoil`. Výchozí je NACA 0012 při Reynoldsově čísle 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Blok s objemovým zdrojem tepla, chlazený zdola i shora.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Těleso načtené ze souboru ve větrném tunelu postaveném kolem něj: povrch STL, OBJ, PLY, glTF nebo STEP se síťuje ve 3D zjemňováním oktalovým stromem (Spalart–Allmaras nebo k-ω SST), výkres DXF, například bok auta nebo profil křídla, ve 2D trojúhelníky (laminární, nestlačitelný). Odpor je síla na záplatě `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Případ se ukládá a zobrazuje v metrech, kilogramech, sekundách, kelvinech a pascalech
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Uzavřený obrys, který ve skice okótuješ, s názvem na každé hraně: `inlet` je místo, kudy tekutina vstupuje, `outlet` kudy vystupuje, `symmetry` je rovina symetrie a jakýkoli jiný název je stěna. Sítuje se trojúhelníky samotným Vortiem a běží jako laminární, nestlačitelný, ustálený proud (simpleFoam). Skica se uchovává v případu.
+A cold wall heated from one face for a day.	Studená stěna ohřívaná z jedné strany celý den.
+A compressible-flow solver and its desktop app, written in Rust.	Řešič stlačitelného proudění a jeho desktopová aplikace, napsané v Rustu.
+A concrete column held at the top, loaded by gravity alone.	Betonový sloup upevněný nahoře, zatížený jen gravitací.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Konvergentně-divergentní tryska jako klín 5° z jejího rotačního tělesa: stlačitelný vzduch, k-ω SST, ustálený (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Konvergentně-divergentní štěrbina mezi dvěma stěnami: stlačitelný vzduch, k-ω SST, ustálený (rhoSimpleFoam).
+A corner piece	Rohový díl
+A deep beam held at one end and loaded along its top.	Vysoký nosník upevněný na jednom konci a zatížený podél horní hrany.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Potrubí s parametrem tření 4fL/D: Machovo číslo na výstupu a zda se potrubí ucpe.
+A duct wall you dimension	Stěna potrubí, kterou rozměřuješ
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Kanál, jehož stěnu rozměřuješ ve skice: čáry a oblouky svázané délkami, výškami a poloměry, sítované samotným Vortiem a spuštěné jako tryska (rhoSimpleFoam). Skica se uchovává v případu.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	Rovná deska v rovnoměrném proudu se skluzovou stěnou před ní: laminární, nestlačitelný, ustálený (simpleFoam). Reynoldsovo číslo 10⁵ na desce jako výchozí, mezní vrstva řešená Blasiem.
+A hot block losing heat by convection, in time.	Horký blok ztrácející teplo prouděním v čase.
+A hot side, a cold side and a hole the heat has to go round.	Horká strana, studená strana a otvor, kolem kterého musí teplo projít.
+A long body whose ends are held	Dlouhé těleso, jehož konce jsou upevněny
+A long body with a bore under pressure, in plane strain.	Dlouhé těleso s vývrtem pod tlakem, v rovinné deformaci.
+A part file (.vortia-part)	Soubor dílu (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Díl, který tu modeluješ vlastním jádrem Nodalie, jako jádra Torna a Forji: kvádry, válce, kužele, koule, tori, profil křídla nebo obrys z DXF vytlačený podél osy, obrys vysoustružený kolem ní, každý přidaný do dílu, z něj odečtený nebo s ním průnik. Proudění kolem něj se síťuje ve 3D zjemňováním oktalovým stromem (Spalart–Allmaras nebo k-ω SST); díl lze uložit i jako STL. Odpor je síla na záplatě `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Potrubí držené na 80 °C v betonové stěně chlazené vnějším vzduchem.
+A plate with a round hole	Deska s kulatým otvorem
+A point of the axis (along z)	Bod osy (podél z)
+A point on each edge	Bod na každé hraně
+A pressure on the top and the column's own weight, held at the foot.	Tlak na vrchu a vlastní váha sloupu, upevněného v patě.
+A report file from another run	Soubor reportu z jiného běhu
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Válcovaný název (IPE300, HEA200) nebo Name rect b=200 h=400 (mm).
+A saved sketch	Uložená skica
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Malý otvor ve stěně, kterým vzduch vytéká do volné atmosféry, jako klín 5° rotačního tělesa: stlačitelný, k-ω SST, ustálený (rhoSimpleFoam). Praktický případ výtoku při tlakovém poměru 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorový rám začíná řádkem space. Uzly berou x y z s y nahoru; pruty lze natočit kolem své osy. Zatížení je v kN, kN/m a kN·m, podél globálních os, když zatížení říká global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Čtvercová krabice uzavřená ze všech stran, jejíž horní stěna klouže: laminární, nestlačitelný, ustálený (simpleFoam). Reynoldsovo číslo 100 jako výchozí, případ Ghia a kol. (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	Ocelová deska tažená z jednoho konce: napětí se hromadí u otvoru.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Přímý 2D kanál, kterým vstupuje tekutina zleva: laminární, nestlačitelný, ustálený (simpleFoam).
+A thin plate loaded in its own plane	Tenká deska zatížená ve své rovině
+A wall for each of the {} parts, to read their forces apart	Stěna pro každý z {} dílů, aby se jejich síly četly odděleně
+A wing	Křídlo
+A wing of constant NACA 2412 section: a metre of chord, two of span.	Křídlo s konstantním profilem NACA 2412: tětiva jeden metr, rozpětí dva metry.
+A · Rock	A · Skála
+AI assistant	Asistent AI
+AI provider, model and API key	Poskytovatel AI, model a klíč API
+About Vortia	O Vortiu
+About this case	O tomto případu
+Absolute roughness	Absolutní drsnost
+Active coils	Činné závity
+Add	Přidat
+Add a corner	Přidat roh
+Add a shape from the ribbon to start the part.	Přidej tvar z pásu, aby ses dal do díle.
+Add an edge	Přidat hranu
+Adding up the faces…	Sčítají se plochy…
+Adding up the field…	Sčítá se pole…
+Adiabatic duct with friction (Fanno)	Adiabatické potrubí s třením (Fanno)
+Aerodynamics	Aerodynamika
+Air speed	Rychlost vzduchu
+Airfoil	Profil křídla
+All ({})	Vše ({})
+All archived scalars to CSV	Všechny archivované skaláry do CSV
+All cases	Všechny případy
+Allowed pressure drop	Dovolený tlakový spád
+Along X (horizontal)	Podél X (vodorovně)
+Along Y (vertical)	Podél Y (svisle)
+Along Z (horizontal)	Podél Z (vodorovně)
+Along the member	Podél prutu
+Along x	Podél x
+Altitude	Nadmořská výška
+Aluminium	Hliník
+Aluminium held at the foot and pulled sideways on top.	Hliník upevněný v patě a tažený bočně nahoře.
+Aluminium held on one side and sheared on the other: the corners take the load.	Hliník upevněný z jedné strany a smýkaný z druhé: rohy přebírají zatížení.
+Ambient	Okolí
+Ambient pressure	Tlak okolí
+Amplification	Zesílení
+An Abaqus or CalculiX .inp deck	Soubor .inp pro Abaqus nebo CalculiX
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Soubor STL, OBJ, PLY, glTF, STEP nebo DXF, soubor Fluentu (.cas.h5, .dat.h5, .msh) nebo projekt Workbench (.wbpj)
+Analyse	Analyzovat
+Analyse the structure	Analyzuj konstrukci
+Analysis	Analýza
+Angle between copies	Úhel mezi kopiemi
+Angle of attack	Úhel náběhu
+Angle of twist	Úhel zkroucení
+Angle, point {} to {}	Úhel, bod {} až {}
+Animated	Animované
+Appearance	Vzhled
+Applied	Působící
+Arc	Oblouk
+Arc, 3 points	Oblouk, 3 body
+Archived data file · {}	Archivovaný datový soubor · {}
+Area	Plošný
+Area {}	Plocha {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Plocha, druhé momenty, průřezové moduly a poloměr setrvačnosti plného obdélníku.
+Around a CAD file	Kolem souboru CAD
+Array	Pole
+Arrows	Šipky
+Aspect ratio	Štíhlost křídla
+Assign a boundary type before creating the case.	Před vytvořením případu přiřaď typ hranice.
+At	Pozice
+At the click	Při kliknutí
+Atmosphere	Atmosféra
+Atmosphere length	Délka atmosféry
+Atmosphere radius	Poloměr atmosféry
+Auto	Automaticky
+Average	Průměr
+Average heat transfer coefficient of an isothermal plate in an air stream.	Střední součinitel přestupu tepla izotermické desky v proudu vzduchu.
+Average shear stress	Průměrné smykové napětí
+Axial force	Osová síla
+Axial force (kN)	Osová síla (kN)
+Axial force (tension +)	Osová síla (tah +)
+Axial {} kN at {} m	Osové {} kN v {} m
+Axial {} kN/m	Osové {} kN/m
+Axial, bending and shear stress	Osové, ohybové a smykové napětí
+Axisymmetric nozzle	Osově symetrická tryska
+B · Very dense sand or stiff clay	B · Velmi hutný písek nebo tuhý jíl
+Back (ambient) pressure	Zpětný (okolní) tlak
+Back to the block	Zpět na blok
+Back to the case	Zpět na případ
+Back to the field	Zpět na pole
+Bar	Prut
+Base cells along the length	Základní buňky podél délky
+Base shear	Základní smyková síla
+Base temperature above the fluid	Teplota základny nad tekutinou
+Baseline	Základní čára
+Bays	Pole
+Bays along x	Pole podél x
+Bays along z	Pole podél z
+Beam	Nosník
+Beam grid under a central load	Mřížka nosníků pod středovým zatížením
+Beam section	Průřez nosníku
+Beams, frames and trusses in a plane	Nosníky, rámy a příhradové konstrukce v rovině
+Beams, frames, trusses and their diagrams	Nosníky, rámy, příhradové konstrukce a jejich diagramy
+Bed slope	Sklon dna
+Behaviour factor q	Součinitel chování q
+Bending moment	Ohybový moment
+Bending moment (sagging +)	Ohybový moment (průhyb +)
+Blank	Prázdné
+Blank drawing	Prázdný výkres
+Block	Blok
+Block sheared on its top face	Blok smýkaný na horní ploše
+Blocks along the wall	Bloky u stěny
+Bore (0 for solid)	Vývrt (0 pro plný)
+Bottom end (z = 0)	Dolní konec (z = 0)
+Bottom side	Spodní strana
+Bottom width	Spodní šířka
+Boundaries: {}	Hranice: {}
+Boundary conditions	Okrajové podmínky
+Boundary layer on a plate	Mezní vrstva na desce
+Boundary lines	Hraniční čáry
+Boundary review · imported type → native role	Kontrola hranic · importovaný typ → nativní role
+Box	Rámeček
+Braced tower with floor and wind loads	Ztužená věž se zatížením od podlaží a větru
+Break	Přerušit
+Bring or model a part	Přines nebo namodeluj díl
+Browse files…	Procházet soubory…
+Browser	Prohlížeč
+Buckling	Vzpěr
+Buckling load factors	Součinitele zatížení vzpěru
+Buckling mode	Tvar vzpěru
+Build	Sestavení
+Build a structure	Postavit konstrukci
+Build and solve a structure	Sestav a vyřeš konstrukci
+Building the part…	Sestavuje se díl…
+C · Dense sand or stiff clay	C · Hutný písek nebo tuhý jíl
+CQC (any modes)	CQC (libovolné tvary)
+Calculate	Vypočítat
+Calculate: {}	Vypočítej: {}
+Calibrated airspeed	Kalibrovaná vzdušná rychlost
+Cantilever	Konzola
+Cantilever block under a tip load	Vetknutý blok s koncovým zatížením
+Cantilever under a load	Konzola pod zatížením
+Cantilever with a tip load	Konzola se zatížením na konci
+Case	Případ
+Case report	Report případu
+Cases	Případy
+Cavity	Dutina
+Cell edges	Hrany buněk
+Cell size	Velikost buňky
+Cell size at the body (0: automatic)	Velikost buňky u tělesa (0: automaticky)
+Cells	Buňky
+Cells across	Buňky přes
+Cells across the orifice	Buňky přes otvor
+Cells ahead	Buňky vpředu
+Cells along	Buňky podél
+Cells along a side	Buňky podél strany
+Cells along each surface	Buňky podél každého povrchu
+Cells along the axis	Buňky podél osy
+Cells along the plate	Buňky podél desky
+Cells along the wake	Buňky podél úplavu
+Cells outside the orifice	Buňky mimo otvor
+Cells to the far field	Buňky k vnějšímu poli
+Cells {}  ·  Faces {}  ·  Points {}	Buňky {}  ·  Stěny {}  ·  Body {}
+Centre	Střed
+Centre of the base	Střed základny
+Cf, lowest and highest	Cf, nejnižší a nejvyšší
+Chamfer	Sražení
+Chamfer edges	Sražení hran
+Change {}	Změň {}
+Changes how long the next runs take, never their answer	Mění, jak dlouho trvají další běhy, nikdy jejich výsledek
+Channel	Kanál
+Channel with a block	Kanál s blokem
+Check for updates…	Hledat aktualizace…
+Checking	Kontroluje se
+Chip generating heat	Čip vydávající teplo
+Choose a mesh	Vyber síť
+Choose a new folder for the case.	Vyber novou složku pro případ.
+Choose a support above, then click a node. The same one again takes it off.	Vyber nahoře podporu a klikni na uzel. Stejná ji zase odebere.
+Choose at least one wall.	Vyber alespoň jednu stěnu.
+Chord	Výseč
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Střední součinitel přestupu tepla válce v proudu vzduchu podle Churchilla a Bernsteina.
+Circle	Kruh
+Circle, 3 points	Kružnice, 3 body
+Clear	Vymazat
+Click a corner of the rectangle.	Klikni na roh obdélníku.
+Click a corner.	Klikni na roh.
+Click a first point of the circle.	Klikni na první bod kružnice.
+Click a line near the end to carry on.	Klikni na čáru blízko konce a pokračuj.
+Click a line, an arc, a circle, or the first point.	Klikni na čáru, oblouk, kružnici nebo první bod.
+Click a member near the end where the hinge goes. Again takes it off.	Klikni na prut blízko konce, kde je kloub. Znovu kliknutí ho odebere.
+Click a node for a load in kN, or a member for one in kN/m.	Klikni na uzel pro zatížení v kN nebo na prut pro zatížení v kN/m.
+Click a node or a member to remove it.	Klikni na uzel nebo prut, aby se odstranil.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Klikni na uzel nebo prut, aby ses na něj podíval a změnil ho. Přetáhni uzel, abys ho posunul. Podrž Shift, abys opustil mřížku.
+Click a node to change its support: pin, fixed, none.	Klikni na uzel a změň jeho podporu: kloub, vetknutí nebo žádná.
+Click a node, or a member, to put the load above on it.	Klikni na uzel nebo prut a polož na něj zatížení nahoře.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Klikni na uzel, pak na jiný uzel nebo prázdné místo a nakresli prut. Esc zastaví.
+Click a point as far from the axis as the slot is wide.	Klikni na bod ve vzdálenosti od osy rovné šířce drážky.
+Click a point on the circle.	Klikni na bod na kružnici.
+Click a point the arc passes through.	Klikni na bod, kterým oblouk prochází.
+Click a reference point, or type the degrees.	Klikni na referenční bod, nebo napiš stupně.
+Click a reference point, or type the factor.	Klikni na referenční bod, nebo napiš koeficient.
+Click a second point of the circle.	Klikni na druhý bod kružnice.
+Click a second point of the mirror line.	Klikni na druhý bod zrcadlové osy.
+Click a third point of the circle.	Klikni na třetí bod kružnice.
+Click an edge to break it.	Klikni na hranu, kterou chceš přerušit.
+Click an edge to delete it.	Klikni na hranu, kterou chceš smazat.
+Click an edge where it is to be cut.	Klikni na hranu, kde se má řezat.
+Click how far the other side reaches.	Klikni, kam až druhá strana dosahuje.
+Click on a corner.	Klikni na roh.
+Click on a point or an edge.	Klikni na bod nebo hranu.
+Click on a point.	Klikni na bod.
+Click on an edge.	Klikni na hranu.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Klikni nebo táhni: doprava vezme, co je uvnitř, doleva, čeho se dotýká.
+Click the centre of one round end.	Klikni na střed jednoho zaobleného konce.
+Click the centre of the arc.	Klikni na střed oblouku.
+Click the centre of the circle.	Klikni na střed kružnice.
+Click the centre of the other end.	Klikni na střed druhého konce.
+Click the centre of the polygon.	Klikni na střed mnohoúhelníku.
+Click the centre.	Klikni na střed.
+Click the corner to cut.	Klikni na roh, který se má odříznout.
+Click the corner to round.	Klikni na roh, který se má zaoblit.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Klikni na hrany, které chceš zaoblit nebo sražit; kliknutím znovu na vybranou hranu ji uvolníš. Obrázek ukazuje díl tak, jak je před tímto krokem.
+Click the end of a line or an arc.	Klikni na konec čáry nebo oblouku.
+Click the first edge.	Klikni na první hranu.
+Click the first point.	Klikni na první bod.
+Click the opposite corner.	Klikni na protilehlý roh.
+Click the piece of an edge to cut away.	Klikni na část hrany, kterou chceš odříznout.
+Click the point to hold in place.	Klikni na bod, který se má držet na místě.
+Click the second edge.	Klikni na druhou hranu.
+Click the second point.	Klikni na druhý bod.
+Click the side the parallel goes on.	Klikni na stranu, na kterou jde rovnoběžka.
+Click to put a node down.	Klikni a polož uzel.
+Click towards where it ends, counter-clockwise.	Klikni směrem, kde končí, proti směru hodinových ručiček.
+Click where a side starts.	Klikni, kde strana začíná.
+Click where it ends.	Klikni, kde končí.
+Click where it ends; Escape stops.	Klikni, kde končí; Escape zastaví.
+Click where that side ends.	Klikni, kde strana končí.
+Click where the arc starts.	Klikni, kde oblouk začíná.
+Click where the base point goes.	Klikni, kam má základní bod patřit.
+Click where the line starts.	Klikni, kde čára začíná.
+Click where the reference point goes.	Klikni, kam má referenční bod patřit.
+Click where the reference point turns to.	Klikni, kam referenční bod směřuje.
+Close	Zavřít
+Close a dialog	Zavřít dialog
+Close case	Zavřít případ
+Close geometry	Zavřít geometrii
+Close the case	Zavřít případ
+Close the outline to give its lines a condition.	Uzavři obrys, aby jeho čárám šlo přiřadit podmínku.
+Closed solid, volume {}	Uzavřené těleso, objem {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Uzavřené vzorce a malé iterační výpočty, napsané pro Vortia a ověřené podle učebnicových tabulek.
+Coarse	Hrubé
+Coefficient h	Součinitel h
+Coincident	Koincidentně
+Coldest	Nejchladnější
+Colour by	Obarvit podle
+Colour scale	Barevná škála
+Column buckling (Euler)	Vzpěr sloupu (Euler)
+Column hanging by its own weight	Sloup visící vlastní vahou
+Column section	Průřez sloupu
+Columns	Sloupce
+Combination	Kombinace
+Combined	Kombinované
+Combined peak	Kombinovaná špička
+Comes closer	Přibližuje se
+Command or x,y	Příkaz nebo x,y
+Compare	Porovnat
+Compressible slot nozzle	Stlačitelná štěrbinová tryska
+Compressible, as a wedge	Stlačitelné, jako klín
+Concrete	Beton
+Concrete column under compression	Betonový sloup v tlaku
+Condition	Podmínka
+Conditions	Podmínky
+Conduction in a plate, steady or in time	Vedení v desce, ustálené nebo v čase
+Conductivity	Tepelná vodivost
+Cone	Kužel
+Cone half-angle	Polovina úhlu kužele
+Conical nozzle	Kuželová tryska
+Constrain	Omezit
+Continuous beam	Spojitý nosník
+Convection	Proudění
+Convection coefficient	Součinitel přestupu tepla prouděním
+Converged	Zkonvergováno
+Convergence appears once the solver has checked the run.	Konvergence se objeví, až řešič běh zkontroluje.
+Converging length	Délka konvergence
+Converging–diverging nozzle	Konvergentně-divergentní tryska
+Copies	Kopie
+Copies in all	Kopií celkem
+Copies round an axis	Kopie kolem osy
+Copper	Měď
+Copy	Kopírovat
+Copy of the case opened: {}	Kopie otevřeného případu: {}
+Copying pending edits requires a case starting at zero.	Kopírování čekajících úprav vyžaduje případ začínající od nuly.
+Could not read {}: {}	Nelze přečíst {}: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp a Cf na stranách stěn zvolených ve Forces.
+Cp, lowest and highest	Cp, nejnižší a nejvyšší
+Create case	Vytvořit případ
+Create editable case	Vytvořit upravitelný případ
+Create the flow case {}	Vytvoř případ proudění {}
+Critical closure time	Kritický čas uzavření
+Critical depth	Kritická hloubka
+Critical load	Kritické zatížení
+Critical load (%)	Kritické zatížení (%)
+Critical stress	Kritické napětí
+Cross-flow over a cylinder (air)	Příčné obtékání válce (vzduch)
+Custom	Vlastní
+Cut away	Odříznout
+Cutting the cells…	Řežou se buňky…
+Cutting…	Řezání…
+Cylinder	Válec
+D · Loose sand or soft clay	D · Volný písek nebo měkký jíl
+Damping	Tlumení
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Tření podle Darcyho–Weisbacha (Colebrook) a místní ztráty vody v přímém potrubí.
+Dark	Tmavý
+Deflection	Průhyb
+Deflection (mm)	Průhyb (mm)
+Deflection at	Průhyb při
+Deformed shape	Deformovaný tvar
+Delete	Smazat
+Delete the saved pictures	Smazat uložené obrázky
+Density	Hustota
+Density ratio σ	Poměr hustot σ
+Depth	Hloubka
+Depth of the one cell	Hloubka jedné buňky
+Design	Návrh
+Design a converging-diverging nozzle for Mach 2	Navrhni konvergentně-divergentní trysku pro Mach 2
+Design back pressure	Návrhový zpětný tlak
+Diameter	Průměr
+Different section or reference definitions: compare the assumptions before interpreting a change.	Různé definice řezu nebo reference: porovnej předpoklady, než interpretuješ změnu.
+Dimension	Kóta
+Dimensions	Kóty
+Direction	Směr
+Discard changes	Zahodit změny
+Displacement	Posunutí
+Display	Zobrazení
+Distance	Vzdálenost
+Distance to the bottom fibre	Vzdálenost ke spodnímu vláknu
+Distance to the far field	Vzdálenost k vnějšímu poli
+Distance to the top fibre	Vzdálenost k hornímu vláknu
+Distance, point {} to {}	Vzdálenost, bod {} až {}
+Distributed {} to {} kN/m from {} to {} m	Spojité {} až {} kN/m od {} do {} m
+Diverging length	Délka divergence
+Done	Hotovo
+Downstream Mach	Machovo číslo za
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Přetáhni uzel přes podlaží. Ctrl ho zvedne, Shift ho pustí z mřížky.
+Drag a node to move it. Hold Shift to leave the grid.	Přetáhni uzel, abys ho posunul. Podrž Shift, abys opustil mřížku.
+Drag an outline around the edges to pick.	Vytáhni obrys kolem hran, aby se vybraly.
+Drag the hole to move it. Pick a line to give it a condition.	Táhni otvorem a přesuneš jej. Vyber čáru a přiřaď jí podmínku.
+Drag the hole to move it. Pick a line to hold it or load it.	Táhni otvorem a přesuneš jej. Vyber čáru, aby ji šlo upevnit nebo zatížit.
+Drag to rotate · Double-click to fit	Tažením otočíš · Dvojklikem přizpůsobíš
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Tažením otočíš, Shift + tažení posouváš, kolečkem přibližuješ, dvojklikem obnovíš.
+Draw	Kreslit
+Draw something first.	Nejdřív něco nakresli.
+Draw the cell edges when a mesh opens	Kresli hrany buněk, když se otevře síť
+Draw the outline	Nakreslit obrys
+Draw the outline line by line	Nakresli obrys čára po čáře
+Draw the region	Nakreslit oblast
+Draw your own from	Nakreslit vlastní z
+Draw, mesh and solve	Kresli, sítuj a řeš
+Drawn outline	Nakreslený obrys
+Drawn region	Nakreslená oblast
+Drop a case folder or a geometry file to open it	Přetáhni složku případu nebo soubor geometrie, aby se otevřel
+Duct with heat addition (Rayleigh)	Potrubí s přívodem tepla (Rayleigh)
+Duplicate case	Duplikovat případ
+Duplicate the case	Duplikovat případ
+Duplicate the case to save pending edits in a new copy.	Duplikuj případ, aby se čekající úpravy uložily v nové kopii.
+Duration	Doba trvání
+Dynamic pressure	Dynamický tlak
+Dynamic viscosity	Dynamická viskozita
+E · Soft alluvium over stiffer ground	E · Měkké naplaveniny nad tužším podložím
+Each view can still show or hide them	Každé zobrazení je může stále zobrazit nebo skrýt
+Edge names	Názvy hran
+Edge {}	Hrana {}
+Edges that share a name are one line: give it one condition.	Hrany se stejným názvem tvoří jednu čáru: dej jí jednu podmínku.
+Edit	Upravit
+Edit in CAD	Upravit v CAD
+Effective-length factor	Součinitel délky vzpěru
+Effectiveness	Účinnost výměníku
+Efficiency	Účinnost
+Elastic section modulus	Pružný průřezový modul
+Elements	Prvky
+End	Konec
+End time	Koncový čas
+Engineering tools	Inženýrské nástroje
+Enter a positive 2D depth in metres.	Zadej kladnou 2D hloubku v metrech.
+Enter a turbulence intensity above 0 and below 100 %.	Zadej intenzitu turbulence větší než 0 a menší než 100 %.
+Enter positive viscosity and scale.	Zadej kladnou viskozitu a měřítko.
+Equal	Stejné
+Equations	Rovnice
+Equilibrium check failed: {} N out of balance.	Kontrola rovnováhy neprošla: {} N mimo rovnováhu.
+Equilibrium check passed: the loads and the reactions balance.	Kontrola rovnováhy prošla: zatížení a reakce se vyrovnávají.
+Equivalent airspeed	Ekvivalentní vzdušná rychlost
+Erase	Guma
+Euler load (kN)	Eulerovo zatížení (kN)
+Event	Událost
+Every setting has to be a number.	Každé nastavení musí být číslo.
+Examples	Příklady
+Exhaust velocity	Rychlost výfuku
+Exit Mach	Machovo číslo na výstupu
+Exit area	Výstupní plocha
+Exit pressure	Výstupní tlak
+Exit temperature	Výstupní teplota
+Exit velocity	Výstupní rychlost
+Expansion coefficient	Součinitel roztažnosti
+Extend	Prodloužit
+Extruded outline	Vytažený obrys
+Face +x	Stěna +x
+Face +y	Stěna +y
+Face +z (top)	Stěna +z (horní)
+Face −x	Stěna −x
+Face −y	Stěna −y
+Face −z (bottom)	Stěna −z (spodní)
+Faces	Stěny
+Failed	Selhalo
+Features	Prvky
+Field	Pole
+Field change	Změna pole
+Fields	Pole
+File	Soubor
+File or case folder	Soubor nebo složka případu
+File picker unavailable.	Výběr souboru není dostupný.
+File picker unavailable. Paste a path or drop a file or case folder here.	Výběr souboru není dostupný. Vlož cestu nebo sem přetáhni soubor či složku případu.
+File to export to	Soubor pro export
+Files	Soubory
+Fillet	Zaoblení
+Film temperature	Teplota filmu
+Filter by file or folder	Filtrovat podle souboru nebo složky
+Fin parameter m	Parametr žebra m
+Final altitude	Konečná výška
+Final mass	Konečná hmotnost
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Najdi napětí kolem otvoru o průměru 20 mm v desce tažené silou 50 kN
+Fine	Jemné
+Finish picking	Dokončit výběr
+Finished	Dokončeno
+Finite wing (lifting line)	Konečné křídlo (nosná čára)
+First burn	První hoření
+First cell y+	První buňka y+
+First critical back pressure	První kritický zpětný tlak
+First layer for y+ (0: a tenth of the cell)	První vrstva pro y+ (0: desetina buňky)
+Fit	Přizpůsobit
+Fit view	Přizpůsobit zobrazení
+Fitting drop	Ztráta na tvarovce
+Fix	Pevně
+Fixed	Pevné
+Fixed bases	Vetknuté paty
+Fixed temperature	Pevná teplota
+Fixed-end moment	Vetknutý moment
+Fixed-end reaction	Vetknutá reakce
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Vetknutá reakce a moment a průhyb a natočení konce konzoly při rovnoměrném a koncovém zatížení.
+Fixed-fixed beam with a point load and a moment	Oboustranně vetknutý nosník s bodovým zatížením a momentem
+Flange thickness	Tloušťka pásnice
+Flange width	Šířka pásnice
+Flat plate	Rovná deska
+Flow	Průtok
+Flow deflection	Odklonění proudu
+Flow depth	Hloubka proudu
+Flow turning round a convex corner through an expansion fan.	Zatáčení proudu kolem konvexního rohu expanzním vějířem.
+Flow velocity stopped	Rychlost proudu se zastavila
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Hloubka proudění, normální a kritická hloubka a Froudovo číslo lichoběžníkového koryta.
+Fluent results	Výsledky Fluentu
+Fluid	Tekutina
+Fluids	Tekutiny
+Flux out	Výtok toku
+Flux out of all patches	Tok ven přes všechny záplaty
+Flux out of all patches: {} (zero when what comes in goes out)	Tok ven přes všechny záplaty: {} (nula, když to, co přitéká, odtéká)
+Folder for the new case	Složka pro nový případ
+Follow node	Sledovat uzel
+Follow the system	Podle systému
+Following…	Sleduje se…
+Force and moment on the walls, with their coefficients.	Síla a moment na stěnách s jejich součiniteli.
+Force per area	Síla na plochu
+Force per area in x	Síla na plochu v x
+Force per area in y	Síla na plochu v y
+Force per area in z	Síla na plochu v z
+Force x	Síla x
+Force y	Síla y
+Forced convection over a flat plate (air)	Vynucené proudění přes rovnou desku (vzduch)
+Forces	Síly
+Forces on nodes	Síly v uzlech
+Forces on plate	Síly na desce
+Forces on {}	Síly na {}
+Forget the recent cases	Zapomenout nedávné případy
+Frames in three dimensions	Rámy ve třech rozměrech
+Free	Volné
+Free expansion	Volná roztažnost
+Free-stream Mach number	Machovo číslo volného proudu
+Free-stream pressure	Tlak volného proudu
+Frequency	Frekvence
+Frequency (Hz)	Frekvence (Hz)
+Friction along the stream	Tření podél proudu
+Friction drop	Ztráta třením
+Friction factor f	Součinitel tření f
+Friction parameter 4 f L / D	Parametr tření 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Adiabatické potrubí zahřívané, dokud se jeho celková teplota nezvýší v daném poměru: Machovo číslo na výstupu.
+From	Od
+From an outline	Z obrysu
+From sketch	Ze skici
+Front	Zepředu
+Froude number	Froudovo číslo
+Fully defined	Plně určeno
+Fully defined: nothing can move.	Plně určeno: nic se nemůže pohnout.
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	Plynová konstanta
+Gas dynamics	Dynamika plynů
+General	Obecné
+Generated	Vygenerované
+Gerber beam (beam with hinges)	Gerberův nosník (nosník s klouby)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Zadej rozměry a zatížení; model se zapíše, abys ho mohl dál upravovat.
+Glass	Sklo
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauertovo řešení nosné čáry pro zúžené křídlo: vztlak, indukovaný odpor a účinnost rozpětí.
+Go to the boundary conditions	Přejít na okrajové podmínky
+Go to the fluid	Přejít na tekutinu
+Go to the mesh	Přejít na síť
+Go to the results	Přejít na výsledky
+Go to the run	Přejít na běh
+Go to the run settings	Přejít na nastavení běhu
+Go to the schemes	Přejít na schémata
+Go to the solver numbers	Přejít na čísla řešiče
+Go to the turbulence model	Přejít na model turbulence
+Go to the viscosity	Přejít na viskozitu
+Greys	Šedé
+Grid	Mřížka
+Ground acceleration	Zrychlení země
+Ground motion	Pohyb země
+Ground type	Typ půdy
+Growth of each layer	Růst každé vrstvy
+Half section	Půlený řez
+Half side	Polovina strany
+Half-sine pulse	Půlsinusový impulz
+Harmonic force	Harmonická síla
+Head loss	Ztrátová výška
+Heat	Teplo
+Heat flux	Tepelný tok
+Heat flux in	Vstupní tepelný tok
+Heat generated	Generované teplo
+Heat in	Teplo dovnitř
+Heat into the plate	Teplo vstupující do desky
+Heat lost	Ztracené teplo
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Ztracené teplo, účinnost a účinnost válcového žebra s izolovaným koncem.
+Heat out	Teplo ven
+Heat soaking into a wall	Teplo pronikající do stěny
+Heat source	Zdroj tepla
+Heat transfer	Přenos tepla
+Heat transfer coefficient	Součinitel přestupu tepla
+Height	Výška
+Height z	Výška z
+Height, point {} to {}	Výška, bod {} až {}
+Held displacements	Zadané posuny
+Helical compression spring	Šroubová tlačná pružina
+Hexahedra of 20 nodes	Šestistěny s 20 uzly
+Hexahedra of 20 nodes, reduced integration	Šestistěny s 20 uzly, redukovaná integrace
+Hexahedra of 8 nodes	Šestistěny s 8 uzly
+Hide	Skrýt
+Hide the case panel	Skrýt panel případu
+High contrast	Vysoký kontrast
+Highest	Nejvyšší
+Hinge	Kloub
+Hinges	Klouby
+Hohmann transfer around Earth	Hohmannův přechod kolem Země
+Hold	Podržet
+Hole	Otvor
+Home	Domů
+Home shows the last result or the piece; made in the background and kept on disk	Domů zobrazuje poslední výsledek nebo díl; počítá se na pozadí a ukládá na disk
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Obvodové a podélné napětí válce a napětí koule při vnitřním přetlaku.
+Hoop stress	Obvodové napětí
+Horizontal	Vodorovně
+Hot pipe through a wall	Horké potrubí stěnou
+Hottest	Nejteplejší
+How a run plays over time.	Jak se běh přehrává v čase.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Jak se tyč prodlužuje s teplotou a napětí, které nese, když jsou oba konce upevněny.
+How far a drag turns a 3-D view	Jak daleko tažení otočí 3D zobrazením
+How fields and meshes are drawn.	Jak se kreslí pole a sítě.
+How many cases and studies Home and the File menu list	Kolik případů a studií zobrazují Domů a nabídka Soubor
+How much a notch of the mouse wheel zooms	Jak moc přiblíží jedno cvaknutí kolečka myši
+How much of the machine a run may use.	Kolik z počítače smí běh použít.
+How numbers are written.	Jak se zapisují čísla.
+How the mouse and the trackpad move a view.	Jak myš a touchpad pohybují zobrazením.
+How the window looks and how big it is.	Jak okno vypadá a jak je velké.
+How you hear about new versions.	Jak se dozvídáš o nových verzích.
+I or H section	Profil I nebo H
+If it was moved or deleted, Home shows instead	Pokud byl přesunut nebo smazán, místo něj se zobrazí Domů
+Imbalance	Nerovnováha
+Impact pressure	Rázový tlak
+In time	V čase
+Include a verified copy of the Workbench project and its entire _files folder	Přiložit ověřenou kopii projektu Workbench a celou jeho složku _files
+Induced drag coefficient	Součinitel indukovaného odporu
+Initial	Počáteční
+Initial altitude	Počáteční výška
+Initial mass	Počáteční hmotnost
+Initial orbital speed	Počáteční oběžná rychlost
+Initial residual	Počáteční reziduum
+Inlet Mach number	Machovo číslo na vstupu
+Inlet diameter	Průměr vstupu
+Inlet speed	Vstupní rychlost
+Inlet temperature	Vstupní teplota
+Inlet velocity (m/s)	Vstupní rychlost (m/s)
+Inputs	Vstupy
+Inside	Uvnitř
+Inside diameter	Vnitřní průměr
+Insulated	Izolováno
+Integral	Integrál
+Interface	Rozhraní
+Interface language	Jazyk rozhraní
+Interface size	Velikost rozhraní
+Internal gauge pressure	Vnitřní přetlak
+Intersection	Průsečík
+Invalid source path.	Neplatná zdrojová cesta.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Neviskózní model pro porovnání rychlostí. Nepředpovídá mezní vrstvu ani odpor.
+Isentropic flow	Izentropické proudění
+It appears once a run has written the flux (phi).	Objeví se, jakmile běh zapíše tok (phi).
+It was changed after the assistant worked on it, so it stays as it is.	Bylo změněno poté, co na něm asistent pracoval, a proto zůstává beze změny.
+Iterations	Iterace
+Jet into the atmosphere	Výtok do atmosféry
+Joins	Spoje
+Keep what both share	Ponechat, co mají oba společné
+Keyboard shortcuts	Klávesové zkratky
+Kind	Druh
+Kinematic viscosity	Kinematická viskozita
+L shape	Tvar L
+L-shaped arm in torsion	Rameno ve tvaru L v krutu
+Laminar	Laminární
+Laminar flow in a duct	Laminární proudění v potrubí
+Largest attached deflection	Největší přilnavé odklonění
+Largest bending moment	Největší ohybový moment
+Largest compression σ2	Největší tlak σ2
+Largest compression σ3	Největší tlak σ3
+Largest deflection	Největší průhyb
+Largest displacement	Největší posunutí
+Largest movement	Největší posunutí
+Largest tension σ1	Největší tah σ1
+Largest von Mises	Největší von Mises
+Lasso select	Výběr lasem
+Lateral force per floor	Vodorovná síla na patro
+Layers: {}	Vrstvy: {}
+Leading Mach angle	Náběžný Machův úhel
+Left reaction	Levá reakce
+Left side	Levá strana
+Length	Délka
+Length (m)	Délka (m)
+Length along, point {} to {}	Délka podél, bod {} až {}
+Length it is pushed along z	Délka, o kterou se vytlačuje podél z
+Length x	Délka x
+Length y	Délka y
+Library	Knihovna
+Lid speed	Rychlost víka
+Lid-driven square box	Čtvercová krabice poháněná víkem
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Vztlak a moment prohnutého tenkého profilu podle teorie tenkého profilu.
+Lift coefficient	Součinitel vztlaku
+Lift-curve slope	Sklon křivky vztlaku
+Light	Světlý
+Light, dark or the desktop's own	Světlé, tmavé nebo podle plochy systému
+Line	Čára
+Lines, arcs and splines	Čáry, oblouky a splajny
+Load	Zatížení
+Load factor	Součinitel zatížení
+Load in time	Zatížení v čase
+Load on beams	Zatížení na nosnících
+Load per top node	Zatížení na horní uzel
+Loads	Zatížení
+Loads on it	Zatížení na něm
+Local mass	Lokální hmotnostní bilance
+Log	Log
+Longitudinal stress	Podélné napětí
+Look again	Podívat se znovu
+Look at the cases there are	Podívej se na existující případy
+Look at the screen	Podívejte se na obrazovku
+Look for a new version now	Hledat novou verzi hned
+Look for a new version when Vortia starts	Hledat novou verzi při spuštění Vortia
+Look through the calculators	Procházet kalkulačky
+Looks for a new release in the background	Na pozadí hledá novou verzi
+Loop	Smyčka
+Lower corner	Spodní roh
+Lowest	Nejnižší
+M min…max (kN·m)	M min…max (kN·m)
+Mach before the shock	Mach před rázovou vlnou
+Mach number	Machovo číslo
+Making the case…	Vytváří se případ…
+Manning n	Manningovo n
+Mass	Hmotnost
+Mass (%)	Hmotnost (%)
+Mass balance	Hmotnostní bilance
+Mass flow	Hmotnostní průtok
+Mass in the modes	Hmotnost ve tvarech kmitů
+Mass of the structure	Hmotnost konstrukce
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Hmotnost konstrukce: {} kg. Tyto tvary posouvají {} % z ní podél X, {} % podél Y a {} % podél Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Hmotnost konstrukce: {} kg. Tyto tvary posouvají {} % z ní vodorovně a {} % svisle.
+Mass ratio	Poměr hmotností
+Mass x (%)	Hmotnost x (%)
+Mass y (%)	Hmotnost y (%)
+Mass z (%)	Hmotnost z (%)
+Material	Materiál
+Maximize	Maximalizovat
+Maximum	Maximum
+Maximum camber	Maximální prohnutí
+Maximum shear	Maximální smyk
+Mean	Průměr
+Mean coil diameter	Střední průměr závitu
+Mean diameter	Střední průměr
+Mean shear	Průměrné smyková napětí
+Measure	Měření
+Medium	Střední
+Member	Člen
+Member section	Průřez prutu
+Members	Členové
+Menu	Nabídka
+Mesh	Síť
+Metres per mesh unit	Metrů na jednotku sítě
+Midpoint	Střed
+Minimize	Minimalizovat
+Minimum	Minimum
+Mirror	Zrcadlo
+Mixing length	Délka směšování
+Mode	Režim
+Model	Model
+Model a part	Modelovat díl
+Model a part first: add a feature.	Nejdřív modeluj díl: přidej prvek.
+Modes	Tvary kmitů
+Modes used	Použité tvary
+Modify	Upravit
+Moment	Moment
+Moment My	Moment My
+Moment Mz	Moment Mz
+Moment about quarter chord	Moment kolem čtvrtiny tětivy
+Moment at	Moment při
+Moment {} kN·m at {} m	Moment {} kN·m v {} m
+Moments about	Momenty kolem
+Move	Přesunout
+Move down	Posunout dolů
+Move up	Posunout nahoru
+Moves away	Vzdaluje se
+Multiple matching Fluent cases in this folder.	V této složce je více odpovídajících případů Fluentu.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Násobí každou délku v souboru: 0,001 převede milimetry souboru STL, OBJ, PLY nebo glTF na metry. Soubor STEP nese svou vlastní jednotku.
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My max (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz max (kN·m)
+N min…max (kN)	N min…max (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA čtyřmístný, libovolný úhel
+NACA profile	Profil NACA
+Name	Název
+Name of edge {}	Název hrany {}
+Name one edge inlet: the fluid comes in there.	Pojmenuj jednu hranu vstup: tekutina tam vstupuje.
+Name one edge outlet: the fluid leaves there.	Pojmenuj jednu hranu výstup: tekutina tam vystupuje.
+Natural frequencies	Vlastní frekvence
+Natural modes	Vlastní tvary kmitů
+Navigation	Navigace
+Needs {} in the time folder.	Potřebuje {} ve složce času.
+Net	Síť
+New	Nový
+New CAD drawing	Nový CAD výkres
+New case	Nový případ
+New case from mesh only. Fluent materials, settings and results are not applied.	Nový případ jen ze sítě. Materiály, nastavení a výsledky Fluentu se neuplatní.
+New study	Nová studie
+No finite values.	Žádné konečné hodnoty.
+No hole	Bez otvoru
+No matching files	Žádné odpovídající soubory
+No setting matches	Žádné nastavení neodpovídá
+No tool matches.	Žádný nástroj neodpovídá.
+Node	Uzel
+Nodes	Uzly
+None	Žádné
+None of the Fluent files of the Workbench project is in '{}': {}.	Žádný ze souborů Fluentu v projektu Workbench není v '{}': {}.
+None yet: pick the Dimension tool and click two points.	Zatím nic: vyber nástroj Kóta a klikni na dva body.
+Normal shock	Kolmý rázová vlna
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Normálové napětí v horním a spodním vláknu a průměrné smykové napětí průřezu nesoucího osovou sílu, moment a smyk.
+Normal stress σx	Normálové napětí σx
+Normal stress σy	Normálové napětí σy
+Not a command: {}	Není příkaz: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Není uzavřeno: {} otevřených hran, {} hran sdílených více než dvěma trojúhelníky
+Not worked out: {}	Nevypočteno: {}
+Nothing here yet. Open a case folder to get started.	Zatím nic. Otevři složku případu a začni.
+Nothing here yet. Start a study or open one.	Zatím tu nic není. Začni studii nebo otevři nějakou.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Odsud se nic neposílá: GitHub se otevře s tímto textem, aby sis ho prohlédl. Přidají se verze, systém a řešič; cesta ani název případu se nepřidává.
+Nothing matches.	Nic neodpovídá.
+Nothing needed repairing.	Nic nebylo třeba opravovat.
+Nothing to draw yet: the model is not a structure.	Zatím není co kreslit: model není konstrukce.
+Nothing to save yet.	Zatím není co uložit.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Zatím nic. Přidej tvar nebo křídlo jako začátek; každý další tvar lze do dílu přidat, z něj odečíst nebo s ním průnik.
+Number	Číslo
+Numbers	Čísla
+Numerics	Numerika
+Nusselt number	Nusseltovo číslo
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusseltovo číslo a součinitel přestupu tepla v potrubí s vodou.
+Object snap	Uchycení k objektům
+Oblique shock	Šikmá rázová vlna
+Offset	Odsazení
+On the labels of the colour scale: {}, {}, {}.	Na popiscích barevné škály: {}, {}, {}.
+Once	Jednou
+One number of saved reports side by side, against the baseline.	Jedno číslo uložených reportů vedle sebe proti základní linii.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jeden výrok na řádek: uzel, prut, podpora, zatížení, průřez, materiál, hmotnost. Jednotky jsou kN, m, GPa, MPa, mm a kg. Zatížení prutů následuje prut: svislé zatížení směrem dolů na nosníku nakresleném zleva doprava je záporné.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Smysl má jen tvar kmitu a jeho frekvence: tvar je zobrazen zvětšeně a jeho kmitání je obrázek pohybu, ne rychlost.
+Open	Otevřít
+Open a case	Otevřít případ
+Open a case first.	Nejdřív otevři případ.
+Open a case folder…	Otevřít složku případu…
+Open a file…	Otevřít soubor…
+Open a geometry	Otevřít geometrii
+Open a study	Otevřít studii
+Open case	Otevřít případ
+Open channel (Manning)	Otevřené koryto (Manning)
+Open on GitHub	Otevřít na GitHubu
+Open part	Otevřít díl
+Open recent	Otevřít nedávné
+Open sketch	Otevřít skicu
+Open the case {}	Otevři případ {}
+Open the last case when Vortia starts	Otevřít poslední případ při spuštění Vortia
+Opened {}	Otevřeno {}
+Open…	Otevřít…
+Orifice into the open air	Výtok do volného vzduchu
+Orifice radius	Poloměr otvoru
+Ortho	Orto
+Outer diameter	Vnější průměr
+Outlet diameter	Průměr výstupu
+Outlet pressure	Tlak na výstupu
+Outline	Osnova
+Outline with named edges	Obrys s pojmenovanými hranami
+Overall depth	Celková výška
+Overview	Přehled
+Paint Cf on the body	Obarvit Cf na tělese
+Paint Cp on the body	Obarvit Cp na tělese
+Panels	Panely
+Parallel	Rovnoběžně
+Part	Díl
+Part of the Nodalia suite of open engineering tools.	Součást sady Nodalia otevřených inženýrských nástrojů.
+Patch	Záplata
+Patches	Záplaty
+Pause	Pozastavit
+Pause or resume	Pozastavit nebo obnovit
+Pause or resume the run	Pozastavit nebo obnovit běh
+Paused	Pozastaveno
+Peak forces	Špičkové síly
+Peak response	Špičková odezva
+Per unit density (m²/s², m³/s²): the solver is incompressible.	Na jednotku hustoty (m²/s², m³/s²): řešič je nestlačitelný.
+Per unit density: give a density to have them in newtons.	Na jednotku hustoty: zadej hustotu, aby byly v newtonech.
+Performance	Výkon
+Period (s)	Perioda (s)
+Perpendicular	Kolmo
+Perpendicular to	Kolmo k
+Physics	Fyzika
+Pick a face here or on the drawing to hold it or load it.	Vyber stěnu zde nebo na výkresu, aby ji šlo upevnit nebo zatížit.
+Pick a line and an arc or circle.	Vyber čáru a oblouk nebo kružnici.
+Pick a line here or on the drawing to change its condition.	Vyber čáru zde nebo na výkresu a změň její podmínku.
+Pick a line here or on the drawing to hold it or load it.	Vyber čáru zde nebo na výkresu, aby ji šlo upevnit nebo zatížit.
+Pick a line to give it a condition.	Vyber čáru a přiřaď jí podmínku.
+Pick a line to hold it or load it.	Vyber čáru, aby ji šlo upevnit nebo zatížit.
+Pick a node or a member with the select tool to see and change it.	Vyber uzel nebo prut nástrojem výběru, aby ses na něj mohl podívat a změnit ho.
+Pick a surface here or on the drawing to hold it or load it.	Vyber plochu zde nebo na výkresu, aby ji šlo upevnit nebo zatížit.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Vyber plochu, aby ji šlo upevnit nebo zatížit. Tažením otočíš, Shift + tažení posouváš, kolečkem přibližuješ.
+Pick in the viewer	Vybrat v prohlížeči
+Pick two different edges.	Vyber dvě různé hrany.
+Pick two different points.	Vyber dva různé body.
+Pick two lines, or two arcs or circles.	Vyber dvě čáry, nebo dva oblouky či kružnice.
+Pick two lines.	Vyber dvě čáry.
+Pictures of the recent cases	Obrázky nedávných případů
+Piece	Kus
+Pin	Připnout
+Pin fin	Kolíkové žebro
+Pipe diameter for a pressure budget	Průměr potrubí pro tlakový rozpočet
+Pipe length	Délka potrubí
+Pipes and channels	Potrubí a koryta
+Place the matching case '{}' beside the data file.	Polož odpovídající případ '{}' vedle datového souboru.
+Planar nozzle	Rovinná tryska
+Planar slot	Rovinná štěrbina
+Plane frame	Rovinný rám
+Plane model	Model v rovině
+Plane of symmetry	Rovina symetrie
+Plane of the outline (z)	Rovina obrysu (z)
+Plane strain	Rovinná deformace
+Plane stress	Rovinná napjatost
+Plane stress and Mohr's circle	Rovinná napjatost a Mohrova kružnice
+Plastic section modulus	Plastický průřezový modul
+Plate	Deska
+Plate length	Délka desky
+Plate with a hole between two temperatures	Deska s otvorem mezi dvěma teplotami
+Plate with a hole in tension	Deska s otvorem v tahu
+Play in a loop	Přehrávat ve smyčce
+Playback	Přehrávání
+Playback speed	Rychlost přehrávání
+Plot along	Vykreslit podél
+Point load (downwards)	Bodové zatížení (dolů)
+Point load from the left support	Bodové zatížení od levé podpory
+Point {} kN at {} m	Bodové {} kN v {} m
+Points	Body
+Poisson's ratio	Poissonův poměr
+Polar array	Kruhové pole
+Polar second moment	Polární druhý moment
+Polygon	Mnohoúhelník
+Portal frame with wind and roof load	Portálový rám s větrem a zatížením střechy
+Position of maximum camber	Poloha maximálního prohnutí
+Potential flow	Potenciální proudění
+Power	Výkon
+Prandtl number	Prandtlovo číslo
+Prandtl–Meyer expansion	Prandtl–Meyerova expanze
+Preferences	Předvolby
+Pressure	Tlak
+Pressure and friction on the surface	Tlak a tření na povrchu
+Pressure coefficient (suction up)	Součinitel tlaku (sání nahoru)
+Pressure drop in a water pipe	Tlakový spád ve vodovodním potrubí
+Pressure outlet	Výstup tlakem
+Pressures on faces	Tlaky na stěnách
+Pressurised hole in a plate	Otvor pod tlakem v desce
+Principal angle	Hlavní úhel
+Principal stress σ1	Hlavní napětí σ1
+Principal stress σ2	Hlavní napětí σ2
+Principal stress σ3	Hlavní napětí σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Hlavní napětí, maximální smyk a ekvivalenty podle von Mises a Tresce pro rovinný napjatostní stav.
+Prism layers on the wall	Hranolové vrstvy na stěně
+Prisms of 15 nodes	Hranoly s 15 uzly
+Prisms of 6 nodes	Hranoly se 6 uzly
+Probe	Sonda
+Probes	Sondy
+Profile	Profil
+Propellant	Pohonná látka
+Properties	Vlastnosti
+Propulsion and orbits	Pohon a oběžné dráhy
+Pulse length	Délka impulzu
+Quadrant	Kvadrant
+Quadratic	Kvadratické
+Quit	Ukončit
+Radius	Poloměr
+Radius at the base	Poloměr na základně
+Radius at the top	Poloměr nahoře
+Radius of edge {}	Poloměr hrany {}
+Radius of gyration	Poloměr setrvačnosti
+Radius of the ring	Poloměr prstence
+Radius of the tube	Poloměr trubky
+Rainbow	Duha
+Ramp	Rampa
+Ratio of specific heats	Poměr měrných tepel
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re je mezi 2300 a 4000: součinitel tření je v tomto rozsahu nejistý.
+Reactions	Reakce
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reakce, největší ohybový moment a největší průhyb nosníku na dvou podporách při rovnoměrném a bodovém zatížení.
+Read	Přečteno
+Read a file first.	Nejdřív načti soubor.
+Read file	Načíst soubor
+Read the case	Přečti případ
+Read the results of the case	Přečti výsledky případu
+Read the results of the study	Přečti výsledky studie
+Read {}	Přečti {}
+Read-only preview. Solver settings are not applied.	Náhled jen pro čtení. Nastavení řešiče se neuplatní.
+Reading the case…	Čte se případ…
+Reading the faces…	Čtou se plochy…
+Reading the field…	Čte se pole…
+Reading the geometry…	Načítá se geometrie…
+Reading the mesh…	Čte se síť…
+Reading…	Čte se…
+Ready	Připraveno
+Ready-made cases	Hotové případy
+Recent	Nedávné
+Recent cases kept	Uchovávané nedávné případy
+Rectangle	Obdélník
+Rectangle from the centre	Obdélník od středu
+Rectangle with a hole	Obdélník s otvorem
+Rectangle, 3 points	Obdélník, 3 body
+Rectangular pulse	Obdélníkový impulz
+Rectangular section	Obdélníkový průřez
+Redo	Znovu
+Reduce motion	Omezit pohyb
+Reference length (0: along the stream)	Referenční délka (0: podél proudu)
+Reference values	Referenční hodnoty
+Refinements at the body	Zjemnění u tělesa
+Refinements in the wake	Zjemnění v úplavu
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Režim, hmotnostní průtok a tah trysky napájené z nádrže při daném zpětném tlaku.
+Regime: choked, the shock is at the exit plane.	Režim: ucpaný, rázová vlna je v rovině výstupu.
+Regime: choked, with a normal shock in the diverging part.	Režim: ucpaný, s kolmou rázovou vlnou v rozšiřující se části.
+Regime: no flow.	Režim: bez proudění.
+Regime: over-expanded, with oblique shocks outside the exit.	Režim: přeexpandovaný, se šikmými rázovými vlnami mimo výstup.
+Regime: perfectly expanded (the design point).	Režim: dokonale expandovaný (návrhový bod).
+Regime: subsonic throughout, the throat is not choked.	Režim: podzvukový po celé délce, hrdlo není ucpané.
+Regime: under-expanded, with expansion fans outside the exit.	Režim: podexpandovaný, s expanzními vějíři mimo výstup.
+Relations	Vztahy
+Release from the static shape	Uvolnění ze statického tvaru
+Reload	Znovu načíst
+Remove	Odebrat
+Remove corner	Odebrat roh
+Reopen saved native case	Znovu otevřít uložený nativní případ
+Repair the surface	Opravit povrch
+Repairing the surface…	Povrch se opravuje…
+Report	Report
+Report a problem	Nahlásit problém
+Report an issue	Nahlásit problém
+Required for volumes and flow rates. Use 1 for unit depth.	Potřebné pro objemy a průtoky. Pro jednotkovou hloubku použij 1.
+Reservoir pressure	Tlak v nádrži
+Reservoir temperature	Teplota v nádrži
+Reset values	Obnovit výchozí hodnoty
+Residuals	Rezidua
+Response	Odezva
+Response spectrum: acceleration (g) against period	Spektrum odezvy: zrychlení (g) proti periodě
+Restore	Obnovit
+Results	Výsledky
+Resume	Pokračovat
+Reverse the colour scale	Obrátit barevnou škálu
+Reverse the wheel zoom	Obrátit přiblížení kolečkem
+Revert	Vrátit
+Revolved (5° wedge)	Rotační (klín 5°)
+Reynolds number	Reynoldsovo číslo
+Right reaction	Pravá reakce
+Right side	Pravá strana
+Rise time	Doba nárůstu
+Rocket equation	Raketová rovnice
+Roller	Váleček
+Roller H	Váleček H
+Roller V	Váleček V
+Rolling the wheel forward moves away instead of closer	Otočení kolečka dopředu oddaluje místo přibližování
+Root chord	Kořenová tětiva
+Rotate	Otočit
+Round edges	Zaoblit hrany
+Round hole	Kulatý otvor
+Rounded throat	Zaoblené hrdlo
+Row of copies	Řada kopií
+Rows	Řádky
+Run	Spustit
+Run settings	Nastavení běhu
+Run the case	Spustit případ
+Run the case to see the solid's temperatures.	Spusť případ, aby ses podíval na teploty tělesa.
+Running	Běží
+Running · {}	Běží · {}
+Running…	Probíhá…
+SRSS (modes far apart)	SRSS (tvary vzdálené od sebe)
+SST requires nonzero inlet velocity.	SST vyžaduje nenulovou vstupní rychlost.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Bezpečnostní součinitel
+Sample	Vzorek
+Sampling	Výběr vzorků
+Sampling…	Odebírají se vzorky…
+Save	Uložit
+Save CSV	Uložit CSV
+Save a Section or Forces report, or add a report file, to compare runs.	Ulož report Section nebo Forces nebo přidej soubor reportu, abys porovnal běhy.
+Save as STEP	Uložit jako STEP
+Save as STL	Uložit jako STL
+Save or revert this field before switching fields.	Ulož nebo zahoď toto pole, než přepneš na jiné.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Před během ulož nebo zahoď své úpravy, nebo duplikuj případ a spusť novou kopii.
+Save part	Uložit díl
+Save picture	Uložit obrázek
+Save report	Uložit report
+Save {}	Uložit {}
+Saved to system/controlDict.	Uloženo do system/controlDict.
+Saved to {}.	Uloženo do {}.
+Saved to {}/{}.	Uloženo do {}/{}.
+Saved {}	Uloženo: {}
+Say which file to read.	Řekni, který soubor se má načíst.
+Say which file to save to.	Řekni, do kterého souboru se má uložit.
+Say which folder the case goes in.	Řekni, do které složky případ patří.
+Scale	Měřítko
+Scale of the file	Měřítko souboru
+Scales the text and the controls of the whole window	Zvětšuje nebo zmenšuje text a ovládací prvky celého okna
+Schemes	Schémata
+Search commands	Hledat příkazy
+Search settings	Hledat nastavení
+Search tools	Hledat nástroje
+Second burn	Druhé hoření
+Second critical back pressure	Druhý kritický zpětný tlak
+Second moment about the strong axis	Druhý moment kolem silné osy
+Second moment about the weak axis	Druhý moment kolem slabé osy
+Second moment of area	Druhý moment plochy
+Second order	Druhého řádu
+Section	Oddíl
+Section at {} {}	Řez při {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Průřezové vlastnosti svařovaného profilu I nebo H z tlouštěk plechů (rádiusy v patě se nezahrnují).
+Seismic	Seismický
+Select	Vybrat
+Select edges, then click a base point.	Vyber hrany a pak klikni na základní bod.
+Select edges, then click a point of the mirror line.	Vyber hrany a pak klikni na bod zrcadlové osy.
+Select edges, then click the centre of the circle.	Vyber hrany a pak klikni na střed kružnice.
+Select edges, then click the centre.	Vyber hrany a pak klikni na střed.
+Select edges, then click the drawing to repeat them.	Vyber hrany a pak klikni na výkres, aby se zopakovaly.
+Select the edges first.	Nejdřív vyber hrany.
+Self weight	Vlastní tíha
+Set unassigned flow boundaries to walls	Nepřiřazené hranice proudu nastavit jako stěny
+Set up the heat study of a plate	Připrav studii přenosu tepla desky
+Set up the stress study of a plate	Připrav studii napětí desky
+Set up the study of a solid	Připrav studii tělesa
+Settings	Nastavení
+Settlement x	Posun podpory x
+Settlement y	Posun podpory y
+Settlement θ	Posun podpory θ
+Settling	Usazování
+Setup	Nastavení
+Shaft in torsion	Hřídel v krutu
+Shape	Tvar
+Share of the area with reversed flow	Podíl plochy se zpětným prouděním
+Share of the weight	Podíl na tíze
+Shear (kN)	Smyk (kN)
+Shear Vy	Smyk Vy
+Shear Vz	Smyk Vz
+Shear area	Smyková plocha
+Shear force	Posouvající síla
+Shear modulus	Modul pružnosti ve smyku
+Shear stress	Smykové napětí
+Shear stress τxy	Smykové napětí τxy
+Shear stress τyz	Smykové napětí τyz
+Shear stress τzx	Smykové napětí τzx
+Shear, y+, forces and heat flux of this wall are under Results.	Smyk, y+, síly a tepelný tok této stěny jsou v části Výsledky.
+Shock angle	Úhel rázové vlny
+Shock position A / A*	Poloha rázové vlny A / A*
+Shocks, nozzles, wings, pipes	Rázové vlny, trysky, křídla, potrubí
+Show	Zobrazit
+Show geometry	Zobrazit geometrii
+Show heat flow	Zobrazit tepelný tok
+Show mesh	Zobrazit síť
+Show the case panel	Zobrazit panel případu
+Show the coefficients	Zobrazit součinitele
+Show the grid	Zobrazit mřížku
+Show the loading banner	Zobrazit úvodní banner
+Side	Strana
+Side slope (horizontal per vertical)	Sklon strany (vodorovně na svisle)
+Sides	Počet stran
+Significant digits	Platné číslice
+Simply supported beam	Prostě uložený nosník
+Simply supported beam, uniform load	Prostě uložený nosník, rovnoměrné zatížení
+Simulate	Simulovat
+Size	Velikost
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Navrhni ocelový nosník o délce 6 m, který nese 12 kN/m, a zkontroluj jeho průhyb
+Size of the triangles	Velikost trojúhelníků
+Size {} × {} mm	Velikost {} × {} mm
+Size {} × {} × {}	Velikost {} × {} × {}
+Sketch	Skica
+Slenderness	Štíhlost
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Štíhlost pod asi 90: sloup se plasticky poruší dřív, než se elasticky vybočí, takže Eulerovo zatížení nadhodnocuje, co unese.
+Slice	Řez
+Slider H	Posuvná podpora H
+Slider V	Posuvná podpora V
+Slip wall ahead	Skluzová stěna před
+Slot	Drážka
+Snap to the grid	Přichytit k mřížce
+Solid	Plný
+Solid ({} cells)	Těleso ({} buněk)
+Solids	Tělesa
+Solve	Vyřešit
+Solver	Řešič
+Solver numbers	Čísla řešiče
+Solving…	Řeší se…
+Some data files could not be indexed.	Některé datové soubory nebylo možné indexovat.
+Space frame	Prostorový rám
+Space frames	Prostorové rámy
+Space model	Prostorový model
+Space truss: a tripod under a load	Prostorová příhrada: trojnožka pod zatížením
+Span	Rozpětí
+Span efficiency e	Účinnost rozpětí e
+Spans	Rozpětí
+Specific heat	Měrné teplo
+Specific impulse	Měrný impuls
+Spectrum	Spektrum
+Speed	Rychlost
+Speed of sound	Rychlost zvuku
+Sphere	Koule
+Sphere stress	Napětí koule
+Spring	Pružina
+Spring index	Index pružiny
+Spring rate	Tuhost pružiny
+Square hole	Čtvercový otvor
+Square hole in a plate in shear	Čtvercový otvor v desce ve smyku
+Standard atmosphere	Standardní atmosféra
+Start	Začátek
+Start at the end of a line or an arc.	Začni na konci čáry nebo oblouku.
+Start from	Začít od
+Start from a rectangle and change its sides	Začni obdélníkem a změň jeho strany
+Start time	Čas začátku
+Starting…	Spouštění…
+Starts over	Začíná znovu
+Steady	Ustálený
+Steady incompressible flow	Ustálené nestlačitelné proudění
+Steel	Ocel
+Steel bar hanging by its own weight	Ocelová tyč visící vlastní vahou
+Steel block cooling in the air	Ocelový blok chladnoucí na vzduchu
+Steel held at one end and sheared at the other: the root takes the bending.	Ocel upevněná na jednom konci a smýkaná na druhém: kořen přebírá ohyb.
+Step between copies	Krok mezi kopiemi
+Step x	Krok x
+Step y	Krok y
+Steps	Kroky
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Tuhost, průhyb a smykové napětí s Wahlovou korekcí šroubové pružiny z kulatého drátu.
+Still	Nehybné
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Stále není uzavřený: {} otevřených hran, {} sdílených více než dvěma trojúhelníky, {} hran orientovaných proti sousedovi.
+Stop	Zastavit
+Stop the current run	Zastavit probíhající běh
+Stop the current run and wait for it to finish before opening another case.	Zastav probíhající běh a počkej, až doběhne, než otevřeš jiný případ.
+Stop the run	Zastavit běh
+Stopped	Zastaveno
+Stopping	Zastavuje se
+Stops at the end	Zastaví se na konci
+Storeys	Patra
+Straight duct	Přímé potrubí
+Stream along	Proud podél
+Stream speed	Rychlost proudu
+Streamlines	Proudnice
+Stress	Napětí
+Stress (MPa)	Napětí (MPa)
+Stress and deformation in a 3D block	Napětí a deformace 3D bloku
+Stress and deformation in a plate	Napětí a deformace desky
+Stress and deformation in a solid	Napětí a deformace tělesa
+Stress at the bottom fibre	Napětí ve spodním vlákně
+Stress at the top fibre	Napětí v horním vlákně
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Napětí v Pa, síla v N. Smyk je tah stěny na tekutinu, záporný podél proudu.
+Stress when held at both ends	Napětí při upevnění na obou koncích
+Stress σx	Napětí σx
+Stress σy	Napětí σy
+Stress σz	Napětí σz
+Strong solution (1) or weak (0)	Silné řešení (1), nebo slabé (0)
+Stronger	Silnější
+Stronger borders and text for low vision	Silnější okraje a text pro slabozraké
+Structures	Konstrukce
+Structures and materials	Konstrukce a materiály
+Studies	Studie
+Study	Studie
+Study file	Soubor studie
+Study in…	Studie v…
+Study, geometry or mesh	Studie, geometrie nebo síť
+Subcritical flow (mild slope).	Podkritické proudění (mírný sklon).
+Sudden load	Náhlé zatížení
+Sum of fitting loss coefficients	Součet součinitelů ztrát na tvarovkách
+Supercritical flow (steep slope).	Nadkritické proudění (strmý sklon).
+Supersonic flow over a cone	Nadzvukové proudění kolem kužele
+Support	Podpora
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Podpory a zatížení pocházejí ze souboru a zde se needitují. Tažením otočíš, Shift + tažení posouváš, kolečkem přibližuješ.
+Supports, loads and materials come from the deck and are not edited here.	Podpory, zatížení a materiály pocházejí ze souboru a zde se needitují.
+Surface	Povrch
+Surface Mach	Mach na povrchu
+Surface T / T∞	Povrchová T / T∞
+Surface p / p∞	Povrchová p / p∞
+Surfaces	Plochy
+Surge pressure	Rázový tlak
+Symmetry plane on the axis	Rovina symetrie na ose
+T (kN·m)	T (kN·m)
+T max (kN·m)	T max (kN·m)
+Tangent	Tečně
+Tangent arc	Tečný oblouk
+Temperature	Teplota
+Temperature change	Změna teploty
+Temperature offset from ISA	Odchylka teploty od ISA
+Tetrahedra	Čtyřstěny
+Tetrahedra of 10 nodes	Čtyřstěny s 10 uzly
+Tetrahedra of 4 nodes	Čtyřstěny se 4 uzly
+That is not a field of the case.	To není pole případu.
+That report is already in the list.	Tento report už je v seznamu.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Mezinárodní standardní atmosféra z roku 1976 v geopotenciální výšce, s volitelnou odchylkou teploty.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Řešení Taylora a Maccolla: úhel rázové vlny a stav povrchu kužele v nadzvukovém proudu.
+The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench '{}' nemá případ ani síť Fluentu.
+The assistant is not available here.	Asistent zde není dostupný.
+The block of {} is not written the way the editor reads; edit it in the file.	Blok {} není zapsán tak, jak ho editor čte; uprav ho v souboru.
+The body	Těleso
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Mezní vrstva se na části desky stává turbulentní; použije se smíšená korelace.
+The calculation stopped unexpectedly.	Výpočet se neočekávaně zastavil.
+The case could not be copied: {}	Případ nelze zkopírovat: {}
+The case could not be read.	Případ nelze přečíst.
+The case has no folder name.	Případ nemá název složky.
+The case has no mesh yet.	Případ ještě nemá síť.
+The case has no results yet. Run it first.	Případ ještě nemá výsledky. Nejdřív ho spusť.
+The case has no solid.	Případ nemá těleso.
+The case has no wall with results.	Případ nemá stěnu s výsledky.
+The centre of rotation	Střed otáčení
+The colours of the low values go to the high ones	Barvy nízkých hodnot přecházejí k vysokým
+The condition type of {} is decided by the mesh.	Typ podmínky {} určuje síť.
+The conditions cannot change while the case runs.	Podmínky nelze změnit, dokud případ běží.
+The corners in order, in the plane of the outline.	Rohy v pořadí, v rovině obrysu.
+The corners in order: the distance from the axis, then the height.	Rohy v pořadí: vzdálenost od osy, pak výška.
+The critical load of a slender column from its length, end conditions and section.	Kritické zatížení štíhlého sloupu z jeho délky, okrajových podmínek a průřezu.
+The density	Hustota
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	Průměr je menší než 20 tlouštěk stěny: tenkostěnné vzorce už nejsou přesné, použij Lamého řešení pro silnostěnné.
+The dots are the modes of the structure.	Tečky jsou tvary kmitů konstrukce.
+The drawing	Výkres
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Hrana nejbližší každému bodu, do jednoho milimetru, se zaoblí: zadej na ní bod, například střed hrany.
+The end time has to be after the start time.	Koncový čas musí být po počátečním.
+The engine checks these entries when a run starts.	Stroj kontroluje tyto položky při spuštění běhu.
+The engine could not start: {}	Stroj nelze spustit: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Výstupní tlak je pod 0,4 okolního (Summerfield): proudění se pravděpodobně odtrhne uvnitř trysky.
+The field could not be read.	Pole nelze přečíst.
+The file could not be read.	Soubor nelze přečíst.
+The flow	Proudění
+The flow comes along x.	Proud přichází podél x.
+The flow could not be computed.	Proudění nelze vypočítat.
+The free-stream pressure	Tlak volného proudu
+The grey line is the load, as the movement it would cause if it acted slowly.	Šedá čára je zatížení, jako posun, který by způsobilo, kdyby působilo pomalu.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Skok Machova čísla, tlaku, hustoty, teploty a celkového tlaku přes kolmou rázovou vlnu.
+The kernel stopped on this part: change the last feature.	Jádro na tomto dílu selhalo: změň poslední prvek.
+The keys that do things.	Klávesy, které provádějí akce.
+The language Vortia speaks.	Jazyk, kterým Vortia mluví.
+The last case	Poslední případ
+The line is outside the mesh	Čára je mimo síť
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	Zatížení modelu vynásobená součinitelem zatížení způsobí vzpěr konstrukce. Součinitel pod 10 znamená, že účinky druhého řádu jsou důležité; přepínač Druhý řád je zobrazí.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	Nejnižší tvar je na {} Hz: síla na této frekvenci ho rozkmitá do rezonance.
+The menu bar the desktop owns changes language at the next start.	Panel nabídek, který spravuje plocha, změní jazyk až při dalším spuštění.
+The mesh could not be read.	Síť nelze přečíst.
+The mesh has no boundary patches.	Síť nemá hraniční záplaty.
+The number of points is between 1 and {}.	Počet bodů je mezi 1 a {}.
+The part could not be built.	Díl nelze sestavit.
+The part is still being built.	Díl se ještě sestavuje.
+The picture could not be taken.	Obrázek nelze pořídit.
+The picture that covers the window while Vortia gets ready	Obrázek, který zakryje okno, zatímco se Vortia připravuje
+The position	Poloha
+The position needs a number.	Poloha musí být číslo.
+The provider, the permissions and access for other programs.	Poskytovatel, oprávnění a přístup pro jiné programy.
+The reference area	Referenční plocha
+The reference density	Referenční hustota
+The reference length	Referenční délka
+The reference pressure	Referenční tlak
+The reference speed	Referenční rychlost
+The reference speed needs a number.	Referenční rychlost musí být číslo.
+The report is json, csv or html, not '{}'.	Report je json, csv nebo html, ne '{}'.
+The run finished.	Běh skončil.
+The run was stopped; what was written before stays in the case.	Běh byl zastaven; co se zapsalo předtím, zůstává v případu.
+The runs opened from now on start over when they reach the end	Běhy otevřené od této chvíle začnou znovu, když dojdou na konec
+The scale of the file must be a positive number.	Měřítko souboru musí být kladné číslo.
+The section could not be computed.	Řez nelze vypočítat.
+The settings cannot change while the case runs.	Nastavení nelze změnit, dokud případ běží.
+The smallest inside diameter that carries a flow within a pressure drop.	Nejmenší vnitřní průměr, který přenese průtok v rámci daného tlakového spádu.
+The solution left its physical range	Řešení opustilo svůj fyzikální rozsah
+The solver's output appears here.	Zde se zobrazuje výstup řešiče.
+The speed the runs opened from now on start playing at	Rychlost, kterou se od této chvíle otevřené běhy spouštějí
+The stream and the lift cannot be along the same axis.	Proud a vztlak nemohou být na stejné ose.
+The stress grows towards the top, where the bar is held.	Napětí roste směrem nahoru, kde je tyč upevněna.
+The study did not open: {}	Studie se neotevřela: {}
+The study was not saved: {}	Studie nebyla uložena: {}
+The study was saved, but not its DXF: {}	Studie byla uložena, ale její DXF ne: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Povrch není uzavřený: {} otevřených hran, {} sdílených více než dvěma trojúhelníky.
+The surface is now closed and consistently wound: {} triangles.	Povrch je nyní uzavřený a jednotně orientovaný: {} trojúhelníků.
+The surface is still being repaired.	Povrch se stále opravuje.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	Text byl pro adresu příliš dlouhý: je ve schránce, vlož ho do problému.
+The three points are in a line.	Tři body leží na přímce.
+The time is not a folder name.	Čas není název složky.
+The time step has to be greater than zero.	Časový krok musí být větší než nula.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Rychlost je nad 3 m/s, obvykle hranice pro hluk a erozi ve vodovodním potrubí.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Slabá (nebo silná) rázová vlna, kterou klín vytvoří v nadzvukovém proudu, ze vztahu θ–β–M.
+The wedge angle	Úhel klínu
+The write interval has to be greater than zero.	Interval zápisu musí být větší než nula.
+The {} folder holds no fields.	Složka {} neobsahuje pole.
+The {} needs three numbers.	{} potřebuje tři čísla.
+Theme	Motiv
+There are no faces to plot	Nejsou žádné plochy k vykreslení
+There are no reports to compare.	Žádné reporty k porovnání.
+There are too many copies of this case.	Existuje příliš mnoho kopií tohoto případu.
+There are too many reports in the list.	V seznamu je příliš mnoho reportů.
+Thermal expansion and restrained stress	Tepelná roztažnost a omezené napětí
+Thermal strain	Tepelná deformace
+They appear as the solver reports each step.	Objeví se, jak řešič hlásí jednotlivé kroky.
+Thin airfoil (NACA four-digit camber)	Tenký profil (čtyřmístné prohnutí NACA)
+Thin-walled pressure vessel	Tenkostěnná tlaková nádoba
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Toto je archivovaný projekt. Znovu otevři obklopující nativní případ, aby sis zachoval uložená nastavení a výsledky.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	Tento model má {} uzlů: počítá se, až to vyžádáš, ne při každém stisku klávesy.
+This patch is not in the mesh.	Tato záplata není v síti.
+Threads for a run	Vlákna pro běh
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Tři válečky nahrazují zbytek bloku: napětí je všude stejné.
+Three-span continuous beam	Spojitý nosník o třech polích
+Three-storey frame with floor masses (try its modes)	Třípatrový rám s hmotnostmi podlaží (vyzkoušej jeho tvary)
+Throat	Hrdlo
+Throat area	Plocha hrdla
+Throat diameter	Průměr hrdla
+Thrust	Tah
+Thrust coefficient	Součinitel tahu
+Tick at least one more report of the same kind.	Zaškrtni alespoň jeden další report stejného druhu.
+Time	Čas
+Time followed	Sledovaný čas
+Time limit reached	Dosažen časový limit
+Time step	Časový krok
+Time {}	Čas {}
+Times {} to {} ({} written): mean {} %, worst {} %	Časy {} až {} ({} zapsáno): průměr {} %, nejhorší {} %
+Tip chord	Koncová tětiva
+Tip deflection	Průhyb konce
+Tip load (downwards)	Zatížení na konci (dolů)
+Tip rotation	Natočení konce
+Tip temperature excess ratio	Poměr přehřátí špičky
+Titanium	Titan
+Title	Nadpis
+To	Do
+Tools	Nástroje
+Top	Nahoře
+Top end (z = depth)	Horní konec (z = hloubka)
+Top side	Horní strana
+Torque	Krouticí moment
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Krouticí moment z výkonu a otáček, smykové napětí na povrchu a úhel zkroucení plné nebo duté hřídele.
+Torus	Torus
+Total	Celkem
+Total drop	Celkový spád
+Total pressure	Celkový tlak
+Total temperature	Celková teplota
+Total temperature ratio T02/T01	Poměr celkových teplot T02/T01
+Total Δv	Celková Δv
+Total-to-static ratios and the area ratio at a Mach number.	Poměry celkového a statického tlaku a poměr ploch při daném Machově čísle.
+Trailing Mach angle	Úhel zadní Machovy vlny
+Transfer time	Doba přenosu
+Transform	Transformace
+Tresca stress	Napětí podle Tresci
+Triangles	Trojúhelníky
+Triangles (unstructured)	Trojúhelníky (nestrukturované)
+Trim	Oříznout
+True airspeed	Pravá vzdušná rychlost
+True, calibrated and equivalent airspeed	Pravá, kalibrovaná a ekvivalentní vzdušná rychlost
+Truss	Příhradová konstrukce
+Truss bar	Prut příhrady
+Truss span	Rozpětí příhrady
+Tunnel ahead of the body	Tunel před tělesem
+Tunnel at each side	Tunel z každé strany
+Tunnel behind the body	Tunel za tělesem
+Turbulence	Turbulence
+Turbulence intensity	Intenzita turbulence
+Turbulence model	Model turbulence
+Turbulent (RANS)	Turbulentní (RANS)
+Turbulent (k-ω SST, wall functions)	Turbulentní (k-ω SST, stěnové funkce)
+Turbulent pipe flow of water (Gnielinski)	Turbulentní proudění vody v potrubí (Gnielinski)
+Turned outline	Vysoustružený obrys
+Turned through	Otočeno o
+Turning angle	Úhel otočení
+Turning speed	Rychlost otáčení
+Turns off the animations of the interface	Vypne animace rozhraní
+Two burns between circular, coplanar orbits at given altitudes.	Dva hořáky mezi kruhovými, komplanárními dráhami na zadaných výškách.
+Two-level space frame with floor and wind loads	Dvoupodlažní prostorový rám se zatížením od podlaží a větru
+Two-span beam with a settling support	Dvoupolový nosník s poklesem podpory
+Type	Typ
+Type 1 (large, distant earthquakes)	Typ 1 (velká, vzdálená zemětřesení)
+Type 2 (small, near earthquakes)	Typ 2 (malá, blízká zemětřesení)
+Type a point as x,y.	Zadej bod jako x,y.
+Undo	Zpět
+Uniform compression between symmetry planes	Rovnoměrný tlak mezi rovinami symetrie
+Uniform load (downwards)	Rovnoměrné zatížení (dolů)
+Uniform {} kN/m	Rovnoměrné {} kN/m
+Units	Jednotky
+Units and precision	Jednotky a přesnost
+Units of the deck	Jednotky souboru
+Unknown	Neznámé
+Unsupported boundary	Nepodporovaná hranice
+Updates	Aktualizace
+Upstream Mach number	Machovo číslo za
+Use its largest outline	Použít jeho největší obrys
+Use of yield	Využití meze kluzu
+Use the drawn outline	Použít nakreslený obrys
+Use this wing section	Použít tento profil křídla
+Usual	Obvyklé
+V max (kN)	V max (kN)
+Value	Hodnota
+Velocity	Rychlost
+Velocity change of a stage from its specific impulse and mass ratio.	Změna rychlosti stupně z jeho měrného impulsu a poměru hmotností.
+Velocity inlet	Vstup rychlostí
+Version {}	Verze {}
+Vertical	Svisle
+View	Zobrazení
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis a Greys se čtou i v černobílém
+Viscosity	Viskozita
+Viscous	Viskózní
+Volume	Hlasitost
+Volume flow	Objemový průtok
+Volume {} m³, surface {} m²	Objem {} m³, povrch {} m²
+Von Mises stress	Napětí podle von Mises
+Von Mises stress of the cylinder	Napětí podle von Mises válce
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nemůže otevřít '{}': přetáhni složku případu, konstrukci (.vstruct), nebo soubor STL, OBJ, PLY, glTF, STEP, DXF, Fluent či Workbench.
+Vortia page	Stránka Vortia
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy max (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz max (kN)
+Wahl factor	Wahlův součinitel
+Wake length	Délka úplavu
+Wall	Stěna
+Wall by part	Stěna pro každý díl
+Wall functions · Inlet eddy viscosity ratio 10	Stěnové funkce · Poměr vstupní turbulentní viskozity 10
+Wall thickness	Tloušťka stěny
+Walls	Stěny
+Warming up	Zahřívá se
+Warren truss	Wartenova příhrada
+Water hammer	Vodní ráz
+Water temperature	Teplota vody
+Wave angle β	Úhel vlny β
+Wave speed	Rychlost vlny
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Rychlost vlny v pružném potrubí a Joukowského rázový tlak při náhlém zastavení.
+Web shear area	Smyková plocha stojiny
+Web thickness	Tloušťka stojiny
+Wedge angle	Úhel klínu
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Svaří vrcholy zapsané dvakrát, odstraní trojúhelníky bez plochy a opakované, otočí trojúhelníky, aby souhlasily se sousedy, a zaplní malé díry. Co nelze rozhodnout, zůstane a spočítá se.
+What goes through a plane across the domain.	Co prochází rovinou řezající doménu.
+What happened	Co se stalo
+What opens at start and what Home remembers.	Co se otevře při startu a co si Domů pamatuje.
+What the indicator reads, the true speed and the Mach number for one flight condition.	Co ukazuje indikátor, skutečná rychlost a Machovo číslo pro jeden letový stav.
+Wheel zoom speed	Rychlost přiblížení kolečkem
+Where it is saved	Kde je uložen
+Width	Šířka
+Wing area	Plocha křídla
+Wire diameter	Průměr drátu
+With Nodalia's own kernel	S vlastním jádrem Nodalie
+With edges	S hranami
+With its mesh and results	S jeho sítí a výsledky
+Without edges	Bez hran
+Wood	Dřevo
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Urči vztlak a odpor profilu NACA 2412 při úhlu 5 stupňů
+Workbench files	Soubory Workbench
+Workbench project '{}': {}	Projekt Workbench '{}': {}
+Write interval	Interval zápisu
+Writes every	Zapisuje každých
+Written up to	Zapsáno do
+Yield stress	Mez kluzu
+Young's modulus	Youngův modul
+Young's modulus of the wall	Youngův modul stěny
+Your own agents over MCP	Vaši vlastní agenti přes MCP
+Zero-lift angle	Úhel nulového vztlaku
+axis {} is not x, y or z	osa {} není x, y nebo z
+deformation	deformace
+enlarged	zvětšeno
+from rho	z rho
+from the {} folder	ze složky {}
+horizontal movement (mm)	vodorovný posun (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet nebo symmetry; jakýkoli jiný název je stěna.
+largest movement	největší posun
+lift along	vztlak podél
+line's end	konec čáry
+line's start	začátek čáry
+load factor	součinitel zatížení
+magnification	zvětšení
+movement enlarged	posun zvětšen
+node	uzel
+nonuniform (a value for every cell)	nerovnoměrné (hodnota pro každou buňku)
+peak	špička
+per deg	na stupeň
+point	bod
+positive against the axis	kladné proti ose
+steps or s, as the case writes	kroky nebo s, jak je případ zapisuje
+the engine stopped unexpectedly; the case was left as it was	stroj se neočekávaně zastavil; případ zůstal, jak byl
+the file	soubor
+the position of the section is not a number	poloha řezu není číslo
+vertical movement (mm)	svislý posun (mm)
+y+ (min, mean, max)	y+ (min, průměr, max)
+yields	plasticita
+{}  ·  Faces {}	{}  ·  Stěny {}
+{} (missing)	{} (chybí)
+{} at {}	{} při {}
+{} cannot be shown on the mesh: {}	{} nelze zobrazit na síti: {}
+{} cannot change while the case runs.	{} nelze změnit, dokud případ běží.
+{} cells	{} buněk
+{} closed outlines	{} uzavřených obrysů
+{} closed pieces turned right way out	{} uzavřených částí otočeno správným směrem
+{} constraints	{} omezení
+{} corners	{} rohů
+{} corners welded into their neighbours	{} vrcholů svařeno se sousedy
+{} data files on disk	{} datových souborů na disku
+{} degrees of freedom	{} stupňů volnosti
+{} degrees of freedom: dimension or constrain more.	{} stupňů volnosti: přidej kóty nebo omezení.
+{} edges	{} hran
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} stěn  ·  tažením otočíš, pravým tažením posouváš, kolečkem přibližuješ, dvojklikem obnovíš
+{} features	{} prvků
+{} files were not reports.	{} souborů nebylo reporty.
+{} has a value on each face, not on each cell.	{} má hodnotu na každé stěně, ne na každé buňce.
+{} has no boundaryField.	{} nemá boundaryField.
+{} has no internalField.	{} nemá internalField.
+{} has {} values, but the mesh has {} cells.	{} má {} hodnot, ale síť má {} buněk.
+{} holes filled with {} triangles	{} děr zaplněno {} trojúhelníky
+{} in cell {}	{} v buňce {}
+{} is larger than 4 MB: it is not a structure	{} je větší než 4 MB: není to konstrukce
+{} is not a report this build can read.	{} není report, který umí tato verze číst.
+{} is not a vector field, so it has no flow lines.	{} není vektorové pole, takže nemá proudnice.
+{} is not in the {} folder.	{} není ve složce {}.
+{} is not text	{} není text
+{} missing references	{} chybějících odkazů
+{} modes carry {} % of the mass in this direction.	{} tvarů nese {} % hmotnosti v tomto směru.
+{} must keep its form, like '{}'.	{} musí zachovat svůj tvar, jako '{}'.
+{} needs a number.	{} potřebuje číslo.
+{} needs a scheme.	{} potřebuje schéma.
+{} nodes · {} members	{} uzlů · {} prutů
+{} of {} checks in a row	{} z {} kontrol za sebou
+{} on disk; they are made again when needed	{} na disku; při potřebě se vytvoří znovu
+{} on the list	{} v seznamu
+{} points	{} bodů
+{} repeated triangles removed	{} opakovaných trojúhelníků odstraněno
+{} to {} s	{} až {} s
+{} triangles have no area	{} trojúhelníků nemá plochu
+{} triangles turned to agree with their neighbours	{} trojúhelníků otočeno, aby souhlasily se sousedy
+{} triangles with no area removed	{} trojúhelníků bez plochy odstraněno
+{} triangles, {} vertices	{} trojúhelníků, {} vrcholů
+{} triangles, {} × {} × {} m	{} trojúhelníků, {} × {} × {} m
+{} — replaced on save	{} — nahradí se při uložení
+{}: '{}' cannot be part of a scheme.	{}: '{}' nemůže být součástí schématu.
+ω (rad/s)	ω (rad/s)

@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  mreža je veća nego što prikaz može da pokaže
+% chord	% tetive
+'{}' cannot be set for {}.	'{}' se ne može postaviti za {}.
+'{}' could not be edited.	'{}' nije moglo biti uređeno.
+'{}' has no value to replace.	'{}' nema vrijednost za zamjenu.
+'{}' is not a case: it has no system/controlDict.	'{}' nije slučaj: nema system/controlDict.
+'{}' is not a folder.	'{}' nije folder.
+'{}' is not a number.	'{}' nije broj.
+'{}' is written over several lines; edit it in the file.	'{}' je zapisano u više redova; uredi ga u datoteci.
+'{}' of {} is not written the way the editor reads; edit it in the file.	'{}' od {} nije zapisano na način koji uređivač čita; uredi ga u datoteci.
+'{}/{}' is not a field of the case.	'{}/{}' nije polje slučaja.
+({} {} {}) is outside the mesh	({} {} {}) je van mreže
+2D depth (m)	2D dubina (m)
+3D	3D
+A .dxf drawing	Crtež .dxf
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Datoteka .stl, .obj, .ply, .gltf, .glb, .step ili .dxf
+A .vstruct, .bdf or .inp file	Datoteka .vstruct, .bdf ili .inp
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj ne sadrži mrežu ili slučaj: oni su u folderu '{}', koji mora biti pored njega. Kopiraj cijeli projekat (ili ga arhiviraj iz Workbencha kao .wbpz). Navodi {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Četvorocifreni NACA aeroprofil u struji pod bilo kojim uglom napada, na C-mreži koju Vortia sam generiše: turbulentno, nestišljivo, ustaljeno (simpleFoam) sa Spalart–Allmaras ili k-ω SST. Koeficijenti uzgona, otpora i momenta te kriva Cp dobijaju se naredbom `vortia airfoil`. Podrazumijevano NACA 0012 pri Rejnoldsovom broju 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Blok sa zapreminskim izvorom toplote, hlađen odozdo i odozgo.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Tijelo učitano iz datoteke u aerotunelu izgrađenom oko njega: površina u STL, OBJ, PLY, glTF ili STEP formatu mreži se u 3D oktalnim zgušnjavanjem (Spalart–Allmaras ili k-ω SST), a crtež DXF, na primjer bočna strana automobila ili presjek krila, u 2D trouglovima (laminaran, nestišljiv). Otpor je sila na zakrpi `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Slučaj se čuva i prikazuje u metrima, kilogramima, sekundama, kelvinima i paskalima
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Zatvoreni obris koji dimenzioniš u skici, sa imenom na svakoj ivici: `inlet` je mjesto gdje fluid ulazi, `outlet` gdje izlazi, `symmetry` je ravan simetrije, a svako drugo ime je zid. Mreži ga trouglovima sam Vortia i pokreće kao laminarno, nestišljivo, ustaljeno strujanje (simpleFoam). Skica se čuva u slučaju.
+A cold wall heated from one face for a day.	Hladni zid zagrijavan s jedne strane tokom dana.
+A compressible-flow solver and its desktop app, written in Rust.	Rješavač za stišljivo strujanje i njegova desktop aplikacija, napisani u jeziku Rust.
+A concrete column held at the top, loaded by gravity alone.	Betonski stub učvršćen na vrhu, opterećen samo gravitacijom.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Konvergentno-divergentna mlaznica kao klin od 5° njenog tijela obrtanja: stišljiv vazduh, k-ω SST, ustaljen (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Konvergentno-divergentni procjep između dva zida: stišljiv vazduh, k-ω SST, ustaljen (rhoSimpleFoam).
+A corner piece	Ugaoni komad
+A deep beam held at one end and loaded along its top.	Visoka greda učvršćena na jednom kraju i opterećena po gornjoj ivici.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Cijev s parametrom trenja 4fL/D: Mahov broj na izlazu i da li se cijev guši.
+A duct wall you dimension	Zid kanala koji dimenzioniš
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Kanal čiji zid se dimenzioniše u skici: linije i lukovi vezani dužinama, visinama i poluprečnicima, mreženi samim Vortia i pokrenuti kao mlaznica (rhoSimpleFoam). Skica se čuva u slučaju.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	Ravna ploča u ravnomjernoj struji sa klizačkim zidom ispred nje: laminaran, nestišljiv, ustaljen (simpleFoam). Rejnoldsov broj 10⁵ na ploči podrazumijevano, granični sloj koji je riješio Blasius.
+A hot block losing heat by convection, in time.	Vrući blok koji gubi toplotu konvekcijom, u vremenu.
+A hot side, a cold side and a hole the heat has to go round.	Vruća strana, hladna strana i rupa oko koje toplota mora da prođe.
+A long body whose ends are held	Dugo tijelo čiji su krajevi učvršćeni
+A long body with a bore under pressure, in plane strain.	Dugo tijelo s otvorom pod pritiskom, u ravnoj deformaciji.
+A part file (.vortia-part)	Datoteka dijela (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Dio koji ovdje modeliraš Nodalijinim sopstvenim jezgrom, kao oni u Torno i Forja: kutije, cilindri, konusi, sfere, torusi, presjek krila ili obris iz DXF-a izvučen duž ose, obris obrnut oko nje, svaki dodan dijelu, odsječen od njega ili presječen s njim. Strujanje oko njega mreži se u 3D oktalnim zgušnjavanjem (Spalart–Allmaras ili k-ω SST); dio se može sačuvati i kao STL. Otpor je sila na zakrpi `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Cijev održavana na 80 °C u betonskom zidu hlađenom spoljašnjim vazduhom.
+A plate with a round hole	Ploča s okruglom rupom
+A point of the axis (along z)	Tačka ose (duž z)
+A point on each edge	Tačka na svakoj ivici
+A pressure on the top and the column's own weight, held at the foot.	Pritisak na vrhu i sopstvena težina stuba, učvršćen u podnožju.
+A report file from another run	Datoteka izvještaja iz drugog pokretanja
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valjani naziv (IPE300, HEA200) ili Name rect b=200 h=400 (mm).
+A saved sketch	Sačuvana skica
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Mali otvor u zidu kroz koji vazduh izlazi u otvorenu atmosferu, kao klin od 5° tijela obrtanja: stišljiv, k-ω SST, ustaljen (rhoSimpleFoam). Praktični slučaj mlaza pri odnosu pritisaka 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorni okvir počinje redom space. Čvorovi uzimaju x y z s y prema gore; štapovi se mogu zakretati oko svoje ose. Opterećenja su u kN, kN/m i kN·m, duž globalnih osa kada opterećenje kaže global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kvadratna kutija zatvorena sa svih strana čiji se gornji zid kliže: laminaran, nestišljiv, ustaljen (simpleFoam). Rejnoldsov broj 100 podrazumijevano, slučaj Ghia i dr. (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	Čelična ploča zategnuta s jednog kraja: naprezanje se gomila kod rupe.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Prav 2D kanal kroz koji fluid ulazi s lijeve strane: laminaran, nestišljiv, ustaljen (simpleFoam).
+A thin plate loaded in its own plane	Tanka ploča opterećena u svojoj ravni
+A wall for each of the {} parts, to read their forces apart	Zid za svaki od {} dijelova, da se njihove sile čitaju odvojeno
+A wing	Krilo
+A wing of constant NACA 2412 section: a metre of chord, two of span.	Krilo s konstantnim presjekom NACA 2412: tetiva od metra, raspon od dva.
+A · Rock	A · Stijena
+AI assistant	AI asistent
+AI provider, model and API key	AI pružatelj, model i API ključ
+About Vortia	O programu Vortia
+About this case	O ovom slučaju
+Absolute roughness	Apsolutna hrapavost
+Active coils	Aktivne navojnice
+Add	Dodaj
+Add a corner	Dodaj ugao
+Add a shape from the ribbon to start the part.	Dodaj oblik iz trake da započneš dio.
+Add an edge	Dodaj ivicu
+Adding up the faces…	Zbrajanje strana…
+Adding up the field…	Zbrajanje polja…
+Adiabatic duct with friction (Fanno)	Adijabatska cijev s trenjem (Fanno)
+Aerodynamics	Aerodinamika
+Air speed	Brzina vazduha
+Airfoil	Aeroprofil
+All ({})	Sve ({})
+All archived scalars to CSV	Svi arhivirani skalari u CSV
+All cases	Svi slučajevi
+Allowed pressure drop	Dozvoljeni pad pritiska
+Along X (horizontal)	Duž X (horizontalno)
+Along Y (vertical)	Duž Y (vertikalno)
+Along Z (horizontal)	Duž Z (horizontalno)
+Along the member	Duž štapa
+Along x	Duž x
+Altitude	Nadmorska visina
+Aluminium	Aluminijum
+Aluminium held at the foot and pulled sideways on top.	Aluminijum učvršćen u podnožju i povučen bočno na vrhu.
+Aluminium held on one side and sheared on the other: the corners take the load.	Aluminijum učvršćen s jedne strane i smican s druge: uglovi preuzimaju opterećenje.
+Ambient	Okolina
+Ambient pressure	Pritisak okoline
+Amplification	Pojačanje
+An Abaqus or CalculiX .inp deck	Datoteka .inp u Abaqus ili CalculiX formatu
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Datoteka STL, OBJ, PLY, glTF, STEP ili DXF, Fluent datoteka (.cas.h5, .dat.h5, .msh) ili Workbench projekat (.wbpj)
+Analyse	Analiziraj
+Analyse the structure	Analiziraj konstrukciju
+Analysis	Analiza
+Angle between copies	Ugao između kopija
+Angle of attack	Ugao napada
+Angle of twist	Ugao uvijanja
+Angle, point {} to {}	Ugao, tačka {} do {}
+Animated	Animirano
+Appearance	Izgled
+Applied	Primijenjeno
+Arc	Luk
+Arc, 3 points	Luk, 3 tačke
+Archived data file · {}	Arhivirana datoteka podataka · {}
+Area	Područje
+Area {}	Površina {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Površina, drugi momenti, moduli presjeka i poluprečnik inercije punog pravougaonika.
+Around a CAD file	Oko CAD datoteke
+Array	Niz
+Arrows	Strelice
+Aspect ratio	Vitkost krila
+Assign a boundary type before creating the case.	Dodijeli tip granice prije kreiranja slučaja.
+At	Na
+At the click	Na mjestu klika
+Atmosphere	Atmosfera
+Atmosphere length	Dužina atmosfere
+Atmosphere radius	Poluprečnik atmosfere
+Auto	Automatski
+Average	Prosjek
+Average heat transfer coefficient of an isothermal plate in an air stream.	Srednji koeficijent prenosa toplote izotermne ploče u struji vazduha.
+Average shear stress	Srednji napon smicanja
+Axial force	Aksijalna sila
+Axial force (kN)	Aksijalna sila (kN)
+Axial force (tension +)	Aksijalna sila (zatezanje +)
+Axial {} kN at {} m	Aksijalno {} kN na {} m
+Axial {} kN/m	Aksijalno {} kN/m
+Axial, bending and shear stress	Aksijalno, savojno i smično naprezanje
+Axisymmetric nozzle	Osnosimetrična mlaznica
+B · Very dense sand or stiff clay	B · Veoma zbijen pijesak ili kruta glina
+Back (ambient) pressure	Pritisak iza (okoline)
+Back to the block	Nazad na blok
+Back to the case	Nazad na slučaj
+Back to the field	Nazad na polje
+Bar	Traka
+Base cells along the length	Osnovne ćelije po dužini
+Base shear	Bazno smicanje
+Base temperature above the fluid	Temperatura baze iznad fluida
+Baseline	Osnovna linija
+Bays	Polja
+Bays along x	Polja duž x
+Bays along z	Polja duž z
+Beam	Snop
+Beam grid under a central load	Rešetka greda pod centralnim opterećenjem
+Beam section	Presjek grede
+Beams, frames and trusses in a plane	Grede, okviri i rešetke u ravni
+Beams, frames, trusses and their diagrams	Grede, okviri, rešetke i njihovi dijagrami
+Bed slope	Nagib dna
+Behaviour factor q	Faktor ponašanja q
+Bending moment	Moment savijanja
+Bending moment (sagging +)	Moment savijanja (progibanje +)
+Blank	Prazno
+Blank drawing	Prazan crtež
+Block	Blok
+Block sheared on its top face	Blok smican na gornjoj površini
+Blocks along the wall	Blokovi uz zid
+Bore (0 for solid)	Šupljina (0 za puno)
+Bottom end (z = 0)	Donji kraj (z = 0)
+Bottom side	Donja strana
+Bottom width	Donja širina
+Boundaries: {}	Granice: {}
+Boundary conditions	Granični uslovi
+Boundary layer on a plate	Granični sloj na ploči
+Boundary lines	Granične linije
+Boundary review · imported type → native role	Pregled granica · uvezeni tip → nativna uloga
+Box	Kutija
+Braced tower with floor and wind loads	Ukrućeni toranj s opterećenjima od spratova i vjetra
+Break	Prelomi
+Bring or model a part	Unesi ili modeliraj dio
+Browse files…	Pregledaj datoteke…
+Browser	Pregledač
+Buckling	Izvijanje
+Buckling load factors	Faktori opterećenja izvijanja
+Buckling mode	Mod izvijanja
+Build	Izgradnja
+Build a structure	Izgradi konstrukciju
+Build and solve a structure	Izgradi i riješi konstrukciju
+Building the part…	Gradi se dio…
+C · Dense sand or stiff clay	C · Zbijen pijesak ili kruta glina
+CQC (any modes)	CQC (bilo koji modovi)
+Calculate	Izračunaj
+Calculate: {}	Izračunaj: {}
+Calibrated airspeed	Kalibrisana brzina vazduha
+Cantilever	Konzola
+Cantilever block under a tip load	Konzolni blok pod opterećenjem na vrhu
+Cantilever under a load	Konzola pod opterećenjem
+Cantilever with a tip load	Konzola s opterećenjem na vrhu
+Case	Velika/mala slova
+Case report	Izvještaj o slučaju
+Cases	Slučajevi
+Cavity	Šupljina
+Cell edges	Ivice ćelije
+Cell size	Veličina ćelije
+Cell size at the body (0: automatic)	Veličina ćelije na tijelu (0: automatski)
+Cells	Ćelije
+Cells across	Ćelije preko
+Cells across the orifice	Ćelije preko otvora
+Cells ahead	Ćelije ispred
+Cells along	Ćelije duž
+Cells along a side	Ćelije duž stranice
+Cells along each surface	Ćelije duž svake površine
+Cells along the axis	Ćelije duž ose
+Cells along the plate	Ćelije duž ploče
+Cells along the wake	Ćelije duž traga
+Cells outside the orifice	Ćelije van otvora
+Cells to the far field	Ćelije do dalekog polja
+Cells {}  ·  Faces {}  ·  Points {}	Ćelije {}  ·  Strane {}  ·  Tačke {}
+Centre	Centar
+Centre of the base	Centar osnove
+Cf, lowest and highest	Cf, najniži i najviši
+Chamfer	Skosenje
+Chamfer edges	Skosi ivice
+Change {}	Promijeni {}
+Changes how long the next runs take, never their answer	Mijenja koliko traju sljedeća pokretanja, nikad njihov odgovor
+Channel	Kanal
+Channel with a block	Kanal s blokom
+Check for updates…	Provjeri ažuriranja…
+Checking	Provjerava se
+Chip generating heat	Čip koji proizvodi toplotu
+Choose a mesh	Izaberi mrežu
+Choose a new folder for the case.	Izaberi novi folder za slučaj.
+Choose a support above, then click a node. The same one again takes it off.	Izaberi oslonac gore, pa klikni na čvor. Isti ponovo ga uklanja.
+Choose at least one wall.	Izaberi bar jedan zid.
+Chord	Tetiva
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Srednji koeficijent prenosa toplote cilindra u struji vazduha po Churchill–Bernsteinu.
+Circle	Krug
+Circle, 3 points	Krug, 3 tačke
+Clear	Obriši
+Click a corner of the rectangle.	Klikni na ugao pravougaonika.
+Click a corner.	Klikni na ugao.
+Click a first point of the circle.	Klikni na prvu tačku kruga.
+Click a line near the end to carry on.	Klikni na liniju blizu kraja da nastaviš.
+Click a line, an arc, a circle, or the first point.	Klikni na liniju, luk, krug ili prvu tačku.
+Click a member near the end where the hinge goes. Again takes it off.	Klikni na štap blizu kraja gdje ide zglob. Ponovni klik ga uklanja.
+Click a node for a load in kN, or a member for one in kN/m.	Klikni na čvor za opterećenje u kN ili na štap za opterećenje u kN/m.
+Click a node or a member to remove it.	Klikni na čvor ili štap da ga ukloniš.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Klikni na čvor ili štap da ga vidiš i promijeniš. Povuci čvor da ga pomjeriš. Drži Shift da izađeš iz mreže.
+Click a node to change its support: pin, fixed, none.	Klikni na čvor da promijeniš njegov oslonac: zglob, uklještenje ili bez oslonca.
+Click a node, or a member, to put the load above on it.	Klikni na čvor ili štap da na njega staviš gore izabrano opterećenje.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Klikni na čvor, pa na drugi čvor ili prazan prostor da nacrtaš štap. Esc zaustavlja.
+Click a point as far from the axis as the slot is wide.	Klikni na tačku udaljenu od ose koliko je otvor širok.
+Click a point on the circle.	Klikni na tačku na krugu.
+Click a point the arc passes through.	Klikni na tačku kroz koju luk prolazi.
+Click a reference point, or type the degrees.	Klikni na referentnu tačku ili upiši stepene.
+Click a reference point, or type the factor.	Klikni na referentnu tačku ili upiši faktor.
+Click a second point of the circle.	Klikni na drugu tačku kruga.
+Click a second point of the mirror line.	Klikni na drugu tačku ogledalne linije.
+Click a third point of the circle.	Klikni na treću tačku kruga.
+Click an edge to break it.	Klikni na ivicu da je prekineš.
+Click an edge to delete it.	Klikni na ivicu da je obrišeš.
+Click an edge where it is to be cut.	Klikni na ivicu gdje treba da se preseče.
+Click how far the other side reaches.	Klikni dokle dopire druga stranica.
+Click on a corner.	Klikni na ugao.
+Click on a point or an edge.	Klikni na tačku ili ivicu.
+Click on a point.	Klikni na tačku.
+Click on an edge.	Klikni na ivicu.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Klikni ili povuci: udesno uzima ono što je unutra, ulijevo ono čega se dotiče.
+Click the centre of one round end.	Klikni na centar jednog zaobljenog kraja.
+Click the centre of the arc.	Klikni na centar luka.
+Click the centre of the circle.	Klikni na centar kruga.
+Click the centre of the other end.	Klikni na centar drugog kraja.
+Click the centre of the polygon.	Klikni na centar poligona.
+Click the centre.	Klikni na centar.
+Click the corner to cut.	Klikni na ugao koji treba odsjeći.
+Click the corner to round.	Klikni na ugao koji treba zaobliti.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Klikni na ivice da zaobliš ili skosiš; klikni ponovo na izabranu ivicu da je oslobodiš. Slika prikazuje dio kakav je prije ovog koraka.
+Click the end of a line or an arc.	Klikni na kraj linije ili luka.
+Click the first edge.	Klikni na prvu ivicu.
+Click the first point.	Klikni na prvu tačku.
+Click the opposite corner.	Klikni na suprotni ugao.
+Click the piece of an edge to cut away.	Klikni na dio ivice da ga odrežeš.
+Click the point to hold in place.	Klikni na tačku koju treba držati na mjestu.
+Click the second edge.	Klikni na drugu ivicu.
+Click the second point.	Klikni na drugu tačku.
+Click the side the parallel goes on.	Klikni na stranu na kojoj ide paralela.
+Click to put a node down.	Klikni da postaviš čvor.
+Click towards where it ends, counter-clockwise.	Klikni u smjeru kraja, suprotno kretanju kazaljke na satu.
+Click where a side starts.	Klikni gdje počinje stranica.
+Click where it ends.	Klikni tamo gdje završava.
+Click where it ends; Escape stops.	Klikni gdje završava; Escape zaustavlja.
+Click where that side ends.	Klikni gdje ta stranica završava.
+Click where the arc starts.	Klikni gdje luk počinje.
+Click where the base point goes.	Klikni gdje ide bazna tačka.
+Click where the line starts.	Klikni gdje linija počinje.
+Click where the reference point goes.	Klikni gdje ide referentna tačka.
+Click where the reference point turns to.	Klikni tamo kamo referentna tačka pokazuje.
+Close	Zatvori
+Close a dialog	Zatvori dijalog
+Close case	Zatvori slučaj
+Close geometry	Zatvori geometriju
+Close the case	Zatvori slučaj
+Close the outline to give its lines a condition.	Zatvori obris da zadaš uslov njegovim linijama.
+Closed solid, volume {}	Zatvoreno tijelo, zapremina {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Motori zatvorenog oblika i male iteracije, napisani za Vortia i provjereni prema tabelama iz udžbenika.
+Coarse	Grubo
+Coefficient h	Koeficijent h
+Coincident	Podudarno
+Coldest	Najhladnije
+Colour by	Oboji po
+Colour scale	Skala boja
+Column buckling (Euler)	Izvijanje stuba (Ojler)
+Column hanging by its own weight	Stub koji visi pod sopstvenom težinom
+Column section	Presjek stuba
+Columns	Kolone
+Combination	Kombinacija
+Combined	Kombinovano
+Combined peak	Kombinovani vrh
+Comes closer	Približava se
+Command or x,y	Naredba ili x,y
+Compare	Uporedi
+Compressible slot nozzle	Nestišljiva mlaznica s procjepom
+Compressible, as a wedge	Stišljivo, kao klin
+Concrete	Beton
+Concrete column under compression	Betonski stub pod pritiskom
+Condition	Uslov
+Conditions	Uslovi
+Conduction in a plate, steady or in time	Provođenje u ploči, ustaljeno ili u vremenu
+Conductivity	Provodljivost
+Cone	Konus
+Cone half-angle	Poluugao konusa
+Conical nozzle	Konusna mlaznica
+Constrain	Ograniči
+Continuous beam	Kontinuirana greda
+Convection	Konvekcija
+Convection coefficient	Koeficijent konvekcije
+Converged	Konvergirano
+Convergence appears once the solver has checked the run.	Konvergencija se pojavljuje kad rješavač provjeri pokretanje.
+Converging length	Dužina konvergencije
+Converging–diverging nozzle	Konvergentno-divergentna mlaznica
+Copies	Kopije
+Copies in all	Kopija ukupno
+Copies round an axis	Kopije oko ose
+Copper	Bakar
+Copy	Kopiraj
+Copy of the case opened: {}	Kopija otvorenog slučaja: {}
+Copying pending edits requires a case starting at zero.	Kopiranje čekajućih izmjena zahtijeva slučaj koji počinje od nule.
+Could not read {}: {}	Nije moguće pročitati {}: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp i Cf na stranama zidova izabranih u Forces.
+Cp, lowest and highest	Cp, najniži i najviši
+Create case	Kreiraj slučaj
+Create editable case	Kreiraj slučaj za uređivanje
+Create the flow case {}	Kreiraj slučaj strujanja {}
+Critical closure time	Kritično vrijeme zatvaranja
+Critical depth	Kritična dubina
+Critical load	Kritično opterećenje
+Critical load (%)	Kritično opterećenje (%)
+Critical stress	Kritično naprezanje
+Cross-flow over a cylinder (air)	Poprečno strujanje oko cilindra (vazduh)
+Custom	Prilagođeno
+Cut away	Odsijeci
+Cutting the cells…	Režu se ćelije…
+Cutting…	Reže se…
+Cylinder	Cilindar
+D · Loose sand or soft clay	D · Rastresit pijesak ili meka glina
+Damping	Prigušenje
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Darsi–Vajsbahovo trenje (Colebrook) i gubici spojnica vode u pravoj cijevi.
+Dark	Tamna
+Deflection	Progib
+Deflection (mm)	Progib (mm)
+Deflection at	Progib na
+Deformed shape	Deformisani oblik
+Delete	Obriši
+Delete the saved pictures	Izbriši sačuvane slike
+Density	Gustina
+Density ratio σ	Odnos gustina σ
+Depth	Dubina
+Depth of the one cell	Dubina jedne ćelije
+Design	Dizajn
+Design a converging-diverging nozzle for Mach 2	Projektuj konvergentno-divergentnu mlaznicu za Mach 2
+Design back pressure	Projektni protupritisak
+Diameter	Prečnik
+Different section or reference definitions: compare the assumptions before interpreting a change.	Različite definicije presjeka ili reference: uporedi pretpostavke prije tumačenja promjene.
+Dimension	Dimenzija
+Dimensions	Dimenzije
+Direction	Smjer
+Discard changes	Odbaci promjene
+Displacement	Pomjeranje
+Display	Prikaz
+Distance	Udaljenost
+Distance to the bottom fibre	Udaljenost do donjeg vlakna
+Distance to the far field	Udaljenost do dalekog polja
+Distance to the top fibre	Udaljenost do gornjeg vlakna
+Distance, point {} to {}	Udaljenost, tačka {} do {}
+Distributed {} to {} kN/m from {} to {} m	Raspoređeno {} do {} kN/m od {} do {} m
+Diverging length	Dužina divergencije
+Done	Gotovo
+Downstream Mach	Mah nizvodno
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Povuci čvor preko sprata. Ctrl ga podiže, Shift ga pušta van mreže.
+Drag a node to move it. Hold Shift to leave the grid.	Povuci čvor da ga pomjeriš. Drži Shift da izađeš iz mreže.
+Drag an outline around the edges to pick.	Povuci obris oko ivica da ih izabereš.
+Drag the hole to move it. Pick a line to give it a condition.	Povuci rupu da je pomjeriš. Izaberi liniju da joj zadaš uslov.
+Drag the hole to move it. Pick a line to hold it or load it.	Povuci rupu da je pomjeriš. Izaberi liniju da je učvrstiš ili opteretiš.
+Drag to rotate · Double-click to fit	Povuci za okretanje · Dvostruki klik za uklapanje
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Povuci za okretanje, Shift + povlačenje za klizanje, točkić za zumiranje, dvostruki klik za resetovanje.
+Draw	Crtaj
+Draw something first.	Prvo nacrtaj nešto.
+Draw the cell edges when a mesh opens	Crtaj ivice ćelija kad se otvori mreža
+Draw the outline	Nacrtaj obris
+Draw the outline line by line	Nacrtaj obris liniju po liniju
+Draw the region	Nacrtaj oblast
+Draw your own from	Nacrtaj sopstveni iz
+Draw, mesh and solve	Crtaj, mreži i rješavaj
+Drawn outline	Nacrtani obris
+Drawn region	Nacrtana oblast
+Drop a case folder or a geometry file to open it	Prevuci folder slučaja ili datoteku geometrije da je otvoriš
+Duct with heat addition (Rayleigh)	Cijev s dovođenjem toplote (Rayleigh)
+Duplicate case	Dupliraj slučaj
+Duplicate the case	Dupliraj slučaj
+Duplicate the case to save pending edits in a new copy.	Dupliraj slučaj da sačuvaš čekajuće izmjene u novoj kopiji.
+Duration	Trajanje
+Dynamic pressure	Dinamički pritisak
+Dynamic viscosity	Dinamička viskoznost
+E · Soft alluvium over stiffer ground	E · Meki aluvijum preko čvršćeg tla
+Each view can still show or hide them	Svaki prikaz i dalje može da ih prikaže ili sakrije
+Edge names	Nazivi ivica
+Edge {}	Ivica {}
+Edges that share a name are one line: give it one condition.	Ivice koje dijele naziv su jedna linija: zadaj joj jedan uslov.
+Edit	Uredi
+Edit in CAD	Uredi u CAD-u
+Effective-length factor	Faktor efektivne dužine
+Effectiveness	Efikasnost
+Efficiency	Stepen iskorišćenja
+Elastic section modulus	Elastični moment otpora
+Elements	Elementi
+End	Kraj
+End time	Vrijeme završetka
+Engineering tools	Inženjerski alati
+Enter a positive 2D depth in metres.	Unesi pozitivnu 2D dubinu u metrima.
+Enter a turbulence intensity above 0 and below 100 %.	Unesi intenzitet turbulencije veći od 0 i manji od 100 %.
+Enter positive viscosity and scale.	Unesi pozitivne viskoznost i skalu.
+Equal	Jednako
+Equations	Jednačine
+Equilibrium check failed: {} N out of balance.	Provjera ravnoteže nije prošla: {} N van ravnoteže.
+Equilibrium check passed: the loads and the reactions balance.	Provjera ravnoteže je prošla: opterećenja i reakcije se uravnotežuju.
+Equivalent airspeed	Ekvivalentna brzina vazduha
+Erase	Briši
+Euler load (kN)	Ojlerovo opterećenje (kN)
+Event	Događaj
+Every setting has to be a number.	Svaka postavka mora biti broj.
+Examples	Primjeri
+Exhaust velocity	Brzina izduvavanja
+Exit Mach	Mah na izlazu
+Exit area	Površina izlaza
+Exit pressure	Pritisak na izlazu
+Exit temperature	Temperatura na izlazu
+Exit velocity	Brzina na izlazu
+Expansion coefficient	Koeficijent širenja
+Extend	Produži
+Extruded outline	Izvučeni obris
+Face +x	Strana +x
+Face +y	Strana +y
+Face +z (top)	Strana +z (gornja)
+Face −x	Strana −x
+Face −y	Strana −y
+Face −z (bottom)	Strana −z (donja)
+Faces	Strane
+Failed	Nije uspjelo
+Features	Karakteristike
+Field	Polje
+Field change	Promjena polja
+Fields	Polja
+File	Datoteka
+File or case folder	Datoteka ili folder slučaja
+File picker unavailable.	Birač datoteka nije dostupan.
+File picker unavailable. Paste a path or drop a file or case folder here.	Birač datoteka nije dostupan. Nalijepi putanju ili prevuci datoteku ili folder slučaja ovdje.
+File to export to	Datoteka za izvoz
+Files	Datoteke
+Fillet	Zaobljenje
+Film temperature	Temperatura filma
+Filter by file or folder	Filtriraj po datoteci ili folderu
+Fin parameter m	Parametar peraje m
+Final altitude	Konačna visina
+Final mass	Konačna masa
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Pronađi naprezanje oko rupe prečnika 20 mm u ploči opterećenoj silom od 50 kN
+Fine	Fina
+Finish picking	Završi biranje
+Finished	Završeno
+Finite wing (lifting line)	Krilo konačnog raspona (linija uzgona)
+First burn	Prvo sagorijevanje
+First cell y+	Prva ćelija y+
+First critical back pressure	Prvi kritični protupritisak
+First layer for y+ (0: a tenth of the cell)	Prvi sloj za y+ (0: deseti dio ćelije)
+Fit	Uklopi
+Fit view	Uklopi prikaz
+Fitting drop	Pad na spojnici
+Fix	Učvrsti
+Fixed	Fiksno
+Fixed bases	Učvršćene baze
+Fixed temperature	Fiksna temperatura
+Fixed-end moment	Moment uklještenja
+Fixed-end reaction	Reakcija uklještenja
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Reakcija i moment uklještenja te progib i nagib vrha konzole pod ravnomjernim i vršnim opterećenjem.
+Fixed-fixed beam with a point load and a moment	Greda uklještena na oba kraja s tačkastim opterećenjem i momentom
+Flange thickness	Debljina pojasa
+Flange width	Širina pojasa
+Flat plate	Ravna ploča
+Flow	Protok
+Flow deflection	Skretanje strujanja
+Flow depth	Dubina strujanja
+Flow turning round a convex corner through an expansion fan.	Skretanje strujanja oko konveksnog ugla kroz ekspanzioni ventilator.
+Flow velocity stopped	Brzina strujanja se zaustavila
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Dubina toka, normalna i kritična dubina i Frudov broj trapezoidnog kanala.
+Fluent results	Fluent rezultati
+Fluid	Fluid
+Fluids	Fluidi
+Flux out	Izlazni tok
+Flux out of all patches	Izlazni protok kroz sve zakrpe
+Flux out of all patches: {} (zero when what comes in goes out)	Izlazni protok kroz sve zakrpe: {} (nula kad ono što ulazi izlazi)
+Folder for the new case	Folder za novi slučaj
+Follow node	Prati čvor
+Follow the system	Prati sistem
+Following…	Prati…
+Force and moment on the walls, with their coefficients.	Sila i moment na zidovima, sa njihovim koeficijentima.
+Force per area	Sila po jedinici površine
+Force per area in x	Sila po jedinici površine po x
+Force per area in y	Sila po jedinici površine po y
+Force per area in z	Sila po jedinici površine po z
+Force x	Sila x
+Force y	Sila y
+Forced convection over a flat plate (air)	Prisilna konvekcija preko ravne ploče (vazduh)
+Forces	Sile
+Forces on nodes	Sile na čvorovima
+Forces on plate	Sile na ploči
+Forces on {}	Sile na {}
+Forget the recent cases	Zaboravi nedavne slučajeve
+Frames in three dimensions	Okviri u tri dimenzije
+Free	Slobodno
+Free expansion	Slobodno širenje
+Free-stream Mach number	Mahov broj slobodne struje
+Free-stream pressure	Pritisak slobodne struje
+Frequency	Frekvencija
+Frequency (Hz)	Frekvencija (Hz)
+Friction along the stream	Trenje duž struje
+Friction drop	Pad usljed trenja
+Friction factor f	Koeficijent trenja f
+Friction parameter 4 f L / D	Parametar trenja 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Cijev bez trenja zagrijavana dok joj ukupna temperatura ne poraste za dati odnos: Mahov broj na izlazu.
+From	Od
+From an outline	Iz obrisa
+From sketch	Iz skice
+Front	Prednja
+Froude number	Frudov broj
+Fully defined	Potpuno definisano
+Fully defined: nothing can move.	Potpuno definisano: ništa se ne može pomjeriti.
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	Gasna konstanta
+Gas dynamics	Dinamika gasova
+General	Opšte
+Generated	Generisana
+Gerber beam (beam with hinges)	Gerberova greda (greda sa zglobovima)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Zadaj dimenzije i opterećenja; model se piše da ga nastaviš uređivati.
+Glass	Staklo
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauertovo rješenje linije uzgona za suženo krilo: uzgon, indukovani otpor i efikasnost raspona.
+Go to the boundary conditions	Idi na granične uslove
+Go to the fluid	Idi na fluid
+Go to the mesh	Idi na mrežu
+Go to the results	Idi na rezultate
+Go to the run	Idi na pokretanje
+Go to the run settings	Idi na postavke pokretanja
+Go to the schemes	Idi na šeme
+Go to the solver numbers	Idi na brojeve rješavača
+Go to the turbulence model	Idi na model turbulencije
+Go to the viscosity	Idi na viskoznost
+Greys	Sive
+Grid	Mreža
+Ground acceleration	Ubrzanje tla
+Ground motion	Kretanje tla
+Ground type	Vrsta tla
+Growth of each layer	Rast svakog sloja
+Half section	Polovina presjeka
+Half side	Polovina stranice
+Half-sine pulse	Polusinusni impuls
+Harmonic force	Harmonijsko opterećenje
+Head loss	Gubitak visine
+Heat	Toplota
+Heat flux	Toplotni fluks
+Heat flux in	Ulazni toplotni fluks
+Heat generated	Generisana toplota
+Heat in	Toplota unutra
+Heat into the plate	Toplota koja ulazi u ploču
+Heat lost	Izgubljena toplota
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Izgubljena toplota, efikasnost i efektivnost cilindrične peraje s izolovanim vrhom.
+Heat out	Toplota van
+Heat soaking into a wall	Toplota koja prodire u zid
+Heat source	Izvor toplote
+Heat transfer	Prenos toplote
+Heat transfer coefficient	Koeficijent prenosa toplote
+Height	Visina
+Height z	Visina z
+Height, point {} to {}	Visina, tačka {} do {}
+Held displacements	Zadani pomaci
+Helical compression spring	Helikoidna pritisna opruga
+Hexahedra of 20 nodes	Heksaedri s 20 čvorova
+Hexahedra of 20 nodes, reduced integration	Heksaedri s 20 čvorova, redukovana integracija
+Hexahedra of 8 nodes	Heksaedri s 8 čvorova
+Hide	Sakrij
+Hide the case panel	Sakrij panel slučaja
+High contrast	Visok kontrast
+Highest	Najviše
+Hinge	Zglob
+Hinges	Zglobovi
+Hohmann transfer around Earth	Hohmanov prijelaz oko Zemlje
+Hold	Zadrži
+Hole	Rupa
+Home	Početna
+Home shows the last result or the piece; made in the background and kept on disk	Početna prikazuje posljednji rezultat ili dio; računa se u pozadini i čuva na disku
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Obruč i uzdužno naprezanje cilindra te naprezanje sfere pod unutrašnjim pritiskom.
+Hoop stress	Obručno naprezanje
+Horizontal	Horizontalno
+Hot pipe through a wall	Vruća cijev kroz zid
+Hottest	Najtoplije
+How a run plays over time.	Kako se pokretanje odvija kroz vrijeme.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Koliko se štap produžava s temperaturom i naprezanje koje nosi kad su mu oba kraja učvršćena.
+How far a drag turns a 3-D view	Koliko daleko povlačenje okreće 3-D prikaz
+How fields and meshes are drawn.	Kako se crtaju polja i mreže.
+How many cases and studies Home and the File menu list	Koliko slučajeva i studija prikazuju Početna i meni Datoteka
+How much a notch of the mouse wheel zooms	Koliko jedan klik točkića miša zumira
+How much of the machine a run may use.	Koliko mašine pokretanje smije koristiti.
+How numbers are written.	Kako se pišu brojevi.
+How the mouse and the trackpad move a view.	Kako miš i touchpad pomjeraju prikaz.
+How the window looks and how big it is.	Kako prozor izgleda i kako je velik.
+How you hear about new versions.	Kako saznaješ za nove verzije.
+I or H section	I ili H presjek
+If it was moved or deleted, Home shows instead	Ako je premješten ili obrisan, umjesto njega se prikazuje Početna
+Imbalance	Neravnoteža
+Impact pressure	Udarni pritisak
+In time	U vremenu
+Include a verified copy of the Workbench project and its entire _files folder	Uključi provjerenu kopiju Workbench projekta i cijeli njegov folder _files
+Induced drag coefficient	Koeficijent indukovanog otpora
+Initial	Početna
+Initial altitude	Početna visina
+Initial mass	Početna masa
+Initial orbital speed	Početna orbitalna brzina
+Initial residual	Početni rezidual
+Inlet Mach number	Mahov broj na ulazu
+Inlet diameter	Prečnik ulaza
+Inlet speed	Brzina ulaza
+Inlet temperature	Temperatura ulaza
+Inlet velocity (m/s)	Ulazna brzina (m/s)
+Inputs	Ulazi
+Inside	Unutra
+Inside diameter	Unutrašnji prečnik
+Insulated	Izolovano
+Integral	Integral
+Interface	Interfejs
+Interface language	Jezik sučelja
+Interface size	Veličina sučelja
+Internal gauge pressure	Unutrašnji manometarski pritisak
+Intersection	Presjek
+Invalid source path.	Neispravna putanja izvora.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Neviskozni model za poređenje brzina. Ne predviđa granični sloj ni otpor.
+Isentropic flow	Izentropsko strujanje
+It appears once a run has written the flux (phi).	Pojavljuje se kad pokretanje zapiše protok (phi).
+It was changed after the assistant worked on it, so it stays as it is.	Promijenjeno je nakon što je asistent radio na njemu, pa ostaje kako jeste.
+Iterations	Iteracije
+Jet into the atmosphere	Mlaz u atmosferu
+Joins	Spojevi
+Keep what both share	Zadrži ono što oboje dijele
+Keyboard shortcuts	Prečice na tastaturi
+Kind	Vrsta
+Kinematic viscosity	Kinematička viskoznost
+L shape	L oblik
+L-shaped arm in torsion	L-krak pod uvijanjem
+Laminar	Laminarno
+Laminar flow in a duct	Laminarno strujanje u kanalu
+Largest attached deflection	Najveće prianjajuće skretanje
+Largest bending moment	Najveći moment savijanja
+Largest compression σ2	Najveća kompresija σ2
+Largest compression σ3	Najveća kompresija σ3
+Largest deflection	Najveći progib
+Largest displacement	Najveće pomjeranje
+Largest movement	Najveće pomjeranje
+Largest tension σ1	Najveće zatezanje σ1
+Largest von Mises	Najveći von Mises
+Lasso select	Izbor lasom
+Lateral force per floor	Bočna sila po spratu
+Layers: {}	Slojevi: {}
+Leading Mach angle	Vodeći Mahov ugao
+Left reaction	Lijeva reakcija
+Left side	Lijeva strana
+Length	Dužina
+Length (m)	Dužina (m)
+Length along, point {} to {}	Dužina duž, tačka {} do {}
+Length it is pushed along z	Dužina na koju se gura po z
+Length x	Dužina x
+Length y	Dužina y
+Library	Biblioteka
+Lid speed	Brzina poklopca
+Lid-driven square box	Kvadratna kutija koju pokreće poklopac
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Uzgon i moment izvijenog tankog aeroprofila, iz teorije tankog aeroprofila.
+Lift coefficient	Koeficijent uzgona
+Lift-curve slope	Nagib krive uzgona
+Light	Svijetla
+Light, dark or the desktop's own	Svijetlo, tamno ili kako je na radnoj površini
+Line	Linija
+Lines, arcs and splines	Linije, lukovi i splajnovi
+Load	Učitaj
+Load factor	Faktor opterećenja
+Load in time	Opterećenje u vremenu
+Load on beams	Opterećenje na gredama
+Load per top node	Opterećenje po gornjem čvoru
+Loads	Opterećenja
+Loads on it	Opterećenja na njemu
+Local mass	Lokalna masa
+Log	Dnevnik
+Longitudinal stress	Uzdužno naprezanje
+Look again	Pogledaj ponovo
+Look at the cases there are	Pogledaj postojeće slučajeve
+Look at the screen	Pogledajte ekran
+Look for a new version now	Potraži novu verziju sada
+Look for a new version when Vortia starts	Potraži novu verziju pri pokretanju Vortia
+Look through the calculators	Pregledaj kalkulatore
+Looks for a new release in the background	Traži novo izdanje u pozadini
+Loop	Petlja
+Lower corner	Donji ugao
+Lowest	Najniže
+M min…max (kN·m)	M min…maks (kN·m)
+Mach before the shock	Mah prije udarnog talasa
+Mach number	Mahov broj
+Making the case…	Pravi se slučaj…
+Manning n	Maningov koeficijent n
+Mass	Masa
+Mass (%)	Masa (%)
+Mass balance	Bilans mase
+Mass flow	Maseni protok
+Mass in the modes	Masa u modovima
+Mass of the structure	Masa konstrukcije
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Masa konstrukcije: {} kg. Ovi modovi pomjeraju {} % te mase duž X, {} % duž Y i {} % duž Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Masa konstrukcije: {} kg. Ovi modovi pomjeraju {} % te mase vodoravno i {} % okomito.
+Mass ratio	Odnos masa
+Mass x (%)	Masa x (%)
+Mass y (%)	Masa y (%)
+Mass z (%)	Masa z (%)
+Material	Materijal
+Maximize	Maksimiziraj
+Maximum	Maksimum
+Maximum camber	Najveća zakrivljenost
+Maximum shear	Maksimalno smicanje
+Mean	Srednja vrijednost
+Mean coil diameter	Srednji prečnik zavojnice
+Mean diameter	Srednji prečnik
+Mean shear	Srednje smicanje
+Measure	Mjerenje
+Medium	Srednje
+Member	Član
+Member section	Presjek štapa
+Members	Članovi
+Menu	Meni
+Mesh	Mreža
+Metres per mesh unit	Metara po jedinici mreže
+Midpoint	Sredina
+Minimize	Minimiziraj
+Minimum	Minimum
+Mirror	Ogledalo
+Mixing length	Dužina miješanja
+Mode	Način
+Model	Model
+Model a part	Modeluj dio
+Model a part first: add a feature.	Prvo modeliraj dio: dodaj karakteristiku.
+Modes	Načini
+Modes used	Korišćeni modovi
+Modify	Izmijeni
+Moment	Moment
+Moment My	Moment My
+Moment Mz	Moment Mz
+Moment about quarter chord	Moment oko četvrtine tetive
+Moment at	Moment na
+Moment {} kN·m at {} m	Moment {} kN·m na {} m
+Moments about	Momenti oko
+Move	Pomakni
+Move down	Pomjeri dolje
+Move up	Pomjeri gore
+Moves away	Udaljava se
+Multiple matching Fluent cases in this folder.	Više odgovarajućih Fluent slučajeva u ovom folderu.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Množi svaku dužinu u datoteci: 0,001 pretvara milimetre STL, OBJ, PLY ili glTF datoteke u metre. STEP datoteka nosi sopstvenu jedinicu.
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My max (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz max (kN·m)
+N min…max (kN)	N min…maks (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA četvorocifreni, bilo koji ugao
+NACA profile	NACA profil
+Name	Ime
+Name of edge {}	Naziv ivice {}
+Name one edge inlet: the fluid comes in there.	Imenuj jednu ivicu ulaz: fluid ulazi tamo.
+Name one edge outlet: the fluid leaves there.	Imenuj jednu ivicu izlaz: fluid izlazi tamo.
+Natural frequencies	Prirodne frekvencije
+Natural modes	Prirodni modovi
+Navigation	Navigacija
+Needs {} in the time folder.	Potrebno je {} u folderu vremena.
+Net	Mreža
+New	Novo
+New CAD drawing	Novi CAD crtež
+New case	Novi slučaj
+New case from mesh only. Fluent materials, settings and results are not applied.	Novi slučaj samo iz mreže. Materijali, postavke i rezultati iz Fluenta nisu primijenjeni.
+New study	Nova studija
+No finite values.	Nema konačnih vrijednosti.
+No hole	Bez rupe
+No matching files	Nema odgovarajućih datoteka
+No setting matches	Nijedna postavka ne odgovara
+No tool matches.	Nijedan alat ne odgovara.
+Node	Čvor
+Nodes	Čvorovi
+None	Nema
+None of the Fluent files of the Workbench project is in '{}': {}.	Nijedna od Fluent datoteka Workbench projekta nije u '{}': {}.
+None yet: pick the Dimension tool and click two points.	Još nema ničega: izaberi alat Dimenzija i klikni na dvije tačke.
+Normal shock	Normalni udarni talas
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Normalno naprezanje na gornjem i donjem vlaknu i srednje smično naprezanje presjeka koji nosi aksijalnu silu, moment i smičnu silu.
+Normal stress σx	Normalno naprezanje σx
+Normal stress σy	Normalno naprezanje σy
+Not a command: {}	Nije naredba: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Nije zatvoreno: {} otvorenih ivica, {} ivica zajedničkih za više od dva trougla
+Not worked out: {}	Nije izračunato: {}
+Nothing here yet. Open a case folder to get started.	Još ništa nije ovdje. Otvori folder slučaja da počneš.
+Nothing here yet. Start a study or open one.	Još ništa nije ovdje. Započni studiju ili otvori postojeću.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Odavde ništa ne šalje: GitHub se otvara s ovim tekstom da ga pregledaš. Dodaju se verzija, sistem i rješavač; ne dodaju se putanja ni naziv slučaja.
+Nothing matches.	Ništa ne odgovara.
+Nothing needed repairing.	Ništa nije trebalo popravljati.
+Nothing to draw yet: the model is not a structure.	Još nema šta da se crta: model nije konstrukcija.
+Nothing to save yet.	Još nema šta da se sačuva.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Još ništa. Dodaj oblik ili krilo za početak; svaki sljedeći oblik može se dodati dijelu, odsjeći od njega ili presjeći s njim.
+Number	Broj
+Numbers	Brojevi
+Numerics	Numerika
+Nusselt number	Nuselov broj
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nuselov broj i koeficijent prenosa toplote u cijevi s vodom.
+Object snap	Hvatanje za objekte
+Oblique shock	Kosi udarni talas
+Offset	Pomak
+On the labels of the colour scale: {}, {}, {}.	Na oznakama skale boja: {}, {}, {}.
+Once	Jednom
+One number of saved reports side by side, against the baseline.	Jedan broj sačuvanih izvještaja jedan pored drugog, u odnosu na osnovu.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna izjava po redu: čvor, element, oslonac, opterećenje, presjek, materijal, masa. Jedinice su kN, m, GPa, MPa, mm i kg. Opterećenja štapova prate štap: opterećenje nadolje na gredi nacrtanoj s lijeva na desno je negativno.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Samo oblik moda i njegova frekvencija imaju smisla: oblik je prikazan uvećano, a njegovo ljuljanje je slika kretanja, a ne brzina.
+Open	Otvori
+Open a case	Otvori slučaj
+Open a case first.	Prvo otvori slučaj.
+Open a case folder…	Otvori folder slučaja…
+Open a file…	Otvori datoteku…
+Open a geometry	Otvori geometriju
+Open a study	Otvori studiju
+Open case	Otvori slučaj
+Open channel (Manning)	Otvoreni kanal (Maning)
+Open on GitHub	Otvori na GitHubu
+Open part	Otvori dio
+Open recent	Otvori nedavne
+Open sketch	Otvori skicu
+Open the case {}	Otvori slučaj {}
+Open the last case when Vortia starts	Otvori posljednji slučaj pri pokretanju Vortia
+Opened {}	Otvoreno {}
+Open…	Otvori…
+Orifice into the open air	Otvor u otvoreni vazduh
+Orifice radius	Poluprečnik otvora
+Ortho	Ortogonalno
+Outer diameter	Vanjski prečnik
+Outlet diameter	Prečnik izlaza
+Outlet pressure	Pritisak na izlazu
+Outline	Obris
+Outline with named edges	Obris s imenovanim ivicama
+Overall depth	Ukupna visina
+Overview	Pregled
+Paint Cf on the body	Oboji Cf na tijelu
+Paint Cp on the body	Oboji Cp na tijelu
+Panels	Paneli
+Parallel	Paralelno
+Part	Dio
+Part of the Nodalia suite of open engineering tools.	Dio paketa Nodalia otvorenih inženjerskih alata.
+Patch	Zakrpa
+Patches	Zakrpe
+Pause	Pauza
+Pause or resume	Pauziraj ili nastavi
+Pause or resume the run	Pauziraj ili nastavi pokretanje
+Paused	Pauzirano
+Peak forces	Vršne sile
+Peak response	Vršni odziv
+Per unit density (m²/s², m³/s²): the solver is incompressible.	Po jedinici gustine (m²/s², m³/s²): rješavač je nestišljiv.
+Per unit density: give a density to have them in newtons.	Po jedinici gustine: zadaj gustinu da bi bile u njutnima.
+Performance	Performanse
+Period (s)	Period (s)
+Perpendicular	Normalno
+Perpendicular to	Normalno na
+Physics	Fizika
+Pick a face here or on the drawing to hold it or load it.	Izaberi površinu ovdje ili na crtežu da je učvrstiš ili opteretiš.
+Pick a line and an arc or circle.	Izaberi liniju i luk ili krug.
+Pick a line here or on the drawing to change its condition.	Izaberi liniju ovdje ili na crtežu da promijeniš njen uslov.
+Pick a line here or on the drawing to hold it or load it.	Izaberi liniju ovdje ili na crtežu da je učvrstiš ili opteretiš.
+Pick a line to give it a condition.	Izaberi liniju da joj zadaš uslov.
+Pick a line to hold it or load it.	Izaberi liniju da je učvrstiš ili opteretiš.
+Pick a node or a member with the select tool to see and change it.	Izaberi čvor ili štap alatom za izbor da ga vidiš i promijeniš.
+Pick a surface here or on the drawing to hold it or load it.	Izaberi površinu ovdje ili na crtežu da je učvrstiš ili opteretiš.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Izaberi površinu da je učvrstiš ili opteretiš. Povuci za okretanje, Shift + povlačenje za klizanje, točkić za zumiranje.
+Pick in the viewer	Izaberi u prikazu
+Pick two different edges.	Izaberi dvije različite ivice.
+Pick two different points.	Izaberi dvije različite tačke.
+Pick two lines, or two arcs or circles.	Izaberi dvije linije, ili dva luka ili kruga.
+Pick two lines.	Izaberi dvije linije.
+Pictures of the recent cases	Slike nedavnih slučajeva
+Piece	Komad
+Pin	Prikvači
+Pin fin	Igličasta peraja
+Pipe diameter for a pressure budget	Prečnik cijevi za budžet pritiska
+Pipe length	Dužina cijevi
+Pipes and channels	Cijevi i kanali
+Place the matching case '{}' beside the data file.	Stavi odgovarajući slučaj '{}' pored datoteke podataka.
+Planar nozzle	Ravna mlaznica
+Planar slot	Ravan procjep
+Plane frame	Ravni okvir
+Plane model	Model u ravni
+Plane of symmetry	Ravan simetrije
+Plane of the outline (z)	Ravan obrisa (z)
+Plane strain	Ravna deformacija
+Plane stress	Ravansko naprezanje
+Plane stress and Mohr's circle	Ravansko naprezanje i Morov krug
+Plastic section modulus	Plastični moment otpora
+Plate	Ploča
+Plate length	Dužina ploče
+Plate with a hole between two temperatures	Ploča s rupom između dvije temperature
+Plate with a hole in tension	Ploča s rupom pod zatezanjem
+Play in a loop	Reproduciraj u petlji
+Playback	Reprodukcija
+Playback speed	Brzina reprodukcije
+Plot along	Crtaj duž
+Point load (downwards)	Tačkasto opterećenje (nadolje)
+Point load from the left support	Tačkasto opterećenje od lijevog oslonca
+Point {} kN at {} m	Tačkasto {} kN na {} m
+Points	Tačke
+Poisson's ratio	Poasonov koeficijent
+Polar array	Kružni niz
+Polar second moment	Polarni drugi moment
+Polygon	Mnogougao
+Portal frame with wind and roof load	Portalni okvir s opterećenjem od vjetra i krova
+Position of maximum camber	Položaj najveće zakrivljenosti
+Potential flow	Potencijalno strujanje
+Power	Snaga
+Prandtl number	Prantlov broj
+Prandtl–Meyer expansion	Prandtl–Meyerovo širenje
+Preferences	Postavke
+Pressure	Pritisak
+Pressure and friction on the surface	Pritisak i trenje na površini
+Pressure coefficient (suction up)	Koeficijent pritiska (sisanje gore)
+Pressure drop in a water pipe	Pad pritiska u vodovodnoj cijevi
+Pressure outlet	Izlaz pritiskom
+Pressures on faces	Pritisci na stranicama
+Pressurised hole in a plate	Rupa pod pritiskom u ploči
+Principal angle	Glavni ugao
+Principal stress σ1	Glavno naprezanje σ1
+Principal stress σ2	Glavno naprezanje σ2
+Principal stress σ3	Glavno naprezanje σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Glavna naprezanja, najveće smicanje i ekvivalenti po von Misesu i Trescai za ravno naponsko stanje.
+Prism layers on the wall	Prizmatični slojevi na zidu
+Prisms of 15 nodes	Prizme s 15 čvorova
+Prisms of 6 nodes	Prizme s 6 čvorova
+Probe	Sonda
+Probes	Sonde
+Profile	Profil
+Propellant	Pogonsko gorivo
+Properties	Svojstva
+Propulsion and orbits	Pogon i orbite
+Pulse length	Dužina impulsa
+Quadrant	Kvadrant
+Quadratic	Kvadratni
+Quit	Izlaz
+Radius	Radijus
+Radius at the base	Poluprečnik na osnovi
+Radius at the top	Poluprečnik na vrhu
+Radius of edge {}	Poluprečnik ivice {}
+Radius of gyration	Poluprečnik inercije
+Radius of the ring	Poluprečnik prstena
+Radius of the tube	Poluprečnik cijevi
+Rainbow	Duga
+Ramp	Rampa
+Ratio of specific heats	Odnos specifičnih toplota
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re je između 2300 i 4000: koeficijent trenja je nesiguran u ovom opsegu.
+Reactions	Reakcije
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reakcije, najveći moment savijanja i najveći progib grede na dva oslonca pod ravnomjernim i tačkastim opterećenjem.
+Read	Pročitano
+Read a file first.	Prvo učitaj datoteku.
+Read file	Učitaj datoteku
+Read the case	Pročitaj slučaj
+Read the results of the case	Pročitaj rezultate slučaja
+Read the results of the study	Pročitaj rezultate studije
+Read {}	Pročitaj {}
+Read-only preview. Solver settings are not applied.	Pregled samo za čitanje. Postavke rješavača nisu primijenjene.
+Reading the case…	Čita se slučaj…
+Reading the faces…	Čitaju se strane…
+Reading the field…	Čita se polje…
+Reading the geometry…	Čita se geometrija…
+Reading the mesh…	Čita se mreža…
+Reading…	Čitanje…
+Ready	Spremno
+Ready-made cases	Gotovi slučajevi
+Recent	Nedavno
+Recent cases kept	Čuvanih nedavnih slučajeva
+Rectangle	Pravougaonik
+Rectangle from the centre	Pravougaonik od centra
+Rectangle with a hole	Pravougaonik s rupom
+Rectangle, 3 points	Pravougaonik, 3 tačke
+Rectangular pulse	Pravougaoni impuls
+Rectangular section	Pravougaoni presjek
+Redo	Ponovi
+Reduce motion	Smanji pokret
+Reference length (0: along the stream)	Referentna dužina (0: duž struje)
+Reference values	Referentne vrijednosti
+Refinements at the body	Zgušnjavanja na tijelu
+Refinements in the wake	Zgušnjavanja u tragu
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Režim, maseni protok i potisak mlaznice napajane iz rezervoara, pri datom protupritisku.
+Regime: choked, the shock is at the exit plane.	Režim: zagušen, udarni talas je u ravni izlaza.
+Regime: choked, with a normal shock in the diverging part.	Režim: zagušen, s normalnim udarom u divergentnom dijelu.
+Regime: no flow.	Režim: nema protoka.
+Regime: over-expanded, with oblique shocks outside the exit.	Režim: prekomjerno širenje, s kosim udarnim talasima izvan izlaza.
+Regime: perfectly expanded (the design point).	Režim: savršeno proširena (projektna tačka).
+Regime: subsonic throughout, the throat is not choked.	Režim: podzvučno svuda, grlo nije zagušeno.
+Regime: under-expanded, with expansion fans outside the exit.	Režim: nedovoljno proširena, s ekspanzionim ventilatorima izvan izlaza.
+Relations	Odnosi
+Release from the static shape	Oslobađanje od statičkog oblika
+Reload	Ponovo učitaj
+Remove	Ukloni
+Remove corner	Ukloni ugao
+Reopen saved native case	Ponovo otvori sačuvani izvorni slučaj
+Repair the surface	Popravi površinu
+Repairing the surface…	Popravlja se površina…
+Report	Izvještaj
+Report a problem	Prijavi problem
+Report an issue	Prijavi problem
+Required for volumes and flow rates. Use 1 for unit depth.	Potrebno za zapremine i protoke. Koristi 1 za jediničnu dubinu.
+Reservoir pressure	Pritisak u rezervoaru
+Reservoir temperature	Temperatura u rezervoaru
+Reset values	Vrati vrijednosti na podrazumijevane
+Residuals	Ostaci
+Response	Odgovor
+Response spectrum: acceleration (g) against period	Spektar odziva: ubrzanje (g) prema periodu
+Restore	Vrati
+Results	Rezultati
+Resume	Nastavi
+Reverse the colour scale	Obrni skalu boja
+Reverse the wheel zoom	Obrni zum točkićem
+Revert	Vrati na prethodno
+Revolved (5° wedge)	Obrnuto (klin 5°)
+Reynolds number	Rejnoldsov broj
+Right reaction	Desna reakcija
+Right side	Desna strana
+Rise time	Vrijeme porasta
+Rocket equation	Raketna jednačina
+Roller	Valjak
+Roller H	Valjak H
+Roller V	Valjak V
+Rolling the wheel forward moves away instead of closer	Pomicanje točkića naprijed udaljava umjesto da približava
+Root chord	Korijenska tetiva
+Rotate	Rotiraj
+Round edges	Zaobli ivice
+Round hole	Okrugla rupa
+Rounded throat	Zaobljeno grlo
+Row of copies	Red kopija
+Rows	Redovi
+Run	Pokreni
+Run settings	Postavke pokretanja
+Run the case	Pokreni slučaj
+Run the case to see the solid's temperatures.	Pokreni slučaj da vidiš temperature tijela.
+Running	Pokreće se
+Running · {}	Pokreće se · {}
+Running…	Izvršava se…
+SRSS (modes far apart)	SRSS (modovi međusobno udaljeni)
+SST requires nonzero inlet velocity.	SST zahtijeva ulaznu brzinu različitu od nule.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Faktor sigurnosti
+Sample	Primjer
+Sampling	Uzorkovanje
+Sampling…	Uzimaju se uzorci…
+Save	Sačuvaj
+Save CSV	Sačuvaj CSV
+Save a Section or Forces report, or add a report file, to compare runs.	Sačuvaj izvještaj o presjeku ili silama ili dodaj datoteku izvještaja da uporediš pokretanja.
+Save as STEP	Sačuvaj kao STEP
+Save as STL	Sačuvaj kao STL
+Save or revert this field before switching fields.	Sačuvaj ili vrati ovo polje prije prelaska na drugo polje.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Sačuvaj ili vrati svoje izmjene prije pokretanja, ili dupliraj slučaj da pokreneš novu kopiju.
+Save part	Sačuvaj dio
+Save picture	Sačuvaj sliku
+Save report	Sačuvaj izvještaj
+Save {}	Sačuvaj {}
+Saved to system/controlDict.	Sačuvano u system/controlDict.
+Saved to {}.	Sačuvano u {}.
+Saved to {}/{}.	Sačuvano u {}/{}.
+Saved {}	Sačuvano {}
+Say which file to read.	Reci koju datoteku da se učita.
+Say which file to save to.	Reci u koju datoteku da se sačuva.
+Say which folder the case goes in.	Reci u koji folder ide slučaj.
+Scale	Skala
+Scale of the file	Skala datoteke
+Scales the text and the controls of the whole window	Skalira tekst i kontrole cijelog prozora
+Schemes	Šeme
+Search commands	Pretraži naredbe
+Search settings	Pretraži postavke
+Search tools	Pretraži alate
+Second burn	Drugo sagorijevanje
+Second critical back pressure	Drugi kritični protupritisak
+Second moment about the strong axis	Drugi moment oko jake ose
+Second moment about the weak axis	Drugi moment oko slabe ose
+Second moment of area	Drugi moment površine
+Second order	Drugog reda
+Section	Odjeljak
+Section at {} {}	Presjek na {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Svojstva presjeka zavarenog I ili H profila iz dimenzija njegovih limova (poluprečnici korijena nisu uključeni).
+Seismic	Seizmički
+Select	Odaberi
+Select edges, then click a base point.	Izaberi ivice, pa klikni na baznu tačku.
+Select edges, then click a point of the mirror line.	Izaberi ivice, pa klikni na tačku ogledalne linije.
+Select edges, then click the centre of the circle.	Izaberi ivice, pa klikni na centar kruga.
+Select edges, then click the centre.	Izaberi ivice, pa klikni na centar.
+Select edges, then click the drawing to repeat them.	Izaberi ivice, pa klikni na crtež da ih ponoviš.
+Select the edges first.	Prvo izaberi ivice.
+Self weight	Vlastita težina
+Set unassigned flow boundaries to walls	Nedodijeljene granice strujanja postavi kao zidove
+Set up the heat study of a plate	Pripremi studiju toplote za ploču
+Set up the stress study of a plate	Pripremi studiju naprezanja za ploču
+Set up the study of a solid	Pripremi studiju tijela
+Settings	Postavke
+Settlement x	Sleganje x
+Settlement y	Sleganje y
+Settlement θ	Sleganje θ
+Settling	Taloženje
+Setup	Podešavanje
+Shaft in torsion	Osovina pod uvijanjem
+Shape	Oblik
+Share of the area with reversed flow	Udio površine sa obrnutim strujanjem
+Share of the weight	Udio u težini
+Shear (kN)	Smicanje (kN)
+Shear Vy	Smicanje Vy
+Shear Vz	Smicanje Vz
+Shear area	Površina smicanja
+Shear force	Smična sila
+Shear modulus	Modul smicanja
+Shear stress	Napon smicanja
+Shear stress τxy	Napon smicanja τxy
+Shear stress τyz	Napon smicanja τyz
+Shear stress τzx	Napon smicanja τzx
+Shear, y+, forces and heat flux of this wall are under Results.	Smicanje, y+, sile i toplotni tok ovog zida nalaze se pod Rezultati.
+Shock angle	Ugao udarnog talasa
+Shock position A / A*	Položaj udarnog talasa A / A*
+Shocks, nozzles, wings, pipes	Udarni talasi, mlaznice, krila, cijevi
+Show	Prikaži
+Show geometry	Prikaži geometriju
+Show heat flow	Prikaži toplotni tok
+Show mesh	Prikaži mrežu
+Show the case panel	Prikaži panel slučaja
+Show the coefficients	Prikaži koeficijente
+Show the grid	Prikaži mrežu
+Show the loading banner	Prikaži baner pri učitavanju
+Side	Bočna
+Side slope (horizontal per vertical)	Nagib strane (horizontalno po vertikalnom)
+Sides	Stranice
+Significant digits	Značajne cifre
+Simply supported beam	Prosta greda na dva oslonca
+Simply supported beam, uniform load	Prosta greda na dva oslonca, ravnomjerno opterećenje
+Simulate	Simuliraj
+Size	Veličina
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimenzioniraj čeličnu gredu od 6 m koja nosi 12 kN/m i provjeri njen progib
+Size of the triangles	Veličina trouglova
+Size {} × {} mm	Veličina {} × {} mm
+Size {} × {} × {}	Veličina {} × {} × {}
+Sketch	Skica
+Slenderness	Vitkost
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Vitkost ispod oko 90: stub popušta prije nego što se elastično izvije, pa Ojlerovo opterećenje precjenjuje ono što nosi.
+Slice	Presjek
+Slider H	Klizač H
+Slider V	Klizač V
+Slip wall ahead	Klizni zid ispred
+Slot	Otvor (žljeb)
+Snap to the grid	Hvataj za mrežu
+Solid	Čvrsti sloj
+Solid ({} cells)	Tijelo ({} ćelija)
+Solids	Tijela
+Solve	Riješi
+Solver	Solver
+Solver numbers	Brojevi rješavača
+Solving…	Rješava se…
+Some data files could not be indexed.	Neke datoteke podataka nije bilo moguće indeksirati.
+Space frame	Prostorni okvir
+Space frames	Prostorni okviri
+Space model	Prostorni model
+Space truss: a tripod under a load	Prostorna rešetka: trinožac pod opterećenjem
+Span	Raspon
+Span efficiency e	Efikasnost raspona e
+Spans	Rasponi
+Specific heat	Specifična toplota
+Specific impulse	Specifični impuls
+Spectrum	Spektar
+Speed	Brzina
+Speed of sound	Brzina zvuka
+Sphere	Sfera
+Sphere stress	Naprezanje sfere
+Spring	Opruga
+Spring index	Indeks opruge
+Spring rate	Krutost opruge
+Square hole	Kvadratna rupa
+Square hole in a plate in shear	Kvadratna rupa u ploči pod smicanjem
+Standard atmosphere	Standardna atmosfera
+Start	Početak
+Start at the end of a line or an arc.	Počni od kraja linije ili luka.
+Start from	Počni od
+Start from a rectangle and change its sides	Počni od pravougaonika i promijeni mu stranice
+Start time	Početno vrijeme
+Starting…	Pokretanje…
+Starts over	Počinje ispočetka
+Steady	Ustaljeno
+Steady incompressible flow	Ustaljeno nestišljivo strujanje
+Steel	Čelik
+Steel bar hanging by its own weight	Čelični štap koji visi pod sopstvenom težinom
+Steel block cooling in the air	Čelični blok se hladi na vazduhu
+Steel held at one end and sheared at the other: the root takes the bending.	Čelik učvršćen na jednom kraju i smican na drugom: korijen preuzima savijanje.
+Step between copies	Korak između kopija
+Step x	Korak x
+Step y	Korak y
+Steps	Koraci
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Krutost, progib i smično naprezanje s Valovom korekcijom helikoidne opruge od okrugle žice.
+Still	Mirno
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	I dalje nije zatvorena: {} otvorenih ivica, {} zajedničkih za više od dva trougla, {} ivica suprotno orijentisanih u odnosu na susjeda.
+Stop	Zaustavi
+Stop the current run	Zaustavi trenutno pokretanje
+Stop the current run and wait for it to finish before opening another case.	Zaustavi trenutno pokretanje i sačekaj da završi prije otvaranja drugog slučaja.
+Stop the run	Zaustavi izvršavanje
+Stopped	Zaustavljeno
+Stopping	Zaustavlja se
+Stops at the end	Zaustavlja se na kraju
+Storeys	Spratovi
+Straight duct	Prav kanal
+Stream along	Struja duž
+Stream speed	Brzina struje
+Streamlines	Strujnice
+Stress	Naprezanje
+Stress (MPa)	Naprezanje (MPa)
+Stress and deformation in a 3D block	Naprezanje i deformacija trodimenzionalnog bloka
+Stress and deformation in a plate	Naprezanje i deformacija ploče
+Stress and deformation in a solid	Naprezanje i deformacija tijela
+Stress at the bottom fibre	Naprezanje na donjem vlaknu
+Stress at the top fibre	Naprezanje na gornjem vlaknu
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Napon u Pa, sila u N. Smicanje je povlačenje zida na fluid, negativno duž strujanja.
+Stress when held at both ends	Naprezanje kad je učvršćen na oba kraja
+Stress σx	Naprezanje σx
+Stress σy	Naprezanje σy
+Stress σz	Naprezanje σz
+Strong solution (1) or weak (0)	Jako rješenje (1) ili slabo (0)
+Stronger	Jače
+Stronger borders and text for low vision	Jači okviri i tekst za slabovidne
+Structures	Konstrukcije
+Structures and materials	Konstrukcije i materijali
+Studies	Studije
+Study	Studija
+Study file	Datoteka studije
+Study in…	Studija u…
+Study, geometry or mesh	Studija, geometrija ili mreža
+Subcritical flow (mild slope).	Podkritično strujanje (blag nagib).
+Sudden load	Iznenadno opterećenje
+Sum of fitting loss coefficients	Zbir koeficijenata gubitaka na spojnicama
+Supercritical flow (steep slope).	Nadkritično strujanje (strm nagib).
+Supersonic flow over a cone	Nadzvučno strujanje oko konusa
+Support	Oslonac
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Oslonci i opterećenja dolaze iz datoteke i ovdje se ne mijenjaju. Povuci za okretanje, Shift + povlačenje za klizanje, točkić za zumiranje.
+Supports, loads and materials come from the deck and are not edited here.	Oslonci, opterećenja i materijali dolaze iz datoteke i ovdje se ne uređuju.
+Surface	Površina
+Surface Mach	Mah na površini
+Surface T / T∞	Površinska T / T∞
+Surface p / p∞	Površinska p / p∞
+Surfaces	Površine
+Surge pressure	Pritisak udara
+Symmetry plane on the axis	Ravan simetrije na osi
+T (kN·m)	T (kN·m)
+T max (kN·m)	T max (kN·m)
+Tangent	Tangentno
+Tangent arc	Tangentni luk
+Temperature	Temperatura
+Temperature change	Promjena temperature
+Temperature offset from ISA	Odstupanje temperature od ISA
+Tetrahedra	Tetraedri
+Tetrahedra of 10 nodes	Tetraedri s 10 čvorova
+Tetrahedra of 4 nodes	Tetraedri s 4 čvora
+That is not a field of the case.	To nije polje slučaja.
+That report is already in the list.	Taj izvještaj je već na listi.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Međunarodna standardna atmosfera iz 1976. na geopotencijalnoj visini, s opcionalnim odstupanjem temperature.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Tejlor–Makolovo rješenje: ugao udarnog talasa i stanje površine konusa u nadzvučnoj struji.
+The Workbench project '{}' has no Fluent case or mesh.	Workbench projekat '{}' nema Fluent slučaj ili mrežu.
+The assistant is not available here.	Asistent ovdje nije dostupan.
+The block of {} is not written the way the editor reads; edit it in the file.	Blok od {} nije zapisan na način koji uređivač čita; uredi ga u datoteci.
+The body	Tijelo
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Granični sloj postaje turbulentan na dijelu ploče; koristi se mješovita korelacija.
+The calculation stopped unexpectedly.	Proračun se neočekivano zaustavio.
+The case could not be copied: {}	Slučaj nije mogao biti kopiran: {}
+The case could not be read.	Slučaj nije mogao biti pročitan.
+The case has no folder name.	Slučaj nema naziv foldera.
+The case has no mesh yet.	Slučaj još nema mrežu.
+The case has no results yet. Run it first.	Slučaj još nema rezultate. Prvo ga pokreni.
+The case has no solid.	Slučaj nema tijelo.
+The case has no wall with results.	Slučaj nema zid s rezultatima.
+The centre of rotation	Centar rotacije
+The colours of the low values go to the high ones	Boje niskih vrijednosti prelaze na visoke
+The condition type of {} is decided by the mesh.	Vrstu uslova za {} određuje mreža.
+The conditions cannot change while the case runs.	Uslovi se ne mogu mijenjati dok se slučaj izvršava.
+The corners in order, in the plane of the outline.	Uglovi redom, u ravni obrisa.
+The corners in order: the distance from the axis, then the height.	Uglovi redom: udaljenost od ose, zatim visina.
+The critical load of a slender column from its length, end conditions and section.	Kritično opterećenje vitkog stuba iz njegove dužine, uslova na krajevima i presjeka.
+The density	Gustina
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	Prečnik je manji od 20 debljina zida: formule za tanke zidove više nisu tačne, koristi Lameovo rješenje za debele zidove.
+The dots are the modes of the structure.	Tačke su modovi konstrukcije.
+The drawing	Crtež
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Ivica najbliža svakoj tački, unutar milimetra, se zaobljuje: upiši tačku na njoj, na primjer sredinu ivice.
+The end time has to be after the start time.	Vrijeme završetka mora biti nakon vremena početka.
+The engine checks these entries when a run starts.	Mašina provjerava ove unose pri pokretanju.
+The engine could not start: {}	Mašina nije mogla da se pokrene: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Izlazni pritisak je ispod 0,4 okoline (Summerfield): strujanje vjerovatno odvaja unutar mlaznice.
+The field could not be read.	Polje nije moglo biti pročitano.
+The file could not be read.	Datoteka nije mogla biti pročitana.
+The flow	Strujanje
+The flow comes along x.	Strujanje dolazi duž x.
+The flow could not be computed.	Strujanje nije moglo biti izračunato.
+The free-stream pressure	Pritisak slobodne struje
+The grey line is the load, as the movement it would cause if it acted slowly.	Siva linija je opterećenje, kao pomjeranje koje bi izazvalo kad bi djelovalo polako.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Skok Mahovog broja, pritiska, gustine, temperature i ukupnog pritiska kroz normalni udarni talas.
+The kernel stopped on this part: change the last feature.	Jezgro je stalo na ovom dijelu: promijeni posljednju karakteristiku.
+The keys that do things.	Tipke koje obavljaju radnje.
+The language Vortia speaks.	Jezik na kojem Vortia govori.
+The last case	Posljednji slučaj
+The line is outside the mesh	Linija je van mreže
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	Opterećenja modela pomnožena faktorom opterećenja izazivaju izvijanje konstrukcije. Faktor opterećenja manji od 10 znači da su efekti drugog reda važni; prekidač Drugi red ih prikazuje.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	Najniži mod je na {} Hz: sila na toj frekvenciji ga pobuđuje u rezonanciju.
+The menu bar the desktop owns changes language at the next start.	Traka s menijima koju upravlja radna površina mijenja jezik pri sljedećem pokretanju.
+The mesh could not be read.	Mreža nije mogla biti pročitana.
+The mesh has no boundary patches.	Mreža nema granične zakrpe.
+The number of points is between 1 and {}.	Broj tačaka je između 1 i {}.
+The part could not be built.	Dio nije mogao biti izgrađen.
+The part is still being built.	Dio se još gradi.
+The picture could not be taken.	Slika nije mogla biti snimljena.
+The picture that covers the window while Vortia gets ready	Slika koja prekriva prozor dok se Vortia priprema
+The position	Položaj
+The position needs a number.	Položaj mora biti broj.
+The provider, the permissions and access for other programs.	Pružalac usluge, dozvole i pristup za druge programe.
+The reference area	Referentna površina
+The reference density	Referentna gustina
+The reference length	Referentna dužina
+The reference pressure	Referentni pritisak
+The reference speed	Referentna brzina
+The reference speed needs a number.	Referentna brzina mora biti broj.
+The report is json, csv or html, not '{}'.	Izvještaj je json, csv ili html, a ne '{}'.
+The run finished.	Pokretanje je završeno.
+The run was stopped; what was written before stays in the case.	Pokretanje je zaustavljeno; ono što je zapisano prije ostaje u slučaju.
+The runs opened from now on start over when they reach the end	Pokretanja otvorena od sada počinju ispočetka kada stignu do kraja
+The scale of the file must be a positive number.	Skala datoteke mora biti pozitivan broj.
+The section could not be computed.	Presjek nije mogao biti izračunat.
+The settings cannot change while the case runs.	Postavke se ne mogu mijenjati dok se slučaj izvršava.
+The smallest inside diameter that carries a flow within a pressure drop.	Najmanji unutrašnji prečnik koji nosi protok unutar datog pada pritiska.
+The solution left its physical range	Rješenje je izašlo iz svog fizičkog opsega
+The solver's output appears here.	Ovdje se pojavljuje izlaz rješavača.
+The speed the runs opened from now on start playing at	Brzina kojom se pokretanja otvorena od sada počinju reproducirati
+The stream and the lift cannot be along the same axis.	Strujanje i uzgon ne mogu biti duž iste ose.
+The stress grows towards the top, where the bar is held.	Naprezanje raste prema vrhu, gdje je štap učvršćen.
+The study did not open: {}	Studija nije otvorena: {}
+The study was not saved: {}	Studija nije sačuvana: {}
+The study was saved, but not its DXF: {}	Studija je sačuvana, ali ne i njen DXF: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Površina nije zatvorena: {} otvorenih ivica, {} zajedničkih za više od dva trougla.
+The surface is now closed and consistently wound: {} triangles.	Površina je sada zatvorena i dosljedno orijentisana: {} trouglova.
+The surface is still being repaired.	Površina se još popravlja.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	Tekst je bio predugačak za adresu: nalazi se u međuspremniku, nalijepi ga u problem.
+The three points are in a line.	Tri tačke su na jednoj pravoj.
+The time is not a folder name.	Vrijeme nije naziv foldera.
+The time step has to be greater than zero.	Vremenski korak mora biti veći od nule.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Brzina je iznad 3 m/s, obično granica za buku i eroziju u vodovodnim cijevima.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Slabi (ili jaki) udarni talas koji klin stvara u nadzvučnoj struji, iz θ–β–M odnosa.
+The wedge angle	Ugao klina
+The write interval has to be greater than zero.	Interval zapisivanja mora biti veći od nule.
+The {} folder holds no fields.	Folder {} ne sadrži polja.
+The {} needs three numbers.	{} traži tri broja.
+Theme	Tema
+There are no faces to plot	Nema strana za crtanje
+There are no reports to compare.	Nema izvještaja za poređenje.
+There are too many copies of this case.	Ima previše kopija ovog slučaja.
+There are too many reports in the list.	Na listi je previše izvještaja.
+Thermal expansion and restrained stress	Toplotno širenje i sprečeno naprezanje
+Thermal strain	Toplotna deformacija
+They appear as the solver reports each step.	Pojavljuju se kako rješavač prijavljuje svaki korak.
+Thin airfoil (NACA four-digit camber)	Tanki aeroprofil (četvorocifreno izvijanje NACA)
+Thin-walled pressure vessel	Posuda pod pritiskom s tankim zidom
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ovo je arhivirani projekat. Ponovo otvori okolni izvorni slučaj da zadržiš njegove sačuvane postavke i rezultate.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	Ovaj model ima {} čvorova: rješava se kad ga zatražiš, a ne pri svakom pritisku tipke.
+This patch is not in the mesh.	Ova zakrpa nije u mreži.
+Threads for a run	Niti za pokretanje
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Tri valjka zamjenjuju ostatak bloka: naprezanje je svuda isto.
+Three-span continuous beam	Kontinuirana greda s tri raspona
+Three-storey frame with floor masses (try its modes)	Trospratni okvir s masama spratova (isprobaj njegove modove)
+Throat	Grlo
+Throat area	Površina grla
+Throat diameter	Prečnik grla
+Thrust	Potisak
+Thrust coefficient	Koeficijent potiska
+Tick at least one more report of the same kind.	Označi bar još jedan izvještaj iste vrste.
+Time	Vrijeme
+Time followed	Praćeno vrijeme
+Time limit reached	Dostignuto vremensko ograničenje
+Time step	Vremenski korak
+Time {}	Vrijeme {}
+Times {} to {} ({} written): mean {} %, worst {} %	Vremena {} do {} ({} zapisano): prosjek {} %, najgore {} %
+Tip chord	Vrhovna tetiva
+Tip deflection	Progib vrha
+Tip load (downwards)	Opterećenje vrha (nadolje)
+Tip rotation	Rotacija vrha
+Tip temperature excess ratio	Odnos pregrijavanja vrha
+Titanium	Titan
+Title	Naslov
+To	Do
+Tools	Alati
+Top	Gore
+Top end (z = depth)	Gornji kraj (z = dubina)
+Top side	Gornja strana
+Torque	Obrtni moment
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Obrtni moment iz snage i brzine, površinski napon smicanja i ugao uvijanja pune ili šuplje osovine.
+Torus	Torus
+Total	Ukupno
+Total drop	Ukupan pad
+Total pressure	Ukupni pritisak
+Total temperature	Ukupna temperatura
+Total temperature ratio T02/T01	Odnos ukupnih temperatura T02/T01
+Total Δv	Ukupno Δv
+Total-to-static ratios and the area ratio at a Mach number.	Odnosi ukupnog i statičkog pritiska i odnos površina pri Mahovom broju.
+Trailing Mach angle	Zadnji Mahov ugao
+Transfer time	Vrijeme prijenosa
+Transform	Transformacija
+Tresca stress	Naprezanje po Trescai
+Triangles	Trouglovi
+Triangles (unstructured)	Trouglovi (nestrukturisani)
+Trim	Obrezivanje
+True airspeed	Prava brzina vazduha
+True, calibrated and equivalent airspeed	Prava, kalibrisana i ekvivalentna brzina vazduha
+Truss	Rešetka
+Truss bar	Štap rešetke
+Truss span	Raspon rešetke
+Tunnel ahead of the body	Tunel ispred tijela
+Tunnel at each side	Tunel sa svake strane
+Tunnel behind the body	Tunel iza tijela
+Turbulence	Turbulencija
+Turbulence intensity	Intenzitet turbulencije
+Turbulence model	Model turbulencije
+Turbulent (RANS)	Turbulentno (RANS)
+Turbulent (k-ω SST, wall functions)	Turbulentno (k-ω SST, funkcije zida)
+Turbulent pipe flow of water (Gnielinski)	Turbulentno strujanje vode u cijevi (Gnielinski)
+Turned outline	Obrnuti obris
+Turned through	Obrnuto za
+Turning angle	Ugao skretanja
+Turning speed	Brzina okretanja
+Turns off the animations of the interface	Isključuje animacije interfejsa
+Two burns between circular, coplanar orbits at given altitudes.	Dva sagorijevanja između kružnih, komplanarnih orbita na zadatim visinama.
+Two-level space frame with floor and wind loads	Dvonivojski prostorni okvir s opterećenjima od spratova i vjetra
+Two-span beam with a settling support	Greda s dva raspona i slegnutim osloncem
+Type	Vrsta
+Type 1 (large, distant earthquakes)	Tip 1 (veliki, daleki zemljotresi)
+Type 2 (small, near earthquakes)	Tip 2 (mali, bliski zemljotresi)
+Type a point as x,y.	Upiši tačku kao x,y.
+Undo	Poništi
+Uniform compression between symmetry planes	Ravnomjerna kompresija između ravni simetrije
+Uniform load (downwards)	Ravnomjerno opterećenje (nadolje)
+Uniform {} kN/m	Ravnomjerno {} kN/m
+Units	Jedinice
+Units and precision	Jedinice i preciznost
+Units of the deck	Jedinice datoteke
+Unknown	Nepoznato
+Unsupported boundary	Nepodržana granica
+Updates	Ažuriranja
+Upstream Mach number	Mah uzvodno
+Use its largest outline	Koristi njegov najveći obris
+Use of yield	Iskorištenost granice tečenja
+Use the drawn outline	Koristi nacrtani obris
+Use this wing section	Koristi ovaj profil krila
+Usual	Uobičajeno
+V max (kN)	V maks (kN)
+Value	Vrijednost
+Velocity	Brzina
+Velocity change of a stage from its specific impulse and mass ratio.	Promjena brzine stupnja iz njegovog specifičnog impulsa i odnosa masa.
+Velocity inlet	Ulaz brzinom
+Version {}	Verzija {}
+Vertical	Vertikalno
+View	Prikaz
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis i Greys se čitaju i u crno-bijelom
+Viscosity	Viskoznost
+Viscous	Viskozno
+Volume	Glasnoća
+Volume flow	Zapreminski protok
+Volume {} m³, surface {} m²	Zapremina {} m³, površina {} m²
+Von Mises stress	Naprezanje po von Misesu
+Von Mises stress of the cylinder	Naprezanje po von Misesu cilindra
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ne može otvoriti '{}': prevuci folder slučaja, konstrukciju (.vstruct) ili datoteku STL, OBJ, PLY, glTF, STEP, DXF, Fluent ili Workbench.
+Vortia page	Stranica programa Vortia
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy max (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz max (kN)
+Wahl factor	Valov faktor
+Wake length	Dužina traga
+Wall	Zid
+Wall by part	Zid za svaki dio
+Wall functions · Inlet eddy viscosity ratio 10	Funkcije zida · Odnos turbulentne viskoznosti na ulazu 10
+Wall thickness	Debljina zida
+Walls	Zidovi
+Warming up	Zagrijava se
+Warren truss	Vornova rešetka
+Water hammer	Vodeni udar
+Water temperature	Temperatura vode
+Wave angle β	Ugao talasa β
+Wave speed	Brzina talasa
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Brzina talasa u elastičnoj cijevi i Žukovski udarni pritisak naglog zaustavljanja.
+Web shear area	Površina smicanja rebra
+Web thickness	Debljina rebra
+Wedge angle	Ugao klina
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Spaja tjemena zapisana dvaput, izbacuje trouglove bez površine i ponovljene, okreće trouglove da se slažu sa susjedima i popunjava male rupe. Ono što ne može da odluči ostaje i broji se.
+What goes through a plane across the domain.	Šta prolazi kroz ravan koja siječe domen.
+What happened	Šta se desilo
+What opens at start and what Home remembers.	Šta se otvara pri pokretanju i šta Početna pamti.
+What the indicator reads, the true speed and the Mach number for one flight condition.	Šta pokazuje indikator, prava brzina i Mahov broj za jedan uslov leta.
+Wheel zoom speed	Brzina zumiranja točkićem
+Where it is saved	Gdje je sačuvan
+Width	Širina
+Wing area	Površina krila
+Wire diameter	Prečnik žice
+With Nodalia's own kernel	Sa Nodalijinim sopstvenim jezgrom
+With edges	Sa ivicama
+With its mesh and results	Sa njenom mrežom i rezultatima
+Without edges	Bez ivica
+Wood	Drvo
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Izračunaj uzgon i otpor za NACA 2412 pod uglom od 5 stepeni
+Workbench files	Workbench datoteke
+Workbench project '{}': {}	Workbench projekat '{}': {}
+Write interval	Interval zapisivanja
+Writes every	Piše svakih
+Written up to	Zapisano do
+Yield stress	Granica tečenja
+Young's modulus	Jungov modul
+Young's modulus of the wall	Jungov modul zida
+Your own agents over MCP	Vaši vlastiti agenti preko MCP-a
+Zero-lift angle	Ugao nultog uzgona
+axis {} is not x, y or z	osa {} nije x, y ili z
+deformation	deformacija
+enlarged	uvećano
+from rho	iz rho
+from the {} folder	iz foldera {}
+horizontal movement (mm)	horizontalno pomjeranje (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet ili symmetry; svako drugo ime je zid.
+largest movement	najveće pomjeranje
+lift along	uzgon duž
+line's end	kraj linije
+line's start	početak linije
+load factor	faktor opterećenja
+magnification	uvećanje
+movement enlarged	pomjeranje uvećano
+node	čvor
+nonuniform (a value for every cell)	nejednolično (vrijednost za svaku ćeliju)
+peak	vrh
+per deg	po stepenu
+point	tačka
+positive against the axis	pozitivno u odnosu na osu
+steps or s, as the case writes	koraci ili s, kako ih slučaj zapisuje
+the engine stopped unexpectedly; the case was left as it was	mašina se neočekivano zaustavila; slučaj je ostavljen kakav je bio
+the file	datoteka
+the position of the section is not a number	položaj presjeka nije broj
+vertical movement (mm)	vertikalno pomjeranje (mm)
+y+ (min, mean, max)	y+ (min, prosjek, maks)
+yields	popušta
+{}  ·  Faces {}	{}  ·  Strane {}
+{} (missing)	{} (nedostaje)
+{} at {}	{} u {}
+{} cannot be shown on the mesh: {}	{} se ne može prikazati na mreži: {}
+{} cannot change while the case runs.	{} se ne može mijenjati dok se slučaj izvršava.
+{} cells	{} ćelije
+{} closed outlines	{} zatvorenih obrisa
+{} closed pieces turned right way out	{} zatvorenih dijelova okrenuto u ispravnom smjeru
+{} constraints	{} ograničenja
+{} corners	{} uglova
+{} corners welded into their neighbours	{} tjemena spojeno sa susjednim
+{} data files on disk	{} datoteka podataka na disku
+{} degrees of freedom	{} stepeni slobode
+{} degrees of freedom: dimension or constrain more.	{} stepeni slobode: zadaj još dimenzija ili ograničenja.
+{} edges	{} ivica
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} strana  ·  povuci za okretanje, desni klik za klizanje, točkić za zumiranje, dvostruki klik za resetovanje
+{} features	{} karakteristika
+{} files were not reports.	{} datoteka nisu izvještaji.
+{} has a value on each face, not on each cell.	{} ima vrijednost na svakoj strani, a ne na svakoj ćeliji.
+{} has no boundaryField.	{} nema boundaryField.
+{} has no internalField.	{} nema internalField.
+{} has {} values, but the mesh has {} cells.	{} ima {} vrijednosti, a mreža ima {} ćelija.
+{} holes filled with {} triangles	Popunjeno {} rupa sa {} trouglova
+{} in cell {}	{} u ćeliji {}
+{} is larger than 4 MB: it is not a structure	{} je veći od 4 MB: nije konstrukcija
+{} is not a report this build can read.	{} nije izvještaj koji ova verzija može da pročita.
+{} is not a vector field, so it has no flow lines.	{} nije vektorsko polje, pa nema strujnice.
+{} is not in the {} folder.	{} nije u folderu {}.
+{} is not text	{} nije tekst
+{} missing references	{} nedostajućih referenci
+{} modes carry {} % of the mass in this direction.	{} modova nosi {} % mase u ovom pravcu.
+{} must keep its form, like '{}'.	{} mora zadržati svoj oblik, kao '{}'.
+{} needs a number.	{} traži broj.
+{} needs a scheme.	{} treba šemu.
+{} nodes · {} members	{} čvorova · {} štapova
+{} of {} checks in a row	{} od {} provjera zaredom
+{} on disk; they are made again when needed	{} na disku; ponovo se prave kada zatrebaju
+{} on the list	{} na listi
+{} points	{} tačaka
+{} repeated triangles removed	Uklonjeno {} ponovljenih trouglova
+{} to {} s	{} do {} s
+{} triangles have no area	{} trouglova nema površinu
+{} triangles turned to agree with their neighbours	{} trouglova okrenuto da se slaže sa susjedima
+{} triangles with no area removed	Uklonjeno {} trouglova bez površine
+{} triangles, {} vertices	{} trouglova, {} tjemena
+{} triangles, {} × {} × {} m	{} trouglova, {} × {} × {} m
+{} — replaced on save	{} — zamjenjuje se pri čuvanju
+{}: '{}' cannot be part of a scheme.	{}: '{}' ne može biti dio šeme.
+ω (rad/s)	ω (rad/s)

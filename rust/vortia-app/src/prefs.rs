@@ -333,7 +333,7 @@ mod tests {
     fn preferences_round_trip_and_keep_the_order_of_the_recent_cases() {
         let mut prefs = Prefs {
             theme: Theme::Dark,
-            lang: Choice::Spanish,
+            lang: Choice::Fixed(crate::i18n::Lang::Es),
             ..Prefs::default()
         };
         prefs.remember(Path::new("/cases/a"));
