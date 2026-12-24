@@ -264,7 +264,7 @@ impl Projection {
     /// None when the view looks straight down, where the vertical axis is a point.
     pub fn rise(&self, pixels: f64) -> Option<f64> {
         let up_y = self.up[1];
-        (up_y.abs() > 0.1).then(|| pixels / self.px / up_y)
+        (up_y.abs() > 0.1).then_some(pixels / self.px / up_y)
     }
 
     /// Whether the camera looks at the model from far enough above (or below) for the ground

@@ -1,4 +1,5 @@
-//! The language of the interface: English, or Spanish for what the table below covers.
+//! The language of the interface: English, Spanish from the tables below, and the other
+//! languages of the Nodalia suite from `i18n/<code>.tsv` (English, a tab, the translation).
 //!
 //! The English text is the key, as in gettext: `tr("Run the case")` is that same text in
 //! English and its Spanish line in Spanish. Text the table does not know comes back as it
@@ -17,18 +18,14 @@ pub enum Choice {
     /// The language of the system, English when it is not one the app has.
     #[default]
     System,
-    English,
-    Spanish,
+    Fixed(Lang),
 }
 
 impl Choice {
-    pub const ALL: [Choice; 3] = [Choice::System, Choice::English, Choice::Spanish];
-
     pub fn key(self) -> &'static str {
         match self {
             Choice::System => "system",
-            Choice::English => "en",
-            Choice::Spanish => "es",
+            Choice::Fixed(lang) => lang.code(),
         }
     }
 
@@ -39,12 +36,8 @@ impl Choice {
     /// The language to speak: the choice itself, or the system's for [`Choice::System`].
     pub fn resolve(self, system: Option<&str>) -> Lang {
         match self {
-            Choice::English => Lang::En,
-            Choice::Spanish => Lang::Es,
-            Choice::System => match system {
-                Some(tag) if tag.trim().to_ascii_lowercase().starts_with("es") => Lang::Es,
-                _ => Lang::En,
-            },
+            Choice::Fixed(lang) => lang,
+            Choice::System => system.map_or(Lang::En, from_tag),
         }
     }
 
@@ -52,16 +45,159 @@ impl Choice {
     pub fn label(self) -> &'static str {
         match self {
             Choice::System => tr("Follow the system"),
-            Choice::English => "English",
-            Choice::Spanish => "Español",
+            Choice::Fixed(lang) => lang.name(),
         }
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Lang {
-    En,
-    Es,
+/// One row for each language of the suite: the code the preferences file and the shared
+/// Nodalia crates use (`pt-br`, `zh-hans`), and the language's own name.
+macro_rules! languages {
+    ($($lang:ident $code:literal $name:literal),+ $(,)?) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Lang {
+            $($lang),+
+        }
+
+        impl Lang {
+            pub const ALL: [Lang; Choice::ALL.len() - 1] = [$(Lang::$lang),+];
+
+            /// The language's own name.
+            pub fn name(self) -> &'static str {
+                match self {
+                    $(Lang::$lang => $name),+
+                }
+            }
+
+            pub fn code(self) -> &'static str {
+                match self {
+                    $(Lang::$lang => $code),+
+                }
+            }
+        }
+
+        impl Choice {
+            /// "Follow the system", then every language.
+            pub const ALL: [Choice; [$($code),+].len() + 1] =
+                [Choice::System, $(Choice::Fixed(Lang::$lang)),+];
+        }
+    };
+}
+
+languages! {
+    En "en" "English",
+    Es "es" "Español",
+    Ar "ar" "العربية",
+    Bg "bg" "Български",
+    Bs "bs" "Bosanski",
+    Cs "cs" "Čeština",
+    Da "da" "Dansk",
+    De "de" "Deutsch",
+    Fi "fi" "Suomi",
+    Fr "fr" "Français",
+    He "he" "עברית",
+    Hu "hu" "Magyar",
+    Id "id" "Bahasa Indonesia",
+    It "it" "Italiano",
+    Ja "ja" "日本語",
+    Ka "ka" "ქართული",
+    Ko "ko" "한국어",
+    Nb "nb" "Norsk bokmål",
+    Nl "nl" "Nederlands",
+    Pl "pl" "Polski",
+    PtBr "pt-br" "Português (Brasil)",
+    Ro "ro" "Română",
+    Ru "ru" "Русский",
+    Sr "sr" "Српски",
+    Sv "sv" "Svenska",
+    Tr "tr" "Türkçe",
+    Uk "uk" "Українська",
+    Vi "vi" "Tiếng Việt",
+    ZhHans "zh-hans" "简体中文",
+    ZhHant "zh-hant" "繁體中文",
+}
+
+impl Lang {
+    /// The catalog of a language that has one: English is the source and Spanish is [`ES`].
+    fn catalog_text(self) -> &'static str {
+        match self {
+            Lang::En | Lang::Es => "",
+            Lang::Ar => include_str!("i18n/ar.tsv"),
+            Lang::Bg => include_str!("i18n/bg.tsv"),
+            Lang::Bs => include_str!("i18n/bs.tsv"),
+            Lang::Cs => include_str!("i18n/cs.tsv"),
+            Lang::Da => include_str!("i18n/da.tsv"),
+            Lang::De => include_str!("i18n/de.tsv"),
+            Lang::Fi => include_str!("i18n/fi.tsv"),
+            Lang::Fr => include_str!("i18n/fr.tsv"),
+            Lang::He => include_str!("i18n/he.tsv"),
+            Lang::Hu => include_str!("i18n/hu.tsv"),
+            Lang::Id => include_str!("i18n/id.tsv"),
+            Lang::It => include_str!("i18n/it.tsv"),
+            Lang::Ja => include_str!("i18n/ja.tsv"),
+            Lang::Ka => include_str!("i18n/ka.tsv"),
+            Lang::Ko => include_str!("i18n/ko.tsv"),
+            Lang::Nb => include_str!("i18n/nb.tsv"),
+            Lang::Nl => include_str!("i18n/nl.tsv"),
+            Lang::Pl => include_str!("i18n/pl.tsv"),
+            Lang::PtBr => include_str!("i18n/pt-br.tsv"),
+            Lang::Ro => include_str!("i18n/ro.tsv"),
+            Lang::Ru => include_str!("i18n/ru.tsv"),
+            Lang::Sr => include_str!("i18n/sr.tsv"),
+            Lang::Sv => include_str!("i18n/sv.tsv"),
+            Lang::Tr => include_str!("i18n/tr.tsv"),
+            Lang::Uk => include_str!("i18n/uk.tsv"),
+            Lang::Vi => include_str!("i18n/vi.tsv"),
+            Lang::ZhHans => include_str!("i18n/zh-hans.tsv"),
+            Lang::ZhHant => include_str!("i18n/zh-hant.tsv"),
+        }
+    }
+}
+
+/// The language a locale tag (`de`, `pt_BR.UTF-8`, `zh-Hant-TW`) names; English when the app has none.
+fn from_tag(tag: &str) -> Lang {
+    let tag = tag.split(':').next().unwrap_or_default();
+    let tag = tag.trim().to_ascii_lowercase();
+    let mut parts = tag.split(['-', '_', '.', '@']);
+    match parts.next().unwrap_or_default() {
+        "es" => Lang::Es,
+        "ar" => Lang::Ar,
+        "bg" => Lang::Bg,
+        "bs" => Lang::Bs,
+        "cs" => Lang::Cs,
+        "da" => Lang::Da,
+        "de" => Lang::De,
+        "fi" => Lang::Fi,
+        "fr" => Lang::Fr,
+        "hu" => Lang::Hu,
+        "it" => Lang::It,
+        "ja" => Lang::Ja,
+        "ka" => Lang::Ka,
+        "ko" => Lang::Ko,
+        "nl" => Lang::Nl,
+        "pl" => Lang::Pl,
+        "ro" => Lang::Ro,
+        "ru" => Lang::Ru,
+        "sr" => Lang::Sr,
+        "sv" => Lang::Sv,
+        "tr" => Lang::Tr,
+        "uk" => Lang::Uk,
+        "vi" => Lang::Vi,
+        "nb" | "nn" | "no" => Lang::Nb,
+        "he" | "iw" => Lang::He,
+        "id" | "in" => Lang::Id,
+        "pt" => Lang::PtBr,
+        "zh" => {
+            let rest: Vec<&str> = parts.collect();
+            let has = |t: &str| rest.contains(&t);
+            if has("hant") || (!has("hans") && (has("tw") || has("hk") || has("mo"))) {
+                Lang::ZhHant
+            } else {
+                Lang::ZhHans
+            }
+        }
+        _ => Lang::En,
+    }
 }
 
 static CURRENT: AtomicU8 = AtomicU8::new(0);
@@ -75,20 +211,13 @@ pub fn system_tag() -> Option<String> {
 }
 
 pub fn set(lang: Lang) {
-    CURRENT.store(
-        match lang {
-            Lang::En => 0,
-            Lang::Es => 1,
-        },
-        Ordering::Relaxed,
-    );
+    let index = Lang::ALL.iter().position(|&l| l == lang).unwrap_or(0);
+    CURRENT.store(u8::try_from(index).unwrap_or(0), Ordering::Relaxed);
 }
 
 pub fn current() -> Lang {
-    match CURRENT.load(Ordering::Relaxed) {
-        1 => Lang::Es,
-        _ => Lang::En,
-    }
+    let index = usize::from(CURRENT.load(Ordering::Relaxed));
+    Lang::ALL.get(index).copied().unwrap_or(Lang::En)
 }
 
 /// Makes the language of a choice the current one.
@@ -122,7 +251,22 @@ pub fn translate(lang: Lang, english: &'static str) -> &'static str {
     match lang {
         Lang::En => english,
         Lang::Es => spanish().get(english).copied().unwrap_or(english),
+        other => catalog(other).get(english).copied().unwrap_or(english),
     }
+}
+
+/// A catalog's rows, read once.
+fn catalog(lang: Lang) -> &'static HashMap<&'static str, &'static str> {
+    static CATALOGS: [OnceLock<HashMap<&str, &str>>; Lang::ALL.len()] =
+        [const { OnceLock::new() }; Lang::ALL.len()];
+    static EMPTY: OnceLock<HashMap<&str, &str>> = OnceLock::new();
+    let index = Lang::ALL.iter().position(|&l| l == lang).unwrap_or(0);
+    CATALOGS.get(index).unwrap_or(&EMPTY).get_or_init(|| {
+        lang.catalog_text()
+            .lines()
+            .filter_map(|l| l.split_once('\t'))
+            .collect()
+    })
 }
 
 fn spanish() -> &'static HashMap<&'static str, &'static str> {
@@ -2550,11 +2694,52 @@ mod tests {
     }
 
     #[test]
-    fn the_system_language_picks_spanish_only_for_spanish() {
+    fn locale_tags_choose_the_language() {
+        for (tag, lang) in [
+            ("de-DE", Lang::De),
+            ("de:en", Lang::De),
+            ("pt_BR.UTF-8", Lang::PtBr),
+            ("nn_NO", Lang::Nb),
+            ("iw-IL", Lang::He),
+            ("zh-CN", Lang::ZhHans),
+            ("zh_TW.UTF-8", Lang::ZhHant),
+            ("zh-Hans-HK", Lang::ZhHans),
+            ("et-EE", Lang::En),
+        ] {
+            assert_eq!(Choice::System.resolve(Some(tag)), lang, "{tag}");
+        }
+        for choice in Choice::ALL {
+            assert_eq!(Choice::from_key(choice.key()), Some(choice));
+        }
+    }
+
+    #[test]
+    fn every_catalog_translates_every_spanish_line() {
+        for lang in Lang::ALL {
+            if matches!(lang, Lang::En | Lang::Es) {
+                continue;
+            }
+            let catalog = catalog(lang);
+            assert_eq!(catalog.len(), spanish().len(), "{}", lang.code());
+            for english in spanish().keys() {
+                let text = catalog.get(english).copied().unwrap_or_default();
+                assert!(!text.is_empty(), "{}: {english}", lang.code());
+                assert_eq!(
+                    text.matches("{}").count(),
+                    english.matches("{}").count(),
+                    "{}: {english}",
+                    lang.code()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_system_language_picks_spanish_for_spanish() {
         assert_eq!(Choice::System.resolve(Some("es_ES.UTF-8")), Lang::Es);
         assert_eq!(Choice::System.resolve(Some("en_US.UTF-8")), Lang::En);
         assert_eq!(Choice::System.resolve(None), Lang::En);
-        assert_eq!(Choice::English.resolve(Some("es")), Lang::En);
-        assert_eq!(Choice::Spanish.resolve(None), Lang::Es);
+        assert_eq!(Choice::Fixed(Lang::En).resolve(Some("es")), Lang::En);
+        assert_eq!(Choice::Fixed(Lang::Es).resolve(None), Lang::Es);
     }
 }

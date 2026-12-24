@@ -457,7 +457,7 @@ pub(crate) fn solve_with(model: &Model, axial: Option<&[f64]>) -> Result<Solutio
             max_stress = max_stress.max(s);
             max_v = max_v.max(diagram.v[k].abs());
         }
-        let utilisation = (mat.fy > 0.0).then(|| max_stress / mat.fy);
+        let utilisation = (mat.fy > 0.0).then_some(max_stress / mat.fy);
         members.push(MemberResult {
             length: geo.l,
             angle: geo.s.atan2(geo.c),

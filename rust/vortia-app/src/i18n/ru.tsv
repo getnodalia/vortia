@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  сетка больше, чем показывает вьюер
+% chord	% хорды
+'{}' cannot be set for {}.	«{}» нельзя задать для {}.
+'{}' could not be edited.	«{}» не удалось изменить.
+'{}' has no value to replace.	У «{}» нет значения для замены.
+'{}' is not a case: it has no system/controlDict.	«{}» не является задачей: в ней нет system/controlDict.
+'{}' is not a folder.	«{}» не является папкой.
+'{}' is not a number.	«{}» не является числом.
+'{}' is written over several lines; edit it in the file.	«{}» записано в несколько строк; измените его в файле.
+'{}' of {} is not written the way the editor reads; edit it in the file.	«{}» у {} записано не в том виде, который понимает редактор; измените его в файле.
+'{}/{}' is not a field of the case.	«{}/{}» — не поле задачи.
+({} {} {}) is outside the mesh	({} {} {}) вне сетки
+2D depth (m)	Глубина 2D (м)
+3D	3D
+A .dxf drawing	Чертёж .dxf
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Файл .stl, .obj, .ply, .gltf, .glb, .step или .dxf
+A .vstruct, .bdf or .inp file	Файл .vstruct, .bdf или .inp
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj не содержит сетки или задачи: они находятся в папке «{}», которая должна лежать рядом. Скопируйте весь проект (или заархивируйте его в Workbench как .wbpz). В нём перечислено: {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Профиль крыла NACA с 4 цифрами в потоке при любом угле атаки, на C-сетке, которую Vortia строит сама: турбулентное, несжимаемое, стационарное (simpleFoam) с моделью Spalart–Allmaras или k-ω SST. Коэффициенты подъёмной силы, сопротивления и момента и кривая Cp выводятся командой `vortia airfoil`. По умолчанию NACA 0012 при Re = 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Блок с объёмным источником тепла, охлаждаемый снизу и сверху.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Тело, прочитанное из файла, в аэродинамической трубе, построенной вокруг него: поверхность STL, OBJ, PLY, glTF или STEP сеткой в 3D октодеревом с уплотнением (Spalart–Allmaras или k-ω SST), а чертёж DXF, например боковая проекция автомобиля или профиль крыла, — в 2D треугольниками (ламинарное, несжимаемое). Сопротивление — сила на участке `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Задача хранится и показывается в метрах, килограммах, секундах, кельвинах и паскалях
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Замкнутый контур, который вы задаёте размерами в эскизе, с именем у каждого ребра: `inlet` — где входит жидкость, `outlet` — где выходит, `symmetry` — плоскость симметрии, любое другое имя — стенка. Сетка треугольниками строится самой Vortia, расчёт — ламинарное, несжимаемое, стационарное течение (simpleFoam). Эскиз хранится в задаче.
+A cold wall heated from one face for a day.	Холодная стена, нагреваемая с одной стороны в течение суток.
+A compressible-flow solver and its desktop app, written in Rust.	Решатель сжимаемого течения и его настольное приложение, написанные на Rust.
+A concrete column held at the top, loaded by gravity alone.	Бетонная колонна, закреплённая сверху и нагруженная только собственным весом.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Сужающе-расширяющееся сопло как клин 5° от его тела вращения: сжимаемый воздух, k-ω SST, стационарное (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Сужающе-расширяющаяся щель между двумя стенками: сжимаемый воздух, k-ω SST, стационарное (rhoSimpleFoam).
+A corner piece	Угловая деталь
+A deep beam held at one end and loaded along its top.	Глубокая балка, закреплённая с одного конца и нагруженная по верху.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Канал с параметром трения 4fL/D: число Маха на выходе и то, перекрывается ли канал.
+A duct wall you dimension	Стенка канала, которую вы задаёте размерами
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Канал, стенку которого вы задаёте размерами в эскизе: линии и дуги, зафиксированные длинами, высотами и радиусами, сетка строится самой Vortia и расчёт идёт как сопло (rhoSimpleFoam). Эскиз хранится в задаче.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	Плоская пластина в равномерном потоке со стенкой скольжения впереди: ламинарное, несжимаемое, стационарное (simpleFoam). Число Рейнольдса на пластине по умолчанию 10⁵, решается пограничный слой Блазиуса.
+A hot block losing heat by convection, in time.	Горячий блок, теряющий тепло конвекцией, во времени.
+A hot side, a cold side and a hole the heat has to go round.	Горячая сторона, холодная сторона и отверстие, которое тепло должно обойти.
+A long body whose ends are held	Длинное тело, концы которого закреплены
+A long body with a bore under pressure, in plane strain.	Длинное тело с отверстием под давлением в плоской деформации.
+A part file (.vortia-part)	Файл детали (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Деталь, которую вы моделируете здесь собственным ядром Nodalia, как детали Torno и Forja: коробки, цилиндры, конусы, сферы, торы, профиль крыла или контур DXF, выдавленный вдоль оси, контур, вращаемый вокруг неё, каждый элемент добавляется к детали, вычитается из неё или пересекается с ней. Обтекание сеткой строится в 3D октодеревом с уплотнением (Spalart–Allmaras или k-ω SST); деталь также можно сохранить как STL. Сопротивление — сила на участке `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Труба при 80 °C в бетонной стене, охлаждаемой наружным воздухом.
+A plate with a round hole	Пластина с круглым отверстием
+A point of the axis (along z)	Точка оси (вдоль z)
+A point on each edge	Точка на каждом ребре
+A pressure on the top and the column's own weight, held at the foot.	Давление сверху и собственный вес колонны, закреплённой у основания.
+A report file from another run	Файл отчёта из другого расчёта
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Прокатное имя (IPE300, HEA200) или Name rect b=200 h=400 (мм).
+A saved sketch	Сохранённый эскиз
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Малое отверстие в стенке, через которое воздух выходит в открытую атмосферу, как клин 5° от тела вращения: сжимаемое, k-ω SST, стационарное (rhoSimpleFoam). Практический случай струи при отношении давлений 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Пространственная рама начинается с линии space. Узлы задаются x y z с осью y вверх; стержни можно поворачивать вокруг их оси. Нагрузки указаны в кН, кН/м и кН·м, вдоль глобальных осей, если нагрузка задана как global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Квадратная коробка, закрытая со всех сторон, у которой скользит верхняя стенка: ламинарное, несжимаемое, стационарное (simpleFoam). Число Рейнольдса по умолчанию 100, случай Гиа и др. (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	Стальная пластина, растянутая с одного конца: напряжение концентрируется у отверстия.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Прямой 2D-канал с потоком, входящим слева: ламинарное, несжимаемое, стационарное (simpleFoam).
+A thin plate loaded in its own plane	Тонкая пластина, нагруженная в своей плоскости
+A wall for each of the {} parts, to read their forces apart	Стенка для каждой из {} деталей, чтобы читать их силы раздельно
+A wing	Крыло
+A wing of constant NACA 2412 section: a metre of chord, two of span.	Крыло постоянного профиля NACA 2412: хорда один метр, размах два метра.
+A · Rock	A · Скала
+AI assistant	ИИ-помощник
+AI provider, model and API key	Провайдер ИИ, модель и ключ API
+About Vortia	О программе Vortia
+About this case	О задаче
+Absolute roughness	Абсолютная шероховатость
+Active coils	Рабочие витки
+Add	Добавить
+Add a corner	Добавить угол
+Add a shape from the ribbon to start the part.	Добавьте фигуру на ленте, чтобы начать деталь.
+Add an edge	Добавить ребро
+Adding up the faces…	Сложение граней…
+Adding up the field…	Сложение поля…
+Adiabatic duct with friction (Fanno)	Адиабатный канал с трением (Фанно)
+Aerodynamics	Аэродинамика
+Air speed	Скорость воздуха
+Airfoil	Профиль крыла
+All ({})	Все ({})
+All archived scalars to CSV	Все архивные скаляры в CSV
+All cases	Все задачи
+Allowed pressure drop	Допустимый перепад давления
+Along X (horizontal)	По X (горизонтально)
+Along Y (vertical)	По Y (вертикально)
+Along Z (horizontal)	По Z (горизонтально)
+Along the member	Вдоль стержня
+Along x	Вдоль x
+Altitude	Высота
+Aluminium	Алюминий
+Aluminium held at the foot and pulled sideways on top.	Алюминий, закреплённый у основания и вытягиваемый вбок сверху.
+Aluminium held on one side and sheared on the other: the corners take the load.	Алюминий, закреплённый с одной стороны и сдвинутый с другой: нагрузку воспринимают углы.
+Ambient	Окружающая среда
+Ambient pressure	Давление окружающей среды
+Amplification	Усиление
+An Abaqus or CalculiX .inp deck	Модель Abaqus или CalculiX в формате .inp
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Файл STL, OBJ, PLY, glTF, STEP или DXF, файл Fluent (.cas.h5, .dat.h5, .msh) или проект Workbench (.wbpj)
+Analyse	Анализ
+Analyse the structure	Анализировать конструкцию
+Analysis	Анализ
+Angle between copies	Угол между копиями
+Angle of attack	Угол атаки
+Angle of twist	Угол закручивания
+Angle, point {} to {}	Угол, точка {} до {}
+Animated	Анимированные
+Appearance	Оформление
+Applied	Приложено
+Arc	Дуга
+Arc, 3 points	Дуга по 3 точкам
+Archived data file · {}	Архивный файл данных · {}
+Area	Область
+Area {}	Площадь {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Площадь, моменты инерции, моменты сопротивления и радиус инерции сплошного прямоугольника.
+Around a CAD file	Вокруг файла CAD
+Array	Массив
+Arrows	Стрелки
+Aspect ratio	Удлинение
+Assign a boundary type before creating the case.	Назначьте тип границы перед созданием задачи.
+At	Позиция
+At the click	В точке щелчка
+Atmosphere	Атмосфера
+Atmosphere length	Длина атмосферы
+Atmosphere radius	Радиус атмосферы
+Auto	Авто
+Average	Среднее
+Average heat transfer coefficient of an isothermal plate in an air stream.	Средний коэффициент теплоотдачи изотермической пластины в потоке воздуха.
+Average shear stress	Среднее касательное напряжение
+Axial force	Осевая сила
+Axial force (kN)	Осевая сила (кН)
+Axial force (tension +)	Осевая сила (растяжение +)
+Axial {} kN at {} m	Осевая {} кН в {} м
+Axial {} kN/m	Осевая {} кН/м
+Axial, bending and shear stress	Осевое, изгибное и касательное напряжения
+Axisymmetric nozzle	Осесимметричное сопло
+B · Very dense sand or stiff clay	B · Очень плотный песок или жёсткая глина
+Back (ambient) pressure	Противодавление (окружающее)
+Back to the block	Назад к блоку
+Back to the case	Назад к задаче
+Back to the field	Назад к полю
+Bar	Стержень
+Base cells along the length	Базовых ячеек по длине
+Base shear	Базовая поперечная сила
+Base temperature above the fluid	Температура основания над жидкостью
+Baseline	Базовая линия
+Bays	Панели
+Bays along x	Панелей вдоль x
+Bays along z	Панелей вдоль z
+Beam	Балка
+Beam grid under a central load	Балочная решётка под центральной нагрузкой
+Beam section	Сечение балки
+Beams, frames and trusses in a plane	Балки, рамы и фермы на плоскости
+Beams, frames, trusses and their diagrams	Балки, рамы, фермы и их эпюры
+Bed slope	Уклон дна
+Behaviour factor q	Коэффициент поведения q
+Bending moment	Изгибающий момент
+Bending moment (sagging +)	Изгибающий момент (сжатие волокон снизу +)
+Blank	Пустой
+Blank drawing	Пустой чертёж
+Block	Блок
+Block sheared on its top face	Блок, сдвигаемый по верхней грани
+Blocks along the wall	Блоки вдоль стенки
+Bore (0 for solid)	Отверстие (0 для сплошного)
+Bottom end (z = 0)	Нижний торец (z = 0)
+Bottom side	Нижняя сторона
+Bottom width	Ширина по дну
+Boundaries: {}	Границы: {}
+Boundary conditions	Граничные условия
+Boundary layer on a plate	Пограничный слой на пластине
+Boundary lines	Граничные линии
+Boundary review · imported type → native role	Проверка границ · импортированный тип → родная роль
+Box	Коробка
+Braced tower with floor and wind loads	Раскреплённая башня с нагрузками от перекрытий и ветра
+Break	Разорвать
+Bring or model a part	Открыть или смоделировать деталь
+Browse files…	Обзор файлов…
+Browser	Браузер
+Buckling	Выпучивание
+Buckling load factors	Коэффициенты нагрузки потери устойчивости
+Buckling mode	Форма потери устойчивости
+Build	Сборка
+Build a structure	Построить конструкцию
+Build and solve a structure	Построить и решить конструкцию
+Building the part…	Построение детали…
+C · Dense sand or stiff clay	C · Плотный песок или жёсткая глина
+CQC (any modes)	CQC (любые формы)
+Calculate	Вычислить
+Calculate: {}	Вычислить: {}
+Calibrated airspeed	Калиброванная воздушная скорость
+Cantilever	Консоль
+Cantilever block under a tip load	Консольный блок под сосредоточенной нагрузкой на конце
+Cantilever under a load	Консоль под нагрузкой
+Cantilever with a tip load	Консоль с сосредоточенной нагрузкой на конце
+Case	Задача
+Case report	Отчёт по задаче
+Cases	Задачи
+Cavity	Полость
+Cell edges	Рёбра ячеек
+Cell size	Размер ячейки
+Cell size at the body (0: automatic)	Размер ячейки у тела (0: автоматически)
+Cells	Ячейки
+Cells across	Ячеек поперёк
+Cells across the orifice	Ячеек поперёк отверстия
+Cells ahead	Ячеек впереди
+Cells along	Ячеек вдоль
+Cells along a side	Ячеек вдоль стороны
+Cells along each surface	Ячеек вдоль каждой поверхности
+Cells along the axis	Ячеек вдоль оси
+Cells along the plate	Ячеек вдоль пластины
+Cells along the wake	Ячеек вдоль следа
+Cells outside the orifice	Ячеек вне отверстия
+Cells to the far field	Ячеек до дальнего поля
+Cells {}  ·  Faces {}  ·  Points {}	Ячеек {}  ·  Граней {}  ·  Точек {}
+Centre	Центр
+Centre of the base	Центр основания
+Cf, lowest and highest	Cf, наименьший и наибольший
+Chamfer	Фаска
+Chamfer edges	Снять фаски с рёбер
+Change {}	Изменить {}
+Changes how long the next runs take, never their answer	Меняет, сколько времени занимают следующие расчёты, но никогда не их результат
+Channel	Канал
+Channel with a block	Канал с блоком
+Check for updates…	Проверить обновления…
+Checking	Проверка
+Chip generating heat	Чип, выделяющий тепло
+Choose a mesh	Выбрать сетку
+Choose a new folder for the case.	Выберите новую папку для задачи.
+Choose a support above, then click a node. The same one again takes it off.	Выберите опору выше, затем щёлкните узел. Тот же выбор снимает её.
+Choose at least one wall.	Выберите хотя бы одну стенку.
+Chord	Хорда
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Средний коэффициент теплоотдачи цилиндра в потоке воздуха по Черчиллю–Бернштейну.
+Circle	Круг
+Circle, 3 points	Окружность по 3 точкам
+Clear	Очистить
+Click a corner of the rectangle.	Щёлкните угол прямоугольника.
+Click a corner.	Щёлкните угол.
+Click a first point of the circle.	Щёлкните первую точку окружности.
+Click a line near the end to carry on.	Щёлкните линию вблизи конца, чтобы продолжить.
+Click a line, an arc, a circle, or the first point.	Щёлкните линию, дугу, окружность или первую точку.
+Click a member near the end where the hinge goes. Again takes it off.	Щёлкните стержень около конца, где находится шарнир. Повторное нажатие снимает его.
+Click a node for a load in kN, or a member for one in kN/m.	Щёлкните узел для нагрузки в кН или стержень для нагрузки в кН/м.
+Click a node or a member to remove it.	Щёлкните узел или стержень, чтобы удалить его.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Щёлкните узел или стержень, чтобы увидеть и изменить его. Перетащите узел, чтобы переместить его. Удерживайте Shift, чтобы выйти из сетки.
+Click a node to change its support: pin, fixed, none.	Щёлкните узел, чтобы изменить его опору: шарнир, заделка, нет.
+Click a node, or a member, to put the load above on it.	Щёлкните узел или стержень, чтобы приложить над ним нагрузку.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Щёлкните узел, затем другой узел или пустое место, чтобы нарисовать стержень. Esc — остановить.
+Click a point as far from the axis as the slot is wide.	Щёлкните точку, удалённую от оси на ширину паза.
+Click a point on the circle.	Щёлкните точку на окружности.
+Click a point the arc passes through.	Щёлкните точку, через которую проходит дуга.
+Click a reference point, or type the degrees.	Щёлкните опорную точку или введите градусы.
+Click a reference point, or type the factor.	Щёлкните опорную точку или введите коэффициент.
+Click a second point of the circle.	Щёлкните вторую точку окружности.
+Click a second point of the mirror line.	Щёлкните вторую точку линии зеркала.
+Click a third point of the circle.	Щёлкните третью точку окружности.
+Click an edge to break it.	Щёлкните ребро, чтобы разорвать его.
+Click an edge to delete it.	Щёлкните ребро, чтобы удалить его.
+Click an edge where it is to be cut.	Щёлкните ребро там, где его нужно отрезать.
+Click how far the other side reaches.	Щёлкните, докуда доходит другая сторона.
+Click on a corner.	Щёлкните угол.
+Click on a point or an edge.	Щёлкните точку или ребро.
+Click on a point.	Щёлкните точку.
+Click on an edge.	Щёлкните ребро.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Щёлкните или перетащите: вправо — что целиком внутри, влево — что касается.
+Click the centre of one round end.	Щёлкните центр одного закругления.
+Click the centre of the arc.	Щёлкните центр дуги.
+Click the centre of the circle.	Щёлкните центр окружности.
+Click the centre of the other end.	Щёлкните центр другого конца.
+Click the centre of the polygon.	Щёлкните центр многоугольника.
+Click the centre.	Щёлкните центр.
+Click the corner to cut.	Щёлкните угол, который нужно срезать.
+Click the corner to round.	Щёлкните угол, который нужно скруглить.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Щёлкайте рёбра, чтобы скруглить или снять фаску; щёлкните выбранное ребро ещё раз, чтобы отменить выбор. На рисунке деталь показана такой, какая она до этого шага.
+Click the end of a line or an arc.	Щёлкните конец линии или дуги.
+Click the first edge.	Щёлкните первое ребро.
+Click the first point.	Щёлкните первую точку.
+Click the opposite corner.	Щёлкните противоположный угол.
+Click the piece of an edge to cut away.	Щёлкните кусок ребра, который нужно отрезать.
+Click the point to hold in place.	Щёлкните точку, которую нужно удержать на месте.
+Click the second edge.	Щёлкните второе ребро.
+Click the second point.	Щёлкните вторую точку.
+Click the side the parallel goes on.	Щёлкните сторону, с которой пойдёт параллель.
+Click to put a node down.	Щёлкните, чтобы поставить узел.
+Click towards where it ends, counter-clockwise.	Щёлкните в сторону конца дуги, против часовой стрелки.
+Click where a side starts.	Щёлкните, где начинается сторона.
+Click where it ends.	Щёлкните, где она заканчивается.
+Click where it ends; Escape stops.	Щёлкните, где она заканчивается; Escape останавливает.
+Click where that side ends.	Щёлкните, где заканчивается сторона.
+Click where the arc starts.	Щёлкните, где начинается дуга.
+Click where the base point goes.	Щёлкните, куда переместить базовую точку.
+Click where the line starts.	Щёлкните, где начинается линия.
+Click where the reference point goes.	Щёлкните, куда переместится опорная точка.
+Click where the reference point turns to.	Щёлкните, куда повернётся опорная точка.
+Close	Закрыть
+Close a dialog	Закрыть диалог
+Close case	Закрыть задачу
+Close geometry	Закрыть геометрию
+Close the case	Закрыть задачу
+Close the outline to give its lines a condition.	Замкните контур, чтобы задать условия его линиям.
+Closed solid, volume {}	Замкнутое тело, объём {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Расчёты в замкнутой форме и методом малых итераций, написанные для Vortia и проверенные по табличным данным учебников.
+Coarse	Грубая
+Coefficient h	Коэффициент h
+Coincident	Совпадает
+Coldest	Самая холодная
+Colour by	Окрасить по
+Colour scale	Цветовая шкала
+Column buckling (Euler)	Выпучивание колонны (Эйлер)
+Column hanging by its own weight	Колонна, висящая под собственным весом
+Column section	Сечение колонны
+Columns	Колонки
+Combination	Комбинация
+Combined	Суммарно
+Combined peak	Суммарный пик
+Comes closer	Приближается
+Command or x,y	Команда или x,y
+Compare	Сравнить
+Compressible slot nozzle	Сжимаемое сопло со щелью
+Compressible, as a wedge	Сжимаемое, как клин
+Concrete	Бетон
+Concrete column under compression	Бетонная колонна под сжатием
+Condition	Условие
+Conditions	Условия
+Conduction in a plate, steady or in time	Теплопроводность в пластине: стационарная или во времени
+Conductivity	Теплопроводность
+Cone	Конус
+Cone half-angle	Полуугол конуса
+Conical nozzle	Коническое сопло
+Constrain	Ограничить
+Continuous beam	Неразрезная балка
+Convection	Конвекция
+Convection coefficient	Коэффициент конвекции
+Converged	Сошлось
+Convergence appears once the solver has checked the run.	Сходимость появляется, когда решатель проверил расчёт.
+Converging length	Длина сужения
+Converging–diverging nozzle	Сужающе-расширяющееся сопло
+Copies	Копии
+Copies in all	Копий всего
+Copies round an axis	Копии вокруг оси
+Copper	Медь
+Copy	Копировать
+Copy of the case opened: {}	Копия открытой задачи: {}
+Copying pending edits requires a case starting at zero.	Перенос отложенных правок требует задачи, начинающейся с нуля.
+Could not read {}: {}	Не удалось прочитать {}: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp и Cf на гранях стенок, выбранных в «Силах».
+Cp, lowest and highest	Cp, наименьший и наибольший
+Create case	Создать задачу
+Create editable case	Создать редактируемую задачу
+Create the flow case {}	Создать задачу течения {}
+Critical closure time	Критическое время закрытия
+Critical depth	Критическая глубина
+Critical load	Критическая нагрузка
+Critical load (%)	Критическая нагрузка (%)
+Critical stress	Критическое напряжение
+Cross-flow over a cylinder (air)	Поперечное обтекание цилиндра (воздух)
+Custom	Пользовательский
+Cut away	Вычесть
+Cutting the cells…	Разрезание ячеек…
+Cutting…	Разрезание…
+Cylinder	Цилиндр
+D · Loose sand or soft clay	D · Рыхлый песок или мягкая глина
+Damping	Демпфирование
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Трение Дарси–Вейсбаха (Кольбрук) и потери на фитингах для воды в прямой трубе.
+Dark	Темная
+Deflection	Прогиб
+Deflection (mm)	Прогиб (мм)
+Deflection at	Прогиб при
+Deformed shape	Деформированная форма
+Delete	Удалить
+Delete the saved pictures	Удалить сохранённые изображения
+Density	Плотность
+Density ratio σ	Отношение плотностей σ
+Depth	Глубина
+Depth of the one cell	Глубина одной ячейки
+Design	Дизайн
+Design a converging-diverging nozzle for Mach 2	Спроектировать сужающе-расширяющееся сопло для числа Маха 2
+Design back pressure	Расчётное противодавление
+Diameter	Диаметр
+Different section or reference definitions: compare the assumptions before interpreting a change.	Разные определения сечения или опорных величин: сравните допущения, прежде чем интерпретировать изменение.
+Dimension	Размер
+Dimensions	Размеры
+Direction	Направление
+Discard changes	Отменить изменения
+Displacement	Перемещение
+Display	Отображение
+Distance	Расстояние
+Distance to the bottom fibre	Расстояние до нижнего волокна
+Distance to the far field	Расстояние до дальнего поля
+Distance to the top fibre	Расстояние до верхнего волокна
+Distance, point {} to {}	Расстояние, точка {} до {}
+Distributed {} to {} kN/m from {} to {} m	Распределённая {} до {} кН/м от {} до {} м
+Diverging length	Длина расширения
+Done	Готово
+Downstream Mach	Число Маха за скачком
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Перетащите узел по перекрытию. Ctrl поднимает его, Shift выводит из сетки.
+Drag a node to move it. Hold Shift to leave the grid.	Перетащите узел, чтобы переместить его. Удерживайте Shift, чтобы выйти из сетки.
+Drag an outline around the edges to pick.	Обведите рёбра контуром, чтобы выбрать их.
+Drag the hole to move it. Pick a line to give it a condition.	Перетащите отверстие, чтобы переместить его. Выберите линию, чтобы задать условие.
+Drag the hole to move it. Pick a line to hold it or load it.	Перетащите отверстие, чтобы переместить его. Выберите линию, чтобы закрепить её или нагрузить.
+Drag to rotate · Double-click to fit	Перетащите для поворота · Двойной щелчок для вписывания
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Перетащите для поворота, Shift + перетаскивание для сдвига, прокрутка для масштаба, двойной щелчок для сброса.
+Draw	Рисование
+Draw something first.	Сначала что-нибудь нарисуйте.
+Draw the cell edges when a mesh opens	Рисовать рёбра ячеек при открытии сетки
+Draw the outline	Нарисовать контур
+Draw the outline line by line	Нарисовать контур линия за линией
+Draw the region	Нарисовать область
+Draw your own from	Нарисовать свой из
+Draw, mesh and solve	Рисовать, строить сетку и решать
+Drawn outline	Нарисованный контур
+Drawn region	Нарисованная область
+Drop a case folder or a geometry file to open it	Перетащите папку задачи или файл геометрии, чтобы открыть его
+Duct with heat addition (Rayleigh)	Канал с подводом тепла (Рэлей)
+Duplicate case	Дублировать задачу
+Duplicate the case	Дублировать задачу
+Duplicate the case to save pending edits in a new copy.	Дублируйте задачу, чтобы сохранить отложенные правки в новой копии.
+Duration	Длительность
+Dynamic pressure	Скоростной напор
+Dynamic viscosity	Динамическая вязкость
+E · Soft alluvium over stiffer ground	E · Мягкий аллювий над более жёстким грунтом
+Each view can still show or hide them	Каждый вид всё равно может показать или скрыть их
+Edge names	Имена рёбер
+Edge {}	Ребро {}
+Edges that share a name are one line: give it one condition.	Рёбра с одинаковым именем — одна линия: задайте ей одно условие.
+Edit	Изменить
+Edit in CAD	Редактировать в CAD
+Effective-length factor	Коэффициент расчётной длины
+Effectiveness	Эффективность
+Efficiency	КПД
+Elastic section modulus	Упругий момент сопротивления
+Elements	Элементы
+End	Конец
+End time	Конечное время
+Engineering tools	Инженерные инструменты
+Enter a positive 2D depth in metres.	Введите положительную глубину 2D в метрах.
+Enter a turbulence intensity above 0 and below 100 %.	Введите интенсивность турбулентности больше 0 и меньше 100 %.
+Enter positive viscosity and scale.	Введите положительные вязкость и масштаб.
+Equal	Равно
+Equations	Уравнения
+Equilibrium check failed: {} N out of balance.	Проверка равновесия не пройдена: {} Н неуравновешено.
+Equilibrium check passed: the loads and the reactions balance.	Проверка равновесия пройдена: нагрузки и реакции уравновешены.
+Equivalent airspeed	Эквивалентная воздушная скорость
+Erase	Стереть
+Euler load (kN)	Нагрузка Эйлера (кН)
+Event	Событие
+Every setting has to be a number.	Каждая настройка должна быть числом.
+Examples	Примеры
+Exhaust velocity	Скорость истечения
+Exit Mach	Число Маха на выходе
+Exit area	Площадь выхода
+Exit pressure	Давление на выходе
+Exit temperature	Температура на выходе
+Exit velocity	Скорость на выходе
+Expansion coefficient	Коэффициент теплового расширения
+Extend	Продлить
+Extruded outline	Выдавленный контур
+Face +x	Грань +x
+Face +y	Грань +y
+Face +z (top)	Грань +z (верх)
+Face −x	Грань −x
+Face −y	Грань −y
+Face −z (bottom)	Грань −z (низ)
+Faces	Грани
+Failed	Ошибка
+Features	Возможности
+Field	Поле
+Field change	Изменение поля
+Fields	Поля
+File	Файл
+File or case folder	Файл или папка задачи
+File picker unavailable.	Выбор файла недоступен.
+File picker unavailable. Paste a path or drop a file or case folder here.	Выбор файла недоступен. Вставьте путь или перетащите сюда файл или папку задачи.
+File to export to	Файл для экспорта
+Files	Файлы
+Fillet	Скругление
+Film temperature	Температура плёнки
+Filter by file or folder	Фильтровать по файлу или папке
+Fin parameter m	Параметр ребра m
+Final altitude	Конечная высота
+Final mass	Конечная масса
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Найти напряжение вокруг отверстия 20 мм в пластине, растянутой силой 50 кН
+Fine	Мелкая
+Finish picking	Завершить выбор
+Finished	Готово
+Finite wing (lifting line)	Конечное крыло (несущая линия)
+First burn	Первое включение двигателя
+First cell y+	Первый y+ ячейки
+First critical back pressure	Первое критическое противодавление
+First layer for y+ (0: a tenth of the cell)	Первый слой для y+ (0: одна десятая ячейки)
+Fit	По размеру
+Fit view	Вписать вид
+Fitting drop	Потеря на фитинге
+Fix	Зафиксировать
+Fixed	Жёсткая заделка
+Fixed bases	Жёсткие опоры
+Fixed temperature	Фиксированная температура
+Fixed-end moment	Момент защемления
+Fixed-end reaction	Реакция защемления
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Реакция и момент защемления, а также прогиб и угол поворота конца консоли под равномерной нагрузкой и сосредоточенной силой на конце.
+Fixed-fixed beam with a point load and a moment	Балка с заделками на обоих концах, сосредоточенной силой и моментом
+Flange thickness	Толщина полки
+Flange width	Ширина полки
+Flat plate	Плоская пластина
+Flow	Течение
+Flow deflection	Отклонение потока
+Flow depth	Глубина потока
+Flow turning round a convex corner through an expansion fan.	Поворот потока вокруг выпуклого угла через веер расширения.
+Flow velocity stopped	Скорость потока остановилась
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Глубина потока, нормальная и критическая глубина и число Фруда для трапециевидного канала.
+Fluent results	Результаты Fluent
+Fluid	Жидкость
+Fluids	Жидкости
+Flux out	Выход потока
+Flux out of all patches	Поток через все границы
+Flux out of all patches: {} (zero when what comes in goes out)	Поток через все границы: {} (ноль, когда входящее выходит)
+Folder for the new case	Папка для новой задачи
+Follow node	Следить за узлом
+Follow the system	Как в системе
+Following…	Выполняется…
+Force and moment on the walls, with their coefficients.	Сила и момент на стенках с их коэффициентами.
+Force per area	Сила на единицу площади
+Force per area in x	Сила на единицу площади по x
+Force per area in y	Сила на единицу площади по y
+Force per area in z	Сила на единицу площади по z
+Force x	Сила x
+Force y	Сила y
+Forced convection over a flat plate (air)	Вынужденная конвекция над плоской пластиной (воздух)
+Forces	Силы
+Forces on nodes	Силы в узлах
+Forces on plate	Силы на пластине
+Forces on {}	Силы на {}
+Forget the recent cases	Забыть недавние задачи
+Frames in three dimensions	Рамы в трёх измерениях
+Free	Свободный
+Free expansion	Свободное расширение
+Free-stream Mach number	Число Маха невозмущённого потока
+Free-stream pressure	Давление невозмущённого потока
+Frequency	Частота
+Frequency (Hz)	Частота (Гц)
+Friction along the stream	Трение вдоль потока
+Friction drop	Потеря на трение
+Friction factor f	Коэффициент трения f
+Friction parameter 4 f L / D	Параметр трения 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Канал без трения, нагреваемый до роста полной температуры в заданное число раз: число Маха на выходе.
+From	От
+From an outline	По контуру
+From sketch	Из эскиза
+Front	Спереди
+Froude number	Число Фруда
+Fully defined	Полностью определено
+Fully defined: nothing can move.	Полностью определено: ничего не может двигаться.
+Fx (kN)	Fx (кН)
+Fy (kN)	Fy (кН)
+Fz (kN)	Fz (кН)
+Gas constant	Газовая постоянная
+Gas dynamics	Газовая динамика
+General	Общие
+Generated	Выработано
+Gerber beam (beam with hinges)	Балка Гербера (балка с шарнирами)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Задайте размеры и нагрузки; модель записана, чтобы вы могли продолжать её редактировать.
+Glass	Стекло
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Решение Глауэрта с несущей линией для сужающегося крыла: подъёмная сила, индуктивное сопротивление и эффективность размаха.
+Go to the boundary conditions	Перейти к граничным условиям
+Go to the fluid	Перейти к жидкости
+Go to the mesh	Перейти к сетке
+Go to the results	Перейти к результатам
+Go to the run	Перейти к расчёту
+Go to the run settings	Перейти к настройкам расчёта
+Go to the schemes	Перейти к схемам
+Go to the solver numbers	Перейти к числам решателя
+Go to the turbulence model	Перейти к модели турбулентности
+Go to the viscosity	Перейти к вязкости
+Greys	Оттенки серого
+Grid	Сетка
+Ground acceleration	Ускорение грунта
+Ground motion	Движение грунта
+Ground type	Тип грунта
+Growth of each layer	Рост каждого слоя
+Half section	Половина сечения
+Half side	Половина стороны
+Half-sine pulse	Полусинусоидальный импульс
+Harmonic force	Гармоническая сила
+Head loss	Потеря напора
+Heat	Тепло
+Heat flux	Тепловой поток
+Heat flux in	Входящий тепловой поток
+Heat generated	Выделяемое тепло
+Heat in	Тепло на входе
+Heat into the plate	Тепло, поступающее в пластину
+Heat lost	Потерянное тепло
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Потерянное тепло, КПД и эффективность цилиндрического ребра с изолированным концом.
+Heat out	Тепло на выходе
+Heat soaking into a wall	Прогрев стены теплом
+Heat source	Источник тепла
+Heat transfer	Теплообмен
+Heat transfer coefficient	Коэффициент теплоотдачи
+Height	Высота
+Height z	Высота z
+Height, point {} to {}	Высота, точка {} до {}
+Held displacements	Заданные перемещения
+Helical compression spring	Винтовая цилиндрическая пружина сжатия
+Hexahedra of 20 nodes	Гексаэдры с 20 узлами
+Hexahedra of 20 nodes, reduced integration	Гексаэдры с 20 узлами, редуцированное интегрирование
+Hexahedra of 8 nodes	Гексаэдры с 8 узлами
+Hide	Скрыть
+Hide the case panel	Скрыть панель задачи
+High contrast	Высокая контрастность
+Highest	Наибольший
+Hinge	Шарнир
+Hinges	Шарниры
+Hohmann transfer around Earth	Переход Гомана вокруг Земли
+Hold	Удержание
+Hole	Отверстие
+Home	Главная
+Home shows the last result or the piece; made in the background and kept on disk	«Главная» показывает последний результат или деталь; вычисляется в фоне и хранится на диске
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Окружное и продольное напряжения цилиндра и напряжение сферы под внутренним давлением.
+Hoop stress	Окружное напряжение
+Horizontal	Горизонтально
+Hot pipe through a wall	Горячая труба через стену
+Hottest	Самая горячая
+How a run plays over time.	Как воспроизводится расчёт во времени.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Насколько растёт стержень при нагреве и какое напряжение он несёт, когда оба его конца закреплены.
+How far a drag turns a 3-D view	Насколько перетаскивание поворачивает 3D-вид
+How fields and meshes are drawn.	Как рисуются поля и сетки.
+How many cases and studies Home and the File menu list	Сколько задач и исследований показывать в «Главной» и в меню «Файл»
+How much a notch of the mouse wheel zooms	Насколько приближает один щелчок колеса мыши
+How much of the machine a run may use.	Какую часть ресурсов компьютера может занимать расчёт.
+How numbers are written.	Как записываются числа.
+How the mouse and the trackpad move a view.	Как мышь и тачпад двигают вид.
+How the window looks and how big it is.	Внешний вид окна и его размер.
+How you hear about new versions.	Как вы узнаёте о новых версиях.
+I or H section	Двутавровое или H-сечение
+If it was moved or deleted, Home shows instead	Если её переместили или удалили, вместо неё откроется «Главная»
+Imbalance	Дисбаланс
+Impact pressure	Динамическое давление
+In time	Во времени
+Include a verified copy of the Workbench project and its entire _files folder	Включить проверенную копию проекта Workbench и всю его папку _files
+Induced drag coefficient	Коэффициент индуктивного сопротивления
+Initial	Начальное значение
+Initial altitude	Начальная высота
+Initial mass	Начальная масса
+Initial orbital speed	Начальная орбитальная скорость
+Initial residual	Начальная невязка
+Inlet Mach number	Число Маха на входе
+Inlet diameter	Диаметр входа
+Inlet speed	Скорость на входе
+Inlet temperature	Температура на входе
+Inlet velocity (m/s)	Скорость на входе (м/с)
+Inputs	Входы
+Inside	Внутри
+Inside diameter	Внутренний диаметр
+Insulated	Изолированный
+Integral	Интеграл
+Interface	Интерфейс
+Interface language	Язык интерфейса
+Interface size	Размер интерфейса
+Internal gauge pressure	Внутреннее избыточное давление
+Intersection	Пересечение
+Invalid source path.	Неверный путь к источнику.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Невязкая модель для сравнения скоростей. Пограничный слой и сопротивление не рассчитываются.
+Isentropic flow	Изэнтропическое течение
+It appears once a run has written the flux (phi).	Появляется, когда расчёт записал поток (phi).
+It was changed after the assistant worked on it, so it stays as it is.	Его изменили после того, как помощник с ним работал, поэтому он остаётся как есть.
+Iterations	Итерации
+Jet into the atmosphere	Струя в атмосферу
+Joins	Соединения
+Keep what both share	Оставить общее для обоих
+Keyboard shortcuts	Сочетания клавиш
+Kind	Вид
+Kinematic viscosity	Кинематическая вязкость
+L shape	L-образная форма
+L-shaped arm in torsion	L-образное плечо при кручении
+Laminar	Ламинарное
+Laminar flow in a duct	Ламинарное течение в канале
+Largest attached deflection	Наибольшее присоединённое отклонение
+Largest bending moment	Наибольший изгибающий момент
+Largest compression σ2	Наибольшее сжатие σ2
+Largest compression σ3	Наибольшее сжатие σ3
+Largest deflection	Наибольший прогиб
+Largest displacement	Наибольшее перемещение
+Largest movement	Наибольшее перемещение
+Largest tension σ1	Наибольшее растяжение σ1
+Largest von Mises	Наибольшее по Мизесу
+Lasso select	Выбор лассо
+Lateral force per floor	Горизонтальная сила на этаж
+Layers: {}	Слои: {}
+Leading Mach angle	Угол Маха у передней кромки
+Left reaction	Левая реакция
+Left side	Левая сторона
+Length	Длина
+Length (m)	Длина (м)
+Length along, point {} to {}	Длина вдоль, точка {} до {}
+Length it is pushed along z	Длина выдавливания по z
+Length x	Длина x
+Length y	Длина y
+Library	Библиотека
+Lid speed	Скорость крышки
+Lid-driven square box	Квадратная коробка с движущейся крышкой
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Подъёмная сила и момент тонкого искривлённого профиля по теории тонкого профиля.
+Lift coefficient	Коэффициент подъёмной силы
+Lift-curve slope	Наклон кривой подъёмной силы
+Light	Светлая
+Light, dark or the desktop's own	Светлая, тёмная или как в системе
+Line	Линия
+Lines, arcs and splines	Линии, дуги и сплайны
+Load	Нагрузка
+Load factor	Коэффициент нагрузки
+Load in time	Нагрузка во времени
+Load on beams	Нагрузка на балки
+Load per top node	Нагрузка на верхний узел
+Loads	Нагрузки
+Loads on it	Нагрузки на нём
+Local mass	Локальный баланс массы
+Log	Журнал
+Longitudinal stress	Продольное напряжение
+Look again	Посмотреть ещё раз
+Look at the cases there are	Посмотреть имеющиеся задачи
+Look at the screen	Взгляните на экран
+Look for a new version now	Проверить наличие новой версии
+Look for a new version when Vortia starts	Проверять наличие новой версии при запуске Vortia
+Look through the calculators	Обзор калькуляторов
+Looks for a new release in the background	Проверяет в фоне наличие новой версии
+Loop	Цикл
+Lower corner	Нижний угол
+Lowest	Наименьший
+M min…max (kN·m)	M мин…макс (кН·м)
+Mach before the shock	Число Маха перед скачком
+Mach number	Число Маха
+Making the case…	Создание задачи…
+Manning n	Коэффициент Мэннинга n
+Mass	Масса
+Mass (%)	Масса (%)
+Mass balance	Баланс массы
+Mass flow	Массовый расход
+Mass in the modes	Масса по формам
+Mass of the structure	Масса конструкции
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Масса конструкции: {} кг. Эти формы смещают {} % её по X, {} % по Y и {} % по Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Масса конструкции: {} кг. Эти формы смещают {} % её по горизонтали и {} % по вертикали.
+Mass ratio	Отношение масс
+Mass x (%)	Масса x (%)
+Mass y (%)	Масса y (%)
+Mass z (%)	Масса z (%)
+Material	Материал
+Maximize	Развернуть
+Maximum	Максимум
+Maximum camber	Максимальная кривизна
+Maximum shear	Наибольший сдвиг
+Mean	Среднее
+Mean coil diameter	Средний диаметр витка
+Mean diameter	Средний диаметр
+Mean shear	Среднее напряжение сдвига
+Measure	Измерить
+Medium	Средний
+Member	Участник
+Member section	Сечение стержня
+Members	Участники
+Menu	Меню
+Mesh	Сетка
+Metres per mesh unit	Метров на единицу сетки
+Midpoint	Середина
+Minimize	Свернуть
+Minimum	Минимум
+Mirror	Зеркало
+Mixing length	Длина пути смешения
+Mode	Режим
+Model	Модель
+Model a part	Смоделировать деталь
+Model a part first: add a feature.	Сначала смоделируйте деталь: добавьте элемент.
+Modes	Формы
+Modes used	Используемые формы
+Modify	Изменить
+Moment	Момент
+Moment My	Момент My
+Moment Mz	Момент Mz
+Moment about quarter chord	Момент относительно четверти хорды
+Moment at	Момент в
+Moment {} kN·m at {} m	Момент {} кН·м в {} м
+Moments about	Моменты относительно
+Move	Переместить
+Move down	Вниз
+Move up	Вверх
+Moves away	Удаляется
+Multiple matching Fluent cases in this folder.	В этой папке несколько подходящих задач Fluent.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Умножает каждую длину файла: 0,001 переводит миллиметры STL, OBJ, PLY или glTF в метры. Файл STEP содержит собственную единицу.
+Mx (kN·m)	Mx (кН·м)
+My (kN·m)	My (кН·м)
+My max (kN·m)	My макс (кН·м)
+Mz (kN·m)	Mz (кН·м)
+Mz max (kN·m)	Mz макс (кН·м)
+N min…max (kN)	N мин…макс (кН)
+NACA	NACA
+NACA 4-digit, any angle	NACA с 4 цифрами, любой угол
+NACA profile	Профиль NACA
+Name	Имя
+Name of edge {}	Имя ребра {}
+Name one edge inlet: the fluid comes in there.	Назовите одно ребро входом: жидкость входит там.
+Name one edge outlet: the fluid leaves there.	Назовите одно ребро выходом: жидкость выходит там.
+Natural frequencies	Собственные частоты
+Natural modes	Собственные формы
+Navigation	Навигация
+Needs {} in the time folder.	Нужно {} в папке времени.
+Net	Цепь
+New	Создать
+New CAD drawing	Новый чертёж CAD
+New case	Новая задача
+New case from mesh only. Fluent materials, settings and results are not applied.	Новая задача только из сетки. Материалы, настройки и результаты Fluent не применяются.
+New study	Новое исследование
+No finite values.	Нет конечных значений.
+No hole	Без отверстия
+No matching files	Подходящих файлов нет
+No setting matches	Ни одна настройка не подходит
+No tool matches.	Ни один инструмент не подходит.
+Node	Узел
+Nodes	Узлы
+None	Нет
+None of the Fluent files of the Workbench project is in '{}': {}.	Ни один из файлов Fluent проекта Workbench не находится в «{}»: {}.
+None yet: pick the Dimension tool and click two points.	Пока ничего: выберите инструмент «Размер» и щёлкните две точки.
+Normal shock	Прямой скачок уплотнения
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Нормальное напряжение в верхнем и нижнем волокнах и среднее касательное напряжение сечения, несущего осевую силу, момент и поперечную силу.
+Normal stress σx	Нормальное напряжение σx
+Normal stress σy	Нормальное напряжение σy
+Not a command: {}	Не команда: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Не замкнуто: {} открытых рёбер, {} рёбер, общих для более чем двух треугольников
+Not worked out: {}	Не вычислено: {}
+Nothing here yet. Open a case folder to get started.	Пока пусто. Откройте папку задачи, чтобы начать.
+Nothing here yet. Start a study or open one.	Пока пусто. Создайте исследование или откройте существующее.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Отсюда ничего не отправляется: GitHub откроется с этим текстом для проверки. Добавляются версия, система и решатель; путь и имя задачи не добавляются.
+Nothing matches.	Ничего не подходит.
+Nothing needed repairing.	Ремонт не требовался.
+Nothing to draw yet: the model is not a structure.	Пока нечего рисовать: модель не является конструкцией.
+Nothing to save yet.	Пока нечего сохранять.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Пока пусто. Добавьте фигуру или крыло, чтобы начать; каждая следующая фигура может быть добавлена к детали, вычтена из неё или пересечена с ней.
+Number	Число
+Numbers	Числа
+Numerics	Численные параметры
+Nusselt number	Число Нуссельта
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Число Нуссельта и коэффициент теплоотдачи внутри трубы с водой.
+Object snap	Привязка к объектам
+Oblique shock	Косой скачок уплотнения
+Offset	Смещение
+On the labels of the colour scale: {}, {}, {}.	На подписях цветовой шкалы: {}, {}, {}.
+Once	Один раз
+One number of saved reports side by side, against the baseline.	Одно число сохранённых отчётов рядом друг с другом, относительно базового.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Одна инструкция в строке: узел, стержень, опора, нагрузка, сечение, материал, масса. Единицы: кН, м, ГПа, МПа, мм и кг. Нагрузки на стержни следуют за стержнем: нагрузка вниз на балку, нарисованную слева направо, отрицательна.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Имеют значение только форма формы колебаний и её частота: форма рисуется увеличенной, а её размах — лишь картинка движения, а не его скорость.
+Open	Открыть
+Open a case	Открыть задачу
+Open a case first.	Сначала откройте задачу.
+Open a case folder…	Открыть папку задачи…
+Open a file…	Открыть файл…
+Open a geometry	Открыть геометрию
+Open a study	Открыть исследование
+Open case	Открыть задачу
+Open channel (Manning)	Открытый канал (Мэннинг)
+Open on GitHub	Открыть на GitHub
+Open part	Открыть деталь
+Open recent	Открыть недавнее
+Open sketch	Открыть эскиз
+Open the case {}	Открыть задачу {}
+Open the last case when Vortia starts	Открывать последнюю задачу при запуске Vortia
+Opened {}	Открыто {}
+Open…	Открыть…
+Orifice into the open air	Отверстие в открытый воздух
+Orifice radius	Радиус отверстия
+Ortho	Орто
+Outer diameter	Наружный диаметр
+Outlet diameter	Диаметр выхода
+Outlet pressure	Давление на выходе
+Outline	Структура
+Outline with named edges	Контур с именованными рёбрами
+Overall depth	Общая высота
+Overview	Обзор
+Paint Cf on the body	Нанести Cf на тело
+Paint Cp on the body	Нанести Cp на тело
+Panels	Панели
+Parallel	Параллельно
+Part	Деталь
+Part of the Nodalia suite of open engineering tools.	Часть набора открытых инженерных инструментов Nodalia.
+Patch	Участок
+Patches	Участки
+Pause	Пауза
+Pause or resume	Пауза или продолжение
+Pause or resume the run	Приостановить или продолжить расчёт
+Paused	Приостановлено
+Peak forces	Пиковые силы
+Peak response	Пиковый отклик
+Per unit density (m²/s², m³/s²): the solver is incompressible.	На единицу плотности (м²/с², м³/с²): решатель несжимаемый.
+Per unit density: give a density to have them in newtons.	На единицу плотности: задайте плотность, чтобы получить ньютоны.
+Performance	Производительность
+Period (s)	Период (с)
+Perpendicular	Перпендикулярно
+Perpendicular to	Перпендикулярно к
+Physics	Физика
+Pick a face here or on the drawing to hold it or load it.	Выберите грань здесь или на чертеже, чтобы закрепить её или нагрузить.
+Pick a line and an arc or circle.	Выберите линию и дугу или окружность.
+Pick a line here or on the drawing to change its condition.	Выберите линию здесь или на чертеже, чтобы изменить её условие.
+Pick a line here or on the drawing to hold it or load it.	Выберите линию здесь или на чертеже, чтобы закрепить её или нагрузить.
+Pick a line to give it a condition.	Выберите линию, чтобы задать условие.
+Pick a line to hold it or load it.	Выберите линию, чтобы закрепить её или нагрузить.
+Pick a node or a member with the select tool to see and change it.	Выберите узел или стержень инструментом выбора, чтобы увидеть и изменить его.
+Pick a surface here or on the drawing to hold it or load it.	Выберите поверхность здесь или на чертеже, чтобы закрепить её или нагрузить.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Выберите поверхность, чтобы закрепить её или нагрузить. Перетащите для поворота, Shift + перетаскивание для сдвига, прокрутка для масштаба.
+Pick in the viewer	Выбрать во вьюере
+Pick two different edges.	Выберите два разных ребра.
+Pick two different points.	Выберите две разные точки.
+Pick two lines, or two arcs or circles.	Выберите две линии, или две дуги, или две окружности.
+Pick two lines.	Выберите две линии.
+Pictures of the recent cases	Изображения недавних задач
+Piece	Деталь
+Pin	Булавка
+Pin fin	Штыревое ребро
+Pipe diameter for a pressure budget	Диаметр трубы по бюджету давления
+Pipe length	Длина трубы
+Pipes and channels	Трубы и каналы
+Place the matching case '{}' beside the data file.	Положите подходящую задачу «{}» рядом с файлом данных.
+Planar nozzle	Плоское сопло
+Planar slot	Плоская щель
+Plane frame	Плоская рама
+Plane model	Плоская модель
+Plane of symmetry	Плоскость симметрии
+Plane of the outline (z)	Плоскость контура (z)
+Plane strain	Плоская деформация
+Plane stress	Плоское напряжённое состояние
+Plane stress and Mohr's circle	Плоское напряжённое состояние и круг Мора
+Plastic section modulus	Пластический момент сопротивления
+Plate	Пластина
+Plate length	Длина пластины
+Plate with a hole between two temperatures	Пластина с отверстием между двумя температурами
+Plate with a hole in tension	Пластина с отверстием под растяжением
+Play in a loop	Воспроизводить по кругу
+Playback	Воспроизведение
+Playback speed	Скорость воспроизведения
+Plot along	График вдоль
+Point load (downwards)	Сосредоточенная нагрузка (вниз)
+Point load from the left support	Сосредоточенная нагрузка от левой опоры
+Point {} kN at {} m	Сосредоточенная {} кН в {} м
+Points	Точки
+Poisson's ratio	Коэффициент Пуассона
+Polar array	Круговой массив
+Polar second moment	Полярный момент инерции
+Polygon	Многоугольник
+Portal frame with wind and roof load	Портальная рама с ветровой и кровельной нагрузкой
+Position of maximum camber	Положение максимальной кривизны
+Potential flow	Потенциальное течение
+Power	Питание
+Prandtl number	Число Прандтля
+Prandtl–Meyer expansion	Расширение Прандтля–Мейера
+Preferences	Настройки
+Pressure	Давление
+Pressure and friction on the surface	Давление и трение на поверхности
+Pressure coefficient (suction up)	Коэффициент давления (разрежение вверх)
+Pressure drop in a water pipe	Перепад давления в водопроводной трубе
+Pressure outlet	Выход по давлению
+Pressures on faces	Давления на гранях
+Pressurised hole in a plate	Отверстие под давлением в пластине
+Principal angle	Главный угол
+Principal stress σ1	Главное напряжение σ1
+Principal stress σ2	Главное напряжение σ2
+Principal stress σ3	Главное напряжение σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Главные напряжения, наибольший сдвиг и эквивалентные напряжения Мизеса и Треска для плоского напряжённого состояния.
+Prism layers on the wall	Призматические слои у стенки
+Prisms of 15 nodes	Призмы с 15 узлами
+Prisms of 6 nodes	Призмы с 6 узлами
+Probe	Зонд
+Probes	Зонды
+Profile	Профиль
+Propellant	Топливо
+Properties	Свойства
+Propulsion and orbits	Двигательная установка и орбиты
+Pulse length	Длительность импульса
+Quadrant	Квадрант
+Quadratic	Квадратичные
+Quit	Выход
+Radius	Радиус
+Radius at the base	Радиус у основания
+Radius at the top	Радиус у вершины
+Radius of edge {}	Радиус ребра {}
+Radius of gyration	Радиус инерции
+Radius of the ring	Радиус кольца
+Radius of the tube	Радиус трубы
+Rainbow	Радуга
+Ramp	Линейно нарастающий
+Ratio of specific heats	Отношение теплоёмкостей
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re между 2300 и 4000: коэффициент трения в этом диапазоне неопределён.
+Reactions	Реакции
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Реакции, наибольший изгибающий момент и наибольший прогиб балки на двух опорах под равномерной и сосредоточенной нагрузкой.
+Read	Прочитано
+Read a file first.	Сначала прочитайте файл.
+Read file	Прочитать файл
+Read the case	Прочитать задачу
+Read the results of the case	Прочитать результаты задачи
+Read the results of the study	Прочитать результаты расчёта
+Read {}	Прочитать {}
+Read-only preview. Solver settings are not applied.	Предпросмотр только для чтения. Настройки решателя не применяются.
+Reading the case…	Чтение задачи…
+Reading the faces…	Чтение граней…
+Reading the field…	Чтение поля…
+Reading the geometry…	Чтение геометрии…
+Reading the mesh…	Чтение сетки…
+Reading…	Чтение…
+Ready	Готово
+Ready-made cases	Готовые задачи
+Recent	Недавние
+Recent cases kept	Хранить недавние задачи
+Rectangle	Прямоугольник
+Rectangle from the centre	Прямоугольник от центра
+Rectangle with a hole	Прямоугольник с отверстием
+Rectangle, 3 points	Прямоугольник по 3 точкам
+Rectangular pulse	Прямоугольный импульс
+Rectangular section	Прямоугольное сечение
+Redo	Повторить
+Reduce motion	Уменьшить анимацию
+Reference length (0: along the stream)	Опорная длина (0: вдоль потока)
+Reference values	Опорные значения
+Refinements at the body	Уплотнения у тела
+Refinements in the wake	Уплотнения в следе
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Режим, массовый расход и тяга сопла, питаемого из резервуара, при заданном противодавлении.
+Regime: choked, the shock is at the exit plane.	Режим: запирание, скачок в плоскости выхода.
+Regime: choked, with a normal shock in the diverging part.	Режим: запирание, с прямым скачком в расширяющейся части.
+Regime: no flow.	Режим: течения нет.
+Regime: over-expanded, with oblique shocks outside the exit.	Режим: перерасширение, с косыми скачками за выходом.
+Regime: perfectly expanded (the design point).	Режим: идеальное расширение (расчётная точка).
+Regime: subsonic throughout, the throat is not choked.	Режим: дозвуковой по всему соплу, горло не запёрто.
+Regime: under-expanded, with expansion fans outside the exit.	Режим: недорасширение, с волнами разрежения за выходом.
+Relations	Связи
+Release from the static shape	Снятие со статической формы
+Reload	Перезагрузить
+Remove	Удалить
+Remove corner	Убрать угол
+Reopen saved native case	Открыть сохранённую родную задачу заново
+Repair the surface	Исправить поверхность
+Repairing the surface…	Исправление поверхности…
+Report	Отчёт
+Report a problem	Сообщить о проблеме
+Report an issue	Сообщить о проблеме
+Required for volumes and flow rates. Use 1 for unit depth.	Нужно для объёмов и расходов. Используйте 1 для единичной глубины.
+Reservoir pressure	Давление в резервуаре
+Reservoir temperature	Температура в резервуаре
+Reset values	Сбросить значения
+Residuals	Невязки
+Response	Отклик
+Response spectrum: acceleration (g) against period	Спектр отклика: ускорение (g) по периоду
+Restore	Восстановить
+Results	Результаты
+Resume	Продолжить
+Reverse the colour scale	Инвертировать цветовую шкалу
+Reverse the wheel zoom	Инвертировать масштабирование колесом
+Revert	Вернуть
+Revolved (5° wedge)	Вращение (клин 5°)
+Reynolds number	Число Рейнольдса
+Right reaction	Правая реакция
+Right side	Правая сторона
+Rise time	Время нарастания
+Rocket equation	Уравнение Циолковского
+Roller	Ролик
+Roller H	Каток H
+Roller V	Каток V
+Rolling the wheel forward moves away instead of closer	Прокрутка колеса от себя отдаляет, а не приближает
+Root chord	Корневая хорда
+Rotate	Повернуть
+Round edges	Скруглить рёбра
+Round hole	Круглое отверстие
+Rounded throat	Скруглённое горло
+Row of copies	Ряд копий
+Rows	Строки
+Run	Запустить
+Run settings	Настройки расчёта
+Run the case	Запустить задачу
+Run the case to see the solid's temperatures.	Запустите задачу, чтобы увидеть температуры твёрдого тела.
+Running	Выполняется
+Running · {}	Выполняется · {}
+Running…	Выполняется…
+SRSS (modes far apart)	SRSS (формы, далеко разнесённые по частоте)
+SST requires nonzero inlet velocity.	SST требует ненулевой скорости на входе.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Коэффициент запаса
+Sample	Выборка
+Sampling	Выборка
+Sampling…	Выборка…
+Save	Сохранить
+Save CSV	Сохранить CSV
+Save a Section or Forces report, or add a report file, to compare runs.	Сохраните отчёт «Сечение» или «Силы» либо добавьте файл отчёта, чтобы сравнить расчёты.
+Save as STEP	Сохранить как STEP
+Save as STL	Сохранить как STL
+Save or revert this field before switching fields.	Сохраните или отмените это поле перед сменой поля.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Сохраните или отмените правки перед запуском либо дублируйте задачу, чтобы запустить новую копию.
+Save part	Сохранить деталь
+Save picture	Сохранить изображение
+Save report	Сохранить отчёт
+Save {}	Сохранить {}
+Saved to system/controlDict.	Сохранено в system/controlDict.
+Saved to {}.	Сохранено в {}.
+Saved to {}/{}.	Сохранено в {}/{}.
+Saved {}	Сохранено: {}
+Say which file to read.	Укажите, какой файл прочитать.
+Say which file to save to.	Укажите, в какой файл сохранить.
+Say which folder the case goes in.	Укажите, в какую папку сохранить задачу.
+Scale	Масштаб
+Scale of the file	Масштаб файла
+Scales the text and the controls of the whole window	Масштабирует текст и элементы управления всего окна
+Schemes	Схемы
+Search commands	Поиск команд
+Search settings	Поиск настроек
+Search tools	Поиск инструментов
+Second burn	Второе включение двигателя
+Second critical back pressure	Второе критическое противодавление
+Second moment about the strong axis	Момент инерции относительно сильной оси
+Second moment about the weak axis	Момент инерции относительно слабой оси
+Second moment of area	Момент инерции сечения
+Second order	Второй порядок
+Section	Раздел
+Section at {} {}	Сечение при {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Геометрические характеристики сварного двутавра или H-профиля по размерам листов (радиусы закруглений не учитываются).
+Seismic	Сейсмика
+Select	Выбрать
+Select edges, then click a base point.	Выберите рёбра, затем щёлкните базовую точку.
+Select edges, then click a point of the mirror line.	Выберите рёбра, затем щёлкните точку линии зеркала.
+Select edges, then click the centre of the circle.	Выберите рёбра, затем щёлкните центр окружности.
+Select edges, then click the centre.	Выберите рёбра, затем щёлкните центр.
+Select edges, then click the drawing to repeat them.	Выберите рёбра, затем щёлкните чертёж, чтобы повторить их.
+Select the edges first.	Сначала выберите рёбра.
+Self weight	Собственный вес
+Set unassigned flow boundaries to walls	Назначить неназначенные границы течения стенками
+Set up the heat study of a plate	Настроить расчёт теплопроводности пластины
+Set up the stress study of a plate	Настроить расчёт напряжений пластины
+Set up the study of a solid	Настроить расчёт твёрдого тела
+Settings	Параметры
+Settlement x	Осадка x
+Settlement y	Осадка y
+Settlement θ	Осадка θ
+Settling	Установление
+Setup	Настройка
+Shaft in torsion	Вал при кручении
+Shape	Фигура
+Share of the area with reversed flow	Доля площади с обратным течением
+Share of the weight	Доля в весе
+Shear (kN)	Срез (кН)
+Shear Vy	Поперечная сила Vy
+Shear Vz	Поперечная сила Vz
+Shear area	Площадь среза
+Shear force	Поперечная сила
+Shear modulus	Модуль сдвига
+Shear stress	Касательное напряжение
+Shear stress τxy	Касательное напряжение τxy
+Shear stress τyz	Касательное напряжение τyz
+Shear stress τzx	Касательное напряжение τzx
+Shear, y+, forces and heat flux of this wall are under Results.	Напряжение сдвига, y+, силы и тепловой поток этой стенки — в разделе «Результаты».
+Shock angle	Угол скачка
+Shock position A / A*	Положение скачка A / A*
+Shocks, nozzles, wings, pipes	Ударные волны, сопла, крылья, трубы
+Show	Показать
+Show geometry	Показать геометрию
+Show heat flow	Показать тепловой поток
+Show mesh	Показать сетку
+Show the case panel	Показать панель задачи
+Show the coefficients	Показать коэффициенты
+Show the grid	Показать сетку
+Show the loading banner	Показать баннер загрузки
+Side	Сторона
+Side slope (horizontal per vertical)	Наклон стороны (по горизонтали на вертикаль)
+Sides	Стороны
+Significant digits	Значащие цифры
+Simply supported beam	Простая балка на двух опорах
+Simply supported beam, uniform load	Простая балка на двух опорах, равномерная нагрузка
+Simulate	Моделировать
+Size	Размер
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Подобрать стальную балку длиной 6 м под нагрузку 12 кН/м и проверить её прогиб
+Size of the triangles	Размер треугольников
+Size {} × {} mm	Размер {} × {} мм
+Size {} × {} × {}	Размер {} × {} × {}
+Sketch	Эскиз
+Slenderness	Гибкость
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Гибкость ниже примерно 90: колонна текучит раньше, чем упруго выпучивается, поэтому нагрузка Эйлера завышает то, что она несёт.
+Slice	Срез
+Slider H	Ползун H
+Slider V	Ползун V
+Slip wall ahead	Стенка скольжения впереди
+Slot	Паз
+Snap to the grid	Привязка к сетке
+Solid	Сплошной
+Solid ({} cells)	Твёрдое тело ({} ячеек)
+Solids	Твёрдые тела
+Solve	Решить
+Solver	Решатель
+Solver numbers	Числа решателя
+Solving…	Решение…
+Some data files could not be indexed.	Некоторые файлы данных не удалось проиндексировать.
+Space frame	Пространственная рама
+Space frames	Пространственные рамы
+Space model	Пространственная модель
+Space truss: a tripod under a load	Пространственная ферма: треножник под нагрузкой
+Span	Размах
+Span efficiency e	Эффективность размаха e
+Spans	Пролёты
+Specific heat	Удельная теплоёмкость
+Specific impulse	Удельный импульс
+Spectrum	Спектр
+Speed	Скорость
+Speed of sound	Скорость звука
+Sphere	Сфера
+Sphere stress	Напряжение в сфере
+Spring	Пружина
+Spring index	Индекс пружины
+Spring rate	Жёсткость пружины
+Square hole	Квадратное отверстие
+Square hole in a plate in shear	Квадратное отверстие в пластине при сдвиге
+Standard atmosphere	Стандартная атмосфера
+Start	Начало
+Start at the end of a line or an arc.	Начните с конца линии или дуги.
+Start from	Начать с
+Start from a rectangle and change its sides	Начать с прямоугольника и изменить его стороны
+Start time	Время начала
+Starting…	Запуск…
+Starts over	Начинается сначала
+Steady	Стационарный
+Steady incompressible flow	Стационарное несжимаемое течение
+Steel	Сталь
+Steel bar hanging by its own weight	Стальной стержень, висящий под собственным весом
+Steel block cooling in the air	Стальной блок, остывающий на воздухе
+Steel held at one end and sheared at the other: the root takes the bending.	Сталь, закреплённая с одного конца и сдвинутая с другого: изгиб воспринимает заделка.
+Step between copies	Шаг между копиями
+Step x	Шаг x
+Step y	Шаг y
+Steps	Шаги
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Жёсткость, прогиб и касательное напряжение с поправкой Валя для цилиндрической пружины из круглой проволоки.
+Still	Спокойный
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Всё ещё не замкнуто: {} открытых рёбер, {} общих для более чем двух треугольников, {} рёбер с ориентацией против соседа.
+Stop	Остановить
+Stop the current run	Остановить текущий расчёт
+Stop the current run and wait for it to finish before opening another case.	Остановить текущий расчёт и дождаться его завершения, прежде чем открывать другую задачу.
+Stop the run	Остановить запуск
+Stopped	Остановлено
+Stopping	Останавливается
+Stops at the end	Останавливается в конце
+Storeys	Этажей
+Straight duct	Прямой канал
+Stream along	Поток вдоль
+Stream speed	Скорость потока
+Streamlines	Линии тока
+Stress	Напряжения
+Stress (MPa)	Напряжение (МПа)
+Stress and deformation in a 3D block	Напряжения и деформации в трёхмерном блоке
+Stress and deformation in a plate	Напряжения и деформации в пластине
+Stress and deformation in a solid	Напряжения и деформации в твёрдом теле
+Stress at the bottom fibre	Напряжение в нижнем волокне
+Stress at the top fibre	Напряжение в верхнем волокне
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Напряжения в Па, сила в Н. Сдвиг — это натяжение стенки, действующее на жидкость, поэтому вдоль потока он отрицателен.
+Stress when held at both ends	Напряжение при закреплении обоих концов
+Stress σx	Напряжение σx
+Stress σy	Напряжение σy
+Stress σz	Напряжение σz
+Strong solution (1) or weak (0)	Сильное решение (1) или слабое (0)
+Stronger	Сильнее
+Stronger borders and text for low vision	Более сильные границы и текст для слабовидящих
+Structures	Конструкции
+Structures and materials	Конструкции и материалы
+Studies	Исследования
+Study	Исследование
+Study file	Файл исследования
+Study in…	Исследование в…
+Study, geometry or mesh	Исследование, геометрия или сетка
+Subcritical flow (mild slope).	Дозвуковое течение (малый уклон).
+Sudden load	Внезапная нагрузка
+Sum of fitting loss coefficients	Сумма коэффициентов потерь на фитингах
+Supercritical flow (steep slope).	Сверхзвуковое течение (крутой уклон).
+Supersonic flow over a cone	Сверхзвуковое течение вокруг конуса
+Support	Опора
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Опоры и нагрузки заданы моделью. Перетаскивание — поворот, Shift + перетаскивание — сдвиг, прокрутка — масштаб.
+Supports, loads and materials come from the deck and are not edited here.	Опоры, нагрузки и материалы берутся из модели и здесь не редактируются.
+Surface	Поверхность
+Surface Mach	Число Маха на поверхности
+Surface T / T∞	Температура поверхности T / T∞
+Surface p / p∞	Давление поверхности p / p∞
+Surfaces	Поверхности
+Surge pressure	Ударное давление
+Symmetry plane on the axis	Плоскость симметрии на оси
+T (kN·m)	T (кН·м)
+T max (kN·m)	T макс (кН·м)
+Tangent	Касательно
+Tangent arc	Касательная дуга
+Temperature	Температура
+Temperature change	Изменение температуры
+Temperature offset from ISA	Отклонение температуры от МСА
+Tetrahedra	Тетраэдры
+Tetrahedra of 10 nodes	Тетраэдры с 10 узлами
+Tetrahedra of 4 nodes	Тетраэдры с 4 узлами
+That is not a field of the case.	Это не поле задачи.
+That report is already in the list.	Этот отчёт уже есть в списке.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Международная стандартная атмосфера 1976 года на геопотенциальной высоте с необязательным отклонением температуры.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Решение Тейлора–Маккоя: угол скачка и состояние поверхности конуса в сверхзвуковом потоке.
+The Workbench project '{}' has no Fluent case or mesh.	В проекте Workbench «{}» нет случая или сетки Fluent.
+The assistant is not available here.	Помощник здесь недоступен.
+The block of {} is not written the way the editor reads; edit it in the file.	Блок {} записан не в том виде, который понимает редактор; измените его в файле.
+The body	Тело
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Пограничный слой становится турбулентным на части пластины; используется смешанная корреляция.
+The calculation stopped unexpectedly.	Расчёт неожиданно остановился.
+The case could not be copied: {}	Не удалось скопировать задачу: {}
+The case could not be read.	Задачу не удалось прочитать.
+The case has no folder name.	У задачи нет имени папки.
+The case has no mesh yet.	У задачи ещё нет сетки.
+The case has no results yet. Run it first.	У задачи ещё нет результатов. Сначала запустите её.
+The case has no solid.	В задаче нет твёрдого тела.
+The case has no wall with results.	У задачи нет стенки с результатами.
+The centre of rotation	Центр вращения
+The colours of the low values go to the high ones	Цвета малых значений переходят к большим
+The condition type of {} is decided by the mesh.	Тип условия для {} определяется сеткой.
+The conditions cannot change while the case runs.	Условия нельзя менять, пока задача выполняется.
+The corners in order, in the plane of the outline.	Углы по порядку, в плоскости контура.
+The corners in order: the distance from the axis, then the height.	Углы по порядку: расстояние от оси, затем высота.
+The critical load of a slender column from its length, end conditions and section.	Критическая нагрузка стройной колонны по её длине, условиям закрепления и сечению.
+The density	Плотность
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	Диаметр меньше 20 толщин стенки: формулы тонкостенных сосудов уже неточны, используйте решение Ламе для толстостенных.
+The dots are the modes of the structure.	Точки — это формы колебаний конструкции.
+The drawing	Чертёж
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Ребро, ближайшее к каждой точке, в пределах миллиметра, скругляется: введите точку на нём, например середину ребра.
+The end time has to be after the start time.	Конечное время должно быть позже начального.
+The engine checks these entries when a run starts.	Ядро проверяет эти записи при запуске расчёта.
+The engine could not start: {}	Ядро не удалось запустить: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Давление на выходе ниже 0,4 от окружающего (Саммерфилд): течение, вероятно, отрывается внутри сопла.
+The field could not be read.	Поле не удалось прочитать.
+The file could not be read.	Не удалось прочитать файл.
+The flow	Течение
+The flow comes along x.	Поток идёт вдоль x.
+The flow could not be computed.	Течение не удалось рассчитать.
+The free-stream pressure	Давление невозмущённого потока
+The grey line is the load, as the movement it would cause if it acted slowly.	Серая линия — нагрузка, как перемещение, которое она вызвала бы при медленном действии.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Скачок числа Маха, давления, плотности, температуры и полного давления через прямой скачок уплотнения.
+The kernel stopped on this part: change the last feature.	Ядро остановилось на этой детали: измените последний элемент.
+The keys that do things.	Клавиши, которые выполняют действия.
+The language Vortia speaks.	Язык интерфейса Vortia.
+The last case	Последняя задача
+The line is outside the mesh	Линия вне сетки
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	Нагрузки модели, умноженные на коэффициент нагрузки, приводят конструкцию к потере устойчивости. Коэффициент ниже 10 означает, что эффекты второго порядка важны; переключатель «Второй порядок» их показывает.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	Самая низкая форма на {} Гц: сила на этой частоте вызывает резонанс.
+The menu bar the desktop owns changes language at the next start.	Строка меню рабочего стола меняет язык при следующем запуске.
+The mesh could not be read.	Сетку не удалось прочитать.
+The mesh has no boundary patches.	У сетки нет граничных участков.
+The number of points is between 1 and {}.	Число точек — от 1 до {}.
+The part could not be built.	Деталь не удалось построить.
+The part is still being built.	Деталь всё ещё строится.
+The picture could not be taken.	Не удалось получить изображение.
+The picture that covers the window while Vortia gets ready	Картинка, которая закрывает окно, пока Vortia готовится
+The position	Положение
+The position needs a number.	Положение должно быть числом.
+The provider, the permissions and access for other programs.	Поставщик, разрешения и доступ для других программ.
+The reference area	Опорная площадь
+The reference density	Опорная плотность
+The reference length	Опорная длина
+The reference pressure	Опорное давление
+The reference speed	Опорная скорость
+The reference speed needs a number.	Опорная скорость должна быть числом.
+The report is json, csv or html, not '{}'.	Отчёт должен быть json, csv или html, а не «{}».
+The run finished.	Расчёт завершён.
+The run was stopped; what was written before stays in the case.	Расчёт остановлен; записанное до этого остаётся в задаче.
+The runs opened from now on start over when they reach the end	Расчёты, открытые с этого момента, начинаются сначала по достижении конца
+The scale of the file must be a positive number.	Масштаб файла должен быть положительным числом.
+The section could not be computed.	Сечение не удалось рассчитать.
+The settings cannot change while the case runs.	Настройки нельзя менять, пока задача выполняется.
+The smallest inside diameter that carries a flow within a pressure drop.	Наименьший внутренний диаметр, который пропускает поток в пределах заданного перепада давления.
+The solution left its physical range	Решение вышло за пределы физического диапазона
+The solver's output appears here.	Вывод решателя появляется здесь.
+The speed the runs opened from now on start playing at	Скорость, с которой начинают воспроизводиться расчёты, открытые с этого момента
+The stream and the lift cannot be along the same axis.	Поток и подъёмная сила не могут быть вдоль одной оси.
+The stress grows towards the top, where the bar is held.	Напряжение растёт к верху, где стержень закреплён.
+The study did not open: {}	Исследование не открылось: {}
+The study was not saved: {}	Исследование не сохранено: {}
+The study was saved, but not its DXF: {}	Исследование сохранено, но не его DXF: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Поверхность не замкнута: {} открытых рёбер, {} общих для более чем двух треугольников.
+The surface is now closed and consistently wound: {} triangles.	Поверхность теперь замкнута и согласованно ориентирована: {} треугольников.
+The surface is still being repaired.	Поверхность всё ещё исправляется.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	Текст был слишком длинным для адреса: он в буфере обмена, вставьте его в задачу.
+The three points are in a line.	Три точки лежат на одной прямой.
+The time is not a folder name.	Время не является именем папки.
+The time step has to be greater than zero.	Шаг по времени должен быть больше нуля.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Скорость выше 3 м/с — обычно предел для шума и эрозии в водопроводах.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слабый (или сильный) скачок, который клин создаёт в сверхзвуковом потоке, по соотношению θ–β–M.
+The wedge angle	Угол клина
+The write interval has to be greater than zero.	Интервал записи должен быть больше нуля.
+The {} folder holds no fields.	В папке {} нет полей.
+The {} needs three numbers.	Для {} нужны три числа.
+Theme	Тема
+There are no faces to plot	Нет граней для построения
+There are no reports to compare.	Нет отчётов для сравнения.
+There are too many copies of this case.	Слишком много копий этой задачи.
+There are too many reports in the list.	В списке слишком много отчётов.
+Thermal expansion and restrained stress	Тепловое расширение и стеснённое напряжение
+Thermal strain	Температурная деформация
+They appear as the solver reports each step.	Они появляются по мере того, как решатель сообщает каждый шаг.
+Thin airfoil (NACA four-digit camber)	Тонкий профиль (искривление NACA из четырёх цифр)
+Thin-walled pressure vessel	Тонкостенный сосуд под давлением
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Это архивный проект. Откройте заново родную задачу, в которой он лежит, чтобы сохранить её настройки и результаты.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	В этой модели {} узлов: она решается по запросу, а не при каждом нажатии клавиши.
+This patch is not in the mesh.	Этого участка границы нет в сетке.
+Threads for a run	Потоки для расчёта
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Три ролика заменяют остальную часть блока: напряжение везде одинаковое.
+Three-span continuous beam	Трёхпролётная неразрезная балка
+Three-storey frame with floor masses (try its modes)	Трёхэтажная рама с массами перекрытий (попробуйте её формы)
+Throat	Горло
+Throat area	Площадь горла
+Throat diameter	Диаметр горла
+Thrust	Тяга
+Thrust coefficient	Коэффициент тяги
+Tick at least one more report of the same kind.	Отметьте хотя бы ещё один отчёт того же вида.
+Time	Время
+Time followed	Время наблюдения
+Time limit reached	Достигнут предел времени
+Time step	Шаг по времени
+Time {}	Время {}
+Times {} to {} ({} written): mean {} %, worst {} %	Моменты с {} по {} ({} записано): среднее {} %, худшее {} %
+Tip chord	Концевая хорда
+Tip deflection	Прогиб на конце
+Tip load (downwards)	Сосредоточенная нагрузка на конце (вниз)
+Tip rotation	Поворот на конце
+Tip temperature excess ratio	Отношение избытка температуры на конце
+Titanium	Титан
+Title	Заголовок
+To	До
+Tools	Инструменты
+Top	Сверху
+Top end (z = depth)	Верхний торец (z = глубина)
+Top side	Верхняя сторона
+Torque	Крутящий момент
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Крутящий момент по мощности и частоте вращения, касательное напряжение на поверхности и угол закручивания сплошного или полого вала.
+Torus	Тор
+Total	Итого
+Total drop	Общий перепад
+Total pressure	Полное давление
+Total temperature	Полная температура
+Total temperature ratio T02/T01	Отношение полных температур T02/T01
+Total Δv	Полная Δv
+Total-to-static ratios and the area ratio at a Mach number.	Отношения полного и статического давлений и отношение площадей при заданном числе Маха.
+Trailing Mach angle	Угол Маха за кромкой
+Transfer time	Время передачи
+Transform	Преобразование
+Tresca stress	Напряжение Треска
+Triangles	Треугольники
+Triangles (unstructured)	Треугольники (неструктурированная сетка)
+Trim	Обрезать
+True airspeed	Истинная воздушная скорость
+True, calibrated and equivalent airspeed	Истинная, калиброванная и эквивалентная воздушная скорость
+Truss	Ферма
+Truss bar	Стержень фермы
+Truss span	Пролёт фермы
+Tunnel ahead of the body	Труба перед телом
+Tunnel at each side	Труба с каждой стороны
+Tunnel behind the body	Труба за телом
+Turbulence	Турбулентность
+Turbulence intensity	Интенсивность турбулентности
+Turbulence model	Модель турбулентности
+Turbulent (RANS)	Турбулентное (RANS)
+Turbulent (k-ω SST, wall functions)	Турбулентное (k-ω SST, пристеночные функции)
+Turbulent pipe flow of water (Gnielinski)	Турбулентное течение воды в трубе (Гниелински)
+Turned outline	Контур вращения
+Turned through	Поворот на
+Turning angle	Угол поворота
+Turning speed	Скорость поворота
+Turns off the animations of the interface	Отключает анимации интерфейса
+Two burns between circular, coplanar orbits at given altitudes.	Два включения двигателя между круговыми компланарными орбитами на заданных высотах.
+Two-level space frame with floor and wind loads	Двухэтажная пространственная рама с нагрузками от перекрытий и ветра
+Two-span beam with a settling support	Двухпролётная балка с осаживающейся опорой
+Type	Тип
+Type 1 (large, distant earthquakes)	Тип 1 (сильные далёкие землетрясения)
+Type 2 (small, near earthquakes)	Тип 2 (слабые близкие землетрясения)
+Type a point as x,y.	Введите точку в виде x,y.
+Undo	Отменить
+Uniform compression between symmetry planes	Равномерное сжатие между плоскостями симметрии
+Uniform load (downwards)	Равномерная нагрузка (вниз)
+Uniform {} kN/m	Равномерная {} кН/м
+Units	Единицы
+Units and precision	Единицы и точность
+Units of the deck	Единицы модели
+Unknown	Неизвестно
+Unsupported boundary	Неподдерживаемая граница
+Updates	Обновления
+Upstream Mach number	Число Маха на входе (выше по потоку)
+Use its largest outline	Использовать его самый большой контур
+Use of yield	Использование предела текучести
+Use the drawn outline	Использовать нарисованный контур
+Use this wing section	Использовать этот профиль крыла
+Usual	Обычный
+V max (kN)	V макс (кН)
+Value	Значение
+Velocity	Скорость
+Velocity change of a stage from its specific impulse and mass ratio.	Изменение скорости ступени по её удельному импульсу и отношению масс.
+Velocity inlet	Вход со скоростью
+Version {}	Версия {}
+Vertical	Вертикально
+View	Вид
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis и Серые читаются и в чёрно-белом виде
+Viscosity	Вязкость
+Viscous	Вязкий
+Volume	Громкость
+Volume flow	Объёмный расход
+Volume {} m³, surface {} m²	Объём {} м³, площадь поверхности {} м²
+Von Mises stress	Напряжение Мизеса
+Von Mises stress of the cylinder	Напряжение Мизеса цилиндра
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не открывает «{}»: перетащите папку задачи, конструкцию (.vstruct) или файл STL, OBJ, PLY, glTF, STEP, DXF, Fluent или Workbench.
+Vortia page	Страница Vortia
+Vy (kN)	Vy (кН)
+Vy max (kN)	Vy макс (кН)
+Vz (kN)	Vz (кН)
+Vz max (kN)	Vz макс (кН)
+Wahl factor	Коэффициент Валя
+Wake length	Длина следа
+Wall	Стенка
+Wall by part	Стенка по детали
+Wall functions · Inlet eddy viscosity ratio 10	Пристеночные функции · Отношение турбулентной вязкости на входе 10
+Wall thickness	Толщина стенки
+Walls	Стенки
+Warming up	Прогрев
+Warren truss	Ферма Уоррена
+Water hammer	Гидравлический удар
+Water temperature	Температура воды
+Wave angle β	Угол волны β
+Wave speed	Скорость волны
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Скорость волны в упругой трубе и ударное давление Жуковского при внезапной остановке.
+Web shear area	Площадь среза стенки
+Web thickness	Толщина стенки
+Wedge angle	Угол клина
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Сваривает углы, записанные дважды, удаляет треугольники без площади и повторяющиеся, поворачивает треугольники, чтобы они согласовались с соседями, и заполняет малые отверстия. То, что не удаётся решить, остаётся и подсчитывается.
+What goes through a plane across the domain.	Что проходит через плоскость поперёк расчётной области.
+What happened	Что произошло
+What opens at start and what Home remembers.	Что открывается при запуске и что помнит «Главная».
+What the indicator reads, the true speed and the Mach number for one flight condition.	Что показывает указатель, истинная скорость и число Маха для одного режима полёта.
+Wheel zoom speed	Скорость масштабирования колесом
+Where it is saved	Где сохранено
+Width	Ширина
+Wing area	Площадь крыла
+Wire diameter	Диаметр проволоки
+With Nodalia's own kernel	Собственным ядром Nodalia
+With edges	С рёбрами
+With its mesh and results	С сеткой и результатами
+Without edges	Без рёбер
+Wood	Дерево
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Найти подъёмную силу и сопротивление профиля NACA 2412 при 5 градусах
+Workbench files	Файлы Workbench
+Workbench project '{}': {}	Проект Workbench «{}»: {}
+Write interval	Интервал записи
+Writes every	Записывать каждые
+Written up to	Записано до
+Yield stress	Предел текучести
+Young's modulus	Модуль Юнга
+Young's modulus of the wall	Модуль Юнга стенки
+Your own agents over MCP	Собственные агенты через MCP
+Zero-lift angle	Угол нулевой подъёмной силы
+axis {} is not x, y or z	ось {} — не x, y или z
+deformation	деформация
+enlarged	увеличено
+from rho	из rho
+from the {} folder	из папки {}
+horizontal movement (mm)	горизонтальное перемещение (мм)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet или symmetry; любое другое имя — стенка.
+largest movement	наибольшее перемещение
+lift along	подъёмная сила вдоль
+line's end	конец линии
+line's start	начало линии
+load factor	коэффициент нагрузки
+magnification	увеличение
+movement enlarged	перемещение увеличено
+node	узел
+nonuniform (a value for every cell)	неравномерное (значение для каждой ячейки)
+peak	пик
+per deg	на градус
+point	точка
+positive against the axis	положительная против оси
+steps or s, as the case writes	шаги или s, как записывает задача
+the engine stopped unexpectedly; the case was left as it was	ядро неожиданно остановилось; задача оставлена как была
+the file	файл
+the position of the section is not a number	положение сечения — не число
+vertical movement (mm)	вертикальное перемещение (мм)
+y+ (min, mean, max)	y+ (мин., среднее, макс.)
+yields	текучесть
+{}  ·  Faces {}	{}  ·  Граней {}
+{} (missing)	{} (отсутствует)
+{} at {}	{} в {}
+{} cannot be shown on the mesh: {}	{} нельзя показать на сетке: {}
+{} cannot change while the case runs.	{} нельзя изменить, пока задача выполняется.
+{} cells	{} ячеек
+{} closed outlines	{} замкнутых контуров
+{} closed pieces turned right way out	{} замкнутых частей вывернуто правильной стороной наружу
+{} constraints	Ограничений: {}
+{} corners	{} углов
+{} corners welded into their neighbours	{} углов сварено с соседними
+{} data files on disk	{} файлов данных на диске
+{} degrees of freedom	Степеней свободы: {}
+{} degrees of freedom: dimension or constrain more.	Степеней свободы: {}. Добавьте размеры или ограничения.
+{} edges	Рёбер: {}
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} граней  ·  перетащите для поворота, правой кнопкой — сдвиг, колесо — масштаб, двойной щелчок — сброс
+{} features	Элементов: {}
+{} files were not reports.	{} файлов не были отчётами.
+{} has a value on each face, not on each cell.	{} имеет значение на каждой грани, а не на каждой ячейке.
+{} has no boundaryField.	У {} нет boundaryField.
+{} has no internalField.	У {} нет internalField.
+{} has {} values, but the mesh has {} cells.	{} имеет {} значений, а в сетке {} ячеек.
+{} holes filled with {} triangles	{} отверстий заполнено {} треугольниками
+{} in cell {}	{} в ячейке {}
+{} is larger than 4 MB: it is not a structure	{} больше 4 МБ: это не конструкция
+{} is not a report this build can read.	{} — отчёт, который эта сборка не может прочитать.
+{} is not a vector field, so it has no flow lines.	{} — не векторное поле, поэтому у него нет линий тока.
+{} is not in the {} folder.	{} не находится в папке {}.
+{} is not text	{} не является текстом
+{} missing references	{} отсутствующих ссылок
+{} modes carry {} % of the mass in this direction.	{} форм несут {} % массы в этом направлении.
+{} must keep its form, like '{}'.	{} должно сохранить свой вид, как «{}».
+{} needs a number.	Для {} нужно число.
+{} needs a scheme.	{} нужна схема.
+{} nodes · {} members	{} узлов · {} стержней
+{} of {} checks in a row	{} из {} проверок подряд
+{} on disk; they are made again when needed	{} на диске; при необходимости создаются заново
+{} on the list	{} в списке
+{} points	Точек: {}
+{} repeated triangles removed	{} повторяющихся треугольников удалено
+{} to {} s	с {} по {} с
+{} triangles have no area	У {} треугольников нет площади
+{} triangles turned to agree with their neighbours	{} треугольников повёрнуто, чтобы согласоваться с соседями
+{} triangles with no area removed	{} треугольников без площади удалено
+{} triangles, {} vertices	{} треугольников, {} вершин
+{} triangles, {} × {} × {} m	{} треугольников, {} × {} × {} м
+{} — replaced on save	{} — заменяется при сохранении
+{}: '{}' cannot be part of a scheme.	{}: «{}» не может входить в схему.
+ω (rad/s)	ω (рад/с)

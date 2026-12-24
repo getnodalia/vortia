@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  nätet är större än vad visaren visar
+% chord	% av kordan
+'{}' cannot be set for {}.	”{}” kan inte sättas för {}.
+'{}' could not be edited.	”{}” kunde inte redigeras.
+'{}' has no value to replace.	”{}” har inget värde att ersätta.
+'{}' is not a case: it has no system/controlDict.	”{}” är inte ett fall: det saknar system/controlDict.
+'{}' is not a folder.	”{}” är inte en mapp.
+'{}' is not a number.	”{}” är inte ett tal.
+'{}' is written over several lines; edit it in the file.	”{}” är skrivet över flera rader; redigera det i filen.
+'{}' of {} is not written the way the editor reads; edit it in the file.	”{}” för {} är inte skrivet på ett sätt som redigeraren läser; redigera det i filen.
+'{}/{}' is not a field of the case.	”{}/{}” är inget fält i fallet.
+({} {} {}) is outside the mesh	({} {} {}) ligger utanför nätet
+2D depth (m)	2D-djup (m)
+3D	3D
+A .dxf drawing	En .dxf-ritning
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	En .stl-, .obj-, .ply-, .gltf-, .glb-, .step- eller .dxf-fil
+A .vstruct, .bdf or .inp file	En .vstruct-, .bdf- eller .inp-fil
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	En .wbpj innehåller inget nät eller fall: de finns i mappen ”{}”, som måste ligga bredvid. Kopiera hela projektet (eller arkivera det från Workbench som .wbpz). Det listar {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	En NACA-profil med 4 siffror i en ström i valfri anfallsvinkel, på ett C-nät som Vortia bygger själv: turbulent, inkompressibel, stationär (simpleFoam) med Spalart–Allmaras eller k-ω SST. Lyft-, motstånds- och momentkoefficienter samt Cp-kurvan tas fram med `vortia airfoil`. Som standard NACA 0012 vid Reynolds 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Ett block med en volymetrisk värmekälla, kylt underifrån och ovanifrån.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	En kropp inläst från en fil i en vindtunnel byggd runt den: en STL-, OBJ-, PLY-, glTF- eller STEP-yta nätas i 3D med oktalträdsförfining (Spalart–Allmaras eller k-ω SST), en DXF-ritning, till exempel en bilsida eller en vingsektion, i 2D med trianglar (laminär, inkompressibel). Motståndet är kraften på ytan `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Ett fall sparas och visas i meter, kilogram, sekunder, kelvin och pascal
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	En sluten kontur som du dimensionerar i en skiss, med ett namn på varje kant: `inlet` är där fluiden kommer in, `outlet` där den lämnar, `symmetry` ett symmetriplan och vilket annat namn som helst en vägg. Nätad med trianglar av Vortia själv och körd som laminär, inkompressibel, stationär strömning (simpleFoam). Skissen sparas i fallet.
+A cold wall heated from one face for a day.	En kall vägg uppvärmd från en sida under en dag.
+A compressible-flow solver and its desktop app, written in Rust.	En lösare för kompressibel strömning och dess skrivbordsapp, skrivna i Rust.
+A concrete column held at the top, loaded by gravity alone.	En betongpelare fast inspänd upptill, belastad enbart av tyngdkraften.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Ett konvergent-divergent munstycke som en 5° kil av dess rotationskropp: kompressibel luft, k-ω SST, stationär (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	En konvergent-divergent spalt mellan två väggar: kompressibel luft, k-ω SST, stationär (rhoSimpleFoam).
+A corner piece	En hörndetalj
+A deep beam held at one end and loaded along its top.	En djup balk fast inspänd i ena änden och belastad längs sin överkant.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Ett rör med friktionsparametern 4fL/D: utloppets Machtal och om röret stryper.
+A duct wall you dimension	En kanalvägg som du dimensionerar
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	En kanal vars vägg du dimensionerar i en skiss: linjer och bågar hållna av längder, höjder och radier, nätad av Vortia själv och körd som munstycke (rhoSimpleFoam). Skissen sparas i fallet.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	En plan platta i en jämn ström med en glidvägg framför: laminär, inkompressibel, stationär (simpleFoam). Reynolds-talet på plattan är som standard 10⁵, gränsskiktet som Blasius löste.
+A hot block losing heat by convection, in time.	Ett varmt block som förlorar värme genom konvektion, i tiden.
+A hot side, a cold side and a hole the heat has to go round.	En varm sida, en kall sida och ett hål som värmen måste gå runt.
+A long body whose ends are held	En lång kropp vars ändar hålls
+A long body with a bore under pressure, in plane strain.	En lång kropp med ett borrat hål under tryck, i plan töjning.
+A part file (.vortia-part)	En delfil (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	En del som du modellerar här med Nodalias egen kärna, som delarna i Torno och Forja: lådor, cylindrar, koner, sfärer, torusar, en vingsektion eller en DXF-kontur som pressas längs en axel, en kontur som svarvas kring den, var och en tillagd delen, utskuren ur den eller skuren med den. Strömningen runt den nätas i 3D med oktalträdsförfining (Spalart–Allmaras eller k-ω SST); delen kan också sparas som en STL. Motståndet är kraften på ytan `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Ett rör hållet vid 80 °C i en betongvägg som kyls av utomhusluften.
+A plate with a round hole	En platta med ett runt hål
+A point of the axis (along z)	En punkt på axeln (längs z)
+A point on each edge	En punkt på varje kant
+A pressure on the top and the column's own weight, held at the foot.	Ett tryck på toppen och pelarens egen vikt, fast inspänd vid foten.
+A report file from another run	En rapportfil från en annan körning
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ett valsat namn (IPE300, HEA200) eller Name rect b=200 h=400 (mm).
+A saved sketch	En sparad skiss
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	En liten öppning i en vägg som låter luft strömma ut i det fria, som en 5° kil av rotationskroppen: kompressibel, k-ω SST, stationär (rhoSimpleFoam). Praktikfallet för en stråle vid ett tryckförhållande på 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	En rumslig ram börjar med raden space. Noder tar x y z med y uppåt; stavar kan vridas kring sin axel. Laster anges i kN, kN/m och kN·m, längs de globala axlarna när en last säger global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	En kvadratisk låda, stängd på alla sidor, vars övre vägg glider: laminär, inkompressibel, stationär (simpleFoam). Reynolds-talet är som standard 100, fallet från Ghia m.fl. (1982).
+A steel plate pulled from one end: the stress piles up at the hole.	En stålplatta dragen från ena änden: spänningen samlas vid hålet.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	En rak 2D-kanal med fluiden inkommande till vänster: laminär, inkompressibel, stationär (simpleFoam).
+A thin plate loaded in its own plane	En tunn platta belastad i sitt eget plan
+A wall for each of the {} parts, to read their forces apart	En vägg för var och en av de {} delarna, för att läsa deras krafter var för sig
+A wing	En vinge
+A wing of constant NACA 2412 section: a metre of chord, two of span.	En vinge med konstant NACA 2412-sektion: en meter kordalängd, två meter spännvidd.
+A · Rock	A · Berg
+AI assistant	AI-assistent
+AI provider, model and API key	AI-leverantör, modell och API-nyckel
+About Vortia	Om Vortia
+About this case	Om det här fallet
+Absolute roughness	Absolut ojämnhet
+Active coils	Aktiva varv
+Add	Lägg till
+Add a corner	Lägg till ett hörn
+Add a shape from the ribbon to start the part.	Lägg till en form från bandet för att börja delen.
+Add an edge	Lägg till en kant
+Adding up the faces…	Summerar ytorna…
+Adding up the field…	Summerar fältet…
+Adiabatic duct with friction (Fanno)	Adiabatiskt rör med friktion (Fanno)
+Aerodynamics	Aerodynamik
+Air speed	Lufthastighet
+Airfoil	Vingprofil
+All ({})	Alla ({})
+All archived scalars to CSV	Alla arkiverade skalärer till CSV
+All cases	Alla fall
+Allowed pressure drop	Tillåtet tryckfall
+Along X (horizontal)	Längs X (vågrätt)
+Along Y (vertical)	Längs Y (lodrätt)
+Along Z (horizontal)	Längs Z (vågrätt)
+Along the member	Längs staven
+Along x	Längs x
+Altitude	Höjd
+Aluminium	Aluminium
+Aluminium held at the foot and pulled sideways on top.	Aluminium fast inspänt vid foten och dragen åt sidan upptill.
+Aluminium held on one side and sheared on the other: the corners take the load.	Aluminium hållet på ena sidan och skjuvat på den andra: hörnen tar lasten.
+Ambient	Omgivning
+Ambient pressure	Omgivningstryck
+Amplification	Förstärkning
+An Abaqus or CalculiX .inp deck	En Abaqus- eller CalculiX-modell i .inp-format
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	En STL-, OBJ-, PLY-, glTF-, STEP- eller DXF-fil, en Fluent-fil (.cas.h5, .dat.h5, .msh) eller ett Workbench-projekt (.wbpj)
+Analyse	Analysera
+Analyse the structure	Analysera konstruktionen
+Analysis	Analys
+Angle between copies	Vinkel mellan kopior
+Angle of attack	Anfallsvinkel
+Angle of twist	Vridningsvinkel
+Angle, point {} to {}	Vinkel, punkt {} till {}
+Animated	Animerad
+Appearance	Utseende
+Applied	Pålagt
+Arc	Båge
+Arc, 3 points	Båge, 3 punkter
+Archived data file · {}	Arkiverad datafil · {}
+Area	Yta
+Area {}	Area {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Area, andra momenten, böjmotstånd och tröghetsradie för en solid rektangel.
+Around a CAD file	Runt en CAD-fil
+Array	Matris
+Arrows	Pilar
+Aspect ratio	Slankhet
+Assign a boundary type before creating the case.	Tilldela en randtyp innan fallet skapas.
+At	Vid
+At the click	Vid klicket
+Atmosphere	Atmosfär
+Atmosphere length	Atmosfärens längd
+Atmosphere radius	Atmosfärens radie
+Auto	Auto
+Average	Medelvärde
+Average heat transfer coefficient of an isothermal plate in an air stream.	Medelvärmeövergångstal för en isoterm platta i en luftström.
+Average shear stress	Medelskjuvspänning
+Axial force	Normalkraft
+Axial force (kN)	Normalkraft (kN)
+Axial force (tension +)	Normalkraft (dragning +)
+Axial {} kN at {} m	Axiell {} kN vid {} m
+Axial {} kN/m	Axiell {} kN/m
+Axial, bending and shear stress	Normal-, böj- och skjuvspänning
+Axisymmetric nozzle	Axialsymmetriskt munstycke
+B · Very dense sand or stiff clay	B · Mycket tät sand eller styv lera
+Back (ambient) pressure	Mottryck (omgivning)
+Back to the block	Tillbaka till blocket
+Back to the case	Tillbaka till fallet
+Back to the field	Tillbaka till fältet
+Bar	Lodstreck
+Base cells along the length	Basceller längs längden
+Base shear	Basskjuvkraft
+Base temperature above the fluid	Basens temperatur över fluiden
+Baseline	Baslinje
+Bays	Fack
+Bays along x	Fack längs x
+Bays along z	Fack längs z
+Beam	Balk
+Beam grid under a central load	Balkgaller under en centrerad last
+Beam section	Balkens tvärsnitt
+Beams, frames and trusses in a plane	Balkar, ramar och fackverk i ett plan
+Beams, frames, trusses and their diagrams	Balkar, ramar, fackverk och deras diagram
+Bed slope	Bottenlutning
+Behaviour factor q	Beteendefaktor q
+Bending moment	Böjmoment
+Bending moment (sagging +)	Böjmoment (hogg +)
+Blank	Tom
+Blank drawing	Tom ritning
+Block	Block
+Block sheared on its top face	Block skjuvat på sin övre yta
+Blocks along the wall	Block längs väggen
+Bore (0 for solid)	Hål (0 för solid)
+Bottom end (z = 0)	Nedre änden (z = 0)
+Bottom side	Nedre sidan
+Bottom width	Bottenbredd
+Boundaries: {}	Randvillkor: {}
+Boundary conditions	Randvillkor
+Boundary layer on a plate	Gränsskikt på en platta
+Boundary lines	Randlinjer
+Boundary review · imported type → native role	Granskning av randvillkor · importerad typ → ursprunglig roll
+Box	Låda
+Braced tower with floor and wind loads	Förstyvat torn med våning- och vindlaster
+Break	Bryt
+Bring or model a part	Ta in eller modellera en del
+Browse files…	Bläddra bland filer…
+Browser	Webbläsare
+Buckling	Knäckning
+Buckling load factors	Knäckningslastfaktorer
+Buckling mode	Knäckningsform
+Build	Bygg
+Build a structure	Bygg en konstruktion
+Build and solve a structure	Bygg och lös en konstruktion
+Building the part…	Bygger delen…
+C · Dense sand or stiff clay	C · Tät sand eller styv lera
+CQC (any modes)	CQC (vilka egenformer som helst)
+Calculate	Beräkna
+Calculate: {}	Beräkna: {}
+Calibrated airspeed	Kalibrerad lufthastighet
+Cantilever	Konsol
+Cantilever block under a tip load	Konsolblock under en spetslast
+Cantilever under a load	Konsol under en last
+Cantilever with a tip load	Konsol med spetslast
+Case	Fall
+Case report	Fallrapport
+Cases	Fall
+Cavity	Hålrum
+Cell edges	Cellkanter
+Cell size	Cellstorlek
+Cell size at the body (0: automatic)	Cellstorlek vid kroppen (0: automatisk)
+Cells	Celler
+Cells across	Celler tvärs över
+Cells across the orifice	Celler över öppningen
+Cells ahead	Celler framåt
+Cells along	Celler längs
+Cells along a side	Celler längs en sida
+Cells along each surface	Celler längs varje yta
+Cells along the axis	Celler längs axeln
+Cells along the plate	Celler längs plattan
+Cells along the wake	Celler längs vaken
+Cells outside the orifice	Celler utanför öppningen
+Cells to the far field	Celler till fjärrfältet
+Cells {}  ·  Faces {}  ·  Points {}	Celler {}  ·  Ytor {}  ·  Punkter {}
+Centre	Mittpunkt
+Centre of the base	Bottenmitten
+Cf, lowest and highest	Cf, lägsta och högsta
+Chamfer	Fasning
+Chamfer edges	Fasa kanter
+Change {}	Ändra {}
+Changes how long the next runs take, never their answer	Ändrar hur lång tid de kommande körningarna tar, aldrig deras svar
+Channel	Kanal
+Channel with a block	Kanal med ett block
+Check for updates…	Sök efter uppdateringar…
+Checking	Kontrollerar
+Chip generating heat	Chip som alstrar värme
+Choose a mesh	Välj ett nät
+Choose a new folder for the case.	Välj en ny mapp för fallet.
+Choose a support above, then click a node. The same one again takes it off.	Välj ett stöd ovan, klicka sedan på en nod. Samma igen tar bort det.
+Choose at least one wall.	Välj minst en vägg.
+Chord	Ackord
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Medelvärmeövergångstal för en cylinder i en luftström enligt Churchill–Bernstein.
+Circle	Cirkel
+Circle, 3 points	Cirkel, 3 punkter
+Clear	Rensa
+Click a corner of the rectangle.	Klicka på ett hörn på rektangeln.
+Click a corner.	Klicka på ett hörn.
+Click a first point of the circle.	Klicka på cirkelns första punkt.
+Click a line near the end to carry on.	Klicka på en linje nära änden för att fortsätta.
+Click a line, an arc, a circle, or the first point.	Klicka på en linje, en båge, en cirkel eller den första punkten.
+Click a member near the end where the hinge goes. Again takes it off.	Klicka på en stav nära änden där leden ska ligga. Igen tar bort den.
+Click a node for a load in kN, or a member for one in kN/m.	Klicka på en nod för en last i kN, eller på en stav för en i kN/m.
+Click a node or a member to remove it.	Klicka på en nod eller en stav för att ta bort den.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Klicka på en nod eller en stav för att se och ändra den. Dra en nod för att flytta den. Håll Skift för att lämna rutnätet.
+Click a node to change its support: pin, fixed, none.	Klicka på en nod för att ändra dess stöd: led, fast inspänd, inget.
+Click a node, or a member, to put the load above on it.	Klicka på en nod eller en stav för att lägga lasten ovanför på den.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Klicka på en nod, sedan på en annan nod eller tomt utrymme för att rita en stav. Esc avslutar.
+Click a point as far from the axis as the slot is wide.	Klicka på en punkt lika långt från axeln som skåran är bred.
+Click a point on the circle.	Klicka på en punkt på cirkeln.
+Click a point the arc passes through.	Klicka på en punkt som bågen går genom.
+Click a reference point, or type the degrees.	Klicka på en referenspunkt eller skriv in graderna.
+Click a reference point, or type the factor.	Klicka på en referenspunkt eller skriv in faktorn.
+Click a second point of the circle.	Klicka på cirkelns andra punkt.
+Click a second point of the mirror line.	Klicka på spegellinjens andra punkt.
+Click a third point of the circle.	Klicka på cirkelns tredje punkt.
+Click an edge to break it.	Klicka på en kant för att bryta den.
+Click an edge to delete it.	Klicka på en kant för att ta bort den.
+Click an edge where it is to be cut.	Klicka på en kant där den ska klippas.
+Click how far the other side reaches.	Klicka hur långt den andra sidan når.
+Click on a corner.	Klicka på ett hörn.
+Click on a point or an edge.	Klicka på en punkt eller en kant.
+Click on a point.	Klicka på en punkt.
+Click on an edge.	Klicka på en kant.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Klicka eller dra: åt höger tas det som ligger inuti, åt vänster det som berörs.
+Click the centre of one round end.	Klicka på mittpunkten för en rund ände.
+Click the centre of the arc.	Klicka på bågens mittpunkt.
+Click the centre of the circle.	Klicka på cirkelns mittpunkt.
+Click the centre of the other end.	Klicka på mittpunkten för den andra änden.
+Click the centre of the polygon.	Klicka på polygonens mittpunkt.
+Click the centre.	Klicka på mittpunkten.
+Click the corner to cut.	Klicka på hörnet som ska klippas.
+Click the corner to round.	Klicka på hörnet som ska rundas.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Klicka på kanter för att runda eller fasa dem; klicka på en vald kant igen för att släppa den. Bilden visar delen som den är före det här steget.
+Click the end of a line or an arc.	Klicka på slutet av en linje eller båge.
+Click the first edge.	Klicka på den första kanten.
+Click the first point.	Klicka på den första punkten.
+Click the opposite corner.	Klicka på det motsatta hörnet.
+Click the piece of an edge to cut away.	Klicka på kantens del som ska klippas bort.
+Click the point to hold in place.	Klicka på punkten som ska hållas på plats.
+Click the second edge.	Klicka på den andra kanten.
+Click the second point.	Klicka på den andra punkten.
+Click the side the parallel goes on.	Klicka på sidan parallellen ska gå på.
+Click to put a node down.	Klicka för att placera en nod.
+Click towards where it ends, counter-clockwise.	Klicka åt det håll där den slutar, moturs.
+Click where a side starts.	Klicka där en sida börjar.
+Click where it ends.	Klicka där den slutar.
+Click where it ends; Escape stops.	Klicka där den slutar; Escape stoppar.
+Click where that side ends.	Klicka där sidan slutar.
+Click where the arc starts.	Klicka där bågen börjar.
+Click where the base point goes.	Klicka där basspunkten ska hamna.
+Click where the line starts.	Klicka där linjen börjar.
+Click where the reference point goes.	Klicka där referenspunkten ska hamna.
+Click where the reference point turns to.	Klicka dit referenspunkten vrids.
+Close	Stäng
+Close a dialog	Stäng en dialogruta
+Close case	Stäng fallet
+Close geometry	Stäng geometri
+Close the case	Stäng fallet
+Close the outline to give its lines a condition.	Stäng konturen för att ge dess linjer ett villkor.
+Closed solid, volume {}	Sluten solid, volym {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Slutna formler och små iterationsmodeller, skrivna för Vortia och kontrollerade mot tabeller i läroböcker.
+Coarse	Grov
+Coefficient h	Koefficient h
+Coincident	Sammanfallande
+Coldest	Kallast
+Colour by	Färga efter
+Colour scale	Färgskala
+Column buckling (Euler)	Knäckning av pelare (Euler)
+Column hanging by its own weight	Pelare hängande av sin egen vikt
+Column section	Pelarens tvärsnitt
+Columns	Kolumner
+Combination	Kombination
+Combined	Kombinerad
+Combined peak	Kombinerad topp
+Comes closer	Närmar sig
+Command or x,y	Kommando eller x,y
+Compare	Jämför
+Compressible slot nozzle	Kompressibelt spaltmunstycke
+Compressible, as a wedge	Kompressibelt, som en kil
+Concrete	Betong
+Concrete column under compression	Betongpelare under tryck
+Condition	Villkor
+Conditions	Villkor
+Conduction in a plate, steady or in time	Värmeledning i en platta, stationär eller i tiden
+Conductivity	Konduktivitet
+Cone	Kon
+Cone half-angle	Konens halva vinkel
+Conical nozzle	Konisk munstycke
+Constrain	Begränsa
+Continuous beam	Kontinuerlig balk
+Convection	Konvektion
+Convection coefficient	Konvektionskoefficient
+Converged	Konvergerad
+Convergence appears once the solver has checked the run.	Konvergens visas när lösaren har kontrollerat körningen.
+Converging length	Konvergerande längd
+Converging–diverging nozzle	Konvergent-divergent munstycke
+Copies	Kopior
+Copies in all	Kopior totalt
+Copies round an axis	Kopior runt en axel
+Copper	Koppar
+Copy	Kopiera
+Copy of the case opened: {}	Kopia av det öppnade fallet: {}
+Copying pending edits requires a case starting at zero.	Att kopiera väntande ändringar kräver ett fall som startar på noll.
+Could not read {}: {}	Kunde inte läsa {}: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp och Cf på ytorna för väggarna som valts i Krafter.
+Cp, lowest and highest	Cp, lägsta och högsta
+Create case	Skapa fall
+Create editable case	Skapa redigerbart fall
+Create the flow case {}	Skapa strömningsfallet {}
+Critical closure time	Kritisk stängningstid
+Critical depth	Kritiskt djup
+Critical load	Kritisk last
+Critical load (%)	Kritisk last (%)
+Critical stress	Kritisk spänning
+Cross-flow over a cylinder (air)	Tvärströmning kring en cylinder (luft)
+Custom	Anpassad
+Cut away	Klipp bort
+Cutting the cells…	Klipper cellerna…
+Cutting…	Klipper…
+Cylinder	Cylinder
+D · Loose sand or soft clay	D · Lös sand eller mjuk lera
+Damping	Dämpning
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Darcy–Weisbach-friktion (Colebrook) och fogförluster för vatten i ett rakt rör.
+Dark	Mörk
+Deflection	Nedböjning
+Deflection (mm)	Nedböjning (mm)
+Deflection at	Nedböjning vid
+Deformed shape	Deformerad form
+Delete	Ta bort
+Delete the saved pictures	Ta bort de sparade bilderna
+Density	Densitet
+Density ratio σ	Densitetskvot σ
+Depth	Djup
+Depth of the one cell	Djupet på den enda cellen
+Design	Design
+Design a converging-diverging nozzle for Mach 2	Konstruera ett konvergent-divergent munstycke för Mach 2
+Design back pressure	Dimensionerande mottryck
+Diameter	Diameter
+Different section or reference definitions: compare the assumptions before interpreting a change.	Olika snitt- eller referensdefinitioner: jämför antagandena innan du tolkar en förändring.
+Dimension	Dimension
+Dimensions	Dimensioner
+Direction	Riktning
+Discard changes	Kassera ändringar
+Displacement	Förflyttning
+Display	Visning
+Distance	Avstånd
+Distance to the bottom fibre	Avstånd till nedre fibern
+Distance to the far field	Avstånd till fjärrfältet
+Distance to the top fibre	Avstånd till övre fibern
+Distance, point {} to {}	Avstånd, punkt {} till {}
+Distributed {} to {} kN/m from {} to {} m	Utbredd {} till {} kN/m från {} till {} m
+Diverging length	Divergerande längd
+Done	Klar
+Downstream Mach	Machtal nedströms
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Dra en nod över våningen. Ctrl lyfter den, Skift lämnar rutnätet.
+Drag a node to move it. Hold Shift to leave the grid.	Dra en nod för att flytta den. Håll Skift för att lämna rutnätet.
+Drag an outline around the edges to pick.	Dra en kontur runt kanterna för att välja.
+Drag the hole to move it. Pick a line to give it a condition.	Dra hålet för att flytta det. Välj en linje för att ge den ett villkor.
+Drag the hole to move it. Pick a line to hold it or load it.	Dra hålet för att flytta det. Välj en linje för att hålla den eller belasta den.
+Drag to rotate · Double-click to fit	Dra för att rotera · Dubbelklicka för att passa
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Dra för att vrida, Skift-dra för att förskjuta, rulla för att zooma, dubbelklicka för att återställa.
+Draw	Rita
+Draw something first.	Rita något först.
+Draw the cell edges when a mesh opens	Rita cellkanterna när ett nät öppnas
+Draw the outline	Rita konturen
+Draw the outline line by line	Rita konturen linje för linje
+Draw the region	Rita området
+Draw your own from	Rita egen från
+Draw, mesh and solve	Rita, skapa nät och lös
+Drawn outline	Ritad kontur
+Drawn region	Ritat område
+Drop a case folder or a geometry file to open it	Dra en fallmapp eller en geometrifil hit för att öppna den
+Duct with heat addition (Rayleigh)	Rör med värmetillförsel (Rayleigh)
+Duplicate case	Duplicera fall
+Duplicate the case	Duplicera fallet
+Duplicate the case to save pending edits in a new copy.	Duplicera fallet för att spara väntande ändringar i en ny kopia.
+Duration	Varaktighet
+Dynamic pressure	Dynamiskt tryck
+Dynamic viscosity	Dynamisk viskositet
+E · Soft alluvium over stiffer ground	E · Mjuk alluvium över fastare mark
+Each view can still show or hide them	Varje vy kan ändå visa eller dölja dem
+Edge names	Kantnamn
+Edge {}	Kant {}
+Edges that share a name are one line: give it one condition.	Kanter med samma namn är en linje: ge den ett villkor.
+Edit	Redigera
+Edit in CAD	Redigera i CAD
+Effective-length factor	Knäcklängdsfaktor
+Effectiveness	Verkningsgrad
+Efficiency	Verkningsgrad
+Elastic section modulus	Elastiskt böjmotstånd
+Elements	Element
+End	Slut
+End time	Sluttid
+Engineering tools	Tekniska verktyg
+Enter a positive 2D depth in metres.	Ange ett positivt 2D-djup i meter.
+Enter a turbulence intensity above 0 and below 100 %.	Ange en turbulensintensitet över 0 och under 100 %.
+Enter positive viscosity and scale.	Ange positiv viskositet och skala.
+Equal	Lika
+Equations	Ekvationer
+Equilibrium check failed: {} N out of balance.	Jämviktskontrollen misslyckades: {} N i obalans.
+Equilibrium check passed: the loads and the reactions balance.	Jämviktskontrollen godkändes: lasterna och reaktionerna är i balans.
+Equivalent airspeed	Ekvivalent lufthastighet
+Erase	Radera
+Euler load (kN)	Eulerlast (kN)
+Event	Händelse
+Every setting has to be a number.	Varje inställning måste vara ett tal.
+Examples	Exempel
+Exhaust velocity	Utströmningshastighet
+Exit Mach	Machtal vid utloppet
+Exit area	Utloppsarea
+Exit pressure	Utloppstryck
+Exit temperature	Utloppstemperatur
+Exit velocity	Utloppshastighet
+Expansion coefficient	Expansionskoefficient
+Extend	Förläng
+Extruded outline	Extruderad kontur
+Face +x	Yta +x
+Face +y	Yta +y
+Face +z (top)	Yta +z (topp)
+Face −x	Yta −x
+Face −y	Yta −y
+Face −z (bottom)	Yta −z (botten)
+Faces	Ytor
+Failed	Misslyckades
+Features	Egenskaper
+Field	Fält
+Field change	Fältändring
+Fields	Fält
+File	Arkiv
+File or case folder	Fil eller fallmapp
+File picker unavailable.	Filväljaren är inte tillgänglig.
+File picker unavailable. Paste a path or drop a file or case folder here.	Filväljaren är inte tillgänglig. Klistra in en sökväg eller dra en fil eller fallmapp hit.
+File to export to	Fil att exportera till
+Files	Filer
+Fillet	Rundning
+Film temperature	Filmtemperatur
+Filter by file or folder	Filtrera efter fil eller mapp
+Fin parameter m	Flänsparameter m
+Final altitude	Sluthöjd
+Final mass	Slutmassa
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Hitta spänningen runt ett 20 mm stort hål i en platta som dras med 50 kN
+Fine	Fin
+Finish picking	Avsluta val
+Finished	Klart
+Finite wing (lifting line)	Ändlig vinge (bärande linje)
+First burn	Första förbränningen
+First cell y+	Första cellens y+
+First critical back pressure	Första kritiska mottryck
+First layer for y+ (0: a tenth of the cell)	Första skiktet för y+ (0: en tiondel av cellen)
+Fit	Anpassa
+Fit view	Anpassa vyn
+Fitting drop	Fogförlust
+Fix	Fixera
+Fixed	Fast inspänd
+Fixed bases	Fast inspända upplag
+Fixed temperature	Fast temperatur
+Fixed-end moment	Inspänningsmoment
+Fixed-end reaction	Inspänningsreaktion
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Inspänningsreaktion och moment samt spetsnedböjning och lutning för en konsol under jämnt fördelad last och en spetslast.
+Fixed-fixed beam with a point load and a moment	Balk fast inspänd i båda ändar med en punktlast och ett moment
+Flange thickness	Flänstjocklek
+Flange width	Flänsbredd
+Flat plate	Plan platta
+Flow	Strömning
+Flow deflection	Strömavböjning
+Flow depth	Strömdjup
+Flow turning round a convex corner through an expansion fan.	Strömavböjning runt ett konvext hörn genom en expansionsvifta.
+Flow velocity stopped	Strömningshastighet stoppad
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Strömdjup, normaldjup och kritiskt djup samt Froudetal för en trapetsformad kanal.
+Fluent results	Fluent-resultat
+Fluid	Fluid
+Fluids	Fluider
+Flux out	Flöde ut
+Flux out of all patches	Flöde ut genom alla randytor
+Flux out of all patches: {} (zero when what comes in goes out)	Flöde ut genom alla randytor: {} (noll när det som kommer in går ut)
+Folder for the new case	Mapp för det nya fallet
+Follow node	Följ nod
+Follow the system	Följ systemet
+Following…	Följer…
+Force and moment on the walls, with their coefficients.	Kraft och moment på väggarna, med deras koefficienter.
+Force per area	Kraft per area
+Force per area in x	Kraft per area i x
+Force per area in y	Kraft per area i y
+Force per area in z	Kraft per area i z
+Force x	Kraft x
+Force y	Kraft y
+Forced convection over a flat plate (air)	Tvingad konvektion över en plan platta (luft)
+Forces	Krafter
+Forces on nodes	Krafter i noder
+Forces on plate	Krafter på plattan
+Forces on {}	Krafter på {}
+Forget the recent cases	Glöm de senaste fallen
+Frames in three dimensions	Ramar i tre dimensioner
+Free	Fri
+Free expansion	Fri expansion
+Free-stream Mach number	Machtal i den ostörda strömmen
+Free-stream pressure	Trycket i den ostörda strömmen
+Frequency	Frekvens
+Frequency (Hz)	Frekvens (Hz)
+Friction along the stream	Friktion längs strömmen
+Friction drop	Friktionsförlust
+Friction factor f	Friktionsfaktor f
+Friction parameter 4 f L / D	Friktionsparameter 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Friktionsfritt rör som värms tills dess totaltemperatur stiger med ett förhållande: utloppets Machtal.
+From	Från
+From an outline	Från en kontur
+From sketch	Från skiss
+Front	Framifrån
+Froude number	Froudetal
+Fully defined	Helt definierad
+Fully defined: nothing can move.	Helt definierad: inget kan röra sig.
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	Gaskonstant
+Gas dynamics	Gasdynamik
+General	Allmänt
+Generated	Genererad
+Gerber beam (beam with hinges)	Gerberbalk (balk med leder)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Ange dess dimensioner och laster; modellen skrivs så att du kan fortsätta redigera den.
+Glass	Glas
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauerts bärande linjelösning för en avsmalnande vinge: lyft, inducerat motstånd och spännviddseffektivitet.
+Go to the boundary conditions	Gå till randvillkoren
+Go to the fluid	Gå till fluiden
+Go to the mesh	Gå till nätet
+Go to the results	Gå till resultaten
+Go to the run	Gå till körningen
+Go to the run settings	Gå till körningsinställningarna
+Go to the schemes	Gå till scheman
+Go to the solver numbers	Gå till lösarens värden
+Go to the turbulence model	Gå till turbulensmodellen
+Go to the viscosity	Gå till viskositeten
+Greys	Gråskala
+Grid	Rutnät
+Ground acceleration	Markacceleration
+Ground motion	Markrörelse
+Ground type	Markklass
+Growth of each layer	Tillväxt för varje skikt
+Half section	Halvt snitt
+Half side	Halv sida
+Half-sine pulse	Halvsinuspuls
+Harmonic force	Harmonisk kraft
+Head loss	Huvudförlust
+Heat	Värme
+Heat flux	Värmeflöde
+Heat flux in	Värmeflöde in
+Heat generated	Genererad värme
+Heat in	Värme in
+Heat into the plate	Värme in i plattan
+Heat lost	Förlorad värme
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Förlorad värme, verkningsgrad och effektivitet för ett cylindriskt flänsrör med isolerad spets.
+Heat out	Värme ut
+Heat soaking into a wall	Värme som tränger in i en vägg
+Heat source	Värmekälla
+Heat transfer	Värmeöverföring
+Heat transfer coefficient	Värmeövergångstal
+Height	Höjd
+Height z	Höjd z
+Height, point {} to {}	Höjd, punkt {} till {}
+Held displacements	Hållna förskjutningar
+Helical compression spring	Spiralformad tryckfjäder
+Hexahedra of 20 nodes	Hexaedrar med 20 noder
+Hexahedra of 20 nodes, reduced integration	Hexaedrar med 20 noder, reducerad integration
+Hexahedra of 8 nodes	Hexaedrar med 8 noder
+Hide	Dölj
+Hide the case panel	Dölj fallpanelen
+High contrast	Hög kontrast
+Highest	Högsta
+Hinge	Led
+Hinges	Gångjärn
+Hohmann transfer around Earth	Hohmannövergång runt jorden
+Hold	Håll
+Hole	Hål
+Home	Start
+Home shows the last result or the piece; made in the background and kept on disk	Start visar senaste resultatet eller delen; beräknas i bakgrunden och sparas på disk
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Ringspänning och längsspänning i en cylinder samt spänningen i en sfär under inre övertryck.
+Hoop stress	Ringspänning
+Horizontal	Vågrätt
+Hot pipe through a wall	Varmt rör genom en vägg
+Hottest	Varmast
+How a run plays over time.	Hur en körning spelas upp över tiden.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Hur mycket en stång växer med temperaturen, och spänningen den bär när båda ändarna hålls fast.
+How far a drag turns a 3-D view	Hur mycket ett drag vrider en 3D-vy
+How fields and meshes are drawn.	Hur fält och nät ritas.
+How many cases and studies Home and the File menu list	Hur många fall och studier Start och menyn Arkiv listar
+How much a notch of the mouse wheel zooms	Hur mycket ett klick på mushjulet zoomar
+How much of the machine a run may use.	Hur mycket av datorn en körning får använda.
+How numbers are written.	Hur siffror skrivs.
+How the mouse and the trackpad move a view.	Hur musen och styrplattan rör en vy.
+How the window looks and how big it is.	Hur fönstret ser ut och hur stort det är.
+How you hear about new versions.	Hur du får veta om nya versioner.
+I or H section	I- eller H-profil
+If it was moved or deleted, Home shows instead	Om det flyttats eller tagits bort visas Start i stället
+Imbalance	Obalans
+Impact pressure	Stötryck
+In time	I tiden
+Include a verified copy of the Workbench project and its entire _files folder	Ta med en verifierad kopia av Workbench-projektet och hela dess _files-mapp
+Induced drag coefficient	Inducerad motståndskoefficient
+Initial	Inledande
+Initial altitude	Starthöjd
+Initial mass	Startmassa
+Initial orbital speed	Startbanhastighet
+Initial residual	Begynnelseresidual
+Inlet Mach number	Machtal vid inloppet
+Inlet diameter	Inloppsdiameter
+Inlet speed	Inloppshastighet
+Inlet temperature	Inloppstemperatur
+Inlet velocity (m/s)	Inloppshastighet (m/s)
+Inputs	Indata
+Inside	Insida
+Inside diameter	Innerdiameter
+Insulated	Isolerad
+Integral	Integral
+Interface	Gränssnitt
+Interface language	Gränssnittsspråk
+Interface size	Gränssnittsstorlek
+Internal gauge pressure	Inre övertryck
+Intersection	Skärning
+Invalid source path.	Ogiltig källsökväg.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Icke-viskös modell för att jämföra hastigheter. Ingen gränsskiktsberäkning eller motståndsprognos.
+Isentropic flow	Isentropisk strömning
+It appears once a run has written the flux (phi).	Visas när en körning har skrivit flödet (phi).
+It was changed after the assistant worked on it, so it stays as it is.	Det ändrades efter att assistenten arbetat med det, så det ligger kvar som det är.
+Iterations	Iterationer
+Jet into the atmosphere	Stråle ut i atmosfären
+Joins	Förbindelser
+Keep what both share	Behåll det båda har gemensamt
+Keyboard shortcuts	Kortkommandon
+Kind	Sort
+Kinematic viscosity	Kinematisk viskositet
+L shape	L-form
+L-shaped arm in torsion	L-formad arm i vridning
+Laminar	Laminär
+Laminar flow in a duct	Laminär strömning i en kanal
+Largest attached deflection	Största anliggande avböjning
+Largest bending moment	Största böjmoment
+Largest compression σ2	Största tryckspänning σ2
+Largest compression σ3	Största tryck σ3
+Largest deflection	Största nedböjning
+Largest displacement	Största förflyttning
+Largest movement	Största förflyttning
+Largest tension σ1	Största dragspänning σ1
+Largest von Mises	Största von Mises
+Lasso select	Lassoval
+Lateral force per floor	Horisontell kraft per våning
+Layers: {}	Skikt: {}
+Leading Mach angle	Ledande Machvinkel
+Left reaction	Vänster reaktion
+Left side	Vänstra sidan
+Length	Längd
+Length (m)	Längd (m)
+Length along, point {} to {}	Längd längs, punkt {} till {}
+Length it is pushed along z	Längd den pressas längs z
+Length x	Längd x
+Length y	Längd y
+Library	Bibliotek
+Lid speed	Lockhastighet
+Lid-driven square box	Kvadratisk låda med drivet lock
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Lyft och moment för en böjd tunn vingprofil, från teorin för tunna profiler.
+Lift coefficient	Lyftkoefficient
+Lift-curve slope	Lutning på lyftkurvan
+Light	Ljus
+Light, dark or the desktop's own	Ljust, mörkt eller skrivbordets eget
+Line	Linje
+Lines, arcs and splines	Linjer, bågar och splines
+Load	Läs in
+Load factor	Lastfaktor
+Load in time	Last i tiden
+Load on beams	Last på balkar
+Load per top node	Last per övre nod
+Loads	Laster
+Loads on it	Laster på den
+Local mass	Lokal massa
+Log	Logg
+Longitudinal stress	Längsspänning
+Look again	Titta igen
+Look at the cases there are	Visa vilka fall som finns
+Look at the screen	Titta på skärmen
+Look for a new version now	Sök efter en ny version nu
+Look for a new version when Vortia starts	Sök efter en ny version när Vortia startar
+Look through the calculators	Bläddra bland kalkylatorerna
+Looks for a new release in the background	Letar efter en ny version i bakgrunden
+Loop	Slinga
+Lower corner	Nedre hörnet
+Lowest	Lägsta
+M min…max (kN·m)	M min…max (kN·m)
+Mach before the shock	Mach före stöten
+Mach number	Machtal
+Making the case…	Skapar fallet…
+Manning n	Mannings n
+Mass	Massa
+Mass (%)	Massa (%)
+Mass balance	Massbalans
+Mass flow	Massflöde
+Mass in the modes	Massa i egenformerna
+Mass of the structure	Konstruktionens massa
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Konstruktionens massa: {} kg. Dessa egenformer förflyttar {} % av den längs X, {} % längs Y och {} % längs Z.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Konstruktionens massa: {} kg. Dessa egenformer förflyttar {} % av den vågrätt och {} % lodrätt.
+Mass ratio	Massförhållande
+Mass x (%)	Massa x (%)
+Mass y (%)	Massa y (%)
+Mass z (%)	Massa z (%)
+Material	Material
+Maximize	Maximera
+Maximum	Maximum
+Maximum camber	Största kamber
+Maximum shear	Största skjuvning
+Mean	Medelvärde
+Mean coil diameter	Medelspiraldiameter
+Mean diameter	Medeldiameter
+Mean shear	Medelskjuvning
+Measure	Mät
+Medium	Medel
+Member	Medlem
+Member section	Stavens tvärsnitt
+Members	Medlemmar
+Menu	Meny
+Mesh	Nät
+Metres per mesh unit	Meter per nätenhet
+Midpoint	Mittpunkt
+Minimize	Minimera
+Minimum	Minimum
+Mirror	Spegel
+Mixing length	Blandningslängd
+Mode	Läge
+Model	Modell
+Model a part	Modellera en del
+Model a part first: add a feature.	Modellera först en del: lägg till ett element.
+Modes	Egenformer
+Modes used	Använda egenformer
+Modify	Ändra
+Moment	Moment
+Moment My	Moment My
+Moment Mz	Moment Mz
+Moment about quarter chord	Moment kring kvartskordan
+Moment at	Moment vid
+Moment {} kN·m at {} m	Moment {} kN·m vid {} m
+Moments about	Moment kring
+Move	Flytta
+Move down	Flytta ned
+Move up	Flytta upp
+Moves away	Rör sig bort
+Multiple matching Fluent cases in this folder.	Flera matchande Fluent-fall i den här mappen.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Multiplicerar varje längd i filen: 0,001 gör om millimeter i en STL, OBJ, PLY eller glTF till meter. En STEP-fil bär sin egen enhet.
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My max (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz max (kN·m)
+N min…max (kN)	N min…max (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA med 4 siffror, valfri vinkel
+NACA profile	NACA-profil
+Name	Namn
+Name of edge {}	Namn på kant {}
+Name one edge inlet: the fluid comes in there.	Namnge en kant inlopp: fluiden kommer in där.
+Name one edge outlet: the fluid leaves there.	Namnge en kant utlopp: fluiden lämnar där.
+Natural frequencies	Egenfrekvenser
+Natural modes	Egenformer
+Navigation	Navigering
+Needs {} in the time folder.	Behöver {} i tidsmappen.
+Net	Nät
+New	Ny
+New CAD drawing	Ny CAD-ritning
+New case	Nytt fall
+New case from mesh only. Fluent materials, settings and results are not applied.	Nytt fall endast från nätet. Fluent-material, inställningar och resultat tillämpas inte.
+New study	Ny studie
+No finite values.	Inga ändliga värden.
+No hole	Inget hål
+No matching files	Inga matchande filer
+No setting matches	Ingen inställning matchar
+No tool matches.	Inget verktyg matchar.
+Node	Nod
+Nodes	Noder
+None	Ingen
+None of the Fluent files of the Workbench project is in '{}': {}.	Ingen av Fluent-filerna i Workbench-projektet finns i ”{}”: {}.
+None yet: pick the Dimension tool and click two points.	Inget än: välj verktyget Dimension och klicka på två punkter.
+Normal shock	Normal stöt
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Normalspänning i de övre och nedre fibrerna samt medelskjuvspänning för ett snitt som bär en normalkraft, ett moment och en tvärkraft.
+Normal stress σx	Normalspänning σx
+Normal stress σy	Normalspänning σy
+Not a command: {}	Inte ett kommando: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Inte sluten: {} öppna kanter, {} kanter delade av fler än två trianglar
+Not worked out: {}	Inte beräknat: {}
+Nothing here yet. Open a case folder to get started.	Inget här än. Öppna en fallmapp för att komma igång.
+Nothing here yet. Start a study or open one.	Inget här än. Starta en studie eller öppna en.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Ingenting skickas härifrån: GitHub öppnas med den här texten så att du kan granska den. Versionen, systemet och lösaren läggs till; ingen sökväg eller något fallnamn läggs till.
+Nothing matches.	Inget matchar.
+Nothing needed repairing.	Ingen reparation behövdes.
+Nothing to draw yet: the model is not a structure.	Inget att rita än: modellen är ingen konstruktion.
+Nothing to save yet.	Inget att spara än.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Inget än. Lägg till en form, eller en vinge för att börja från; varje nästa form kan läggas till delen, skäras ur den eller skäras med den.
+Number	Tal
+Numbers	Siffror
+Numerics	Numerik
+Nusselt number	Nusseltal
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusseltal och värmeövergångstal inne i ett rör med vatten.
+Object snap	Objektfångst
+Oblique shock	Sned stöt
+Offset	Förskjutning
+On the labels of the colour scale: {}, {}, {}.	På etiketterna på färgskalan: {}, {}, {}.
+Once	En gång
+One number of saved reports side by side, against the baseline.	Ett antal sparade rapporter sida vid sida, mot baslinjen.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	En sats per rad: nod, stav, stöd, last, tvärsnitt, material, massa. Enheterna är kN, m, GPa, MPa, mm och kg. Stavlaster följer staven: en nedåtriktad last på en balk ritad från vänster till höger är negativ.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Bara egenformens form och dess frekvens betyder något: formen ritas förstorad, och dess svängning är en bild av rörelsen, inte dess hastighet.
+Open	Öppna
+Open a case	Öppna ett fall
+Open a case first.	Öppna ett fall först.
+Open a case folder…	Öppna en fallmapp…
+Open a file…	Öppna en fil…
+Open a geometry	Öppna en geometri
+Open a study	Öppna en studie
+Open case	Öppna fall
+Open channel (Manning)	Öppen kanal (Manning)
+Open on GitHub	Öppna på GitHub
+Open part	Öppna del
+Open recent	Öppna senaste
+Open sketch	Öppna skiss
+Open the case {}	Öppna fallet {}
+Open the last case when Vortia starts	Öppna senaste fallet när Vortia startar
+Opened {}	Öppnade {}
+Open…	Öppna…
+Orifice into the open air	Öppning ut i friluften
+Orifice radius	Öppningens radie
+Ortho	Ortogonal
+Outer diameter	Ytterdiameter
+Outlet diameter	Utloppsdiameter
+Outlet pressure	Trycket vid utloppet
+Outline	Disposition
+Outline with named edges	Kontur med namngivna kanter
+Overall depth	Total höjd
+Overview	Översikt
+Paint Cf on the body	Måla Cf på kroppen
+Paint Cp on the body	Måla Cp på kroppen
+Panels	Paneler
+Parallel	Parallell
+Part	Del
+Part of the Nodalia suite of open engineering tools.	En del av Nodalias svit med öppna tekniska verktyg.
+Patch	Randyta
+Patches	Randytor
+Pause	Pausa
+Pause or resume	Pausa eller återuppta
+Pause or resume the run	Pausa eller återuppta körningen
+Paused	Pausad
+Peak forces	Maximala krafter
+Peak response	Maximalt svar
+Per unit density (m²/s², m³/s²): the solver is incompressible.	Per enhet densitet (m²/s², m³/s²): lösaren är inkompressibel.
+Per unit density: give a density to have them in newtons.	Per enhet densitet: ange en densitet för att få dem i newton.
+Performance	Prestanda
+Period (s)	Period (s)
+Perpendicular	Vinkelrät
+Perpendicular to	Vinkelrät mot
+Physics	Fysik
+Pick a face here or on the drawing to hold it or load it.	Välj en yta här eller på ritningen för att hålla den eller belasta den.
+Pick a line and an arc or circle.	Välj en linje och en båge eller cirkel.
+Pick a line here or on the drawing to change its condition.	Välj en linje här eller på ritningen för att ändra dess villkor.
+Pick a line here or on the drawing to hold it or load it.	Välj en linje här eller på ritningen för att hålla den eller belasta den.
+Pick a line to give it a condition.	Välj en linje för att ge den ett villkor.
+Pick a line to hold it or load it.	Välj en linje för att hålla den eller belasta den.
+Pick a node or a member with the select tool to see and change it.	Välj en nod eller en stav med markeringsverktyget för att se och ändra den.
+Pick a surface here or on the drawing to hold it or load it.	Välj en yta här eller på ritningen för att hålla den eller belasta den.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Välj en yta för att hålla den eller belasta den. Dra för att rotera, Skift-dra för att förskjuta, rulla för att zooma.
+Pick in the viewer	Välj i visaren
+Pick two different edges.	Välj två olika kanter.
+Pick two different points.	Välj två olika punkter.
+Pick two lines, or two arcs or circles.	Välj två linjer, eller två bågar eller cirklar.
+Pick two lines.	Välj två linjer.
+Pictures of the recent cases	Bilder av de senaste fallen
+Piece	Del
+Pin	Nål
+Pin fin	Stiftfläns
+Pipe diameter for a pressure budget	Rördiameter för en tryckbudget
+Pipe length	Rörlängd
+Pipes and channels	Rör och kanaler
+Place the matching case '{}' beside the data file.	Lägg det matchande fallet ”{}” bredvid datafilen.
+Planar nozzle	Plant munstycke
+Planar slot	Plan spalt
+Plane frame	Plan ram
+Plane model	Plan modell
+Plane of symmetry	Symmetriplan
+Plane of the outline (z)	Konturens plan (z)
+Plane strain	Plan töjning
+Plane stress	Plan spänning
+Plane stress and Mohr's circle	Plan spänning och Mohrs cirkel
+Plastic section modulus	Plastiskt böjmotstånd
+Plate	Platta
+Plate length	Plattans längd
+Plate with a hole between two temperatures	Platta med ett hål mellan två temperaturer
+Plate with a hole in tension	Platta med hål i dragning
+Play in a loop	Spela i loop
+Playback	Uppspelning
+Playback speed	Uppspelningshastighet
+Plot along	Plotta längs
+Point load (downwards)	Punktlast (nedåt)
+Point load from the left support	Punktlast från vänster stöd
+Point {} kN at {} m	Punkt {} kN vid {} m
+Points	Punkter
+Poisson's ratio	Poissons tal
+Polar array	Polär matris
+Polar second moment	Polärt tröghetsmoment
+Polygon	Polygon
+Portal frame with wind and roof load	Portalram med vind- och takbelastning
+Position of maximum camber	Läge för största kamber
+Potential flow	Potentialströmning
+Power	Effekt
+Prandtl number	Prandtltal
+Prandtl–Meyer expansion	Prandtl–Meyer-expansion
+Preferences	Inställningar
+Pressure	Tryck
+Pressure and friction on the surface	Tryck och friktion på ytan
+Pressure coefficient (suction up)	Tryckkoefficient (sug uppåt)
+Pressure drop in a water pipe	Tryckfall i ett vattenrör
+Pressure outlet	Tryckutlopp
+Pressures on faces	Tryck på ytor
+Pressurised hole in a plate	Tryckbelastat hål i en platta
+Principal angle	Huvudvinkel
+Principal stress σ1	Huvudspänning σ1
+Principal stress σ2	Huvudspänning σ2
+Principal stress σ3	Huvudspänning σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Huvudspänningar, största skjuvning och de ekvivalenta von Mises- och Tresca-spänningarna för ett plant spänningstillstånd.
+Prism layers on the wall	Prismatiska skikt vid väggen
+Prisms of 15 nodes	Prismor med 15 noder
+Prisms of 6 nodes	Prismor med 6 noder
+Probe	Sond
+Probes	Sonder
+Profile	Profil
+Propellant	Drivmedel
+Properties	Egenskaper
+Propulsion and orbits	Framdrivning och banor
+Pulse length	Pulslängd
+Quadrant	Kvadrant
+Quadratic	Kvadratiska
+Quit	Avsluta
+Radius	Radie
+Radius at the base	Radie vid basen
+Radius at the top	Radie vid toppen
+Radius of edge {}	Radie för kant {}
+Radius of gyration	Tröghetsradie
+Radius of the ring	Ringens radie
+Radius of the tube	Rörets radie
+Rainbow	Regnbåge
+Ramp	Ramp
+Ratio of specific heats	Förhållande mellan specifika värmekapaciteter
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re ligger mellan 2300 och 4000: friktionsfaktorn är osäker i det här området.
+Reactions	Reaktioner
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reaktioner, största böjmoment och största nedböjning för en balk på två stöd med jämnt fördelad last och en punktlast.
+Read	Läst
+Read a file first.	Läs en fil först.
+Read file	Läs fil
+Read the case	Läs fallet
+Read the results of the case	Läs fallets resultat
+Read the results of the study	Läs studiens resultat
+Read {}	Läs {}
+Read-only preview. Solver settings are not applied.	Förhandsvisning endast för läsning. Lösarinställningarna tillämpas inte.
+Reading the case…	Läser fallet…
+Reading the faces…	Läser ytorna…
+Reading the field…	Läser fältet…
+Reading the geometry…	Läser geometrin…
+Reading the mesh…	Läser nätet…
+Reading…	Läser…
+Ready	Klar
+Ready-made cases	Färdiga fall
+Recent	Senaste
+Recent cases kept	Antal senaste fall som sparas
+Rectangle	Rektangel
+Rectangle from the centre	Rektangel från mitten
+Rectangle with a hole	Rektangel med hål
+Rectangle, 3 points	Rektangel, 3 punkter
+Rectangular pulse	Rektangulär puls
+Rectangular section	Rektangulärt tvärsnitt
+Redo	Gör om
+Reduce motion	Minska rörelse
+Reference length (0: along the stream)	Referenslängd (0: längs strömmen)
+Reference values	Referensvärden
+Refinements at the body	Förfiningar vid kroppen
+Refinements in the wake	Förfiningar i vaken
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Läge, massflöde och dragkraft för ett munstycke som matas från en behållare, vid ett givet mottryck.
+Regime: choked, the shock is at the exit plane.	Läge: stryper, stöten ligger i utloppsplanet.
+Regime: choked, with a normal shock in the diverging part.	Läge: stryper, med en normal stöt i den divergerande delen.
+Regime: no flow.	Läge: inget flöde.
+Regime: over-expanded, with oblique shocks outside the exit.	Läge: överexpanderat, med sneda stötar utanför utloppet.
+Regime: perfectly expanded (the design point).	Läge: perfekt expanderat (dimensioneringspunkten).
+Regime: subsonic throughout, the throat is not choked.	Läge: underkritiskt överallt, halsen stryper inte.
+Regime: under-expanded, with expansion fans outside the exit.	Läge: underexpanderat, med expansionsvifter utanför utloppet.
+Relations	Relationer
+Release from the static shape	Frigörelse från den statiska formen
+Reload	Ladda om
+Remove	Ta bort
+Remove corner	Ta bort hörn
+Reopen saved native case	Öppna det sparade ursprungsfallet igen
+Repair the surface	Reparera ytan
+Repairing the surface…	Reparerar ytan…
+Report	Rapport
+Report a problem	Rapportera ett problem
+Report an issue	Rapportera ett problem
+Required for volumes and flow rates. Use 1 for unit depth.	Krävs för volymer och flöden. Använd 1 för enhetsdjup.
+Reservoir pressure	Behållarens tryck
+Reservoir temperature	Behållarens temperatur
+Reset values	Återställ värden
+Residuals	Residualer
+Response	Svar
+Response spectrum: acceleration (g) against period	Responsspektrum: acceleration (g) mot period
+Restore	Återställ
+Results	Resultat
+Resume	Återuppta
+Reverse the colour scale	Vänd färgskalan
+Reverse the wheel zoom	Vänd hjulzoomen
+Revert	Återgå
+Revolved (5° wedge)	Roterad (5° kil)
+Reynolds number	Reynolds-tal
+Right reaction	Höger reaktion
+Right side	Högra sidan
+Rise time	Stigtid
+Rocket equation	Raketekvationen
+Roller	Rulle
+Roller H	Rulle H
+Roller V	Rulle V
+Rolling the wheel forward moves away instead of closer	Att rulla hjulet framåt zoomar bort i stället för in
+Root chord	Rotkorda
+Rotate	Rotera
+Round edges	Runda kanter
+Round hole	Runt hål
+Rounded throat	Rundad strypning
+Row of copies	Rad med kopior
+Rows	Rader
+Run	Kör
+Run settings	Körningsinställningar
+Run the case	Kör fallet
+Run the case to see the solid's temperatures.	Kör fallet för att se solidens temperaturer.
+Running	Körs
+Running · {}	Körs · {}
+Running…	Körs…
+SRSS (modes far apart)	SRSS (egenformer långt ifrån varandra)
+SST requires nonzero inlet velocity.	SST kräver en inloppshastighet som inte är noll.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Säkerhetsfaktor
+Sample	Exempel
+Sampling	Urval
+Sampling…	Samplar…
+Save	Spara
+Save CSV	Spara CSV
+Save a Section or Forces report, or add a report file, to compare runs.	Spara en snitt- eller kraftrapport, eller lägg till en rapportfil, för att jämföra körningar.
+Save as STEP	Spara som STEP
+Save as STL	Spara som STL
+Save or revert this field before switching fields.	Spara eller återställ det här fältet innan du byter fält.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Spara eller återställ dina ändringar innan du kör, eller duplicera fallet för att köra en ny kopia.
+Save part	Spara del
+Save picture	Spara bild
+Save report	Spara rapport
+Save {}	Spara {}
+Saved to system/controlDict.	Sparat i system/controlDict.
+Saved to {}.	Sparat i {}.
+Saved to {}/{}.	Sparat i {}/{}.
+Saved {}	Sparade {}
+Say which file to read.	Ange vilken fil som ska läsas.
+Say which file to save to.	Ange vilken fil som ska sparas.
+Say which folder the case goes in.	Ange vilken mapp fallet ska ligga i.
+Scale	Skala
+Scale of the file	Filens skala
+Scales the text and the controls of the whole window	Skalar texten och kontrollerna i hela fönstret
+Schemes	Scheman
+Search commands	Sök kommandon
+Search settings	Sök inställningar
+Search tools	Sök verktyg
+Second burn	Andra förbränningen
+Second critical back pressure	Andra kritiska mottryck
+Second moment about the strong axis	Tröghetsmoment kring starka axeln
+Second moment about the weak axis	Tröghetsmoment kring svaga axeln
+Second moment of area	Tröghetsmoment för area
+Second order	Andra ordningen
+Section	Avsnitt
+Section at {} {}	Snitt vid {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Tvärsnittsegenskaper för en svetsad I- eller H-profil ur plåtdimensionerna (rotradier ingår inte).
+Seismic	Seismisk
+Select	Markera
+Select edges, then click a base point.	Välj kanter och klicka sedan på en basspunkt.
+Select edges, then click a point of the mirror line.	Välj kanter och klicka sedan på en punkt på spegellinjen.
+Select edges, then click the centre of the circle.	Välj kanter och klicka sedan på cirkelns mittpunkt.
+Select edges, then click the centre.	Välj kanter och klicka sedan på mittpunkten.
+Select edges, then click the drawing to repeat them.	Välj kanter och klicka sedan på ritningen för att upprepa dem.
+Select the edges first.	Välj kanterna först.
+Self weight	Egentyngd
+Set unassigned flow boundaries to walls	Gör otilldelade strömningsgränser till väggar
+Set up the heat study of a plate	Ställ in värmestudien av en platta
+Set up the stress study of a plate	Ställ in spänningsstudien av en platta
+Set up the study of a solid	Ställ in studien av en solid
+Settings	Inställningar
+Settlement x	Sättning x
+Settlement y	Sättning y
+Settlement θ	Sättning θ
+Settling	Inlöpning
+Setup	Inställning
+Shaft in torsion	Axel i vridning
+Shape	Form
+Share of the area with reversed flow	Andel av ytan med omvänd strömning
+Share of the weight	Andel av vikten
+Shear (kN)	Skjuvning (kN)
+Shear Vy	Tvärkraft Vy
+Shear Vz	Tvärkraft Vz
+Shear area	Skjuvarea
+Shear force	Tvärkraft
+Shear modulus	Skjuvmodul
+Shear stress	Skjuvspänning
+Shear stress τxy	Skjuvspänning τxy
+Shear stress τyz	Skjuvspänning τyz
+Shear stress τzx	Skjuvspänning τzx
+Shear, y+, forces and heat flux of this wall are under Results.	Skjuvning, y+, krafter och värmeflöde för den här väggen finns under Resultat.
+Shock angle	Stötvinkel
+Shock position A / A*	Stötens läge A / A*
+Shocks, nozzles, wings, pipes	Stötvågor, munstycken, vingar, rör
+Show	Visa
+Show geometry	Visa geometri
+Show heat flow	Visa värmeflöde
+Show mesh	Visa nät
+Show the case panel	Visa fallpanelen
+Show the coefficients	Visa koefficienterna
+Show the grid	Visa rutnätet
+Show the loading banner	Visa laddningsbannern
+Side	Sida
+Side slope (horizontal per vertical)	Sidolutning (vågrätt per lodrätt)
+Sides	Sidor
+Significant digits	Signifikanta siffror
+Simply supported beam	Fritt upplagd balk
+Simply supported beam, uniform load	Fritt upplagd balk, jämnt fördelad last
+Simulate	Simulera
+Size	Storlek
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimensionera en 6 m lång stålbalk som bär 12 kN/m och kontrollera nedböjningen
+Size of the triangles	Storlek på trianglarna
+Size {} × {} mm	Storlek {} × {} mm
+Size {} × {} × {}	Storlek {} × {} × {}
+Sketch	Skiss
+Slenderness	Slankhet
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Slankhet under cirka 90: pelaren flyter innan den knäcker elastiskt, så Eulers last överskattar vad den bär.
+Slice	Snitt
+Slider H	Glidstöd H
+Slider V	Glidstöd V
+Slip wall ahead	Glidvägg framför
+Slot	Skåra
+Snap to the grid	Fäst mot rutnätet
+Solid	Fast
+Solid ({} cells)	Solid ({} celler)
+Solids	Solider
+Solve	Lös
+Solver	Solver
+Solver numbers	Lösarens värden
+Solving…	Löser…
+Some data files could not be indexed.	Vissa datafiler kunde inte indexeras.
+Space frame	Rumslig ram
+Space frames	Rumsliga ramar
+Space model	Rumslig modell
+Space truss: a tripod under a load	Rumsligt fackverk: ett stativ under en last
+Span	Spännvidd
+Span efficiency e	Spännviddseffektivitet e
+Spans	Spann
+Specific heat	Specifik värmekapacitet
+Specific impulse	Specifik impuls
+Spectrum	Spektrum
+Speed	Hastighet
+Speed of sound	Ljudhastighet
+Sphere	Sfär
+Sphere stress	Sfärspänning
+Spring	Fjäder
+Spring index	Fjäderindex
+Spring rate	Fjäderkonstant
+Square hole	Fyrkantigt hål
+Square hole in a plate in shear	Kvadratiskt hål i en platta under skjuvning
+Standard atmosphere	Standardatmosfär
+Start	Start
+Start at the end of a line or an arc.	Börja vid slutet av en linje eller båge.
+Start from	Börja från
+Start from a rectangle and change its sides	Börja från en rektangel och ändra dess sidor
+Start time	Starttid
+Starting…	Startar…
+Starts over	Börjar om
+Steady	Stationär
+Steady incompressible flow	Stationär inkompressibel strömning
+Steel	Stål
+Steel bar hanging by its own weight	Stålstång som hänger av sin egen vikt
+Steel block cooling in the air	Stålblock som svalnar i luften
+Steel held at one end and sheared at the other: the root takes the bending.	Stål fast inspänt i ena änden och skjuvat i den andra: infästningen tar böjningen.
+Step between copies	Steg mellan kopior
+Step x	Steg x
+Step y	Steg y
+Steps	Steg
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Styvhet, nedböjning och Wahl-korrigerad skjuvspänning för en spiralfjäder av rund tråd.
+Still	Stilla
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Fortfarande inte sluten: {} öppna kanter, {} delade av fler än två trianglar, {} kanter lindade mot sin granne.
+Stop	Stoppa
+Stop the current run	Stoppa den pågående körningen
+Stop the current run and wait for it to finish before opening another case.	Stoppa den pågående körningen och vänta tills den är klar innan du öppnar ett annat fall.
+Stop the run	Stoppa körningen
+Stopped	Stoppad
+Stopping	Stoppar
+Stops at the end	Stannar vid slutet
+Storeys	Våningar
+Straight duct	Rak kanal
+Stream along	Strömmen längs
+Stream speed	Strömhastighet
+Streamlines	Strömlinjer
+Stress	Spänning
+Stress (MPa)	Spänning (MPa)
+Stress and deformation in a 3D block	Spänning och deformation i ett 3D-block
+Stress and deformation in a plate	Spänning och deformation i en platta
+Stress and deformation in a solid	Spänning och deformation i en solid
+Stress at the bottom fibre	Spänning i nedre fibern
+Stress at the top fibre	Spänning i övre fibern
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Spänning i Pa, kraft i N. Skjuvning är väggens drag på fluiden, så den är negativ längs strömmen.
+Stress when held at both ends	Spänning när den hålls fast i båda ändarna
+Stress σx	Spänning σx
+Stress σy	Spänning σy
+Stress σz	Spänning σz
+Strong solution (1) or weak (0)	Stark lösning (1) eller svag (0)
+Stronger	Starkare
+Stronger borders and text for low vision	Starkare kanter och text för synsvaga
+Structures	Konstruktioner
+Structures and materials	Konstruktioner och material
+Studies	Studier
+Study	Studie
+Study file	Studiefil
+Study in…	Studie i…
+Study, geometry or mesh	Studie, geometri eller nät
+Subcritical flow (mild slope).	Subkritisk strömning (flack lutning).
+Sudden load	Plötslig last
+Sum of fitting loss coefficients	Summa av fogförlustkoefficienterna
+Supercritical flow (steep slope).	Superkritisk strömning (brant lutning).
+Supersonic flow over a cone	Överljudsströmning över en kon
+Support	Stöd
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Stöd och laster kommer från modellen. Dra för att vrida, Skift-dra för att förskjuta, rulla för att zooma.
+Supports, loads and materials come from the deck and are not edited here.	Stöd, laster och material kommer från modellen och redigeras inte här.
+Surface	Yta
+Surface Mach	Machtal vid ytan
+Surface T / T∞	Yttemperatur T / T∞
+Surface p / p∞	Ytans tryck p / p∞
+Surfaces	Ytor
+Surge pressure	Stöttryck
+Symmetry plane on the axis	Symmetriplan på axeln
+T (kN·m)	T (kN·m)
+T max (kN·m)	T max (kN·m)
+Tangent	Tangent
+Tangent arc	Tangentbåge
+Temperature	Temperatur
+Temperature change	Temperaturförändring
+Temperature offset from ISA	Temperaturavvikelse från ISA
+Tetrahedra	Tetraedrar
+Tetrahedra of 10 nodes	Tetraedrar med 10 noder
+Tetrahedra of 4 nodes	Tetraedrar med 4 noder
+That is not a field of the case.	Det är inte ett fält i fallet.
+That report is already in the list.	Den rapporten finns redan i listan.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Den internationella standardatmosfären 1976 vid en geopotentiell höjd, med en valfri temperaturavvikelse.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll-lösningen: stötvinkel och ytans tillstånd för en kon i en överljudsström.
+The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektet ”{}” har inget Fluent-fall eller nät.
+The assistant is not available here.	Assistenten är inte tillgänglig här.
+The block of {} is not written the way the editor reads; edit it in the file.	Blocket för {} är inte skrivet på ett sätt som redigeraren läser; redigera det i filen.
+The body	Kroppen
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Gränsskiktet blir turbulent en bit längs plattan; den blandade korrelationen används.
+The calculation stopped unexpectedly.	Beräkningen stoppade oväntat.
+The case could not be copied: {}	Fallet kunde inte kopieras: {}
+The case could not be read.	Fallet kunde inte läsas.
+The case has no folder name.	Fallet har inget mappnamn.
+The case has no mesh yet.	Fallet har inget nät ännu.
+The case has no results yet. Run it first.	Fallet har inga resultat ännu. Kör det först.
+The case has no solid.	Fallet har ingen solid.
+The case has no wall with results.	Fallet har ingen vägg med resultat.
+The centre of rotation	Rotationens centrum
+The colours of the low values go to the high ones	Färgerna för låga värden går till de höga
+The condition type of {} is decided by the mesh.	Villkorstypen för {} avgörs av nätet.
+The conditions cannot change while the case runs.	Villkoren kan inte ändras medan fallet körs.
+The corners in order, in the plane of the outline.	Hörnen i ordning, i konturens plan.
+The corners in order: the distance from the axis, then the height.	Hörnen i ordning: avståndet från axeln, sedan höjden.
+The critical load of a slender column from its length, end conditions and section.	Den kritiska lasten för en slank pelare ur dess längd, ändvillkor och tvärsnitt.
+The density	Densiteten
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	Diametern är under 20 väggtjocklekar: formlerna för tunna väggar är inte längre exakta, använd Lamés lösning för tjocka väggar.
+The dots are the modes of the structure.	Punkterna är konstruktionens egenformer.
+The drawing	Ritningen
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Kanten närmast varje punkt, inom en millimeter, rundas: skriv en punkt på den, till exempel kantens mitt.
+The end time has to be after the start time.	Sluttiden måste vara efter starttiden.
+The engine checks these entries when a run starts.	Lösaren kontrollerar dessa poster när en körning startar.
+The engine could not start: {}	Kärnan kunde inte starta: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Utloppstrycket är under 0,4 av omgivningen (Summerfield): strömningen lossnar troligen inne i munstycket.
+The field could not be read.	Fältet kunde inte läsas.
+The file could not be read.	Filen kunde inte läsas.
+The flow	Flödet
+The flow comes along x.	Flödet kommer längs x.
+The flow could not be computed.	Strömningen kunde inte beräknas.
+The free-stream pressure	Trycket i den ostörda strömmen
+The grey line is the load, as the movement it would cause if it acted slowly.	Den grå linjen är lasten, som förflyttningen den skulle ge om den verkade långsamt.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Språnget i Machtal, tryck, densitet, temperatur och totaltryck över en normal stöt.
+The kernel stopped on this part: change the last feature.	Kärnan stannade på den här delen: ändra det sista elementet.
+The keys that do things.	Tangenterna som gör saker.
+The language Vortia speaks.	Språket Vortia talar.
+The last case	Senaste fallet
+The line is outside the mesh	Linjen ligger utanför nätet
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	Modellens laster multiplicerade med lastfaktorn knäcker konstruktionen. En lastfaktor under 10 innebär att effekter av andra ordningen spelar roll; omkopplaren Andra ordningen visar dem.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	Lägsta egenformen ligger vid {} Hz: en kraft vid den frekvensen får den att resonera.
+The menu bar the desktop owns changes language at the next start.	Menyraden som skrivbordet ansvarar för byter språk vid nästa start.
+The mesh could not be read.	Nätet kunde inte läsas.
+The mesh has no boundary patches.	Nätet har inga randytor.
+The number of points is between 1 and {}.	Antalet punkter är mellan 1 och {}.
+The part could not be built.	Delen kunde inte byggas.
+The part is still being built.	Delen byggs fortfarande.
+The picture could not be taken.	Bilden kunde inte tas.
+The picture that covers the window while Vortia gets ready	Bilden som täcker fönstret medan Vortia förbereder sig
+The position	Positionen
+The position needs a number.	Positionen måste vara ett tal.
+The provider, the permissions and access for other programs.	Leverantören, behörigheterna och åtkomsten för andra program.
+The reference area	Referensarean
+The reference density	Referensdensiteten
+The reference length	Referenslängden
+The reference pressure	Referenstrycket
+The reference speed	Referenshastigheten
+The reference speed needs a number.	Referenshastigheten måste vara ett tal.
+The report is json, csv or html, not '{}'.	Rapporten måste vara json, csv eller html, inte ”{}”.
+The run finished.	Körningen är klar.
+The run was stopped; what was written before stays in the case.	Körningen stoppades; det som skrivits före det ligger kvar i fallet.
+The runs opened from now on start over when they reach the end	Körningar som öppnas från och med nu börjar om när de når slutet
+The scale of the file must be a positive number.	Filens skala måste vara ett positivt tal.
+The section could not be computed.	Snittet kunde inte beräknas.
+The settings cannot change while the case runs.	Inställningarna kan inte ändras medan fallet körs.
+The smallest inside diameter that carries a flow within a pressure drop.	Den minsta innerdiameter som bär ett flöde inom ett tryckfall.
+The solution left its physical range	Lösningen lämnade sitt fysikaliska intervall
+The solver's output appears here.	Lösarens utdata visas här.
+The speed the runs opened from now on start playing at	Hastigheten som körningar öppnade från och med nu startar med
+The stream and the lift cannot be along the same axis.	Strömmen och lyftet kan inte ligga längs samma axel.
+The stress grows towards the top, where the bar is held.	Spänningen ökar mot toppen, där stången är fast inspänd.
+The study did not open: {}	Studien öppnades inte: {}
+The study was not saved: {}	Studien sparades inte: {}
+The study was saved, but not its DXF: {}	Studien sparades, men inte dess DXF: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Ytan är inte sluten: {} öppna kanter, {} delade av fler än två trianglar.
+The surface is now closed and consistently wound: {} triangles.	Ytan är nu sluten och konsekvent lindad: {} trianglar.
+The surface is still being repaired.	Ytan repareras fortfarande.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	Texten var för lång för adressen: den finns i urklipp, klistra in den i ärendet.
+The three points are in a line.	De tre punkterna ligger på en linje.
+The time is not a folder name.	Tiden är inte ett mappnamn.
+The time step has to be greater than zero.	Tidssteget måste vara större än noll.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Hastigheten är över 3 m/s, vanligtvis gränsen för buller och erosion i vattenledningar.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Den svaga (eller starka) stöt som en kil gör i en överljudsström, ur θ–β–M-sambandet.
+The wedge angle	Kilens vinkel
+The write interval has to be greater than zero.	Skrivintervallet måste vara större än noll.
+The {} folder holds no fields.	Mappen {} innehåller inga fält.
+The {} needs three numbers.	{} behöver tre tal.
+Theme	Tema
+There are no faces to plot	Det finns inga ytor att plotta
+There are no reports to compare.	Det finns inga rapporter att jämföra.
+There are too many copies of this case.	Det finns för många kopior av det här fallet.
+There are too many reports in the list.	Det finns för många rapporter i listan.
+Thermal expansion and restrained stress	Termisk expansion och hindrad spänning
+Thermal strain	Termisk töjning
+They appear as the solver reports each step.	De visas när lösaren rapporterar varje steg.
+Thin airfoil (NACA four-digit camber)	Tunn profil (NACA-kamber med fyra siffror)
+Thin-walled pressure vessel	Tunnväggigt tryckkärl
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Det här är ett arkiverat projekt. Öppna den omgivande ursprungliga fallet igen för att behålla dess sparade inställningar och resultat.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	Den här modellen har {} noder: den löses när du begär det, inte vid varje tangenttryckning.
+This patch is not in the mesh.	Den här randytan finns inte i nätet.
+Threads for a run	Trådar för en körning
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Tre rullar ersätter resten av blocket: spänningen är densamma överallt.
+Three-span continuous beam	Kontinuerlig balk över tre spann
+Three-storey frame with floor masses (try its modes)	Tre våningars ram med våningsmassor (prova dess egenformer)
+Throat	Strypning
+Throat area	Halsarea
+Throat diameter	Strypningens diameter
+Thrust	Dragkraft
+Thrust coefficient	Dragkraftskoefficient
+Tick at least one more report of the same kind.	Markera minst ytterligare en rapport av samma slag.
+Time	Tid
+Time followed	Följd tid
+Time limit reached	Tidsgränsen nådd
+Time step	Tidssteg
+Time {}	Tid {}
+Times {} to {} ({} written): mean {} %, worst {} %	Tider {} till {} ({} skrivna): medel {} %, värst {} %
+Tip chord	Spetskorda
+Tip deflection	Spetsnedböjning
+Tip load (downwards)	Spetslast (nedåt)
+Tip rotation	Spetsrotation
+Tip temperature excess ratio	Förhållande för övertemperatur vid spetsen
+Titanium	Titan
+Title	Titel
+To	Till
+Tools	Verktyg
+Top	Överkant
+Top end (z = depth)	Övre änden (z = djup)
+Top side	Övre sidan
+Torque	Vridmoment
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Vridmoment ur effekt och varvtal, ytskjuvspänning och vridningsvinkel för en massiv eller ihålig axel.
+Torus	Torus
+Total	Totalt
+Total drop	Total förlust
+Total pressure	Totaltryck
+Total temperature	Totaltemperatur
+Total temperature ratio T02/T01	Förhållande mellan totaltemperaturerna T02/T01
+Total Δv	Total Δv
+Total-to-static ratios and the area ratio at a Mach number.	Total-till-statiska förhållanden och areaförhållandet vid ett Machtal.
+Trailing Mach angle	Bakre Machvinkel
+Transfer time	Överföringstid
+Transform	Transformera
+Tresca stress	Tresca-spänning
+Triangles	Trianglar
+Triangles (unstructured)	Trianglar (ostrukturerat)
+Trim	Trimma
+True airspeed	Verklig lufthastighet
+True, calibrated and equivalent airspeed	Verklig, kalibrerad och ekvivalent lufthastighet
+Truss	Fackverk
+Truss bar	Fackverksstav
+Truss span	Fackverkets spann
+Tunnel ahead of the body	Tunnel framför kroppen
+Tunnel at each side	Tunnel på vardera sidan
+Tunnel behind the body	Tunnel bakom kroppen
+Turbulence	Turbulens
+Turbulence intensity	Turbulensintensitet
+Turbulence model	Turbulensmodell
+Turbulent (RANS)	Turbulent (RANS)
+Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, väggfunktioner)
+Turbulent pipe flow of water (Gnielinski)	Turbulent vattenströmning i rör (Gnielinski)
+Turned outline	Svarvad kontur
+Turned through	Vriden genom
+Turning angle	Vridningsvinkel
+Turning speed	Vridhastighet
+Turns off the animations of the interface	Stänger av gränssnittets animeringar
+Two burns between circular, coplanar orbits at given altitudes.	Två förbränningar mellan cirkulära, samplanära banor vid givna höjder.
+Two-level space frame with floor and wind loads	Rumslig ram med två våningar, våning- och vindlaster
+Two-span beam with a settling support	Balk över två spann med ett sättande stöd
+Type	Typ
+Type 1 (large, distant earthquakes)	Typ 1 (stora, avlägsna jordbävningar)
+Type 2 (small, near earthquakes)	Typ 2 (små, nära jordbävningar)
+Type a point as x,y.	Skriv en punkt som x,y.
+Undo	Ångra
+Uniform compression between symmetry planes	Jämn tryckning mellan symmetriplan
+Uniform load (downwards)	Jämnt fördelad last (nedåt)
+Uniform {} kN/m	Jämnt {} kN/m
+Units	Enheter
+Units and precision	Enheter och precision
+Units of the deck	Modellens enheter
+Unknown	Okänd
+Unsupported boundary	Randvillkor som inte stöds
+Updates	Uppdateringar
+Upstream Mach number	Machtal vid inloppet (uppströms)
+Use its largest outline	Använd dess största kontur
+Use of yield	Utnyttjande av sträckgräns
+Use the drawn outline	Använd den ritade konturen
+Use this wing section	Använd den här vingsektionen
+Usual	Vanlig
+V max (kN)	V max (kN)
+Value	Värde
+Velocity	Hastighet
+Velocity change of a stage from its specific impulse and mass ratio.	Hastighetsändringen för ett steg ur dess specifika impuls och massförhållande.
+Velocity inlet	Hastighetsinlopp
+Version {}	Version {}
+Vertical	Lodrät
+View	Vy
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis och Greys går också att läsa i svartvitt
+Viscosity	Viskositet
+Viscous	Viskös
+Volume	Volym
+Volume flow	Volymflöde
+Volume {} m³, surface {} m²	Volym {} m³, yta {} m²
+Von Mises stress	Von Mises-spänning
+Von Mises stress of the cylinder	Von Mises-spänning i cylindern
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan inte öppna ”{}”: dra hit en fallmapp, en konstruktion (.vstruct) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
+Vortia page	Vortia-sidan
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy max (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz max (kN)
+Wahl factor	Wahl-faktor
+Wake length	Vakens längd
+Wall	Vägg
+Wall by part	Vägg per del
+Wall functions · Inlet eddy viscosity ratio 10	Väggfunktioner · Inloppets förhållande för virvelviskositet 10
+Wall thickness	Väggtjocklek
+Walls	Väggar
+Warming up	Värms upp
+Warren truss	Warrenfackverk
+Water hammer	Vattenslag
+Water temperature	Vattentemperatur
+Wave angle β	Vågvinkel β
+Wave speed	Vågfart
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Vågfart i ett elastiskt rör och Zjukovskijs överstötstryck vid en plötslig stopp.
+Web shear area	Livets skjuvarea
+Web thickness	Livtjocklek
+Wedge angle	Kilens vinkel
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sammanfogar hörn som skrivits två gånger, tar bort trianglar utan area och upprepade, vänder trianglar så att de stämmer med grannarna och fyller små hål. Det som inte kan avgöras lämnas kvar och räknas.
+What goes through a plane across the domain.	Det som passerar genom ett plan tvärs över domänen.
+What happened	Vad som hände
+What opens at start and what Home remembers.	Vad som öppnas vid start och vad Start minns.
+What the indicator reads, the true speed and the Mach number for one flight condition.	Vad instrumentet visar, den verkliga hastigheten och Machtalet för ett flygtillstånd.
+Wheel zoom speed	Zoomhastighet med hjulet
+Where it is saved	Var det sparas
+Width	Bredd
+Wing area	Vingarea
+Wire diameter	Trådens diameter
+With Nodalia's own kernel	Med Nodalias egen kärna
+With edges	Med kanter
+With its mesh and results	Med sitt nät och sina resultat
+Without edges	Utan kanter
+Wood	Trä
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Beräkna lyft och motstånd för en NACA 2412 vid 5 grader
+Workbench files	Workbench-filer
+Workbench project '{}': {}	Workbench-projekt ”{}”: {}
+Write interval	Skrivintervall
+Writes every	Skriver var
+Written up to	Skrivet till
+Yield stress	Sträckgräns
+Young's modulus	Elasticitetsmodul
+Young's modulus of the wall	Väggens elasticitetsmodul
+Your own agents over MCP	Egna agenter via MCP
+Zero-lift angle	Nollyftvinkel
+axis {} is not x, y or z	axeln {} är inte x, y eller z
+deformation	deformation
+enlarged	förstorad
+from rho	från rho
+from the {} folder	från mappen {}
+horizontal movement (mm)	horisontell förflyttning (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet eller symmetry; vilket annat namn som helst är en vägg.
+largest movement	största förflyttning
+lift along	lyft längs
+line's end	linjens slut
+line's start	linjens början
+load factor	lastfaktor
+magnification	förstoring
+movement enlarged	förstorad förflyttning
+node	nod
+nonuniform (a value for every cell)	ojämnt (ett värde för varje cell)
+peak	topp
+per deg	per grad
+point	punkt
+positive against the axis	positivt mot axeln
+steps or s, as the case writes	steg eller s, som fallet skriver
+the engine stopped unexpectedly; the case was left as it was	kärnan stoppade oväntat; fallet lämnades som det var
+the file	filen
+the position of the section is not a number	snittets position är inte ett tal
+vertical movement (mm)	vertikal förflyttning (mm)
+y+ (min, mean, max)	y+ (min, medel, max)
+yields	flyter
+{}  ·  Faces {}	{}  ·  Ytor {}
+{} (missing)	{} (saknas)
+{} at {}	{} vid {}
+{} cannot be shown on the mesh: {}	{} kan inte visas på nätet: {}
+{} cannot change while the case runs.	{} kan inte ändras medan fallet körs.
+{} cells	{} celler
+{} closed outlines	{} slutna konturer
+{} closed pieces turned right way out	{} slutna delar vända rätt ut
+{} constraints	{} begränsningar
+{} corners	{} hörn
+{} corners welded into their neighbours	{} hörn sammanfogade med grannarna
+{} data files on disk	{} datafiler på disken
+{} degrees of freedom	{} frihetsgrader
+{} degrees of freedom: dimension or constrain more.	{} frihetsgrader: dimensionera eller begränsa mer.
+{} edges	{} kanter
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} ytor  ·  dra för att rotera, högerdra för att förskjuta, hjulet för att zooma, dubbelklicka för att återställa
+{} features	{} egenskaper
+{} files were not reports.	{} filer var inte rapporter.
+{} has a value on each face, not on each cell.	{} har ett värde på varje yta, inte på varje cell.
+{} has no boundaryField.	{} har inget boundaryField.
+{} has no internalField.	{} har inget internalField.
+{} has {} values, but the mesh has {} cells.	{} har {} värden, men nätet har {} celler.
+{} holes filled with {} triangles	{} hål fyllda med {} trianglar
+{} in cell {}	{} i cell {}
+{} is larger than 4 MB: it is not a structure	{} är större än 4 MB: det är ingen konstruktion
+{} is not a report this build can read.	{} är inte en rapport som den här versionen kan läsa.
+{} is not a vector field, so it has no flow lines.	{} är inget vektorfält, så det har inga strömlinjer.
+{} is not in the {} folder.	{} finns inte i mappen {}.
+{} is not text	{} är inte text
+{} missing references	{} saknade referenser
+{} modes carry {} % of the mass in this direction.	{} egenformer bär {} % av massan i denna riktning.
+{} must keep its form, like '{}'.	{} måste behålla sin form, som ”{}”.
+{} needs a number.	{} behöver ett tal.
+{} needs a scheme.	{} behöver ett schema.
+{} nodes · {} members	{} noder · {} stavar
+{} of {} checks in a row	{} av {} kontroller i rad
+{} on disk; they are made again when needed	{} på disk; de skapas på nytt vid behov
+{} on the list	{} i listan
+{} points	{} punkter
+{} repeated triangles removed	{} upprepade trianglar borttagna
+{} to {} s	{} till {} s
+{} triangles have no area	{} trianglar har ingen area
+{} triangles turned to agree with their neighbours	{} trianglar vända så att de stämmer med grannarna
+{} triangles with no area removed	{} trianglar utan area borttagna
+{} triangles, {} vertices	{} trianglar, {} hörn
+{} triangles, {} × {} × {} m	{} trianglar, {} × {} × {} m
+{} — replaced on save	{} — ersätts vid sparning
+{}: '{}' cannot be part of a scheme.	{}: ”{}” kan inte ingå i ett schema.
+ω (rad/s)	ω (rad/s)

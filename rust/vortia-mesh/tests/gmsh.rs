@@ -83,7 +83,6 @@ fn a_hexahedron_in_every_file_format_is_the_same_mesh() {
         assert_eq!(
             patches(&m),
             patches(&v2)
-                .as_slice()
                 .iter()
                 .map(|&(n, s, c)| {
                     // The first format has no physical names: patches are numbered.

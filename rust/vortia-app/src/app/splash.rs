@@ -1,4 +1,4 @@
-//! The loading banner: Vortia's portrait over a photograph of a wing's tip vortex while the window
+//! The loading banner: Vortia's icon over a photograph of a wing's tip vortex while the window
 //! gets ready.
 
 use std::path::Path;
@@ -8,7 +8,7 @@ use nodalia_splash::{Colors, Splash, preference};
 use nodalia_theme::{Mode, for_egui::color};
 
 use super::{ACCENT, shell};
-use crate::i18n::{self, Lang, tr};
+use crate::i18n::{self, tr};
 use crate::prefs::{self, Prefs, Theme};
 
 const BACKDROP: &[u8] = include_bytes!("../../../../resources/splash/vortia.jpg");
@@ -17,10 +17,7 @@ const CREDIT: &str = "NASA Langley, 1990";
 
 /// The language code the banner's own texts are asked in.
 pub fn language() -> &'static str {
-    match i18n::current() {
-        Lang::En => "en",
-        Lang::Es => "es",
-    }
+    i18n::current().code()
 }
 
 /// How long the banner stays at least, as saved beside the preferences file.
@@ -75,7 +72,7 @@ pub fn banner(ctx: &Context) -> Option<Splash> {
         )
         .with_backdrop_jpeg(BACKDROP)
         .with_credit(CREDIT);
-    let icon = shell::portrait();
+    let icon = shell::app_icon().picture(256);
     if icon.width > 0 {
         splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
     }

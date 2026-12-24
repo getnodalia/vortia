@@ -169,6 +169,22 @@ fn two_cards(
     }
 }
 
+/// The app's icon, one of three drawings.
+fn app_icon_page(ui: &mut Ui, cx: &Cx) {
+    if nodalia_app_icon::installed(ui.ctx()) {
+        let language = super::splash::language();
+        let title = nodalia_app_icon::texts(language).title;
+        cx.block(ui, title, |ui| {
+            let ink = nodalia_theme::for_egui::color(cx.look().palette.text_primary);
+            let font = nodalia_theme::engineering::panel_title();
+            ui.add_space(18.0);
+            ui.label(egui::RichText::new(title).font(font).color(ink));
+            ui.add_space(6.0);
+            nodalia_app_icon::preferences(ui, language);
+        });
+    }
+}
+
 /// How long the loading banner stays at least, under its switch on the appearance page.
 fn banner_stay(ui: &mut Ui, cx: &Cx, prefs_file: Option<&std::path::Path>, current: &mut u64) {
     let texts = nodalia_splash::texts(splash::language());
@@ -267,11 +283,14 @@ impl VortiaApp {
         let p = &mut self.prefs;
         match section {
             Section::General => cx.section(ui, tr("General"), |ui| general_page(ui, cx, p)),
-            Section::Appearance => cx.section(ui, tr("Theme"), |ui| {
-                appearance_page(ui, cx, p);
-                let file = self.prefs_file.as_deref();
-                banner_stay(ui, cx, file, &mut self.banner_stay);
-            }),
+            Section::Appearance => {
+                cx.section(ui, tr("Theme"), |ui| {
+                    appearance_page(ui, cx, p);
+                    let file = self.prefs_file.as_deref();
+                    banner_stay(ui, cx, file, &mut self.banner_stay);
+                });
+                app_icon_page(ui, cx);
+            }
             Section::Files => cx.section(ui, tr("Cases"), |ui| {
                 files_page(ui, cx, p, &mut self.pictures.thumbs);
             }),

@@ -1160,7 +1160,7 @@ pub fn read_nastran(text: &str) -> Result<Imported> {
                             for c in text.chars().filter(|c| !c.is_whitespace()) {
                                 if c == flag {
                                     *slot = true;
-                                } else if matches!(c, '1' | '2' | '3') {
+                                } else if matches!(c, '1'..='3') {
                                     return fail_at(
                                         card.line,
                                         format!(

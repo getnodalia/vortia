@@ -41,6 +41,9 @@ fn main() -> eframe::Result {
         "Vortia",
         options,
         Box::new(move |cc| {
+            if let Err(e) = app::app_icon().install(&cc.egui_ctx) {
+                eprintln!("vortia: the app icon was not shown in the system: {e}");
+            }
             // The window appears with this first frame, so the app itself is built behind the banner.
             let boot = nodalia_splash::Boot::start(
                 &cc.egui_ctx,

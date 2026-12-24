@@ -38,7 +38,7 @@ impl Stat {
             sum += v;
             n += 1;
         }
-        (n > 0).then(|| Self {
+        (n > 0).then_some(Self {
             min,
             max,
             mean: sum / n as f64,

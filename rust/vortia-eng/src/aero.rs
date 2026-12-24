@@ -34,7 +34,7 @@ impl ThinAirfoil {
     #[must_use]
     pub fn x_cp(&self, alpha: f64) -> Option<f64> {
         let cl = self.cl(alpha);
-        (cl.abs() > 1e-9).then(|| 0.25 - self.cm_c4 / cl)
+        (cl.abs() > 1e-9).then_some(0.25 - self.cm_c4 / cl)
     }
 }
 

@@ -59,6 +59,7 @@ mod studies;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
+pub use shell::app_icon;
 pub use splash::banner;
 
 /// The accent of the app.
@@ -80,7 +81,7 @@ pub fn viewport() -> ViewportBuilder {
         .with_app_id("dev.danielmiguelt.Vortia")
         .with_inner_size([1100.0, 720.0])
         .with_min_inner_size([760.0, 520.0])
-        .with_icon(shell::window_icon());
+        .with_icon(shell::app_icon().window_icon());
     if own_controls() {
         builder.with_decorations(false)
     } else if lights_in_bar() {
@@ -490,7 +491,6 @@ pub struct VortiaApp {
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
     search: Option<String>,
-    icon: Option<egui::TextureHandle>,
     /// The geometry file Home is showing, and the path being typed for the next one.
     stl: Option<crate::stlview::StlView>,
     stl_input: String,
@@ -632,7 +632,6 @@ impl VortiaApp {
             solids: None,
             new_case: None,
             search: None,
-            icon: None,
             updater: nodalia_update::egui::Updater::new(UPDATE_APP)
                 .with_style(nodalia_update::egui::Style::Engineering),
             check_updates_at_start: false,
@@ -1299,10 +1298,7 @@ impl VortiaApp {
         let safe = self.dialog.is_none()
             && self.search.is_none()
             && !matches!(&self.screen, Screen::Case(case) if case.running());
-        let language = match crate::i18n::current() {
-            crate::i18n::Lang::Es => nodalia_update::Language::Spanish,
-            crate::i18n::Lang::En => nodalia_update::Language::English,
-        };
+        let language = nodalia_update::Language::from_code(crate::i18n::current().code());
         match self.updater.show(ctx, language, safe) {
             nodalia_update::egui::Action::OpenUrl(url) => {
                 ctx.open_url(egui::OpenUrl::new_tab(url));
@@ -1422,7 +1418,6 @@ impl VortiaApp {
     fn about_window(&mut self, ctx: &Context) -> bool {
         use nodalia_theme::about as ndl;
         let look = engineering::about_look(&engineering::Look::new(palette(ctx)));
-        let icon = self.icon(ctx).clone();
         let mut close = false;
         let mut link = None;
         let response = egui::Modal::new(Id::unique("about"))
@@ -1460,9 +1455,11 @@ impl VortiaApp {
                     footer: "GPL-3.0-or-later",
                 };
                 let page = ndl::page(ui, &look, &info, |ui, rect| {
-                    egui::Image::new(&icon)
-                        .fit_to_exact_size(rect.size())
-                        .paint_at(ui, rect);
+                    if let Some(icon) = shell::mark(ui.ctx(), rect.width()) {
+                        egui::Image::new(&icon)
+                            .fit_to_exact_size(rect.size())
+                            .paint_at(ui, rect);
+                    }
                 });
                 if let Some(i) = page.picked {
                     link = links.get(i).map(|l| l.url);
@@ -2140,7 +2137,7 @@ mod tests {
     #[test]
     fn the_window_never_gets_eframes_default_icon() {
         // A viewport without an icon makes eframe use its own egui logo, which on macOS hides
-        // the bundle's icon in the Dock. macOS asks for none; the others carry the portrait.
+        // the bundle's icon in the Dock. macOS asks for none; the others carry the chosen drawing.
         let icon = viewport()
             .icon
             .expect("the viewport sets an icon explicitly");

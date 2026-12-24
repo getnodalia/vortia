@@ -1,0 +1,1616 @@
+  ·  the mesh is larger than the viewer shows	·  verkko on suurempi kuin katselin näyttää
+% chord	% jänteestä
+'{}' cannot be set for {}.	'{}' ei voi asettaa kohteelle {}.
+'{}' could not be edited.	'{}' ei voitu muokata.
+'{}' has no value to replace.	'{}':lla ei ole arvoa korvattavaksi.
+'{}' is not a case: it has no system/controlDict.	'{}' ei ole tapaus: siinä ei ole system/controlDict-tiedostoa.
+'{}' is not a folder.	'{}' ei ole kansio.
+'{}' is not a number.	'{}' ei ole luku.
+'{}' is written over several lines; edit it in the file.	'{}' on kirjoitettu useammalle riville; muokkaa sitä tiedostossa.
+'{}' of {} is not written the way the editor reads; edit it in the file.	'{}' kohteessa {} ei ole kirjoitettu tavalla, jonka editori lukee; muokkaa sitä tiedostossa.
+'{}/{}' is not a field of the case.	'{}/{}' ei ole tapauksen kenttä.
+({} {} {}) is outside the mesh	({} {} {}) on verkon ulkopuolella
+2D depth (m)	2D-syvyys (m)
+3D	3D
+A .dxf drawing	.dxf-piirustus
+A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl-, .obj-, .ply-, .gltf-, .glb-, .step- tai .dxf-tiedosto
+A .vstruct, .bdf or .inp file	.vstruct-, .bdf- tai .inp-tiedosto
+A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj-tiedosto ei sisällä verkkoa eikä tapausta: ne ovat kansiossa '{}', jonka täytyy olla sen vieressä. Kopioi koko projekti (tai arkistoi se Workbenchistä .wbpz-tiedostona). Se luettelee {}.
+A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA-nelinumeroinen profiili virtauksessa mielivaltaisessa hyökkäyskulmassa C-verkossa, jonka Vortia luo itse: turbulentti, kokoonpuristumaton, vakaa (simpleFoam) Spalart–Allmaras- tai k-ω SST -mallilla. Nosto-, vastus- ja momenttikertoimet sekä Cp-käyrä saadaan komennolla `vortia airfoil`. Oletuksena NACA 0012 Reynoldsin luvulla 6·10⁶.
+A block with a volumetric heat source, cooled from below and above.	Lohko, jossa on tilavuuslämmönlähde, jäähdytettynä alta ja päältä.
+A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Tiedostosta luettu kappale tuulitunnelissa, joka rakennetaan sen ympärille: STL-, OBJ-, PLY-, glTF- tai STEP-pinta verkotetaan 3D:nä oktaalipuun tihennyksellä (Spalart–Allmaras tai k-ω SST), DXF-piirustus, esimerkiksi auton sivu tai siipiprofiili, 2D:nä kolmioilla (laminaarinen, kokoonpuristumaton). Vastus on voima laastarilla `body`.
+A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Tapaus tallennetaan ja näytetään metreinä, kilogrammoina, sekunteina, kelvineinä ja pascaleina
+A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Suljettu ääriviiva, jonka mitoitat luonnoksessa ja jonka jokaisella reunalla on nimi: `inlet` on kohta, josta neste tulee sisään, `outlet` kohta, josta se poistuu, `symmetry` on symmetriataso ja mikä tahansa muu nimi on seinä. Vortia itse verkottaa sen kolmioilla ja ajaa sen laminaarisena, kokoonpuristumattomana, vakaana virtauksena (simpleFoam). Luonnos säilytetään tapauksessa.
+A cold wall heated from one face for a day.	Kylmä seinä, jota lämmitetään yhdeltä pinnalta päivän ajan.
+A compressible-flow solver and its desktop app, written in Rust.	Kokoonpuristuvan virtauksen ratkaisija ja sen työpöytäsovellus, kirjoitettu Rustilla.
+A concrete column held at the top, loaded by gravity alone.	Betonipilari kiinnitettynä yläpäästä ja kuormitettuna pelkällä painovoimalla.
+A converging-diverging nozzle as a 5° wedge of its body of revolution: compressible air, k-ω SST, steady (rhoSimpleFoam).	Kuristuva-laajeneva suutin 5 asteen kiilana pyörähdyskappaleestaan: kokoonpuristuva ilma, k-ω SST, vakaa (rhoSimpleFoam).
+A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Kuristuva-laajeneva rako kahden seinän välissä: kokoonpuristuva ilma, k-ω SST, vakaa (rhoSimpleFoam).
+A corner piece	Kulmakappale
+A deep beam held at one end and loaded along its top.	Syvä palkki kiinnitettynä toisesta päästä ja kuormitettuna yläpinnaltaan.
+A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Putki kitkaparametrilla 4fL/D: ulostulon Mach-luku ja tukkeutuuko putki.
+A duct wall you dimension	Kanavan seinä, jonka mitoitat
+A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Kanava, jonka seinän mitoitat luonnoksessa: viivoja ja kaaria, jotka on sidottu pituuksilla, korkeuksilla ja säteillä, Vortian itsensä verkottama ja suuttimena laskettu (rhoSimpleFoam). Luonnos säilytetään tapauksessa.
+A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved.	Tasainen levy tasaisessa virtauksessa, jonka edessä on liukuseinä: laminaarinen, kokoonpuristumaton, vakaa (simpleFoam). Reynoldsin luku levyllä oletuksena 10⁵, Blasiuksen ratkaisema rajakerros.
+A hot block losing heat by convection, in time.	Kuuma lohko, joka menettää lämpöä konvektiolla ajan kuluessa.
+A hot side, a cold side and a hole the heat has to go round.	Kuuma puoli, kylmä puoli ja reikä, jonka ympäri lämmön täytyy kulkea.
+A long body whose ends are held	Pitkä kappale, jonka päät ovat kiinni
+A long body with a bore under pressure, in plane strain.	Pitkä kappale, jossa on paineistettu reikä, tasomuodonmuutostilassa.
+A part file (.vortia-part)	Osatiedosto (.vortia-part)
+A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Osa, jonka mallinnat täällä Nodalian omalla ytimellä, kuten Tornon ja Forjan: laatikot, sylinterit, kartiot, pallot, toruksit, siipiprofiili tai DXF-ääriviiva, joka työnnetään akselia pitkin, akselin ympäri kierretty ääriviiva, kukin lisättynä osaan, leikattuna siitä pois tai leikattuna sen kanssa. Sen ympärillä oleva virtaus verkotetaan 3D:nä oktaalipuun tihennyksellä (Spalart–Allmaras tai k-ω SST); osan voi tallentaa myös STL-muodossa. Vastus on voima laastarilla `body`.
+A pipe held at 80 °C in a concrete wall cooled by the air outside.	Putki pidettynä 80 °C:ssa betoniseinässä, jota ulkoilma jäähdyttää.
+A plate with a round hole	Levy, jossa on pyöreä reikä
+A point of the axis (along z)	Akselin piste (z-suunnassa)
+A point on each edge	Piste jokaisella reunalla
+A pressure on the top and the column's own weight, held at the foot.	Paine yläpäässä ja pilarin oma paino, kiinnitettynä jalasta.
+A report file from another run	Raporttitiedosto toisesta ajosta
+A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valssatun profiilin nimi (IPE300, HEA200) tai Name rect b=200 h=400 (mm).
+A saved sketch	Tallennettu luonnos
+A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Pieni aukko seinässä, josta ilma pääsee vapaaseen ilmakehään, 5 asteen kiilana pyörähdyskappaleesta: kokoonpuristuva, k-ω SST, vakaa (rhoSimpleFoam). Harjoitustapaus suihkusta paineen suhteella 1,18.
+A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Avaruuskehä alkaa rivillä space. Solmut ottavat x y z:n, y osoittaa ylös; sauvoja voi kiertää akselinsa ympäri. Kuormat ovat kN, kN/m ja kN·m, globaalien akselien suuntaisesti, kun kuorma sanoo global.
+A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Neliön muotoinen laatikko, suljettu joka puolelta ja jonka yläseinä liukuu: laminaarinen, kokoonpuristumaton, vakaa (simpleFoam). Reynoldsin luku oletuksena 100, Ghian ym. (1982) tapaus.
+A steel plate pulled from one end: the stress piles up at the hole.	Teräslevy vedetään toisesta päästä: jännitys kasautuu reiän kohdalle.
+A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Suora 2D-kanava, johon neste tulee vasemmalta: laminaarinen, kokoonpuristumaton, vakaa (simpleFoam).
+A thin plate loaded in its own plane	Ohut levy kuormitettuna omassa tasossaan
+A wall for each of the {} parts, to read their forces apart	Seinä jokaiselle {} osalle, jotta niiden voimat luetaan erikseen
+A wing	Siipi
+A wing of constant NACA 2412 section: a metre of chord, two of span.	Siipi vakio-NACA 2412 -profiililla: yhden metrin jänne ja kahden metrin siipiväli.
+A · Rock	A · Kallio
+AI assistant	Tekoälyavustaja
+AI provider, model and API key	Tekoälypalveluntarjoaja, malli ja API-avain
+About Vortia	Tietoja Vortiasta
+About this case	Tästä tapauksesta
+Absolute roughness	Absoluuttinen karheus
+Active coils	Aktiiviset kierrokset
+Add	Lisää
+Add a corner	Lisää kulma
+Add a shape from the ribbon to start the part.	Lisää muoto nauhasta aloittaaksesi osan.
+Add an edge	Lisää reuna
+Adding up the faces…	Lasketaan pintoja yhteen…
+Adding up the field…	Lasketaan kenttää yhteen…
+Adiabatic duct with friction (Fanno)	Adiabaattinen putki kitkalla (Fanno)
+Aerodynamics	Aerodynamiikka
+Air speed	Ilman nopeus
+Airfoil	Siipiprofiili
+All ({})	Kaikki ({})
+All archived scalars to CSV	Kaikki arkistoidut skalaarit CSV-muodossa
+All cases	Kaikki tapaukset
+Allowed pressure drop	Sallittu painehäviö
+Along X (horizontal)	X-suunnassa (vaakasuora)
+Along Y (vertical)	Y-suunnassa (pystysuora)
+Along Z (horizontal)	Z-suunnassa (vaakasuora)
+Along the member	Sauvaa pitkin
+Along x	X-suunnassa
+Altitude	Korkeus
+Aluminium	Alumiini
+Aluminium held at the foot and pulled sideways on top.	Alumiini kiinnitettynä jalasta ja vedettynä sivusuunnassa yläpäästä.
+Aluminium held on one side and sheared on the other: the corners take the load.	Alumiini kiinnitettynä toiselta sivulta ja leikattuna toiselta: kulmat kantavat kuorman.
+Ambient	Ympäristö
+Ambient pressure	Ympäristön paine
+Amplification	Vahvistus
+An Abaqus or CalculiX .inp deck	Abaqus- tai CalculiX-tiedosto (.inp)
+An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL-, OBJ-, PLY-, glTF-, STEP- tai DXF-tiedosto, Fluent-tiedosto (.cas.h5, .dat.h5, .msh) tai Workbench-projekti (.wbpj)
+Analyse	Analysoi
+Analyse the structure	Analysoi rakenne
+Analysis	Analyysi
+Angle between copies	Kopioiden välinen kulma
+Angle of attack	Hyökkäyskulma
+Angle of twist	Kiertymäkulma
+Angle, point {} to {}	Kulma, piste {}–{}
+Animated	Animoitu
+Appearance	Ulkoasu
+Applied	Kohdistettu
+Arc	Kaari
+Arc, 3 points	Kaari, 3 pistettä
+Archived data file · {}	Arkistoitu datatiedosto · {}
+Area	Pinta-ala
+Area {}	Pinta-ala {}
+Area, second moments, section moduli and radius of gyration of a solid rectangle.	Pinta-ala, toiset momentit, vastusmomentit ja kiertosäde täydelle suorakulmiolle.
+Around a CAD file	CAD-tiedoston ympärillä
+Array	Taulukko
+Arrows	Nuolet
+Aspect ratio	Venymä
+Assign a boundary type before creating the case.	Määritä rajatyyppi ennen tapauksen luomista.
+At	Kohdassa
+At the click	Napsautuskohdassa
+Atmosphere	Ilmakehä
+Atmosphere length	Ilmakehän pituus
+Atmosphere radius	Ilmakehän säde
+Auto	Automaattinen
+Average	Keskiarvo
+Average heat transfer coefficient of an isothermal plate in an air stream.	Isotermisen levyn keskimääräinen lämmönsiirtokerroin ilmavirrassa.
+Average shear stress	Keskimääräinen leikkausjännitys
+Axial force	Normaalivoima
+Axial force (kN)	Normaalivoima (kN)
+Axial force (tension +)	Normaalivoima (veto +)
+Axial {} kN at {} m	Normaalivoima {} kN kohdassa {} m
+Axial {} kN/m	Normaalivoima {} kN/m
+Axial, bending and shear stress	Normaali-, taivutus- ja leikkausjännitys
+Axisymmetric nozzle	Akselisymmetrinen suutin
+B · Very dense sand or stiff clay	B · Hyvin tiivis hiekka tai jäykkä savi
+Back (ambient) pressure	Takapaine (ympäristö)
+Back to the block	Takaisin lohkoon
+Back to the case	Takaisin tapaukseen
+Back to the field	Takaisin kenttään
+Bar	Palkki
+Base cells along the length	Perussolut pituutta pitkin
+Base shear	Pohjaleikkaus
+Base temperature above the fluid	Pohjan lämpötila nesteen yläpuolella
+Baseline	Perusviiva
+Bays	Kentät
+Bays along x	Kentät x-suunnassa
+Bays along z	Kentät z-suunnassa
+Beam	Säde
+Beam grid under a central load	Palkkiristikko keskikuorman alla
+Beam section	Palkin poikkileikkaus
+Beams, frames and trusses in a plane	Palkit, kehät ja ristikot tasossa
+Beams, frames, trusses and their diagrams	Palkit, kehät, ristikot ja niiden kaaviot
+Bed slope	Pohjan kaltevuus
+Behaviour factor q	Käyttäytymiskerroin q
+Bending moment	Taivutusmomentti
+Bending moment (sagging +)	Taivutusmomentti (taipuma +)
+Blank	Tyhjä
+Blank drawing	Tyhjä piirustus
+Block	Lohko
+Block sheared on its top face	Lohko leikattuna yläpinnastaan
+Blocks along the wall	Lohkot seinää pitkin
+Bore (0 for solid)	Reikä (0 täyttä varten)
+Bottom end (z = 0)	Alapää (z = 0)
+Bottom side	Alapuoli
+Bottom width	Pohjan leveys
+Boundaries: {}	Reunat: {}
+Boundary conditions	Reunaehdot
+Boundary layer on a plate	Rajakerros levyllä
+Boundary lines	Rajaviivat
+Boundary review · imported type → native role	Rajojen tarkistus · tuotu tyyppi → alkuperäinen rooli
+Box	Laatikko
+Braced tower with floor and wind loads	Jäykistetty torni kerros- ja tuulikuormilla
+Break	Katkaise
+Bring or model a part	Tuo tai mallinna osa
+Browse files…	Selaa tiedostoja…
+Browser	Selain
+Buckling	Nurjahdus
+Buckling load factors	Nurjahduksen kuormakertoimet
+Buckling mode	Nurjahdusmuoto
+Build	Rakenna
+Build a structure	Rakenna rakenne
+Build and solve a structure	Rakenna ja ratkaise rakenne
+Building the part…	Rakennetaan osaa…
+C · Dense sand or stiff clay	C · Tiivis hiekka tai jäykkä savi
+CQC (any modes)	CQC (mitkä tahansa muodot)
+Calculate	Laske
+Calculate: {}	Laske: {}
+Calibrated airspeed	Kalibroitu lentonopeus
+Cantilever	Ulokepalkki
+Cantilever block under a tip load	Ulokelohko kärkikuormalla
+Cantilever under a load	Ulokepalkki kuormitettuna
+Cantilever with a tip load	Ulokepalkki kärkikuormalla
+Case	Kirjainkoko
+Case report	Tapausraportti
+Cases	Tapaukset
+Cavity	Ontelo
+Cell edges	Solun reunat
+Cell size	Solun koko
+Cell size at the body (0: automatic)	Solun koko kappaleessa (0: automaattinen)
+Cells	Solut
+Cells across	Solut yli
+Cells across the orifice	Solut aukon yli
+Cells ahead	Solut edessä
+Cells along	Solut pitkin
+Cells along a side	Solut sivua pitkin
+Cells along each surface	Solut pinnan suuntaisesti
+Cells along the axis	Solut akselia pitkin
+Cells along the plate	Solut levyä pitkin
+Cells along the wake	Solut jäljen suuntaisesti
+Cells outside the orifice	Solut aukon ulkopuolella
+Cells to the far field	Solut kaukokenttään
+Cells {}  ·  Faces {}  ·  Points {}	Solut {}  ·  Pinnat {}  ·  Pisteet {}
+Centre	Keskipiste
+Centre of the base	Pohjan keskipiste
+Cf, lowest and highest	Cf, matalin ja korkein
+Chamfer	Viiste
+Chamfer edges	Viistä reunat
+Change {}	Muuta {}
+Changes how long the next runs take, never their answer	Muuttaa, kuinka kauan seuraavat ajot kestävät, ei koskaan niiden tulosta
+Channel	Kanava
+Channel with a block	Kanava lohkolla
+Check for updates…	Tarkista päivitykset…
+Checking	Tarkistetaan
+Chip generating heat	Lämpöä tuottava siru
+Choose a mesh	Valitse verkko
+Choose a new folder for the case.	Valitse tapaukselle uusi kansio.
+Choose a support above, then click a node. The same one again takes it off.	Valitse tuki yllä ja napsauta solmua. Sama uudelleen poistaa sen.
+Choose at least one wall.	Valitse vähintään yksi seinä.
+Chord	Jänne
+Churchill–Bernstein average heat transfer coefficient of a cylinder in an air stream.	Sylinterin keskimääräinen lämmönsiirtokerroin ilmavirrassa Churchill–Bernsteinin mukaan.
+Circle	Ympyrä
+Circle, 3 points	Ympyrä, 3 pistettä
+Clear	Tyhjennä
+Click a corner of the rectangle.	Napsauta suorakulmion kulmaa.
+Click a corner.	Napsauta kulmaa.
+Click a first point of the circle.	Napsauta ympyrän ensimmäistä pistettä.
+Click a line near the end to carry on.	Napsauta viivaa lähellä päätä jatkaaksesi.
+Click a line, an arc, a circle, or the first point.	Napsauta viivaa, kaarta, ympyrää tai ensimmäistä pistettä.
+Click a member near the end where the hinge goes. Again takes it off.	Napsauta sauvaa lähellä päätä, johon nivel tulee. Uusi napsautus poistaa sen.
+Click a node for a load in kN, or a member for one in kN/m.	Napsauta solmua kuormaa varten kN:nä tai sauvaa kN/m:nä.
+Click a node or a member to remove it.	Napsauta solmua tai sauvaa poistaaksesi sen.
+Click a node or a member to see and change it. Drag a node to move it. Hold Shift to leave the grid.	Napsauta solmua tai sauvaa nähdäksesi ja muuttaaksesi sitä. Vedä solmu siirtääksesi sen. Pidä Shift painettuna poistuaksesi ruudukosta.
+Click a node to change its support: pin, fixed, none.	Napsauta solmua vaihtaaksesi sen tukea: nivel, jäykkä tai ei mitään.
+Click a node, or a member, to put the load above on it.	Napsauta solmua tai sauvaa asettaaksesi yllä olevan kuorman siihen.
+Click a node, then another node or empty space to draw a member. Esc to stop.	Napsauta solmua ja sitten toista solmua tai tyhjää tilaa piirtääksesi sauvan. Esc lopettaa.
+Click a point as far from the axis as the slot is wide.	Napsauta pistettä, joka on akselista yhtä kaukana kuin ura on leveä.
+Click a point on the circle.	Napsauta ympyrän pistettä.
+Click a point the arc passes through.	Napsauta pistettä, jonka kautta kaari kulkee.
+Click a reference point, or type the degrees.	Napsauta vertailupistettä tai kirjoita asteet.
+Click a reference point, or type the factor.	Napsauta vertailupistettä tai kirjoita kerroin.
+Click a second point of the circle.	Napsauta ympyrän toista pistettä.
+Click a second point of the mirror line.	Napsauta peilausviivan toista pistettä.
+Click a third point of the circle.	Napsauta ympyrän kolmatta pistettä.
+Click an edge to break it.	Napsauta reunaa katkaistaksesi sen.
+Click an edge to delete it.	Napsauta reunaa poistaaksesi sen.
+Click an edge where it is to be cut.	Napsauta reunaa, jossa leikataan.
+Click how far the other side reaches.	Napsauta, kuinka pitkälle toinen sivu ulottuu.
+Click on a corner.	Napsauta kulmaa.
+Click on a point or an edge.	Napsauta pistettä tai reunaa.
+Click on a point.	Napsauta pistettä.
+Click on an edge.	Napsauta reunaa.
+Click or drag: rightwards takes what is inside, leftwards what it touches.	Napsauta tai vedä: oikealle valitaan sisällä oleva, vasemmalle se mitä se koskettaa.
+Click the centre of one round end.	Napsauta toisen pyöreän pään keskipistettä.
+Click the centre of the arc.	Napsauta kaaren keskipistettä.
+Click the centre of the circle.	Napsauta ympyrän keskipistettä.
+Click the centre of the other end.	Napsauta toisen pään keskipistettä.
+Click the centre of the polygon.	Napsauta monikulmion keskipistettä.
+Click the centre.	Napsauta keskipistettä.
+Click the corner to cut.	Napsauta leikattavaa kulmaa.
+Click the corner to round.	Napsauta pyöristettävää kulmaa.
+Click the edges to round or bevel; click a chosen edge again to let it go. The picture shows the part as it is before this step.	Napsauta reunoja pyöristääksesi tai viistääksesi; napsauta valittua reunaa uudelleen vapauttaaksesi sen. Kuva näyttää osan sellaisena kuin se on ennen tätä vaihetta.
+Click the end of a line or an arc.	Napsauta viivan tai kaaren päätä.
+Click the first edge.	Napsauta ensimmäistä reunaa.
+Click the first point.	Napsauta ensimmäistä pistettä.
+Click the opposite corner.	Napsauta vastakkaista kulmaa.
+Click the piece of an edge to cut away.	Napsauta reunan kohtaa, jonka haluat leikata pois.
+Click the point to hold in place.	Napsauta pistettä, joka pidetään paikallaan.
+Click the second edge.	Napsauta toista reunaa.
+Click the second point.	Napsauta toista pistettä.
+Click the side the parallel goes on.	Napsauta puolta, jolle yhdensuuntainen viiva menee.
+Click to put a node down.	Napsauta asettaaksesi solmun.
+Click towards where it ends, counter-clockwise.	Napsauta päätä kohti vastapäivään.
+Click where a side starts.	Napsauta, mistä sivu alkaa.
+Click where it ends.	Napsauta kohtaa, johon se päättyy.
+Click where it ends; Escape stops.	Napsauta, mihin se päättyy; Escape lopettaa.
+Click where that side ends.	Napsauta, mihin sivu päättyy.
+Click where the arc starts.	Napsauta, mistä kaari alkaa.
+Click where the base point goes.	Napsauta, mihin lähtöpiste menee.
+Click where the line starts.	Napsauta, mistä viiva alkaa.
+Click where the reference point goes.	Napsauta, mihin vertailupiste menee.
+Click where the reference point turns to.	Napsauta, mihin vertailupiste kääntyy.
+Close	Sulje
+Close a dialog	Sulje valintaikkuna
+Close case	Sulje tapaus
+Close geometry	Sulje geometria
+Close the case	Sulje tapaus
+Close the outline to give its lines a condition.	Sulje ääriviiva antaaksesi sen viivoille ehdon.
+Closed solid, volume {}	Suljettu kappale, tilavuus {}
+Closed-form and small-iteration engines, written for Vortia and checked against textbook tables.	Suljetun muodon ja pienten iteraatioiden laskentamoottorit, kirjoitettu Vortialle ja tarkistettu oppikirjataulukoita vastaan.
+Coarse	Karkea
+Coefficient h	Kerroin h
+Coincident	Yhteneväinen
+Coldest	Kylmin
+Colour by	Väritä lähteen mukaan
+Colour scale	Väriasteikko
+Column buckling (Euler)	Pilarin nurjahdus (Euler)
+Column hanging by its own weight	Pilari roikkuu omasta painostaan
+Column section	Pilarin poikkileikkaus
+Columns	Sarakkeet
+Combination	Yhdistelmä
+Combined	Yhdistetty
+Combined peak	Yhdistetty huippu
+Comes closer	Lähestyy
+Command or x,y	Komento tai x,y
+Compare	Vertaa
+Compressible slot nozzle	Kokoonpuristuva rakosuutin
+Compressible, as a wedge	Kokoonpuristuva, kiilana
+Concrete	Betoni
+Concrete column under compression	Betonipilari puristuksessa
+Condition	Ehto
+Conditions	Ehdot
+Conduction in a plate, steady or in time	Johtuminen levyssä, vakaa tai ajassa
+Conductivity	Lämmönjohtavuus
+Cone	Kartio
+Cone half-angle	Kartion puolikulma
+Conical nozzle	Kartiosuutin
+Constrain	Rajoita
+Continuous beam	Jatkuva palkki
+Convection	Konvektio
+Convection coefficient	Konvektiokerroin
+Converged	Konvergoitunut
+Convergence appears once the solver has checked the run.	Konvergenssi ilmestyy, kun ratkaisija on tarkistanut ajon.
+Converging length	Kuristuvan osan pituus
+Converging–diverging nozzle	Kuristuva-laajeneva suutin
+Copies	Kopiot
+Copies in all	Kopioita yhteensä
+Copies round an axis	Kopiot akselin ympäri
+Copper	Kupari
+Copy	Kopioi
+Copy of the case opened: {}	Avatun tapauksen kopio: {}
+Copying pending edits requires a case starting at zero.	Keskeneräisten muutosten kopiointi vaatii tapauksen, joka alkaa nollasta.
+Could not read {}: {}	{} ei voitu lukea: {}
+Cp and Cf on the faces of the walls chosen in Forces.	Cp ja Cf Forces-näkymässä valittujen seinien pinnoilla.
+Cp, lowest and highest	Cp, matalin ja korkein
+Create case	Luo tapaus
+Create editable case	Luo muokattava tapaus
+Create the flow case {}	Luo virtaustapaus {}
+Critical closure time	Kriittinen sulkeutumisaika
+Critical depth	Kriittinen syvyys
+Critical load	Kriittinen kuorma
+Critical load (%)	Kriittinen kuorma (%)
+Critical stress	Kriittinen jännitys
+Cross-flow over a cylinder (air)	Poikittaisvirtaus sylinterin yli (ilma)
+Custom	Mukautettu
+Cut away	Leikkaa pois
+Cutting the cells…	Leikataan soluja…
+Cutting…	Leikataan…
+Cylinder	Sylinteri
+D · Loose sand or soft clay	D · Löyhä hiekka tai pehmeä savi
+Damping	Vaimennus
+Darcy–Weisbach friction (Colebrook) and fitting losses of water in a straight pipe.	Darcy–Weisbachin kitka (Colebrook) ja veden kitkahäviöt suoralla putkessa sekä liitoshäviöt.
+Dark	Tumma
+Deflection	Taipuma
+Deflection (mm)	Taipuma (mm)
+Deflection at	Taipuma kohdassa
+Deformed shape	Muodonmuutos
+Delete	Poista
+Delete the saved pictures	Poista tallennetut kuvat
+Density	Tiheys
+Density ratio σ	Tiheyssuhde σ
+Depth	Syvyys
+Depth of the one cell	Yhden solun syvyys
+Design	Suunnittelu
+Design a converging-diverging nozzle for Mach 2	Suunnittele kuristuva-laajeneva suutin Mach 2:lle
+Design back pressure	Suunniteltu takapaine
+Diameter	Halkaisija
+Different section or reference definitions: compare the assumptions before interpreting a change.	Eri leikkaus- tai vertailumääritykset: vertaa oletuksia ennen muutoksen tulkitsemista.
+Dimension	Mitoitus
+Dimensions	Mitat
+Direction	Suunta
+Discard changes	Hylkää muutokset
+Displacement	Siirtymä
+Display	Näyttö
+Distance	Etäisyys
+Distance to the bottom fibre	Etäisyys alimpaan kuituun
+Distance to the far field	Etäisyys kaukokenttään
+Distance to the top fibre	Etäisyys ylimpään kuituun
+Distance, point {} to {}	Etäisyys, piste {}–{}
+Distributed {} to {} kN/m from {} to {} m	Jaettu {}–{} kN/m välillä {}–{} m
+Diverging length	Laajenevan osan pituus
+Done	Valmis
+Downstream Mach	Mach virtauksen alavirtaan
+Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Vedä solmu kerroksen yli. Ctrl nostaa sen, Shift päästää sen ruudukon ulkopuolelle.
+Drag a node to move it. Hold Shift to leave the grid.	Vedä solmu siirtääksesi sen. Pidä Shift painettuna poistuaksesi ruudukosta.
+Drag an outline around the edges to pick.	Vedä ääriviiva reunojen ympäri valitaksesi ne.
+Drag the hole to move it. Pick a line to give it a condition.	Vedä reikää siirtääksesi sitä. Valitse viiva antaaksesi sille ehdon.
+Drag the hole to move it. Pick a line to hold it or load it.	Vedä reikää siirtääksesi sitä. Valitse viiva pitääksesi sen paikallaan tai kuormittaaksesi sitä.
+Drag to rotate · Double-click to fit	Vedä kääntääksesi · Kaksoisnapsauta sovittaaksesi
+Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.	Vedä kääntääksesi, Shift-veto liu'uttaaksesi, vieritä zoomataksesi, kaksoisnapsauta palauttaaksesi.
+Draw	Piirrä
+Draw something first.	Piirrä ensin jotain.
+Draw the cell edges when a mesh opens	Piirrä solujen reunat, kun verkko avataan
+Draw the outline	Piirrä ääriviiva
+Draw the outline line by line	Piirrä ääriviiva viiva kerrallaan
+Draw the region	Piirrä alue
+Draw your own from	Piirrä oma alkaen
+Draw, mesh and solve	Piirrä, verkota ja ratkaise
+Drawn outline	Piirretty ääriviiva
+Drawn region	Piirretty alue
+Drop a case folder or a geometry file to open it	Pudota tapauskansio tai geometriatiedosto avataksesi sen
+Duct with heat addition (Rayleigh)	Putki lämmön syötöllä (Rayleigh)
+Duplicate case	Monista tapaus
+Duplicate the case	Monista tapaus
+Duplicate the case to save pending edits in a new copy.	Monista tapaus tallentaaksesi keskeneräiset muutokset uuteen kopioon.
+Duration	Kesto
+Dynamic pressure	Dynaaminen paine
+Dynamic viscosity	Dynaaminen viskositeetti
+E · Soft alluvium over stiffer ground	E · Pehmeä maa jämäkämmän pohjan päällä
+Each view can still show or hide them	Jokainen näkymä voi yhä näyttää tai piilottaa ne
+Edge names	Reunojen nimet
+Edge {}	Reuna {}
+Edges that share a name are one line: give it one condition.	Samannimiset reunat muodostavat yhden viivan: anna sille yksi ehto.
+Edit	Muokkaa
+Edit in CAD	Muokkaa CAD:ssa
+Effective-length factor	Tehollisen pituuden kerroin
+Effectiveness	Tehokkuus
+Efficiency	Hyötysuhde
+Elastic section modulus	Kimmoinen vastusmomentti
+Elements	Elementit
+End	Loppu
+End time	Loppuaika
+Engineering tools	Insinöörityökalut
+Enter a positive 2D depth in metres.	Anna positiivinen 2D-syvyys metreinä.
+Enter a turbulence intensity above 0 and below 100 %.	Anna turbulenssin intensiteetti, joka on yli 0 ja alle 100 %.
+Enter positive viscosity and scale.	Anna positiivinen viskositeetti ja mittakaava.
+Equal	Yhtä suuri
+Equations	Yhtälöt
+Equilibrium check failed: {} N out of balance.	Tasapainotarkistus epäonnistui: {} N tasapainosta.
+Equilibrium check passed: the loads and the reactions balance.	Tasapainotarkistus meni läpi: kuormat ja reaktiot tasapainottavat toisensa.
+Equivalent airspeed	Ekvivalentti lentonopeus
+Erase	Pyyhi
+Euler load (kN)	Eulerin kuorma (kN)
+Event	Tapahtuma
+Every setting has to be a number.	Jokaisen asetuksen täytyy olla luku.
+Examples	Esimerkit
+Exhaust velocity	Pakokaasun nopeus
+Exit Mach	Mach ulostulossa
+Exit area	Ulostulon pinta-ala
+Exit pressure	Ulostulon paine
+Exit temperature	Ulostulon lämpötila
+Exit velocity	Ulostulon nopeus
+Expansion coefficient	Lämpölaajenemiskerroin
+Extend	Pidennä
+Extruded outline	Suulakepuristettu ääriviiva
+Face +x	Pinta +x
+Face +y	Pinta +y
+Face +z (top)	Pinta +z (yläpuoli)
+Face −x	Pinta −x
+Face −y	Pinta −y
+Face −z (bottom)	Pinta −z (alapuoli)
+Faces	Pinnat
+Failed	Epäonnistui
+Features	Ominaisuudet
+Field	Kenttä
+Field change	Kentän muutos
+Fields	Kentät
+File	Tiedosto
+File or case folder	Tiedosto tai tapauskansio
+File picker unavailable.	Tiedostovalitsin ei ole käytettävissä.
+File picker unavailable. Paste a path or drop a file or case folder here.	Tiedostovalitsin ei ole käytettävissä. Liitä polku tai pudota tiedosto tai tapauskansio tähän.
+File to export to	Vientitiedosto
+Files	Tiedostot
+Fillet	Pyöristys
+Film temperature	Kalvon lämpötila
+Filter by file or folder	Suodata tiedoston tai kansion mukaan
+Fin parameter m	Evän parametri m
+Final altitude	Lopullinen korkeus
+Final mass	Lopullinen massa
+Find the stress around a 20 mm hole in a plate pulled with 50 kN	Etsi jännitys 20 mm reiän ympäriltä levystä, jota vedetään 50 kN:n voimalla
+Fine	Tarkka
+Finish picking	Lopeta valinta
+Finished	Valmis
+Finite wing (lifting line)	Äärellinen siipi (kantoviivamenetelmä)
+First burn	Ensimmäinen palaminen
+First cell y+	Ensimmäinen solu y+
+First critical back pressure	Ensimmäinen kriittinen takapaine
+First layer for y+ (0: a tenth of the cell)	Ensimmäinen kerros y+:lle (0: kymmenesosa solusta)
+Fit	Sovita
+Fit view	Sovita näkymä
+Fitting drop	Liitoksen häviö
+Fix	Lukitse
+Fixed	Kiinteä
+Fixed bases	Jäykät jalat
+Fixed temperature	Kiinteä lämpötila
+Fixed-end moment	Päätemomentti
+Fixed-end reaction	Päätereaktio
+Fixed-end reaction and moment and the tip deflection and slope of a cantilever under a uniform load and a tip load.	Päätereaktio ja -momentti sekä kärjen taipuma ja kulma ulokepalkille tasaisella ja kärkikuormalla.
+Fixed-fixed beam with a point load and a moment	Molemmista päistä jäykästi kiinnitetty palkki pistekuormalla ja momentilla
+Flange thickness	Laipan paksuus
+Flange width	Laipan leveys
+Flat plate	Tasainen levy
+Flow	Virtaus
+Flow deflection	Virtauksen kääntyminen
+Flow depth	Virtaussyvyys
+Flow turning round a convex corner through an expansion fan.	Virtauksen kääntyminen kuperan kulman ympäri laajennusviuhkan kautta.
+Flow velocity stopped	Virtausnopeus pysähtyi
+Flow, normal and critical depth and Froude number of a trapezoidal channel.	Virtaus, normaali- ja kriittinen syvyys sekä Froude-luku puolisuunnikkaan muotoisessa uomassa.
+Fluent results	Fluent-tulokset
+Fluid	Neste
+Fluids	Nesteet
+Flux out	Ulosvirtaus
+Flux out of all patches	Ulosvirtaus kaikista laastareista
+Flux out of all patches: {} (zero when what comes in goes out)	Ulosvirtaus kaikista laastareista: {} (nolla, kun sisään tuleva poistuu)
+Folder for the new case	Uuden tapauksen kansio
+Follow node	Seuraa solmua
+Follow the system	Seuraa järjestelmää
+Following…	Seurataan…
+Force and moment on the walls, with their coefficients.	Seinien voima ja momentti kertoimineen.
+Force per area	Voima pinta-alaa kohti
+Force per area in x	Voima pinta-alaa kohti x-suunnassa
+Force per area in y	Voima pinta-alaa kohti y-suunnassa
+Force per area in z	Voima pinta-alaa kohti z-suunnassa
+Force x	Voima x
+Force y	Voima y
+Forced convection over a flat plate (air)	Pakotettu konvektio tasaisen levyn yli (ilma)
+Forces	Voimat
+Forces on nodes	Voimat solmuissa
+Forces on plate	Levyn voimat
+Forces on {}	Voimat kohteessa {}
+Forget the recent cases	Unohda viimeisimmät tapaukset
+Frames in three dimensions	Kehät kolmessa ulottuvuudessa
+Free	Vapaa
+Free expansion	Vapaa laajeneminen
+Free-stream Mach number	Vapaan virtauksen Mach-luku
+Free-stream pressure	Vapaan virtauksen paine
+Frequency	Taajuus
+Frequency (Hz)	Taajuus (Hz)
+Friction along the stream	Kitka virtauksen suuntaan
+Friction drop	Kitkahäviö
+Friction factor f	Kitkakerroin f
+Friction parameter 4 f L / D	Kitkaparametri 4 f L / D
+Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Kitkaton putki, joka lämmitetään, kunnes sen kokonaislämpötila nousee tietyn suhteen: ulostulon Mach-luku.
+From	Alkaen
+From an outline	Ääriviivasta
+From sketch	Luonnoksesta
+Front	Etu
+Froude number	Froude-luku
+Fully defined	Täysin määritetty
+Fully defined: nothing can move.	Täysin määritetty: mikään ei voi liikkua.
+Fx (kN)	Fx (kN)
+Fy (kN)	Fy (kN)
+Fz (kN)	Fz (kN)
+Gas constant	Kaasuvakio
+Gas dynamics	Kaasudynamiikka
+General	Yleiset
+Generated	Syntynyt
+Gerber beam (beam with hinges)	Gerber-palkki (palkki nivelillä)
+GitHub	GitHub
+Give its dimensions and loads; the model is written for you to keep editing.	Anna sen mitat ja kuormat; malli kirjoitetaan, jotta voit jatkaa sen muokkaamista.
+Glass	Lasi
+Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauertin kantoviivaratkaisu kapenevalle siivelle: nosto, indusoitu vastus ja jänteen tehokkuus.
+Go to the boundary conditions	Siirry reunaehtoihin
+Go to the fluid	Siirry nesteeseen
+Go to the mesh	Siirry verkkoon
+Go to the results	Siirry tuloksiin
+Go to the run	Siirry ajoon
+Go to the run settings	Siirry ajon asetuksiin
+Go to the schemes	Siirry skeemoihin
+Go to the solver numbers	Siirry ratkaisijan numeroihin
+Go to the turbulence model	Siirry turbulenssimalliin
+Go to the viscosity	Siirry viskositeettiin
+Greys	Harmaat
+Grid	Ruudukko
+Ground acceleration	Maan kiihtyvyys
+Ground motion	Maan liike
+Ground type	Maaperätyyppi
+Growth of each layer	Kunkin kerroksen kasvu
+Half section	Puolileikkaus
+Half side	Puolisivu
+Half-sine pulse	Puolisiniaalto-pulssi
+Harmonic force	Harmoninen voima
+Head loss	Painekorkeuden häviö
+Heat	Lämpö
+Heat flux	Lämpövirta
+Heat flux in	Lämpövirta sisään
+Heat generated	Syntynyt lämpö
+Heat in	Lämpö sisään
+Heat into the plate	Lämpö levyyn
+Heat lost	Menetetty lämpö
+Heat lost, efficiency and effectiveness of a cylindrical fin with an insulated tip.	Menetetty lämpö, hyötysuhde ja tehokkuus sylinterimäisellä evällä, jonka kärki on eristetty.
+Heat out	Lämpö ulos
+Heat soaking into a wall	Lämpö tunkeutuu seinään
+Heat source	Lämmönlähde
+Heat transfer	Lämmönsiirto
+Heat transfer coefficient	Lämmönsiirtokerroin
+Height	Korkeus
+Height z	Korkeus z
+Height, point {} to {}	Korkeus, piste {}–{}
+Held displacements	Pidetyt siirtymät
+Helical compression spring	Kierrejousi puristukselle
+Hexahedra of 20 nodes	Heksaedrit, 20 solmua
+Hexahedra of 20 nodes, reduced integration	Heksaedrit, 20 solmua, pelkistetty integrointi
+Hexahedra of 8 nodes	Heksaedrit, 8 solmua
+Hide	Piilota
+Hide the case panel	Piilota tapauspaneeli
+High contrast	Korkea kontrasti
+Highest	Korkein
+Hinge	Nivel
+Hinges	Saranat
+Hohmann transfer around Earth	Hohmann-siirto Maan ympäri
+Hold	Pito
+Hole	Reikä
+Home	Koti
+Home shows the last result or the piece; made in the background and kept on disk	Aloitus näyttää viimeisimmän tuloksen tai kappaleen; laskettu taustalla ja tallennettu levylle
+Hoop and longitudinal stress of a cylinder and the stress of a sphere under internal pressure.	Sylinterin kehä- ja pituusjännitys sekä pallon jännitys sisäpaineessa.
+Hoop stress	Kehäjännitys
+Horizontal	Vaakasuora
+Hot pipe through a wall	Kuuma putki seinän läpi
+Hottest	Kuumin
+How a run plays over time.	Miten ajo toistetaan ajan kuluessa.
+How far a bar grows with temperature, and the stress it carries when both ends are held.	Kuinka paljon sauva venyy lämpötilan mukana ja kuinka suuren jännityksen se kantaa, kun sen molemmat päät on kiinnitetty.
+How far a drag turns a 3-D view	Kuinka pitkälle veto kääntää 3D-näkymää
+How fields and meshes are drawn.	Miten kentät ja verkot piirretään.
+How many cases and studies Home and the File menu list	Kuinka monta tapausta ja tutkimusta Aloitus ja Tiedosto-valikko luettelevat
+How much a notch of the mouse wheel zooms	Kuinka paljon yksi hiiren rullan napsahdus zoomaa
+How much of the machine a run may use.	Kuinka suuren osan koneesta ajo saa käyttää.
+How numbers are written.	Miten luvut kirjoitetaan.
+How the mouse and the trackpad move a view.	Miten hiiri ja kosketuslevy liikuttavat näkymää.
+How the window looks and how big it is.	Miltä ikkuna näyttää ja kuinka suuri se on.
+How you hear about new versions.	Miten kuulet uusista versioista.
+I or H section	I- tai H-profiili
+If it was moved or deleted, Home shows instead	Jos se on siirretty tai poistettu, Aloitus näyttää tilalla jotain muuta
+Imbalance	Epätasapaino
+Impact pressure	Iskupaine
+In time	Ajassa
+Include a verified copy of the Workbench project and its entire _files folder	Sisällytä varmennettu kopio Workbench-projektista ja koko sen _files-kansio
+Induced drag coefficient	Indusoidun vastuksen kerroin
+Initial	Alku
+Initial altitude	Alkukorkeus
+Initial mass	Alkumassa
+Initial orbital speed	Alkuradan nopeus
+Initial residual	Alkuperäinen jäännös
+Inlet Mach number	Mach-luku sisäänmenossa
+Inlet diameter	Tulon halkaisija
+Inlet speed	Tulonopeus
+Inlet temperature	Tulolämpötila
+Inlet velocity (m/s)	Tulonopeus (m/s)
+Inputs	Syötteet
+Inside	Sisäpuoli
+Inside diameter	Sisähalkaisija
+Insulated	Eristetty
+Integral	Integraali
+Interface	Käyttöliittymä
+Interface language	Käyttöliittymän kieli
+Interface size	Käyttöliittymän koko
+Internal gauge pressure	Sisäinen mittapaine
+Intersection	Leikkauspiste
+Invalid source path.	Virheellinen lähdepolku.
+Inviscid model for comparing velocities. No boundary layer or drag prediction.	Viskositeetiton malli nopeuksien vertailuun. Ei ennusta rajakerrosta eikä vastusta.
+Isentropic flow	Isentrooppinen virtaus
+It appears once a run has written the flux (phi).	Ilmestyy, kun ajo on kirjoittanut virtauksen (phi).
+It was changed after the assistant worked on it, so it stays as it is.	Sitä muutettiin avustajan työskentelyn jälkeen, joten se pysyy ennallaan.
+Iterations	Iteraatiot
+Jet into the atmosphere	Suihku ilmakehään
+Joins	Liitokset
+Keep what both share	Säilytä se, minkä molemmat jakavat
+Keyboard shortcuts	Pikanäppäimet
+Kind	Laji
+Kinematic viscosity	Kinemaattinen viskositeetti
+L shape	L-muoto
+L-shaped arm in torsion	L-muotoinen varsi vääntörasituksessa
+Laminar	Laminaarinen
+Laminar flow in a duct	Laminaarinen virtaus kanavassa
+Largest attached deflection	Suurin kiinnittynyt kääntymä
+Largest bending moment	Suurin taivutusmomentti
+Largest compression σ2	Suurin puristusjännitys σ2
+Largest compression σ3	Suurin puristusjännitys σ3
+Largest deflection	Suurin taipuma
+Largest displacement	Suurin siirtymä
+Largest movement	Suurin liike
+Largest tension σ1	Suurin vetojännitys σ1
+Largest von Mises	Suurin von Mises
+Lasso select	Lassovalinta
+Lateral force per floor	Vaakavoima kerrosta kohti
+Layers: {}	Kerroksia: {}
+Leading Mach angle	Etumainen Mach-kulma
+Left reaction	Vasen reaktio
+Left side	Vasen puoli
+Length	Pituus
+Length (m)	Pituus (m)
+Length along, point {} to {}	Pituus pitkin, piste {}–{}
+Length it is pushed along z	Pituus, jonka verran työnnetään z-suunnassa
+Length x	Pituus x
+Length y	Pituus y
+Library	Kirjasto
+Lid speed	Kannen nopeus
+Lid-driven square box	Neliön muotoinen laatikko, jota kansi ajaa
+Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Kaarevan ohuen profiilin nosto ja momentti ohuen profiilin teoriasta.
+Lift coefficient	Nostokerroin
+Lift-curve slope	Nostokäyrän kulmakerroin
+Light	Vaalea
+Light, dark or the desktop's own	Vaalea, tumma tai työpöydän oma
+Line	Viiva
+Lines, arcs and splines	Viivat, kaaret ja splinet
+Load	Lataa
+Load factor	Kuormakerroin
+Load in time	Kuorma ajan funktiona
+Load on beams	Kuorma palkeille
+Load per top node	Kuorma ylimmälle solmulle
+Loads	Kuormat
+Loads on it	Kuormat sillä
+Local mass	Paikallinen massa
+Log	Loki
+Longitudinal stress	Pituusjännitys
+Look again	Katso uudelleen
+Look at the cases there are	Katso olemassa olevat tapaukset
+Look at the screen	Katso ruutua
+Look for a new version now	Hae uusi versio nyt
+Look for a new version when Vortia starts	Hae uusi versio, kun Vortia käynnistyy
+Look through the calculators	Selaa laskureita
+Looks for a new release in the background	Etsii taustalla uutta julkaisua
+Loop	Silmukka
+Lower corner	Alakulma
+Lowest	Matalin
+M min…max (kN·m)	M min…maks (kN·m)
+Mach before the shock	Mach iskuaallon edessä
+Mach number	Mach-luku
+Making the case…	Luodaan tapausta…
+Manning n	Manningin n
+Mass	Massa
+Mass (%)	Massa (%)
+Mass balance	Massatase
+Mass flow	Massavirta
+Mass in the modes	Massa muodoissa
+Mass of the structure	Rakenteen massa
+Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Rakenteen massa: {} kg. Nämä muodot liikuttavat siitä {} % X-suunnassa, {} % Y-suunnassa ja {} % Z-suunnassa.
+Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Rakenteen massa: {} kg. Nämä muodot liikuttavat siitä {} % vaakasuunnassa ja {} % pystysuunnassa.
+Mass ratio	Massasuhde
+Mass x (%)	Massa x (%)
+Mass y (%)	Massa y (%)
+Mass z (%)	Massa z (%)
+Material	Materiaali
+Maximize	Suurenna
+Maximum	Enimmäisarvo
+Maximum camber	Suurin kaarevuus
+Maximum shear	Suurin leikkaus
+Mean	Keskiarvo
+Mean coil diameter	Kierteen keskihalkaisija
+Mean diameter	Keskihalkaisija
+Mean shear	Keskimääräinen leikkausjännitys
+Measure	Mittaa
+Medium	Keskikokoinen
+Member	Jäsen
+Member section	Sauvan poikkileikkaus
+Members	Jäsenet
+Menu	Valikko
+Mesh	Verkko
+Metres per mesh unit	Metriä verkkoyksikköä kohti
+Midpoint	Keskipiste
+Minimize	Pienennä
+Minimum	Vähimmäisarvo
+Mirror	Peili
+Mixing length	Sekoitusmatka
+Mode	Tila
+Model	Malli
+Model a part	Mallinna osa
+Model a part first: add a feature.	Mallinna ensin osa: lisää ominaisuus.
+Modes	Tilat
+Modes used	Käytetyt muodot
+Modify	Muokkaa
+Moment	Momentti
+Moment My	Momentti My
+Moment Mz	Momentti Mz
+Moment about quarter chord	Momentti neljännesjänteen ympäri
+Moment at	Momentti kohdassa
+Moment {} kN·m at {} m	Momentti {} kN·m kohdassa {} m
+Moments about	Momentit akselin ympäri
+Move	Siirrä
+Move down	Siirrä alas
+Move up	Siirrä ylös
+Moves away	Loittonee
+Multiple matching Fluent cases in this folder.	Tässä kansiossa on useita vastaavia Fluent-tapauksia.
+Multiplies every length of the file: 0.001 turns the millimetres of an STL, OBJ, PLY or glTF into metres. A STEP file carries its own unit.	Kertoo jokaisen tiedoston pituuden: 0,001 muuttaa STL-, OBJ-, PLY- tai glTF-tiedoston millimetrit metreiksi. STEP-tiedosto kantaa oman yksikkönsä.
+Mx (kN·m)	Mx (kN·m)
+My (kN·m)	My (kN·m)
+My max (kN·m)	My max (kN·m)
+Mz (kN·m)	Mz (kN·m)
+Mz max (kN·m)	Mz max (kN·m)
+N min…max (kN)	N min…maks (kN)
+NACA	NACA
+NACA 4-digit, any angle	NACA nelinumeroinen, mikä tahansa kulma
+NACA profile	NACA-profiili
+Name	Nimi
+Name of edge {}	Reunan {} nimi
+Name one edge inlet: the fluid comes in there.	Nimeä yksi reuna tuloksi: neste tulee sisään sen kautta.
+Name one edge outlet: the fluid leaves there.	Nimeä yksi reuna ulostuloksi: neste poistuu sen kautta.
+Natural frequencies	Luonnolliset taajuudet
+Natural modes	Luonnolliset värähtelymuodot
+Navigation	Navigointi
+Needs {} in the time folder.	Tarvitsee {} aikakansiossa.
+Net	Verkko
+New	Uusi
+New CAD drawing	Uusi CAD-piirustus
+New case	Uusi tapaus
+New case from mesh only. Fluent materials, settings and results are not applied.	Uusi tapaus vain verkosta. Fluent-materiaaleja, -asetuksia ja -tuloksia ei sovelleta.
+New study	Uusi tutkimus
+No finite values.	Ei äärellisiä arvoja.
+No hole	Ei reikää
+No matching files	Ei vastaavia tiedostoja
+No setting matches	Yksikään asetus ei täsmää
+No tool matches.	Mikään työkalu ei täsmää.
+Node	Solmu
+Nodes	Solmut
+None	Ei mitään
+None of the Fluent files of the Workbench project is in '{}': {}.	Yhtäkään Workbench-projektin Fluent-tiedostoa ei ole kansiossa '{}': {}.
+None yet: pick the Dimension tool and click two points.	Ei vielä mitään: valitse mittaustyökalu ja napsauta kahta pistettä.
+Normal shock	Normaali iskuaalto
+Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Normaalijännitys ylimmässä ja alimmassa kuidussa sekä poikkileikkauksen keskimääräinen leikkausjännitys, kun se kantaa normaalivoimaa, momenttia ja leikkausvoimaa.
+Normal stress σx	Normaalijännitys σx
+Normal stress σy	Normaalijännitys σy
+Not a command: {}	Ei komento: {}
+Not closed: {} open edges, {} edges shared by more than two triangles	Ei suljettu: {} avointa reunaa, {} reunaa, joita jakaa yli kaksi kolmiota
+Not worked out: {}	Ei laskettu: {}
+Nothing here yet. Open a case folder to get started.	Täällä ei ole vielä mitään. Aloita avaamalla tapauskansio.
+Nothing here yet. Start a study or open one.	Täällä ei ole vielä mitään. Aloita tutkimus tai avaa sellainen.
+Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Mitään ei lähetetä täältä: GitHub avautuu tällä tekstillä tarkistettavaksi. Versio, järjestelmä ja ratkaisija lisätään; polkua tai tapauksen nimeä ei lisätä.
+Nothing matches.	Mikään ei täsmää.
+Nothing needed repairing.	Mitään ei tarvinnut korjata.
+Nothing to draw yet: the model is not a structure.	Ei vielä piirrettävää: malli ei ole rakenne.
+Nothing to save yet.	Ei vielä mitään tallennettavaa.
+Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Ei vielä mitään. Lisää muoto tai siipi aloittaaksesi; jokainen seuraava muoto voidaan lisätä osaan, leikata siitä pois tai leikata sen kanssa.
+Number	Numero
+Numbers	Numerot
+Numerics	Numeriikka
+Nusselt number	Nusseltin luku
+Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusseltin luku ja lämmönsiirtokerroin vettä kuljettavassa putkessa.
+Object snap	Kohdistus kohteisiin
+Oblique shock	Vino iskuaalto
+Offset	Siirto
+On the labels of the colour scale: {}, {}, {}.	Värialueen merkinnöissä: {}, {}, {}.
+Once	Kerran
+One number of saved reports side by side, against the baseline.	Yksi luku tallennetuista raporteista rinnakkain perusviivaa vastaan.
+One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Yksi lause riviä kohti: solmu, sauva, tuki, kuorma, poikkileikkaus, materiaali, massa. Yksiköt ovat kN, m, GPa, MPa, mm ja kg. Sauvakuormat seuraavat sauvaa: alaspäin suuntautuva kuorma palkilla, joka piirretään vasemmalta oikealle, on negatiivinen.
+Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Vain värähtelymuodon muoto ja sen taajuus merkitsevät jotain: muoto piirretään suurennettuna, ja sen heilahdus on kuva liikkeestä, ei nopeudesta.
+Open	Avaa
+Open a case	Avaa tapaus
+Open a case first.	Avaa ensin tapaus.
+Open a case folder…	Avaa tapauskansio…
+Open a file…	Avaa tiedosto…
+Open a geometry	Avaa geometria
+Open a study	Avaa tutkimus
+Open case	Avaa tapaus
+Open channel (Manning)	Avoin uoma (Manning)
+Open on GitHub	Avaa GitHubissa
+Open part	Avaa osa
+Open recent	Avaa viimeisin
+Open sketch	Avaa luonnos
+Open the case {}	Avaa tapaus {}
+Open the last case when Vortia starts	Avaa viimeisin tapaus, kun Vortia käynnistyy
+Opened {}	Avattu {}
+Open…	Avaa…
+Orifice into the open air	Ulostulo vapaaseen ilmaan
+Orifice radius	Aukon säde
+Ortho	Ortogonaalinen
+Outer diameter	Ulkohalkaisija
+Outlet diameter	Ulostulon halkaisija
+Outlet pressure	Ulostulon paine
+Outline	Ääriviiva
+Outline with named edges	Ääriviiva nimetyillä reunoilla
+Overall depth	Kokonaiskorkeus
+Overview	Yleiskatsaus
+Paint Cf on the body	Väritä Cf kappaleeseen
+Paint Cp on the body	Väritä Cp kappaleeseen
+Panels	Paneelit
+Parallel	Yhdensuuntainen
+Part	Osa
+Part of the Nodalia suite of open engineering tools.	Osa Nodalian avoimien insinöörityökalujen sarjaa.
+Patch	Laastari
+Patches	Laastarit
+Pause	Keskeytä
+Pause or resume	Keskeytä tai jatka
+Pause or resume the run	Keskeytä tai jatka ajo
+Paused	Keskeytetty
+Peak forces	Huippuvoimat
+Peak response	Huippuvaste
+Per unit density (m²/s², m³/s²): the solver is incompressible.	Tiheysyksikköä kohti (m²/s², m³/s²): ratkaisija on kokoonpuristumaton.
+Per unit density: give a density to have them in newtons.	Tiheysyksikköä kohti: anna tiheys, jotta saat ne newtoneina.
+Performance	Suorituskyky
+Period (s)	Jakso (s)
+Perpendicular	Kohtisuora
+Perpendicular to	Kohtisuoraan kohtaan
+Physics	Fysiikka
+Pick a face here or on the drawing to hold it or load it.	Valitse pinta täältä tai piirroksesta pitääksesi sen paikallaan tai kuormittaaksesi sitä.
+Pick a line and an arc or circle.	Valitse viiva ja kaari tai ympyrä.
+Pick a line here or on the drawing to change its condition.	Valitse viiva täältä tai piirroksesta muuttaaksesi sen ehtoa.
+Pick a line here or on the drawing to hold it or load it.	Valitse viiva täältä tai piirroksesta pitääksesi sen paikallaan tai kuormittaaksesi sitä.
+Pick a line to give it a condition.	Valitse viiva antaaksesi sille ehdon.
+Pick a line to hold it or load it.	Valitse viiva pitääksesi sen paikallaan tai kuormittaaksesi sitä.
+Pick a node or a member with the select tool to see and change it.	Valitse solmu tai sauva valintatyökalulla nähdäksesi ja muuttaaksesi sitä.
+Pick a surface here or on the drawing to hold it or load it.	Valitse pinta täältä tai piirroksesta pitääksesi sen paikallaan tai kuormittaaksesi sitä.
+Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.	Valitse pinta pitääksesi sen paikallaan tai kuormittaaksesi sitä. Vedä kääntääksesi, Shift-veto liu'uttaaksesi, vieritä zoomataksesi.
+Pick in the viewer	Valitse katselimessa
+Pick two different edges.	Valitse kaksi eri reunaa.
+Pick two different points.	Valitse kaksi eri pistettä.
+Pick two lines, or two arcs or circles.	Valitse kaksi viivaa tai kaksi kaarta tai ympyrää.
+Pick two lines.	Valitse kaksi viivaa.
+Pictures of the recent cases	Viimeisimpien tapausten kuvat
+Piece	Kappale
+Pin	Nasta
+Pin fin	Tappievä
+Pipe diameter for a pressure budget	Putken halkaisija painebudjetille
+Pipe length	Putken pituus
+Pipes and channels	Putket ja uomat
+Place the matching case '{}' beside the data file.	Aseta vastaava tapaus '{}' datatiedoston viereen.
+Planar nozzle	Tasosuutin
+Planar slot	Tasorako
+Plane frame	Tasokehä
+Plane model	Tasomalli
+Plane of symmetry	Symmetriataso
+Plane of the outline (z)	Ääriviivan taso (z)
+Plane strain	Tasomuodonmuutostila
+Plane stress	Tasojännitystila
+Plane stress and Mohr's circle	Tasojännitys ja Mohrin ympyrä
+Plastic section modulus	Plastinen vastusmomentti
+Plate	Levy
+Plate length	Levyn pituus
+Plate with a hole between two temperatures	Levy reiällä kahden lämpötilan välillä
+Plate with a hole in tension	Levy reiällä vedossa
+Play in a loop	Toista silmukassa
+Playback	Toisto
+Playback speed	Toistonopeus
+Plot along	Piirrä pitkin
+Point load (downwards)	Pistekuorma (alaspäin)
+Point load from the left support	Pistekuorma vasemmasta tuesta
+Point {} kN at {} m	Pistekuorma {} kN kohdassa {} m
+Points	Pisteet
+Poisson's ratio	Poissonin luku
+Polar array	Kehätaulukko
+Polar second moment	Napaisen toisen momentin
+Polygon	Monikulmio
+Portal frame with wind and roof load	Portaalikehä tuulen ja katon kuormalla
+Position of maximum camber	Suurimman kaarevuuden sijainti
+Potential flow	Potentiaalivirtaus
+Power	Syöttö
+Prandtl number	Prandtlin luku
+Prandtl–Meyer expansion	Prandtl–Meyer-laajeneminen
+Preferences	Asetukset
+Pressure	Paine
+Pressure and friction on the surface	Paine ja kitka pinnalla
+Pressure coefficient (suction up)	Painekerroin (imu ylös)
+Pressure drop in a water pipe	Painehäviö vesiputkessa
+Pressure outlet	Ulosto paineella
+Pressures on faces	Paineet pinnoilla
+Pressurised hole in a plate	Paineistettu reikä levyssä
+Principal angle	Pääkulma
+Principal stress σ1	Pääjännitys σ1
+Principal stress σ2	Pääjännitys σ2
+Principal stress σ3	Pääjännitys σ3
+Principal stresses, maximum shear and the von Mises and Tresca equivalents of a plane stress state.	Pääjännitykset, suurin leikkausjännitys sekä von Misesin ja Trescan ekvivalentit tasojännitystilalle.
+Prism layers on the wall	Prismakerrokset seinällä
+Prisms of 15 nodes	Prismat, 15 solmua
+Prisms of 6 nodes	Prismat, 6 solmua
+Probe	Anturi
+Probes	Anturit
+Profile	Profiili
+Propellant	Ponneaine
+Properties	Ominaisuudet
+Propulsion and orbits	Työntö ja radat
+Pulse length	Pulssin pituus
+Quadrant	Neljännes
+Quadratic	Toisen asteen
+Quit	Lopeta
+Radius	Säde
+Radius at the base	Säde pohjassa
+Radius at the top	Säde yläosassa
+Radius of edge {}	Reunan {} säde
+Radius of gyration	Kiertosäde
+Radius of the ring	Renkaan säde
+Radius of the tube	Putken säde
+Rainbow	Sateenkaari
+Ramp	Rampi
+Ratio of specific heats	Ominaislämpöjen suhde
+Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re on välillä 2300–4000: kitkakerroin on tällä alueella epävarma.
+Reactions	Reaktiot
+Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Tukireaktiot, suurin taivutusmomentti ja suurin taipuma palkille kahdella tuella tasaisella kuormalla ja pistekuormalla.
+Read	Luettu
+Read a file first.	Lue ensin tiedosto.
+Read file	Lue tiedosto
+Read the case	Lue tapaus
+Read the results of the case	Lue tapauksen tulokset
+Read the results of the study	Lue tutkimuksen tulokset
+Read {}	Lue {}
+Read-only preview. Solver settings are not applied.	Esikatselu vain luettavaksi. Ratkaisijan asetuksia ei sovelleta.
+Reading the case…	Luetaan tapausta…
+Reading the faces…	Luetaan pintoja…
+Reading the field…	Luetaan kenttää…
+Reading the geometry…	Luetaan geometriaa…
+Reading the mesh…	Luetaan verkkoa…
+Reading…	Luetaan…
+Ready	Valmis
+Ready-made cases	Valmiit tapaukset
+Recent	Viimeisimmät
+Recent cases kept	Tallennetut viimeisimmät tapaukset
+Rectangle	Suorakulmio
+Rectangle from the centre	Suorakulmio keskipisteestä
+Rectangle with a hole	Suorakulmio reiällä
+Rectangle, 3 points	Suorakulmio, 3 pistettä
+Rectangular pulse	Suorakulmainen pulssi
+Rectangular section	Suorakulmainen poikkileikkaus
+Redo	Tee uudelleen
+Reduce motion	Vähennä liikettä
+Reference length (0: along the stream)	Vertailupituus (0: virtauksen suuntaan)
+Reference values	Vertailuarvot
+Refinements at the body	Tihennykset kappaleessa
+Refinements in the wake	Tihennykset jäljessä
+Regime, mass flow and thrust of a nozzle fed from a reservoir, at a given back pressure.	Tila, massavirta ja työntövoima säiliöstä syötetylle suuttimelle annetulla takapaineella.
+Regime: choked, the shock is at the exit plane.	Tila: tukkeutunut, iskuaalto on ulostulotasossa.
+Regime: choked, with a normal shock in the diverging part.	Tila: tukkeutunut, laajenevassa osassa normaali iskuaalto.
+Regime: no flow.	Tila: ei virtausta.
+Regime: over-expanded, with oblique shocks outside the exit.	Tila: yliekspandoitunut, ulostulon ulkopuolella vinoja iskuaaltoja.
+Regime: perfectly expanded (the design point).	Tila: täydellisesti ekspandoitunut (suunnittelupiste).
+Regime: subsonic throughout, the throat is not choked.	Tila: kauttaaltaan alisoninen, kurkku ei ole tukkeutunut.
+Regime: under-expanded, with expansion fans outside the exit.	Tila: aliekspandoitunut, ulostulon ulkopuolella laajennusviuhkoja.
+Relations	Suhteet
+Release from the static shape	Vapautus staattisesta muodosta
+Reload	Lataa uudelleen
+Remove	Poista
+Remove corner	Poista kulma
+Reopen saved native case	Avaa tallennettu alkuperäinen tapaus uudelleen
+Repair the surface	Korjaa pinta
+Repairing the surface…	Korjataan pintaa…
+Report	Raportti
+Report a problem	Ilmoita ongelmasta
+Report an issue	Ilmoita ongelmasta
+Required for volumes and flow rates. Use 1 for unit depth.	Tarvitaan tilavuuksille ja virtausmäärille. Käytä 1:tä yksikkösyvyydelle.
+Reservoir pressure	Säiliön paine
+Reservoir temperature	Säiliön lämpötila
+Reset values	Palauta arvot
+Residuals	Jäännökset
+Response	Vaste
+Response spectrum: acceleration (g) against period	Vastespektri: kiihtyvyys (g) jaksoa vastaan
+Restore	Palauta
+Results	Tulokset
+Resume	Jatka
+Reverse the colour scale	Käännä väriasteikko
+Reverse the wheel zoom	Käännä rullan zoomaus
+Revert	Palauta tallennettu
+Revolved (5° wedge)	Kierretty (5° kiila)
+Reynolds number	Reynoldsin luku
+Right reaction	Oikea reaktio
+Right side	Oikea puoli
+Rise time	Nousuaika
+Rocket equation	Rakettiyhtälö
+Roller	Rulla
+Roller H	Rulla H
+Roller V	Rulla V
+Rolling the wheel forward moves away instead of closer	Rullan vierittäminen eteenpäin loitontaa lähentämisen sijaan
+Root chord	Juurijänne
+Rotate	Kierrä
+Round edges	Pyöristä reunat
+Round hole	Pyöreä reikä
+Rounded throat	Pyöristetty kurkku
+Row of copies	Kopioiden rivi
+Rows	Rivit
+Run	Suorita
+Run settings	Ajon asetukset
+Run the case	Aja tapaus
+Run the case to see the solid's temperatures.	Aja tapaus nähdäksesi kappaleen lämpötilat.
+Running	Käynnissä
+Running · {}	Käynnissä · {}
+Running…	Suoritetaan…
+SRSS (modes far apart)	SRSS (muodot kaukana toisistaan)
+SST requires nonzero inlet velocity.	SST vaatii nollasta poikkeavan tulonopeuden.
+STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
+Safety factor	Varmuuskerroin
+Sample	Näyte
+Sampling	Otanta
+Sampling…	Otetaan näytteitä…
+Save	Tallenna
+Save CSV	Tallenna CSV
+Save a Section or Forces report, or add a report file, to compare runs.	Tallenna leikkaus- tai voimaraportti tai lisää raporttitiedosto vertaillaksesi ajoja.
+Save as STEP	Tallenna STEP-muodossa
+Save as STL	Tallenna STL-muodossa
+Save or revert this field before switching fields.	Tallenna tai peruuta tämä kenttä ennen kentän vaihtamista.
+Save or revert your edits before running, or duplicate the case to run a new copy.	Tallenna tai peruuta muutoksesi ennen ajoa, tai monista tapaus ajaaksesi uuden kopion.
+Save part	Tallenna osa
+Save picture	Tallenna kuva
+Save report	Tallenna raportti
+Save {}	Tallenna {}
+Saved to system/controlDict.	Tallennettu tiedostoon system/controlDict.
+Saved to {}.	Tallennettu kohteeseen {}.
+Saved to {}/{}.	Tallennettu kohteeseen {}/{}.
+Saved {}	Tallennettu {}
+Say which file to read.	Kerro, mikä tiedosto luetaan.
+Say which file to save to.	Kerro, mihin tiedostoon tallennetaan.
+Say which folder the case goes in.	Kerro, mihin kansioon tapaus kuuluu.
+Scale	Skaala
+Scale of the file	Tiedoston mittakaava
+Scales the text and the controls of the whole window	Skaalaa koko ikkunan tekstin ja säätimet
+Schemes	Skeemat
+Search commands	Hae komentoja
+Search settings	Hae asetuksia
+Search tools	Hae työkaluja
+Second burn	Toinen palaminen
+Second critical back pressure	Toinen kriittinen takapaine
+Second moment about the strong axis	Toinen momentti vahvan akselin ympäri
+Second moment about the weak axis	Toinen momentti heikon akselin ympäri
+Second moment of area	Pinta-alan toinen momentti
+Second order	Toisen kertaluvun
+Section	Osa
+Section at {} {}	Leikkaus kohdassa {} {}
+Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Hitsatun I- tai H-profiilin poikkileikkausominaisuudet sen levymitoista (juuritaskuja ei oteta huomioon).
+Seismic	Seisminen
+Select	Valitse
+Select edges, then click a base point.	Valitse reunat ja napsauta sitten lähtöpistettä.
+Select edges, then click a point of the mirror line.	Valitse reunat ja napsauta sitten peilausviivan pistettä.
+Select edges, then click the centre of the circle.	Valitse reunat ja napsauta sitten ympyrän keskipistettä.
+Select edges, then click the centre.	Valitse reunat ja napsauta sitten keskipistettä.
+Select edges, then click the drawing to repeat them.	Valitse reunat ja napsauta sitten piirrosta toistaaksesi ne.
+Select the edges first.	Valitse ensin reunat.
+Self weight	Oma paino
+Set unassigned flow boundaries to walls	Aseta määrittelemättömät virtausrajat seinämiksi
+Set up the heat study of a plate	Valmistele levyn lämpötilatutkimus
+Set up the stress study of a plate	Valmistele levyn jännitystutkimus
+Set up the study of a solid	Valmistele kappaleen tutkimus
+Settings	Asetukset
+Settlement x	Painuma x
+Settlement y	Painuma y
+Settlement θ	Painuma θ
+Settling	Laskeutuminen
+Setup	Asetukset
+Shaft in torsion	Akseli vääntörasituksessa
+Shape	Muoto
+Share of the area with reversed flow	Takaisinvirtauksen alueen osuus
+Share of the weight	Osuus painosta
+Shear (kN)	Leikkaus (kN)
+Shear Vy	Leikkaus Vy
+Shear Vz	Leikkaus Vz
+Shear area	Leikkauspinta-ala
+Shear force	Leikkausvoima
+Shear modulus	Leikkausmoduuli
+Shear stress	Leikkausjännitys
+Shear stress τxy	Leikkausjännitys τxy
+Shear stress τyz	Leikkausjännitys τyz
+Shear stress τzx	Leikkausjännitys τzx
+Shear, y+, forces and heat flux of this wall are under Results.	Tämän seinän leikkaus, y+, voimat ja lämpövirta ovat kohdassa Tulokset.
+Shock angle	Iskuaallon kulma
+Shock position A / A*	Iskuaallon sijainti A / A*
+Shocks, nozzles, wings, pipes	Iskuaallot, suuttimet, siivet, putket
+Show	Näytä
+Show geometry	Näytä geometria
+Show heat flow	Näytä lämpövirta
+Show mesh	Näytä verkko
+Show the case panel	Näytä tapauspaneeli
+Show the coefficients	Näytä kertoimet
+Show the grid	Näytä ruudukko
+Show the loading banner	Näytä latausbanneri
+Side	Sivu
+Side slope (horizontal per vertical)	Sivukaltevuus (vaakasuoraan pystysuuntaa kohti)
+Sides	Sivut
+Significant digits	Merkitseviä numeroita
+Simply supported beam	Yksinkertaisesti tuettu palkki
+Simply supported beam, uniform load	Yksinkertaisesti tuettu palkki, tasainen kuorma
+Simulate	Simuloi
+Size	Koko
+Size a 6 m steel beam that carries 12 kN/m and check its deflection	Mitoita 6 m pitkä teräspalkki, joka kantaa 12 kN/m, ja tarkista sen taipuma
+Size of the triangles	Kolmioiden koko
+Size {} × {} mm	Koko {} × {} mm
+Size {} × {} × {}	Koko {} × {} × {}
+Sketch	Luonnos
+Slenderness	Hoikkuus
+Slenderness below about 90: the column yields before it buckles elastically, so Euler's load overestimates what it carries.	Hoikkuus alle noin 90: pilari myötää ennen kuin se nurjahtaa kimmoisesti, joten Eulerin kuorma yliarvioi sen, mitä se kantaa.
+Slice	Viipale
+Slider H	Liukutuki H
+Slider V	Liukutuki V
+Slip wall ahead	Liukuseinä edessä
+Slot	Ura
+Snap to the grid	Kiinnitä ruudukkoon
+Solid	Väritaso
+Solid ({} cells)	Kappale ({} solua)
+Solids	Kappaleet
+Solve	Ratkaise
+Solver	Ratkaisija
+Solver numbers	Ratkaisijan numerot
+Solving…	Ratkaistaan…
+Some data files could not be indexed.	Joitakin datatiedostoja ei voitu indeksoida.
+Space frame	Avaruuskehä
+Space frames	Avaruuskehät
+Space model	Avaruusmalli
+Space truss: a tripod under a load	Avaruusristikko: kolmijalka kuorman alla
+Span	Siipiväli
+Span efficiency e	Siiven tehokkuus e
+Spans	Jännevälit
+Specific heat	Ominaislämpö
+Specific impulse	Ominaisimpulssi
+Spectrum	Spektri
+Speed	Nopeus
+Speed of sound	Äänen nopeus
+Sphere	Pallo
+Sphere stress	Pallon jännitys
+Spring	Jousi
+Spring index	Jousen indeksi
+Spring rate	Jousivakio
+Square hole	Neliönmuotoinen reikä
+Square hole in a plate in shear	Neliön muotoinen reikä levyssä leikkauksessa
+Standard atmosphere	Normaali-ilmakehä
+Start	Alku
+Start at the end of a line or an arc.	Aloita viivan tai kaaren päästä.
+Start from	Aloita alkaen
+Start from a rectangle and change its sides	Aloita suorakulmiosta ja muuta sen sivuja
+Start time	Alkuaika
+Starting…	Käynnistyy…
+Starts over	Alkaa alusta
+Steady	Vakaa
+Steady incompressible flow	Vakaa kokoonpuristumaton virtaus
+Steel	Teräs
+Steel bar hanging by its own weight	Terässauva roikkuu omasta painostaan
+Steel block cooling in the air	Teräslohko jäähtymässä ilmassa
+Steel held at one end and sheared at the other: the root takes the bending.	Teräs kiinnitettynä toisesta päästä ja leikattuna toisesta: juuri kantaa taivutuksen.
+Step between copies	Kopioiden väli
+Step x	Askel x
+Step y	Askel y
+Steps	Vaiheet
+Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Pyöreästä langasta tehdyn kierrejousen jäykkyys, taipuma ja Wahl-korjattu leikkausjännitys.
+Still	Paikallaan
+Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Yhä ei suljettu: {} avointa reunaa, {} jakaa yli kaksi kolmiota, {} reunaa suuntautuu naapuriaan vastaan.
+Stop	Pysäytä
+Stop the current run	Pysäytä käynnissä oleva ajo
+Stop the current run and wait for it to finish before opening another case.	Pysäytä käynnissä oleva ajo ja odota sen valmistumista ennen toisen tapauksen avaamista.
+Stop the run	Pysäytä suoritus
+Stopped	Pysäytetty
+Stopping	Pysäytetään
+Stops at the end	Pysähtyy loppuun
+Storeys	Kerrokset
+Straight duct	Suora kanava
+Stream along	Virtaus pitkin
+Stream speed	Virtausnopeus
+Streamlines	Virtaviivat
+Stress	Jännitys
+Stress (MPa)	Jännitys (MPa)
+Stress and deformation in a 3D block	3D-lohkon jännitys ja muodonmuutos
+Stress and deformation in a plate	Levyn jännitys ja muodonmuutos
+Stress and deformation in a solid	Kappaleen jännitys ja muodonmuutos
+Stress at the bottom fibre	Jännitys alimmassa kuidussa
+Stress at the top fibre	Jännitys ylimmässä kuidussa
+Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Jännitys Pa:na, voima N:nä. Leikkausjännitys on seinän veto nesteeseen, negatiivinen virtauksen suuntaan.
+Stress when held at both ends	Jännitys, kun se on kiinnitetty molemmista päistä
+Stress σx	Jännitys σx
+Stress σy	Jännitys σy
+Stress σz	Jännitys σz
+Strong solution (1) or weak (0)	Vahva ratkaisu (1) tai heikko (0)
+Stronger	Vahvempi
+Stronger borders and text for low vision	Vahvemmat reunat ja teksti heikkonäköisille
+Structures	Rakenteet
+Structures and materials	Rakenteet ja materiaalit
+Studies	Tutkimukset
+Study	Tutkimus
+Study file	Tutkimustiedosto
+Study in…	Tutkimus kohteessa…
+Study, geometry or mesh	Tutkimus, geometria tai verkko
+Subcritical flow (mild slope).	Alikriittinen virtaus (loiva kaltevuus).
+Sudden load	Äkillinen kuorma
+Sum of fitting loss coefficients	Liitoshäviökertoimien summa
+Supercritical flow (steep slope).	Ylikriittinen virtaus (jyrkkä kaltevuus).
+Supersonic flow over a cone	Ylisoninen virtaus kartion ympärillä
+Support	Tuki
+Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.	Tuet ja kuormat ovat rakenteen omia, eikä niitä muokata täällä. Vedä kääntääksesi, Shift-veto liu'uttaaksesi, vieritä zoomataksesi.
+Supports, loads and materials come from the deck and are not edited here.	Tuet, kuormat ja materiaalit tulevat rakenteesta, eikä niitä muokata täällä.
+Surface	Pinta
+Surface Mach	Mach pinnalla
+Surface T / T∞	Pinnan T / T∞
+Surface p / p∞	Pinnan p / p∞
+Surfaces	Pinnat
+Surge pressure	Iskupaine
+Symmetry plane on the axis	Symmetriataso akselilla
+T (kN·m)	T (kN·m)
+T max (kN·m)	T max (kN·m)
+Tangent	Tangentti
+Tangent arc	Tangenttikaari
+Temperature	Lämpötila
+Temperature change	Lämpötilan muutos
+Temperature offset from ISA	Lämpötilapoikkeama ISA:sta
+Tetrahedra	Tetraedrit
+Tetrahedra of 10 nodes	Tetraedrit, 10 solmua
+Tetrahedra of 4 nodes	Tetraedrit, 4 solmua
+That is not a field of the case.	Se ei ole tapauksen kenttä.
+That report is already in the list.	Tuo raportti on jo luettelossa.
+The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Kansainvälinen normaali-ilmakehä vuodelta 1976 geopotentiaalikorkeudessa, valinnaisella lämpötilapoikkeamalla.
+The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll-ratkaisu: kartion iskuaallon kulma ja pinnan tila ylisonisessa virtauksessa.
+The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektissa '{}' ei ole Fluent-tapausta eikä verkkoa.
+The assistant is not available here.	Avustaja ei ole käytettävissä täällä.
+The block of {} is not written the way the editor reads; edit it in the file.	Kohteen {} lohko ei ole kirjoitettu tavalla, jonka editori lukee; muokkaa sitä tiedostossa.
+The body	Kappale
+The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Rajakerros muuttuu turbulentiksi osan matkaa levyä pitkin; käytetään sekoitettua korrelaatiota.
+The calculation stopped unexpectedly.	Laskenta pysähtyi odottamatta.
+The case could not be copied: {}	Tapausta ei voitu kopioida: {}
+The case could not be read.	Tapausta ei voitu lukea.
+The case has no folder name.	Tapauksella ei ole kansion nimeä.
+The case has no mesh yet.	Tapauksella ei ole vielä verkkoa.
+The case has no results yet. Run it first.	Tapauksella ei ole vielä tuloksia. Aja se ensin.
+The case has no solid.	Tapauksessa ei ole kappaletta.
+The case has no wall with results.	Tapauksessa ei ole seinää, jolla on tuloksia.
+The centre of rotation	Pyörimiskeskus
+The colours of the low values go to the high ones	Matalien arvojen värit siirtyvät korkeisiin
+The condition type of {} is decided by the mesh.	Kohteen {} reunaehdon tyypin määrää verkko.
+The conditions cannot change while the case runs.	Ehdot eivät voi muuttua, kun tapaus on käynnissä.
+The corners in order, in the plane of the outline.	Kulmat järjestyksessä ääriviivan tasossa.
+The corners in order: the distance from the axis, then the height.	Kulmat järjestyksessä: etäisyys akselista, sitten korkeus.
+The critical load of a slender column from its length, end conditions and section.	Hoikan pilarin kriittinen kuorma sen pituudesta, päiden ehdoista ja poikkileikkauksesta.
+The density	Tiheys
+The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer accurate, use Lamé's thick-wall solution.	Halkaisija on alle 20 seinämänpaksuutta: ohutseinämäiset kaavat eivät ole enää tarkkoja, käytä Lamén paksuseinämäistä ratkaisua.
+The dots are the modes of the structure.	Pisteet ovat rakenteen värähtelymuotoja.
+The drawing	Piirustus
+The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Lähin reuna kullekin pisteelle millimetrin sisällä pyöristetään: kirjoita sille piste, esimerkiksi reunan keskikohta.
+The end time has to be after the start time.	Loppuajan täytyy olla alkuajan jälkeen.
+The engine checks these entries when a run starts.	Kone tarkistaa nämä kohdat ajon alkaessa.
+The engine could not start: {}	Kone ei voinut käynnistyä: {}
+The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Ulostulon paine on alle 0,4 ympäristön paineesta (Summerfield): virtaus todennäköisesti irtoaa suuttimen sisällä.
+The field could not be read.	Kenttää ei voitu lukea.
+The file could not be read.	Tiedostoa ei voitu lukea.
+The flow	Virtaus
+The flow comes along x.	Virtaus tulee x-suunnassa.
+The flow could not be computed.	Virtausta ei voitu laskea.
+The free-stream pressure	Vapaan virtauksen paine
+The grey line is the load, as the movement it would cause if it acted slowly.	Harmaa viiva on kuorma, sellaisena liikkeenä kuin se aiheuttaisi, jos se vaikuttaisi hitaasti.
+The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Mach-luvun, paineen, tiheyden, lämpötilan ja kokonaispaineen hyppy normaalin iskuaallon yli.
+The kernel stopped on this part: change the last feature.	Ydin kaatui tässä osassa: muuta viimeistä ominaisuutta.
+The keys that do things.	Näppäimet, jotka tekevät asioita.
+The language Vortia speaks.	Kieli, jota Vortia käyttää.
+The last case	Viimeisin tapaus
+The line is outside the mesh	Viiva on verkon ulkopuolella
+The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.	Mallin kuormat kerrottuna kuormakertoimella nurjahduttavat rakenteen. Kuormakerroin alle 10 tarkoittaa, että toisen kertaluvun vaikutukset ovat merkittäviä; kytkin Toinen kertaluku näyttää ne.
+The lowest mode is at {} Hz: a force at that frequency makes it resonate.	Alin muoto on {} Hz:ssä: tämän taajuuden voima saa sen resonoimaan.
+The menu bar the desktop owns changes language at the next start.	Käyttöjärjestelmän hallitsema valikkopalkki vaihtaa kielen seuraavassa käynnistyksessä.
+The mesh could not be read.	Verkkoa ei voitu lukea.
+The mesh has no boundary patches.	Verkossa ei ole reunalaastareita.
+The number of points is between 1 and {}.	Pisteiden määrä on 1–{}.
+The part could not be built.	Osaa ei voitu rakentaa.
+The part is still being built.	Osaa rakennetaan yhä.
+The picture could not be taken.	Kuvaa ei voitu ottaa.
+The picture that covers the window while Vortia gets ready	Kuva, joka peittää ikkunan Vortian valmistautuessa
+The position	Sijainti
+The position needs a number.	Sijainnin täytyy olla luku.
+The provider, the permissions and access for other programs.	Palveluntarjoaja, oikeudet ja muiden ohjelmien pääsy.
+The reference area	Vertailupinta-ala
+The reference density	Vertailutiheys
+The reference length	Vertailupituus
+The reference pressure	Vertailupaine
+The reference speed	Vertailunopeus
+The reference speed needs a number.	Vertailunopeuden täytyy olla luku.
+The report is json, csv or html, not '{}'.	Raportti on json-, csv- tai html-muotoinen, ei '{}'.
+The run finished.	Ajo on valmis.
+The run was stopped; what was written before stays in the case.	Ajo pysäytettiin; siihen asti kirjoitettu jää tapaukseen.
+The runs opened from now on start over when they reach the end	Tästä eteenpäin avattavat ajot alkavat alusta, kun ne saavuttavat lopun
+The scale of the file must be a positive number.	Tiedoston mittakaavan täytyy olla positiivinen luku.
+The section could not be computed.	Leikkausta ei voitu laskea.
+The settings cannot change while the case runs.	Asetukset eivät voi muuttua, kun tapaus on käynnissä.
+The smallest inside diameter that carries a flow within a pressure drop.	Pienin sisähalkaisija, joka kuljettaa virtauksen annetun painehäviön sisällä.
+The solution left its physical range	Ratkaisu poistui fysikaaliselta alueeltaan
+The solver's output appears here.	Ratkaisijan tuloste ilmestyy tähän.
+The speed the runs opened from now on start playing at	Nopeus, jolla tästä eteenpäin avattavat ajot toistuvat
+The stream and the lift cannot be along the same axis.	Virtaus ja nosto eivät voi olla samalla akselilla.
+The stress grows towards the top, where the bar is held.	Jännitys kasvaa ylöspäin, sinne missä sauva on kiinnitetty.
+The study did not open: {}	Tutkimusta ei avattu: {}
+The study was not saved: {}	Tutkimusta ei tallennettu: {}
+The study was saved, but not its DXF: {}	Tutkimus tallennettiin, mutta sen DXF-tiedostoa ei: {}
+The surface is not closed: {} open edges, {} shared by more than two triangles.	Pinta ei ole suljettu: {} avointa reunaa, {} jakaa yli kaksi kolmiota.
+The surface is now closed and consistently wound: {} triangles.	Pinta on nyt suljettu ja johdonmukaisesti suunnattu: {} kolmiota.
+The surface is still being repaired.	Pintaa korjataan yhä.
+The text was too long for the address: it is on the clipboard, paste it into the issue.	Teksti oli liian pitkä osoitteeseen: se on leikepöydällä, liitä se ongelmaan.
+The three points are in a line.	Kolme pistettä ovat samalla suoralla.
+The time is not a folder name.	Aika ei ole kansion nimi.
+The time step has to be greater than zero.	Aikavaiheen täytyy olla suurempi kuin nolla.
+The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Nopeus on yli 3 m/s, tyypillisesti vesijohtojen melun ja eroosion raja.
+The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Heikko (tai vahva) iskuaalto, jonka kiila muodostaa ylisonisessa virtauksessa θ–β–M-suhteesta.
+The wedge angle	Kiilan kulma
+The write interval has to be greater than zero.	Kirjoitusvälin täytyy olla suurempi kuin nolla.
+The {} folder holds no fields.	Kansio {} ei sisällä kenttiä.
+The {} needs three numbers.	{} tarvitsee kolme lukua.
+Theme	Teema
+There are no faces to plot	Piirrettäviä pintoja ei ole
+There are no reports to compare.	Vertailtavia raportteja ei ole.
+There are too many copies of this case.	Tästä tapauksesta on liian monta kopiota.
+There are too many reports in the list.	Luettelossa on liian monta raporttia.
+Thermal expansion and restrained stress	Lämpölaajeneminen ja estetty jännitys
+Thermal strain	Lämpövenymä
+They appear as the solver reports each step.	Ne ilmestyvät, kun ratkaisija raportoi jokaisen askeleen.
+Thin airfoil (NACA four-digit camber)	Ohut profiili (NACA-nelinumeroinen kaarevuus)
+Thin-walled pressure vessel	Ohutseinäinen paineastia
+This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Tämä on arkistoitu projekti. Avaa ympäröivä alkuperäinen tapaus uudelleen säilyttääksesi sen tallennetut asetukset ja tulokset.
+This model has {} nodes: it is solved when you ask, not on every keystroke.	Tässä mallissa on {} solmua: se ratkaistaan, kun pyydät, ei joka näppäinpainalluksella.
+This patch is not in the mesh.	Tämä laastari ei ole verkossa.
+Threads for a run	Säikeet ajoille
+Three rollers stand in for the rest of the block: the stress is the same everywhere.	Kolme rullaa korvaavat lohkon muun osan: jännitys on kaikkialla sama.
+Three-span continuous beam	Kolmiaukkoinen jatkuva palkki
+Three-storey frame with floor masses (try its modes)	Kolmikerroksinen kehä kerrosmassoilla (kokeile sen muotoja)
+Throat	Kurkku
+Throat area	Kurkun pinta-ala
+Throat diameter	Kurkun halkaisija
+Thrust	Työntövoima
+Thrust coefficient	Työntövoimakerroin
+Tick at least one more report of the same kind.	Valitse vähintään yksi lisää samantyyppinen raportti.
+Time	Aika
+Time followed	Seurattu aika
+Time limit reached	Aikaraja saavutettu
+Time step	Aikavaihe
+Time {}	Aika {}
+Times {} to {} ({} written): mean {} %, worst {} %	Ajat {}–{} ({} kirjoitettu): keskiarvo {} %, huonoin {} %
+Tip chord	Kärjen jänne
+Tip deflection	Kärjen taipuma
+Tip load (downwards)	Kärkikuorma (alaspäin)
+Tip rotation	Kärjen kiertymä
+Tip temperature excess ratio	Kärjen ylilämpötilan suhde
+Titanium	Titaani
+Title	Otsikko
+To	Kohteeseen
+Tools	Työkalut
+Top	Ylä
+Top end (z = depth)	Yläpää (z = syvyys)
+Top side	Yläpuoli
+Torque	Vääntömomentti
+Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Vääntömomentti tehosta ja kierrosnopeudesta, pinnan leikkausjännitys ja kiertymäkulma täyttä tai onttoa akselia varten.
+Torus	Torus
+Total	Yhteensä
+Total drop	Kokonaishäviö
+Total pressure	Kokonaispaine
+Total temperature	Kokonaislämpötila
+Total temperature ratio T02/T01	Kokonaislämpötilojen suhde T02/T01
+Total Δv	Kokonais-Δv
+Total-to-static ratios and the area ratio at a Mach number.	Kokonais- ja staattisen paineen suhteet sekä pinta-alasuhde Mach-luvulla.
+Trailing Mach angle	Takana oleva Mach-kulma
+Transfer time	Siirtoaika
+Transform	Muunnos
+Tresca stress	Trescan jännitys
+Triangles	Kolmiot
+Triangles (unstructured)	Kolmiot (rakenteettomat)
+Trim	Leikkaa
+True airspeed	Todellinen lentonopeus
+True, calibrated and equivalent airspeed	Todellinen, kalibroitu ja ekvivalentti lentonopeus
+Truss	Ristikko
+Truss bar	Ristikon sauva
+Truss span	Ristikon jänne
+Tunnel ahead of the body	Tunneli kappaleen edessä
+Tunnel at each side	Tunneli kummallakin puolella
+Tunnel behind the body	Tunneli kappaleen takana
+Turbulence	Turbulenssi
+Turbulence intensity	Turbulenssin intensiteetti
+Turbulence model	Turbulenssimalli
+Turbulent (RANS)	Turbulentti (RANS)
+Turbulent (k-ω SST, wall functions)	Turbulentti (k-ω SST, seinäfunktiot)
+Turbulent pipe flow of water (Gnielinski)	Turbulentti vesivirtaus putkessa (Gnielinski)
+Turned outline	Pyörähdysääriviiva
+Turned through	Kierretty kulmaan
+Turning angle	Käännöskulma
+Turning speed	Kiertonopeus
+Turns off the animations of the interface	Sammuttaa käyttöliittymän animaatiot
+Two burns between circular, coplanar orbits at given altitudes.	Kaksi palamista ympyrämäisten, samassa tasossa olevien ratojen välillä annetuilla korkeuksilla.
+Two-level space frame with floor and wind loads	Kaksikerroksinen avaruuskehä kerros- ja tuulikuormilla
+Two-span beam with a settling support	Kaksiaukkoinen palkki painuvalla tuella
+Type	Tyyppi
+Type 1 (large, distant earthquakes)	Tyyppi 1 (suuret, kaukaiset maanjäristykset)
+Type 2 (small, near earthquakes)	Tyyppi 2 (pienet, läheiset maanjäristykset)
+Type a point as x,y.	Kirjoita piste muodossa x,y.
+Undo	Kumoa
+Uniform compression between symmetry planes	Tasainen puristus symmetriatasojen välillä
+Uniform load (downwards)	Tasainen kuorma (alaspäin)
+Uniform {} kN/m	Tasainen {} kN/m
+Units	Yksiköt
+Units and precision	Yksiköt ja tarkkuus
+Units of the deck	Rakenteen yksiköt
+Unknown	Tuntematon
+Unsupported boundary	Tukematon raja
+Updates	Päivitykset
+Upstream Mach number	Mach-luku sisävirtauksessa
+Use its largest outline	Käytä sen suurinta ääriviivaa
+Use of yield	Myötöasteen käyttö
+Use the drawn outline	Käytä piirrettyä ääriviivaa
+Use this wing section	Käytä tätä siipiprofiilia
+Usual	Tavallinen
+V max (kN)	V maks (kN)
+Value	Arvo
+Velocity	Nopeus
+Velocity change of a stage from its specific impulse and mass ratio.	Vaiheen nopeusmuutos sen ominaisimpulssista ja massasuhteesta.
+Velocity inlet	Tulo nopeudella
+Version {}	Versio {}
+Vertical	Pystysuora
+View	Näkymä
+Viridis	Viridis
+Viridis and Greys also read in black and white	Viridis ja Greys toimivat myös mustavalkoisina
+Viscosity	Viskositeetti
+Viscous	Viskoosi
+Volume	Tilavuus
+Volume flow	Tilavuusvirta
+Volume {} m³, surface {} m²	Tilavuus {} m³, pinta {} m²
+Von Mises stress	Von Misesin jännitys
+Von Mises stress of the cylinder	Sylinterin von Misesin jännitys
+Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ei avaa tiedostoa '{}': pudota tapauskansio, rakenne (.vstruct) tai STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- tai Workbench-tiedosto.
+Vortia page	Vortia-sivu
+Vy (kN)	Vy (kN)
+Vy max (kN)	Vy max (kN)
+Vz (kN)	Vz (kN)
+Vz max (kN)	Vz max (kN)
+Wahl factor	Wahlin kerroin
+Wake length	Jäljen pituus
+Wall	Seinä
+Wall by part	Seinä osittain
+Wall functions · Inlet eddy viscosity ratio 10	Seinäfunktiot · Tulon pyörteisen viskositeetin suhde 10
+Wall thickness	Seinän paksuus
+Walls	Seinät
+Warming up	Lämmitetään
+Warren truss	Warren-ristikko
+Water hammer	Vesivasara
+Water temperature	Veden lämpötila
+Wave angle β	Aallon kulma β
+Wave speed	Aallon nopeus
+Wave speed in an elastic pipe and the Joukowsky surge pressure of a sudden stop.	Aallon nopeus kimmoisessa putkessa ja Joukowskyn iskupaine äkillisessä pysähtymisessä.
+Web shear area	Uuman leikkauspinta-ala
+Web thickness	Uuman paksuus
+Wedge angle	Kiilan kulma
+Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Hitsaa kahdesti kirjoitetut kulmat, poistaa kolmiot ilman pinta-alaa ja toistuvat kolmiot, kääntää kolmiot naapureidensa mukaisiksi ja täyttää pienet reiät. Mitä se ei voi päättää, jää ja lasketaan.
+What goes through a plane across the domain.	Mikä kulkee alueen läpi leikkaavan tason kautta.
+What happened	Mitä tapahtui
+What opens at start and what Home remembers.	Mikä avautuu käynnistyksessä ja mitä Aloitus muistaa.
+What the indicator reads, the true speed and the Mach number for one flight condition.	Mitä mittari näyttää, todellinen nopeus ja Mach-luku yhdelle lentotilalle.
+Wheel zoom speed	Rullan zoomausnopeus
+Where it is saved	Mihin se on tallennettu
+Width	Leveys
+Wing area	Siiven pinta-ala
+Wire diameter	Langan halkaisija
+With Nodalia's own kernel	Nodalian omalla ytimellä
+With edges	Reunojen kanssa
+With its mesh and results	Verkkoineen ja tuloksineen
+Without edges	Ilman reunoja
+Wood	Puu
+Work out the lift and the drag of a NACA 2412 at 5 degrees	Laske NACA 2412:n nosto ja vastus 5 asteen kulmassa
+Workbench files	Workbench-tiedostot
+Workbench project '{}': {}	Workbench-projekti '{}': {}
+Write interval	Kirjoitusväli
+Writes every	Kirjoittaa joka
+Written up to	Kirjoitettu asti
+Yield stress	Myötöraja
+Young's modulus	Youngin moduuli
+Young's modulus of the wall	Seinän Youngin moduuli
+Your own agents over MCP	Omat agenttisi MCP:n kautta
+Zero-lift angle	Nollanostokulma
+axis {} is not x, y or z	akseli {} ei ole x, y tai z
+deformation	muodonmuutos
+enlarged	suurennettu
+from rho	rho:sta
+from the {} folder	kansiosta {}
+horizontal movement (mm)	vaakasuora liike (mm)
+inlet, outlet or symmetry; any other name is a wall.	inlet, outlet tai symmetry; mikä tahansa muu nimi on seinä.
+largest movement	suurin liike
+lift along	nosto pitkin
+line's end	viivan loppu
+line's start	viivan alku
+load factor	kuormakerroin
+magnification	suurennus
+movement enlarged	liike suurennettu
+node	solmu
+nonuniform (a value for every cell)	epätasainen (arvo jokaiselle solulle)
+peak	huippu
+per deg	astetta kohti
+point	piste
+positive against the axis	positiivinen akselia vastaan
+steps or s, as the case writes	askelta tai s, kuten tapaus ne kirjoittaa
+the engine stopped unexpectedly; the case was left as it was	kone pysähtyi odottamatta; tapaus jätettiin sellaiseen kuin se oli
+the file	tiedosto
+the position of the section is not a number	leikkauksen sijainti ei ole luku
+vertical movement (mm)	pystysuora liike (mm)
+y+ (min, mean, max)	y+ (pienin, keskiarvo, suurin)
+yields	myötää
+{}  ·  Faces {}	{}  ·  Pinnat {}
+{} (missing)	{} (puuttuu)
+{} at {}	{} kohdassa {}
+{} cannot be shown on the mesh: {}	{} ei voi näyttää verkossa: {}
+{} cannot change while the case runs.	{} ei voi muuttua, kun tapaus on käynnissä.
+{} cells	{} solua
+{} closed outlines	{} suljettua ääriviivaa
+{} closed pieces turned right way out	{} suljettua osaa käännetty oikeinpäin
+{} constraints	{} rajoitetta
+{} corners	{} kulmaa
+{} corners welded into their neighbours	{} kulmaa hitsattu naapureihinsa
+{} data files on disk	{} datatiedostoa levyllä
+{} degrees of freedom	{} vapausastetta
+{} degrees of freedom: dimension or constrain more.	{} vapausastetta: lisää mittoja tai rajoitteita.
+{} edges	{} reunaa
+{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} pintaa  ·  vedä kääntääksesi, oikea veto liu'uttaaksesi, rulla zoomataksesi, kaksoisnapsauta palauttaaksesi
+{} features	{} ominaisuutta
+{} files were not reports.	{} tiedostoa ei ollut raportteja.
+{} has a value on each face, not on each cell.	{}:lla on arvo jokaisella pinnalla, ei jokaisella solulla.
+{} has no boundaryField.	{}:lla ei ole boundaryField-kenttää.
+{} has no internalField.	{}:lla ei ole internalField-kenttää.
+{} has {} values, but the mesh has {} cells.	{}:lla on {} arvoa, mutta verkossa on {} solua.
+{} holes filled with {} triangles	{} reikää täytetty {} kolmiolla
+{} in cell {}	{} solussa {}
+{} is larger than 4 MB: it is not a structure	{} on yli 4 MB: se ei ole rakenne
+{} is not a report this build can read.	{} ei ole raportti, jonka tämä versio osaa lukea.
+{} is not a vector field, so it has no flow lines.	{} ei ole vektorikenttä, joten sillä ei ole virtaviivoja.
+{} is not in the {} folder.	{} ei ole kansiossa {}.
+{} is not text	{} ei ole tekstiä
+{} missing references	{} puuttuvaa viitettä
+{} modes carry {} % of the mass in this direction.	{} muotoa kantaa {} % massasta tässä suunnassa.
+{} must keep its form, like '{}'.	{} täytyy säilyttää muotonsa, kuten '{}'.
+{} needs a number.	{} tarvitsee luvun.
+{} needs a scheme.	{} tarvitsee skeeman.
+{} nodes · {} members	{} solmua · {} sauvaa
+{} of {} checks in a row	{} / {} tarkistusta peräkkäin
+{} on disk; they are made again when needed	{} levyllä; ne luodaan uudelleen tarvittaessa
+{} on the list	{} luettelossa
+{} points	{} pistettä
+{} repeated triangles removed	{} toistuvaa kolmiota poistettu
+{} to {} s	{}–{} s
+{} triangles have no area	{} kolmiolla ei ole pinta-alaa
+{} triangles turned to agree with their neighbours	{} kolmiota käännetty naapureidensa mukaisiksi
+{} triangles with no area removed	{} kolmiota ilman pinta-alaa poistettu
+{} triangles, {} vertices	{} kolmiota, {} kärkeä
+{} triangles, {} × {} × {} m	{} kolmiota, {} × {} × {} m
+{} — replaced on save	{} — korvataan tallennuksessa
+{}: '{}' cannot be part of a scheme.	{}: '{}' ei voi olla osa skeemaa.
+ω (rad/s)	ω (rad/s)
