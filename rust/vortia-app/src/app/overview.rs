@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The simulation modules on Home: one card for each, with a small drawing of what it does, what it
-//! is for and the engine behind it. The drawings are painted from tokens and the colour scale of
+//! The simulation modules on Home: one card for each, with a small drawing of what it does and what it
+//! is for. The drawings are painted from tokens and the colour scale of
 //! the results, so they follow the theme and say what the module's pictures look like.
 
 use crate::fieldview;
@@ -10,8 +10,8 @@ use eframe::egui::{
 use nodalia_theme::engineering::{self as eng, Look, layout};
 use nodalia_theme::{Palette, for_egui, icons};
 
-/// A card's size.
-pub(super) const CARD: Vec2 = Vec2::new(272.0, 224.0);
+/// A card's size: three of them fill the width of Home's column.
+pub(super) const CARD: Vec2 = Vec2::new(244.0, 192.0);
 /// The height of the drawing at the top of a card.
 const ART: f32 = 108.0;
 
@@ -31,8 +31,6 @@ pub(super) struct Card<'a> {
     pub icon: &'a str,
     pub name: &'a str,
     pub detail: &'a str,
-    /// The engine and the method behind it, in one line of data.
-    pub facts: &'a str,
     pub art: Art,
 }
 
@@ -40,7 +38,7 @@ pub(super) struct Card<'a> {
 pub(super) fn cards(ui: &mut egui::Ui, look: &Look, cards: &[Card]) -> Option<usize> {
     let mut picked = None;
     ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
+        ui.spacing_mut().item_spacing = vec2(12.0, 12.0);
         for (i, card) in cards.iter().enumerate() {
             if one(ui, look, card) {
                 picked = Some(i);
@@ -120,16 +118,8 @@ fn one(ui: &mut egui::Ui, look: &Look, card: &Card) -> bool {
         width,
     );
     let detail_pos = Pos2::new(left, name_pos.y + name.size().y + 3.0);
-    let facts = painter.layout(
-        card.facts.to_owned(),
-        eng::caption(),
-        for_egui::color(p.text_tertiary),
-        width,
-    );
-    let facts_pos = Pos2::new(left, rect.bottom() - 12.0 - facts.size().y);
     painter.galley(name_pos, name, for_egui::color(p.text_primary));
     painter.galley(detail_pos, detail, for_egui::color(p.text_secondary));
-    painter.galley(facts_pos, facts, for_egui::color(p.text_tertiary));
     response.clicked()
 }
 

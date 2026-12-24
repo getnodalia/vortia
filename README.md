@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero.webp" width="920" alt="Vortia: a nozzle sketch in light mode behind the speed field of a jet in dark mode">
+  <img src="docs/screenshots/hero.webp" width="920" alt="Vortia: a region sketch in light mode behind the flow around a sphere in dark mode">
 </p>
 
 ---
@@ -63,16 +63,16 @@ limit is listed in
 
 | | |
 |---|---|
-| <img src="docs/screenshots/geometry-dark.webp" alt="2D sketch of a nozzle with its vertex table"> | <img src="docs/screenshots/results-speed-dark.webp" alt="Speed field of a jet in the results view"> |
-| Geometry: a nozzle drawn with the sketch's generator | Results: speed field of a jet |
-| <img src="docs/screenshots/menu-dark.webp" alt="The main menu open at the top of the side bar"> | <img src="docs/screenshots/preferences-dark.webp" alt="Preferences: appearance, language, theme and window controls"> |
+| <img src="docs/screenshots/geometry-dark.webp" alt="2D sketch of a nozzle wall with its dimensions, Browser and properties"> | <img src="docs/screenshots/results-speed-dark.webp" alt="Speed field of a jet in the results view"> |
+| Geometry: a nozzle wall in the sketch, with its dimensions | Results: speed field of a jet |
+| <img src="docs/screenshots/menu-dark.webp" alt="The main menu open over the start page"> | <img src="docs/screenshots/preferences-dark.webp" alt="Preferences: appearance, language, theme and window controls"> |
 | Main menu: Preferences, Keyboard Shortcuts, About | Preferences, with Nodalia or desktop window controls |
 
-| <img src="docs/screenshots/results-airfoil-speed-dark.webp" alt="Speed field and streamlines around a NACA 2412 airfoil at 8 degrees"> | <img src="docs/screenshots/results-airfoil-pressure-dark.webp" alt="Pressure field around the same airfoil: suction above, stagnation at the nose"> |
-| Results: speed and streamlines around a NACA 2412 at 8° | Results: pressure, with the suction peak over the nose |
+| <img src="docs/screenshots/results-airfoil-speed-dark.webp" alt="Speed field around a NACA 2412 airfoil at 8 degrees"> | <img src="docs/screenshots/results-airfoil-pressure-dark.webp" alt="Pressure field around the same airfoil: suction above, stagnation at the nose"> |
+| Results: speed around a NACA 2412 at 8° | Results: pressure, with the suction peak over the nose |
 
-| <img src="docs/screenshots/body-wake-dark.webp" alt="Flow around a sphere at Reynolds 100: the speed on a cut through the middle, streamlines, and the wake behind the body"> | <img src="docs/screenshots/body-wake-light.webp" alt="The same view in the light theme"> |
-| A 3D body: speed on a cut through its middle with streamlines (the 3D view takes the whole window) | The same, in the light theme |
+| <img src="docs/screenshots/body-wake-dark.webp" alt="Flow around a sphere at Reynolds 1,000,000: the speed on a cut through the middle, streamlines, and the wake behind the body"> | <img src="docs/screenshots/body-wake-light.webp" alt="The same view in the light theme"> |
+| A 3D body: speed on a cut through its middle with streamlines | The same, in the light theme |
 
 | <img src="docs/screenshots/new-case-dark.webp" alt="New case: a gallery of cards for every kind of case, grouped by what you start from"> | <img src="docs/screenshots/new-case-light.webp" alt="The same gallery in the light theme"> |
 | New case: every kind of case on a card, with the CAD icons shared by Nodalia's engineering apps | The same, in the light theme |
@@ -83,9 +83,10 @@ limit is listed in
 | <img src="docs/screenshots/viewer-display-dark.webp" alt="The 3D view with its Display panel open: colour field, slice plane and scale, floating over the picture"> |
 | The 3D view's Display panel floats over the picture and folds into one button |
 
-The sphere pictures come from `vortia new body DIR sphere.stl model=0 reynolds=100 levels=6` and `vortia solve DIR`
-(124 276 cells, converged in 197 iterations). The jet's results view shows the `examples/nozzle-practice-2026` case; the sketch is a
-nozzle made with the sketch's generator. The airfoil pictures come from
+The sphere pictures come from `vortia new body DIR sphere.stl`, a 1 m sphere in a 1 m/s stream
+of water (Re 1,000,000, Spalart-Allmaras), and `vortia solve DIR` (23 428 cells, converged in 548
+iterations). The jet's results view shows `vortia new jet DIR` stopped at 500 iterations; the sketch
+is the rounded-throat nozzle template. The airfoil pictures come from
 `vortia new airfoil DIR naca=2412 alpha=8` and `vortia solve DIR` (about a minute on one
 core: 20 480 cells, converged in 1 280 iterations, C_L 1.066, C_D 0.0141, one mesh,
 no validation). `geometry-light.webp` and
@@ -133,6 +134,36 @@ checks for updates once a day and from its menu.
 `vortia solve`, `vortia probe`, `vortia sample`, `vortia patch`, `vortia flux`,
 `vortia wall`, `vortia solid`, `vortia streamline`, `vortia export`. `vortia help` lists them.
 
+### Workbench archives and Fluent data
+
+Open a `.dat.h5` file directly to view the first supported scalar. Keep its referenced
+`.cas.h5` in the same folder. Ambiguous names and symbolic links are rejected.
+
+Keep the `.wbpj` file and its companion `_files` directory together. Open the project,
+select a readable Fluent case and choose a saved cell field. **Save CSV** creates
+a file beside the data file, for example `step.dat.SV_P.csv`. Use the CLI to choose
+a different destination, including when the project directory is read-only.
+
+```sh
+vortia workbench --verify-archive project.wbpj
+vortia workbench --export-csv hex.cas.h5 step.dat.h5 SV_P pressure.csv
+vortia workbench --export-table hex.cas.h5 step.dat.h5 archived.csv
+```
+
+**All archived scalars to CSV** writes `step.dat.archived.csv` beside the selected
+data file. Each row gives the original one-based cell ID, the cell centre computed
+by Vortia in mesh units (x and y in 2D, plus z in 3D), and supported archived
+scalars in alphabetical order. These are imported values. No solver runs.
+The table rejects invalid cell volumes, incomplete columns and more than
+33,554,432 scalar values. Use single-field export for larger datasets.
+
+The case and data must be in the same folder and the case name must match the
+reference in the data. The reader accepts single-partition floating-point cell
+scalars under `/results/1/phase-1/cells`. CSV rows use one-based cell IDs and
+the original stored values without display rounding or unit conversion. Existing
+outputs are never overwritten. Verification checks archive readability only.
+Opening an archive does not apply Fluent solver settings or run journals.
+
 ## Verification
 
 The verification cases (Poiseuille, Ghia cavity, Blasius, turbulent flat plate,
@@ -167,12 +198,19 @@ The icon is a black-and-white portrait of Daniel Bernoulli over blue, part of
 the Nodalia icon family. The source is an 18th-century portrait in the public
 domain (ETH-Bibliothek, Wikimedia Commons, `ETH-BIB-Bernoulli, Daniel (1700-1782)-Portrait-Portr 10971.jpg`).
 
+### Loading banner
+
+`resources/splash/vortia.jpg` is the picture of the loading banner: the wake vortex of
+an agricultural aircraft made visible with coloured smoke, photographed at NASA Langley on 4 May 1990
+(public domain; edited by Fir0002; Wikimedia Commons, `Airplane vortex edit.jpg`), 1280 px wide.
+
 ## Project status
 
 Version **0.18.0**, experimental. What does not work yet:
 
 - [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) — engine and application restrictions
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — what comes next
+- [`docs/CFD_STUDY.md`](docs/CFD_STUDY.md) — `vortia study`: a DXF to a reproducible potential-flow and RANS comparison with verification and exports
 - [`CHANGELOG.md`](CHANGELOG.md) — changes by version; the release notes of each version are in [`docs/release-notes/`](docs/release-notes/README.md)
 
 ## Documentation

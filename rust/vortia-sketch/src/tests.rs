@@ -1,4 +1,4 @@
-use crate::{Constraint, Sketch, SketchError, stations, templates};
+use crate::{Constraint, Sketch, SketchError, Transform, stations, templates};
 
 fn near(a: f64, b: f64, tol: f64) -> bool {
     (a - b).abs() <= tol
@@ -775,5 +775,45 @@ fn an_l_plate_loses_the_notch_from_its_area() {
         loop_area(&loops[0]).abs(),
         400.0 * 300.0 - 150.0 * 100.0,
         1e-6
+    ));
+}
+
+#[test]
+fn an_edge_cut_in_two_keeps_what_held_it_and_cannot_be_cut_at_its_end() {
+    let mut s = Sketch::default();
+    let (a, b) = (s.point(0.0, 0.0), s.point(100.0, 0.0));
+    let edge = s.line(a, b);
+    s.constraints.push(Constraint::Horizontal { a, b });
+    assert!(s.clone().break_at(edge, 0.0, 0.0).is_err());
+    s.break_at(edge, 40.0, 3.0).unwrap();
+    assert_eq!(s.entities.len(), 2);
+    assert_eq!(
+        s.constraints
+            .iter()
+            .filter(|c| matches!(c, Constraint::Horizontal { .. }))
+            .count(),
+        3
+    );
+}
+
+#[test]
+fn a_turn_keeps_the_lengths_and_a_new_size_scales_them() {
+    let mut s = Sketch::default();
+    let (a, b) = (s.point(0.0, 0.0), s.point(10.0, 0.0));
+    let edge = s.line(a, b);
+    s.constraints.push(Constraint::Horizontal { a, b });
+    s.constraints
+        .push(Constraint::Distance { a, b, value: 10.0 });
+    s.transform(&[edge], Transform::rotate((0.0, 0.0), 0.5), false)
+        .unwrap();
+    assert_eq!(
+        s.constraints,
+        vec![Constraint::Distance { a, b, value: 10.0 }]
+    );
+    s.transform(&[edge], Transform::scale((0.0, 0.0), 3.0), false)
+        .unwrap();
+    assert!(matches!(
+        s.constraints.as_slice(),
+        [Constraint::Distance { value, .. }] if (value - 30.0).abs() < 1.0e-9
     ));
 }

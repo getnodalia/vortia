@@ -231,3 +231,21 @@ fn a_run_stops_between_steps_when_its_flag_is_set() {
     assert!(dir.path().join("2/T").exists());
     assert!(!dir.path().join("3").exists());
 }
+
+/// `laplacianFoam` has no Courant number to follow, so OpenFOAM's ignores
+/// `adjustTimeStep`. The engine's used to take no step at all and end well.
+#[test]
+fn a_solver_that_cannot_adjust_its_step_ignores_the_switch() {
+    let run = |extra: &str| {
+        let dir = nozzle_case("Euler", "0.3", "0.1", 0);
+        let control = dir.path().join("system/controlDict");
+        let text = std::fs::read_to_string(&control).unwrap();
+        write(&control, &format!("{text} {extra}"));
+        let steps = laplacian::run(&Case::open(dir.path()).unwrap(), |_| {}).unwrap();
+        let t = ScalarField::read(dir.path().join("0.3/T")).unwrap();
+        (steps.len(), t.internal.expand(7500).unwrap())
+    };
+    let fixed = run("");
+    assert_eq!(fixed.0, 3);
+    assert_eq!(run("adjustTimeStep yes; maxCo 0.5;"), fixed);
+}

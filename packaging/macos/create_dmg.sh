@@ -106,8 +106,18 @@ for attempt in 1 2 3 4 5 6 7 8; do
   sleep 3
 done
 if ((!detached)); then
-  hdiutil detach -force "$mount" >/dev/null
+  if [[ -d "$mount" ]]; then
+    hdiutil detach -force "$mount" >/dev/null
+  else
+    # Finder may already have ejected this image during window layout.
+    # Convert the staged volume only if the backing image is detached.
+    if hdiutil info | grep -F "$rw" >/dev/null; then
+      echo "Image still attached at an unexpected path: $rw" >&2
+      exit 1
+    fi
+  fi
 fi
 rm -f "$out"
 hdiutil convert "$rw" -format UDZO -imagekey zlib-level=9 -o "$out" >/dev/null
+hdiutil verify "$out" >/dev/null
 echo "Created $out"

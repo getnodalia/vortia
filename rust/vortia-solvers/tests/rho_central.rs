@@ -507,6 +507,7 @@ fn local_time_stepping_matches_openfoam() {
     let mut log = String::new();
     let steps = rho_central::run(&case, |line| log.push_str(line)).unwrap();
     assert_eq!(steps.len(), 20);
+    assert!(!log.contains("Conservation "));
     assert!(log.contains("Flow time scale min/max = 0.00066801786598665"));
     for (time, name, expected) in LTS_REFERENCE {
         let v = scalar(dir.path(), time, name);
@@ -1793,5 +1794,196 @@ fn convergence_controls_out_of_range_are_refused() {
             .unwrap_err()
             .to_string();
         assert!(e.contains("vortiaConvergence"), "{bad}: {e}");
+    }
+}
+
+#[test]
+fn shock_tube_balance_includes_end_pressure_forces() {
+    let dir = tempfile::tempdir().unwrap();
+    tube(dir.path(), SOD, 0.0, "", VAN_LEER);
+    let case = Case::open(dir.path()).unwrap();
+    let mut lines = String::new();
+    rho_central::run(&case, |s| lines.push_str(s)).unwrap();
+    let balances: Vec<_> = lines
+        .lines()
+        .filter(|l| l.starts_with("Conservation "))
+        .collect();
+    assert_eq!(balances.len(), 5);
+    for line in balances {
+        eprintln!("{line}");
+        let read = |key: &str| {
+            line.split_whitespace()
+                .find_map(|s| s.strip_prefix(key))
+                .unwrap()
+                .parse::<f64>()
+                .unwrap()
+        };
+        let initial = read("initial=");
+        let end = read("final=");
+        let outward = read("outward=");
+        let scale = initial.abs().max(end.abs()).max(outward.abs()).max(1.0);
+        assert!(read("defect=").abs() < 1e-10 * scale, "{line}");
+        assert!((end - initial + outward).abs() < 1e-10 * scale, "{line}");
+        if line.contains("momentum_x_") {
+            assert!(end > 0.0 && outward < 0.0);
+            let impulse = (SOD.0.0 - SOD.1.0) * 4.0 * 0.008;
+            assert!((end - impulse).abs() < 1e-3 * impulse);
+        }
+    }
+}
+
+#[test]
+fn inviscid_balance_is_not_reported_for_a_viscous_run() {
+    let dir = tempfile::tempdir().unwrap();
+    skewed_cell(dir.path());
+    let case = Case::open(dir.path()).unwrap();
+    let mut log = String::new();
+    rho_central::run(&case, |s| log.push_str(s)).unwrap();
+    assert!(!log.contains("Conservation "));
+}
+
+/// Still gas in a wedge of a ring of square section, open to a reservoir on its four sides, with the pressure of one half
+/// off: how far the pressure of the cells is from the reservoir's after `steps` implicit steps
+/// of `maxCo 5`, over the reservoir's.
+fn open_square(n: usize, steps: usize) -> f64 {
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    tube(dir, ((1.02e5, 300.0), (1.0e5, 300.0)), 0.0, "", VAN_LEER);
+    let bounds = Aabb {
+        min: Vec3::default(),
+        max: Vec3::new(1.0, 1.0, 0.1),
+    };
+    let mut raw = structured_box_raw(bounds, [n, n, 1]).unwrap();
+    for p in &mut raw.points {
+        let r = 1.0 + p.y;
+        let side = if p.z > 0.05 { 1.0 } else { -1.0 };
+        (p.y, p.z) = (r, side * r * 2.5_f64.to_radians().tan());
+    }
+    let p = raw.patches.clone();
+    let merge = |name: &str, kind: &str, from: &[RawPatch]| RawPatch {
+        name: name.into(),
+        kind: kind.into(),
+        start_face: from[0].start_face,
+        n_faces: from.iter().map(|p| p.n_faces).sum(),
+        groups: vec![kind.into()],
+        dict: Default::default(),
+    };
+    raw.patches = vec![
+        merge("farfield", "patch", &p[0..4]),
+        merge("front", "wedge", &p[4..5]),
+        merge("back", "wedge", &p[5..6]),
+    ];
+    raw.write_case(dir).unwrap();
+    let gas_r = 8314.462618 / 28.96;
+    let gamma = 1004.5 / (1004.5 - gas_r);
+    let velocity = format!(
+        r#"
+ const scalar gamma = {gamma}, gasR = {gas_r}, totalT = 300.0, pFar = 100000.0;
+ const auto& T = patch().lookupPatchField<volScalarField>("T");
+ const auto& p = patch().lookupPatchField<volScalarField>("p");
+ const scalarField ti(T.patchInternalField());
+ const scalarField pi(p.patchInternalField());
+ const vectorField ui(this->patchInternalField());
+ const vectorField n(patch().nf());
+ vectorField ub(ui);
+ const scalar cstar = sqrt(2*gamma*gasR*totalT/(gamma+1));
+ const scalar cp = gamma*gasR/(gamma-1);
+ forAll(ub,i) {{
+  const scalar c = sqrt(gamma*gasR*max(ti[i],scalar(1)));
+  const scalar z = max(pi[i],scalar(1e-12))/(gasR*max(ti[i],scalar(1)))*c;
+  const scalar un = ui[i]&n[i];
+  const scalar out = un+min(c,max(-2*c,(pi[i]-pFar)/z));
+  if (out > 0) {{ ub[i] = ui[i]+n[i]*(out-un); continue; }}
+  scalar lo = 0, hi = cstar;
+  for (int k=0; k<60; ++k) {{
+   const scalar q = 0.5*(lo+hi);
+   const scalar pb = pFar*pow(1-sqr(q)/(2*cp*totalT),gamma/(gamma-1));
+   if (pb > pi[i]+z*(un+q)) {{ lo = q; }} else {{ hi = q; }}
+  }}
+  ub[i] = -n[i]*0.5*(lo+hi);
+ }}
+ operator==(ub);
+"#
+    );
+    let pressure = list((0..n * n).map(|i| if i % n < n / 2 { "102000" } else { "100000" }.into()));
+    for (name, class, dims, internal, far) in [
+        (
+            "p",
+            "Scalar",
+            "[1 -1 -2 0 0 0 0]",
+            format!("nonuniform List<scalar>\n{pressure}"),
+            format!(
+                "type totalPressure; p0 uniform 100000; U U; phi phi; rho rho; \
+                 psi thermo:psi; gamma {gamma}; value uniform 100000;"
+            ),
+        ),
+        (
+            "T",
+            "Scalar",
+            "[0 0 0 1 0 0 0]",
+            "uniform 300".into(),
+            format!(
+                "type inletOutletTotalTemperature; T0 uniform 300; inletValue uniform 300; \
+                 U U; phi phi; psi thermo:psi; gamma {gamma}; value uniform 300;"
+            ),
+        ),
+        (
+            "U",
+            "Vector",
+            "[0 1 -1 0 0 0 0]",
+            "uniform (0 0 0)".into(),
+            format!(
+                "type codedFixedValue; value uniform (0 0 0); \
+                 name farFieldPressureVelocity; code #{{{velocity}#}};"
+            ),
+        ),
+    ] {
+        write(
+            &dir.join("0").join(name),
+            &format!(
+                "FoamFile {{ version 2.0; format ascii; class vol{class}Field; object {name}; }}\n\
+                 dimensions {dims}; internalField {internal};\n\
+                 boundaryField {{ farfield {{ {far} }} front {{ type wedge; }} back {{ type wedge; }} }}\n"
+            ),
+        );
+    }
+    let path = dir.join("system/fvSchemes");
+    let schemes = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        &path,
+        schemes.replace("default Euler", "default localEuler"),
+    )
+    .unwrap();
+    write(
+        &dir.join("system/controlDict"),
+        &format!(
+            "{HEADER}application vortiaCentralFoam; startFrom startTime; startTime 0; \
+             endTime {steps}; deltaT 1; writeControl timeStep; writeInterval {steps}; \
+             writePrecision 17; noSwirl true; implicit yes; maxCo 5; maxDiffusionCo 5; \
+             maxDeltaT 1; rDeltaTSmoothingCoeff 0.5;"
+        ),
+    );
+    rho_central::run_vortia(&Case::open(dir).unwrap(), |_| {}).unwrap();
+    ScalarField::read(dir.join(steps.to_string()).join("p"))
+        .unwrap()
+        .internal
+        .expand(n * n)
+        .unwrap()
+        .iter()
+        .map(|p| (p / 1.0e5 - 1.0).abs())
+        .fold(0.0, f64::max)
+}
+
+/// The implicit step counts all of the wave that a far-field face answers with. With half of
+/// it, the cells at the edge of an open domain swung about the reservoir's pressure for ever,
+/// those of a corner most: here a disturbance of 2 % grew to 20 %.
+#[test]
+fn an_open_corner_settles_at_the_pressure_of_the_reservoir() {
+    for n in [4, 8] {
+        let off = open_square(n, 400);
+        assert!(
+            off < 1.0e-4,
+            "{n} cells a side: the pressure is off by {off}"
+        );
     }
 }

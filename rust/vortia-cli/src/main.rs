@@ -48,14 +48,17 @@ mod section;
 mod sketch;
 mod solid;
 mod structure;
+mod study;
 
 const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new body DIR FILE.stl|.obj|.ply|.gltf|.glb|.step [scale=F] [NAME=VALUE...]\n\
+    \x20      vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N] [turbulence=fluent|kOmegaSST|kOmegaSST-SuzenHoffmann]\n\
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
+    \x20      vortia study new DIR FILE.dxf [NAME=VALUE...] | inspect FILE.dxf [scale=F] | run DIR | status DIR\n\
     \x20      vortia calc [list | TOOL [NAME=VALUE...] | help TOOL]\n\
     \x20      vortia struct [examples | sections | example ID | modes|buckling ID|FILE [COUNT] | second-order ID|FILE | convert FROM TO | ID|FILE]\n\
     \x20      vortia solids FILE.inp [displacements]\n\
@@ -66,7 +69,10 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia blockmesh [CASE]\n\
     \x20      vortia setfields [CASE]\n\
     \x20      vortia gmshtofoam [-keepOrientation] FILE [CASE]\n\
-    \x20      vortia fluenttofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
+    \x20      vortia workbench --export-csv CASE.cas.h5 DATA.dat.h5 FIELD OUT.csv\n\
+    \x20      vortia workbench --export-table CASE.cas.h5 DATA.dat.h5 OUT.csv\n\
+    \x20      vortia workbench [--verify-archive] PROJECT.wbpj\n\
+    \x20      vortia fluenttofoam [-scale F] [-2D T] [-wedge DEG] [-writeZones] FILE [CASE]\n\
     \x20      vortia cgnstofoam [-scale F] [-2D T] [-writeZones] FILE [CASE]\n\
     \x20      vortia su2tofoam [-scale F] [-2D T] FILE [CASE]\n\
     \x20      vortia foamtofluent [-type PATCH=TYPE]... FILE [CASE]\n\
@@ -90,6 +96,9 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            with its mesh, fields and settings (NAME=VALUE changes a size or a condition)\n\
     sketch       a dimensioned wall profile (lines, arcs and dimensions) in a file: start one from a\n\
     \x20            template, or solve one and read its wall; `new sketch` meshes it into a case\n\
+    study        a reproducible CFD study of a DXF: the same geometry as potential flow and as viscous\n\
+    \x20            RANS on two meshes, with checks, profiles, ParaView files, black-and-white figures and a\n\
+    \x20            sealed record that marks results stale when the drawing or settings change\n\
     calc         the engineering toolbox: atmosphere, shocks and nozzles, orbits, wings, heat
     \x20            transfer, pipes and channels; `vortia calc list` names every tool
     struct       beams, frames and trusses: reactions, shear, moment and deflection diagrams,\n\
@@ -105,7 +114,8 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     blockmesh    mesh CASE/system/blockMeshDict into CASE/constant/polyMesh\n\
     setfields    set the cells of the start time as CASE/system/setFieldsDict says\n\
     gmshtofoam   convert a Gmsh .msh file into CASE/constant/polyMesh\n\
-    fluenttofoam convert a Fluent .msh file into CASE/constant/polyMesh\n\
+    fluenttofoam import mesh only (.msh, .cas.h5, .msh.h5) into CASE/constant/polyMesh;\n\
+    \x20            -wedge DEG turns a 2D axisymmetric mesh (axis y = 0) into a wedge\n\
     cgnstofoam   convert a CGNS (ADF) file into CASE/constant/polyMesh\n\
     su2tofoam    convert an SU2 .su2 mesh into CASE/constant/polyMesh\n\
     foamtofluent write CASE/constant/polyMesh as a Fluent .msh file (ASCII)\n\
@@ -141,6 +151,7 @@ fn main() -> ExitCode {
     {
         ["new", rest @ ..] => new::run(rest),
         ["sketch", rest @ ..] => sketch::run(rest),
+        ["study", rest @ ..] => study::run(rest),
         ["calc", rest @ ..] => calc::run(rest),
         ["struct", rest @ ..] => structure::run(rest),
         ["solids", rest @ ..] => solid::run(rest),
@@ -157,9 +168,20 @@ fn main() -> ExitCode {
         }
         ["gmshtofoam", file] => gmshtofoam(Path::new(file), Path::new("."), false),
         ["gmshtofoam", file, case] => gmshtofoam(Path::new(file), Path::new(case), false),
-        ["fluenttofoam", rest @ ..] => import("fluenttofoam", rest, |bytes, options| {
-            vortia_mesh::fluent::fluent_to_foam(&String::from_utf8_lossy(bytes), options)
-        }),
+        ["workbench", "--export-csv", case, data, field, output] => export_saved_csv(
+            Path::new(case),
+            Path::new(data),
+            Some(field),
+            Path::new(output),
+        ),
+        ["workbench", "--export-table", case, data, output] => {
+            export_saved_csv(Path::new(case), Path::new(data), None, Path::new(output))
+        }
+        ["workbench", "--verify-archive", file] => verify_archive(Path::new(file)),
+        ["workbench", file] => workbench(Path::new(file)),
+        ["fluenttofoam", rest @ ..] => {
+            import("fluenttofoam", rest, vortia_mesh::fluent::from_bytes)
+        }
         ["cgnstofoam", rest @ ..] => import("cgnstofoam", rest, vortia_mesh::cgns::cgns_to_foam),
         ["su2tofoam", rest @ ..] => import("su2tofoam", rest, |bytes, options| {
             vortia_mesh::su2::su2_to_foam(&String::from_utf8_lossy(bytes), options)
@@ -218,6 +240,172 @@ fn gmshtofoam(file: &Path, case: &Path, keep_orientation: bool) -> ExitCode {
     report_written_mesh(result)
 }
 
+fn export_saved_csv(case: &Path, data: &Path, field: Option<&str>, output: &Path) -> ExitCode {
+    use vortia_mesh::cff::{SavedFields, cff_to_foam};
+
+    let result = (|| -> Result<(), String> {
+        let saved = SavedFields::inspect(data).map_err(|e| e.to_string())?;
+        let Some(field) = field else {
+            return saved.export_table(case, output).map_err(|e| e.to_string());
+        };
+        let raw = cff_to_foam(case, vortia_mesh::fluent::Options::default())
+            .map_err(|e| e.to_string())?;
+        let cells = raw
+            .owner
+            .iter()
+            .chain(&raw.neighbour)
+            .max()
+            .map_or(0, |m| m.saturating_add(1));
+        drop(raw);
+        saved
+            .export_csv(case, field, cells, output)
+            .map_err(|e| e.to_string())
+    })();
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Check archive readability independently of solver compatibility. Never run journals.
+fn verify_archive(path: &Path) -> ExitCode {
+    use vortia_mesh::workbench::{Kind, Project};
+    let project = match Project::read(path) {
+        Ok(p) => p,
+        Err(e) => {
+            fail!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut cases = Vec::new();
+    let mut errors = 0;
+    let mut meshes = 0;
+    let mut datasets = 0;
+    let mut scalars = 0;
+    for file in project.fluent_files().filter(|f| f.kind != Kind::Data) {
+        let options = vortia_mesh::fluent::Options::default();
+        let read = if file.kind == Kind::Mesh {
+            std::fs::read(&file.path)
+                .map_err(|e| e.to_string())
+                .and_then(|b| {
+                    vortia_mesh::fluent::from_bytes(&b, options).map_err(|e| e.to_string())
+                })
+        } else {
+            vortia_mesh::cff::cff_to_foam(&file.path, options).map_err(|e| e.to_string())
+        };
+        match read {
+            Ok(raw) => {
+                let cells = raw
+                    .owner
+                    .iter()
+                    .chain(&raw.neighbour)
+                    .max()
+                    .map_or(0, |m| m.saturating_add(1));
+                if cells == 0 {
+                    fail!("empty mesh {:?}", file.path);
+                    errors += 1;
+                    continue;
+                }
+                out!("mesh {:?} cells={cells}", file.path);
+                meshes += 1;
+                if file.kind == Kind::Case {
+                    cases.push((&file.path, cells));
+                }
+            }
+            Err(e) => {
+                fail!("cannot verify {:?} ({})", file.path, say(&e));
+                errors += 1;
+            }
+        }
+    }
+    for file in project.fluent_files().filter(|f| f.kind == Kind::Data) {
+        let result = (|| -> Result<usize, String> {
+            let saved =
+                vortia_mesh::cff::SavedFields::inspect(&file.path).map_err(|e| e.to_string())?;
+            let mut candidates = cases.iter().filter(|(p, _)| saved.matches(p));
+            let (case, cells) = candidates.next().ok_or("no readable matching case")?;
+            if candidates.next().is_some() {
+                return Err("ambiguous case".into());
+            }
+            for name in &saved.names {
+                saved
+                    .scalar(case, name, *cells)
+                    .map_err(|e| format!("{name} {e}"))?;
+            }
+            out!(
+                "data {:?} case={:?} scalar_fields={}",
+                file.path,
+                saved.case_name,
+                saved.names.len()
+            );
+            Ok(saved.names.len())
+        })();
+        match result {
+            Ok(count) => {
+                datasets += 1;
+                scalars += count;
+            }
+            Err(e) => {
+                fail!("cannot verify {:?} ({})", file.path, say(&e));
+                errors += 1;
+            }
+        }
+    }
+    if meshes == 0 || datasets == 0 {
+        fail!("no readable mesh and data pair");
+        errors += 1;
+    }
+    out!("meshes={meshes} data_files={datasets} scalar_fields={scalars} errors={errors}");
+    out!(
+        "Read-only check of first-phase single-part cell scalars. Geometry provenance, solver settings and convergence are unverified."
+    );
+    if errors == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(3)
+    }
+}
+
+/// Inspect the index without loading any mesh, settings or field data.
+fn workbench(path: &Path) -> ExitCode {
+    let project = match vortia_mesh::workbench::Project::read(path) {
+        Ok(p) => p,
+        Err(e) => {
+            fail!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut missing = 0;
+    for file in project.fluent_files() {
+        let state = if file.exists() {
+            "present"
+        } else {
+            missing += 1;
+            "missing"
+        };
+        out!("{state} {:?} {:?}", file.kind, file.path);
+    }
+    let Some(file) = project.fluent_file() else {
+        fail!("{}", project.missing());
+        return ExitCode::FAILURE;
+    };
+    out!("Default mesh source: {:?}", file.path);
+    if let Some(data) = project.results() {
+        out!("Data candidate by name only: {:?}", data.path);
+    } else {
+        out!("No unique data candidate for this selection.");
+    }
+    out!("Index only. Settings and fields unverified. Missing Fluent references: {missing}");
+    if missing == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(3)
+    }
+}
+
 /// `fluenttofoam` and `cgnstofoam`: the same options, a different reader.
 fn import(
     name: &str,
@@ -229,11 +417,16 @@ fn import(
 ) -> ExitCode {
     let mut options = vortia_mesh::fluent::Options::default();
     let mut files = Vec::new();
+    let mut wedge = None;
     let mut it = args.iter();
     while let Some(&arg) = it.next() {
         let value =
             |it: &mut std::slice::Iter<'_, &str>| it.next().and_then(|v| v.parse::<f64>().ok());
         match arg {
+            "-wedge" => match value(&mut it) {
+                Some(v) => wedge = Some(v),
+                None => return usage_error("-wedge needs an angle in degrees"),
+            },
             "-scale" => match value(&mut it) {
                 Some(v) => options.scale = v,
                 None => return usage_error("-scale needs a number"),
@@ -251,14 +444,25 @@ fn import(
         [file, case] => (*file, *case),
         _ => return usage_error(&format!("{name} takes a file and, optionally, a case")),
     };
-    let result = std::fs::read(file)
-        .map_err(|e| format!("cannot read {file}: {e}"))
-        .and_then(|bytes| convert(&bytes, options).map_err(|e| e.to_string()))
-        .and_then(|mesh| {
-            mesh.write_case(Path::new(case))
-                .map(|()| mesh)
-                .map_err(|e| e.to_string())
-        });
+    let lower = file.to_ascii_lowercase();
+    let result = if name == "fluenttofoam" && lower.ends_with(".dat.h5") {
+        Err("a .dat.h5 contains results; choose its .cas.h5 for the mesh".to_owned())
+    } else if name == "fluenttofoam" && (lower.ends_with(".cas.h5") || lower.ends_with(".msh.h5")) {
+        vortia_mesh::cff::cff_to_foam(Path::new(file), options).map_err(|e| e.to_string())
+    } else {
+        std::fs::read(file)
+            .map_err(|e| format!("cannot read {file}: {e}"))
+            .and_then(|bytes| convert(&bytes, options).map_err(|e| e.to_string()))
+    }
+    .and_then(|mesh| match wedge {
+        Some(angle) => vortia_mesh::wedge::to_wedge(&mesh, angle).map_err(|e| e.to_string()),
+        None => Ok(mesh),
+    })
+    .and_then(|mesh| {
+        mesh.write_case(Path::new(case))
+            .map(|()| mesh)
+            .map_err(|e| e.to_string())
+    });
     report_written_mesh(result)
 }
 

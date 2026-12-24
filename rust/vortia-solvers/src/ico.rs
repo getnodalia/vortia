@@ -219,7 +219,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (u_solver, u_controls) = LinearSolver::read(case, "U")?;
     let (p_solver, p_controls) = LinearSolver::read(case, "p")?;
     let (p_final_solver, p_final_controls) = LinearSolver::read(case, "pFinal")?;
-    let run = RunControl::read(case)?;
+    let run = RunControl::read_adjustable(case)?;
 
     let start = case.dir.join(&run.start_name);
     let FlowFields {
@@ -428,6 +428,10 @@ pub(crate) fn constrained_boundary(
                 (false, false) => match (bc.conditions.get(i), own) {
                     (Some(VectorBc::Wedge { face_t, .. }), Some(o)) => {
                         Some(vortia_fv::fvgeom::transform(face_t, o))
+                    }
+                    (Some(VectorBc::Slip { normals }), Some(o)) => {
+                        let n = normals.get(j).copied().unwrap_or_default();
+                        Some(o - n * n.dot(o))
                     }
                     // A slip or symmetry plane keeps the components its mask fixes at their
                     // reference (zero normal to the plane) and the cell's value in the others:

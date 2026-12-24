@@ -105,7 +105,7 @@ pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, he
 
 /// What the person did with the pointer over the view, as camera moves.
 pub(super) fn steer(
-    ui: &egui::Ui,
+    ui: &mut egui::Ui,
     response: &egui::Response,
     camera: &mut Camera,
     size: f64,
@@ -124,12 +124,16 @@ pub(super) fn steer(
     {
         camera.slide(dx, dy, size);
     } else if response.dragged_by(egui::PointerButton::Primary) && !owns_drag {
-        camera.orbit(dx, dy);
+        let turn = f64::from(crate::gestures::orbit_speed());
+        camera.orbit(dx * turn, dy * turn);
     }
     if response.hovered() {
-        let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-        if scroll != 0.0 {
-            camera.magnify((f64::from(scroll) * 0.002).exp());
+        let gesture = crate::gestures::read(ui, 0.002);
+        if gesture.pan != Vec2::ZERO {
+            camera.slide(gesture.pan.x.into(), gesture.pan.y.into(), size);
+        }
+        if gesture.zoom != 1.0 {
+            camera.magnify(f64::from(gesture.zoom));
         }
     }
     if response.double_clicked() {

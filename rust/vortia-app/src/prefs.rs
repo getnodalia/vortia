@@ -7,8 +7,13 @@ use std::path::{Path, PathBuf};
 
 use crate::i18n::Choice;
 
-/// How many recent cases the welcome screen lists.
-pub const MAX_RECENT: usize = 8;
+/// How many recent cases the Home screen lists until the user says otherwise, and the range.
+pub const RECENT_DEFAULT: u8 = 8;
+pub const RECENT_MIN: u8 = 3;
+pub const RECENT_MAX: u8 = 20;
+/// How fast the views turn and zoom, in percent of the normal speed, and the range.
+pub const SPEED_MIN: u16 = 25;
+pub const SPEED_MAX: u16 = 300;
 
 /// The light/dark choice of the Preferences dialog.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -105,10 +110,32 @@ pub struct Prefs {
     pub digits: u8,
     /// Whether the viewer starts with the cell edges drawn.
     pub cell_edges: bool,
+    /// Shows the loading banner while the app starts.
+    pub loading_banner: bool,
     /// Looks for a new version when the app starts.
     pub check_updates: bool,
     /// The most threads a run uses; 0 is all the machine offers.
     pub threads: u8,
+    /// How many cases the recent list keeps.
+    pub recent_limit: u8,
+    /// Whether the recent list shows a picture of each case and study.
+    pub recent_thumbnails: bool,
+    /// Stronger borders and text.
+    pub high_contrast: bool,
+    /// Turns the animations of the interface off.
+    pub reduced_motion: bool,
+    /// Draws the colour scale from high to low.
+    pub reverse_colours: bool,
+    /// How far a drag turns a 3-D view, in percent.
+    pub orbit_speed: u16,
+    /// How much a notch of the wheel zooms a view, in percent.
+    pub zoom_speed: u16,
+    /// Turns the direction in which the wheel zooms round.
+    pub invert_wheel: bool,
+    /// Whether a run starts over when its playback ends.
+    pub play_loop: bool,
+    /// The speed a run starts playing at, an index into [`crate::player::SPEEDS`].
+    pub play_speed: u8,
 }
 
 impl Default for Prefs {
@@ -122,8 +149,19 @@ impl Default for Prefs {
             colours: ColourScale::default(),
             digits: crate::fieldview::DEFAULT_DIGITS,
             cell_edges: true,
+            loading_banner: true,
             check_updates: true,
             threads: 0,
+            recent_limit: RECENT_DEFAULT,
+            recent_thumbnails: true,
+            high_contrast: false,
+            reduced_motion: false,
+            reverse_colours: false,
+            orbit_speed: 100,
+            zoom_speed: 100,
+            invert_wheel: false,
+            play_loop: false,
+            play_speed: crate::player::NORMAL as u8,
         }
     }
 }
@@ -148,6 +186,7 @@ impl Prefs {
                 }
                 "reopen_last" => prefs.reopen_last = value.trim() == "true",
                 "cell_edges" => prefs.cell_edges = value.trim() != "false",
+                "loading_banner" => prefs.loading_banner = value.trim() != "false",
                 "check_updates" => prefs.check_updates = value.trim() != "false",
                 "ui_scale" => {
                     if let Ok(n) = value.trim().parse::<u8>() {
@@ -157,6 +196,33 @@ impl Prefs {
                 "threads" => {
                     if let Ok(n) = value.trim().parse::<u8>() {
                         prefs.threads = n;
+                    }
+                }
+                "recent_limit" => {
+                    if let Ok(n) = value.trim().parse::<u8>() {
+                        prefs.recent_limit = n.clamp(RECENT_MIN, RECENT_MAX);
+                    }
+                }
+                "recent_thumbnails" => prefs.recent_thumbnails = value.trim() != "false",
+                "high_contrast" => prefs.high_contrast = value.trim() == "true",
+                "reduced_motion" => prefs.reduced_motion = value.trim() == "true",
+                "reverse_colours" => prefs.reverse_colours = value.trim() == "true",
+                "invert_wheel" => prefs.invert_wheel = value.trim() == "true",
+                "play_loop" => prefs.play_loop = value.trim() == "true",
+                "orbit_speed" => {
+                    if let Ok(n) = value.trim().parse::<u16>() {
+                        prefs.orbit_speed = n.clamp(SPEED_MIN, SPEED_MAX);
+                    }
+                }
+                "zoom_speed" => {
+                    if let Ok(n) = value.trim().parse::<u16>() {
+                        prefs.zoom_speed = n.clamp(SPEED_MIN, SPEED_MAX);
+                    }
+                }
+                "play_speed" => {
+                    if let Ok(n) = value.trim().parse::<u8>() {
+                        let last = crate::player::SPEEDS.len() - 1;
+                        prefs.play_speed = n.min(last as u8);
                     }
                 }
                 "digits" => {
@@ -170,19 +236,20 @@ impl Prefs {
                     }
                 }
                 "recent" if !value.is_empty() => {
-                    prefs.remember(Path::new(value));
+                    // Bounded once the whole file is read: the limit may come after the list.
+                    prefs.recent.retain(|p| p != Path::new(value));
+                    prefs.recent.push(PathBuf::from(value));
                 }
                 _ => {}
             }
         }
-        // `remember` puts the newest first and the file lists the newest first.
-        prefs.recent.reverse();
+        prefs.trim_recent();
         prefs
     }
 
     pub fn to_text(&self) -> String {
         let mut text = format!(
-            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\ncheck_updates={}\nthreads={}\n",
+            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\nloading_banner={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nrecent_thumbnails={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
             self.theme.key(),
             self.lang.key(),
             self.reopen_last,
@@ -190,8 +257,19 @@ impl Prefs {
             self.colours.key(),
             self.digits,
             self.cell_edges,
+            self.loading_banner,
             self.check_updates,
             self.threads,
+            self.recent_limit,
+            self.recent_thumbnails,
+            self.high_contrast,
+            self.reduced_motion,
+            self.reverse_colours,
+            self.orbit_speed,
+            self.zoom_speed,
+            self.invert_wheel,
+            self.play_loop,
+            self.play_speed,
         );
         for path in &self.recent {
             // A path with a line break could not be read back as one line.
@@ -208,7 +286,12 @@ impl Prefs {
     pub fn remember(&mut self, case: &Path) {
         self.recent.retain(|p| p != case);
         self.recent.insert(0, case.to_path_buf());
-        self.recent.truncate(MAX_RECENT);
+        self.trim_recent();
+    }
+
+    /// Lets go of the oldest cases past the limit.
+    pub fn trim_recent(&mut self) {
+        self.recent.truncate(usize::from(self.recent_limit));
     }
 
     pub fn load_from(path: &Path) -> Self {
@@ -271,8 +354,19 @@ mod tests {
             colours: ColourScale::Viridis,
             digits: 6,
             cell_edges: false,
+            loading_banner: false,
             check_updates: false,
             threads: 4,
+            recent_limit: 12,
+            recent_thumbnails: false,
+            high_contrast: true,
+            reduced_motion: true,
+            reverse_colours: true,
+            orbit_speed: 50,
+            zoom_speed: 200,
+            invert_wheel: true,
+            play_loop: true,
+            play_speed: 4,
             ..Prefs::default()
         };
         assert_eq!(Prefs::parse(&prefs.to_text()), prefs);
@@ -284,6 +378,16 @@ mod tests {
         assert_eq!((prefs.ui_scale, prefs.digits), (SCALE_MAX, DIGITS_MIN));
         let prefs = Prefs::parse("ui_scale=1\ndigits=99\n");
         assert_eq!((prefs.ui_scale, prefs.digits), (SCALE_MIN, DIGITS_MAX));
+        let prefs = Prefs::parse("recent_limit=0\norbit_speed=9000\nzoom_speed=1\nplay_speed=99\n");
+        assert_eq!(prefs.recent_limit, RECENT_MIN);
+        assert_eq!(
+            (prefs.orbit_speed, prefs.zoom_speed),
+            (SPEED_MAX, SPEED_MIN)
+        );
+        assert_eq!(
+            usize::from(prefs.play_speed),
+            crate::player::SPEEDS.len() - 1
+        );
         // What is not a number leaves the default.
         assert_eq!(Prefs::parse("ui_scale=big\n").ui_scale, 100);
     }
@@ -291,11 +395,14 @@ mod tests {
     #[test]
     fn the_list_of_recent_cases_is_bounded() {
         let mut prefs = Prefs::default();
-        for n in 0..(MAX_RECENT + 5) {
+        for n in 0..30 {
             prefs.remember(Path::new(&format!("/cases/{n}")));
         }
-        assert_eq!(prefs.recent.len(), MAX_RECENT);
-        assert_eq!(Prefs::parse(&prefs.to_text()).recent.len(), MAX_RECENT);
+        assert_eq!(prefs.recent.len(), usize::from(RECENT_DEFAULT));
+        assert_eq!(prefs.recent.first(), Some(&PathBuf::from("/cases/29")));
+        // A shorter list lets the oldest go, wherever the limit is in the file.
+        let text = prefs.to_text().replace("recent_limit=8\n", "") + "recent_limit=4\n";
+        assert_eq!(Prefs::parse(&text).recent, prefs.recent[..4]);
     }
 
     #[test]

@@ -27,6 +27,7 @@ pub mod cgns;
 pub mod check;
 pub mod error;
 pub mod fluent;
+pub mod fluent_setup;
 pub mod fluent_write;
 pub mod geometry;
 pub mod gltf;
@@ -39,6 +40,7 @@ pub mod stl;
 pub mod su2;
 pub mod tri2d;
 pub mod wall;
+pub mod wedge;
 pub mod workbench;
 
 pub use check::{MeshReport, check};

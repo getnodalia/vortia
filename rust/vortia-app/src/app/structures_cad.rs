@@ -39,6 +39,7 @@ pub(super) fn palette(
     height: f32,
 ) {
     let tools = tools(is_space);
+    let look = &look.clone().with_drafting();
     ui.allocate_ui_with_layout(
         Vec2::new(PALETTE_WIDTH, height),
         egui::Layout::top_down(egui::Align::Center),

@@ -190,16 +190,7 @@ impl VortiaApp {
                 self.notice = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
-            Cmd::Open => {
-                self.home = true;
-                self.new_case = None;
-                self.tools = None;
-                self.structures = None;
-                self.heat = None;
-                self.stress = None;
-                self.solids = None;
-                self.focus_open = true;
-            }
+            Cmd::Open => self.picker = Some(false),
             Cmd::Tools => self.show_tools(""),
             Cmd::Structures => self.show_structures(""),
             Cmd::Heat => self.show_heat(""),
@@ -247,10 +238,16 @@ impl VortiaApp {
             .collect();
         // Nodalia's controls lead the bar when the desktop keeps its buttons at the left, and end
         // it otherwise.
-        let side = nodalia_theme::titlebar::system_side();
+        let side = if nodalia_caption::WANTED {
+            nodalia_theme::titlebar::Side::Right
+        } else {
+            nodalia_theme::titlebar::system_side()
+        };
         let controls_left = own_controls() && side == nodalia_theme::titlebar::Side::Left;
-        let controls_room = if own_controls() {
-            window_controls::WIDTH + 2.0 * space::SM
+        let controls_room = if nodalia_caption::WANTED {
+            nodalia_caption::WIDTH
+        } else if own_controls() {
+            window_controls::WIDTH + space::SM
         } else {
             0.0
         };
@@ -298,7 +295,17 @@ impl VortiaApp {
                 ctx.send_viewport_cmd(ViewportCommand::Maximized(!maximized));
             }
         }
-        if own_controls() {
+        if nodalia_caption::WANTED {
+            let labels = nodalia_caption::Labels {
+                minimize: tr("Minimize"),
+                maximize: tr("Maximize"),
+                restore: tr("Restore"),
+                close: tr("Close"),
+            };
+            if let Some(command) = nodalia_caption::show(ui, out.controls, labels) {
+                ctx.send_viewport_cmd(command);
+            }
+        } else if own_controls() {
             let focused = ctx.input(|i| i.focused);
             let mode = if ctx.global_style().visuals.dark_mode {
                 Mode::Dark
@@ -311,17 +318,14 @@ impl VortiaApp {
                 restore: tr("Restore"),
                 close: tr("Close"),
             };
-            let controls = if controls_left {
-                let bar = ui.max_rect();
-                nodalia_theme::titlebar::Placement::nodalia(side).controls_rect(
-                    egui::Rect::from_min_max(
-                        Pos2::new(bar.left(), out.controls.top()),
-                        Pos2::new(bar.right(), out.controls.bottom()),
-                    ),
-                )
-            } else {
-                out.controls
-            };
+            // The buttons keep NDL's margin from the window's edge, whichever end they are at.
+            let bar = ui.max_rect();
+            let controls = nodalia_theme::titlebar::Placement::nodalia(side).controls_rect(
+                egui::Rect::from_min_max(
+                    Pos2::new(bar.left(), out.controls.top()),
+                    Pos2::new(bar.right(), out.controls.bottom()),
+                ),
+            );
             let action = window_controls::show_on(
                 ui,
                 controls,
@@ -342,7 +346,7 @@ impl VortiaApp {
             }
         }
         let bottom = ui.min_rect().bottom();
-        let at = |x: f32| Pos2::new(x, bottom);
+        let at = |x: f32| Pos2::new(x, bottom - 4.0);
         let pointer_x = ctx.pointer_interact_pos().map(|p| p.x);
         match out.action {
             Some(TitleAction::Home) => self.home = true,
@@ -448,7 +452,7 @@ impl VortiaApp {
                 ui,
                 menu::Item::new(tr("Duplicate the case"))
                     .icon("copy")
-                    .enabled(case_open),
+                    .enabled(case_open && !running),
                 Cmd::Duplicate,
             );
             item(
@@ -463,27 +467,25 @@ impl VortiaApp {
         });
         popup(app_menu()).show(|ui| {
             ui.set_min_width(menu::metric::MIN_WIDTH);
-            for (label, icon, dialog) in [
-                (tr("Preferences"), "settings", Dialog::Preferences),
-                (tr("Keyboard shortcuts"), "keyboard", Dialog::Shortcuts),
-                (tr("Report a problem"), "flag", Dialog::Report),
-                (tr("About Vortia"), "info", Dialog::About),
+            for (label, icon, command) in [
+                (
+                    tr("Preferences"),
+                    "settings",
+                    Cmd::Show(Dialog::Preferences),
+                ),
+                (
+                    tr("Keyboard shortcuts"),
+                    "keyboard",
+                    Cmd::Show(Dialog::Shortcuts),
+                ),
+                (tr("Report a problem"), "flag", Cmd::Show(Dialog::Report)),
+                (tr("Check for updates…"), "refresh", Cmd::CheckUpdates),
+                (tr("About Vortia"), "info", Cmd::Show(Dialog::About)),
             ] {
                 if menu::item(ui, look, &menu::Item::new(label).icon(icon)).clicked() {
-                    chosen = Some(Cmd::Show(dialog));
+                    chosen = Some(command);
                     ui.close();
                 }
-            }
-            menu::separator(ui, look);
-            if menu::item(
-                ui,
-                look,
-                &menu::Item::new(tr("Check for updates…")).icon("refresh"),
-            )
-            .clicked()
-            {
-                chosen = Some(Cmd::CheckUpdates);
-                ui.close();
             }
         });
         if let Some(command) = chosen {
@@ -503,44 +505,101 @@ impl VortiaApp {
             return;
         };
         let p = &look.palette;
-        let mut chosen = None;
-        let mut close = false;
-        egui::Modal::new(Id::NULL.with("command-search")).show(ctx, |ui| {
-            ui.set_width(nodalia_theme::size::DIALOG);
+        let needle = query.trim().to_lowercase();
+        let hits: Vec<&(&str, Cmd)> = COMMANDS
+            .iter()
+            .filter(|(label, _)| needle.is_empty() || tr(label).to_lowercase().contains(&needle))
+            .collect();
+        // The arrows move through the matches and Enter runs the one that is marked.
+        let id = Id::NULL.with("command-search");
+        let mut marked = ctx
+            .data(|d| d.get_temp::<usize>(id.with("marked")))
+            .unwrap_or(0);
+        let (up, down, enter) = ctx.input(|i| {
+            (
+                i.key_pressed(Key::ArrowUp),
+                i.key_pressed(Key::ArrowDown),
+                i.key_pressed(Key::Enter),
+            )
+        });
+        if down {
+            marked += 1;
+        } else if up {
+            marked = marked.saturating_sub(1);
+        }
+        marked = marked.min(hits.len().saturating_sub(1));
+        let mut chosen = hits
+            .get(marked)
+            .filter(|_| enter)
+            .map(|(_, command)| *command);
+        let area = egui::Area::new(id)
+            .kind(egui::UiKind::Modal)
+            .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 96.0))
+            .order(egui::Order::Foreground);
+        let modal = egui::Modal::new(id)
+            .area(area)
+            .frame(super::dialog_frame(ctx));
+        let response = modal.show(ctx, |ui| {
+            let screen = ctx.content_rect().size();
+            ui.set_width(560.0_f32.min(screen.x - 40.0));
             let field = ui.add(
                 egui::TextEdit::singleline(query)
+                    .frame(crate::app::field(ui))
                     .hint_text(tr("Search commands"))
                     .desired_width(f32::INFINITY),
             );
             field.request_focus();
-            ui.add_space(space::SM);
-            let needle = query.trim().to_lowercase();
-            let hits: Vec<&(&str, Cmd)> = COMMANDS
-                .iter()
-                .filter(|(label, _)| {
-                    needle.is_empty() || tr(label).to_lowercase().contains(&needle)
-                })
-                .collect();
-            for (i, (label, command)) in hits.iter().enumerate() {
-                let row = ui.add(
-                    egui::Button::new(
-                        RichText::new(tr(label)).color(for_egui::color(p.text_primary)),
-                    )
-                    .frame(false)
-                    .min_size(Vec2::new(ui.available_width(), layout::TREE_ROW)),
-                );
-                if row.clicked() || (i == 0 && ctx.input(|i| i.key_pressed(Key::Enter))) {
-                    chosen = Some(*command);
-                }
+            if field.changed() {
+                marked = 0;
             }
+            ui.add_space(space::SM);
             if hits.is_empty() {
                 ui.label(RichText::new(tr("Nothing matches.")).color(muted(p)));
             }
-            if ctx.input(|i| i.key_pressed(Key::Escape)) {
-                close = true;
-            }
+            egui::ScrollArea::vertical()
+                .max_height(360.0_f32.min(screen.y - 220.0).max(120.0))
+                .id_salt("command-search-list")
+                .show(ui, |ui| {
+                    for (i, (label, command)) in hits.iter().enumerate() {
+                        let (rect, row) = ui.allocate_exact_size(
+                            egui::vec2(ui.available_width(), 28.0),
+                            egui::Sense::click(),
+                        );
+                        if i == marked || row.hovered() {
+                            ui.painter().rect_filled(
+                                rect,
+                                eng::layout::ROW_RADIUS,
+                                for_egui::color(p.accent_subtle),
+                            );
+                        }
+                        let ink = if i == marked {
+                            p.accent_text
+                        } else {
+                            p.text_primary
+                        };
+                        ui.painter().text(
+                            rect.left_center() + egui::vec2(10.0, 0.0),
+                            egui::Align2::LEFT_CENTER,
+                            tr(label),
+                            eng::body(),
+                            for_egui::color(ink),
+                        );
+                        row.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::Role::Button, true, tr(label))
+                        });
+                        if i == marked && (up || down) {
+                            row.scroll_to_me(None);
+                        }
+                        if row.clicked() {
+                            chosen = Some(*command);
+                        }
+                    }
+                });
         });
+        let close = response.should_close();
+        ctx.data_mut(|d| d.insert_temp(id.with("marked"), marked));
         if chosen.is_some() || close {
+            ctx.data_mut(|d| d.remove::<usize>(id.with("marked")));
             self.search = None;
         }
         if let Some(command) = chosen {
@@ -558,7 +617,6 @@ impl VortiaApp {
             back: if has_case { tr("Back to the case") } else { "" },
             top: vec![
                 Entry::item("home", tr("Home"), "home"),
-                Entry::item("open", tr("Open"), "folder"),
                 Entry::Separator,
                 Entry::item("new", tr("Fluids"), "mesh"),
                 Entry::item("structures", tr("Structures"), "chart"),
@@ -568,7 +626,10 @@ impl VortiaApp {
                 Entry::Separator,
                 Entry::item("tools", tr("Tools"), "calculator"),
             ],
-            bottom: vec![Entry::item("preferences", tr("Preferences"), "settings")],
+            bottom: vec![
+                Entry::item("open", tr("Open…"), "folder"),
+                Entry::item("preferences", tr("Preferences"), "settings"),
+            ],
             selected: Some(if self.new_case.is_some() {
                 "new"
             } else if self.tools.is_some() {
@@ -587,7 +648,11 @@ impl VortiaApp {
         };
         let icon = self.icon(ctx).id();
         let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
-        let focus = std::mem::take(&mut self.focus_open);
+        let mut browse = None;
+        self.pictures
+            .thumbs
+            .set_enabled(self.prefs.recent_thumbnails);
+        let studies = self.pictures.list(ctx, &self.prefs.recent);
         let recent: Vec<(String, String)> = self
             .prefs
             .recent
@@ -609,12 +674,16 @@ impl VortiaApp {
         let mut create = false;
         let mut stl_path = None;
         let mut close_stl = false;
+        let mut editable = None;
+        let busy = matches!(&self.screen, Screen::Case(case) if case.running());
         let mut close_tools = false;
         let mut close_structures = false;
         let mut close_heat = false;
         let mut close_stress = false;
         let mut close_solids = false;
         let mut start = None;
+        let mut drawing = false;
+        let mut module_pick = None;
         let new_case = &mut self.new_case;
         let tools = &mut self.tools;
         let structures = &mut self.structures;
@@ -629,7 +698,25 @@ impl VortiaApp {
             create = matches!(ask, newcase::Ask::Create);
         }
         let studio = new_case.as_ref().is_some_and(|form| form.in_studio());
-        let nav_pick = if studio {
+        // A module's workspace takes the window too, with the same islands as a case.
+        let mut workspace = false;
+        if !studio && let Some(state) = structures.as_mut().filter(|state| !state.start) {
+            close_structures = super::structures::page(ui, look, state);
+            workspace = true;
+        }
+        if !studio && let Some(state) = heat.as_mut().filter(|state| !state.start) {
+            close_heat = super::heat::page(ui, look, state);
+            workspace = true;
+        }
+        if !studio && let Some(state) = stress.as_mut().filter(|state| !state.start) {
+            close_stress = super::stress::page(ui, look, state);
+            workspace = true;
+        }
+        if !studio && let Some(state) = solids.as_mut().filter(|state| !state.start) {
+            close_solids = super::solids::page(ui, look, state);
+            workspace = true;
+        }
+        let nav_pick = if studio || workspace {
             None
         } else {
             office::file_view(ui, &home, &nav, |ui| {
@@ -638,6 +725,7 @@ impl VortiaApp {
                     && stress.is_none()
                     && solids.is_none()
                     && tools.is_none()
+                    && stl.is_none()
                     && new_case.as_ref().is_none_or(|form| form.in_gallery())
                 {
                     eng::home_header(ui, look, Some(icon), "Vortia", &version);
@@ -651,6 +739,10 @@ impl VortiaApp {
                     return;
                 }
                 if let Some(view) = stl {
+                    editable = view.edit_mesh(ui, busy);
+                    if let Some(notice) = &self.notice {
+                        ui.colored_label(for_egui::color(p.status_danger_fg), notice);
+                    }
                     close_stl = stl_page(ui, look, view);
                     return;
                 }
@@ -658,20 +750,44 @@ impl VortiaApp {
                     close_tools = super::tools::page(ui, look, toolbox);
                     return;
                 }
-                if let Some(state) = structures {
-                    close_structures = super::structures::page(ui, look, state);
+                if structures.is_some() {
+                    module_pick = super::studies::structures(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
-                if let Some(state) = heat {
-                    close_heat = super::heat::page(ui, look, state);
+                if heat.is_some() {
+                    module_pick = super::studies::heat(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
-                if let Some(state) = stress {
-                    close_stress = super::stress::page(ui, look, state);
+                if stress.is_some() {
+                    module_pick = super::studies::stress(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
-                if let Some(state) = solids {
-                    close_solids = super::solids::page(ui, look, state);
+                if solids.is_some() {
+                    module_pick = super::studies::solids(
+                        ui,
+                        look,
+                        &studies,
+                        &mut self.path_input,
+                        self.notice.as_deref(),
+                    );
                     return;
                 }
                 office::section(ui, &home, tr("Simulate"), |ui| {
@@ -683,78 +799,111 @@ impl VortiaApp {
                     let heat_detail = tr("Conduction in a plate, steady or in time");
                     let tools_name = tr("Engineering tools");
                     let tools_detail = tr("Shocks, nozzles, wings, pipes");
-                    let flow_facts = tr("Finite volumes · compressible and incompressible");
-                    let structures_facts = tr("Matrix stiffness · 2D and 3D frames");
-                    let heat_facts = tr("Finite elements · steady and transient");
                     let stress_name = tr("Stress");
                     let stress_detail = tr("Stress and deformation in a plate");
-                    let stress_facts = tr("Finite elements · plane stress and strain");
                     let solids_name = tr("Solids");
                     let solids_detail = tr("Stress and deformation in a 3D block");
-                    let solids_facts = tr("Finite elements · tetrahedra in 3D");
-                    let tools_facts = trf(
-                        "Closed-form engines · {} calculators",
-                        &[&vortia_eng::calc::tools().len()],
-                    );
                     let cards = [
                         overview::Card {
                             icon: "mesh",
                             name: flow_name,
                             detail: flow_detail,
-                            facts: flow_facts,
                             art: overview::Art::Flow,
                         },
                         overview::Card {
                             icon: "chart",
                             name: structures_name,
                             detail: structures_detail,
-                            facts: structures_facts,
                             art: overview::Art::Structures,
                         },
                         overview::Card {
                             icon: "temperature",
                             name: heat_name,
                             detail: heat_detail,
-                            facts: heat_facts,
                             art: overview::Art::Heat,
                         },
                         overview::Card {
                             icon: "stretch",
                             name: stress_name,
                             detail: stress_detail,
-                            facts: stress_facts,
                             art: overview::Art::Stress,
                         },
                         overview::Card {
                             icon: "cube",
                             name: solids_name,
                             detail: solids_detail,
-                            facts: solids_facts,
                             art: overview::Art::Solids,
                         },
                         overview::Card {
                             icon: "solver",
                             name: tools_name,
                             detail: tools_detail,
-                            facts: &tools_facts,
                             art: overview::Art::Tools,
                         },
                     ];
                     start = overview::cards(ui, look, &cards);
+                });
+                office::section(ui, &home, tr("Start"), |ui| {
+                    let cards = [
+                        eng::StartCard {
+                            icon: "line",
+                            name: tr("New CAD drawing"),
+                            detail: tr("Lines, arcs and splines"),
+                        },
+                        eng::StartCard {
+                            icon: "nozzle",
+                            name: tr("Open a file…"),
+                            detail: tr("Study, geometry or mesh"),
+                        },
+                        eng::StartCard {
+                            icon: "folder",
+                            name: tr("Open a case folder…"),
+                            detail: tr("With its mesh and results"),
+                        },
+                    ];
+                    match eng::start_cards(ui, look, &cards) {
+                        Some(0) => drawing = true,
+                        Some(1) => browse = Some(false),
+                        Some(2) => browse = Some(true),
+                        _ => {}
+                    }
+                });
+                office::section(ui, &home, tr("Recent"), |ui| {
+                    let docs: Vec<eng::RecentDocument> = recent
+                        .iter()
+                        .zip(&studies)
+                        .map(|((name, folder), file)| eng::RecentDocument {
+                            name,
+                            folder,
+                            when: "",
+                            icon: "nozzle",
+                            thumbnail: file.picture,
+                        })
+                        .collect();
+                    picked = eng::recent_documents(
+                        ui,
+                        look,
+                        &docs,
+                        tr("Nothing here yet. Open a case folder to get started."),
+                    );
                 });
                 office::section(ui, &home, tr("Open a case"), |ui| {
                     ui.horizontal(|ui| {
                         let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
                         let field = ui.add(
                             egui::TextEdit::singleline(&mut self.path_input)
-                                .hint_text(tr("Folder of a case"))
+                                .frame(crate::app::field(ui))
+                                .hint_text(tr("File or case folder"))
                                 .desired_width(width),
                         );
-                        if focus {
-                            field.request_focus();
-                        }
                         open |= field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                        open |= super::accent_button(ui, p, tr("Open case")).clicked();
+                        if super::accent_button(ui, p, tr("Open case")).clicked() {
+                            if self.path_input.trim().is_empty() {
+                                browse = Some(false);
+                            } else {
+                                open = true;
+                            }
+                        }
                     });
                     if let Some(notice) = &self.notice {
                         ui.add_space(space::SM);
@@ -765,8 +914,8 @@ impl VortiaApp {
                     ui.horizontal(|ui| {
                     let width = (ui.available_width() - 120.0).clamp(160.0, 420.0);
                     let field = ui.add(
-                        egui::TextEdit::singleline(stl_input)
-                            .hint_text(tr("An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent case (.cas.h5, .msh) or a Workbench project (.wbpj)"))
+                        egui::TextEdit::singleline(stl_input).frame(crate::app::field(ui))
+                            .hint_text(tr("An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)"))
                             .desired_width(width),
                     );
                     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
@@ -777,28 +926,25 @@ impl VortiaApp {
                     }
                 });
                 });
-                office::section(ui, &home, tr("Recent"), |ui| {
-                    let docs: Vec<eng::RecentDocument> = recent
-                        .iter()
-                        .map(|(name, folder)| eng::RecentDocument {
-                            name,
-                            folder,
-                            when: "",
-                            icon: "nozzle",
-                            thumbnail: None,
-                        })
-                        .collect();
-                    picked = eng::recent_documents(
-                        ui,
-                        look,
-                        &docs,
-                        tr("Nothing here yet. Open a case folder to get started."),
-                    );
-                });
             })
         };
+        if browse.is_some() {
+            self.picker = browse;
+        }
         if let Some(path) = stl_path {
             self.show_stl(ctx, path);
+        }
+        if let Some(dir) = editable {
+            match self.open_case(&dir) {
+                Ok(()) => {
+                    self.stl = None;
+                    if let Screen::Case(case) = &mut self.screen {
+                        case.tab = Tab::Conditions;
+                    }
+                    return;
+                }
+                Err(message) => self.notice = Some(message),
+            }
         }
         if close_stl {
             self.stl = None;
@@ -819,6 +965,15 @@ impl VortiaApp {
         if close_solids {
             self.solids = None;
         }
+        if let Some(pick) = module_pick {
+            self.module_pick(ctx, pick);
+        }
+        if drawing {
+            self.new_drawing();
+        }
+        self.save_studies();
+        self.send_sketches();
+        self.open_cad();
         let nav_pick = nav_pick.or_else(|| match start {
             Some(0) => Some("new".to_owned()),
             Some(1) => Some("structures".to_owned()),
@@ -853,38 +1008,36 @@ impl VortiaApp {
                 self.solids = None;
                 self.new_case = Some(newcase::NewCase::new(&newcase::NewCase::default_base()));
             }
-            Some("open") => {
-                self.new_case = None;
-                self.tools = None;
-                self.structures = None;
-                self.heat = None;
-                self.stress = None;
-                self.solids = None;
-                self.focus_open = true;
-            }
+            Some("open") => self.perform(ctx, Cmd::Open),
             Some("preferences") => self.dialog = Some(Dialog::Preferences),
             _ => {}
         }
-        if create && let Some(form) = &self.new_case {
-            match form.create() {
-                Ok(dir) => match self.open_case(&dir) {
-                    Ok(()) => self.new_case = None,
-                    Err(message) => self.notice = Some(message),
-                },
+        if create && let Some(form) = &mut self.new_case {
+            self.notice = form.create(ctx).err();
+        }
+        if let Some(made) = self.new_case.as_mut().and_then(newcase::NewCase::made) {
+            match made.and_then(|dir| self.open_case(&dir)) {
+                Ok(()) => self.new_case = None,
                 Err(message) => self.notice = Some(message),
             }
         }
         if open {
             let dir = std::path::PathBuf::from(self.path_input.trim());
-            match self.open_case(&dir) {
-                Ok(()) => self.path_input.clear(),
-                Err(message) => self.notice = Some(message),
+            if dir.as_os_str().is_empty() {
+                self.perform(ctx, Cmd::Open);
+            } else {
+                self.open_path(ctx, &dir);
+                if self.notice.is_none() {
+                    self.path_input.clear();
+                }
             }
         }
-        if let Some(dir) = picked.and_then(|i| self.prefs.recent.get(i).cloned())
-            && let Err(message) = self.open_case(&dir)
-        {
-            self.notice = Some(message);
+        if let Some(path) = picked.and_then(|i| self.prefs.recent.get(i).cloned()) {
+            if crate::project::is_study(&path) {
+                self.open_study(&path);
+            } else if let Err(message) = self.open_case(&path) {
+                self.notice = Some(message);
+            }
         }
     }
 
@@ -911,7 +1064,7 @@ impl VortiaApp {
             .show(ui, |ui| status_bar(ui, look, case));
 
         egui::Panel::top("vortia_ribbon")
-            .exact_size(layout::RIBBON + 12.0 + layout::GAP)
+            .exact_size(layout::RIBBON + 16.0 + layout::GAP)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
                 left: g,
@@ -922,7 +1075,7 @@ impl VortiaApp {
             .show(ui, |ui| command = ribbon(ui, look, case));
 
         egui::Panel::left("vortia_browser")
-            .exact_size(layout::BROWSER_WIDTH + 16.0 + layout::GAP)
+            .exact_size(layout::BROWSER_WIDTH + layout::GAP)
             .resizable(false)
             .show_separator_line(false)
             .frame(island().outer_margin(Margin {
@@ -936,9 +1089,9 @@ impl VortiaApp {
         let open = case.properties_open;
         egui::Panel::right("vortia_properties")
             .exact_size(if open {
-                layout::PROPERTIES_WIDTH + 16.0 + layout::GAP
+                layout::PROPERTIES_WIDTH + 2.0 * layout::GAP
             } else {
-                RAIL_WIDTH + layout::GAP
+                RAIL_WIDTH + 2.0 * layout::GAP
             })
             .resizable(false)
             .show_separator_line(false)
@@ -1751,6 +1904,19 @@ fn run_view(ui: &mut egui::Ui, p: &Palette, case: &CaseView) {
         .id_salt("run-view")
         .auto_shrink([false, false])
         .show(ui, |ui| {
+            if case.pending_edits() {
+                ui.colored_label(for_egui::color(p.status_danger_fg), tr("Save or revert your edits before running, or duplicate the case to run a new copy."));
+                if let Some(field) = case.edited_field() {
+                    ui.label(format!("{}/{}", case.start_time(),field.field));
+                }
+                for (file, _) in case.edited_files() {
+                    ui.label(format!("{}/{}",file.folder(),file.name()));
+                }
+                if case.edited_settings().is_some() {
+                    ui.label("system/controlDict");
+                }
+                ui.add_space(space::MD);
+            }
             convergence_card(ui, p, case.report.as_ref());
             ui.add_space(space::MD);
             residual_card(ui, p, &case.residuals, &case.dir);
@@ -1876,6 +2042,11 @@ pub(super) fn window_icon() -> egui::IconData {
     if cfg!(target_os = "macos") {
         return egui::IconData::default();
     }
+    portrait()
+}
+
+/// The app icon's pixels, for the window and the loading banner.
+pub(super) fn portrait() -> egui::IconData {
     image::load_from_memory_with_format(ICON, image::ImageFormat::Png)
         .map(|img| {
             let rgba = img.to_rgba8();
@@ -1917,6 +2088,7 @@ impl VortiaApp {
 /// An STL file on Home: what it is, then the surface. True when the user closes it.
 fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) -> bool {
     let p = &look.palette;
+    let pending = view.reading();
     view.poll();
     let mut close = false;
     ui.horizontal(|ui| {
@@ -1924,12 +2096,199 @@ fn stl_page(ui: &mut egui::Ui, look: &Look, view: &mut crate::stlview::StlView) 
             .path
             .file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-        ui.label(RichText::new(name).size(font_size::TITLE).strong());
+        ui.add_sized(
+            [
+                (ui.available_width() - 175.0).max(64.0),
+                ui.spacing().interact_size.y,
+            ],
+            egui::Label::new(RichText::new(&name).size(font_size::TITLE).strong()).truncate(),
+        )
+        .on_hover_text(name);
         if ui.button(tr("Close geometry")).clicked() {
             close = true;
         }
     });
     ui.add_space(space::SM);
+    let reading = view.reading();
+    let mut choice = None;
+    let direct = crate::stlview::is_data(&view.path);
+    let mut changed = direct && pending && !reading;
+    if let Some(index) = &mut view.project {
+        Frame::NONE
+            .fill(for_egui::color(p.surface_sunken))
+            .corner_radius(super::corner(component::CONTROL_RADIUS))
+            .inner_margin(Margin::same(space::MD as i8))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.horizontal_wrapped(|ui| {
+                    ui.strong(if direct {
+                        tr("Fluent results")
+                    } else {
+                        tr("Workbench files")
+                    });
+                    ui.colored_label(
+                        muted(p),
+                        trf("{} data files on disk", &[&grouped(index.data)]),
+                    );
+                    if index.missing > 0 {
+                        ui.colored_label(
+                            for_egui::color(p.status_warning_fg),
+                            trf("{} missing references", &[&grouped(index.missing)]),
+                        );
+                    }
+                });
+                ui.add_space(space::SM);
+                let label = index
+                    .selected
+                    .and_then(|i| index.entries.get(i))
+                    .map_or(tr("Choose a mesh"), |e| e.1.as_str());
+                let width = ui.available_width();
+                ui.add_enabled_ui(!reading && !index.entries.is_empty(), |ui| {
+                    egui::ComboBox::from_id_salt(("wb-source", &view.path))
+                        .width(width)
+                        .truncate()
+                        .selected_text(label)
+                        .show_ui(ui, |ui| {
+                            ui.set_width(ui.available_width().min(width));
+                            if index.entries.len() > 5 {
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut index.filter)
+                                        .frame(crate::app::field(ui))
+                                        .hint_text(tr("Filter by file or folder"))
+                                        .desired_width(f32::INFINITY),
+                                );
+                            }
+                            let query = index.filter.trim().to_lowercase();
+                            let mut found = false;
+                            for (i, (_, name, available)) in index.entries.iter().enumerate() {
+                                if !query.is_empty() && !name.to_lowercase().contains(&query) {
+                                    continue;
+                                }
+                                found = true;
+                                let title = if *available {
+                                    name.clone()
+                                } else {
+                                    trf("{} (missing)", &[name])
+                                };
+                                if ui
+                                    .add_enabled(
+                                        *available,
+                                        egui::Button::selectable(index.selected == Some(i), title)
+                                            .truncate(),
+                                    )
+                                    .on_hover_text(name)
+                                    .clicked()
+                                {
+                                    choice = Some(i);
+                                    index.filter.clear();
+                                }
+                            }
+                            if !found {
+                                ui.weak(tr("No matching files"));
+                            }
+                        })
+                        .response
+                        .on_hover_text(label);
+                });
+
+                if index.fields.len() < index.data {
+                    ui.colored_label(
+                        for_egui::color(p.status_warning_fg),
+                        tr("Some data files could not be indexed."),
+                    );
+                }
+                if !reading
+                    && let Some((case, _, true)) = index.selected.and_then(|i| index.entries.get(i))
+                    && index.fields.iter().any(|m| m.matches(case))
+                {
+                    let label = index
+                        .saved
+                        .as_ref()
+                        .and_then(|(i, name)| {
+                            index.fields.get(*i).map(|m| {
+                                format!(
+                                    "{} · {name}",
+                                    m.path.file_name().unwrap_or_default().to_string_lossy()
+                                )
+                            })
+                        })
+                        .unwrap_or_else(|| tr("Patches").to_owned());
+                    egui::ComboBox::from_id_salt(("wb-scalar", &view.path))
+                        .width(width)
+                        .truncate()
+                        .selected_text(label)
+                        .show_ui(ui, |ui| {
+                            changed |= ui
+                                .selectable_value(&mut index.saved, None, tr("Patches"))
+                                .changed();
+                            for (i, m) in index
+                                .fields
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, m)| m.matches(case))
+                            {
+                                ui.separator();
+                                ui.strong(m.path.file_name().unwrap_or_default().to_string_lossy());
+                                for name in &m.names {
+                                    changed |= ui
+                                        .selectable_value(
+                                            &mut index.saved,
+                                            Some((i, name.clone())),
+                                            name,
+                                        )
+                                        .changed();
+                                }
+                            }
+                        });
+                }
+                ui.colored_label(
+                    muted(p),
+                    tr("Read-only preview. Solver settings are not applied."),
+                );
+            });
+        ui.add_space(space::SM);
+    }
+    if changed {
+        view.apply_result(ui.ctx());
+    }
+    if view.project.as_ref().is_some_and(|i| i.saved.is_some())
+        && let Some((_, viewer, _)) = view.loaded()
+    {
+        match viewer.values() {
+            None => {
+                ui.spinner();
+            }
+            Some(Err(e)) => {
+                ui.colored_label(for_egui::color(p.status_danger_fg), e);
+            }
+            Some(Ok(_)) => {
+                if ui.small_button(tr("Save CSV")).clicked() {
+                    view.export_saved(ui.ctx(), false);
+                }
+                if ui.small_button(tr("All archived scalars to CSV")).clicked() {
+                    view.export_saved(ui.ctx(), true);
+                }
+            }
+        }
+    }
+    if let Some(index) = &mut view.project {
+        if index.exporting() {
+            ui.spinner();
+        } else if let Some(note) = &index.export_note {
+            match note {
+                Ok(path) => {
+                    ui.label(trf("Saved to {}.", &[&path.display()]));
+                }
+                Err(message) => {
+                    ui.colored_label(for_egui::color(p.status_danger_fg), message);
+                }
+            }
+        }
+    }
+    if let Some(i) = choice {
+        let ctx = ui.ctx().clone();
+        view.select(i, move || ctx.request_repaint());
+    }
     if view.reading() {
         ui.horizontal(|ui| {
             ui.spinner();
@@ -2040,6 +2399,45 @@ mod tests {
     fn frame(app: &mut VortiaApp, ctx: &Context) {
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| app.ui(ui));
         output.textures_delta.clear();
+    }
+
+    /// The close button keeps NDL's 8 points from the window's edge, as in the rest of the suite.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_close_button_stands_clear_of_the_windows_edge() {
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        let ctx = Context::default();
+        let size = egui::vec2(1200.0, 800.0);
+        let mut commands = Vec::new();
+        // The left end of the button when it ends 8 points in: 36 to 8 points from the edge.
+        let pos = egui::pos2(size.x - 34.0, layout::TITLE_BAR / 2.0);
+        let press = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        for event in [
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerMoved(pos),
+            press(true),
+            press(false),
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+                events: vec![event],
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+            output.textures_delta.clear();
+            commands.extend(
+                output
+                    .viewport_output
+                    .into_values()
+                    .flat_map(|v| v.commands),
+            );
+        }
+        assert!(commands.contains(&ViewportCommand::Close), "{commands:?}");
     }
 
     #[test]
@@ -2161,7 +2559,11 @@ mod tests {
         let mut app = app_with(dir.path());
         assert!(!app.home);
         app.perform(&ctx, Cmd::Open);
-        assert!(app.home && app.focus_open);
+        assert_eq!(app.picker.take(), Some(false));
+        app.accept_selection(&ctx, Ok(None));
+        assert!(!app.home);
+        app.accept_selection(&ctx, Ok(Some(dir.path().join("system/controlDict"))));
+        assert!(!app.home && app.notice.is_none());
         app.perform(&ctx, Cmd::Go(Tab::Schemes));
         assert!(!app.home);
         assert_eq!(view(&mut app).tab, Tab::Schemes);
@@ -2197,6 +2599,121 @@ mod tests {
     }
 
     #[test]
+    fn edit_solve_and_reopen_a_workbench_mesh() {
+        use std::time::{Duration, Instant};
+        use vortia_core::{Aabb, Vec3};
+        use vortia_mesh::{blocks, fluent_write};
+
+        let root = tempfile::tempdir().unwrap();
+        let file = root.path().join("Box.wbpj");
+        let folder = root.path().join("Box_files/dp0");
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut mesh = blocks::structured_box_raw(
+            Aabb {
+                min: Vec3::new(0.0, 0.0, 0.0),
+                max: Vec3::new(2.0, 1.0, 1.0),
+            },
+            [4, 2, 2],
+        )
+        .unwrap();
+        for patch in &mut mesh.patches {
+            if patch.name == "xMin" || patch.name == "xMax" {
+                patch.kind = "patch".into();
+                patch.name = if patch.name == "xMin" {
+                    "inlet"
+                } else {
+                    "outlet"
+                }
+                .into();
+            }
+        }
+        let msh = fluent_write::foam_to_fluent(&mesh, &Default::default()).unwrap();
+        std::fs::write(folder.join("Box.msh"), &msh.text).unwrap();
+        let xml = r#"<Storage><Object Name="/FileContainer/FileReference:F1"><member-data valType="String">{"DisplayText": "Box.msh", "Location": "Box_files/dp0/Box.msh"}</member-data></Object></Storage>"#;
+        std::fs::write(&file, xml).unwrap();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        drop_on(&mut app, &ctx, &file);
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let wait = || {
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        let view = app.stl.as_mut().unwrap();
+        while view.reading() {
+            view.poll();
+            wait();
+        }
+        assert!(view.loaded().is_some(), "{:?}", view.failure());
+        let draw = |app: &mut VortiaApp, events| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+            output.textures_delta.clear();
+            output
+        };
+        for label in [
+            tr("Create editable case"),
+            tr("Set unassigned flow boundaries to walls"),
+            tr("Create case"),
+        ] {
+            frame(&mut app, &ctx);
+            let output = draw(&mut app, vec![]);
+            if label == tr("Set unassigned flow boundaries to walls") {
+                assert!(!file.with_extension("vortia").exists());
+            }
+            let pos = output.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == label => {
+                    Some(t.visual_bounding_rect().center())
+                }
+                _ => None,
+            });
+            assert!(pos.is_some(), "missing button {label}");
+            let pos = pos.unwrap();
+            for pressed in [true, false] {
+                let click = egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                let _ = draw(&mut app, vec![egui::Event::PointerMoved(pos), click]);
+            }
+        }
+        while !matches!(app.screen, Screen::Case(_)) {
+            frame(&mut app, &ctx);
+            wait();
+        }
+        let dir = file.with_extension("vortia");
+        assert!(matches!(&app.screen, Screen::Case(c) if c.tab == Tab::Conditions));
+        let report = std::fs::read_to_string(dir.join("import.txt")).unwrap();
+        assert_eq!(report.matches("\tpatch\twall\t").count(), 4);
+        let control = dir.join("system/controlDict");
+        let settings = std::fs::read_to_string(&control).unwrap();
+        let short = settings.replace("2000;", "3;").replace("100;", "1;");
+        std::fs::write(control, short).unwrap();
+        app.start_run(&ctx);
+        if let Screen::Case(case) = &mut app.screen {
+            while case.session.is_some() {
+                case.poll();
+                wait();
+            }
+            assert!(matches!(case.outcome, Some(crate::session::Outcome::Done)));
+        }
+        assert!(dir.join("1/U").is_file() && dir.join("1/p").is_file());
+        assert_eq!(std::fs::read_to_string(file).unwrap(), xml);
+        assert_eq!(
+            std::fs::read_to_string(folder.join("Box.msh")).unwrap(),
+            msh.text
+        );
+        let mut reopened = app_with(&dir);
+        frame(&mut reopened, &ctx);
+        assert!(matches!(reopened.screen, Screen::Case(_)));
+    }
+
+    #[test]
     fn dropping_a_case_folder_opens_it_as_a_case() {
         let dir = case_dir();
         let ctx = Context::default();
@@ -2221,6 +2738,47 @@ mod tests {
         assert!(app.home && app.stl.is_some());
         assert_eq!(app.stl_input, file.display().to_string());
         assert!(app.notice.is_none());
+    }
+
+    #[test]
+    fn workbench_preview_keeps_partial_projects_browsable() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("Study.wbpj");
+        let mut xml = String::from("<Storage>");
+        for n in 0..7 {
+            xml.push_str(&format!(r#"<Object Name="/FileContainer/FileReference:F{n}"><member-data valType="String">{{"DisplayText": "hex.cas.h5", "Location": "Study_files/dp{n}/hex.cas.h5"}}</member-data></Object>"#));
+        }
+        std::fs::write(&file, xml + "</Storage>").unwrap();
+        let folder = dir.path().join("Study_files/dp3");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../vortia-mesh/tests/cff/hex.cas.h5"),
+            folder.join("hex.cas.h5"),
+        )
+        .unwrap();
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        drop_on(&mut app, &ctx, &file);
+        let view = app.stl.as_mut().unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while view.reading() {
+            assert!(std::time::Instant::now() < deadline);
+            view.poll();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        let index = view.project.as_ref().unwrap();
+        assert_eq!((index.selected, index.missing), (Some(3), 6));
+        assert_ne!(index.entries[0].1, index.entries[3].1);
+        view.select(0, || {});
+        assert!(view.loaded().is_some());
+        for width in [340.0, 960.0] {
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                ui.set_width(width);
+                assert!(!stl_page(ui, &look_of(&ctx), view));
+            });
+            output.textures_delta.clear();
+            assert!(!output.shapes.is_empty());
+        }
     }
 
     #[test]
@@ -2352,6 +2910,28 @@ mod tests {
         }
     }
 
+    /// Every command is listed when nothing is typed: the list scrolls, so the box to type in stays
+    /// on screen however many commands there are.
+    #[test]
+    fn the_command_search_fits_in_the_window() {
+        let ctx = Context::default();
+        let mut app = VortiaApp::with_prefs(Prefs::default(), None);
+        app.search = Some(String::new());
+        let window = egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(1100.0, 720.0));
+        for _ in 0..3 {
+            let input = egui::RawInput {
+                screen_rect: Some(window),
+                ..egui::RawInput::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| app.ui(ui));
+            output.textures_delta.clear();
+        }
+        let area = ctx
+            .memory(|m| m.area_rect(Id::NULL.with("command-search")))
+            .unwrap();
+        assert!(window.contains_rect(area), "{area:?}");
+    }
+
     #[test]
     fn every_kind_of_new_case_draws_in_both_themes_in_its_studio_or_on_its_page() {
         for theme in [crate::prefs::Theme::Light, crate::prefs::Theme::Dark] {
@@ -2390,5 +2970,70 @@ mod tests {
         view(&mut app).go(Tab::Mesh);
         frame(&mut app, &ctx);
         assert!(!view(&mut app).properties_open);
+    }
+
+    /// The islands painted in a frame of a window `size` points big: their fill and corner
+    /// radius are nobody else's at that size.
+    fn islands(app: &mut VortiaApp, ctx: &Context, size: egui::Vec2) -> Vec<egui::Rect> {
+        let look = look_of(ctx);
+        let fill = eng::island(&look).fill;
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+                ..Default::default()
+            },
+            |ui| app.ui(ui),
+        );
+        output.textures_delta.clear();
+        output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Rect(r)
+                    if r.fill == fill
+                        && r.corner_radius == eng::island(&look).corner_radius
+                        && r.rect.width() >= RAIL_WIDTH
+                        && r.rect.height() > 80.0 =>
+                {
+                    Some(r.rect)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_islands_of_a_case_keep_the_gap_between_them_and_to_the_window() {
+        let dir = case_dir();
+        let ctx = Context::default();
+        let mut app = app_with(dir.path());
+        for size in [egui::vec2(1440.0, 900.0), egui::vec2(1100.0, 650.0)] {
+            for open in [false, true] {
+                view(&mut app).properties_open = open;
+                islands(&mut app, &ctx, size);
+                let found = islands(&mut app, &ctx, size);
+                assert_eq!(
+                    found.len(),
+                    4,
+                    "ribbon, browser, view and case panel: {found:?}"
+                );
+                for (i, a) in found.iter().enumerate() {
+                    assert!(
+                        a.right() <= size.x - layout::GAP + 0.5,
+                        "{a:?} reaches the edge of a {size:?} window (open: {open})"
+                    );
+                    for b in &found[i + 1..] {
+                        let apart = (b.left() - a.right())
+                            .max(a.left() - b.right())
+                            .max(b.top() - a.bottom())
+                            .max(a.top() - b.bottom());
+                        assert!(
+                            apart >= layout::GAP - 0.5,
+                            "{a:?} and {b:?} are {apart} points apart (open: {open})"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

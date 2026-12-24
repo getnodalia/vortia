@@ -10,7 +10,207 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 ### Añadido
 
 - Incompresible transitorio con PIMPLE (`pimpleFoam` y `foamRun` con `solver incompressibleFluid;`): PISO con derivada de Euler, laminar o con k-ε transitorio, una corrección externa (`nOuterCorrectors 1`). Lee el formato de OpenFOAM 13: `physicalProperties`, `momentumTransport`, dimensiones con unidades (`[m^2/s]`) y con nombre (`[velocity]`), `#print`, claves regulares de `fvSolution` (`"(U|k|epsilon)Final"` con `$U;`) y Laplacianos corregidos para k y ε; GAMG se resuelve con el Krylov equivalente del mismo sistema. Verificado con el arranque de Couette (serie analítica, primer orden en el tiempo), el decaimiento homogéneo de k-ε (forma cerrada) y el estado estacionario de SIMPLE (diferencia del 2 % de la velocidad de la tapa localizada en las esquinas, por el acoplamiento `ddtCorr`). El `pitzDaily` de OpenFOAM 13 (12 225 celdas, k-ε, paso adaptable Co ≤ 5) corre hasta 0,3 s; falta compararlo con una referencia de OpenFOAM y los esquemas TVD (`limitedLinear`), con lo que la cavidad de OpenFOAM 13 aún no corre.
-- Windows: la release incluye un instalador `.msi` y un `.zip` portátil (`vortia-app.exe` y `vortia.exe`), sin firmar.
+
+## [0.41.1] — 2026-12-23
+
+### Corregido
+
+- Nuevo caso «Alrededor de un archivo CAD»: leer el archivo, `Reparar la superficie` y `Crear caso` corren en un hilo (`results::spawn`) y no en el de la interfaz. Medido con un STL real de 77 MB y 1.547.104 triángulos (Zenodo 17065590): lectura 0,9 s, reparación 9,2 s y creación 5,3 s que antes paraban la ventana. `Crear caso` va por el mismo hilo para todos los tipos de caso.
+
+## [0.41.0] — 2026-12-23
+
+### Añadido
+
+- Inicio y las listas de los módulos muestran una imagen de cada caso (campo `U`, `T` o `p` del último tiempo, o la malla) y de cada estudio (`app/recent_thumbs.rs`, sobre `nodalia_theme::thumbs`). Se dibujan en un hilo aparte y se guardan en la caché del usuario, con límite.
+- Preferencias: `recent_thumbnails` en `rust-app.conf` (activado si falta).
+
+## [0.39.1] — 2026-12-23
+
+### Corregido
+
+- `vortiaCentralFoam` con `implicit yes` y viscosidad: `maxDiffusionCo` contaba también las dos caras laterales de la cuña, que junto al eje están a décimas de milímetro. Donde la viscosidad turbulenta es alta, el eje avanzaba con pasos unas 150 veces más cortos que el resto y el núcleo del chorro se quedaba parado. El tensor de aro que llevan esas caras ya se resuelve implícito, así que no limita el paso. El paso explícito no cambia. Prueba en `rho_central_viscous_step.rs`.
+- `freezeLimiters N` contaba las iteraciones desde la última vez que se continuó el cálculo: al parar y continuar, los limitadores quedaban libres otras `N` iteraciones y se perdía el balance alcanzado. Ahora cuenta las del caso, y lo que se había cerrado cada limitador se guarda con cada resultado (`TIEMPO/uniform/heldLimiters`), así que continuar da lo mismo que no haber parado: 6e-9 de diferencia frente a 2,5e-3 sin ese archivo. Pruebas en `rho_central_viscous_step.rs`.
+
+### Documentación
+
+- La práctica de tobera desde el arranque propio con estos arreglos, en `docs/ANSYS_NOZZLE_PRACTICE.md`.
+- Corregido el radio de media velocidad del chorro de Eggers en la malla completa, que se dio por asentado demasiado pronto: queda un 13 y un 18 % por encima del ensayo (`benchmarks/supersonic-jet-eggers`).
+
+## [0.39.0] — 2026-12-22
+
+### Añadido
+
+- Condiciones programadas `shockAwareOutletVelocity` (en `U`) y `shockAwarePressureOutlet` (en `p`) para la salida de `vortiaCentralFoam`. `vortia new fluent` y `vortia new region` las escriben en lugar de `machAwarePressureOutlet`; los casos anteriores se siguen leyendo.
+- `vortiaCentralFoam`: `freezeLimiters N` en `controlDict`, solo con `implicit yes`. Desde la iteración `N` los limitadores de pendiente pueden cerrarse pero no volver a abrirse, y el balance llega a cerrarse. Pruebas en `rho_central_viscous_step.rs`.
+- `quasi1d.json` de las toberas dibujadas: `shockAreaRatio`, la sección del choque normal dentro del divergente entre la de la garganta, o `null`.
+- `vortia new region`: aviso cuando la tobera no se bloquea, porque el caudal de `vortiaCentralFoam` sale muy bajo en un flujo tan lento.
+- `vortiaCentralFoam`: modelo de turbulencia `kOmegaSST`, con `k`, `omega` y `nut` como en los demás solvers. `rhoCentralFoam` lo rechaza y dice qué solver usar.
+- `kOmegaSST`: `compressibilityEffects` en `kOmegaSSTCoeffs`, con `none` (por defecto), `Wilcox` o `SuzenHoffmann`. Solo en `vortiaCentralFoam`.
+- `benchmarks/supersonic-jet-eggers`: el chorro a Mach 2,22 de Eggers (NASA TN D-3601), con el caso, la referencia y la comparación.
+- `vortia new fluent`: `turbulence=kOmegaSST` y `turbulence=kOmegaSST-SuzenHoffmann`, con la intensidad y la relación de viscosidades de las zonas de Fluent (`turbulentViscosityRatioFrequencyInlet` en `omega`).
+
+### Cambiado
+
+- `vortia new fluent` sin datos arranca con el chorro extendido desde el labio de la tobera hasta la salida, y escribe `freezeLimiters 3000` y los gradientes de velocidad sin limitar.
+- `vortia new region` escribe las toberas con `maxCo 2`, `implicit yes` y `freezeLimiters 2000`. Se declaran convergidas en 2450 a 4100 iteraciones; antes agotaban 20 000 sin cumplir el criterio.
+- `vortia new fluent` sin datos escribe `maxCo 2` en lugar de 5, con el que el núcleo del chorro podía oscilar sin fin.
+
+### Corregido
+
+- `vortiaCentralFoam`: una celda subsónica junto a la salida que caía por debajo de la presión exterior se vaciaba hasta el vacío. Ahora la velocidad en la salida sale de la onda entre las dos presiones y la celda se vuelve a llenar. Pruebas en `rho_central_viscous_step.rs` y `coded.rs`.
+- `vortiaCentralFoam` con `implicit yes` y viscosidad: en celdas inclinadas la corrección no ortogonal se sumaba otra vez, explícita, tras el barrido, y con pasos grandes empujaba en sentido contrario hasta enfriar celdas quietas a casi 0 K. Prueba en `rho_central_viscous_step.rs`.
+- Toberas dibujadas con una presión exterior que mete el choque en el divergente: el arranque era supersónico hasta la salida, que así ignoraba la presión exterior, y a presiones altas el cálculo se paraba con un error. Ahora el arranque incluye el choque.
+- `vortiaCentralFoam` con pasos locales: cuando una actualización deja una celda sin densidad, energía o temperatura positivas, el paso se acorta en esa celda y a su alrededor, no en todo el dominio; tras 15 intentos se acorta en todas, como antes. El aviso dice cuántas celdas son y dónde está la primera. Prueba en `rho_central_viscous_step.rs`.
+- `vortiaCentralFoam` con `implicit yes` y viscosidad: el barrido solo llevaba los flujos convectivos, así que el estado final dependía del paso y no cerraba la masa (en una capa de mezcla a Courant 5, un 23 % de la diferencia de velocidades). Afecta a los resultados viscosos implícitos de 0.35.0 a 0.38.0. Prueba: `rho_central_viscous_step.rs`.
+
+### Documentación
+
+- La práctica de tobera desde el arranque propio a 20, 30 y 40 kPa, en `docs/ANSYS_NOZZLE_PRACTICE.md`.
+- El chorro contrastado con ese ensayo, en `docs/ANSYS_NOZZLE_PRACTICE.md` y `docs/VALIDATION.md`: con `SuzenHoffmann` queda a 2,6 puntos de media en el eje; sin la corrección, a 19 y 20.
+
+## [0.38.1] — 2026-12-22
+
+### Cambiado
+
+- En Windows la ventana ya no tiene la barra de título del sistema encima de la de Vortia: minimizar, maximizar y cerrar están en la propia barra, con el estilo de Windows (`nodalia-caption`).
+
+## [0.38.0] — 2026-12-22
+
+### Añadido
+
+- Banner de carga desde el primer fotograma mientras la ventana se prepara (`nodalia-splash`), con el retrato de Vortia y el vórtice de ala de la NASA; se desactiva en Preferencias › Apariencia.
+
+## [0.37.0] — 2026-12-22
+
+### Añadido
+
+- `vortiaCentralFoam`: `fluxScheme HLLC;` en `system/fvSchemes`. No ensancha los bordes entre dos corrientes que se deslizan, como el de un chorro. `Kurganov` sigue siendo el valor por defecto.
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: el borde del chorro en el labio de la tobera, y por qué el aire exterior de las soluciones guardadas de Fluent a 30 y 40 kPa no sirve de referencia celda a celda.
+
+## [0.36.3] — 2026-12-22
+
+### Corregido
+
+- `vortiaCentralFoam` con `implicit yes`: el barrido daba a una cara abierta la mitad de la onda con la que responde su condición, y las celdas del campo lejano oscilaban sin fin (en la tobera a 40 kPa, hasta 2000 Pa en una esquina y una corriente falsa de unos 17 m/s). Ahora cuenta la onda entera; solo cambia cómo se resuelve el paso, no las ecuaciones.
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: el arranque no explica la diferencia del chorro; también se aparta desde la solución de Fluent. Falta el aire que vuelve hacia la tobera por fuera del chorro.
+
+## [0.36.2] — 2026-12-22
+
+### Corregido
+
+- `viscosityRatioNuTilda` (casos de `vortia new fluent` con Spalart-Allmaras): el valor de entrada se fija por el flujo de masa de la ecuación, no por la velocidad del borde al final del paso. En una cara cuyo sentido cambiaba dentro del paso, la diagonal de la celda podía quedar negativa y la ecuación de `nuTilda` divergía («singular matrix: symGaussSeidel: a zero diagonal»): a 20 kPa en la iteración 10 579 y a 30 kPa en la 10 404. Los casos ya creados lo aprovechan sin volver a crearlos.
+- `adjustTimeStep yes` en un caso de `simpleFoam`, `rhoSimpleFoam`, `buoyantBoussinesqSimpleFoam`, `laplacianFoam`, `scalarTransportFoam` o de paso local (`vortiaCentralFoam`, `rhoCentralFoam` con `localEuler`) hacía que la corrida acabara sin dar ningún paso y sin error. Ahora esos solvers no leen el ajuste, como los de OpenFOAM, y dan los pasos de `deltaT`. `icoFoam` lo sigue usando (`RunControl::read_adjustable`).
+
+### Documentación
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20, 30 y 40 kPa con el campo lejano corregido, a 12 000 iteraciones: el exterior ya no se calienta; el chorro no se reproduce ni se asienta. Prueba a 40 kPa: depende de la turbulencia del aire de alrededor.
+
+## [0.36.1] — 2026-12-21
+
+### Corregido
+
+- `vortia new fluent`: el campo lejano dejaba de admitir aire junto a celdas unos grados más calientes que el exterior, de modo que el exterior del chorro se comportaba como una caja cerrada y se calentaba. La velocidad de entrada sale ahora del equilibrio de presiones (`farFieldPressureVelocity`). Los casos ya creados siguen corriendo con la condición anterior; hay que volver a crearlos para usar la nueva.
+
+## [0.36.0] — 2026-12-21
+
+### Añadido
+
+- Preferencias: `recent_limit`, `high_contrast`, `reduced_motion`, `reverse_colours`, `orbit_speed`, `zoom_speed`, `invert_wheel`, `play_loop` y `play_speed` en `rust-app.conf`. Un archivo sin ellas conserva el comportamiento anterior.
+
+### Cambiado
+
+- La ventana de Preferencias usa el marco, los grupos y las filas compartidos de la suite de ingeniería.
+
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa desde el arranque propio (12 000 iteraciones): tobera al 0,7 a 0,9 %; el de 40 kPa calienta el exterior como el de 30 kPa, el de 20 kPa no y es el chorro más cercano a Fluent; el de 20 kPa divergió con maxCo 5.
+- `vortia new fluent`: lo que entra por una zona lleva la relación de viscosidad de la zona por la viscosidad cinemática laminar, que es lo que llevan las celdas de Fluent (antes, el valor cuya viscosidad turbulenta era esa relación por la laminar, un 20 % mayor para una relación de 10).
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: de dónde viene la diferencia del chorro en el caso viscoso. Con la turbulencia fijada en la de Fluent, Vortia mantiene el chorro de Fluent (presión al 5 %); la solución guardada de Fluent no cumple el balance del modelo Spalart-Allmaras de 2,4 m a la salida.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: casos viscosos de 20 y 40 kPa continuados desde la solución de Fluent (chorro a un 2,7 % en presión), y el historial de residuos del paquete: Fluent paró los tres casos viscosos al cruzar el criterio por defecto 0,001, sin llegar al estado estacionario en el chorro lejano.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: corrida de 12 000 iteraciones del caso viscoso de 30 kPa desde el arranque propio: el chorro de Vortia cumple el balance de turbulencia (dentro del 15 % hasta 3,6 m) y casi no cambia, pero no es el de Fluent (presión al 9,9 %); el exterior se calienta hasta un 22 % de diferencia; el monitor de convergencia no se cumple.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: por qué se calienta el exterior en la corrida propia del caso viscoso (viscosidad turbulenta sostenida por una entrada de aire más fuerte que la de Fluent; el límite de viscosidad de Fluent no lo detiene) y por qué el monitor de convergencia no declara el caso.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: perfiles del eje y de la salida de la tobera frente a Fluent en la corrida propia del caso viscoso.
+
+## [0.35.0] — 2026-12-18
+
+### Añadido
+
+- `vortiaCentralFoam`: paso implícito opcional, `implicit yes` en `controlDict`. El cambio de cada paso pasa por un barrido inferior-superior sobre las celdas (LU-SGS sin matriz), lo que permite `maxCo` mayor que 1 con paso de tiempo local. El cambio de cada celda en un paso se limita a un quinto de su densidad y de su energía interna. `implicit` con otro valor que `yes` o `no` se rechaza.
+- Prueba frente a solución exacta (`rho_central_nozzle.rs`): en un conducto con la relación área-Mach, partiendo de una presión desviada un 5 %, la marcha implícita con `maxCo 5` llega en 400 iteraciones al flujo al que la explícita con `maxCo 0.2` llega en 6000 (error de Mach 0,85 %).
+- `vortia new fluent` sin archivo de datos escribe `maxCo 5; implicit yes; maxDiffusionCo 5`. Con archivo de datos mantiene los controles explícitos, que son los que conservan la solución de Fluent.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: caso viscoso de 30 kPa desde el arranque propio con el paso implícito. Ningún paso rechazado en 9000 iteraciones y la presión exterior a un 1 % de Fluent (antes 21 %); el chorro sigue sin reproducirse: alcanza la velocidad de Fluent hasta 2 m de la entrada. Lo frenan el paso de los términos viscosos y la viscosidad turbulenta que deja el arranque.
+
+## [0.34.1] — 2026-12-18
+
+### Corregido
+
+- `vortia new fluent` sin archivo de datos: en la práctica de tobera de Ansys el caso se detenía en la iteración 3296 («no positive conservative update») porque la onda del arranque vaciaba una celda del contorno lejano. Las entradas de presión más baja (campo lejano) llevan ahora `farFieldCharacteristicVelocity`: el gas sale solo tan deprisa como permite la presión exterior y vuelve a entrar si la celda queda por debajo.
+- El campo inicial sin datos ya no es gas en reposo con el estado de la entrada mezclado junto a ella: el gas de la entrada parte expandido sin pérdidas hacia el resto del dominio, que sigue en reposo (ecuación de Laplace para el reparto). En la práctica, 6000 iteraciones sin ningún paso rechazado.
+- `vortiaCentralFoam`: el error «no positive conservative update» dice en qué celda o cara de contorno está la energía más baja.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: corregido lo que decía 0.34.0 del arranque en reposo, y las cifras nuevas. Desde el arranque propio el chorro y el exterior siguen sin reproducirse; hace falta un paso implícito.
+
+## [0.34.0] — 2026-12-18
+
+### Añadido
+
+- `vortia new fluent DIR CASO.cas.h5 [DATOS.dat.h5]`: crea un caso compresible ejecutable a partir de un caso de Fluent axisimétrico, estacionario, de un gas ideal de propiedades constantes, no viscoso o con Spalart-Allmaras. Lee del `.cas.h5` los modelos, el gas, la presión de operación y las condiciones de cada zona (entradas y salidas de presión, paredes); con el `.dat.h5`, la solución guardada es el campo inicial. `fluent-import.json` deja escrito en qué se convirtió cada zona. Lo que el solver no resolvería tal cual se rechaza con el motivo.
+- `vortia_mesh::fluent_setup`: lector de la física de un caso de Fluent.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: el caso no viscoso de Fluent de la práctica no está convergido; el viscoso de 30 kPa continuado en Vortia desde la solución de Fluent se mantiene cerca de ella; desde el arranque propio sigue sin reproducirse.
+
+## [0.33.0] — 2026-12-17
+
+### Añadido
+
+- `vortia new region` con un dibujo que tiene una arista `axis` crea una tobera axisimétrica compresible no viscosa lista para `vortia solve`: malla en cuña, entrada de presión y temperatura totales, salida a contrapresión, campo inicial cuasi-1D isentrópico y `quasi1d.json` con la referencia. Ejemplo en `examples/supersonic-nozzle`.
+- `docs/ANSYS_NOZZLE_PRACTICE.md`: qué partes de la práctica de tobera de Ansys se reproducen y cuáles no.
+
+### Cambiado
+
+- Una región dibujada plana rechaza un dibujo con una arista `axis` en vez de mallarla como pared.
+
+## [0.32.0] — 2026-12-17
+
+### Añadido
+
+- Vortia para Windows x64: instalador MSI y zip portable en cada release.
+- «Estudiar en…»: un mismo croquis pasa a Fluidos, Calor, Tensión o Sólidos sin volver a dibujarlo; los nombres de las aristas se conservan y las condiciones se ponen en el módulo de destino.
+- Editor de croquis: recortar y alargar aristas; referencia a extremos, intersecciones, puntos medios y cuadrantes; modo orto; línea de órdenes (`l`, `c`, `tr`, `x,y`, `@dx,dy`, `@longitud<ángulo`, en español o inglés); zum con la rueda y desplazamiento con el botón central. Una línea que termina en mitad de una arista la parte en dos, para que el contorno siga cerrado.
+- Editor de croquis: seleccionar, mover, copiar, girar, escalar, simetría, matriz rectangular y circular, desfase, arco y círculo por tres puntos, y borrar la selección con Supr.
+- Iconos nuevos en todo el editor de croquis y barra de herramientas compacta, agrupada en Dibujar, Modificar, Transformar y Fijar.
+- El editor de croquis usa los mismos iconos en todos los módulos y ya no queda nada cortado en ventanas estrechas: las cabeceras, los paneles y las etiquetas se reacomodan.
+- Un solo editor CAD, a ventana completa, para Fluidos (incluida la pared de tobera acotada), Calor, Tensión y Sólidos («Editar en CAD»), y «Nuevo dibujo CAD» en Inicio para dibujar primero y elegir después dónde estudiar la pieza. La pieza se guarda también en DXF junto al caso o al estudio.
+- Las cotas se dibujan sobre el croquis y se cambian escribiendo en ellas; la herramienta Cota acota también con un clic una línea (longitud), un arco o un círculo (radio).
+- En las vistas de malla, 3D y croquis, dos dedos en el trackpad desplazan y el pellizco acerca; la rueda del ratón sigue acercando.
+- Editor de croquis: selección arrastrando una ventana (a la derecha, lo de dentro; a la izquierda, lo que toca) o con lazo, ⌘A para todo; rectángulo desde el centro y por tres puntos, arco tangente, partir una arista y medir. Más espacio entre los paneles.
+- Los estudios de calor, tensión y sólidos se guardan en un archivo (`.vheat`, `.vstress`, `.vsolid`) y se vuelven a abrir desde su módulo o soltándolos en la ventana.
+
+### Cambiado
+
+- Calor, Tensión, Sólidos y Estructuras usan el mismo entorno que un caso de Fluidos: cinta de herramientas arriba, el dibujo a toda la ventana y las propiedades a la derecha.
+- El asistente «Construir una estructura» lista las longitudes una debajo de otra, así que ya no se salen del panel.
+
+- Estructuras, Calor, Tensión y Sólidos se abren en su página de estudios (empezar desde cero, abrir un archivo, recientes) en vez de cargar un ejemplo. Los ejemplos siguen ahí, plegados.
+
+## [0.31.0] — 2026-12-16
+
+### Corregido
+
+- `slip` y `symmetry` funcionan en paredes a cualquier ángulo. Antes solo se admitían en planos perpendiculares a un eje, así que una tobera no viscosa (pared inclinada deslizante) no se podía resolver.
+
+### Añadido
+
+- `vortia fluenttofoam` y `cgnstofoam`: `-wedge GRADOS` convierte una malla 2D axisimétrica (eje en y = 0) en la cuña que leen los solvers y el posproceso. Sin ella, un caso axisimétrico de Fluent se importaba como flujo plano.
+
+### Corregido
+
+- Regiones dibujadas y `vortia study`: una capa `EXIT` se lee como salida. Si el dibujo trae una capa `AXIS`, el error explica que es axisimétrico.
+
+### Añadido
+
 - Sólidos: la página abre un `.inp` de Abaqus o CalculiX (`vortia-app --solids FILE.inp` o el cuadro «Abrir» del bloque). Resuelve la malla con el motor de malla general, dibuja la superficie a partir de las caras de los elementos (aristas donde el ángulo pasa de 30°), colorea tensiones suavizadas a los nudos, marca los nudos apoyados y con fuerza y muestra el recuento por tipo de elemento y las notas del lector. Como un deck no lleva unidades, se elige entre m·N·Pa y mm·N·MPa y el modelo se convierte al SI antes de resolver; no hay coeficiente de seguridad porque el deck no trae el límite elástico. Probado con la barra de dos hexaedros (δ = σL/E, equilibrio, área de la superficie cerrada, masa) en ambas unidades y comprobado a mano con `segmentunsmooth.inp` de CalculiX (2 756 nudos, tetraedros de 10 nodos).
 
 ### Corregido

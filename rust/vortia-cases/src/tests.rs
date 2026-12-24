@@ -824,6 +824,32 @@ fn a_region_drawn_with_named_edges_is_meshed_and_runs_with_the_flow_entering_at_
 }
 
 #[test]
+fn a_drawn_region_with_prism_layers_keeps_its_volume_and_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut drawn = Drawn {
+        sketch: drawn_duct(false),
+        cell_size: 5.0,
+        ..Drawn::default()
+    };
+    drawn.set("layers", 3.0).unwrap();
+    drawn.set("first-layer", 0.2).unwrap();
+    let made = create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geo = MeshGeometry::compute(&mesh);
+    assert!(check(&mesh, &geo).is_ok());
+    let volume = (0.2 * 0.05 - 0.01 * 0.01) * 0.01;
+    assert!((geo.total_volume() - volume).abs() < 1e-12);
+    assert!(made.cells > 100);
+    for name in ["floor", "ceiling", "block", "inlet", "outlet"] {
+        assert!(mesh.patch(name).is_some(), "no '{name}'");
+    }
+    end_at(dir.path(), 30);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("30/U").is_file());
+}
+
+#[test]
 fn a_drawn_region_without_an_inlet_and_an_outlet_or_with_an_open_outline_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let mut s = drawn_duct(false);
@@ -1396,4 +1422,759 @@ fn a_body_without_a_material_has_no_solid() {
     assert_eq!(made.solid_cells, 0);
     assert!(!dir.path().join("constant/solid").exists());
     assert!(!dir.path().join("0/T").exists());
+}
+
+/// The half section of a conical nozzle, in millimetres: a chamber of radius 20, a throat of
+/// radius 10 at x = 30 and an exit whose area is 1.6875 throats (Mach 2 for air) at x = 60.
+fn nozzle_section(exit_name: &str) -> vortia_sketch::Sketch {
+    let mut s = vortia_sketch::Sketch::default();
+    let exit = 10.0 * 1.6875_f64.sqrt();
+    let corners = [
+        (0.0, 0.0),
+        (60.0, 0.0),
+        (60.0, exit),
+        (30.0, 10.0),
+        (10.0, 20.0),
+        (0.0, 20.0),
+    ];
+    let names = [
+        "axis",
+        exit_name,
+        "divergent",
+        "convergent",
+        "chamber",
+        "inlet",
+    ];
+    let ids: Vec<usize> = corners.iter().map(|&(x, y)| s.point(x, y)).collect();
+    for i in 0..corners.len() {
+        let e = s.line(ids[i], ids[(i + 1) % corners.len()]);
+        s.name(e, names[i]);
+    }
+    s
+}
+
+fn air_nozzle(back_pressure: f64) -> Revolved {
+    Revolved {
+        sketch: nozzle_section("exit"),
+        cell_size: 2.5,
+        total_pressure: 1.0e6,
+        total_temperature: 300.0,
+        back_pressure,
+        mol_weight: 28.9647,
+        cp: 1004.5,
+        iterations: 400,
+        ..Revolved::default()
+    }
+}
+
+#[test]
+fn a_section_with_an_axis_is_a_supersonic_nozzle_that_starts_from_the_isentropic_solution() {
+    let dir = tempfile::tempdir().unwrap();
+    let nozzle = air_nozzle(5.0e4);
+    assert!(Revolved::is_axisymmetric(&nozzle.sketch));
+    assert!(!Revolved::is_axisymmetric(&drawn_duct(false)));
+
+    // Isentropic tables for gamma = 1.4 at A/A* = 1.6875: Mach 2, p/p0 = 0.12780, T/T0 = 5/9.
+    let theory = nozzle.quasi_one_d().unwrap();
+    assert!((theory.gamma - 1.4).abs() < 2e-3, "{}", theory.gamma);
+    assert!(theory.choked);
+    assert!(
+        (theory.outlet_mach - 2.0).abs() < 5e-3,
+        "{}",
+        theory.outlet_mach
+    );
+    assert!((theory.outlet_pressure / 1.0e6 - 0.1278).abs() < 1e-3);
+    assert!((theory.outlet_temperature - 300.0 * 5.0 / 9.0).abs() < 0.5);
+    assert!((theory.throat_radius - 0.010).abs() < 1e-12);
+    // Choked mass flow: 0.6847 p0 A* / sqrt(R T0) for gamma = 1.4.
+    let area = std::f64::consts::PI * 1.0e-4;
+    let expected = 0.6847 * 1.0e6 * area / (theory.gas_constant * 300.0).sqrt();
+    assert!((theory.mass_flow / expected - 1.0).abs() < 2e-3);
+
+    let made = create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    assert_eq!(made.application, "vortiaCentralFoam");
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geo = MeshGeometry::compute(&mesh);
+    assert!(check(&mesh, &geo).is_ok());
+    for name in ["inlet", "outlet", "chamber", "convergent", "divergent"] {
+        assert!(mesh.patch(name).is_some(), "no '{name}'");
+    }
+    assert_eq!(mesh.patch("divergent").unwrap().kind.name(), "wall");
+    assert_eq!(mesh.patch("wedgeFront").unwrap().kind.name(), "wedge");
+
+    // The start is subsonic in the chamber and supersonic at the exit.
+    let p = read(dir.path(), "0/p");
+    let values: Vec<f64> = p
+        .lines()
+        .filter_map(|l| l.trim().parse::<f64>().ok())
+        .filter(|v| *v > 1.0e3)
+        .collect();
+    assert_eq!(values.len(), made.cells);
+    let (lo, hi) = values
+        .iter()
+        .fold((f64::MAX, 0.0_f64), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+    assert!(hi > 0.95e6 && hi < 1.0e6, "{hi}");
+    assert!(lo > 0.12e6 && lo < 0.16e6, "{lo}");
+    assert!(read(dir.path(), "0/p").contains("shockAwarePressureOutlet"));
+    assert!(read(dir.path(), "0/U").contains("slip"));
+    assert!(read(dir.path(), "quasi1d.json").contains("\"choked\": true"));
+
+    // The engine runs it: the gas stays a gas and leaves faster than sound.
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("400/T").is_file());
+    let record = read(dir.path(), "vortia-convergence.json");
+    let number = |key: &str| -> f64 {
+        let at = record.find(key).unwrap() + key.len() + 2;
+        let rest = &record[at..];
+        rest[..rest.find([',', '}']).unwrap()].parse().unwrap()
+    };
+    let wedge = theory.mass_flow * 5.0 / 360.0;
+    let (incoming, outgoing) = (number("massIncoming"), number("massOutgoing"));
+    assert!(
+        (incoming / wedge - 1.0).abs() < 0.2,
+        "{incoming} against {wedge}"
+    );
+    assert!(
+        (outgoing / wedge - 1.0).abs() < 0.2,
+        "{outgoing} against {wedge}"
+    );
+}
+
+/// The back pressure decides where the shock stands, which a start that is supersonic to the outlet
+/// would never learn, and the run ends because it has settled, not at its iteration limit.
+#[test]
+fn a_nozzle_with_a_shock_inside_leaves_at_the_back_pressure_and_converges() {
+    let dir = tempfile::tempdir().unwrap();
+    let nozzle = Revolved {
+        iterations: 12_000,
+        ..air_nozzle(0.75e6)
+    };
+    let theory = nozzle.quasi_one_d().unwrap();
+    assert!(theory.choked);
+    let section = theory.shock_area_ratio.unwrap();
+    assert!(section > 1.0 && section < 1.6875, "{section}");
+    assert!(theory.outlet_mach < 1.0 && theory.outlet_pressure == 0.75e6);
+    assert_eq!(
+        air_nozzle(5.0e4).quasi_one_d().unwrap().shock_area_ratio,
+        None
+    );
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    assert!(read(dir.path(), "quasi1d.json").contains("\"shockAreaRatio\": 1."));
+
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    let record = read(dir.path(), "vortia-convergence.json");
+    assert!(record.contains("\"status\":\"converged\""), "{record}");
+
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let last = std::fs::read_dir(dir.path())
+        .unwrap()
+        .filter_map(|e| e.unwrap().file_name().to_str()?.parse::<u32>().ok())
+        .max()
+        .unwrap();
+    assert!(last > 0 && last < 12_000, "{last}");
+    let text = read(dir.path(), &format!("{last}/p"));
+    let p: Vec<f64> = text
+        .lines()
+        .filter_map(|l| l.trim().parse::<f64>().ok())
+        .filter(|v| *v > 1.0e4)
+        .take(mesh.n_cells())
+        .collect();
+    assert_eq!(p.len(), mesh.n_cells());
+    let outlet: Vec<f64> = mesh
+        .patch("outlet")
+        .unwrap()
+        .faces()
+        .map(|f| p[mesh.owner()[f]])
+        .collect();
+    let mean = outlet.iter().sum::<f64>() / outlet.len() as f64;
+    assert!((mean / 0.75e6 - 1.0).abs() < 0.03, "{mean}");
+    // Ahead of the shock the gas has expanded well below the back pressure.
+    let lowest = p.iter().copied().fold(f64::MAX, f64::min);
+    assert!(lowest < 0.4e6, "{lowest}");
+}
+
+#[test]
+fn a_nozzle_whose_back_pressure_is_too_high_to_choke_starts_subsonic() {
+    let dir = tempfile::tempdir().unwrap();
+    let nozzle = air_nozzle(0.98e6);
+    let theory = nozzle.quasi_one_d().unwrap();
+    assert!(!theory.choked);
+    // p/p0 = 0.98 is Mach 0.1705 for gamma = 1.4.
+    assert!(
+        (theory.outlet_mach - 0.1705).abs() < 2e-3,
+        "{}",
+        theory.outlet_mach
+    );
+    assert!((theory.outlet_pressure - 0.98e6).abs() < 1.0);
+    let choked = air_nozzle(5.0e4).quasi_one_d().unwrap().mass_flow;
+    assert!(theory.mass_flow > 0.0 && theory.mass_flow < choked);
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    let p = read(dir.path(), "0/p");
+    let lowest = p
+        .lines()
+        .filter_map(|l| l.trim().parse::<f64>().ok())
+        .filter(|v| *v > 1.0e3)
+        .fold(f64::MAX, f64::min);
+    // Nowhere near the supersonic branch.
+    assert!(lowest > 0.9e6, "{lowest}");
+}
+
+#[test]
+fn an_axisymmetric_region_that_cannot_be_a_nozzle_is_refused_with_the_reason() {
+    let dir = tempfile::tempdir().unwrap();
+    let refuse = |nozzle: Revolved| {
+        create(dir.path(), &Geometry::Revolved(nozzle))
+            .unwrap_err()
+            .to_string()
+    };
+    // No axis at all.
+    let mut flat = air_nozzle(5.0e4);
+    flat.sketch = drawn_duct(false);
+    let e = refuse(flat);
+    assert!(e.contains("bodies inside") || e.contains("'axis'"), "{e}");
+    // An axis that is not on y = 0.
+    let mut s = vortia_sketch::Sketch::default();
+    let corners = [(0.0, 5.0), (60.0, 5.0), (60.0, 20.0), (0.0, 20.0)];
+    let names = ["axis", "outlet", "wall", "inlet"];
+    let ids: Vec<usize> = corners.iter().map(|&(x, y)| s.point(x, y)).collect();
+    for i in 0..4 {
+        let e = s.line(ids[i], ids[(i + 1) % 4]);
+        s.name(e, names[i]);
+    }
+    let mut lifted = air_nozzle(5.0e4);
+    lifted.sketch = s;
+    assert!(refuse(lifted).contains("y = 0"));
+    // No outlet.
+    let mut closed = air_nozzle(5.0e4);
+    closed.sketch = nozzle_section("lid");
+    assert!(refuse(closed).contains("'outlet'"));
+    // Conditions that cannot drive a flow, or a gas that cannot exist.
+    assert!(refuse(air_nozzle(2.0e6)).contains("back pressure"));
+    let mut gas = air_nozzle(5.0e4);
+    gas.cp = 200.0;
+    assert!(refuse(gas).contains("specific heat"));
+    let mut hot = air_nozzle(5.0e4);
+    hot.total_temperature = f64::NAN;
+    assert!(refuse(hot).contains("total temperature"));
+    let mut none = air_nozzle(5.0e4);
+    none.iterations = 0;
+    assert!(refuse(none).contains("iterations"));
+    let mut wrong = air_nozzle(5.0e4);
+    assert!(wrong.set("speed", 1.0).is_err());
+    assert!(wrong.set("mol-weight", 24.0).is_ok());
+}
+
+#[test]
+fn a_planar_drawn_region_refuses_a_drawing_with_an_axis_instead_of_walling_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let err = create(
+        dir.path(),
+        &Geometry::Drawn(Drawn {
+            sketch: nozzle_section("outlet"),
+            ..Drawn::default()
+        }),
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        err.contains("'axis'") && err.contains("revolution"),
+        "{err}"
+    );
+}
+
+/// The settings text of a Fluent case on the mesh of [`air_nozzle`]: its patches as zones.
+fn fluent_settings(viscous: bool) -> String {
+    let models = if viscous {
+        "(rp-inviscid? . #f) (rp-sa? . #t) (rp-turb? . #t)"
+    } else {
+        "(rp-inviscid? . #t) (rp-sa? . #f) (rp-turb? . #f)"
+    };
+    format!(
+        r#"(operating-pressure 1000)
+(materials ((gas fluid (density (ideal-gas . #f) (constant . 1.225)) (specific-heat (constant . 1004.5)) (thermal-conductivity (constant . 0.0242)) (viscosity (constant . 1.7894e-05)) (molecular-weight (constant . 28.9647)))))
+(case-config ((rp-seg? . #f) (rp-axi? . #t) (rf-energy? . #t) {models} (rp-3d? . #f)))
+(39 (3 fluid fluid 1)(
+ (material . gas)
+))
+(39 (7 pressure-inlet inlet 1)(
+ (p0 (constant . 999000) (profile "" ""))
+ (t0 (constant . 300) (profile "" ""))
+ (turb-viscosity-ratio-profile (constant . 10) (profile "" ""))
+))
+(39 (10 pressure-outlet outlet 1)(
+ (p (constant . 49000) (profile "" ""))
+ (t0 (constant . 290) (profile "" ""))
+ (turb-viscosity-ratio-profile (constant . 10) (profile "" ""))
+))
+(39 (4 wall chamber 1)(
+))
+(39 (5 wall convergent 1)(
+))
+(39 (6 wall divergent 1)(
+))
+"#
+    )
+}
+
+fn iterations(iterations: usize) -> fluent::FluentOptions {
+    fluent::FluentOptions {
+        iterations,
+        ..Default::default()
+    }
+}
+
+fn nozzle_mesh() -> vortia_foamfile::RawPolyMesh {
+    air_nozzle(5.0e4).files().unwrap().raw_mesh.unwrap()
+}
+
+#[test]
+fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
+    use vortia_mesh::fluent_setup::{Viscous, parse};
+    for viscous in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let setup = parse(&fluent_settings(viscous)).unwrap();
+        let made =
+            fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(400)).unwrap();
+        assert_eq!(made.created.application, "vortiaCentralFoam");
+        assert!(!made.from_saved_solution);
+        assert!((made.gamma - 1.4).abs() < 2e-3);
+        assert_eq!(made.boundaries.len(), 5);
+        // Gauge pressures get the operating pressure; the outlet is the engine's own.
+        let p = read(dir.path(), "0/p");
+        assert!(p.contains("p0              uniform 1000000.0;"), "{p}");
+        assert!(p.contains("shockAwarePressureOutlet") && p.contains("pFar = 50000.0;"));
+        // The inlet's gas already expanding towards the outlet, and still gas at the
+        // outlet's state where the inlet's share does not reach.
+        let values = |file: &str| -> Vec<f64> {
+            let text = read(dir.path(), file);
+            let list = text.split("boundaryField").next().unwrap();
+            list.lines().filter_map(|l| l.trim().parse().ok()).collect()
+        };
+        let (ps, ts) = (values("0/p"), values("0/T"));
+        assert_eq!(ps.len(), made.created.cells);
+        let range = |v: &[f64]| {
+            v.iter()
+                .fold((f64::MAX, f64::MIN), |a, x| (a.0.min(*x), a.1.max(*x)))
+        };
+        assert_eq!(range(&ps), (5.0e4, 1.0e6));
+        let us: Vec<[f64; 3]> = read(dir.path(), "0/U")
+            .split("boundaryField")
+            .next()
+            .unwrap()
+            .lines()
+            .filter_map(|l| {
+                let v: Vec<f64> = l
+                    .trim()
+                    .strip_prefix('(')?
+                    .strip_suffix(')')?
+                    .split(' ')
+                    .filter_map(|x| x.parse().ok())
+                    .collect();
+                v.try_into().ok()
+            })
+            .collect();
+        assert_eq!(us.len(), ps.len());
+        let (mut moving, mut still, mut fastest) = (0, 0, [0.0_f64; 3]);
+        for ((p, t), u) in ps.iter().zip(&ts).zip(&us) {
+            let speed2 = u.iter().map(|x| x * x).sum::<f64>();
+            if speed2 == 0.0 {
+                // At rest, at the outlet's temperature unless it is the inlet's own cell.
+                assert!(*t == 290.0 || *p == 1.0e6, "{p} {t}");
+                still += 1;
+                continue;
+            }
+            moving += 1;
+            // No loss on the way from the inlet: its total temperature and its entropy.
+            let cp = 1.4 * 287.0 / 0.4;
+            assert!(
+                (t + speed2 / (2.0 * cp) - 300.0).abs() < 0.5,
+                "{t} {speed2}"
+            );
+            assert!(
+                (t / 300.0 - (p / 1.0e6).powf(0.4 / 1.4)).abs() < 2e-3,
+                "{p} {t}"
+            );
+            if speed2 > fastest.iter().map(|x| x * x).sum::<f64>() {
+                fastest = *u;
+            }
+        }
+        // The fastest gas is past the throat, above the speed of sound and going downstream.
+        assert!(moving > 100 && still > 10, "{moving} {still}");
+        assert!(fastest[0] > 400.0 && fastest[2].abs() < 1e-6, "{fastest:?}");
+        let u = read(dir.path(), "0/U");
+        let turbulence = read(dir.path(), "constant/turbulenceProperties");
+        if viscous {
+            assert_eq!(made.viscous, Viscous::SpalartAllmaras);
+            assert!(u.contains("noSlip") && turbulence.contains("SpalartAllmaras"));
+            let nu_tilda = read(dir.path(), "0/nuTilda");
+            assert!(nu_tilda.contains("viscosityRatioNuTilda"));
+            // What comes in carries the ratio (10) times the laminar viscosity, as Fluent's cells do.
+            assert!(
+                nu_tilda.contains("refValue()[i] = 0.00017894/max(rho[i]"),
+                "{nu_tilda}"
+            );
+            assert!(read(dir.path(), "0/nut").contains("nutUSpaldingWallFunction"));
+            let thermo = read(dir.path(), "constant/thermophysicalProperties");
+            assert!(thermo.contains("mu              1.7894e-5;"), "{thermo}");
+        } else {
+            assert!(u.contains("slip") && !u.contains("noSlip"));
+            assert!(turbulence.contains("laminar"));
+            assert!(!dir.path().join("0/nuTilda").exists());
+        }
+        assert!(read(dir.path(), "fluent-import.json").contains("\"patch\": \"inlet\""));
+        // From its own start the march is the implicit one.
+        let control = read(dir.path(), "system/controlDict");
+        assert!(
+            control.contains("implicit        yes;") && control.contains("maxCo           2;"),
+            "{control}"
+        );
+        // With what lets the balance close: limiters held, and none on the velocity's gradient.
+        assert!(control.contains("freezeLimiters  3000;"), "{control}");
+        let schemes = read(dir.path(), "system/fvSchemes");
+        assert!(schemes.contains("default         Gauss linear;\n    grad(nuTilda)   cellLimited"));
+        end_at(dir.path(), 3);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("viscous {viscous}: {e}"));
+        assert!(dir.path().join("3/p").is_file());
+    }
+}
+
+#[test]
+fn a_fluent_case_is_made_with_k_omega_sst_when_asked() {
+    use fluent::FluentTurbulence::{KOmegaSst, KOmegaSstCompressible};
+    use vortia_mesh::fluent_setup::parse;
+    let with = |turbulence| fluent::FluentOptions {
+        iterations: 400,
+        turbulence,
+        ..Default::default()
+    };
+    // Also where Fluent used a model whose name is not read.
+    let text = fluent_settings(true).replace(
+        " (turb-viscosity-ratio-profile",
+        " (turb-intensity . 0.04)\n (turb-viscosity-ratio-profile",
+    );
+    let other = text.replace("(rp-sa? . #t)", "(rp-sa? . #f) (rp-kw? . #t)");
+    assert_ne!(text, other);
+    for (text, turbulence) in [(&text, KOmegaSst), (&other, KOmegaSstCompressible)] {
+        let dir = tempfile::tempdir().unwrap();
+        let setup = parse(text).unwrap();
+        fluent::write(dir.path(), &setup, nozzle_mesh(), None, &with(turbulence)).unwrap();
+        assert!(!dir.path().join("0/nuTilda").exists());
+        let model = read(dir.path(), "constant/turbulenceProperties");
+        assert!(model.contains("kOmegaSST;"), "{model}");
+        assert_eq!(
+            model.contains("SuzenHoffmann"),
+            turbulence == KOmegaSstCompressible
+        );
+        // ω takes the k of the step before: enough steps for the inlet to settle.
+        end_at(dir.path(), 200);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("{turbulence:?}: {e}"));
+        // What comes in has the intensity of the zone and ten times the laminar viscosity.
+        let inlet = |file: &str| -> Vec<f64> {
+            let text = read(dir.path(), file);
+            let patch = text.split("boundaryField").nth(1).unwrap();
+            let patch = patch.split("    inlet\n").nth(1).unwrap();
+            let list = patch.split("(\n").nth(1).unwrap();
+            let list = list.split("\n)").next().unwrap();
+            list.lines().map(|l| l.trim().parse().unwrap()).collect()
+        };
+        let (k, omega, nut) = (inlet("200/k"), inlet("200/omega"), inlet("200/nut"));
+        assert!(!k.is_empty());
+        let u = read(dir.path(), "0/k");
+        assert!(u.contains("intensity       0.04;"), "{u}");
+        for ((k, omega), nut) in k.iter().zip(&omega).zip(&nut) {
+            // The gas at 1 MPa and 300 K, but for the little the inlet's speed takes off.
+            let nu = 1.7894e-5 / (1.0e6 / (287.05 * 300.0));
+            assert!(*k > 0.0, "{k}");
+            assert!((k / omega / (10.0 * nu) - 1.0).abs() < 0.05, "{k} {omega}");
+            assert!(*nut <= 1.01 * k / omega, "{nut}");
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let inviscid = parse(&fluent_settings(false)).unwrap();
+    let e = fluent::write(dir.path(), &inviscid, nozzle_mesh(), None, &with(KOmegaSst))
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("no turbulence model"), "{e}");
+}
+
+#[test]
+fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas() {
+    use vortia_mesh::fluent_setup::parse;
+    let dir = tempfile::tempdir().unwrap();
+    // The outlet as a second pressure inlet, as a far field is set in Fluent.
+    let text = fluent_settings(true).replace(
+        "(39 (10 pressure-outlet outlet 1)(\n (p (constant . 49000)",
+        "(39 (10 pressure-inlet outlet 1)(\n (p0 (constant . 49000)",
+    );
+    let setup = parse(&text).unwrap();
+    let mesh = nozzle_mesh();
+    let cells = mesh.owner.iter().max().unwrap() + 1;
+    let start = fluent::Start {
+        p: vec![6.0e4; cells],
+        t: vec![280.0; cells],
+        axial: vec![1.5; cells],
+        radial: vec![0.0; cells],
+        nu_tilda: Some(vec![1.0e-4; cells]),
+    };
+    let made = fluent::write(
+        dir.path(),
+        &setup,
+        mesh.clone(),
+        Some(&start),
+        &iterations(10),
+    )
+    .unwrap();
+    assert!(made.from_saved_solution);
+    let p = read(dir.path(), "0/p");
+    assert!(p.contains(&format!("nonuniform List<scalar> {cells}\n(\n60000.0\n")));
+    assert!(read(dir.path(), "0/U").contains("(1.5 0.0 0)"));
+    let u = read(dir.path(), "0/U");
+    assert!(u.contains("farFieldPressureVelocity") && u.contains("totalT = 290.0, pFar = "));
+    assert!(read(dir.path(), "0/T").contains("inletOutletTotalTemperature"));
+    // From the saved solution the march is the explicit one, which holds it closest.
+    let control = read(dir.path(), "system/controlDict");
+    assert!(
+        !control.contains("implicit") && control.contains("maxCo           0.2;"),
+        "{control}"
+    );
+    end_at(dir.path(), 2);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+
+    // A start of another size, or one that is not physical, is refused before anything is written.
+    let other = tempfile::tempdir().unwrap();
+    let mut short = start.clone();
+    short.t.pop();
+    assert!(
+        fluent::write(
+            other.path(),
+            &setup,
+            mesh.clone(),
+            Some(&short),
+            &iterations(10)
+        )
+        .is_err()
+    );
+    let mut cold = start.clone();
+    cold.t[0] = -1.0;
+    assert!(
+        fluent::write(
+            other.path(),
+            &setup,
+            mesh.clone(),
+            Some(&cold),
+            &iterations(10)
+        )
+        .is_err()
+    );
+    let mut bare = start;
+    bare.nu_tilda = None;
+    assert!(fluent::write(other.path(), &setup, mesh, Some(&bare), &iterations(10)).is_err());
+    assert!(files::is_empty_dir(other.path()));
+}
+
+#[test]
+fn a_fluent_case_the_solver_would_not_solve_as_stated_is_refused_with_the_reason() {
+    use vortia_mesh::fluent_setup::parse;
+    let dir = tempfile::tempdir().unwrap();
+    let base = fluent_settings(true);
+    let refused = |text: String, why: &str| {
+        let setup = parse(&text).unwrap();
+        let e = fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(10))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains(why), "expected '{why}' in '{e}'");
+    };
+    refused(
+        base.replace("(rp-axi? . #t)", "(rp-axi? . #f)"),
+        "axisymmetric",
+    );
+    refused(
+        base.replace("(rf-energy? . #t)", "(rf-energy? . #f)"),
+        "energy",
+    );
+    refused(
+        base.replace("(rp-sa? . #t)", "(rp-sa? . #f) (rp-kw? . #t)"),
+        "turbulence model",
+    );
+    refused(
+        base.replace("(ideal-gas . #f) (constant . 1.225)", "(constant . 1.225)"),
+        "ideal",
+    );
+    refused(
+        base.replace(
+            "(specific-heat (constant . 1004.5))",
+            "(specific-heat (polynomial 1 2))",
+        ),
+        "specific heat",
+    );
+    refused(
+        base.replace("(constant . 1004.5)", "(constant . 200)"),
+        "gas constant",
+    );
+    refused(
+        base.replace(
+            "(t0 (constant . 300) (profile \"\" \"\"))",
+            "(t0 (profile \"a\" \"b\"))",
+        ),
+        "total temperature",
+    );
+    refused(
+        base.replace("(39 (5 wall convergent 1)(\n))\n", ""),
+        "convergent",
+    );
+    refused(
+        base.replace("5 wall convergent", "5 velocity-inlet convergent"),
+        "velocity-inlet",
+    );
+    refused(
+        base.replace("pressure-inlet inlet", "wall inlet"),
+        "no pressure inlet",
+    );
+    refused(
+        base.replace("(p (constant . 49000)", "(p (constant . -1000)"),
+        "above zero",
+    );
+    let setup = parse(&base).unwrap();
+    assert!(fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(0)).is_err());
+    assert!(files::is_empty_dir(dir.path()));
+}
+
+/// The nozzle of [`nozzle_section`] letting its gas out into still air: a box of air 340 mm long
+/// and 80 mm high past the exit.
+fn nozzle_and_air_mesh() -> vortia_foamfile::RawPolyMesh {
+    use vortia_mesh::tri2d::{Extrusion, Options, Region, Segment, mesh};
+    let exit = 10.0 * 1.6875_f64.sqrt();
+    let corners = [
+        [0.0, 0.0],
+        [400.0, 0.0],
+        [400.0, 80.0],
+        [60.0, 80.0],
+        [60.0, exit],
+        [30.0, 10.0],
+        [10.0, 20.0],
+        [0.0, 20.0],
+    ];
+    let names = [
+        "axis",
+        "outlet",
+        "outlet",
+        "lip",
+        "divergent",
+        "convergent",
+        "chamber",
+        "inlet",
+    ];
+    let outline = (0..corners.len())
+        .map(|i| Segment {
+            points: vec![corners[i], corners[(i + 1) % corners.len()]],
+            patch: names[i].to_owned(),
+            kind: "patch".to_owned(),
+            size: None,
+        })
+        .collect();
+    let region = Region {
+        loops: vec![outline],
+    };
+    let mut raw = mesh(
+        &region,
+        &Options::new(4.0, Extrusion::Wedge { degrees: 5.0 }),
+    )
+    .unwrap();
+    for p in &mut raw.points {
+        *p = vortia_core::Vec3::new(p.x * 1e-3, p.y * 1e-3, p.z * 1e-3);
+    }
+    raw
+}
+
+/// The numbers of a cell field as the case holds it, a vector's three in a row.
+fn start_of(dir: &Path, file: &str) -> Vec<f64> {
+    let text = read(dir, file);
+    let list = text.split("boundaryField").next().unwrap();
+    let list = list.split_once("\n(\n").unwrap().1;
+    list.split(|c: char| c.is_whitespace() || "();".contains(c))
+        .filter_map(|v| v.parse().ok())
+        .collect()
+}
+
+#[test]
+fn a_nozzle_that_blows_into_still_air_starts_with_its_jet_laid_out_to_the_outlet() {
+    use vortia_mesh::fluent_setup::parse;
+    let mesh = nozzle_and_air_mesh();
+    let centres = crate::revolved::cell_centres(&mesh);
+    let settings =
+        fluent_settings(true).replace("wall chamber", "wall lip 1)(\n))\n(39 (8 wall chamber");
+    // 0.05 of the total pressure is Mach 2.601 and 2.9 times the throat's section (NACA 1135).
+    let (mach, radius) = (2.601_f64, 0.010 * 2.9_f64.sqrt());
+    let temperature = 300.0 / (1.0 + 0.2 * mach * mach);
+    let speed = mach * (1.4 * 287.05 * temperature).sqrt();
+    for turbulence in [
+        fluent::FluentTurbulence::AsInFluent,
+        fluent::FluentTurbulence::KOmegaSst,
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let options = fluent::FluentOptions {
+            turbulence,
+            ..iterations(400)
+        };
+        let setup = parse(&settings).unwrap();
+        fluent::write(dir.path(), &setup, mesh.clone(), None, &options).unwrap();
+        let (p, t, u) = (
+            start_of(dir.path(), "0/p"),
+            start_of(dir.path(), "0/T"),
+            start_of(dir.path(), "0/U"),
+        );
+        assert_eq!(
+            (p.len(), t.len(), u.len()),
+            (centres.len(), centres.len(), 3 * centres.len())
+        );
+        let (mut jet, mut air) = (0, 0);
+        for (i, c) in centres.iter().enumerate().filter(|(_, c)| c.x > 0.060) {
+            let r = c.y.hypot(c.z);
+            if (r / radius - 1.0).abs() < 0.02 {
+                continue;
+            }
+            assert!(
+                (p[i] / 5.0e4 - 1.0).abs() < 1e-9 || r > radius,
+                "{c:?} {}",
+                p[i]
+            );
+            if r < radius {
+                jet += 1;
+                assert!((t[i] / temperature - 1.0).abs() < 5e-3, "{c:?} {}", t[i]);
+                assert!((u[3 * i] / speed - 1.0).abs() < 5e-3, "{c:?} {}", u[3 * i]);
+                assert!(u[3 * i + 1] == 0.0 && u[3 * i + 2] == 0.0);
+            } else if r > 2.0 * radius && c.x > 0.15 {
+                air += 1;
+                assert!(u[3 * i].hypot(u[3 * i + 1]) < 0.2 * speed, "{c:?}");
+            }
+        }
+        assert!(jet > 100 && air > 100, "{jet} {air}");
+        if turbulence == fluent::FluentTurbulence::KOmegaSst {
+            // The jet carries the inlet's intensity, 5 %, of its own speed.
+            let k = start_of(dir.path(), "0/k");
+            let i = centres
+                .iter()
+                .position(|c| c.x > 0.3 && c.y.hypot(c.z) < 0.5 * radius)
+                .unwrap();
+            assert!((k[i] / (1.5 * 0.0025 * speed * speed) - 1.0).abs() < 0.02);
+        }
+        end_at(dir.path(), 50);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("{turbulence:?}: {e}"));
+    }
+    // A pressure outside that holds a shock inside the nozzle leaves no such jet.
+    let dir = tempfile::tempdir().unwrap();
+    let setup = parse(&settings.replace("constant . 49000", "constant . 799000")).unwrap();
+    fluent::write(dir.path(), &setup, mesh, None, &iterations(10)).unwrap();
+    let u = start_of(dir.path(), "0/U");
+    let far = centres
+        .iter()
+        .position(|c| c.x > 0.35 && c.y.hypot(c.z) < 0.5 * radius)
+        .unwrap();
+    assert!(u[3 * far] < 0.2 * speed, "{}", u[3 * far]);
 }

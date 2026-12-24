@@ -5,6 +5,7 @@ use crate::i18n::{tr, trf};
 use std::collections::{HashSet, VecDeque};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use eframe::egui::{
@@ -34,13 +35,16 @@ mod heat;
 mod imported;
 mod modelled;
 mod module_bar;
+mod module_start;
 mod newcase;
 mod overview;
 mod plate_view;
 mod preferences;
+mod recent_thumbs;
 mod results;
 mod shell;
 mod solids;
+mod splash;
 mod stress;
 mod structures;
 mod structures_3d;
@@ -50,9 +54,11 @@ mod structures_build;
 mod structures_cad;
 mod structures_response;
 mod structures_seismic;
+mod studies;
 mod tools;
 use results::{Results, results_tab};
 use shell::Selection;
+pub use splash::banner;
 
 /// The accent of the app.
 const ACCENT: Accent = Accent::Vortia;
@@ -63,8 +69,8 @@ const MAX_LOG: usize = 5_000;
 /// The edge of the window that resizes it, with the window's own decorations off.
 const GRIP: f32 = 6.0;
 
-/// The viewport the app opens in. Linux draws its own window controls (NDL), so it asks for
-/// no decorations; Windows keeps the system's. macOS keeps its traffic lights but lets the window's
+/// The viewport the app opens in. Linux draws its own window controls (NDL) and Windows caption
+/// buttons in its own style, so both ask for no decorations. macOS keeps its traffic lights but lets the window's
 /// content run under the title bar, so they sit on Vortia's own bar instead of on a system title
 /// bar above it.
 pub fn viewport() -> ViewportBuilder {
@@ -75,7 +81,7 @@ pub fn viewport() -> ViewportBuilder {
         .with_min_inner_size([760.0, 520.0])
         .with_icon(shell::window_icon());
     if own_controls() {
-        builder.with_decorations(false).with_transparent(true)
+        builder.with_decorations(false)
     } else if lights_in_bar() {
         builder
             .with_fullsize_content_view(true)
@@ -87,7 +93,7 @@ pub fn viewport() -> ViewportBuilder {
 }
 
 fn own_controls() -> bool {
-    cfg!(all(unix, not(target_os = "macos")))
+    cfg!(not(target_os = "macos"))
 }
 
 /// macOS: the system's traffic lights are painted over the left end of Vortia's title bar.
@@ -205,6 +211,81 @@ enum Tab {
 }
 
 impl CaseView {
+    fn edited_field(&self) -> Option<&conditions::FieldConditions> {
+        self.conditions
+            .as_ref()?
+            .current
+            .as_ref()
+            .ok()
+            .filter(|field| {
+                field.internal.changed()
+                    || field
+                        .patches
+                        .iter()
+                        .any(|patch| patch.items.iter().any(|i| i.changed()))
+            })
+    }
+
+    fn edited_files(&self) -> impl Iterator<Item = (File, &[Group])> {
+        [
+            (File::Solution, &self.numerics),
+            (File::Schemes, &self.schemes),
+            (File::Fluid, &self.fluid),
+            (File::Turbulence, &self.turbulence),
+            (File::Transport, &self.transport),
+        ]
+        .into_iter()
+        .filter_map(|(file, edit)| {
+            let groups = edit.groups.as_ref()?.as_ref().ok()?;
+            groups
+                .iter()
+                .any(|g| g.items.iter().any(|item| item.changed()))
+                .then_some((file, groups.as_slice()))
+        })
+    }
+
+    fn edited_settings(&self) -> Option<&SettingsForm> {
+        let form = self.form.as_ref()?;
+        let original = SettingsForm::from_summary(self.summary.as_ref()?);
+        (form != &original).then_some(form)
+    }
+
+    fn pending_edits(&self) -> bool {
+        self.edited_field().is_some()
+            || self.edited_files().next().is_some()
+            || self.edited_settings().is_some()
+    }
+
+    fn copy_with_edits(&self) -> Result<PathBuf, String> {
+        let settings = self
+            .edited_settings()
+            .map(SettingsForm::parse)
+            .transpose()?;
+        if self.pending_edits()
+            && (self.start_time() != "0" || settings.as_ref().is_some_and(|s| s.start_time != 0.0))
+        {
+            return Err(tr("Copying pending edits requires a case starting at zero.").into());
+        }
+        let copy = crate::casefs::duplicate(&self.dir)?;
+        let save = || -> Result<(), String> {
+            if let Some(field) = self.edited_field() {
+                conditions::save(&copy, "0", field)?;
+            }
+            for (file, groups) in self.edited_files() {
+                numerics::save(&copy, file, groups)?;
+            }
+            if let Some(settings) = settings {
+                controldict::save(&copy, &settings)?;
+            }
+            Ok(())
+        };
+        if let Err(message) = save() {
+            let _ = std::fs::remove_dir_all(&copy);
+            return Err(message);
+        }
+        Ok(copy)
+    }
+
     fn new(dir: PathBuf, application: Option<String>) -> Self {
         Self {
             dir,
@@ -371,7 +452,8 @@ enum Screen {
 pub struct VortiaApp {
     prefs: Prefs,
     prefs_file: Option<PathBuf>,
-    applied: Option<Theme>,
+    pictures: recent_thumbs::Pictures,
+    applied: Option<(Theme, bool, bool)>,
     path_input: String,
     notice: Option<String>,
     screen: Screen,
@@ -380,8 +462,8 @@ pub struct VortiaApp {
     pref_section: preferences::Section,
     /// Home is showing over the open case (it always shows when there is none).
     home: bool,
-    /// The Open field of Home takes the keyboard on the next frame.
-    focus_open: bool,
+    /// Native picker request. True restricts selection to case folders.
+    picker: Option<bool>,
     /// Home is showing the engineering tools.
     tools: Option<crate::toolbox::Toolbox>,
     /// Home is showing the structures page.
@@ -458,6 +540,7 @@ fn global_menus() -> Vec<Menu> {
         Menu {
             title: tr("Case").into(),
             entries: vec![
+                Entry::action(tr("Open a case"), "open"),
                 Entry::action(tr("Run"), "run"),
                 Entry::action(tr("Pause or resume"), "pause"),
                 Entry::action(tr("Stop"), "stop"),
@@ -514,6 +597,11 @@ impl VortiaApp {
     pub fn with_prefs(prefs: Prefs, prefs_file: Option<PathBuf>) -> Self {
         Self {
             prefs,
+            // Without a preferences file (a test) nothing is written to disk.
+            pictures: match prefs_file {
+                Some(_) => recent_thumbs::Pictures::new(),
+                None => recent_thumbs::Pictures::in_memory(),
+            },
             prefs_file,
             applied: None,
             path_input: String::new(),
@@ -522,7 +610,7 @@ impl VortiaApp {
             dialog: None,
             pref_section: preferences::Section::default(),
             home: false,
-            focus_open: false,
+            picker: None,
             tools: None,
             structures: None,
             heat: None,
@@ -599,7 +687,9 @@ impl VortiaApp {
     /// Shows the structures page on Home, with this example loaded (the first when the id is
     /// not one).
     pub fn show_structures(&mut self, example: &str) {
-        self.structures = Some(crate::structures::Structures::new(example));
+        let mut structures = crate::structures::Structures::new(example);
+        structures.start = example.is_empty();
+        self.structures = Some(structures);
         self.heat = None;
         self.stress = None;
         self.solids = None;
@@ -614,6 +704,7 @@ impl VortiaApp {
     /// is not one).
     pub fn show_heat(&mut self, example: &str) {
         let mut heat = crate::heat::Heat::new(example);
+        heat.start = example.is_empty();
         match example {
             "drawn" => heat.demo_drawn(false),
             "drawn-edit" => heat.demo_drawn(true),
@@ -634,6 +725,7 @@ impl VortiaApp {
     /// one).
     pub fn show_stress(&mut self, example: &str) {
         let mut stress = crate::stress::Stress::new(example);
+        stress.start = example.is_empty();
         match example {
             "drawn" => stress.demo_drawn(false),
             "drawn-edit" => stress.demo_drawn(true),
@@ -654,6 +746,7 @@ impl VortiaApp {
     /// one).
     pub fn show_solids(&mut self, example: &str) {
         let mut solids = crate::solids::Solids::new(example);
+        solids.start = example.is_empty();
         match example {
             "drawn" => solids.demo_piece(false),
             "drawn-edit" => solids.demo_piece(true),
@@ -786,8 +879,33 @@ impl VortiaApp {
         }
     }
 
+    fn accept_selection(&mut self, ctx: &Context, result: Result<Option<PathBuf>, ()>) {
+        if let Ok(None) = result {
+            return;
+        }
+        self.home = true;
+        self.stl = None;
+        self.new_case = None;
+        self.tools = None;
+        self.structures = None;
+        self.heat = None;
+        self.stress = None;
+        self.solids = None;
+        match result {
+            Ok(Some(path)) => self.open_path(ctx, &path),
+            Err(()) => {
+                self.notice = Some(
+                    tr("File picker unavailable. Paste a path or drop a file or case folder here.")
+                        .into(),
+                )
+            }
+            Ok(None) => {}
+        }
+    }
+
     pub fn open_path(&mut self, ctx: &Context, path: &Path) {
         use crate::openfile::{Kind, classify};
+        let path = crate::openfile::selected_path(path);
         match classify(path) {
             Kind::Case => {
                 if let Err(message) = self.open_case(path) {
@@ -815,6 +933,7 @@ impl VortiaApp {
                 }
                 self.home = true;
             }
+            Kind::Study => self.open_study(path),
             Kind::Unknown => {
                 self.notice = Some(trf(
                     "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
@@ -946,6 +1065,10 @@ impl VortiaApp {
         if case.running() {
             return;
         }
+        if case.pending_edits() {
+            self.notice = Some(tr("Save or revert your edits before running, or duplicate the case to run a new copy.").into());
+            return;
+        }
         let repaint = ctx.clone();
         match Session::start(&case.dir, move || repaint.request_repaint()) {
             Ok(session) => {
@@ -991,7 +1114,14 @@ impl VortiaApp {
             self.notice = Some(tr("Open a case first.").into());
             return;
         };
-        let copied = crate::casefs::duplicate(&case.dir.clone());
+        if case.running() {
+            self.notice = Some(
+                tr("Stop the current run and wait for it to finish before opening another case.")
+                    .into(),
+            );
+            return;
+        }
+        let copied = case.copy_with_edits();
         self.notice = Some(match copied {
             Ok(copy) => match self.open_case(&copy) {
                 Ok(()) => trf("Copy of the case opened: {}", &[&copy.display()]),
@@ -1017,6 +1147,7 @@ impl VortiaApp {
             "report" => self.dialog = Some(Dialog::Report),
             "updates" => self.updater.check_now(ctx),
             "quit" => ctx.send_viewport_cmd(ViewportCommand::Close),
+            "open" => self.perform(ctx, shell::Cmd::Open),
             "run" => self.start_run(ctx),
             "pause" => self.toggle_pause(),
             "stop" => self.stop_run(),
@@ -1045,7 +1176,7 @@ impl VortiaApp {
         menu.set_enabled("pause", running && !stopping);
         menu.set_enabled("stop", running && !stopping);
         menu.set_enabled("close", open && !running);
-        menu.set_enabled("duplicate", open);
+        menu.set_enabled("duplicate", open && !running);
         for (_, action, _) in VIEWS {
             menu.set_enabled(action, open);
         }
@@ -1055,33 +1186,25 @@ impl VortiaApp {
     }
 
     fn apply_theme(&mut self, ctx: &Context) {
-        if self.applied == Some(self.prefs.theme) {
+        let contrast = self.prefs.high_contrast;
+        let key = (self.prefs.theme, contrast, self.prefs.reduced_motion);
+        if self.applied == Some(key) {
             return;
         }
+        HIGH_CONTRAST.store(contrast, Ordering::Relaxed);
         let base = for_egui::Appearance {
             accent: ACCENT,
+            mode: mode_for(false, contrast),
+            reduced_motion: self.prefs.reduced_motion,
             ..for_egui::Appearance::default()
         };
-        match self.prefs.theme {
-            Theme::System => for_egui::apply_system(ctx, &base),
-            Theme::Light => for_egui::apply(
-                ctx,
-                &for_egui::Appearance {
-                    mode: Mode::Light,
-                    ..base
-                },
-            ),
-            Theme::Dark => for_egui::apply(
-                ctx,
-                &for_egui::Appearance {
-                    mode: Mode::Dark,
-                    ..base
-                },
-            ),
-        }
-        // Applying the NDL style resets the sizes, so the suite's scale goes on after it.
-        engineering::apply_text_styles(ctx);
-        self.applied = Some(self.prefs.theme);
+        let (mode, follow_system) = match self.prefs.theme {
+            Theme::System => (base.mode, true),
+            Theme::Light => (base.mode, false),
+            Theme::Dark => (mode_for(true, contrast), false),
+        };
+        engineering::apply(ctx, &for_egui::Appearance { mode, ..base }, follow_system);
+        self.applied = Some(key);
     }
 
     fn shortcuts(&mut self, ctx: &Context) {
@@ -1091,6 +1214,9 @@ impl VortiaApp {
         }
         let command = |key| KeyboardShortcut::new(Modifiers::COMMAND, key);
         let take = |shortcut: KeyboardShortcut| ctx.input_mut(|i| i.consume_shortcut(&shortcut));
+        if self.dialog.is_none() && self.search.is_none() && take(command(Key::O)) {
+            self.perform(ctx, shell::Cmd::Open);
+        }
         if take(command(Key::Comma)) {
             self.dialog = Some(Dialog::Preferences);
         }
@@ -1132,14 +1258,7 @@ impl VortiaApp {
 
         let p = palette(ctx);
         let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-        let round = if own_controls() && !maximized {
-            radius::XXL
-        } else {
-            0.0
-        };
-        let frame = Frame::NONE
-            .fill(for_egui::color(p.surface_window))
-            .corner_radius(corner(round));
+        let frame = Frame::NONE.fill(for_egui::color(p.surface_window));
 
         egui::CentralPanel::default()
             .frame(frame)
@@ -1205,7 +1324,7 @@ impl VortiaApp {
         };
         let mut close = false;
         let mut open_report = false;
-        egui::Modal::new(Id::unique("dialog")).show(ctx, |ui| {
+        egui::Modal::new(Id::unique("dialog")).frame(dialog_frame(ctx)).show(ctx, |ui| {
             ui.set_width(component_dialog_width());
             ui.horizontal(|ui| {
                 ui.label(RichText::new(title).size(font_size::TITLE).strong());
@@ -1222,7 +1341,8 @@ impl VortiaApp {
                         .spacing([space::XL, space::SM])
                         .show(ui, |ui| {
                             for (keys, what) in SHORTCUTS {
-                                ui.label(RichText::new(*keys).monospace());
+                                let label=if cfg!(target_os="macos"){keys.replace("Ctrl+","⌘")}else{(*keys).to_owned()};
+                                ui.label(RichText::new(label).monospace());
                                 ui.label(tr(what));
                                 ui.end_row();
                             }
@@ -1236,7 +1356,7 @@ impl VortiaApp {
                         Screen::Welcome => None,
                     };
                     ui.label(RichText::new(tr("Title")).color(muted(p)));
-                    ui.add(egui::TextEdit::singleline(&mut self.report.0).desired_width(f32::INFINITY));
+                    ui.add(egui::TextEdit::singleline(&mut self.report.0).frame(crate::app::field(ui)).desired_width(f32::INFINITY));
                     ui.add_space(space::SM);
                     ui.label(RichText::new(tr("What happened")).color(muted(p)));
                     ui.add(
@@ -1288,47 +1408,49 @@ impl VortiaApp {
         let icon = self.icon(ctx).clone();
         let mut close = false;
         let mut link = None;
-        let response = egui::Modal::new(Id::unique("about")).show(ctx, |ui| {
-            ui.set_width(ndl::measures::WIDTH);
-            close = ndl::heading(
-                ui,
-                &look,
-                tr("About Vortia"),
-                Id::NULL.with("vortia.about.close"),
-            )
-            .closed;
-            let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
-            let links = [
-                ndl::Link {
-                    label: tr("Vortia page"),
-                    url: "https://getnodalia.com/vortia",
-                },
-                ndl::Link {
-                    label: tr("GitHub"),
-                    url: "https://github.com/getnodalia/vortia",
-                },
-                ndl::Link {
-                    label: tr("Report an issue"),
-                    url: "https://github.com/getnodalia/vortia/issues",
-                },
-            ];
-            let info = ndl::Info {
-                name: "Vortia",
-                version: &version,
-                tagline: tr("A compressible-flow solver and its desktop app, written in Rust."),
-                suite: tr("Part of the Nodalia suite of open engineering tools."),
-                links: &links,
-                footer: "GPL-3.0-or-later",
-            };
-            let page = ndl::page(ui, &look, &info, |ui, rect| {
-                egui::Image::new(&icon)
-                    .fit_to_exact_size(rect.size())
-                    .paint_at(ui, rect);
+        let response = egui::Modal::new(Id::unique("about"))
+            .frame(dialog_frame(ctx))
+            .show(ctx, |ui| {
+                ui.set_width(ndl::measures::WIDTH);
+                close = ndl::heading(
+                    ui,
+                    &look,
+                    tr("About Vortia"),
+                    Id::NULL.with("vortia.about.close"),
+                )
+                .closed;
+                let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
+                let links = [
+                    ndl::Link {
+                        label: tr("Vortia page"),
+                        url: "https://getnodalia.com/vortia",
+                    },
+                    ndl::Link {
+                        label: tr("GitHub"),
+                        url: "https://github.com/getnodalia/vortia",
+                    },
+                    ndl::Link {
+                        label: tr("Report an issue"),
+                        url: "https://github.com/getnodalia/vortia/issues",
+                    },
+                ];
+                let info = ndl::Info {
+                    name: "Vortia",
+                    version: &version,
+                    tagline: tr("A compressible-flow solver and its desktop app, written in Rust."),
+                    suite: tr("Part of the Nodalia suite of open engineering tools."),
+                    links: &links,
+                    footer: "GPL-3.0-or-later",
+                };
+                let page = ndl::page(ui, &look, &info, |ui, rect| {
+                    egui::Image::new(&icon)
+                        .fit_to_exact_size(rect.size())
+                        .paint_at(ui, rect);
+                });
+                if let Some(i) = page.picked {
+                    link = links.get(i).map(|l| l.url);
+                }
             });
-            if let Some(i) = page.picked {
-                link = links.get(i).map(|l| l.url);
-            }
-        });
         if let Some(url) = link {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
@@ -1337,6 +1459,7 @@ impl VortiaApp {
 }
 
 const SHORTCUTS: &[(&str, &str)] = &[
+    ("Ctrl+O", "Open a case"),
     ("Ctrl+K", "Search commands"),
     ("Ctrl+R", "Run the case"),
     ("Ctrl+,", "Preferences"),
@@ -1505,6 +1628,11 @@ fn file_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView, file: File) {
                     });
                 });
             ui.add_space(space::MD);
+            if dirty {
+                ui.label(tr(
+                    "Duplicate the case to save pending edits in a new copy.",
+                ));
+            }
             ui.add_enabled_ui(!running && dirty, |ui| {
                 ui.horizontal(|ui| {
                     save = accent_button(ui, p, tr("Save")).clicked();
@@ -1659,7 +1787,12 @@ fn conditions_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
         };
         ui.colored_label(for_egui::color(tone), message.as_str());
     }
-    if let Some(name) = pick {
+    if pick.is_some() && case.edited_field().is_some() {
+        case.conditions_message = Some((
+            false,
+            tr("Save or revert this field before switching fields.").into(),
+        ));
+    } else if let Some(name) = pick {
         case.conditions_field = Some(name);
         case.conditions = None;
         case.conditions_message = None;
@@ -1695,6 +1828,7 @@ fn condition_row(ui: &mut egui::Ui, p: &Palette, key: &str, item: &mut condition
         if item.editable {
             ui.add(
                 egui::TextEdit::singleline(&mut item.text)
+                    .frame(crate::app::field(ui))
                     .id_salt((id, key))
                     .desired_width(ui.available_width().clamp(200.0, 420.0)),
             );
@@ -1782,7 +1916,11 @@ fn settings_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
                     ),
                 ] {
                     ui.label(RichText::new(label).color(muted(p)));
-                    ui.add(egui::TextEdit::singleline(text).desired_width(140.0));
+                    ui.add(
+                        egui::TextEdit::singleline(text)
+                            .frame(crate::app::field(ui))
+                            .desired_width(140.0),
+                    );
                     ui.label(RichText::new(unit).size(font_size::SMALL).color(muted(p)));
                     ui.end_row();
                 }
@@ -1865,13 +2003,34 @@ fn tone_colors(p: &Palette, tone: Tone) -> (Color32, Color32) {
     (for_egui::color(fg), for_egui::color(bg))
 }
 
+/// Whether the high contrast palettes are the ones on show, for [`palette`].
+static HIGH_CONTRAST: AtomicBool = AtomicBool::new(false);
+
+fn mode_for(dark: bool, high_contrast: bool) -> Mode {
+    match (dark, high_contrast) {
+        (false, false) => Mode::Light,
+        (true, false) => Mode::Dark,
+        (false, true) => Mode::LightHc,
+        (true, true) => Mode::DarkHc,
+    }
+}
+
 pub(crate) fn palette(ctx: &Context) -> Palette {
-    let mode = if ctx.global_style().visuals.dark_mode {
-        Mode::Dark
-    } else {
-        Mode::Light
-    };
-    mode.palette_with(ACCENT)
+    let dark = ctx.global_style().visuals.dark_mode;
+    engineering::palette(
+        mode_for(dark, HIGH_CONTRAST.load(Ordering::Relaxed)),
+        ACCENT,
+    )
+}
+
+/// The frame of the app's dialogs: an island of the engineering suite.
+pub(crate) fn dialog_frame(ctx: &Context) -> egui::Frame {
+    engineering::island(&engineering::Look::new(palette(ctx))).inner_margin(16)
+}
+
+/// The frame every text field of the app wears: the engineering suite's.
+pub(crate) fn field(ui: &egui::Ui) -> egui::Frame {
+    engineering::field(&engineering::Look::new(palette(ui.ctx())))
 }
 
 fn muted(p: &Palette) -> Color32 {
@@ -1943,13 +2102,17 @@ fn resize_edges(ctx: &Context) {
 }
 
 impl eframe::App for VortiaApp {
-    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        // The window is transparent where its corners are rounded.
-        egui::Rgba::TRANSPARENT.to_array()
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        egui::Rgba::from(visuals.panel_fill).to_array()
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         VortiaApp::ui(self, ui);
+        if let Some(folder) = self.picker.take() {
+            let result = crate::openfile::pick(folder);
+            self.accept_selection(ui.ctx(), result);
+            ui.ctx().request_repaint();
+        }
     }
 }
 
@@ -1983,11 +2146,10 @@ mod tests {
             assert_eq!(viewport.titlebar_shown, Some(false));
             assert_eq!(viewport.title_shown, Some(false));
             assert_ne!(viewport.decorations, Some(false));
-        } else if cfg!(target_os = "linux") {
-            assert_eq!(viewport.decorations, Some(false));
-            assert_eq!(viewport.fullsize_content_view, None);
         } else {
-            assert_eq!(viewport.decorations, None);
+            assert_eq!(viewport.decorations, Some(false));
+            // Square corners, like the rest of the Engineering suite.
+            assert_ne!(viewport.transparent, Some(true));
             assert_eq!(viewport.fullsize_content_view, None);
         }
     }
@@ -2106,6 +2268,45 @@ mod tests {
         let text = std::fs::read_to_string(case.path().join("system/controlDict")).unwrap();
         assert!(text.contains("endTime 20;"), "{text}");
         assert!(text.contains("deltaT 0.5;"), "{text}");
+    }
+
+    #[test]
+    fn pending_edits_follow_the_copy_and_invalid_edits_leave_no_case() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = dir.path().join("Channel.vortia");
+        std::fs::create_dir_all(base.join("system")).unwrap();
+        std::fs::create_dir_all(base.join("0")).unwrap();
+        std::fs::write(
+            base.join("system/controlDict"),
+            "application simpleFoam;\nstartTime 0;\n",
+        )
+        .unwrap();
+        let text = "FoamFile { version 2.0; format ascii; class volVectorField; object U; }\ndimensions [0 1 -1 0 0 0 0];\ninternalField uniform (1 0 0);\nboundaryField\n{\ninlet { type fixedValue; value uniform (1 0 0); }\n}\n";
+        std::fs::write(base.join("0/U"), text).unwrap();
+        let mut view = CaseView::new(base.clone(), None);
+        let mut field = conditions::read(&base, "0", "U").unwrap();
+        field.patches[0].items[1].text = "uniform (0.8 0 0)".into();
+        view.conditions = Some(Loaded {
+            fields: vec!["U".into()],
+            current: Ok(field),
+        });
+        assert!(view.pending_edits());
+        let copy = view.copy_with_edits().unwrap();
+        assert_eq!(
+            std::fs::read_to_string(copy.join("0/U")).unwrap(),
+            text.replace("value uniform (1", "value uniform (0.8")
+        );
+        view.conditions
+            .as_mut()
+            .unwrap()
+            .current
+            .as_mut()
+            .unwrap()
+            .internal
+            .text = "invalid".into();
+        assert!(view.copy_with_edits().is_err());
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
+        assert_eq!(std::fs::read_to_string(base.join("0/U")).unwrap(), text);
     }
 
     #[test]

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<rect width="760" height="480" fill="#fff"/>
+<text x="380" y="30" font-size="17" font-weight="bold" text-anchor="middle">Mean speed on the monitored section, RANS, fine mesh</text>
+<rect x="92" y="52" width="638" height="364" fill="none" stroke="#000"/>
+<line x1="204.4" y1="416" x2="204.4" y2="421" stroke="#000"/><line x1="204.4" y1="52" x2="204.4" y2="416" stroke="#ccc"/><text x="204.4" y="437" text-anchor="middle">50</text>
+<line x1="345.0" y1="416" x2="345.0" y2="421" stroke="#000"/><line x1="345.0" y1="52" x2="345.0" y2="416" stroke="#ccc"/><text x="345.0" y="437" text-anchor="middle">100</text>
+<line x1="485.5" y1="416" x2="485.5" y2="421" stroke="#000"/><line x1="485.5" y1="52" x2="485.5" y2="416" stroke="#ccc"/><text x="485.5" y="437" text-anchor="middle">150</text>
+<line x1="626.0" y1="416" x2="626.0" y2="421" stroke="#000"/><line x1="626.0" y1="52" x2="626.0" y2="416" stroke="#ccc"/><text x="626.0" y="437" text-anchor="middle">200</text>
+<line x1="87" y1="411.4" x2="92" y2="411.4" stroke="#000"/><line x1="92" y1="411.4" x2="730" y2="411.4" stroke="#ccc"/><text x="83" y="416.4" text-anchor="end">40</text>
+<line x1="87" y1="276.5" x2="92" y2="276.5" stroke="#000"/><line x1="92" y1="276.5" x2="730" y2="276.5" stroke="#ccc"/><text x="83" y="281.5" text-anchor="end">42</text>
+<line x1="87" y1="141.6" x2="92" y2="141.6" stroke="#000"/><line x1="92" y1="141.6" x2="730" y2="141.6" stroke="#ccc"/><text x="83" y="146.6" text-anchor="end">44</text>
+<text x="411" y="466" text-anchor="middle">iteration</text>
+<text transform="translate(18 234) rotate(-90)" text-anchor="middle">mean speed (m/s)</text>
+<polyline points="92.0,68.5 120.1,356.6 148.2,399.5 176.3,397.8 204.4,392.3 232.5,399.0 260.6,397.8 288.7,396.0 316.8,395.0 345.0,396.0 373.1,396.0 401.2,395.7 429.3,395.6 457.4,395.8 485.5,395.8 513.6,395.8 541.7,395.8 569.8,395.8 597.9,395.8 626.0,395.8 654.1,395.8 682.2,395.8 710.3,395.8 730.0,395.8" fill="none" stroke="#000" stroke-width="1.8"/>
+<circle cx="92.0" cy="68.5" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="176.3" cy="397.8" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="260.6" cy="397.8" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="345.0" cy="396.0" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="429.3" cy="395.6" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="513.6" cy="395.8" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="597.9" cy="395.8" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="682.2" cy="395.8" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><rect x="460" y="62" width="262" height="34" fill="#fff" stroke="#000"/>
+<line x1="468" y1="82" x2="510" y2="82" stroke="#000" stroke-width="1.8"/>
+<circle cx="489.0" cy="82.0" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="518" y="87">x = 1.260 m</text>
+</svg>

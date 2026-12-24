@@ -34,7 +34,7 @@ jobs:
     outputs:
       version: ${{ steps.ver.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: A tag must describe the code it is built from
         id: ver
         env:
@@ -53,7 +53,7 @@ jobs:
     needs: version
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain
         run: |
           rustup toolchain install stable --profile minimal
@@ -71,7 +71,7 @@ jobs:
           "$RUNNER_TEMP"/check/Vortia-*-linux-x86_64/bin/vortia help
       - name: The AppImage is there and is not empty
         run: test -s "$RUNNER_TEMP/dist/Vortia-${{ needs.version.outputs.version }}-linux-x86_64.AppImage"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vortia-rust-linux
           path: ${{ runner.temp }}/dist/*
@@ -82,7 +82,7 @@ jobs:
     needs: version
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain
         run: |
           rustup toolchain install stable --profile minimal
@@ -100,7 +100,7 @@ jobs:
           test -f "$RUNNER_TEMP/mnt/.background/background.tiff"
           test -f "$RUNNER_TEMP/mnt/Vortia.app/Contents/Resources/Vortia.icns"
           codesign --verify --strict "$RUNNER_TEMP/mnt/Vortia.app"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vortia-rust-macos
           path: ${{ runner.temp }}/dist/*
@@ -113,7 +113,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true

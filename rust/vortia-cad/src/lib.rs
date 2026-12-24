@@ -29,11 +29,17 @@ use vortia_mesh::stl::Stl;
 
 /// Reads a surface file: STEP (`.step`, `.stp`) through the CAD kernel, STL, OBJ, PLY and glTF as they are.
 pub fn load(path: &Path) -> Result<Stl> {
+    load_with_notes(path).map(|(surface, _)| surface)
+}
+
+/// Reads a surface file as [`load`] does, with what its reader left out: the solids of a STEP
+/// file that could not be used, and faces that could not be meshed. The surface lacks them.
+pub fn load_with_notes(path: &Path) -> Result<(Stl, Vec<String>)> {
     let extension = path
         .extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase());
     match extension.as_deref() {
-        Some("step" | "stp") => step::read(path).map(|s| s.surface),
-        _ => Stl::load(path),
+        Some("step" | "stp") => step::read(path).map(|s| (s.surface, s.notes)),
+        _ => Ok((Stl::load(path)?, Vec::new())),
     }
 }

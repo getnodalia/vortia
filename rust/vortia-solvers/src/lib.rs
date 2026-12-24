@@ -24,12 +24,15 @@ pub(crate) mod convergence;
 pub(crate) mod driven;
 pub mod error;
 pub(crate) mod explicit;
+pub(crate) mod gas_turbulence;
 pub(crate) mod heat;
 pub mod ico;
 pub(crate) mod kepsilon;
 pub(crate) mod komegasst;
 pub mod laplacian;
+mod lusgs;
 pub mod pimple;
+pub mod potential;
 pub(crate) mod rans;
 pub mod rho_central;
 pub mod rho_simple;
@@ -53,6 +56,7 @@ pub fn run(case: &Case, log: impl FnMut(&str)) -> Result<()> {
         Some("icoFoam") => ico::run(case, log).map(|_| ()),
         Some("simpleFoam") => simple::run(case, log).map(|_| ()),
         Some("pimpleFoam") => pimple::run(case, log).map(|_| ()),
+        Some("potentialFoam") => potential::run(case, log).map(|_| ()),
         Some("rhoCentralFoam") => rho_central::run(case, log).map(|_| ()),
         Some("vortiaCentralFoam") => rho_central::run_vortia(case, log).map(|_| ()),
         Some("rhoSimpleFoam") => rho_simple::run(case, log).map(|_| ()),

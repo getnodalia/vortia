@@ -303,3 +303,160 @@ fn triangulate_fills_the_region_and_names_its_edges() {
         assert!(t.points[e.0][1].abs() < 1e-12 && t.points[e.1][1].abs() < 1e-12);
     }
 }
+
+fn walled(mut region: Region, names: &[&str]) -> Region {
+    for loop_ in &mut region.loops {
+        for s in loop_ {
+            if names.contains(&s.patch.as_str()) {
+                s.kind = "wall".to_owned();
+            }
+        }
+    }
+    region
+}
+
+fn layered(size: f64, first: f64, count: usize) -> Options {
+    let mut o = planar(size);
+    o.layers = Some(Layers {
+        first,
+        growth: 1.2,
+        count,
+    });
+    o
+}
+
+/// The area of a patch's faces (the thickness is one).
+fn patch_area(m: &PolyMesh, geo: &MeshGeometry, name: &str) -> f64 {
+    m.patch(name)
+        .map_or(0.0, |p| p.faces().map(|f| geo.face_areas[f].norm()).sum())
+}
+
+/// The distances from `y = 0` of the points above the bottom wall of a channel.
+fn heights(m: &PolyMesh) -> Vec<f64> {
+    let mut ys: Vec<f64> = m.points().iter().map(|p| p.y).collect();
+    ys.sort_by(f64::total_cmp);
+    ys.dedup_by(|a, b| (*a - *b).abs() < 1e-12);
+    ys
+}
+
+#[test]
+fn layers_fill_the_channel_and_meet_the_interior_node_for_node() {
+    let region = walled(rectangle(2.0, 1.0), &["bottom", "top"]);
+    let raw = mesh(&region, &layered(0.1, 0.01, 5)).unwrap();
+    let (m, geo) = built(raw);
+    let report = check(&m, &geo);
+    assert!(report.open_cells == 0, "{:?}", report.failed_checks());
+    assert_eq!(report.non_positive_volumes, 0);
+    assert_eq!(report.wrongly_oriented, 0);
+    assert!(
+        (geo.total_volume() - 2.0).abs() < 1e-9,
+        "{}",
+        geo.total_volume()
+    );
+    // The walls keep their names and their area; so do the inlet and the outlet.
+    assert!((patch_area(&m, &geo, "bottom") - 2.0).abs() < 1e-9);
+    assert!((patch_area(&m, &geo, "top") - 2.0).abs() < 1e-9);
+    assert!((patch_area(&m, &geo, "inlet") - 1.0).abs() < 1e-9);
+    assert!((patch_area(&m, &geo, "outlet") - 1.0).abs() < 1e-9);
+    // The first point row above the bottom is the first layer, then they grow by 20 %.
+    let ys = heights(&m);
+    assert!((ys[1] - 0.01).abs() < 1e-9, "{:?}", &ys[..4]);
+    assert!((ys[2] - 0.022).abs() < 1e-9, "{:?}", &ys[..4]);
+    // Each wall carries 20 columns of 5 quadrilateral cells, none of them thicker than 0.03.
+    let thin = (0..m.n_cells())
+        .filter(|&c| geo.cell_volumes[c] < 0.0025)
+        .count();
+    assert!(thin >= 200, "{thin}");
+}
+
+#[test]
+fn layers_follow_a_bend_that_turns_into_the_flow_and_one_that_turns_away() {
+    // A contraction: the top wall steps down (a concave bend) and back up (a convex one).
+    let region = Region {
+        loops: vec![vec![
+            seg(&[[0.0, 0.0], [3.0, 0.0]], "bottom"),
+            seg(&[[3.0, 0.0], [3.0, 1.0]], "outlet"),
+            seg(&[[3.0, 1.0], [2.0, 1.0], [1.5, 0.6], [0.0, 0.6]], "top"),
+            seg(&[[0.0, 0.6], [0.0, 0.0]], "inlet"),
+        ]],
+    };
+    let region = walled(region, &["bottom", "top"]);
+    let raw = mesh(&region, &layered(0.1, 0.01, 4)).unwrap();
+    let (m, geo) = built(raw);
+    let report = check(&m, &geo);
+    assert_eq!(report.open_cells, 0, "{:?}", report.failed_checks());
+    assert_eq!(report.non_positive_volumes, 0);
+    assert_eq!(report.wrongly_oriented, 0);
+    // 3 × 0.6 below the step plus the trapezoid up to x = 3.
+    let area = 1.5 * 0.6 + 0.5 * (0.6 + 1.0) * 0.5 + 1.0 * 1.0;
+    assert!(
+        (geo.total_volume() - area).abs() < 1e-9,
+        "{} {area}",
+        geo.total_volume()
+    );
+    let length = 1.5 + (0.5f64).hypot(0.4) + 1.0;
+    assert!((patch_area(&m, &geo, "top") - length).abs() < 1e-9);
+}
+
+#[test]
+fn layers_go_all_round_a_body_in_the_stream() {
+    let n = 32;
+    let circle: Vec<[f64; 2]> = (0..=n)
+        .map(|i| {
+            let t = -2.0 * std::f64::consts::PI * f64::from(i) / f64::from(n);
+            [1.5 + 0.3 * t.cos(), 1.0 + 0.3 * t.sin()]
+        })
+        .collect();
+    let mut region = rectangle(3.0, 2.0);
+    region.loops.push(vec![seg(&circle, "body")]);
+    let region = walled(region, &["body"]);
+    let raw = mesh(&region, &layered(0.15, 0.01, 4)).unwrap();
+    let (m, geo) = built(raw);
+    let report = check(&m, &geo);
+    assert_eq!(report.open_cells, 0, "{:?}", report.failed_checks());
+    assert_eq!(report.non_positive_volumes, 0);
+    let polygon =
+        0.5 * f64::from(n) * 0.3 * 0.3 * (2.0 * std::f64::consts::PI / f64::from(n)).sin();
+    assert!(
+        (geo.total_volume() - (6.0 - polygon)).abs() < 1e-9,
+        "{}",
+        geo.total_volume()
+    );
+    assert!(
+        (patch_area(&m, &geo, "body")
+            - 2.0 * 0.3 * f64::from(n) * (std::f64::consts::PI / f64::from(n)).sin())
+        .abs()
+            < 1e-9
+    );
+}
+
+#[test]
+fn layers_too_thick_for_the_geometry_are_refused_with_the_reason() {
+    let region = walled(rectangle(2.0, 1.0), &["bottom", "top"]);
+    // 40 layers of 0.1 growing by 20 % are far thicker than the channel is high.
+    let mut o = layered(0.1, 0.1, 40);
+    let err = mesh(&region, &o).unwrap_err().to_string();
+    assert!(
+        err.contains("thick") || err.contains("cross") || err.contains("long"),
+        "{err}"
+    );
+    o.layers = Some(Layers {
+        first: 0.01,
+        growth: 3.0,
+        count: 3,
+    });
+    assert!(
+        mesh(&region, &o)
+            .unwrap_err()
+            .to_string()
+            .contains("growth")
+    );
+}
+
+#[test]
+fn a_region_without_walls_has_nothing_to_put_layers_on() {
+    let err = mesh(&rectangle(2.0, 1.0), &layered(0.1, 0.01, 3))
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("no wall"), "{err}");
+}

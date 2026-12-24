@@ -5,7 +5,7 @@
 use crate::i18n::{tr, trf};
 use crate::prefs::ColourScale;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 
 use vortia_core::Vec3;
@@ -24,7 +24,7 @@ pub struct CellValues {
 }
 
 impl CellValues {
-    fn new(name: &str, time: &str, kind: &'static str, values: Vec<f32>) -> Self {
+    pub(crate) fn new(name: &str, time: &str, kind: &'static str, values: Vec<f32>) -> Self {
         let mut range: Option<(f32, f32)> = None;
         for &v in values.iter().filter(|v| v.is_finite()) {
             range = Some(match range {
@@ -198,19 +198,28 @@ const GREYS: [[u8; 3]; 2] = [[0x1c, 0x1f, 0x26], [0xf0, 0xf2, 0xf5]];
 /// The scale and the digits the pictures are drawn with, set from the Preferences.
 static SCALE: AtomicU8 = AtomicU8::new(0);
 static DIGITS: AtomicU8 = AtomicU8::new(DEFAULT_DIGITS);
+static REVERSE: AtomicBool = AtomicBool::new(false);
 
 /// Digits of a number on the scale's labels when the user chose none.
 pub const DEFAULT_DIGITS: u8 = 4;
 
-/// Makes `scale` and `digits` what every picture of fields uses from now on.
-pub fn configure(scale: ColourScale, digits: u8) {
+/// Makes `scale`, from high to low when `reverse`, and `digits` what every picture of fields uses
+/// from now on.
+pub fn configure(scale: ColourScale, reverse: bool, digits: u8) {
+    REVERSE.store(reverse, Ordering::Relaxed);
     SCALE.store(scale.index(), Ordering::Relaxed);
     DIGITS.store(digits.clamp(2, 9), Ordering::Relaxed);
 }
 
 /// The colour for a place on the scale, 0 to 1; a place outside it is the nearest end.
 pub fn scale(t: f32) -> [u8; 3] {
-    scale_of(ColourScale::from_index(SCALE.load(Ordering::Relaxed)), t)
+    let kind = ColourScale::from_index(SCALE.load(Ordering::Relaxed));
+    directed(kind, REVERSE.load(Ordering::Relaxed), t)
+}
+
+/// [`scale_of`], from the high end to the low one when `reverse`.
+pub fn directed(kind: ColourScale, reverse: bool, t: f32) -> [u8; 3] {
+    scale_of(kind, if reverse { 1.0 - t } else { t })
 }
 
 /// [`scale`] for a chosen colour scale.
@@ -413,6 +422,10 @@ mod tests {
             let (low, high) = (scale_of(kind, 0.0), scale_of(kind, 1.0));
             assert_ne!(low, high, "{kind:?}");
             assert_eq!(scale_of(kind, f32::INFINITY), high);
+            assert_eq!(
+                (directed(kind, true, 0.0), directed(kind, true, 1.0)),
+                (high, low)
+            );
             assert_eq!(scale_of(kind, f32::NEG_INFINITY), low);
         }
         assert_eq!(scale_of(ColourScale::Viridis, 0.0), VIRIDIS[0]);

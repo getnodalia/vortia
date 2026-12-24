@@ -1073,6 +1073,14 @@ pub struct Solids {
     pub deck_notice: Option<String>,
     job: Job<Setup, Solved>,
     last: Option<Arc<Solved>>,
+    /// The module shows its list of studies, not a study.
+    pub start: bool,
+    /// The study file this is kept in, once saved or opened.
+    pub file: Option<std::path::PathBuf>,
+    /// The person pressed Save.
+    pub save_asked: bool,
+    /// The module the drawing was asked to be studied in too.
+    pub send: Option<&'static str>,
 }
 
 impl Default for Solids {
@@ -1097,8 +1105,12 @@ impl Solids {
             magnification: None,
             camera: crate::space3d::Camera::iso(),
             outcome: Outcome::Idle,
-            player: Player::default(),
+            player: Player::preferred(),
             example: chosen.map(|e| e.id),
+            start: false,
+            file: None,
+            save_asked: false,
+            send: None,
             draft: None,
             deck_path: String::new(),
             deck_notice: None,
@@ -1117,6 +1129,8 @@ impl Solids {
     }
 
     pub fn load_example(&mut self, id: &str) {
+        self.file = None;
+        self.start = false;
         let fresh = Solids::new(id);
         if self.setup.imported.is_some() {
             // What is on show answers the mesh that is going away.
@@ -1131,9 +1145,22 @@ impl Solids {
         self.whole_load();
     }
 
+    /// Starts a study of `sketch`, a drawing made elsewhere, open so its conditions can be set.
+    pub fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.draw_own(Start::Rectangle);
+        if let Some(piece) = &mut self.setup.piece {
+            piece.sketch = sketch.clone();
+            piece.conditions.clear();
+        }
+        self.setup.normalise();
+        self.draft = Some(Draft::of(sketch));
+    }
+
     /// Replaces the block with an outline of the person's own, pushed out 100 mm to start with and
     /// held on its bottom end.
     pub fn draw_own(&mut self, start: Start) {
+        self.file = None;
+        self.start = false;
         let draft = Draft::new(start);
         let ready = drawn_plate::loops(draft.editor.sketch()).is_ok();
         self.setup.imported = None;

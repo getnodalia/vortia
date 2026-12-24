@@ -112,6 +112,9 @@ pub(crate) enum InletSource {
     Intensity(f64),
     /// `turbulentMixingLengthFrequencyInlet`: `√k / (Cmu^¼ L)`.
     MixingLength(f64),
+    /// `turbulentViscosityRatioFrequencyInlet`: the `ω` whose `k/ω` is this many times the laminar
+    /// viscosity.
+    FrequencyRatio(f64),
     /// The app's `viscosityRatioNuTilda` (`coded`): `chi μ / max(ρ, 1e-12)`
     /// where the velocity does not leave, with `chi μ` as given.
     ViscosityRatio(f64),
@@ -382,7 +385,9 @@ impl ModelField {
                     *w = 1.0 - if flux >= 0.0 { 1.0 } else { 0.0 };
                 }
                 let value = match source {
-                    InletSource::Value | InletSource::ViscosityRatio(_) => None,
+                    InletSource::Value
+                    | InletSource::ViscosityRatio(_)
+                    | InletSource::FrequencyRatio(_) => None,
                     InletSource::Intensity(intensity) => {
                         let u = u_b.get(b).copied().flatten().unwrap_or_default();
                         Some((1.5 * (*intensity * *intensity)) * u.dot(u))
@@ -399,16 +404,50 @@ impl ModelField {
         }
     }
 
+    /// The reference of `turbulentViscosityRatioFrequencyInlet` from the `k` and the laminar
+    /// viscosity on the boundary. Still gas brings no `k`; its `ω` stays above zero.
+    pub(crate) fn update_frequency_ratio(
+        &mut self,
+        mesh: &PolyMesh,
+        k_b: &[Option<f64>],
+        nu_b: &[Option<f64>],
+    ) {
+        const LEAST_K: f64 = 1.0e-3;
+        let n_internal = mesh.n_internal_faces();
+        for (patch, kind) in mesh.patches().iter().zip(&mut self.kinds) {
+            let Kind::Mixed {
+                source: InletSource::FrequencyRatio(ratio),
+                ref_value,
+                ..
+            } = kind
+            else {
+                continue;
+            };
+            for (r, f) in ref_value.iter_mut().zip(patch.faces()) {
+                let at = |v: &[Option<f64>]| v.get(f - n_internal).copied().flatten();
+                if let (Some(k), Some(nu)) = (at(k_b), at(nu_b)) {
+                    *r = k.max(LEAST_K) / (*ratio * nu).max(f64::MIN_POSITIVE);
+                }
+            }
+        }
+    }
+
     /// What the programmed `viscosityRatioNuTilda` does when an equation in
     /// the field is assembled: the reference `chi μ / max(ρ, 1e-12)` from the
-    /// density on the boundary, and the fraction 1 where the velocity on the
-    /// boundary does not point out of the domain.
+    /// density on the boundary, and the fraction 1 where the flow does not
+    /// leave: by the mass flux `phi` of the equation, or by the velocity on
+    /// the boundary where there is no equation yet. The two disagree on a
+    /// face whose flow turned round within the step. There the velocity would
+    /// hold the value of what comes in on a face whose flux leaves, which
+    /// takes that flux off the cell's diagonal and gives nothing back: with a
+    /// large local step the diagonal reaches zero and the solve diverges.
     pub(crate) fn update_viscosity_ratio(
         &mut self,
         mesh: &PolyMesh,
         fv: &FvGeometry,
         u_b: &[Option<Vec3>],
         rho_b: &[Option<f64>],
+        phi: Option<&[f64]>,
     ) {
         let n_internal = mesh.n_internal_faces();
         for (patch, kind) in mesh.patches().iter().zip(&mut self.kinds) {
@@ -428,11 +467,11 @@ impl ModelField {
                     *r = *chi_mu / rho.max(1.0e-12);
                 }
                 if let Some(w) = fraction.get_mut(i) {
-                    *w = if u.dot(crate::coded::unit_normal(fv, f)) <= 0.0 {
-                        1.0
-                    } else {
-                        0.0
-                    };
+                    let leaving = phi.map_or_else(
+                        || u.dot(crate::coded::unit_normal(fv, f)),
+                        |phi| phi.get(f).copied().unwrap_or(0.0),
+                    );
+                    *w = if leaving <= 0.0 { 1.0 } else { 0.0 };
                 }
             }
         }
@@ -707,7 +746,7 @@ impl Turbulence {
     ) -> Result<Vec<(String, Performance)>> {
         match self {
             Self::KEpsilon(m) => m.correct(mesh, fv, u, u_bc, phi, log),
-            Self::KOmegaSst(m) => m.correct(mesh, fv, u, u_bc, phi, log),
+            Self::KOmegaSst(m) => m.correct(mesh, fv, u, u_bc, phi, None, log),
             Self::SpalartAllmaras(m) => m.correct(mesh, fv, (u, u_bc), phi, log),
         }
     }
@@ -1074,5 +1113,96 @@ pub(crate) fn bound_at(
     }
     for v in field.faces.iter_mut().flatten() {
         *v = v.max(floor);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use vortia_fv::ops::Interpolation;
+    use vortia_fv::{FvGeometry, ScalarMatrix};
+    use vortia_mesh::PolyMesh;
+
+    use super::{InletSource, Kind, ModelField};
+
+    /// The flow through an open boundary turned round within the step: the
+    /// velocity on it already points in, and the flux of the equation still
+    /// leaves. No cell may lose more diagonal than its matrix gives it.
+    #[test]
+    fn a_face_that_turned_round_does_not_empty_the_diagonal() {
+        let case = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/nozzle-practice-2026");
+        let mesh = PolyMesh::read_case(case).unwrap();
+        let fv = FvGeometry::new(&mesh);
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("nuTilda"),
+            "FoamFile { version 2.0; format ascii; class volScalarField; object nuTilda; }\n\
+             dimensions [0 2 -1 0 0 0 0]; internalField uniform 1;\n\
+             boundaryField {\n\
+               axis { type empty; }\n\
+               inlet { type zeroGradient; }\n\
+               walls { type zeroGradient; }\n\
+               atmosphere { type codedMixed; refValue uniform 0; valueFraction uniform 1; \
+                 value uniform 0; }\n\
+               front { type wedge; } back { type wedge; }\n\
+             }\n",
+        )
+        .unwrap();
+        let mut field = ModelField::read(
+            &mesh,
+            dir.path(),
+            "nuTilda",
+            [0, 2, -1, 0, 0, 0, 0],
+            |pf| match pf.kind.as_str() {
+                "codedMixed" => Some(Kind::Mixed {
+                    source: InletSource::ViscosityRatio(2.0e-4),
+                    ref_value: Vec::new(),
+                    fraction: Vec::new(),
+                }),
+                _ => Some(Kind::ZeroGradient),
+            },
+        )
+        .unwrap();
+        let open = mesh
+            .patches()
+            .iter()
+            .find(|p| p.name == "atmosphere")
+            .unwrap();
+        let mut phi = vec![0.0; mesh.n_faces()];
+        let mut u_b = vec![None; mesh.n_faces() - mesh.n_internal_faces()];
+        for f in open.faces() {
+            phi[f] = 1.0e-3;
+            u_b[f - mesh.n_internal_faces()] = Some(crate::coded::unit_normal(&fv, f) * -1.0);
+        }
+        let rho_b = vec![Some(1.0); u_b.len()];
+        let lowest = |field: &ModelField| {
+            let bc = field.boundary(&mesh);
+            let mut m =
+                ScalarMatrix::convection(&mesh, &fv, &bc, &phi, Interpolation::Upwind).unwrap();
+            m.bound_convection(&mesh, &fv, &phi);
+            let mut diag = m.ldu.diag.clone();
+            for (c, k) in mesh.owner()[mesh.n_internal_faces()..]
+                .iter()
+                .zip(&m.internal_coeffs)
+            {
+                diag[*c] += k;
+            }
+            diag.into_iter().fold(f64::INFINITY, f64::min)
+        };
+
+        // By the velocity, as the condition starts, the cells lose their diagonal.
+        field.update_viscosity_ratio(&mesh, &fv, &u_b, &rho_b, None);
+        assert!(lowest(&field) < -0.9e-3);
+        // By the flux of the equation, none does.
+        field.update_viscosity_ratio(&mesh, &fv, &u_b, &rho_b, Some(&phi));
+        assert!(lowest(&field) > -1.0e-12, "{}", lowest(&field));
+        // What comes in still carries the reference value.
+        for v in &mut phi {
+            *v = -*v;
+        }
+        field.update_viscosity_ratio(&mesh, &fv, &u_b, &rho_b, Some(&phi));
+        field.follow_cells(&mesh);
+        let first = open.faces().next().unwrap() - mesh.n_internal_faces();
+        assert_eq!(field.faces[first], Some(2.0e-4));
     }
 }

@@ -648,6 +648,14 @@ pub struct Heat {
     worker: Option<(Setup, Receiver<Reply>)>,
     /// The last solution that answers a setup, shown while a newer one is being solved.
     last: Option<Arc<Solved>>,
+    /// The module shows its list of studies, not a study.
+    pub start: bool,
+    /// The study file this is kept in, once saved or opened.
+    pub file: Option<std::path::PathBuf>,
+    /// The person pressed Save.
+    pub save_asked: bool,
+    /// The module the drawing was asked to be studied in too.
+    pub send: Option<&'static str>,
 }
 
 impl Default for Heat {
@@ -669,10 +677,14 @@ impl Heat {
             show_mesh: false,
             show_flux: false,
             outcome: Outcome::Idle,
-            player: Player::default(),
+            player: Player::preferred(),
             dragging: false,
             draft: None,
             example: chosen.map(|e| e.id),
+            start: false,
+            file: None,
+            save_asked: false,
+            send: None,
             asked: None,
             worker: None,
             last: None,
@@ -683,6 +695,8 @@ impl Heat {
 
     /// Replaces the plate with an example.
     pub fn load_example(&mut self, id: &str) {
+        self.file = None;
+        self.start = false;
         let fresh = Heat::new(id);
         self.setup = fresh.setup;
         self.example = fresh.example;
@@ -691,8 +705,19 @@ impl Heat {
         self.player.rewind();
     }
 
+    /// Starts a study of `sketch`, a drawing made elsewhere, open so its conditions can be set.
+    pub fn study_sketch(&mut self, sketch: &vortia_sketch::Sketch) {
+        self.draw_own(Start::Rectangle);
+        self.setup.drawn = Some(sketch.clone());
+        self.setup.line_conditions.clear();
+        self.setup.normalise();
+        self.draft = Some(Draft::of(sketch));
+    }
+
     /// Starts an outline of the person's own from `start`, in the place of the plate.
     pub fn draw_own(&mut self, start: Start) {
+        self.file = None;
+        self.start = false;
         let draft = Draft::new(start);
         self.setup.drawn = Some(draft.editor.sketch().clone());
         self.setup.line_conditions.clear();

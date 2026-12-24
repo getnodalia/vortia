@@ -15,53 +15,49 @@ use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_fem::{ElasticCondition as Condition, ElasticKind};
 
-/// The least height of the drawing, however short the window.
-const CANVAS_MIN: f32 = 420.0;
 /// The room the load player takes under the drawing.
 const BAR: f32 = 64.0;
 
 /// Draws the page. Returns whether the person asked to leave it.
 pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Stress) -> bool {
     state.tick(ui.ctx());
-    super::module_bar::wide(ui, |ui| workspace(ui, look, state))
+    workspace(ui, look, state)
 }
 
 fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Stress) -> bool {
     let mut pick = None;
-    let close = super::module_bar::header(
-        ui,
-        look,
-        "stretch",
-        tr("Stress"),
-        tr("Stress and deformation in a plate"),
-        |ui| {
-            let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
-            pick = pv::examples_menu(ui, "vortia_stress_examples", state.example, &list);
-        },
-    );
+    let mut save = false;
+    let mut send = None;
+    let mut list_asked = false;
+    let close = super::module_bar::ribbon(ui, look, tr("Stress"), |ui| {
+        let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
+        pick = pv::examples_menu(ui, "vortia_stress_examples", state.example, &list);
+        if state.setup.drawn.is_some()
+            && let Some(to) = super::studies::study_menu(ui, "stress")
+        {
+            send = Some(to);
+        }
+        if eng::ribbon_tool(ui, look, "save", tr("Save"), false).clicked() {
+            save = true;
+        }
+        if eng::ribbon_tool(ui, look, "folder", tr("Studies"), false).clicked() {
+            list_asked = true;
+        }
+    });
+    state.save_asked |= save;
+    state.send = send.or(state.send);
+    state.start |= list_asked;
     if let Some(id) = pick {
         state.load_example(id);
     }
-    ui.add_space(space::SM);
-    let height = super::module_bar::fit_height(ui, CANVAS_MIN, 1400.0);
-    let total = ui.available_width();
-    let panel_width = (total * 0.32).clamp(300.0, 400.0);
-    let main_width = (total - panel_width - space::LG).max(360.0);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(main_width);
-            drawing(ui, look, state, height);
-        });
-        ui.add_space(space::LG);
-        ui.vertical(|ui| {
-            ui.set_width(panel_width);
-            egui::ScrollArea::vertical()
-                .id_salt("vortia_stress_panel")
-                .max_height(height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| side_panel(ui, look, state));
-        });
-    });
+    super::module_bar::body(
+        ui,
+        look,
+        "vortia_stress_panel",
+        state,
+        |ui, state, height| drawing(ui, look, state, height),
+        |ui, state| side_panel(ui, look, state),
+    );
     close
 }
 
@@ -109,10 +105,6 @@ fn condition_text(c: Condition) -> Option<String> {
 }
 
 fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Stress, height: f32) {
-    if let Some(draft) = state.draft.as_mut().filter(|d| d.editing) {
-        drawn_view::editor_canvas(ui, draft, height);
-        return;
-    }
     let p = &look.palette;
     let dt = ui.input(|i| i.stable_dt);
     state.player.tick(dt, RAMP);
@@ -465,7 +457,7 @@ fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
         let Some(draft) = state.draft.as_mut() else {
             return;
         };
-        drawn_view::shape_editor(ui, look, "stress-plate", draft);
+        drawn_view::edit_button(ui, draft);
         ui.add_space(space::XS);
         let s = &mut state.setup;
         eng::properties(ui, "stress-plate-depth", |ui| {

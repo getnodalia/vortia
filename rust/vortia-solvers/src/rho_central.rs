@@ -12,8 +12,11 @@
 //! viscous stress, as the original does. It reads `T`, `U` and `p`
 //! (and `rho` when present) and writes them back with `rho`.
 
+use std::path::Path;
+
 use vortia_core::Vec3;
 use vortia_fields::{Data, Location, ScalarField, VectorField};
+use vortia_foamfile::Dictionary;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{self, SnGrad};
 use vortia_fv::reconstruct::{Reconstruction, interpolate};
@@ -34,7 +37,9 @@ use crate::driven::{
     CENTRAL_PRESSURE_KINDS, CENTRAL_VELOCITY_KINDS, PressureVelocity, TotalPressure,
 };
 use crate::error::{Result, SolverError};
+use crate::gas_turbulence::{GasSst, Turbulence};
 use crate::ico::{Step, switch};
+use crate::lusgs;
 use crate::rans::{Model, face_diffusivity};
 use crate::rho_simple::{WithBoundary, calculated_field, mul, mul_b, read_calculated};
 use crate::spalart::{self, SpalartAllmaras};
@@ -56,11 +61,13 @@ fn mag_sqr(v: Vec3) -> f64 {
     v.x * v.x + v.y * v.y + v.z * v.z
 }
 
-/// Which central flux the case asks for.
+/// Which flux the case asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum FluxScheme {
     Kurganov,
     Tadmor,
+    /// Vortia's own option, not one of `rhoCentralFoam`'s: see [`hllc`].
+    Hllc,
 }
 
 /// The schemes `rhoCentralFoam` reads.
@@ -76,13 +83,19 @@ struct Schemes {
 }
 
 impl Schemes {
-    fn read(case: &Case) -> Result<Self> {
+    fn read(case: &Case, vortia: bool) -> Result<Self> {
         let flux = match case.schemes.word("fluxScheme") {
             None | Some("Kurganov") => FluxScheme::Kurganov,
             Some("Tadmor") => FluxScheme::Tadmor,
+            Some("HLLC") if vortia => FluxScheme::Hllc,
+            Some("HLLC") => {
+                return Err(SolverError::Setup(
+                    "fluxScheme 'HLLC' needs the application vortiaCentralFoam".into(),
+                ));
+            }
             Some(other) => {
                 return Err(SolverError::Setup(format!(
-                    "fluxScheme '{other}' is not Tadmor or Kurganov"
+                    "fluxScheme '{other}' is not Tadmor, Kurganov or HLLC"
                 )));
             }
         };
@@ -355,6 +368,68 @@ impl Pressure {
     }
 }
 
+/// Integral conservation check for inviscid physical-time Euler runs.
+/// State integrals use SI units. Boundary transfers are positive outwards.
+/// Pressure forces are part of the momentum flux even at a stationary end.
+#[derive(Default)]
+struct Inventory {
+    mass: f64,
+    momentum: Vec3,
+    energy: f64,
+}
+
+impl Inventory {
+    fn add(&mut self, scale: f64, mass: f64, momentum: Vec3, energy: f64) {
+        self.mass += scale * mass;
+        self.momentum = self.momentum + momentum * scale;
+        self.energy += scale * energy;
+    }
+
+    fn from_cells(volumes: &[f64], rho: &[f64], rho_u: &[Vec3], rho_e: &[f64]) -> Self {
+        let mut total = Self::default();
+        for (((&v, &r), &u), &e) in volumes.iter().zip(rho).zip(rho_u).zip(rho_e) {
+            total.add(v, r, u, e);
+        }
+        total
+    }
+
+    fn report(&self, end: &Self, outward: &Self, mut log: impl FnMut(&str)) -> Result<()> {
+        for (quantity, start, finish, flux) in [
+            ("mass_kg", self.mass, end.mass, outward.mass),
+            (
+                "momentum_x_kg_m_s",
+                self.momentum.x,
+                end.momentum.x,
+                outward.momentum.x,
+            ),
+            (
+                "momentum_y_kg_m_s",
+                self.momentum.y,
+                end.momentum.y,
+                outward.momentum.y,
+            ),
+            (
+                "momentum_z_kg_m_s",
+                self.momentum.z,
+                end.momentum.z,
+                outward.momentum.z,
+            ),
+            ("energy_J", self.energy, end.energy, outward.energy),
+        ] {
+            let defect = finish - start + flux;
+            if !defect.is_finite() {
+                return Err(SolverError::Setup(format!(
+                    "non-finite conservation balance for {quantity}"
+                )));
+            }
+            log(&format!(
+                "Conservation {quantity} initial={start:.15e} final={finish:.15e} outward={flux:.15e} defect={defect:.15e}\n"
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// The fluxes of one face, from its two directed states.
 struct FaceFlux {
     /// Mass.
@@ -367,6 +442,152 @@ struct FaceFlux {
     amax_sf: f64,
     /// `a_pos U_pos + a_neg U_neg`, the velocity the stress works with.
     u_face: Vec3,
+}
+
+/// The slope limiters of a step's reconstructions, which from an iteration on may only close
+/// (`freezeLimiters`).
+///
+/// A limiter answers to the last digits of the field it limits, so a run that is as good as steady
+/// goes on trading the same small imbalance between cells. One that may close but not open again
+/// can only move so far, and the balance closes behind it. Keeping the values of one iteration
+/// does the same in a smooth flow, but a shock that still moves a little then meets limiters meant
+/// for somewhere else, and the run blows up.
+struct HeldLimiters {
+    /// The last iteration whose limiters are free; `None` never holds them.
+    from: Option<i64>,
+    kept: Vec<Vec<f64>>,
+    /// The reconstruction the step is at.
+    next: usize,
+    holding: bool,
+}
+
+/// Where a time directory keeps the held limiters, beside its fields.
+const HELD_DIR: &str = "uniform";
+const HELD_FILE: &str = "heldLimiters";
+/// Two directions of `rho`, `rPsi`, `c`, `e` and the momentum.
+const RECONSTRUCTIONS: usize = 10;
+
+/// The first line of the file: what the limiters after it, little-endian `f32`, belong to. Those of
+/// another scheme or mesh would hold the run at values that mean nothing to it.
+fn held_head(s: &Schemes, faces: usize) -> String {
+    format!(
+        "vortia held limiters 1: {faces} faces, rho {:?}, U {:?}, T {:?}\n",
+        s.rho, s.u, s.t
+    )
+}
+
+impl HeldLimiters {
+    fn read(control: &Dictionary) -> Result<Self> {
+        let from = match control.get("freezeLimiters") {
+            None => None,
+            Some(_) => match control.label("freezeLimiters") {
+                Some(n) if n >= 1 => Some(n),
+                _ => {
+                    return Err(SolverError::Setup(
+                        "freezeLimiters must be a whole number of iterations, 1 or more".into(),
+                    ));
+                }
+            },
+        };
+        Ok(Self {
+            from,
+            kept: Vec::new(),
+            next: 0,
+            holding: false,
+        })
+    }
+
+    /// Goes on from the limiters kept in the start directory, when `iteration` is past the hold's
+    /// start and they are of this mesh and these reconstructions. True when it does.
+    fn resume(&mut self, start: &Path, iteration: i64, schemes: &Schemes, faces: usize) -> bool {
+        if self.from.is_none_or(|n| iteration <= n) {
+            return false;
+        }
+        let Ok(bytes) = std::fs::read(start.join(HELD_DIR).join(HELD_FILE)) else {
+            return false;
+        };
+        let head = held_head(schemes, faces);
+        let Some(values) = bytes.strip_prefix(head.as_bytes()) else {
+            return false;
+        };
+        let size = faces * size_of::<f32>();
+        if faces == 0 || values.len() != size * RECONSTRUCTIONS {
+            return false;
+        }
+        self.kept = values
+            .chunks_exact(size)
+            .map(|field| {
+                let (weights, _) = field.as_chunks();
+                weights
+                    .iter()
+                    .map(|&b| f64::from(f32::from_le_bytes(b)))
+                    .collect()
+            })
+            .collect();
+        self.holding = true;
+        true
+    }
+
+    /// Keeps the limiters with the state written in the time directory `time`, while they are held.
+    fn write(&self, time: &Path, schemes: &Schemes, faces: usize) -> Result<()> {
+        if !self.holding {
+            return Ok(());
+        }
+        let mut bytes = held_head(schemes, faces).into_bytes();
+        for &w in self.kept.iter().flatten() {
+            #[allow(clippy::cast_possible_truncation)]
+            bytes.extend((w as f32).to_le_bytes());
+        }
+        let dir = time.join(HELD_DIR);
+        let file = dir.join(HELD_FILE);
+        // A link would take the write elsewhere.
+        let linked = |p: &Path| {
+            p.symlink_metadata()
+                .is_ok_and(|m| m.file_type().is_symlink())
+        };
+        if linked(&dir) || linked(&file) {
+            return Err(SolverError::Setup(format!(
+                "{} is a link; the slope limiters are not written through it",
+                file.display()
+            )));
+        }
+        std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&file, bytes))
+            .map_err(|e| SolverError::Setup(format!("cannot write {}: {e}", file.display())))
+    }
+
+    /// Starts iteration `iteration` of the case; true when the hold begins with it. A run that goes
+    /// on from past `from` without the limiters it had begins it at once, from those of its first step.
+    fn start(&mut self, iteration: i64) -> bool {
+        self.next = 0;
+        let was = self.holding;
+        self.holding = self.from.is_some_and(|n| iteration > n);
+        self.holding && !was
+    }
+
+    /// The weights of the step's next reconstruction, towards the owner's value where `direction`
+    /// is positive and the neighbour's where it is negative. While holding, each is the one that
+    /// limits most of those since the hold began.
+    fn hold(&mut self, direction: f64, mut weights: Vec<f64>) -> Vec<f64> {
+        let at = self.next;
+        self.next += 1;
+        if self.from.is_none() {
+            return weights;
+        }
+        match self.kept.get_mut(at) {
+            Some(kept) => {
+                if self.holding {
+                    for (w, &k) in weights.iter_mut().zip(kept.iter()) {
+                        // Upwind is a weight of 1 on the owner's side and of 0 on the other.
+                        *w = if direction >= 0.0 { w.max(k) } else { w.min(k) };
+                    }
+                }
+                kept.clone_from(&weights);
+            }
+            None => self.kept.push(weights.clone()),
+        }
+        weights
+    }
 }
 
 /// One side of a face: the reconstructed fields.
@@ -404,7 +625,7 @@ fn face_flux(flux: FluxScheme, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> F
     let phiv_neg = phiv_neg * a_neg;
     let aphiv_pos = phiv_pos - a_sf;
     let aphiv_neg = phiv_neg + a_sf;
-    FaceFlux {
+    let central = FaceFlux {
         phi: aphiv_pos * pos.rho + aphiv_neg * neg.rho,
         phi_up: (pos.rho_u * aphiv_pos + neg.rho_u * aphiv_neg)
             + sf * (a_pos * p_pos + a_neg * p_neg),
@@ -414,6 +635,54 @@ fn face_flux(flux: FluxScheme, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> F
             - a_sf * p_neg,
         amax_sf: max(aphiv_pos.abs(), aphiv_neg.abs()),
         u_face: u_pos * a_pos + u_neg * a_neg,
+    };
+    match flux {
+        FluxScheme::Hllc => hllc(central, sf, mag_sf, pos, neg),
+        FluxScheme::Kurganov | FluxScheme::Tadmor => central,
+    }
+}
+
+/// The HLLC flux (Toro, Spruce and Speares, 1994; Toro, *Riemann Solvers and Numerical Methods
+/// for Fluid Dynamics*, chapter 10) with the mass, momentum and energy of `central` replaced.
+///
+/// The central fluxes know the two sound waves only and spread a slip line, such as the edge of a
+/// jet, at their speed. This one adds the wave between them, so a slip line at rest passes
+/// nothing. The Courant number and the velocity of the viscous work stay the central ones.
+fn hllc(central: FaceFlux, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> FaceFlux {
+    let normal = sf / mag_sf;
+    let speed = |s: Side| (s.rho_u / s.rho).dot(normal);
+    let (un_pos, un_neg) = (speed(pos), speed(neg));
+    let slowest = min(un_pos - pos.c, un_neg - neg.c);
+    let fastest = max(un_pos + pos.c, un_neg + neg.c);
+    // The mass each outer wave sweeps, and the speed of the wave between them.
+    let swept_pos = pos.rho * (slowest - un_pos);
+    let swept_neg = neg.rho * (fastest - un_neg);
+    let (p_pos, p_neg) = (pos.rho * pos.r_psi, neg.rho * neg.r_psi);
+    let middle =
+        (p_neg - p_pos + un_pos * swept_pos - un_neg * swept_neg) / (swept_pos - swept_neg);
+    // The state on the face's side of the middle wave.
+    let (side, un, p, wave, swept, behind) = if middle >= 0.0 {
+        (pos, un_pos, p_pos, slowest, swept_pos, slowest < 0.0)
+    } else {
+        (neg, un_neg, p_neg, fastest, swept_neg, fastest > 0.0)
+    };
+    let u = side.rho_u / side.rho;
+    let energy = side.e + 0.5 * mag_sqr(u);
+    let mut mass = side.rho * un;
+    let mut momentum = side.rho_u * un + normal * p;
+    let mut heat = (side.rho * energy + p) * un;
+    if behind {
+        let rho = swept / (wave - middle);
+        let e = energy + (middle - un) * (middle + p / swept);
+        mass += (rho - side.rho) * wave;
+        momentum = momentum + ((u + normal * (middle - un)) * rho - side.rho_u) * wave;
+        heat += (rho * e - side.rho * energy) * wave;
+    }
+    FaceFlux {
+        phi: mass * mag_sf,
+        phi_up: momentum * mag_sf,
+        phi_ep: heat * mag_sf,
+        ..central
     }
 }
 
@@ -502,6 +771,8 @@ pub fn run_vortia(case: &Case, log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
 /// Candidate updates one step may reject, as `vortiaCentralFoam` allows.
 const MAX_REJECTIONS: usize = 30;
+/// How many of them shorten the step only where the update failed, when steps are local.
+const LOCAL_REJECTIONS: usize = 15;
 
 /// The temperature the energy is not allowed to reach down to.
 const MINIMUM_TEMPERATURE: f64 = 1.0e-6;
@@ -515,27 +786,32 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .into(),
         ));
     }
+    let model = Model::read(case)?;
+    if !vortia && matches!(model, Model::KOmegaSst(_)) {
+        return Err(SolverError::Setup(
+            "rhoCentralFoam runs laminar flow or SpalartAllmaras; use vortiaCentralFoam for kOmegaSST"
+                .into(),
+        ));
+    }
     let viscous = if gas.mu() > 0.0 {
         Some(Viscous::read(case)?)
     } else {
         None
     };
-    let turbulence_coeffs = match Model::read(case)? {
-        Model::Laminar => None,
-        Model::SpalartAllmaras(ras) => {
-            if viscous.is_none() {
-                return Err(SolverError::Setup(
-                    "SpalartAllmaras needs a viscous gas: set transport mu".into(),
-                ));
-            }
-            Some(ras.dict("SpalartAllmarasCoeffs").cloned().unwrap_or(ras))
-        }
-        _ => {
+    match &model {
+        Model::Laminar => {}
+        Model::SpalartAllmaras(_) | Model::KOmegaSst(_) if viscous.is_none() => {
             return Err(SolverError::Setup(
-                "rhoCentralFoam runs laminar flow or SpalartAllmaras only".into(),
+                "a turbulence model needs a viscous gas: set transport mu".into(),
             ));
         }
-    };
+        Model::SpalartAllmaras(_) | Model::KOmegaSst(_) => {}
+        Model::KEpsilon(_) => {
+            return Err(SolverError::Setup(
+                "kEpsilon is not supported in this solver; use SpalartAllmaras or kOmegaSST".into(),
+            ));
+        }
+    }
     let stepping = Stepping::read(case)?;
     if stepping == Stepping::Euler && switch(&case.control, "adjustTimeStep") == Some(true) {
         return Err(SolverError::Setup(
@@ -554,6 +830,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     .into(),
             ));
         }
+        if switch(&case.control, "implicit").is_none() && case.control.get("implicit").is_some() {
+            return Err(SolverError::Setup("implicit must be yes or no".into()));
+        }
         let co = case.control.scalar("maxDiffusionCo").unwrap_or(0.1);
         if !(co > 0.0 && co.is_finite()) {
             return Err(SolverError::Setup(
@@ -564,7 +843,21 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     } else {
         None
     };
-    let schemes = Schemes::read(case)?;
+    let schemes = Schemes::read(case, vortia)?;
+    if !vortia && case.control.get("freezeLimiters").is_some() {
+        return Err(SolverError::Setup(
+            "rhoCentralFoam does not take freezeLimiters; use vortiaCentralFoam".into(),
+        ));
+    }
+    if case.control.get("freezeLimiters").is_some()
+        && switch(&case.control, "implicit") != Some(true)
+    {
+        // Tried with the implicit step only; holding exact weights blew up with the explicit one.
+        return Err(SolverError::Setup(
+            "freezeLimiters needs implicit yes".into(),
+        ));
+    }
+    let mut limiters = HeldLimiters::read(&case.control)?;
     let run = RunControl::read(case)?;
     let start = case.dir.join(&run.start_name);
 
@@ -584,6 +877,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 | VectorBc::ZeroGradient
                 | VectorBc::Mixed { .. }
                 | VectorBc::Wedge { .. }
+                | VectorBc::Slip { .. }
                 | VectorBc::Empty
         )
     }) {
@@ -639,20 +933,40 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             "vortiaCentralFoam requires an x-axis wedge in the xy plane".into(),
         ));
     }
-    let mut turbulence = turbulence_coeffs
-        .as_ref()
-        .map(|coeffs| SpalartAllmaras::read(case, &mesh, &fv, &start, Some(coeffs), None, true))
-        .transpose()?;
+    let mut turbulence = match &model {
+        Model::SpalartAllmaras(ras) => {
+            let coeffs = ras.dict("SpalartAllmarasCoeffs").unwrap_or(ras);
+            let sa = SpalartAllmaras::read(case, &mesh, &fv, &start, Some(coeffs), None, true)?;
+            Some(Turbulence::SpalartAllmaras(Box::new(sa)))
+        }
+        Model::KOmegaSst(coeffs) => {
+            let (u_init, unevaluated) = u_driven.initial_boundary(&u_bc);
+            Some(Turbulence::KOmegaSst(Box::new(GasSst::read(
+                case,
+                (&mesh, &fv),
+                &start,
+                coeffs.as_ref(),
+                (&rho, &rho_b),
+                (&thermo.mu, &thermo.mu_b),
+                (&u_init, &u, &unevaluated),
+                [None, None],
+            )?)))
+        }
+        _ => None,
+    };
     let gamma = thermo.gas.cp_by_cpv();
     let n_internal = mesh.n_internal_faces();
     let n_faces = mesh.n_faces();
     let mut r_delta_t = vec![1.0 / run.delta_t; mesh.n_cells()];
+    // `implicit yes`: each step's change goes through a lower-upper sweep, which lets `maxCo`
+    // be far above the explicit limit.
+    let implicit = (vortia && switch(&case.control, "implicit") == Some(true))
+        .then(|| lusgs::Sweep::new(&mesh));
     if let Some(t) = turbulence.as_mut() {
-        t.evaluate_programmed(&mesh, &fv, &u_b, &rho_b);
-        t.validate(
-            &mesh,
-            &fv,
+        t.start(
+            (&mesh, &fv),
             (&u, &u_bc),
+            &u_b,
             &spalart::Gas {
                 rho: &rho,
                 rho_b: &rho_b,
@@ -665,6 +979,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     }
     let volumes = fv.volumes();
     let total_volume: f64 = volumes.iter().sum();
+    // Local time has no common elapsed time and viscous runs have extra surface terms.
+    let inventory = (stepping == Stepping::Euler && viscous.is_none())
+        .then(|| Inventory::from_cells(volumes, &rho, &rho_u, &rho_e));
+    let mut outward = Inventory::default();
 
     // The energy a candidate update may not reach down to, from the
     // pressure the run starts with (a perfect gas's does not depend on it).
@@ -680,7 +998,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
 
     let mut steps = Vec::new();
     let mut monitor = if vortia {
-        let nu = turbulence.as_ref().map(|t| t.nu_tilda());
+        let nu = turbulence.as_ref().map(|t| t.monitored());
         Some(Monitor::new(
             &case.dir,
             Limits::read(&case.control)?,
@@ -710,10 +1028,19 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             .iter()
             .map(|r| r.map(|r| (gamma * r).sqrt()))
             .collect();
-        let scalar =
+        // Of the case, not of this run: one that is continued goes on counting.
+        let iteration = (run.time(step) / run.delta_t).round() as i64;
+        if step == 1 && limiters.resume(&start, iteration, &schemes, n_internal) {
+            log("Vortia: the slope limiters go on from where they were held\n");
+        }
+        if limiters.start(iteration) {
+            log("Vortia: the slope limiters may only close from now on\n");
+        }
+        let mut scalar =
             |scheme: Reconstruction, cells: &[f64], boundary: &[Option<f64>], grad: GradScheme| {
-                let side = |dir: f64| {
-                    let w = scheme.weights(&mesh, &fv, dir, cells, boundary, grad);
+                let mut side = |dir: f64| {
+                    let w =
+                        limiters.hold(dir, scheme.weights(&mesh, &fv, dir, cells, boundary, grad));
                     interpolate(&mesh, &w, cells, boundary)
                 };
                 (side(1.0), side(-1.0))
@@ -732,10 +1059,13 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let (r_psi_pos, r_psi_neg) = scalar(schemes.t, &r_psi, &r_psi_b, schemes.grads[1]);
         let (c_pos, c_neg) = scalar(schemes.t, &c, &c_b, schemes.grads[2]);
         let (e_pos, e_neg) = scalar(schemes.t, &thermo.he, &thermo.he_b, schemes.grads[3]);
-        let vector = |dir: f64| {
-            let w = schemes
-                .u
-                .weights_vector(&mesh, &fv, dir, &rho_u, &rho_u_b, schemes.grads[4]);
+        let mut vector = |dir: f64| {
+            let w = limiters.hold(
+                dir,
+                schemes
+                    .u
+                    .weights_vector(&mesh, &fv, dir, &rho_u, &rho_u_b, schemes.grads[4]),
+            );
             interpolate(&mesh, &w, &rho_u, &rho_u_b)
         };
         let (rho_u_pos, rho_u_neg) = (vector(1.0), vector(-1.0));
@@ -768,6 +1098,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             let sf = fv.geo.face_areas.get(f).copied().unwrap_or_default();
             let mag_sf = fv.mag_sf.get(f).copied().unwrap_or(0.0);
             let out = face_flux(schemes.flux, sf, mag_sf, pos, neg);
+            if f >= n_internal && inventory.is_some() {
+                outward.add(run.delta_t, out.phi, out.phi_up, out.phi_ep);
+            }
             if let (Some(a), Some(b), Some(c), Some(d)) = (
                 phi.get_mut(f),
                 phi_up.get_mut(f),
@@ -791,7 +1124,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let mean_co = 0.5 * (sum_amax.iter().sum::<f64>() / total_volume) * run.delta_t;
         let co = 0.5 * max_co * run.delta_t;
         log(&format!("Mean and max Courant Numbers = {mean_co} {co}\n"));
+        let mut spread = None;
         if let Some(local) = stepping.at(run.start_time + (step - 1) as f64 * run.delta_t) {
+            spread = Some(local.smoothing);
             let mut r = local_r_delta_t(volumes, &sum_amax, local);
             // vortiaCentralFoam also bounds the time step of the explicit
             // viscous work and the heat diffusion, which the acoustic
@@ -818,6 +1153,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     (&mu_eff, &mu_eff_b),
                     (&alpha_eff, &alpha_eff_b),
                     gamma,
+                    implicit.is_none(),
                 );
                 for (r, d) in r.iter_mut().zip(&rate) {
                     *r = max(*r, d / co);
@@ -898,9 +1234,48 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
         });
 
+        let balance = match (&implicit, &viscous, &viscous_start) {
+            (Some(_), Some(v), Some(start)) => {
+                let flow = Flow {
+                    u_b: &u_b,
+                    phi: &phi,
+                };
+                let he_bc = thermo.energy_boundary(&mesh, &fv, &p_b, &flow);
+                let alphat = turbulence.as_ref().and_then(|t| t.alphat());
+                let force = |part| -> Result<Vec<Vec3>> {
+                    Ok(viscous_force(&mesh, &fv, &u_bc, v, start, &u, part)?
+                        .residual(&mesh, &u, valid)?)
+                };
+                let work = |part| viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part);
+                let heat = |part| -> Result<Vec<f64>> {
+                    Ok(
+                        heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat, part)?
+                            .residual(&mesh, &thermo.he),
+                    )
+                };
+                Some(Balance {
+                    force: force(Part::Whole)?,
+                    work: work(Part::Whole),
+                    heat: heat(Part::Whole)?,
+                    implicit_force: force(Part::Implicit)?,
+                    implicit_work: work(Part::Implicit),
+                    implicit_heat: heat(Part::Implicit)?,
+                })
+            }
+            _ => None,
+        };
+
+        let part_left = if balance.is_some() {
+            Part::Implicit
+        } else {
+            Part::Whole
+        };
+
         // vortiaCentralFoam goes back to the state the step began with when
         // a candidate update leaves no positive density, energy or
-        // temperature, and tries again with half the local steps.
+        // temperature, and tries again with half the step: with local steps, in the
+        // cells at fault and by smoothing around them, so that one cell does not hold
+        // the whole domain still; in every cell once that has not been enough.
         let snapshot = vortia.then(|| {
             (
                 (rho.clone(), rho_b.clone(), rho_u.clone(), rho_e.clone()),
@@ -919,19 +1294,39 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let mut accepted = false;
         'attempt: while !accepted {
             macro_rules! reject {
-                ($what:expr) => {{
+                ($what:expr, $cells:expr) => {
+                    reject!($what, $cells, String::new())
+                };
+                ($what:expr, $cells:expr, $where:expr) => {{
+                    let at_fault: Vec<usize> = $cells;
                     log(&format!(
-                        "Vortia: rejected {}; halving local steps\n",
-                        $what
+                        "Vortia: rejected {}; halving local steps{}\n",
+                        $what,
+                        place(&at_fault, &fv.geo.cell_centres)
                     ));
                     rejections += 1;
                     if rejections > MAX_REJECTIONS {
                         return Err(SolverError::Setup(format!(
-                            "no positive conservative update after {MAX_REJECTIONS} reductions"
+                            "no positive conservative update after {MAX_REJECTIONS} reductions{}",
+                            $where
                         )));
                     }
-                    for r in &mut r_delta_t {
-                        *r *= 2.0;
+                    match spread {
+                        Some(smoothing)
+                            if !at_fault.is_empty() && rejections <= LOCAL_REJECTIONS =>
+                        {
+                            for &cell in &at_fault {
+                                if let Some(r) = r_delta_t.get_mut(cell) {
+                                    *r *= 2.0;
+                                }
+                            }
+                            smooth(&mesh, &mut r_delta_t, smoothing);
+                        }
+                        _ => {
+                            for r in &mut r_delta_t {
+                                *r *= 2.0;
+                            }
+                        }
                     }
                     if let Some((first, second)) = &snapshot {
                         (rho, rho_b, rho_u, rho_e) = first.clone();
@@ -941,16 +1336,61 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }};
             }
             // Density, momentum, then velocity.
-            let rho_new = advance(
-                &rho,
-                &ops::surface_integrate(&mesh, &fv, &phi),
-                volumes,
-                &r_delta_t,
-            );
-            if vortia && rho_new.iter().any(|&r| !r.is_finite() || r <= 1.0e-12) {
-                reject!("a non-positive density");
+            let swept = implicit.as_ref().map(|links| {
+                let div_rho = ops::surface_integrate(&mesh, &fv, &phi);
+                let component = |pick: fn(&Vec3) -> f64| -> Vec<f64> {
+                    let flux: Vec<f64> = phi_up.iter().map(pick).collect();
+                    ops::surface_integrate(&mesh, &fv, &flux)
+                };
+                let (dx, dy, dz) = (component(|v| v.x), component(|v| v.y), component(|v| v.z));
+                let div_e = ops::surface_integrate(&mesh, &fv, &phi_ep);
+                let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
+                let mut div: Vec<lusgs::Conserved> = (0..mesh.n_cells())
+                    .map(|i| lusgs::Conserved {
+                        rho: at(&div_rho, i),
+                        rho_u: Vec3::new(
+                            if valid[0] { at(&dx, i) } else { 0.0 },
+                            if valid[1] { at(&dy, i) } else { 0.0 },
+                            if valid[2] { at(&dz, i) } else { 0.0 },
+                        ),
+                        rho_e: at(&div_e, i),
+                    })
+                    .collect();
+                if let Some(b) = &balance {
+                    for (i, (d, &vol)) in div.iter_mut().zip(volumes).enumerate() {
+                        let force = b.force.get(i).copied().unwrap_or_default();
+                        d.rho_u = d.rho_u - force / vol;
+                        d.rho_e -= at(&b.work, i) + at(&b.heat, i) / vol;
+                    }
+                }
+                let flow = lusgs::Flow {
+                    rho: &rho,
+                    rho_u: &rho_u,
+                    rho_e: &rho_e,
+                    p: &p_cells,
+                    c: &c,
+                };
+                lusgs::sweep(&mesh, &fv, links, &flow, &r_delta_t, &div)
+            });
+            let rho_new = match &swept {
+                Some(d) => rho.iter().zip(d).map(|(r, d)| r + d.rho).collect(),
+                None => advance(
+                    &rho,
+                    &ops::surface_integrate(&mesh, &fv, &phi),
+                    volumes,
+                    &r_delta_t,
+                ),
+            };
+            if vortia {
+                let empty = failing(&rho_new, |_, r| r > 1.0e-12);
+                if !empty.is_empty() {
+                    reject!("a non-positive density", empty);
+                }
             }
-            let rho_u_new = advance_vector(&mesh, &fv, valid, &rho_u, &phi_up, &r_delta_t);
+            let rho_u_new = match &swept {
+                Some(d) => rho_u.iter().zip(d).map(|(m, d)| *m + d.rho_u).collect(),
+                None => advance_vector(&mesh, &fv, valid, &rho_u, &phi_up, &r_delta_t),
+            };
             rho_u = rho_u_new;
             rho = rho_new;
             // `rho.correctBoundaryConditions()` leaves the faces of the other
@@ -975,7 +1415,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }
             }
             u_driven.update(&mesh, &fv, &mut u_bc, &rho_b, &phi);
-            programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t));
+            programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
             u_b = u_bc.face_values(&mesh, &u);
             // The momentum on the boundary takes the density the step began
             // with, which is not updated until the pressure is.
@@ -986,7 +1426,21 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .collect();
 
             if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
-                let eqn = momentum_equation(&mesh, &fv, &u_bc, v, start, (&rho, &u), &r_delta_t)?;
+                let mut eqn = momentum_equation(
+                    &mesh,
+                    &fv,
+                    &u_bc,
+                    v,
+                    start,
+                    (&rho, &u),
+                    &r_delta_t,
+                    part_left,
+                )?;
+                if let Some(b) = &balance {
+                    for (s, &force) in eqn.source.iter_mut().zip(&b.implicit_force) {
+                        *s = *s - force;
+                    }
+                }
                 let mut solved = u.clone();
                 let perfs = eqn.solve_segregated(&mesh, &mut solved, None, valid, |m, x, _| {
                     v.u_solver.0.solve(m, x, &v.u_solver.1)
@@ -1001,7 +1455,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         v.z = 0.0;
                     }
                 }
-                programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t));
+                programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
                 u_b = u_bc.face_values(&mesh, &u);
                 rho_u = rho.iter().zip(&u).map(|(&r, &x)| x * r).collect();
                 rho_u_b = rho_b
@@ -1012,37 +1466,27 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
 
             // Energy, temperature and pressure.
+            // The swept change of the energy, as the divergence that gives it over the step.
+            let div_energy: Vec<f64> = match &swept {
+                Some(d) => d
+                    .iter()
+                    .zip(&r_delta_t)
+                    .map(|(d, r)| -d.rho_e * r)
+                    .collect(),
+                None => ops::surface_integrate(&mesh, &fv, &phi_ep),
+            };
             let rho_e_new = match (&viscous, &viscous_start) {
                 (Some(v), Some(start)) => {
-                    // The work of the viscous stress: σ·U on every face.
-                    let (g, _) = stress::grad(v.velocity_grad, &mesh, &fv, &u_bc, &u);
-                    let sn =
-                        correction::face_sn_grad_vector(&mesh, &fv, &u_bc, &u, v.face_sn_grad, &g);
-                    let mu_f = face_diffusivity(&mesh, &fv, &start.mu_eff, &start.mu_eff_b);
-                    let sigma_dot_u: Vec<f64> = (0..n_faces)
-                        .map(|f| {
-                            let mu = mu_f.get(f).copied().unwrap_or(0.0);
-                            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-                            let sn = sn.get(f).copied().unwrap_or_default();
-                            let tau = start.tau_dot.get(f).copied().unwrap_or_default();
-                            let u = u_face.get(f).copied().unwrap_or_default();
-                            (sn * (mu * mag) + tau).dot(u)
-                        })
-                        .collect();
-                    advance_with(
-                        &rho_e,
-                        &ops::surface_integrate(&mesh, &fv, &phi_ep),
-                        &ops::surface_integrate(&mesh, &fv, &sigma_dot_u),
-                        volumes,
-                        &r_delta_t,
-                    )
+                    let mut work =
+                        viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part_left);
+                    if let Some(b) = &balance {
+                        for (w, before) in work.iter_mut().zip(&b.implicit_work) {
+                            *w -= before;
+                        }
+                    }
+                    advance_with(&rho_e, &div_energy, &work, volumes, &r_delta_t)
                 }
-                _ => advance(
-                    &rho_e,
-                    &ops::surface_integrate(&mesh, &fv, &phi_ep),
-                    volumes,
-                    &r_delta_t,
-                ),
+                _ => advance(&rho_e, &div_energy, volumes, &r_delta_t),
             };
             rho_e = rho_e_new;
             let e: Vec<f64> = rho_e
@@ -1052,7 +1496,11 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .map(|((&re, &r), &v)| re / r - 0.5 * mag_sqr(v))
                 .collect();
             if vortia && !energy_is_physical(&e, &[], &minimum_e) {
-                reject!("an explicit energy below the minimum");
+                reject!(
+                    "an explicit energy below the minimum",
+                    failing(&e, |i, e| minimum_e.0.get(i).is_none_or(|&m| e > m)),
+                    lowest_energy(&e, &minimum_e.0, &fv.geo.cell_centres, "cell")
+                );
             }
             let set = thermo.set_energy(
                 &mesh,
@@ -1066,11 +1514,21 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             );
             match set {
                 Ok(()) => {}
-                Err(_) if vortia => reject!("a temperature that is not positive"),
+                Err(_) if vortia => reject!(
+                    "a temperature that is not positive",
+                    unphysical(&mesh, &thermo, &minimum_e)
+                ),
                 Err(e) => return Err(e),
             }
             if vortia && !energy_is_physical(&[], &thermo.he_b, &minimum_e) {
-                reject!("an explicit energy below the minimum");
+                let centres = fv.geo.face_centres.get(n_internal..).unwrap_or_default();
+                let he: Vec<f64> = thermo.he_b.iter().map(|e| e.unwrap_or(f64::MAX)).collect();
+                let least: Vec<f64> = minimum_e.1.iter().map(|m| m.unwrap_or(f64::MIN)).collect();
+                reject!(
+                    "an explicit energy below the minimum",
+                    unphysical(&mesh, &thermo, &minimum_e),
+                    lowest_energy(&he, &least, centres, "boundary face")
+                );
             }
             if let (Some(v), Some(start)) = (&viscous, &viscous_start) {
                 let diffused = diffuse_energy(
@@ -1086,15 +1544,22 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     },
                     &r_delta_t,
                     turbulence.as_ref().and_then(|t| t.alphat()),
+                    balance.as_ref().map(|b| b.implicit_heat.as_slice()),
                     &mut log,
                 );
                 match diffused {
                     Ok(()) => {}
-                    Err(_) if vortia => reject!("a temperature that is not positive"),
+                    Err(_) if vortia => reject!(
+                        "a temperature that is not positive",
+                        unphysical(&mesh, &thermo, &minimum_e)
+                    ),
                     Err(e) => return Err(e),
                 }
                 if vortia && !energy_is_physical(&thermo.he, &thermo.he_b, &minimum_e) {
-                    reject!("a diffused energy below the minimum");
+                    reject!(
+                        "a diffused energy below the minimum",
+                        unphysical(&mesh, &thermo, &minimum_e)
+                    );
                 }
                 rho_e = rho
                     .iter()
@@ -1106,26 +1571,29 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             p_cells = rho.iter().zip(&thermo.psi).map(|(&r, &s)| r / s).collect();
             p.total
                 .update(&mesh, &mut p.bc, (&rho_b, &thermo.psi_b), &u_b, &phi);
-            programmed.update_pressure(&mesh, &fv, &mut p.bc, &u_b, &thermo.t_b);
+            programmed.update_pressure(&mesh, &fv, &mut p.bc, &u_b, &thermo.t_b, &p_cells);
             p_b = p.bc.face_values(&mesh, &p_cells, &fv.delta_coeffs);
             rho_b = mul_b(&thermo.psi_b, &p_b);
             accepted = true;
         }
         let _ = Location::Cells;
         if let (Some(t), Some(start)) = (turbulence.as_mut(), &viscous_start) {
+            let sound_squared: Vec<f64> = thermo.psi.iter().map(|&s| gamma / s).collect();
             t.correct(
-                &mesh,
-                &fv,
+                (&mesh, &fv),
                 (&u, &u_bc),
                 &phi,
-                &spalart::Gas {
-                    rho: &rho,
-                    rho_b: &rho_b,
-                    rho_old: &start.rho,
-                    mu: &thermo.mu,
-                    mu_b: &thermo.mu_b,
-                    r_delta_t: &r_delta_t,
-                },
+                (
+                    &spalart::Gas {
+                        rho: &rho,
+                        rho_b: &rho_b,
+                        rho_old: &start.rho,
+                        mu: &thermo.mu,
+                        mu_b: &thermo.mu_b,
+                        r_delta_t: &r_delta_t,
+                    },
+                    &sound_squared,
+                ),
                 &mut log,
             )?;
         }
@@ -1145,7 +1613,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     c.as_slice(),
                 )
             });
-            let nu = turbulence.as_ref().map(|t| t.nu_tilda());
+            let nu = turbulence.as_ref().map(|t| t.monitored());
             converged = m.check(
                 (&mesh, &fv),
                 &phi,
@@ -1186,6 +1654,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             }
             calculated_field(&mesh, "rho", Location::Cells, DENSITY, &rho, &rho_b)
                 .write(&case.dir, &name)?;
+            limiters.write(&case.dir.join(&name), &schemes, n_internal)?;
             if stepping != Stepping::Euler {
                 let owner = mesh.owner();
                 let on_faces: Vec<Option<f64>> = (n_internal..n_faces)
@@ -1215,9 +1684,53 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     if let Some(m) = &monitor {
         m.finish(run.start_time + steps.len() as f64 * run.delta_t, &mut log);
     }
+    if let Some(initial) = inventory {
+        let end = Inventory::from_cells(volumes, &rho, &rho_u, &rho_e);
+        initial.report(&end, &outward, &mut log)?;
+    }
     log("End\n");
     let _ = (&mut p.bc, PatchKind::Empty);
     Ok(steps)
+}
+
+/// `−fvm::laplacian(μ, U) − fvc::div(tauMC)`: what viscosity does to the momentum of each cell,
+/// with the viscosity and the transposed stress of the step's start.
+fn viscous_force(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    u_bc: &VectorBoundary,
+    v: &Viscous,
+    start: &Start,
+    u: &[Vec3],
+    part: Part,
+) -> Result<VectorMatrix> {
+    let mut eqn = VectorMatrix::new(mesh);
+    let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
+    let mut lap = VectorMatrix::laplacian(
+        mesh,
+        fv,
+        u_bc,
+        &mu_f,
+        u,
+        v.momentum_sn_grad.0.without_correction(),
+    )?;
+    if part == Part::Whole && v.momentum_sn_grad.0 == SnGrad::Corrected {
+        let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
+        let mut corr = correction::sn_grad_correction_vector(mesh, fv, &g);
+        if let Some(k) = v.momentum_sn_grad.1 {
+            corr = correction::limit_correction(mesh, fv, u, &corr, k, Vec3::norm);
+        }
+        let flux = correction::scale_by_gamma_mag_sf(fv, &mu_f, &corr);
+        correction::subtract_divergence(&mut lap.source, mesh, &flux);
+    }
+    eqn.sub(&lap);
+    if part == Part::Implicit {
+        return Ok(eqn);
+    }
+    for ((s, &d), &vol) in eqn.source.iter_mut().zip(&start.div_tau).zip(fv.volumes()) {
+        *s = *s + d * vol;
+    }
+    Ok(eqn)
 }
 
 /// `fvm::ddt(ρ, U) − fvc::ddt(ρ, U) − fvm::laplacian(μ, U) − fvc::div(tauMC)`
@@ -1231,38 +1744,112 @@ fn momentum_equation(
     start: &Start,
     (rho, u): (&[f64], &[Vec3]),
     r_delta_t: &[f64],
+    part: Part,
 ) -> Result<VectorMatrix> {
     let (diag, source) = ddt_correction(rho, &start.rho, &start.u, u, fv.volumes(), r_delta_t);
     let mut eqn = VectorMatrix::new(mesh);
     eqn.ldu.diag = diag;
     eqn.source = source;
-    let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
-    let mut lap = VectorMatrix::laplacian(
-        mesh,
-        fv,
-        u_bc,
-        &mu_f,
-        u,
-        v.momentum_sn_grad.0.without_correction(),
-    )?;
-    if v.momentum_sn_grad.0 == SnGrad::Corrected {
-        let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
-        let mut corr = correction::sn_grad_correction_vector(mesh, fv, &g);
-        if let Some(k) = v.momentum_sn_grad.1 {
-            corr = correction::limit_correction(mesh, fv, u, &corr, k, Vec3::norm);
-        }
-        let flux = correction::scale_by_gamma_mag_sf(fv, &mu_f, &corr);
-        correction::subtract_divergence(&mut lap.source, mesh, &flux);
-    }
-    eqn.sub(&lap);
-    for ((s, &d), &vol) in eqn.source.iter_mut().zip(&start.div_tau).zip(fv.volumes()) {
-        *s = *s + d * vol;
-    }
+    eqn.add(&viscous_force(mesh, fv, u_bc, v, start, u, part)?);
     Ok(eqn)
 }
 
+/// The work of the viscous stress, `∇·(σ·U)`, in every cell: the stress of `u`, with the
+/// transposed part of the step's start, on the faces' velocities.
+fn viscous_work(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    v: &Viscous,
+    start: &Start,
+    (u, u_bc): (&[Vec3], &VectorBoundary),
+    u_face: &[Vec3],
+    part: Part,
+) -> Vec<f64> {
+    let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
+    let scheme = match part {
+        Part::Whole => v.face_sn_grad,
+        Part::Implicit => (v.face_sn_grad.0.without_correction(), None),
+    };
+    let sn = correction::face_sn_grad_vector(mesh, fv, u_bc, u, scheme, &g);
+    let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
+    let sigma_dot_u: Vec<f64> = (0..mesh.n_faces())
+        .map(|f| {
+            let mu = mu_f.get(f).copied().unwrap_or(0.0);
+            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
+            let sn = sn.get(f).copied().unwrap_or_default();
+            let tau = start.tau_dot.get(f).copied().unwrap_or_default();
+            let u = u_face.get(f).copied().unwrap_or_default();
+            (sn * (mu * mag) + tau).dot(u)
+        })
+        .collect();
+    ops::surface_integrate(mesh, fv, &sigma_dot_u)
+}
+
+/// `−fvm::laplacian(αEff, e)`, with the diffusivity and the energy `thermo` holds.
+fn heat_diffusion(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    v: &Viscous,
+    thermo: &Thermo,
+    he_bc: &Boundary,
+    alphat: Option<&crate::rans::ModelField>,
+    part: Part,
+) -> Result<ScalarMatrix> {
+    let mut eqn = ScalarMatrix::new(mesh);
+    let (alpha_eff, alpha_eff_b) = alpha_eff(thermo, alphat);
+    let alpha_f = face_diffusivity(mesh, fv, &alpha_eff, &alpha_eff_b);
+    let mut lap = ScalarMatrix::laplacian(
+        mesh,
+        fv,
+        he_bc,
+        &alpha_f,
+        v.energy_sn_grad.0.without_correction(),
+    )?;
+    if part == Part::Whole && v.energy_sn_grad.0 == SnGrad::Corrected {
+        let g = limited::grad(v.energy_grad, mesh, fv, &thermo.he, &thermo.he_b);
+        let mut corr = correction::sn_grad_correction(mesh, fv, &g);
+        if let Some(k) = v.energy_sn_grad.1 {
+            corr = correction::limit_correction(mesh, fv, &thermo.he, &corr, k, f64::abs);
+        }
+        let flux = correction::scale_by_gamma_mag_sf(fv, &alpha_f, &corr);
+        correction::subtract_divergence(&mut lap.ldu.source, mesh, &flux);
+    }
+    eqn.sub(&lap);
+    Ok(eqn)
+}
+
+/// What viscosity and conduction do to each cell at the start of a step. The implicit step
+/// sweeps them with the convective fluxes, and the equations after it solve only for how they
+/// change, so that a cell stops when all its fluxes balance. Left out of the sweep, the state a
+/// run settled on depended on its time step and did not balance the mass.
+struct Balance {
+    /// The viscous force on each cell.
+    force: Vec<Vec3>,
+    /// The work of the viscous stress, per unit volume.
+    work: Vec<f64>,
+    /// The heat conducted into each cell.
+    heat: Vec<f64>,
+    /// The same three without what the matrices leave out: what the equations after the sweep
+    /// start from.
+    implicit_force: Vec<Vec3>,
+    implicit_work: Vec<f64>,
+    implicit_heat: Vec<f64>,
+}
+
+/// How much of the viscous fluxes. On a cell whose neighbour is not straight across the face
+/// they have a part the matrices do not hold, taken from the gradients. After the sweep only
+/// what the matrices hold may be solved for: the sweep has already taken the rest over the whole
+/// step, and taking it again from the swept state pushes the wrong way once the step is longer
+/// than the diffusion time of the cell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Part {
+    Whole,
+    /// The two-point differences alone, without the transposed stress either.
+    Implicit,
+}
+
 /// `fvm::ddt(ρ, e) − fvc::ddt(ρ, e) − fvm::laplacian(αEff, e)`, solved, and
-/// the temperature that follows.
+/// the temperature that follows. `counted` is the heat the step already has.
 #[allow(clippy::too_many_arguments)]
 fn diffuse_energy(
     mesh: &PolyMesh,
@@ -1274,6 +1861,7 @@ fn diffuse_energy(
     flow: &Flow<'_>,
     r_delta_t: &[f64],
     alphat: Option<&crate::rans::ModelField>,
+    counted: Option<&[f64]>,
     log: &mut impl FnMut(&str),
 ) -> Result<()> {
     let he_bc = thermo.energy_boundary(mesh, fv, p_b, flow);
@@ -1288,25 +1876,15 @@ fn diffuse_energy(
     let mut eqn = ScalarMatrix::new(mesh);
     eqn.ldu.diag = diag;
     eqn.ldu.source = source;
-    let (alpha_eff, alpha_eff_b) = alpha_eff(thermo, alphat);
-    let alpha_f = face_diffusivity(mesh, fv, &alpha_eff, &alpha_eff_b);
-    let mut lap = ScalarMatrix::laplacian(
-        mesh,
-        fv,
-        &he_bc,
-        &alpha_f,
-        v.energy_sn_grad.0.without_correction(),
-    )?;
-    if v.energy_sn_grad.0 == SnGrad::Corrected {
-        let g = limited::grad(v.energy_grad, mesh, fv, &thermo.he, &thermo.he_b);
-        let mut corr = correction::sn_grad_correction(mesh, fv, &g);
-        if let Some(k) = v.energy_sn_grad.1 {
-            corr = correction::limit_correction(mesh, fv, &thermo.he, &corr, k, f64::abs);
-        }
-        let flux = correction::scale_by_gamma_mag_sf(fv, &alpha_f, &corr);
-        correction::subtract_divergence(&mut lap.ldu.source, mesh, &flux);
+    let part = if counted.is_some() {
+        Part::Implicit
+    } else {
+        Part::Whole
+    };
+    eqn.add(&heat_diffusion(mesh, fv, v, thermo, &he_bc, alphat, part)?);
+    for (s, q) in eqn.ldu.source.iter_mut().zip(counted.unwrap_or_default()) {
+        *s -= q;
     }
-    eqn.sub(&lap);
     let perf = eqn.solve(mesh, &mut thermo.he, |m, x| {
         v.e_solver.0.solve(m, x, &v.e_solver.1)
     })?;
@@ -1330,6 +1908,86 @@ fn energy_is_physical(
             (Some(e), Some(m)) => e.is_finite() && e > m,
             _ => true,
         })
+}
+
+/// The cells whose value is not finite or does not pass `good`.
+fn failing(values: &[f64], good: impl Fn(usize, f64) -> bool) -> Vec<usize> {
+    values
+        .iter()
+        .enumerate()
+        .filter(|&(i, &v)| !v.is_finite() || !good(i, v))
+        .map(|(i, _)| i)
+        .collect()
+}
+
+/// The cells with an energy that is not above its minimum, or beside a boundary face whose
+/// energy is not or whose temperature is not positive.
+fn unphysical(
+    mesh: &PolyMesh,
+    thermo: &Thermo,
+    minimum: &(Vec<f64>, Vec<Option<f64>>),
+) -> Vec<usize> {
+    let mut cells = failing(&thermo.he, |i, e| {
+        minimum.0.get(i).is_none_or(|&least| e > least)
+    });
+    let beside = mesh.owner().iter().skip(mesh.n_internal_faces());
+    for (k, &cell) in beside.enumerate() {
+        let cold = |t: f64| !t.is_finite() || t <= 0.0;
+        let low = |e: f64| {
+            let least = minimum.1.get(k).copied().flatten();
+            !e.is_finite() || least.is_some_and(|m| e <= m)
+        };
+        if thermo.t_b.get(k).copied().flatten().is_some_and(cold)
+            || thermo.he_b.get(k).copied().flatten().is_some_and(low)
+        {
+            cells.push(cell);
+        }
+    }
+    cells.sort_unstable();
+    cells.dedup();
+    cells
+}
+
+/// ` in N cells, the first at (x y z)` or nothing when there are none.
+fn place(cells: &[usize], centres: &[Vec3]) -> String {
+    match cells.first().and_then(|&c| centres.get(c)) {
+        Some(c) => format!(
+            " in {} cells, the first at ({:.6} {:.6} {:.6})",
+            cells.len(),
+            c.x,
+            c.y,
+            c.z
+        ),
+        None => String::new(),
+    }
+}
+
+/// Where the energy is furthest below its minimum, for the message of a run that stops:
+/// `: lowest at the cell at (x y z), energy E` or nothing when the lists are empty.
+fn lowest_energy(he: &[f64], minimum: &[f64], centres: &[Vec3], what: &str) -> String {
+    let worst = he
+        .iter()
+        .zip(minimum)
+        .zip(centres)
+        .map(|((e, m), c)| {
+            (
+                if e.is_finite() {
+                    e - m
+                } else {
+                    f64::NEG_INFINITY
+                },
+                *e,
+                *c,
+            )
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    match worst {
+        Some((_, e, c)) => format!(
+            ": lowest at the {what} at ({:.6} {:.6} {:.6}), energy {e:e} J/kg",
+            c.x, c.y, c.z
+        ),
+        None => String::new(),
+    }
 }
 
 /// `thermo.alphaEff(alphat)` of a gas solved for the internal energy:
@@ -1361,6 +2019,11 @@ fn alpha_eff(
 /// would cross it, `Σ (Γ f |Sf| δ) / V` with `Γ = max(4/3 μEff/ρ,
 /// γ αEff/ρ)` interpolated to the faces: what `vortiaCentralFoam`'s
 /// `setRDeltaT.H` divides by `maxDiffusionCo`.
+///
+/// Without `sides` the wedge's two sides do not count. Nothing flows through them: what they
+/// carry is the hoop stress, which the implicit step solves for. By the axis they are a fraction
+/// of a millimetre apart, and counting them left the core of a turbulent jet marching hundreds
+/// of times slower than the gas around it.
 fn diffusion_rate(
     mesh: &PolyMesh,
     fv: &FvGeometry,
@@ -1368,6 +2031,7 @@ fn diffusion_rate(
     (mu_eff, mu_eff_b): (&[f64], &[Option<f64>]),
     (alpha_eff, alpha_eff_b): (&[f64], &[Option<f64>]),
     gamma: f64,
+    sides: bool,
 ) -> Vec<f64> {
     let diffusivity =
         |mu: f64, alpha: f64, rho: f64| max(4.0 / 3.0 * mu / rho, gamma * alpha / rho);
@@ -1387,7 +2051,7 @@ fn diffusion_rate(
         })
         .collect();
     let on_faces = face_diffusivity(mesh, fv, &cells, &faces);
-    let flux: Vec<f64> = on_faces
+    let mut flux: Vec<f64> = on_faces
         .iter()
         .enumerate()
         .map(|(f, g)| {
@@ -1396,6 +2060,16 @@ fn diffusion_rate(
             g * mag_sf * delta
         })
         .collect();
+    for patch in mesh.patches() {
+        if sides || patch.kind != PatchKind::Wedge {
+            continue;
+        }
+        for f in patch.faces() {
+            if let Some(x) = flux.get_mut(f) {
+                *x = 0.0;
+            }
+        }
+    }
     surface_sum(mesh, &flux)
         .iter()
         .zip(fv.volumes())
@@ -1453,6 +2127,73 @@ mod tests {
     /// `6 Γ / h²`, and a corner cell, whose three boundary faces are half a
     /// cell away, `9 Γ / h²`. The larger of the viscous and the thermal
     /// diffusivity is the one that counts.
+    /// Air of one density, velocity and pressure.
+    fn side(rho: f64, u: Vec3, p: f64) -> Side {
+        Side {
+            rho,
+            rho_u: u * rho,
+            r_psi: p / rho,
+            c: (1.4 * p / rho).sqrt(),
+            e: p / rho / 0.4,
+        }
+    }
+
+    /// Two streams that slide along the face with one pressure: nothing crosses it with HLLC. The
+    /// central flux mixes them, which is what thickened the edge of a jet.
+    #[test]
+    fn a_slip_line_passes_nothing_with_hllc() {
+        let sf = Vec3::new(0.0, 2.0, 0.0);
+        let (jet, still) = (
+            side(0.3, Vec3::new(2000.0, 0.0, 0.0), 4.0e4),
+            side(0.4, Vec3::default(), 4.0e4),
+        );
+        let hllc = face_flux(FluxScheme::Hllc, sf, 2.0, jet, still);
+        assert!(hllc.phi.abs() < 1e-9 && hllc.phi_ep.abs() < 1e-3);
+        assert!(hllc.phi_up.x.abs() < 1e-6 && (hllc.phi_up.y - 8.0e4).abs() < 1e-6);
+        let central = face_flux(FluxScheme::Kurganov, sf, 2.0, jet, still);
+        assert!(central.phi_up.x > 1.0e5, "{}", central.phi_up.x);
+    }
+
+    /// One state gives its own flux, faster than sound takes the side upwind, and turning the
+    /// face round turns the flux.
+    #[test]
+    fn hllc_is_consistent_upwind_and_conservative() {
+        let near = |a: &FaceFlux, m: f64, mom: Vec3, e: f64| {
+            assert!((a.phi - m).abs() < 1e-9 * (1.0 + m.abs()), "{} {m}", a.phi);
+            assert!(mag_sqr(a.phi_up - mom).sqrt() < 1e-9 * (1.0 + mag_sqr(mom).sqrt()));
+            assert!((a.phi_ep - e).abs() < 1e-9 * (1.0 + e.abs()));
+        };
+        let exact = |s: Side, sf: Vec3| {
+            let u = s.rho_u / s.rho;
+            let (p, q) = (s.rho * s.r_psi, u.dot(sf));
+            let e = s.rho * (s.e + 0.5 * mag_sqr(u));
+            (s.rho * q, s.rho_u * q + sf * p, (e + p) * q)
+        };
+        let sf = Vec3::new(0.3, -0.4, 1.2);
+        let size = mag_sqr(sf).sqrt();
+        for v in [0.0, 60.0, -60.0, 900.0, -900.0] {
+            let s = side(1.1, sf * (v / size) + Vec3::new(4.0, 3.0, 0.0), 1.0e5);
+            let (m, mom, e) = exact(s, sf);
+            near(&face_flux(FluxScheme::Hllc, sf, size, s, s), m, mom, e);
+        }
+        let fast = side(1.0, sf * (900.0 / size), 1.0e5);
+        let other = side(0.7, sf * (800.0 / size), 0.8e5);
+        let (m, mom, e) = exact(fast, sf);
+        near(
+            &face_flux(FluxScheme::Hllc, sf, size, fast, other),
+            m,
+            mom,
+            e,
+        );
+        let (a, b) = (
+            side(1.0, Vec3::new(20.0, -50.0, 90.0), 1.0e5),
+            side(0.2, Vec3::new(-10.0, 5.0, 30.0), 0.2e5),
+        );
+        let there = face_flux(FluxScheme::Hllc, sf, size, a, b);
+        let back = face_flux(FluxScheme::Hllc, sf * -1.0, size, b, a);
+        near(&back, -there.phi, there.phi_up * -1.0, -there.phi_ep);
+    }
+
     #[test]
     fn the_diffusion_rate_is_the_sum_of_the_faces_diffusivity_over_the_cell() {
         let (mesh, fv) = cube();
@@ -1466,6 +2207,7 @@ mod tests {
                 (&vec![mu; n], &vec![Some(mu); n_b]),
                 (&vec![alpha; n], &vec![Some(alpha); n_b]),
                 1.4,
+                true,
             )
         };
         let extremes = |r: Vec<f64>| {

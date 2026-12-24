@@ -1,0 +1,18 @@
+{
+  "cell_size": 18.0,
+  "far_cell_size": 36.0,
+  "intensity": 0.01,
+  "monitor": 0.7,
+  "refinement": 2.0,
+  "scale": 1.0,
+  "sections": [
+    0.1,
+    0.3,
+    0.5,
+    0.7,
+    0.9
+  ],
+  "speed": 20.0,
+  "thickness": 10.0,
+  "viscosity": 0.000015
+}

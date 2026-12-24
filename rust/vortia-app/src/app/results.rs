@@ -52,7 +52,7 @@ pub(super) enum Card {
 
 /// A calculation on a thread: not asked for, running, or done.
 #[derive(Default)]
-enum Slot<T> {
+pub(super) enum Slot<T> {
     #[default]
     Idle,
     Working(mpsc::Receiver<Result<T, String>>),
@@ -79,9 +79,25 @@ impl<T> Slot<T> {
     fn is_idle(&self) -> bool {
         matches!(self, Slot::Idle)
     }
+
+    pub(super) fn is_working(&self) -> bool {
+        matches!(self, Slot::Working(_))
+    }
+
+    /// What the calculation gave, once; the slot is free again afterwards.
+    pub(super) fn take(&mut self) -> Option<Result<T, String>> {
+        self.poll();
+        if !matches!(self, Slot::Done(_)) {
+            return None;
+        }
+        match std::mem::take(self) {
+            Slot::Done(result) => Some(result),
+            _ => None,
+        }
+    }
 }
 
-fn spawn<T: Send + 'static>(
+pub(super) fn spawn<T: Send + 'static>(
     ctx: &Context,
     job: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Slot<T> {
@@ -779,7 +795,11 @@ fn point_row(ui: &mut egui::Ui, label: &str, p: &Palette, form: &mut PointForm) 
     ui.label(RichText::new(label).color(muted(p)));
     for (text, axis) in form.0.iter_mut().zip(["x", "y", "z"]) {
         ui.label(RichText::new(axis).size(font_size::SMALL).color(muted(p)));
-        ui.add(egui::TextEdit::singleline(text).desired_width(86.0));
+        ui.add(
+            egui::TextEdit::singleline(text)
+                .frame(crate::app::field(ui))
+                .desired_width(86.0),
+        );
     }
 }
 
@@ -837,7 +857,11 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
                     .size(font_size::SMALL)
                     .color(muted(p)),
             );
-            ui.add(egui::TextEdit::singleline(&mut results.line.points).desired_width(56.0));
+            ui.add(
+                egui::TextEdit::singleline(&mut results.line.points)
+                    .frame(crate::app::field(ui))
+                    .desired_width(56.0),
+            );
             ask = accent_button(ui, p, tr("Sample")).clicked();
         });
         match &results.profile {

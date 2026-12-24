@@ -27,10 +27,13 @@ mod channel;
 mod drawn;
 mod error;
 mod files;
+mod fluent;
 mod heating;
+mod import;
 mod jet;
 mod nozzle;
 mod plate;
+mod revolved;
 
 use std::path::Path;
 
@@ -38,12 +41,15 @@ pub use airfoil::{Airfoil, AirfoilModel};
 pub use body::{BODY_PATCH, Body, BodyModel};
 pub use cavity::Cavity;
 pub use channel::Channel;
-pub use drawn::Drawn;
+pub use drawn::{Drawn, Physics};
 pub use error::{CaseError, Result};
+pub use fluent::{FluentBoundary, FluentCase, FluentOptions, FluentTurbulence, create_from_fluent};
 pub use heating::{Heating, material_names};
+pub use import::{MeshModel, create_from_mesh, create_mesh_case};
 pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
+pub use revolved::{QuasiOneD, Revolved};
 
 /// The most cells a new case may have: the same ceiling the Qt application
 /// puts on a block mesh.
@@ -68,6 +74,9 @@ pub enum Geometry {
     Airfoil(Airfoil),
     /// A closed surface (a sphere, a car, a wing) in a wind tunnel, meshed by octree refinement.
     Body(Body),
+    /// The half section of a body of revolution (a rocket nozzle), drawn with an `axis` edge:
+    /// inviscid compressible flow from a total pressure, on a wedge.
+    Revolved(Revolved),
 }
 
 impl Geometry {
@@ -82,6 +91,7 @@ impl Geometry {
             Geometry::Drawn(_) => "Drawn region",
             Geometry::Airfoil(_) => "Airfoil",
             Geometry::Body(_) => "Flow around a body",
+            Geometry::Revolved(_) => "Axisymmetric compressible region",
         }
     }
 }
@@ -114,6 +124,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Drawn(d) => d.files()?,
         Geometry::Airfoil(a) => a.files()?,
         Geometry::Body(b) => b.files()?,
+        Geometry::Revolved(r) => r.files()?,
     };
     files::write_all(dir, &set.files)?;
     let mesh = match &set.raw_mesh {
