@@ -1,6 +1,6 @@
 # The Ansys nozzle practice in Vortia: what is reproduced
 
-State on 2026-12-22, Vortia 0.39.0. The practice is a Workbench project with six solved Fluent
+State on 2026-12-23, after Vortia 0.41.0. The practice is a Workbench project with six solved Fluent
 cases of one rocket nozzle discharging into an exterior region, and a separate drawing (DXF) of a
 second nozzle. This page says what Vortia does with each part today. Nothing here is called
 validated.
@@ -13,6 +13,9 @@ validated.
   molar mass 24 with cp 1501.22 J/(kg K) (γ 1.30).
 - Three inviscid cases and three viscous ones (Spalart-Allmaras), one per exterior pressure.
 - Deliverables: contours, profiles across the exit and along the axis, mass flow.
+- **The six solved cases and the drawing are two different nozzles.** The cases' has a throat of 54.58 mm in radius and an exit of
+  158.9 mm at 2.50 MPa and 2800 K; the drawing's, 39.89 and 200.93 mm for 3.81 MPa and 2900 K. What is said below against Fluent is about
+  the first. The second is in the section "The drawn nozzle of 3.81 MPa".
 
 ## What Vortia does today
 
@@ -21,7 +24,8 @@ validated.
 | Open the Workbench project and list its cases and conditions | Works | `vortia workbench PROJECT.wbpj` |
 | Read Fluent's mesh and write it as a wedge | Works | `vortia fluenttofoam -wedge 5 X.cas.h5 DIR`: 69 558 cells |
 | Read Fluent's solved cell data for comparison | Works | `vortia workbench --export-table CAS DAT OUT.csv` |
-| Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value, cause not verified | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
+| Drawn nozzle with friction and the air it blows into | Runs from the DXF with one command; the nozzle settles, the jet does not in the iterations tried | `vortia new region ... exterior=yes physics=rans`, section "The drawn nozzle of 3.81 MPa" |
+| Nozzle alone, inviscid, from a drawing with an axis | Works, mass flow 5 to 10 % under the quasi-1D value. In the practice's nozzle Fluent's own is 4.5 % under, and Vortia's the same | [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md) |
 | Inviscid case on Fluent's own mesh (30 kPa): inside the nozzle | Agrees with Fluent cell by cell with first-order reconstruction: pressure 0.4 %, temperature 0.3 %, Mach 0.004 (volume-weighted mean difference over the 4588 nozzle cells) | run of 2026-12-17 below |
 | Same case: jet and exterior region | **Not reproduced** | run of 2026-12-17 below |
 | A runnable compressible case straight from the Fluent case, with its conditions | Works for this kind of case (axisymmetric, one ideal gas with constant properties, inviscid, Spalart-Allmaras or, asked for by name, k-omega SST, pressure inlets and outlets, walls) | `vortia new fluent DIR X.cas.h5 [X.dat.h5]`, section below |
@@ -29,12 +33,12 @@ validated.
 | Viscous cases from Vortia's own start | **Close, not converged**. The jet crosses the domain at 20, 30 and 40 kPa without a rejected step. With 0.39.1, the jet is 7.9, 5.8 and 4.7 % from Fluent in pressure and 2.7, 3.6 and 4.2 % in temperature at 7000 iterations. The nozzle is 0.7 % from Fluent in pressure and the exterior 0.1 to 0.2 % (its temperature 3.3 to 6.6 %). Earlier versions left the jet 20 to 29 % off at 12 000 iterations. Past 2.4 m Fluent's stored solution does not satisfy the turbulence model's balance, so it is not a steady reference there | section "The practice with the axis free" |
 | Viscous cases at 20 and 40 kPa | Made from Fluent's files and continued from Fluent's solution for 1000 iterations: nozzle p 0.6 %, T 0.9 %; exterior p 0.1 and 0.2 %, T 0.3 %; jet p 2.7 %, T 1.3 and 1.7 % (one and two rejected steps, recovered). | hand runs of 2026-12-18 to 22, Linux |
 | Convergence declared by the solver | Not reached by any practice run: the solver has a monitor (`vortia-convergence.json`) and every run ends at the iteration limit. At 40 kPa from its own start, at 9000 iterations, the global mass imbalance is 0.02, the local one 0.08 and the field change 0.87 (tolerance 0.001 each); before 0.39.0 they were 0.60, 1.13 and 0.35 at 12 000 | `vortia-convergence.json`, status `checking` then `limit` |
-| Exit and axis profiles, contours, report like the practice's | Partly: `vortia sample` and `vortia export` give the data; no ready-made deliverable | — |
+| Exit and axis profiles, contours, thrust and mass flow, next to the practice's own charts | Works: one command writes the CSV files, the charts, the maps and a page with all of them, and reads the charts CFD-Post saved to put them side by side | `vortia nozzle CASE reference=CHART.csv`, section "The report, and what it uncovered" |
 | The same from the application window | Not done for the axisymmetric compressible case | — |
 
 So the whole practice **cannot yet be called repeated in Vortia**. The Fluent case opens as a Vortia case and runs
 from Vortia's own start to a flow close to Fluent's, but no case is declared converged, the far jet is still
-faster than Fluent's, and the report is still made by hand.
+faster than Fluent's, and the application window has no page for it.
 
 ## The run on Fluent's mesh (2026-12-17, Vortia 0.33.0, Linux)
 
@@ -808,8 +812,10 @@ From Vortia's own start, no step rejected. Volume-weighted mean difference from 
 | | 9500 | 0.7 % / 1.1 % | 0.1 % / 4.3 % | 4.7 % / 4.6 % | |
 | 30 kPa | 4000 | 0.7 % / 1.1 % | 0.4 % / 6.6 % | 5.4 % / 5.0 % | 6.5 % / 6.1 % |
 | | 7000 | 0.7 % / 1.1 % | 0.1 % / 6.6 % | 5.8 % / 3.6 % | |
+| | 9000 | 0.7 % / 1.1 % | 0.1 % / 6.8 % | 6.2 % / 3.9 % | |
 | 20 kPa | 4000 | 0.7 % / 1.1 % | 1.3 % / 6.3 % | 16.2 % / 5.2 % | 12.1 % / 6.7 % |
 | | 7000 | 0.7 % / 1.1 % | 0.2 % / 3.3 % | 7.9 % / 2.7 % | |
+| | 9000 | 0.7 % / 1.1 % | 0.2 % / 2.5 % | 5.7 % / 2.4 % | |
 
 The 40 kPa run did not stop from the start to 9500. Those at 20 and 30 kPa stopped with the machine that ran them and
 went on from 3000, the iteration at which the limiters begin to be held, so nothing was lost. They used builds with the first
@@ -832,15 +838,109 @@ Speed on the axis at 40 kPa, m/s:
 - **Beyond that Vortia's jet is now too fast**, 5 % at 2.8 m and 21 to 32 % from 3.2 m on. Its edge carries less
   turbulence than Fluent's near the lip and opens later. Fluent's stored solution is not steady there, so how much of this is
   Vortia's is not known.
-- **At 30 kPa it is much the same:** within 5 % up to 2.8 m, 17 to 36 % too fast beyond, and the difference in the jet
-  has stayed near 6 % since 6000. **At 20 kPa the jet is still on its way:** within 3 % up to 3.2 m, 8 % slow at 3.6
-  and 34 % at 4.0, both rising.
+- **At 30 kPa it is much the same:** within 5 % up to 2.8 m, 17 to 39 % too fast beyond, and the difference in the jet
+  has stayed near 6 % since 6000.
+- **At 20 kPa the whole axis agrees:** at 9000 iterations the speed is within 3 % of Fluent's from the exit to 4 m. At 7000
+  the jet was still on its way there, 34 % slow at 4 m.
 - **None is converged, and none is declared so.**
+
+## The walls of a Fluent case (2026-12-23, Linux)
+
+`vortia new fluent` made every wall still, smooth and adiabatic without looking at what the Fluent case said. The
+practice's six cases have that wall, so their results stand, but another case could be solved wrongly in silence.
+
+- A viscous case whose wall moves, is rough or is not no-slip is refused, with the wall's name and the reason.
+- A wall that exchanges heat is refused too, unless the person says what it does:
+  `wall-temperature=K` holds every wall at that temperature and `wall-temperature=adiabatic` leaves the heat out. Fluent's
+  file names each thermal condition by a number (`thermal-bc`) that its manuals do not list. Only the one of a new wall, a
+  heat flux of zero, is known from the practice's files, so the others are not guessed.
+- An inviscid gas does not conduct heat and feels no wall: nothing is checked there.
+
+Walls held at a temperature are checked against an exact solution, gas dragged along a ring between two of them: the
+temperature is 3.4 % of its rise off with 20 cells across (`rho_central_viscous_step.rs`) and 0.5 % with 40 (by hand); the speed,
+0.05 %. That is laminar. The heat through a turbulent wall with wall functions has not been compared with anything.
+
+## The report, and what it uncovered (2026-12-23, Linux, by hand)
+
+`vortia nozzle CASE [FOLDER]` writes what the practice asks for from a solved case: the profiles across the exit and along the
+axis, the maps, the mass flow, the thrust and the one-dimensional theory for the same walls. `reference=CHART.csv` adds a chart
+exported from CFD-Post, drawn over Vortia's and with the difference in numbers. It reads what each file says it holds:
+the practice's "velocidad" chart at 30 kPa holds pressure, and is compared as pressure. The point on the wall is left out, because Vortia's
+last value is that of the last cell.
+
+### Vortia's exit was 10 % low on the axis
+
+Set against the practice's nine viscous charts, the results of the section above gave: pressure 3.4 to 4.1 % off on average and 10 % on the
+axis, temperature 1.9 % and 3.1 %, speed 0.6 % and 0.9 %. The mean over the nozzle's cells, 0.7 %, had hidden it.
+
+The cause is the order of the scheme. The throat is a corner, and sends a wave to the axis that crosses the
+nozzle to the exit. With slopes limited in the cells (second order) Vortia keeps it sharp; in Fluent's solution it is spread over
+several cells, as a first-order scheme does. The same 30 kPa case at first order, continued from
+Vortia's solution, against the same file:
+
+| 30 kPa, viscous | Fluent's cells | Vortia, second order | First order, Kurganov flux | First order, HLLC flux |
+|---|---|---|---|---|
+| Iterations | converged at 5363 | 9000 | 9000 + 1000 | 9000 + 2000 |
+| Nozzle, 4588 cells: p / T / Mach | | 0.7 % / 1.1 % / — | 0.4 % / 0.7 % / 0.018 | **0.2 % / 0.2 % / 0.005** |
+| Exit pressure against the chart: mean / worst | 1.4 % / 1.9 % | 4.1 % / 10.2 % | 0.3 % / 1.1 % | 1.0 % / 1.7 % |
+| Exit temperature against the chart: mean / worst | 0.4 % / 0.7 % | 1.9 % / 3.1 % | 0.8 % / 1.3 % | 0.2 % / 0.4 % |
+| Mass flow, kg/s (theory 15.86) | 15.140 | 15.250 | 14.934 | **15.140** |
+| Thrust against 30 kPa, N | 34 320 | 34 705 | 33 815 | **34 344** |
+
+- Fluent's own cells are 1.4 % from its own chart, because CFD-Post interpolates to a line. Below that a difference says nothing.
+- **At first order with HLLC, Vortia's nozzle is Fluent's:** the same mass flow to four figures and the thrust within 0.1 %.
+- The mass flow is 4.5 % under the one-dimensional theory in both programs, so in this nozzle it is not
+  an error of Vortia's. The corner at the throat is the likely reason; it has not been isolated, nor other nozzles checked.
+- **The practice's files do not say in words which order was used.** The Workbench script that prepares the drawn nozzle picks the first
+  entry of the *Flow* list of *Solution Methods*, which agrees with first order without naming it. The solved cases hold `(amg-c/scheme 0)`, which Fluent's manuals do not
+  explain. That the solution is of first order is deduced from the agreement. In Fluent it is under *Solution → Methods → Spatial
+  Discretization → Flow*.
+- First order is not more right. It is what repeats this practice. Which of the two is nearer the true flow has not been measured here,
+  with a finer mesh for instance; in general the second order is.
+
+`vortia new fluent ... order=first` writes the case that way: `upwind` reconstruction, HLLC flux and no limiters to hold. The default
+is still `order=second`.
+
+From the command's own start the nozzle gets there at once: at 1000 iterations it is 0.2 % from Fluent in pressure and temperature
+and 0.005 in Mach, and at 2000 its mass flow is 15.140 kg/s. The jet had not crossed the domain by then (13.9 % off in pressure), so nothing
+is said here about the far jet at first order.
+
+## The drawn nozzle of 3.81 MPa (2026-12-23, Linux, by hand)
+
+The practice's drawing is a cone of 10° for 3.81 MPa and 2900 K, designed for 10 kPa outside. It was run from the DXF, without
+Fluent's mesh or solutions, so there is nothing of Fluent's to set it against. Vacuum thrust is the thrust with nothing outside; with an
+ambient pressure `p` it is that less `p` times the exit's area, 0.12683 m².
+
+| Run | Cells in the nozzle | Mass flow, kg/s | Vacuum thrust, N | Exit pressure, Pa | Exit speed, m/s | State |
+|---|---|---|---|---|---|---|
+| One-dimensional theory | | 12.682 | 33 595 | 10 000 | 2549 | |
+| No friction, nozzle alone, second order | 4 mm | 11.426 | 30 047 | 9078 | 2549 | declared converged |
+| | 2 mm | 11.600 | 30 517 | 9171 | 2551 | declared converged |
+| | 1 mm | 11.549 | 30 400 | 9055 | 2554 | declared converged |
+| Same, first order | 4 mm | 11.612 | 30 454 | 9487 | 2539 | declared converged |
+| | 2 mm | 11.666 | 30 633 | 9421 | 2543 | declared converged |
+| | 1 mm | 11.632 | 30 583 | 9258 | 2549 | declared converged |
+| Friction (Spalart-Allmaras), small box of air at 10 kPa, second order | 4 mm | 11.522 | 29 960 | 10 296 | 2491 | nozzle steady, not declared |
+| | 2 mm | 11.577 | 30 135 | 10 271 | 2491 | nozzle steady, not declared |
+| | 1 mm | 11.515 | 30 006 | 10 102 | 2489 | nozzle steady to 0.1 % from iteration 2000 to 4000, not declared |
+
+- **The mass flow is 0.90 to 0.92 of the theory's** in every run. The throat has sharp corners, which is the likely reason; no published
+  measurement of this shape has been found to check it.
+- **Friction costs 1.3 % of the vacuum thrust** with 1 mm and with 2 mm cells, and 0.3 % with 4 mm, where it cannot be told from the mesh's own
+  error. The first cell at the wall is the mesh's, with wall functions, so take the figure with care.
+- **The air outside does not reach the nozzle's walls.** With the whole box of air, first order and 4 mm cells, at 10, 20, 30 and 40 kPa
+  the mass flow is 11.548 to 11.550 kg/s and the vacuum thrust 29 925 to 29 930 N.
+- **The gas does not separate from the wall in any of them.** Tests of rocket engines suggest it could at 40 kPa: the wall pressure by the
+  exit is 0.25 of the ambient one, and engines at similar Mach numbers separated at about 0.31
+  ([NASA TM X-64890](https://ntrs.nasa.gov/citations/19750003989)). With 4 mm cells and wall functions the runs do not settle it.
+- **The jets had not settled** after 2000 to 3500 iterations. Without friction the air goes in and out of the box for ever, so that nozzle is run
+  alone.
 
 ## Next cycles, by impact
 
 1. Why the jet's edge holds less turbulence than Fluent's and what keeps the outside air moving, until the solver
    declares the case converged.
-2. The wall's thermal condition from the Fluent case.
-3. The mass-flow difference at a sharp throat, checked against an independent solution.
-4. Deliverables: exit and axis profiles and the report, and the case in the application window.
+2. The mass flow of the drawn nozzles, 5 to 10 % under the theory, checked against an independent solution or a measurement. In the
+   practice's nozzle Fluent gives the same flow as Vortia.
+3. A layer of thin cells at the walls of a drawn nozzle, and whether the gas separates at 30 and 40 kPa with it.
+4. The case in the application window.

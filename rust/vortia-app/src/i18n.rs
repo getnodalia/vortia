@@ -142,6 +142,70 @@ fn spanish() -> &'static HashMap<&'static str, &'static str> {
 
 /// English → Spanish. The wording follows the other Nodalia apps ("Caso", "Ejecutar").
 pub const ES: &[(&str, &str)] = &[
+    ("AI assistant", "Asistente de IA"),
+    (
+        "AI provider, model and API key",
+        "Proveedor de IA, modelo y clave de API",
+    ),
+    ("Your own agents over MCP", "Tus propios agentes por MCP"),
+    (
+        "The assistant is not available here.",
+        "El asistente no está disponible aquí.",
+    ),
+    ("Look through the calculators", "Mirar las calculadoras"),
+    ("Calculate: {}", "Calcular: {}"),
+    (
+        "Build and solve a structure",
+        "Montar y resolver una estructura",
+    ),
+    ("Analyse the structure", "Analizar la estructura"),
+    (
+        "Set up the heat study of a plate",
+        "Preparar el estudio térmico de una placa",
+    ),
+    (
+        "Set up the stress study of a plate",
+        "Preparar el estudio de tensiones de una placa",
+    ),
+    (
+        "Set up the study of a solid",
+        "Preparar el estudio de un sólido",
+    ),
+    (
+        "Read the results of the study",
+        "Leer los resultados del estudio",
+    ),
+    ("Create the flow case {}", "Crear el caso de flujo {}"),
+    ("Look at the cases there are", "Mirar los casos que hay"),
+    ("Open the case {}", "Abrir el caso {}"),
+    ("Read the case", "Leer el caso"),
+    ("Read {}", "Leer {}"),
+    ("Change {}", "Cambiar {}"),
+    (
+        "Read the results of the case",
+        "Leer los resultados del caso",
+    ),
+    ("Look at the screen", "Mirar la pantalla"),
+    (
+        "Size a 6 m steel beam that carries 12 kN/m and check its deflection",
+        "Dimensiona una viga de acero de 6 m que soporta 12 kN/m y comprueba su flecha",
+    ),
+    (
+        "Find the stress around a 20 mm hole in a plate pulled with 50 kN",
+        "Calcula la tensión alrededor de un agujero de 20 mm en una placa traccionada con 50 kN",
+    ),
+    (
+        "Work out the lift and the drag of a NACA 2412 at 5 degrees",
+        "Calcula la sustentación y la resistencia de un NACA 2412 a 5 grados",
+    ),
+    (
+        "Design a converging-diverging nozzle for Mach 2",
+        "Diseña una tobera convergente-divergente para Mach 2",
+    ),
+    (
+        "It was changed after the assistant worked on it, so it stays as it is.",
+        "Se ha cambiado después de que el asistente trabajara en ello, así que se queda como está.",
+    ),
     (
         "Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.",
         "Los apoyos y las cargas son los del archivo. Arrastra para girar, Mayús y arrastra para desplazar, rueda para acercar.",
@@ -368,10 +432,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Reverse the colour scale", "Invertir la escala de colores"),
     (
-        "From the lowest value to the highest",
-        "Del valor más bajo al más alto",
-    ),
-    (
         "Each view can still show or hide them",
         "Cada vista puede mostrarlas u ocultarlas después",
     ),
@@ -379,6 +439,55 @@ pub const ES: &[(&str, &str)] = &[
         "How far a drag turns a 3-D view",
         "Cuánto gira una vista 3D al arrastrar",
     ),
+    (
+        "The language Vortia speaks.",
+        "El idioma en que habla Vortia.",
+    ),
+    (
+        "How the window looks and how big it is.",
+        "El aspecto y el tamaño de la ventana.",
+    ),
+    (
+        "What opens at start and what Home remembers.",
+        "Qué se abre al arrancar y qué recuerda Inicio.",
+    ),
+    ("The keys that do things.", "Las teclas que hacen cosas."),
+    (
+        "How you hear about new versions.",
+        "Cómo te enteras de las versiones nuevas.",
+    ),
+    (
+        "How fields and meshes are drawn.",
+        "Cómo se dibujan los campos y las mallas.",
+    ),
+    (
+        "How the mouse and the trackpad move a view.",
+        "Cómo mueven una vista el ratón y el panel táctil.",
+    ),
+    (
+        "How a run plays over time.",
+        "Cómo se reproduce un cálculo en el tiempo.",
+    ),
+    ("How numbers are written.", "Cómo se escriben los números."),
+    (
+        "How much of the machine a run may use.",
+        "Cuánto del equipo puede usar un cálculo.",
+    ),
+    (
+        "The provider, the permissions and access for other programs.",
+        "El proveedor, los permisos y el acceso para otros programas.",
+    ),
+    ("Stronger", "Reforzado"),
+    ("Usual", "Normal"),
+    ("Still", "Quieta"),
+    ("Animated", "Animada"),
+    ("The last case", "El último caso"),
+    ("With edges", "Con aristas"),
+    ("Without edges", "Sin aristas"),
+    ("Moves away", "Se aleja"),
+    ("Comes closer", "Se acerca"),
+    ("Starts over", "Vuelve a empezar"),
+    ("Stops at the end", "Se para al final"),
     ("Turning speed", "Velocidad de giro"),
     (
         "How much a notch of the mouse wheel zooms",
@@ -604,7 +713,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Quadrant", "Cuadrante"),
     ("Study in…", "Estudiar en…"),
     ("Colour scale", "Escala de color"),
-    ("Preview", "Vista previa"),
     (
         "Viridis and Greys also read in black and white",
         "Viridis y Grises se leen también en blanco y negro",
@@ -2365,11 +2473,22 @@ mod tests {
     }
 
     /// Text built by `format!` and handed to a widget is English in every language: it goes
-    /// through `trf` with its `{}` holes instead.
+    /// through `trf` with its `{}` holes instead. The assistant's tools are not widgets: what they
+    /// answer is read by the model, in English, and the model writes to the person in theirs.
     #[test]
     fn no_widget_is_given_english_prose_built_by_format() {
         let mut offenders = Vec::new();
+        let for_the_model = |file: &str| {
+            let tools = std::path::Path::new("app").join("assistant");
+            std::path::Path::new(file)
+                .with_extension("")
+                .ancestors()
+                .any(|p| p.ends_with(&tools))
+        };
         for (file, text) in app_sources() {
+            if for_the_model(&file) {
+                continue;
+            }
             for (at, _) in text.match_indices("format!(") {
                 let Some((prose, _)) = text.get(at + "format!(".len()..).and_then(literal) else {
                     continue;

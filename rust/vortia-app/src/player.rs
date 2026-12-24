@@ -9,7 +9,7 @@
 
 use crate::i18n::tr;
 use eframe::egui::{self, Key, Sense, Vec2};
-use nodalia_theme::{Palette, for_egui, icons};
+use nodalia_theme::{Palette, for_egui, icons, slider::Capsule};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
 /// The speeds on offer, as a multiple of the normal one.
@@ -207,8 +207,8 @@ impl Player {
 }
 
 const BUTTON: f32 = 30.0;
-/// The radius of the scrubber's handle.
-const HANDLE: f32 = 7.0;
+/// The height of the scrubber.
+const CAPSULE: f32 = 22.0;
 
 /// One round icon button of the bar.
 fn icon_button(
@@ -240,7 +240,7 @@ fn icon_button(
         painter.circle_filled(rect.center(), BUTTON / 2.0, fill);
     }
     if let Some(icon) = icons::get(name) {
-        icons::paint(painter, rect.shrink(8.0), icon, icons::Style::bold(ink));
+        icons::suite::paint_color_tool(painter, rect.shrink(8.0), icon, ink, ink);
     }
     response
 }
@@ -262,14 +262,12 @@ fn transport(ui: &mut egui::Ui, p: &Palette, player: &mut Player, frames: usize)
     }
 }
 
-/// The scrubber over the frames, `width` points long: a rail, the part played in the accent, and
-/// a handle. Drawn here because the stock slider's rail is the colour of the panel in the dark
-/// theme and leaves a handle floating on nothing.
-fn slider(ui: &mut egui::Ui, p: &Palette, player: &mut Player, frames: usize, width: f32) {
+/// The scrubber over the frames, `width` points long: NDL's capsule, filled up to the frame shown.
+fn slider(ui: &mut egui::Ui, player: &mut Player, frames: usize, width: f32) {
     let last = frames.saturating_sub(1);
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(width.max(60.0), BUTTON), Sense::click_and_drag());
-    let reach = rect.shrink2(Vec2::new(HANDLE, 0.0));
+    let reach = rect.shrink2(Vec2::new(Capsule::overhang(CAPSULE), 0.0));
     if frames > 1
         && (response.dragged() || response.clicked() || response.drag_started())
         && let Some(pos) = response.interact_pointer_pos()
@@ -287,26 +285,9 @@ fn slider(ui: &mut egui::Ui, p: &Palette, player: &mut Player, frames: usize, wi
     } else {
         player.frame.min(last) as f32 / last as f32
     };
-    let x = reach.left() + reach.width() * part;
-    let painter = ui.painter();
-    let rail = egui::Rect::from_center_size(rect.center(), Vec2::new(reach.width(), 4.0));
-    painter.rect_filled(
-        rail,
-        2.0,
-        for_egui::color(p.text_secondary).gamma_multiply(0.28),
-    );
-    let played = egui::Rect::from_min_max(rail.min, egui::pos2(x, rail.max.y));
-    painter.rect_filled(played, 2.0, for_egui::color(p.accent_default));
-    let radius = if response.hovered() || response.dragged() {
-        HANDLE
-    } else {
-        HANDLE - 1.5
-    };
-    painter.circle_filled(
-        egui::pos2(x, rect.center().y),
-        radius,
-        for_egui::color(p.accent_default),
-    );
+    Capsule::new(reach, part)
+        .height(CAPSULE)
+        .paint(ui, &response);
 }
 
 /// The speed and the loop.
@@ -378,7 +359,7 @@ pub fn bar(
         });
         ui.horizontal(|ui| {
             let width = ui.available_width();
-            slider(ui, p, player, frames, width);
+            slider(ui, player, frames, width);
         });
         ui.label(
             egui::RichText::new(label)
@@ -390,7 +371,7 @@ pub fn bar(
             transport(ui, p, player, frames);
             ui.add_space(4.0);
             let width = (ui.available_width() - 250.0).max(100.0);
-            slider(ui, p, player, frames, width);
+            slider(ui, player, frames, width);
             options(ui, p, player);
             ui.label(
                 egui::RichText::new(label)

@@ -61,6 +61,37 @@ pub struct Zone {
     pub viscosity_ratio: Option<f64>,
     /// Turbulent intensity of what comes in, over 1.
     pub turbulent_intensity: Option<f64>,
+    /// What a `wall` does; `None` for any other kind.
+    pub wall: Option<Wall>,
+}
+
+/// What a wall does to the gas that touches it. The case names each choice by a number; Fluent's own
+/// manuals do not list them, so they are kept as they are.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Wall {
+    /// `thermal-bc`: how it exchanges heat. 1, the choice of a new wall, is a given heat flux.
+    pub thermal: Option<i64>,
+    /// The heat flux it gives, W/m2, when it is a constant.
+    pub heat_flux: Option<f64>,
+    /// `moving?`
+    pub moving: bool,
+    /// `shear-bc`: 0, the choice of a new wall, is no slip.
+    pub shear: Option<i64>,
+    /// `rough-bc`: 0, the choice of a new wall, is smooth.
+    pub rough: Option<i64>,
+}
+
+impl Wall {
+    fn read(body: &str) -> Self {
+        let choice = |key: &str| word(body, key).and_then(|w| w.parse().ok());
+        Self {
+            thermal: choice("thermal-bc"),
+            heat_flux: constant(body, "q"),
+            moving: flag(body, "moving?").unwrap_or(false),
+            shear: choice("shear-bc"),
+            rough: choice("rough-bc"),
+        }
+    }
 }
 
 /// The physics of a Fluent case.
@@ -209,6 +240,7 @@ fn zones(text: &str) -> Vec<(Zone, Option<String>)> {
                 turbulent_intensity: constant(body, "turb-intensity-profile")
                     .or_else(|| constant(body, "turb-intensity"))
                     .or_else(|| word(body, "turb-intensity").and_then(finite)),
+                wall: (kind == "wall").then(|| Wall::read(body)),
             },
             word(body, "material").map(str::to_owned),
         ));
@@ -302,6 +334,13 @@ mod tests {
  (t0 (constant . 300) (profile "" ""))
 ))
 (39 (6 wall wall 1)(
+ (q-dot (constant . 7) (profile "" ""))
+ (thermal-bc . 1)
+ (t (constant . 300) (profile "" ""))
+ (q (constant . 0) (profile "" ""))
+ (shear-bc . 0)
+ (rough-bc . 0)
+ (moving? . #f)
 ))
 "#;
 
@@ -334,6 +373,28 @@ mod tests {
         assert_eq!(
             (outlet.total_pressure, outlet.pressure),
             (None, Some(30_000.0))
+        );
+        assert_eq!(outlet.wall, None);
+        let still = Wall {
+            thermal: Some(1),
+            heat_flux: Some(0.0),
+            moving: false,
+            shear: Some(0),
+            rough: Some(0),
+        };
+        assert_eq!(setup.zones[3].wall, Some(still));
+        let other = CASE
+            .replace("(thermal-bc . 1)", "(thermal-bc . 0)")
+            .replace("(moving? . #f)", "(moving? . #t)")
+            .replace("(q (constant . 0) (profile", "(q (profile");
+        assert_eq!(
+            parse(&other).unwrap().zones[3].wall,
+            Some(Wall {
+                thermal: Some(0),
+                heat_flux: None,
+                moving: true,
+                ..still
+            })
         );
     }
 

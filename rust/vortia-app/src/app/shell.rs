@@ -47,6 +47,7 @@ pub(super) enum Cmd {
     Heat,
     Stress,
     Solids,
+    Assistant,
 }
 
 /// What the command search offers, in the order it lists them.
@@ -61,6 +62,7 @@ const COMMANDS: &[(&str, Cmd)] = &[
     ("Heat", Cmd::Heat),
     ("Stress", Cmd::Stress),
     ("Solids", Cmd::Solids),
+    ("AI assistant", Cmd::Assistant),
     ("Close the case", Cmd::CloseCase),
     ("Duplicate the case", Cmd::Duplicate),
     ("Go to the run", Cmd::Go(Tab::Run)),
@@ -157,7 +159,7 @@ fn gap() -> i8 {
     layout::GAP as i8
 }
 
-fn look_of(ctx: &Context) -> Look {
+pub(super) fn look_of(ctx: &Context) -> Look {
     Look::new(palette(ctx))
 }
 
@@ -171,6 +173,7 @@ impl VortiaApp {
             .show_separator_line(false)
             .frame(Frame::NONE)
             .show(ui, |ui| self.title_bar(ui, ctx, &look, maximized));
+        self.assistant_panel(ui, ctx, &look);
         if self.home || matches!(self.screen, Screen::Welcome) {
             self.home_page(ui, ctx, &look);
         } else {
@@ -196,6 +199,7 @@ impl VortiaApp {
             Cmd::Heat => self.show_heat(""),
             Cmd::Stress => self.show_stress(""),
             Cmd::Solids => self.show_solids(""),
+            Cmd::Assistant => self.toggle_assistant(),
             Cmd::Run => {
                 self.start_run(ctx);
                 if let Screen::Case(case) = &mut self.screen {
@@ -286,7 +290,13 @@ impl VortiaApp {
                 lights_room
             },
         };
-        let out = eng::title_bar(ui, look, &bar);
+        let drag = |ui: &mut egui::Ui, rect| {
+            let id = ui.scope_id().with("vortia_title_drag");
+            ui.interact(rect, id, egui::Sense::click_and_drag())
+        };
+        let out = eng::title_bar_trailing(ui, look, &bar, drag, |ui| {
+            self.assistant_button(ui, look);
+        });
         if own_controls() || super::lights_in_bar() {
             if out.drag.drag_started_by(egui::PointerButton::Primary) {
                 ctx.send_viewport_cmd(ViewportCommand::StartDrag);

@@ -24,10 +24,13 @@ mod balance;
 mod case;
 mod compare;
 mod csv;
+mod curves;
 mod error;
 mod export;
 mod forces;
 mod gci;
+mod map;
+mod nozzle;
 mod report;
 mod seal;
 mod section;
@@ -43,10 +46,16 @@ pub use balance::{BalanceHistory, MassBalance};
 pub use case::{Case, FieldReport, FieldValues, MAX_LINE_POINTS, PatchReport, Sample};
 pub use compare::{DEFINITIONS_DIFFER, Row, compare, comparison_csv};
 pub use csv::line_csv;
+pub use curves::{Curve, CurveChart, Stroke};
 pub use error::{PostError, Result};
 pub use export::MAX_EXPORT_CELLS;
 pub use forces::{FORCE_SCHEMA, ForceReference, ForceReport};
 pub use gci::{Gci, gci};
+pub use map::{MapText, Window};
+pub use nozzle::{
+    Difference, GasPoint, IdealNozzle, Line, MAX_REFERENCE_BYTES, NozzleAnalysis, NozzleOptions,
+    Quantity, Reference,
+};
 pub use report::{Metric, SECTION_SCHEMA, SectionReport};
 pub use seal::{MAX_REPORT_BYTES, Sealed, digest, seal};
 pub use section::{Density, SectionAnalysis, SectionOptions};

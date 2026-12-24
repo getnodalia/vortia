@@ -389,6 +389,24 @@ impl Camera {
         Some((direction, sign * cut.offset))
     }
 
+    /// Slides and zooms the picture so that what is around the point `at` fills it, `across`
+    /// wide on the shorter side of the view. The direction it is looked from stays.
+    pub fn look_near(&mut self, surface: &Surface, at: [f32; 3], across: f32) {
+        let radius = surface.radius.max(f32::MIN_POSITIVE);
+        if !(across.is_finite() && across > 0.0) || at.iter().any(|v| !v.is_finite()) {
+            return;
+        }
+        let d = [
+            at[0] - surface.centre[0],
+            at[1] - surface.centre[1],
+            at[2] - surface.centre[2],
+        ];
+        let (right, up, _) = self.basis();
+        self.pan = [-dot(d, right) / radius, -dot(d, up) / radius];
+        self.zoom = 1.0;
+        self.zoom_by(2.0 * radius / across);
+    }
+
     /// The direction from the part towards the viewer.
     pub fn towards(&self) -> [f32; 3] {
         self.basis().2
@@ -740,6 +758,24 @@ mod tests {
         let only_sides = camera.project(&surface, [100.0, 100.0], &[true, false]);
         assert_eq!(only_sides.len(), 4);
         assert!(only_sides.iter().all(|t| t.patch == 0));
+    }
+
+    #[test]
+    fn looking_near_a_point_puts_it_in_the_middle_at_the_size_asked_for() {
+        let surface = read_cube();
+        for mut camera in [Camera::default(), Camera::fit(&surface)] {
+            camera.zoom_by(3.0);
+            let corner = [1.0, 0.0, 1.0];
+            camera.look_near(&surface, corner, 0.25);
+            let [x, y] = camera.pixel_projection(&surface, [200.0, 100.0])(&corner);
+            assert!((x - 100.0).abs() < 1e-2 && (y - 50.0).abs() < 1e-2);
+            // The cube is 1 wide, so a quarter of it across is a zoom of four.
+            assert!((camera.zoom - 4.0).abs() < 1e-4);
+            let before = camera;
+            camera.look_near(&surface, corner, 0.0);
+            camera.look_near(&surface, [f32::NAN, 0.0, 0.0], 1.0);
+            assert_eq!(camera, before);
+        }
     }
 
     #[test]

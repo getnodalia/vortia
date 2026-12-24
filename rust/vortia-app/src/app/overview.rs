@@ -92,14 +92,12 @@ fn one(ui: &mut egui::Ui, look: &Look, card: &Card) -> bool {
         StrokeKind::Outside,
     );
     if let Some(glyph) = icons::get(card.icon) {
-        icons::paint(
+        icons::suite::paint_color_tool(
             painter,
             badge.shrink(7.0),
             glyph,
-            icons::Style {
-                accent: Some(for_egui::color(p.accent_default)),
-                ..icons::Style::regular(for_egui::color(p.text_primary))
-            },
+            for_egui::color(p.text_primary),
+            for_egui::color(p.accent_default),
         );
     }
     let left = rect.left() + 14.0;

@@ -43,7 +43,10 @@ pub use cavity::Cavity;
 pub use channel::Channel;
 pub use drawn::{Drawn, Physics};
 pub use error::{CaseError, Result};
-pub use fluent::{FluentBoundary, FluentCase, FluentOptions, FluentTurbulence, create_from_fluent};
+pub use fluent::{
+    FluentBoundary, FluentCase, FluentOptions, FluentTurbulence, SpaceOrder, WallHeat,
+    create_from_fluent,
+};
 pub use heating::{Heating, material_names};
 pub use import::{MeshModel, create_from_mesh, create_mesh_case};
 pub use jet::Jet;

@@ -453,6 +453,66 @@ no readable mesh and data pair	no se encontró una malla legible con datos asoci
 no readable matching case	no se encontró un caso legible asociado
 ambiguous case	hay varios casos posibles
 -wedge needs an angle in degrees	-wedge necesita un ángulo en grados
-new fluent takes wedge-angle=DEG, iterations=N and turbulence=MODEL, not '{}'	new fluent admite wedge-angle=GRADOS, iterations=N y turbulence=MODELO, no '{}'
+new fluent takes wedge-angle=DEG, iterations=N, turbulence=MODEL, order=first|second and wall-temperature=K, not '{}'	new fluent admite wedge-angle=GRADOS, iterations=N, turbulence=MODELO, order=first|second y wall-temperature=K, no '{}'
+order '{}' is not first nor second	order '{}' no es first ni second
+wall-temperature '{}' is not a temperature in K between 0 and 10000, nor adiabatic	wall-temperature '{}' no es una temperatura en K entre 0 y 10000, ni adiabatic
 turbulence '{}' is not one of fluent, kOmegaSST, kOmegaSST-SuzenHoffmann	la turbulencia '{}' no es ninguna de estas: fluent, kOmegaSST, kOmegaSST-SuzenHoffmann
 this nozzle does not choke; vortiaCentralFoam loses too much pressure in so slow a flow and its mass flow comes out low, so do not rely on it	esta tobera no se bloquea; vortiaCentralFoam pierde demasiada presión en un flujo tan lento y el caudal sale bajo, así que no te fíes de él
+Time	Tiempo
+Mass flow	Caudal
+Pressure around the nozzle	Presión alrededor de la tobera
+Thrust against that pressure	Empuje contra esa presión
+Specific impulse	Impulso específico
+Thrust in a vacuum	Empuje en el vacío
+Specific impulse in a vacuum	Impulso específico en el vacío
+Mean pressure at the exit	Presión media en la salida
+Mean temperature at the exit	Temperatura media en la salida
+Mean speed at the exit	Velocidad media en la salida
+Mean Mach number at the exit	Mach medio en la salida
+Radius of the throat	Radio de la garganta
+Radius of the exit	Radio de la salida
+Mass flow in one-dimensional theory	Caudal según la teoría unidimensional
+Mass flow over the one in theory	Caudal dividido por el de la teoría
+Exit pressure in one-dimensional theory	Presión de salida según la teoría unidimensional
+Exit Mach number in one-dimensional theory	Mach de salida según la teoría unidimensional
+One-dimensional theory	Teoría unidimensional
+Profile across the exit	Perfil en la salida
+Profile along the axis	Perfil a lo largo del eje
+Distance to the axis [m]	Distancia al eje [m]
+x [m]	x [m]
+Pressure [Pa]	Presión [Pa]
+Temperature [K]	Temperatura [K]
+Speed [m/s]	Velocidad [m/s]
+Mach number	Número de Mach
+The solver declared this run converged.	El solver dio este cálculo por convergido.
+The solver did not declare this run converged: these numbers may still change.	El solver no dio este cálculo por convergido: estos números aún pueden cambiar.
+This run has no record of its convergence.	Este cálculo no tiene registro de su convergencia.
+Wrote {}	Escrito {}
+{} points, {} off on average and {} at most, at {} m	{} puntos, {} de diferencia media y {} como máximo, a {} m
+none of its points is inside the case	ninguno de sus puntos está dentro del caso
+Nozzle results	Resultados de la tobera
+Maps	Mapas
+Profiles	Perfiles
+Against the reference profiles	Frente a los perfiles de referencia
+Each difference is over the mean size of the reference's values.	Cada diferencia va dividida entre el tamaño medio de los valores de la referencia.
+Profile	Perfil
+Quantity	Magnitud
+Points	Puntos
+Mean difference	Diferencia media
+Largest difference	Diferencia máxima
+The theory is that of a gas without friction or heat through the wall that chokes at the throat, for the same wall, from the state at the start of the axis.	La teoría es la de un gas sin fricción ni calor por la pared que se bloquea en la garganta, con la misma pared y desde el estado al principio del eje.
+The gas leaves below the speed of sound on the axis, so the theory of a choked nozzle is left out.	El gas sale por debajo de la velocidad del sonido en el eje, así que no se incluye la teoría de una tobera bloqueada.
+nozzle needs a case	nozzle necesita un caso
+nozzle takes one folder for its results	nozzle admite una sola carpeta para sus resultados
+could not make {}: {}	no se pudo crear {}: {}
+the exit of the nozzle must be a number that makes sense	la salida de la tobera debe ser un número con sentido
+the ambient of the nozzle must be a number that makes sense	la presión ambiente de la tobera debe ser un número con sentido
+the case has no wall, so it has no nozzle	el caso no tiene paredes, así que no tiene tobera
+the exit must be along the wall, between {} and {} m	la salida debe estar en la pared, entre {} y {} m
+the wall reaches the axis: this is a body, not a nozzle	la pared llega al eje: esto es un cuerpo, no una tobera
+the exit of the nozzle does not cut the domain; give where it is	la salida de la tobera no corta el dominio; indica dónde está
+the nozzle is read from an axisymmetric case: a wedge about the x axis	la tobera se lee de un caso axisimétrico: una cuña alrededor del eje x
+the case has no constant/thermophysicalProperties: its gas is not known	el caso no tiene constant/thermophysicalProperties: no se conoce su gas
+the nozzle needs a gas with a constant Cp and a molWeight	la tobera necesita un gas con un Cp constante y un molWeight
+this is not a CFD-Post chart: {}	no es una gráfica de CFD-Post: {}
+could not read {}: this is not a CFD-Post chart: {}	no se pudo leer {}: no es una gráfica de CFD-Post: {}

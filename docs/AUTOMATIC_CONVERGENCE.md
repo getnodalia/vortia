@@ -54,6 +54,12 @@ A run whose local mass error stops falling at about 1e-3 to 1e-1 is often held t
 limiters. In `vortiaCentralFoam` with `implicit yes`, `freezeLimiters N;` lets them only close after
 iteration `N` of the case, also when the run is stopped and continued; see [`SUPERSONIC_NOZZLE.md`](SUPERSONIC_NOZZLE.md).
 
+`implicitSweeps N;` (1 to 100, in `vortiaCentralFoam` with `implicit yes`) solves each implicit step with `N` forward and
+backward sweeps instead of one, with friction and conduction inside the same system, and holds the cells on open faces to a
+Courant number of 1. It is for going on from a flow that is already laid out, with `maxCo 20; maxDiffusionCo 100;`: at 40 kPa, on
+the practice's mesh, each iteration then advances the slow turbulent air some six times as much and takes about twice as long. From a
+cold start the same settings made the flow swing more, so no case is written with them.
+
 `writeNow()` saves the actual final fields, even off the normal write interval.
 The versioned JSON `vortia-convergence.json` and `VORTIA_CONVERGENCE` log marker
 contain the final iteration and the iteration of the latest full assessment.

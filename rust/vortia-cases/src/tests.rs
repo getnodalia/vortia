@@ -1666,6 +1666,162 @@ fn an_axisymmetric_region_that_cannot_be_a_nozzle_is_refused_with_the_reason() {
     assert!(wrong.set("mol-weight", 24.0).is_ok());
 }
 
+/// A nozzle with the air it blows into, small enough for a test to run.
+fn nozzle_and_air(back_pressure: f64) -> Revolved {
+    Revolved {
+        exterior: true,
+        exterior_length: 4.0,
+        exterior_height: 3.0,
+        ..air_nozzle(back_pressure)
+    }
+}
+
+fn largest_radius(mesh: &PolyMesh, x: std::ops::Range<f64>) -> f64 {
+    mesh.points()
+        .iter()
+        .filter(|p| x.contains(&p.x))
+        .map(|p| p.y.hypot(p.z))
+        .fold(0.0, f64::max)
+}
+
+#[test]
+fn a_drawn_nozzle_can_blow_into_a_box_of_still_air_with_friction_and_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut nozzle = nozzle_and_air(5.0e4);
+    assert!(nozzle.set_word("physics", "rans").unwrap());
+    assert!(nozzle.set_word("order", "first").unwrap());
+    nozzle.iterations = 60;
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    assert!(check(&mesh, &MeshGeometry::compute(&mesh)).is_ok());
+    let kind = |name: &str| mesh.patch(name).map(|p| p.kind.name().to_owned());
+    assert_eq!(kind("farfield").as_deref(), Some("patch"));
+    assert_eq!(kind("outlet").as_deref(), Some("patch"));
+    assert_eq!(kind("divergent").as_deref(), Some("wall"));
+    // The exit is at 60 mm, 12.99 mm in radius: the box ends at 4 radii and is 3 of them high.
+    let exit = 0.010 * 1.6875_f64.sqrt();
+    let end = mesh.points().iter().map(|p| p.x).fold(0.0, f64::max);
+    assert!((end - (0.060 + 4.0 * exit)).abs() < 1.0e-9, "{end}");
+    let high = largest_radius(&mesh, 0.0601..1.0);
+    assert!((high - 3.0 * exit).abs() < 1.0e-3 * exit, "{high}");
+    assert!(largest_radius(&mesh, 0.0..0.0599) < 0.0201);
+
+    let schemes = read(dir.path(), "system/fvSchemes");
+    assert!(schemes.contains("reconstruct(U)  upwind"), "{schemes}");
+    assert!(read(dir.path(), "constant/turbulenceProperties").contains("SpalartAllmaras"));
+    assert!(read(dir.path(), "0/U").contains("noSlip"));
+    assert!(read(dir.path(), "0/p").contains("uniform 1000000"));
+    assert!(read(dir.path(), "quasi1d.json").contains("\"choked\": true"));
+    // It was made from a drawing: nothing says it came from Fluent.
+    assert!(!dir.path().join(fluent::RECORD).exists());
+
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("60/nuTilda").is_file());
+}
+
+#[test]
+fn the_air_goes_on_the_side_of_the_exit_whichever_way_the_nozzle_is_drawn() {
+    // The same half section, mirrored and drawn the other way round.
+    let dir = tempfile::tempdir().unwrap();
+    let exit = 10.0 * 1.6875_f64.sqrt();
+    let corners = [
+        (0.0, 20.0, "chamber"),
+        (-10.0, 20.0, "convergent"),
+        (-30.0, 10.0, "divergent"),
+        (-60.0, exit, "exit"),
+        (-60.0, 0.0, "axis"),
+        (0.0, 0.0, "inlet"),
+    ];
+    let mut s = vortia_sketch::Sketch::default();
+    let ids: Vec<usize> = corners.iter().map(|&(x, y, _)| s.point(x, y)).collect();
+    for (i, corner) in corners.iter().enumerate() {
+        let e = s.line(ids[i], ids[(i + 1) % corners.len()]);
+        s.name(e, corner.2);
+    }
+    let mut nozzle = nozzle_and_air(5.0e4);
+    nozzle.sketch = s;
+    create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    assert!(check(&mesh, &MeshGeometry::compute(&mesh)).is_ok());
+    let end = mesh.points().iter().map(|p| p.x).fold(0.0, f64::min);
+    assert!((end + 0.060 + 4.0e-3 * exit).abs() < 1.0e-9, "{end}");
+}
+
+#[test]
+fn the_order_of_a_drawn_nozzle_is_written_with_and_without_its_air() {
+    for exterior in [false, true] {
+        for (word, limiter) in [("first", "upwind"), ("second", "Minmod")] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut nozzle = nozzle_and_air(5.0e4);
+            nozzle.exterior = exterior;
+            nozzle.set_word("order", word).unwrap();
+            create(dir.path(), &Geometry::Revolved(nozzle)).unwrap();
+            let schemes = read(dir.path(), "system/fvSchemes");
+            assert!(
+                schemes.contains(&format!("reconstruct(rho) {limiter};")),
+                "{exterior} {word}: {schemes}"
+            );
+        }
+    }
+}
+
+#[test]
+fn air_around_a_nozzle_that_cannot_be_meshed_or_solved_is_refused_with_the_reason() {
+    let dir = tempfile::tempdir().unwrap();
+    let refuse = |change: &dyn Fn(&mut Revolved)| {
+        let mut nozzle = nozzle_and_air(5.0e4);
+        change(&mut nozzle);
+        create(dir.path(), &Geometry::Revolved(nozzle))
+            .unwrap_err()
+            .to_string()
+    };
+    let e = refuse(&|n| {
+        n.exterior = false;
+        n.physics = Physics::Rans;
+    });
+    assert!(e.contains("exterior=yes"), "{e}");
+    assert!(refuse(&|n| n.exterior_height = 1.2).contains("1.5 exit radii"));
+    assert!(refuse(&|n| n.exterior_length = f64::NAN).contains("exterior length"));
+    assert!(refuse(&|n| n.far_cell_size = Some(0.1)).contains("far cell size"));
+    let e = refuse(&|n| {
+        n.physics = Physics::Rans;
+        n.viscosity = -1.0;
+    });
+    assert!(e.contains("viscosity"), "{e}");
+
+    let mut nozzle = nozzle_and_air(5.0e4);
+    for (name, word) in [("exterior", "maybe"), ("physics", "les"), ("order", "3")] {
+        let e = nozzle.set_word(name, word).unwrap_err().to_string();
+        assert!(e.contains(name) && e.contains(word), "{e}");
+    }
+    assert!(!nozzle.set_word("cell-size", "2").unwrap());
+}
+
+#[test]
+fn an_exit_that_is_not_upright_cannot_have_air_around_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = vortia_sketch::Sketch::default();
+    let corners = [
+        (0.0, 0.0, "axis"),
+        (62.0, 0.0, "exit"),
+        (60.0, 13.0, "divergent"),
+        (30.0, 10.0, "convergent"),
+        (0.0, 20.0, "inlet"),
+    ];
+    let ids: Vec<usize> = corners.iter().map(|&(x, y, _)| s.point(x, y)).collect();
+    for (i, corner) in corners.iter().enumerate() {
+        let e = s.line(ids[i], ids[(i + 1) % corners.len()]);
+        s.name(e, corner.2);
+    }
+    let mut nozzle = nozzle_and_air(5.0e4);
+    nozzle.sketch = s;
+    let e = create(dir.path(), &Geometry::Revolved(nozzle))
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("upright"), "{e}");
+}
+
 #[test]
 fn a_planar_drawn_region_refuses_a_drawing_with_an_axis_instead_of_walling_it() {
     let dir = tempfile::tempdir().unwrap();
@@ -1841,6 +1997,32 @@ fn a_fluent_case_becomes_a_case_with_its_own_conditions_and_runs() {
     }
 }
 
+/// The order of the scheme changes the reconstruction and leaves out the limiters it has not got.
+#[test]
+fn a_fluent_case_is_made_at_first_order_when_asked() {
+    use vortia_mesh::fluent_setup::parse;
+    let settings =
+        fluent_settings(true).replace("wall chamber", "wall lip 1)(\n))\n(39 (8 wall chamber");
+    let dir = tempfile::tempdir().unwrap();
+    let options = fluent::FluentOptions {
+        order: fluent::SpaceOrder::First,
+        ..iterations(400)
+    };
+    let setup = parse(&settings).unwrap();
+    fluent::write(dir.path(), &setup, nozzle_and_air_mesh(), None, &options).unwrap();
+    let schemes = read(dir.path(), "system/fvSchemes");
+    assert_eq!(schemes.matches(" upwind;\n    reconstruct").count(), 2);
+    assert!(
+        !schemes.contains("Minmod") && schemes.contains("HLLC;"),
+        "{schemes}"
+    );
+    assert!(!read(dir.path(), "system/controlDict").contains("freezeLimiters"));
+    end_at(dir.path(), 20);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+    assert!(dir.path().join("20/p").is_file());
+}
+
 #[test]
 fn a_fluent_case_is_made_with_k_omega_sst_when_asked() {
     use fluent::FluentTurbulence::{KOmegaSst, KOmegaSstCompressible};
@@ -1919,6 +2101,7 @@ fn a_saved_fluent_solution_is_the_start_and_a_lower_pressure_inlet_is_still_gas(
         axial: vec![1.5; cells],
         radial: vec![0.0; cells],
         nu_tilda: Some(vec![1.0e-4; cells]),
+        saved: true,
     };
     let made = fluent::write(
         dir.path(),
@@ -2038,6 +2221,27 @@ fn a_fluent_case_the_solver_would_not_solve_as_stated_is_refused_with_the_reason
     refused(
         base.replace("(p (constant . 49000)", "(p (constant . -1000)"),
         "above zero",
+    );
+    let wall = |body: &str| {
+        base.replace(
+            "(39 (6 wall divergent 1)(\n))",
+            &format!("(39 (6 wall divergent 1)(\n {body}\n))"),
+        )
+    };
+    refused(wall("(moving? . #t)"), "moves");
+    refused(wall("(shear-bc . 1)"), "no-slip");
+    refused(wall("(rough-bc . 1)"), "rough");
+    refused(
+        wall("(thermal-bc . 0) (t (constant . 600))"),
+        "wall-temperature=K",
+    );
+    refused(
+        wall("(thermal-bc . 1) (q (constant . 5000))"),
+        "wall-temperature=K",
+    );
+    refused(
+        wall("(thermal-bc . 1) (q (profile \"a\" \"b\"))"),
+        "wall-temperature=K",
     );
     let setup = parse(&base).unwrap();
     assert!(fluent::write(dir.path(), &setup, nozzle_mesh(), None, &iterations(0)).is_err());
@@ -2177,4 +2381,52 @@ fn a_nozzle_that_blows_into_still_air_starts_with_its_jet_laid_out_to_the_outlet
         .position(|c| c.x > 0.35 && c.y.hypot(c.z) < 0.5 * radius)
         .unwrap();
     assert!(u[3 * far] < 0.2 * speed, "{}", u[3 * far]);
+}
+
+/// A wall the Fluent case holds at a temperature is not made adiabatic without a word: the person
+/// states what it does, and the case does that and says so. Without friction no wall is felt.
+#[test]
+fn the_walls_of_a_fluent_case_are_held_at_the_temperature_that_is_asked() {
+    use fluent::WallHeat;
+    use vortia_mesh::fluent_setup::parse;
+    let warm = |viscous: bool| {
+        fluent_settings(viscous).replace(
+            "(39 (6 wall divergent 1)(\n))",
+            "(39 (6 wall divergent 1)(\n (thermal-bc . 0) (t (constant . 250)) (moving? . #f)\n))",
+        )
+    };
+    let with = |heat| fluent::FluentOptions {
+        iterations: 20,
+        wall_temperature: heat,
+        ..Default::default()
+    };
+    let make = |text: &str, heat| {
+        let dir = tempfile::tempdir().unwrap();
+        let setup = parse(text).unwrap();
+        fluent::write(dir.path(), &setup, nozzle_mesh(), None, &with(heat)).map(|made| (dir, made))
+    };
+
+    let (dir, made) = make(&warm(true), WallHeat::from_word("250")).unwrap();
+    let t = read(dir.path(), "0/T");
+    assert_eq!(t.matches("uniform 250.0;").count(), 3, "{t}");
+    let says = |made: &fluent::FluentCase, what: &str| {
+        made.boundaries
+            .iter()
+            .filter(|b| b.condition.contains(what))
+            .count()
+    };
+    assert_eq!(says(&made, "held at 250 K"), 3);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::rho_central::run_vortia(&case, |_| {}).unwrap();
+
+    let (dir, made) = make(&warm(true), WallHeat::from_word("adiabatic")).unwrap();
+    assert!(!read(dir.path(), "0/T").contains("250.0"));
+    assert_eq!(says(&made, "adiabatic"), 3);
+
+    assert!(make(&warm(true), None).is_err());
+    assert!(make(&warm(false), None).is_ok());
+    assert!(make(&warm(false), WallHeat::from_word("250")).is_err());
+    for word in ["0", "-3", "hot", "nan", "inf", "10000"] {
+        assert_eq!(WallHeat::from_word(word), None, "{word}");
+    }
 }

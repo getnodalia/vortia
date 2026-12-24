@@ -2,7 +2,7 @@
 //! The studies of the structures, heat, stress and solids modules: what each one can start from,
 //! and opening and saving their files.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use eframe::egui::{self, Context};
 use nodalia_theme::engineering::Look;
@@ -405,6 +405,13 @@ impl VortiaApp {
                 return;
             }
         };
+        self.show_study(study, Some(path.to_path_buf()));
+        self.prefs.remember(path);
+        self.save_prefs();
+    }
+
+    /// Leaves Home with no page of a module on it, for the next one to take its place.
+    pub(super) fn clear_pages(&mut self) {
         self.structures = None;
         self.heat = None;
         self.stress = None;
@@ -413,7 +420,12 @@ impl VortiaApp {
         self.new_case = None;
         self.stl = None;
         self.notice = None;
-        let file = Some(path.to_path_buf());
+        self.home = true;
+    }
+
+    /// Shows a study on the page of its module, with the file it is kept in when it has one.
+    pub(super) fn show_study(&mut self, study: Study, file: Option<PathBuf>) {
+        self.clear_pages();
         match study {
             Study::Heat(setup) => {
                 let mut page = crate::heat::Heat::new("");
@@ -443,8 +455,6 @@ impl VortiaApp {
                 self.solids = Some(page);
             }
         }
-        self.prefs.remember(path);
-        self.save_prefs();
     }
 }
 

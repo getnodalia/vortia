@@ -132,7 +132,7 @@ checks for updates once a day and from its menu.
 
 `vortia` makes, runs and inspects cases without the interface: `vortia new`,
 `vortia solve`, `vortia probe`, `vortia sample`, `vortia patch`, `vortia flux`,
-`vortia wall`, `vortia solid`, `vortia streamline`, `vortia export`. `vortia help` lists them.
+`vortia wall`, `vortia solid`, `vortia streamline`, `vortia nozzle`, `vortia export`. `vortia help` lists them.
 
 ### Workbench archives and Fluent data
 
@@ -164,6 +164,24 @@ the original stored values without display rounding or unit conversion. Existing
 outputs are never overwritten. Verification checks archive readability only.
 Opening an archive does not apply Fluent solver settings or run journals.
 
+## AI assistant
+
+The button beside the search opens a chat that works in the window: it builds and solves plane
+frames and trusses, heat and stress studies of plates and solids, and flow cases (channels, airfoils, nozzles,
+jets, a region or a body drawn or read from a file), waits for the results, reads them and looks at
+the picture. Each change is one step that can be undone. It needs an AI provider of your own, set in
+Preferences › AI assistant.
+
+Another program can use the same tools over [MCP](https://modelcontextprotocol.io). Turn on access
+for other programs in that page and register `vortia-app --mcp` in the program:
+
+```json
+{ "mcpServers": { "vortia": { "command": "/path/to/vortia-app", "args": ["--mcp"] } } }
+```
+
+It is off until you turn it on, listens only on your own computer and works on the open window.
+Check the numbers it gives you as you would check your own.
+
 ## Verification
 
 The verification cases (Poiseuille, Ghia cavity, Blasius, turbulent flat plate,
@@ -190,11 +208,11 @@ AppImage, the tarball and the DMG the releases carry.
 `resources/icons/vortia.png` (512 px) is the application icon, so the window and the
 Dock use the same design. It sits on the Nodalix app grid, like the Colloid icons around it: a
 tile of 224/256 with a 16 px margin, a 51.5 px radius and a soft shadow, made
-by `tools/nodalia-app-icon.py` in nodalix-icon-theme. `resources/icons/vortia-macos.png` is the same artwork at full bleed, and
-`resources/icons/vortia-macos-icon.png` (1024 px) the same tile at that size, which the macOS
+by `tools/app-icon` in nodalia-design. `resources/icons/vortia-macos.png` is the same artwork on the macOS grid, and
+`resources/icons/vortia-macos-icon.png` (1024 px) the same at that size, which the macOS
 bundle's `Vortia.icns` and the DMG volume use because macOS does not mask app icons.
 
-The icon is a black-and-white portrait of Daniel Bernoulli over blue, part of
+The icon is a drawing of Daniel Bernoulli in front of thick streamlines, part of
 the Nodalia icon family. The source is an 18th-century portrait in the public
 domain (ETH-Bibliothek, Wikimedia Commons, `ETH-BIB-Bernoulli, Daniel (1700-1782)-Portrait-Portr 10971.jpg`).
 
