@@ -319,7 +319,7 @@ pub fn respond(model: &Model, solution: &Solution, excitation: &Excitation) -> R
         .map_or(0.0, |d| d[0].hypot(d[1]));
     let biggest_static = solution.max_displacement().1;
     let amplification =
-        (biggest_static > 0.0 && at_peak > 1e-9 * biggest_static).then(|| peak.2 / at_peak);
+        (biggest_static > 0.0 && at_peak > 1e-9 * biggest_static).then_some(peak.2 / at_peak);
     let mut notes = found.notes;
     let lowest = found.modes.first().map_or(0.0, |m| m.period);
     if lowest > 0.0 && duration < lowest {

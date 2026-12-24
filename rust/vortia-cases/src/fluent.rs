@@ -638,7 +638,12 @@ fn reach(mesh: &RawPolyMesh, roles: &[(String, String, Role)], cells: usize) -> 
                 .norm();
             let d = centre(b) - centre(a);
             let length = d.norm();
-            (a < cells && b < cells && area > 0.0 && length > 0.0).then(|| (a, b, d, area / length))
+            (a < cells && b < cells && area > 0.0 && length > 0.0).then_some((
+                a,
+                b,
+                d,
+                area / length,
+            ))
         })
         .collect();
     let is_fixed = |c: usize| fixed.get(c).copied().unwrap_or(true);
@@ -778,7 +783,7 @@ impl Jet {
         };
         let middle = |which: fn(&Role) -> bool| {
             let (sum, n) = points_on(which).fold((0.0, 0.0), |(s, n), q| (s + q.x, n + 1.0));
-            (n > 0.0).then(|| sum / n)
+            (n > 0.0).then_some(sum / n)
         };
         let inlet = middle(|role| matches!(role, Role::Inlet { .. }))?;
         let along = (middle(|role| matches!(role, Role::Outlet { .. }))? - inlet).signum();

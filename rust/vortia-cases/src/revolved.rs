@@ -374,7 +374,7 @@ impl Revolved {
         }
         let mean_x = |which: usize| -> Option<f64> {
             let (sum, n) = points_of(which).fold((0.0, 0usize), |(s, n), p| (s + p.0, n + 1));
-            (n > 0).then(|| sum / n as f64)
+            (n > 0).then_some(sum / n as f64)
         };
         let (Some(x_in), Some(x_out)) = (mean_x(0), mean_x(1)) else {
             return Err(invalid(
