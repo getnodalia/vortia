@@ -2055,10 +2055,12 @@ fn corner(value: f32) -> CornerRadius {
     CornerRadius::same(value.round().clamp(0.0, 255.0) as u8)
 }
 
-/// An icon of the NDL set painted into a square; nothing when the set lacks the name.
+/// An icon of the NDL set painted into a square, with its node in the accent; nothing when the set
+/// lacks the name.
 fn paint_icon(painter: &egui::Painter, rect: egui::Rect, name: &str, ink: Color32) {
     if let Some(icon) = icons::get(name) {
-        icons::paint(painter, rect, icon, icons::Style::bold(ink));
+        let accent = for_egui::color(palette(painter.ctx()).accent_default);
+        icons::suite::paint_tool(painter, rect, icon, ink, accent);
     }
 }
 
