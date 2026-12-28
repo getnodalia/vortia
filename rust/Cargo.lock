@@ -1874,6 +1874,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-arco"
+version = "1.250.0"
+source = "git+https://github.com/getnodalia/foundation?rev=230b07dc968cd1d6dcfa50edc93f8310b3ea815a#230b07dc968cd1d6dcfa50edc93f8310b3ea815a"
+
+[[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=011120c7b1f10d776bd5383918013b0120861979#011120c7b1f10d776bd5383918013b0120861979"
@@ -3619,6 +3624,7 @@ dependencies = [
  "eframe",
  "image",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-assistant",
  "nodalia-caption",
  "nodalia-open",
