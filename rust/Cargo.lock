@@ -1898,13 +1898,13 @@ dependencies = [
 
 [[package]]
 name = "nodalia-codepage"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=a6eb9c3d814ac584f03725b2a0b1dabf70655b2d#a6eb9c3d814ac584f03725b2a0b1dabf70655b2d"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-dxf"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=a6eb9c3d814ac584f03725b2a0b1dabf70655b2d#a6eb9c3d814ac584f03725b2a0b1dabf70655b2d"
+source = "git+https://github.com/getnodalia/foundation?rev=07e4878b650e73d30a6ea616e6f773a4be373be3#07e4878b650e73d30a6ea616e6f773a4be373be3"
 dependencies = [
  "encoding_rs",
  "kurbo",
