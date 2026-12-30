@@ -80,30 +80,30 @@ pub(crate) fn write(x: &AtomicU64, v: f64) {
 /// `Σ aᵢ bᵢ` over one piece, in four sums side by side.
 pub(crate) fn dot(a: &Shared, b: &Shared, range: Range<usize>) -> f64 {
     let (a, b) = (a.part(range.clone()), b.part(range));
-    let (mut quads_a, mut quads_b) = (a.chunks_exact(4), b.chunks_exact(4));
+    let ((quads_a, rest_a), (quads_b, rest_b)) = (a.as_chunks::<4>(), b.as_chunks::<4>());
     let mut four = [0.0; 4];
-    for (a, b) in quads_a.by_ref().zip(quads_b.by_ref()) {
+    for (a, b) in quads_a.iter().zip(quads_b) {
         for ((s, a), b) in four.iter_mut().zip(a).zip(b) {
             *s += read(a) * read(b);
         }
     }
     let [p, q, r, s] = four;
-    let rest = quads_a.remainder().iter().zip(quads_b.remainder());
+    let rest = rest_a.iter().zip(rest_b);
     rest.fold((p + q) + (r + s), |t, (a, b)| t + read(a) * read(b))
 }
 
 /// `Σ |aᵢ|` over one piece.
 pub(crate) fn sum_mag(a: &Shared, range: Range<usize>) -> f64 {
-    let mut quads = a.part(range).chunks_exact(4);
+    let (quads, rest) = a.part(range).as_chunks::<4>();
     let mut four = [0.0; 4];
-    for a in quads.by_ref() {
+    for a in quads {
         for (s, a) in four.iter_mut().zip(a) {
             *s += read(a).abs();
         }
     }
     let [p, q, r, s] = four;
-    let rest = quads.remainder().iter();
-    rest.fold((p + q) + (r + s), |t, a| t + read(a).abs())
+    rest.iter()
+        .fold((p + q) + (r + s), |t, a| t + read(a).abs())
 }
 
 /// A counter on a cache line of its own.

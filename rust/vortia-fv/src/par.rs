@@ -414,17 +414,17 @@ pub fn sum_mag(a: &[f64]) -> f64 {
 /// piece, and in four sums side by side in a longer one, which the processor does at once.
 fn fold(a: &[f64], b: &[f64], n: usize, f: impl Fn(f64, f64) -> f64) -> f64 {
     let mut total = 0.0;
-    let (mut quads_a, mut quads_b) = (a.chunks_exact(4), b.chunks_exact(4));
     if n >= LONG {
+        let ((quads_a, rest_a), (quads_b, rest_b)) = (a.as_chunks::<4>(), b.as_chunks::<4>());
         let mut four = [0.0; 4];
-        for (a, b) in quads_a.by_ref().zip(quads_b.by_ref()) {
+        for (a, b) in quads_a.iter().zip(quads_b) {
             for ((s, &a), &b) in four.iter_mut().zip(a).zip(b) {
                 *s += f(a, b);
             }
         }
         let [p, q, r, s] = four;
         total = (p + q) + (r + s);
-        for (&a, &b) in quads_a.remainder().iter().zip(quads_b.remainder()) {
+        for (&a, &b) in rest_a.iter().zip(rest_b) {
             total += f(a, b);
         }
         return total;
