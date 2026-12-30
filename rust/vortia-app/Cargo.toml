@@ -48,7 +48,7 @@ tempfile = "3"
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = "6"
 # The runtime zbus 6 runs on, to wait for its calls from the menu's own threads.
-zruntime = "0.2"
+zruntime = { version = "0.3", features = ["helper"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
