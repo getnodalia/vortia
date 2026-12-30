@@ -9,6 +9,7 @@
 //! - [`reconstruct`]: directed face values of limited schemes (central-upwind fluxes).
 //! - [`smooth`]: `fvc::smooth`, the ratio limit on a cell field (local time stepping).
 //! - [`surface`]: face-normal gradients and the reconstruction of a cell vector from face fluxes.
+//! - [`time`]: the time derivative of implicit schemes, first and second order.
 //! - [`vector`]: vector conditions and equations (momentum).
 
 #![forbid(unsafe_code)]
@@ -36,6 +37,7 @@ pub mod smooth;
 pub mod solve;
 pub mod stress;
 pub mod surface;
+pub mod time;
 pub mod vector;
 
 pub use bc::{Boundary, ScalarBc};
@@ -47,4 +49,5 @@ pub use fvgeom::FvGeometry;
 pub use ldu::LduMatrix;
 pub use scalar::ScalarMatrix;
 pub use solve::{Controls, Performance, pbicgstab_dilu, pcg_dic, smooth_sym_gauss_seidel};
+pub use time::TimeCoeffs;
 pub use vector::{VectorBc, VectorBoundary, VectorMatrix};

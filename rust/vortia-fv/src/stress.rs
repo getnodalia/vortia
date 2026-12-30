@@ -355,6 +355,12 @@ pub fn dot_interpolate_tensor(
 
 /// `fvc::div(ν dev2(T(fvc::grad(U))))` with the gradient `scheme`, per cell, for
 /// `nu` in every cell and on every boundary face (`None` on empty faces).
+///
+/// A face the flow slips along (`slip`, `symmetry`) pulls only along its
+/// normal: it has no friction. The boundary gradient keeps the cell's
+/// `∂U_n/∂t`, which is zero on such a face and is not half a cell away from
+/// it, so taking the whole of it, as OpenFOAM does, brakes the flow with an
+/// error of first order in the cell size.
 pub fn div_dev2_grad_t(
     scheme: GradScheme,
     mesh: &PolyMesh,
@@ -365,7 +371,14 @@ pub fn div_dev2_grad_t(
     nu_boundary: &[Option<f64>],
 ) -> Vec<Vec3> {
     let (cells, boundary) = dev2_stress(scheme, mesh, fv, bc, u, nu, nu_boundary);
-    let flux = dot_interpolate_tensor(mesh, fv, &cells, &boundary);
+    let mut flux = dot_interpolate_tensor(mesh, fv, &cells, &boundary);
+    for (i, patch) in mesh.patches().iter().enumerate() {
+        for (k, f) in patch.faces().enumerate() {
+            if let (Some(n), Some(x)) = (bc.slip_normal(i, k), flux.get_mut(f)) {
+                *x = n * n.dot(*x);
+            }
+        }
+    }
     let own = mesh.owner();
     let mut div = vec![Vec3::default(); mesh.n_cells()];
     for (f, (&o, &n)) in own.iter().zip(mesh.neighbour()).enumerate() {

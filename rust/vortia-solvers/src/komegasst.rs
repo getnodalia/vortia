@@ -302,6 +302,14 @@ impl KOmegaSst {
         Ok(model)
     }
 
+    /// The two transport equations with their fields.
+    pub(crate) fn equations(&mut self) -> [(&'static str, &mut EquationSetup, &ModelField); 2] {
+        [
+            ("omega", &mut self.omega_eqn, &self.omega),
+            ("k", &mut self.k_eqn, &self.k),
+        ]
+    }
+
     pub(crate) fn nut(&self) -> &ModelField {
         &self.nut
     }
@@ -644,6 +652,7 @@ impl KOmegaSst {
         source.sub(&ScalarMatrix::su_sp(mesh, fv, &cross, &self.omega.cells));
         omega_eqn.sub(&source);
         add_time(&mut omega_eqn, step, fv, &rho, &self.omega.cells);
+        self.omega_eqn.add_ddt(&mut omega_eqn, fv);
         let mut solves = vec![solve(
             mesh,
             omega_eqn,
@@ -687,6 +696,7 @@ impl KOmegaSst {
             .collect();
         k_eqn.sub(&rhs(mesh, fv, &pk, &susp, &sp, &self.k.cells));
         add_time(&mut k_eqn, step, fv, &rho, &self.k.cells);
+        self.k_eqn.add_ddt(&mut k_eqn, fv);
         solves.push(solve(mesh, k_eqn, &mut self.k, &self.k_eqn, &[], "k", log)?);
         bound(mesh, fv, "k", &mut self.k, log);
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Heat carried by a steady incompressible flow: the temperature `T` as a
+//! Heat carried by an incompressible flow: the temperature `T` as a
 //! scalar that the flow convects and diffuses,
 //!
-//! `∇·(φ T) − ∇·(α_eff ∇T) = 0`,  `α_eff = ν/Pr + ν_t/Prt`.
+//! `∂T/∂t + ∇·(φ T) − ∇·(α_eff ∇T) = 0`,  `α_eff = ν/Pr + ν_t/Prt`.
 //!
 //! It is the energy equation of OpenFOAM's `buoyantBoussinesqSimpleFoam`
 //! without the buoyancy: the temperature does not act on the flow. It is on
@@ -27,6 +27,7 @@ use vortia_mesh::PolyMesh;
 use crate::case::{Case, read_dict};
 use crate::conjugate::{Conjugate, has_solid};
 use crate::error::{Result, SolverError};
+use crate::marching::write_old;
 use crate::rans::{EquationSetup, InletSource, Kind, ModelField, solve, transport};
 
 /// `[0 0 0 1 0 0 0]`.
@@ -135,6 +136,26 @@ impl Heat {
         }))
     }
 
+    /// Prepares a transient run, going on from the past in `start`.
+    pub(crate) fn make_transient(
+        &mut self,
+        case: &Case,
+        start: &std::path::Path,
+        n_cells: usize,
+    ) -> Result<()> {
+        if self.solid.is_some() {
+            return Err(SolverError::Setup(
+                "a transient run does not couple a solid yet; remove the conjugate walls".into(),
+            ));
+        }
+        self.setup.make_transient(case, "T", start, n_cells)
+    }
+
+    /// Starts a time step of `dt` after one of `before`.
+    pub(crate) fn begin_step(&mut self, dt: f64, before: Option<f64>) -> Result<()> {
+        self.setup.begin_step(&self.t.cells, dt, before)
+    }
+
     /// `α_eff` on every face from `ν + ν_t` there.
     fn alpha_eff(&self, nu_eff_faces: &[f64]) -> Vec<f64> {
         nu_eff_faces
@@ -158,7 +179,8 @@ impl Heat {
         if let Some(solid) = &self.solid {
             solid.apply_to_fluid(mesh, &mut self.t, &gamma, delta);
         }
-        let eqn = transport(mesh, fv, &self.t, &self.setup, phi, &gamma)?;
+        let mut eqn = transport(mesh, fv, &self.t, &self.setup, phi, &gamma)?;
+        self.setup.add_ddt(&mut eqn, fv);
         let mut solves = vec![solve(mesh, eqn, &mut self.t, &self.setup, &[], "T", log)?];
         if let Some(solid) = self.solid.as_mut() {
             let perf = solid.solve_solid(mesh, &self.t, &gamma, delta)?;
@@ -176,6 +198,9 @@ impl Heat {
     /// Writes `T` into `dir/time`.
     pub(crate) fn write(&self, mesh: &PolyMesh, dir: &std::path::Path, time: &str) -> Result<()> {
         let mut out = self.t.to_write(mesh);
+        if let Some(old) = self.setup.to_keep() {
+            write_old(dir, time, &out, old)?;
+        }
         out.drop_zero_gradient_values();
         out.write(dir, time)?;
         if let Some(solid) = &self.solid {

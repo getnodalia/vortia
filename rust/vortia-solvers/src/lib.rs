@@ -31,8 +31,10 @@ pub(crate) mod kepsilon;
 pub(crate) mod komegasst;
 pub mod laplacian;
 mod lusgs;
-pub mod potential;
+pub(crate) mod marching;
+pub(crate) mod monitors;
 pub mod pimple;
+pub mod potential;
 pub(crate) mod rans;
 pub mod rho_central;
 pub mod rho_simple;
@@ -73,7 +75,7 @@ fn run_module(case: &Case, log: impl FnMut(&str)) -> Result<()> {
         // Steady or transient follows `ddt(U)`, as the module decides it.
         Some("incompressibleFluid") => match laplacian::Ddt::read(case, "ddt(U)")? {
             laplacian::Ddt::Steady => simple::run(case, log).map(|_| ()),
-            laplacian::Ddt::Euler => pimple::run(case, log).map(|_| ()),
+            laplacian::Ddt::Euler | laplacian::Ddt::Backward => pimple::run(case, log).map(|_| ()),
         },
         Some(module) => Err(SolverError::Setup(format!(
             "controlDict names the solver module '{module}' (OpenFOAM 13's foamRun); the engine has no counterpart of it yet, set an 'application' it knows"

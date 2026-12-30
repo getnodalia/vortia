@@ -15,7 +15,7 @@ use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::surface_integrate;
 use vortia_fv::stress::{grad, production};
 use vortia_fv::vector::VectorBoundary;
-use vortia_fv::{FvGeometry, Performance, ScalarMatrix};
+use vortia_fv::{FvGeometry, Performance};
 use vortia_mesh::PolyMesh;
 
 use crate::case::{Case, KINEMATIC_DIFFUSIVITY, KINEMATIC_PRESSURE};
@@ -65,8 +65,6 @@ pub(crate) struct KEpsilon {
     y: Vec<Vec<f64>>,
     k_eqn: EquationSetup,
     epsilon_eqn: EquationSetup,
-    /// The Euler time step of a transient run; `None` when steady.
-    delta_t: Option<f64>,
 }
 
 impl KEpsilon {
@@ -104,7 +102,6 @@ impl KEpsilon {
             nut,
             k_eqn: EquationSetup::read(case, "k", "DkEff", relax_k)?,
             epsilon_eqn: EquationSetup::read(case, "epsilon", "DepsilonEff", relax_epsilon)?,
-            delta_t: None,
         };
         let mut sink = |_: &str| {};
         bound(mesh, fv, "k", &mut model.k, &mut sink);
@@ -113,18 +110,12 @@ impl KEpsilon {
         Ok(model)
     }
 
-    /// Solves k and ε with their `Final` solvers and a time derivative.
-    pub(crate) fn make_transient(&mut self, case: &Case) -> Result<()> {
-        self.k_eqn.use_final_solver(case, "k")?;
-        self.epsilon_eqn.use_final_solver(case, "epsilon")?;
-        self.delta_t = Some(f64::NAN);
-        Ok(())
-    }
-
-    pub(crate) fn set_delta_t(&mut self, delta_t: f64) {
-        if self.delta_t.is_some() {
-            self.delta_t = Some(delta_t);
-        }
+    /// The two transport equations with their fields.
+    pub(crate) fn equations(&mut self) -> [(&'static str, &mut EquationSetup, &ModelField); 2] {
+        [
+            ("epsilon", &mut self.epsilon_eqn, &self.epsilon),
+            ("k", &mut self.k_eqn, &self.k),
+        ]
     }
 
     pub(crate) fn nut(&self) -> &ModelField {
@@ -195,10 +186,6 @@ impl KEpsilon {
         log: &mut dyn FnMut(&str),
     ) -> Result<Vec<(String, Performance)>> {
         let c = self.coeffs;
-        // The time derivative reads the fields as the step began.
-        let old = self
-            .delta_t
-            .map(|dt| (dt, self.k.cells.clone(), self.epsilon.cells.clone()));
         let div_u = surface_integrate(mesh, fv, phi);
         let (grad_u, _) = grad(GradScheme::GaussLinear, mesh, fv, u_bc, u);
         let g_by_nu: Vec<f64> = grad_u.iter().map(production).collect();
@@ -226,9 +213,7 @@ impl KEpsilon {
         // ε: (div − laplacian) − (C1 GbyNu Cμ k − SuSp − Sp).
         let gamma = self.diffusivity(mesh, fv, c.sigma_eps);
         let mut eps_eqn = transport(mesh, fv, &self.epsilon, &self.epsilon_eqn, phi, &gamma)?;
-        if let Some((dt, _, eps_old)) = &old {
-            eps_eqn.add(&ScalarMatrix::ddt_euler(mesh, fv, eps_old, *dt)?);
-        }
+        self.epsilon_eqn.add_ddt(&mut eps_eqn, fv);
         let su: Vec<f64> = g_by_nu
             .iter()
             .zip(&self.k.cells)
@@ -260,9 +245,7 @@ impl KEpsilon {
         // k: (div − laplacian) − (G − SuSp − Sp).
         let gamma = self.diffusivity(mesh, fv, c.sigmak);
         let mut k_eqn = transport(mesh, fv, &self.k, &self.k_eqn, phi, &gamma)?;
-        if let Some((dt, k_old, _)) = &old {
-            k_eqn.add(&ScalarMatrix::ddt_euler(mesh, fv, k_old, *dt)?);
-        }
+        self.k_eqn.add_ddt(&mut k_eqn, fv);
         let susp: Vec<f64> = div_u.iter().map(|&d| (2.0 / 3.0) * d).collect();
         let sp: Vec<f64> = self
             .epsilon

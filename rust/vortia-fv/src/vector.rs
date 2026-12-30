@@ -242,6 +242,20 @@ impl VectorBoundary {
             && !self.assignable.get(i).copied().unwrap_or(false)
     }
 
+    /// The unit normal (up to its sign) of face `k` of patch `i` when the
+    /// flow slips along it: only the velocity across the face is fixed, at
+    /// zero.
+    pub(crate) fn slip_normal(&self, i: usize, k: usize) -> Option<Vec3> {
+        match self.conditions.get(i)? {
+            VectorBc::Slip { normals } => normals.get(k).copied(),
+            // `slip_condition`'s form for a face across an axis. The one
+            // `pressureInletOutletVelocity` takes fixes two components or
+            // none.
+            VectorBc::Mixed { mask, .. } => mask.get(k).copied().filter(|m| m.x + m.y + m.z == 1.0),
+            _ => None,
+        }
+    }
+
     /// The value on every boundary face given the cell values, `None` on
     /// empty patches.
     pub fn face_values(&self, mesh: &PolyMesh, cells: &[Vec3]) -> Vec<Option<Vec3>> {
@@ -457,6 +471,24 @@ impl VectorMatrix {
             *s = o * r_dt * v;
         }
         Ok(m)
+    }
+
+    /// Implicit `∂ψ/∂t = new ψ − known`, `known` in each cell from
+    /// [`crate::TimeCoeffs::known`].
+    pub fn ddt(mesh: &PolyMesh, fv: &FvGeometry, new: f64, known: &[Vec3]) -> Self {
+        let mut m = Self::new(mesh);
+        for (((d, s), &v), &k) in m
+            .ldu
+            .diag
+            .iter_mut()
+            .zip(m.source.iter_mut())
+            .zip(fv.volumes())
+            .zip(known)
+        {
+            *d = new * v;
+            *s = k * v;
+        }
+        m
     }
 
     /// Implicit `∇·(φ ψ)` for the face flux `phi` (every face). `psi` is the

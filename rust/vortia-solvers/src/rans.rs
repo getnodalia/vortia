@@ -22,6 +22,8 @@ use crate::error::{Result, SolverError};
 use crate::ico::switch_or;
 use crate::kepsilon::KEpsilon;
 use crate::komegasst::{KOmegaSst, Medium};
+use crate::laplacian::Ddt;
+use crate::marching::{Marched, read_older, write_old};
 
 /// OpenFOAM's `SMALL`, the floor `bound` holds k, ε and ω to.
 pub(crate) const SMALL: f64 = 1.0e-15;
@@ -524,9 +526,58 @@ pub(crate) struct EquationSetup {
     solver: LinearSolver,
     controls: vortia_fv::Controls,
     relax: Option<f64>,
+    /// The field's past, in a transient run.
+    past: Option<Marched<f64>>,
 }
 
 impl EquationSetup {
+    /// Prepares the equation in `field` for a transient run: solved with the
+    /// `<field>Final` entry of `fvSolution` and a `ddt(<field>)`, going on
+    /// from the past kept in `start` when there is one.
+    pub(crate) fn make_transient(
+        &mut self,
+        case: &Case,
+        field: &str,
+        start: &std::path::Path,
+        n_cells: usize,
+    ) -> Result<()> {
+        let key = format!("ddt({field})");
+        let ddt = Ddt::read(case, &key)?;
+        if ddt == Ddt::Steady {
+            return Err(SolverError::Setup(format!(
+                "a transient run needs {key} Euler or backward"
+            )));
+        }
+        self.use_final_solver(case, field)?;
+        let older = if ddt == Ddt::Backward {
+            read_older(start, field, n_cells)?
+        } else {
+            None
+        };
+        self.past = Some(Marched::new(ddt, older));
+        Ok(())
+    }
+
+    /// Starts a time step from the cells `now`.
+    pub(crate) fn begin_step(&mut self, now: &[f64], dt: f64, before: Option<f64>) -> Result<()> {
+        match self.past.as_mut() {
+            Some(past) => past.begin(now, dt, before),
+            None => Ok(()),
+        }
+    }
+
+    /// Adds the time derivative to `eqn`; nothing in a steady run.
+    pub(crate) fn add_ddt(&self, eqn: &mut ScalarMatrix, fv: &FvGeometry) {
+        if let Some(past) = &self.past {
+            vortia_fv::time::ddt(&mut eqn.ldu, fv, past.coeffs().new, &past.known());
+        }
+    }
+
+    /// The value one step back, when a continued run will need it.
+    pub(crate) fn to_keep(&self) -> Option<&[f64]> {
+        self.past.as_ref()?.to_keep()
+    }
+
     /// The delta coefficients of the boundary faces as the Laplacian of this equation takes them.
     pub(crate) fn wall_delta<'a>(&self, fv: &'a FvGeometry) -> &'a [f64] {
         self.sn_grad.without_correction().coeffs(fv)
@@ -568,6 +619,7 @@ impl EquationSetup {
             solver,
             controls,
             relax,
+            past: None,
         })
     }
 }
@@ -714,23 +766,35 @@ impl Turbulence {
     }
 
     /// Prepares a transient run: the model solves its equations with the
-    /// `Final` solver dictionaries and an Euler time derivative of step
-    /// `delta_t` (set again before each step with [`Self::set_delta_t`]).
-    /// Only k-ε has the time derivative so far.
-    pub(crate) fn make_transient(&mut self, case: &Case) -> Result<()> {
-        match self {
-            Self::KEpsilon(m) => m.make_transient(case),
-            Self::KOmegaSst(_) | Self::SpalartAllmaras(_) => Err(SolverError::Setup(
-                "a transient run has the k-epsilon model only so far; use kEpsilon or a laminar case"
-                    .into(),
-            )),
+    /// `Final` solver dictionaries and the time derivative `ddtSchemes` gives,
+    /// going on from the past in `start`. Each step starts with
+    /// [`Self::begin_step`].
+    pub(crate) fn make_transient(
+        &mut self,
+        case: &Case,
+        start: &std::path::Path,
+        n_cells: usize,
+    ) -> Result<()> {
+        for (name, setup, _) in self.equations() {
+            setup.make_transient(case, name, start, n_cells)?;
         }
+        Ok(())
     }
 
-    /// The time step the next `correct` integrates over.
-    pub(crate) fn set_delta_t(&mut self, delta_t: f64) {
-        if let Self::KEpsilon(m) = self {
-            m.set_delta_t(delta_t);
+    /// Starts a time step of `dt` after one of `before`.
+    pub(crate) fn begin_step(&mut self, dt: f64, before: Option<f64>) -> Result<()> {
+        for (_, setup, field) in self.equations() {
+            setup.begin_step(&field.cells, dt, before)?;
+        }
+        Ok(())
+    }
+
+    /// The model's transport equations with their fields.
+    fn equations(&mut self) -> Vec<(&'static str, &mut EquationSetup, &ModelField)> {
+        match self {
+            Self::KEpsilon(m) => m.equations().into(),
+            Self::KOmegaSst(m) => m.equations().into(),
+            Self::SpalartAllmaras(m) => vec![m.equation()],
         }
     }
 
@@ -751,8 +815,19 @@ impl Turbulence {
         }
     }
 
-    /// Writes the model's fields into `dir/time`.
-    pub(crate) fn write(&self, mesh: &PolyMesh, dir: &std::path::Path, time: &str) -> Result<()> {
+    /// Writes the model's fields into `dir/time`, and what a second-order
+    /// scheme needs of the step before.
+    pub(crate) fn write(
+        &mut self,
+        mesh: &PolyMesh,
+        dir: &std::path::Path,
+        time: &str,
+    ) -> Result<()> {
+        for (_, setup, field) in self.equations() {
+            if let Some(old) = setup.to_keep() {
+                write_old(dir, time, &field.to_write(mesh), old)?;
+            }
+        }
         let fields = match self {
             Self::KEpsilon(m) => m.fields().to_vec(),
             Self::KOmegaSst(m) => m.fields().to_vec(),

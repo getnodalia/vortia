@@ -31,13 +31,15 @@ use crate::explicit;
 use crate::heat::Heat;
 use crate::ico::{
     Algorithm, FlowFields, Step, adjust_phi, constrained_boundary, extrapolated, flux_field,
-    switch, write_flow,
+    laminar, switch, write_flow,
 };
 use crate::laplacian::{Ddt, transport_property};
+use crate::monitors::{Monitors, Snapshot};
 use crate::rans::{Model, Turbulence};
 
 /// The schemes `simpleFoam` asks for, checked against what the engine has.
 pub(crate) struct Schemes {
+    pub(crate) ddt: Ddt,
     pub(crate) convection: Convection,
     pub(crate) momentum_sn_grad: SnGrad,
     pub(crate) pressure_sn_grad: SnGrad,
@@ -47,15 +49,17 @@ impl Schemes {
     /// The schemes of a steady solver whose pressure is the field `p`
     /// (`p_rgh` for the buoyant ones).
     pub(crate) fn read(case: &Case, p: &str) -> Result<Self> {
-        Self::read_for(case, p, Ddt::Steady)
+        Self::read_for(case, p, true)
     }
 
-    /// The schemes of a solver whose `ddt(U)` is `ddt`.
-    pub(crate) fn read_for(case: &Case, p: &str, ddt: Ddt) -> Result<Self> {
-        if Ddt::read(case, "ddt(U)")? != ddt {
-            return Err(SolverError::Setup(match ddt {
-                Ddt::Steady => "a steady solver needs ddt(U) steadyState".into(),
-                Ddt::Euler => "a transient solver needs ddt(U) Euler".into(),
+    /// The schemes of a steady or a transient solver.
+    pub(crate) fn read_for(case: &Case, p: &str, steady: bool) -> Result<Self> {
+        let ddt = Ddt::read(case, "ddt(U)")?;
+        if (ddt == Ddt::Steady) != steady {
+            return Err(SolverError::Setup(if steady {
+                "a steady solver needs ddt(U) steadyState".into()
+            } else {
+                "a transient solver needs ddt(U) Euler or backward".into()
             }));
         }
         case.require_linear_interpolation()?;
@@ -74,6 +78,7 @@ impl Schemes {
             case.require_gauss_linear_grad(field)?;
         }
         Ok(Self {
+            ddt,
             convection,
             momentum_sn_grad: case.laplacian_sn_grad("laplacian(nuEff,U)")?,
             pressure_sn_grad: case.laplacian_sn_grad(&format!("laplacian((1|A(U)),{p})"))?,
@@ -324,6 +329,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let alpha_p = relaxation.field("p");
 
     let mut steps = Vec::new();
+    let mut monitors = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
         let name = run.name(step);
@@ -449,10 +455,29 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 &["U", "p", "epsilon", "omega", "k", "nuTilda", "T", "Tsolid"],
             );
         let written = run.writes(step) || converged;
+        if !monitors.is_empty() {
+            let nu_boundary = match &turbulence {
+                Some(t) => t.nu_eff(&mesh, &fv).1,
+                None => laminar(&mesh, nu),
+            };
+            let flow = Snapshot {
+                mesh: &mesh,
+                fv: &fv,
+                u: &u,
+                p: &p,
+                u_bc: &u_bc,
+                p_bc: &p_bc,
+                nu_boundary: &nu_boundary,
+            };
+            monitors.record(&flow, run.time(step), run.delta_t)?;
+            if written {
+                monitors.write(&flow, &case.dir, &name, (&u_field, &p_field))?;
+            }
+        }
         if written {
             write_flow(&case.dir, &name, (&mut u_field, &u), (&mut p_field, &p))?;
             flux_field(&mesh, &phi).write(&case.dir, &name)?;
-            if let Some(t) = &turbulence {
+            if let Some(t) = turbulence.as_mut() {
                 t.write(&mesh, &case.dir, &name)?;
             }
             if let Some(h) = &heat {
@@ -471,6 +496,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             break;
         }
     }
+    monitors.flush()?;
     log("End\n");
     Ok(steps)
 }

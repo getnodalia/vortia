@@ -482,6 +482,7 @@ impl SpalartAllmaras {
                 *s += r_delta_t * at(gas.rho_old, i) * at(&self.nu_tilda.cells, i) * vol;
             }
         }
+        self.eqn.add_ddt(&mut eqn, fv);
         eqn.sub(&rhs(
             mesh,
             fv,
@@ -584,6 +585,11 @@ impl Incompressible {
             mu_b: &self.mu_b,
             r_delta_t: &self.zero,
         }
+    }
+
+    /// The transport equation with its field.
+    pub(crate) fn equation(&mut self) -> (&'static str, &mut EquationSetup, &ModelField) {
+        ("nuTilda", &mut self.sa.eqn, &self.sa.nu_tilda)
     }
 
     /// `ν + ν_t` in the cells and on the boundary faces.

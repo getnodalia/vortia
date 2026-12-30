@@ -160,6 +160,8 @@ impl RunControl {
 /// One step of the time loop.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Tick {
+    /// The time the step reaches.
+    pub time: f64,
     /// The directory name of the time the step reaches.
     pub name: String,
     pub delta_t: f64,
@@ -209,6 +211,7 @@ impl<'a> Clock<'a> {
                 return Ok(None);
             }
             return Ok(Some(Tick {
+                time: self.run.time(self.step),
                 name: self.run.name(self.step),
                 delta_t: self.run.delta_t,
                 writes: self.run.writes(self.step),
@@ -266,6 +269,7 @@ impl<'a> Clock<'a> {
         let elapsed = self.time - self.run.start_time;
         let writes = self.run.write.due(self.step, elapsed, dt);
         Ok(Some(Tick {
+            time: self.time,
             name: time_name_with(self.time, self.run.precision),
             delta_t: dt,
             writes,

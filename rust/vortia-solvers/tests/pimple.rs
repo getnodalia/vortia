@@ -444,6 +444,74 @@ fn kepsilon_decay_follows_the_closed_form() {
     );
 }
 
+/// The same decay for k-ω SST away from walls: `ω = ω₀ / g`,
+/// `k = k₀ g^(−β*/β₂)` with `g = 1 + β₂ ω₀ t`, β₂ = 0.0828 and β* = 0.09.
+fn sst_decay_case(dir: &Path, dt: &str, end: &str) {
+    decay_case(dir, dt, end);
+    let edit = |file: &str, from: &str, to: &str| {
+        let path = dir.join(file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains(from), "{from}");
+        std::fs::write(path, text.replace(from, to)).unwrap();
+    };
+    let omega = dir.join("0/omega");
+    std::fs::rename(dir.join("0/epsilon"), &omega).unwrap();
+    edit("0/omega", "epsilon; }", "omega; }");
+    edit("0/omega", "[turbulentEpsilon]", "[0 0 -1 0 0 0 0]");
+    edit("0/omega", "uniform 2", "uniform 20");
+    edit("system/fvSchemes", "div(phi,epsilon)", "div(phi,omega)");
+    edit("system/fvSolution", "epsilon", "omega");
+    edit("constant/momentumTransport", "kEpsilon", "kOmegaSST");
+}
+
+/// With `backward` and the model solved in every pass, the turbulence is
+/// second order in time too: halving the step cuts the error by four.
+#[test]
+fn turbulence_decays_at_second_order_with_backward() {
+    let errors = |sst: bool, dt: &str| {
+        let dir = tempfile::tempdir().unwrap();
+        let case = if sst { sst_decay_case } else { decay_case };
+        case(dir.path(), dt, "0.5");
+        for (file, from, to) in [
+            ("system/fvSchemes", "default Euler", "default backward"),
+            (
+                "system/fvSolution",
+                "nOuterCorrectors 1;",
+                "nOuterCorrectors 6; turbOnFinalIterOnly no;",
+            ),
+        ] {
+            let path = dir.path().join(file);
+            let text = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(path, text.replace(from, to)).unwrap();
+        }
+        pimple::run(&Case::open(dir.path()).unwrap(), |_| {}).unwrap();
+        let read = |name: &str| {
+            let f = ScalarField::read(dir.path().join("0.5").join(name)).unwrap();
+            f.internal.expand(16).unwrap()[0]
+        };
+        let (exact, second) = if sst {
+            let g: f64 = 1.0 + 0.0828 * 20.0 * 0.5;
+            ((g.powf(-0.09 / 0.0828), 20.0 / g), "omega")
+        } else {
+            (exact_decay(1.0, 2.0, 0.5), "epsilon")
+        };
+        [
+            (read("k") - exact.0).abs() / exact.0,
+            (read(second) - exact.1).abs() / exact.1,
+        ]
+    };
+    for sst in [false, true] {
+        let (coarse, fine) = (errors(sst, "0.01"), errors(sst, "0.005"));
+        for (c, f) in coarse.iter().zip(&fine) {
+            let order = (c / f).log2();
+            assert!(
+                *f < 1e-3 && (1.7..2.4).contains(&order),
+                "SST {sst}: order {order:.2}, {coarse:?} then {fine:?}"
+            );
+        }
+    }
+}
+
 #[test]
 fn unsupported_setups_are_refused_by_name() {
     let dir = tempfile::tempdir().unwrap();
@@ -452,11 +520,11 @@ fn unsupported_setups_are_refused_by_name() {
     let text = std::fs::read_to_string(&fvs).unwrap();
     std::fs::write(
         &fvs,
-        text.replace("nOuterCorrectors 1", "nOuterCorrectors 3"),
+        text.replace("nOuterCorrectors 1", "nOuterCorrectors 0"),
     )
     .unwrap();
     let err = pimple::run(&Case::open(dir.path()).unwrap(), |_| {}).unwrap_err();
-    assert!(err.to_string().contains("nOuterCorrectors 3"), "{err}");
+    assert!(err.to_string().contains("nOuterCorrectors 0"), "{err}");
 }
 
 #[test]
