@@ -14,6 +14,7 @@ use vortia_sketch::{Edge, Loops, Sketch};
 use crate::channel::laminar_settings;
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
+use crate::unsteady::{self, Unsteady};
 use crate::{MAX_CELLS, size};
 
 /// The physics a drawn region is solved with. The label each one carries is what a result is
@@ -86,6 +87,11 @@ pub struct Drawn {
     pub intensity: f64,
     /// Prism layers on every wall, if asked for: thin cells that resolve the boundary layer.
     pub layers: Option<Layers>,
+    /// Whether the fluid comes in as in a long channel, `speed` being the mean of the parabola,
+    /// and not at the same speed everywhere.
+    pub parabolic_inlet: bool,
+    /// Follows the flow in time; `None` looks for the steady one.
+    pub unsteady: Option<Unsteady>,
 }
 
 impl Default for Drawn {
@@ -100,6 +106,8 @@ impl Default for Drawn {
             physics: Physics::Laminar,
             intensity: 0.01,
             layers: None,
+            parabolic_inlet: false,
+            unsteady: None,
         }
     }
 }
@@ -142,9 +150,20 @@ fn area(edges: &[Edge]) -> f64 {
     twice
 }
 
+/// `v` made one long; along `x` when it has no length.
+fn unit(v: (f64, f64)) -> (f64, f64) {
+    let norm = v.0.hypot(v.1);
+    if norm > 0.0 {
+        (v.0 / norm + 0.0, v.1 / norm + 0.0)
+    } else {
+        (1.0, 0.0)
+    }
+}
+
 impl Drawn {
     /// Sets one number by its name (`cell-size`, `far-cell-size`, `thickness`, `speed`,
-    /// `viscosity`, `intensity`, `layers`, `first-layer`, `layer-growth`).
+    /// `viscosity`, `intensity`, `layers`, `first-layer`, `layer-growth`, `parabolic-inlet`), or
+    /// one that makes the case follow time: `duration` (s), `courant`, `reference-length` (mm).
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         match name {
             "cell-size" => self.cell_size = value,
@@ -179,6 +198,10 @@ impl Drawn {
                 }
                 self.layers = Some(l);
             }
+            "parabolic-inlet" => self.parabolic_inlet = value != 0.0,
+            "duration" => self.unsteady.get_or_insert_default().duration = value,
+            "courant" => self.unsteady.get_or_insert_default().courant = value,
+            "reference-length" => self.unsteady.get_or_insert_default().length = Some(value),
             _ => return Err(crate::unknown(name, "a drawn region")),
         }
         Ok(())
@@ -282,17 +305,19 @@ impl Drawn {
                     let (nx, ny) = inlets
                         .iter()
                         .find(|(n, _)| n == name)
-                        .map_or((1.0, 0.0), |&(_, v)| v);
-                    let norm = nx.hypot(ny);
-                    let (vx, vy) = if norm > 0.0 {
-                        (speed * nx / norm + 0.0, speed * ny / norm + 0.0)
+                        .map_or((1.0, 0.0), |&(_, v)| unit(v));
+                    let value = if self.parabolic_inlet {
+                        if !unsteady::straight(&loops, name) {
+                            return Err(CaseError::Invalid(format!(
+                                "a parabolic inlet must be straight, and '{name}' is not"
+                            )));
+                        }
+                        unsteady::parabolic(&raw, name, (nx, ny), speed)?
                     } else {
-                        (speed, 0.0)
+                        format!("uniform ({} {} 0)", speed * nx + 0.0, speed * ny + 0.0)
                     };
                     (
-                        format!(
-                            "type            fixedValue;\n        value           uniform ({vx} {vy} 0);"
-                        ),
+                        format!("type            fixedValue;\n        value           {value};"),
                         "type            zeroGradient;".to_owned(),
                     )
                 }
@@ -326,6 +351,18 @@ impl Drawn {
                 .collect();
             files.extend(turbulence_fields(&boundaries, speed, nu, self.intensity)?);
         }
+        if let Some(unsteady) = &self.unsteady {
+            if self.physics == Physics::Potential {
+                return Err(CaseError::Invalid(
+                    "a potential flow has no time to follow: `duration` needs physics=laminar or \
+                     physics=rans"
+                        .into(),
+                ));
+            }
+            let along = inlets.first().map_or((1.0, 0.0), |&(_, v)| unit(v));
+            let turbulent = self.physics == Physics::Rans;
+            unsteady.apply(&mut files, &loops, (along, speed), (h, depth), turbulent)?;
+        }
         files.push(File {
             path: "0/U",
             text: format!(
@@ -347,6 +384,7 @@ impl Drawn {
             solid_mesh: None,
             application: match self.physics {
                 Physics::Potential => "potentialFoam",
+                Physics::Laminar | Physics::Rans if self.unsteady.is_some() => "pimpleFoam",
                 Physics::Laminar | Physics::Rans => "simpleFoam",
             },
         })

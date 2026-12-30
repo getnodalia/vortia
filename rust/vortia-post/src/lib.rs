@@ -29,6 +29,7 @@ mod error;
 mod export;
 mod forces;
 mod gci;
+mod history;
 mod map;
 mod nozzle;
 mod report;
@@ -51,6 +52,7 @@ pub use error::{PostError, Result};
 pub use export::MAX_EXPORT_CELLS;
 pub use forces::{FORCE_SCHEMA, ForceReference, ForceReport};
 pub use gci::{Gci, gci};
+pub use history::{ColumnSummary, HISTORY_SCHEMA, History, HistoryReport, Swing, histories};
 pub use map::{MapText, Window};
 pub use nozzle::{
     Difference, GasPoint, IdealNozzle, Line, MAX_REFERENCE_BYTES, NozzleAnalysis, NozzleOptions,

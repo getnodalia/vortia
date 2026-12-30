@@ -1,11 +1,13 @@
-//! `vortia forces` and `vortia compare`: the force and moment on walls with their coefficients,
-//! and one number of several saved reports side by side.
+//! `vortia forces`, `vortia history` and `vortia compare`: the force and moment on walls with
+//! their coefficients, what a run recorded as it went, and one number of several saved reports side by side.
 
 use std::io::Write as _;
 use std::process::ExitCode;
 
 use vortia_core::Vec3;
-use vortia_post::{Case, ForceReference, Sealed, compare, comparison_csv};
+use vortia_post::{
+    Case, ForceReference, History, HistoryReport, Sealed, compare, comparison_csv, histories,
+};
 
 use crate::{shown, usage_error};
 
@@ -124,6 +126,124 @@ fn make_forces(args: &[&str]) -> Result<String, Failure> {
         text.push_str(&format!("Wrote {} ({} bytes)\n", shown(&file), body.len()));
     }
     Ok(text)
+}
+
+/// Runs `history`; the arguments are those after the word.
+pub fn history(args: &[&str]) -> ExitCode {
+    finish(make_history(args))
+}
+
+fn make_history(args: &[&str]) -> Result<String, Failure> {
+    let failed = |e: String| Failure::Failed(e);
+    let (case, name, flags) = match args {
+        [] => return Err(Failure::Usage("history needs a case".into())),
+        [case] => {
+            let names = histories(case).map_err(|e| failed(e.to_string()))?;
+            if names.is_empty() {
+                return Err(failed("the case has no postProcessing records".into()));
+            }
+            return Ok(names.iter().map(|n| format!("{}\n", shown(n))).collect());
+        }
+        [case, name, flags @ ..] => (*case, *name, flags),
+    };
+    let (mut from, mut csv, mut report) = (None, None, None);
+    let mut flags = flags.iter();
+    while let Some(flag) = flags.next() {
+        match *flag {
+            "-from" => from = Some(number(flags.next(), "-from")?),
+            "-csv" => {
+                csv = Some(
+                    *flags
+                        .next()
+                        .ok_or_else(|| Failure::Usage("-csv needs a file".into()))?,
+                );
+            }
+            "-report" => {
+                let (Some(format), Some(file)) = (flags.next(), flags.next()) else {
+                    return Err(Failure::Usage("-report needs a format and a file".into()));
+                };
+                report = Some((*format, *file));
+            }
+            other => {
+                return Err(Failure::Usage(format!("unknown option '{}'", shown(other))));
+            }
+        }
+    }
+    let record = History::read(case, name).map_err(|e| failed(e.to_string()))?;
+    let mut result = record.summary(from).map_err(|e| failed(e.to_string()))?;
+    result.case = std::path::Path::new(case)
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    let mut text = history_text(&result);
+    let mut save = |file: &str, body: String| {
+        std::fs::write(file, &body)
+            .map_err(|e| failed(format!("could not write {}: {e}", shown(file))))?;
+        text.push_str(&format!("Wrote {} ({} bytes)\n", shown(file), body.len()));
+        Ok(())
+    };
+    if let Some(file) = csv {
+        save(file, record.csv())?;
+    }
+    if let Some((format, file)) = report {
+        let body = match format {
+            "json" => result.json(),
+            "csv" => result.csv(),
+            other => {
+                return Err(Failure::Usage(format!(
+                    "the report is json or csv, not '{}'",
+                    shown(other)
+                )));
+            }
+        };
+        save(file, body)?;
+    }
+    Ok(text)
+}
+
+fn history_text(r: &HistoryReport) -> String {
+    let mut text = format!(
+        "{}  time {} to {}\n    {:<10} {:>13} {:>13} {:>13} {:>13}\n",
+        shown(&r.name),
+        r.from,
+        r.to,
+        "",
+        "mean",
+        "min",
+        "max",
+        "last"
+    );
+    for c in &r.columns {
+        text.push_str(&format!(
+            "    {:<10} {:>13.6e} {:>13.6e} {:>13.6e} {:>13.6e}\n",
+            shown(&c.column),
+            c.mean,
+            c.min,
+            c.max,
+            c.last
+        ));
+    }
+    for c in &r.columns {
+        let Some(s) = &c.swing else { continue };
+        let strouhal = s
+            .strouhal
+            .map_or_else(String::new, |st| format!("  Strouhal {st:.5}"));
+        text.push_str(&format!(
+            "    {} swings: amplitude {:.5e}  frequency {:.5e} Hz{strouhal}  over {} periods\n",
+            shown(&c.column),
+            s.amplitude,
+            s.frequency,
+            s.periods
+        ));
+        if !s.settled() {
+            text.push_str(&format!(
+                "      not settled yet: between the first and the second half its mean changes \
+                 {:+.2} % and its amplitude {:+.2} %\n",
+                100.0 * s.mean_change,
+                100.0 * s.amplitude_change
+            ));
+        }
+    }
+    text
 }
 
 /// Runs `airfoil`; the arguments are those after the word.

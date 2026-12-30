@@ -145,3 +145,19 @@ impl Sealed {
             .unwrap_or_default()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Without `serde_json`'s `float_roundtrip` some numbers come back one place off, and
+    /// the report they are in is taken for one changed by hand.
+    #[test]
+    fn a_saved_report_opens_whatever_its_numbers_are() {
+        let numbers: Vec<f64> = (1..20_000)
+            .map(|i| (f64::from(i) * 0.618_033_988_749_895).sin() * 1e-3)
+            .collect();
+        let text = seal("test", json!({ "numbers": numbers }));
+        assert!(Sealed::open(&text).is_ok());
+    }
+}

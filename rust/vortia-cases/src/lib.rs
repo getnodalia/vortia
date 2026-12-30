@@ -53,6 +53,7 @@ pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
 pub use revolved::{QuasiOneD, Revolved};
+pub use unsteady::{FORCE_RECORD, Unsteady};
 
 /// The most cells a new case may have: the same ceiling the Qt application
 /// puts on a block mesh.
@@ -185,3 +186,4 @@ pub(crate) fn unknown(name: &str, of: &str) -> CaseError {
 
 #[cfg(test)]
 mod tests;
+mod unsteady;

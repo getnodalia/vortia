@@ -326,16 +326,19 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    // A flow followed in time has its forces in a record, not in one last field.
+    let forces = if drawn.unsteady.is_some() {
+        format!("history {dir} {}", vortia_cases::FORCE_RECORD)
+    } else {
+        format!("forces {dir} {}", vortia_cad::dxf::BODY_PATCH)
+    };
     match vortia_cases::create(Path::new(dir), &Geometry::Drawn(drawn)) {
         Ok(made) => {
             let _ = std::io::Write::write_fmt(
                 &mut std::io::stdout(),
                 format_args!(
-                    "Wrote the flow around the section ({} cells, {} points) to {dir}; run it with `vortia solve {dir}` ({}), then `vortia forces {dir} {}`\n",
-                    made.cells,
-                    made.points,
-                    made.application,
-                    vortia_cad::dxf::BODY_PATCH
+                    "Wrote the flow around the section ({} cells, {} points) to {dir}; run it with `vortia solve {dir}` ({}), then `vortia {forces}`\n",
+                    made.cells, made.points, made.application
                 ),
             );
             ExitCode::SUCCESS

@@ -89,6 +89,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia nozzle CASE [FOLDER] [time=T] [exit=X] [ambient=PA] [reference=CHART.csv]...\n\
     \x20      vortia forces CASE WALL[,WALL...] [-time T] [-rho R] [-uref U] [-aref A] [-lref L]\n\
     \x20             [-drag X Y Z] [-lift X Y Z] [-cofr X Y Z] [-report json|csv|html FILE]\n\
+    \x20      vortia history CASE [NAME [-from T] [-csv FILE] [-report json|csv FILE]]\n\
     \x20      vortia airfoil CASE [-time T] [-csv FILE]\n\
     \x20      vortia compare NUMBER BASELINE REPORT... [-csv FILE]\n\
     \x20      vortia volume CASE FIELD [TIME]\n\
@@ -137,9 +138,12 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            `reference` puts a chart exported from Ansys CFD-Post next to them\n\
     forces       force and moment on walls, pressure and viscous, along drag and lift, and as\n\
     \x20            coefficients; its report as JSON, CSV or HTML\n\
+    history      what the run recorded as it went (forces, forceCoeffs and probes of controlDict):\n\
+    \x20            mean and range of each column and, when it swings, its amplitude, frequency\n\
+    \x20            and Strouhal number, and whether its periods repeat; its report as JSON or CSV\n\
     airfoil      lift, drag and moment coefficients of an airfoil case and its Cp and Cf along the\n\
     \x20            surface, as CSV for a plot\n\
-    compare      one number of saved reports (section or forces) against the first or another,\n\
+    compare      one number of saved reports (section, forces or history) against the first or another,\n\
     \x20            with a warning where their definitions differ; refuses a report that was edited\n\
     volume       volume, integral, average and range of FIELD over the domain\n\
     wall         shear stress, y+, forces and heat flux on a wall patch\n\

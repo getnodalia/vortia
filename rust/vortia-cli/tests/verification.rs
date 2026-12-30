@@ -700,6 +700,68 @@ fn a_drawn_channel_with_a_block_conserves_the_flow_that_enters_it() {
     );
 }
 
+/// The wake of a cylinder in a channel at Reynolds number 100, the case 2D-2 of Schäfer and Turek
+/// (1996), on a coarse mesh: the flow sheds vortices by itself and at about the published pace.
+/// The acceptance, chosen for ten cells across the cylinder after a first run (which gave 0.282
+/// and 3.14, so it guards the result and does not prove it): a Strouhal number within 10 %
+/// of the 0.295 to 0.305 published, and a mean drag within 3 % of FEATFLOW's 3.188.
+/// `benchmarks/cylinder-wake-re100` has the finer meshes, where the target is 2 %.
+#[test]
+fn a_cylinder_sheds_vortices_at_the_published_pace() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let mut sketch = vortia_sketch::Sketch::default();
+    let corners =
+        [(0.0, 0.0), (2200.0, 0.0), (2200.0, 410.0), (0.0, 410.0)].map(|(x, y)| sketch.point(x, y));
+    for (i, name) in ["floor", "outlet", "ceiling", "inlet"].iter().enumerate() {
+        let edge = sketch.line(corners[i], corners[(i + 1) % 4]);
+        sketch.name(edge, name);
+    }
+    let centre = sketch.point(200.0, 200.0);
+    let rim = sketch.point(250.0, 200.0);
+    sketch.entities.push(vortia_sketch::Entity::Circle {
+        center: centre,
+        rim,
+    });
+    sketch.name(4, "cylinder");
+    let mut drawn = vortia_cases::Drawn {
+        sketch,
+        ..vortia_cases::Drawn::default()
+    };
+    for (name, value) in [
+        ("cell-size", 10.0),
+        ("far-cell-size", 20.0),
+        ("speed", 1.0),
+        ("viscosity", 1.0e-3),
+        ("parabolic-inlet", 1.0),
+        ("duration", 4.5),
+        ("courant", 4.0),
+    ] {
+        drawn.set(name, value).expect("a setting");
+    }
+    vortia_cases::create(dir.path(), &Geometry::Drawn(drawn)).expect("the region is written");
+    let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
+    vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+    let record = vortia_post::History::read(dir.path(), vortia_cases::FORCE_RECORD)
+        .expect("the forces were recorded");
+    let report = record.summary(Some(3.0)).expect("it goes on past 3 s");
+    let column = |name: &str| {
+        report
+            .columns
+            .iter()
+            .find(|c| c.column == name)
+            .expect("a column")
+    };
+    let (drag, lift) = (column("Cd"), column("Cl"));
+    let swing = lift.swing.as_ref().expect("the lift swings");
+    let strouhal = swing.strouhal.expect("the record has its speed and length");
+    assert!((strouhal / 0.30 - 1.0).abs() < 0.10, "St {strouhal}");
+    assert!((drag.mean / 3.188 - 1.0).abs() < 0.03, "Cd {}", drag.mean);
+    assert!(swing.amplitude > 0.4, "Cl swings by {}", swing.amplitude);
+    // The drag swings twice for every vortex pair.
+    let twice = drag.swing.as_ref().expect("so does the drag").frequency / swing.frequency;
+    assert!((twice - 2.0).abs() < 0.05, "{twice}");
+}
+
 /// A NACA 0012 at 5° and Reynolds number 6 × 10⁶, on a medium C grid with wall functions.
 /// Thin-airfoil theory gives a lift slope of 2π per radian, which the NASA Turbulence Modeling
 /// Resource's CFL3D Spalart–Allmaras results for this section match (C_L 1.0909 at 10°). The
