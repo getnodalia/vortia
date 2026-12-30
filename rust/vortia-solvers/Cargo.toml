@@ -15,3 +15,4 @@ vortia-mesh = { path = "../vortia-mesh" }
 
 [dev-dependencies]
 tempfile = "3"
+vortia-post = { path = "../vortia-post" }

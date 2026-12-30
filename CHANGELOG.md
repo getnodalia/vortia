@@ -7,6 +7,38 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Flujo incompresible que cambia con el tiempo: `pimpleFoam`, y `foamRun` con `solver incompressibleFluid;`, que lee el formato de OpenFOAM 13. Laminar o con k-ε, k-ω SST o Spalart–Allmaras, con temperatura, varias correcciones por paso (`nOuterCorrectors`, `residualControl`, `turbOnFinalIterOnly`), paso adaptable y derivada `Euler` o `backward`, de segundo orden también al continuar un cálculo.
+- Dos ajustes propios de `PIMPLE`: `extrapolate yes` empieza cada paso desde los dos anteriores y llega a segundo orden con una sola pasada; `ddtCoupling full` quita la limitación del acoplamiento temporal, cuyo error crece al reducir el paso. Por defecto se hace lo mismo que OpenFOAM.
+- `forces`, `forceCoeffs`, `probes` y `fieldAverage` en `functions` mientras se calcula, y `vortia history CASO [REGISTRO] [-from T] [-csv ARCHIVO] [-report json|csv ARCHIVO]`: medias, extremos, amplitud, frecuencia y número de Strouhal.
+- `vortia new region`: `duration`, `courant` y `reference-length` hacen que el caso siga el tiempo y registre las fuerzas, y `parabolic-inlet=1` da a la entrada un perfil parabólico.
+- `benchmarks/cylinder-wake-re100`: la estela de un cilindro a Re = 100 frente a los valores publicados.
+- SIMPLEC en `simpleFoam` (`SIMPLE { consistent yes; }`). Necesita que la relajación de `U` sea menor que 1.
+- `vortia convergence TAMAÑO=VALOR...`: orden, valor sin error de malla e incertidumbre de cualquier resultado calculado en tres mallas (índice GCI) o en cuatro o más (ajuste de Eça y Hoekstra, que cuenta la dispersión y avisa cuando los valores no convergen de forma regular).
+- Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
+
+### Cambiado
+
+- Un cálculo usa todos los núcleos que le deje Preferencias (o `VORTIA_THREADS`) también al montar las ecuaciones, al resolver la presión y en la tobera, donde hasta ahora trabajaba casi siempre uno solo. Con 4 núcleos tarda aproximadamente la mitad, y algo menos en mallas grandes: un perfil de 160 000 celdas pasa de 18,5 a 7,8 s por cada 30 iteraciones. El resultado no depende del número de núcleos.
+- Desde 16 384 celdas, `smoothSolver` con `symGaussSeidel` reparte las celdas en rangos por sí solo, así que sus iteraciones pueden no coincidir con las de OpenFOAM. La solución es la misma; con `nBlocks 1` se recupera el barrido de OpenFOAM.
+- La tobera (`vortiaCentralFoam`) calcula cada gradiente una vez por paso en lugar de dos: alrededor de un 10 % menos de tiempo con un solo núcleo.
+- Los cálculos incompresibles nuevos tardan entre dos y cuatro veces menos cuando el flujo se asienta, y un tercio menos los que siguen el tiempo: el canal, la cavidad, la placa, el perfil y las regiones y secciones dibujadas se escriben con SIMPLEC y multimalla, y los que siguen el tiempo, con multimalla. El resultado cambia unas décimas por ciento como mucho, porque el flujo entre celdas depende un poco de la relajación de `U`. Los cuerpos en 3D solo cambian la presión a multimalla. Un caso ya creado conserva sus ajustes; para acelerarlo, en `system/fvSolution`: `solver GAMG; smoother GaussSeidel;` en `p`, `consistent yes;` en `SIMPLE`, y relajación 0,7 para `p` y 0,9 para `U`.
+
+### Corregido
+
+- Un espacio alrededor de la barra de una unidad (`[m^2 / s]`) cambiaba el signo de los exponentes que siguen.
+- Un informe sellado podía no reconocerse al volver a leerlo si uno de sus números perdía el último dígito.
+- Un círculo o un arco dibujado se cortaba siempre cada 5 grados, así que con celdas más finas que eso el cálculo convergía al flujo alrededor de un polígono. Ahora se corta al tamaño de las celdas de la pared. En un cilindro con celdas 25 veces menores que el diámetro, la resistencia sube un 0,15 %. Los arcos que vienen de un DXF siguen cortados cada 3 grados; los círculos completos, no.
+
+## [0.43.1] — 2026-12-30
+
+### Corregido
+
+- El rozamiento en mallas de triángulos salía entre un 4 y un 6 % alto y no bajaba al refinar. Hay un esquema nuevo, `Gauss skewCorrected linear` para los gradientes y `skewCorrected linear` para `flux(HbyA)`, y lo llevan los casos que escribe Vortia desde un dibujo, una sección o una malla importada. Un caso ya creado se arregla añadiendo a `system/fvSchemes` `grad(U) Gauss skewCorrected linear;` en `gradSchemes` y `flux(HbyA) skewCorrected linear;` en `interpolationSchemes`.
+- Las paredes deslizantes y los planos de simetría frenaban un poco el fluido.
+- El modelo k-ε leía siempre el gradiente de velocidad como `Gauss linear`; ahora usa el que diga el caso.
+
 ## [0.42.0] — 2026-12-23
 
 ### Añadido

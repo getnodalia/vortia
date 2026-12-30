@@ -233,8 +233,11 @@ impl Case {
                 .and_then(Value::as_scalar)
                 .filter(|v| v.is_finite() && *v >= 0.0)
         };
-        if let Some(d) = read("transportProperties")
-            && let Some(nu) = number(&d, "nu")
+        // OpenFOAM 13 calls the first file by the second name.
+        if let Some((d, nu)) = ["transportProperties", "physicalProperties"]
+            .iter()
+            .filter_map(|name| read(name))
+            .find_map(|d| number(&d, "nu").map(|nu| (d, nu)))
         {
             let pr = number(&d, "Pr").filter(|p| *p > 0.0);
             let prt = number(&d, "Prt").filter(|p| *p > 0.0).unwrap_or(0.85);

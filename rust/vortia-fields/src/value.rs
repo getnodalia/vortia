@@ -46,6 +46,21 @@ impl FieldValue for Vec3 {
     }
 }
 
+/// A symmetric tensor: `xx xy xz yy yz zz`.
+impl FieldValue for [f64; 6] {
+    const NAME: &'static str = "symmTensor";
+    const CLASS_NAME: &'static str = "SymmTensor";
+
+    fn from_value(v: &Value) -> Option<Self> {
+        let parts: Option<Vec<f64>> = v.as_list()?.iter().map(Value::as_scalar).collect();
+        parts?.try_into().ok()
+    }
+
+    fn to_value(self) -> Value {
+        Value::List(self.iter().copied().map(Value::Scalar).collect())
+    }
+}
+
 /// One value as it appears in a file.
 pub fn format<T: FieldValue>(v: T) -> String {
     match v.to_value() {

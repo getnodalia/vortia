@@ -13,9 +13,10 @@ use vortia_core::Vec3;
 use vortia_fields::{Data, Location, PatchField, ScalarField, VectorField};
 use vortia_foamfile::{Dictionary, Value};
 use vortia_fv::ops::{self, Convection, SnGrad};
-use vortia_fv::vector::{dot_interpolate, solution_directions};
+use vortia_fv::vector::{FaceScheme, dot_interpolate, dot_interpolate_with, solution_directions};
 use vortia_fv::{
-    Boundary, FvGeometry, LduMatrix, Performance, ScalarBc, VectorBc, VectorBoundary, VectorMatrix,
+    Boundary, FvGeometry, LduMatrix, Performance, ScalarBc, TimeCoeffs, VectorBc, VectorBoundary,
+    VectorMatrix,
 };
 use vortia_mesh::{PatchKind, PolyMesh};
 
@@ -25,6 +26,11 @@ use crate::case::{
 use crate::control::{Clock, LinearSolver, RunControl, solve_line};
 use crate::error::{Result, SolverError};
 use crate::laplacian::{Ddt, transport_property};
+use crate::marching::{
+    Marched, old_name, read_last_step, read_older_flux, read_older_vec, write_last_step,
+    write_old_vec,
+};
+use crate::monitors::{Monitors, Snapshot};
 use crate::scalar_transport::face_values;
 
 /// What one time step did.
@@ -44,6 +50,7 @@ pub(crate) struct Algorithm {
     pub(crate) momentum_predictor: bool,
     pub(crate) ref_cell: usize,
     pub(crate) ref_value: f64,
+    pub(crate) coupling: Coupling,
 }
 
 impl Algorithm {
@@ -76,7 +83,33 @@ impl Algorithm {
             momentum_predictor: switch(&d, "momentumPredictor").unwrap_or(true),
             ref_cell,
             ref_value: d.scalar("pRefValue").unwrap_or(0.0),
+            coupling: Coupling::read(&d, name)?,
         })
+    }
+}
+
+/// How much of the gap between a step's flux and the flux of its velocity
+/// the next step keeps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Coupling {
+    /// OpenFOAM's: less the larger the gap is beside the flux. The answer
+    /// then depends on the time step, and stops improving with it.
+    Limited,
+    /// All of it: `ddtCoupling full`, Vortia's own entry. The answer tends to
+    /// one that the time step does not change.
+    Full,
+}
+
+impl Coupling {
+    fn read(d: &Dictionary, name: &str) -> Result<Self> {
+        match d.value("ddtCoupling") {
+            None if d.get("ddtCoupling").is_none() => Ok(Self::Limited),
+            Some(Value::Word(w)) if w == "limited" => Ok(Self::Limited),
+            Some(Value::Word(w)) if w == "full" => Ok(Self::Full),
+            _ => Err(SolverError::Setup(format!(
+                "{name} ddtCoupling must be 'limited' or 'full'"
+            ))),
+        }
     }
 }
 
@@ -104,6 +137,7 @@ pub(crate) fn switch_or(d: &Dictionary, key: &str, default: bool, what: &str) ->
 
 /// The schemes `icoFoam` asks for, checked against what the engine has.
 struct Schemes {
+    ddt: Ddt,
     convection: Convection,
     momentum_sn_grad: SnGrad,
     pressure_sn_grad: SnGrad,
@@ -111,15 +145,17 @@ struct Schemes {
 
 impl Schemes {
     fn read(case: &Case) -> Result<Self> {
-        if Ddt::read(case, "ddt(U)")? != Ddt::Euler {
+        let ddt = Ddt::read(case, "ddt(U)")?;
+        if ddt == Ddt::Steady {
             return Err(SolverError::Setup(
-                "icoFoam is transient: ddt(U) must be Euler".into(),
+                "icoFoam is transient: ddt(U) must be Euler or backward".into(),
             ));
         }
         case.require_linear_interpolation()?;
         let convection = case.convection("div(phi,U)")?;
         case.require_gauss_linear_grad("p")?;
         Ok(Self {
+            ddt,
             convection,
             momentum_sn_grad: case.uncorrected_sn_grad("laplacian(nu,U)")?,
             pressure_sn_grad: case.uncorrected_sn_grad("laplacian((1|A(U)),p)")?,
@@ -208,6 +244,11 @@ pub(crate) fn write_flow(
     Ok(())
 }
 
+/// One viscosity on every boundary face.
+pub(crate) fn laminar(mesh: &PolyMesh, nu: f64) -> Vec<Option<f64>> {
+    vec![Some(nu); mesh.addressing().edges()]
+}
+
 /// Runs the case and returns what each time step did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
@@ -235,6 +276,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let valid = solution_directions(&mesh, &fv);
     let names = ["Ux", "Uy", "Uz"];
 
+    let mut monitors = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
+    let nu_boundary = laminar(&mesh, nu);
+    let mut past = Past::read(schemes.ddt, &start, &mesh)?;
     let mut steps = Vec::new();
     let mut clock = Clock::new(&run);
     let volumes = fv.volumes().to_vec();
@@ -248,17 +292,14 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let name = tick.name;
         let delta_t = tick.delta_t;
         if run.adjust.is_some() {
-            log(&format!(
-                "Courant Number max: {}\ndeltaT = {delta_t}\n",
-                rate * previous
-            ));
+            log(&format!("Courant Number max: {}\n", rate * previous));
+            log(&format!("deltaT = {delta_t}\n"));
         }
         log(&format!("Time = {name}\n\n"));
-        let u_old = u.clone();
-        let phi_old = phi.clone();
+        past.begin(&u, &phi, delta_t)?;
         let mut solves = Vec::new();
 
-        let mut u_eqn = VectorMatrix::ddt_euler(&mesh, &fv, &u_old, delta_t)?;
+        let mut u_eqn = past.ddt(&mesh, &fv);
         let mut convection = VectorMatrix::convection(
             &mesh,
             &fv,
@@ -297,7 +338,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
         }
 
-        let ddt_corr = ddt_corr(&mesh, &fv, &u_bc, &u_old, &phi_old, delta_t);
+        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, (piso.coupling, FaceScheme::Linear));
         for corr in 1..=piso.n_correctors {
             let r_au: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
             let h = u_eqn.h(&mesh, &fv, &u, valid);
@@ -352,9 +393,25 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         }
 
         let written = tick.writes;
+        if !monitors.is_empty() {
+            let flow = Snapshot {
+                mesh: &mesh,
+                fv: &fv,
+                u: &u,
+                p: &p,
+                u_bc: &u_bc,
+                p_bc: &p_bc,
+                nu_boundary: &nu_boundary,
+            };
+            monitors.record(&flow, tick.time, delta_t)?;
+            if written {
+                monitors.write(&flow, &case.dir, &name, (&u_field, &p_field))?;
+            }
+        }
         if written {
             write_flow(&case.dir, &name, (&mut u_field, &u), (&mut p_field, &p))?;
             flux_field(&mesh, &phi).write(&case.dir, &name)?;
+            past.write(&case.dir, &name, &mesh, &u_field, (tick.time, steps.len()))?;
         }
         steps.push(Step {
             time: name,
@@ -362,6 +419,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             written,
         });
     }
+    monitors.flush()?;
     log("End\n");
     Ok(steps)
 }
@@ -455,27 +513,129 @@ pub(crate) fn constrained_boundary(
     out
 }
 
-/// OpenFOAM's `ddtCorr(U, phi)` for Euler: how far the old flux is from the
-/// flux of the old velocity, per unit time, scaled down where the two
-/// disagree strongly and zero on patches that fix the velocity.
+/// The velocity and flux of the steps before, which the time derivative of
+/// the momentum equation and its coupling to the flux are made of.
+pub(crate) struct Past {
+    pub(crate) u: Marched<Vec3>,
+    pub(crate) phi: Marched<f64>,
+    /// The step before the one under way, and the one under way.
+    before: Option<f64>,
+    delta_t: Option<f64>,
+}
+
+impl Past {
+    /// The past of a run that marches with `ddt` from the time in `start`.
+    pub(crate) fn read(ddt: Ddt, start: &std::path::Path, mesh: &PolyMesh) -> Result<Self> {
+        let continued = ddt == Ddt::Backward;
+        let u = continued.then(|| read_older_vec(start, "U", mesh.n_cells()));
+        let phi = continued.then(|| read_older_flux(start, mesh));
+        let (u, phi) = (u.transpose()?.flatten(), phi.transpose()?.flatten());
+        // One without the other is not a past the step can be made from.
+        let (u, phi) = match (u, phi) {
+            (Some(u), Some(phi)) => (Some(u), Some(phi)),
+            _ => (None, None),
+        };
+        Ok(Self {
+            u: Marched::new(ddt, u),
+            phi: Marched::new(ddt, phi),
+            before: None,
+            delta_t: read_last_step(start),
+        })
+    }
+
+    /// Starts a step of `dt` from `u` and `phi`.
+    pub(crate) fn begin(&mut self, u: &[Vec3], phi: &[f64], dt: f64) -> Result<()> {
+        self.before = self.delta_t.replace(dt);
+        self.u.begin(u, dt, self.before)?;
+        self.phi.begin(phi, dt, self.before)
+    }
+
+    /// The length of the step before the one under way.
+    pub(crate) fn before(&self) -> Option<f64> {
+        self.before
+    }
+
+    /// `∂U/∂t`.
+    pub(crate) fn ddt(&self, mesh: &PolyMesh, fv: &FvGeometry) -> VectorMatrix {
+        VectorMatrix::ddt(mesh, fv, self.u.coeffs().new, &self.u.known())
+    }
+
+    /// OpenFOAM's `ddtCorr(U, phi)`: how far the flux of the steps before is
+    /// from the flux of their velocity, per unit time, zero on patches that
+    /// fix the velocity and scaled down where the two disagree strongly
+    /// unless the coupling is full.
+    pub(crate) fn ddt_corr(
+        &self,
+        (mesh, fv): (&PolyMesh, &FvGeometry),
+        bc: &VectorBoundary,
+        (coupling, flux): (Coupling, FaceScheme),
+    ) -> Vec<f64> {
+        let gap = |phi: &[f64], u: &[Vec3]| -> Vec<f64> {
+            let interpolated = dot_interpolate_with(flux, mesh, fv, u, &bc.face_values(mesh, u));
+            phi.iter().zip(&interpolated).map(|(p, i)| p - i).collect()
+        };
+        let old = gap(self.phi.old(), self.u.old());
+        let older = self
+            .phi
+            .older()
+            .zip(self.u.older())
+            .map(|(phi, u)| gap(phi, u));
+        ddt_corr(
+            mesh,
+            bc,
+            self.phi.old(),
+            &old,
+            older.as_deref(),
+            (self.u.coeffs(), coupling),
+        )
+    }
+
+    /// Writes what a continued run needs beside the time `name`: nothing for
+    /// a first-order scheme. `at` is the time and the steps taken before it.
+    pub(crate) fn write(
+        &self,
+        case: &std::path::Path,
+        name: &str,
+        mesh: &PolyMesh,
+        u_field: &VectorField,
+        (time, steps): (f64, usize),
+    ) -> Result<()> {
+        let (Some(u), Some(phi), Some(dt)) = (self.u.to_keep(), self.phi.to_keep(), self.delta_t)
+        else {
+            return Ok(());
+        };
+        write_old_vec(case, name, u_field, u)?;
+        let mut flux = flux_field(mesh, phi);
+        flux.name = old_name("phi");
+        flux.write(case, name)?;
+        write_last_step(case, name, (time, steps as u64 + 1), dt)
+    }
+}
+
+/// [`Past::ddt_corr`] from the gaps between flux and velocity one and two
+/// steps back.
 fn ddt_corr(
     mesh: &PolyMesh,
-    fv: &FvGeometry,
     bc: &VectorBoundary,
-    u_old: &[Vec3],
     phi_old: &[f64],
-    dt: f64,
+    old: &[f64],
+    older: Option<&[f64]>,
+    (coeffs, coupling): (TimeCoeffs, Coupling),
 ) -> Vec<f64> {
     const SMALL: f64 = 1e-15;
-    let r_dt = 1.0 / dt;
-    let interpolated = dot_interpolate(mesh, fv, u_old, &bc.face_values(mesh, u_old));
     let mut out: Vec<f64> = phi_old
         .iter()
-        .zip(&interpolated)
-        .map(|(&phi, &ui)| {
-            let corr = phi - ui;
-            let coeff = 1.0 - (corr.abs() / (phi.abs() + SMALL)).min(1.0);
-            coeff * r_dt * corr
+        .zip(old)
+        .enumerate()
+        .map(|(f, (&phi, &corr))| {
+            let coeff = match coupling {
+                Coupling::Limited => 1.0 - (corr.abs() / (phi.abs() + SMALL)).min(1.0),
+                Coupling::Full => 1.0,
+            };
+            match older.and_then(|o| o.get(f)) {
+                Some(&before) => coeff * coeffs.known(corr, Some(before)),
+                None => coeff * coeffs.old * corr,
+            }
         })
         .collect();
     for (i, patch) in mesh.patches().iter().enumerate() {

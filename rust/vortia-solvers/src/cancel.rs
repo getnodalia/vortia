@@ -2,8 +2,9 @@
 //!
 //! A solver checks the flags at the top of each step, so a stop or a pause takes effect between
 //! steps and never leaves a step half done. A paused run waits there, holding its state in
-//! memory, until the pause is lifted or a stop is asked for. The flag belongs to the thread that runs the solver, so two
-//! runs on two threads stop independently and a solver needs no extra argument.
+//! memory, until the pause is lifted or a stop is asked for. The flag belongs to the thread that
+//! asked for the run, and [`crate::run`] hands it to the one that carries it out, so two runs
+//! stop independently and a solver needs no extra argument.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -14,6 +15,38 @@ use crate::error::{Result, SolverError};
 thread_local! {
     static FLAG: RefCell<Option<Arc<AtomicBool>>> = const { RefCell::new(None) };
     static PAUSE: RefCell<Option<Arc<AtomicBool>>> = const { RefCell::new(None) };
+}
+
+/// The flags of a thread, to hand to the one that will run the solver for it.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Flags {
+    stop: Option<Arc<AtomicBool>>,
+    pause: Option<Arc<AtomicBool>>,
+}
+
+impl Flags {
+    pub(crate) fn of_this_thread() -> Self {
+        let of = |key: &'static std::thread::LocalKey<RefCell<Option<Arc<AtomicBool>>>>| {
+            key.with(|f| f.try_borrow().ok().and_then(|f| f.clone()))
+        };
+        Self {
+            stop: of(&FLAG),
+            pause: of(&PAUSE),
+        }
+    }
+
+    /// Runs `run` with these as this thread's flags.
+    pub(crate) fn hold<T>(self, run: impl FnOnce() -> Result<T>) -> Result<T> {
+        PAUSE.with(|f| *f.borrow_mut() = self.pause);
+        FLAG.with(|f| *f.borrow_mut() = self.stop);
+        let _armed = Armed;
+        run()
+    }
+}
+
+/// Stops the run on this thread at its next step.
+pub(crate) fn stop() {
+    FLAG.with(|f| *f.borrow_mut() = Some(Arc::new(AtomicBool::new(true))));
 }
 
 /// How often a paused run looks again at its flags.

@@ -17,7 +17,8 @@ use vortia_mesh::PolyMesh;
 use crate::error::{FvError, Result};
 use crate::fvgeom::FvGeometry;
 use crate::limited::{self, GradScheme};
-use crate::stress::{Tensor, dot, limit_cells};
+use crate::par::{self, Side, leave};
+use crate::stress::{Tensor, correct_skewness, dot, limit_cells};
 
 /// The limiter function of a scheme.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -129,6 +130,9 @@ impl Reconstruction {
                 if let GradScheme::CellLimited(k) = grad {
                     limit_cells(mesh, fv, cells, boundary, &mut g, k);
                 }
+                if grad == GradScheme::SkewCorrected {
+                    correct_skewness(mesh, fv, &mut g);
+                }
                 self.combine(mesh, fv, direction, limiter, |o, n, d| {
                     let (Some(&po), Some(&pn)) = (cells.get(o), cells.get(n)) else {
                         return 1.0;
@@ -141,7 +145,7 @@ impl Reconstruction {
                 })
             }
             Self::Limited { vector: false, .. } => {
-                let mag_sqr: Vec<f64> = cells.iter().map(|v| v.dot(*v)).collect();
+                let mag_sqr = par::map(cells.len(), |c| cells.get(c).map_or(0.0, |v| v.dot(*v)));
                 let boundary: Vec<Option<f64>> =
                     boundary.iter().map(|v| v.map(|v| v.dot(v))).collect();
                 self.weights(mesh, fv, direction, &mag_sqr, &boundary, grad)
@@ -151,12 +155,10 @@ impl Reconstruction {
     }
 
     fn fixed(self, mesh: &PolyMesh, fv: &FvGeometry, direction: f64) -> Vec<f64> {
-        (0..mesh.n_internal_faces())
-            .map(|f| match self {
-                Self::Linear => fv.weights.get(f).copied().unwrap_or(0.5),
-                _ => pos0(direction),
-            })
-            .collect()
+        par::map(mesh.n_internal_faces(), |f| match self {
+            Self::Linear => fv.weights.get(f).copied().unwrap_or(0.5),
+            _ => pos0(direction),
+        })
     }
 
     fn combine(
@@ -165,23 +167,18 @@ impl Reconstruction {
         fv: &FvGeometry,
         direction: f64,
         limiter: Limiter,
-        r: impl Fn(usize, usize, Vec3) -> f64,
+        r: impl Fn(usize, usize, Vec3) -> f64 + Sync + Send,
     ) -> Vec<f64> {
         let centres = &fv.geo.cell_centres;
-        mesh.owner()
-            .iter()
-            .zip(mesh.neighbour())
-            .enumerate()
-            .map(|(f, (&o, &n))| {
-                let d = match (centres.get(o), centres.get(n)) {
-                    (Some(&co), Some(&cn)) => cn - co,
-                    _ => Vec3::default(),
-                };
-                let l = limiter.value(r(o, n, d));
-                let w = fv.weights.get(f).copied().unwrap_or(0.5);
-                l * w + (1.0 - l) * pos0(direction)
-            })
-            .collect()
+        par::inner(mesh, |f, o, n| {
+            let d = match (centres.get(o), centres.get(n)) {
+                (Some(&co), Some(&cn)) => cn - co,
+                _ => Vec3::default(),
+            };
+            let l = limiter.value(r(o, n, d));
+            let w = fv.weights.get(f).copied().unwrap_or(0.5);
+            l * w + (1.0 - l) * pos0(direction)
+        })
     }
 }
 
@@ -215,17 +212,21 @@ pub fn interpolate<T>(
     boundary: &[Option<T>],
 ) -> Vec<T>
 where
-    T: Copy + Default + std::ops::Sub<Output = T> + std::ops::Add<Output = T> + Scale,
+    T: Copy + Default + std::ops::Sub<Output = T> + std::ops::Add<Output = T> + Scale + Sync + Send,
 {
-    let cell = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or_default();
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for f in 0..mesh.n_internal_faces() {
-        let w = weights.get(f).copied().unwrap_or(0.5);
-        let (o, n) = (cell(mesh.owner().get(f)), cell(mesh.neighbour().get(f)));
-        out.push((o - n).scale(w) + n);
-    }
-    out.extend(boundary.iter().map(|v| v.unwrap_or_default()));
-    out
+    let cell = |c: usize| cells.get(c).copied().unwrap_or_default();
+    let n_internal = mesh.n_internal_faces();
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let w = weights.get(f).copied().unwrap_or(0.5);
+            (cell(o) - cell(n)).scale(w) + cell(n)
+        },
+        |e| {
+            let v = boundary.get(e.face - n_internal).copied().flatten();
+            v.unwrap_or_default()
+        },
+    )
 }
 
 /// A value a weight multiplies.
@@ -247,15 +248,14 @@ impl Scale for Vec3 {
 
 /// The Gauss gradient of a vector field, `∂ᵢ uⱼ` in `t[i][j]`, with the
 /// face values `w P + (1 − w) N`, as for a scalar.
-fn gauss_grad_vector(
+pub(crate) fn gauss_grad_vector(
     mesh: &PolyMesh,
     fv: &FvGeometry,
     cells: &[Vec3],
     boundary: &[Option<Vec3>],
 ) -> Vec<Tensor> {
-    let mut g = vec![[[0.0; 3]; 3]; mesh.n_cells()];
+    let mut g: Vec<Tensor> = par::blank(mesh.n_cells());
     let sf = &fv.geo.face_areas;
-    let own = mesh.owner();
     let add = |t: &mut Tensor, s: Vec3, v: Vec3, plus: bool| {
         for (row, si) in t.iter_mut().zip([s.x, s.y, s.z]) {
             for (cell, vj) in row.iter_mut().zip([v.x, v.y, v.z]) {
@@ -268,40 +268,40 @@ fn gauss_grad_vector(
             }
         }
     };
-    for (f, (&o, &n)) in own.iter().zip(mesh.neighbour()).enumerate() {
-        let (Some(&w), Some(&s), Some(&p), Some(&q)) =
-            (fv.weights.get(f), sf.get(f), cells.get(o), cells.get(n))
-        else {
-            continue;
-        };
-        let face = Vec3::new(
-            w * p.x + (1.0 - w) * q.x,
-            w * p.y + (1.0 - w) * q.y,
-            w * p.z + (1.0 - w) * q.z,
-        );
-        if let Some(go) = g.get_mut(o) {
-            add(go, s, face, true);
-        }
-        if let Some(gn) = g.get_mut(n) {
-            add(gn, s, face, false);
-        }
-    }
-    for (k, v) in boundary.iter().enumerate() {
-        let f = mesh.n_internal_faces() + k;
-        let (Some(v), Some(&s), Some(&o)) = (v, sf.get(f), own.get(f)) else {
-            continue;
-        };
-        if let Some(go) = g.get_mut(o) {
-            add(go, s, *v, true);
-        }
-    }
-    for (t, &vol) in g.iter_mut().zip(fv.volumes()) {
-        if vol > 0.0 {
-            for cell in t.iter_mut().flatten() {
-                *cell /= vol;
+    let n_internal = mesh.n_internal_faces();
+    par::scatter(
+        mesh.addressing(),
+        &mut g,
+        leave,
+        |f, o, n| {
+            let (Some(&w), Some(&s), Some(&p), Some(&q)) =
+                (fv.weights.get(f), sf.get(f), cells.get(o), cells.get(n))
+            else {
+                return (Vec3::default(), Vec3::default());
+            };
+            let face = Vec3::new(
+                w * p.x + (1.0 - w) * q.x,
+                w * p.y + (1.0 - w) * q.y,
+                w * p.z + (1.0 - w) * q.z,
+            );
+            (s, face)
+        },
+        |g, &(s, face), side| add(g, s, face, side == Side::Owner),
+        Some(|g: &mut Tensor, k: usize| {
+            if let (Some(Some(v)), Some(&s)) = (boundary.get(k), sf.get(n_internal + k)) {
+                add(g, s, *v, true);
             }
-        }
-    }
+        }),
+        |c, t| {
+            if let Some(&vol) = fv.volumes().get(c)
+                && vol > 0.0
+            {
+                for cell in t.iter_mut().flatten() {
+                    *cell /= vol;
+                }
+            }
+        },
+    );
     g
 }
 

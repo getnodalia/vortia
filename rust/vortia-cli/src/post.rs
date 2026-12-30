@@ -61,8 +61,10 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
             finish(flux(case, patch, time.first().copied()))
         }
         ["section", rest @ ..] => crate::section::run(rest),
+        ["history", rest @ ..] => crate::forces::history(rest),
         ["forces", rest @ ..] => crate::forces::forces(rest),
         ["airfoil", rest @ ..] => crate::forces::airfoil(rest),
+        ["convergence", rest @ ..] => crate::convergence::run(rest),
         ["compare", rest @ ..] => crate::forces::compare_reports(rest),
         ["balance", case, rest @ ..] if rest.len() <= 1 => {
             let window = match rest.first() {

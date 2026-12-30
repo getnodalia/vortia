@@ -5,7 +5,8 @@
 //! GPL-3.0-or-later), measured against OpenFOAM v1912 where they are subtle.
 
 use vortia_fv::{
-    Controls, LduMatrix, Performance, pbicgstab_dilu, pcg_dic, smooth_sym_gauss_seidel_blocks,
+    Controls, LduMatrix, Performance, automatic_blocks, pbicgstab_dilu, pcg_dic, pcg_multigrid,
+    smooth_sym_gauss_seidel_blocks,
 };
 
 use crate::case::{Case, DEFAULT_TIME_PRECISION, MAX_TIME_PRECISION, time_name, time_name_with};
@@ -160,6 +161,8 @@ impl RunControl {
 /// One step of the time loop.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Tick {
+    /// The time the step reaches.
+    pub time: f64,
     /// The directory name of the time the step reaches.
     pub name: String,
     pub delta_t: f64,
@@ -209,6 +212,7 @@ impl<'a> Clock<'a> {
                 return Ok(None);
             }
             return Ok(Some(Tick {
+                time: self.run.time(self.step),
                 name: self.run.name(self.step),
                 delta_t: self.run.delta_t,
                 writes: self.run.writes(self.step),
@@ -266,6 +270,7 @@ impl<'a> Clock<'a> {
         let elapsed = self.time - self.run.start_time;
         let writes = self.run.write.due(self.step, elapsed, dt);
         Ok(Some(Tick {
+            time: self.time,
             name: time_name_with(self.time, self.run.precision),
             delta_t: dt,
             writes,
@@ -312,11 +317,14 @@ fn distinct_precision(requested: u32, start: f64, dt: f64, n_steps: u64) -> Resu
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinearSolver {
     PcgDic,
+    /// `GAMG` with a symmetric smoother.
+    PcgMultigrid,
     PbicgstabDilu,
     /// `smoothSolver` with `symGaussSeidel`: `nSweeps` per check, on `nBlocks`
     /// blocks of cells (Vortia's own entry, absent from OpenFOAM's
-    /// dictionaries; one block is OpenFOAM's smoother).
-    SymGaussSeidel(usize, usize),
+    /// dictionaries; one block is OpenFOAM's smoother). Without the entry the
+    /// engine cuts a large system by itself.
+    SymGaussSeidel(usize, Option<usize>),
 }
 
 impl LinearSolver {
@@ -326,6 +334,14 @@ impl LinearSolver {
         let s = match (solver.as_str(), precon.as_str()) {
             ("PCG", "DIC") => Self::PcgDic,
             ("PBiCGStab", "DILU") => Self::PbicgstabDilu,
+            // GAMG is a speed choice: it converges to the same solution of the same system. The
+            // engine's own multigrid stands in for a symmetric matrix, which is what a symmetric
+            // smoother means, and its Krylov solver for the rest. The solve log names the one
+            // that ran.
+            ("GAMG", "DIC" | "DICGaussSeidel" | "GaussSeidel" | "symGaussSeidel") => {
+                Self::PcgMultigrid
+            }
+            ("GAMG", "DILU" | "DILUGaussSeidel") => Self::PbicgstabDilu,
             ("smoothSolver", "symGaussSeidel") => {
                 let sweeps = case
                     .solver_dict(field)?
@@ -336,9 +352,8 @@ impl LinearSolver {
                 let blocks = case
                     .solver_dict(field)?
                     .label("nBlocks")
-                    .and_then(|v| usize::try_from(v).ok())
-                    .unwrap_or(1)
-                    .clamp(1, vortia_fv::block::MAX_BLOCKS);
+                    .map(|v| usize::try_from(v).unwrap_or(1))
+                    .map(|n| n.clamp(1, vortia_fv::block::MAX_BLOCKS));
                 Self::SymGaussSeidel(sweeps, blocks)
             }
             _ => {
@@ -354,8 +369,12 @@ impl LinearSolver {
     pub fn solve(self, m: &LduMatrix, x: &mut [f64], c: &Controls) -> Result<Performance> {
         Ok(match self {
             Self::PcgDic => pcg_dic(m, x, c)?,
+            // The smoother says the matrix is symmetric; the matrix has the last word.
+            Self::PcgMultigrid if m.is_symmetric() => pcg_multigrid(m, x, c)?,
+            Self::PcgMultigrid => pbicgstab_dilu(m, x, c)?,
             Self::PbicgstabDilu => pbicgstab_dilu(m, x, c)?,
             Self::SymGaussSeidel(sweeps, blocks) => {
+                let blocks = blocks.unwrap_or_else(|| automatic_blocks(m.n_cells()));
                 smooth_sym_gauss_seidel_blocks(m, x, c, sweeps, blocks)?
             }
         })

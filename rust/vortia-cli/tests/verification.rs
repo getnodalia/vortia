@@ -700,6 +700,116 @@ fn a_drawn_channel_with_a_block_conserves_the_flow_that_enters_it() {
     );
 }
 
+/// A developed flow between two walls on a mesh of triangles: the friction is the exact
+/// 6 ν U/h of each wall. The lines between the cells do not cross the faces at their centres, and
+/// taking the velocity there made the friction 5 % too high on any mesh. The acceptance, set
+/// before the correction was written into the cases: within 1 %.
+#[test]
+fn a_channel_of_triangles_has_the_friction_of_the_exact_solution() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let mut sketch = vortia_sketch::Sketch::default();
+    let corners =
+        [(0.0, 0.0), (400.0, 0.0), (400.0, 200.0), (0.0, 200.0)].map(|(x, y)| sketch.point(x, y));
+    for (i, name) in ["floor", "outlet", "ceiling", "inlet"].iter().enumerate() {
+        let edge = sketch.line(corners[i], corners[(i + 1) % 4]);
+        sketch.name(edge, name);
+    }
+    let mut drawn = vortia_cases::Drawn {
+        sketch,
+        ..vortia_cases::Drawn::default()
+    };
+    // A Reynolds number of 20 on the height.
+    for (name, value) in [
+        ("cell-size", 10.0),
+        ("far-cell-size", 10.0),
+        ("speed", 1.0),
+        ("viscosity", 0.01),
+        ("parabolic-inlet", 1.0),
+    ] {
+        drawn.set(name, value).expect("a setting");
+    }
+    vortia_cases::create(dir.path(), &Geometry::Drawn(drawn)).expect("the region is written");
+    let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
+    vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+    let results = Case::open(dir.path()).expect("the results open");
+    let time = results.latest_time().expect("a time was written");
+    let walls = ["floor".to_owned(), "ceiling".to_owned()];
+    let forces = results
+        .forces(&time, &walls, &vortia_post::ForceReference::default())
+        .expect("the forces are read");
+    // Both walls, 0.4 m long and as deep as the mesh.
+    let depth = results.flux(&time, "outlet").expect("the flux is read") / 0.2;
+    let exact = 2.0 * 6.0 * 0.01 / 0.2 * 0.4 * depth;
+    let error = forces.viscous.x / exact - 1.0;
+    assert!(
+        error.abs() < 0.01,
+        "the friction is {:.2} % off",
+        100.0 * error
+    );
+}
+
+/// The wake of a cylinder in a channel at Reynolds number 100, the case 2D-2 of Schäfer and Turek
+/// (1996), on a coarse mesh: the flow sheds vortices by itself, at the published pace and with the
+/// published drag. FEATFLOW gives a Strouhal number of 0.3019 and a mean drag of 3.188; the bands
+/// are 5 % and 3 %. With 10 mm cells instead of 8 the lift swings about 0.16 and not about zero,
+/// so this is close to the coarsest mesh that holds the wake.
+/// `benchmarks/cylinder-wake-re100` has the finer meshes, where the target is 2 %.
+#[test]
+fn a_cylinder_sheds_vortices_at_the_published_pace() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let mut sketch = vortia_sketch::Sketch::default();
+    let corners =
+        [(0.0, 0.0), (2200.0, 0.0), (2200.0, 410.0), (0.0, 410.0)].map(|(x, y)| sketch.point(x, y));
+    for (i, name) in ["floor", "outlet", "ceiling", "inlet"].iter().enumerate() {
+        let edge = sketch.line(corners[i], corners[(i + 1) % 4]);
+        sketch.name(edge, name);
+    }
+    let centre = sketch.point(200.0, 200.0);
+    let rim = sketch.point(250.0, 200.0);
+    sketch.entities.push(vortia_sketch::Entity::Circle {
+        center: centre,
+        rim,
+    });
+    sketch.name(4, "cylinder");
+    let mut drawn = vortia_cases::Drawn {
+        sketch,
+        ..vortia_cases::Drawn::default()
+    };
+    for (name, value) in [
+        ("cell-size", 8.0),
+        ("far-cell-size", 16.0),
+        ("speed", 1.0),
+        ("viscosity", 1.0e-3),
+        ("parabolic-inlet", 1.0),
+        ("duration", 4.5),
+        ("courant", 4.0),
+    ] {
+        drawn.set(name, value).expect("a setting");
+    }
+    vortia_cases::create(dir.path(), &Geometry::Drawn(drawn)).expect("the region is written");
+    let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
+    vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+    let record = vortia_post::History::read(dir.path(), vortia_cases::FORCE_RECORD)
+        .expect("the forces were recorded");
+    let report = record.summary(Some(3.0)).expect("it goes on past 3 s");
+    let column = |name: &str| {
+        report
+            .columns
+            .iter()
+            .find(|c| c.column == name)
+            .expect("a column")
+    };
+    let (drag, lift) = (column("Cd"), column("Cl"));
+    let swing = lift.swing.as_ref().expect("the lift swings");
+    let strouhal = swing.strouhal.expect("the record has its speed and length");
+    assert!((strouhal / 0.3019 - 1.0).abs() < 0.05, "St {strouhal}");
+    assert!((drag.mean / 3.188 - 1.0).abs() < 0.03, "Cd {}", drag.mean);
+    assert!(swing.amplitude > 0.8, "Cl swings by {}", swing.amplitude);
+    // The drag swings twice for every vortex pair.
+    let twice = drag.swing.as_ref().expect("so does the drag").frequency / swing.frequency;
+    assert!((twice - 2.0).abs() < 0.05, "{twice}");
+}
+
 /// A NACA 0012 at 5° and Reynolds number 6 × 10⁶, on a medium C grid with wall functions.
 /// Thin-airfoil theory gives a lift slope of 2π per radian, which the NASA Turbulence Modeling
 /// Resource's CFL3D Spalart–Allmaras results for this section match (C_L 1.0909 at 10°). The
@@ -801,8 +911,8 @@ fn the_turbulent_plate_with_spalart_allmaras_is_in_the_range_of_prandtl_schlicht
     );
     swap(
         "system/fvSolution",
-        "k               0.7;\n        omega           0.7;",
-        "nuTilda         0.7;",
+        "k               0.8;\n        omega           0.8;",
+        "nuTilda         0.8;",
     );
     std::fs::remove_file(dir.path().join("0/k")).expect("k is there");
     std::fs::remove_file(dir.path().join("0/omega")).expect("omega is there");
@@ -896,8 +1006,8 @@ fn heat_the_plate(dir: &Path, pr: f64, turbulent: bool) {
     );
     edit(
         "system/fvSolution",
-        "        U               0.7;",
-        "        U               0.7;\n        T               0.9;",
+        "        U               0.9;",
+        "        U               0.9;\n        T               0.9;",
     );
 }
 

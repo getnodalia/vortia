@@ -90,6 +90,7 @@ pub struct PolyMesh {
     neighbour: Vec<usize>,
     patches: Vec<Patch>,
     n_cells: usize,
+    addressing: crate::addressing::Lazy,
 }
 
 impl PolyMesh {
@@ -207,6 +208,7 @@ impl PolyMesh {
             neighbour,
             patches: out,
             n_cells,
+            addressing: Default::default(),
         })
     }
 
@@ -245,6 +247,11 @@ impl PolyMesh {
 
     pub fn neighbour(&self) -> &[usize] {
         &self.neighbour
+    }
+
+    /// The two cells of every internal face and the cells cut into ranges for threads.
+    pub fn addressing(&self) -> &std::sync::Arc<crate::Addressing> {
+        self.addressing.of(self)
     }
 
     pub fn patches(&self) -> &[Patch] {

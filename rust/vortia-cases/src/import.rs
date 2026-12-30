@@ -113,6 +113,9 @@ pub fn create_mesh_case(
                     "patch" if patch.name == outlet => Some(Role::Outlet),
                     _ => return Err(invalid("Unsupported turbulence boundary")),
                 };
+                if model != MeshModel::Potential {
+                    crate::channel::at_face_centres(&mut settings);
+                }
                 boundaries.push((patch.name.as_str(), role));
             }
             settings.extend(crate::drawn::turbulence_fields(

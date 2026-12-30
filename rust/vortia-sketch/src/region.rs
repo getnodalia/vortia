@@ -56,7 +56,16 @@ impl Sketch {
     /// touch itself or another loop, so each point has exactly two of them. Arcs are cut in steps of
     /// at most `step_degrees`.
     pub fn loops(&self, step_degrees: f64) -> Result<Loops> {
+        self.loops_for(step_degrees, f64::INFINITY)
+    }
+
+    /// [`Self::loops`] with no chord longer than `chord` either, so that a mesh with cells of that
+    /// size has the corners of its walls on the drawn arc however fine it is.
+    pub fn loops_for(&self, step_degrees: f64, chord: f64) -> Result<Loops> {
         self.validate()?;
+        if chord.is_nan() || chord <= 0.0 {
+            return Err(bad("the chords of an arc need a length above zero"));
+        }
         if !(step_degrees.is_finite() && (0.1..=90.0).contains(&step_degrees)) {
             return Err(bad("an arc is cut in steps of 0.1° to 90°"));
         }
@@ -91,7 +100,7 @@ impl Sketch {
                     .cloned()
                     .unwrap_or_else(|| DEFAULT_PATCH.to_owned());
                 loops.push(vec![Edge {
-                    points: self.sample(circle, step_degrees)?,
+                    points: self.sample(circle, step_degrees, chord)?,
                     patch,
                 }]);
                 continue;
@@ -116,7 +125,7 @@ impl Sketch {
                     break;
                 };
                 let forward = a == here;
-                let mut points = self.sample(entity, step_degrees)?;
+                let mut points = self.sample(entity, step_degrees, chord)?;
                 if !forward {
                     points.reverse();
                 }

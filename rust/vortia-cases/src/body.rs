@@ -14,7 +14,7 @@
 use vortia_mesh::bodymesh::{self, BodySpec, LayerSpec, Region, SideKind};
 use vortia_mesh::stl::Stl;
 
-use crate::channel::laminar_settings;
+use crate::channel::{at_face_centres, laminar_settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::heating::{self, Heating};
@@ -302,6 +302,7 @@ impl Body {
             BodyModel::Laminar => laminar_settings(nu),
             _ => self.turbulent_settings(nu),
         };
+        at_face_centres(&mut files);
         files.extend(self.fields(&spec, &walls, speed, nu, intensity));
         if let (Some(heating), Some(solid)) = (heating, &solid) {
             heating.amend(&mut files)?;
@@ -520,7 +521,7 @@ impl Body {
             File {
                 path: "system/fvSolution",
                 text: format!(
-                    "{}solvers\n{{\n    p\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.2;\n    }}\n    equations\n    {{\n        U               0.5;\n{relaxation}    }}\n}}\n",
+                    "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.2;\n    }}\n    equations\n    {{\n        U               0.5;\n{relaxation}    }}\n}}\n",
                     header("dictionary", "system", "fvSolution")
                 ),
             },

@@ -824,6 +824,122 @@ fn a_region_drawn_with_named_edges_is_meshed_and_runs_with_the_flow_entering_at_
 }
 
 #[test]
+fn a_drawn_circle_is_as_round_as_the_cells_on_it() {
+    let mut sketch = drawn_duct(false);
+    let circle = sketch
+        .draw_circle((130.0, 25.0), (145.0, 25.0), 0.1)
+        .unwrap();
+    sketch.name(circle, "cylinder");
+    let dir = tempfile::tempdir().unwrap();
+    let drawn = Drawn {
+        sketch,
+        cell_size: 0.5,
+        far_cell_size: Some(5.0),
+        ..Drawn::default()
+    };
+    create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let cylinder = mesh.patch("cylinder").unwrap().faces();
+    let on_it = cylinder.flat_map(|f| mesh.faces().face(f));
+    // Cells of 0.5 mm on a circle cut every 5 degrees, 1.3 mm, would lie inside it.
+    for &p in on_it {
+        let p = mesh.points()[p];
+        let r = (p.x - 0.13).hypot(p.y - 0.025);
+        assert!((r - 0.015).abs() < 1e-9, "{r}");
+    }
+}
+
+#[test]
+fn a_drawn_region_followed_in_time_records_the_forces_on_its_body() {
+    for physics in [Physics::Laminar, Physics::Rans] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut drawn = Drawn {
+            sketch: drawn_duct(false),
+            physics,
+            ..Drawn::default()
+        };
+        for (name, value) in [
+            ("duration", 0.01),
+            ("courant", 2.0),
+            ("parabolic-inlet", 1.0),
+        ] {
+            drawn.set(name, value).unwrap();
+        }
+        let made = create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+        assert_eq!(made.application, "pimpleFoam");
+        // The block is 10 mm across the stream and the slice 10 mm deep; the duct's own walls are
+        // not a body.
+        let control = read(dir.path(), "system/controlDict");
+        assert!(control.contains("(\"block\")"), "{control}");
+        assert!(control.contains("lRef            0.01;"), "{control}");
+        assert!(control.contains("Aref            0.0001;"), "{control}");
+
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        let mut log = String::new();
+        vortia_solvers::run(&case, |l| log.push_str(l)).unwrap();
+        let record = read(dir.path(), "postProcessing/forces/0/coefficient.dat");
+        let rows: Vec<&str> = record.lines().filter(|l| !l.starts_with('#')).collect();
+        assert!(rows.len() > 10, "{record}");
+        let drag: f64 = rows
+            .last()
+            .unwrap()
+            .split_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(drag > 0.5 && drag < 50.0, "{drag}");
+
+        // What comes in is the mean speed over the whole inlet, whatever the mesh.
+        let post = PolyMesh::read_case(dir.path()).unwrap();
+        let geo = MeshGeometry::compute(&post);
+        let u = inlet_velocities(dir.path());
+        let inlet = post.patch("inlet").unwrap().clone();
+        let flow: f64 = inlet
+            .faces()
+            .zip(&u)
+            .map(|(f, v)| v.0 * -geo.face_areas[f].x)
+            .sum();
+        assert!((flow - 0.05 * 0.01).abs() < 1e-12, "{flow}");
+        let fastest = u.iter().map(|v| v.0).fold(0.0, f64::max);
+        assert!(fastest > 1.4 && fastest < 1.5, "{fastest}");
+    }
+    // A potential flow has no time.
+    let dir = tempfile::tempdir().unwrap();
+    let mut drawn = Drawn {
+        sketch: drawn_duct(false),
+        physics: Physics::Potential,
+        ..Drawn::default()
+    };
+    drawn.set("duration", 1.0).unwrap();
+    let err = create(dir.path(), &Geometry::Drawn(drawn)).unwrap_err();
+    assert!(err.to_string().contains("no time"), "{err}");
+}
+
+/// The velocities of the inlet as `0/U` has them.
+fn inlet_velocities(dir: &Path) -> Vec<(f64, f64)> {
+    let text = read(dir, "0/U");
+    let list = text.split_once("nonuniform List<vector>").unwrap().1;
+    let list = list
+        .split_once("(\n")
+        .unwrap()
+        .1
+        .split_once("\n)")
+        .unwrap()
+        .0;
+    list.lines()
+        .map(|l| {
+            let v: Vec<f64> = l
+                .trim_matches(['(', ')'])
+                .split(' ')
+                .map(|w| w.parse().unwrap())
+                .collect();
+            (v[0], v[1])
+        })
+        .collect()
+}
+
+#[test]
 fn a_drawn_region_with_prism_layers_keeps_its_volume_and_runs() {
     let dir = tempfile::tempdir().unwrap();
     let mut drawn = Drawn {

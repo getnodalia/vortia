@@ -8,11 +8,12 @@
 
 use vortia_fields::{Data, ScalarField};
 use vortia_fv::ops::{self, SnGrad};
-use vortia_fv::{Boundary, LduMatrix, Performance};
+use vortia_fv::{Boundary, LduMatrix, Performance, time};
 
 use crate::case::{Case, Dims, KINEMATIC_DIFFUSIVITY, check_dimensions, read_dict};
 use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::error::{Result, SolverError};
+use crate::marching::{Marched, read_last_step, read_older, write_past};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Step {
@@ -25,6 +26,8 @@ pub struct Step {
 pub(crate) enum Ddt {
     Steady,
     Euler,
+    /// The second-order backward formula over three levels.
+    Backward,
 }
 
 impl Ddt {
@@ -33,8 +36,9 @@ impl Ddt {
         match case.scheme("ddtSchemes", key)?.first().map(String::as_str) {
             Some("steadyState") => Ok(Self::Steady),
             Some("Euler") => Ok(Self::Euler),
+            Some("backward") => Ok(Self::Backward),
             other => Err(SolverError::Setup(format!(
-                "ddt scheme '{}' is not supported yet",
+                "ddt scheme '{}' is not supported yet; use steadyState, Euler or backward",
                 other.unwrap_or("")
             ))),
         }
@@ -67,7 +71,7 @@ pub(crate) fn diffusivity(case: &Case) -> Result<f64> {
 /// A non-negative constant of `constant/transportProperties`, whose
 /// dimensions, when it gives them, must be `dims`.
 pub(crate) fn transport_property(case: &Case, key: &str, dims: Dims) -> Result<f64> {
-    let props = read_dict(&case.dir.join("constant").join("transportProperties"))?;
+    let props = read_dict(&case.constant_file("transportProperties"))?;
     let invalid = || SolverError::Setup(format!("transportProperties has no valid '{key}'"));
     // `DT 4e-05;`, `DT [0 2 -1 0 0 0 0] 4e-05;` and `DT DT [...] 4e-05;` all
     // end in the number.
@@ -78,8 +82,11 @@ pub(crate) fn transport_property(case: &Case, key: &str, dims: Dims) -> Result<f
     {
         check_dimensions(key, d, dims)?;
     }
+    // `4e-05 [m^2/s]` of OpenFOAM 13 puts the dimensions after the number.
     values
-        .last()
+        .iter()
+        .rev()
+        .find(|v| !matches!(v, vortia_foamfile::Value::Dimensions(_)))
         .and_then(|v| v.as_scalar())
         .filter(|v| v.is_finite() && *v >= 0.0)
         .ok_or_else(invalid)
@@ -103,17 +110,24 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         .expand(mesh.n_cells())
         .ok_or_else(|| SolverError::Setup("T does not fit the mesh".into()))?;
 
+    let start = case.dir.join(&run.start_name);
+    let mut past = Marched::new(ddt, read_older(&start, "T", mesh.n_cells())?);
+    let mut before = read_last_step(&start);
+
     let mut steps = Vec::new();
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
         let name = run.name(step);
         log(&format!("Time = {name}\n"));
-        let old = t.clone();
+        if ddt != Ddt::Steady {
+            past.begin(&t, run.delta_t, before)?;
+            before = Some(run.delta_t);
+        }
         let mut solves = Vec::new();
         for _ in 0..=n_corr {
             let mut m = LduMatrix::new(&mesh);
-            if ddt == Ddt::Euler {
-                ops::ddt_euler(&mut m, &fv, &old, run.delta_t)?;
+            if ddt != Ddt::Steady {
+                time::ddt(&mut m, &fv, past.coeffs().new, &past.known());
             }
             ops::diffusion(&mut m, &mesh, &fv, &bc, dt_coeff, sn_grad, &t)?;
             let perf = solver.solve(&m, &mut t, &controls)?;
@@ -125,6 +139,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             field.internal = Data::NonUniform(t.clone());
             field.drop_zero_gradient_values();
             field.write(&case.dir, &name)?;
+            write_past(&case.dir, &name, &field, &past, (run.time(step), step))?;
         }
         steps.push(Step {
             time: name,

@@ -88,6 +88,10 @@ cases, by vortex shedding and by anything unsteady.
 Done when a flow past a cylinder reproduces the Strouhal number of the
 reference within 2 % and the engine matches OpenFOAM's step sizes.
 
+State (2026-12-30): `pimpleFoam` with outer correctors, adjustable step, `backward` and averaging
+is in, and the Strouhal number is within 1.2 % (`benchmarks/cylinder-wake-re100/`). Crank–Nicolson,
+`rhoPimpleFoam` and the comparison of step sizes with OpenFOAM are not.
+
 ### P4. Conjugate heat transfer (L)
 
 Solid and fluid regions in one case, as `chtMultiRegionFoam`:
@@ -136,9 +140,9 @@ pending CAD-mesh flow cases of the app are the first customer.
 
 ### P9. Performance and parallel runs (L)
 
-Threaded assembly and solves, domain decomposition, a geometric-algebraic
-multigrid solver (GAMG) for the pressure, and measured speed-ups on the
-nozzle and the cavity. Parallelism is also what makes P2 to P4 practical on
+Threaded assembly and solves, domain decomposition, and measured speed-ups on
+the nozzle and the cavity. The incompressible pressure already has its own
+multigrid (`vortia-fv::multigrid`) and `simpleFoam` has SIMPLEC. Parallelism is also what makes P2 to P4 practical on
 real meshes.
 
 ### P10. Multiphase and moving meshes (L, last)

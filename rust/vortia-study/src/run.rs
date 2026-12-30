@@ -68,7 +68,7 @@ fn build_case(
         viscosity: s.viscosity,
         physics,
         intensity: s.intensity,
-        layers: None,
+        ..Drawn::default()
     };
     let made = vortia_cases::create(dir, &Geometry::Drawn(drawn)).map_err(err)?;
     Ok((made.cells, made.points))

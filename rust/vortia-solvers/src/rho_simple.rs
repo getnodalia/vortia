@@ -17,6 +17,7 @@ use vortia_foamfile::{Dictionary, Value};
 use vortia_fv::correction;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{self, Convection, SnGrad};
+use vortia_fv::par;
 use vortia_fv::stress::div_dev2_grad_t;
 use vortia_fv::surface::sn_grad;
 use vortia_fv::vector::{dot_interpolate, solution_directions};
@@ -670,14 +671,11 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
 const MASS_FLUX: [i32; 7] = [1, 0, -1, 0, 0, 0, 0];
 
 pub(crate) fn mul(a: &[f64], b: &[f64]) -> Vec<f64> {
-    a.iter().zip(b).map(|(&a, &b)| a * b).collect()
+    par::of2(a, b, |&a, &b| a * b)
 }
 
 pub(crate) fn mul_b(a: &[Option<f64>], b: &[Option<f64>]) -> Vec<Option<f64>> {
-    a.iter()
-        .zip(b)
-        .map(|(a, b)| a.zip(*b).map(|(a, b)| a * b))
-        .collect()
+    par::of2(a, b, |a, b| a.zip(*b).map(|(a, b)| a * b))
 }
 
 /// `fvc::div(φ, ψ)` with `Gauss upwind`, `linear` or `linearUpwind`, and its

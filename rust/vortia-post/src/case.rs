@@ -195,6 +195,12 @@ impl Case {
                 names.push(name.strip_suffix(".gz").unwrap_or(&name).to_owned());
             }
         }
+        // `U_0` is the step before, kept so that the run can go on; it is not a result.
+        let all = names.clone();
+        names.retain(|n| {
+            n.strip_suffix("_0")
+                .is_none_or(|now| !all.iter().any(|a| a == now))
+        });
         names.sort();
         Ok(names)
     }

@@ -15,6 +15,7 @@
 use vortia_core::Vec3;
 use vortia_foamfile::Dictionary;
 use vortia_fv::limited::{self, GradScheme};
+use vortia_fv::par;
 use vortia_fv::stress;
 use vortia_fv::vector::VectorBoundary;
 use vortia_fv::{FvGeometry, Performance};
@@ -275,12 +276,8 @@ impl SpalartAllmaras {
     /// `ν = μ/ρ` in the cells and on the boundary faces.
     fn nu(gas: &Gas) -> (Vec<f64>, Vec<Option<f64>>) {
         (
-            gas.mu.iter().zip(gas.rho).map(|(&m, &r)| m / r).collect(),
-            gas.mu_b
-                .iter()
-                .zip(gas.rho_b)
-                .map(|(m, r)| m.zip(*r).map(|(m, r)| m / r))
-                .collect(),
+            par::of2(gas.mu, gas.rho, |&m, &r| m / r),
+            par::of2(gas.mu_b, gas.rho_b, |m, r| m.zip(*r).map(|(m, r)| m / r)),
         )
     }
 
@@ -295,11 +292,12 @@ impl SpalartAllmaras {
     ) {
         let (nu, nu_b) = Self::nu(gas);
         let cv1 = self.c.cv1;
-        for (i, nut) in self.nut.cells.iter_mut().enumerate() {
-            let nt = self.nu_tilda.cells.get(i).copied().unwrap_or(0.0);
+        let nu_tilda = &self.nu_tilda.cells;
+        par::each(&mut self.nut.cells, |i, nut| {
+            let nt = nu_tilda.get(i).copied().unwrap_or(0.0);
             let nu = nu.get(i).copied().unwrap_or(1.0);
             *nut = nt * fv1(cv1, nt, nu);
-        }
+        });
         let n_internal = mesh.n_internal_faces();
         for (patch, kind) in mesh.patches().iter().zip(&self.nut.kinds) {
             if *kind != Kind::Calculated {
@@ -360,9 +358,7 @@ impl SpalartAllmaras {
         let Some(alphat) = self.alphat.as_mut() else {
             return;
         };
-        for ((a, &nut), &rho) in alphat.cells.iter_mut().zip(&self.nut.cells).zip(gas.rho) {
-            *a = rho * nut / prt;
-        }
+        alphat.cells = par::of2(&self.nut.cells, gas.rho, |&nut, &rho| rho * nut / prt);
         let n_internal = mesh.n_internal_faces();
         for (patch, kind) in mesh.patches().iter().zip(&alphat.kinds) {
             let prt = match kind {
@@ -385,23 +381,13 @@ impl SpalartAllmaras {
     /// `μ_eff = ρ (ν_t + ν)` in the cells and on the boundary faces.
     pub(crate) fn mu_eff(&self, gas: &Gas) -> (Vec<f64>, Vec<Option<f64>>) {
         let (nu, nu_b) = Self::nu(gas);
-        let cells = gas
-            .rho
-            .iter()
-            .zip(&self.nut.cells)
-            .zip(&nu)
-            .map(|((&r, &t), &nu)| r * (t + nu))
-            .collect();
-        let faces = gas
-            .rho_b
-            .iter()
-            .zip(&self.nut.faces)
-            .zip(&nu_b)
-            .map(|((r, t), nu)| match (r, t, nu) {
+        let cells = par::of3(gas.rho, &self.nut.cells, &nu, |&r, &t, &nu| r * (t + nu));
+        let faces = par::of3(gas.rho_b, &self.nut.faces, &nu_b, |r, t, nu| {
+            match (r, t, nu) {
                 (Some(r), Some(t), Some(nu)) => Some(r * (t + nu)),
                 _ => None,
-            })
-            .collect();
+            }
+        });
         (cells, faces)
     }
 
@@ -432,8 +418,8 @@ impl SpalartAllmaras {
         );
         let n = mesh.n_cells();
         let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
-        let (mut su, mut sp) = (vec![0.0; n], vec![0.0; n]);
-        for i in 0..n {
+        let (mut su, mut sp): (Vec<f64>, Vec<f64>) = (par::blank(n), par::blank(n));
+        par::each2(&mut su, &mut sp, |i, su, sp| {
             let (nt, rho, y) = (at(&self.nu_tilda.cells, i), at(gas.rho, i), at(&self.y, i));
             let fv1 = fv1(c.cv1, nt, at(&nu, i));
             let chi = nt / at(&nu, i);
@@ -445,43 +431,29 @@ impl SpalartAllmaras {
             let g = r + c.cw2 * (pow6(r) - r);
             let fw = g * ((1.0 + pow6(c.cw3)) / (pow6(g) + pow6(c.cw3))).powf(1.0 / 6.0);
             let mag_sqr_grad = grad_nt.get(i).map_or(0.0, |g| g.dot(*g));
-            if let Some(s) = su.get_mut(i) {
-                *s = c.cb1 * rho * stilda * nt + c.cb2 / c.sigma_nut * rho * mag_sqr_grad;
-            }
-            if let Some(s) = sp.get_mut(i) {
-                *s = c.cw1 * rho * fw * nt / (y * y);
-            }
-        }
+            *su = c.cb1 * rho * stilda * nt + c.cb2 / c.sigma_nut * rho * mag_sqr_grad;
+            *sp = c.cw1 * rho * fw * nt / (y * y);
+        });
 
-        let d_cells: Vec<f64> = gas
-            .rho
-            .iter()
-            .zip(&self.nu_tilda.cells)
-            .zip(&nu)
-            .map(|((&r, &nt), &nu)| r * ((nt + nu) / c.sigma_nut))
-            .collect();
-        let d_faces: Vec<Option<f64>> = gas
-            .rho_b
-            .iter()
-            .zip(&self.nu_tilda.faces)
-            .zip(&nu_b)
-            .map(|((r, nt), nu)| match (r, nt, nu) {
+        let d_cells = par::of3(gas.rho, &self.nu_tilda.cells, &nu, |&r, &nt, &nu| {
+            r * ((nt + nu) / c.sigma_nut)
+        });
+        let d_faces = par::of3(gas.rho_b, &self.nu_tilda.faces, &nu_b, |r, nt, nu| {
+            match (r, nt, nu) {
                 (Some(r), Some(nt), Some(nu)) => Some(r * ((nt + nu) / c.sigma_nut)),
                 _ => None,
-            })
-            .collect();
+            }
+        });
         let gamma = face_diffusivity(mesh, fv, &d_cells, &d_faces);
 
         let mut eqn = transport(mesh, fv, &self.nu_tilda, &self.eqn, phi, &gamma)?;
-        for (i, &vol) in fv.volumes().iter().enumerate() {
-            let r_delta_t = at(gas.r_delta_t, i);
-            if let Some(d) = eqn.ldu.diag.get_mut(i) {
-                *d += r_delta_t * at(gas.rho, i) * vol;
-            }
-            if let Some(s) = eqn.ldu.source.get_mut(i) {
-                *s += r_delta_t * at(gas.rho_old, i) * at(&self.nu_tilda.cells, i) * vol;
-            }
-        }
+        let nu_tilda = &self.nu_tilda.cells;
+        par::each2(&mut eqn.ldu.diag, &mut eqn.ldu.source, |i, d, s| {
+            let (r_delta_t, vol) = (at(gas.r_delta_t, i), at(fv.volumes(), i));
+            *d += r_delta_t * at(gas.rho, i) * vol;
+            *s += r_delta_t * at(gas.rho_old, i) * at(nu_tilda, i) * vol;
+        });
+        self.eqn.add_ddt(&mut eqn, fv);
         eqn.sub(&rhs(
             mesh,
             fv,
@@ -584,6 +556,11 @@ impl Incompressible {
             mu_b: &self.mu_b,
             r_delta_t: &self.zero,
         }
+    }
+
+    /// The transport equation with its field.
+    pub(crate) fn equation(&mut self) -> (&'static str, &mut EquationSetup, &ModelField) {
+        ("nuTilda", &mut self.sa.eqn, &self.sa.nu_tilda)
     }
 
     /// `ν + ν_t` in the cells and on the boundary faces.

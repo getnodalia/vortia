@@ -63,6 +63,7 @@ pub(crate) struct KEpsilon {
     nut: ModelField,
     /// The distance to the wall of each face of each wall-function patch.
     y: Vec<Vec<f64>>,
+    u_grad: GradScheme,
     k_eqn: EquationSetup,
     epsilon_eqn: EquationSetup,
 }
@@ -99,22 +100,24 @@ impl KEpsilon {
             k,
             epsilon,
             y: near_wall(mesh, fv, &nut)?,
+            u_grad: case.grad_scheme("grad(U)")?,
             nut,
             k_eqn: EquationSetup::read(case, "k", "DkEff", relax_k)?,
             epsilon_eqn: EquationSetup::read(case, "epsilon", "DepsilonEff", relax_epsilon)?,
         };
-        for (setup, key) in [(&model.k_eqn, "k"), (&model.epsilon_eqn, "epsilon")] {
-            if setup.is_corrected() {
-                return Err(SolverError::Setup(format!(
-                    "a corrected laplacian for {key} is not supported yet; use uncorrected"
-                )));
-            }
-        }
         let mut sink = |_: &str| {};
         bound(mesh, fv, "k", &mut model.k, &mut sink);
         bound(mesh, fv, "epsilon", &mut model.epsilon, &mut sink);
         model.correct_nut(mesh);
         Ok(model)
+    }
+
+    /// The two transport equations with their fields.
+    pub(crate) fn equations(&mut self) -> [(&'static str, &mut EquationSetup, &ModelField); 2] {
+        [
+            ("epsilon", &mut self.epsilon_eqn, &self.epsilon),
+            ("k", &mut self.k_eqn, &self.k),
+        ]
     }
 
     pub(crate) fn nut(&self) -> &ModelField {
@@ -186,7 +189,7 @@ impl KEpsilon {
     ) -> Result<Vec<(String, Performance)>> {
         let c = self.coeffs;
         let div_u = surface_integrate(mesh, fv, phi);
-        let (grad_u, _) = grad(GradScheme::GaussLinear, mesh, fv, u_bc, u);
+        let (grad_u, _) = grad(self.u_grad, mesh, fv, u_bc, u);
         let g_by_nu: Vec<f64> = grad_u.iter().map(production).collect();
         let mut g: Vec<f64> = self
             .nut
@@ -212,6 +215,7 @@ impl KEpsilon {
         // ε: (div − laplacian) − (C1 GbyNu Cμ k − SuSp − Sp).
         let gamma = self.diffusivity(mesh, fv, c.sigma_eps);
         let mut eps_eqn = transport(mesh, fv, &self.epsilon, &self.epsilon_eqn, phi, &gamma)?;
+        self.epsilon_eqn.add_ddt(&mut eps_eqn, fv);
         let su: Vec<f64> = g_by_nu
             .iter()
             .zip(&self.k.cells)
@@ -243,6 +247,7 @@ impl KEpsilon {
         // k: (div − laplacian) − (G − SuSp − Sp).
         let gamma = self.diffusivity(mesh, fv, c.sigmak);
         let mut k_eqn = transport(mesh, fv, &self.k, &self.k_eqn, phi, &gamma)?;
+        self.k_eqn.add_ddt(&mut k_eqn, fv);
         let susp: Vec<f64> = div_u.iter().map(|&d| (2.0 / 3.0) * d).collect();
         let sp: Vec<f64> = self
             .epsilon

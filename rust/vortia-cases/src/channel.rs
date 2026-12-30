@@ -111,6 +111,26 @@ impl Channel {
     }
 }
 
+/// Settings for a mesh of triangles, or any other whose faces the lines between the cells do not
+/// cross at their centres: the velocity and its gradient are taken at the centres of the faces.
+/// Without it the friction on a wall is about a twentieth too high, however fine the mesh.
+pub(crate) fn at_face_centres(files: &mut [File]) {
+    for f in files.iter_mut().filter(|f| f.path == "system/fvSchemes") {
+        f.text = f
+            .text
+            .replacen(
+                "    default         Gauss linear;\n",
+                "    default         Gauss linear;\n    grad(U)         Gauss skewCorrected linear;\n",
+                1,
+            )
+            .replacen(
+                "    default         linear;\n",
+                "    default         linear;\n    flux(HbyA)      skewCorrected linear;\n",
+                1,
+            );
+    }
+}
+
 /// The settings of a laminar incompressible steady case (`simpleFoam`): the control dictionary,
 /// the schemes, the solvers and the viscosity.
 pub(crate) fn laminar_settings(nu: f64) -> Vec<File> {
@@ -132,7 +152,7 @@ pub(crate) fn laminar_settings(nu: f64) -> Vec<File> {
         File {
             path: "system/fvSolution",
             text: format!(
-                "{}solvers\n{{\n    p\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-07;\n        relTol          0.05;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-08;\n        relTol          0.1;\n    }}\n}}\n\nSIMPLE\n{{\n    nNonOrthogonalCorrectors 0;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.3;\n    }}\n    equations\n    {{\n        U               0.7;\n    }}\n}}\n",
+                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-07;\n        relTol          0.05;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-08;\n        relTol          0.1;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 0;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.7;\n    }}\n    equations\n    {{\n        U               0.9;\n    }}\n}}\n",
                 header("dictionary", "system", "fvSolution")
             ),
         },

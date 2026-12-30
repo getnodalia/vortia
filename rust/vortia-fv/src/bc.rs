@@ -11,6 +11,7 @@ use vortia_fields::{Data, Field, FieldValue, Location, ScalarField};
 use vortia_mesh::{Patch, PatchKind, PolyMesh};
 
 use crate::error::{FvError, Result};
+use crate::par;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScalarBc {
@@ -216,41 +217,32 @@ impl Boundary {
         cells: &[f64],
         delta_coeffs: &[f64],
     ) -> Vec<Option<f64>> {
-        let mut out = Vec::with_capacity(mesh.n_faces().saturating_sub(mesh.n_internal_faces()));
-        for (patch, bc) in mesh.patches().iter().zip(&self.conditions) {
-            for (i, f) in patch.faces().enumerate() {
-                let inside = mesh
-                    .owner()
-                    .get(f)
-                    .and_then(|&c| cells.get(c))
-                    .copied()
-                    .unwrap_or(0.0);
-                let v = match bc {
-                    ScalarBc::FixedValue(v) | ScalarBc::Calculated(v) => v.get(i).copied(),
-                    ScalarBc::ZeroGradient | ScalarBc::Reflect => Some(inside),
-                    ScalarBc::Mixed {
-                        fraction,
-                        ref_value,
-                        ref_gradient,
-                    } => {
-                        let frac = fraction.get(i).copied().unwrap_or(0.0);
-                        let r = ref_value.get(i).copied().unwrap_or(0.0);
-                        let g = ref_gradient.get(i).copied().unwrap_or(0.0);
-                        let dc = delta_coeffs.get(f).copied().unwrap_or(0.0);
-                        let rest = if dc > 0.0 { inside + g / dc } else { inside };
-                        Some(frac * r + (1.0 - frac) * rest)
-                    }
-                    ScalarBc::FixedGradient(g) => {
-                        let dc = delta_coeffs.get(f).copied().unwrap_or(0.0);
-                        let g = g.get(i).copied().unwrap_or(0.0);
-                        Some(if dc > 0.0 { inside + g / dc } else { inside })
-                    }
-                    ScalarBc::Empty => None,
-                };
-                out.push(v);
+        par::edges(mesh, |e| {
+            let (f, i) = (e.face, e.i);
+            let inside = cells.get(e.cell).copied().unwrap_or(0.0);
+            match self.conditions.get(e.patch)? {
+                ScalarBc::FixedValue(v) | ScalarBc::Calculated(v) => v.get(i).copied(),
+                ScalarBc::ZeroGradient | ScalarBc::Reflect => Some(inside),
+                ScalarBc::Mixed {
+                    fraction,
+                    ref_value,
+                    ref_gradient,
+                } => {
+                    let frac = fraction.get(i).copied().unwrap_or(0.0);
+                    let r = ref_value.get(i).copied().unwrap_or(0.0);
+                    let g = ref_gradient.get(i).copied().unwrap_or(0.0);
+                    let dc = delta_coeffs.get(f).copied().unwrap_or(0.0);
+                    let rest = if dc > 0.0 { inside + g / dc } else { inside };
+                    Some(frac * r + (1.0 - frac) * rest)
+                }
+                ScalarBc::FixedGradient(g) => {
+                    let dc = delta_coeffs.get(f).copied().unwrap_or(0.0);
+                    let g = g.get(i).copied().unwrap_or(0.0);
+                    Some(if dc > 0.0 { inside + g / dc } else { inside })
+                }
+                ScalarBc::Empty => None,
             }
-        }
-        out
+        })
     }
 }
 

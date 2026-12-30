@@ -33,3 +33,5 @@ pub use value::FieldValue;
 pub type ScalarField = Field<f64>;
 /// A field of vectors: velocity.
 pub type VectorField = Field<vortia_core::Vec3>;
+/// A `volSymmTensorField`, such as the resolved stresses `UPrime2Mean`.
+pub type SymmTensorField = Field<[f64; 6]>;

@@ -29,8 +29,10 @@ mod error;
 mod export;
 mod forces;
 mod gci;
+mod history;
 mod map;
 mod nozzle;
+mod refinement;
 mod report;
 mod seal;
 mod section;
@@ -51,11 +53,13 @@ pub use error::{PostError, Result};
 pub use export::MAX_EXPORT_CELLS;
 pub use forces::{FORCE_SCHEMA, ForceReference, ForceReport};
 pub use gci::{Gci, gci};
+pub use history::{ColumnSummary, HISTORY_SCHEMA, History, HistoryReport, Swing, histories};
 pub use map::{MapText, Window};
 pub use nozzle::{
     Difference, GasPoint, IdealNozzle, Line, MAX_REFERENCE_BYTES, NozzleAnalysis, NozzleOptions,
     Quantity, Reference,
 };
+pub use refinement::{Refinement, Trend, refinement};
 pub use report::{Metric, SECTION_SCHEMA, SectionReport};
 pub use seal::{MAX_REPORT_BYTES, Sealed, digest, seal};
 pub use section::{Density, SectionAnalysis, SectionOptions};

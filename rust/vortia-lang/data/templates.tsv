@@ -516,3 +516,24 @@ the case has no constant/thermophysicalProperties: its gas is not known	el caso 
 the nozzle needs a gas with a constant Cp and a molWeight	la tobera necesita un gas con un Cp constante y un molWeight
 this is not a CFD-Post chart: {}	no es una gráfica de CFD-Post: {}
 could not read {}: this is not a CFD-Post chart: {}	no se pudo leer {}: no es una gráfica de CFD-Post: {}
+a mesh is SIZE=VALUE with two numbers, not '{}'	una malla es TAMAÑO=VALOR con dos números, no '{}'
+convergence needs three meshes or more, each as SIZE=VALUE	convergence necesita tres mallas o más, cada una como TAMAÑO=VALOR
+the size of the cells must be above zero	el tamaño de las celdas debe ser mayor que cero
+a fit needs four meshes or more, each of its own size	un ajuste necesita cuatro mallas o más, cada una con su tamaño
+no curve fits these values	ninguna curva se ajusta a estos valores
+the values oscillate with the mesh; the index does not apply	los valores oscilan con la malla; el índice no se puede aplicar
+two meshes give the same value; the order cannot be estimated	dos mallas dan el mismo valor; no se puede estimar el orden
+an equal-ratio study needs the coarse change above the fine one (a positive order)	con mallas en la misma proporción, el cambio entre las gruesas debe superar al de las finas (un orden positivo)
+an unequal-ratio study needs a positive order	un estudio con proporciones distintas necesita un orden positivo
+the refinement ratios must be above 1 and the safety factor positive	cada malla debe ser más fina que la anterior y el factor de seguridad, positivo
+history needs a case	history necesita un caso
+the case has no postProcessing records	el caso no tiene registros en postProcessing
+the report is json or csv, not '{}'	el informe es json o csv, no '{}'
+no record '{}'; there are {}	no hay ningún registro '{}'; hay {}
+which one: {}	cuál de ellos: {}
+the record is empty	el registro está vacío
+the record {} is empty	el registro {} está vacío
+the record ends at {}, before {}	el registro termina en {}, antes de {}
+its columns are not those of the start before	sus columnas no son las del arranque anterior
+the inlet '{}' has no faces	la entrada '{}' no tiene caras
+a parabolic inlet must be straight, and '{}' is not	una entrada parabólica tiene que ser recta, y '{}' no lo es

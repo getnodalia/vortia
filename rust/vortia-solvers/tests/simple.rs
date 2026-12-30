@@ -270,12 +270,6 @@ fn unsupported_settings_are_refused() {
         "CrossPowerLaw",
     );
     refuse(
-        "system/fvSolution",
-        "pRefCell 0;",
-        "pRefCell 0; consistent yes;",
-        "SIMPLEC",
-    );
-    refuse(
         "system/fvSchemes",
         "default steadyState",
         "default Euler",
@@ -366,8 +360,20 @@ fn the_first_matching_residual_control_applies() {
 
 /// The final U and p of a run of `setup`.
 fn end_fields(setup: &Setup) -> (Vec<vortia_core::Vec3>, Vec<f64>, usize) {
+    end_fields_with(setup, "tolerance 1e-06; relTol 0.05;")
+}
+
+/// The same with other tolerances for the pressure.
+fn end_fields_with(setup: &Setup, p_solver: &str) -> (Vec<vortia_core::Vec3>, Vec<f64>, usize) {
     let dir = tempfile::tempdir().unwrap();
     cavity(dir.path(), setup);
+    let path = dir.path().join("system/fvSolution");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        &path,
+        text.replace("tolerance 1e-06; relTol 0.05;", p_solver),
+    )
+    .unwrap();
     let case = Case::open(dir.path()).unwrap();
     let steps = simple::run(&case, |_| {}).unwrap();
     let end = dir.path().join(&steps.last().unwrap().time);
@@ -425,4 +431,49 @@ fn linear_upwind_momentum_runs_and_differs_from_upwind() {
         moved > 1e-4,
         "linearUpwind gave the upwind result ({moved})"
     );
+}
+
+/// SIMPLEC takes another way to the same flow: with the momentum relaxed alike, so that the flux
+/// between the cells is made alike, both end on the same numbers, and SIMPLEC gets there sooner
+/// once it is relaxed as little as it allows.
+#[test]
+fn simplec_ends_on_the_flow_of_simple_and_sooner() {
+    let settled = |consistent, relax| Setup {
+        cells: 16,
+        end: "3000",
+        simple: match consistent {
+            true => "consistent yes; pRefCell 0; pRefValue 0; residualControl { p 1e-9; U 1e-9; }",
+            false => "pRefCell 0; pRefValue 0; residualControl { p 1e-9; U 1e-9; }",
+        },
+        relax,
+        ..STEADY
+    };
+    let fields = |setup: &Setup| end_fields_with(setup, "tolerance 1e-12; relTol 0.01;");
+    let (u0, p0, n0) = fields(&settled(false, STEADY.relax));
+    let (u1, p1, _) = fields(&settled(true, "equations { U 0.7; }"));
+    let (_, _, n2) = fields(&settled(true, "equations { U 0.9; }"));
+    for (a, b) in u0.iter().zip(&u1) {
+        assert!((*a - *b).norm() < 1e-6, "{a:?} {b:?}");
+    }
+    let largest = p0.iter().fold(0.0, |m: f64, p| m.max(p.abs()));
+    for (a, b) in p0.iter().zip(&p1) {
+        assert!((a - b).abs() < 1e-5 * largest, "{a} {b}");
+    }
+    assert!(2 * n2 < n0, "{n2} iterations against {n0}");
+}
+
+/// SIMPLEC with the momentum not relaxed at all divides by nothing: refused, not run.
+#[test]
+fn simplec_without_relaxation_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let setup = Setup {
+        simple: "consistent yes; pRefCell 0; pRefValue 0;",
+        relax: "equations { U 1; }",
+        ..STEADY
+    };
+    cavity(dir.path(), &setup);
+    let err = simple::run(&Case::open(dir.path()).unwrap(), |_| {})
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("SIMPLEC"), "{err}");
 }
