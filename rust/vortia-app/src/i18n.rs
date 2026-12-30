@@ -945,8 +945,8 @@ pub const ES: &[(&str, &str)] = &[
         "Suelta una carpeta de caso o un archivo de geometría para abrirlo",
     ),
     (
-        "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
-        "Vortia no abre '{}': suelta una carpeta de caso, una estructura (.vstruct) o un archivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.",
+        "Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
+        "Vortia no abre '{}': suelta una carpeta de caso, una estructura (.vor) o un archivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.",
     ),
     ("Structures", "Estructuras"),
     (
@@ -955,10 +955,7 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
-    (
-        "A .vstruct, .bdf or .inp file",
-        "Un archivo .vstruct, .bdf o .inp",
-    ),
+    ("A .vor, .bdf or .inp file", "Un archivo .vor, .bdf o .inp"),
     ("Solve", "Calcular"),
     (
         "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",

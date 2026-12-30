@@ -949,7 +949,7 @@ impl VortiaApp {
             Kind::Study => self.open_study(path),
             Kind::Unknown => {
                 self.notice = Some(trf(
-                    "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
+                    "Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
                     &[&path.display()],
                 ));
                 self.home = true;

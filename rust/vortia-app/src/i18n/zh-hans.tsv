@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	.dxf 图纸
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step 或 .dxf 文件
-A .vstruct, .bdf or .inp file	.vstruct、.bdf 或 .inp 文件
+A .vor, .bdf or .inp file	.vor、.bdf 或 .inp 文件
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 不包含网格或算例：它们位于必须与之相邻的文件夹“{}”中。请复制整个项目（或在 Workbench 中存档为 .wbpz）。它列出了 {}。
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	任意攻角下气流中的 NACA 四位数翼型，在 Vortia 自行划分的 C 型网格上计算：湍流、不可压、稳态（simpleFoam），使用 Spalart–Allmaras 或 k-ω SST 模型。升力、阻力和力矩系数以及 Cp 曲线由 `vortia airfoil` 给出。默认为 NACA 0012，雷诺数 6·10⁶。
 A block with a volumetric heat source, cooled from below and above.	带体积热源的块体，从上下两侧冷却。
@@ -1489,7 +1489,7 @@ Volume flow	体积流量
 Volume {} m³, surface {} m²	体积 {} m³，表面积 {} m²
 Von Mises stress	von Mises 应力
 Von Mises stress of the cylinder	圆柱体的 von Mises 应力
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia 无法打开“{}”：请拖入算例文件夹、结构（.vstruct），或 STL、OBJ、PLY、glTF、STEP、DXF、Fluent 或 Workbench 文件。
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia 无法打开“{}”：请拖入算例文件夹、结构（.vor），或 STL、OBJ、PLY、glTF、STEP、DXF、Fluent 或 Workbench 文件。
 Vortia page	Vortia 页面
 Vy (kN)	Vy（kN）
 Vy max (kN)	Vy max（kN）

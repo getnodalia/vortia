@@ -7,7 +7,7 @@ checks and directory costing. An update uses the existing context's remembered e
 chosen folder reaches the elevated installer. Silent machine updates pass `ALLUSERS=1`.
 A cross-context copy is refused; changing context means uninstalling the old copy first.
 
-App registration follows the selected context: the `.vstruct` file type (Vortia is its
+App registration follows the selected context: the `.vor` file type (Vortia is its
 default app), "Open with" for `.inp` and `.stl` files, the Start menu shortcut and an App Paths entry
 for `vortia-app.exe`.
 

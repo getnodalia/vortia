@@ -48,7 +48,7 @@ fn a_usage_error_of_the_command_line_is_said_in_spanish() {
 fn a_refusal_of_a_model_file_is_said_in_spanish() {
     let dir = std::env::temp_dir().join(format!("vortia-spanish-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
-    let file = dir.join("bad.vstruct");
+    let file = dir.join("bad.vor");
     std::fs::write(&file, "node A 0 0\n").expect("write model");
     let path = file.to_string_lossy().into_owned();
     let line = stderr_of(&[("VORTIA_LANG", "es")], &["struct", &path]);

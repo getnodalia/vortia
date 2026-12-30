@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Rysunek .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Plik .stl, .obj, .ply, .gltf, .glb, .step lub .dxf
-A .vstruct, .bdf or .inp file	Plik .vstruct, .bdf lub .inp
+A .vor, .bdf or .inp file	Plik .vor, .bdf lub .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Plik .wbpj nie zawiera siatki ani przypadku: znajdują się one w folderze „{}”, który musi być obok niego. Skopiuj cały projekt (albo zarchiwizuj go z Workbencha jako .wbpz). Wymienia on {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Profil NACA czterocyfrowy w strumieniu pod dowolnym kątem natarcia, na siatce typu C, którą Vortia generuje sama: turbulentny, nieściśliwy, ustalony (simpleFoam) z modelem Spalart–Allmaras lub k-ω SST. Współczynniki siły nośnej, oporu i momentu oraz krzywa Cp wychodzą z `vortia airfoil`. Domyślnie NACA 0012 przy liczbie Reynoldsa 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Blok z objętościowym źródłem ciepła, chłodzony od dołu i od góry.
@@ -1489,7 +1489,7 @@ Volume flow	Przepływ objętościowy
 Volume {} m³, surface {} m²	Objętość {} m³, powierzchnia {} m²
 Von Mises stress	Naprężenie von Mises
 Von Mises stress of the cylinder	Naprężenie von Mises walca
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nie otworzy „{}”: upuść folder przypadku, konstrukcję (.vstruct) lub plik STL, OBJ, PLY, glTF, STEP, DXF, Fluent albo Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nie otworzy „{}”: upuść folder przypadku, konstrukcję (.vor) lub plik STL, OBJ, PLY, glTF, STEP, DXF, Fluent albo Workbench.
 Vortia page	Strona Vortii
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks. (kN)

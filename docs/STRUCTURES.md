@@ -28,7 +28,7 @@ hacia el lado traccionado); flecha positiva según y local. Las cargas globales 
 los ejes y los momentos, antihorarios. Una carga hacia abajo sobre una viga dibujada de izquierda a
 derecha es, por tanto, negativa.
 
-## El formato `.vstruct`
+## El formato `.vor`
 
 Texto plano, una orden por línea; `#` empieza un comentario. Unidades: kN, m, GPa, MPa y mm.
 
@@ -51,7 +51,7 @@ catálogo de perfiles; `vortia struct FICHERO` resuelve un archivo y escribe el 
 
 La ventana acepta archivos arrastrados: carpetas de caso, geometrías (STL, OBJ, PLY, glTF/GLB,
 STEP, DXF), mallas y casos de Fluent (`.msh`, `.cas.h5`), proyectos de Workbench (`.wbpj`) y
-estructuras `.vstruct`. Una prueba abre un archivo real de cada extensión que Vortia dice leer, y
+estructuras `.vor`. Una prueba abre un archivo real de cada extensión que Vortia dice leer, y
 otra comprueba que las asociaciones MIME del `.desktop` coinciden con esa lista.
 
 ## Qué está comprobado

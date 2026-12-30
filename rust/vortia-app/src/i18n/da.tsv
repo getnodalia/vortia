@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	En .dxf-tegning
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	En .stl-, .obj-, .ply-, .gltf-, .glb-, .step- eller .dxf-fil
-A .vstruct, .bdf or .inp file	En .vstruct-, .bdf- eller .inp-fil
+A .vor, .bdf or .inp file	En .vor-, .bdf- eller .inp-fil
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	En .wbpj indeholder ikke net eller case: de ligger i mappen '{}', som skal ligge ved siden af den. Kopiér hele projektet (eller arkivér det fra Workbench som .wbpz). Den lister {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	En firecifret NACA-profil i en strøm i en vilkårlig angrebsvinkel, på et C-net Vortia selv genererer: turbulent, inkompressibel, stationær (simpleFoam) med Spalart–Allmaras eller k-ω SST. Løft-, modstands- og momentkoefficienterne og Cp-kurven fås med `vortia airfoil`. Standard er NACA 0012 ved Reynolds-tal 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	En blok med en volumetrisk varmekilde, afkølet fra neden og oven.
@@ -1489,7 +1489,7 @@ Volume flow	Volumenstrøm
 Volume {} m³, surface {} m²	Volumen {} m³, overflade {} m²
 Von Mises stress	Von Mises-spænding
 Von Mises stress of the cylinder	Von Mises-spænding i cylinderen
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åbne '{}': slip en casemappe, en konstruktion (.vstruct) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åbne '{}': slip en casemappe, en konstruktion (.vor) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
 Vortia page	Vortia-side
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks. (kN)

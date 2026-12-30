@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	.dxf ნახაზი
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step ან .dxf ფაილი
-A .vstruct, .bdf or .inp file	.vstruct, .bdf ან .inp ფაილი
+A .vor, .bdf or .inp file	.vor, .bdf ან .inp ფაილი
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj არ შეიცავს ბადეს ან შემთხვევას: ისინი საქაღალდეში '{}'-ია, რომელიც მის გვერდით უნდა იყოს. დააკოპირეთ მთელი პროექტი (ან დაარქივეთ Workbench-იდან როგორც .wbpz). ის {} ჩამოთვლის.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA 4-ციფრიანი პროფილი ნაკადში ნებისმიერი შეტევის კუთხით, C-ბადეზე, რომელსაც Vortia თავად ქმნის: ტურბულენტური, შეუკუმშავი, სტაციონარული (simpleFoam) Spalart–Allmaras ან k-ω SST მოდელით. აწევის, წინააღმდეგობისა და მომენტის კოეფიციენტები და Cp მრუდი გამოდის `vortia airfoil`-იდან. ნაგულისხმევად NACA 0012 Reynolds-ის რიცხვით 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	ბლოკი მოცულობითი სითბოს წყაროთი, გაცივებული ქვემოდან და ზემოდან.
@@ -1489,7 +1489,7 @@ Volume flow	მოცულობითი ნაკადი
 Volume {} m³, surface {} m²	მოცულობა {} m³, ზედაპირი {} m²
 Von Mises stress	ფონ მიზესის დაძაბულობა
 Von Mises stress of the cylinder	ცილინდრის ფონ მიზესის დაძაბულობა
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ვერ ხსნის '{}'-ს: ჩააგდეთ შემთხვევის საქაღალდე, კონსტრუქცია (.vstruct), ან STL, OBJ, PLY, glTF, STEP, DXF, Fluent ან Workbench ფაილი.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ვერ ხსნის '{}'-ს: ჩააგდეთ შემთხვევის საქაღალდე, კონსტრუქცია (.vor), ან STL, OBJ, PLY, glTF, STEP, DXF, Fluent ან Workbench ფაილი.
 Vortia page	Vortia-ს გვერდი
 Vy (kN)	Vy (კნ)
 Vy max (kN)	Vy მაქს (კნ)

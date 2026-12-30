@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Berkas gambar .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Berkas .stl, .obj, .ply, .gltf, .glb, .step, atau .dxf
-A .vstruct, .bdf or .inp file	Berkas .vstruct, .bdf, atau .inp
+A .vor, .bdf or .inp file	Berkas .vor, .bdf, atau .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Sebuah .wbpj tidak memuat mesh atau kasus: keduanya ada di folder '{}', yang harus berada di sebelahnya. Salin seluruh proyek (atau arsipkan dari Workbench sebagai .wbpz). Ada {} item yang tercantum.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Profil sayap NACA 4 digit dalam aliran pada sudut serang berapa pun, pada C-grid yang dibuat sendiri oleh Vortia: turbulen, tak-termampatkan, tunak (simpleFoam) dengan Spalart–Allmaras atau k-ω SST. Koefisien gaya angkat, hambat, dan momen serta kurva Cp dihasilkan oleh `vortia airfoil`. Bawaannya NACA 0012 pada Reynolds 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Blok dengan sumber panas volumetrik, didinginkan dari bawah dan atas.
@@ -1489,7 +1489,7 @@ Volume flow	Aliran volume
 Volume {} m³, surface {} m²	Volume {} m³, permukaan {} m²
 Von Mises stress	Tegangan von Mises
 Von Mises stress of the cylinder	Tegangan von Mises silinder
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia tidak dapat membuka '{}': seret folder kasus, struktur (.vstruct), atau berkas STL, OBJ, PLY, glTF, STEP, DXF, Fluent, atau Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia tidak dapat membuka '{}': seret folder kasus, struktur (.vor), atau berkas STL, OBJ, PLY, glTF, STEP, DXF, Fluent, atau Workbench.
 Vortia page	Halaman Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)

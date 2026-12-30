@@ -29,6 +29,12 @@
     [
       "-1",
       "Software\\Classes\\Applications\\vortia-app.exe\\SupportedTypes",
+      ".vor",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\vortia-app.exe\\SupportedTypes",
       ".vstruct",
       ""
     ],

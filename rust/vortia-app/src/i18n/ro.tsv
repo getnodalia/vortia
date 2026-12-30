@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Un desen .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Un fișier .stl, .obj, .ply, .gltf, .glb, .step sau .dxf
-A .vstruct, .bdf or .inp file	Un fișier .vstruct, .bdf sau .inp
+A .vor, .bdf or .inp file	Un fișier .vor, .bdf sau .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Un .wbpj nu conține rețea sau caz: acestea se află în dosarul „{}”, care trebuie să fie lângă el. Copiază întregul proiect (sau arhivează-l din Workbench ca .wbpz). Listează {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Un profil NACA cu 4 cifre într-un curent la orice unghi de atac, pe o rețea C pe care Vortia o construiește singură: turbulent, incompresibil, staționar (simpleFoam), cu Spalart–Allmaras sau k-ω SST. Coeficienții de portanță, rezistență și moment, precum și curba Cp, ies din `vortia airfoil`. Implicit NACA 0012 la Reynolds 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Un bloc cu sursă volumetrică de căldură, răcit de jos și de sus.
@@ -1489,7 +1489,7 @@ Volume flow	Debit volumic
 Volume {} m³, surface {} m²	Volum {} m³, suprafață {} m²
 Von Mises stress	Tensiune von Mises
 Von Mises stress of the cylinder	Tensiune von Mises a cilindrului
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nu poate deschide „{}”: trage un dosar de caz, o structură (.vstruct) sau un fișier STL, OBJ, PLY, glTF, STEP, DXF, Fluent sau Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nu poate deschide „{}”: trage un dosar de caz, o structură (.vor) sau un fișier STL, OBJ, PLY, glTF, STEP, DXF, Fluent sau Workbench.
 Vortia page	Pagina Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

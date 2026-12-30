@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Một bản vẽ .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Một tệp .stl, .obj, .ply, .gltf, .glb, .step hoặc .dxf
-A .vstruct, .bdf or .inp file	Tệp .vstruct, .bdf hoặc .inp
+A .vor, .bdf or .inp file	Tệp .vor, .bdf hoặc .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Tệp .wbpj không chứa lưới hay trường hợp: chúng nằm trong thư mục '{}', phải nằm cạnh nó. Hãy sao chép toàn bộ dự án (hoặc nén từ Workbench thành .wbpz). Dự án liệt kê {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Cánh NACA bốn chữ số trong dòng chảy ở góc tấn bất kỳ, trên lưới C do Vortia tự chia: rối, không nén, ổn định (simpleFoam) với Spalart–Allmaras hoặc k-ω SST. Các hệ số lực nâng, lực cản và mômen cùng đường Cp được tính bởi `vortia airfoil`. Mặc định là NACA 0012 ở Reynolds 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Một khối có nguồn nhiệt thể tích, được làm nguội từ dưới và từ trên.
@@ -1489,7 +1489,7 @@ Volume flow	Lưu lượng thể tích
 Volume {} m³, surface {} m²	Thể tích {} m³, diện tích bề mặt {} m²
 Von Mises stress	Ứng suất von Mises
 Von Mises stress of the cylinder	Ứng suất von Mises của trụ
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia không mở được '{}': hãy thả thư mục trường hợp, kết cấu (.vstruct), hoặc tệp STL, OBJ, PLY, glTF, STEP, DXF, Fluent hay Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia không mở được '{}': hãy thả thư mục trường hợp, kết cấu (.vor), hoặc tệp STL, OBJ, PLY, glTF, STEP, DXF, Fluent hay Workbench.
 Vortia page	Trang Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

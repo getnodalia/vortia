@@ -45,7 +45,7 @@ pub fn run(args: &[&str]) -> ExitCode {
 }
 
 /// `vortia struct convert FROM TO`: a model from one format to another, by their extensions
-/// (`.vstruct`, `.bdf` for Nastran, `.inp` for Abaqus).
+/// (`.vor` or the older `.vstruct`, `.bdf` for Nastran, `.inp` for Abaqus).
 fn convert(from: &str, to: &str) -> ExitCode {
     let Some(source) = read_source(from) else {
         return ExitCode::FAILURE;
