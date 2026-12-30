@@ -695,7 +695,7 @@ impl Airfoil {
             File {
                 path: "system/fvSolution",
                 text: format!(
-                    "{}solvers\n{{\n    p\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.2;\n    }}\n    equations\n    {{\n        U               0.5;\n{relaxation}    }}\n}}\n",
+                    "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.7;\n    }}\n    equations\n    {{\n        U               0.9;\n{relaxation}    }}\n}}\n",
                     header("dictionary", "system", "fvSolution")
                 ),
             },

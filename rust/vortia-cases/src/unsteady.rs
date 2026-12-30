@@ -116,7 +116,7 @@ impl Unsteady {
                         ""
                     };
                     f.text = format!(
-                        "{}solvers\n{{\n    p\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-07;\n        relTol          0.05;\n    }}\n\n    pFinal\n    {{\n        $p;\n        relTol          0;\n    }}\n\n{model}    \"U.*\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-08;\n        relTol          0;\n    }}\n}}\n\nPIMPLE\n{{\n    nOuterCorrectors 1;\n    nCorrectors     2;\n    nNonOrthogonalCorrectors 1;\n    // Vortia's own: the step starts from the line through the last two, and\n    // the coupling of the old flux does not depend on the time step.\n    extrapolate     yes;\n    ddtCoupling     full;\n}}\n",
+                        "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-07;\n        relTol          0.05;\n    }}\n\n    pFinal\n    {{\n        $p;\n        relTol          0;\n    }}\n\n{model}    \"U.*\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-08;\n        relTol          0;\n    }}\n}}\n\nPIMPLE\n{{\n    nOuterCorrectors 1;\n    nCorrectors     2;\n    nNonOrthogonalCorrectors 1;\n    // Vortia's own: the step starts from the line through the last two, and\n    // the coupling of the old flux does not depend on the time step.\n    extrapolate     yes;\n    ddtCoupling     full;\n}}\n",
                         header("dictionary", "system", "fvSolution")
                     );
                 }

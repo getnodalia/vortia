@@ -911,8 +911,8 @@ fn the_turbulent_plate_with_spalart_allmaras_is_in_the_range_of_prandtl_schlicht
     );
     swap(
         "system/fvSolution",
-        "k               0.7;\n        omega           0.7;",
-        "nuTilda         0.7;",
+        "k               0.8;\n        omega           0.8;",
+        "nuTilda         0.8;",
     );
     std::fs::remove_file(dir.path().join("0/k")).expect("k is there");
     std::fs::remove_file(dir.path().join("0/omega")).expect("omega is there");
@@ -1006,8 +1006,8 @@ fn heat_the_plate(dir: &Path, pr: f64, turbulent: bool) {
     );
     edit(
         "system/fvSolution",
-        "        U               0.7;",
-        "        U               0.7;\n        T               0.9;",
+        "        U               0.9;",
+        "        U               0.9;\n        T               0.9;",
     );
 }
 

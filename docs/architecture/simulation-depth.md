@@ -140,9 +140,9 @@ pending CAD-mesh flow cases of the app are the first customer.
 
 ### P9. Performance and parallel runs (L)
 
-Threaded assembly and solves, domain decomposition, a geometric-algebraic
-multigrid solver (GAMG) for the pressure, and measured speed-ups on the
-nozzle and the cavity. Parallelism is also what makes P2 to P4 practical on
+Threaded assembly and solves, domain decomposition, and measured speed-ups on
+the nozzle and the cavity. The incompressible pressure already has its own
+multigrid (`vortia-fv::multigrid`) and `simpleFoam` has SIMPLEC. Parallelism is also what makes P2 to P4 practical on
 real meshes.
 
 ### P10. Multiphase and moving meshes (L, last)

@@ -21,7 +21,7 @@ Nothing is reported as validated that was not run.
 | Compressible flow | SIMPLE/SIMPLEC for a perfect gas (`rhoSimpleFoam`), density-based central-upwind (`rhoCentralFoam`, SA) | Implicit coupled density-based solver, real-gas and tabulated properties, shock-adaptive meshing |
 | Heat transfer | Laminar Boussinesq natural convection (`buoyantBoussinesqSimpleFoam`), scalar transport, `mixed` thermal BCs | Thermal wall functions with a thermal sublayer, conjugate heat transfer, radiation, thermophysics library |
 | Other physics | none | Species and mixing, multiphase (VOF), combustion, moving and dynamic meshes, particle tracking |
-| Numerics | Gauss schemes, limited and bounded schemes, PCG, PBiCGStab, symmetric Gauss–Seidel | Multigrid (GAMG), coupled solvers, parallel runs, GPU |
+| Numerics | Gauss schemes, limited and bounded schemes, PCG, PBiCGStab, symmetric Gauss–Seidel, own aggregation multigrid for symmetric matrices | Multigrid for the compressible pressure, coupled solvers, parallel runs, GPU |
 | Post-processing | Probes, line sampling, streamlines, planes and slices, forces and coefficients, wall shear, y+, wall heat rate, section analysis, comparison, sealed reports, CSV and VTK export | Surface Cp and Cf plots, time-history monitors during a run, iso-surfaces, field algebra, animations |
 | Workflow | Case templates, ribbon, 3D viewer, run and convergence panel, project files, reports | Parametric studies and design of experiments, optimisation, scripting API, remote and batch runs |
 | Validation | Cavity (Ghia), Poiseuille, Blasius, turbulent plate, buoyant cavity (de Vahl Davis), nozzle against OpenFOAM | A published validation suite per physics, with mesh-independence studies |
@@ -69,7 +69,7 @@ Sizes: S (days), M (one to two weeks), L (several weeks).
    quality repair. Without it nothing above reaches CAD geometry. **Pulled forward on
    2026-11-26 by the project lead, together with CAD import and an in-app CAD editor:**
    see [cad-and-external-flow.md](cad-and-external-flow.md).
-9. **Speed (L).** Threaded assembly and solves, GAMG, domain decomposition.
+9. **Speed (L).** Threaded assembly and solves, domain decomposition.
 
 ### Tier 3: breadth
 

@@ -7,7 +7,8 @@
 //! order: the under-relaxed momentum equation and predictor, `HbyA` and its
 //! flux, the pressure equation, the corrected flux, the relaxed pressure, the
 //! corrected velocity and then the turbulence model. Each iteration is one
-//! "time" step; the run stops early when every field in
+//! "time" step; `consistent yes` makes it SIMPLEC, which needs little relaxation
+//! and far fewer iterations. The run stops early when every field in
 //! `SIMPLE/residualControl` starts its iteration below its tolerance. It reads `U`, `p` (and `phi` when present) and `nu`,
 //! with a turbulence model also `k`, `nut` and `epsilon` or `omega`, and
 //! writes them back with `phi`. With a `T` and a `Pr` in
@@ -20,6 +21,7 @@ use vortia_fv::correction;
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{self, Convection, SnGrad};
 use vortia_fv::stress::div_dev2_grad_t;
+use vortia_fv::surface::sn_grad;
 use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, solution_directions};
 use vortia_fv::{FvGeometry, LduMatrix, Performance, VectorMatrix};
 use vortia_mesh::PolyMesh;
@@ -292,17 +294,20 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.mesh()?;
     check_models(case)?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
-    let schemes = Schemes::read(case, "p")?;
+    let mut schemes = Schemes::read(case, "p")?;
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
-    if case
+    // SIMPLEC, and the `snGrad(p)` its flux takes; the correction of the pressure's Laplacian
+    // goes by its own name too.
+    let consistent = case
         .solution
         .dict("SIMPLE")
         .and_then(|d| switch(d, "consistent"))
         .unwrap_or(false)
-    {
-        return Err(SolverError::Setup(
-            "SIMPLE consistent (SIMPLEC) is not supported yet".into(),
-        ));
+        .then(|| case.face_sn_grad("snGrad(p)"))
+        .transpose()?;
+    if consistent.is_some() {
+        schemes.pressure_sn_grad =
+            case.laplacian_sn_grad("laplacian((1|((1|(1|A(U)))-H(1))),p)")?;
     }
     let relaxation = Relaxation::read(case);
     let residuals = residual_control(case);
@@ -378,13 +383,44 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
         let r_au: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
         let h = u_eqn.h(&mesh, &fv, &u, valid);
-        let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
+        let mut hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
         let hbya_b = constrained_boundary(&mesh, &u_bc, &u, &hbya);
-        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
         let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
         if need_reference {
             adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
         }
+        // SIMPLEC: the neighbours' share of the correction, which SIMPLE leaves out, taken to be
+        // the cell's own. Once settled the two give the same flow.
+        let r_au = match consistent {
+            None => r_au,
+            Some(scheme) => {
+                let r_atu: Vec<f64> = r_au
+                    .iter()
+                    .zip(&u_eqn.h1(&fv))
+                    .map(|(&r, &h1)| 1.0 / (1.0 / r - h1))
+                    .collect();
+                // Without relaxation a cell away from the walls has nothing left of its own.
+                if !r_atu.iter().all(|t| t.is_finite() && *t > 0.0) {
+                    return Err(SolverError::Setup(
+                        "SIMPLE consistent (SIMPLEC) needs a relaxation factor of U below 1".into(),
+                    ));
+                }
+                let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
+                let more_f =
+                    ops::interpolate_linear(&mesh, &fv, &more, &extrapolated(&mesh, &more));
+                let sn = sn_grad(&mesh, &fv, &p_bc, &p, scheme);
+                for (((x, &m), &g), &a) in phi_hbya.iter_mut().zip(&more_f).zip(&sn).zip(&fv.mag_sf)
+                {
+                    *x += m * g * a;
+                }
+                let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
+                for ((x, &m), &g) in hbya.iter_mut().zip(&more).zip(&grad_p) {
+                    *x = *x + g * m;
+                }
+                r_atu
+            }
+        };
+        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
 
         for non_orth in 0..=simple.n_non_orth {
             let mut m = LduMatrix::new(&mesh);

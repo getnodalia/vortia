@@ -14,6 +14,12 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `forces`, `forceCoeffs`, `probes` y `fieldAverage` en `functions` mientras se calcula, y `vortia history CASO [REGISTRO] [-from T] [-csv ARCHIVO] [-report json|csv ARCHIVO]`: medias, extremos, amplitud, frecuencia y número de Strouhal.
 - `vortia new region`: `duration`, `courant` y `reference-length` hacen que el caso siga el tiempo y registre las fuerzas, y `parabolic-inlet=1` da a la entrada un perfil parabólico.
 - `benchmarks/cylinder-wake-re100`: la estela de un cilindro a Re = 100 frente a los valores publicados.
+- SIMPLEC en `simpleFoam` (`SIMPLE { consistent yes; }`). Necesita que la relajación de `U` sea menor que 1.
+- Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
+
+### Cambiado
+
+- Los cálculos incompresibles nuevos tardan entre dos y cuatro veces menos cuando el flujo se asienta, y un tercio menos los que siguen el tiempo: el canal, la cavidad, la placa, el perfil y las regiones y secciones dibujadas se escriben con SIMPLEC y multimalla, y los que siguen el tiempo, con multimalla. El resultado cambia unas décimas por ciento como mucho, porque el flujo entre celdas depende un poco de la relajación de `U`. Los cuerpos en 3D solo cambian la presión a multimalla. Un caso ya creado conserva sus ajustes; para acelerarlo, en `system/fvSolution`: `solver GAMG; smoother GaussSeidel;` en `p`, `consistent yes;` en `SIMPLE`, y relajación 0,7 para `p` y 0,9 para `U`.
 
 ### Corregido
 

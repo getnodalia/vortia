@@ -3,6 +3,7 @@
 //! - [`LduMatrix`]: sparse matrices addressed by the mesh's faces.
 //! - [`solve`]: iterative solvers with OpenFOAM's residual definition.
 //! - [`block`]: the Gauss–Seidel smoother cut into blocks that run on threads.
+//! - [`multigrid`]: conjugate gradients preconditioned by an algebraic multigrid.
 //! - [`FvGeometry`]: interpolation weights and face-gradient coefficients.
 //! - [`bc`]: scalar boundary conditions, evaluated.
 //! - [`ops`]: gradient, diffusion, convection and time-derivative operators.
@@ -30,6 +31,7 @@ pub mod error;
 pub mod fvgeom;
 pub mod ldu;
 pub mod limited;
+pub mod multigrid;
 pub mod ops;
 pub mod reconstruct;
 pub mod scalar;
@@ -47,6 +49,7 @@ pub use block::{
 pub use error::{FvError, Result};
 pub use fvgeom::FvGeometry;
 pub use ldu::LduMatrix;
+pub use multigrid::pcg_multigrid;
 pub use scalar::ScalarMatrix;
 pub use solve::{Controls, Performance, pbicgstab_dilu, pcg_dic, smooth_sym_gauss_seidel};
 pub use time::TimeCoeffs;

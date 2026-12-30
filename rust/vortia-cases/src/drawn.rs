@@ -504,7 +504,7 @@ pub(crate) fn potential_settings(nu: f64) -> Vec<File> {
             }
             "system/fvSolution" => {
                 f.text = format!(
-                    "{}solvers\n{{\n    Phi\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-12;\n        relTol          0;\n    }}\n}}\n",
+                    "{}solvers\n{{\n    Phi\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-12;\n        relTol          0;\n    }}\n}}\n",
                     header("dictionary", "system", "fvSolution")
                 );
             }
@@ -550,8 +550,8 @@ pub(crate) fn rans_settings(nu: f64) -> Vec<File> {
                         "        U               1e-06;\n        \"(k|omega)\"    1e-06;\n",
                     )
                     .replace(
-                        "        U               0.7;\n",
-                        "        U               0.7;\n        \"(k|omega)\"    0.7;\n",
+                        "        U               0.9;\n",
+                        "        U               0.9;\n        \"(k|omega)\"    0.8;\n",
                     );
             }
             "constant/turbulenceProperties" => {
