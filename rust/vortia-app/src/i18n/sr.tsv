@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	DXF цртеж
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Датотека .stl, .obj, .ply, .gltf, .glb, .step или .dxf
-A .vstruct, .bdf or .inp file	Датотека .vstruct, .bdf или .inp
+A .vor, .bdf or .inp file	Датотека .vor, .bdf или .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj не садржи мрежу ни случај: они су у фасцикли „{}”, која мора бити поред њега. Копирај цео пројекат (или га архивирај из Workbench-а као .wbpz). Наводи {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA профил са 4 цифре у струји под било којим нападним углом, на C-мрежи коју Vortia сама прави: турбулентно, нестишљиво, стационарно (simpleFoam) са Spalart–Allmaras или k-ω SST. Коефицијенти узгона, отпора и момента и крива Cp добијају се из `vortia airfoil`. Подразумевано NACA 0012 при Re = 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Блок са запреминским извором топлоте, хлађен одоздо и одозго.
@@ -1489,7 +1489,7 @@ Volume flow	Запремински проток
 Volume {} m³, surface {} m²	Запремина {} m³, површина {} m²
 Von Mises stress	Напон по Мизесу
 Von Mises stress of the cylinder	Напон по Мизесу цилиндра
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не може да отвори „{}”: превуци фасциклу случаја, конструкцију (.vstruct) или датотеку STL, OBJ, PLY, glTF, STEP, DXF, Fluent или Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не може да отвори „{}”: превуци фасциклу случаја, конструкцију (.vor) или датотеку STL, OBJ, PLY, glTF, STEP, DXF, Fluent или Workbench.
 Vortia page	Страница Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy макс (kN)

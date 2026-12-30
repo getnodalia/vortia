@@ -6,6 +6,7 @@
     <comment>Vortia structural model</comment>
     <comment xml:lang="es">Modelo estructural de Vortia</comment>
     <icon name="dev.danielmiguelt.Vortia"/>
+    <glob pattern="*.vor"/>
     <glob pattern="*.vstruct"/>
   </mime-type>
   <mime-type type="model/x-ply">

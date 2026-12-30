@@ -23,7 +23,7 @@ finitos propio, mallador 2D propio e interfaz egui. No usa OpenFOAM, MPI, Python
 - **Estructuras:** módulo plano de vigas, pórticos y cerchas con análisis lineal y barras de
   sección constante; sin segundo orden, plasticidad ni combinaciones (ver
   [`STRUCTURES.md`](STRUCTURES.md)).
-- **Asociaciones de archivo:** el `.desktop` de Linux y el tipo MIME `.vstruct` están declarados;
+- **Asociaciones de archivo:** el `.desktop` de Linux y el tipo MIME `.vor` están declarados;
   macOS aún no asocia extensiones con la aplicación.
 - **Capturas de la web:** aún son las de la versión anterior.
 

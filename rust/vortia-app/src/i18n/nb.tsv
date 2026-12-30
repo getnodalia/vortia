@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	En .dxf-tegning
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	En .stl-, .obj-, .ply-, .gltf-, .glb-, .step- eller .dxf-fil
-A .vstruct, .bdf or .inp file	En .vstruct-, .bdf- eller .inp-fil
+A .vor, .bdf or .inp file	En .vor-, .bdf- eller .inp-fil
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	En .wbpj inneholder ikke mesh eller case: de ligger i mappen '{}', som må være ved siden av den. Kopier hele prosjektet (eller arkiver det fra Workbench som .wbpz). Den lister {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	En NACA-vingeprofil med 4 siffer i en strøm ved en hvilken som helst angrepsvinkel, på et C-grid som Vortia meshes selv: turbulent, inkompressibel, stasjonær (simpleFoam) med Spalart–Allmaras eller k-ω SST. Løft-, luftmotstands- og momentkoeffisienter og Cp-kurven kommer ut av `vortia airfoil`. NACA 0012 ved Reynolds 6·10⁶ som standard.
 A block with a volumetric heat source, cooled from below and above.	En blokk med volumetrisk varmekilde, avkjølt fra undersiden og oversiden.
@@ -1489,7 +1489,7 @@ Volume flow	Volumstrøm
 Volume {} m³, surface {} m²	Volum {} m³, overflate {} m²
 Von Mises stress	Von Mises-spenning
 Von Mises stress of the cylinder	Von Mises-spenning i sylinderen
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åpne '{}': slipp en casemappe, en konstruksjon (.vstruct) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åpne '{}': slipp en casemappe, en konstruksjon (.vor) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
 Vortia page	Vortia-siden
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)

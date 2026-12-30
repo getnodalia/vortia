@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Eine .dxf-Zeichnung
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Eine .stl-, .obj-, .ply-, .gltf-, .glb-, .step- oder .dxf-Datei
-A .vstruct, .bdf or .inp file	Eine .vstruct-, .bdf- oder .inp-Datei
+A .vor, .bdf or .inp file	Eine .vor-, .bdf- oder .inp-Datei
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Eine .wbpj-Datei enthält kein Netz und keinen Fall: Sie liegen im Ordner '{}', der neben ihr liegen muss. Kopieren Sie das ganze Projekt (oder archivieren Sie es in Workbench als .wbpz). Es listet {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Ein vierstelliges NACA-Profil in einer Strömung bei beliebigem Anstellwinkel, auf einem C-Netz, das Vortia selbst erzeugt: turbulent, inkompressibel, stationär (simpleFoam) mit Spalart–Allmaras oder k-ω SST. Auftriebs-, Widerstands- und Momentenbeiwerte sowie die Cp-Kurve liefert `vortia airfoil`. Standard ist NACA 0012 bei einer Reynolds-Zahl von 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Ein Block mit einer volumetrischen Wärmequelle, von unten und oben gekühlt.
@@ -1489,7 +1489,7 @@ Volume flow	Volumenstrom
 Volume {} m³, surface {} m²	Volumen {} m³, Oberfläche {} m²
 Von Mises stress	Von-Mises-Spannung
 Von Mises stress of the cylinder	Von-Mises-Spannung des Zylinders
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kann '{}' nicht öffnen: Legen Sie einen Falordner, eine Konstruktion (.vstruct) oder eine STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- oder Workbench-Datei ab.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kann '{}' nicht öffnen: Legen Sie einen Falordner, eine Konstruktion (.vor) oder eine STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- oder Workbench-Datei ab.
 Vortia page	Vortia-Seite
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

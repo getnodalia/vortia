@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	.dxf 도면
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step 또는 .dxf 파일
-A .vstruct, .bdf or .inp file	.vstruct, .bdf 또는 .inp 파일
+A .vor, .bdf or .inp file	.vor, .bdf 또는 .inp 파일
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 파일에는 메시나 사례가 없습니다. 이들은 반드시 옆에 있어야 하는 '{}' 폴더에 있습니다. 프로젝트 전체를 복사하거나 Workbench에서 .wbpz로 보관하세요. 목록: {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	흐름 속 NACA 4자리 날개골로, 임의의 받음각을 가집니다. Vortia가 직접 만드는 C-격자를 사용하며, 난류, 비압축성, 정상 상태(simpleFoam)로 Spalart–Allmaras 또는 k-ω SST 모델을 씁니다. 양력, 항력, 모멘트 계수와 Cp 곡선은 `vortia airfoil`에서 나옵니다. 기본값은 레이놀즈 수 6·10⁶의 NACA 0012입니다.
 A block with a volumetric heat source, cooled from below and above.	체적 열원이 있으며 아래와 위에서 식는 블록.
@@ -1489,7 +1489,7 @@ Volume flow	체적 유량
 Volume {} m³, surface {} m²	부피 {} m³, 표면적 {} m²
 Von Mises stress	폰 미제스 응력
 Von Mises stress of the cylinder	원통의 폰 미제스 응력
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia는 '{}'을(를) 열 수 없습니다: 사례 폴더, 구조물(.vstruct), 또는 STL, OBJ, PLY, glTF, STEP, DXF, Fluent 또는 Workbench 파일을 끌어다 놓으세요.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia는 '{}'을(를) 열 수 없습니다: 사례 폴더, 구조물(.vor), 또는 STL, OBJ, PLY, glTF, STEP, DXF, Fluent 또는 Workbench 파일을 끌어다 놓으세요.
 Vortia page	Vortia 페이지
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy 최대 (kN)

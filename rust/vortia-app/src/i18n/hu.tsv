@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	DXF-rajz
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step vagy .dxf fájl
-A .vstruct, .bdf or .inp file	.vstruct, .bdf vagy .inp fájl
+A .vor, .bdf or .inp file	.vor, .bdf vagy .inp fájl
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	A .wbpj nem tartalmaz hálót vagy esetet: ezek a(z) „{}” mappában vannak, amelynek a fájl mellett kell lennie. Másolja le a teljes projektet (vagy archiválja Workbenchből .wbpz formában). Ez {} elemet sorol fel.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA négyjegyű szárnyprofil tetszőleges támadási szögű áramlásban, a Vortia által maga hálózott C-hálón: turbulens, összenyomhatatlan, állandósult (simpleFoam), Spalart–Allmaras vagy k-ω SST modellel. Az emelő-, ellenállás- és nyomatéktényezők, valamint a Cp-görbe a `vortia airfoil` parancsból származnak. Alapértelmezés: NACA 0012, Reynolds-szám 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Térfogati hőforrással rendelkező tömb, alulról és felülről hűtve.
@@ -1489,7 +1489,7 @@ Volume flow	Térfogatáram
 Volume {} m³, surface {} m²	Térfogat {} m³, felület {} m²
 Von Mises stress	Von Mises-feszültség
 Von Mises stress of the cylinder	A henger von Mises-feszültsége
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	A Vortia nem nyitja meg a(z) „{}” fájlt: húzzon ide egy eset mappáját, egy szerkezetet (.vstruct), vagy egy STL, OBJ, PLY, glTF, STEP, DXF, Fluent vagy Workbench fájlt.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	A Vortia nem nyitja meg a(z) „{}” fájlt: húzzon ide egy eset mappáját, egy szerkezetet (.vor), vagy egy STL, OBJ, PLY, glTF, STEP, DXF, Fluent vagy Workbench fájlt.
 Vortia page	A Vortia oldala
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

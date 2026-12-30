@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Een .dxf-tekening
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Een .stl-, .obj-, .ply-, .gltf-, .glb-, .step- of .dxf-bestand
-A .vstruct, .bdf or .inp file	Een .vstruct-, .bdf- of .inp-bestand
+A .vor, .bdf or .inp file	Een .vor-, .bdf- of .inp-bestand
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Een .wbpj bevat geen mesh of case: die staan in de map '{}', die ernaast moet staan. Kopieer het hele project (of archiveer het vanuit Workbench als .wbpz). Het somt {} op.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Een NACA-vleugelprofiel met 4 cijfers in een stroming onder elke aanvalshoek, op een C-rooster dat Vortia zelf meshed: turbulent, onsamendrukbaar, stationair (simpleFoam) met Spalart–Allmaras of k-ω SST. Lift-, weerstands- en momentcoëfficiënten en de Cp-curve komen uit `vortia airfoil`. Standaard de NACA 0012 bij Reynoldsgetal 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Een blok met een volumetrische warmtebron, van onder en boven gekoeld.
@@ -1489,7 +1489,7 @@ Volume flow	Volumestroom
 Volume {} m³, surface {} m²	Volume {} m³, oppervlak {} m²
 Von Mises stress	Von Mises-spanning
 Von Mises stress of the cylinder	Von Mises-spanning van de cilinder
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan '{}' niet openen: zet een casemap, een constructie (.vstruct) of een STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- of Workbench-bestand neer.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan '{}' niet openen: zet een casemap, een constructie (.vor) of een STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- of Workbench-bestand neer.
 Vortia page	Vortia-pagina
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

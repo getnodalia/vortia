@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	.dxf-piirustus
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl-, .obj-, .ply-, .gltf-, .glb-, .step- tai .dxf-tiedosto
-A .vstruct, .bdf or .inp file	.vstruct-, .bdf- tai .inp-tiedosto
+A .vor, .bdf or .inp file	.vor-, .bdf- tai .inp-tiedosto
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj-tiedosto ei sisällä verkkoa eikä tapausta: ne ovat kansiossa '{}', jonka täytyy olla sen vieressä. Kopioi koko projekti (tai arkistoi se Workbenchistä .wbpz-tiedostona). Se luettelee {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA-nelinumeroinen profiili virtauksessa mielivaltaisessa hyökkäyskulmassa C-verkossa, jonka Vortia luo itse: turbulentti, kokoonpuristumaton, vakaa (simpleFoam) Spalart–Allmaras- tai k-ω SST -mallilla. Nosto-, vastus- ja momenttikertoimet sekä Cp-käyrä saadaan komennolla `vortia airfoil`. Oletuksena NACA 0012 Reynoldsin luvulla 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Lohko, jossa on tilavuuslämmönlähde, jäähdytettynä alta ja päältä.
@@ -1489,7 +1489,7 @@ Volume flow	Tilavuusvirta
 Volume {} m³, surface {} m²	Tilavuus {} m³, pinta {} m²
 Von Mises stress	Von Misesin jännitys
 Von Mises stress of the cylinder	Sylinterin von Misesin jännitys
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ei avaa tiedostoa '{}': pudota tapauskansio, rakenne (.vstruct) tai STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- tai Workbench-tiedosto.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ei avaa tiedostoa '{}': pudota tapauskansio, rakenne (.vor) tai STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- tai Workbench-tiedosto.
 Vortia page	Vortia-sivu
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	.dxf 図面
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step、または .dxf ファイル
-A .vstruct, .bdf or .inp file	.vstruct、.bdf、.inp ファイル
+A .vor, .bdf or .inp file	.vor、.bdf、.inp ファイル
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj にはメッシュもケースも含まれていません。それらはフォルダー '{}' にあり、プロジェクトの隣になければなりません。プロジェクト全体をコピーするか (Workbench から .wbpz としてアーカイブ)、してください。{} 件が列挙されています。
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	あらゆる迎角の流れの中にある 4 桁 NACA 翼型。Vortia が自ら生成する C 型格子上で、乱流・非圧縮性・定常 (simpleFoam)、Spalart–Allmaras または k-ω SST モデル。揚力、抗力、モーメント係数と Cp 曲線は `vortia airfoil` から出力されます。既定は Reynolds 数 6·10⁶ の NACA 0012。
 A block with a volumetric heat source, cooled from below and above.	体積熱源を持つブロック、下と上から冷却される。
@@ -1489,7 +1489,7 @@ Volume flow	体積流量
 Volume {} m³, surface {} m²	体積 {} m³、表面積 {} m²
 Von Mises stress	フォン・ミーゼス応力
 Von Mises stress of the cylinder	円筒のフォン・ミーゼス応力
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia は '{}' を開けません: ケースフォルダー、構造物 (.vstruct)、または STL、OBJ、PLY、glTF、STEP、DXF、Fluent、Workbench のファイルをドロップしてください。
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia は '{}' を開けません: ケースフォルダー、構造物 (.vor)、または STL、OBJ、PLY、glTF、STEP、DXF、Fluent、Workbench のファイルをドロップしてください。
 Vortia page	Vortia のページ
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy 最大 (kN)

@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	Um desenho .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Um arquivo .stl, .obj, .ply, .gltf, .glb, .step ou .dxf
-A .vstruct, .bdf or .inp file	Um arquivo .vstruct, .bdf ou .inp
+A .vor, .bdf or .inp file	Um arquivo .vor, .bdf ou .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Um .wbpj não guarda malha nem caso: eles estão na pasta '{}', que precisa estar ao lado dele. Copie o projeto inteiro (ou arquive-o no Workbench como .wbpz). Ele lista {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Um perfil NACA de 4 dígitos em uma corrente com qualquer ângulo de ataque, em uma malha tipo C que o próprio Vortia gera: turbulento, incompressível, permanente (simpleFoam) com Spalart–Allmaras ou k-ω SST. Os coeficientes de sustentação, arrasto e momento e a curva Cp saem de `vortia airfoil`. Por padrão, o NACA 0012 com Reynolds 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Um bloco com fonte de calor volumétrica, resfriado por baixo e por cima.
@@ -1489,7 +1489,7 @@ Volume flow	Vazão volumétrica
 Volume {} m³, surface {} m²	Volume {} m³, superfície {} m²
 Von Mises stress	Tensão de von Mises
 Von Mises stress of the cylinder	Tensão de von Mises do cilindro
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	O Vortia não abre '{}': solte uma pasta de caso, uma estrutura (.vstruct) ou um arquivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent ou Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	O Vortia não abre '{}': solte uma pasta de caso, uma estrutura (.vor) ou um arquivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent ou Workbench.
 Vortia page	Página do Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy máx. (kN)

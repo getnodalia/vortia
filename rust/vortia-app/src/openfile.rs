@@ -26,8 +26,8 @@ pub const GEOMETRY: &[&str] = &[
     "stl", "obj", "ply", "gltf", "glb", "step", "stp", "dxf", "h5", "msh", "wbpj",
 ];
 
-/// Structural model extensions.
-pub const STRUCTURE: &[&str] = &["vstruct"];
+/// Structural model extensions; the first is what Vortia saves, `vstruct` the older one.
+pub const STRUCTURE: &[&str] = &["vor", "vstruct"];
 
 fn extension(path: &Path) -> Option<String> {
     path.extension()
@@ -264,6 +264,7 @@ mod tests {
             ("h5", "application/x-fluent-case", true),
             ("msh", "application/x-fluent-mesh", true),
             ("wbpj", "application/x-workbench-project", true),
+            ("vor", "application/x-vortia-structure", true),
             ("vstruct", "application/x-vortia-structure", true),
         ];
         for ext in GEOMETRY.iter().chain(STRUCTURE) {
@@ -305,7 +306,7 @@ mod tests {
             desktop.contains("Exec=vortia-app %F"),
             "the desktop file passes the files it is given"
         );
-        for glob in ["*.ply", "*.msh", "*.cas.h5", "*.wbpj", "*.vstruct"] {
+        for glob in ["*.ply", "*.msh", "*.cas.h5", "*.wbpj", "*.vor", "*.vstruct"] {
             assert!(
                 xml.contains(&format!("pattern=\"{glob}\"")),
                 "{glob} is not in the package"

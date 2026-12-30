@@ -14,7 +14,7 @@
 3D	ثلاثي الأبعاد
 A .dxf drawing	رسم .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	ملف .stl أو .obj أو .ply أو .gltf أو .glb أو .step أو .dxf
-A .vstruct, .bdf or .inp file	ملف .vstruct أو .bdf أو .inp
+A .vor, .bdf or .inp file	ملف .vor أو .bdf أو .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	ملف .wbpj لا يحمل شبكة أو حالة: هي في المجلد '{}' الذي يجب أن يكون بجانبه. انسخ المشروع كاملاً (أو أرشِفه من Workbench بامتداد .wbpz). يسرد {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	جنيح NACA رباعي الأرقام في تيار بأي زاوية هجوم، على شبكة C يُنشئها Vortia بنفسه: مضطرب، غير قابل للانضغاط، مستقر (simpleFoam) مع Spalart–Allmaras أو k-ω SST. تخرج معاملات الرفع والسحب والعزم ومنحنى Cp من الأمر vortia airfoil. الافتراضي هو NACA 0012 عند رينولدز 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	كتلة بمصدر حرارة حجمي، تُبرَّد من الأسفل والأعلى.
@@ -1489,7 +1489,7 @@ Volume flow	التدفق الحجمي
 Volume {} m³, surface {} m²	الحجم {} m³، السطح {} m²
 Von Mises stress	إجهاد von Mises
 Von Mises stress of the cylinder	إجهاد von Mises للأسطوانة
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	لا يستطيع Vortia فتح '{}': أسقط مجلد حالة أو هيكلاً (.vstruct) أو ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF أو Fluent أو Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	لا يستطيع Vortia فتح '{}': أسقط مجلد حالة أو هيكلاً (.vor) أو ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF أو Fluent أو Workbench.
 Vortia page	صفحة Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

@@ -522,7 +522,7 @@ impl Structures {
             self.text = vortia_struct::exchange::import_as_text(format, path)
                 .map_err(|e| FileError::Foreign(shown.clone(), e.to_string()))?;
             // The deck stays where it is: saving goes to a model file of the same name.
-            self.file = path.with_extension("vstruct").display().to_string();
+            self.file = path.with_extension("vor").display().to_string();
             self.notice = None;
             self.edited();
             return Ok(());
@@ -547,7 +547,7 @@ impl Structures {
         }
         let mut target = std::path::PathBuf::from(path);
         if target.extension().is_none() {
-            target.set_extension("vstruct");
+            target.set_extension("vor");
         }
         let contents = match vortia_struct::exchange::Format::of(&target) {
             Some(format) => {
@@ -1134,15 +1134,15 @@ mod tests {
         let mut p = page("continuous");
         p.file = dir.path().join("beam").display().to_string();
         p.save_file().unwrap();
-        assert!(p.file.ends_with("beam.vstruct"));
+        assert!(p.file.ends_with("beam.vor"));
         let mut q = page("simple");
         q.open_file(Path::new(&p.file)).unwrap();
         assert_eq!(q.text, p.text);
         assert!(q.solved().is_some());
-        let bad = dir.path().join("bin.vstruct");
+        let bad = dir.path().join("bin.vor");
         std::fs::write(&bad, [0xff, 0xfe, 0x00]).unwrap();
         assert!(q.open_file(&bad).is_err());
-        assert!(q.open_file(&dir.path().join("missing.vstruct")).is_err());
+        assert!(q.open_file(&dir.path().join("missing.vor")).is_err());
         q.file.clear();
         assert!(q.save_file().is_err());
     }

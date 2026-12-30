@@ -14,7 +14,7 @@
 3D	3B
 A .dxf drawing	Bir .dxf çizimi
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Bir .stl, .obj, .ply, .gltf, .glb, .step ya da .dxf dosyası
-A .vstruct, .bdf or .inp file	Bir .vstruct, .bdf ya da .inp dosyası
+A .vor, .bdf or .inp file	Bir .vor, .bdf ya da .inp dosyası
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Bir .wbpj ağ ya da durum içermez: bunlar yanında olması gereken '{}' klasöründe. Tüm projeyi kopyala (ya da Workbench'ten .wbpz olarak arşivle). {} listeler.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Herhangi bir hücum açısında bir akışta 4 basamaklı bir NACA profili; Vortia'nın kendisinin ürettiği bir C ağında: türbülanslı, sıkıştırılamaz, kararlı (simpleFoam), Spalart–Allmaras ya da k-ω SST ile. Kaldırma, sürükleme ve moment katsayıları ile Cp eğrisi `vortia airfoil` ile elde edilir. Varsayılan olarak Reynolds 6·10⁶'da NACA 0012.
 A block with a volumetric heat source, cooled from below and above.	Alttan ve üstten soğutulan, hacimsel ısı kaynağı olan bir blok.
@@ -1489,7 +1489,7 @@ Volume flow	Hacimsel debi
 Volume {} m³, surface {} m²	Hacim {} m³, yüzey {} m²
 Von Mises stress	Von Mises gerilmesi
 Von Mises stress of the cylinder	Silindirin von Mises gerilmesi
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia '{}' dosyasını açamıyor: bir durum klasörü, bir yapı (.vstruct) ya da bir STL, OBJ, PLY, glTF, STEP, DXF, Fluent veya Workbench dosyası bırak.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia '{}' dosyasını açamıyor: bir durum klasörü, bir yapı (.vor) ya da bir STL, OBJ, PLY, glTF, STEP, DXF, Fluent veya Workbench dosyası bırak.
 Vortia page	Vortia sayfası
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)

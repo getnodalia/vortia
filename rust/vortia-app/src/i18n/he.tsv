@@ -14,7 +14,7 @@
 3D	3D
 A .dxf drawing	שרטוט .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	קובץ .stl, .obj, .ply, .gltf, .glb, .step או .dxf
-A .vstruct, .bdf or .inp file	קובץ .vstruct, .bdf או .inp
+A .vor, .bdf or .inp file	קובץ .vor, .bdf או .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	קובץ .wbpj אינו מכיל רשת או מקרה: הם נמצאים בתיקייה '{}', שחייבת להיות לידו. העתק את הפרויקט כולו (או ארכב אותו מ-Workbench כקובץ .wbpz). הוא מפרט {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	פרופיל NACA בעל ארבע ספרות בזרימה בכל זווית התקפה, על רשת C ש-Vortia מייצרת בעצמה: טורבולנטי, בלתי דחיס, יציב (simpleFoam) עם Spalart–Allmaras או k-ω SST. מקדמי עילוי, גרר ומומנט וגרף Cp יוצאים מ-`vortia airfoil`. ברירת המחדל היא NACA 0012 במספר ריינולדס 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	בלוק עם מקור חום נפחי, מקורר מלמטה ומלמעלה.
@@ -1489,7 +1489,7 @@ Volume flow	ספיקה נפחית
 Volume {} m³, surface {} m²	נפח {} מ"ק, שטח {} מ"ר
 Von Mises stress	מאמץ פון מיזס
 Von Mises stress of the cylinder	מאמץ פון מיזס של הגליל
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia אינה פותחת את '{}': גרור תיקיית מקרה, מבנה (.vstruct) או קובץ STL, OBJ, PLY, glTF, STEP, DXF, Fluent או Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia אינה פותחת את '{}': גרור תיקיית מקרה, מבנה (.vor) או קובץ STL, OBJ, PLY, glTF, STEP, DXF, Fluent או Workbench.
 Vortia page	דף Vortia
 Vy (kN)	Vy (קילוניוטון)
 Vy max (kN)	Vy מקס' (קילוניוטון)
