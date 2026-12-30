@@ -14,9 +14,14 @@
 //! heard once. Sweeping several times (`implicitSweeps`) comes closer to the solution of that
 //! system. Friction and conduction are then in its matrix, so that all three equations take the
 //! whole step together.
+//!
+//! A sweep is a chain through the cells, so a large mesh is cut into the ranges of cells
+//! `symGaussSeidel` takes ([`vortia_fv::block::automatic_blocks`]) for several threads to work
+//! on: each sweeps its own and hears the others as they were when the way began.
 
 use vortia_core::Vec3;
-use vortia_fv::FvGeometry;
+use vortia_fv::par::{self, leave};
+use vortia_fv::{FvGeometry, block::automatic_blocks};
 use vortia_mesh::{PatchKind, PolyMesh};
 
 /// The factor on the faces' wave speed: above 1 for the diagonal to dominate.
@@ -58,6 +63,8 @@ struct Link {
 pub(crate) struct Sweep {
     offsets: Vec<usize>,
     links: Vec<Link>,
+    /// The ranges the cells are cut into.
+    ranges: usize,
 }
 
 impl Sweep {
@@ -98,7 +105,11 @@ impl Sweep {
                 *slot += 1;
             }
         }
-        Self { offsets, links }
+        Self {
+            offsets,
+            links,
+            ranges: automatic_blocks(cells),
+        }
     }
 
     fn of(&self, cell: usize) -> &[Link] {
@@ -181,14 +192,12 @@ pub(crate) fn sweep(
     };
     let sound = |c: usize| flow.c.get(c).copied().unwrap_or(0.0);
     // `γ − 1` of each cell from its own pressure and internal energy.
-    let gamma_1: Vec<f64> = (0..cells)
-        .map(|c| {
-            let w = state(c);
-            let internal = w.rho_e - 0.5 * w.rho_u.dot(w.rho_u) / w.rho;
-            let g = flow.p.get(c).copied().unwrap_or(0.0) / internal;
-            if g.is_finite() && g > 0.0 { g } else { 0.4 }
-        })
-        .collect();
+    let gamma_1: Vec<f64> = par::map(cells, |c| {
+        let w = state(c);
+        let internal = w.rho_e - 0.5 * w.rho_u.dot(w.rho_u) / w.rho;
+        let g = flow.p.get(c).copied().unwrap_or(0.0) / internal;
+        if g.is_finite() && g > 0.0 { g } else { 0.4 }
+    });
     let speed = |c: usize, s: Vec3, mag: f64| {
         let w = state(c);
         (w.rho_u.dot(s) / w.rho).abs() + sound(c) * mag
@@ -196,131 +205,134 @@ pub(crate) fn sweep(
     // The wave speed of each face between two cells, and half their sum on each cell with
     // the cell's own on its walls and the whole of it on its open faces. A wedge's or an
     // empty patch's faces carry no wave.
-    let n_internal = mesh.n_internal_faces();
-    let lambda: Vec<f64> = (0..n_internal)
-        .map(|f| {
-            let s = fv.geo.face_areas.get(f).copied().unwrap_or_default();
-            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-            let (o, n) = (
-                mesh.owner().get(f).copied().unwrap_or(0),
-                mesh.neighbour().get(f).copied().unwrap_or(0),
-            );
-            let l = OMEGA * speed(o, s, mag).max(speed(n, s, mag));
-            if l.is_finite() { l } else { 0.0 }
-        })
-        .collect();
-    let mut diagonal: Vec<f64> = volumes.iter().zip(r_delta_t).map(|(v, r)| v * r).collect();
-    for (f, (&o, &n)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
-        let half = 0.5 * lambda.get(f).copied().unwrap_or(0.0);
-        for cell in [o, n] {
-            if let Some(d) = diagonal.get_mut(cell) {
-                *d += half;
-            }
+    let face = |f: usize| {
+        (
+            fv.geo.face_areas.get(f).copied().unwrap_or_default(),
+            fv.mag_sf.get(f).copied().unwrap_or(0.0),
+        )
+    };
+    let finite = |l: f64| if l.is_finite() { l } else { 0.0 };
+    let lambda = par::inner(mesh, |f, o, n| {
+        let (s, mag) = face(f);
+        finite(OMEGA * speed(o, s, mag).max(speed(n, s, mag)))
+    });
+    let on_edges = par::edges(mesh, |e| {
+        let (s, mag) = face(e.face);
+        let l = finite(OMEGA * speed(e.cell, s, mag));
+        match mesh.patches().get(e.patch).map(|p| &p.kind) {
+            Some(PatchKind::Wedge | PatchKind::Empty) | None => 0.0,
+            Some(PatchKind::Wall) => 0.5 * l,
+            // An open face answers with the whole wave: its condition moves the speed with
+            // the cell's pressure. Half of it, as between two cells, let the cells at a
+            // far field swing for ever.
+            Some(_) => l,
         }
-    }
-    for patch in mesh.patches() {
-        if matches!(patch.kind, PatchKind::Wedge | PatchKind::Empty) {
-            continue;
+    });
+    let mut diagonal: Vec<f64> = par::blank(volumes.len().min(r_delta_t.len()));
+    par::scatter(
+        mesh.addressing(),
+        &mut diagonal,
+        |c, d| {
+            let of = |v: &[f64]| v.get(c).copied().unwrap_or(0.0);
+            *d = of(volumes) * of(r_delta_t);
+        },
+        |f, _, _| 0.5 * lambda.get(f).copied().unwrap_or(0.0),
+        |d, half, _| *d += half,
+        Some(|d: &mut f64, k: usize| *d += on_edges.get(k).copied().unwrap_or(0.0)),
+        leave,
+    );
+    // What the change `d` of the cell at the other end of `link` sends through it.
+    let sent = |link: &Link, d: Conserved| {
+        let (s, _) = face(link.face);
+        let s = s * link.sign;
+        let l = lambda.get(link.face).copied().unwrap_or(0.0);
+        let w = state(link.other);
+        let g = gamma_1.get(link.other).copied().unwrap_or(0.4);
+        let mut sum = Conserved::default().plus(d, -0.5 * l);
+        if let (Some(before), Some(after)) = (flux(w, g, s), flux(w.plus(d, 1.0), g, s)) {
+            sum = sum.plus(after, 0.5).plus(before, -0.5);
         }
-        for f in patch.faces() {
-            let Some(&o) = mesh.owner().get(f) else {
-                continue;
-            };
-            let s = fv.geo.face_areas.get(f).copied().unwrap_or_default();
-            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-            let l = OMEGA * speed(o, s, mag);
-            if let Some(d) = diagonal.get_mut(o).filter(|_| l.is_finite()) {
-                // An open face answers with the whole wave: its condition moves the speed with
-                // the cell's pressure. Half of it, as between two cells, let the cells at a
-                // far field swing for ever.
-                *d += if patch.kind == PatchKind::Wall {
-                    0.5 * l
-                } else {
-                    l
-                };
-            }
-        }
-    }
-    // What the neighbours' changes send through the faces of `cell`: those before it on the
-    // way forward, those after it on the way back.
-    let from_neighbours = |cell: usize, delta: &[Conserved], forward: bool| {
-        let mut sum = Conserved::default();
-        for link in links.of(cell) {
-            if (link.other < cell) != forward || link.other == cell {
-                continue;
-            }
-            let Some(&d) = delta.get(link.other) else {
-                continue;
-            };
-            let s = fv
-                .geo
-                .face_areas
-                .get(link.face)
-                .copied()
-                .unwrap_or_default()
-                * link.sign;
-            let l = lambda.get(link.face).copied().unwrap_or(0.0);
-            let w = state(link.other);
-            let g = gamma_1.get(link.other).copied().unwrap_or(0.4);
-            sum = sum.plus(d, -0.5 * l);
-            if let (Some(before), Some(after)) = (flux(w, g, s), flux(w.plus(d, 1.0), g, s)) {
-                sum = sum.plus(after, 0.5).plus(before, -0.5);
-            }
-            if let Some(v) = diffusion {
-                let of = |k: &[f64]| k.get(link.face).copied().unwrap_or(0.0);
-                let (k, h) = (of(&v.momentum), of(&v.heat));
-                let (du, de) = primitive(w, d);
-                sum.rho_u = sum.rho_u - du * k;
-                sum.rho_e -= h * de + k * (w.rho_u / w.rho).dot(du);
-            }
+        if let Some(v) = diffusion {
+            let of = |k: &[f64]| k.get(link.face).copied().unwrap_or(0.0);
+            let (k, h) = (of(&v.momentum), of(&v.heat));
+            let (du, de) = primitive(w, d);
+            sum.rho_u = sum.rho_u - du * k;
+            sum.rho_e -= h * de + k * (w.rho_u / w.rho).dot(du);
         }
         sum
     };
     // What holds back each cell: friction for each component of its velocity, and conduction.
-    let held: Vec<(Vec3, f64)> = (0..cells)
-        .map(|cell| {
-            diffusion.map_or_else(Default::default, |v| {
-                let faces = |k: &[f64]| -> f64 {
-                    links.of(cell).iter().filter_map(|l| k.get(l.face)).sum()
-                };
-                let k = faces(&v.momentum);
-                (
-                    Vec3::new(k, k, k) + v.edge.get(cell).copied().unwrap_or_default(),
-                    faces(&v.heat) + v.edge_heat.get(cell).copied().unwrap_or(0.0),
-                )
-            })
+    let held: Vec<(Vec3, f64)> = diffusion.map_or_else(Vec::new, |v| {
+        par::map(cells, |cell| {
+            let faces =
+                |k: &[f64]| -> f64 { links.of(cell).iter().filter_map(|l| k.get(l.face)).sum() };
+            let k = faces(&v.momentum);
+            (
+                Vec3::new(k, k, k) + v.edge.get(cell).copied().unwrap_or_default(),
+                faces(&v.heat) + v.edge_heat.get(cell).copied().unwrap_or(0.0),
+            )
         })
-        .collect();
-    let mut delta = vec![Conserved::default(); cells];
-    for round in 0..times.max(1) {
-        for step in 0..2 * cells {
-            // Forward through the cells, then back.
-            let forward = step < cells;
-            let cell = if forward { step } else { 2 * cells - 1 - step };
-            let (Some(&v), Some(&d), Some(&r)) =
-                (volumes.get(cell), diagonal.get(cell), div.get(cell))
-            else {
-                continue;
-            };
-            if d <= 0.0 {
-                continue;
-            }
-            let mut rhs = Conserved::default()
-                .plus(r, -v)
-                .plus(from_neighbours(cell, &delta, true), -1.0);
-            // The first way forward has nothing to hear from the cells after this one.
-            if round > 0 || !forward {
-                rhs = rhs.plus(from_neighbours(cell, &delta, false), -1.0);
-            }
-            if let Some(x) = delta.get_mut(cell) {
-                let held = held.get(cell).copied().unwrap_or_default();
-                *x = solve_cell(state(cell), d, held, rhs);
-            }
+    });
+    let count = links.ranges.clamp(1, cells.max(1));
+    let bound = |k: usize| cells.saturating_mul(k) / count;
+    let mut delta: Vec<Conserved> = par::blank(cells);
+    // What the other ranges had when the way began.
+    let mut heard: Vec<Conserved> = Vec::new();
+    for way in 0..2 * times.max(1) {
+        // Forward through the cells, then back.
+        let forward = way % 2 == 0;
+        if count > 1 && way > 0 {
+            let now = &delta;
+            heard = par::map(cells, |c| now.get(c).copied().unwrap_or_default());
         }
+        let heard = &heard;
+        let ranges = (0..count).map(|k| bound(k)..bound(k + 1));
+        let parts = par::split(&mut delta, ranges.clone().map(|r| r.len()));
+        par::tasks(ranges.zip(parts).collect(), |(range, delta)| {
+            let step = |cell: usize, delta: &mut [Conserved]| {
+                let (Some(&v), Some(&d), Some(&r)) =
+                    (volumes.get(cell), diagonal.get(cell), div.get(cell))
+                else {
+                    return;
+                };
+                if d <= 0.0 {
+                    return;
+                }
+                let mut rhs = Conserved::default().plus(r, -v);
+                // The first way forward has nothing to hear from the cells after this one.
+                let sides: &[bool] = if way > 0 { &[true, false] } else { &[true] };
+                for &before in sides {
+                    let mut sum = Conserved::default();
+                    for link in links.of(cell) {
+                        if (link.other < cell) != before || link.other == cell {
+                            continue;
+                        }
+                        let d = if range.contains(&link.other) {
+                            delta.get(link.other - range.start)
+                        } else {
+                            heard.get(link.other)
+                        };
+                        if let Some(&d) = d {
+                            sum = sum.plus(sent(link, d), 1.0);
+                        }
+                    }
+                    rhs = rhs.plus(sum, -1.0);
+                }
+                if let Some(x) = delta.get_mut(cell - range.start) {
+                    let held = held.get(cell).copied().unwrap_or_default();
+                    *x = solve_cell(state(cell), d, held, rhs);
+                }
+            };
+            if forward {
+                range.clone().for_each(|cell| step(cell, delta));
+            } else {
+                range.clone().rev().for_each(|cell| step(cell, delta));
+            }
+        });
     }
-    for (cell, d) in delta.iter_mut().enumerate() {
+    par::each(&mut delta, |cell, d| {
         *d = Conserved::default().plus(*d, bounded(state(cell), *d));
-    }
+    });
     delta
 }
 
@@ -516,6 +528,52 @@ mod tests {
             let errors = [1, 5, 20].map(|times| off(&after(times)));
             assert!(errors[1] < 0.3 * errors[0], "{errors:?}");
             assert!(errors[2] < 0.1 * errors[1], "{errors:?}");
+        }
+    }
+
+    /// Cut into ranges, the sweeps give the same bits on any number of threads, and enough of
+    /// them come to the solution the whole row's own do.
+    #[test]
+    fn ranges_reach_the_same_solution_on_any_number_of_threads() {
+        let n = 60;
+        let (mesh, fv) = row(n);
+        let (rho, rho_u, rho_e, p, c) = uniform(n, 50.0);
+        let flow = Flow {
+            rho: &rho,
+            rho_u: &rho_u,
+            rho_e: &rho_e,
+            p: &p,
+            c: &c,
+        };
+        let r_delta_t = vec![390.0 / 20.0; n];
+        let mut div = vec![Conserved::default(); n];
+        div[14] = Conserved {
+            rho: 0.1,
+            rho_u: Vec3::new(5.0, 3.0, 0.0),
+            rho_e: 2.0e4,
+        };
+        let whole = Sweep::new(&mesh);
+        let cut = Sweep {
+            ranges: 7,
+            ..whole.clone()
+        };
+        let after = |links: &Sweep, times, threads| {
+            par::with_threads(threads, || {
+                sweep(&mesh, &fv, links, &flow, &r_delta_t, &div, None, times)
+            })
+        };
+        for times in [1, 3] {
+            let alone = after(&cut, times, 1);
+            assert_ne!(alone, after(&whole, times, 1));
+            for threads in [2, 5] {
+                assert_eq!(after(&cut, times, threads), alone);
+            }
+        }
+        let (a, b) = (after(&whole, 500, 1), after(&cut, 500, 3));
+        for (a, b) in a.iter().zip(&b) {
+            assert!((a.rho - b.rho).abs() < 1e-12);
+            assert!((a.rho_u - b.rho_u).norm() < 1e-9);
+            assert!((a.rho_e - b.rho_e).abs() < 1e-6);
         }
     }
 

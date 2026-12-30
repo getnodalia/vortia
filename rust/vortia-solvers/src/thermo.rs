@@ -11,6 +11,7 @@
 use vortia_core::Vec3;
 use vortia_fields::{Data, ScalarField};
 use vortia_foamfile::Dictionary;
+use vortia_fv::par;
 use vortia_fv::{Boundary, FvGeometry, ScalarBc};
 use vortia_mesh::{Patch, PatchKind, PolyMesh};
 
@@ -490,9 +491,9 @@ impl Thermo {
             he_b,
             psi: vec![0.0; n],
             psi_b: vec![None; nb],
-            mu: vec![0.0; n],
+            mu: vec![gas.mu(); n],
             mu_b: vec![None; nb],
-            alpha: vec![0.0; n],
+            alpha: vec![gas.alphah(); n],
             alpha_b: vec![None; nb],
         };
         thermo.correct(mesh, p, p_b)?;
@@ -510,20 +511,17 @@ impl Thermo {
         p_b: &[Option<f64>],
     ) -> Result<()> {
         let gas = self.gas;
-        for (i, (&he, &p)) in self.he.iter().zip(p).enumerate() {
-            let Some(t) = self.t.get_mut(i) else { continue };
-            *t = gas.the(he, p, *t)?;
-            let t = *t;
-            if let (Some(psi), Some(mu), Some(alpha)) = (
-                self.psi.get_mut(i),
-                self.mu.get_mut(i),
-                self.alpha.get_mut(i),
-            ) {
-                *psi = gas.psi(p, t);
-                *mu = gas.mu();
-                *alpha = gas.alphah();
-            }
+        let t = par::of3(&self.he, p, &self.t, |&he, &p, &t| {
+            gas.the(he, p, t).unwrap_or(f64::NAN)
+        });
+        // The first one without a temperature says why.
+        if let Some(i) = t.iter().position(|t| t.is_nan())
+            && let (Some(&he), Some(&p), Some(&t)) = (self.he.get(i), p.get(i), self.t.get(i))
+        {
+            gas.the(he, p, t)?;
         }
+        self.psi = par::of2(p, &t, |&p, &t| gas.psi(p, t));
+        self.t = t;
         let mut k = 0;
         for (patch, kind) in mesh.patches().iter().zip(&self.kinds) {
             for _ in 0..patch.size {

@@ -11,6 +11,7 @@ use std::ops::{Mul, Sub};
 use crate::error::{FvError, Result};
 use crate::fvgeom::FvGeometry;
 use crate::ldu::LduMatrix;
+use crate::par;
 
 /// `∂ψ/∂t ≈ new ψ − old ψ° + older ψ°°`, each in 1/s.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -69,15 +70,12 @@ impl TimeCoeffs {
 /// Adds `∂ψ/∂t` to a scalar equation, `known` being what
 /// [`TimeCoeffs::known`] gives in each cell.
 pub fn ddt(m: &mut LduMatrix, fv: &FvGeometry, new: f64, known: &[f64]) {
-    for ((d, s), (&v, &k)) in m
-        .diag
-        .iter_mut()
-        .zip(m.source.iter_mut())
-        .zip(fv.volumes().iter().zip(known))
-    {
-        *d += new * v;
-        *s += k * v;
-    }
+    par::each2(&mut m.diag, &mut m.source, |c, d, s| {
+        if let (Some(&v), Some(&k)) = (fv.volumes().get(c), known.get(c)) {
+            *d += new * v;
+            *s += k * v;
+        }
+    });
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 43 · 2026-12-30 · Vortia 0.43.1, con cambios sin publicar.
+Revisión 44 · 2026-12-30 · Vortia 0.43.1, con cambios sin publicar.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -113,6 +113,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 44 | 2026-12-30 | Cálculo en varios núcleos (sin publicar): montaje, presión, suavizador y tobera se reparten entre hilos, y el resultado es idéntico con 1 y con 4, con pruebas automáticas. En Linux, con 4 núcleos: cilindro de 42 000 celdas hasta asentarse, de 33 a 15 s; NACA a 5°, de 55 a 25 s; a 10° con k-ω SST, de 38 a 20 s; tobera de 86 609 celdas, de 15,7 a 6,4 s cada 40 pasos. Ansys Fluent reparte además entre máquinas y usa la tarjeta gráfica; Vortia no. Ningún nivel cambia. |
 | 43 | 2026-12-30 | Cálculos incompresibles más rápidos (sin publicar): SIMPLEC y multimalla propia para la presión, con pruebas automáticas, y puestos por defecto en los casos nuevos donde ganan. En un núcleo, Linux: cilindro en un canal con 42 000 celdas de 114 a 33 s, cavidad de 64×64 de 8,1 a 2,4 s, placa laminar de 21 a 5,5 s, NACA a 5° de 138 a 55 s y a 10° con k-ω SST de 92 a 38 s; la estela del cilindro con malla de 3/6 mm, de 81 a 54 s. No gana en la esfera ni en cuerpos con desprendimiento, que siguen sin asentarse. El ensamblado sigue en un solo hilo. Ningún nivel cambia. |
 | 42 | 2026-12-30 | Flujo que cambia con el tiempo (sin publicar): PIMPLE con varias correcciones, `backward` de segundo orden, k-ε, k-ω SST, Spalart–Allmaras y temperatura en el tiempo, historial de fuerzas y `vortia history`, con pruebas automáticas y dos referencias (Taylor–Green y el cilindro 2D-2 de Schäfer y Turek). Al hacerlo salieron dos errores que afectaban también a lo publicado: las paredes deslizantes conservaban un rozamiento que no tienen, y en mallas de triángulos el rozamiento salía un 5 % alto por fina que fuera la malla. Los dos están corregidos y la resistencia del cilindro a Re = 40 baja de 1,562 a 1,519. Todo en Linux; nada se ha ejecutado en macOS ni en Windows. La fila incompresible sigue en ✅ / 🧪: falta el GCI. |
 | 41 | 2026-12-30 | Vortia 0.43.1, dos correcciones: en mallas de triángulos el rozamiento incompresible salía un 5 % alto por fina que fuera la malla, y las paredes deslizantes conservaban un rozamiento que no tienen. La resistencia del cilindro a Re = 40 baja de 1,562 a 1,519. Todo en Linux |

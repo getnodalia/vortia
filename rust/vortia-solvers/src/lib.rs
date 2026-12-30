@@ -47,10 +47,27 @@ pub(crate) mod thermo;
 
 pub use case::Case;
 pub use error::{Result, SolverError};
+use vortia_fv::par;
 
 /// Runs the solver the case's `controlDict` names in `application`, or, in
 /// OpenFOAM 13's form, in the `solver` module that `foamRun` runs.
+///
+/// It runs on as many threads as [`vortia_fv::thread_count`] allows and gives the same numbers on
+/// any of them. `log` is called on the caller's thread, which waits for the run meanwhile.
 pub fn run(case: &Case, log: impl FnMut(&str)) -> Result<()> {
+    let flags = cancel::Flags::of_this_thread();
+    par::with_threads_telling(vortia_fv::thread_count(), log, |say| {
+        flags.hold(|| {
+            run_here(case, |line| {
+                if !say(line) {
+                    cancel::stop();
+                }
+            })
+        })
+    })
+}
+
+fn run_here(case: &Case, log: impl FnMut(&str)) -> Result<()> {
     match case.application() {
         Some("laplacianFoam") => laplacian::run(case, log).map(|_| ()),
         Some("scalarTransportFoam") => scalar_transport::run(case, log).map(|_| ()),

@@ -8,6 +8,7 @@
 
 use crate::error::{FvError, Result};
 use crate::ldu::LduMatrix;
+use crate::par::{self, dot, sum_mag};
 
 /// When to stop, as `tolerance`, `relTol`, `maxIter` and `minIter` in
 /// `fvSolution`.
@@ -57,12 +58,13 @@ impl std::fmt::Display for Performance {
     }
 }
 
-pub(crate) fn dot(a: &[f64], b: &[f64]) -> f64 {
-    a.iter().zip(b).map(|(x, y)| x * y).sum()
+/// `b − a`, and what every solver starts from: the residual of the first guess.
+pub(crate) fn difference(b: &[f64], a: &[f64]) -> Vec<f64> {
+    par::map(b.len().min(a.len()), |i| at(b, i) - at(a, i))
 }
 
-pub(crate) fn sum_mag(a: &[f64]) -> f64 {
-    a.iter().map(|v| v.abs()).sum()
+fn at(v: &[f64], i: usize) -> f64 {
+    v.get(i).copied().unwrap_or(0.0)
 }
 
 /// The diagonal-based incomplete Cholesky preconditioner.
@@ -73,7 +75,7 @@ struct Dic {
 impl Dic {
     fn new(m: &LduMatrix) -> Result<Self> {
         let mut r_d = m.diag.clone();
-        for ((&l, &u), &up) in m.l.iter().zip(&m.u).zip(&m.upper) {
+        for ((&l, &u), &up) in m.l().iter().zip(m.u()).zip(&m.upper) {
             let dl = r_d.get(l).copied().unwrap_or(0.0);
             if let Some(du) = r_d.get_mut(u) {
                 *du -= up * up / dl;
@@ -92,14 +94,14 @@ impl Dic {
         for ((wc, &d), &rc) in w.iter_mut().zip(&self.r_d).zip(r) {
             *wc = d * rc;
         }
-        for ((&l, &u), &up) in m.l.iter().zip(&m.u).zip(&m.upper) {
+        for ((&l, &u), &up) in m.l().iter().zip(m.u()).zip(&m.upper) {
             let wl = w.get(l).copied().unwrap_or(0.0);
             let du = self.r_d.get(u).copied().unwrap_or(0.0);
             if let Some(wu) = w.get_mut(u) {
                 *wu -= du * up * wl;
             }
         }
-        for ((&l, &u), &up) in m.l.iter().zip(&m.u).zip(&m.upper).rev() {
+        for ((&l, &u), &up) in m.l().iter().zip(m.u()).zip(&m.upper).rev() {
             let wu = w.get(u).copied().unwrap_or(0.0);
             let dl = self.r_d.get(l).copied().unwrap_or(0.0);
             if let Some(wl) = w.get_mut(l) {
@@ -127,7 +129,7 @@ pub fn pcg_dic(m: &LduMatrix, x: &mut [f64], c: &Controls) -> Result<Performance
     };
     let mut w_a = vec![0.0; n];
     m.amul(x, &mut w_a);
-    let mut r_a: Vec<f64> = m.source.iter().zip(&w_a).map(|(b, a)| b - a).collect();
+    let mut r_a = difference(&m.source, &w_a);
     let norm = m.norm_factor(x, &w_a);
     perf.initial_residual = sum_mag(&r_a) / norm;
     perf.final_residual = perf.initial_residual;
@@ -144,9 +146,7 @@ pub fn pcg_dic(m: &LduMatrix, x: &mut [f64], c: &Controls) -> Result<Performance
                 p_a.copy_from_slice(&w_a);
             } else {
                 let beta = w_ar_a / w_ar_a_old;
-                for (p, &w) in p_a.iter_mut().zip(&w_a) {
-                    *p = w + beta * *p;
-                }
+                par::each(&mut p_a, |i, p| *p = at(&w_a, i) + beta * *p);
             }
             m.amul(&p_a, &mut w_a);
             let w_ap_a = dot(&w_a, &p_a);
@@ -155,10 +155,10 @@ pub fn pcg_dic(m: &LduMatrix, x: &mut [f64], c: &Controls) -> Result<Performance
                 break;
             }
             let alpha = w_ar_a / w_ap_a;
-            for ((xc, &p), (r, &w)) in x.iter_mut().zip(&p_a).zip(r_a.iter_mut().zip(&w_a)) {
-                *xc += alpha * p;
-                *r -= alpha * w;
-            }
+            par::each2(x, &mut r_a, |i, x, r| {
+                *x += alpha * at(&p_a, i);
+                *r -= alpha * at(&w_a, i);
+            });
             perf.final_residual = sum_mag(&r_a) / norm;
             perf.iterations += 1;
             let done = c.converged(perf.initial_residual, perf.final_residual);
@@ -185,7 +185,7 @@ struct Dilu {
 impl Dilu {
     fn new(m: &LduMatrix) -> Result<Self> {
         let mut r_d = m.diag.clone();
-        for (((&l, &u), &up), &lo) in m.l.iter().zip(&m.u).zip(&m.upper).zip(&m.lower) {
+        for (((&l, &u), &up), &lo) in m.l().iter().zip(m.u()).zip(&m.upper).zip(&m.lower) {
             let dl = r_d.get(l).copied().unwrap_or(0.0);
             if let Some(du) = r_d.get_mut(u) {
                 *du -= up * lo / dl;
@@ -197,8 +197,8 @@ impl Dilu {
             }
             *d = 1.0 / *d;
         }
-        let mut losort: Vec<usize> = (0..m.u.len()).collect();
-        losort.sort_by_key(|&f| m.u.get(f).copied().unwrap_or(0));
+        let mut losort: Vec<usize> = (0..m.u().len()).collect();
+        losort.sort_by_key(|&f| m.u().get(f).copied().unwrap_or(0));
         Ok(Self { r_d, losort })
     }
 
@@ -207,7 +207,8 @@ impl Dilu {
             *wc = d * rc;
         }
         for &f in &self.losort {
-            let (Some(&l), Some(&u), Some(&lo)) = (m.l.get(f), m.u.get(f), m.lower.get(f)) else {
+            let (Some(&l), Some(&u), Some(&lo)) = (m.l().get(f), m.u().get(f), m.lower.get(f))
+            else {
                 continue;
             };
             let wl = w.get(l).copied().unwrap_or(0.0);
@@ -216,7 +217,7 @@ impl Dilu {
                 *wu -= du * lo * wl;
             }
         }
-        for ((&l, &u), &up) in m.l.iter().zip(&m.u).zip(&m.upper).rev() {
+        for ((&l, &u), &up) in m.l().iter().zip(m.u()).zip(&m.upper).rev() {
             let wu = w.get(u).copied().unwrap_or(0.0);
             let dl = self.r_d.get(l).copied().unwrap_or(0.0);
             if let Some(wl) = w.get_mut(l) {
@@ -247,7 +248,7 @@ pub fn pbicgstab_dilu(m: &LduMatrix, x: &mut [f64], c: &Controls) -> Result<Perf
     };
     let mut y_a = vec![0.0; n];
     m.amul(x, &mut y_a);
-    let mut r_a: Vec<f64> = m.source.iter().zip(&y_a).map(|(b, a)| b - a).collect();
+    let mut r_a = difference(&m.source, &y_a);
     let norm = m.norm_factor(x, &y_a);
     perf.initial_residual = sum_mag(&r_a) / norm;
     perf.final_residual = perf.initial_residual;
@@ -274,36 +275,27 @@ pub fn pbicgstab_dilu(m: &LduMatrix, x: &mut [f64], c: &Controls) -> Result<Perf
                     break;
                 }
                 let beta = (r_a0r_a / r_a0r_a_old) * (alpha / omega);
-                for ((p, &r), &ay) in p_a.iter_mut().zip(&r_a).zip(&ay_a) {
-                    *p = r + beta * (*p - omega * ay);
-                }
+                par::each(&mut p_a, |i, p| {
+                    *p = at(&r_a, i) + beta * (*p - omega * at(&ay_a, i));
+                });
             }
             dilu.precondition(m, &mut y_a, &p_a);
             m.amul(&y_a, &mut ay_a);
             alpha = r_a0r_a / dot(&r_a0, &ay_a);
-            for ((s, &r), &ay) in s_a.iter_mut().zip(&r_a).zip(&ay_a) {
-                *s = r - alpha * ay;
-            }
+            par::each(&mut s_a, |i, s| *s = at(&r_a, i) - alpha * at(&ay_a, i));
             perf.final_residual = sum_mag(&s_a) / norm;
             if c.converged(perf.initial_residual, perf.final_residual) {
-                for (xc, &y) in x.iter_mut().zip(&y_a) {
-                    *xc += alpha * y;
-                }
+                par::each(x, |i, x| *x += alpha * at(&y_a, i));
                 perf.iterations += 1;
                 break;
             }
             dilu.precondition(m, &mut z_a, &s_a);
             m.amul(&z_a, &mut t_a);
             omega = dot(&t_a, &s_a) / dot(&t_a, &t_a);
-            for (((xc, r), (&y, &z)), (&s, &t)) in x
-                .iter_mut()
-                .zip(r_a.iter_mut())
-                .zip(y_a.iter().zip(&z_a))
-                .zip(s_a.iter().zip(&t_a))
-            {
-                *xc += alpha * y + omega * z;
-                *r = s - omega * t;
-            }
+            par::each2(x, &mut r_a, |i, x, r| {
+                *x += alpha * at(&y_a, i) + omega * at(&z_a, i);
+                *r = at(&s_a, i) - omega * at(&t_a, i);
+            });
             perf.final_residual = sum_mag(&r_a) / norm;
             perf.iterations += 1;
             let done = c.converged(perf.initial_residual, perf.final_residual);
@@ -334,7 +326,7 @@ fn sym_gauss_seidel(m: &LduMatrix, x: &mut [f64], own_start: &[usize], b_prime: 
         let (Some(upper), Some(lower), Some(neighbours)) = (
             m.upper.get(start..end),
             m.lower.get(start..end),
-            m.u.get(start..end),
+            m.u().get(start..end),
         ) else {
             return;
         };
@@ -389,19 +381,13 @@ pub fn smooth_sym_gauss_seidel(
     let mut ax = vec![0.0; n];
     m.amul(x, &mut ax);
     let norm = m.norm_factor(x, &ax);
-    perf.initial_residual = m
-        .source
-        .iter()
-        .zip(&ax)
-        .map(|(b, a)| (b - a).abs())
-        .sum::<f64>()
-        / norm;
+    perf.initial_residual = sum_mag(&difference(&m.source, &ax)) / norm;
     perf.final_residual = perf.initial_residual;
 
     if c.min_iter > 0 || !c.converged(perf.initial_residual, perf.final_residual) {
         // Where each row's owned faces start: faces are sorted by owner.
         let mut own_start = vec![0usize; n + 1];
-        for &l in &m.l {
+        for &l in m.l() {
             if let Some(s) = own_start.get_mut(l + 1) {
                 *s += 1;
             }
@@ -435,16 +421,21 @@ pub fn smooth_sym_gauss_seidel(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
+    use vortia_mesh::Addressing;
 
     /// A 1D chain of `n` cells: tridiagonal (−1, 2, −1).
+    fn cells(n: usize, l: Vec<usize>, u: Vec<usize>) -> Arc<Addressing> {
+        Arc::new(Addressing::new(n, l, u, Vec::new()))
+    }
+
     fn chain(n: usize) -> LduMatrix {
         LduMatrix {
             diag: vec![2.0; n],
             upper: vec![-1.0; n - 1],
             lower: vec![-1.0; n - 1],
             source: vec![1.0; n],
-            l: (0..n - 1).collect(),
-            u: (1..n).collect(),
+            cells: cells(n, (0..n - 1).collect(), (1..n).collect()),
         }
     }
 

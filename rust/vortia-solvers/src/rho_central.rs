@@ -19,9 +19,10 @@ use vortia_fields::{Data, Location, ScalarField, VectorField};
 use vortia_foamfile::Dictionary;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{self, SnGrad};
+use vortia_fv::par::{self, leave};
 use vortia_fv::reconstruct::{Reconstruction, interpolate};
 use vortia_fv::smooth::smooth;
-use vortia_fv::stress::{self, dev2_stress_with, dot_interpolate_tensor};
+use vortia_fv::stress::{self, Tensor, dev2_stress_of, dot_interpolate_tensor};
 use vortia_fv::vector::solution_directions;
 use vortia_fv::{
     Boundary, Controls, FvGeometry, ScalarBc, ScalarMatrix, VectorBc, VectorBoundary, VectorMatrix,
@@ -233,11 +234,9 @@ impl Stepping {
 /// smoothing.
 fn local_r_delta_t(volumes: &[f64], sum_amax: &[f64], time: LocalTime) -> Vec<f64> {
     let floor = 1.0 / time.max_delta_t;
-    sum_amax
-        .iter()
-        .zip(volumes)
-        .map(|(&s, &v)| max(floor, s / ((2.0 * time.max_co) * v)))
-        .collect()
+    par::of2(sum_amax, volumes, |&s, &v| {
+        max(floor, s / ((2.0 * time.max_co) * v))
+    })
 }
 
 /// What a viscous gas adds: the schemes and the solvers of the velocity and
@@ -298,23 +297,23 @@ where
     T: std::ops::Mul<f64, Output = T>
         + std::ops::Sub<Output = T>
         + std::ops::Add<Output = T>
-        + Copy,
+        + Copy
+        + Default
+        + Send
+        + Sync,
 {
-    let mut diag = Vec::with_capacity(rho.len());
-    let mut source = Vec::with_capacity(rho.len());
-    for (((((&r, &r0), &x0), &x), &v), &rd) in rho
-        .iter()
-        .zip(old_rho)
-        .zip(old_x)
-        .zip(x)
-        .zip(volumes)
-        .zip(r_delta_t)
-    {
-        diag.push(rd * r * v);
+    let at = |v: &[f64], c: usize| v.get(c).copied().unwrap_or(0.0);
+    let diag = par::of3(rho, volumes, r_delta_t, |&r, &v, &rd| rd * r * v);
+    let source = par::map(diag.len().min(x.len()).min(old_x.len()), |c| {
+        let (r, r0, v, rd) = (at(rho, c), at(old_rho, c), at(volumes, c), at(r_delta_t, c));
+        let (x0, x) = (
+            old_x.get(c).copied().unwrap_or_default(),
+            x.get(c).copied().unwrap_or_default(),
+        );
         // fvm::ddt's source, then the cell's `fvc::ddt` taken off it.
         let fvm = x0 * (rd * r0) * v;
-        source.push(fvm + (x * r - x0 * r0) * rd * v);
-    }
+        fvm + (x * r - x0 * r0) * rd * v
+    });
     (diag, source)
 }
 
@@ -327,9 +326,10 @@ struct Start {
     tau_dot: Vec<Vec3>,
     /// `∇·tauMC` in every cell.
     div_tau: Vec<Vec3>,
-    /// `muEff` in the cells and on the boundary faces.
-    mu_eff: Vec<f64>,
-    mu_eff_b: Vec<Option<f64>>,
+    /// `muEff` on every face.
+    mu_f: Vec<f64>,
+    /// `grad(U)` in the cells, when the boundary it was taken with is the one the step keeps.
+    grad: Option<Vec<Tensor>>,
 }
 
 /// The pressure, its conditions and its value on the boundary faces.
@@ -431,6 +431,7 @@ impl Inventory {
 }
 
 /// The fluxes of one face, from its two directed states.
+#[derive(Clone, Copy, Default)]
 struct FaceFlux {
     /// Mass.
     phi: f64,
@@ -689,15 +690,12 @@ fn hllc(central: FaceFlux, sf: Vec3, mag_sf: f64, pos: Side, neg: Side) -> FaceF
 /// `solve(fvm::ddt(x) + fvc::div(flux))` with Euler's `ddt` and the
 /// diagonal solver: `(x⁰ / Δt V − V ∇·φ) / (V / Δt)`, in OpenFOAM's order.
 fn advance(old: &[f64], div: &[f64], volumes: &[f64], r_delta_t: &[f64]) -> Vec<f64> {
-    old.iter()
-        .zip(div)
-        .zip(volumes)
-        .zip(r_delta_t)
-        .map(|(((&x, &d), &v), &r)| {
-            let source = r * x * v - v * d;
-            source / (r * v)
-        })
-        .collect()
+    let at = |v: &[f64], c: usize| v.get(c).copied().unwrap_or(0.0);
+    par::map(old.len(), |c| {
+        let (x, d, v, r) = (at(old, c), at(div, c), at(volumes, c), at(r_delta_t, c));
+        let source = r * x * v - v * d;
+        source / (r * v)
+    })
 }
 
 /// [`advance`] with `V ∇·σ` taken from the right side as well:
@@ -709,16 +707,12 @@ fn advance_with(
     volumes: &[f64],
     r_delta_t: &[f64],
 ) -> Vec<f64> {
-    old.iter()
-        .zip(div)
-        .zip(extra)
-        .zip(volumes)
-        .zip(r_delta_t)
-        .map(|((((&x, &d), &e), &v), &r)| {
-            let source = (r * x * v - v * d) + v * e;
-            source / (r * v)
-        })
-        .collect()
+    let at = |v: &[f64], c: usize| v.get(c).copied().unwrap_or(0.0);
+    par::map(old.len(), |c| {
+        let (x, d, v, r) = (at(old, c), at(div, c), at(volumes, c), at(r_delta_t, c));
+        let source = (r * x * v - v * d) + v * at(extra, c);
+        source / (r * v)
+    })
 }
 
 /// [`advance`] for each component that is solved for (not the direction of
@@ -1024,13 +1018,10 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         let name = run.name(step);
 
         // The directed face values of the primitive fields.
-        let r_psi: Vec<f64> = thermo.psi.iter().map(|&s| 1.0 / s).collect();
-        let r_psi_b: Vec<Option<f64>> = thermo.psi_b.iter().map(|s| s.map(|s| 1.0 / s)).collect();
-        let c: Vec<f64> = r_psi.iter().map(|&r| (gamma * r).sqrt()).collect();
-        let c_b: Vec<Option<f64>> = r_psi_b
-            .iter()
-            .map(|r| r.map(|r| (gamma * r).sqrt()))
-            .collect();
+        let r_psi = par::of(&thermo.psi, |&s| 1.0 / s);
+        let r_psi_b = par::of(&thermo.psi_b, |s| s.map(|s| 1.0 / s));
+        let c = par::of(&r_psi, |&r| (gamma * r).sqrt());
+        let c_b = par::of(&r_psi_b, |r| r.map(|r| (gamma * r).sqrt()));
         // Of the case, not of this run: one that is continued goes on counting.
         let iteration = (run.time(step) / run.delta_t).round() as i64;
         if step == 1 && limiters.resume(&start, iteration, &schemes, n_internal) {
@@ -1073,14 +1064,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         };
         let (rho_u_pos, rho_u_neg) = (vector(1.0), vector(-1.0));
 
-        let mut phi = vec![0.0; n_faces];
-        let mut phi_up = vec![Vec3::default(); n_faces];
-        let mut phi_ep = vec![0.0; n_faces];
-        let mut amax_sf = vec![0.0; n_faces];
-        let mut u_face = vec![Vec3::default(); n_faces];
-        for f in 0..n_faces {
+        let fluxes = par::map(n_faces, |f| {
             if f >= n_internal && rho_b.get(f - n_internal).copied().flatten().is_none() {
-                continue;
+                return FaceFlux::default();
             }
             let at = |v: &[f64]| v.get(f).copied().unwrap_or(0.0);
             let vec_at = |v: &[Vec3]| v.get(f).copied().unwrap_or_default();
@@ -1099,23 +1085,19 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 e: at(&e_neg),
             };
             let sf = fv.geo.face_areas.get(f).copied().unwrap_or_default();
-            let mag_sf = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-            let out = face_flux(schemes.flux, sf, mag_sf, pos, neg);
-            if f >= n_internal && inventory.is_some() {
+            face_flux(schemes.flux, sf, at(&fv.mag_sf), pos, neg)
+        });
+        if inventory.is_some() {
+            for out in fluxes.iter().skip(n_internal) {
                 outward.add(run.delta_t, out.phi, out.phi_up, out.phi_ep);
             }
-            if let (Some(a), Some(b), Some(c), Some(d)) = (
-                phi.get_mut(f),
-                phi_up.get_mut(f),
-                phi_ep.get_mut(f),
-                amax_sf.get_mut(f),
-            ) {
-                (*a, *b, *c, *d) = (out.phi, out.phi_up, out.phi_ep, out.amax_sf);
-            }
-            if let Some(x) = u_face.get_mut(f) {
-                *x = out.u_face;
-            }
         }
+        let phi = par::of(&fluxes, |x| x.phi);
+        let phi_up = par::of(&fluxes, |x| x.phi_up);
+        let phi_ep = par::of(&fluxes, |x| x.phi_ep);
+        let amax_sf = par::of(&fluxes, |x| x.amax_sf);
+        let u_face = par::of(&fluxes, |x| x.u_face);
+        drop(fluxes);
 
         // centralCourantNo.H
         let sum_amax = surface_sum(&mesh, &amax_sf);
@@ -1205,38 +1187,18 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             } else {
                 (u_bc.clone(), Vec::new())
             };
-            let (tau, tau_b) = dev2_stress_with(
-                v.velocity_grad,
-                &mesh,
-                &fv,
-                &first_bc,
-                &u,
-                &mu_eff,
-                &mu_eff_b,
-                &unevaluated,
-            );
+            let grad = stress::grad_with(v.velocity_grad, &mesh, &fv, &first_bc, &u, &unevaluated);
+            let (tau, tau_b) = dev2_stress_of(&grad, &mu_eff, &mu_eff_b);
             let tau_dot = dot_interpolate_tensor(&mesh, &fv, &tau, &tau_b);
-            let component =
-                |pick: fn(&Vec3) -> f64| -> Vec<f64> { tau_dot.iter().map(pick).collect() };
-            let div_tau = [
-                ops::surface_integrate(&mesh, &fv, &component(|v| v.x)),
-                ops::surface_integrate(&mesh, &fv, &component(|v| v.y)),
-                ops::surface_integrate(&mesh, &fv, &component(|v| v.z)),
-            ];
-            let div_tau: Vec<Vec3> = (0..mesh.n_cells())
-                .map(|c| {
-                    let at = |d: &Vec<f64>| d.get(c).copied().unwrap_or(0.0);
-                    Vec3::new(at(&div_tau[0]), at(&div_tau[1]), at(&div_tau[2]))
-                })
-                .collect();
+            let div_tau = divergence(&mesh, &fv, &tau_dot);
             Start {
                 rho: rho.clone(),
                 u: u.clone(),
                 he: thermo.he.clone(),
                 tau_dot,
                 div_tau,
-                mu_eff,
-                mu_eff_b,
+                mu_f: face_diffusivity(&mesh, &fv, &mu_eff, &mu_eff_b),
+                grad: (step > 1).then_some(grad.0),
             }
         });
 
@@ -1248,8 +1210,18 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 };
                 let he_bc = thermo.energy_boundary(&mesh, &fv, &p_b, &flow);
                 let alphat = turbulence.as_ref().and_then(|t| t.alphat());
-                let force = |part| viscous_force(&mesh, &fv, &u_bc, v, start, &u, part);
-                let work = |part| viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part);
+                let own;
+                let grad = match &start.grad {
+                    Some(g) => g,
+                    None => {
+                        own = stress::grad(v.velocity_grad, &mesh, &fv, &u_bc, &u).0;
+                        &own
+                    }
+                };
+                let force =
+                    |part| viscous_force(&mesh, &fv, &u_bc, v, start, (&u, Some(grad)), part);
+                let on = (&u[..], &u_bc, Some(&grad[..]));
+                let work = |part| viscous_work(&mesh, &fv, v, start, on, &u_face, part);
                 let heat = |part| heat_diffusion(&mesh, &fv, v, &thermo, &he_bc, alphat, part);
                 let (held_force, held_heat) = (force(Part::Implicit)?, heat(Part::Implicit)?);
                 Some(Balance {
@@ -1338,30 +1310,28 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             // Density, momentum, then velocity.
             let swept = implicit.as_ref().map(|links| {
                 let div_rho = ops::surface_integrate(&mesh, &fv, &phi);
-                let component = |pick: fn(&Vec3) -> f64| -> Vec<f64> {
-                    let flux: Vec<f64> = phi_up.iter().map(pick).collect();
-                    ops::surface_integrate(&mesh, &fv, &flux)
-                };
-                let (dx, dy, dz) = (component(|v| v.x), component(|v| v.y), component(|v| v.z));
+                let div_momentum = divergence(&mesh, &fv, &phi_up);
                 let div_e = ops::surface_integrate(&mesh, &fv, &phi_ep);
                 let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
-                let mut div: Vec<lusgs::Conserved> = (0..mesh.n_cells())
-                    .map(|i| lusgs::Conserved {
+                let mut div = par::map(mesh.n_cells(), |i| {
+                    let d = div_momentum.get(i).copied().unwrap_or_default();
+                    lusgs::Conserved {
                         rho: at(&div_rho, i),
                         rho_u: Vec3::new(
-                            if valid[0] { at(&dx, i) } else { 0.0 },
-                            if valid[1] { at(&dy, i) } else { 0.0 },
-                            if valid[2] { at(&dz, i) } else { 0.0 },
+                            if valid[0] { d.x } else { 0.0 },
+                            if valid[1] { d.y } else { 0.0 },
+                            if valid[2] { d.z } else { 0.0 },
                         ),
                         rho_e: at(&div_e, i),
-                    })
-                    .collect();
+                    }
+                });
                 if let Some(b) = &balance {
-                    for (i, (d, &vol)) in div.iter_mut().zip(volumes).enumerate() {
+                    par::each(&mut div, |i, d| {
+                        let vol = at(volumes, i);
                         let force = b.force.get(i).copied().unwrap_or_default();
                         d.rho_u = d.rho_u - force / vol;
                         d.rho_e -= at(&b.work, i) + at(&b.heat, i) / vol;
-                    }
+                    });
                 }
                 let flow = lusgs::Flow {
                     rho: &rho,
@@ -1382,7 +1352,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 )
             });
             let rho_new = match &swept {
-                Some(d) => rho.iter().zip(d).map(|(r, d)| r + d.rho).collect(),
+                Some(d) => par::of2(&rho, d, |r, d| r + d.rho),
                 None => advance(
                     &rho,
                     &ops::surface_integrate(&mesh, &fv, &phi),
@@ -1397,7 +1367,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }
             }
             let rho_u_new = match &swept {
-                Some(d) => rho_u.iter().zip(d).map(|(m, d)| *m + d.rho_u).collect(),
+                Some(d) => par::of2(&rho_u, d, |m, d| *m + d.rho_u),
                 None => advance_vector(&mesh, &fv, valid, &rho_u, &phi_up, &r_delta_t),
             };
             rho_u = rho_u_new;
@@ -1416,23 +1386,19 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     }
                 }
             }
-            u = rho_u.iter().zip(&rho).map(|(&m, &r)| m / r).collect();
+            u = par::of2(&rho_u, &rho, |&m, &r| m / r);
             if vortia {
-                for (v, m) in u.iter_mut().zip(&mut rho_u) {
+                par::each2(&mut u, &mut rho_u, |_, v, m| {
                     v.z = 0.0;
                     m.z = 0.0;
-                }
+                });
             }
             u_driven.update(&mesh, &fv, &mut u_bc, &rho_b, &phi);
             programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
             u_b = u_bc.face_values(&mesh, &u);
             // The momentum on the boundary takes the density the step began
             // with, which is not updated until the pressure is.
-            rho_u_b = rho_b
-                .iter()
-                .zip(&u_b)
-                .map(|(r, v)| r.zip(*v).map(|(r, v)| v * r))
-                .collect();
+            rho_u_b = par::of2(&rho_b, &u_b, |r, v| r.zip(*v).map(|(r, v)| v * r));
 
             if let (Some(v), Some(start), false) = (&viscous, &viscous_start, coupled) {
                 let mut eqn = momentum_equation(
@@ -1451,7 +1417,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                     }
                 }
                 let mut solved = u.clone();
-                let perfs = eqn.solve_segregated(&mesh, &mut solved, None, valid, |m, x, _| {
+                // There is no swirl: what it came out at would be thrown away.
+                let of = [valid[0], valid[1], valid[2] && !vortia];
+                let perfs = eqn.solve_segregated(&mesh, &mut solved, None, of, |m, x, _| {
                     v.u_solver.0.solve(m, x, &v.u_solver.1)
                 })?;
                 for (cmpt, perf) in perfs {
@@ -1466,28 +1434,20 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 }
                 programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
                 u_b = u_bc.face_values(&mesh, &u);
-                rho_u = rho.iter().zip(&u).map(|(&r, &x)| x * r).collect();
-                rho_u_b = rho_b
-                    .iter()
-                    .zip(&u_b)
-                    .map(|(r, x)| r.zip(*x).map(|(r, x)| x * r))
-                    .collect();
+                rho_u = par::of2(&rho, &u, |&r, &x| x * r);
+                rho_u_b = par::of2(&rho_b, &u_b, |r, x| r.zip(*x).map(|(r, x)| x * r));
             }
 
             // Energy, temperature and pressure.
             // The swept change of the energy, as the divergence that gives it over the step.
             let div_energy: Vec<f64> = match &swept {
-                Some(d) => d
-                    .iter()
-                    .zip(&r_delta_t)
-                    .map(|(d, r)| -d.rho_e * r)
-                    .collect(),
+                Some(d) => par::of2(d, &r_delta_t, |d, r| -d.rho_e * r),
                 None => ops::surface_integrate(&mesh, &fv, &phi_ep),
             };
             let rho_e_new = match (&viscous, &viscous_start) {
                 (Some(v), Some(start)) if !coupled => {
                     let mut work =
-                        viscous_work(&mesh, &fv, v, start, (&u, &u_bc), &u_face, part_left);
+                        viscous_work(&mesh, &fv, v, start, (&u, &u_bc, None), &u_face, part_left);
                     if let Some(b) = &balance {
                         for (w, before) in work.iter_mut().zip(&b.implicit_work) {
                             *w -= before;
@@ -1498,12 +1458,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 _ => advance(&rho_e, &div_energy, volumes, &r_delta_t),
             };
             rho_e = rho_e_new;
-            let e: Vec<f64> = rho_e
-                .iter()
-                .zip(&rho)
-                .zip(&u)
-                .map(|((&re, &r), &v)| re / r - 0.5 * mag_sqr(v))
-                .collect();
+            let e = par::of3(&rho_e, &rho, &u, |&re, &r, &v| re / r - 0.5 * mag_sqr(v));
             if vortia && !energy_is_physical(&e, &[], &minimum_e) {
                 reject!(
                     "an explicit energy below the minimum",
@@ -1570,14 +1525,11 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                         unphysical(&mesh, &thermo, &minimum_e)
                     );
                 }
-                rho_e = rho
-                    .iter()
-                    .zip(&thermo.he)
-                    .zip(&u)
-                    .map(|((&r, &e), &v)| r * (e + 0.5 * mag_sqr(v)))
-                    .collect();
+                rho_e = par::of3(&rho, &thermo.he, &u, |&r, &e, &v| {
+                    r * (e + 0.5 * mag_sqr(v))
+                });
             }
-            p_cells = rho.iter().zip(&thermo.psi).map(|(&r, &s)| r / s).collect();
+            p_cells = par::of2(&rho, &thermo.psi, |&r, &s| r / s);
             p.total
                 .update(&mesh, &mut p.bc, (&rho_b, &thermo.psi_b), &u_b, &phi);
             programmed.update_pressure(&mesh, &fv, &mut p.bc, &u_b, &thermo.t_b, &p_cells);
@@ -1704,42 +1656,52 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
 }
 
 /// `−fvm::laplacian(μ, U) − fvc::div(tauMC)`: what viscosity does to the momentum of each cell,
-/// with the viscosity and the transposed stress of the step's start.
+/// with the viscosity and the transposed stress of the step's start. `grad` is `grad(U)`, when
+/// it is known.
+#[allow(clippy::too_many_arguments)]
 fn viscous_force(
     mesh: &PolyMesh,
     fv: &FvGeometry,
     u_bc: &VectorBoundary,
     v: &Viscous,
     start: &Start,
-    u: &[Vec3],
+    (u, grad): (&[Vec3], Option<&[Tensor]>),
     part: Part,
 ) -> Result<VectorMatrix> {
     let mut eqn = VectorMatrix::new(mesh);
-    let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
+    let mu_f = &start.mu_f;
     let mut lap = VectorMatrix::laplacian(
         mesh,
         fv,
         u_bc,
-        &mu_f,
+        mu_f,
         u,
         v.momentum_sn_grad.0.without_correction(),
     )?;
     if part == Part::Whole && v.momentum_sn_grad.0 == SnGrad::Corrected {
-        let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
-        let mut corr = correction::sn_grad_correction_vector(mesh, fv, &g);
+        let own;
+        let g = match grad {
+            Some(g) => g,
+            None => {
+                own = stress::grad(v.velocity_grad, mesh, fv, u_bc, u).0;
+                &own
+            }
+        };
+        let mut corr = correction::sn_grad_correction_vector(mesh, fv, g);
         if let Some(k) = v.momentum_sn_grad.1 {
             corr = correction::limit_correction(mesh, fv, u, &corr, k, Vec3::norm);
         }
-        let flux = correction::scale_by_gamma_mag_sf(fv, &mu_f, &corr);
+        let flux = correction::scale_by_gamma_mag_sf(fv, mu_f, &corr);
         correction::subtract_divergence(&mut lap.source, mesh, &flux);
     }
     eqn.sub(&lap);
     if part == Part::Implicit {
         return Ok(eqn);
     }
-    for ((s, &d), &vol) in eqn.source.iter_mut().zip(&start.div_tau).zip(fv.volumes()) {
-        *s = *s + d * vol;
-    }
+    par::each(&mut eqn.source, |c, s| {
+        let d = start.div_tau.get(c).copied().unwrap_or_default();
+        *s = *s + d * fv.volumes().get(c).copied().unwrap_or(0.0);
+    });
     Ok(eqn)
 }
 
@@ -1760,38 +1722,44 @@ fn momentum_equation(
     let mut eqn = VectorMatrix::new(mesh);
     eqn.ldu.diag = diag;
     eqn.source = source;
-    eqn.add(&viscous_force(mesh, fv, u_bc, v, start, u, part)?);
+    eqn.add(&viscous_force(mesh, fv, u_bc, v, start, (u, None), part)?);
     Ok(eqn)
 }
 
 /// The work of the viscous stress, `∇·(σ·U)`, in every cell: the stress of `u`, with the
-/// transposed part of the step's start, on the faces' velocities.
+/// transposed part of the step's start, on the faces' velocities. `grad` as in [`viscous_force`].
 fn viscous_work(
     mesh: &PolyMesh,
     fv: &FvGeometry,
     v: &Viscous,
     start: &Start,
-    (u, u_bc): (&[Vec3], &VectorBoundary),
+    (u, u_bc, grad): (&[Vec3], &VectorBoundary, Option<&[Tensor]>),
     u_face: &[Vec3],
     part: Part,
 ) -> Vec<f64> {
-    let (g, _) = stress::grad(v.velocity_grad, mesh, fv, u_bc, u);
     let scheme = match part {
         Part::Whole => v.face_sn_grad,
         Part::Implicit => (v.face_sn_grad.0.without_correction(), None),
     };
-    let sn = correction::face_sn_grad_vector(mesh, fv, u_bc, u, scheme, &g);
-    let mu_f = face_diffusivity(mesh, fv, &start.mu_eff, &start.mu_eff_b);
-    let sigma_dot_u: Vec<f64> = (0..mesh.n_faces())
-        .map(|f| {
-            let mu = mu_f.get(f).copied().unwrap_or(0.0);
-            let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-            let sn = sn.get(f).copied().unwrap_or_default();
-            let tau = start.tau_dot.get(f).copied().unwrap_or_default();
-            let u = u_face.get(f).copied().unwrap_or_default();
-            (sn * (mu * mag) + tau).dot(u)
-        })
-        .collect();
+    let own;
+    // Only the correction for skewed faces looks at it.
+    let g = match grad {
+        Some(g) => g,
+        None if scheme.0 == SnGrad::Corrected => {
+            own = stress::grad(v.velocity_grad, mesh, fv, u_bc, u).0;
+            &own
+        }
+        None => &[],
+    };
+    let sn = correction::face_sn_grad_vector(mesh, fv, u_bc, u, scheme, g);
+    let sigma_dot_u = par::map(sn.len(), |f| {
+        let mu = start.mu_f.get(f).copied().unwrap_or(0.0);
+        let mag = fv.mag_sf.get(f).copied().unwrap_or(0.0);
+        let sn = sn.get(f).copied().unwrap_or_default();
+        let tau = start.tau_dot.get(f).copied().unwrap_or_default();
+        let u = u_face.get(f).copied().unwrap_or_default();
+        (sn * (mu * mag) + tau).dot(u)
+    });
     ops::surface_integrate(mesh, fv, &sigma_dot_u)
 }
 
@@ -2080,20 +2048,17 @@ fn alpha_eff(
 ) -> (Vec<f64>, Vec<Option<f64>>) {
     let cp_by_cpv = thermo.gas.cp_by_cpv();
     let turbulent = |a: f64, t: Option<f64>| cp_by_cpv * (a + t.unwrap_or(0.0));
-    let cells = thermo
-        .alpha
-        .iter()
-        .enumerate()
-        .map(|(i, &a)| turbulent(a, alphat.and_then(|t| t.cells.get(i).copied())))
-        .collect();
-    let faces = thermo
-        .alpha_b
-        .iter()
-        .enumerate()
-        .map(|(i, a)| {
-            a.map(|a| turbulent(a, alphat.and_then(|t| t.faces.get(i).copied().flatten())))
-        })
-        .collect();
+    let cells = par::map(thermo.alpha.len(), |i| {
+        let a = thermo.alpha.get(i).copied().unwrap_or(0.0);
+        turbulent(a, alphat.and_then(|t| t.cells.get(i).copied()))
+    });
+    let faces = par::map(thermo.alpha_b.len(), |i| {
+        let a = thermo.alpha_b.get(i).copied().flatten()?;
+        Some(turbulent(
+            a,
+            alphat.and_then(|t| t.faces.get(i).copied().flatten()),
+        ))
+    });
     (cells, faces)
 }
 
@@ -2117,31 +2082,18 @@ fn diffusion_rate(
 ) -> Vec<f64> {
     let diffusivity =
         |mu: f64, alpha: f64, rho: f64| max(4.0 / 3.0 * mu / rho, gamma * alpha / rho);
-    let cells: Vec<f64> = rho
-        .iter()
-        .zip(mu_eff)
-        .zip(alpha_eff)
-        .map(|((&r, &m), &a)| diffusivity(m, a, r))
-        .collect();
-    let faces: Vec<Option<f64>> = rho_b
-        .iter()
-        .zip(mu_eff_b)
-        .zip(alpha_eff_b)
-        .map(|((r, m), a)| match (r, m, a) {
-            (Some(r), Some(m), Some(a)) => Some(diffusivity(*m, *a, *r)),
-            _ => None,
-        })
-        .collect();
+    let cells = par::of3(rho, mu_eff, alpha_eff, |&r, &m, &a| diffusivity(m, a, r));
+    let faces = par::of3(rho_b, mu_eff_b, alpha_eff_b, |r, m, a| match (r, m, a) {
+        (Some(r), Some(m), Some(a)) => Some(diffusivity(*m, *a, *r)),
+        _ => None,
+    });
     let on_faces = face_diffusivity(mesh, fv, &cells, &faces);
-    let mut flux: Vec<f64> = on_faces
-        .iter()
-        .enumerate()
-        .map(|(f, g)| {
-            let mag_sf = fv.mag_sf.get(f).copied().unwrap_or(0.0);
-            let delta = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-            g * mag_sf * delta
-        })
-        .collect();
+    let mut flux = par::of3(
+        &on_faces,
+        &fv.mag_sf,
+        &fv.delta_coeffs,
+        |g, mag_sf, delta| g * mag_sf * delta,
+    );
     for patch in mesh.patches() {
         if sides || patch.kind != PatchKind::Wedge {
             continue;
@@ -2152,38 +2104,44 @@ fn diffusion_rate(
             }
         }
     }
-    surface_sum(mesh, &flux)
-        .iter()
-        .zip(fv.volumes())
-        .map(|(s, v)| s / v)
-        .collect()
+    par::of2(&surface_sum(mesh, &flux), fv.volumes(), |s, v| s / v)
 }
 
 /// `fvc::surfaceSum`: every cell's sum of its faces' values, the boundary
 /// faces included.
 fn surface_sum(mesh: &PolyMesh, face: &[f64]) -> Vec<f64> {
-    let mut out = vec![0.0; mesh.n_cells()];
-    for (f, (&o, &n)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
-        let x = face.get(f).copied().unwrap_or(0.0);
-        if let Some(v) = out.get_mut(o) {
-            *v += x;
-        }
-        if let Some(v) = out.get_mut(n) {
-            *v += x;
-        }
-    }
-    for patch in mesh.patches() {
-        if patch.kind == PatchKind::Empty {
-            continue;
-        }
-        for f in patch.faces() {
-            if let (Some(&o), Some(&x)) = (mesh.owner().get(f), face.get(f))
-                && let Some(v) = out.get_mut(o)
-            {
-                *v += x;
-            }
-        }
-    }
+    let from = mesh.n_internal_faces();
+    let at = |f: usize| face.get(f).copied().unwrap_or(0.0);
+    let mut out: Vec<f64> = par::blank(mesh.n_cells());
+    par::scatter(
+        mesh.addressing(),
+        &mut out,
+        leave,
+        |f, _, _| at(f),
+        |v, x, _| *v += x,
+        Some(|v: &mut f64, k: usize| *v += at(from + k)),
+        leave,
+    );
+    out
+}
+
+/// `fvc::div` of a vector already on the faces.
+fn divergence(mesh: &PolyMesh, fv: &FvGeometry, flux: &[Vec3]) -> Vec<Vec3> {
+    let from = mesh.n_internal_faces();
+    let at = |f: usize| flux.get(f).copied().unwrap_or_default();
+    let mut out: Vec<Vec3> = par::blank(mesh.n_cells());
+    par::scatter(
+        mesh.addressing(),
+        &mut out,
+        leave,
+        |f, _, _| at(f),
+        |v, &x, side| match side {
+            par::Side::Owner => *v = *v + x,
+            par::Side::Neighbour => *v = *v - x,
+        },
+        Some(|v: &mut Vec3, k: usize| *v = *v + at(from + k)),
+        |c, v| *v = *v / fv.volumes().get(c).copied().unwrap_or(1.0),
+    );
     out
 }
 

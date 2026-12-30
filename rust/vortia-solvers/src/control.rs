@@ -5,7 +5,7 @@
 //! GPL-3.0-or-later), measured against OpenFOAM v1912 where they are subtle.
 
 use vortia_fv::{
-    Controls, LduMatrix, Performance, pbicgstab_dilu, pcg_dic, pcg_multigrid,
+    Controls, LduMatrix, Performance, automatic_blocks, pbicgstab_dilu, pcg_dic, pcg_multigrid,
     smooth_sym_gauss_seidel_blocks,
 };
 
@@ -322,8 +322,9 @@ pub enum LinearSolver {
     PbicgstabDilu,
     /// `smoothSolver` with `symGaussSeidel`: `nSweeps` per check, on `nBlocks`
     /// blocks of cells (Vortia's own entry, absent from OpenFOAM's
-    /// dictionaries; one block is OpenFOAM's smoother).
-    SymGaussSeidel(usize, usize),
+    /// dictionaries; one block is OpenFOAM's smoother). Without the entry the
+    /// engine cuts a large system by itself.
+    SymGaussSeidel(usize, Option<usize>),
 }
 
 impl LinearSolver {
@@ -351,9 +352,8 @@ impl LinearSolver {
                 let blocks = case
                     .solver_dict(field)?
                     .label("nBlocks")
-                    .and_then(|v| usize::try_from(v).ok())
-                    .unwrap_or(1)
-                    .clamp(1, vortia_fv::block::MAX_BLOCKS);
+                    .map(|v| usize::try_from(v).unwrap_or(1))
+                    .map(|n| n.clamp(1, vortia_fv::block::MAX_BLOCKS));
                 Self::SymGaussSeidel(sweeps, blocks)
             }
             _ => {
@@ -374,6 +374,7 @@ impl LinearSolver {
             Self::PcgMultigrid => pbicgstab_dilu(m, x, c)?,
             Self::PbicgstabDilu => pbicgstab_dilu(m, x, c)?,
             Self::SymGaussSeidel(sweeps, blocks) => {
+                let blocks = blocks.unwrap_or_else(|| automatic_blocks(m.n_cells()));
                 smooth_sym_gauss_seidel_blocks(m, x, c, sweeps, blocks)?
             }
         })

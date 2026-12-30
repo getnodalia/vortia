@@ -19,6 +19,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Cambiado
 
+- Un cálculo usa todos los núcleos que le deje Preferencias (o `VORTIA_THREADS`) también al montar las ecuaciones, al resolver la presión y en la tobera, donde hasta ahora trabajaba casi siempre uno solo. Con 4 núcleos tarda aproximadamente la mitad, y algo menos en mallas grandes: un perfil de 160 000 celdas pasa de 18,5 a 7,8 s por cada 30 iteraciones. El resultado no depende del número de núcleos.
+- Desde 16 384 celdas, `smoothSolver` con `symGaussSeidel` reparte las celdas en rangos por sí solo, así que sus iteraciones pueden no coincidir con las de OpenFOAM. La solución es la misma; con `nBlocks 1` se recupera el barrido de OpenFOAM.
+- La tobera (`vortiaCentralFoam`) calcula cada gradiente una vez por paso en lugar de dos: alrededor de un 10 % menos de tiempo con un solo núcleo.
 - Los cálculos incompresibles nuevos tardan entre dos y cuatro veces menos cuando el flujo se asienta, y un tercio menos los que siguen el tiempo: el canal, la cavidad, la placa, el perfil y las regiones y secciones dibujadas se escriben con SIMPLEC y multimalla, y los que siguen el tiempo, con multimalla. El resultado cambia unas décimas por ciento como mucho, porque el flujo entre celdas depende un poco de la relajación de `U`. Los cuerpos en 3D solo cambian la presión a multimalla. Un caso ya creado conserva sus ajustes; para acelerarlo, en `system/fvSolution`: `solver GAMG; smoother GaussSeidel;` en `p`, `consistent yes;` en `SIMPLE`, y relajación 0,7 para `p` y 0,9 para `U`.
 
 ### Corregido

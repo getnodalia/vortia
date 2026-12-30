@@ -12,7 +12,8 @@ use crate::bc::{Boundary, ScalarBc};
 use crate::error::{FvError, Result};
 use crate::fvgeom::FvGeometry;
 use crate::ldu::LduMatrix;
-use crate::ops::{Interpolation, SnGrad, surface_integrate};
+use crate::ops::{Interpolation, SnGrad, couple, surface_integrate};
+use crate::par;
 use crate::solve::Performance;
 
 /// `A ψ = source`, with one internal and one boundary coefficient per
@@ -30,7 +31,7 @@ pub struct ScalarMatrix {
 impl ScalarMatrix {
     /// An all-zero equation on `mesh`.
     pub fn new(mesh: &PolyMesh) -> Self {
-        let nb = mesh.n_faces().saturating_sub(mesh.n_internal_faces());
+        let nb = mesh.addressing().edges();
         Self {
             ldu: LduMatrix::new(mesh),
             internal_coeffs: vec![0.0; nb],
@@ -38,13 +39,15 @@ impl ScalarMatrix {
         }
     }
 
-    fn zip(a: &mut [f64], b: &[f64], f: impl Fn(f64, f64) -> f64) {
-        for (x, &y) in a.iter_mut().zip(b) {
-            *x = f(*x, y);
-        }
+    fn zip(a: &mut [f64], b: &[f64], f: impl Fn(f64, f64) -> f64 + Sync + Send) {
+        par::each(a, |i, x| {
+            if let Some(&y) = b.get(i) {
+                *x = f(*x, y);
+            }
+        });
     }
 
-    fn combine(&mut self, other: &Self, f: impl Fn(f64, f64) -> f64 + Copy) {
+    fn combine(&mut self, other: &Self, f: impl Fn(f64, f64) -> f64 + Copy + Sync + Send) {
         Self::zip(&mut self.ldu.diag, &other.ldu.diag, f);
         Self::zip(&mut self.ldu.upper, &other.ldu.upper, f);
         Self::zip(&mut self.ldu.lower, &other.ldu.lower, f);
@@ -82,17 +85,21 @@ impl ScalarMatrix {
     /// Takes `V·su` from the source: adds the explicit source `su` to the
     /// left-hand side, as `fvMatrix += su`.
     pub fn add_source(&mut self, fv: &FvGeometry, su: &[f64]) {
-        for ((s, &v), &x) in self.ldu.source.iter_mut().zip(fv.volumes()).zip(su) {
-            *s -= v * x;
-        }
+        par::each(&mut self.ldu.source, |c, s| {
+            if let (Some(&v), Some(&x)) = (fv.volumes().get(c), su.get(c)) {
+                *s -= v * x;
+            }
+        });
     }
 
     /// `fvm::Sp(sp, ψ)`: the diagonal gains `V·sp`.
     pub fn sp(mesh: &PolyMesh, fv: &FvGeometry, sp: &[f64]) -> Self {
         let mut m = Self::new(mesh);
-        for ((d, &v), &s) in m.ldu.diag.iter_mut().zip(fv.volumes()).zip(sp) {
-            *d += v * s;
-        }
+        par::each(&mut m.ldu.diag, |c, d| {
+            if let (Some(&v), Some(&s)) = (fv.volumes().get(c), sp.get(c)) {
+                *d += v * s;
+            }
+        });
         m
     }
 
@@ -100,17 +107,12 @@ impl ScalarMatrix {
     /// explicitly with the current `psi`.
     pub fn su_sp(mesh: &PolyMesh, fv: &FvGeometry, sp: &[f64], psi: &[f64]) -> Self {
         let mut m = Self::new(mesh);
-        for (((d, s), (&v, &x)), &p) in m
-            .ldu
-            .diag
-            .iter_mut()
-            .zip(m.ldu.source.iter_mut())
-            .zip(fv.volumes().iter().zip(sp))
-            .zip(psi)
-        {
-            *d += v * x.max(0.0);
-            *s -= v * x.min(0.0) * p;
-        }
+        par::each2(&mut m.ldu.diag, &mut m.ldu.source, |c, d, s| {
+            if let (Some(&v), Some(&x), Some(&p)) = (fv.volumes().get(c), sp.get(c), psi.get(c)) {
+                *d += v * x.max(0.0);
+                *s -= v * x.min(0.0) * p;
+            }
+        });
         m
     }
 
@@ -124,54 +126,44 @@ impl ScalarMatrix {
     ) -> Result<Self> {
         let mut m = Self::new(mesh);
         crate::ops::convection_interior(&mut m.ldu, mesh, fv, phi, scheme)?;
-        let n_internal = mesh.n_internal_faces();
-        for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-            for (i, f) in patch.faces().enumerate() {
-                let k = f.saturating_sub(n_internal);
-                let flux = phi.get(f).copied().unwrap_or(0.0);
-                // `valueInternalCoeffs` and `valueBoundaryCoeffs`.
-                let (internal, boundary) = match cond {
-                    ScalarBc::FixedValue(v) => (0.0, v.get(i).copied().unwrap_or(0.0)),
-                    ScalarBc::ZeroGradient | ScalarBc::Reflect => (1.0, 0.0),
-                    ScalarBc::FixedGradient(g) => {
-                        let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-                        let g = g.get(i).copied().unwrap_or(0.0);
-                        (1.0, if dc > 0.0 { g / dc } else { 0.0 })
-                    }
-                    ScalarBc::Mixed {
-                        fraction,
-                        ref_value,
-                        ref_gradient,
-                    } => {
-                        let frac = fraction.get(i).copied().unwrap_or(0.0);
-                        let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-                        let g = ref_gradient.get(i).copied().unwrap_or(0.0);
-                        (
-                            1.0 - frac,
-                            frac * ref_value.get(i).copied().unwrap_or(0.0)
-                                + if dc > 0.0 { (1.0 - frac) * g / dc } else { 0.0 },
-                        )
-                    }
-                    ScalarBc::Empty => continue,
-                    ScalarBc::Calculated(_) => return Err(calculated(&patch.name)),
-                };
-                if let Some(c) = m.internal_coeffs.get_mut(k) {
-                    *c = flux * internal;
+        check_equations(mesh, bc)?;
+        let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
+        par::set_edges(mesh, &mut m.internal_coeffs, &mut m.boundary_coeffs, |e| {
+            let i = e.i;
+            let flux = at(phi, e.face);
+            let dc = at(&fv.delta_coeffs, e.face);
+            let rise = |g: f64| if dc > 0.0 { g / dc } else { 0.0 };
+            // `valueInternalCoeffs` and `valueBoundaryCoeffs`.
+            let (internal, boundary) = match bc.conditions.get(e.patch)? {
+                ScalarBc::FixedValue(v) => (0.0, at(v, i)),
+                ScalarBc::ZeroGradient | ScalarBc::Reflect => (1.0, 0.0),
+                ScalarBc::FixedGradient(g) => (1.0, rise(at(g, i))),
+                ScalarBc::Mixed {
+                    fraction,
+                    ref_value,
+                    ref_gradient,
+                } => {
+                    let frac = at(fraction, i);
+                    (
+                        1.0 - frac,
+                        frac * at(ref_value, i) + rise((1.0 - frac) * at(ref_gradient, i)),
+                    )
                 }
-                if let Some(c) = m.boundary_coeffs.get_mut(k) {
-                    *c = -flux * boundary;
-                }
-            }
-        }
+                ScalarBc::Empty | ScalarBc::Calculated(_) => return None,
+            };
+            Some((flux * internal, -flux * boundary))
+        });
         Ok(m)
     }
 
     /// The `bounded` variant's `− fvm::Sp(∇·φ, ψ)`.
     pub fn bound_convection(&mut self, mesh: &PolyMesh, fv: &FvGeometry, phi: &[f64]) {
         let div = surface_integrate(mesh, fv, phi);
-        for ((d, &v), &s) in self.ldu.diag.iter_mut().zip(fv.volumes()).zip(&div) {
-            *d -= v * s;
-        }
+        par::each(&mut self.ldu.diag, |c, d| {
+            if let (Some(&v), Some(&s)) = (fv.volumes().get(c), div.get(c)) {
+                *d -= v * s;
+            }
+        });
     }
 
     /// Implicit `∇·(Γ∇ψ)` with `gamma` given on every face, OpenFOAM's sign
@@ -193,64 +185,33 @@ impl ScalarMatrix {
             gamma.get(f).copied().unwrap_or(0.0) * fv.mag_sf.get(f).copied().unwrap_or(0.0)
         };
         let mut m = Self::new(mesh);
-        let ldu = &mut m.ldu;
-        for f in 0..mesh.n_internal_faces() {
-            let (Some(&l), Some(&u)) = (ldu.l.get(f), ldu.u.get(f)) else {
-                continue;
+        couple(&mut m.ldu, |f| dc.get(f).copied().unwrap_or(0.0) * gm(f));
+        check_equations(mesh, bc)?;
+        let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
+        par::set_edges(mesh, &mut m.internal_coeffs, &mut m.boundary_coeffs, |e| {
+            let i = e.i;
+            let d = at(dc, e.face);
+            // `gradientInternalCoeffs` and `gradientBoundaryCoeffs`.
+            let (internal, boundary) = match bc.conditions.get(e.patch)? {
+                ScalarBc::FixedValue(v) => (-d, d * at(v, i)),
+                ScalarBc::FixedGradient(g) => (0.0, at(g, i)),
+                ScalarBc::ZeroGradient | ScalarBc::Reflect => (0.0, 0.0),
+                ScalarBc::Mixed {
+                    fraction,
+                    ref_value,
+                    ref_gradient,
+                } => {
+                    let frac = at(fraction, i);
+                    (
+                        -frac * d,
+                        frac * d * at(ref_value, i) + (1.0 - frac) * at(ref_gradient, i),
+                    )
+                }
+                ScalarBc::Empty | ScalarBc::Calculated(_) => return None,
             };
-            let coeff = dc.get(f).copied().unwrap_or(0.0) * gm(f);
-            if let (Some(up), Some(lo)) = (ldu.upper.get_mut(f), ldu.lower.get_mut(f)) {
-                *up = coeff;
-                *lo = coeff;
-            }
-            if let Some(d) = ldu.diag.get_mut(l) {
-                *d -= coeff;
-            }
-            if let Some(d) = ldu.diag.get_mut(u) {
-                *d -= coeff;
-            }
-        }
-        let n_internal = mesh.n_internal_faces();
-        for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-            for (i, f) in patch.faces().enumerate() {
-                let k = f.saturating_sub(n_internal);
-                let d = dc.get(f).copied().unwrap_or(0.0);
-                // `gradientInternalCoeffs` and `gradientBoundaryCoeffs`.
-                let (internal, boundary) = match cond {
-                    ScalarBc::FixedValue(v) => (-d, d * v.get(i).copied().unwrap_or(0.0)),
-                    ScalarBc::FixedGradient(g) => (0.0, g.get(i).copied().unwrap_or(0.0)),
-                    ScalarBc::ZeroGradient | ScalarBc::Reflect => (0.0, 0.0),
-                    ScalarBc::Mixed {
-                        fraction,
-                        ref_value,
-                        ref_gradient,
-                    } => {
-                        let frac = fraction.get(i).copied().unwrap_or(0.0);
-                        let r = ref_value.get(i).copied().unwrap_or(0.0);
-                        let g = ref_gradient.get(i).copied().unwrap_or(0.0);
-                        (-frac * d, frac * d * r + (1.0 - frac) * g)
-                    }
-                    ScalarBc::Empty => continue,
-                    ScalarBc::Calculated(_) => return Err(calculated(&patch.name)),
-                };
-                if let Some(c) = m.internal_coeffs.get_mut(k) {
-                    *c = gm(f) * internal;
-                }
-                if let Some(c) = m.boundary_coeffs.get_mut(k) {
-                    *c = -gm(f) * boundary;
-                }
-            }
-        }
+            Some((gm(e.face) * internal, -gm(e.face) * boundary))
+        });
         Ok(m)
-    }
-
-    fn boundary_faces(mesh: &PolyMesh) -> impl Iterator<Item = (usize, usize)> + '_ {
-        let n_internal = mesh.n_internal_faces();
-        mesh.patches()
-            .iter()
-            .filter(|p| p.kind != PatchKind::Empty)
-            .flat_map(|p| p.faces())
-            .filter_map(move |f| mesh.owner().get(f).map(|&c| (c, f - n_internal)))
     }
 
     /// Implicit under-relaxation by `alpha`, as `fvMatrix::relax`.
@@ -259,38 +220,21 @@ impl ScalarMatrix {
             return;
         }
         let d0 = self.ldu.diag.clone();
-        let mut sum_off = vec![0.0; d0.len()];
-        for (f, (&l, &u)) in self.ldu.l.iter().zip(&self.ldu.u).enumerate() {
-            if let (Some(s), Some(&lo)) = (sum_off.get_mut(u), self.ldu.lower.get(f)) {
-                *s += lo.abs();
-            }
-            if let (Some(s), Some(&up)) = (sum_off.get_mut(l), self.ldu.upper.get(f)) {
-                *s += up.abs();
-            }
-        }
-        for (c, k) in Self::boundary_faces(mesh) {
-            if let (Some(d), Some(ic)) = (self.ldu.diag.get_mut(c), self.internal_coeffs.get(k)) {
-                *d += ic.abs();
-            }
-        }
-        for (d, &off) in self.ldu.diag.iter_mut().zip(&sum_off) {
-            *d = d.abs().max(off);
+        let sum_off = self.ldu.sum_mag_off_diagonal();
+        let ic = |k: usize| self.internal_coeffs.get(k).copied().unwrap_or(0.0);
+        let cells = mesh.addressing();
+        par::scatter_edges(cells, &mut self.ldu.diag, |d, k| *d += ic(k).abs());
+        par::each(&mut self.ldu.diag, |c, d| {
+            *d = d.abs().max(sum_off.get(c).copied().unwrap_or(0.0));
             *d /= alpha;
-        }
-        for (c, k) in Self::boundary_faces(mesh) {
-            if let (Some(d), Some(ic)) = (self.ldu.diag.get_mut(c), self.internal_coeffs.get(k)) {
-                *d -= ic;
+        });
+        par::scatter_edges(cells, &mut self.ldu.diag, |d, k| *d -= ic(k));
+        let diag = &self.ldu.diag;
+        par::each(&mut self.ldu.source, |c, s| {
+            if let (Some(&d), Some(&d0), Some(&p)) = (diag.get(c), d0.get(c), psi.get(c)) {
+                *s += (d - d0) * p;
             }
-        }
-        for ((s, (&d, &d0)), &p) in self
-            .ldu
-            .source
-            .iter_mut()
-            .zip(self.ldu.diag.iter().zip(&d0))
-            .zip(psi)
-        {
-            *s += (d - d0) * p;
-        }
+        });
     }
 
     /// Fixes `psi` in `cells` to `values`, as `fvMatrix::setValues`: the
@@ -396,17 +340,24 @@ impl ScalarMatrix {
 
     fn with_boundaries(&self, mesh: &PolyMesh) -> LduMatrix {
         let mut m = self.ldu.clone();
-        for (c, k) in Self::boundary_faces(mesh) {
-            if let (Some(d), Some(&ic)) = (m.diag.get_mut(c), self.internal_coeffs.get(k)) {
-                *d += ic;
-            }
-        }
-        for (c, k) in Self::boundary_faces(mesh) {
-            if let (Some(s), Some(&bc)) = (m.source.get_mut(c), self.boundary_coeffs.get(k)) {
-                *s += bc;
-            }
-        }
+        let at = |v: &[f64], k: usize| v.get(k).copied().unwrap_or(0.0);
+        let cells = mesh.addressing();
+        par::scatter_edges(cells, &mut m.diag, |d, k| {
+            *d += at(&self.internal_coeffs, k)
+        });
+        par::scatter_edges(cells, &mut m.source, |s, k| {
+            *s += at(&self.boundary_coeffs, k)
+        });
         m
+    }
+}
+
+/// Refuses a boundary with a 'calculated' condition, which gives a value but no equation.
+fn check_equations(mesh: &PolyMesh, bc: &Boundary) -> Result<()> {
+    let bad = |(_, c): &(_, &ScalarBc)| matches!(c, ScalarBc::Calculated(_));
+    match mesh.patches().iter().zip(&bc.conditions).find(bad) {
+        Some((patch, _)) => Err(calculated(&patch.name)),
+        None => Ok(()),
     }
 }
 

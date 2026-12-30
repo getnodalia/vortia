@@ -22,7 +22,8 @@ use crate::bc::check_solvable;
 use crate::error::{FvError, Result};
 use crate::fvgeom::{FvGeometry, mat_mul, transform, wedge_face_rotation};
 use crate::ldu::LduMatrix;
-use crate::ops::{Interpolation, SnGrad};
+use crate::ops::{Interpolation, SnGrad, couple};
+use crate::par::{self, Side, leave, no_edges};
 use crate::reconstruct::gauss_grad_vector;
 use crate::solve::Performance;
 use crate::stress::{correct_skewness, skew_correction};
@@ -261,46 +262,27 @@ impl VectorBoundary {
     /// The value on every boundary face given the cell values, `None` on
     /// empty patches.
     pub fn face_values(&self, mesh: &PolyMesh, cells: &[Vec3]) -> Vec<Option<Vec3>> {
-        let mut out = Vec::with_capacity(mesh.n_faces().saturating_sub(mesh.n_internal_faces()));
-        for (patch, bc) in mesh.patches().iter().zip(&self.conditions) {
-            for (i, f) in patch.faces().enumerate() {
-                out.push(match bc {
-                    VectorBc::FixedValue(v) => v.get(i).copied(),
-                    VectorBc::ZeroGradient => Some(inside(mesh, cells, f)),
-                    VectorBc::Empty => None,
-                    VectorBc::Wedge { face_t, .. } => {
-                        Some(VectorBc::wedge_face(face_t, inside(mesh, cells, f)))
-                    }
-                    VectorBc::Slip { normals } => {
-                        Some(VectorBc::slip_face(normals, i, inside(mesh, cells, f)))
-                    }
-                    VectorBc::Mixed { mask, ref_value } => {
-                        let pif = inside(mesh, cells, f);
-                        let m = mask.get(i).copied().unwrap_or_default();
-                        let r = ref_value.get(i).copied().unwrap_or_default();
-                        Some(Vec3::new(
-                            m.x * r.x + (1.0 - m.x) * pif.x,
-                            m.y * r.y + (1.0 - m.y) * pif.y,
-                            m.z * r.z + (1.0 - m.z) * pif.z,
-                        ))
-                    }
-                });
+        par::edges(mesh, |e| {
+            let i = e.i;
+            let inside = cells.get(e.cell).copied().unwrap_or_default();
+            match self.conditions.get(e.patch)? {
+                VectorBc::FixedValue(v) => v.get(i).copied(),
+                VectorBc::ZeroGradient => Some(inside),
+                VectorBc::Empty => None,
+                VectorBc::Wedge { face_t, .. } => Some(VectorBc::wedge_face(face_t, inside)),
+                VectorBc::Slip { normals } => Some(VectorBc::slip_face(normals, i, inside)),
+                VectorBc::Mixed { mask, ref_value } => {
+                    let m = mask.get(i).copied().unwrap_or_default();
+                    let r = ref_value.get(i).copied().unwrap_or_default();
+                    Some(Vec3::new(
+                        m.x * r.x + (1.0 - m.x) * inside.x,
+                        m.y * r.y + (1.0 - m.y) * inside.y,
+                        m.z * r.z + (1.0 - m.z) * inside.z,
+                    ))
+                }
             }
-        }
-        out
+        })
     }
-}
-
-fn f_owner(mesh: &PolyMesh, f: usize) -> usize {
-    mesh.owner().get(f).copied().unwrap_or(usize::MAX)
-}
-
-fn inside<T: Copy + Default>(mesh: &PolyMesh, cells: &[T], f: usize) -> T {
-    mesh.owner()
-        .get(f)
-        .and_then(|&c| cells.get(c))
-        .copied()
-        .unwrap_or_default()
 }
 
 /// Which components are solved for: all but the directions normal to the
@@ -351,10 +333,10 @@ pub struct VectorMatrix {
 impl VectorMatrix {
     /// An all-zero equation on `mesh`.
     pub fn new(mesh: &PolyMesh) -> Self {
-        let nb = mesh.n_faces().saturating_sub(mesh.n_internal_faces());
+        let nb = mesh.addressing().edges();
         Self {
             ldu: LduMatrix::new(mesh),
-            source: vec![Vec3::default(); mesh.n_cells()],
+            source: par::blank(mesh.n_cells()),
             internal_coeffs: vec![Vec3::default(); nb],
             boundary_coeffs: vec![Vec3::default(); nb],
         }
@@ -362,18 +344,16 @@ impl VectorMatrix {
 
     fn combine(&mut self, other: &Self, sign: f64) {
         let add = |a: &mut [f64], b: &[f64]| {
-            for (x, &y) in a.iter_mut().zip(b) {
-                if sign > 0.0 {
-                    *x += y;
-                } else {
-                    *x -= y;
-                }
-            }
+            par::each(a, |i, x| {
+                let y = b.get(i).copied().unwrap_or(0.0);
+                *x = if sign > 0.0 { *x + y } else { *x - y };
+            });
         };
         let add3 = |a: &mut [Vec3], b: &[Vec3]| {
-            for (x, &y) in a.iter_mut().zip(b) {
+            par::each(a, |i, x| {
+                let y = b.get(i).copied().unwrap_or_default();
                 *x = if sign > 0.0 { *x + y } else { *x - y };
-            }
+            });
         };
         add(&mut self.ldu.diag, &other.ldu.diag);
         add(&mut self.ldu.upper, &other.ldu.upper);
@@ -392,56 +372,27 @@ impl VectorMatrix {
             return;
         }
         let d0 = self.ldu.diag.clone();
-        let mut sum_off = vec![0.0; d0.len()];
-        for (f, (&l, &u)) in self.ldu.l.iter().zip(&self.ldu.u).enumerate() {
-            if let (Some(s), Some(&lo)) = (sum_off.get_mut(u), self.ldu.lower.get(f)) {
-                *s += lo.abs();
-            }
-            if let (Some(s), Some(&up)) = (sum_off.get_mut(l), self.ldu.upper.get(f)) {
-                *s += up.abs();
-            }
-        }
-        let n_internal = mesh.n_internal_faces();
-        let boundary_faces = || {
-            mesh.patches()
-                .iter()
-                .filter(|p| p.kind != PatchKind::Empty)
-                .flat_map(|p| p.faces())
-        };
-        for f in boundary_faces() {
-            let (Some(&c), Some(ic)) = (
-                mesh.owner().get(f),
-                self.internal_coeffs.get(f.saturating_sub(n_internal)),
-            ) else {
-                continue;
-            };
-            if let Some(d) = self.ldu.diag.get_mut(c) {
-                *d += ic.x.abs().max(ic.y.abs()).max(ic.z.abs());
-            }
-        }
-        for (d, &off) in self.ldu.diag.iter_mut().zip(&sum_off) {
-            *d = d.abs().max(off);
+        let sum_off = self.ldu.sum_mag_off_diagonal();
+        let ic = |k: usize| self.internal_coeffs.get(k).copied().unwrap_or_default();
+        let cells = mesh.addressing();
+        par::scatter_edges(cells, &mut self.ldu.diag, |d, k| {
+            let ic = ic(k);
+            *d += ic.x.abs().max(ic.y.abs()).max(ic.z.abs());
+        });
+        par::each(&mut self.ldu.diag, |c, d| {
+            *d = d.abs().max(sum_off.get(c).copied().unwrap_or(0.0));
             *d /= alpha;
-        }
-        for f in boundary_faces() {
-            let (Some(&c), Some(ic)) = (
-                mesh.owner().get(f),
-                self.internal_coeffs.get(f.saturating_sub(n_internal)),
-            ) else {
-                continue;
-            };
-            if let Some(d) = self.ldu.diag.get_mut(c) {
-                *d -= ic.x.min(ic.y).min(ic.z);
+        });
+        par::scatter_edges(cells, &mut self.ldu.diag, |d, k| {
+            let ic = ic(k);
+            *d -= ic.x.min(ic.y).min(ic.z);
+        });
+        let diag = &self.ldu.diag;
+        par::each(&mut self.source, |c, s| {
+            if let (Some(&d), Some(&d0), Some(&p)) = (diag.get(c), d0.get(c), psi.get(c)) {
+                *s = *s + p * (d - d0);
             }
-        }
-        for ((s, (&d, &d0)), &p) in self
-            .source
-            .iter_mut()
-            .zip(self.ldu.diag.iter().zip(&d0))
-            .zip(psi)
-        {
-            *s = *s + p * (d - d0);
-        }
+        });
     }
 
     /// `self + other`, term by term.
@@ -461,17 +412,12 @@ impl VectorMatrix {
         }
         let r_dt = 1.0 / dt;
         let mut m = Self::new(mesh);
-        for (((d, s), &v), &o) in m
-            .ldu
-            .diag
-            .iter_mut()
-            .zip(m.source.iter_mut())
-            .zip(fv.volumes())
-            .zip(old)
-        {
-            *d = r_dt * v;
-            *s = o * r_dt * v;
-        }
+        par::each2(&mut m.ldu.diag, &mut m.source, |c, d, s| {
+            if let (Some(&v), Some(&o)) = (fv.volumes().get(c), old.get(c)) {
+                *d = r_dt * v;
+                *s = o * r_dt * v;
+            }
+        });
         Ok(m)
     }
 
@@ -479,17 +425,12 @@ impl VectorMatrix {
     /// [`crate::TimeCoeffs::known`].
     pub fn ddt(mesh: &PolyMesh, fv: &FvGeometry, new: f64, known: &[Vec3]) -> Self {
         let mut m = Self::new(mesh);
-        for (((d, s), &v), &k) in m
-            .ldu
-            .diag
-            .iter_mut()
-            .zip(m.source.iter_mut())
-            .zip(fv.volumes())
-            .zip(known)
-        {
-            *d = new * v;
-            *s = k * v;
-        }
+        par::each2(&mut m.ldu.diag, &mut m.source, |c, d, s| {
+            if let (Some(&v), Some(&k)) = (fv.volumes().get(c), known.get(c)) {
+                *d = new * v;
+                *s = k * v;
+            }
+        });
         m
     }
 
@@ -505,46 +446,35 @@ impl VectorMatrix {
     ) -> Result<Self> {
         let mut m = Self::new(mesh);
         crate::ops::convection_interior(&mut m.ldu, mesh, fv, phi, scheme)?;
-        let n_internal = mesh.n_internal_faces();
-        for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-            for (i, f) in patch.faces().enumerate() {
-                let k = f.saturating_sub(n_internal);
-                let flux = phi.get(f).copied().unwrap_or(0.0);
-                let (internal, boundary) = match cond {
-                    VectorBc::FixedValue(v) => (Vec3::default(), v.get(i).copied()),
-                    VectorBc::ZeroGradient => (Vec3::new(1.0, 1.0, 1.0), Some(Vec3::default())),
-                    VectorBc::Mixed { mask, ref_value } => {
-                        let m = mask.get(i).copied().unwrap_or_default();
-                        let r = ref_value.get(i).copied().unwrap_or_default();
-                        (
-                            Vec3::new(1.0 - m.x, 1.0 - m.y, 1.0 - m.z),
-                            Some(mul_cmpt(m, r)),
-                        )
-                    }
-                    VectorBc::Wedge { face_t, cell_t } => {
-                        let pif = psi.get(f_owner(mesh, f)).copied().unwrap_or_default();
-                        let mask = VectorBc::wedge_mask(cell_t);
-                        let internal = Vec3::new(1.0 - mask.x, 1.0 - mask.y, 1.0 - mask.z);
-                        let face = VectorBc::wedge_face(face_t, pif);
-                        (internal, Some(face - mul_cmpt(internal, pif)))
-                    }
-                    VectorBc::Slip { normals } => {
-                        let pif = psi.get(f_owner(mesh, f)).copied().unwrap_or_default();
-                        let mask = VectorBc::slip_mask(normals, i);
-                        let internal = Vec3::new(1.0 - mask.x, 1.0 - mask.y, 1.0 - mask.z);
-                        let face = VectorBc::slip_face(normals, i, pif);
-                        (internal, Some(face - mul_cmpt(internal, pif)))
-                    }
-                    VectorBc::Empty => continue,
-                };
-                if let Some(c) = m.internal_coeffs.get_mut(k) {
-                    *c = internal * flux;
+        let inside = |c: usize| psi.get(c).copied().unwrap_or_default();
+        let ones = Vec3::new(1.0, 1.0, 1.0);
+        par::set_edges(mesh, &mut m.internal_coeffs, &mut m.boundary_coeffs, |e| {
+            let i = e.i;
+            let flux = phi.get(e.face).copied().unwrap_or(0.0);
+            let (internal, boundary) = match bc.conditions.get(e.patch)? {
+                VectorBc::FixedValue(v) => (Vec3::default(), v.get(i).copied()?),
+                VectorBc::ZeroGradient => (ones, Vec3::default()),
+                VectorBc::Mixed { mask, ref_value } => {
+                    let m = mask.get(i).copied().unwrap_or_default();
+                    let r = ref_value.get(i).copied().unwrap_or_default();
+                    (ones - m, mul_cmpt(m, r))
                 }
-                if let (Some(c), Some(b)) = (m.boundary_coeffs.get_mut(k), boundary) {
-                    *c = b * -flux;
+                VectorBc::Wedge { face_t, cell_t } => {
+                    let pif = inside(e.cell);
+                    let internal = ones - VectorBc::wedge_mask(cell_t);
+                    let face = VectorBc::wedge_face(face_t, pif);
+                    (internal, face - mul_cmpt(internal, pif))
                 }
-            }
-        }
+                VectorBc::Slip { normals } => {
+                    let pif = inside(e.cell);
+                    let internal = ones - VectorBc::slip_mask(normals, i);
+                    let face = VectorBc::slip_face(normals, i, pif);
+                    (internal, face - mul_cmpt(internal, pif))
+                }
+                VectorBc::Empty => return None,
+            };
+            Some((internal * flux, boundary * -flux))
+        });
         Ok(m)
     }
 
@@ -566,138 +496,88 @@ impl VectorMatrix {
         }
         let dc = sn_grad.coeffs(fv);
         let mut m = Self::new(mesh);
-        let ldu = &mut m.ldu;
-        for f in 0..mesh.n_internal_faces() {
-            let (Some(&l), Some(&u)) = (ldu.l.get(f), ldu.u.get(f)) else {
-                continue;
-            };
-            let gm = gamma(f) * fv.mag_sf.get(f).copied().unwrap_or(0.0);
-            let coeff = dc.get(f).copied().unwrap_or(0.0) * gm;
-            if let (Some(up), Some(lo)) = (ldu.upper.get_mut(f), ldu.lower.get_mut(f)) {
-                *up = coeff;
-                *lo = coeff;
-            }
-            if let Some(d) = ldu.diag.get_mut(l) {
-                *d -= coeff;
-            }
-            if let Some(d) = ldu.diag.get_mut(u) {
-                *d -= coeff;
-            }
-        }
-        let n_internal = mesh.n_internal_faces();
-        for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-            for (i, f) in patch.faces().enumerate() {
-                let k = f.saturating_sub(n_internal);
-                let gm = gamma(f) * fv.mag_sf.get(f).copied().unwrap_or(0.0);
-                let d = dc.get(f).copied().unwrap_or(0.0);
-                match cond {
-                    VectorBc::FixedValue(v) => {
-                        let value = v.get(i).copied().unwrap_or_default();
-                        if let Some(c) = m.internal_coeffs.get_mut(k) {
-                            let g = -d;
-                            *c = Vec3::new(gm * g, gm * g, gm * g);
-                        }
-                        if let Some(c) = m.boundary_coeffs.get_mut(k) {
-                            *c = (value * d) * -gm;
-                        }
-                    }
-                    VectorBc::Mixed { mask, ref_value } => {
-                        let mk = mask.get(i).copied().unwrap_or_default();
-                        let r = ref_value.get(i).copied().unwrap_or_default();
-                        if let Some(c) = m.internal_coeffs.get_mut(k) {
-                            *c = mk * (-d * gm);
-                        }
-                        if let Some(c) = m.boundary_coeffs.get_mut(k) {
-                            *c = mul_cmpt(mk, r) * (-d * gm);
-                        }
-                    }
-                    VectorBc::Wedge { cell_t, .. } => {
-                        let pif = psi.get(f_owner(mesh, f)).copied().unwrap_or_default();
-                        let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-                        let mask = VectorBc::wedge_mask(cell_t);
-                        let internal = mask * -dc;
-                        let sn = VectorBc::wedge_sn_grad(cell_t, pif, dc);
-                        if let Some(c) = m.internal_coeffs.get_mut(k) {
-                            *c = internal * gm;
-                        }
-                        if let Some(c) = m.boundary_coeffs.get_mut(k) {
-                            *c = (sn - mul_cmpt(internal, pif)) * -gm;
-                        }
-                    }
-                    VectorBc::Slip { normals } => {
-                        let pif = psi.get(f_owner(mesh, f)).copied().unwrap_or_default();
-                        let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-                        let internal = VectorBc::slip_mask(normals, i) * -dc;
-                        let sn = VectorBc::slip_sn_grad(normals, i, pif, dc);
-                        if let Some(c) = m.internal_coeffs.get_mut(k) {
-                            *c = internal * gm;
-                        }
-                        if let Some(c) = m.boundary_coeffs.get_mut(k) {
-                            *c = (sn - mul_cmpt(internal, pif)) * -gm;
-                        }
-                    }
-                    VectorBc::ZeroGradient | VectorBc::Empty => {}
+        let gm = |f: usize| gamma(f) * fv.mag_sf.get(f).copied().unwrap_or(0.0);
+        couple(&mut m.ldu, |f| dc.get(f).copied().unwrap_or(0.0) * gm(f));
+        let inside = |c: usize| psi.get(c).copied().unwrap_or_default();
+        par::set_edges(mesh, &mut m.internal_coeffs, &mut m.boundary_coeffs, |e| {
+            let (i, f) = (e.i, e.face);
+            let gm = gm(f);
+            let d = dc.get(f).copied().unwrap_or(0.0);
+            let straight = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
+            Some(match bc.conditions.get(e.patch)? {
+                VectorBc::FixedValue(v) => {
+                    let value = v.get(i).copied().unwrap_or_default();
+                    let g = -d;
+                    (Vec3::new(gm * g, gm * g, gm * g), (value * d) * -gm)
                 }
-            }
-        }
+                VectorBc::Mixed { mask, ref_value } => {
+                    let mk = mask.get(i).copied().unwrap_or_default();
+                    let r = ref_value.get(i).copied().unwrap_or_default();
+                    (mk * (-d * gm), mul_cmpt(mk, r) * (-d * gm))
+                }
+                VectorBc::Wedge { cell_t, .. } => {
+                    let pif = inside(e.cell);
+                    let internal = VectorBc::wedge_mask(cell_t) * -straight;
+                    let sn = VectorBc::wedge_sn_grad(cell_t, pif, straight);
+                    (internal * gm, (sn - mul_cmpt(internal, pif)) * -gm)
+                }
+                VectorBc::Slip { normals } => {
+                    let pif = inside(e.cell);
+                    let internal = VectorBc::slip_mask(normals, i) * -straight;
+                    let sn = VectorBc::slip_sn_grad(normals, i, pif, straight);
+                    (internal * gm, (sn - mul_cmpt(internal, pif)) * -gm)
+                }
+                VectorBc::ZeroGradient | VectorBc::Empty => return None,
+            })
+        });
         Ok(m)
     }
 
-    /// Calls `f(cell, coefficient)` for every boundary face's coefficient.
-    fn each_boundary(&self, mesh: &PolyMesh, coeffs: &[Vec3], mut f: impl FnMut(usize, Vec3)) {
-        let n_internal = mesh.n_internal_faces();
-        for patch in mesh.patches() {
-            if patch.kind == PatchKind::Empty {
-                continue;
-            }
-            for face in patch.faces() {
-                let (Some(&c), Some(&v)) = (
-                    mesh.owner().get(face),
-                    coeffs.get(face.saturating_sub(n_internal)),
-                ) else {
-                    continue;
-                };
-                f(c, v);
-            }
-        }
+    /// The boundary's coefficients on the face `k` of the boundary.
+    fn internal(&self, k: usize) -> Vec3 {
+        self.internal_coeffs.get(k).copied().unwrap_or_default()
+    }
+
+    fn boundary(&self, k: usize) -> Vec3 {
+        self.boundary_coeffs.get(k).copied().unwrap_or_default()
     }
 
     /// The diagonal with the mean of the boundary coefficients (OpenFOAM's `D()`).
     pub fn d(&self, mesh: &PolyMesh) -> Vec<f64> {
         let mut d = self.ldu.diag.clone();
-        self.each_boundary(mesh, &self.internal_coeffs, |c, v| {
-            if let Some(x) = d.get_mut(c) {
-                *x += cmpt_av(v);
-            }
+        par::scatter_edges(mesh.addressing(), &mut d, |d, k| {
+            *d += cmpt_av(self.internal(k));
         });
         d
     }
 
     /// `A`: the diagonal per unit volume.
     pub fn a(&self, mesh: &PolyMesh, fv: &FvGeometry) -> Vec<f64> {
-        self.d(mesh)
-            .iter()
-            .zip(fv.volumes())
-            .map(|(&d, &v)| d / v)
-            .collect()
+        let mut a = self.d(mesh);
+        par::each(&mut a, |c, a| {
+            *a /= fv.volumes().get(c).copied().unwrap_or(1.0)
+        });
+        a
     }
 
     /// `H(1)`: minus the off-diagonal coefficients summed per row, per unit
     /// volume (`fvMatrix::H1`), what SIMPLEC takes from `A`.
     pub fn h1(&self, fv: &FvGeometry) -> Vec<f64> {
         let ldu = &self.ldu;
+        let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0);
         let mut h1 = vec![0.0; ldu.n_cells()];
-        for (((&l, &u), &up), &lo) in ldu.l.iter().zip(&ldu.u).zip(&ldu.upper).zip(&ldu.lower) {
-            if let Some(x) = h1.get_mut(u) {
-                *x -= lo;
-            }
-            if let Some(x) = h1.get_mut(l) {
-                *x -= up;
-            }
-        }
-        for (x, &v) in h1.iter_mut().zip(fv.volumes()) {
-            *x /= v;
-        }
+        par::scatter(
+            &ldu.cells,
+            &mut h1,
+            leave,
+            |f, _, _| (at(&ldu.upper, f), at(&ldu.lower, f)),
+            |x, &(up, lo), side| match side {
+                Side::Owner => *x -= up,
+                Side::Neighbour => *x -= lo,
+            },
+            no_edges(),
+            |c, x| *x /= fv.volumes().get(c).copied().unwrap_or(1.0),
+        );
         h1
     }
 
@@ -705,56 +585,52 @@ impl VectorMatrix {
     /// Components outside `valid` are zero.
     pub fn h(&self, mesh: &PolyMesh, fv: &FvGeometry, psi: &[Vec3], valid: [bool; 3]) -> Vec<Vec3> {
         let n = psi.len();
-        let mut boundary_diag = vec![Vec3::default(); n];
-        self.each_boundary(mesh, &self.internal_coeffs, |c, v| {
-            if let Some(x) = boundary_diag.get_mut(c) {
-                *x = *x + v;
-            }
+        let cells = mesh.addressing();
+        let mut h: Vec<Vec3> = par::blank(n);
+        // The boundary's part of the diagonal that `A` does not hold: the
+        // mean of the components less each one.
+        par::scatter_edges(cells, &mut h, |x, k| *x = *x + self.internal(k));
+        par::each(&mut h, |_, x| *x = *x * -1.0);
+        par::scatter_edges(cells, &mut h, |x, k| {
+            let a = cmpt_av(self.internal(k));
+            *x = *x + Vec3::new(a, a, a);
         });
-        for x in &mut boundary_diag {
-            *x = *x * -1.0;
-        }
-        self.each_boundary(mesh, &self.internal_coeffs, |c, v| {
-            if let Some(x) = boundary_diag.get_mut(c) {
-                let a = cmpt_av(v);
-                *x = *x + Vec3::new(a, a, a);
-            }
-        });
-        let mut h: Vec<Vec3> = boundary_diag
-            .iter()
-            .zip(psi)
-            .map(|(&b, &p)| mul_cmpt(b, p))
-            .collect();
 
-        let mut off = vec![Vec3::default(); n];
         let ldu = &self.ldu;
-        for (((&l, &u), &up), &lo) in ldu.l.iter().zip(&ldu.u).zip(&ldu.upper).zip(&ldu.lower) {
-            let (Some(&pl), Some(&pu)) = (psi.get(l), psi.get(u)) else {
-                continue;
-            };
-            if let Some(x) = off.get_mut(u) {
-                *x = *x - pl * lo;
-            }
-            if let Some(x) = off.get_mut(l) {
-                *x = *x - pu * up;
-            }
-        }
-        for ((x, &o), &s) in h.iter_mut().zip(&off).zip(&self.source) {
-            *x = *x + (o + s);
-        }
-        self.each_boundary(mesh, &self.boundary_coeffs, |c, v| {
-            if let Some(x) = h.get_mut(c) {
-                *x = *x + v;
+        let mut off: Vec<Vec3> = par::blank(n);
+        par::scatter(
+            &ldu.cells,
+            &mut off,
+            leave,
+            |f, l, u| {
+                let (Some(&pl), Some(&pu), Some(&up), Some(&lo)) =
+                    (psi.get(l), psi.get(u), ldu.upper.get(f), ldu.lower.get(f))
+                else {
+                    return (Vec3::default(), Vec3::default());
+                };
+                (pu * up, pl * lo)
+            },
+            |x, &(up, lo), side| match side {
+                Side::Owner => *x = *x - up,
+                Side::Neighbour => *x = *x - lo,
+            },
+            no_edges(),
+            leave,
+        );
+        par::each(&mut h, |c, x| {
+            if let (Some(&p), Some(&o), Some(&s)) = (psi.get(c), off.get(c), self.source.get(c)) {
+                *x = mul_cmpt(*x, p) + (o + s);
             }
         });
-        for (x, &v) in h.iter_mut().zip(fv.volumes()) {
-            *x = *x / v;
+        par::scatter_edges(cells, &mut h, |x, k| *x = *x + self.boundary(k));
+        par::each(&mut h, |c, x| {
+            *x = *x / fv.volumes().get(c).copied().unwrap_or(1.0);
             for (k, ok) in valid.iter().enumerate() {
                 if !ok {
                     x[k] = 0.0;
                 }
             }
-        }
+        });
         h
     }
 
@@ -776,12 +652,11 @@ impl VectorMatrix {
     /// What `psi` leaves of each cell's equation, `source − A ψ` with the boundaries counted;
     /// zero in the directions that are not solved.
     pub fn residual(&self, mesh: &PolyMesh, psi: &[Vec3], valid: [bool; 3]) -> Result<Vec<Vec3>> {
-        let mut out = vec![Vec3::default(); psi.len()];
+        let mut out: Vec<Vec3> = par::blank(psi.len());
         let mut x = psi.to_vec();
         self.each_component(mesh, &mut x, None, valid, |m, x, cmpt| {
-            for (o, r) in out.iter_mut().zip(m.residual(x)) {
-                o[cmpt] = r;
-            }
+            let r = m.residual(x);
+            par::each(&mut out, |c, o| o[cmpt] = r.get(c).copied().unwrap_or(0.0));
             Ok::<_, FvError>(())
         })?;
         Ok(out)
@@ -806,15 +681,12 @@ impl VectorMatrix {
         }
         let mut source = self.source.clone();
         if let Some(extra) = extra {
-            for (s, &e) in source.iter_mut().zip(extra) {
-                *s = *s + e;
-            }
+            par::each(&mut source, |c, s| {
+                *s = *s + extra.get(c).copied().unwrap_or_default();
+            });
         }
-        self.each_boundary(mesh, &self.boundary_coeffs, |c, v| {
-            if let Some(x) = source.get_mut(c) {
-                *x = *x + v;
-            }
-        });
+        let cells = mesh.addressing();
+        par::scatter_edges(cells, &mut source, |x, k| *x = *x + self.boundary(k));
         let mut out = Vec::new();
         let mut m = self.ldu.clone();
         for (cmpt, ok) in valid.iter().enumerate() {
@@ -822,17 +694,13 @@ impl VectorMatrix {
                 continue;
             }
             m.diag.clone_from(&self.ldu.diag);
-            self.each_boundary(mesh, &self.internal_coeffs, |c, v| {
-                if let Some(x) = m.diag.get_mut(c) {
-                    *x += v[cmpt];
-                }
+            par::scatter_edges(cells, &mut m.diag, |x, k| *x += self.internal(k)[cmpt]);
+            par::each(&mut m.source, |c, s| {
+                *s = source.get(c).map_or(0.0, |s| s[cmpt]);
             });
-            m.source = source.iter().map(|s| s[cmpt]).collect();
-            let mut x: Vec<f64> = psi.iter().map(|p| p[cmpt]).collect();
+            let mut x = par::map(psi.len(), |c| psi.get(c).map_or(0.0, |p| p[cmpt]));
             let result = each(&m, &mut x, cmpt)?;
-            for (p, v) in psi.iter_mut().zip(x) {
-                p[cmpt] = v;
-            }
+            par::each(psi, |c, p| p[cmpt] = x.get(c).copied().unwrap_or(0.0));
             out.push((cmpt, result));
         }
         Ok(out)
@@ -848,21 +716,22 @@ pub fn dot_interpolate(
     boundary: &[Option<Vec3>],
 ) -> Vec<f64> {
     let sf = &fv.geo.face_areas;
-    let cell = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or_default();
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for f in 0..mesh.n_internal_faces() {
-        let w = fv.weights.get(f).copied().unwrap_or(0.5);
-        let (o, n) = (cell(mesh.owner().get(f)), cell(mesh.neighbour().get(f)));
-        out.push(sf.get(f).copied().unwrap_or_default().dot((o - n) * w + n));
-    }
-    for (k, v) in boundary.iter().enumerate() {
-        let f = mesh.n_internal_faces() + k;
-        out.push(match v {
-            Some(v) => sf.get(f).copied().unwrap_or_default().dot(*v),
-            None => 0.0,
-        });
-    }
-    out
+    let n_internal = mesh.n_internal_faces();
+    let area = |f: usize| sf.get(f).copied().unwrap_or_default();
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let w = fv.weights.get(f).copied().unwrap_or(0.5);
+            let (Some(&o), Some(&n)) = (cells.get(o), cells.get(n)) else {
+                return 0.0;
+            };
+            area(f).dot((o - n) * w + n)
+        },
+        |e| match boundary.get(e.face - n_internal) {
+            Some(Some(v)) => area(e.face).dot(*v),
+            _ => 0.0,
+        },
+    )
 }
 
 /// How a vector is taken to the faces for its flux.
@@ -887,13 +756,12 @@ pub fn dot_interpolate_with(
     if scheme == FaceScheme::SkewCorrected {
         let mut g = gauss_grad_vector(mesh, fv, cells, boundary);
         correct_skewness(mesh, fv, &mut g);
-        for ((x, &s), v) in out
-            .iter_mut()
-            .zip(&fv.geo.face_areas)
-            .zip(skew_correction(mesh, fv, &g))
-        {
-            *x += s.dot(v);
-        }
+        let moved = skew_correction(mesh, fv, &g);
+        par::each(&mut out, |f, x| {
+            if let (Some(s), Some(&v)) = (fv.geo.face_areas.get(f), moved.get(f)) {
+                *x += s.dot(v);
+            }
+        });
     }
     out
 }

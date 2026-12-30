@@ -8,28 +8,39 @@
 //! the values the sweep started with (block Jacobi over Gauss–Seidel blocks,
 //! the way OpenFOAM's decomposed runs lag the processor interfaces).
 //!
-//! The ranges depend on `n_blocks` alone, never on how many threads run them,
+//! The ranges depend on the matrix alone, never on how many threads run them,
 //! so a solve gives the same bits on one thread and on sixteen. It does not
-//! give the same iterations as the single-block smoother, which is why it is
-//! asked for (`nBlocks` in the solver's dictionary) and never chosen.
-//!
-//! The residual the loop checks after each sweep is computed per cell from the
-//! cell's own faces, in the order the face-by-face loop of
-//! [`LduMatrix::residual`] visits them, so it is the same bit for bit and can
-//! be split over the same blocks.
+//! give the same iterations as the single-block smoother, so a system small
+//! enough to be quick on one thread keeps that one ([`automatic_blocks`]).
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use rayon::iter::{IntoParallelIterator, ParallelIterator};
-use rayon::{ThreadPool, ThreadPoolBuilder};
-
 use crate::error::{FvError, Result};
 use crate::ldu::LduMatrix;
-use crate::solve::{Controls, Performance, smooth_sym_gauss_seidel, sum_mag};
+use crate::par::{self, sum_mag};
+use crate::solve::{Controls, Performance, difference, smooth_sym_gauss_seidel};
 
 /// Most blocks a solve is cut into.
 pub const MAX_BLOCKS: usize = 1024;
+
+/// A system with fewer rows than this is swept whole.
+const WHOLE: usize = 16_384;
+
+/// Rows in each block of a larger one, and the fewest blocks it is cut into, so that a few
+/// threads share them evenly.
+const BLOCK_ROWS: usize = 4096;
+const FEWEST: usize = 8;
+
+/// The blocks a system of `n` rows is cut into when its dictionary names none: one, which is
+/// OpenFOAM's smoother exactly, unless it is large enough for threads to matter.
+pub fn automatic_blocks(n: usize) -> usize {
+    if n < WHOLE {
+        1
+    } else {
+        n.div_ceil(BLOCK_ROWS).clamp(FEWEST, MAX_BLOCKS)
+    }
+}
 
 /// The cap the app sets from its Preferences; 0 means none was set.
 static LIMIT: AtomicUsize = AtomicUsize::new(0);
@@ -65,6 +76,194 @@ pub fn thread_count() -> usize {
     }
 }
 
+/// A face between two cells of one block, seen from its owner.
+#[derive(Clone, Copy)]
+struct Link {
+    /// The neighbour, counted from the block's first cell.
+    other: u32,
+    upper: f64,
+    lower: f64,
+}
+
+/// A face that leaves a block, seen from the side inside it.
+#[derive(Clone, Copy)]
+struct Cross {
+    /// The cell, counted from the block's first.
+    cell: u32,
+    coefficient: f64,
+    /// The cell in the other block, and its value when the sweep starts.
+    other: usize,
+    value: f64,
+}
+
+/// A range of cells and what its sweeps work on.
+struct Block {
+    start: usize,
+    cross: Vec<Cross>,
+    /// The faces each cell owns inside the block, cell after cell, and how many each owns.
+    links: Vec<Link>,
+    owned: Vec<u32>,
+    /// One over the diagonal.
+    inverse: Vec<f64>,
+    /// The right-hand side of the block's own sweeps, then what they leave of it.
+    rest: Vec<f64>,
+}
+
+impl Block {
+    fn new(m: &LduMatrix, start: usize, end: usize) -> Option<Self> {
+        let n = u32::try_from(end.checked_sub(start)?).ok()?;
+        let mut cross = Vec::new();
+        let mut links = Vec::with_capacity(m.cells.owned(end).start - m.cells.owned(start).start);
+        let mut owned = Vec::with_capacity(end - start);
+        for (cell, c) in (0..n).zip(start..) {
+            let mut leaves = |coefficient: f64, other: usize| {
+                cross.push(Cross {
+                    cell,
+                    coefficient,
+                    other,
+                    value: 0.0,
+                });
+            };
+            for &f in m.cells.neighboured(c) {
+                let l = *m.l().get(f)?;
+                if l < start {
+                    leaves(*m.lower.get(f)?, l);
+                }
+            }
+            let mut count = 0;
+            for f in m.cells.owned(c) {
+                let (u, upper, lower) = (*m.u().get(f)?, *m.upper.get(f)?, *m.lower.get(f)?);
+                if u < end {
+                    let other = u32::try_from(u - start).ok()?;
+                    links.push(Link {
+                        other,
+                        upper,
+                        lower,
+                    });
+                    count += 1;
+                } else {
+                    leaves(upper, u);
+                }
+            }
+            owned.push(count);
+        }
+        Some(Self {
+            start,
+            cross,
+            links,
+            owned,
+            inverse: m.diag.get(start..end)?.iter().map(|d| 1.0 / d).collect(),
+            rest: vec![0.0; end - start],
+        })
+    }
+
+    /// Takes the values the other blocks have now, and gives the sum of the magnitudes of
+    /// `source − A x` over the block's rows if its last sweep ended at `x`.
+    fn hear(&mut self, x: &[f64]) -> f64 {
+        for k in &mut self.cross {
+            let now = x.get(k.other).copied().unwrap_or(0.0);
+            if let Some(r) = self.rest.get_mut(k.cell as usize) {
+                *r -= k.coefficient * (now - k.value);
+            }
+            k.value = now;
+        }
+        sum_mag(&self.rest)
+    }
+
+    /// A forward and a backward sweep over the block's own cells, whose values are `x`, with
+    /// those of the others as they were last heard.
+    fn sweep(&mut self, source: &[f64], x: &mut [f64]) {
+        let rest = &mut self.rest;
+        for (b, &s) in rest.iter_mut().zip(source) {
+            *b = s;
+        }
+        for k in &self.cross {
+            if let Some(b) = rest.get_mut(k.cell as usize) {
+                *b -= k.coefficient * k.value;
+            }
+        }
+        let value = |x: &[f64], row: &[Link], b: f64, inverse: f64| {
+            let mut v = b;
+            for k in row {
+                v -= k.upper * x.get(k.other as usize).copied().unwrap_or(0.0);
+            }
+            v * inverse
+        };
+        let push = |rest: &mut [f64], row: &[Link], by: f64| {
+            for k in row {
+                if let Some(b) = rest.get_mut(k.other as usize) {
+                    *b -= k.lower * by;
+                }
+            }
+        };
+        let mut left = self.links.as_slice();
+        for (c, (&count, &inverse)) in self.owned.iter().zip(&self.inverse).enumerate() {
+            let (row, next) = left.split_at(left.len().min(count as usize));
+            left = next;
+            let v = value(x, row, rest.get(c).copied().unwrap_or(0.0), inverse);
+            push(rest, row, v);
+            if let Some(x) = x.get_mut(c) {
+                *x = v;
+            }
+        }
+        // The backward sweep starts from what the forward one left in the right-hand side and
+        // solves each row exactly, so all that is left of a row is what the later moves of the
+        // cells before it bring.
+        let mut left = self.links.as_slice();
+        for (c, (&count, &inverse)) in self.owned.iter().zip(&self.inverse).enumerate().rev() {
+            let (before, row) = left.split_at(left.len().saturating_sub(count as usize));
+            left = before;
+            let Some(b) = rest.get_mut(c) else { continue };
+            let v = value(x, row, *b, inverse);
+            *b = 0.0;
+            if let Some(x) = x.get_mut(c) {
+                push(rest, row, v - *x);
+                *x = v;
+            }
+        }
+    }
+}
+
+struct Plan {
+    blocks: Vec<Block>,
+}
+
+impl Plan {
+    /// `None` for a matrix the blocks cannot be cut from: faces that are not
+    /// in upper-triangular order, or coefficients missing.
+    fn new(m: &LduMatrix, n_blocks: usize) -> Option<Self> {
+        let n = m.n_cells();
+        let nf = m.l().len();
+        let whole = m.cells.blocks().last().is_some_and(|b| b.cells.end == n);
+        if !whole || m.upper.len() != nf || m.lower.len() != nf || m.source.len() != n {
+            return None;
+        }
+        let count = n_blocks.clamp(1, MAX_BLOCKS).min(n.max(1));
+        let bound = |k: usize| n.saturating_mul(k) / count;
+        let blocks = par::tasks((0..count).collect(), |k| {
+            Block::new(m, bound(k), bound(k + 1))
+        });
+        Some(Self {
+            blocks: blocks.into_iter().collect::<Option<_>>()?,
+        })
+    }
+
+    /// [`Block::hear`] for every block, and the sum of what they give.
+    fn hear(&mut self, x: &[f64]) -> f64 {
+        let left = par::tasks(self.blocks.iter_mut().collect(), |b| b.hear(x));
+        left.iter().sum()
+    }
+
+    /// [`Block::sweep`] for every block.
+    fn sweep(&mut self, m: &LduMatrix, x: &mut [f64]) {
+        let parts = par::split(x, self.blocks.iter().map(|b| b.rest.len()));
+        let work = self.blocks.iter_mut().zip(parts).collect();
+        par::tasks(work, |(block, x)| {
+            block.sweep(m.source.get(block.start..).unwrap_or_default(), x);
+        });
+    }
+}
+
 /// `smoothSolver` with `symGaussSeidel` on `n_blocks` blocks of cells.
 ///
 /// With one block (or a matrix the blocks cannot be cut from) this is
@@ -76,280 +275,9 @@ pub fn smooth_sym_gauss_seidel_blocks(
     n_sweeps: usize,
     n_blocks: usize,
 ) -> Result<Performance> {
-    smooth_blocks(m, x, c, n_sweeps, n_blocks, thread_count())
-}
-
-/// Addressing by row: which faces each cell owns, and which it is the
-/// neighbour of.
-struct Rows {
-    own_start: Vec<usize>,
-    nb_start: Vec<usize>,
-    nb_faces: Vec<usize>,
-}
-
-impl Rows {
-    /// `None` unless the faces are in upper-triangular order (owners
-    /// ascending, owner below neighbour, everything in range), which the mesh
-    /// guarantees and a hostile matrix may not.
-    fn new(m: &LduMatrix) -> Option<Self> {
-        let n = m.n_cells();
-        let nf = m.l.len();
-        if m.u.len() != nf || m.upper.len() != nf || m.lower.len() != nf || m.source.len() != n {
-            return None;
-        }
-        let mut previous = 0;
-        for (&l, &u) in m.l.iter().zip(&m.u) {
-            if l < previous || l >= u || u >= n {
-                return None;
-            }
-            previous = l;
-        }
-        let mut own_start = vec![0usize; n + 1];
-        let mut nb_start = vec![0usize; n + 1];
-        for (&l, &u) in m.l.iter().zip(&m.u) {
-            *own_start.get_mut(l + 1)? += 1;
-            *nb_start.get_mut(u + 1)? += 1;
-        }
-        for i in 1..=n {
-            let (po, pn) = (*own_start.get(i - 1)?, *nb_start.get(i - 1)?);
-            *own_start.get_mut(i)? += po;
-            *nb_start.get_mut(i)? += pn;
-        }
-        // Faces by neighbour, each cell's in ascending face order.
-        let mut fill = nb_start.clone();
-        let mut nb_faces = vec![0usize; nf];
-        for (f, &u) in m.u.iter().enumerate() {
-            let slot = fill.get_mut(u)?;
-            *nb_faces.get_mut(*slot)? = f;
-            *slot += 1;
-        }
-        Some(Self {
-            own_start,
-            nb_start,
-            nb_faces,
-        })
-    }
-
-    fn owned(&self, c: usize) -> std::ops::Range<usize> {
-        let a = self.own_start.get(c).copied().unwrap_or(0);
-        a..self.own_start.get(c + 1).copied().unwrap_or(a)
-    }
-
-    fn neighbour_faces(&self, c: usize) -> &[usize] {
-        let a = self.nb_start.get(c).copied().unwrap_or(0);
-        let b = self.nb_start.get(c + 1).copied().unwrap_or(a);
-        self.nb_faces.get(a..b).unwrap_or_default()
-    }
-}
-
-/// A range of cells and what ties it to the others.
-struct Block {
-    start: usize,
-    end: usize,
-    /// `(cell, coefficient, other cell)` for each face that leaves the block,
-    /// seen from the side inside it.
-    cross: Vec<(usize, f64, usize)>,
-    /// The right-hand side of the block's own sweeps.
-    rhs: Vec<f64>,
-}
-
-struct Plan {
-    rows: Rows,
-    blocks: Vec<Block>,
-    x_old: Vec<f64>,
-    r: Vec<f64>,
-    /// The threads the blocks run on; `None` runs them one after another.
-    pool: Option<ThreadPool>,
-}
-
-impl Plan {
-    fn new(m: &LduMatrix, n_blocks: usize, threads: usize) -> Option<Self> {
-        let n = m.n_cells();
-        let rows = Rows::new(m)?;
-        let count = n_blocks.clamp(1, MAX_BLOCKS).min(n.max(1));
-        let bounds: Vec<usize> = (0..=count).map(|k| n.saturating_mul(k) / count).collect();
-        let mut blocks: Vec<Block> = bounds
-            .windows(2)
-            .map(|w| {
-                let (start, end) = (
-                    w.first().copied().unwrap_or(0),
-                    w.get(1).copied().unwrap_or(0),
-                );
-                Block {
-                    start,
-                    end,
-                    cross: Vec::new(),
-                    rhs: vec![0.0; end.saturating_sub(start)],
-                }
-            })
-            .collect();
-        let block_of = |c: usize| bounds.partition_point(|&b| b <= c).saturating_sub(1);
-        for (((&l, &u), &up), &lo) in m.l.iter().zip(&m.u).zip(&m.upper).zip(&m.lower) {
-            let (bl, bu) = (block_of(l), block_of(u));
-            if bl != bu {
-                blocks.get_mut(bl)?.cross.push((l, up, u));
-                blocks.get_mut(bu)?.cross.push((u, lo, l));
-            }
-        }
-        Some(Self {
-            rows,
-            blocks,
-            x_old: vec![0.0; n],
-            r: vec![0.0; n],
-            pool: (threads > 1)
-                .then(|| ThreadPoolBuilder::new().num_threads(threads).build().ok())
-                .flatten(),
-        })
-    }
-
-    /// One symmetric sweep over every block, from the values in `x`.
-    fn sweep(&mut self, m: &LduMatrix, x: &mut [f64]) {
-        self.x_old.copy_from_slice(x);
-        let (rows, x_old) = (&self.rows, &self.x_old);
-        let mut rest: &mut [f64] = x;
-        let mut work = Vec::with_capacity(self.blocks.len());
-        for block in &mut self.blocks {
-            let Some((head, tail)) =
-                std::mem::take(&mut rest).split_at_mut_checked(block.rhs.len())
-            else {
-                return;
-            };
-            rest = tail;
-            work.push((block, head));
-        }
-        for_each_parallel(self.pool.as_ref(), work, |(block, xs)| {
-            sweep_block(m, rows, x_old, block, xs);
-        });
-    }
-
-    /// `Σ |source − A x|`, the residual split over the blocks and summed in
-    /// cell order.
-    fn residual_sum(&mut self, m: &LduMatrix, x: &[f64]) -> f64 {
-        let rows = &self.rows;
-        let mut rest: &mut [f64] = &mut self.r;
-        let mut work = Vec::with_capacity(self.blocks.len());
-        for block in &self.blocks {
-            let Some((head, tail)) =
-                std::mem::take(&mut rest).split_at_mut_checked(block.rhs.len())
-            else {
-                return f64::NAN;
-            };
-            rest = tail;
-            work.push((block.start, head));
-        }
-        for_each_parallel(self.pool.as_ref(), work, |(start, r)| {
-            residual_rows(m, rows, x, start, r);
-        });
-        sum_mag(&self.r)
-    }
-}
-
-/// Run `f` on every item, on the pool's threads when there is one.
-fn for_each_parallel<T: Send>(
-    pool: Option<&ThreadPool>,
-    items: Vec<T>,
-    f: impl Fn(T) + Sync + Send,
-) {
-    match pool {
-        Some(pool) => pool.install(|| items.into_par_iter().for_each(f)),
-        None => items.into_iter().for_each(f),
-    }
-}
-
-/// The block's forward and backward sweep on its own cells (`x` is the
-/// block's slice of the solution).
-fn sweep_block(m: &LduMatrix, rows: &Rows, x_old: &[f64], block: &mut Block, x: &mut [f64]) {
-    let (start, end) = (block.start, block.end);
-    // What the other blocks contribute, from where they were.
-    for (b, &s) in block
-        .rhs
-        .iter_mut()
-        .zip(m.source.get(start..end).unwrap_or_default())
-    {
-        *b = s;
-    }
-    for &(cell, coefficient, other) in &block.cross {
-        if let (Some(b), Some(&xo)) = (
-            block.rhs.get_mut(cell.saturating_sub(start)),
-            x_old.get(other),
-        ) {
-            *b -= coefficient * xo;
-        }
-    }
-    let mut relax = |c: usize, rhs: &mut [f64], push: bool| {
-        let local = c.saturating_sub(start);
-        let faces = rows.owned(c);
-        let (Some(upper), Some(lower), Some(neighbours)) = (
-            m.upper.get(faces.clone()),
-            m.lower.get(faces.clone()),
-            m.u.get(faces),
-        ) else {
-            return;
-        };
-        let mut v = rhs.get(local).copied().unwrap_or(0.0);
-        for (&up, &u) in upper.iter().zip(neighbours) {
-            if u < end {
-                v -= up * x.get(u.saturating_sub(start)).copied().unwrap_or(0.0);
-            }
-        }
-        v /= m.diag.get(c).copied().unwrap_or(1.0);
-        if push {
-            for (&lo, &u) in lower.iter().zip(neighbours) {
-                if u < end
-                    && let Some(b) = rhs.get_mut(u.saturating_sub(start))
-                {
-                    *b -= lo * v;
-                }
-            }
-        }
-        if let Some(xc) = x.get_mut(local) {
-            *xc = v;
-        }
-    };
-    let mut rhs = std::mem::take(&mut block.rhs);
-    for c in start..end {
-        relax(c, &mut rhs, true);
-    }
-    // The backward sweep starts from what the forward one left in the
-    // right-hand side. What it would push goes to rows it has already
-    // finished, and the next sweep starts over, so it is left out.
-    for c in (start..end).rev() {
-        relax(c, &mut rhs, false);
-    }
-    block.rhs = rhs;
-}
-
-/// The residual of the rows `start..start + r.len()`, row by row.
-fn residual_rows(m: &LduMatrix, rows: &Rows, x: &[f64], start: usize, r: &mut [f64]) {
-    for (i, out) in r.iter_mut().enumerate() {
-        let c = start + i;
-        let mut v = m.source.get(c).copied().unwrap_or(0.0)
-            - m.diag.get(c).copied().unwrap_or(0.0) * x.get(c).copied().unwrap_or(0.0);
-        // The faces this row is the neighbour of come before the ones it
-        // owns in face order, so this is the order the face loop adds in.
-        for &f in rows.neighbour_faces(c) {
-            let l = m.l.get(f).copied().unwrap_or(0);
-            v -= m.lower.get(f).copied().unwrap_or(0.0) * x.get(l).copied().unwrap_or(0.0);
-        }
-        for f in rows.owned(c) {
-            let u = m.u.get(f).copied().unwrap_or(0);
-            v -= m.upper.get(f).copied().unwrap_or(0.0) * x.get(u).copied().unwrap_or(0.0);
-        }
-        *out = v;
-    }
-}
-
-fn smooth_blocks(
-    m: &LduMatrix,
-    x: &mut [f64],
-    c: &Controls,
-    n_sweeps: usize,
-    n_blocks: usize,
-    threads: usize,
-) -> Result<Performance> {
     let n = m.n_cells();
     let plan = if n_blocks > 1 && x.len() == n {
-        Plan::new(m, n_blocks, threads)
+        Plan::new(m, n_blocks)
     } else {
         None
     };
@@ -363,13 +291,7 @@ fn smooth_blocks(
     let mut ax = vec![0.0; n];
     m.amul(x, &mut ax);
     let norm = m.norm_factor(x, &ax);
-    let initial = m
-        .source
-        .iter()
-        .zip(&ax)
-        .map(|(b, a)| (b - a).abs())
-        .sum::<f64>()
-        / norm;
+    let initial = sum_mag(&difference(&m.source, &ax)) / norm;
     let mut perf = Performance {
         solver: "smoothSolver",
         initial_residual: initial,
@@ -378,11 +300,14 @@ fn smooth_blocks(
         converged: false,
     };
     if c.min_iter > 0 || !c.converged(perf.initial_residual, perf.final_residual) {
+        plan.hear(x);
         loop {
+            let mut left = 0.0;
             for _ in 0..n_sweeps {
                 plan.sweep(m, x);
+                left = plan.hear(x);
             }
-            perf.final_residual = plan.residual_sum(m, x) / norm;
+            perf.final_residual = left / norm;
             perf.iterations += n_sweeps;
             let done = c.converged(perf.initial_residual, perf.final_residual);
             if !((perf.iterations < c.max_iter && !done) || perf.iterations < c.min_iter) {
@@ -400,6 +325,12 @@ fn smooth_blocks(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
+    use vortia_mesh::Addressing;
+
+    fn cells(n: usize, l: Vec<usize>, u: Vec<usize>) -> Arc<Addressing> {
+        Arc::new(Addressing::new(n, l, u, Vec::new()))
+    }
 
     /// A `w × h` grid of cells, faces in the order a mesh numbers them
     /// (owners ascending), with a convection-like asymmetry and a diagonal
@@ -436,8 +367,7 @@ mod tests {
             upper,
             lower,
             source,
-            l,
-            u,
+            cells: cells(n, l, u),
         }
     }
 
@@ -454,28 +384,27 @@ mod tests {
         (0..n).map(|c| ((c * 5 % 13) as f64) / 7.0).collect()
     }
 
+    /// The smoother in a pool of `threads`.
+    fn smooth_blocks(
+        m: &LduMatrix,
+        x: &mut [f64],
+        c: &Controls,
+        n_sweeps: usize,
+        n_blocks: usize,
+        threads: usize,
+    ) -> Result<Performance> {
+        par::with_threads(threads, || {
+            smooth_sym_gauss_seidel_blocks(m, x, c, n_sweeps, n_blocks)
+        })
+    }
+
     #[test]
-    fn the_row_residual_is_the_face_loop_residual_bit_for_bit() {
-        let m = grid(23, 17);
-        let x = start(m.n_cells());
-        let rows = Rows::new(&m).unwrap();
-        let mut got = vec![0.0; m.n_cells()];
-        residual_rows(&m, &rows, &x, 0, &mut got);
-        let want = m.residual(&x);
-        assert_eq!(
-            got.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-            want.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
-        );
-        // And a slice in the middle, as a block asks for it.
-        let mut part = vec![0.0; 100];
-        residual_rows(&m, &rows, &x, 150, &mut part);
-        assert_eq!(
-            part.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-            want[150..250]
-                .iter()
-                .map(|v| v.to_bits())
-                .collect::<Vec<_>>()
-        );
+    fn only_a_large_system_is_cut_without_being_asked() {
+        assert_eq!(automatic_blocks(0), 1);
+        assert_eq!(automatic_blocks(WHOLE - 1), 1);
+        assert_eq!(automatic_blocks(WHOLE), FEWEST);
+        assert_eq!(automatic_blocks(40 * BLOCK_ROWS), 40);
+        assert_eq!(automatic_blocks(usize::MAX), MAX_BLOCKS);
     }
 
     #[test]
@@ -503,6 +432,32 @@ mod tests {
             let (xt, pt) = run(threads);
             assert_eq!(xt, x1, "{threads} threads");
             assert_eq!(pt, p1, "{threads} threads");
+        }
+    }
+
+    /// The residual comes out of the backward sweep instead of a pass of its own: it must be the
+    /// one the answer leaves.
+    #[test]
+    fn the_residual_a_sweep_reports_is_that_of_its_answer() {
+        let m = grid(40, 30);
+        for (n_sweeps, max_iter) in [(1, 1), (1, 4), (3, 3)] {
+            let c = Controls {
+                max_iter,
+                ..tight()
+            };
+            let mut x = start(m.n_cells());
+            let mut ax = vec![0.0; m.n_cells()];
+            m.amul(&x, &mut ax);
+            let norm = m.norm_factor(&x, &ax);
+            let perf = smooth_blocks(&m, &mut x, &c, n_sweeps, 7, 2).unwrap();
+            assert_eq!(perf.iterations, max_iter);
+            m.amul(&x, &mut ax);
+            let left = sum_mag(&difference(&m.source, &ax)) / norm;
+            assert!(
+                (perf.final_residual - left).abs() < 1e-12 * perf.initial_residual,
+                "{} for {left}",
+                perf.final_residual
+            );
         }
     }
 
@@ -545,24 +500,21 @@ mod tests {
         // the blocks are not cut, and the single sweep answers (or errors).
         for bad in [
             LduMatrix {
-                l: vec![1, 0],
-                u: vec![2, 1],
+                cells: cells(3, vec![1, 0], vec![2, 1]),
                 upper: vec![-1.0; 2],
                 lower: vec![-1.0; 2],
                 diag: vec![3.0; 3],
                 source: vec![1.0; 3],
             },
             LduMatrix {
-                l: vec![0, 1],
-                u: vec![1, 9],
+                cells: cells(3, vec![0, 1], vec![1, 9]),
                 upper: vec![-1.0; 2],
                 lower: vec![-1.0; 2],
                 diag: vec![3.0; 3],
                 source: vec![1.0; 3],
             },
             LduMatrix {
-                l: vec![1],
-                u: vec![0],
+                cells: cells(3, vec![1], vec![0]),
                 upper: vec![-1.0],
                 lower: vec![-1.0],
                 diag: vec![3.0; 3],

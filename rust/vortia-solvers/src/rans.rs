@@ -12,6 +12,7 @@ use vortia_foamfile::Dictionary;
 use vortia_fv::correction;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{Convection, SnGrad};
+use vortia_fv::par;
 use vortia_fv::vector::{VectorBc, VectorBoundary};
 use vortia_fv::{Boundary, FvGeometry, Performance, ScalarBc, ScalarMatrix};
 use vortia_mesh::{PatchKind, PolyMesh, wall::near_wall_distance};
@@ -850,15 +851,20 @@ pub(crate) fn face_diffusivity(
     cells: &[f64],
     boundary: &[Option<f64>],
 ) -> Vec<f64> {
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for (f, (&o, &n)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
-        let w = fv.weights.get(f).copied().unwrap_or(0.5);
-        let p = cells.get(o).copied().unwrap_or(0.0);
-        let q = cells.get(n).copied().unwrap_or(0.0);
-        out.push(w * (p - q) + q);
-    }
-    out.extend(boundary.iter().map(|b| b.unwrap_or(0.0)));
-    out
+    let from = mesh.n_internal_faces();
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let w = fv.weights.get(f).copied().unwrap_or(0.5);
+            let p = cells.get(o).copied().unwrap_or(0.0);
+            let q = cells.get(n).copied().unwrap_or(0.0);
+            w * (p - q) + q
+        },
+        |e| {
+            let b = boundary.get(e.face - from).copied().flatten();
+            b.unwrap_or(0.0)
+        },
+    )
 }
 
 /// `fvm::div(φ, ψ) − fvm::laplacian(Γ, ψ)` with `Γ` on every face.

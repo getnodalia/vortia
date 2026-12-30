@@ -246,7 +246,7 @@ pub(crate) fn write_flow(
 
 /// One viscosity on every boundary face.
 pub(crate) fn laminar(mesh: &PolyMesh, nu: f64) -> Vec<Option<f64>> {
-    vec![Some(nu); mesh.n_faces().saturating_sub(mesh.n_internal_faces())]
+    vec![Some(nu); mesh.addressing().edges()]
 }
 
 /// Runs the case and returns what each time step did. `log` receives the

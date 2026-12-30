@@ -349,7 +349,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             Some(t) => t.nu_eff(&mesh, &fv),
             None => (
                 vec![nu; mesh.n_cells()],
-                vec![Some(nu); mesh.n_faces().saturating_sub(mesh.n_internal_faces())],
+                vec![Some(nu); mesh.addressing().edges()],
                 vec![nu; mesh.n_faces()],
             ),
         };

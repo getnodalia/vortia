@@ -7,12 +7,13 @@
 //! first, then the boundary faces in patch order.
 
 use vortia_core::Vec3;
-use vortia_mesh::{PatchKind, PolyMesh};
+use vortia_mesh::PolyMesh;
 
 use crate::bc::{Boundary, ScalarBc};
 use crate::correction;
 use crate::fvgeom::FvGeometry;
 use crate::ops::{self, SnGrad};
+use crate::par::{self, leave};
 
 /// `fvc::snGrad(ψ)` on every face: across the internal faces, and from the
 /// conditions on the boundary (none through a zero gradient).
@@ -24,42 +25,40 @@ pub fn sn_grad(
     scheme: SnGrad,
 ) -> Vec<f64> {
     let coeffs = scheme.coeffs(fv);
-    let cell = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or(0.0);
+    let cell = |c: usize| cells.get(c).copied().unwrap_or(0.0);
     // `correctedSnGrad`: the interpolated cell gradient along the
     // non-orthogonal part of the face vector, added to the difference.
     let corr = (scheme == SnGrad::Corrected).then(|| {
         let g = ops::grad(mesh, fv, bc, cells);
         correction::sn_grad_correction(mesh, fv, &g)
     });
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for f in 0..mesh.n_internal_faces() {
-        let (o, n) = (cell(mesh.owner().get(f)), cell(mesh.neighbour().get(f)));
-        let c = corr.as_ref().and_then(|c| c.get(f)).copied();
-        out.push(coeffs.get(f).copied().unwrap_or(0.0) * (n - o) + c.unwrap_or(0.0));
-    }
-    for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-        for (i, f) in patch.faces().enumerate() {
-            let inside = cell(mesh.owner().get(f));
-            let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-            out.push(match cond {
-                ScalarBc::FixedValue(v) | ScalarBc::Calculated(v) => {
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let c = corr.as_ref().and_then(|c| c.get(f)).copied();
+            coeffs.get(f).copied().unwrap_or(0.0) * (cell(n) - cell(o)) + c.unwrap_or(0.0)
+        },
+        |e| {
+            let (i, inside) = (e.i, cell(e.cell));
+            let dc = fv.delta_coeffs.get(e.face).copied().unwrap_or(0.0);
+            match bc.conditions.get(e.patch) {
+                Some(ScalarBc::FixedValue(v) | ScalarBc::Calculated(v)) => {
                     dc * (v.get(i).copied().unwrap_or(0.0) - inside)
                 }
-                ScalarBc::FixedGradient(g) => g.get(i).copied().unwrap_or(0.0),
-                ScalarBc::Mixed {
+                Some(ScalarBc::FixedGradient(g)) => g.get(i).copied().unwrap_or(0.0),
+                Some(ScalarBc::Mixed {
                     fraction,
                     ref_value,
                     ref_gradient,
-                } => {
+                }) => {
                     let f_m = fraction.get(i).copied().unwrap_or(0.0);
                     let g = ref_gradient.get(i).copied().unwrap_or(0.0);
                     f_m * dc * (ref_value.get(i).copied().unwrap_or(0.0) - inside) + (1.0 - f_m) * g
                 }
-                ScalarBc::ZeroGradient | ScalarBc::Reflect | ScalarBc::Empty => 0.0,
-            });
-        }
-    }
-    out
+                Some(ScalarBc::ZeroGradient | ScalarBc::Reflect | ScalarBc::Empty) | None => 0.0,
+            }
+        },
+    )
 }
 
 type Tensor = [[f64; 3]; 3];
@@ -114,10 +113,8 @@ fn inverse(mut m: Tensor) -> Option<Tensor> {
 /// (those of empty patches left out). `ssf` is given on every face; a cell
 /// whose faces do not span the space gets zero.
 pub fn reconstruct(mesh: &PolyMesh, fv: &FvGeometry, ssf: &[f64]) -> Vec<Vec3> {
-    let n = mesh.n_cells();
-    let mut tensors: Vec<Tensor> = vec![[[0.0; 3]; 3]; n];
-    let mut sums = vec![Vec3::default(); n];
-    let mut add = |cell: usize, f: usize| {
+    let n_internal = mesh.n_internal_faces();
+    let add = |(t, s): &mut (Tensor, Vec3), f: usize| {
         let (Some(&sf), Some(&mag), Some(&flux)) =
             (fv.geo.face_areas.get(f), fv.mag_sf.get(f), ssf.get(f))
         else {
@@ -127,43 +124,34 @@ pub fn reconstruct(mesh: &PolyMesh, fv: &FvGeometry, ssf: &[f64]) -> Vec<Vec3> {
             return;
         }
         let a = [sf.x, sf.y, sf.z];
-        if let Some(t) = tensors.get_mut(cell) {
-            for (row, &ai) in t.iter_mut().zip(&a) {
-                for (x, &aj) in row.iter_mut().zip(&a) {
-                    *x += ai * aj / mag;
-                }
+        for (row, &ai) in t.iter_mut().zip(&a) {
+            for (x, &aj) in row.iter_mut().zip(&a) {
+                *x += ai * aj / mag;
             }
         }
-        if let Some(s) = sums.get_mut(cell) {
-            *s = *s + (sf / mag) * flux;
-        }
+        *s = *s + (sf / mag) * flux;
     };
-    for (f, (&o, &nb)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
-        add(o, f);
-        add(nb, f);
-    }
-    for patch in mesh.patches() {
-        if patch.kind == PatchKind::Empty {
-            continue;
-        }
-        for f in patch.faces() {
-            if let Some(&o) = mesh.owner().get(f) {
-                add(o, f);
-            }
-        }
-    }
-    tensors
-        .into_iter()
-        .zip(sums)
-        .map(|(t, s)| match inverse(t) {
+    let mut sums = vec![([[0.0; 3]; 3], Vec3::default()); mesh.n_cells()];
+    par::scatter(
+        mesh.addressing(),
+        &mut sums,
+        leave,
+        |f, _, _| f,
+        |sums, &f, _| add(sums, f),
+        Some(|sums: &mut _, k: usize| add(sums, n_internal + k)),
+        leave,
+    );
+    par::map(sums.len(), |c| {
+        let (t, s) = sums.get(c).copied().unwrap_or_default();
+        match inverse(t) {
             Some(i) => Vec3::new(
                 i[0][0] * s.x + i[0][1] * s.y + i[0][2] * s.z,
                 i[1][0] * s.x + i[1][1] * s.y + i[1][2] * s.z,
                 i[2][0] * s.x + i[2][1] * s.y + i[2][2] * s.z,
             ),
             None => Vec3::default(),
-        })
-        .collect()
+        }
+    })
 }
 
 #[cfg(test)]

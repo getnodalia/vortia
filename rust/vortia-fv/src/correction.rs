@@ -12,47 +12,30 @@ use vortia_mesh::PolyMesh;
 
 use crate::fvgeom::FvGeometry;
 use crate::ops::SnGrad;
-use crate::stress::{Tensor, dot};
+use crate::par::{self, Side, leave, no_edges};
+use crate::stress::{Tensor, between, dot};
 use crate::vector::{VectorBc, VectorBoundary};
 
 /// `corrVec · (w ∇ψ_P + (1 − w) ∇ψ_N)` on every internal face, from the cell
 /// gradients `g` of a scalar.
 pub fn sn_grad_correction(mesh: &PolyMesh, fv: &FvGeometry, g: &[Vec3]) -> Vec<f64> {
-    mesh.owner()
-        .iter()
-        .zip(mesh.neighbour())
-        .enumerate()
-        .map(
-            |(f, (&o, &n))| match (fv.corr_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
-                (Some(&cv), Some(&w), Some(&p), Some(&q)) => cv.dot((p - q) * w + q),
-                _ => 0.0,
-            },
-        )
-        .collect()
+    par::inner(mesh, |f, o, n| {
+        match (fv.corr_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
+            (Some(&cv), Some(&w), Some(&p), Some(&q)) => cv.dot((p - q) * w + q),
+            _ => 0.0,
+        }
+    })
 }
 
 /// The same for a vector: `corrVec · (w ∇u_P + (1 − w) ∇u_N)`, from the
 /// cells' gradient tensors.
 pub fn sn_grad_correction_vector(mesh: &PolyMesh, fv: &FvGeometry, g: &[Tensor]) -> Vec<Vec3> {
-    mesh.owner()
-        .iter()
-        .zip(mesh.neighbour())
-        .enumerate()
-        .map(
-            |(f, (&o, &n))| match (fv.corr_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
-                (Some(&cv), Some(&w), Some(p), Some(q)) => {
-                    let mut face = [[0.0; 3]; 3];
-                    for ((row, a), b) in face.iter_mut().zip(p).zip(q) {
-                        for ((x, &a), &b) in row.iter_mut().zip(a).zip(b) {
-                            *x = w * (a - b) + b;
-                        }
-                    }
-                    dot(cv, &face)
-                }
-                _ => Vec3::default(),
-            },
-        )
-        .collect()
+    par::inner(mesh, |f, o, n| {
+        match (fv.corr_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
+            (Some(&cv), Some(&w), Some(p), Some(q)) => dot(cv, &between(p, q, w)),
+            _ => Vec3::default(),
+        }
+    })
 }
 
 /// OpenFOAM's `small`, in `limitedSnGrad`.
@@ -68,26 +51,21 @@ pub fn limit_correction<T>(
     cells: &[T],
     correction: &[T],
     k: f64,
-    mag: impl Fn(T) -> f64,
+    mag: impl Fn(T) -> f64 + Sync + Send,
 ) -> Vec<T>
 where
-    T: std::ops::Mul<f64, Output = T> + std::ops::Sub<Output = T> + Copy,
+    T: std::ops::Mul<f64, Output = T> + std::ops::Sub<Output = T> + Copy + Default + Sync + Send,
 {
-    mesh.owner()
-        .iter()
-        .zip(mesh.neighbour())
-        .zip(correction)
-        .enumerate()
-        .map(|(f, ((&o, &n), &corr))| {
-            let (Some(&po), Some(&pn)) = (cells.get(o), cells.get(n)) else {
-                return corr;
-            };
-            let dc = fv.non_orth_delta_coeffs.get(f).copied().unwrap_or(0.0);
-            let sn = mag((pn - po) * dc);
-            let limiter = (k * sn / ((1.0 - k) * mag(corr) + SMALL)).min(1.0);
-            corr * limiter
-        })
-        .collect()
+    par::inner(mesh, |f, o, n| {
+        let corr = correction.get(f).copied().unwrap_or_default();
+        let (Some(&po), Some(&pn)) = (cells.get(o), cells.get(n)) else {
+            return corr;
+        };
+        let dc = fv.non_orth_delta_coeffs.get(f).copied().unwrap_or(0.0);
+        let sn = mag((pn - po) * dc);
+        let limiter = (k * sn / ((1.0 - k) * mag(corr) + SMALL)).min(1.0);
+        corr * limiter
+    })
 }
 
 /// `fvc::snGrad(U)` on every face: across an internal face the cell
@@ -103,7 +81,7 @@ pub fn face_sn_grad_vector(
     g: &[Tensor],
 ) -> Vec<Vec3> {
     let coeffs = scheme.coeffs(fv);
-    let cell = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or_default();
+    let cell = |c: usize| cells.get(c).copied().unwrap_or_default();
     let corr = (scheme == SnGrad::Corrected).then(|| {
         let corr = sn_grad_correction_vector(mesh, fv, g);
         match limit {
@@ -111,61 +89,62 @@ pub fn face_sn_grad_vector(
             None => corr,
         }
     });
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for f in 0..mesh.n_internal_faces() {
-        let (o, n) = (cell(mesh.owner().get(f)), cell(mesh.neighbour().get(f)));
-        let c = corr.as_ref().and_then(|c| c.get(f)).copied();
-        out.push((n - o) * coeffs.get(f).copied().unwrap_or(0.0) + c.unwrap_or_default());
-    }
-    for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-        for (i, f) in patch.faces().enumerate() {
-            let inside = cell(mesh.owner().get(f));
-            let dc = fv.delta_coeffs.get(f).copied().unwrap_or(0.0);
-            out.push(match cond {
-                VectorBc::FixedValue(v) => (v.get(i).copied().unwrap_or_default() - inside) * dc,
-                VectorBc::Mixed { mask, ref_value } => {
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let c = corr.as_ref().and_then(|c| c.get(f)).copied();
+            (cell(n) - cell(o)) * coeffs.get(f).copied().unwrap_or(0.0) + c.unwrap_or_default()
+        },
+        |e| {
+            let (i, inside) = (e.i, cell(e.cell));
+            let dc = fv.delta_coeffs.get(e.face).copied().unwrap_or(0.0);
+            match bc.conditions.get(e.patch) {
+                Some(VectorBc::FixedValue(v)) => {
+                    (v.get(i).copied().unwrap_or_default() - inside) * dc
+                }
+                Some(VectorBc::Mixed { mask, ref_value }) => {
                     let m = mask.get(i).copied().unwrap_or_default();
                     let r = ref_value.get(i).copied().unwrap_or_default() - inside;
                     Vec3::new(m.x * r.x, m.y * r.y, m.z * r.z) * dc
                 }
-                VectorBc::Wedge { cell_t, .. } => VectorBc::wedge_sn_grad(cell_t, inside, dc),
-                VectorBc::Slip { normals } => VectorBc::slip_sn_grad(normals, i, inside, dc),
-                VectorBc::ZeroGradient | VectorBc::Empty => Vec3::default(),
-            });
-        }
-    }
-    out
+                Some(VectorBc::Wedge { cell_t, .. }) => VectorBc::wedge_sn_grad(cell_t, inside, dc),
+                Some(VectorBc::Slip { normals }) => VectorBc::slip_sn_grad(normals, i, inside, dc),
+                Some(VectorBc::ZeroGradient | VectorBc::Empty) | None => Vec3::default(),
+            }
+        },
+    )
 }
 
 /// `Γ_f |S_f|` times a correction, on every internal face.
-pub fn scale_by_gamma_mag_sf<T: std::ops::Mul<f64, Output = T> + Copy>(
+pub fn scale_by_gamma_mag_sf<T: std::ops::Mul<f64, Output = T> + Copy + Default + Sync + Send>(
     fv: &FvGeometry,
     gamma: &[f64],
     correction: &[T],
 ) -> Vec<T> {
-    correction
-        .iter()
-        .enumerate()
-        .map(|(f, &c)| {
-            c * (gamma.get(f).copied().unwrap_or(0.0) * fv.mag_sf.get(f).copied().unwrap_or(0.0))
-        })
-        .collect()
+    par::map(correction.len(), |f| {
+        correction.get(f).copied().unwrap_or_default()
+            * (gamma.get(f).copied().unwrap_or(0.0) * fv.mag_sf.get(f).copied().unwrap_or(0.0))
+    })
 }
 
 /// `source −= V ∇·(flux)` for a face flux on the internal faces, which is
 /// what `fvm::laplacian` does with `Γ |S| · snGradCorrection`.
 pub fn subtract_divergence<T>(source: &mut [T], mesh: &PolyMesh, flux: &[T])
 where
-    T: std::ops::Add<Output = T> + std::ops::Sub<Output = T> + Copy,
+    T: std::ops::Add<Output = T> + std::ops::Sub<Output = T> + Copy + Default + Sync + Send,
 {
-    for ((&o, &n), &c) in mesh.owner().iter().zip(mesh.neighbour()).zip(flux) {
-        if let Some(s) = source.get_mut(o) {
-            *s = *s - c;
-        }
-        if let Some(s) = source.get_mut(n) {
-            *s = *s + c;
-        }
-    }
+    par::scatter(
+        mesh.addressing(),
+        source,
+        leave,
+        |f, _, _| flux.get(f).copied().unwrap_or_default(),
+        |s, &c, side| match side {
+            Side::Owner => *s = *s - c,
+            Side::Neighbour => *s = *s + c,
+        },
+        no_edges(),
+        leave,
+    );
 }
 
 #[cfg(test)]
