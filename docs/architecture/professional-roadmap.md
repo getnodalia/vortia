@@ -17,7 +17,7 @@ Nothing is reported as validated that was not run.
 | Area | What exists | What a professional tool has that Vortia lacks |
 |---|---|---|
 | Meshing | Own `blockMesh` (multi-block hex, grading, line/arc/spline edges, merge), 2D sketch editor, planar and axisymmetric profile meshing, Gmsh/Fluent/CGNS/ANSYS import | Automatic 3D meshing from CAD or STL (cut-cell, tetra/poly), prism layers, mesh adaptation, mesh repair |
-| Incompressible flow | PISO (`icoFoam`), SIMPLE (`simpleFoam`) laminar, k-ε, k-ω SST, wall functions | Adjustable time step, PIMPLE, Spalart–Allmaras, transition, LES/DES, low-Re models |
+| Incompressible flow | PISO (`icoFoam`), PIMPLE (`pimpleFoam`, second order in time, adjustable step), SIMPLE (`simpleFoam`); laminar, k-ε, k-ω SST, Spalart–Allmaras, wall functions | Transition, LES/DES, low-Re models |
 | Compressible flow | SIMPLE/SIMPLEC for a perfect gas (`rhoSimpleFoam`), density-based central-upwind (`rhoCentralFoam`, SA) | Implicit coupled density-based solver, real-gas and tabulated properties, shock-adaptive meshing |
 | Heat transfer | Laminar Boussinesq natural convection (`buoyantBoussinesqSimpleFoam`), scalar transport, `mixed` thermal BCs | Thermal wall functions with a thermal sublayer, conjugate heat transfer, radiation, thermophysics library |
 | Other physics | none | Species and mixing, multiphase (VOF), combustion, moving and dynamic meshes, particle tracking |
@@ -103,4 +103,5 @@ its benchmark, and a feature release (a minor version) goes out when a batch is 
 | 2026-11-25 | Audit and this plan | written |
 | 2026-11-25 | Item 1, airfoils: `vortia new airfoil`, incompressible Spalart–Allmaras, `vortia airfoil` (Cl, Cd, Cm, Cp, Cf), New case page; NACA 0012 Cl within 4 % of the reference to 10°, Cd over by 16–27 %, stall not reproduced | merged in #241 (see `benchmarks/naca0012-spalart-allmaras/`) |
 | 2026-11-25 | Item 2, first part: `adjustTimeStep` (`maxCo`, `maxDeltaT`, write-time landing) in `icoFoam`; cavity to t = 0.5 in 186 steps vs 500, velocity within 0.33 % of the lid speed of a 0.001 s step. Second-order time schemes, PIMPLE, Taylor–Green and cylinder-wake validation not done | partial |
+| 2026-12-30 | Item 2, the rest: PIMPLE with outer correctors, `backward`, averaging and force records. Taylor–Green within 0.04 % (target 1 %); cylinder wake at Re = 100 with the Strouhal number within 1.2 % on three meshes (target 2 %, see `benchmarks/cylinder-wake-re100/`). No grid-convergence index yet | done, on `next`, unreleased |
 | 2026-11-25 | Item 3, first part: temperature in `simpleFoam` (`Pr`, `Prt`, `αeff = ν/Pr + νt/Prt`), wall heat flux and total in the wall report; heated plate Nu within +3.3 % (laminar, Pr = 1, Pohlhausen) and −13.3 % (turbulent, Pr = 0.71, flat-plate correlation). The Dittus–Boelter channel/pipe validation, `linearUpwind` for T and a thermal sublayer correction are not done | partial |

@@ -749,10 +749,10 @@ fn a_channel_of_triangles_has_the_friction_of_the_exact_solution() {
 }
 
 /// The wake of a cylinder in a channel at Reynolds number 100, the case 2D-2 of Schäfer and Turek
-/// (1996), on a coarse mesh: the flow sheds vortices by itself and at about the published pace.
-/// The bands were chosen for ten cells across the cylinder after the first runs (0.288 and 2.98),
-/// so they guard the result and do not prove it: a Strouhal number within 6 % of the 0.295 to
-/// 0.305 published and a mean drag within 8 % of FEATFLOW's 3.188.
+/// (1996), on a coarse mesh: the flow sheds vortices by itself, at the published pace and with the
+/// published drag. FEATFLOW gives a Strouhal number of 0.3019 and a mean drag of 3.188; the bands
+/// are 5 % and 3 %. With 10 mm cells instead of 8 the lift swings about 0.16 and not about zero,
+/// so this is close to the coarsest mesh that holds the wake.
 /// `benchmarks/cylinder-wake-re100` has the finer meshes, where the target is 2 %.
 #[test]
 fn a_cylinder_sheds_vortices_at_the_published_pace() {
@@ -776,8 +776,8 @@ fn a_cylinder_sheds_vortices_at_the_published_pace() {
         ..vortia_cases::Drawn::default()
     };
     for (name, value) in [
-        ("cell-size", 10.0),
-        ("far-cell-size", 20.0),
+        ("cell-size", 8.0),
+        ("far-cell-size", 16.0),
         ("speed", 1.0),
         ("viscosity", 1.0e-3),
         ("parabolic-inlet", 1.0),
@@ -802,9 +802,9 @@ fn a_cylinder_sheds_vortices_at_the_published_pace() {
     let (drag, lift) = (column("Cd"), column("Cl"));
     let swing = lift.swing.as_ref().expect("the lift swings");
     let strouhal = swing.strouhal.expect("the record has its speed and length");
-    assert!((strouhal / 0.30 - 1.0).abs() < 0.06, "St {strouhal}");
-    assert!((drag.mean / 3.188 - 1.0).abs() < 0.08, "Cd {}", drag.mean);
-    assert!(swing.amplitude > 0.4, "Cl swings by {}", swing.amplitude);
+    assert!((strouhal / 0.3019 - 1.0).abs() < 0.05, "St {strouhal}");
+    assert!((drag.mean / 3.188 - 1.0).abs() < 0.03, "Cd {}", drag.mean);
+    assert!(swing.amplitude > 0.8, "Cl swings by {}", swing.amplitude);
     // The drag swings twice for every vortex pair.
     let twice = drag.swing.as_ref().expect("so does the drag").frequency / swing.frequency;
     assert!((twice - 2.0).abs() < 0.05, "{twice}");

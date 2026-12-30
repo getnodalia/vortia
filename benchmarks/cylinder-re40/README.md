@@ -11,15 +11,19 @@
 
 C_D is the drag Vortia prints (a force per unit density) over ½ U² D t, with U = 1 m/s and t = 10 mm.
 
-## Recorded result (2026-11-26, one core)
+## Recorded result (2026-12-30, one core)
 
 | Tunnel (D ahead, behind, to each side) | Cells | Iterations | C_D |
 |---|---|---|---|
-| 5, 15, 10 | 10 198 | 449 | 1.734 |
-| 20, 30, 20 | 42 311 | 589 | 1.575 |
-| 30, 40, 30 | 85 762 | 666 | 1.562 |
+| 5, 15, 10 | 10 198 | 454 | 1.683 |
+| 20, 30, 20 | 42 311 | 600 | 1.536 |
+| 30, 40, 30 | 85 762 | 681 | 1.519 |
 
-The tunnel's sides hold the flow in, so a narrow tunnel reads high: with the sides 10 D away the cylinder blocks 9 % of the tunnel and the drag is 11 % over the unbounded value. From 20 D to 30 D the value moves by 0.8 % and sits inside the published range. The mesh was not refined at a fixed tunnel, so **this is a check of the DXF-to-case chain and of the 2D solver at one resolution, not a grid-convergence study**.
+The tunnel's sides hold the flow in, so a narrow tunnel reads high: with the sides 10 D away the cylinder blocks 9 % of the tunnel and the drag is 11 % over the unbounded value. From 20 D to 30 D the value moves by 1.1 % and sits on the lower edge of the published range (Dennis and Chang's 1.52). The mesh was not refined at a fixed tunnel, so **this is a check of the DXF-to-case chain and of the 2D solver at one resolution, not a grid-convergence study**.
+
+The first record (2026-11-26) read 1.734, 1.575 and 1.562 on the same meshes, 3 % higher: the gradient
+and the flux were not corrected for the skewness of the triangles, which added friction (see
+`benchmarks/cylinder-wake-re100`).
 
 ## Reproduce
 

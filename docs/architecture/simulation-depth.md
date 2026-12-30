@@ -88,6 +88,10 @@ cases, by vortex shedding and by anything unsteady.
 Done when a flow past a cylinder reproduces the Strouhal number of the
 reference within 2 % and the engine matches OpenFOAM's step sizes.
 
+State (2026-12-30): `pimpleFoam` with outer correctors, adjustable step, `backward` and averaging
+is in, and the Strouhal number is within 1.2 % (`benchmarks/cylinder-wake-re100/`). Crank–Nicolson,
+`rhoPimpleFoam` and the comparison of step sizes with OpenFOAM are not.
+
 ### P4. Conjugate heat transfer (L)
 
 Solid and fluid regions in one case, as `chtMultiRegionFoam`:

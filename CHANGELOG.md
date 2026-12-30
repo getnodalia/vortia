@@ -7,6 +7,23 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Flujo incompresible que cambia con el tiempo: `pimpleFoam`, y `foamRun` con `solver incompressibleFluid;`, que lee el formato de OpenFOAM 13. Laminar o con k-ε, k-ω SST o Spalart–Allmaras, con temperatura, varias correcciones por paso (`nOuterCorrectors`, `residualControl`, `turbOnFinalIterOnly`), paso adaptable y derivada `Euler` o `backward`, de segundo orden también al continuar un cálculo.
+- Dos ajustes propios de `PIMPLE`: `extrapolate yes` empieza cada paso desde los dos anteriores y llega a segundo orden con una sola pasada; `ddtCoupling full` quita la limitación del acoplamiento temporal, cuyo error crece al reducir el paso. Por defecto se hace lo mismo que OpenFOAM.
+- `forces`, `forceCoeffs`, `probes` y `fieldAverage` en `functions` mientras se calcula, y `vortia history CASO [REGISTRO] [-from T] [-csv ARCHIVO] [-report json|csv ARCHIVO]`: medias, extremos, amplitud, frecuencia y número de Strouhal.
+- `vortia new region`: `duration`, `courant` y `reference-length` hacen que el caso siga el tiempo y registre las fuerzas, y `parabolic-inlet=1` da a la entrada un perfil parabólico.
+- `Gauss skewCorrected linear` para los gradientes y `skewCorrected linear` para `flux(HbyA)`.
+- `benchmarks/cylinder-wake-re100`: la estela de un cilindro a Re = 100 frente a los valores publicados.
+
+### Corregido
+
+- El rozamiento en mallas de triángulos salía un 5 % alto y no bajaba al refinar. Los casos que escribe Vortia desde un dibujo, una sección o una malla importada llevan ahora la corrección; uno ya creado se arregla añadiendo a `system/fvSchemes` `grad(U) Gauss skewCorrected linear;` en `gradSchemes` y `flux(HbyA) skewCorrected linear;` en `interpolationSchemes`.
+- Las paredes deslizantes y los planos de simetría frenaban un poco el fluido.
+- El modelo k-ε leía siempre el gradiente de velocidad como `Gauss linear`; ahora usa el que diga el caso.
+- Un espacio alrededor de la barra de una unidad (`[m^2 / s]`) cambiaba el signo de los exponentes que siguen.
+- Un informe sellado podía no reconocerse al volver a leerlo si uno de sus números perdía el último dígito.
+
 ## [0.42.0] — 2026-12-23
 
 ### Añadido

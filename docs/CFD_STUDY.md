@@ -55,7 +55,8 @@ black-and-white SVG figures (dash patterns and markers, no colour needed to read
 
 Mesh 923 → 2776 cells. Mass balance below 1e-5 % in all three. Both RANS runs stop on residual
 controls (158 and 237 iterations). Fine against base: section mean velocities −0.8 % to +1.5 %,
-pressure drop −2.4 %, peak speed −5.5 %.
+pressure drop −2.4 %, peak speed −5.5 %. Those are the numbers in the example folder; since
+2026-12-30 the cases correct the gradient on triangles and the same study gives −1.2 % and −4.4 %.
 
 ## Limits
 
