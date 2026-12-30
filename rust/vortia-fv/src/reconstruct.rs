@@ -17,7 +17,7 @@ use vortia_mesh::PolyMesh;
 use crate::error::{FvError, Result};
 use crate::fvgeom::FvGeometry;
 use crate::limited::{self, GradScheme};
-use crate::stress::{Tensor, dot, limit_cells};
+use crate::stress::{Tensor, correct_skewness, dot, limit_cells};
 
 /// The limiter function of a scheme.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -128,6 +128,9 @@ impl Reconstruction {
                 let mut g = gauss_grad_vector(mesh, fv, cells, boundary);
                 if let GradScheme::CellLimited(k) = grad {
                     limit_cells(mesh, fv, cells, boundary, &mut g, k);
+                }
+                if grad == GradScheme::SkewCorrected {
+                    correct_skewness(mesh, fv, &mut g);
                 }
                 self.combine(mesh, fv, direction, limiter, |o, n, d| {
                     let (Some(&po), Some(&pn)) = (cells.get(o), cells.get(n)) else {
@@ -247,7 +250,7 @@ impl Scale for Vec3 {
 
 /// The Gauss gradient of a vector field, `∂ᵢ uⱼ` in `t[i][j]`, with the
 /// face values `w P + (1 − w) N`, as for a scalar.
-fn gauss_grad_vector(
+pub(crate) fn gauss_grad_vector(
     mesh: &PolyMesh,
     fv: &FvGeometry,
     cells: &[Vec3],

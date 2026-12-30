@@ -700,6 +700,69 @@ fn a_drawn_channel_with_a_block_conserves_the_flow_that_enters_it() {
     );
 }
 
+/// A developed flow between two walls on a mesh of triangles: the friction is the exact
+/// 6 ν U/h of each wall. The lines between the cells do not cross the faces at their centres, and
+/// taking the velocity there makes it about 4 % too high here. The acceptance, set
+/// before the correction was written into the cases: within 1 %.
+#[test]
+fn a_channel_of_triangles_has_the_friction_of_the_exact_solution() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let mut sketch = vortia_sketch::Sketch::default();
+    let corners =
+        [(0.0, 0.0), (400.0, 0.0), (400.0, 200.0), (0.0, 200.0)].map(|(x, y)| sketch.point(x, y));
+    for (i, name) in ["floor", "outlet", "ceiling", "inlet"].iter().enumerate() {
+        let edge = sketch.line(corners[i], corners[(i + 1) % 4]);
+        sketch.name(edge, name);
+    }
+    let mut drawn = vortia_cases::Drawn {
+        sketch,
+        ..vortia_cases::Drawn::default()
+    };
+    // A Reynolds number of 20 on the height.
+    for (name, value) in [
+        ("cell-size", 10.0),
+        ("far-cell-size", 10.0),
+        ("speed", 1.0),
+        ("viscosity", 0.01),
+    ] {
+        drawn.set(name, value).expect("a setting");
+    }
+    vortia_cases::create(dir.path(), &Geometry::Drawn(drawn)).expect("the region is written");
+    // The profile of the exact solution comes in, so the whole channel is developed.
+    let mesh = vortia_mesh::PolyMesh::read_case(dir.path()).expect("the mesh opens");
+    let geometry = vortia_mesh::MeshGeometry::compute(&mesh);
+    let inlet = mesh.patch("inlet").expect("an inlet");
+    let speeds: String = inlet
+        .faces()
+        .map(|f| geometry.face_centres[f].y / 0.2)
+        .map(|s| format!("({} 0 0)\n", 6.0 * s * (1.0 - s)))
+        .collect();
+    let file = dir.path().join("0/U");
+    let text = std::fs::read_to_string(&file).expect("0/U is read");
+    let (before, after) = text.split_at(text.find("    inlet\n").expect("its inlet"));
+    let list = format!("nonuniform List<vector> {}\n(\n{speeds})", inlet.size);
+    let after = after.replacen("uniform (1 0 0)", &list, 1);
+    assert!(after.contains("nonuniform"), "{after}");
+    std::fs::write(&file, format!("{before}{after}")).expect("0/U is written");
+    let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
+    vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+    let results = Case::open(dir.path()).expect("the results open");
+    let time = results.latest_time().expect("a time was written");
+    let walls = ["floor".to_owned(), "ceiling".to_owned()];
+    let forces = results
+        .forces(&time, &walls, &vortia_post::ForceReference::default())
+        .expect("the forces are read");
+    // Both walls, 0.4 m long and as deep as the mesh.
+    let depth = results.flux(&time, "outlet").expect("the flux is read") / 0.2;
+    let exact = 2.0 * 6.0 * 0.01 / 0.2 * 0.4 * depth;
+    let error = forces.viscous.x / exact - 1.0;
+    assert!(
+        error.abs() < 0.01,
+        "the friction is {:.2} % off",
+        100.0 * error
+    );
+}
+
 /// A NACA 0012 at 5° and Reynolds number 6 × 10⁶, on a medium C grid with wall functions.
 /// Thin-airfoil theory gives a lift slope of 2π per radian, which the NASA Turbulence Modeling
 /// Resource's CFL3D Spalart–Allmaras results for this section match (C_L 1.0909 at 10°). The

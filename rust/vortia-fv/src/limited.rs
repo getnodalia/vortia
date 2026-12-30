@@ -1,5 +1,5 @@
 //! Gradient schemes beyond `Gauss linear`: `cellLimited Gauss linear k`,
-//! and the `linearUpwind` face correction that reads them.
+//! `Gauss skewCorrected linear`, and the `linearUpwind` face correction that reads them.
 //!
 //! Derived from OpenFOAM's `cellLimitedGrad` (with the `minmod` limiter),
 //! `gaussGrad` and `linearUpwind` (OpenFOAM, Copyright (C) 2011-2017 OpenFOAM
@@ -23,13 +23,24 @@ pub enum GradScheme {
     /// so that the value it extrapolates to a face stays between the
     /// neighbours' values (widened by `1/k − 1`).
     CellLimited(f64),
+    /// `Gauss skewCorrected linear`: the Gauss gradient from the values at the
+    /// centres of the faces, and not where the lines between the cells cross
+    /// them. On triangles the two differ by an amount that does not vanish as
+    /// the mesh is refined, and the plain gradient is off by a tenth.
+    SkewCorrected,
 }
+
+/// How many times `skewCorrected` takes the gradient again from face values
+/// moved with the gradient before. Vortia's own number: OpenFOAM moves them
+/// once.
+pub(crate) const SKEW_SWEEPS: usize = 2;
 
 impl GradScheme {
     /// From a `gradSchemes` entry such as `cellLimited Gauss linear 1`.
     pub fn from_scheme(words: &[&str]) -> Result<Self> {
         match words {
             ["Gauss", "linear"] => Ok(Self::GaussLinear),
+            ["Gauss", "skewCorrected", "linear"] => Ok(Self::SkewCorrected),
             ["cellLimited", "Gauss", "linear", k] => {
                 let k: f64 = k.parse().map_err(|_| {
                     FvError::Setup(format!("grad scheme limit '{k}' is not a number"))
@@ -42,8 +53,8 @@ impl GradScheme {
                 Ok(Self::CellLimited(k))
             }
             other => Err(FvError::Setup(format!(
-                "grad scheme '{}' is not supported yet; use Gauss linear or \
-                 cellLimited Gauss linear 1",
+                "grad scheme '{}' is not supported yet; use Gauss linear, \
+                 Gauss skewCorrected linear or cellLimited Gauss linear 1",
                 other.join(" ")
             ))),
         }
@@ -197,6 +208,30 @@ pub fn grad(
             *gc = *gc * l;
         }
     }
+    if scheme == GradScheme::SkewCorrected {
+        let plain = g.clone();
+        for _ in 0..SKEW_SWEEPS {
+            let mut next = plain.clone();
+            for (f, (&o, &nb)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
+                let (Some(&w), Some(&k), Some(&s), Some(&a), Some(&b)) = (
+                    fv.weights.get(f),
+                    fv.skew_vecs.get(f),
+                    fv.geo.face_areas.get(f),
+                    g.get(o),
+                    g.get(nb),
+                ) else {
+                    continue;
+                };
+                let moved = s * k.dot(b + (a - b) * w);
+                for (c, sign) in [(o, 1.0), (nb, -1.0)] {
+                    if let (Some(x), Some(&v)) = (next.get_mut(c), fv.volumes().get(c)) {
+                        *x = *x + moved * (sign / v);
+                    }
+                }
+            }
+            g = next;
+        }
+    }
     g
 }
 
@@ -273,6 +308,10 @@ mod tests {
             GradScheme::from_scheme(&["cellLimited", "Gauss", "linear", "1"]).unwrap(),
             CellLimited(1.0)
         );
+        assert_eq!(
+            GradScheme::from_scheme(&["Gauss", "skewCorrected", "linear"]).unwrap(),
+            SkewCorrected
+        );
         for bad in [
             vec!["cellLimited", "Gauss", "linear"],
             vec!["cellLimited", "Gauss", "linear", "2"],
@@ -281,6 +320,58 @@ mod tests {
         ] {
             assert!(GradScheme::from_scheme(&bad).is_err(), "{bad:?}");
         }
+    }
+
+    /// Cells whose faces the lines between the centres miss the middle of:
+    /// a linear field's gradient is its slope only with `skewCorrected`, and
+    /// so is the flux of a linear velocity.
+    #[test]
+    fn a_skewed_mesh_keeps_the_slope_of_a_linear_field() {
+        use crate::vector::{FaceScheme, dot_interpolate_with};
+        use vortia_mesh::blocks::structured_box_raw;
+        let bounds = Aabb {
+            min: Vec3::default(),
+            max: Vec3::new(4.0, 4.0, 1.0),
+        };
+        let mut raw = structured_box_raw(bounds, [4, 4, 1]).unwrap();
+        for p in &mut raw.points {
+            if p.x > 0.5 && p.x < 3.5 && p.y > 0.5 && p.y < 3.5 {
+                p.x += 0.2 * (3.0 * p.y + p.x).sin();
+                p.y += 0.2 * (5.0 * p.x).cos();
+            }
+        }
+        let mesh = PolyMesh::from_raw(raw).unwrap();
+        let fv = FvGeometry::new(&mesh);
+        let value = |c: Vec3| 2.0 * c.x - 3.0 * c.y;
+        let cells: Vec<f64> = fv.geo.cell_centres.iter().map(|&c| value(c)).collect();
+        let boundary = edge(&mesh, &fv, value);
+        let worst = |scheme| {
+            grad(scheme, &mesh, &fv, &cells, &boundary)
+                .iter()
+                .map(|g| (*g - Vec3::new(2.0, -3.0, 0.0)).norm())
+                .fold(0.0, f64::max)
+        };
+        let (plain, moved) = (
+            worst(GradScheme::GaussLinear),
+            worst(GradScheme::SkewCorrected),
+        );
+        assert!(plain > 0.1, "{plain}");
+        assert!(moved < 0.05 * plain, "{moved} against {plain}");
+
+        let flow = |c: Vec3| Vec3::new(value(c), c.x + c.y, 0.0);
+        let u: Vec<Vec3> = fv.geo.cell_centres.iter().map(|&c| flow(c)).collect();
+        let edge: Vec<Option<Vec3>> = (mesh.n_internal_faces()..mesh.n_faces())
+            .map(|f| fv.geo.face_centres.get(f).map(|&c| flow(c)))
+            .collect();
+        let worst = |scheme| {
+            dot_interpolate_with(scheme, &mesh, &fv, &u, &edge)
+                .iter()
+                .zip(fv.geo.face_centres.iter().zip(&fv.geo.face_areas))
+                .map(|(x, (&c, &s))| (x - flow(c).dot(s)).abs())
+                .fold(0.0, f64::max)
+        };
+        let (plain, moved) = (worst(FaceScheme::Linear), worst(FaceScheme::SkewCorrected));
+        assert!(moved < 0.05 * plain, "{moved} against {plain}");
     }
 
     /// A field that is linear in space has the same gradient everywhere, and

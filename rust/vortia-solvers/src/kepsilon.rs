@@ -63,6 +63,7 @@ pub(crate) struct KEpsilon {
     nut: ModelField,
     /// The distance to the wall of each face of each wall-function patch.
     y: Vec<Vec<f64>>,
+    u_grad: GradScheme,
     k_eqn: EquationSetup,
     epsilon_eqn: EquationSetup,
 }
@@ -99,6 +100,7 @@ impl KEpsilon {
             k,
             epsilon,
             y: near_wall(mesh, fv, &nut)?,
+            u_grad: case.grad_scheme("grad(U)")?,
             nut,
             k_eqn: EquationSetup::read(case, "k", "DkEff", relax_k)?,
             epsilon_eqn: EquationSetup::read(case, "epsilon", "DepsilonEff", relax_epsilon)?,
@@ -186,7 +188,7 @@ impl KEpsilon {
     ) -> Result<Vec<(String, Performance)>> {
         let c = self.coeffs;
         let div_u = surface_integrate(mesh, fv, phi);
-        let (grad_u, _) = grad(GradScheme::GaussLinear, mesh, fv, u_bc, u);
+        let (grad_u, _) = grad(self.u_grad, mesh, fv, u_bc, u);
         let g_by_nu: Vec<f64> = grad_u.iter().map(production).collect();
         let mut g: Vec<f64> = self
             .nut

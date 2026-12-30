@@ -131,6 +131,9 @@ pub fn grad_with(
     if let GradScheme::CellLimited(k) = scheme {
         limit_cells(mesh, fv, u, &boundary, &mut g, k);
     }
+    if scheme == GradScheme::SkewCorrected {
+        correct_skewness(mesh, fv, &mut g);
+    }
 
     let mut out = Vec::with_capacity(boundary.len());
     for (index, (patch, cond)) in mesh.patches().iter().zip(&bc.conditions).enumerate() {
@@ -199,6 +202,50 @@ pub fn grad_with(
         }
     }
     (g, out)
+}
+
+/// Turns the `Gauss linear` gradient of a vector into the `skewCorrected`
+/// one: the face values moved to the centres of the faces with the gradient
+/// itself.
+pub(crate) fn correct_skewness(mesh: &PolyMesh, fv: &FvGeometry, g: &mut Vec<Tensor>) {
+    let plain = g.clone();
+    for _ in 0..limited::SKEW_SWEEPS {
+        let moved = skew_correction(mesh, fv, g);
+        let mut next = plain.clone();
+        for ((&o, &n), (&s, v)) in mesh
+            .owner()
+            .iter()
+            .zip(mesh.neighbour())
+            .zip(fv.geo.face_areas.iter().zip(moved))
+        {
+            let t = outer(s, v);
+            for (c, sign) in [(o, 1.0), (n, -1.0)] {
+                if let (Some(x), Some(&vol)) = (next.get_mut(c), fv.volumes().get(c)) {
+                    let scale = sign / vol;
+                    *x = zip_with(x, &t, |a, b| a + b * scale);
+                }
+            }
+        }
+        *g = next;
+    }
+}
+
+/// What `skewCorrected` adds to the linear face value of a vector on every
+/// internal face, from its cells' gradient tensors.
+pub(crate) fn skew_correction(mesh: &PolyMesh, fv: &FvGeometry, g: &[Tensor]) -> Vec<Vec3> {
+    mesh.owner()
+        .iter()
+        .zip(mesh.neighbour())
+        .enumerate()
+        .map(
+            |(f, (&o, &n))| match (fv.skew_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
+                (Some(&k), Some(&w), Some(p), Some(q)) => {
+                    dot(k, &zip_with(p, q, |p, q| w * (p - q) + q))
+                }
+                _ => Vec3::default(),
+            },
+        )
+        .collect()
 }
 
 /// `cellLimited` on a vector: each component is limited as a scalar, and
@@ -355,6 +402,12 @@ pub fn dot_interpolate_tensor(
 
 /// `fvc::div(ν dev2(T(fvc::grad(U))))` with the gradient `scheme`, per cell, for
 /// `nu` in every cell and on every boundary face (`None` on empty faces).
+///
+/// A face the flow slips along (`slip`, `symmetry`) pulls only along its
+/// normal: it has no friction. The boundary gradient keeps the cell's
+/// `∂U_n/∂t`, which is zero on such a face and is not half a cell away from
+/// it, so taking the whole of it, as OpenFOAM does, brakes the flow with an
+/// error of first order in the cell size.
 pub fn div_dev2_grad_t(
     scheme: GradScheme,
     mesh: &PolyMesh,
@@ -365,7 +418,14 @@ pub fn div_dev2_grad_t(
     nu_boundary: &[Option<f64>],
 ) -> Vec<Vec3> {
     let (cells, boundary) = dev2_stress(scheme, mesh, fv, bc, u, nu, nu_boundary);
-    let flux = dot_interpolate_tensor(mesh, fv, &cells, &boundary);
+    let mut flux = dot_interpolate_tensor(mesh, fv, &cells, &boundary);
+    for (i, patch) in mesh.patches().iter().enumerate() {
+        for (k, f) in patch.faces().enumerate() {
+            if let (Some(n), Some(x)) = (bc.slip_normal(i, k), flux.get_mut(f)) {
+                *x = n * n.dot(*x);
+            }
+        }
+    }
     let own = mesh.owner();
     let mut div = vec![Vec3::default(); mesh.n_cells()];
     for (f, (&o, &n)) in own.iter().zip(mesh.neighbour()).enumerate() {
@@ -407,6 +467,75 @@ mod tests {
         // Simple shear du/dy = 1: 2 S:S = 1.
         let shear = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
         assert_eq!(production(&shear), 1.0);
+    }
+
+    /// A Taylor-Green vortex slips along the sides of its box and has no divergence, so this part
+    /// of its stress pushes on nothing. Kept whole on the sides, it braked the cells beside them by
+    /// a quarter of `ν ∇²U`, however small they were.
+    #[test]
+    fn a_side_the_flow_slips_along_has_no_friction() {
+        use std::f64::consts::PI;
+        use vortia_core::Aabb;
+        use vortia_mesh::blocks::structured_box_raw;
+
+        let worst = |n: usize| {
+            let bounds = Aabb {
+                min: Vec3::default(),
+                max: Vec3::new(PI, PI, 0.1),
+            };
+            let mut raw = structured_box_raw(bounds, [n, n, 1]).unwrap();
+            for patch in raw.patches.iter_mut().filter(|p| p.name.starts_with('z')) {
+                patch.kind = "empty".into();
+                patch.groups = vec!["empty".into()];
+            }
+            let mesh = PolyMesh::from_raw(raw).unwrap();
+            let fv = FvGeometry::new(&mesh);
+            let geometry = vortia_mesh::MeshGeometry::compute(&mesh);
+            let conditions: Vec<VectorBc> = mesh
+                .patches()
+                .iter()
+                .map(|p| {
+                    if p.name.starts_with('z') {
+                        VectorBc::Empty
+                    } else {
+                        // What a `slip` or `symmetry` patch across an axis reads as.
+                        let along = |f: usize| {
+                            let area = geometry.face_areas[f];
+                            let one = |c: f64| f64::from(c.abs() > 0.5 * area.norm());
+                            Vec3::new(one(area.x), one(area.y), one(area.z))
+                        };
+                        VectorBc::Mixed {
+                            mask: p.faces().map(along).collect(),
+                            ref_value: vec![Vec3::default(); p.size],
+                        }
+                    }
+                })
+                .collect();
+            let bc = VectorBoundary {
+                assignable: vec![false; conditions.len()],
+                conditions,
+            };
+            let u: Vec<Vec3> = geometry
+                .cell_centres
+                .iter()
+                .map(|c| Vec3::new(c.x.sin() * c.y.cos(), -c.x.cos() * c.y.sin(), 0.0))
+                .collect();
+            let nu_boundary = vec![Some(1.0); mesh.n_faces() - mesh.n_internal_faces()];
+            let nu = vec![1.0; mesh.n_cells()];
+            div_dev2_grad_t(
+                GradScheme::GaussLinear,
+                &mesh,
+                &fv,
+                &bc,
+                &u,
+                &nu,
+                &nu_boundary,
+            )
+            .iter()
+            .map(|d| d.norm())
+            .fold(0.0, f64::max)
+        };
+        assert!(worst(32) < 0.02, "{}", worst(32));
     }
 
     /// On a sheared cell the boundary gradient's normal part is the patch's

@@ -7,6 +7,14 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+## [0.43.1] — 2026-12-30
+
+### Corregido
+
+- El rozamiento en mallas de triángulos salía entre un 4 y un 6 % alto y no bajaba al refinar. Hay un esquema nuevo, `Gauss skewCorrected linear` para los gradientes y `skewCorrected linear` para `flux(HbyA)`, y lo llevan los casos que escribe Vortia desde un dibujo, una sección o una malla importada. Un caso ya creado se arregla añadiendo a `system/fvSchemes` `grad(U) Gauss skewCorrected linear;` en `gradSchemes` y `flux(HbyA) skewCorrected linear;` en `interpolationSchemes`.
+- Las paredes deslizantes y los planos de simetría frenaban un poco el fluido.
+- El modelo k-ε leía siempre el gradiente de velocidad como `Gauss linear`; ahora usa el que diga el caso.
+
 ## [0.42.0] — 2026-12-23
 
 ### Añadido

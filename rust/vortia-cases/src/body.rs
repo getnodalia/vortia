@@ -14,7 +14,7 @@
 use vortia_mesh::bodymesh::{self, BodySpec, LayerSpec, Region, SideKind};
 use vortia_mesh::stl::Stl;
 
-use crate::channel::laminar_settings;
+use crate::channel::{at_face_centres, laminar_settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::heating::{self, Heating};
@@ -302,6 +302,7 @@ impl Body {
             BodyModel::Laminar => laminar_settings(nu),
             _ => self.turbulent_settings(nu),
         };
+        at_face_centres(&mut files);
         files.extend(self.fields(&spec, &walls, speed, nu, intensity));
         if let (Some(heating), Some(solid)) = (heating, &solid) {
             heating.amend(&mut files)?;

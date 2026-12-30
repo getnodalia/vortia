@@ -23,7 +23,9 @@ use crate::error::{FvError, Result};
 use crate::fvgeom::{FvGeometry, mat_mul, transform, wedge_face_rotation};
 use crate::ldu::LduMatrix;
 use crate::ops::{Interpolation, SnGrad};
+use crate::reconstruct::gauss_grad_vector;
 use crate::solve::Performance;
+use crate::stress::{correct_skewness, skew_correction};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum VectorBc {
@@ -240,6 +242,20 @@ impl VectorBoundary {
     pub fn fixes_value(&self, i: usize) -> bool {
         matches!(self.conditions.get(i), Some(VectorBc::FixedValue(_)))
             && !self.assignable.get(i).copied().unwrap_or(false)
+    }
+
+    /// The unit normal (up to its sign) of face `k` of patch `i` when the
+    /// flow slips along it: only the velocity across the face is fixed, at
+    /// zero.
+    pub(crate) fn slip_normal(&self, i: usize, k: usize) -> Option<Vec3> {
+        match self.conditions.get(i)? {
+            VectorBc::Slip { normals } => normals.get(k).copied(),
+            // `slip_condition`'s form for a face across an axis. The one
+            // `pressureInletOutletVelocity` takes fixes two components or
+            // none.
+            VectorBc::Mixed { mask, .. } => mask.get(k).copied().filter(|m| m.x + m.y + m.z == 1.0),
+            _ => None,
+        }
     }
 
     /// The value on every boundary face given the cell values, `None` on
@@ -827,6 +843,39 @@ pub fn dot_interpolate(
             Some(v) => sf.get(f).copied().unwrap_or_default().dot(*v),
             None => 0.0,
         });
+    }
+    out
+}
+
+/// How a vector is taken to the faces for its flux.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FaceScheme {
+    /// `linear`: the value where the line between the cells crosses the face.
+    #[default]
+    Linear,
+    /// `skewCorrected linear`: the value at the centre of the face.
+    SkewCorrected,
+}
+
+/// [`dot_interpolate`] under a scheme.
+pub fn dot_interpolate_with(
+    scheme: FaceScheme,
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    cells: &[Vec3],
+    boundary: &[Option<Vec3>],
+) -> Vec<f64> {
+    let mut out = dot_interpolate(mesh, fv, cells, boundary);
+    if scheme == FaceScheme::SkewCorrected {
+        let mut g = gauss_grad_vector(mesh, fv, cells, boundary);
+        correct_skewness(mesh, fv, &mut g);
+        for ((x, &s), v) in out
+            .iter_mut()
+            .zip(&fv.geo.face_areas)
+            .zip(skew_correction(mesh, fv, &g))
+        {
+            *x += s.dot(v);
+        }
     }
     out
 }
