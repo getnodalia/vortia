@@ -469,6 +469,75 @@ mod tests {
         assert_eq!(production(&shear), 1.0);
     }
 
+    /// A Taylor-Green vortex slips along the sides of its box and has no divergence, so this part
+    /// of its stress pushes on nothing. Kept whole on the sides, it braked the cells beside them by
+    /// a quarter of `ν ∇²U`, however small they were.
+    #[test]
+    fn a_side_the_flow_slips_along_has_no_friction() {
+        use std::f64::consts::PI;
+        use vortia_core::Aabb;
+        use vortia_mesh::blocks::structured_box_raw;
+
+        let worst = |n: usize| {
+            let bounds = Aabb {
+                min: Vec3::default(),
+                max: Vec3::new(PI, PI, 0.1),
+            };
+            let mut raw = structured_box_raw(bounds, [n, n, 1]).unwrap();
+            for patch in raw.patches.iter_mut().filter(|p| p.name.starts_with('z')) {
+                patch.kind = "empty".into();
+                patch.groups = vec!["empty".into()];
+            }
+            let mesh = PolyMesh::from_raw(raw).unwrap();
+            let fv = FvGeometry::new(&mesh);
+            let geometry = vortia_mesh::MeshGeometry::compute(&mesh);
+            let conditions: Vec<VectorBc> = mesh
+                .patches()
+                .iter()
+                .map(|p| {
+                    if p.name.starts_with('z') {
+                        VectorBc::Empty
+                    } else {
+                        // What a `slip` or `symmetry` patch across an axis reads as.
+                        let along = |f: usize| {
+                            let area = geometry.face_areas[f];
+                            let one = |c: f64| f64::from(c.abs() > 0.5 * area.norm());
+                            Vec3::new(one(area.x), one(area.y), one(area.z))
+                        };
+                        VectorBc::Mixed {
+                            mask: p.faces().map(along).collect(),
+                            ref_value: vec![Vec3::default(); p.size],
+                        }
+                    }
+                })
+                .collect();
+            let bc = VectorBoundary {
+                assignable: vec![false; conditions.len()],
+                conditions,
+            };
+            let u: Vec<Vec3> = geometry
+                .cell_centres
+                .iter()
+                .map(|c| Vec3::new(c.x.sin() * c.y.cos(), -c.x.cos() * c.y.sin(), 0.0))
+                .collect();
+            let nu_boundary = vec![Some(1.0); mesh.n_faces() - mesh.n_internal_faces()];
+            let nu = vec![1.0; mesh.n_cells()];
+            div_dev2_grad_t(
+                GradScheme::GaussLinear,
+                &mesh,
+                &fv,
+                &bc,
+                &u,
+                &nu,
+                &nu_boundary,
+            )
+            .iter()
+            .map(|d| d.norm())
+            .fold(0.0, f64::max)
+        };
+        assert!(worst(32) < 0.02, "{}", worst(32));
+    }
+
     /// On a sheared cell the boundary gradient's normal part is the patch's
     /// normal gradient over the normal distance (½ here), not over the
     /// centre-to-face distance (√½).

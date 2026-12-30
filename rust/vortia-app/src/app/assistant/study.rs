@@ -699,10 +699,11 @@ mod tests {
     use super::super::tests::app;
     use super::*;
 
-    /// Runs the page until it has an answer.
+    /// Runs the page until it has an answer. Two minutes at least: an unoptimised build on a busy
+    /// machine takes more than twenty seconds for a solid.
     fn answer(app: &mut VortiaApp, input: &Value) -> Result<Value, String> {
         let ctx = Context::default();
-        for _ in 0..2_000 {
+        for _ in 0..12_000 {
             if settled(app, &ctx) {
                 return results(app, input);
             }
