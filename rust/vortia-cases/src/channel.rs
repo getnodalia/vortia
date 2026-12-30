@@ -111,6 +111,26 @@ impl Channel {
     }
 }
 
+/// Settings for a mesh of triangles, or any other whose faces the lines between the cells do not
+/// cross at their centres: the velocity and its gradient are taken at the centres of the faces.
+/// Without it the friction on a wall is about a twentieth too high, however fine the mesh.
+pub(crate) fn at_face_centres(files: &mut [File]) {
+    for f in files.iter_mut().filter(|f| f.path == "system/fvSchemes") {
+        f.text = f
+            .text
+            .replacen(
+                "    default         Gauss linear;\n",
+                "    default         Gauss linear;\n    grad(U)         Gauss skewCorrected linear;\n",
+                1,
+            )
+            .replacen(
+                "    default         linear;\n",
+                "    default         linear;\n    flux(HbyA)      skewCorrected linear;\n",
+                1,
+            );
+    }
+}
+
 /// The settings of a laminar incompressible steady case (`simpleFoam`): the control dictionary,
 /// the schemes, the solvers and the viscosity.
 pub(crate) fn laminar_settings(nu: f64) -> Vec<File> {

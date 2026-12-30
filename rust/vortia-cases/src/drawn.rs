@@ -11,7 +11,7 @@ use vortia_core::Vec3;
 use vortia_mesh::tri2d::{self, Extrusion, Layers, Options, Region, Segment};
 use vortia_sketch::{Edge, Loops, Sketch};
 
-use crate::channel::laminar_settings;
+use crate::channel::{at_face_centres, laminar_settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::unsteady::{self, Unsteady};
@@ -343,6 +343,9 @@ impl Drawn {
             Physics::Potential => potential_settings(nu),
             Physics::Rans => rans_settings(nu),
         };
+        if self.physics != Physics::Potential {
+            at_face_centres(&mut files);
+        }
         if self.physics == Physics::Rans {
             let boundaries: Vec<_> = names
                 .iter()

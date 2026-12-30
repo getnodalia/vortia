@@ -47,7 +47,7 @@ Settings are numbers in SI units, except for region and around, whose lengths ar
   airfoil: naca (2412) alpha chord speed reynolds far wake yplus intensity model cells-chord cells-normal cells-wake
   nozzle, nozzle-axisymmetric: inlet-diameter throat-diameter outlet-diameter converging-length diverging-length inlet-speed inlet-temperature outlet-pressure converging-segments diverging-segments cells-per-segment radial-cells radial-grading wedge-angle half cell-size thickness
   jet: orifice-radius length radius total-pressure total-temperature ambient-pressure axial-cells orifice-cells outer-cells radial-grading wedge-angle
-  region, around: cell-size far-cell-size thickness speed viscosity intensity layers first-layer layer-growth; around also upstream downstream lateral
+  region, around: cell-size far-cell-size thickness speed viscosity intensity layers first-layer layer-growth; around also upstream downstream lateral; region also parabolic-inlet (1), and for a flow that changes with time duration (s) courant reference-length
   region with an axis: cell-size wedge-angle total-pressure total-temperature back-pressure back-temperature mol-weight cp iterations
   body: speed reynolds length upstream downstream lateral wake intensity layers layer-growth yplus cells levels wake-levels model by-part conductivity heat ambient prandtl rho-cp
 Viscosity is kinematic (m²/s: air 1.5e-5, water 1e-6). Laminar only holds at low Reynolds numbers: use physics rans above a few thousand. Start with a coarse mesh to see that the case is right, then refine and compare.

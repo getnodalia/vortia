@@ -23,7 +23,9 @@ use crate::error::{FvError, Result};
 use crate::fvgeom::{FvGeometry, mat_mul, transform, wedge_face_rotation};
 use crate::ldu::LduMatrix;
 use crate::ops::{Interpolation, SnGrad};
+use crate::reconstruct::gauss_grad_vector;
 use crate::solve::Performance;
+use crate::stress::{correct_skewness, skew_correction};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum VectorBc {
@@ -859,6 +861,39 @@ pub fn dot_interpolate(
             Some(v) => sf.get(f).copied().unwrap_or_default().dot(*v),
             None => 0.0,
         });
+    }
+    out
+}
+
+/// How a vector is taken to the faces for its flux.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FaceScheme {
+    /// `linear`: the value where the line between the cells crosses the face.
+    #[default]
+    Linear,
+    /// `skewCorrected linear`: the value at the centre of the face.
+    SkewCorrected,
+}
+
+/// [`dot_interpolate`] under a scheme.
+pub fn dot_interpolate_with(
+    scheme: FaceScheme,
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    cells: &[Vec3],
+    boundary: &[Option<Vec3>],
+) -> Vec<f64> {
+    let mut out = dot_interpolate(mesh, fv, cells, boundary);
+    if scheme == FaceScheme::SkewCorrected {
+        let mut g = gauss_grad_vector(mesh, fv, cells, boundary);
+        correct_skewness(mesh, fv, &mut g);
+        for ((x, &s), v) in out
+            .iter_mut()
+            .zip(&fv.geo.face_areas)
+            .zip(skew_correction(mesh, fv, &g))
+        {
+            *x += s.dot(v);
+        }
     }
     out
 }

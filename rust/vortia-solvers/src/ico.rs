@@ -13,7 +13,7 @@ use vortia_core::Vec3;
 use vortia_fields::{Data, Location, PatchField, ScalarField, VectorField};
 use vortia_foamfile::{Dictionary, Value};
 use vortia_fv::ops::{self, Convection, SnGrad};
-use vortia_fv::vector::{dot_interpolate, solution_directions};
+use vortia_fv::vector::{FaceScheme, dot_interpolate, dot_interpolate_with, solution_directions};
 use vortia_fv::{
     Boundary, FvGeometry, LduMatrix, Performance, ScalarBc, TimeCoeffs, VectorBc, VectorBoundary,
     VectorMatrix,
@@ -338,7 +338,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
         }
 
-        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, piso.coupling);
+        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, (piso.coupling, FaceScheme::Linear));
         for corr in 1..=piso.n_correctors {
             let r_au: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
             let h = u_eqn.h(&mesh, &fv, &u, valid);
@@ -568,10 +568,10 @@ impl Past {
         &self,
         (mesh, fv): (&PolyMesh, &FvGeometry),
         bc: &VectorBoundary,
-        coupling: Coupling,
+        (coupling, flux): (Coupling, FaceScheme),
     ) -> Vec<f64> {
         let gap = |phi: &[f64], u: &[Vec3]| -> Vec<f64> {
-            let interpolated = dot_interpolate(mesh, fv, u, &bc.face_values(mesh, u));
+            let interpolated = dot_interpolate_with(flux, mesh, fv, u, &bc.face_values(mesh, u));
             phi.iter().zip(&interpolated).map(|(p, i)| p - i).collect()
         };
         let old = gap(self.phi.old(), self.u.old());

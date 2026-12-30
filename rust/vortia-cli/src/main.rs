@@ -113,7 +113,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            and report its size, geometry and quality\n\
     fields       read every field of TIME (default: the latest), check it\n\
     \x20            fits the mesh and print its range\n\
-    solve        run the solver controlDict names (laplacianFoam today)\n\
+    solve        run the solver controlDict names (incompressible, compressible, heat)\n\
     blockmesh    mesh CASE/system/blockMeshDict into CASE/constant/polyMesh\n\
     setfields    set the cells of the start time as CASE/system/setFieldsDict says\n\
     gmshtofoam   convert a Gmsh .msh file into CASE/constant/polyMesh\n\

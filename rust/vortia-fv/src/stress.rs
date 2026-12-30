@@ -131,6 +131,9 @@ pub fn grad_with(
     if let GradScheme::CellLimited(k) = scheme {
         limit_cells(mesh, fv, u, &boundary, &mut g, k);
     }
+    if scheme == GradScheme::SkewCorrected {
+        correct_skewness(mesh, fv, &mut g);
+    }
 
     let mut out = Vec::with_capacity(boundary.len());
     for (index, (patch, cond)) in mesh.patches().iter().zip(&bc.conditions).enumerate() {
@@ -199,6 +202,50 @@ pub fn grad_with(
         }
     }
     (g, out)
+}
+
+/// Turns the `Gauss linear` gradient of a vector into the `skewCorrected`
+/// one: the face values moved to the centres of the faces with the gradient
+/// itself.
+pub(crate) fn correct_skewness(mesh: &PolyMesh, fv: &FvGeometry, g: &mut Vec<Tensor>) {
+    let plain = g.clone();
+    for _ in 0..limited::SKEW_SWEEPS {
+        let moved = skew_correction(mesh, fv, g);
+        let mut next = plain.clone();
+        for ((&o, &n), (&s, v)) in mesh
+            .owner()
+            .iter()
+            .zip(mesh.neighbour())
+            .zip(fv.geo.face_areas.iter().zip(moved))
+        {
+            let t = outer(s, v);
+            for (c, sign) in [(o, 1.0), (n, -1.0)] {
+                if let (Some(x), Some(&vol)) = (next.get_mut(c), fv.volumes().get(c)) {
+                    let scale = sign / vol;
+                    *x = zip_with(x, &t, |a, b| a + b * scale);
+                }
+            }
+        }
+        *g = next;
+    }
+}
+
+/// What `skewCorrected` adds to the linear face value of a vector on every
+/// internal face, from its cells' gradient tensors.
+pub(crate) fn skew_correction(mesh: &PolyMesh, fv: &FvGeometry, g: &[Tensor]) -> Vec<Vec3> {
+    mesh.owner()
+        .iter()
+        .zip(mesh.neighbour())
+        .enumerate()
+        .map(
+            |(f, (&o, &n))| match (fv.skew_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
+                (Some(&k), Some(&w), Some(p), Some(q)) => {
+                    dot(k, &zip_with(p, q, |p, q| w * (p - q) + q))
+                }
+                _ => Vec3::default(),
+            },
+        )
+        .collect()
 }
 
 /// `cellLimited` on a vector: each component is limited as a scalar, and

@@ -516,3 +516,14 @@ the case has no constant/thermophysicalProperties: its gas is not known	el caso 
 the nozzle needs a gas with a constant Cp and a molWeight	la tobera necesita un gas con un Cp constante y un molWeight
 this is not a CFD-Post chart: {}	no es una gráfica de CFD-Post: {}
 could not read {}: this is not a CFD-Post chart: {}	no se pudo leer {}: no es una gráfica de CFD-Post: {}
+history needs a case	history necesita un caso
+the case has no postProcessing records	el caso no tiene registros en postProcessing
+the report is json or csv, not '{}'	el informe es json o csv, no '{}'
+no record '{}'; there are {}	no hay ningún registro '{}'; hay {}
+which one: {}	cuál de ellos: {}
+the record is empty	el registro está vacío
+the record {} is empty	el registro {} está vacío
+the record ends at {}, before {}	el registro termina en {}, antes de {}
+its columns are not those of the start before	sus columnas no son las del arranque anterior
+the inlet '{}' has no faces	la entrada '{}' no tiene caras
+a parabolic inlet must be straight, and '{}' is not	una entrada parabólica tiene que ser recta, y '{}' no lo es

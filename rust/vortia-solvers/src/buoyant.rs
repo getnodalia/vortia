@@ -23,7 +23,7 @@ use vortia_fields::{Data, ScalarField};
 use vortia_fv::limited;
 use vortia_fv::ops::{self, SnGrad};
 use vortia_fv::surface::{reconstruct, sn_grad};
-use vortia_fv::vector::{dot_interpolate, solution_directions};
+use vortia_fv::vector::{dot_interpolate_with, solution_directions};
 use vortia_fv::{Boundary, LduMatrix, Performance, ScalarBc, ScalarMatrix};
 use vortia_mesh::PolyMesh;
 
@@ -240,7 +240,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     // the walls: the buoyancy's own.
     {
         let b = buoyancy(&t);
-        let phi_u = dot_interpolate(&mesh, &fv, &u, &u_bc.face_values(&mesh, &u));
+        let phi_u =
+            dot_interpolate_with(schemes.flux, &mesh, &fv, &u, &u_bc.face_values(&mesh, &u));
         let ones = vec![1.0; mesh.n_faces()];
         constrain(&mut p_bc, &b, &phi_u, &ones);
     }
@@ -338,14 +339,15 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             .zip(&r_au_f)
             .map(|(&b, &r)| b * r)
             .collect();
-        let mut phi_hbya = dot_interpolate(&mesh, &fv, &hbya, &hbya_b);
+        let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
         if need_reference {
             adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
         }
         for (x, &g) in phi_hbya.iter_mut().zip(&phig) {
             *x += g;
         }
-        let phi_u = dot_interpolate(&mesh, &fv, &u, &u_bc.face_values(&mesh, &u));
+        let phi_u =
+            dot_interpolate_with(schemes.flux, &mesh, &fv, &u, &u_bc.face_values(&mesh, &u));
         constrain(&mut p_bc, &phi_hbya, &phi_u, &r_au_f);
 
         let mut p_flux = vec![0.0; mesh.n_faces()];

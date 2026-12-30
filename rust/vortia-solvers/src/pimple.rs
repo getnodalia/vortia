@@ -31,7 +31,7 @@ use vortia_foamfile::Dictionary;
 use vortia_fv::correction;
 use vortia_fv::ops;
 use vortia_fv::ops::SnGrad;
-use vortia_fv::vector::{dot_interpolate, solution_directions};
+use vortia_fv::vector::{dot_interpolate_with, solution_directions};
 use vortia_fv::{Boundary, FvGeometry, LduMatrix, Performance, VectorBoundary, VectorMatrix};
 use vortia_mesh::PolyMesh;
 
@@ -204,7 +204,7 @@ impl Setting<'_> {
             let h = u_eqn.h(mesh, fv, &flow.u, self.valid);
             let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
             let hbya_b = constrained_boundary(mesh, self.u_bc, &flow.u, &hbya);
-            let mut phi_hbya = dot_interpolate(mesh, fv, &hbya, &hbya_b);
+            let mut phi_hbya = dot_interpolate_with(self.schemes.flux, mesh, fv, &hbya, &hbya_b);
             for ((f, &r), &c) in phi_hbya.iter_mut().zip(&r_au_f).zip(ddt_corr) {
                 *f += r * c;
             }
@@ -388,7 +388,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             h.begin_step(delta_t, past.before())?;
         }
         let ddt = past.ddt(&mesh, &fv);
-        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, pimple.coupling);
+        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, (pimple.coupling, schemes.flux));
         if passes.extrapolate {
             extrapolate(&mut flow, &past, delta_t);
         }
