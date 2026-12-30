@@ -20,7 +20,7 @@ use vortia_fv::correction;
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{self, Convection, SnGrad};
 use vortia_fv::stress::div_dev2_grad_t;
-use vortia_fv::vector::{VectorBoundary, dot_interpolate, solution_directions};
+use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, solution_directions};
 use vortia_fv::{FvGeometry, LduMatrix, Performance, VectorMatrix};
 use vortia_mesh::PolyMesh;
 
@@ -41,6 +41,10 @@ pub(crate) struct Schemes {
     pub(crate) convection: Convection,
     pub(crate) momentum_sn_grad: SnGrad,
     pub(crate) pressure_sn_grad: SnGrad,
+    /// `grad(U)`, which the viscous stress and the corrected Laplacian read.
+    pub(crate) velocity_grad: GradScheme,
+    /// How the velocity is taken to the faces for its flux.
+    pub(crate) flux: FaceScheme,
 }
 
 impl Schemes {
@@ -52,7 +56,6 @@ impl Schemes {
                 "a steady solver needs ddt(U) steadyState".into(),
             ));
         }
-        case.require_linear_interpolation()?;
         let convection = case.convection_with_grad("div(phi,U)")?;
         let stress = case.scheme("divSchemes", "div((nuEff*dev2(T(grad(U)))))")?;
         if stress != ["Gauss", "linear"] {
@@ -61,13 +64,13 @@ impl Schemes {
                 stress.join(" ")
             )));
         }
-        for field in ["U", p] {
-            case.require_gauss_linear_grad(field)?;
-        }
+        case.require_gauss_linear_grad(p)?;
         Ok(Self {
             convection,
             momentum_sn_grad: case.laplacian_sn_grad("laplacian(nuEff,U)")?,
             pressure_sn_grad: case.laplacian_sn_grad(&format!("laplacian((1|A(U)),{p})"))?,
+            velocity_grad: case.velocity_grad()?,
+            flux: case.flux_scheme()?,
         })
     }
 }
@@ -226,14 +229,14 @@ pub(crate) fn momentum_equation(
         explicit::subtract_vector_laplacian_correction(
             &mut u_lap.source,
             (mesh, fv),
-            GradScheme::GaussLinear,
+            schemes.velocity_grad,
             &velocity,
             nu.faces,
         );
     }
     u_eqn.sub(&u_lap);
     let stress = div_dev2_grad_t(
-        GradScheme::GaussLinear,
+        schemes.velocity_grad,
         mesh,
         fv,
         u_bc,
@@ -356,7 +359,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
         let hbya_b = constrained_boundary(&mesh, &u_bc, &u, &hbya);
         let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
-        let mut phi_hbya = dot_interpolate(&mesh, &fv, &hbya, &hbya_b);
+        let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
         if need_reference {
             adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
         }

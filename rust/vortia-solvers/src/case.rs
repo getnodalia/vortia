@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use vortia_foamfile::{Dictionary, Entry, FoamFile, Value};
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{Convection, SnGrad};
+use vortia_fv::vector::FaceScheme;
 use vortia_fv::{Controls, FvError, FvGeometry};
 use vortia_mesh::PolyMesh;
 
@@ -366,6 +367,36 @@ impl Case {
         }
     }
 
+    /// The `gradSchemes` entry for `grad(U)` of the incompressible solvers:
+    /// `Gauss linear` or `Gauss skewCorrected linear`.
+    pub fn velocity_grad(&self) -> Result<GradScheme> {
+        match self.grad_scheme("grad(U)")? {
+            GradScheme::CellLimited(_) => Err(SolverError::Setup(
+                "grad(U) cannot be limited here; use Gauss linear or Gauss skewCorrected linear"
+                    .into(),
+            )),
+            scheme => Ok(scheme),
+        }
+    }
+
+    /// How the velocity is taken to the faces for the flux the pressure
+    /// equation corrects, `flux(HbyA)` of `interpolationSchemes`: `linear` or
+    /// `skewCorrected linear`. Every other entry has to be `linear`.
+    pub fn flux_scheme(&self) -> Result<FaceScheme> {
+        const KEY: &str = "flux(HbyA)";
+        let skewed = self
+            .schemes
+            .dict("interpolationSchemes")
+            .is_some_and(|d| d.get(KEY).is_some())
+            && self.scheme("interpolationSchemes", KEY)? == ["skewCorrected", "linear"];
+        if !skewed {
+            self.require_linear_interpolation()?;
+            return Ok(FaceScheme::Linear);
+        }
+        self.require_linear_interpolation_but(KEY)?;
+        Ok(FaceScheme::SkewCorrected)
+    }
+
     /// Refuses a `gradSchemes` entry for `grad(field)` other than
     /// `Gauss linear`, the gradient the engine has.
     pub fn require_gauss_linear_grad(&self, field: &str) -> Result<()> {
@@ -384,10 +415,14 @@ impl Case {
     /// read their own keys there, so every entry is checked, not only
     /// `default`.
     pub fn require_linear_interpolation(&self) -> Result<()> {
+        self.require_linear_interpolation_but("")
+    }
+
+    fn require_linear_interpolation_but(&self, except: &str) -> Result<()> {
         let Some(d) = self.schemes.dict("interpolationSchemes") else {
             return Ok(());
         };
-        for (key, entry) in d.entries() {
+        for (key, entry) in d.entries().filter(|(key, _)| *key != except) {
             // Every value has to be a word: `linear (upwind)` is not linear.
             let words: Vec<&str> = match entry {
                 vortia_foamfile::Entry::Values(v) => {

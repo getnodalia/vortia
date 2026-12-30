@@ -25,6 +25,10 @@ pub struct FvGeometry {
     /// n − d·nonOrthDeltaCoeff per internal face: the direction of the
     /// explicit non-orthogonal correction.
     pub corr_vecs: Vec<Vec3>,
+    /// From where the line between the two cells crosses the face to the
+    /// centre of the face, per internal face: zero where linear
+    /// interpolation gives the value at the centre.
+    pub skew_vecs: Vec<Vec3>,
 }
 
 impl FvGeometry {
@@ -40,6 +44,7 @@ impl FvGeometry {
         let mut non_orth_delta_coeffs = Vec::with_capacity(n_faces);
         let mut corr_vecs = Vec::with_capacity(n_internal);
         let mut delta_coeffs = Vec::with_capacity(n_faces);
+        let mut skew_vecs = Vec::with_capacity(n_internal);
 
         let centre = |c: usize| geo.cell_centres.get(c).copied().unwrap_or_default();
         for f in 0..n_faces {
@@ -56,7 +61,9 @@ impl FvGeometry {
                     let sfd_own = sf.dot(cf - c_own).abs();
                     let sfd_nei = sf.dot(c_nei - cf).abs();
                     let sum = sfd_own + sfd_nei;
-                    weights.push(if sum > 0.0 { sfd_nei / sum } else { 0.5 });
+                    let w = if sum > 0.0 { sfd_nei / sum } else { 0.5 };
+                    weights.push(w);
+                    skew_vecs.push(cf - (c_nei + (c_own - c_nei) * w));
                     c_nei - c_own
                 }
                 // OpenFOAM's `fvPatch::delta`: the patch-normal part only.
@@ -79,6 +86,7 @@ impl FvGeometry {
             non_orth_delta_coeffs,
             delta_coeffs,
             corr_vecs,
+            skew_vecs,
         }
     }
 
