@@ -580,7 +580,7 @@ impl VortiaApp {
             let wake = ctx.clone();
             app.global_menu = GlobalMenu::start(&global_menus(), move || wake.request_repaint());
         }
-        // The suite's engineering type (IBM Plex), shared with Forja and Torno.
+        // The suite's engineering type (Nodalia Arco Técnica), shared with Forja and Torno.
         engineering::install_fonts(ctx);
         app.apply_theme(ctx);
         app.apply_display(ctx);
