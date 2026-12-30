@@ -15,29 +15,70 @@ mod common;
 
 use common::{HEADER, cavity_mesh_and_fields, write};
 
-/// OpenFOAM 13's cavity: `foamRun` with the `incompressibleFluid` module,
-/// `physicalProperties`, laminar `momentumTransport`, a `PIMPLE` dictionary
-/// of one outer corrector and `UFinal` / `pFinal` solvers.
-fn pimple_cavity(dir: &Path, cells: usize, end: &str, dt: &str) {
-    cavity_mesh_and_fields(dir, cells);
+/// `foamRun` with the `incompressibleFluid` module from 0 to `end` in steps of `dt`, written as
+/// `writing` says.
+fn marching(dir: &Path, dt: &str, end: &str, writing: &str) {
     write(
         &dir.join("system/controlDict"),
         &format!(
             "{HEADER}solver incompressibleFluid; startFrom startTime; startTime 0; \
-             stopAt endTime; endTime {end}; deltaT {dt}; writeControl timeStep; \
-             writeInterval 200; writeFormat ascii; writePrecision 17; timePrecision 6;"
+             stopAt endTime; endTime {end}; deltaT {dt}; {writing} \
+             writeFormat ascii; writePrecision 17; timePrecision 6;"
         ),
     );
+}
+
+fn at_the_end(end: &str) -> String {
+    format!("writeControl runTime; writeInterval {end};")
+}
+
+/// Central schemes on an orthogonal mesh, with `ddt` in time.
+fn central_schemes(dir: &Path, ddt: &str) {
     write(
         &dir.join("system/fvSchemes"),
         &format!(
-            "{HEADER}ddtSchemes {{ default Euler; }} gradSchemes {{ default Gauss linear; }} \
+            "{HEADER}ddtSchemes {{ default {ddt}; }} gradSchemes {{ default Gauss linear; }} \
              divSchemes {{ default none; div(phi,U) Gauss linear; \
              div(nuEff*dev2(T(grad(U)))) Gauss linear; }} \
              laplacianSchemes {{ default Gauss linear orthogonal; }} \
              interpolationSchemes {{ default linear; }} snGradSchemes {{ default orthogonal; }}"
         ),
     );
+}
+
+fn viscosity(dir: &Path, nu: &str) {
+    write(
+        &dir.join("constant/physicalProperties"),
+        &format!("{HEADER}viscosityModel constant; nu {nu} [m^2/s];"),
+    );
+}
+
+fn laminar(dir: &Path) {
+    write(
+        &dir.join("constant/momentumTransport"),
+        &format!("{HEADER}simulationType laminar; laminar {{ model Stokes; }}"),
+    );
+}
+
+/// The patches of a box in `from`, which follow one another, as one.
+fn merged(name: &str, kind: &str, from: &[RawPatch]) -> RawPatch {
+    RawPatch {
+        name: name.into(),
+        kind: kind.into(),
+        start_face: from[0].start_face,
+        n_faces: from.iter().map(|p| p.n_faces).sum(),
+        groups: vec![kind.into()],
+        dict: Default::default(),
+    }
+}
+
+/// OpenFOAM 13's cavity: `foamRun` with the `incompressibleFluid` module,
+/// `physicalProperties`, laminar `momentumTransport`, a `PIMPLE` dictionary
+/// of one outer corrector and `UFinal` / `pFinal` solvers.
+fn pimple_cavity(dir: &Path, cells: usize, end: &str, dt: &str) {
+    cavity_mesh_and_fields(dir, cells);
+    marching(dir, dt, end, "writeControl timeStep; writeInterval 200;");
+    central_schemes(dir, "Euler");
     write(
         &dir.join("system/fvSolution"),
         &format!(
@@ -51,14 +92,8 @@ fn pimple_cavity(dir: &Path, cells: usize, end: &str, dt: &str) {
                pRefCell 0; pRefValue 0; momentumPredictor yes; }}"
         ),
     );
-    write(
-        &dir.join("constant/physicalProperties"),
-        &format!("{HEADER}viscosityModel constant; nu 0.01 [m^2/s];"),
-    );
-    write(
-        &dir.join("constant/momentumTransport"),
-        &format!("{HEADER}simulationType laminar; laminar {{ model Stokes; }}"),
-    );
+    viscosity(dir, "0.01");
+    laminar(dir);
 }
 
 /// The steady cavity for SIMPLE, tightly converged: what the time-marching
@@ -73,16 +108,7 @@ fn simple_cavity(dir: &Path, cells: usize) {
              writeFormat ascii; writePrecision 17; timePrecision 6;"
         ),
     );
-    write(
-        &dir.join("system/fvSchemes"),
-        &format!(
-            "{HEADER}ddtSchemes {{ default steadyState; }} gradSchemes {{ default Gauss linear; }} \
-             divSchemes {{ default none; div(phi,U) Gauss linear; \
-             div(nuEff*dev2(T(grad(U)))) Gauss linear; }} \
-             laplacianSchemes {{ default Gauss linear orthogonal; }} \
-             interpolationSchemes {{ default linear; }} snGradSchemes {{ default orthogonal; }}"
-        ),
-    );
+    central_schemes(dir, "steadyState");
     write(
         &dir.join("system/fvSolution"),
         &format!(
@@ -176,19 +202,11 @@ fn couette_case(dir: &Path, cells_y: usize, dt: &str, end: &str) {
     .unwrap();
     // xMin, xMax, yMin, yMax, zMin, zMax
     let p = raw.patches.clone();
-    let part = |name: &str, kind: &str, from: &[RawPatch]| RawPatch {
-        name: name.into(),
-        kind: kind.into(),
-        start_face: from[0].start_face,
-        n_faces: from.iter().map(|p| p.n_faces).sum(),
-        groups: vec![kind.into()],
-        dict: Default::default(),
-    };
     raw.patches = vec![
-        part("ends", "patch", &p[0..2]),
-        part("bottom", "wall", &p[2..3]),
-        part("top", "wall", &p[3..4]),
-        part("frontAndBack", "empty", &p[4..6]),
+        merged("ends", "patch", &p[0..2]),
+        merged("bottom", "wall", &p[2..3]),
+        merged("top", "wall", &p[3..4]),
+        merged("frontAndBack", "empty", &p[4..6]),
     ];
     raw.write_case(dir).unwrap();
     write(
@@ -207,24 +225,8 @@ fn couette_case(dir: &Path, cells_y: usize, dt: &str, end: &str) {
            bottom { type zeroGradient; } top { type zeroGradient; } \
            frontAndBack { type empty; } }\n",
     );
-    write(
-        &dir.join("system/controlDict"),
-        &format!(
-            "{HEADER}solver incompressibleFluid; startFrom startTime; startTime 0; \
-             stopAt endTime; endTime {end}; deltaT {dt}; writeControl runTime; \
-             writeInterval {end}; writeFormat ascii; writePrecision 17; timePrecision 6;"
-        ),
-    );
-    write(
-        &dir.join("system/fvSchemes"),
-        &format!(
-            "{HEADER}ddtSchemes {{ default Euler; }} gradSchemes {{ default Gauss linear; }} \
-             divSchemes {{ default none; div(phi,U) Gauss linear; \
-             div(nuEff*dev2(T(grad(U)))) Gauss linear; }} \
-             laplacianSchemes {{ default Gauss linear orthogonal; }} \
-             interpolationSchemes {{ default linear; }} snGradSchemes {{ default orthogonal; }}"
-        ),
-    );
+    marching(dir, dt, end, &at_the_end(end));
+    central_schemes(dir, "Euler");
     write(
         &dir.join("system/fvSolution"),
         &format!(
@@ -237,14 +239,8 @@ fn couette_case(dir: &Path, cells_y: usize, dt: &str, end: &str) {
              PIMPLE {{ nOuterCorrectors 1; nCorrectors 2; nNonOrthogonalCorrectors 0; }}"
         ),
     );
-    write(
-        &dir.join("constant/physicalProperties"),
-        &format!("{HEADER}viscosityModel constant; nu 0.1 [m^2/s];"),
-    );
-    write(
-        &dir.join("constant/momentumTransport"),
-        &format!("{HEADER}simulationType laminar; laminar {{ model Stokes; }}"),
-    );
+    viscosity(dir, "0.1");
+    laminar(dir);
 }
 
 /// The series for `u/U₀` at height `y`, time `t`, viscosity `nu`, gap 1.
@@ -299,17 +295,9 @@ fn decay_case(dir: &Path, dt: &str, end: &str) {
     )
     .unwrap();
     let p = raw.patches.clone();
-    let merge = |name: &str, kind: &str, from: &[RawPatch]| RawPatch {
-        name: name.into(),
-        kind: kind.into(),
-        start_face: from[0].start_face,
-        n_faces: from.iter().map(|p| p.n_faces).sum(),
-        groups: vec![kind.into()],
-        dict: Default::default(),
-    };
     raw.patches = vec![
-        merge("sides", "patch", &p[0..4]),
-        merge("frontAndBack", "empty", &p[4..6]),
+        merged("sides", "patch", &p[0..4]),
+        merged("frontAndBack", "empty", &p[4..6]),
     ];
     raw.write_case(dir).unwrap();
     let field = |name: &str, class: &str, dims: &str, internal: &str, side: &str| {
@@ -357,14 +345,7 @@ fn decay_case(dir: &Path, dt: &str, end: &str) {
         "0.0",
         "type calculated; value uniform 0;",
     );
-    write(
-        &dir.join("system/controlDict"),
-        &format!(
-            "{HEADER}solver incompressibleFluid; startFrom startTime; startTime 0; \
-             stopAt endTime; endTime {end}; deltaT {dt}; writeControl runTime; \
-             writeInterval {end}; writeFormat ascii; writePrecision 17; timePrecision 6;"
-        ),
-    );
+    marching(dir, dt, end, &at_the_end(end));
     write(
         &dir.join("system/fvSchemes"),
         &format!(
@@ -390,10 +371,7 @@ fn decay_case(dir: &Path, dt: &str, end: &str) {
                pRefCell 0; pRefValue 0; }}"
         ),
     );
-    write(
-        &dir.join("constant/physicalProperties"),
-        &format!("{HEADER}viscosityModel constant; nu 1e-05 [m^2/s];"),
-    );
+    viscosity(dir, "1e-05");
     write(
         &dir.join("constant/momentumTransport"),
         &format!(
