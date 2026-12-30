@@ -824,6 +824,32 @@ fn a_region_drawn_with_named_edges_is_meshed_and_runs_with_the_flow_entering_at_
 }
 
 #[test]
+fn a_drawn_circle_is_as_round_as_the_cells_on_it() {
+    let mut sketch = drawn_duct(false);
+    let circle = sketch
+        .draw_circle((130.0, 25.0), (145.0, 25.0), 0.1)
+        .unwrap();
+    sketch.name(circle, "cylinder");
+    let dir = tempfile::tempdir().unwrap();
+    let drawn = Drawn {
+        sketch,
+        cell_size: 0.5,
+        far_cell_size: Some(5.0),
+        ..Drawn::default()
+    };
+    create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let cylinder = mesh.patch("cylinder").unwrap().faces();
+    let on_it = cylinder.flat_map(|f| mesh.faces().face(f));
+    // Cells of 0.5 mm on a circle cut every 5 degrees, 1.3 mm, would lie inside it.
+    for &p in on_it {
+        let p = mesh.points()[p];
+        let r = (p.x - 0.13).hypot(p.y - 0.025);
+        assert!((r - 0.015).abs() < 1e-9, "{r}");
+    }
+}
+
+#[test]
 fn a_drawn_region_followed_in_time_records_the_forces_on_its_body() {
     for physics in [Physics::Laminar, Physics::Rans] {
         let dir = tempfile::tempdir().unwrap();

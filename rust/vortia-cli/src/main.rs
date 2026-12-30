@@ -40,6 +40,7 @@ macro_rules! fail {
 }
 
 mod calc;
+mod convergence;
 mod forces;
 mod new;
 mod nozzle;
@@ -92,6 +93,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia history CASE [NAME [-from T] [-csv FILE] [-report json|csv FILE]]\n\
     \x20      vortia airfoil CASE [-time T] [-csv FILE]\n\
     \x20      vortia compare NUMBER BASELINE REPORT... [-csv FILE]\n\
+    \x20      vortia convergence SIZE=VALUE SIZE=VALUE SIZE=VALUE...\n\
     \x20      vortia volume CASE FIELD [TIME]\n\
     \x20      vortia wall CASE PATCH [TIME]\n\
     \x20      vortia solid CASE [TIME]\n\n\
@@ -145,6 +147,9 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            surface, as CSV for a plot\n\
     compare      one number of saved reports (section, forces or history) against the first or another,\n\
     \x20            with a warning where their definitions differ; refuses a report that was edited\n\
+    convergence  the error of a number from the meshes that gave it, each with the SIZE of its cells:\n\
+    \x20            order, value for no cell size and uncertainty; four meshes or more are fitted, so\n\
+    \x20            values that scatter are counted\n\
     volume       volume, integral, average and range of FIELD over the domain\n\
     wall         shear stress, y+, forces and heat flux on a wall patch\n\
     solid        the solid of a conjugate heat transfer case: its temperatures, and the heat\n\

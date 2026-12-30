@@ -474,6 +474,12 @@ mod shapes {
         assert_eq!(loops[1][0].patch, "cylinder");
         let ring = &loops[1][0].points;
         assert_eq!(ring.first(), ring.last(), "a circle's outline closes");
+        assert_eq!(ring.len(), 37);
+        // No chord is longer than the cells that will lie on it.
+        let fine = s.loops_for(10.0, 0.5).unwrap();
+        let round = std::f64::consts::TAU * 20.0;
+        assert_eq!(fine[1][0].points.len(), (round / 0.5).ceil() as usize + 1);
+        assert!(s.loops_for(10.0, 0.0).is_err() && s.loops_for(10.0, f64::NAN).is_err());
         // Its radius is a dimension the solver holds.
         s.add_constraint(Constraint::Radius {
             arc: circle,

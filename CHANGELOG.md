@@ -15,6 +15,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `vortia new region`: `duration`, `courant` y `reference-length` hacen que el caso siga el tiempo y registre las fuerzas, y `parabolic-inlet=1` da a la entrada un perfil parabólico.
 - `benchmarks/cylinder-wake-re100`: la estela de un cilindro a Re = 100 frente a los valores publicados.
 - SIMPLEC en `simpleFoam` (`SIMPLE { consistent yes; }`). Necesita que la relajación de `U` sea menor que 1.
+- `vortia convergence TAMAÑO=VALOR...`: orden, valor sin error de malla e incertidumbre de cualquier resultado calculado en tres mallas (índice GCI) o en cuatro o más (ajuste de Eça y Hoekstra, que cuenta la dispersión y avisa cuando los valores no convergen de forma regular).
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado
@@ -28,6 +29,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 - Un espacio alrededor de la barra de una unidad (`[m^2 / s]`) cambiaba el signo de los exponentes que siguen.
 - Un informe sellado podía no reconocerse al volver a leerlo si uno de sus números perdía el último dígito.
+- Un círculo o un arco dibujado se cortaba siempre cada 5 grados, así que con celdas más finas que eso el cálculo convergía al flujo alrededor de un polígono. Ahora se corta al tamaño de las celdas de la pared. En un cilindro con celdas 25 veces menores que el diámetro, la resistencia sube un 0,15 %. Los arcos que vienen de un DXF siguen cortados cada 3 grados; los círculos completos, no.
 
 ## [0.43.1] — 2026-12-30
 

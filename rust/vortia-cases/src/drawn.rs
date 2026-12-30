@@ -244,7 +244,7 @@ impl Drawn {
         let nu = size("the viscosity", self.viscosity, 1.0e3)?;
         let loops = self
             .sketch
-            .loops(5.0)
+            .loops_for(5.0, h)
             .map_err(|e| CaseError::Invalid(e.to_string()))?;
         let mut names: Vec<String> = Vec::new();
         for e in loops.iter().flatten() {

@@ -14,24 +14,39 @@
 
 The roadmap asked for the Strouhal number within 2 % before the solver existed
 (`docs/architecture/professional-roadmap.md`, item 2). The automatic test
-`a_cylinder_sheds_vortices_at_the_published_pace` runs the first row of the table on every change with
+`a_cylinder_sheds_vortices_at_the_published_pace` runs 8 / 16 mm cells with a largest Courant number of 4 on every change, with
 wider bands, 5 % for the Strouhal number and 3 % for the mean drag, chosen after seeing its result.
 
-## Recorded result (2026-12-30, Linux, one core a run)
+## Recorded result (2026-12-30, Linux)
 
-| Cells at the walls / far (mm) | Cells | Largest Courant | Averages over | St | Mean C_D | C_D | C_L |
-|---|---|---|---|---|---|---|---|
-| 8 / 16 | 7 800 | 4 | 3 to 4.5 s | 0.2926 (−3.1 %) | 3.173 (−0.5 %) | 3.141 to 3.206 | −1.078 to 0.916 |
-| 5 / 15 | 16 934 | 2 | 4 to 7 s | 0.2983 (−1.2 %) | 3.159 (−0.9 %) | 3.127 to 3.187 | −0.937 to 0.937 |
-| 4 / 8 | 25 332 | 2 | 4 to 7 s | 0.2986 (−1.1 %) | 3.183 (−0.2 %) | 3.146 to 3.215 | −1.073 to 0.968 |
-| 3 / 6 | 42 122 | 2 | 4 to 7 s | 0.3003 (−0.5 %) | 3.177 (−0.4 %) | 3.144 to 3.208 | −0.991 to 0.969 |
-| FEATFLOW | | | | 0.3019 | 3.188 | 3.157 to 3.220 | −1.021 to 0.986 |
+Six meshes whose far cells are always twice those at the walls, largest Courant number 2, 7 s. The
+means are over the last whole period of the lift, by when they repeat to the fourth digit.
 
-The target is met on the three finer meshes. The Strouhal number approaches the reference as the
-cells shrink; the drag and the lift do not do so evenly, so **this is not a grid-convergence study and
-no order or GCI is claimed**. The far cells and the Courant number change between rows too. With
-10 / 20 mm the lift swings about 0.16 instead of about zero and the drag reads 6.5 % low: that mesh is
-too coarse for this flow.
+| Cells at the walls (mm) | Cells | St | Mean C_D | C_L |
+|---|---|---|---|---|
+| 8 | 7 800 | 0.2922 (−3.2 %) | 3.167 (−0.7 %) | −1.067 to 0.903 |
+| 6.727 | 10 376 | 0.2912 (−3.6 %) | 3.163 (−0.8 %) | −0.998 to 0.923 |
+| 5.657 | 13 838 | 0.2954 (−2.2 %) | 3.150 (−1.2 %) | −0.948 to 0.923 |
+| 4.757 | 18 598 | 0.2981 (−1.3 %) | 3.222 (+1.1 %) | −1.027 to 1.022 |
+| 4 | 25 293 | 0.2977 (−1.4 %) | 3.198 (+0.3 %) | −1.014 to 1.041 |
+| 2.828 | 46 756 | 0.3006 (−0.4 %) | 3.179 (−0.3 %) | −1.014 to 0.964 |
+| FEATFLOW | | 0.3019 | 3.188 | −1.021 to 0.986 |
+
+The target is met on the three finest. What the series says about the error of the finest mesh, by the
+least-squares procedure of
+[Eça and Hoekstra (2014)](https://www.marin.nl/en/publications/a-procedure-for-the-estimation-of-the-numerical-uncertainty-of-cfd-calculations-based-on-grid-refinement-studies)
+(`vortia convergence`):
+
+| | Order | For no cell size | Uncertainty | Scatter about the fit | Difference with the reference |
+|---|---|---|---|---|---|
+| St | 0.8 | 0.3085 | ±3.8 % | 0.5 % | −0.4 % |
+| Mean C_D | none believable | 3.197 | ±9.4 % | 0.8 %, more than from one mesh to the next | −0.3 % |
+
+**The mean drag does not converge regularly on these meshes**: it moves by up to 2.3 % between
+neighbours with no trend, and its closeness to the reference on any one of them is partly luck. The time
+step is not the reason: with half of it the 8 and 5.657 mm meshes change by 0.04 % in C_D and 0.07 % in
+St. Every mesh of triangles is arranged its own way and the flow seems to feel it; that has not been
+shown. With 10 / 20 mm the mesh is too coarse for this flow and the lift does not swing about zero.
 
 ## The same channel, steady, at Re = 20 (case 2D-1)
 
@@ -39,23 +54,35 @@ Same drawing with `speed=0.2` and no `duration` (`simpleFoam`), against
 [FEATFLOW's C_D of 5.5795](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html).
 C_D is the force `vortia forces DIR cylinder` prints over ½ Ū² D t, with t = 10 mm.
 
-| Cells at the walls / far (mm) | C_D | Difference |
+| Cells at the walls (mm), twice that far away | C_D | Difference |
 |---|---|---|
-| 10 / 20 | 5.325 | −4.6 % |
-| 5 / 10 | 5.483 | −1.7 % |
-| 4 / 8 | 5.500 | −1.4 % |
-| 2.5 / 5 | 5.533 | −0.8 % |
+| 11.314 | 5.337 | −4.3 % |
+| 8 | 5.420 | −2.9 % |
+| 5.657 | 5.472 | −1.9 % |
+| 4 | 5.495 | −1.5 % |
+| 2.828 | 5.529 | −0.9 % |
+| 2 | 5.549 | −0.55 % |
 
-Before 2026-12-30 the same meshes gave +3.5, +1.4, +3.0 and +2.1 %, without settling. The gradient and
-the flux were interpolated where the line between two cell centres crosses the face, which on triangles
-is not the face centre, and that added about 5 % to the friction whatever the cell size (see
-`docs/VALIDATION.md`, 2026-12-30). On the coarser wake meshes that error happened to cancel another.
+Order 1.0, 5.593 for no cell size (+0.24 %), uncertainty ±1.1 % with a scatter of 0.1 %: the published
+value lies inside. The schemes are of second order on regular meshes and this is of first; why has not
+been found. Reading the wall pressure with an extrapolated gradient instead of the cell's value made
+every mesh worse, so the reading of the forces is not the reason.
+
+Two faults of Vortia came out of this channel, both fixed on 2026-12-30:
+
+- The gradient and the flux were interpolated where the line between two cell centres crosses the face,
+  which on triangles is not the face centre. That added about 5 % to the friction whatever the cell size
+  (see `docs/VALIDATION.md`).
+- A drawn circle was cut every 5 degrees however fine the mesh, so refining converged to the flow around
+  a polygon of 72 sides. It is now cut as finely as the cells at the wall; with 4 mm cells a rounder
+  cylinder has 0.15 % more drag.
 
 ## Reproduce
 
 ```sh
-VORTIA=path/to/vortia scripts/run_rust.sh 8 16 4.5 4 3     # 20 s
-VORTIA=path/to/vortia scripts/run_rust.sh 5 15 7 2 4       # minutes
-VORTIA=path/to/vortia scripts/run_rust.sh 4 8 7 2 4
-VORTIA=path/to/vortia scripts/run_rust.sh 3 6 7 2 4        # the better part of an hour
+VORTIA=path/to/vortia scripts/run_rust.sh 8 16 7 2 6       # 1 minute
+VORTIA=path/to/vortia scripts/run_rust.sh 5.657 11.314 7 2 6
+VORTIA=path/to/vortia scripts/run_rust.sh 4 8 7 2 6
+VORTIA=path/to/vortia scripts/run_rust.sh 2.828 5.657 7 2 6  # 8 minutes on four cores
+vortia convergence 8=0.29220 6.727=0.29117 5.657=0.29538 4.757=0.29811 4=0.29773 2.828=0.30062
 ```

@@ -163,7 +163,7 @@ impl Sketch {
             .enumerate()
             .map(|(i, e)| {
                 Ok(Edge {
-                    points: self.sample(e, step_degrees)?,
+                    points: self.sample(e, step_degrees, f64::INFINITY)?,
                     patch: self
                         .names
                         .get(&i)
@@ -180,7 +180,7 @@ impl Sketch {
             .iter()
             .enumerate()
             .filter_map(|(i, e)| {
-                let points = self.sample(e, 5.0).ok()?;
+                let points = self.sample(e, 5.0, f64::INFINITY).ok()?;
                 let d = points
                     .windows(2)
                     .filter_map(|w| match w {
