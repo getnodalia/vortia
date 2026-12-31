@@ -178,6 +178,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         .dict("SIMPLE")
         .and_then(|d| switch(d, "consistent"))
         .unwrap_or(false);
+    let simplec_mean = case.simplec_mean()?;
     let relaxation = Relaxation::read(case);
     let residuals = residual_control(case);
     let (u_solver, u_controls) = LinearSolver::read(case, "U")?;
@@ -394,7 +395,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 ));
             }
             let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
-            let more_f = ops::interpolate_linear(&mesh, &fv, &more, &extrapolated(&mesh, &more));
+            let more_f = simplec_mean.apply(&mesh, &fv, &more, &extrapolated(&mesh, &more));
             for ((x, &m), &f) in phi_hbya.iter_mut().zip(&more_f).zip(&force) {
                 *x -= m * f;
             }
@@ -405,7 +406,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         } else {
             r_au
         };
-        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
+        let r_au_f = schemes
+            .pressure_mean
+            .apply(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
         let buoyancy_flux = buoyancy(&t);
         let phig: Vec<f64> = buoyancy_flux
             .iter()

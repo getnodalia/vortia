@@ -25,7 +25,7 @@ pub(crate) fn check(time: &str, u: &[Vec3]) -> Result<()> {
     }
     Err(SolverError::Setup(format!(
         "the run blew up before {time}: speeds grew without limit; try lower relaxation factors, a \
-         shorter time step or a mesh with less stretched cells"
+         shorter time step or a mesh whose cells change less in size from one to the next"
     )))
 }
 

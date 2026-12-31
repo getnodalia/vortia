@@ -1,6 +1,6 @@
 # Matriz de paridad de Vortia
 
-Revisión 55 · 2026-12-31 · Vortia 0.43.1, con cambios sin publicar.
+Revisión 56 · 2026-12-31 · Vortia 0.43.1, con cambios sin publicar.
 
 Esta matriz dice, área por área, qué hace Vortia frente a las herramientas de simulación
 profesionales que toma como referencia (Fluent, STAR-CCM+, OpenFOAM, Mechanical, Abaqus, Nastran,
@@ -115,6 +115,7 @@ interfaz en la estructura NDL y su español. Un ciclo no se cierra si sube una f
 
 | Revisión | Fecha | Cambios |
 |---|---|---|
+| 56 | 2026-12-31 | Esquema `reverseLinear` para `1/A(U)` en la presión (sin publicar): `simpleFoam` ya no se dispara cuando una celda ancha toca a otra cien veces más estrecha, como en un perfil con el campo lejano a más de 60 cuerdas |
 | 55 | 2026-12-31 | Perfiles incompresibles (sin publicar): el campo lejano lleva el vórtice de la sustentación, malla hasta la pared por defecto y parada cuando las fuerzas dejan de moverse. NACA 0012 de 0° a 15° con los dos modelos frente a CFL3D, con estudio de malla y de campo lejano. La resistencia a 10° con Spalart–Allmaras pasa de +27 % a +7 % |
 | 54 | 2026-12-31 | Perfil en flujo transónico (sin publicar), con el tutorial de flujo externo compresible de Fluent como guía: `vortia new airfoil-compressible`, la ficha de la ventana y el asistente; campo lejano `freestreamPressure`/`freestreamVelocity`, viscosidad de Sutherland, perfiles desde un archivo, y en `vortiaCentralFoam` historial de fuerzas y parada cuando dejan de moverse. RAE 2822 con k-ω SST a menos de un 4 % del experimento, con estudio de malla. En los perfiles incompresibles el y+ pedido es ya el del centro de la primera celda; hasta la pared la resistencia a 0° queda a un +6 % y a 15° no se desprende. Un cálculo incompresible que se dispara para con un aviso. Con Spalart–Allmaras la sustentación queda entre un 3 y un 6 % por debajo de otros programas. Corregido el signo del momento de cabeceo, que salía al revés en las versiones publicadas. La cabecera de este documento se había quedado en la revisión 49. |
 | 53 | 2026-12-31 | Bancos de tubos seguidos en el tiempo (sin publicar): `unsteady=1` en la terminal, la fila «Tiempo» de la ventana y el asistente. Calor periódico en `pimpleFoam` y medias de temperatura, gradiente de presión y temperatura del fluido. En línea, donde el flujo estacionario daba hasta un −33 % de calor y un −61 % de caída de presión, queda dentro de la dispersión de las correlaciones a Re = 1e4 y 3e4; a Re = 1e3 la caída de presión sale un 47 % alta y a 1e5 no vale, y Vortia lo avisa. |

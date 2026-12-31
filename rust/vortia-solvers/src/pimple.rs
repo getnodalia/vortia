@@ -201,7 +201,10 @@ impl Setting<'_> {
         let (mesh, fv) = (self.mesh, self.fv);
         let sn_grad = self.schemes.pressure_sn_grad;
         let r_au: Vec<f64> = u_eqn.a(mesh, fv).iter().map(|&a| 1.0 / a).collect();
-        let r_au_f = ops::interpolate_linear(mesh, fv, &r_au, &extrapolated(mesh, &r_au));
+        let r_au_f = self
+            .schemes
+            .pressure_mean
+            .apply(mesh, fv, &r_au, &extrapolated(mesh, &r_au));
         for corr in 1..=self.algorithm.n_correctors {
             let h = u_eqn.h(mesh, fv, &flow.u, self.valid);
             let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();

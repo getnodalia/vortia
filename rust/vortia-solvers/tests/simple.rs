@@ -435,6 +435,51 @@ fn corrected_laplacians_on_an_orthogonal_mesh_change_nothing() {
     }
 }
 
+/// `reverseLinear` for `1/A` weighs the two cells of a face the other way round, which on even
+/// cells is the same. Any other scheme but `linear` is refused, in the pressure equation and in
+/// SIMPLEC's part.
+#[test]
+fn reverse_linear_changes_nothing_on_even_cells() {
+    let reversed = Setup {
+        laplacian: "Gauss linear orthogonal; laplacian((1|A(U)),p) Gauss reverseLinear orthogonal",
+        ..STEADY
+    };
+    let (u0, _, n0) = end_fields(&STEADY);
+    let (u1, _, n1) = end_fields(&reversed);
+    assert_eq!(n0, n1);
+    for (a, b) in u0.iter().zip(&u1) {
+        assert!((*a - *b).norm() < 1e-12, "{a:?} {b:?}");
+    }
+
+    let refused = |setup: &Setup, from: &str, to: &str| {
+        let dir = tempfile::tempdir().unwrap();
+        cavity(dir.path(), setup);
+        let path = dir.path().join("system/fvSchemes");
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains(from), "{from}");
+        std::fs::write(&path, text.replace(from, to)).unwrap();
+        let case = Case::open(dir.path()).unwrap();
+        simple::run(&case, |_| {}).unwrap_err().to_string()
+    };
+    let e = refused(&reversed, "reverseLinear", "harmonic");
+    assert!(e.contains("harmonic"), "{e}");
+    let consistent = Setup {
+        simple: "consistent yes; pRefCell 0; pRefValue 0;",
+        relax: "equations { U 0.7; }",
+        ..STEADY
+    };
+    let part = format!(
+        "interpolationSchemes {{ default linear; {} harmonic; }}",
+        vortia_solvers::case::SIMPLEC_PART
+    );
+    let e = refused(
+        &consistent,
+        "interpolationSchemes { default linear; }",
+        &part,
+    );
+    assert!(e.contains("use linear or reverseLinear"), "{e}");
+}
+
 /// `limited k` keeps the non-orthogonal correction under a share of the gradient it corrects: none
 /// of it with 0, all of it with 1, and with 0.5 no more than the gradient itself, which still
 /// settles on faces that lean by 76 degrees.

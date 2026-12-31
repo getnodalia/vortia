@@ -1,8 +1,8 @@
 # English<TAB>Spanish, one message a line. {} is a value, {q} a quantity named in the message.
 # \t, \n and \\ stand for a tab, a newline and a backslash.
 {q} must be a positive number, got {}	{q} debe ser un número positivo, no {}
-the run blew up before {}: speeds grew without limit; try lower relaxation factors, a shorter time step or a mesh with less stretched cells	el cálculo se disparó antes de {}: las velocidades crecieron sin límite; prueba con factores de relajación más bajos, un paso de tiempo más corto o una malla con celdas menos estiradas
-an incompressible airfoil takes a far field at up to {} chords, not {}	un perfil incompresible admite el campo lejano a {} cuerdas como mucho, no a {}
+the run blew up before {}: speeds grew without limit; try lower relaxation factors, a shorter time step or a mesh whose cells change less in size from one to the next	el cálculo se disparó antes de {}: las velocidades crecieron sin límite; prueba con factores de relajación más bajos, un paso de tiempo más corto o una malla cuyas celdas cambien menos de tamaño de una a otra
+interpolation scheme '{}' for {} is not supported yet; use linear or reverseLinear	el esquema de interpolación '{}' de {} todavía no se admite; usa linear o reverseLinear
 {q} must be a finite number, got {}	{q} debe ser un número finito, no {}
 The model has no nodes	El modelo no tiene nudos
 The model has no members	El modelo no tiene barras

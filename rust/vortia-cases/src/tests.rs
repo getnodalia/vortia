@@ -3232,23 +3232,6 @@ fn the_first_cell_of_an_airfoil_has_its_centre_where_its_y_plus_asks() {
 }
 
 #[test]
-fn an_incompressible_airfoil_with_a_far_field_too_far_away_is_refused() {
-    let far = |far: f64| {
-        Geometry::Airfoil(Airfoil {
-            far,
-            ..Airfoil::default()
-        })
-    };
-    let dir = tempfile::tempdir().unwrap();
-    let error = create(&dir.path().join("a"), &far(60.0)).unwrap_err();
-    assert!(
-        error.to_string().contains("up to 50 chords, not 60"),
-        "{error}"
-    );
-    create(&dir.path().join("b"), &far(50.0)).unwrap();
-}
-
-#[test]
 fn a_compressible_airfoil_is_meshed_and_runs_with_every_model() {
     for (model, fields) in [
         (GasModel::Inviscid, &[][..]),
@@ -3304,4 +3287,19 @@ fn what_cannot_be_a_compressible_airfoil_is_refused() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn an_incompressible_airfoil_with_a_distant_far_field_ties_its_wide_cells_to_the_thin_ones() {
+    let schemes = |far: f64| {
+        let dir = tempfile::tempdir().unwrap();
+        let foil = Airfoil {
+            far,
+            ..Airfoil::default()
+        };
+        create(dir.path(), &Geometry::Airfoil(foil)).unwrap();
+        std::fs::read_to_string(dir.path().join("system/fvSchemes")).unwrap()
+    };
+    assert_eq!(schemes(51.0).matches("reverseLinear").count(), 3);
+    assert_eq!(schemes(50.0).matches("reverseLinear").count(), 0);
 }

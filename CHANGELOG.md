@@ -41,6 +41,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Viscosidad de Sutherland (`transport sutherland`) en `vortiaCentralFoam`.
 - `vortiaCentralFoam` escribe el historial de `forces` y `forceCoeffs`, y con `vortiaConvergence { forcesChange 0.001; forcesIterations 500; }` para cuando dejan de moverse. El registro y la ventana dicen «fuerzas estables», no «convergido».
 - Campo lejano de un perfil que sustenta, en `simpleFoam`: `constant/farFieldVortex` suma a la corriente el vórtice de la sustentación que registra `forceCoeffs`. Los casos de `vortia new airfoil` lo llevan. OpenFOAM no lee ese archivo.
+- `Gauss reverseLinear` para `1/A(U)` en el laplaciano de la presión de `simpleFoam`, `pimpleFoam` y los solvers con flotación, y para la parte de SIMPLEC en `interpolationSchemes`. Mantiene unidas las presiones de una celda ancha y otra mucho más estrecha.
 - `simpleFoam` puede parar cuando las fuerzas dejan de moverse: `forcesControl { change 0.001; iterations 300; }` en `SIMPLE`, con un `forceCoeffs` entre las `functions`.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
@@ -58,7 +59,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
 - Un cálculo incompresible o de convección natural que se dispara para y lo dice. Antes podía llegar hasta la última iteración con velocidades sin sentido y darse por terminado.
 - `yplus` en los perfiles y en los cuerpos 3D es el del centro de la primera celda, que es donde trabaja la función de pared. Antes era su altura, y el centro quedaba a la mitad. Los casos nuevos tienen la primera celda el doble de alta; los ya creados no cambian.
-- Un perfil incompresible no admite un campo lejano a más de 50 cuerdas, porque el cálculo se disparaba.
+- Un perfil incompresible con el campo lejano a más de unas 60 cuerdas ya no se dispara: una celda ancha del borde tocaba a otra cien veces más estrecha y la presión apenas unía las dos. A partir de 50 cuerdas el caso usa `reverseLinear`, que añade resistencia (1,7 % en la malla por defecto); 20 cuerdas siguen siendo lo recomendado.
 - El momento de cabeceo de un perfil (`vortia airfoil`, la pestaña Resultados y su informe) salía con el signo cambiado. Ahora es positivo cuando levanta el morro. La sustentación y la resistencia no cambian.
 - Un caso de cuña podía no darse nunca por convergido por el residuo de `Uz`, que solo tenía ruido de redondeo.
 - En los formularios de caso nuevo, un número muy pequeño, como la viscosidad del agua, se veía como 0 y se perdía al arrastrarlo. Ahora se escribe con exponente.
