@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The Response view of the Structures page: the structure moving under a load that changes in
 //! time, the history of one node beneath it, and the shared player to run it. The column beside
-//! it holds the load's choices and what came of them, in the same foldable sections as every
-//! other module page.
+//! it holds the load's choices, or what came of them.
 
+use super::module_frame;
 use super::plate_view::{number, scaled};
-use super::structures::{Fit, draw_supports, nothing_to_draw, placeholder, short};
+use super::structures::{Fit, Room, draw_supports, notes, nothing_to_draw, short};
+use super::workspace::figure;
 use crate::i18n::{tr, trf};
 use crate::response::{Kind, Setup};
 use crate::structures::{Pt, Structures, extent, mode_curve};
@@ -14,38 +15,43 @@ use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, for_egui, space};
 use vortia_struct::{Dynamic, Model};
 
-/// The height of the node's history under the drawing.
-const PLOT_HEIGHT: f32 = 176.0;
 /// How much of the structure's size its largest movement is drawn as.
 const SHARE: f64 = 0.12;
 
-/// The drawing, the history and the player.
-pub(super) fn show(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
-    let p = &look.palette;
-    state.ensure_response();
+/// The structure at the moment on show.
+pub(super) fn show(ui: &mut egui::Ui, p: &Palette, state: &mut Structures, room: Room) {
+    let dt = ui.input(|i| i.stable_dt);
+    if let Some(Ok(d)) = &state.response {
+        state.playback.tick(dt, d.times.len());
+    }
+    let (Some((model, _)), Some(Ok(d))) = (state.solved(), &state.response) else {
+        let why = match &state.response {
+            Some(Err(why)) => crate::engine_es::message(why),
+            _ => nothing_to_draw(state),
+        };
+        return room.say(ui, p, why);
+    };
+    let frame = state.playback.frame.min(d.times.len().saturating_sub(1));
+    drawing(ui, p, model, d, frame, followed(state, model, d), room);
+}
+
+/// The node whose motion is plotted.
+fn followed(state: &Structures, model: &Model, d: &Dynamic) -> usize {
+    state
+        .response_node
+        .unwrap_or(d.peak.0)
+        .min(model.nodes.len().saturating_sub(1))
+}
+
+/// The history of the node followed, and the player under it.
+pub(super) fn history_bar(ui: &mut egui::Ui, p: &Palette, state: &mut Structures, height: f32) {
     let mut play = state.playback.clone();
-    match (state.solved(), &state.response) {
-        (Some((model, _)), Some(Ok(d))) => {
-            let frames = d.times.len();
-            let dt = ui.input(|i| i.stable_dt);
-            play.tick(dt, frames);
-            let frame = play.frame.min(frames.saturating_sub(1));
-            let node = state
-                .response_node
-                .unwrap_or(d.peak.0)
-                .min(model.nodes.len().saturating_sub(1));
-            let canvas = (height - PLOT_HEIGHT - 120.0).max(160.0);
-            drawing(ui, p, model, d, frame, node, canvas);
-            ui.add_space(space::SM);
-            history(ui, p, model, d, node, frame, PLOT_HEIGHT);
-            ui.add_space(space::SM);
-            let time = format!("{} s", short(d.times.get(frame).copied().unwrap_or(0.0)));
-            crate::player::bar(ui, p, &mut play, frames, &time);
-        }
-        (Some(_), Some(Err(why))) => {
-            placeholder(ui, p, crate::engine_es::message(why), height);
-        }
-        _ => placeholder(ui, p, nothing_to_draw(state), height),
+    if let (Some((model, _)), Some(Ok(d))) = (state.solved(), &state.response) {
+        let frames = d.times.len();
+        let frame = play.frame.min(frames.saturating_sub(1));
+        history(ui, p, model, d, followed(state, model, d), frame, height);
+        let time = format!("{} s", short(d.times.get(frame).copied().unwrap_or(0.0)));
+        module_frame::player(ui, p, &mut play, frames, &time);
     }
     state.playback = play;
 }
@@ -59,11 +65,9 @@ fn drawing(
     d: &Dynamic,
     frame: usize,
     node: usize,
-    height: f32,
+    room: Room,
 ) {
-    let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
+    let (_, painter) = room.surface(ui, egui::Sense::hover());
     let Some(row) = d.displacements.get(frame) else {
         return;
     };
@@ -79,7 +83,7 @@ fn drawing(
             cloud.push([n.x + u[0] * magnification, n.y + u[1] * magnification]);
         }
     }
-    let fit = Fit::new(response.rect, cloud.into_iter());
+    let fit = Fit::new(room.clear, cloud.into_iter());
     let faint = Stroke::new(1.5, for_egui::color(p.text_tertiary).gamma_multiply(0.7));
     let line = Stroke::new(3.5, for_egui::color(p.accent_default));
     let zero = vec![[0.0; 3]; model.nodes.len()];
@@ -103,19 +107,14 @@ fn drawing(
         }
     }
     draw_supports(&painter, p, model, &fit);
-    painter.text(
-        response.rect.left_top() + Vec2::new(14.0, 12.0),
-        egui::Align2::LEFT_TOP,
-        format!(
-            "{} {} s · {} × {}",
-            tr("Time"),
-            short(d.times.get(frame).copied().unwrap_or(0.0)),
-            tr("movement enlarged"),
-            short(magnification)
-        ),
-        eng::caption(),
-        for_egui::color(p.text_secondary),
+    let words = format!(
+        "{} {} s · {} × {}",
+        tr("Time"),
+        short(d.times.get(frame).copied().unwrap_or(0.0)),
+        tr("movement enlarged"),
+        short(magnification)
     );
+    room.caption(&painter, p, words);
 }
 
 /// What a node does over time, in millimetres: its movement, the load as the movement it would
@@ -129,9 +128,8 @@ fn history(
     frame: usize,
     height: f32,
 ) {
-    let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
+    let size = Vec2::new(ui.available_width(), height);
+    let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
     let steps = d.times.len();
     if steps < 2 {
         return;
@@ -258,36 +256,23 @@ fn history(
     } else {
         tr("horizontal movement (mm)")
     };
-    painter.text(
-        response.rect.left_top() + Vec2::new(14.0, 12.0),
-        egui::Align2::LEFT_TOP,
-        format!("{} {name} · {what}", tr("Node")),
-        eng::caption(),
-        for_egui::color(p.text_secondary),
-    );
-    painter.text(
-        response.rect.right_top() + Vec2::new(-14.0, 12.0),
-        egui::Align2::RIGHT_TOP,
-        tr("The grey line is the load, as the movement it would cause if it acted slowly."),
-        eng::caption(),
-        ink,
-    );
+    let title = format!("{} {name} · {what}", tr("Node"));
+    let remark =
+        tr("The grey line is the load, as the movement it would cause if it acted slowly.");
+    module_frame::plot_words(&painter, p, response.rect, title, remark);
 }
 
-/// The column beside the drawing: what load acts, and what came of it.
-pub(super) fn panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
-    state.ensure_response();
-    let p = &look.palette;
+/// How the load changes in time, and how long it is followed.
+pub(super) fn setup(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let before = state.setup.clone();
     let lowest = state.modal.as_ref().and_then(|m| match m {
         Ok(found) => found.modes.first().map(|mode| mode.frequency),
         Err(_) => None,
     });
     if let Some(setup) = &mut state.setup {
-        super::module_bar::section(ui, look, "st-load", tr("Load in time"), |ui| {
+        module_frame::panel(ui, look, tr("Load in time"), |ui| {
             setup_controls(ui, look, setup, lowest);
         });
-        ui.add_space(space::SM);
     }
     if state.setup != before {
         if let Some(setup) = &mut state.setup {
@@ -298,27 +283,17 @@ pub(super) fn panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
         state.playback.playing = true;
         state.ensure_response();
     }
+}
+
+/// What the structure does under it, and the node that is followed.
+pub(super) fn panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let names: Vec<String> = state
         .solved()
         .map(|(model, _)| model.nodes.iter().map(|n| n.name.clone()).collect())
         .unwrap_or_default();
     let mut node = state.response_node;
-    match &state.response {
-        Some(Ok(d)) => {
-            super::module_bar::section(ui, look, "st-response", tr("Response"), |ui| {
-                results(ui, look, d, &names, &mut node);
-            });
-        }
-        Some(Err(why)) => {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(why))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
-        }
-        None => {}
+    if let Some(Ok(d)) = &state.response {
+        results(ui, look, d, &names, &mut node);
     }
     state.response_node = node;
 }
@@ -388,82 +363,30 @@ fn results(
     names: &[String],
     node: &mut Option<usize>,
 ) {
-    let p = &look.palette;
     let name = |i: usize| names.get(i).map_or("?", String::as_str);
-    eng::properties(ui, "st-response", |ui| {
-        eng::property(ui, look, tr("Largest movement"), |ui| {
-            eng::value(
-                ui,
-                look,
-                &format!(
-                    "{} mm · {} {}",
-                    short(d.peak.2 * 1e3),
-                    tr("node"),
-                    name(d.peak.0)
-                ),
-            );
-        });
-        eng::property(ui, look, tr("At"), |ui| {
-            eng::value(ui, look, &format!("{} s", short(d.peak.1)));
-        });
-        eng::property(ui, look, tr("Amplification"), |ui| {
-            eng::value(
-                ui,
-                look,
-                &d.amplification
-                    .map_or("—".to_owned(), |a| format!("× {}", short(a))),
-            );
-        });
-        eng::property(ui, look, tr("Follow node"), |ui| {
-            let current = node.unwrap_or(d.peak.0);
-            egui::ComboBox::from_id_salt("vortia_response_node")
-                .selected_text(name(current))
-                .show_ui(ui, |ui| {
-                    for (i, n) in names.iter().enumerate() {
-                        if ui.selectable_label(current == i, n).clicked() {
-                            *node = Some(i);
-                        }
-                    }
-                });
-        });
-        eng::property(ui, look, tr("Modes used"), |ui| {
-            eng::value(
-                ui,
-                look,
-                &format!(
-                    "{} · {} % / {} %",
-                    d.frequencies.len(),
-                    short(d.mass_captured[0] * 100.0),
-                    short(d.mass_captured[1] * 100.0)
-                ),
-            );
-        });
-    });
-    if !d.frequencies.is_empty() {
-        let list: Vec<String> = d.frequencies.iter().take(6).map(|f| short(*f)).collect();
-        ui.add_space(space::XS);
-        ui.add(
-            egui::Label::new(
-                RichText::new(format!(
-                    "{}: {} Hz",
-                    tr("Natural frequencies"),
-                    list.join(" · ")
-                ))
-                .font(eng::caption())
-                .color(for_egui::color(p.text_secondary)),
-            )
-            .wrap(),
-        );
+    eng::panel_header(ui, look, tr("Response"), |_| {});
+    let most = format!("{} mm · {}", short(d.peak.2 * 1e3), name(d.peak.0));
+    figure(ui, look, tr("Largest movement"), &most);
+    figure(ui, look, tr("At"), &format!("{} s", short(d.peak.1)));
+    let times = d
+        .amplification
+        .map_or("–".to_owned(), |a| format!("× {}", short(a)));
+    figure(ui, look, tr("Amplification"), &times);
+    figure(ui, look, tr("Modes used"), &d.frequencies.len().to_string());
+    let [x, y] = d.mass_captured.map(|m| format!("{} %", short(m * 100.0)));
+    figure(ui, look, tr("In these modes along x"), &x);
+    figure(ui, look, tr("In these modes along y"), &y);
+    if let Some(first) = d.frequencies.first() {
+        let first = format!("{} Hz", short(*first));
+        figure(ui, look, tr("Lowest frequency"), &first);
     }
-    for note in &d.notes {
-        ui.add_space(space::XS);
-        ui.add(
-            egui::Label::new(
-                RichText::new(crate::engine_es::message(note))
-                    .font(eng::caption())
-                    .color(for_egui::color(p.status_warning_fg)),
-            )
-            .wrap(),
-        );
+    eng::panel_header(ui, look, tr("Follow node"), |_| {});
+    ui.spacing_mut().item_spacing.y = 1.0;
+    let followed = node.unwrap_or(d.peak.0);
+    for (i, n) in names.iter().enumerate() {
+        if module_frame::pick(ui, look, n, "", followed == i) {
+            *node = Some(i);
+        }
     }
+    notes(ui, look, &d.notes);
 }

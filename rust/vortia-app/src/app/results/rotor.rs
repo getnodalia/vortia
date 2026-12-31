@@ -7,16 +7,14 @@ use nodalia_theme::{Palette, font_size, space};
 use vortia_post::{Case, RotorReport};
 
 use super::duct;
-use super::{Slot, card, muted, plain};
+use super::{KeyFigures, Slot, card, muted, plain, said};
 use crate::i18n::{tr, trf};
 
 /// Four significant digits, without the zeros that say nothing.
 fn four_digits(v: f64) -> String {
     let text = duct::four_digits(v);
-    if text.contains('.') {
-        let short = text.trim_end_matches('0').trim_end_matches('.');
-        // A pressure that turns nothing is rounding, smaller than the last decimal shown.
-        return if short == "-0" { "0" } else { short }.to_owned();
+    if text.contains('.') && !text.contains('e') {
+        return text.trim_end_matches('0').trim_end_matches('.').to_owned();
     }
     text
 }
@@ -27,6 +25,51 @@ pub(super) fn of(case: &Case, time: &str) -> Vec<RotorReport> {
         return Vec::new();
     }
     case.rotors(time, None).unwrap_or_default()
+}
+
+/// The units of the torque and of the power.
+fn units(r: &RotorReport) -> (&'static str, &'static str) {
+    match (r.per_unit_density, r.is_two_dimensional()) {
+        (false, false) => ("N·m", "W"),
+        (false, true) => ("N·m/m", "W/m"),
+        (true, false) => ("m⁵/s²", "m⁵/s³"),
+        (true, true) => ("m⁴/s²", "m⁴/s³"),
+    }
+}
+
+/// How fast it turns, its size and its Reynolds number.
+fn head(r: &RotorReport) -> String {
+    let turns = plain((r.speed * 30.0 / std::f64::consts::PI * 1.0e4).round() / 1.0e4);
+    let reynolds = |v: f64| {
+        if v < 100.0 {
+            four_digits(v)
+        } else {
+            plain(v.round())
+        }
+    };
+    trf(
+        "{} rpm, {} m across, Reynolds number {}",
+        &[
+            &turns,
+            &four_digits(r.diameter),
+            &r.reynolds().map_or("–".to_owned(), reynolds),
+        ],
+    )
+}
+
+/// The figures a rotor is judged by, for the panel beside the picture.
+pub(super) fn figures(r: &RotorReport) -> KeyFigures {
+    let (torque, power) = units(r);
+    KeyFigures {
+        title: tr("Torque to turn it"),
+        value: said(r.torque()),
+        unit: torque.to_owned(),
+        line: head(r),
+        rows: vec![(
+            tr("Power").to_owned(),
+            format!("{} {power}", said(r.power())),
+        )],
+    }
 }
 
 /// What is said about a rotor.
@@ -41,12 +84,7 @@ struct Told {
 
 fn told(r: &RotorReport) -> Told {
     let flat = r.is_two_dimensional();
-    let (torque, power) = match (r.per_unit_density, flat) {
-        (false, false) => ("N·m", "W"),
-        (false, true) => ("N·m/m", "W/m"),
-        (true, false) => ("m⁵/s²", "m⁵/s³"),
-        (true, true) => ("m⁴/s²", "m⁴/s³"),
-    };
+    let (torque, power) = units(r);
     let with = |v: f64, unit: &str| format!("{} {unit}", four_digits(v));
     let mut values = vec![
         [tr("Torque to turn it").to_owned(), with(r.torque(), torque)],
@@ -66,13 +104,14 @@ fn told(r: &RotorReport) -> Told {
             ),
         ]);
     }
+    // What is far below the torque of the shaft is rounding.
+    let part = |v: f64| {
+        let nothing = v.abs() < 1.0e-6 * r.torque().abs();
+        four_digits(if nothing { 0.0 } else { v })
+    };
     let walls = r.turning.iter().chain(&r.still).map(|w| {
-        [
-            w.patch.clone(),
-            four_digits(w.pressure),
-            four_digits(w.friction),
-            four_digits(w.total()),
-        ]
+        let [pressure, friction, total] = [w.pressure, w.friction, w.total()].map(part);
+        [w.patch.clone(), pressure, friction, total]
     });
     let mut notes = Vec::new();
     if let Some(s) = r.swinging {
@@ -93,28 +132,20 @@ fn told(r: &RotorReport) -> Told {
                 .to_owned(),
         );
     }
-    if flat {
+    // Two smooth cylinders have no blades: neither of these is about them.
+    let bladed = r.exact.is_none();
+    if flat && bladed {
         notes.push(tr(
             "This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.",
         ).to_owned());
     }
-    notes.push(tr(
+    if bladed {
+        notes.push(tr(
         "The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.",
-    ).to_owned());
-    let turns = plain((r.speed * 30.0 / std::f64::consts::PI * 1.0e4).round() / 1.0e4);
-    let across = four_digits(r.diameter);
-    let reynolds = r.reynolds().map_or("–".to_owned(), |v| {
-        if v < 100.0 {
-            four_digits(v)
-        } else {
-            plain(v.round())
-        }
-    });
+        ).to_owned());
+    }
     Told {
-        head: trf(
-            "{} rpm, {} m across, Reynolds number {}",
-            &[&turns, &across, &reynolds],
-        ),
+        head: head(r),
         values,
         walls: walls.collect(),
         notes,
@@ -137,7 +168,7 @@ pub(super) fn rotor_card(ui: &mut egui::Ui, p: &Palette, rotors: &Slot<Vec<Rotor
     let small = |text: &str| RichText::new(text).size(font_size::SMALL).color(muted(p));
     for (i, r) in rotors.iter().enumerate() {
         let told = told(r);
-        card(ui, p, |ui| {
+        card(ui, |ui| {
             ui.label(RichText::new(tr("Rotor")).strong());
             ui.label(small(&told.head));
             ui.add_space(space::SM);
@@ -232,6 +263,11 @@ mod tests {
             assert!(text.contains(word), "{word}: {text}");
         }
         assert!(!text.contains("swings"));
+        let panel = figures(&rotor);
+        assert_eq!(
+            (panel.value.as_str(), panel.unit.as_str()),
+            ("0.05000", "N·m/m")
+        );
 
         (rotor.per_unit_density, rotor.height) = (true, Some(0.02));
         rotor.swinging = Some(Swinging {

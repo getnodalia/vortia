@@ -162,7 +162,7 @@ pub(super) fn tube_bank_card(
     };
     let told = told(b);
     let small = |text: &str| RichText::new(text).size(font_size::SMALL).color(muted(p));
-    card(ui, p, |ui| {
+    card(ui, |ui| {
         ui.label(RichText::new(tr("Tube bank")).strong());
         ui.label(small(&told.head));
         ui.add_space(space::SM);

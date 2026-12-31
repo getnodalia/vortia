@@ -344,7 +344,10 @@ impl Case {
             sum += v;
         }
         let mean = sum / n as f64;
-        (most - least > STILL * mean.abs()).then_some(Swinging {
+        // What is still settling goes past its mean once: the last of it is the answer.
+        let sides = window.iter().map(|v| v * scale > mean);
+        let turns = sides.clone().zip(sides.skip(1)).filter(|(a, b)| a != b);
+        (most - least > STILL * mean.abs() && turns.count() > 1).then_some(Swinging {
             mean,
             least,
             most,

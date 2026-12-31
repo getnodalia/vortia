@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	„{}/{}” nu este un câmp al cazului.
 ({} {} {}) is outside the mesh	({} {} {}) este în afara rețelei
 1 is the one with the most volume. Bolt holes count as passages too.	1 este cel cu volumul cel mai mare. Și găurile șuruburilor se numără drept canale.
+1 time step	1 moment
 2D depth (m)	Adâncimea 2D (m)
 3D	3D
 A .dat file with the coordinates of the profile	Un fișier .dat cu coordonatele profilului
@@ -69,6 +70,7 @@ AI provider, model and API key	Furnizor AI, model și cheie API
 About Vortia	Despre Vortia
 About this case	Despre acest caz
 Absolute roughness	Rugozitate absolută
+Acceleration	Accelerație
 Active coils	Spire active
 Add	Adaugă
 Add a corner	Adaugă un colț
@@ -80,6 +82,7 @@ Adiabatic duct with friction (Fanno)	Conductă adiabatică cu frecare (Fanno)
 Aerodynamics	Aerodinamică
 Air moved by a hot wall	Aer mișcat de un perete cald
 Air speed	Viteza aerului
+Air, water and gases	Aer, apă și gaze
 Airfoil	Profil aerodinamic
 All ({})	Toate ({})
 All archived scalars to CSV	Toți scalarii arhivați în CSV
@@ -99,7 +102,6 @@ Ambient	Ambiant
 Ambient pressure	Presiune ambientală
 Amplification	Amplificare
 An Abaqus or CalculiX .inp deck	Un fișier model .inp Abaqus sau CalculiX
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Un fișier STL, OBJ, PLY, glTF, STEP sau DXF, un fișier Fluent (.cas.h5, .dat.h5, .msh) sau un proiect Workbench (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Un profil în aer aproape de viteza sunetului, unde stau pe el unde de șoc: compresibil, staționar (vortiaCentralFoam), fără viscozitate sau turbulent cu k-ω SST ori Spalart–Allmaras, pe o rețea în C pe care Vortia o face singur. Portanța, rezistența și presiunea de-a lungul corzii sunt în rezultate. Implicit, RAE 2822 la Mach 0,73, o încercare în tunel cu care e verificat și Fluent.
 Analyse	Analizează
 Analyse the structure	Analizează structura
@@ -110,7 +112,7 @@ Angle of twist	Unghiul de torsiune
 Angle, point {} to {}	Unghiul, punctul {} până la {}
 Animated	Animat
 Appearance	Aspect
-Applied	Aplicat
+Applied forces	Forțe aplicate
 Arc	Arc
 Arc, 3 points	Arc, 3 puncte
 Archived data file · {}	Fișier de date arhivat · {}
@@ -132,6 +134,7 @@ Atmosphere radius	Raza atmosferei
 Auto	Automat
 Average	Medie
 Average heat transfer coefficient of an isothermal plate in an air stream.	Coeficientul mediu de transfer termic al unei plăci izoterme într-un curent de aer.
+Average of {}	Media pentru {}
 Average shear stress	Efort tangențial mediu
 Axial force	Forță axială
 Axial force (kN)	Forță axială (kN)
@@ -148,6 +151,7 @@ Back to the field	Înapoi la câmp
 Baffle thickness	Grosimea șicanelor
 Baffle width	Lățimea șicanelor
 Baffles	Șicane
+Bands	Benzi
 Bar	Bară
 Base cells along the length	Celule de bază pe lungime
 Base shear	Forfecarea de bază
@@ -156,11 +160,11 @@ Baseline	Linie de bază
 Bays	Travee
 Bays along x	Travee pe x
 Bays along z	Travee pe z
-Beam	Rază
+Beam	Grindă
 Beam grid under a central load	Grilă de grinzi sub o sarcină centrală
 Beam section	Secțiunea grinzii
+Beams, frames and trusses	Grinzi, cadre și grinzi cu zăbrele
 Beams, frames and trusses in a plane	Grinzi, cadre și ferme în plan
-Beams, frames, trusses and their diagrams	Grinzi, cadre, ferme și diagramele lor
 Bed slope	Panta albiei
 Behaviour factor q	Factorul de comportare q
 Bending moment	Moment încovoietor
@@ -189,8 +193,6 @@ Boundary review · imported type → native role	Verificarea frontierelor · tip
 Box	Casetă
 Braced tower with floor and wind loads	Turn contravântuit cu sarcini de planșeu și de vânt
 Break	Întrerupe
-Bring or model a part	Adu sau modelează o piesă
-Browse files…	Răsfoiește fișierele…
 Browser	Browser
 Buckling	Flambaj
 Buckling load factors	Factori de încărcare la flambaj
@@ -200,10 +202,13 @@ Build a structure	Construiește o structură
 Build and solve a structure	Construiește și rezolvă o structură
 Building the part…	Se construiește piesa…
 C · Dense sand or stiff clay	C · Nisip compact sau argilă rigidă
+CAD drawing	Desen CAD
 CQC (any modes)	CQC (orice moduri)
 Calculate	Calculează
 Calculate: {}	Calculează: {}
+Calculation	Calcul
 Calibrated airspeed	Viteza indicată calibrată
+Cannot be read	Nu poate fi citit
 Cantilever	Consolă
 Cantilever block under a tip load	Bloc în consolă sub o sarcină de vârf
 Cantilever under a load	Consolă sub o sarcină
@@ -237,11 +242,15 @@ Cf, lowest and highest	Cf, cel mai mic și cel mai mare
 Chamfer	Teșitură
 Chamfer edges	Teșește muchiile
 Change {}	Modifică {}
+Changes apply at once and are kept for next time.	Modificările se aplică imediat și se păstrează.
 Changes how long the next runs take, never their answer	Schimbă cât durează următoarele calcule, niciodată rezultatul
+Changes not saved	Modificări nesalvate
 Channel	Canal
 Channel with a block	Canal cu un bloc
 Check for updates…	Verifică actualizările…
+Check the inputs	Verifică datele
 Checking	Se verifică
+Checking the mesh…	Se verifică rețeaua…
 Chip generating heat	Cip care generează căldură
 Choose a mesh	Alege o rețea
 Choose a new folder for the case.	Alege un dosar nou pentru caz.
@@ -325,6 +334,7 @@ Cold wall	Perete rece
 Coldest	Cea mai rece
 Colour by	Colorează după
 Colour scale	Scară de culori
+Colours	Culori
 Column buckling (Euler)	Flambajul coloanei (Euler)
 Column hanging by its own weight	Coloană suspendată de propria greutate
 Column section	Secțiunea stâlpului
@@ -342,13 +352,13 @@ Concrete	Beton
 Concrete column under compression	Coloană de beton sub compresiune
 Condition	Condiție
 Conditions	Condiții
-Conduction in a plate, steady or in time	Conducție într-o placă, staționară sau în timp
 Conductivity	Conductivitate
 Cone	Con
 Cone half-angle	Semiunghiul conului
 Conical nozzle	Duză conică
 Constrain	Constrânge
 Continuous beam	Grindă continuă
+Contours	Hartă de culori
 Convection	Convecție
 Convection coefficient	Coeficientul de convecție
 Converged	Convergent
@@ -394,9 +404,9 @@ Density	Densitate
 Density ratio σ	Raportul de densitate σ
 Depth	Adâncime
 Depth of the one cell	Adâncimea celulei unice
-Design	Design
 Design a converging-diverging nozzle for Mach 2	Proiectează o duză convergent-divergentă pentru Mach 2
 Design back pressure	Presiunea din spate de proiectare
+Diagram while drawing	Diagramă în timpul desenării
 Diameter	Diametru
 Diameter of the main pipe	Diametrul țevii principale
 Diameter of the side pipe	Diametrul țevii laterale
@@ -418,6 +428,7 @@ Distributed {} to {} kN/m from {} to {} m	Distribuită {} până la {} kN/m de l
 Diverging length	Lungimea divergentă
 Done	Gata
 Downstream Mach	Mach din aval
+Drag	Rezistență
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Trage un nod pe planșeu. Ctrl îl ridică, Shift îl scoate din grilă.
 Drag a node to move it. Hold Shift to leave the grid.	Trage un nod ca să-l muți. Ține Shift ca să ieși din grilă.
 Drag an outline around the edges to pick.	Trage un contur în jurul muchiilor ca să le alegi.
@@ -431,9 +442,8 @@ Draw something first.	Desenează mai întâi ceva.
 Draw the cell edges when a mesh opens	Desenează muchiile celulelor când se deschide o rețea
 Draw the outline	Desenează conturul
 Draw the outline line by line	Desenează conturul linie cu linie
-Draw the region	Desenează regiunea
 Draw your own from	Desenează singur din
-Draw, mesh and solve	Desenează, rețelează și rezolvă
+Drawing	Desen
 Drawn outline	Contur desenat
 Drawn region	Regiune desenată
 Drawn upside down, as is usual: the suction that lifts is up.	Desenat răsturnat, cum se obișnuiește: sucțiunea care ridică e sus.
@@ -451,15 +461,16 @@ Each view can still show or hide them	Fiecare vedere le poate arăta sau ascunde
 Edge names	Nume de muchii
 Edge {}	Muchia {}
 Edges that share a name are one line: give it one condition.	Muchiile cu același nume sunt o singură linie: dă-i o singură condiție.
-Edit	Editează
 Edit in CAD	Editează în CAD
 Effective-length factor	Factorul lungimii efective
 Effectiveness	Eficiență
 Efficiency	Randament
+Elastic	Elastic
 Elastic section modulus	Modulul de secțiune elastic
 Elements	Elemente
 End	Sfârșit
 End time	Timp final
+Engineering	Inginerie
 Engineering tools	Instrumente de inginerie
 Enter a positive 2D depth in metres.	Introdu o adâncime 2D pozitivă, în metri.
 Enter a turbulence intensity above 0 and below 100 %.	Introdu o intensitate a turbulenței peste 0 și sub 100 %.
@@ -496,6 +507,7 @@ Features	Caracteristici
 Field	Câmp
 Field change	Modificarea câmpului
 Fields	Câmpuri
+Figures	Cifre
 File	Fișier
 File or case folder	Fișier sau dosar de caz
 File picker unavailable.	Selectorul de fișiere nu este disponibil.
@@ -518,6 +530,8 @@ First cell y+	Primul y+ al celulei
 First critical back pressure	Prima presiune critică din spate
 First layer for y+ (0: a tenth of the cell)	Primul strat pentru y+ (0: o zecime din celulă)
 Fit	Potrivește
+Fit the view	Încadrează vederea
+Fit to the field	Potrivește la câmp
 Fit view	Potrivește vederea
 Fitting drop	Scădere în armătură
 Fix	Fixează
@@ -543,6 +557,7 @@ Fluent results	Rezultate Fluent
 Fluid	Fluid
 Fluid temperature	Temperatura fluidului
 Fluids	Fluide
+Flux	Flux prin fețe
 Flux out	Flux ieșit
 Flux out of all patches	Flux ieșit din toate petecele
 Flux out of all patches: {} (zero when what comes in goes out)	Flux ieșit din toate petecele: {} (zero când ce intră iese)
@@ -559,6 +574,7 @@ Force x	Forță x
 Force y	Forță y
 Forced convection over a flat plate (air)	Convecție forțată peste o placă plană (aer)
 Forces	Forțe
+Forces and shape	Eforturi și deformată
 Forces on nodes	Forțe în noduri
 Forces on plate	Forțe pe placă
 Forces on {}	Forțe pe {}
@@ -582,6 +598,8 @@ From	De la
 From a file	Dintr-un fișier
 From an outline	Dintr-un contur
 From sketch	Din desen
+From the Engineering suite	Din suita Inginerie
+From the file	Din fișier
 Front	Față
 Froude number	Numărul Froude
 Fully defined	Complet definit
@@ -593,6 +611,7 @@ Gas constant	Constanta gazului
 Gas dynamics	Dinamica gazelor
 General	General
 Generated	Generată
+Geometry	Geometrie
 Gerber beam (beam with hinges)	Grindă Gerber (grindă cu articulații)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Dă-i dimensiunile și sarcinile; modelul se scrie ca să-l poți edita în continuare.
@@ -600,6 +619,7 @@ Glass	Sticlă
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Soluția Glauert cu linie portantă pentru o aripă conică: portanță, rezistență indusă și eficiența anvergurii.
 Go to the boundary conditions	Mergi la condițiile de frontieră
 Go to the fluid	Mergi la fluid
+Go to the geometry	Mergi la geometrie
 Go to the mesh	Mergi la rețea
 Go to the results	Mergi la rezultate
 Go to the run	Mergi la calcul
@@ -608,6 +628,10 @@ Go to the schemes	Mergi la scheme
 Go to the solver numbers	Mergi la numerele solverului
 Go to the turbulence model	Mergi la modelul de turbulență
 Go to the viscosity	Mergi la viscozitate
+Good	Bună
+Good afternoon	Bună ziua
+Good evening	Bună seara
+Good morning	Bună dimineața
 Greys	Nuanțe de gri
 Grid	Grilă
 Ground acceleration	Accelerația terenului
@@ -621,6 +645,7 @@ Harmonic force	Forță armonică
 Head loss	Pierdere de sarcină
 Heat	Căldură
 Heat capacity per volume	Capacitate termică pe volum
+Heat flow	Flux de căldură
 Heat flux	Flux de căldură
 Heat flux in	Flux de căldură intrat
 Heat generated	Căldură generată
@@ -646,7 +671,6 @@ Hexahedra of 20 nodes	Hexaedre cu 20 de noduri
 Hexahedra of 20 nodes, reduced integration	Hexaedre cu 20 de noduri, integrare redusă
 Hexahedra of 8 nodes	Hexaedre cu 8 noduri
 Hide	Ascundere
-Hide the case panel	Ascunde panoul cazului
 High contrast	Contrast ridicat
 Highest	Cel mai mare
 Hinge	Articulație
@@ -679,6 +703,10 @@ Imbalance	Dezechilibru
 Impact pressure	Presiune de impact
 In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Într-un vas închis pereții nemișcați primesc cuplul dat de rotor. Aici diferă cu {} %.
 In line	Aliniate
+In the view	În vedere
+In these modes along x	În aceste moduri pe x
+In these modes along y	În aceste moduri pe y
+In these modes along z	În aceste moduri pe z
 In time	În timp
 Include a verified copy of the Workbench project and its entire _files folder	Include o copie verificată a proiectului Workbench și întregul său dosar _files
 Induced drag coefficient	Coeficientul rezistenței induse
@@ -686,7 +714,6 @@ Initial	Inițial
 Initial altitude	Altitudinea inițială
 Initial mass	Masa inițială
 Initial orbital speed	Viteza orbitală inițială
-Initial residual	Reziduu inițial
 Inlet	Intrare
 Inlet Mach number	Numărul Mach la intrare
 Inlet diameter	Diametrul intrării
@@ -713,9 +740,11 @@ It was changed after the assistant worked on it, so it stays as it is.	A fost mo
 Iterations	Iterații
 Jet into the atmosphere	Jet în atmosferă
 Joins	Îmbinări
+Keep	Păstrează
 Keep what both share	Păstrează ce au în comun amândouă
 Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
+Kind of study	Tipul studiului
 Kinematic viscosity	Viscozitate cinematică
 L shape	Formă de L
 L-shaped arm in torsion	Braț în formă de L la torsiune
@@ -723,11 +752,14 @@ Laminar	Laminar
 Laminar flow in a duct	Curgere laminară într-un canal
 Largest attached deflection	Cea mai mare deviație atașată
 Largest bending moment	Cel mai mare moment încovoietor
+Largest cell (m³)	Cea mai mare celulă (m³)
 Largest compression σ2	Compresiunea cea mai mare σ2
 Largest compression σ3	Cea mai mare compresiune σ3
 Largest deflection	Cea mai mare deplasare
 Largest displacement	Deplasarea cea mai mare
 Largest movement	Deplasarea cea mai mare
+Largest non-orthogonality	Neortogonalitate maximă
+Largest skewness	Oblicitate maximă
 Largest tension σ1	Tracțiunea cea mai mare σ1
 Largest von Mises	Von Mises cel mai mare
 Lasso select	Selectare cu lasou
@@ -752,7 +784,8 @@ Lift-curve slope	Panta curbei de portanță
 Light	Luminos
 Light, dark or the desktop's own	Luminos, întunecat sau cel al desktopului
 Line	Linie
-Lines, arcs and splines	Linii, arce și splines
+Linear elastic, with small displacements.	Elastic liniar, cu deplasări mici.
+List	Listă
 Load	Sarcină
 Load factor	Factor de încărcare
 Load in time	Sarcină în timp
@@ -773,19 +806,21 @@ Looks for a new release in the background	Caută în fundal o versiune nouă
 Loop	Buclă
 Lower corner	Colțul de jos
 Lowest	Cel mai mic
+Lowest frequency	Cea mai joasă frecvență
 M min…max (kN·m)	M min…max (kN·m)
 Mach before the shock	Mach înainte de șoc
 Mach number	Numărul Mach
 Making the case…	Se creează cazul…
 Manning n	Coeficientul Manning n
 Mass	Masă
-Mass (%)	Masă (%)
 Mass balance	Bilanț de masă
 Mass flow	Debit masic
+Mass imbalance	Dezechilibru de masă
 Mass in the modes	Masa din moduri
+Mass moved along x	Masă mișcată pe x
+Mass moved along y	Masă mișcată pe y
+Mass moved along z	Masă mișcată pe z
 Mass of the structure	Masa structurii
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Masa structurii: {} kg. Aceste moduri mișcă {} % din ea pe X, {} % pe Y și {} % pe Z.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Masa structurii: {} kg. Aceste moduri mișcă {} % din ea orizontal și {} % vertical.
 Mass ratio	Raportul maselor
 Mass x (%)	Masa x (%)
 Mass y (%)	Masa y (%)
@@ -798,12 +833,13 @@ Maximum shear	Forfecare maximă
 Mean	Medie
 Mean coil diameter	Diametrul mediu al spirei
 Mean diameter	Diametrul mediu
+Mean non-orthogonality	Neortogonalitate medie
 Mean shear	Forfecare medie
 Measure	Măsoară
 Medium	Mediu
 Member	Membru
 Member section	Secțiunea barei
-Members	Membri
+Members	Bare
 Menu	Meniu
 Mesh	Rețea
 Metres per mesh unit	Metri pe unitatea rețelei
@@ -819,6 +855,7 @@ Model a part	Modelează o piesă
 Model a part first: add a feature.	Modelează mai întâi o piesă: adaugă o caracteristică.
 Modes	Moduri
 Modes used	Moduri folosite
+Modified viscosity	Viscozitate modificată
 Modify	Modifică
 Moment	Moment
 Moment My	Moment My
@@ -829,6 +866,7 @@ Moment coefficient about the quarter chord	Coeficient de moment la sfertul corzi
 Moment {} kN·m at {} m	Moment {} kN·m la {} m
 Moments about	Momente față de
 Most layers on the walls	Cele mai multe straturi pe pereți
+Motion	Mișcare
 Move	Mutare
 Move down	Mută în jos
 Move up	Mută în sus
@@ -848,20 +886,20 @@ Name	Nume
 Name of edge {}	Numele muchiei {}
 Name one edge inlet: the fluid comes in there.	Numește o muchie intrare: fluidul intră acolo.
 Name one edge outlet: the fluid leaves there.	Numește o muchie ieșire: fluidul iese acolo.
-Natural frequencies	Frecvențe proprii
 Natural modes	Moduri proprii
 Navigation	Navigare
 Near the speed of sound, with shocks	Aproape de viteza sunetului, cu șocuri
 Needs {} in the time folder.	Are nevoie de {} în dosarul timpului.
 Net	Rețea
 New	Nou
-New CAD drawing	Desen CAD nou
 New case	Caz nou
 New case from mesh only. Fluent materials, settings and results are not applied.	Caz nou doar din rețea. Materialele, setările și rezultatele Fluent nu se aplică.
+New case from this mesh	Caz nou din această rețea
 New study	Studiu nou
 No finite values.	Nicio valoare finită.
 No hole	Fără gaură
 No matching files	Niciun fișier potrivit
+No mesh yet	Încă fără rețea
 No setting matches	Nicio setare nu se potrivește
 No tool matches.	Niciun instrument nu se potrivește.
 No viscosity	Fără viscozitate
@@ -869,6 +907,7 @@ Node	Nod
 Nodes	Noduri
 None	Niciunul
 None of the Fluent files of the Workbench project is in '{}': {}.	Niciunul dintre fișierele Fluent ale proiectului Workbench nu se află în „{}”: {}.
+None yet	Încă niciunul
 None yet: pick the Dimension tool and click two points.	Încă nimic: alege instrumentul Cotă și fă clic pe două puncte.
 Normal shock	Șoc normal
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Tensiunea normală în fibrele de sus și de jos și tensiunea tangențială medie a unei secțiuni care poartă o forță axială, un moment și o forfecare.
@@ -876,9 +915,10 @@ Normal stress σx	Tensiune normală σx
 Normal stress σy	Tensiune normală σy
 Not a command: {}	Nu este o comandă: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Nu este închis: {} muchii deschise, {} muchii comune cu mai mult de două triunghiuri
+Not solved yet	Încă nerezolvat
+Not usable	Inutilizabilă
 Not worked out: {}	Nu s-a calculat: {}
-Nothing here yet. Open a case folder to get started.	Nimic încă. Deschide un dosar de caz ca să începi.
-Nothing here yet. Start a study or open one.	Nimic încă. Începe un studiu sau deschide unul.
+Nothing drawn yet	Încă nimic desenat
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	De aici nu se trimite nimic: GitHub se deschide cu acest text ca să-l verifici. Se adaugă versiunea, sistemul și solverul; nu se adaugă nicio cale sau nume de caz.
 Nothing matches.	Nimic nu se potrivește.
 Nothing needed repairing.	Nu a fost nevoie de reparații.
@@ -887,13 +927,13 @@ Nothing to save yet.	Nimic de salvat încă.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Nimic încă. Adaugă o formă sau o aripă ca punct de plecare; fiecare formă următoare poate fi adăugată la piesă, scăzută din ea sau intersectată cu ea.
 Number	Număr
 Numbers	Numere
-Numerics	Numerice
 Nusselt number	Numărul Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Numărul Nusselt și coeficientul de transfer termic într-o conductă cu apă.
 Object snap	Accent pe obiecte
 Oblique shock	Șoc oblic
 Of which friction	Din care frecare
 Offset	Decalaj
+On a member	Pe o bară
 On the labels of the colour scale: {}, {}, {}.	Pe etichetele scării de culori: {}, {}, {}.
 Once	O dată
 One for each face	Una pentru fiecare față
@@ -906,9 +946,6 @@ Open a case	Deschide un caz
 Open a case first.	Deschide mai întâi un caz.
 Open a case folder…	Deschide un dosar de caz…
 Open a file…	Deschide un fișier…
-Open a geometry	Deschide o geometrie
-Open a study	Deschide un studiu
-Open case	Deschide cazul
 Open channel (Manning)	Canal deschis (Manning)
 Open on GitHub	Deschide pe GitHub
 Open part	Deschide piesa
@@ -917,6 +954,7 @@ Open sketch	Deschide desenul
 Open the case {}	Deschide cazul {}
 Open the last case when Vortia starts	Deschide ultimul caz la pornirea Vortia
 Opened {}	Deschis {}
+Openings	Deschideri
 Open…	Deschidere…
 Orifice into the open air	Orificiu în aerul liber
 Orifice radius	Raza orificiului
@@ -935,6 +973,7 @@ Panels	Panouri
 Parallel	Paralel
 Part	Piesă
 Part of the Nodalia suite of open engineering tools.	Parte din suita Nodalia de instrumente deschise de inginerie.
+Parts in three dimensions	Piese în trei dimensiuni
 Passage inside it	Canal în interior
 Patch	Petec
 Patches	Petece
@@ -942,11 +981,11 @@ Pause	Pauză
 Pause or resume	Pauză sau reluare
 Pause or resume the run	Pune pe pauză sau reia calculul
 Paused	În pauză
-Peak forces	Forțe maxime
 Peak response	Răspuns maxim
 Per unit density (m²/s², m³/s²): the solver is incompressible.	Pe unitate de densitate (m²/s², m³/s²): solverul este incompresibil.
 Per unit density: give a density to have them in newtons.	Pe unitate de densitate: dă o densitate ca să le ai în newtoni.
 Performance	Performanță
+Period	Perioadă
 Period (s)	Perioada (s)
 Perpendicular	Perpendicular
 Perpendicular to	Perpendicular pe
@@ -978,6 +1017,7 @@ Place the matching case '{}' beside the data file.	Pune cazul potrivit „{}” 
 Planar nozzle	Duză plană
 Planar slot	Fantă plană
 Plane frame	Cadru plan
+Plane frames	Cadre plane
 Plane model	Model plan
 Plane of symmetry	Plan de simetrie
 Plane of the outline (z)	Planul conturului (z)
@@ -989,6 +1029,7 @@ Plate	Placă
 Plate length	Lungimea plăcii
 Plate with a hole between two temperatures	Placă cu gaură între două temperaturi
 Plate with a hole in tension	Placă cu gaură sub tracțiune
+Plates and flat sections	Plăci și secțiuni plane
 Play in a loop	Redă în buclă
 Playback	Redare
 Playback speed	Viteza de redare
@@ -1010,9 +1051,9 @@ Prandtl number	Numărul Prandtl
 Prandtl–Meyer expansion	Expansiunea Prandtl–Meyer
 Preferences	Preferințe
 Pressure	Presiune
-Pressure and friction on the surface	Presiunea și frecarea pe suprafață
 Pressure coefficient	Coeficient de presiune
 Pressure coefficient (suction up)	Coeficientul de presiune (succiune în sus)
+Pressure drop	Cădere de presiune
 Pressure drop in a water pipe	Scădere de presiune într-o conductă de apă
 Pressure drop of a row, over ρU²/2	Căderea de presiune a unui rând, raportată la ρU²/2
 Pressure outlet	Ieșire cu presiune
@@ -1026,7 +1067,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Straturi prismatice pe perete
 Prisms of 15 nodes	Prisme cu 15 noduri
 Prisms of 6 nodes	Prisme cu 6 noduri
-Probe	Sondă
 Probes	Sonde
 Profile	Profil
 Propellant	Propulsor
@@ -1035,6 +1075,8 @@ Propulsion and orbits	Propulsie și orbite
 Pulse length	Durata impulsului
 Quadrant	Cadran
 Quadratic	Pătratice
+Quality	Calitate
+Quick calculations	Calcule rapide
 Quit	Ieși
 Radius	Rază
 Radius at the base	Raza la bază
@@ -1094,7 +1136,6 @@ Regime: subsonic throughout, the throat is not choked.	Regim: subsonic peste tot
 Regime: under-expanded, with expansion fans outside the exit.	Regim: subexpandat, cu evantaie de expansiune în afara ieșirii.
 Relations	Relații
 Release from the static shape	Eliberare din forma statică
-Reload	Reîncarcă
 Remove	Elimină
 Remove corner	Elimină colțul
 Reopen saved native case	Redeschide cazul nativ salvat
@@ -1111,6 +1152,7 @@ Residuals	Reziduuri
 Response	Răspuns
 Response spectrum: acceleration (g) against period	Spectru de răspuns: accelerație (g) în funcție de perioadă
 Restore	Restaurează
+Restore this page	Restaurează această pagină
 Results	Rezultate
 Resume	Reluare
 Reverse the colour scale	Inversează scara de culori
@@ -1138,18 +1180,17 @@ Rounded throat	Gâtuire rotunjită
 Row of copies	Rând de copii
 Rows	Rânduri
 Run	Rulează
+Run its mesher, or open a case that has one.	Rulează generatorul de rețea sau deschide un caz care are una.
 Run settings	Setările calculului
 Run the case	Rulează cazul
 Run the case to see the solid's temperatures.	Rulează cazul ca să vezi temperaturile solidului.
 Running	Se rulează
 Running · {}	Se rulează · {}
-Running…	Se rulează…
 SRSS (modes far apart)	SRSS (moduri îndepărtate între ele)
 SST requires nonzero inlet velocity.	SST cere o viteză la intrare diferită de zero.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Factor de siguranță
 Sample	Exemplu
-Sampling	Eșantionare
 Sampling…	Se eșantionează…
 Save	Salvează
 Save CSV	Salvează CSV
@@ -1161,6 +1202,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Salvează piesa
 Save picture	Salvează imaginea
 Save report	Salvează raportul
+Save the residuals as CSV	Salvează reziduurile ca CSV
 Save {}	Salvează {}
 Saved to system/controlDict.	Salvat în system/controlDict.
 Saved to {}.	Salvat în {}.
@@ -1182,6 +1224,7 @@ Second moment about the strong axis	Moment de inerție față de axa tare
 Second moment about the weak axis	Moment de inerție față de axa slabă
 Second moment of area	Moment de inerție al ariei
 Second order	Ordinul doi
+Second order against first	Ordinul doi față de ordinul întâi
 Section	Secțiune
 Section at {} {}	Secțiune la {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Proprietăți de secțiune ale unui profil I sau H sudat, din dimensiunile tablelor (razele de racord nu sunt incluse).
@@ -1210,7 +1253,6 @@ Shaft in torsion	Arbore la torsiune
 Shape	Formă
 Share of the area with reversed flow	Ponderea ariei cu curgere inversată
 Share of the weight	Ponderea din greutate
-Shear (kN)	Forfecare (kN)
 Shear Vy	Forfecare Vy
 Shear Vz	Forfecare Vz
 Shear area	Aria de forfecare
@@ -1223,14 +1265,8 @@ Shear stress τzx	Efort tangențial τzx
 Shear, y+, forces and heat flux of this wall are under Results.	Forfecarea, y+, forțele și fluxul de căldură ale acestui perete se văd la Rezultate.
 Shock angle	Unghiul șocului
 Shock position A / A*	Poziția șocului A / A*
-Shocks, nozzles, wings, pipes	Unde de șoc, duze, aripi, conducte
 Show	Arată
-Show geometry	Arată geometria
-Show heat flow	Arată fluxul de căldură
-Show mesh	Arată plasa
-Show the case panel	Arată panoul cazului
 Show the coefficients	Arată coeficienții
-Show the grid	Arată grila
 Show the loading banner	Afișează bannerul de încărcare
 Side	Lateral
 Side pipe, from the centre of the bend	Țeava laterală, de la centrul cotului
@@ -1239,9 +1275,9 @@ Sides	Laturi
 Significant digits	Cifre semnificative
 Simply supported beam	Grindă simplu rezemată
 Simply supported beam, uniform load	Grindă simplu rezemată, sarcină uniformă
-Simulate	Simulează
 Size	Dimensiune
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimensionează o grindă de oțel de 6 m care preia 12 kN/m și verifică-i săgeata
+Size in {}	Dimensiune în {}
 Size of the part	Dimensiunea piesei
 Size of the triangles	Dimensiunea triunghiurilor
 Size {} × {} mm	Dimensiune {} × {} mm
@@ -1254,11 +1290,13 @@ Slider H	Glisor H
 Slider V	Glisor V
 Slip wall ahead	Perete de alunecare în față
 Slot	Fantă
+Smallest cell (m³)	Cea mai mică celulă (m³)
+Smooth	Continuu
 Snap to the grid	Fixează pe grilă
 Solid	Solid
-Solid ({} cells)	Solid ({} celule)
 Solids	Solide
 Solve	Rezolvă
+Solved	Rezolvat
 Solver	Solver
 Solver numbers	Numerele solverului
 Solving…	Se rezolvă…
@@ -1277,6 +1315,7 @@ Spectrum	Spectru
 Speed	Viteză
 Speed ahead of the tubes	Viteza în fața țevilor
 Speed of sound	Viteza sunetului
+Speed out	Viteză la ieșire
 Sphere	Sferă
 Sphere stress	Tensiunea sferei
 Spread	Dispersie
@@ -1285,10 +1324,12 @@ Spring index	Indicele arcului
 Spring rate	Constanta arcului
 Square hole	Gaură pătrată
 Square hole in a plate in shear	Gaură pătrată într-o placă supusă la forfecare
+Stability and motion	Stabilitate și mișcare
 Staggered	Decalate
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	Țevi decalate, la distanțe de {} × {} diametre, număr Reynolds {}
 Standard atmosphere	Atmosfera standard
 Start	Început
+Start a study or pick up where you left off.	Începe un studiu sau continuă de unde ai rămas.
 Start at the end of a line or an arc.	Începe de la capătul unei linii sau al unui arc.
 Start from	Pornește de la
 Start from a rectangle and change its sides	Pornește de la un dreptunghi și schimbă-i laturile
@@ -1326,9 +1367,6 @@ Stream speed	Viteza curentului
 Streamlines	Linii de curent
 Stress	Tensiune
 Stress (MPa)	Tensiune (MPa)
-Stress and deformation in a 3D block	Tensiune și deformare într-un bloc 3D
-Stress and deformation in a plate	Tensiune și deformare într-o placă
-Stress and deformation in a solid	Tensiune și deformare într-un solid
 Stress at the bottom fibre	Tensiune în fibra de jos
 Stress at the top fibre	Tensiune în fibra de sus
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Tensiunea în Pa, forța în N. Forfecarea este tracțiunea peretelui asupra fluidului, deci este negativă pe direcția curgerii.
@@ -1339,13 +1377,12 @@ Stress σz	Tensiune σz
 Strong solution (1) or weak (0)	Soluție tare (1) sau slabă (0)
 Stronger	Mai puternic
 Stronger borders and text for low vision	Contururi și text mai puternice pentru vedere slabă
+Structure	Structură
 Structures	Structuri
 Structures and materials	Structuri și materiale
 Studies	Studii
 Study	Studiu
-Study file	Fișier de studiu
 Study in…	Studiu în…
-Study, geometry or mesh	Studiu, geometrie sau rețea
 Subcritical flow (mild slope).	Curgere subcritică (pantă blândă).
 Sudden load	Sarcină bruscă
 Sum of fitting loss coefficients	Suma coeficienților pierderilor în armături
@@ -1371,9 +1408,11 @@ Temperature	Temperatură
 Temperature change	Variația temperaturii
 Temperature offset from ISA	Abatere de temperatură față de ISA
 Temperature once mixed	Temperatura după amestecare
-Tetrahedra	Tetraedre
+Temperature out	Temperatură la ieșire
+Temperatures in a solid	Temperaturi într-un solid
 Tetrahedra of 10 nodes	Tetraedre cu 10 noduri
 Tetrahedra of 4 nodes	Tetraedre cu 4 noduri
+Text	Text
 That is not a field of the case.	Aceasta nu este un câmp al cazului.
 That report is already in the list.	Acest raport este deja în listă.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Atmosfera Standard Internațională din 1976 la o altitudine geopotențială, cu o abatere de temperatură opțională.
@@ -1394,6 +1433,7 @@ The case has no mesh yet.	Cazul nu are încă rețea.
 The case has no results yet. Run it first.	Cazul nu are încă rezultate. Rulează-l mai întâi.
 The case has no solid.	Cazul nu are solid.
 The case has no wall with results.	Cazul nu are niciun perete cu rezultate.
+The case has no walls.	Cazul nu are pereți.
 The centre of rotation	Centrul de rotație
 The colours of the low values go to the high ones	Culorile valorilor mici trec la cele mari
 The condition type of {} is decided by the mesh.	Tipul condiției lui {} este decis de rețea.
@@ -1409,6 +1449,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	Timpul final trebuie să fie după timpul de start.
 The engine checks these entries when a run starts.	Motorul verifică aceste intrări când începe un calcul.
 The engine could not start: {}	Motorul nu a putut porni: {}
+The equilibrium is found on the deformed shape, as slender frames need.	Echilibrul se caută pe structura deformată, așa cum cer cadrele zvelte.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Presiunea de ieșire este sub 0,4 din cea ambiantă (Summerfield): curgerea probabil se desprinde în interiorul duzei.
 The field could not be read.	Câmpul nu a putut fi citit.
 The file could not be read.	Fișierul nu a putut fi citit.
@@ -1433,6 +1474,7 @@ The menu bar the desktop owns changes language at the next start.	Bara de meniu 
 The mesh could not be read.	Rețeaua nu a putut fi citită.
 The mesh has no boundary patches.	Rețeaua nu are petece de frontieră.
 The number of points is between 1 and {}.	Numărul de puncte este între 1 și {}.
+The outline is open	Conturul este deschis
 The part could not be built.	Piesa nu a putut fi construită.
 The part is still being built.	Piesa este încă în construcție.
 The picture could not be taken.	Imaginea nu a putut fi făcută.
@@ -1450,6 +1492,7 @@ The reference pressure	Presiunea de referință
 The reference speed	Viteza de referință
 The reference speed needs a number.	Viteza de referință trebuie să fie un număr.
 The report is json, csv or html, not '{}'.	Raportul trebuie să fie json, csv sau html, nu „{}”.
+The residuals appear as the solver reports each step.	Reziduurile apar pe măsură ce solverul raportează fiecare pas.
 The run finished.	Calculul s-a terminat.
 The run was stopped; what was written before stays in the case.	Calculul a fost oprit; ce s-a scris înainte rămâne în caz.
 The runs opened from now on start over when they reach the end	Calculele deschise de acum reîncep de la capăt
@@ -1489,10 +1532,11 @@ There are too many reports in the list.	Sunt prea multe rapoarte în listă.
 Thermal expansion and restrained stress	Dilatare termică și tensiune împiedicată
 Thermal strain	Deformație termică
 These are means over {} s of a flow followed in time.	Sunt medii pe {} s ale unei curgeri urmărite în timp.
-They appear as the solver reports each step.	Apar pe măsură ce solverul raportează fiecare pas.
+They are listed once the mesh is read.	Sunt listate după citirea rețelei.
 Thin airfoil (NACA four-digit camber)	Profil subțire (cambrare NACA cu patru cifre)
 Thin-walled pressure vessel	Recipient sub presiune cu pereți subțiri
 This case	Acest caz
+This flow has no openings to compare.	Această curgere nu are deschideri de comparat.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Aceasta este o secțiune, pentru fiecare metru de pală: nu intră nimic de sus sau de jos ca într-un vas real, deci puterea nu este cea a unui agitator întreg.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Acesta este un proiect arhivat. Redeschide cazul nativ care îl conține ca să păstrezi setările și rezultatele salvate.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Acesta este un moment al unei curgeri care se schimbă în timp, nu media ei. Rezolvați-o mai mult timp, până când se mediază.
@@ -1506,6 +1550,7 @@ Three-storey frame with floor masses (try its modes)	Cadru cu trei niveluri și 
 Throat	Gâtuire
 Throat area	Aria gâtuirii
 Throat diameter	Diametrul gâtuirii
+Through {} openings, at {}	Prin {} deschideri, la {}
 Thrust	Împingere
 Thrust coefficient	Coeficientul de împingere
 Tick at least one more report of the same kind.	Bifează cel puțin încă un raport din aceeași categorie.
@@ -1523,6 +1568,8 @@ Tip temperature excess ratio	Raportul excesului de temperatură la vârf
 Titanium	Titan
 Title	Titlu
 To	Până la
+To study in any of them	De studiat în oricare dintre ele
+Today, {}	Astăzi, {}
 Tools	Instrumente
 Top	Sus
 Top end (z = depth)	Capătul de sus (z = adâncime)
@@ -1543,7 +1590,6 @@ Trailing Mach angle	Unghiul Mach de coadă
 Transfer time	Timp de transfer
 Transform	Transformare
 Tresca stress	Tensiune Tresca
-Triangles	Triunghiuri
 Triangles (unstructured)	Triunghiuri (nestructurate)
 Trim	Decupare
 True airspeed	Viteza reală a aerului
@@ -1565,7 +1611,12 @@ Turbulence intensity	Intensitatea turbulenței
 Turbulence model	Tipul de turbulență
 Turbulent (RANS)	Turbulent (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, funcții de perete)
+Turbulent diffusivity	Difuzivitate turbulentă
+Turbulent dissipation	Disipare turbulentă
+Turbulent energy	Energie turbulentă
+Turbulent frequency	Frecvență turbulentă
 Turbulent pipe flow of water (Gnielinski)	Curgere turbulentă de apă în conductă (Gnielinski)
+Turbulent viscosity	Viscozitate turbulentă
 Turbulent viscosity over the air's	Viscozitatea turbulentă față de cea a aerului
 Turned outline	Contur de revoluție
 Turned through	Rotit cu
@@ -1591,6 +1642,7 @@ Unknown	Necunoscut
 Unsupported boundary	Frontieră nesuportată
 Updates	Actualizări
 Upstream Mach number	Numărul Mach la intrare (amonte)
+Usable	Utilizabilă
 Use its largest outline	Folosește cel mai mare contur al lui
 Use of yield	Gradul de utilizare la curgere
 Use the drawn outline	Folosește conturul desenat
@@ -1655,19 +1707,22 @@ Wing area	Aria aripii
 Wire diameter	Diametrul sârmei
 With Nodalia's own kernel	Cu nucleul propriu Nodalia
 With edges	Cu muchii
-With its mesh and results	Cu rețeaua și rezultatele sale
 Without edges	Fără muchii
 Wood	Lemn
 Work out the lift and the drag of a NACA 2412 at 5 degrees	Calculează portanța și rezistența unui profil NACA 2412 la 5 grade
 Workbench files	Fișiere Workbench
 Workbench project '{}': {}	Proiect Workbench „{}”: {}
+Worked out as you type	Calculat în timp ce scrii
 Write interval	Interval de scriere
 Writes every	Scrie la fiecare
 Written up to	Scris până la
+Written up to {}	Scris până la {}
+Yesterday, {}	Ieri, {}
 Yield stress	Limita de curgere
 Young's modulus	Modulul lui Young
 Young's modulus of the wall	Modulul lui Young al peretelui
 Your own agents over MCP	Propriii tăi agenți prin MCP
+Your own geometry	Propria ta geometrie
 Zero-lift angle	Unghiul de portanță nulă
 axis {} is not x, y or z	axa {} nu este x, y sau z
 chords	corzi
@@ -1681,6 +1736,7 @@ horizontal movement (mm)	deplasare orizontală (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet sau symmetry; orice alt nume este un perete.
 largest movement	cea mai mare deplasare
 lift along	portanța pe direcția
+lift coefficient	coeficient de portanță
 line's end	sfârșitul liniei
 line's start	începutul liniei
 load factor	factor de încărcare
@@ -1703,7 +1759,9 @@ yields	cedează
 {}  ·  Faces {}	{}  ·  Fețe {}
 {} % of the chord	{} % din coardă
 {} (missing)	{} (lipsă)
+{} along {}	{} de-a lungul {}
 {} at {}	{} la {}
+{} at {}°	{} la {}°
 {} cannot be shown on the mesh: {}	{} nu poate fi afișat pe rețea: {}
 {} cannot change while the case runs.	{} nu se poate schimba cât timp cazul rulează.
 {} cells	{} celule
@@ -1716,6 +1774,7 @@ yields	cedează
 {} degrees of freedom	{} grade de libertate
 {} degrees of freedom: dimension or constrain more.	{} grade de libertate: adaugă cote sau constrângeri.
 {} edges	{} muchii
+{} elements	{} elemente
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} fețe  ·  trage pentru rotire, trage cu dreapta pentru glisare, rotița pentru zoom, dublu clic pentru resetare
 {} features	{} caracteristici
 {} files were not reports.	{} fișiere nu erau rapoarte.
@@ -1730,25 +1789,30 @@ yields	cedează
 {} is not a vector field, so it has no flow lines.	{} nu este un câmp vectorial, deci nu are linii de curent.
 {} is not in the {} folder.	{} nu se află în dosarul {}.
 {} is not text	{} nu este text
+{} iterations	{} iterații
 {} missing references	{} referințe lipsă
-{} modes carry {} % of the mass in this direction.	{} moduri preiau {} % din masă pe această direcție.
 {} must keep its form, like '{}'.	{} trebuie să își păstreze forma, ca „{}”.
 {} needs a number.	{} are nevoie de un număr.
 {} needs a scheme.	{} are nevoie de o schemă.
 {} nodes · {} members	{} noduri · {} bare
+{} of {}	{} din {}
 {} of {} checks in a row	{} din {} verificări la rând
 {} on disk; they are made again when needed	{} pe disc; sunt create din nou când este nevoie
 {} on the list	{} în listă
+{} patches	{} frontiere
 {} points	{} puncte
 {} repeated triangles removed	{} triunghiuri repetate eliminate
 {} rpm, {} m across, Reynolds number {}	{} rot/min, diametru {} m, numărul Reynolds {}
+{} time steps	{} momente
 {} to {} s	{} până la {} s
+{} triangles	{} triunghiuri
 {} triangles have no area	{} triunghiuri nu au arie
 {} triangles turned to agree with their neighbours	{} triunghiuri întoarse ca să se potrivească vecinilor
 {} triangles with no area removed	{} triunghiuri fără arie eliminate
 {} triangles, {} vertices	{} triunghiuri, {} vârfuri
 {} triangles, {} × {} × {} m	{} triunghiuri, {} × {} × {} m
 {} — replaced on save	{} — înlocuit la salvare
+{}, length	{}, lungime
 {}: '{}' cannot be part of a scheme.	{}: „{}” nu poate face parte dintr-o schemă.
 {}° from where the flow meets it	{}° de unde sosește curgerea
 ω (rad/s)	ω (rad/s)

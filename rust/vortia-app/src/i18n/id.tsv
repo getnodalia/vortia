@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	'{}/{}' bukan medan dari kasus.
 ({} {} {}) is outside the mesh	({} {} {}) berada di luar mesh
 1 is the one with the most volume. Bolt holes count as passages too.	1 adalah yang volumenya terbesar. Lubang baut juga dihitung sebagai saluran.
+1 time step	1 titik waktu
 2D depth (m)	Kedalaman 2D (m)
 3D	3D
 A .dat file with the coordinates of the profile	Berkas .dat berisi koordinat profil
@@ -69,6 +70,7 @@ AI provider, model and API key	Penyedia AI, model, dan kunci API
 About Vortia	Tentang Vortia
 About this case	Tentang kasus ini
 Absolute roughness	Kekasaran absolut
+Acceleration	Percepatan
 Active coils	Lilitan aktif
 Add	Tambah
 Add a corner	Tambahkan sudut
@@ -80,6 +82,7 @@ Adiabatic duct with friction (Fanno)	Saluran adiabatik dengan gesekan (Fanno)
 Aerodynamics	Aerodinamika
 Air moved by a hot wall	Udara yang digerakkan dinding panas
 Air speed	Kecepatan udara
+Air, water and gases	Udara, air, dan gas
 Airfoil	Sayap
 All ({})	Semua ({})
 All archived scalars to CSV	Semua skalar yang diarsipkan ke CSV
@@ -99,7 +102,6 @@ Ambient	Ambien
 Ambient pressure	Tekanan ambien
 Amplification	Penguatan
 An Abaqus or CalculiX .inp deck	Berkas .inp Abaqus atau CalculiX
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Berkas STL, OBJ, PLY, glTF, STEP, atau DXF, berkas Fluent (.cas.h5, .dat.h5, .msh), atau proyek Workbench (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Airfoil di udara dekat kecepatan suara, tempat gelombang kejut berdiri di atasnya: termampatkan, tunak (vortiaCentralFoam), tanpa viskositas atau turbulen dengan k-ω SST atau Spalart–Allmaras, pada jala C yang dibuat Vortia sendiri. Gaya angkat, hambat, dan tekanan sepanjang tali busur ada di hasil. Bawaannya RAE 2822 pada Mach 0,73, uji terowongan angin yang juga dipakai untuk memeriksa Fluent.
 Analyse	Analisis
 Analyse the structure	Analisis struktur
@@ -110,7 +112,7 @@ Angle of twist	Sudut puntir
 Angle, point {} to {}	Sudut, titik {} ke {}
 Animated	Beranimasi
 Appearance	Tampilan
-Applied	Diterapkan
+Applied forces	Gaya yang bekerja
 Arc	Busur
 Arc, 3 points	Busur, 3 titik
 Archived data file · {}	Berkas data terarsip · {}
@@ -132,6 +134,7 @@ Atmosphere radius	Radius atmosfer
 Auto	Otomatis
 Average	Rata-rata
 Average heat transfer coefficient of an isothermal plate in an air stream.	Koefisien perpindahan panas rata-rata pelat isotermal dalam aliran udara.
+Average of {}	Rata-rata {}
 Average shear stress	Tegangan geser rata-rata
 Axial force	Gaya aksial
 Axial force (kN)	Gaya aksial (kN)
@@ -148,6 +151,7 @@ Back to the field	Kembali ke medan
 Baffle thickness	Tebal sekat
 Baffle width	Lebar sekat
 Baffles	Sekat
+Bands	Pita
 Bar	Batang
 Base cells along the length	Sel dasar sepanjang panjang
 Base shear	Geser dasar
@@ -159,8 +163,8 @@ Bays along z	Bay sepanjang z
 Beam	Balok
 Beam grid under a central load	Kisi balok di bawah beban tengah
 Beam section	Penampang balok
+Beams, frames and trusses	Balok, portal, dan rangka batang
 Beams, frames and trusses in a plane	Balok, rangka, dan rangka batang pada bidang
-Beams, frames, trusses and their diagrams	Balok, rangka, rangka batang, dan diagramnya
 Bed slope	Kemiringan dasar
 Behaviour factor q	Faktor perilaku q
 Bending moment	Momen lentur
@@ -189,8 +193,6 @@ Boundary review · imported type → native role	Tinjauan batas · tipe yang dii
 Box	Kotak
 Braced tower with floor and wind loads	Menara berpenopang dengan beban lantai dan angin
 Break	Patahkan
-Bring or model a part	Bawa atau modelkan bagian
-Browse files…	Telusuri berkas…
 Browser	Peramban
 Buckling	Tekuk
 Buckling load factors	Faktor beban tekuk
@@ -200,10 +202,13 @@ Build a structure	Bangun struktur
 Build and solve a structure	Bangun dan selesaikan struktur
 Building the part…	Membangun bagian…
 C · Dense sand or stiff clay	C · Pasir padat atau lempung kaku
+CAD drawing	Gambar CAD
 CQC (any modes)	CQC (moda apa pun)
 Calculate	Hitung
 Calculate: {}	Hitung: {}
+Calculation	Perhitungan
 Calibrated airspeed	Kecepatan udara terkalibrasi
+Cannot be read	Tidak dapat dibaca
 Cantilever	Kantilever
 Cantilever block under a tip load	Blok kantilever di bawah beban ujung
 Cantilever under a load	Kantilever di bawah beban
@@ -237,11 +242,15 @@ Cf, lowest and highest	Cf, terendah dan tertinggi
 Chamfer	Serongan
 Chamfer edges	Serongkan tepi
 Change {}	Ubah {}
+Changes apply at once and are kept for next time.	Perubahan langsung berlaku dan disimpan.
 Changes how long the next runs take, never their answer	Mengubah berapa lama proses berikutnya berjalan, tidak pernah hasilnya
+Changes not saved	Perubahan belum disimpan
 Channel	Kanal
 Channel with a block	Saluran dengan blok
 Check for updates…	Periksa pembaruan…
+Check the inputs	Periksa masukan
 Checking	Memeriksa
+Checking the mesh…	Memeriksa mesh…
 Chip generating heat	Chip penghasil panas
 Choose a mesh	Pilih mesh
 Choose a new folder for the case.	Pilih folder baru untuk kasus.
@@ -325,6 +334,7 @@ Cold wall	Dinding dingin
 Coldest	Terdingin
 Colour by	Warnai menurut
 Colour scale	Skala warna
+Colours	Warna
 Column buckling (Euler)	Tekuk kolom (Euler)
 Column hanging by its own weight	Kolom yang menggantung karena beratnya sendiri
 Column section	Penampang kolom
@@ -342,13 +352,13 @@ Concrete	Beton
 Concrete column under compression	Kolom beton di bawah tekan
 Condition	Kondisi
 Conditions	Kondisi
-Conduction in a plate, steady or in time	Konduksi pada pelat, tunak atau dalam waktu
 Conductivity	Konduktivitas
 Cone	Kerucut
 Cone half-angle	Setengah sudut kerucut
 Conical nozzle	Nosel kerucut
 Constrain	Kendala
 Continuous beam	Balok menerus
+Contours	Peta warna
 Convection	Konveksi
 Convection coefficient	Koefisien konveksi
 Converged	Konvergen
@@ -394,9 +404,9 @@ Density	Kerapatan
 Density ratio σ	Rasio kerapatan σ
 Depth	Kedalaman
 Depth of the one cell	Kedalaman satu sel
-Design	Desain
 Design a converging-diverging nozzle for Mach 2	Rancang nosel konvergen-divergen untuk Mach 2
 Design back pressure	Tekanan balik rancangan
+Diagram while drawing	Diagram saat menggambar
 Diameter	Diameter
 Diameter of the main pipe	Diameter pipa utama
 Diameter of the side pipe	Diameter pipa samping
@@ -418,6 +428,7 @@ Distributed {} to {} kN/m from {} to {} m	Terdistribusi {} hingga {} kN/m dari {
 Diverging length	Panjang divergen
 Done	Selesai
 Downstream Mach	Mach hilir
+Drag	Hambatan
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Seret simpul di sepanjang lantai. Ctrl mengangkatnya, Shift membiarkannya keluar dari kisi.
 Drag a node to move it. Hold Shift to leave the grid.	Seret simpul untuk memindahkannya. Tahan Shift untuk keluar dari kisi.
 Drag an outline around the edges to pick.	Seret garis luar mengelilingi tepi untuk memilih.
@@ -431,9 +442,8 @@ Draw something first.	Gambar sesuatu dahulu.
 Draw the cell edges when a mesh opens	Gambar tepi sel saat mesh dibuka
 Draw the outline	Gambar garis luar
 Draw the outline line by line	Gambar garis luar baris demi baris
-Draw the region	Gambar wilayahnya
 Draw your own from	Gambar sendiri dari
-Draw, mesh and solve	Gambar, buat mesh, dan selesaikan
+Drawing	Gambar
 Drawn outline	Garis luar yang digambar
 Drawn region	Area yang digambar
 Drawn upside down, as is usual: the suction that lifts is up.	Digambar terbalik seperti lazimnya: isapan yang mengangkat ada di atas.
@@ -451,15 +461,16 @@ Each view can still show or hide them	Setiap tampilan tetap dapat menampilkan at
 Edge names	Nama tepi
 Edge {}	Tepi {}
 Edges that share a name are one line: give it one condition.	Tepi yang berbagi nama adalah satu garis: beri satu kondisi.
-Edit	Edit
 Edit in CAD	Edit di CAD
 Effective-length factor	Faktor panjang efektif
 Effectiveness	Efektivitas
 Efficiency	Efisiensi
+Elastic	Elastis
 Elastic section modulus	Modulus penampang elastis
 Elements	Elemen
 End	Akhir
 End time	Waktu akhir
+Engineering	Teknik
 Engineering tools	Alat teknik
 Enter a positive 2D depth in metres.	Masukkan kedalaman 2D positif dalam meter.
 Enter a turbulence intensity above 0 and below 100 %.	Masukkan intensitas turbulensi di atas 0 dan di bawah 100 %.
@@ -496,6 +507,7 @@ Features	Fitur
 Field	Medan
 Field change	Perubahan medan
 Fields	Medan
+Figures	Angka
 File	Berkas
 File or case folder	Berkas atau folder kasus
 File picker unavailable.	Pemilih berkas tidak tersedia.
@@ -518,6 +530,8 @@ First cell y+	y+ sel pertama
 First critical back pressure	Tekanan balik kritis pertama
 First layer for y+ (0: a tenth of the cell)	Lapisan pertama untuk y+ (0: sepersepuluh sel)
 Fit	Sesuaikan
+Fit the view	Paskan tampilan
+Fit to the field	Paskan ke medan
 Fit view	Sesuaikan tampilan
 Fitting drop	Penurunan sambungan
 Fix	Tetap
@@ -543,6 +557,7 @@ Fluent results	Hasil Fluent
 Fluid	Fluida
 Fluid temperature	Suhu fluida
 Fluids	Fluida
+Flux	Fluks melalui sisi
 Flux out	Fluks keluar
 Flux out of all patches	Fluks keluar dari semua patch
 Flux out of all patches: {} (zero when what comes in goes out)	Fluks keluar dari semua patch: {} (nol jika yang masuk juga keluar)
@@ -559,6 +574,7 @@ Force x	Gaya x
 Force y	Gaya y
 Forced convection over a flat plate (air)	Konveksi paksa pada pelat datar (udara)
 Forces	Gaya
+Forces and shape	Gaya dalam dan bentuk
 Forces on nodes	Gaya pada simpul
 Forces on plate	Gaya pada pelat
 Forces on {}	Gaya pada {}
@@ -582,6 +598,8 @@ From	Dari
 From a file	Dari berkas
 From an outline	Dari garis luar
 From sketch	Dari sketsa
+From the Engineering suite	Dari paket Teknik
+From the file	Dari berkas
 Front	Depan
 Froude number	Bilangan Froude
 Fully defined	Terdefinisi penuh
@@ -593,6 +611,7 @@ Gas constant	Konstanta gas
 Gas dynamics	Dinamika gas
 General	Umum
 Generated	Dihasilkan
+Geometry	Geometri
 Gerber beam (beam with hinges)	Balok Gerber (balok dengan engsel)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Berikan dimensi dan bebannya; model ditulis agar Anda dapat terus mengeditnya.
@@ -600,6 +619,7 @@ Glass	Kaca
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Solusi garis angkat Glauert untuk sayap tirus: gaya angkat, hambatan terinduksi, dan efisiensi bentang.
 Go to the boundary conditions	Ke kondisi batas
 Go to the fluid	Ke fluida
+Go to the geometry	Ke geometri
 Go to the mesh	Ke mesh
 Go to the results	Ke hasil
 Go to the run	Ke proses
@@ -608,6 +628,10 @@ Go to the schemes	Ke skema
 Go to the solver numbers	Ke angka solver
 Go to the turbulence model	Ke model turbulensi
 Go to the viscosity	Ke viskositas
+Good	Baik
+Good afternoon	Selamat siang
+Good evening	Selamat malam
+Good morning	Selamat pagi
 Greys	Abu-abu
 Grid	Kisi
 Ground acceleration	Percepatan tanah
@@ -621,6 +645,7 @@ Harmonic force	Gaya harmonik
 Head loss	Kehilangan tinggi
 Heat	Panas
 Heat capacity per volume	Kapasitas panas per volume
+Heat flow	Aliran panas
 Heat flux	Fluks panas
 Heat flux in	Fluks panas masuk
 Heat generated	Panas yang dihasilkan
@@ -646,7 +671,6 @@ Hexahedra of 20 nodes	Heksahedron 20 simpul
 Hexahedra of 20 nodes, reduced integration	Heksahedron 20 simpul, integrasi tereduksi
 Hexahedra of 8 nodes	Heksahedron 8 simpul
 Hide	Sembunyikan
-Hide the case panel	Sembunyikan panel kasus
 High contrast	Kontras tinggi
 Highest	Tertinggi
 Hinge	Engsel
@@ -679,6 +703,10 @@ Imbalance	Ketidakseimbangan
 Impact pressure	Tekanan impak
 In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Dalam tangki tertutup, dinding yang diam menerima torsi yang diberikan rotor. Di sini keduanya berbeda {} %.
 In line	Sejajar
+In the view	Pada tampilan
+In these modes along x	Pada mode ini sepanjang x
+In these modes along y	Pada mode ini sepanjang y
+In these modes along z	Pada mode ini sepanjang z
 In time	Dalam waktu
 Include a verified copy of the Workbench project and its entire _files folder	Sertakan salinan proyek Workbench yang terverifikasi beserta seluruh folder _files-nya
 Induced drag coefficient	Koefisien hambatan terinduksi
@@ -686,7 +714,6 @@ Initial	Awal
 Initial altitude	Ketinggian awal
 Initial mass	Massa awal
 Initial orbital speed	Kecepatan orbit awal
-Initial residual	Residual awal
 Inlet	Saluran masuk
 Inlet Mach number	Bilangan Mach masuk
 Inlet diameter	Diameter masuk
@@ -713,9 +740,11 @@ It was changed after the assistant worked on it, so it stays as it is.	Diubah se
 Iterations	Iterasi
 Jet into the atmosphere	Semburan ke atmosfer
 Joins	Sambungan
+Keep	Simpan
 Keep what both share	Simpan yang dimiliki keduanya
 Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
+Kind of study	Jenis studi
 Kinematic viscosity	Viskositas kinematik
 L shape	Bentuk L
 L-shaped arm in torsion	Lengan berbentuk L dalam puntiran
@@ -723,11 +752,14 @@ Laminar	Laminar
 Laminar flow in a duct	Aliran laminar dalam saluran
 Largest attached deflection	Pembelokan terlekat terbesar
 Largest bending moment	Momen lentur terbesar
+Largest cell (m³)	Sel terbesar (m³)
 Largest compression σ2	Tegangan tekan terbesar σ2
 Largest compression σ3	Tegangan utama tekan terbesar σ3
 Largest deflection	Lendutan terbesar
 Largest displacement	Perpindahan terbesar
 Largest movement	Perpindahan terbesar
+Largest non-orthogonality	Ketidakortogonalan terbesar
+Largest skewness	Kemencengan terbesar
 Largest tension σ1	Tegangan tarik terbesar σ1
 Largest von Mises	von Mises terbesar
 Lasso select	Pilih lasso
@@ -752,7 +784,8 @@ Lift-curve slope	Kemiringan kurva angkat
 Light	Terang
 Light, dark or the desktop's own	Terang, gelap, atau milik desktop
 Line	Garis
-Lines, arcs and splines	Garis, busur, dan spline
+Linear elastic, with small displacements.	Elastis linear, dengan perpindahan kecil.
+List	Daftar
 Load	Muat
 Load factor	Faktor beban
 Load in time	Beban terhadap waktu
@@ -773,19 +806,21 @@ Looks for a new release in the background	Mencari rilis baru di latar belakang
 Loop	Loop
 Lower corner	Sudut bawah
 Lowest	Terendah
+Lowest frequency	Frekuensi terendah
 M min…max (kN·m)	M min…maks (kN·m)
 Mach before the shock	Mach sebelum kejut
 Mach number	Bilangan Mach
 Making the case…	Membuat kasus…
 Manning n	Manning n
 Mass	Massa
-Mass (%)	Massa (%)
 Mass balance	Keseimbangan massa
 Mass flow	Aliran massa
+Mass imbalance	Ketidakseimbangan massa
 Mass in the modes	Massa dalam moda
+Mass moved along x	Massa yang bergerak sepanjang x
+Mass moved along y	Massa yang bergerak sepanjang y
+Mass moved along z	Massa yang bergerak sepanjang z
 Mass of the structure	Massa struktur
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Massa struktur: {} kg. Moda ini menggerakkan {} % darinya sepanjang X, {} % sepanjang Y, dan {} % sepanjang Z.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Massa struktur: {} kg. Moda ini menggerakkan {} % darinya secara horizontal dan {} % secara vertikal.
 Mass ratio	Rasio massa
 Mass x (%)	Massa x (%)
 Mass y (%)	Massa y (%)
@@ -798,12 +833,13 @@ Maximum shear	Geser maksimum
 Mean	Rata-rata
 Mean coil diameter	Diameter rata-rata lilitan
 Mean diameter	Diameter rata-rata
+Mean non-orthogonality	Ketidakortogonalan rata-rata
 Mean shear	Geser rata-rata
 Measure	Ukur
 Medium	Sedang
 Member	Anggota
 Member section	Penampang batang
-Members	Anggota
+Members	Batang
 Menu	Menu
 Mesh	Mesh
 Metres per mesh unit	Meter per satuan mesh
@@ -819,6 +855,7 @@ Model a part	Modelkan bagian
 Model a part first: add a feature.	Modelkan bagian dahulu: tambahkan fitur.
 Modes	Mode
 Modes used	Moda yang digunakan
+Modified viscosity	Viskositas termodifikasi
 Modify	Ubah
 Moment	Momen
 Moment My	Momen My
@@ -829,6 +866,7 @@ Moment coefficient about the quarter chord	Koefisien momen terhadap seperempat t
 Moment {} kN·m at {} m	Momen {} kN·m pada {} m
 Moments about	Momen terhadap
 Most layers on the walls	Lapisan terbanyak pada dinding
+Motion	Gerak
 Move	Pindahkan
 Move down	Turunkan
 Move up	Naikkan
@@ -848,20 +886,20 @@ Name	Nama
 Name of edge {}	Nama tepi {}
 Name one edge inlet: the fluid comes in there.	Beri nama satu tepi masukan: fluida masuk di sana.
 Name one edge outlet: the fluid leaves there.	Beri nama satu tepi keluaran: fluida keluar di sana.
-Natural frequencies	Frekuensi alami
 Natural modes	Moda alami
 Navigation	Navigasi
 Near the speed of sound, with shocks	Dekat kecepatan suara, dengan gelombang kejut
 Needs {} in the time folder.	Perlu {} di folder waktu.
 Net	Net
 New	Baru
-New CAD drawing	Gambar CAD baru
 New case	Kasus baru
 New case from mesh only. Fluent materials, settings and results are not applied.	Kasus baru hanya dari mesh. Materi, pengaturan, dan hasil Fluent tidak diterapkan.
+New case from this mesh	Kasus baru dari mesh ini
 New study	Studi baru
 No finite values.	Tidak ada nilai hingga.
 No hole	Tanpa lubang
 No matching files	Tidak ada berkas yang cocok
+No mesh yet	Belum ada mesh
 No setting matches	Tidak ada pengaturan yang cocok
 No tool matches.	Tidak ada alat yang cocok.
 No viscosity	Tanpa viskositas
@@ -869,6 +907,7 @@ Node	Simpul
 Nodes	Simpul
 None	Tidak Ada
 None of the Fluent files of the Workbench project is in '{}': {}.	Tidak ada berkas Fluent dari proyek Workbench di '{}': {}.
+None yet	Belum ada
 None yet: pick the Dimension tool and click two points.	Belum ada: pilih alat Dimensi dan klik dua titik.
 Normal shock	Kejut normal
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Tegangan normal pada serat atas dan bawah serta tegangan geser rata-rata penampang yang menahan gaya aksial, momen, dan geser.
@@ -876,9 +915,10 @@ Normal stress σx	Tegangan normal σx
 Normal stress σy	Tegangan normal σy
 Not a command: {}	Bukan perintah: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Tidak tertutup: {} tepi terbuka, {} tepi dimiliki bersama oleh lebih dari dua segitiga
+Not solved yet	Belum diselesaikan
+Not usable	Tidak dapat dipakai
 Not worked out: {}	Belum dihitung: {}
-Nothing here yet. Open a case folder to get started.	Belum ada apa-apa. Buka folder kasus untuk memulai.
-Nothing here yet. Start a study or open one.	Belum ada apa-apa. Mulai studi atau buka salah satu.
+Nothing drawn yet	Belum ada yang digambar
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Tidak ada yang dikirim dari sini: GitHub terbuka dengan teks ini untuk Anda tinjau. Versi, sistem, dan solver ditambahkan; tidak ada jalur atau nama kasus.
 Nothing matches.	Tidak ada yang cocok.
 Nothing needed repairing.	Tidak ada yang perlu diperbaiki.
@@ -887,13 +927,13 @@ Nothing to save yet.	Belum ada yang disimpan.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Belum ada apa-apa. Tambahkan bentuk, atau sayap sebagai titik awal; setiap bentuk berikutnya bisa ditambahkan ke bagian, dipotong darinya, atau diiris dengannya.
 Number	Nomor
 Numbers	Numbers
-Numerics	Numerik
 Nusselt number	Bilangan Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Bilangan Nusselt dan koefisien perpindahan panas di dalam pipa berisi air.
 Object snap	Tangkap objek
 Oblique shock	Kejut miring
 Of which friction	Di antaranya gesekan
 Offset	Offset
+On a member	Pada batang
 On the labels of the colour scale: {}, {}, {}.	Pada label skala warna: {}, {}, {}.
 Once	Sekali
 One for each face	Satu untuk setiap muka
@@ -906,9 +946,6 @@ Open a case	Buka kasus
 Open a case first.	Buka kasus terlebih dahulu.
 Open a case folder…	Buka folder kasus…
 Open a file…	Buka berkas…
-Open a geometry	Buka geometri
-Open a study	Buka studi
-Open case	Buka kasus
 Open channel (Manning)	Saluran terbuka (Manning)
 Open on GitHub	Buka di GitHub
 Open part	Buka bagian
@@ -917,6 +954,7 @@ Open sketch	Buka sketsa
 Open the case {}	Buka kasus {}
 Open the last case when Vortia starts	Buka kasus terakhir saat Vortia dimulai
 Opened {}	Dibuka {}
+Openings	Bukaan
 Open…	Buka…
 Orifice into the open air	Orifis ke udara terbuka
 Orifice radius	Radius orifis
@@ -935,6 +973,7 @@ Panels	Panel
 Parallel	Sejajar
 Part	Bagian
 Part of the Nodalia suite of open engineering tools.	Bagian dari rangkaian alat teknik terbuka Nodalia.
+Parts in three dimensions	Komponen tiga dimensi
 Passage inside it	Saluran di dalamnya
 Patch	Patch
 Patches	Patch
@@ -942,11 +981,11 @@ Pause	Jeda
 Pause or resume	Jeda atau lanjutkan
 Pause or resume the run	Jeda atau lanjutkan proses
 Paused	Dijeda
-Peak forces	Gaya puncak
 Peak response	Respons puncak
 Per unit density (m²/s², m³/s²): the solver is incompressible.	Per satuan kerapatan (m²/s², m³/s²): solver bersifat tak-termampatkan.
 Per unit density: give a density to have them in newtons.	Per satuan kerapatan: berikan kerapatan untuk mendapatkannya dalam newton.
 Performance	Kinerja
+Period	Periode
 Period (s)	Periode (s)
 Perpendicular	Tegak lurus
 Perpendicular to	Tegak lurus terhadap
@@ -978,6 +1017,7 @@ Place the matching case '{}' beside the data file.	Letakkan kasus '{}' yang coco
 Planar nozzle	Nosel datar
 Planar slot	Celah datar
 Plane frame	Rangka bidang
+Plane frames	Portal bidang
 Plane model	Model bidang
 Plane of symmetry	Bidang simetri
 Plane of the outline (z)	Bidang garis luar (z)
@@ -989,6 +1029,7 @@ Plate	Pelat
 Plate length	Panjang pelat
 Plate with a hole between two temperatures	Pelat berlubang di antara dua suhu
 Plate with a hole in tension	Pelat berlubang yang ditarik
+Plates and flat sections	Pelat dan penampang datar
 Play in a loop	Putar dalam perulangan
 Playback	Pemutaran
 Playback speed	Kecepatan pemutaran
@@ -1010,9 +1051,9 @@ Prandtl number	Bilangan Prandtl
 Prandtl–Meyer expansion	Ekspansi Prandtl–Meyer
 Preferences	Preferensi
 Pressure	Tekanan
-Pressure and friction on the surface	Tekanan dan gesekan pada permukaan
 Pressure coefficient	Koefisien tekanan
 Pressure coefficient (suction up)	Koefisien tekanan (hisap ke atas)
+Pressure drop	Penurunan tekanan
 Pressure drop in a water pipe	Penurunan tekanan pada pipa air
 Pressure drop of a row, over ρU²/2	Penurunan tekanan satu baris, dibagi ρU²/2
 Pressure outlet	Keluaran tekanan
@@ -1026,7 +1067,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Lapisan prisma pada dinding
 Prisms of 15 nodes	Prisma 15 simpul
 Prisms of 6 nodes	Prisma 6 simpul
-Probe	Probe
 Probes	Probe
 Profile	Profil
 Propellant	Propelan
@@ -1035,6 +1075,8 @@ Propulsion and orbits	Propulsi dan orbit
 Pulse length	Panjang pulsa
 Quadrant	Kuadran
 Quadratic	Kuadratik
+Quality	Kualitas
+Quick calculations	Perhitungan cepat
 Quit	Keluar
 Radius	Radius
 Radius at the base	Jari-jari di alas
@@ -1094,7 +1136,6 @@ Regime: subsonic throughout, the throat is not choked.	Rezim: subsonik sepanjang
 Regime: under-expanded, with expansion fans outside the exit.	Rezim: terekspansi kurang, dengan kipas ekspansi di luar keluaran.
 Relations	Relasi
 Release from the static shape	Lepas dari bentuk statis
-Reload	Muat ulang
 Remove	Hapus
 Remove corner	Hapus sudut
 Reopen saved native case	Buka kembali kasus asli yang tersimpan
@@ -1111,6 +1152,7 @@ Residuals	Residu
 Response	Respons
 Response spectrum: acceleration (g) against period	Spektrum respons: percepatan (g) terhadap periode
 Restore	Pulihkan
+Restore this page	Pulihkan halaman ini
 Results	Hasil
 Resume	Lanjutkan
 Reverse the colour scale	Balik skala warna
@@ -1138,18 +1180,17 @@ Rounded throat	Tenggorokan dibulatkan
 Row of copies	Larik salinan
 Rows	Baris
 Run	Jalankan
+Run its mesher, or open a case that has one.	Jalankan pembuat mesh-nya, atau buka kasus yang memiliki mesh.
 Run settings	Pengaturan proses
 Run the case	Jalankan kasus
 Run the case to see the solid's temperatures.	Jalankan kasus untuk melihat suhu benda padat.
 Running	Berjalan
 Running · {}	Berjalan · {}
-Running…	Berjalan…
 SRSS (modes far apart)	SRSS (moda yang berjauhan)
 SST requires nonzero inlet velocity.	SST memerlukan kecepatan masuk yang tidak nol.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Faktor keamanan
 Sample	Contoh
-Sampling	Pengambilan Sampel
 Sampling…	Mengambil sampel…
 Save	Simpan
 Save CSV	Simpan CSV
@@ -1161,6 +1202,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Simpan bagian
 Save picture	Simpan gambar
 Save report	Simpan laporan
+Save the residuals as CSV	Simpan residu sebagai CSV
 Save {}	Simpan {}
 Saved to system/controlDict.	Disimpan ke system/controlDict.
 Saved to {}.	Disimpan ke {}.
@@ -1182,6 +1224,7 @@ Second moment about the strong axis	Momen inersia kedua terhadap sumbu kuat
 Second moment about the weak axis	Momen inersia kedua terhadap sumbu lemah
 Second moment of area	Momen inersia kedua luas
 Second order	Orde kedua
+Second order against first	Orde kedua terhadap orde pertama
 Section	Bagian
 Section at {} {}	Penampang pada {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Sifat penampang profil I atau H las dari ukuran pelatnya (jari-jari akar tidak termasuk).
@@ -1210,7 +1253,6 @@ Shaft in torsion	Poros dalam puntiran
 Shape	Bentuk
 Share of the area with reversed flow	Bagian area dengan aliran terbalik
 Share of the weight	Porsi dari berat
-Shear (kN)	Geser (kN)
 Shear Vy	Geser Vy
 Shear Vz	Geser Vz
 Shear area	Luas geser
@@ -1223,14 +1265,8 @@ Shear stress τzx	Tegangan geser τzx
 Shear, y+, forces and heat flux of this wall are under Results.	Geser, y+, gaya, dan fluks panas dinding ini ada di bawah Hasil.
 Shock angle	Sudut kejut
 Shock position A / A*	Posisi kejut A / A*
-Shocks, nozzles, wings, pipes	Kejut, nosel, sayap, pipa
 Show	Tampilkan
-Show geometry	Tampilkan geometri
-Show heat flow	Tampilkan aliran panas
-Show mesh	Tampilkan mesh
-Show the case panel	Tampilkan panel kasus
 Show the coefficients	Tampilkan koefisien
-Show the grid	Tampilkan kisi
 Show the loading banner	Tampilkan spanduk pemuatan
 Side	Samping
 Side pipe, from the centre of the bend	Pipa samping, dari pusat belokan
@@ -1239,9 +1275,9 @@ Sides	Sisi
 Significant digits	Digit signifikan
 Simply supported beam	Balok di atas dua tumpuan
 Simply supported beam, uniform load	Balok di atas dua tumpuan, beban merata
-Simulate	Simulasikan
 Size	Ukuran
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Ukur balok baja 6 m yang memikul 12 kN/m dan periksa lendutannya
+Size in {}	Ukuran dalam {}
 Size of the part	Ukuran komponen
 Size of the triangles	Ukuran segitiga
 Size {} × {} mm	Ukuran {} × {} mm
@@ -1254,11 +1290,13 @@ Slider H	Geser H
 Slider V	Geser V
 Slip wall ahead	Dinding slip di depan
 Slot	Alur
+Smallest cell (m³)	Sel terkecil (m³)
+Smooth	Halus
 Snap to the grid	Tempel ke kisi
 Solid	Solid
-Solid ({} cells)	Padat ({} sel)
 Solids	Benda padat
 Solve	Selesaikan
+Solved	Selesai
 Solver	Solver
 Solver numbers	Angka solver
 Solving…	Menyelesaikan…
@@ -1277,6 +1315,7 @@ Spectrum	Spektrum
 Speed	Kecepatan
 Speed ahead of the tubes	Kecepatan di depan pipa
 Speed of sound	Kecepatan suara
+Speed out	Kecepatan keluar
 Sphere	Bola
 Sphere stress	Tegangan bola
 Spread	Sebaran
@@ -1285,10 +1324,12 @@ Spring index	Indeks pegas
 Spring rate	Konstanta pegas
 Square hole	Lubang persegi
 Square hole in a plate in shear	Lubang persegi dalam pelat yang mengalami geser
+Stability and motion	Stabilitas dan gerak
 Staggered	Selang-seling
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	Pipa selang-seling, berjarak {} × {} diameter, bilangan Reynolds {}
 Standard atmosphere	Atmosfer standar
 Start	Mulai
+Start a study or pick up where you left off.	Mulai studi atau lanjutkan dari yang terakhir.
 Start at the end of a line or an arc.	Mulai dari ujung garis atau busur.
 Start from	Mulai dari
 Start from a rectangle and change its sides	Mulai dari persegi panjang dan ubah sisinya
@@ -1326,9 +1367,6 @@ Stream speed	Kecepatan aliran
 Streamlines	Garis arus
 Stress	Tegangan
 Stress (MPa)	Tegangan (MPa)
-Stress and deformation in a 3D block	Tegangan dan deformasi pada blok 3D
-Stress and deformation in a plate	Tegangan dan deformasi pada pelat
-Stress and deformation in a solid	Tegangan dan deformasi pada benda padat
 Stress at the bottom fibre	Tegangan pada serat bawah
 Stress at the top fibre	Tegangan pada serat atas
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Tegangan dalam Pa, gaya dalam N. Geser adalah tarikan dinding pada fluida, jadi bernilai negatif sepanjang aliran.
@@ -1339,13 +1377,12 @@ Stress σz	Tegangan σz
 Strong solution (1) or weak (0)	Solusi kuat (1) atau lemah (0)
 Stronger	Lebih kuat
 Stronger borders and text for low vision	Batas dan teks lebih tebal untuk penglihatan rendah
+Structure	Struktur
 Structures	Struktur
 Structures and materials	Struktur dan material
 Studies	Studi
 Study	Studi
-Study file	Berkas studi
 Study in…	Studi di…
-Study, geometry or mesh	Studi, geometri, atau mesh
 Subcritical flow (mild slope).	Aliran subkritis (kemiringan landai).
 Sudden load	Beban mendadak
 Sum of fitting loss coefficients	Jumlah koefisien kehilangan sambungan
@@ -1371,9 +1408,11 @@ Temperature	Suhu
 Temperature change	Perubahan suhu
 Temperature offset from ISA	Selisih suhu terhadap ISA
 Temperature once mixed	Suhu setelah tercampur
-Tetrahedra	Tetrahedron
+Temperature out	Suhu keluar
+Temperatures in a solid	Suhu di dalam benda padat
 Tetrahedra of 10 nodes	Tetrahedron 10 simpul
 Tetrahedra of 4 nodes	Tetrahedron 4 simpul
+Text	Teks
 That is not a field of the case.	Itu bukan medan dari kasus ini.
 That report is already in the list.	Laporan itu sudah ada dalam daftar.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Atmosfer Standar Internasional 1976 pada ketinggian geopotensial, dengan selisih suhu opsional.
@@ -1394,6 +1433,7 @@ The case has no mesh yet.	Kasus belum memiliki mesh.
 The case has no results yet. Run it first.	Kasus belum memiliki hasil. Jalankan dahulu.
 The case has no solid.	Kasus tidak memiliki benda padat.
 The case has no wall with results.	Kasus tidak memiliki dinding dengan hasil.
+The case has no walls.	Kasus ini tidak punya dinding.
 The centre of rotation	Pusat rotasi
 The colours of the low values go to the high ones	Warna nilai rendah berpindah ke nilai tinggi
 The condition type of {} is decided by the mesh.	Jenis kondisi {} ditentukan oleh mesh.
@@ -1409,6 +1449,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	Waktu akhir harus setelah waktu mulai.
 The engine checks these entries when a run starts.	Mesin memeriksa entri ini saat proses dimulai.
 The engine could not start: {}	Mesin tidak dapat dimulai: {}
+The equilibrium is found on the deformed shape, as slender frames need.	Kesetimbangan dicari pada bentuk terdeformasi, seperti yang diperlukan portal langsing.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Tekanan keluar di bawah 0,4 kali ambien (Summerfield): aliran kemungkinan terpisah di dalam nosel.
 The field could not be read.	Medan tidak dapat dibaca.
 The file could not be read.	Berkas tidak dapat dibaca.
@@ -1433,6 +1474,7 @@ The menu bar the desktop owns changes language at the next start.	Bilah menu yan
 The mesh could not be read.	Mesh tidak dapat dibaca.
 The mesh has no boundary patches.	Mesh tidak memiliki patch batas.
 The number of points is between 1 and {}.	Jumlah titik harus antara 1 dan {}.
+The outline is open	Garis luar terbuka
 The part could not be built.	Bagian tidak dapat dibangun.
 The part is still being built.	Bagian masih dibangun.
 The picture could not be taken.	Gambar tidak dapat diambil.
@@ -1450,6 +1492,7 @@ The reference pressure	Tekanan acuan
 The reference speed	Kecepatan acuan
 The reference speed needs a number.	Kecepatan acuan memerlukan angka.
 The report is json, csv or html, not '{}'.	Laporan harus berupa json, csv, atau html, bukan '{}'.
+The residuals appear as the solver reports each step.	Residu muncul saat solver melaporkan setiap langkah.
 The run finished.	Proses selesai.
 The run was stopped; what was written before stays in the case.	Proses dihentikan; yang sudah ditulis tetap ada di kasus.
 The runs opened from now on start over when they reach the end	Proses yang dibuka mulai sekarang mulai ulang ketika sampai di akhir
@@ -1489,10 +1532,11 @@ There are too many reports in the list.	Terlalu banyak laporan dalam daftar.
 Thermal expansion and restrained stress	Pemuaian termal dan tegangan terkekang
 Thermal strain	Regangan termal
 These are means over {} s of a flow followed in time.	Ini adalah rata-rata selama {} s dari aliran yang diikuti terhadap waktu.
-They appear as the solver reports each step.	Muncul saat solver melaporkan setiap langkah.
+They are listed once the mesh is read.	Ditampilkan setelah mesh dibaca.
 Thin airfoil (NACA four-digit camber)	Profil sayap tipis (lengkungan NACA empat digit)
 Thin-walled pressure vessel	Bejana tekan berdinding tipis
 This case	Kasus ini
+This flow has no openings to compare.	Aliran ini tidak punya bukaan untuk dibandingkan.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ini adalah penampang, untuk setiap meter bilah: tidak ada yang masuk dari atas atau bawah seperti dalam tangki nyata, jadi dayanya bukan daya pengaduk utuh.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ini adalah proyek terarsip. Buka kembali kasus asli yang tersimpan untuk mempertahankan pengaturan dan hasil yang disimpan.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ini satu saat dari aliran yang berubah terhadap waktu, bukan rata-ratanya. Selesaikan lebih lama, sampai dirata-ratakan.
@@ -1506,6 +1550,7 @@ Three-storey frame with floor masses (try its modes)	Rangka tiga lantai dengan m
 Throat	Tenggorokan
 Throat area	Luas tenggorokan
 Throat diameter	Diameter tenggorokan
+Through {} openings, at {}	Melalui {} bukaan, pada {}
 Thrust	Daya dorong
 Thrust coefficient	Koefisien daya dorong
 Tick at least one more report of the same kind.	Centang setidaknya satu laporan lain dengan jenis yang sama.
@@ -1523,6 +1568,8 @@ Tip temperature excess ratio	Rasio kelebihan suhu ujung
 Titanium	Titanium
 Title	Judul
 To	Ke
+To study in any of them	Untuk dipelajari di mana saja
+Today, {}	Hari ini, {}
 Tools	Alat
 Top	Atas
 Top end (z = depth)	Ujung atas (z = kedalaman)
@@ -1543,7 +1590,6 @@ Trailing Mach angle	Sudut Mach belakang
 Transfer time	Waktu transfer
 Transform	Transformasi
 Tresca stress	Tegangan Tresca
-Triangles	Segitiga
 Triangles (unstructured)	Segitiga (tidak terstruktur)
 Trim	Pangkas
 True airspeed	Kecepatan udara sebenarnya
@@ -1565,7 +1611,12 @@ Turbulence intensity	Intensitas turbulensi
 Turbulence model	Model turbulensi
 Turbulent (RANS)	Turbulen (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulen (k-ω SST, dengan fungsi dinding)
+Turbulent diffusivity	Difusivitas turbulen
+Turbulent dissipation	Disipasi turbulen
+Turbulent energy	Energi turbulen
+Turbulent frequency	Frekuensi turbulen
 Turbulent pipe flow of water (Gnielinski)	Aliran air turbulen dalam pipa (Gnielinski)
+Turbulent viscosity	Viskositas turbulen
 Turbulent viscosity over the air's	Viskositas turbulen terhadap viskositas udara
 Turned outline	Garis luar yang diputar
 Turned through	Diputar sejauh
@@ -1591,6 +1642,7 @@ Unknown	Tidak diketahui
 Unsupported boundary	Batas yang tidak didukung
 Updates	Pembaruan
 Upstream Mach number	Bilangan Mach hulu
+Usable	Dapat dipakai
 Use its largest outline	Gunakan garis luar terbesarnya
 Use of yield	Pemakaian luluh
 Use the drawn outline	Gunakan garis luar yang digambar
@@ -1655,19 +1707,22 @@ Wing area	Luas sayap
 Wire diameter	Diameter kawat
 With Nodalia's own kernel	Dengan kernel Nodalia sendiri
 With edges	Dengan tepi
-With its mesh and results	Dengan mesh dan hasilnya
 Without edges	Tanpa tepi
 Wood	Kayu
 Work out the lift and the drag of a NACA 2412 at 5 degrees	Hitung gaya angkat dan hambatan NACA 2412 pada 5 derajat
 Workbench files	Berkas Workbench
 Workbench project '{}': {}	Proyek Workbench '{}': {}
+Worked out as you type	Dihitung saat Anda mengetik
 Write interval	Interval penulisan
 Writes every	Menulis setiap
 Written up to	Ditulis sampai
+Written up to {}	Ditulis hingga {}
+Yesterday, {}	Kemarin, {}
 Yield stress	Tegangan luluh
 Young's modulus	Modulus Young
 Young's modulus of the wall	Modulus Young dinding
 Your own agents over MCP	Agen Anda sendiri melalui MCP
+Your own geometry	Geometri Anda sendiri
 Zero-lift angle	Sudut angkat nol
 axis {} is not x, y or z	sumbu {} bukan x, y, atau z
 chords	korda
@@ -1681,6 +1736,7 @@ horizontal movement (mm)	perpindahan horizontal (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet, atau symmetry; nama lain adalah dinding.
 largest movement	perpindahan terbesar
 lift along	angkat sepanjang
+lift coefficient	koefisien angkat
 line's end	akhir garis
 line's start	awal garis
 load factor	faktor beban
@@ -1703,7 +1759,9 @@ yields	luluh
 {}  ·  Faces {}	{}  ·  Muka {}
 {} % of the chord	{} % tali busur
 {} (missing)	{} (hilang)
+{} along {}	{} sepanjang {}
 {} at {}	{} pada {}
+{} at {}°	{} pada {}°
 {} cannot be shown on the mesh: {}	{} tidak dapat ditampilkan pada mesh: {}
 {} cannot change while the case runs.	{} tidak dapat berubah saat kasus berjalan.
 {} cells	{} sel
@@ -1716,6 +1774,7 @@ yields	luluh
 {} degrees of freedom	{} derajat kebebasan
 {} degrees of freedom: dimension or constrain more.	{} derajat kebebasan: beri dimensi atau kendala lebih banyak.
 {} edges	{} tepi
+{} elements	{} elemen
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} muka  ·  seret untuk memutar, klik-kanan-seret untuk menggeser, roda untuk memperbesar, klik dua kali untuk mengatur ulang
 {} features	{} fitur
 {} files were not reports.	{} berkas bukan laporan.
@@ -1730,25 +1789,30 @@ yields	luluh
 {} is not a vector field, so it has no flow lines.	{} bukan medan vektor, jadi tidak memiliki garis arus.
 {} is not in the {} folder.	{} tidak ada di folder {}.
 {} is not text	{} bukan teks
+{} iterations	{} iterasi
 {} missing references	{} referensi hilang
-{} modes carry {} % of the mass in this direction.	{} moda memikul {} % dari massa pada arah ini.
 {} must keep its form, like '{}'.	{} harus mempertahankan bentuknya, seperti '{}'.
 {} needs a number.	{} memerlukan angka.
 {} needs a scheme.	{} memerlukan skema.
 {} nodes · {} members	{} simpul · {} batang
+{} of {}	{} dari {}
 {} of {} checks in a row	{} dari {} pemeriksaan berturut-turut
 {} on disk; they are made again when needed	{} di disk; dibuat ulang jika diperlukan
 {} on the list	{} pada daftar
+{} patches	{} batas
 {} points	{} titik
 {} repeated triangles removed	{} segitiga berulang dihapus
 {} rpm, {} m across, Reynolds number {}	{} rpm, diameter {} m, bilangan Reynolds {}
+{} time steps	{} titik waktu
 {} to {} s	{} hingga {} s
+{} triangles	{} segitiga
 {} triangles have no area	{} segitiga tidak memiliki luas
 {} triangles turned to agree with their neighbours	{} segitiga diputar agar sesuai dengan tetangganya
 {} triangles with no area removed	{} segitiga tanpa luas dihapus
 {} triangles, {} vertices	{} segitiga, {} simpul
 {} triangles, {} × {} × {} m	{} segitiga, {} × {} × {} m
 {} — replaced on save	{} — diganti saat disimpan
+{}, length	{}, panjang
 {}: '{}' cannot be part of a scheme.	{}: '{}' tidak dapat menjadi bagian dari skema.
 {}° from where the flow meets it	{}° dari tempat aliran datang
 ω (rad/s)	ω (rad/s)

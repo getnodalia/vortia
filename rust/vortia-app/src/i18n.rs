@@ -369,8 +369,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Back to the block", "Volver al bloque"),
     ("Turbulent (RANS)", "Turbulento (RANS)"),
     ("Units of the deck", "Unidades del archivo"),
-    ("Mass (%)", "Masa (%)"),
-    ("Shear (kN)", "Cortante (kN)"),
     ("Combined", "Combinado"),
     ("peak", "pico"),
     ("Combined peak", "Pico combinado"),
@@ -387,7 +385,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Ground motion", "Movimiento del suelo"),
     ("Peak response", "Respuesta máxima"),
     ("Modes", "Modos"),
-    ("Peak forces", "Esfuerzos máximos"),
     ("Ground type", "Tipo de terreno"),
     ("Spectrum", "Espectro"),
     ("Direction", "Dirección"),
@@ -398,10 +395,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Share of the weight", "Parte del peso"),
     ("Mass in the modes", "Masa en los modos"),
     ("Mass of the structure", "Masa de la estructura"),
-    (
-        "{} modes carry {} % of the mass in this direction.",
-        "{} modos reúnen el {} % de la masa en esta dirección.",
-    ),
     ("Seismic", "Sismo"),
     ("Second order", "Segundo orden"),
     ("Buckling mode", "Modo de pandeo"),
@@ -416,7 +409,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Temperature", "Temperatura"),
     ("Heat", "Calor"),
     ("Fluids", "Fluidos"),
-    ("Simulate", "Simular"),
     ("Solving…", "Resolviendo…"),
     (
         "Drag the hole to move it. Pick a line to give it a condition.",
@@ -448,19 +440,12 @@ pub const ES: &[(&str, &str)] = &[
     ("Initial", "Inicial"),
     ("Duration", "Duración"),
     ("Steps", "Pasos"),
-    ("Show mesh", "Mostrar la malla"),
-    ("Show heat flow", "Mostrar el flujo de calor"),
     ("Lowest", "Mínima"),
     ("Highest", "Máxima"),
-    ("Triangles", "Triángulos"),
     ("Iterations", "Iteraciones"),
     ("Heat into the plate", "Calor que entra en la placa"),
     ("Generated", "Generado"),
     ("Imbalance", "Desequilibrio"),
-    (
-        "Conduction in a plate, steady or in time",
-        "Conducción en una placa, estacionaria o en el tiempo",
-    ),
     ("Duplicate case", "Duplicar caso"),
     (
         "'{}' is not a case: it has no system/controlDict.",
@@ -520,7 +505,6 @@ pub const ES: &[(&str, &str)] = &[
         "Un caso se guarda y se muestra en metros, kilogramos, segundos, kelvin y pascales",
     ),
     ("Interface", "Interfaz"),
-    ("Design", "Diseño"),
     ("Files", "Archivos"),
     ("Navigation", "Navegación"),
     ("Playback", "Reproducción"),
@@ -655,12 +639,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Play in a loop", "Reproducir en bucle"),
     ("Studies", "Estudios"),
     ("New study", "Estudio nuevo"),
-    ("Open a study", "Abrir un estudio"),
-    ("Study file", "Archivo del estudio"),
-    (
-        "Nothing here yet. Start a study or open one.",
-        "Todavía no hay nada. Empieza un estudio o abre uno.",
-    ),
     ("Study", "Estudio"),
     (
         "File picker unavailable.",
@@ -832,7 +810,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Discard changes", "Descartar cambios"),
     ("Edit in CAD", "Editar en CAD"),
-    ("New CAD drawing", "Nuevo dibujo CAD"),
     (
         "Click on a point or an edge.",
         "Haz clic en un punto o una arista.",
@@ -939,7 +916,6 @@ pub const ES: &[(&str, &str)] = &[
         "A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.",
         "Un conducto cuya pared acotas en un croquis: líneas y arcos sujetos por longitudes, alturas y radios, mallado por el propio Vortia y calculado como tobera (rhoSimpleFoam). El croquis se guarda en el caso.",
     ),
-    ("Open a geometry", "Abrir una geometría"),
     (
         "Drop a case folder or a geometry file to open it",
         "Suelta una carpeta de caso o un archivo de geometría para abrirlo",
@@ -949,10 +925,6 @@ pub const ES: &[(&str, &str)] = &[
         "Vortia no abre '{}': suelta una carpeta de caso, una estructura (.vor) o un archivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.",
     ),
     ("Structures", "Estructuras"),
-    (
-        "Beams, frames, trusses and their diagrams",
-        "Vigas, pórticos, cerchas y sus diagramas",
-    ),
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
     ("A .vor, .bdf or .inp file", "Un archivo .vor, .bdf o .inp"),
@@ -963,14 +935,6 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Mode", "Modo"),
     ("Natural modes", "Modos propios"),
-    (
-        "Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.",
-        "Masa de la estructura: {} kg. Estos modos mueven el {} % de ella en horizontal y el {} % en vertical.",
-    ),
-    (
-        "Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.",
-        "Masa de la estructura: {} kg. Estos modos mueven el {} % de ella según X, el {} % según Y y el {} % según Z.",
-    ),
     (
         "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
         "Solo la forma de un modo y su frecuencia significan algo: la forma se dibuja ampliada y su vaivén es una imagen del movimiento, no de su velocidad.",
@@ -1016,10 +980,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Triangles (unstructured)", "Triángulos (no estructurada)"),
     ("Cell size", "Tamaño de celda"),
     ("Symmetry plane on the axis", "Plano de simetría en el eje"),
-    (
-        "An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)",
-        "Un archivo STL, OBJ, PLY, glTF, STEP o DXF, un archivo de Fluent (.cas.h5, .dat.h5, .msh) o un proyecto de Workbench (.wbpj)",
-    ),
     (
         "Cells {}  ·  Faces {}  ·  Points {}",
         "Celdas {}  ·  Caras {}  ·  Puntos {}",
@@ -1071,7 +1031,6 @@ pub const ES: &[(&str, &str)] = &[
         "Some data files could not be indexed.",
         "No se pudieron leer algunos archivos de datos.",
     ),
-    ("Show geometry", "Ver geometría"),
     ("Close geometry", "Cerrar la geometría"),
     ("Reading the geometry…", "Leyendo la geometría…"),
     ("The file could not be read.", "No se pudo leer el archivo."),
@@ -1549,11 +1508,7 @@ pub const ES: &[(&str, &str)] = &[
     ("File or case folder", "Archivo o carpeta de caso"),
     ("Open a file…", "Abrir un archivo…"),
     ("Open a case folder…", "Abrir carpeta de caso…"),
-    ("Lines, arcs and splines", "Líneas, arcos y splines"),
-    ("Study, geometry or mesh", "Estudio, geometría o malla"),
-    ("With its mesh and results", "Con su malla y resultados"),
     ("Open…", "Abrir…"),
-    ("Browse files…", "Explorar archivos…"),
     (
         "File picker unavailable. Paste a path or drop a file or case folder here.",
         "No se pudo abrir el selector. Pega una ruta o arrastra aquí un archivo o una carpeta de caso.",
@@ -1817,10 +1772,6 @@ pub const ES: &[(&str, &str)] = &[
         "La presión de la corriente libre",
     ),
     (
-        "Pressure and friction on the surface",
-        "Presión y fricción en la superficie",
-    ),
-    (
         "Cp and Cf on the faces of the walls chosen in Forces.",
         "Cp y Cf en las caras de las paredes elegidas en Fuerzas.",
     ),
@@ -1849,8 +1800,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Back to the field", "Volver al campo"),
     ("Hide", "Ocultar"),
     ("Display", "Mostrar"),
-    ("Show the case panel", "Mostrar el panel del caso"),
-    ("Hide the case panel", "Ocultar el panel del caso"),
     ("Properties", "Propiedades"),
     ("Wall by part", "Pared por pieza"),
     (
@@ -2111,19 +2060,13 @@ pub const ES: &[(&str, &str)] = &[
     ("New", "Nuevo"),
     ("New case", "Caso nuevo"),
     ("No finite values.", "No hay valores finitos."),
-    (
-        "Nothing here yet. Open a case folder to get started.",
-        "Aún no hay nada. Abre la carpeta de un caso para empezar.",
-    ),
     ("Nothing matches.", "Nada coincide."),
     ("Nothing to save yet.", "Todavía no hay nada que guardar."),
-    ("Numerics", "Numérica"),
     ("Open", "Abrir"),
     ("Open a case", "Abrir un caso"),
     ("Open recent", "Abrir reciente"),
     ("Save report", "Guardar informe"),
     ("Overview", "Resumen"),
-    ("Sampling", "Muestreo"),
     ("Report", "Informe"),
     ("Line", "Línea"),
     ("Compare", "Comparar"),
@@ -2138,7 +2081,6 @@ pub const ES: &[(&str, &str)] = &[
         "Por unidad de densidad: da una densidad para tenerlas en newtons.",
     ),
     ("Duplicate the case", "Duplicar el caso"),
-    ("Open case", "Abrir un caso"),
     ("Outlet diameter", "Diámetro de salida"),
     ("Outlet pressure", "Presión de salida"),
     ("Patch", "Parche"),
@@ -2159,7 +2101,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Points", "Puntos"),
     ("Preferences", "Preferencias"),
     ("Pressure", "Presión"),
-    ("Probe", "Sonda"),
     ("Probes", "Sondas"),
     ("Quit", "Salir"),
     ("Read", "Leer"),
@@ -2171,9 +2112,7 @@ pub const ES: &[(&str, &str)] = &[
     ("Recent", "Recientes"),
     ("Redo", "Rehacer"),
     ("Reference values", "Valores de referencia"),
-    ("Reload", "Recargar"),
     ("Residuals", "Residuos"),
-    ("Initial residual", "Residuo inicial"),
     ("Restore", "Restaurar"),
     ("Results", "Resultados"),
     ("Resume", "Reanudar"),
@@ -2184,7 +2123,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Run settings", "Ajustes de ejecución"),
     ("Run the case", "Ejecutar el caso"),
     ("Running", "En ejecución"),
-    ("Running…", "Ejecutando…"),
     ("Sample", "Muestra"),
     ("Sampling…", "Muestreando…"),
     ("Save", "Guardar"),
@@ -2348,10 +2286,6 @@ pub const ES: &[(&str, &str)] = &[
         "El intervalo de escritura tiene que ser mayor que cero.",
     ),
     (
-        "They appear as the solver reports each step.",
-        "Aparecen a medida que el solver informa de cada paso.",
-    ),
-    (
         "This patch is not in the mesh.",
         "Este parche no está en la malla.",
     ),
@@ -2370,7 +2304,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Undo", "Deshacer"),
     ("Value", "Valor"),
     ("Snap to the grid", "Ajustar a la rejilla"),
-    ("Show the grid", "Mostrar la rejilla"),
     ("Node", "Nodo"),
     ("Member", "Barra"),
     (
@@ -2394,7 +2327,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Moment {} kN·m at {} m", "Momento {} kN·m a {} m"),
     ("Axial {} kN/m", "Axial {} kN/m"),
     ("Axial {} kN at {} m", "Axial {} kN a {} m"),
-    ("Edit", "Editar"),
     ("Unknown", "Desconocido"),
     ("Viscosity", "Viscosidad"),
     ("Viscous", "Viscoso"),
@@ -2598,7 +2530,6 @@ pub const ES: &[(&str, &str)] = &[
         "  ·  the mesh is larger than the viewer shows",
         "  ·  la malla es mayor de lo que muestra el visor",
     ),
-    ("Solid ({} cells)", "Sólido ({} celdas)"),
     ("Solid", "Sólido"),
     ("The case has no solid.", "El caso no tiene sólido."),
     ("Conductivity", "Conductividad"),
@@ -2613,8 +2544,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Heat out", "Calor saliente"),
     ("Wall", "Pared"),
     ("Ready-made cases", "Casos preparados"),
-    ("Draw the region", "Dibuja la región"),
-    ("Bring or model a part", "Trae o modela una pieza"),
     ("Laminar flow in a duct", "Flujo laminar en un conducto"),
     ("Lid-driven square box", "Caja cuadrada con tapa móvil"),
     ("Boundary layer on a plate", "Capa límite sobre una placa"),
@@ -2681,13 +2610,7 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Features", "Operaciones"),
     ("Start", "Empezar"),
-    ("Draw, mesh and solve", "Dibuja, malla y resuelve"),
-    ("Shocks, nozzles, wings, pipes", "Toberas, alas, tuberías"),
     ("Stress", "Tensiones"),
-    (
-        "Stress and deformation in a plate",
-        "Tensiones y deformación en una placa",
-    ),
     ("Plane stress", "Tensión plana"),
     ("Plane strain", "Deformación plana"),
     (
@@ -2703,14 +2626,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Force per area in y", "Fuerza por área en y"),
     ("Poisson's ratio", "Coeficiente de Poisson"),
     ("Yield stress", "Límite elástico"),
-    (
-        "Stress and deformation in a solid",
-        "Tensiones y deformación en un sólido",
-    ),
-    (
-        "Stress and deformation in a 3D block",
-        "Tensiones y deformación en un bloque 3D",
-    ),
     ("Block", "Bloque"),
     ("Length x", "Largo x"),
     ("Length y", "Largo y"),
@@ -2734,9 +2649,7 @@ pub const ES: &[(&str, &str)] = &[
     ("Force per area in z", "Fuerza por área en z"),
     ("Largest compression σ3", "Compresión máxima σ3"),
     ("Mass", "Masa"),
-    ("Tetrahedra", "Tetraedros"),
     ("Nodes", "Nudos"),
-    ("Applied", "Aplicadas"),
     ("Self weight", "Peso propio"),
     ("Elements", "Elementos"),
     ("Quadratic", "Cuadráticos"),
@@ -2778,7 +2691,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Amplification", "Amplificación"),
     ("Follow node", "Seguir el nudo"),
     ("Modes used", "Modos usados"),
-    ("Natural frequencies", "Frecuencias naturales"),
     (
         "The lowest mode is at {} Hz: a force at that frequency makes it resonate.",
         "El modo más bajo está a {} Hz: una fuerza con esa frecuencia lo hace entrar en resonancia.",
@@ -2790,6 +2702,146 @@ pub const ES: &[(&str, &str)] = &[
         "Pick a line here or on the drawing to hold it or load it.",
         "Elige una línea aquí o en el dibujo para sujetarla o cargarla.",
     ),
+    ("Acceleration", "Aceleración"),
+    ("Applied forces", "Fuerzas aplicadas"),
+    ("Average of {}", "Media de {}"),
+    ("Beams, frames and trusses", "Vigas, pórticos y celosías"),
+    ("CAD drawing", "Dibujo CAD"),
+    ("Calculation", "Cálculo"),
+    ("Cannot be read", "No se puede leer"),
+    (
+        "Changes apply at once and are kept for next time.",
+        "Los cambios se aplican al momento y se guardan.",
+    ),
+    ("Changes not saved", "Cambios sin guardar"),
+    ("Check the inputs", "Revisa los datos"),
+    ("Colours", "Colores"),
+    ("Diagram while drawing", "Diagrama al dibujar"),
+    ("Drag", "Resistencia"),
+    ("Elastic", "Elástico"),
+    ("Engineering", "Ingeniería"),
+    ("Figures", "Cifras"),
+    ("Flux", "Flujo por las caras"),
+    ("Forces and shape", "Esfuerzos y deformada"),
+    ("From the Engineering suite", "De la suite de Ingeniería"),
+    ("From the file", "Del archivo"),
+    ("Geometry", "Geometría"),
+    ("Good afternoon", "Buenas tardes"),
+    ("Good evening", "Buenas noches"),
+    ("Good morning", "Buenos días"),
+    ("Heat flow", "Flujo de calor"),
+    ("Air, water and gases", "Aire, agua y gases"),
+    ("In the view", "En la vista"),
+    ("In these modes along x", "En estos modos según x"),
+    ("In these modes along y", "En estos modos según y"),
+    ("In these modes along z", "En estos modos según z"),
+    ("Keep", "Guardar"),
+    ("Kind of study", "Tipo de estudio"),
+    (
+        "Linear elastic, with small displacements.",
+        "Elástico lineal, con pequeños desplazamientos.",
+    ),
+    ("List", "Lista"),
+    ("Lowest frequency", "Frecuencia más baja"),
+    ("Mass imbalance", "Desequilibrio de masa"),
+    ("Mass moved along x", "Masa movida según x"),
+    ("Mass moved along y", "Masa movida según y"),
+    ("Mass moved along z", "Masa movida según z"),
+    ("Modified viscosity", "Viscosidad modificada"),
+    ("Motion", "Movimiento"),
+    ("New case from this mesh", "Caso nuevo con esta malla"),
+    ("No mesh yet", "Aún sin malla"),
+    ("None yet", "Aún no hay"),
+    ("Not solved yet", "Aún sin resolver"),
+    ("Nothing drawn yet", "Aún no hay nada dibujado"),
+    ("On a member", "En una barra"),
+    ("Parts in three dimensions", "Piezas en tres dimensiones"),
+    ("Period", "Periodo"),
+    ("Plane frames", "Pórticos planos"),
+    ("Plates and flat sections", "Placas y secciones planas"),
+    ("Pressure drop", "Caída de presión"),
+    ("Quick calculations", "Cálculos rápidos"),
+    ("Restore this page", "Restaurar esta página"),
+    ("Save the residuals as CSV", "Guardar los residuos como CSV"),
+    (
+        "Second order against first",
+        "Segundo orden frente al primero",
+    ),
+    ("Solved", "Resuelto"),
+    ("Speed out", "Velocidad de salida"),
+    ("Stability and motion", "Estabilidad y movimiento"),
+    (
+        "Start a study or pick up where you left off.",
+        "Empieza un estudio o sigue donde lo dejaste.",
+    ),
+    ("Structure", "Estructura"),
+    ("Temperature out", "Temperatura de salida"),
+    ("Temperatures in a solid", "Temperaturas en un sólido"),
+    ("The case has no walls.", "El caso no tiene paredes."),
+    (
+        "The equilibrium is found on the deformed shape, as slender frames need.",
+        "El equilibrio se busca en la estructura deformada, como piden los pórticos esbeltos.",
+    ),
+    ("The outline is open", "El contorno está abierto"),
+    (
+        "This flow has no openings to compare.",
+        "Este flujo no tiene aberturas que comparar.",
+    ),
+    ("Through {} openings, at {}", "Por {} aberturas, a {}"),
+    ("To study in any of them", "Para cualquier estudio"),
+    ("Today, {}", "Hoy, {}"),
+    ("Turbulent diffusivity", "Difusividad turbulenta"),
+    ("Turbulent dissipation", "Disipación turbulenta"),
+    ("Turbulent energy", "Energía turbulenta"),
+    ("Turbulent frequency", "Frecuencia turbulenta"),
+    ("Turbulent viscosity", "Viscosidad turbulenta"),
+    ("Worked out as you type", "Se calcula mientras escribes"),
+    ("Written up to {}", "Escrito hasta {}"),
+    ("Yesterday, {}", "Ayer, {}"),
+    ("lift coefficient", "coeficiente de sustentación"),
+    ("{} along {}", "{} a lo largo de {}"),
+    ("{} at {}°", "{} a {}°"),
+    ("{} elements", "{} elementos"),
+    ("{} iterations", "{} iteraciones"),
+    ("{} of {}", "{} de {}"),
+    ("{} patches", "{} parches"),
+    ("{} triangles", "{} triángulos"),
+    ("{}, length", "{}, longitud"),
+    ("Drawing", "Dibujo"),
+    ("Text", "Texto"),
+    ("Go to the geometry", "Ir a la geometría"),
+    ("Bands", "Bandas"),
+    ("Checking the mesh…", "Comprobando la malla…"),
+    ("Contours", "Mapa de color"),
+    ("Fit the view", "Encajar la vista"),
+    ("Fit to the field", "Ajustar al campo"),
+    ("Good", "Buena"),
+    ("Largest cell (m³)", "Celda mayor (m³)"),
+    ("Largest non-orthogonality", "Mayor no ortogonalidad"),
+    ("Largest skewness", "Mayor oblicuidad"),
+    ("Mean non-orthogonality", "No ortogonalidad media"),
+    ("Not usable", "No válida"),
+    ("Quality", "Calidad"),
+    (
+        "Run its mesher, or open a case that has one.",
+        "Ejecuta su mallador o abre un caso que tenga malla.",
+    ),
+    ("Size in {}", "Tamaño en {}"),
+    ("Smallest cell (m³)", "Celda menor (m³)"),
+    ("Smooth", "Continuo"),
+    (
+        "The residuals appear as the solver reports each step.",
+        "Los residuos aparecen según el solver informa de cada paso.",
+    ),
+    (
+        "They are listed once the mesh is read.",
+        "Se listan al leer la malla.",
+    ),
+    ("Usable", "Válida"),
+    ("Openings", "Aberturas"),
+    ("Your own geometry", "Tu propia geometría"),
+    ("1 time step", "1 instante"),
+    ("{} time steps", "{} instantes"),
 ];
 
 #[cfg(test)]
@@ -2849,7 +2901,8 @@ mod tests {
                 } else if path.extension().is_some_and(|e| e == "rs") && !path.ends_with("i18n.rs")
                 {
                     let text = std::fs::read_to_string(&path).unwrap_or_default();
-                    let live = text.split("#[cfg(test)]").next().unwrap_or_default();
+                    // A method only the tests call is not where they begin.
+                    let live = text.split("#[cfg(test)]\nmod ").next().unwrap_or_default();
                     out.push((path.display().to_string(), live.to_owned()));
                 }
             }
@@ -2914,7 +2967,7 @@ mod tests {
     /// runs the app in Spanish.
     #[test]
     fn every_line_given_to_tr_has_a_spanish_row() {
-        let known: std::collections::HashSet<&str> = ES.iter().map(|(en, _)| *en).collect();
+        let known = spanish();
         let literals = translated_literals();
         assert!(
             literals.len() > 300,
@@ -2923,7 +2976,9 @@ mod tests {
         );
         let missing: Vec<_> = literals
             .iter()
-            .filter(|(_, en)| en.chars().any(char::is_alphabetic) && !known.contains(en.as_str()))
+            .filter(|(_, en)| {
+                en.chars().any(char::is_alphabetic) && !known.contains_key(en.as_str())
+            })
             .map(|(file, en)| format!("{en:?} in {file}"))
             .collect();
         assert!(

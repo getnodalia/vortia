@@ -34,7 +34,7 @@ pub(super) struct Shot {
 /// The viewer of the case on screen.
 fn viewer(app: &mut VortiaApp) -> Option<&mut crate::viewer::Viewer> {
     match &mut app.screen {
-        Screen::Case(case) if !app.home && case.tab == Tab::Mesh => match &mut case.viewer {
+        Screen::Case(case) if !app.home => match &mut case.viewer {
             Some(Ok(viewer)) => Some(viewer),
             _ => None,
         },
@@ -100,7 +100,7 @@ fn case_drawn(app: &VortiaApp) -> bool {
     let Screen::Case(case) = &app.screen else {
         return true;
     };
-    if app.home || case.tab != Tab::Mesh {
+    if app.home {
         return true;
     }
     match &case.viewer {
@@ -177,7 +177,7 @@ fn show(app: &mut VortiaApp, input: &Value) -> Result<(), String> {
         }
     };
     case.tab = match maybe_text(input, "tab")? {
-        _ if field.is_some() || slice.is_some() || near.is_some() => Tab::Mesh,
+        _ if field.is_some() || slice.is_some() || near.is_some() => Tab::Results,
         Some("run") => Tab::Run,
         Some("mesh") => Tab::Mesh,
         Some("results") => Tab::Results,

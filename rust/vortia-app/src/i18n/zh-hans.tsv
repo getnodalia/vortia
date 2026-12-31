@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	“{}/{}”不是算例中的场。
 ({} {} {}) is outside the mesh	({} {} {}) 位于网格之外
 1 is the one with the most volume. Bolt holes count as passages too.	1 是体积最大的通道。螺栓孔也算作通道。
+1 time step	1 个时刻
 2D depth (m)	二维深度（m）
 3D	3D
 A .dat file with the coordinates of the profile	包含翼型坐标的 .dat 文件
@@ -69,6 +70,7 @@ AI provider, model and API key	AI 提供商、模型和 API 密钥
 About Vortia	关于 Vortia
 About this case	关于此算例
 Absolute roughness	绝对粗糙度
+Acceleration	加速度
 Active coils	有效圈数
 Add	添加
 Add a corner	添加角
@@ -80,6 +82,7 @@ Adiabatic duct with friction (Fanno)	带摩擦的绝热管道（Fanno）
 Aerodynamics	空气动力学
 Air moved by a hot wall	由热壁驱动的空气
 Air speed	空速
+Air, water and gases	空气、水和气体
 Airfoil	翼型
 All ({})	全部（{}）
 All archived scalars to CSV	所有已归档标量导出为 CSV
@@ -99,7 +102,6 @@ Ambient	环境
 Ambient pressure	环境压力
 Amplification	放大系数
 An Abaqus or CalculiX .inp deck	Abaqus 或 CalculiX 的 .inp 模型文件
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL、OBJ、PLY、glTF、STEP 或 DXF 文件，Fluent 文件（.cas.h5、.dat.h5、.msh），或 Workbench 项目（.wbpj）
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	接近声速的空气中的翼型，其表面会出现激波：可压缩、定常（vortiaCentralFoam），无黏性，或用 k-ω SST 或 Spalart–Allmaras 计算湍流，网格为 Vortia 自行生成的 C 型网格。升力、阻力和沿弦线的压力见结果。默认为马赫数 0.73 的 RAE 2822，这是也用来校核 Fluent 的风洞试验。
 Analyse	分析
 Analyse the structure	分析结构
@@ -110,7 +112,7 @@ Angle of twist	扭转角
 Angle, point {} to {}	角度，点 {} 至 {}
 Animated	动画
 Appearance	外观
-Applied	已施加
+Applied forces	作用力
 Arc	弧形
 Arc, 3 points	圆弧，3 点
 Archived data file · {}	已归档的数据文件 · {}
@@ -132,6 +134,7 @@ Atmosphere radius	大气区半径
 Auto	自动
 Average	平均
 Average heat transfer coefficient of an isothermal plate in an air stream.	气流中等温平板的平均换热系数。
+Average of {}	{} 的平均值
 Average shear stress	平均剪应力
 Axial force	轴力
 Axial force (kN)	轴力（kN）
@@ -148,6 +151,7 @@ Back to the field	返回场
 Baffle thickness	挡板厚度
 Baffle width	挡板宽度
 Baffles	挡板
+Bands	色带
 Bar	杆件
 Base cells along the length	沿长度方向的基础单元数
 Base shear	基底剪力
@@ -159,8 +163,8 @@ Bays along z	沿 z 的开间
 Beam	梁
 Beam grid under a central load	中央集中荷载下的梁格
 Beam section	梁截面
+Beams, frames and trusses	梁、刚架和桁架
 Beams, frames and trusses in a plane	平面内的梁、框架和桁架
-Beams, frames, trusses and their diagrams	梁、框架、桁架及其图表
 Bed slope	底坡
 Behaviour factor q	行为系数 q
 Bending moment	弯矩
@@ -189,8 +193,6 @@ Boundary review · imported type → native role	边界检查 · 导入类型 �
 Box	方框
 Braced tower with floor and wind loads	带支撑的塔架，承受楼面与风荷载
 Break	打断
-Bring or model a part	导入或建模零件
-Browse files…	浏览文件…
 Browser	浏览器
 Buckling	屈曲
 Buckling load factors	屈曲荷载系数
@@ -200,10 +202,13 @@ Build a structure	建立结构
 Build and solve a structure	建立并求解结构
 Building the part…	正在生成零件…
 C · Dense sand or stiff clay	C · 密实的砂或硬黏土
+CAD drawing	CAD 图纸
 CQC (any modes)	CQC（任意振型）
 Calculate	计算
 Calculate: {}	计算：{}
+Calculation	计算
 Calibrated airspeed	校正空速
+Cannot be read	无法读取
 Cantilever	悬臂梁
 Cantilever block under a tip load	端部受荷的悬臂块体
 Cantilever under a load	承受荷载的悬臂梁
@@ -237,11 +242,15 @@ Cf, lowest and highest	Cf，最低与最高
 Chamfer	倒角
 Chamfer edges	倒角边
 Change {}	更改 {}
+Changes apply at once and are kept for next time.	更改立即生效并会保留。
 Changes how long the next runs take, never their answer	改变之后运行所需的时间，从不改变结果
+Changes not saved	更改未保存
 Channel	通道
 Channel with a block	带块体的通道
 Check for updates…	检查更新…
+Check the inputs	请检查输入
 Checking	正在检查
+Checking the mesh…	正在检查网格…
 Chip generating heat	产生热量的切削屑
 Choose a mesh	选择网格
 Choose a new folder for the case.	请为算例选择新文件夹。
@@ -325,6 +334,7 @@ Cold wall	冷壁
 Coldest	最冷
 Colour by	着色依据
 Colour scale	颜色标尺
+Colours	颜色
 Column buckling (Euler)	压杆屈曲（Euler）
 Column hanging by its own weight	由自重悬挂的柱
 Column section	柱截面
@@ -342,13 +352,13 @@ Concrete	混凝土
 Concrete column under compression	受压的混凝土柱
 Condition	条件
 Conditions	条件
-Conduction in a plate, steady or in time	板内导热，稳态或随时间变化
 Conductivity	导热系数
 Cone	圆锥
 Cone half-angle	锥半角
 Conical nozzle	锥形喷管
 Constrain	约束
 Continuous beam	连续梁
+Contours	云图
 Convection	对流
 Convection coefficient	对流换热系数
 Converged	已收敛
@@ -394,9 +404,9 @@ Density	密度
 Density ratio σ	密度比 σ
 Depth	深度
 Depth of the one cell	单元的深度
-Design	设计
 Design a converging-diverging nozzle for Mach 2	为马赫数 2 设计收缩-扩张喷管
 Design back pressure	设计背压
+Diagram while drawing	绘图时的内力图
 Diameter	直径
 Diameter of the main pipe	主管直径
 Diameter of the side pipe	支管直径
@@ -418,6 +428,7 @@ Distributed {} to {} kN/m from {} to {} m	分布 {} 至 {} kN/m，从 {} 至 {} 
 Diverging length	扩张段长度
 Done	已完成
 Downstream Mach	下游马赫数
+Drag	阻力
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	沿楼板拖动节点。Ctrl 将其抬起，Shift 使其离开网格。
 Drag a node to move it. Hold Shift to leave the grid.	拖动节点以移动它。按住 Shift 可使其离开网格。
 Drag an outline around the edges to pick.	拖出一个框以选取边。
@@ -431,9 +442,8 @@ Draw something first.	请先绘制一些图形。
 Draw the cell edges when a mesh opens	打开网格时绘制单元边
 Draw the outline	绘制轮廓
 Draw the outline line by line	逐线绘制轮廓
-Draw the region	绘制区域
 Draw your own from	自定义，从
-Draw, mesh and solve	绘制、划分网格并求解
+Drawing	图纸
 Drawn outline	绘制的轮廓
 Drawn region	绘制的区域
 Drawn upside down, as is usual: the suction that lifts is up.	按惯例上下颠倒绘制：产生升力的吸力在上方。
@@ -451,15 +461,16 @@ Each view can still show or hide them	每个视图仍可显示或隐藏它们
 Edge names	边名称
 Edge {}	边 {}
 Edges that share a name are one line: give it one condition.	同名的边是同一条线：为其设置一个条件。
-Edit	编辑
 Edit in CAD	在 CAD 中编辑
 Effective-length factor	计算长度系数
 Effectiveness	效能
 Efficiency	效率
+Elastic	弹性
 Elastic section modulus	弹性截面模量
 Elements	单元
 End	结束
 End time	结束时间
+Engineering	工程
 Engineering tools	工程工具
 Enter a positive 2D depth in metres.	请输入正的二维深度（米）。
 Enter a turbulence intensity above 0 and below 100 %.	请输入大于 0 且小于 100 % 的湍流强度。
@@ -496,6 +507,7 @@ Features	功能
 Field	场
 Field change	场的更改
 Fields	场
+Figures	数值
 File	文件
 File or case folder	文件或算例文件夹
 File picker unavailable.	文件选择器不可用。
@@ -518,6 +530,8 @@ First cell y+	第一层单元 y+
 First critical back pressure	第一临界背压
 First layer for y+ (0: a tenth of the cell)	y+ 的首层（0：单元的十分之一）
 Fit	适应
+Fit the view	适合视图
+Fit to the field	适合场范围
 Fit view	适合视图
 Fitting drop	管件压降
 Fix	固定
@@ -543,6 +557,7 @@ Fluent results	Fluent 结果
 Fluid	流体
 Fluid temperature	流体温度
 Fluids	流体
+Flux	通过面的通量
 Flux out	流出通量
 Flux out of all patches	所有面片的流出通量
 Flux out of all patches: {} (zero when what comes in goes out)	所有面片的流出通量：{}（进出流量相等时为零）
@@ -559,6 +574,7 @@ Force x	力 x
 Force y	力 y
 Forced convection over a flat plate (air)	平板上的强迫对流（空气）
 Forces	力
+Forces and shape	内力与变形
 Forces on nodes	节点上的力
 Forces on plate	板上的力
 Forces on {}	{} 上的力
@@ -582,6 +598,8 @@ From	从
 From a file	从文件
 From an outline	由轮廓生成
 From sketch	来自草图
+From the Engineering suite	来自工程套件
+From the file	来自文件
 Front	前视
 Froude number	弗劳德数
 Fully defined	已完全定义
@@ -593,6 +611,7 @@ Gas constant	气体常数
 Gas dynamics	气体动力学
 General	常规
 Generated	生成
+Geometry	几何
 Gerber beam (beam with hinges)	Gerber 梁（带铰的梁）
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	给出尺寸和荷载；模型会被写出，供您继续编辑。
@@ -600,6 +619,7 @@ Glass	玻璃
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	锥形机翼的 Glauert 升力线解：升力、诱导阻力与展向效率。
 Go to the boundary conditions	前往边界条件
 Go to the fluid	前往流体
+Go to the geometry	转到几何
 Go to the mesh	前往网格
 Go to the results	前往结果
 Go to the run	前往运行
@@ -608,6 +628,10 @@ Go to the schemes	前往格式
 Go to the solver numbers	前往求解器数值
 Go to the turbulence model	前往湍流模型
 Go to the viscosity	前往黏度
+Good	良好
+Good afternoon	下午好
+Good evening	晚上好
+Good morning	早上好
 Greys	灰度
 Grid	网格
 Ground acceleration	地面加速度
@@ -621,6 +645,7 @@ Harmonic force	简谐力
 Head loss	水头损失
 Heat	热
 Heat capacity per volume	单位体积热容
+Heat flow	热流
 Heat flux	热流
 Heat flux in	流入热流
 Heat generated	生成的热量
@@ -646,7 +671,6 @@ Hexahedra of 20 nodes	20 节点六面体
 Hexahedra of 20 nodes, reduced integration	20 节点六面体，减缩积分
 Hexahedra of 8 nodes	8 节点六面体
 Hide	隐藏
-Hide the case panel	隐藏算例面板
 High contrast	高对比度
 Highest	最高
 Hinge	铰
@@ -679,6 +703,10 @@ Imbalance	不平衡
 Impact pressure	冲击压力
 In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	在封闭的槽中，静止的壁面承受转子给出的扭矩。此处两者相差 {} %。
 In line	顺排
+In the view	视图中
+In these modes along x	这些模态沿 x 方向
+In these modes along y	这些模态沿 y 方向
+In these modes along z	这些模态沿 z 方向
 In time	随时间
 Include a verified copy of the Workbench project and its entire _files folder	包含 Workbench 项目经校验的副本及其整个 _files 文件夹
 Induced drag coefficient	诱导阻力系数
@@ -686,7 +714,6 @@ Initial	初始
 Initial altitude	初始高度
 Initial mass	初始质量
 Initial orbital speed	初始轨道速度
-Initial residual	初始残差
 Inlet	入口
 Inlet Mach number	入口马赫数
 Inlet diameter	入口直径
@@ -713,9 +740,11 @@ It was changed after the assistant worked on it, so it stays as it is.	助手处
 Iterations	迭代次数
 Jet into the atmosphere	射入大气的射流
 Joins	连接
+Keep	保留
 Keep what both share	保留两者共有部分
 Keyboard shortcuts	键盘快捷键
 Kind	类型
+Kind of study	研究类型
 Kinematic viscosity	运动黏度
 L shape	L 形
 L-shaped arm in torsion	扭转作用下的 L 形臂
@@ -723,11 +752,14 @@ Laminar	层流
 Laminar flow in a duct	管道中的层流
 Largest attached deflection	最大附着偏转角
 Largest bending moment	最大弯矩
+Largest cell (m³)	最大单元 (m³)
 Largest compression σ2	最大压应力 σ2
 Largest compression σ3	最大压应力 σ3
 Largest deflection	最大挠度
 Largest displacement	最大位移
 Largest movement	最大位移
+Largest non-orthogonality	最大非正交性
+Largest skewness	最大偏斜度
 Largest tension σ1	最大拉应力 σ1
 Largest von Mises	最大 von Mises 应力
 Lasso select	套索选择
@@ -752,7 +784,8 @@ Lift-curve slope	升力曲线斜率
 Light	浅色
 Light, dark or the desktop's own	浅色、深色或跟随桌面
 Line	线条
-Lines, arcs and splines	直线、圆弧和样条
+Linear elastic, with small displacements.	线弹性，小位移。
+List	列表
 Load	荷载
 Load factor	荷载系数
 Load in time	时程荷载
@@ -773,19 +806,21 @@ Looks for a new release in the background	在后台检查新版本
 Loop	循环
 Lower corner	下角点
 Lowest	最低
+Lowest frequency	最低频率
 M min…max (kN·m)	M min…max（kN·m）
 Mach before the shock	激波前马赫数
 Mach number	马赫数
 Making the case…	正在创建算例…
 Manning n	曼宁系数 n
 Mass	质量
-Mass (%)	质量（%）
 Mass balance	质量平衡
 Mass flow	质量流量
+Mass imbalance	质量不平衡
 Mass in the modes	振型中的质量
+Mass moved along x	沿 x 方向运动的质量
+Mass moved along y	沿 y 方向运动的质量
+Mass moved along z	沿 z 方向运动的质量
 Mass of the structure	结构质量
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	结构质量：{} kg。这些振型使其中 {} % 沿 X、{} % 沿 Y、{} % 沿 Z 运动。
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	结构质量：{} kg。这些振型使其中 {} % 水平运动，{} % 竖向运动。
 Mass ratio	质量比
 Mass x (%)	质量 x（%）
 Mass y (%)	质量 y（%）
@@ -798,12 +833,13 @@ Maximum shear	最大剪应力
 Mean	均值
 Mean coil diameter	螺旋中径
 Mean diameter	平均直径
+Mean non-orthogonality	平均非正交性
 Mean shear	平均剪应力
 Measure	测量
 Medium	中
 Member	成员
 Member section	杆件截面
-Members	成员
+Members	杆件
 Menu	菜单
 Mesh	网格
 Metres per mesh unit	每个网格单位的米数
@@ -819,6 +855,7 @@ Model a part	建模零件
 Model a part first: add a feature.	请先为零件建模：添加一个特征。
 Modes	振型
 Modes used	使用的振型
+Modified viscosity	修正粘度
 Modify	修改
 Moment	弯矩
 Moment My	弯矩 My
@@ -829,6 +866,7 @@ Moment coefficient about the quarter chord	绕四分之一弦点的力矩系数
 Moment {} kN·m at {} m	弯矩 {} kN·m，位于 {} m
 Moments about	力矩中心
 Most layers on the walls	壁面最多层数
+Motion	运动
 Move	移动
 Move down	下移
 Move up	上移
@@ -848,20 +886,20 @@ Name	名称
 Name of edge {}	边 {} 的名称
 Name one edge inlet: the fluid comes in there.	将一条边命名为 inlet：流体在此流入。
 Name one edge outlet: the fluid leaves there.	将一条边命名为 outlet：流体在此流出。
-Natural frequencies	固有频率
 Natural modes	固有振型
 Navigation	导航
 Near the speed of sound, with shocks	接近声速，带激波
 Needs {} in the time folder.	时间文件夹中需要 {}。
 Net	网络
 New	新建
-New CAD drawing	新建 CAD 图纸
 New case	新建算例
 New case from mesh only. Fluent materials, settings and results are not applied.	仅由网格创建的新算例。Fluent 的材料、设置和结果不会应用。
+New case from this mesh	用此网格新建算例
 New study	新建研究
 No finite values.	没有有限值。
 No hole	无孔
 No matching files	没有匹配的文件
+No mesh yet	尚无网格
 No setting matches	没有匹配的设置
 No tool matches.	没有匹配的工具。
 No viscosity	无黏性
@@ -869,6 +907,7 @@ Node	节点
 Nodes	节点
 None	无
 None of the Fluent files of the Workbench project is in '{}': {}.	Workbench 项目的 Fluent 文件均不在“{}”中：{}。
+None yet	尚无
 None yet: pick the Dimension tool and click two points.	暂无：请选择“尺寸”工具并单击两个点。
 Normal shock	正激波
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	同时承受轴力、弯矩与剪力的截面，其上下纤维处的正应力及平均剪应力。
@@ -876,9 +915,10 @@ Normal stress σx	正应力 σx
 Normal stress σy	正应力 σy
 Not a command: {}	不是命令：{}
 Not closed: {} open edges, {} edges shared by more than two triangles	未闭合：{} 条开放边，{} 条边被超过两个三角形共用
+Not solved yet	尚未求解
+Not usable	不可用
 Not worked out: {}	未计算：{}
-Nothing here yet. Open a case folder to get started.	这里还没有内容。打开一个算例文件夹即可开始。
-Nothing here yet. Start a study or open one.	这里还没有内容。开始一项研究或打开一项研究。
+Nothing drawn yet	尚未绘制任何内容
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	此处不会发送任何内容：GitHub 将以此文本打开供您审阅。系统会添加版本、操作系统和求解器信息；不包含路径或算例名称。
 Nothing matches.	没有匹配项。
 Nothing needed repairing.	无需修复。
@@ -887,13 +927,13 @@ Nothing to save yet.	暂无可保存的内容。
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	暂无内容。添加形状，或从机翼开始；之后的每个形状都可以加入零件、从中切除或与之求交。
 Number	数值
 Numbers	数字
-Numerics	数值方法
 Nusselt number	努塞尔数
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	管内水的努塞尔数与换热系数。
 Object snap	对象捕捉
 Oblique shock	斜激波
 Of which friction	其中摩擦
 Offset	偏移
+On a member	在杆件上
 On the labels of the colour scale: {}, {}, {}.	颜色标尺的标签：{}、{}、{}。
 Once	一次
 One for each face	每个面一个
@@ -906,9 +946,6 @@ Open a case	打开算例
 Open a case first.	请先打开一个算例。
 Open a case folder…	打开算例文件夹…
 Open a file…	打开文件…
-Open a geometry	打开几何
-Open a study	打开研究
-Open case	打开算例
 Open channel (Manning)	明渠（曼宁）
 Open on GitHub	在 GitHub 上打开
 Open part	打开零件
@@ -917,6 +954,7 @@ Open sketch	打开草图
 Open the case {}	打开算例 {}
 Open the last case when Vortia starts	Vortia 启动时打开最近的算例
 Opened {}	已打开 {}
+Openings	开口
 Open…	打开…
 Orifice into the open air	通向大气的孔口
 Orifice radius	孔口半径
@@ -935,6 +973,7 @@ Panels	面板
 Parallel	平行
 Part	零件
 Part of the Nodalia suite of open engineering tools.	Nodalia 开放工程工具套件的一部分。
+Parts in three dimensions	三维零件
 Passage inside it	内部通道
 Patch	面片
 Patches	面片
@@ -942,11 +981,11 @@ Pause	暂停
 Pause or resume	暂停或继续
 Pause or resume the run	暂停或继续运行
 Paused	已暂停
-Peak forces	峰值力
 Peak response	峰值响应
 Per unit density (m²/s², m³/s²): the solver is incompressible.	按单位密度计（m²/s²、m³/s²）：求解器为不可压。
 Per unit density: give a density to have them in newtons.	按单位密度计：给定密度后即可得到牛顿单位的结果。
 Performance	性能
+Period	周期
 Period (s)	周期（s）
 Perpendicular	垂直
 Perpendicular to	垂直于
@@ -978,6 +1017,7 @@ Place the matching case '{}' beside the data file.	请将匹配的算例“{}”
 Planar nozzle	平面喷管
 Planar slot	平面狭缝
 Plane frame	平面框架
+Plane frames	平面刚架
 Plane model	平面模型
 Plane of symmetry	对称面
 Plane of the outline (z)	轮廓所在平面（z）
@@ -989,6 +1029,7 @@ Plate	板
 Plate length	板长
 Plate with a hole between two temperatures	两温度之间带孔的板
 Plate with a hole in tension	受拉的带孔板
+Plates and flat sections	板和平面截面
 Play in a loop	循环播放
 Playback	播放
 Playback speed	播放速度
@@ -1010,9 +1051,9 @@ Prandtl number	普朗特数
 Prandtl–Meyer expansion	Prandtl–Meyer 膨胀
 Preferences	偏好设置
 Pressure	压力
-Pressure and friction on the surface	表面压力与摩擦
 Pressure coefficient	压力系数
 Pressure coefficient (suction up)	压力系数（吸力向上）
+Pressure drop	压降
 Pressure drop in a water pipe	水管中的压降
 Pressure drop of a row, over ρU²/2	每排压降，相对于 ρU²/2
 Pressure outlet	压力出口
@@ -1026,7 +1067,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	壁面上的棱柱层
 Prisms of 15 nodes	15 节点棱柱
 Prisms of 6 nodes	6 节点棱柱
-Probe	探针
 Probes	探针
 Profile	资料
 Propellant	推进剂
@@ -1035,6 +1075,8 @@ Propulsion and orbits	推进与轨道
 Pulse length	脉冲长度
 Quadrant	象限点
 Quadratic	二次
+Quality	质量
+Quick calculations	快速计算
 Quit	退出
 Radius	半径
 Radius at the base	底部半径
@@ -1094,7 +1136,6 @@ Regime: subsonic throughout, the throat is not choked.	流态：全程亚声速�
 Regime: under-expanded, with expansion fans outside the exit.	流态：膨胀不足，出口外有膨胀波扇。
 Relations	关系
 Release from the static shape	从静态形状释放
-Reload	重新加载
 Remove	移除
 Remove corner	删除角
 Reopen saved native case	重新打开已保存的原生算例
@@ -1111,6 +1152,7 @@ Residuals	残差
 Response	响应
 Response spectrum: acceleration (g) against period	反应谱：加速度（g）随周期变化
 Restore	恢复
+Restore this page	还原此页
 Results	结果
 Resume	继续
 Reverse the colour scale	反转颜色标尺
@@ -1138,18 +1180,17 @@ Rounded throat	圆角喉部
 Row of copies	一排副本
 Rows	行
 Run	运行
+Run its mesher, or open a case that has one.	运行其网格生成器，或打开已有网格的算例。
 Run settings	运行设置
 Run the case	运行算例
 Run the case to see the solid's temperatures.	运行算例以查看实体的温度。
 Running	正在运行
 Running · {}	运行中 · {}
-Running…	运行中…
 SRSS (modes far apart)	SRSS（振型频率相距较远）
 SST requires nonzero inlet velocity.	SST 要求入口速度非零。
 STL, OBJ, STEP, DXF…	STL、OBJ、STEP、DXF……
 Safety factor	安全系数
 Sample	采样
-Sampling	抽样
 Sampling…	正在采样…
 Save	保存
 Save CSV	保存 CSV
@@ -1161,6 +1202,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	保存零件
 Save picture	保存图片
 Save report	保存报告
+Save the residuals as CSV	将残差保存为 CSV
 Save {}	保存 {}
 Saved to system/controlDict.	已保存至 system/controlDict。
 Saved to {}.	已保存至 {}。
@@ -1182,6 +1224,7 @@ Second moment about the strong axis	绕强轴的二次矩
 Second moment about the weak axis	绕弱轴的二次矩
 Second moment of area	截面二次矩
 Second order	二阶
+Second order against first	二阶与一阶对比
 Section	节
 Section at {} {}	位于 {} {} 的截面
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	由钢板尺寸求得焊接工字形或 H 形型材的截面特性（不计圆角半径）。
@@ -1210,7 +1253,6 @@ Shaft in torsion	扭转的轴
 Shape	形状
 Share of the area with reversed flow	回流面积占比
 Share of the weight	重量占比
-Shear (kN)	剪力（kN）
 Shear Vy	剪力 Vy
 Shear Vz	剪力 Vz
 Shear area	剪切面积
@@ -1223,14 +1265,8 @@ Shear stress τzx	剪应力 τzx
 Shear, y+, forces and heat flux of this wall are under Results.	此壁面的剪应力、y+、受力与热流位于“结果”下。
 Shock angle	激波角
 Shock position A / A*	激波位置 A / A*
-Shocks, nozzles, wings, pipes	激波、喷管、机翼、管道
 Show	显示
-Show geometry	显示几何
-Show heat flow	显示热流
-Show mesh	显示网格
-Show the case panel	显示算例面板
 Show the coefficients	显示系数
-Show the grid	显示网格
 Show the loading banner	显示加载横幅
 Side	边
 Side pipe, from the centre of the bend	支管，距弯曲中心
@@ -1239,9 +1275,9 @@ Sides	边数
 Significant digits	有效数字
 Simply supported beam	简支梁
 Simply supported beam, uniform load	简支梁，均布荷载
-Simulate	模拟
 Size	大小
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	设计承受 12 kN/m 的 6 m 长钢梁并检查其挠度
+Size in {}	尺寸（{}）
 Size of the part	零件尺寸
 Size of the triangles	三角形尺寸
 Size {} × {} mm	尺寸 {} × {} mm
@@ -1254,11 +1290,13 @@ Slider H	滑动支座 H
 Slider V	滑动支座 V
 Slip wall ahead	前方为滑移壁面
 Slot	槽形
+Smallest cell (m³)	最小单元 (m³)
+Smooth	平滑
 Snap to the grid	吸附到网格
 Solid	实心
-Solid ({} cells)	实体（{} 个单元）
 Solids	实体
 Solve	求解
+Solved	已求解
 Solver	求解器
 Solver numbers	求解器数值
 Solving…	正在求解…
@@ -1277,6 +1315,7 @@ Spectrum	谱
 Speed	速度
 Speed ahead of the tubes	管前速度
 Speed of sound	声速
+Speed out	出口速度
 Sphere	球体
 Sphere stress	球体应力
 Spread	离散
@@ -1285,10 +1324,12 @@ Spring index	弹簧指数
 Spring rate	弹簧刚度
 Square hole	方孔
 Square hole in a plate in shear	受剪的板中方孔
+Stability and motion	稳定性与运动
 Staggered	叉排
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	叉排管，间距为 {} × {} 倍管径，雷诺数 {}
 Standard atmosphere	标准大气
 Start	开始
+Start a study or pick up where you left off.	开始一项研究，或从上次停下的地方继续。
 Start at the end of a line or an arc.	从一条线或圆弧的端点开始。
 Start from	起始来源
 Start from a rectangle and change its sides	从矩形开始并修改其边长
@@ -1326,9 +1367,6 @@ Stream speed	流速
 Streamlines	流线
 Stress	应力
 Stress (MPa)	应力（MPa）
-Stress and deformation in a 3D block	三维块体中的应力与变形
-Stress and deformation in a plate	板中的应力与变形
-Stress and deformation in a solid	实体中的应力与变形
 Stress at the bottom fibre	下纤维处的应力
 Stress at the top fibre	上纤维处的应力
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	应力单位为 Pa，力单位为 N。剪应力是壁面对流体的拖拽，因此沿流向为负值。
@@ -1339,13 +1377,12 @@ Stress σz	应力 σz
 Strong solution (1) or weak (0)	强解（1）或弱解（0）
 Stronger	强
 Stronger borders and text for low vision	为弱视用户提供更强的边框与文字
+Structure	结构
 Structures	结构
 Structures and materials	结构与材料
 Studies	研究
 Study	研究
-Study file	研究文件
 Study in…	研究位于…
-Study, geometry or mesh	研究、几何或网格
 Subcritical flow (mild slope).	缓坡上的亚临界流动。
 Sudden load	突加荷载
 Sum of fitting loss coefficients	管件损失系数之和
@@ -1371,9 +1408,11 @@ Temperature	温度
 Temperature change	温度变化
 Temperature offset from ISA	相对 ISA 的温度偏差
 Temperature once mixed	混合后的温度
-Tetrahedra	四面体
+Temperature out	出口温度
+Temperatures in a solid	固体中的温度
 Tetrahedra of 10 nodes	10 节点四面体
 Tetrahedra of 4 nodes	4 节点四面体
+Text	文字
 That is not a field of the case.	这不是算例中的场。
 That report is already in the list.	该报告已在列表中。
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	1976 年国际标准大气，取位势高度，可选温度偏差。
@@ -1394,6 +1433,7 @@ The case has no mesh yet.	算例尚无网格。
 The case has no results yet. Run it first.	算例尚无结果。请先运行。
 The case has no solid.	算例中没有实体。
 The case has no wall with results.	算例中没有带结果的壁面。
+The case has no walls.	此算例没有壁面。
 The centre of rotation	旋转中心
 The colours of the low values go to the high ones	低值颜色映射到高值
 The condition type of {} is decided by the mesh.	{} 的条件类型由网格决定。
@@ -1409,6 +1449,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	结束时间必须晚于开始时间。
 The engine checks these entries when a run starts.	求解器会在运行开始时检查这些条目。
 The engine could not start: {}	无法启动求解核心：{}
+The equilibrium is found on the deformed shape, as slender frames need.	按细长刚架的要求，在变形后的形状上求平衡。
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口压力低于环境压力的 0.4 倍（Summerfield）：流动可能在喷管内分离。
 The field could not be read.	无法读取场。
 The file could not be read.	无法读取该文件。
@@ -1433,6 +1474,7 @@ The menu bar the desktop owns changes language at the next start.	由桌面管�
 The mesh could not be read.	无法读取网格。
 The mesh has no boundary patches.	网格没有边界面片。
 The number of points is between 1 and {}.	点数必须在 1 到 {} 之间。
+The outline is open	轮廓未闭合
 The part could not be built.	无法生成零件。
 The part is still being built.	零件仍在生成中。
 The picture could not be taken.	无法截取图片。
@@ -1450,6 +1492,7 @@ The reference pressure	参考压力
 The reference speed	参考速度
 The reference speed needs a number.	参考速度需要一个数字。
 The report is json, csv or html, not '{}'.	报告必须为 json、csv 或 html，而非“{}”。
+The residuals appear as the solver reports each step.	求解器报告每一步时会显示残差。
 The run finished.	运行已完成。
 The run was stopped; what was written before stays in the case.	运行已停止；之前已写入的内容保留在算例中。
 The runs opened from now on start over when they reach the end	之后打开的运行结果到达末尾时重新开始
@@ -1489,10 +1532,11 @@ There are too many reports in the list.	列表中的报告太多。
 Thermal expansion and restrained stress	热膨胀与受约束时的应力
 Thermal strain	热应变
 These are means over {} s of a flow followed in time.	这些是随时间跟踪的流动在 {} 秒内的平均值。
-They appear as the solver reports each step.	求解器报告每一步时它们会出现。
+They are listed once the mesh is read.	读取网格后会列出。
 Thin airfoil (NACA four-digit camber)	薄翼型（NACA 四位数弯度）
 Thin-walled pressure vessel	薄壁压力容器
 This case	本算例
+This flow has no openings to compare.	此流动没有可比较的开口。
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	这是每米叶片的一个截面：不像真实的槽那样有流体从上方或下方进入，因此其功率不是整个叶轮的功率。
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	这是一个已归档的项目。重新打开所属的原生算例，以保留其已保存的设置和结果。
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	这是随时间变化的流动的一个瞬间，而不是其平均值。请计算更长时间，直到开始取平均。
@@ -1506,6 +1550,7 @@ Three-storey frame with floor masses (try its modes)	带楼板质量的三层框
 Throat	喉部
 Throat area	喉部面积
 Throat diameter	喉部直径
+Through {} openings, at {}	通过 {} 个开口，在 {}
 Thrust	推力
 Thrust coefficient	推力系数
 Tick at least one more report of the same kind.	请再勾选至少一个同类报告。
@@ -1523,6 +1568,8 @@ Tip temperature excess ratio	翼梢温差比
 Titanium	钛
 Title	标题
 To	到
+To study in any of them	可用于任一研究
+Today, {}	今天 {}
 Tools	工具
 Top	顶部
 Top end (z = depth)	顶端（z = 深度）
@@ -1543,7 +1590,6 @@ Trailing Mach angle	后缘马赫角
 Transfer time	转移时间
 Transform	变换
 Tresca stress	Tresca 应力
-Triangles	三角形
 Triangles (unstructured)	三角形（非结构化）
 Trim	修剪
 True airspeed	真空速
@@ -1565,7 +1611,12 @@ Turbulence intensity	湍流强度
 Turbulence model	湍流模型
 Turbulent (RANS)	湍流（RANS）
 Turbulent (k-ω SST, wall functions)	湍流（k-ω SST，壁面函数）
+Turbulent diffusivity	湍流扩散率
+Turbulent dissipation	湍流耗散
+Turbulent energy	湍动能
+Turbulent frequency	湍流频率
 Turbulent pipe flow of water (Gnielinski)	水在管内的湍流（Gnielinski）
+Turbulent viscosity	湍流粘度
 Turbulent viscosity over the air's	湍流黏度与空气黏度之比
 Turned outline	旋转轮廓
 Turned through	旋转角度
@@ -1591,6 +1642,7 @@ Unknown	未知
 Unsupported boundary	不支持的边界
 Updates	更新
 Upstream Mach number	上游马赫数
+Usable	可用
 Use its largest outline	使用其最大轮廓
 Use of yield	屈服利用率
 Use the drawn outline	使用绘制的轮廓
@@ -1655,19 +1707,22 @@ Wing area	机翼面积
 Wire diameter	线径
 With Nodalia's own kernel	使用 Nodalia 自研内核
 With edges	带边
-With its mesh and results	包含其网格和结果
 Without edges	不带边
 Wood	木材
 Work out the lift and the drag of a NACA 2412 at 5 degrees	求 5 度时 NACA 2412 的升力和阻力
 Workbench files	Workbench 文件
 Workbench project '{}': {}	Workbench 项目“{}”：{}
+Worked out as you type	随输入即时计算
 Write interval	写入间隔
 Writes every	每隔
 Written up to	已写入至
+Written up to {}	已写到 {}
+Yesterday, {}	昨天 {}
 Yield stress	屈服应力
 Young's modulus	杨氏模量
 Young's modulus of the wall	管壁杨氏模量
 Your own agents over MCP	通过 MCP 使用你自己的智能体
+Your own geometry	自定义几何
 Zero-lift angle	零升力角
 axis {} is not x, y or z	轴 {} 不是 x、y 或 z
 chords	倍弦长
@@ -1681,6 +1736,7 @@ horizontal movement (mm)	水平位移（mm）
 inlet, outlet or symmetry; any other name is a wall.	inlet、outlet 或 symmetry；其他任何名称均为壁面。
 largest movement	最大位移
 lift along	升力沿
+lift coefficient	升力系数
 line's end	线的终点
 line's start	线的起点
 load factor	荷载系数
@@ -1703,7 +1759,9 @@ yields	屈服
 {}  ·  Faces {}	{}  ·  面 {}
 {} % of the chord	弦长的 {} %
 {} (missing)	{}（缺失）
+{} along {}	{}，沿 {}
 {} at {}	{} 位于 {}
+{} at {}°	{}，{}°
 {} cannot be shown on the mesh: {}	无法在网格上显示 {}：{}
 {} cannot change while the case runs.	算例运行时不能更改 {}。
 {} cells	{} 个单元格
@@ -1716,6 +1774,7 @@ yields	屈服
 {} degrees of freedom	{} 个自由度
 {} degrees of freedom: dimension or constrain more.	{} 个自由度：请继续标注尺寸或添加约束。
 {} edges	{} 条边
+{} elements	{} 个单元
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} 个面  ·  拖动旋转，右键拖动平移，滚轮缩放，双击复位
 {} features	{} 个特征
 {} files were not reports.	{} 个文件不是报告。
@@ -1730,25 +1789,30 @@ yields	屈服
 {} is not a vector field, so it has no flow lines.	{} 不是矢量场，因此没有流线。
 {} is not in the {} folder.	{} 不在 {} 文件夹中。
 {} is not text	{} 不是文本
+{} iterations	{} 次迭代
 {} missing references	{} 个缺失引用
-{} modes carry {} % of the mass in this direction.	{} 个振型承载该方向 {} % 的质量。
 {} must keep its form, like '{}'.	{} 必须保持其形式，如“{}”。
 {} needs a number.	{} 需要一个数字。
 {} needs a scheme.	{} 需要一个格式方案。
 {} nodes · {} members	{} 个节点 · {} 根杆件
+{} of {}	{} / {}
 {} of {} checks in a row	连续 {} 次检查（共 {} 次）
 {} on disk; they are made again when needed	磁盘上有 {}；需要时会重新生成
 {} on the list	列表中的 {}
+{} patches	{} 个边界
 {} points	{} 个点
 {} repeated triangles removed	已去除 {} 个重复三角形
 {} rpm, {} m across, Reynolds number {}	{} rpm，直径 {} m，雷诺数 {}
+{} time steps	{} 个时刻
 {} to {} s	{} 至 {} s
+{} triangles	{} 个三角形
 {} triangles have no area	{} 个三角形没有面积
 {} triangles turned to agree with their neighbours	{} 个三角形已调整朝向以与相邻三角形一致
 {} triangles with no area removed	已去除 {} 个无面积三角形
 {} triangles, {} vertices	{} 个三角形，{} 个顶点
 {} triangles, {} × {} × {} m	{} 个三角形，{} × {} × {} m
 {} — replaced on save	{} — 保存时替换
+{}, length	{}，长度
 {}: '{}' cannot be part of a scheme.	{}：“{}”不能作为格式方案的一部分。
 {}° from where the flow meets it	距来流相遇点 {}°
 ω (rad/s)	ω（rad/s）

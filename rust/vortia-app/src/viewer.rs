@@ -6,7 +6,7 @@ use eframe::egui::{
     self, Color32, CornerRadius, Mesh, PointerButton, Pos2, Sense, Stroke, Vec2, vec2,
 };
 
-use nodalia_theme::{Palette, for_egui, icons, slider::Capsule};
+use nodalia_theme::{Palette, engineering, for_egui, icons, slider::Capsule};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,6 +23,8 @@ use crate::surface::{Camera, Cut, Surface};
 /// Outlines are drawn for surfaces up to this many faces; beyond it they would cost more than
 /// they show.
 const MAX_OUTLINED_FACES: usize = 8_000;
+/// The same when the mesh is what is being looked at.
+const MAX_MESH_FACES: usize = 60_000;
 /// Whether a viewer starts with the cell edges drawn, set from the Preferences.
 static DEFAULT_CELL_EDGES: AtomicBool = AtomicBool::new(true);
 
@@ -39,6 +41,9 @@ const SCALE: f32 = 200.0;
 const GAP: f32 = 12.0;
 /// The height of the pill that opens the panel, frame included.
 const PILL: f32 = 40.0;
+
+/// The room the colour scale takes at the bottom of a stage.
+const SCALE_ROOM: f32 = 52.0;
 
 /// The colours of the patches, in turn; the ones that close the domain in 2-D are grey.
 const PALETTE: [Color32; 7] = [
@@ -72,6 +77,19 @@ fn is_closing(kind: &str) -> bool {
     )
 }
 
+/// Something laid over the picture that a person turns on and off.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    Contours,
+    Streamlines,
+    Arrows,
+    Slice,
+    /// The edges of the cells, over the field.
+    FieldEdges,
+    /// The edges of the cells, over the mesh.
+    MeshEdges,
+}
+
 /// Where the viewer finds the fields of the case: its folder, the times written and the field
 /// files of the latest of them.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -81,9 +99,70 @@ pub struct Source {
     pub fields: Vec<String>,
 }
 
+/// What the surface wears when the viewer fills a window ([`Viewer::stage`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Dress {
+    /// Whatever the choices over the picture say: the viewer on a page of its own.
+    #[default]
+    Chosen,
+    /// The patches, each in its colour.
+    Patches,
+    /// The patches and the edges of the cells.
+    Mesh,
+    /// The field, with what is laid over it.
+    Field,
+}
+
+/// How a field is turned into colours.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Contours {
+    /// How many bands of one colour; 0 for a continuous scale.
+    pub levels: usize,
+    /// The values the scale goes from and to; those of the field when there are none.
+    pub limits: Option<(f32, f32)>,
+}
+
+impl Contours {
+    /// The place on the colour scale of what is `t` of the way through `range`.
+    fn place(&self, t: f32, range: Option<(f32, f32)>) -> f32 {
+        let t = match (self.limits, range) {
+            (Some((from, to)), Some((lo, hi))) if to > from => {
+                ((lo + t * (hi - lo) - from) / (to - from)).clamp(0.0, 1.0)
+            }
+            _ => t,
+        };
+        if self.levels < 2 {
+            return t;
+        }
+        let bands = self.levels as f32;
+        (t * bands).floor().min(bands - 1.0) / (bands - 1.0)
+    }
+}
+
+/// A point of the mesh with something to say about it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Mark {
+    pub at: [f32; 3],
+    pub text: String,
+}
+
 pub struct Viewer {
     surface: Surface,
     camera: Camera,
+    /// What the surface wears, and whether the field's colours are on when it wears the field.
+    dress: Dress,
+    contours_on: bool,
+    pub contours: Contours,
+    /// Whether the edges of the cells are drawn over the field.
+    field_edges: bool,
+    /// The part of the window the camera fits what it shows in, and whether the person has moved
+    /// the picture since: then it stays where they left it.
+    framed: Option<Vec2>,
+    moved: bool,
+    /// The patch picked, drawn with a heavier border.
+    picked: Option<usize>,
+    /// Points with a label on the picture.
+    pub marks: Vec<Mark>,
     visible: Vec<bool>,
     outlines: bool,
     /// The field the surface is coloured with, or none for the colours of the patches.
@@ -159,6 +238,18 @@ pub fn fitted_camera(surface: &Surface) -> Camera {
     camera
 }
 
+/// [`fitted_camera`] for a picture of `screen` points: a flat surface uses the whole of it.
+fn framed_camera(surface: &Surface, screen: [f32; 2]) -> Camera {
+    let mut camera = fitted_camera(surface);
+    let [x, y, z] = surface.extent;
+    if camera.yaw == 0.0 && z < x.max(y) * 0.05 {
+        // Seen face on, a wide case can use the width: the camera fits it to the shorter side.
+        let scale = (screen[0] / x).min(screen[1] / y);
+        camera.zoom_by(scale * 2.0 * surface.radius / screen[0].min(screen[1]));
+    }
+    camera
+}
+
 /// The boundary of a mesh as a small still picture filling `rect`, in the colours of a field, or
 /// of its patches when there is none.
 pub fn picture(
@@ -168,13 +259,7 @@ pub fn picture(
     values: Option<&CellValues>,
 ) {
     let screen = [rect.width(), rect.height()];
-    let mut camera = fitted_camera(surface);
-    let [x, y, z] = surface.extent;
-    if camera.yaw == 0.0 && z < x.max(y) * 0.05 {
-        // Seen face on, a wide case can use the width: the camera fits it to the shorter side.
-        let scale = (screen[0] / x).min(screen[1] / y);
-        camera.zoom_by(scale * 2.0 * surface.radius / screen[0].min(screen[1]));
-    }
+    let camera = framed_camera(surface, screen);
     let kind = |patch: usize| surface.patches.get(patch).map_or("", |p| p.kind.as_str());
     let at = |[x, y]: [f32; 2]| Pos2::new(rect.min.x + x, rect.min.y + y);
     let mut mesh = Mesh::default();
@@ -273,6 +358,18 @@ fn inside(p: Pos2, [a, b, c]: [Pos2; 3]) -> bool {
     sides.iter().all(|s| *s >= 0.0) || sides.iter().all(|s| *s <= 0.0)
 }
 
+/// How far a point is from a segment.
+fn to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
+    let along = b - a;
+    let length = along.length_sq();
+    let t = if length > 0.0 {
+        ((p - a).dot(along) / length).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    p.distance(a + along * t)
+}
+
 impl Viewer {
     pub fn preview(surface: Surface) -> Self {
         let mut viewer = Self::new(surface);
@@ -286,6 +383,14 @@ impl Viewer {
         Self {
             surface,
             camera,
+            dress: Dress::Chosen,
+            contours_on: true,
+            contours: Contours::default(),
+            field_edges: false,
+            framed: None,
+            moved: false,
+            picked: None,
+            marks: Vec::new(),
             visible,
             outlines: DEFAULT_CELL_EDGES.load(Ordering::Relaxed),
             field: None,
@@ -347,6 +452,7 @@ impl Viewer {
     pub fn replace_surface(&mut self, surface: Surface) {
         self.visible = vec![true; surface.patches.len()];
         self.surface = surface;
+        self.framed = None;
     }
 
     /// Colours the surface with a field of the case (`None`: the colours of the patches), at a
@@ -377,6 +483,7 @@ impl Viewer {
     /// Brings what is around a point of the mesh to the middle, `across` metres wide.
     pub fn look_near(&mut self, at: [f32; 3], across: f32) {
         self.camera.look_near(&self.surface, at, across);
+        self.moved = true;
     }
 
     /// Paints a number for each face of some walls on the surface (`None`: back to the field).
@@ -594,13 +701,9 @@ impl Viewer {
         let mut mesh = Mesh::default();
         let mut fill = |polygons: &[section::Polygon], values: &CellValues| {
             for polygon in polygons {
-                let color = match values.fraction(polygon.cell) {
-                    Some(t) => {
-                        let [r, g, b] = fieldview::scale(t);
-                        Color32::from_rgb(r, g, b)
-                    }
-                    None => Color32::from_rgb(0x55, 0x5b, 0x63),
-                };
+                let color = self
+                    .colour_of(values, polygon.cell)
+                    .unwrap_or(Color32::from_rgb(0x55, 0x5b, 0x63));
                 let first = mesh.vertices.len() as u32;
                 for p in &polygon.points {
                     mesh.colored_vertex(at(to_pixel(p)), color);
@@ -615,7 +718,7 @@ impl Viewer {
             fill(&section.solid, solid);
         }
         painter.add(egui::Shape::mesh(mesh));
-        if self.outlines && section.polygons.len() <= MAX_OUTLINED_FACES {
+        if self.wears_edges() && section.polygons.len() <= MAX_OUTLINED_FACES {
             let ink = Stroke::new(0.75, Color32::from_black_alpha(110));
             for polygon in section.polygons.iter().chain(&section.solid) {
                 let points: Vec<Pos2> = polygon.points.iter().map(|p| at(to_pixel(p))).collect();
@@ -635,8 +738,15 @@ impl Viewer {
             self.flow = Some(done);
             self.flow_rx = None;
         }
+        // Over a field that is not a vector they follow the velocity.
         let vector = matches!(&self.values, Some(Ok(v)) if v.kind == "vector");
-        let wanted = match (&self.field, vector && (self.lines || self.arrows)) {
+        let speed = "U".to_owned();
+        let field = if vector {
+            self.field.as_ref()
+        } else {
+            Some(&speed).filter(|u| source.fields.contains(u))
+        };
+        let wanted = match (field, self.lines || self.arrows) {
             (Some(name), true) => {
                 let time = self
                     .time
@@ -765,6 +875,304 @@ impl Viewer {
         self.overlay(ui, muted, source);
     }
 
+    // --- Filling a window --------------------------------------------------------------------
+
+    /// The viewer as the background of a window: it fills `full`, and fits what it shows in
+    /// `clear`, the part the islands leave free. Returns the patch clicked.
+    pub fn stage(
+        &mut self,
+        ui: &mut egui::Ui,
+        (full, clear): (egui::Rect, egui::Rect),
+        dress: Dress,
+        p: &Palette,
+        source: &Source,
+    ) -> Option<usize> {
+        self.dress = dress;
+        let ctx = ui.ctx().clone();
+        self.sync_field(&ctx, source);
+        if !self.wears_field() {
+            // The half taken away for the slice comes back.
+            self.camera.cut = None;
+        }
+        let scale = self.scale_shown().is_some();
+        let frame = if scale {
+            // The colour scale has the bottom of the clear part for itself.
+            egui::Rect::from_min_max(clear.min, clear.max - vec2(0.0, SCALE_ROOM))
+        } else {
+            clear
+        };
+        self.picture_rect = clear;
+        let id = ui.scope_id().with("viewer-stage");
+        let response = ui.interact(full, id, Sense::click_and_drag());
+        let painter = ui.painter_at(full);
+        painter.rect_filled(full, 0, for_egui::color(p.surface_window));
+        self.settle(frame.size());
+        self.steer(ui, &response, frame);
+        self.settle(frame.size());
+        self.scene(&painter, frame);
+        self.draw_marks(&painter, frame, p);
+        if scale {
+            self.draw_scale(&painter, clear, p);
+        }
+        response
+            .clicked()
+            .then(|| response.interact_pointer_pos())
+            .flatten()
+            .and_then(|at| self.patch_at(at, frame))
+    }
+
+    /// Fits the picture in a frame of `size` again, unless the person has moved it.
+    fn settle(&mut self, size: Vec2) {
+        if self.moved || self.framed == Some(size) {
+            return;
+        }
+        let cut = self.camera.cut;
+        self.camera = framed_camera(&self.surface, [size.x, size.y]);
+        self.camera.cut = cut;
+        self.framed = Some(size);
+    }
+
+    /// The patch drawn at a point of the window: a border near it, or the surface under it.
+    fn patch_at(&self, at: Pos2, frame: egui::Rect) -> Option<usize> {
+        let screen = [frame.width(), frame.height()];
+        let on = |[x, y]: [f32; 2]| Pos2::new(frame.min.x + x, frame.min.y + y);
+        let kind = |patch: usize| {
+            self.surface
+                .patches
+                .get(patch)
+                .map_or("", |p| p.kind.as_str())
+        };
+        let near = self
+            .camera
+            .borders(&self.surface, screen, &self.visible)
+            .into_iter()
+            .filter(|(_, patch)| !is_closing(kind(*patch)))
+            .map(|([a, b], patch)| (to_segment(at, on(a), on(b)), patch))
+            .filter(|(far, _)| *far <= PICK_REACH)
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        if let Some((_, patch)) = near {
+            return Some(patch);
+        }
+        // The nearest triangle comes last.
+        self.camera
+            .project(&self.surface, screen, &self.visible)
+            .iter()
+            .rev()
+            .find(|t| inside(at, t.points.map(on)))
+            .map(|t| t.patch)
+    }
+
+    /// Marks a patch of the surface as the one picked.
+    pub fn pick(&mut self, patch: Option<&str>) {
+        self.picked =
+            patch.and_then(|name| self.surface.patches.iter().position(|p| p.name == name));
+    }
+
+    pub fn is_visible(&self, patch: usize) -> bool {
+        self.visible.get(patch).copied().unwrap_or(false)
+    }
+
+    /// The field the surface is coloured with, and the time it is read at.
+    pub fn field(&self) -> Option<&str> {
+        self.field.as_deref()
+    }
+
+    pub fn time(&self) -> Option<&str> {
+        self.time.as_deref()
+    }
+
+    pub fn set_field(&mut self, field: &str) {
+        if self.field.as_deref() != Some(field) {
+            self.field = Some(field.to_owned());
+            // Limits typed for one field say nothing about another.
+            self.contours.limits = None;
+        }
+    }
+
+    pub fn is_playing(&self) -> bool {
+        self.player.playing
+    }
+
+    /// Whether the mesh is flat: a 2-D case has nothing to cut through.
+    pub fn is_flat(&self) -> bool {
+        let [x, y, z] = self.surface.extent;
+        z < x.max(y) * 0.05
+    }
+
+    pub fn patches(&self) -> &[crate::surface::PatchSurface] {
+        &self.surface.patches
+    }
+
+    /// How long the mesh is in each direction, in metres.
+    pub fn extent(&self) -> [f32; 3] {
+        self.surface.extent
+    }
+
+    /// Fits the whole picture in the window again.
+    pub fn refit(&mut self) {
+        self.camera = fitted_camera(&self.surface);
+        self.moved = false;
+        self.framed = None;
+    }
+
+    /// What the colours go from and to.
+    pub fn scale_range(&self) -> Option<(f32, f32)> {
+        self.scale_shown().and_then(|(_, range)| range)
+    }
+
+    /// What is laid over the picture, to read or to change.
+    pub fn layer(&mut self, layer: Layer) -> &mut bool {
+        match layer {
+            Layer::Contours => &mut self.contours_on,
+            Layer::Streamlines => &mut self.lines,
+            Layer::Arrows => &mut self.arrows,
+            Layer::Slice => &mut self.slice,
+            Layer::FieldEdges => &mut self.field_edges,
+            Layer::MeshEdges => &mut self.outlines,
+        }
+    }
+
+    /// Why the streamlines or the arrows cannot be drawn, when they cannot.
+    pub fn flow_trouble(&self) -> Option<&str> {
+        match &self.flow {
+            Some(Err(message)) => Some(message),
+            _ => None,
+        }
+    }
+
+    /// The axis the slice crosses and how far through the mesh it is.
+    pub fn slice_panel(&mut self, ui: &mut egui::Ui, muted: Color32) {
+        self.slice_place(ui, muted);
+    }
+
+    /// The player over the times written, for a bar of its own. True when it moved to another.
+    pub fn times_bar(&mut self, ui: &mut egui::Ui, p: &Palette, source: &Source) {
+        let shown = self
+            .time
+            .clone()
+            .or_else(|| source.times.last().cloned())
+            .unwrap_or_default();
+        self.play(ui, p, source, &shown);
+    }
+
+    /// Whether a paint asked for on the walls takes the place of the field.
+    pub fn is_painted(&self) -> bool {
+        self.paint.is_some()
+    }
+
+    /// What the colours mean: the name of the field and its range on the scale.
+    fn scale_shown(&self) -> Option<(String, Option<(f32, f32)>)> {
+        if !self.wears_field() {
+            return None;
+        }
+        match (&self.paint, &self.values) {
+            (Some(paint), _) => Some((paint.name.clone(), paint.range())),
+            (None, Some(Ok(values))) => Some((
+                fieldview::title_of(&values.name),
+                self.contours.limits.or(values.range),
+            )),
+            _ => None,
+        }
+    }
+
+    /// The colour scale along the bottom of the clear part, with its values under it.
+    fn draw_scale(&self, painter: &egui::Painter, clear: egui::Rect, p: &Palette) {
+        let Some((name, Some((low, high)))) = self.scale_shown() else {
+            return;
+        };
+        let ink = for_egui::color(p.text_primary);
+        let quiet = for_egui::color(p.text_secondary);
+        let title = painter.layout_no_wrap(name, engineering::panel_title(), ink);
+        let width = (clear.width() - title.size().x - 72.0).clamp(80.0, 420.0);
+        let whole = title.size().x + 12.0 + width;
+        let left = clear.center().x - whole / 2.0;
+        let top = clear.bottom() - SCALE_ROOM + 12.0;
+        let bar = egui::Rect::from_min_size(
+            Pos2::new(left + title.size().x + 12.0, top),
+            vec2(width, 10.0),
+        );
+        // What is behind keeps out of the numbers when the picture is moved over them.
+        painter.rect_filled(
+            egui::Rect::from_min_max(
+                Pos2::new(left - 14.0, top - 8.0),
+                Pos2::new(bar.right() + 26.0, top + 32.0),
+            ),
+            CornerRadius::same(9),
+            for_egui::color(p.surface_window).gamma_multiply(0.86),
+        );
+        painter.galley(
+            Pos2::new(left, bar.center().y - title.size().y / 2.0),
+            title,
+            ink,
+        );
+        let steps = if self.contours.levels >= 2 && self.paint.is_none() {
+            self.contours.levels
+        } else {
+            48
+        };
+        let mut mesh = Mesh::default();
+        for step in 0..steps {
+            let (a, b) = (step as f32 / steps as f32, (step + 1) as f32 / steps as f32);
+            let [r, g, blue] = fieldview::scale(step as f32 / (steps - 1).max(1) as f32);
+            mesh.add_colored_rect(
+                egui::Rect::from_min_max(
+                    Pos2::new(bar.left() + bar.width() * a, bar.top()),
+                    Pos2::new(bar.left() + bar.width() * b, bar.bottom()),
+                ),
+                Color32::from_rgb(r, g, blue),
+            );
+        }
+        painter.add(egui::Shape::mesh(mesh));
+        const TICKS: usize = 4;
+        for tick in 0..=TICKS {
+            let t = tick as f32 / TICKS as f32;
+            painter.text(
+                Pos2::new(bar.left() + bar.width() * t, bar.bottom() + 5.0),
+                egui::Align2::CENTER_TOP,
+                fieldview::tick(low + (high - low) * t, high - low),
+                egui::FontId::monospace(11.0),
+                quiet,
+            );
+        }
+    }
+
+    /// The points with something to say, each with its label over it.
+    fn draw_marks(&self, painter: &egui::Painter, frame: egui::Rect, p: &Palette) {
+        if !self.wears_field() {
+            return;
+        }
+        let to_pixel = self
+            .camera
+            .pixel_projection(&self.surface, [frame.width(), frame.height()]);
+        let ink = for_egui::color(p.text_primary);
+        for mark in &self.marks {
+            let [x, y] = to_pixel(&mark.at);
+            if !(x.is_finite() && y.is_finite()) {
+                continue;
+            }
+            let at = Pos2::new(frame.min.x + x, frame.min.y + y);
+            let text =
+                painter.layout_no_wrap(mark.text.clone(), egui::FontId::monospace(12.0), ink);
+            let plate =
+                egui::Rect::from_center_size(at - vec2(0.0, 46.0), text.size() + vec2(20.0, 12.0));
+            painter.line_segment([Pos2::new(at.x, plate.bottom()), at], Stroke::new(1.0, ink));
+            painter.circle(
+                at,
+                4.5,
+                for_egui::color(p.surface_panel),
+                Stroke::new(2.0, for_egui::color(p.accent_default)),
+            );
+            painter.rect(
+                plate,
+                CornerRadius::same(8),
+                for_egui::color(p.surface_panel),
+                Stroke::new(1.0, for_egui::color(p.border_subtle)),
+                egui::StrokeKind::Inside,
+            );
+            painter.galley(plate.min + vec2(10.0, 6.0), text, ink);
+        }
+    }
+
     /// The choices over the picture's top right corner: a pill that opens them, the panel
     /// under it, and the colour scale along the bottom while the panel is shut.
     fn overlay(&mut self, ui: &mut egui::Ui, muted: Color32, source: &Source) {
@@ -807,18 +1215,7 @@ impl Viewer {
         }
         // With the panel shut the colour scale still says what the colours mean. It sits above
         // the hint, which owns the bottom edge.
-        let scale = match (&self.paint, &self.values) {
-            (Some(paint), _) => Some((paint.name.clone(), paint.range())),
-            (None, Some(Ok(values))) => Some((
-                if values.kind == "vector" {
-                    format!("{}, length", values.name)
-                } else {
-                    values.name.clone()
-                },
-                values.range,
-            )),
-            _ => None,
-        };
+        let scale = self.scale_shown();
         if !self.legend_open
             && let Some((what, range)) = scale
         {
@@ -847,7 +1244,14 @@ impl Viewer {
         self.picture_rect = rect;
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, CornerRadius::same(radius), background);
+        self.steer(ui, &response, rect);
+        self.scene(&painter, rect);
+        self.pick_edges(ui, &response, &painter, rect, [rect.width(), rect.height()]);
+        self.hint(&painter, response, rect, background, muted);
+    }
 
+    /// Moves the camera as the mouse asks; `rect` is what the camera fits its picture in.
+    fn steer(&mut self, ui: &mut egui::Ui, response: &egui::Response, rect: egui::Rect) {
         // The mouse: the primary button turns the surface, the others slide it, the wheel zooms.
         let drag = response.drag_delta();
         let pixels_per_radius =
@@ -855,11 +1259,13 @@ impl Viewer {
         if response.dragged_by(PointerButton::Primary) {
             let turn = 0.01 * crate::gestures::orbit_speed();
             self.camera.orbit(drag.x * turn, drag.y * turn);
+            self.moved = true;
         } else if response.dragged_by(PointerButton::Secondary)
             || response.dragged_by(PointerButton::Middle)
         {
             self.camera.pan[0] += drag.x / pixels_per_radius;
             self.camera.pan[1] -= drag.y / pixels_per_radius;
+            self.moved = true;
         }
         if response.hovered() {
             let gesture = crate::gestures::read(ui, 0.002);
@@ -868,12 +1274,42 @@ impl Viewer {
             if gesture.zoom != 1.0 {
                 self.camera.zoom_by(gesture.zoom);
             }
+            self.moved |= gesture.zoom != 1.0 || gesture.pan != Vec2::ZERO;
         }
         if response.double_clicked() {
-            self.camera = fitted_camera(&self.surface);
+            self.refit();
         }
+    }
 
+    /// Whether the surface is coloured with the field.
+    fn wears_field(&self) -> bool {
+        match self.dress {
+            Dress::Chosen => true,
+            Dress::Field => self.contours_on,
+            Dress::Patches | Dress::Mesh => false,
+        }
+    }
+
+    /// Whether the edges of the cells are drawn.
+    fn wears_edges(&self) -> bool {
+        match self.dress {
+            Dress::Chosen | Dress::Mesh => self.outlines,
+            Dress::Field => self.field_edges,
+            Dress::Patches => false,
+        }
+    }
+
+    /// The colour of a cell of the field, before any shading.
+    fn colour_of(&self, values: &CellValues, cell: usize) -> Option<Color32> {
+        let t = self.contours.place(values.fraction(cell)?, values.range);
+        let [r, g, b] = fieldview::scale(t);
+        Some(Color32::from_rgb(r, g, b))
+    }
+
+    /// The surface and what is laid over it, projected on `rect`.
+    fn scene(&self, painter: &egui::Painter, rect: egui::Rect) {
         let screen = [rect.width(), rect.height()];
+        let field = self.wears_field();
         let triangles = self.camera.project(&self.surface, screen, &self.visible);
         let mut mesh = Mesh::default();
         mesh.reserve_triangles(triangles.len());
@@ -885,8 +1321,9 @@ impl Viewer {
             .iter()
             .map(|patch| self.paint.as_ref().and_then(|p| p.wall_index(&patch.name)))
             .collect();
+        let paint = self.paint.as_ref().filter(|_| field);
         for triangle in &triangles {
-            let color = if let Some(paint) = &self.paint {
+            let color = if let Some(paint) = paint {
                 let fraction = wall_of
                     .get(triangle.patch)
                     .copied()
@@ -900,13 +1337,10 @@ impl Viewer {
                     None => shade(Color32::from_rgb(0x55, 0x5b, 0x63), triangle.light),
                 }
             } else {
-                match &self.values {
-                    Some(Ok(values)) => match values.fraction(triangle.cell) {
-                        Some(t) => {
-                            let [r, g, b] = fieldview::scale(t);
-                            // A light touch of shading: the colour is the information.
-                            shade(Color32::from_rgb(r, g, b), 0.85 + 0.15 * triangle.light)
-                        }
+                match self.values.as_ref().filter(|_| field) {
+                    // A light touch of shading: the colour is the information.
+                    Some(Ok(values)) => match self.colour_of(values, triangle.cell) {
+                        Some(color) => shade(color, 0.85 + 0.15 * triangle.light),
                         None => Color32::from_rgb(0x55, 0x5b, 0x63),
                     },
                     _ => {
@@ -926,7 +1360,9 @@ impl Viewer {
             mesh.add_triangle(first, first + 1, first + 2);
         }
         painter.add(egui::Shape::mesh(mesh));
-        self.draw_section(&painter, rect, screen);
+        if field {
+            self.draw_section(painter, rect, screen);
+        }
 
         // The borders of the patches, in the colour of the patch: a wall seen edge on is a line.
         // The patches that close the domain come first, so they never cover the others.
@@ -941,7 +1377,13 @@ impl Viewer {
                 if is_closing(kind) != closing {
                     continue;
                 }
-                let width = if closing { 1.0 } else { 2.5 };
+                let width = if self.picked == Some(*patch) {
+                    4.5
+                } else if closing {
+                    1.0
+                } else {
+                    2.5
+                };
                 painter.line_segment(
                     [
                         Pos2::new(rect.min.x + a[0], rect.min.y + a[1]),
@@ -951,7 +1393,12 @@ impl Viewer {
                 );
             }
         }
-        if self.outlines && self.visible_faces() <= MAX_OUTLINED_FACES {
+        let most = if self.dress == Dress::Mesh {
+            MAX_MESH_FACES
+        } else {
+            MAX_OUTLINED_FACES
+        };
+        if self.wears_edges() && self.visible_faces() <= most {
             let ink = Stroke::new(0.75, Color32::from_black_alpha(110));
             for [a, b] in self.camera.outlines(&self.surface, screen, &self.visible) {
                 painter.line_segment(
@@ -964,9 +1411,20 @@ impl Viewer {
             }
         }
 
-        self.draw_flow(&painter, rect, screen);
-        self.pick_edges(ui, &response, &painter, rect, screen);
+        if field || self.dress == Dress::Field {
+            self.draw_flow(painter, rect, screen);
+        }
+    }
 
+    /// How to move the picture, along its bottom edge.
+    fn hint(
+        &self,
+        painter: &egui::Painter,
+        response: egui::Response,
+        rect: egui::Rect,
+        background: Color32,
+        muted: Color32,
+    ) {
         let mut note = trf(
             "{} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset",
             &[&self.surface.face_count()],
@@ -1105,7 +1563,7 @@ impl Viewer {
         match &self.values {
             Some(Ok(values)) => {
                 let what = if values.kind == "vector" {
-                    format!("{}, length", values.name)
+                    trf("{}, length", &[&values.name])
                 } else {
                     values.name.clone()
                 };
@@ -1151,11 +1609,18 @@ impl Viewer {
     /// only when the picture of the last time has been read, so a slow disk slows the playback
     /// down and does not make it skip.
     fn time_player(&mut self, ui: &mut egui::Ui, p: &Palette, source: &Source, shown: &str) {
+        if source.times.len() < 2 {
+            return;
+        }
+        ui.add_space(8.0);
+        self.play(ui, p, source, shown);
+    }
+
+    fn play(&mut self, ui: &mut egui::Ui, p: &Palette, source: &Source, shown: &str) {
         let frames = source.times.len();
         if frames < 2 {
             return;
         }
-        ui.add_space(8.0);
         let at = source
             .times
             .iter()
@@ -1185,6 +1650,10 @@ impl Viewer {
             return;
         }
         ui.add_space(4.0);
+        self.slice_place(ui, muted);
+    }
+
+    fn slice_place(&mut self, ui: &mut egui::Ui, muted: Color32) {
         let gap = ui.spacing().item_spacing.x;
         let width = ((ui.available_width() - 2.0 * gap) / 3.0).floor();
         ui.horizontal(|ui| {
@@ -1221,14 +1690,49 @@ impl Viewer {
         }
     }
 
-    /// "Save picture" and what came of the last one.
-    fn picture_button(&mut self, ui: &mut egui::Ui, muted: Color32, source: &Source) {
+    fn take_picture(&mut self) {
         if let Some(rx) = &self.picture_rx
             && let Ok(done) = rx.try_recv()
         {
             self.picture_note = Some(done);
             self.picture_rx = None;
         }
+    }
+
+    /// Saves what the picture shows as a PNG in the case's folder.
+    pub fn save_picture(&mut self, ctx: &egui::Context, source: &Source) {
+        if self.picture_rx.is_some() || source.dir.as_os_str().is_empty() {
+            return;
+        }
+        let time = self
+            .time
+            .clone()
+            .or_else(|| source.times.last().cloned())
+            .unwrap_or_else(|| "mesh".to_owned());
+        let what = match (&self.paint, &self.field) {
+            (Some(paint), _) => paint.name.replace(' ', "-").to_lowercase(),
+            (None, field) => field.clone().unwrap_or_else(|| "patches".to_owned()),
+        };
+        let path = crate::picture::path_for(&source.dir, &what, &time);
+        self.picture_note = None;
+        // Repaint first: the picture is taken from the frame after this one, without the hint.
+        self.picture_rx = Some(crate::picture::request(
+            ctx,
+            self.picture_rect,
+            path,
+            source.dir.clone(),
+        ));
+    }
+
+    /// What came of the last picture saved, and whether it went well.
+    pub fn picture_said(&mut self) -> Option<(bool, String)> {
+        self.take_picture();
+        self.picture_note.clone()
+    }
+
+    /// "Save picture" and what came of the last one.
+    fn picture_button(&mut self, ui: &mut egui::Ui, muted: Color32, source: &Source) {
+        self.take_picture();
         let waiting = self.picture_rx.is_some();
         let ready = !waiting && !source.dir.as_os_str().is_empty();
         let button = egui::Button::new(tr("Save picture"));
@@ -1239,24 +1743,7 @@ impl Viewer {
             .inner
             .clicked()
         {
-            let time = self
-                .time
-                .clone()
-                .or_else(|| source.times.last().cloned())
-                .unwrap_or_else(|| "mesh".to_owned());
-            let what = match (&self.paint, &self.field) {
-                (Some(paint), _) => paint.name.replace(' ', "-").to_lowercase(),
-                (None, field) => field.clone().unwrap_or_else(|| "patches".to_owned()),
-            };
-            let path = crate::picture::path_for(&source.dir, &what, &time);
-            self.picture_note = None;
-            // Repaint first: the picture is taken from the frame after this one, without the hint.
-            self.picture_rx = Some(crate::picture::request(
-                ui.ctx(),
-                self.picture_rect,
-                path,
-                source.dir.clone(),
-            ));
+            self.save_picture(ui.ctx(), source);
         }
         if let Some((ok, message)) = &self.picture_note {
             let color = if *ok {

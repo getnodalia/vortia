@@ -120,6 +120,8 @@ pub struct Prefs {
     pub recent_limit: u8,
     /// Whether the recent list shows a picture of each case and study.
     pub recent_thumbnails: bool,
+    /// Whether Home lists the recent files as rows instead of pictures.
+    pub recent_rows: bool,
     /// Stronger borders and text.
     pub high_contrast: bool,
     /// Turns the animations of the interface off.
@@ -154,6 +156,7 @@ impl Default for Prefs {
             threads: 0,
             recent_limit: RECENT_DEFAULT,
             recent_thumbnails: true,
+            recent_rows: false,
             high_contrast: false,
             reduced_motion: false,
             reverse_colours: false,
@@ -204,6 +207,7 @@ impl Prefs {
                     }
                 }
                 "recent_thumbnails" => prefs.recent_thumbnails = value.trim() != "false",
+                "recent_rows" => prefs.recent_rows = value.trim() == "true",
                 "high_contrast" => prefs.high_contrast = value.trim() == "true",
                 "reduced_motion" => prefs.reduced_motion = value.trim() == "true",
                 "reverse_colours" => prefs.reverse_colours = value.trim() == "true",
@@ -249,7 +253,7 @@ impl Prefs {
 
     pub fn to_text(&self) -> String {
         let mut text = format!(
-            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\nloading_banner={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nrecent_thumbnails={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
+            "theme={}\nlang={}\nreopen_last={}\nui_scale={}\ncolours={}\ndigits={}\ncell_edges={}\nloading_banner={}\ncheck_updates={}\nthreads={}\nrecent_limit={}\nrecent_thumbnails={}\nrecent_rows={}\nhigh_contrast={}\nreduced_motion={}\nreverse_colours={}\norbit_speed={}\nzoom_speed={}\ninvert_wheel={}\nplay_loop={}\nplay_speed={}\n",
             self.theme.key(),
             self.lang.key(),
             self.reopen_last,
@@ -262,6 +266,7 @@ impl Prefs {
             self.threads,
             self.recent_limit,
             self.recent_thumbnails,
+            self.recent_rows,
             self.high_contrast,
             self.reduced_motion,
             self.reverse_colours,
@@ -359,6 +364,7 @@ mod tests {
             threads: 4,
             recent_limit: 12,
             recent_thumbnails: false,
+            recent_rows: true,
             high_contrast: true,
             reduced_motion: true,
             reverse_colours: true,

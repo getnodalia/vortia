@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	'{}/{}' durumun bir alanı değil.
 ({} {} {}) is outside the mesh	({} {} {}) ağın dışında
 1 is the one with the most volume. Bolt holes count as passages too.	1, hacmi en büyük olandır. Cıvata delikleri de geçit sayılır.
+1 time step	1 zaman anı
 2D depth (m)	2B derinlik (m)
 3D	3B
 A .dat file with the coordinates of the profile	Profilin koordinatlarını içeren bir .dat dosyası
@@ -69,6 +70,7 @@ AI provider, model and API key	Yapay zekâ sağlayıcısı, model ve API anahtar
 About Vortia	Vortia hakkında
 About this case	Bu durum hakkında
 Absolute roughness	Mutlak pürüzlülük
+Acceleration	İvme
 Active coils	Aktif sarımlar
 Add	Ekle
 Add a corner	Bir köşe ekle
@@ -80,6 +82,7 @@ Adiabatic duct with friction (Fanno)	Sürtünmeli adyabatik kanal (Fanno)
 Aerodynamics	Aerodinamik
 Air moved by a hot wall	Sıcak bir duvarın hareket ettirdiği hava
 Air speed	Hava hızı
+Air, water and gases	Hava, su ve gazlar
 Airfoil	Kanat profili
 All ({})	Tümü ({})
 All archived scalars to CSV	Arşivlenmiş tüm skalerleri CSV'ye
@@ -99,7 +102,6 @@ Ambient	Ortam
 Ambient pressure	Ortam basıncı
 Amplification	Büyütme
 An Abaqus or CalculiX .inp deck	Bir Abaqus veya CalculiX .inp modeli
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Bir STL, OBJ, PLY, glTF, STEP ya da DXF dosyası, bir Fluent dosyası (.cas.h5, .dat.h5, .msh) ya da bir Workbench projesi (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Ses hızına yakın havada, üzerinde şok dalgaları duran bir kanat profili: sıkıştırılabilir, kararlı (vortiaCentralFoam), viskozitesiz ya da k-ω SST veya Spalart–Allmaras ile türbülanslı, Vortia'nın kendi oluşturduğu C ağında. Taşıma, sürükleme ve veter boyunca basınç sonuçlardadır. Varsayılan, Mach 0,73'te RAE 2822; Fluent'in de doğrulandığı bir rüzgâr tüneli deneyi.
 Analyse	Çözümle
 Analyse the structure	Yapıyı çözümle
@@ -110,7 +112,7 @@ Angle of twist	Burulma açısı
 Angle, point {} to {}	Açı, {} noktasından {} noktasına
 Animated	Canlandırmalı
 Appearance	Görünüm
-Applied	Uygulanan
+Applied forces	Uygulanan kuvvetler
 Arc	Yay
 Arc, 3 points	Yay, 3 nokta
 Archived data file · {}	Arşivlenmiş veri dosyası · {}
@@ -132,6 +134,7 @@ Atmosphere radius	Atmosfer yarıçapı
 Auto	Otomatik
 Average	Ortalama
 Average heat transfer coefficient of an isothermal plate in an air stream.	Bir hava akımındaki izotermal bir plakanın ortalama ısı transfer katsayısı.
+Average of {}	{} ortalaması
 Average shear stress	Ortalama kayma gerilmesi
 Axial force	Eksenel kuvvet
 Axial force (kN)	Eksenel kuvvet (kN)
@@ -148,6 +151,7 @@ Back to the field	Alana dön
 Baffle thickness	Engel kalınlığı
 Baffle width	Engel genişliği
 Baffles	Engeller
+Bands	Bantlar
 Bar	Çubuk
 Base cells along the length	Uzunluk boyunca temel hücre
 Base shear	Taban kesme kuvveti
@@ -156,11 +160,11 @@ Baseline	Taban çizgisi
 Bays	Gözler
 Bays along x	x boyunca gözler
 Bays along z	z boyunca gözler
-Beam	Işın
+Beam	Kiriş
 Beam grid under a central load	Merkezi yük altında kiriş ızgarası
 Beam section	Kiriş kesiti
+Beams, frames and trusses	Kirişler, çerçeveler ve kafesler
 Beams, frames and trusses in a plane	Bir düzlemde kirişler, çerçeveler ve kafes sistemler
-Beams, frames, trusses and their diagrams	Kirişler, çerçeveler, kafes sistemler ve diyagramları
 Bed slope	Yatak eğimi
 Behaviour factor q	Davranış faktörü q
 Bending moment	Eğilme momenti
@@ -189,8 +193,6 @@ Boundary review · imported type → native role	Sınır incelemesi · içe akta
 Box	Kutu
 Braced tower with floor and wind loads	Kat ve rüzgâr yüklü destekli kule
 Break	Kır
-Bring or model a part	Bir parça getir ya da modelle
-Browse files…	Dosyalara göz at…
 Browser	Tarayıcı
 Buckling	Burkulma
 Buckling load factors	Burkulma yük faktörleri
@@ -200,10 +202,13 @@ Build a structure	Bir yapı oluştur
 Build and solve a structure	Bir yapı oluştur ve çöz
 Building the part…	Parça oluşturuluyor…
 C · Dense sand or stiff clay	C · Sıkı kum ya da sert kil
+CAD drawing	CAD çizimi
 CQC (any modes)	CQC (herhangi modlar)
 Calculate	Hesapla
 Calculate: {}	Hesapla: {}
+Calculation	Hesap
 Calibrated airspeed	Kalibre edilmiş hava hızı
+Cannot be read	Okunamıyor
 Cantilever	Konsol
 Cantilever block under a tip load	Uç yükü altında konsol blok
 Cantilever under a load	Bir yük altındaki konsol
@@ -237,11 +242,15 @@ Cf, lowest and highest	Cf, en düşük ve en yüksek
 Chamfer	Pah
 Chamfer edges	Kenarları pahla
 Change {}	{} değiştir
+Changes apply at once and are kept for next time.	Değişiklikler hemen uygulanır ve saklanır.
 Changes how long the next runs take, never their answer	Sonraki çözümlerin ne kadar süreceğini değiştirir, asla yanıtlarını değil
+Changes not saved	Değişiklikler kaydedilmedi
 Channel	Kanal
 Channel with a block	Bloklu kanal
 Check for updates…	Güncellemeleri denetle…
+Check the inputs	Girdileri denetleyin
 Checking	Denetleniyor
+Checking the mesh…	Ağ denetleniyor…
 Chip generating heat	Isı üreten bir çip
 Choose a mesh	Bir ağ seç
 Choose a new folder for the case.	Durum için yeni bir klasör seç.
@@ -325,6 +334,7 @@ Cold wall	Soğuk duvar
 Coldest	En soğuk
 Colour by	Renklendirme ölçütü
 Colour scale	Renk ölçeği
+Colours	Renkler
 Column buckling (Euler)	Kolon burkulması (Euler)
 Column hanging by its own weight	Kendi ağırlığıyla asılı kolon
 Column section	Kolon kesiti
@@ -342,13 +352,13 @@ Concrete	Beton
 Concrete column under compression	Basınç altında beton kolon
 Condition	Koşul
 Conditions	Koşullar
-Conduction in a plate, steady or in time	Levhada iletim, kararlı veya zamana bağlı
 Conductivity	İletkenlik
 Cone	Koni
 Cone half-angle	Koni yarı açısı
 Conical nozzle	Konik nozul
 Constrain	Kısıtla
 Continuous beam	Sürekli kiriş
+Contours	Renk haritası
 Convection	Taşınım
 Convection coefficient	Taşınım katsayısı
 Converged	Yakınsadı
@@ -394,9 +404,9 @@ Density	Yoğunluk
 Density ratio σ	Yoğunluk oranı σ
 Depth	Derinlik
 Depth of the one cell	Tek hücrenin derinliği
-Design	Tasarım
 Design a converging-diverging nozzle for Mach 2	Mach 2 için yakınsak-ıraksak bir nozul tasarla
 Design back pressure	Tasarım arka basıncı
+Diagram while drawing	Çizerken diyagram
 Diameter	Çap
 Diameter of the main pipe	Ana borunun çapı
 Diameter of the side pipe	Yan borunun çapı
@@ -418,6 +428,7 @@ Distributed {} to {} kN/m from {} to {} m	{} ile {} kN/m arası yayılı, {} ile
 Diverging length	Iraksama uzunluğu
 Done	Bitti
 Downstream Mach	Akış aşağı Mach
+Drag	Sürükleme
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Bir düğümü kat boyunca sürükle. Ctrl onu kaldırır, Shift ızgaradan çıkarır.
 Drag a node to move it. Hold Shift to leave the grid.	Düğümü taşımak için sürükle. Izgaradan çıkmak için Shift'i tut.
 Drag an outline around the edges to pick.	Seçmek için kenarların etrafına bir çerçeve çiz.
@@ -431,9 +442,8 @@ Draw something first.	Önce bir şey çiz.
 Draw the cell edges when a mesh opens	Bir ağ açıldığında hücre kenarlarını çiz
 Draw the outline	Dış hattı çiz
 Draw the outline line by line	Dış hattı çizgi çizgi çiz
-Draw the region	Bölgeyi çiz
 Draw your own from	Şundan kendin çiz
-Draw, mesh and solve	Çiz, ağla ve çöz
+Drawing	Çizim
 Drawn outline	Çizilen dış hat
 Drawn region	Çizilen bölge
 Drawn upside down, as is usual: the suction that lifts is up.	Alışıldığı gibi ters çizilmiştir: kaldıran emiş yukarıdadır.
@@ -451,15 +461,16 @@ Each view can still show or hide them	Her görünüm yine de onları gösterebil
 Edge names	Kenar adları
 Edge {}	{} kenarı
 Edges that share a name are one line: give it one condition.	Aynı adı taşıyan kenarlar tek bir çizgidir: ona tek bir koşul ver.
-Edit	Düzenle
 Edit in CAD	CAD'de düzenle
 Effective-length factor	Etkin boy çarpanı
 Effectiveness	Etkililik
 Efficiency	Verim
+Elastic	Elastik
 Elastic section modulus	Elastik kesit modülü
 Elements	Elemanlar
 End	Bitiş
 End time	Bitiş zamanı
+Engineering	Mühendislik
 Engineering tools	Mühendislik araçları
 Enter a positive 2D depth in metres.	Metre cinsinden pozitif bir 2B derinlik gir.
 Enter a turbulence intensity above 0 and below 100 %.	0'ın üzerinde ve %100'ün altında bir türbülans yoğunluğu gir.
@@ -496,6 +507,7 @@ Features	Özellikler
 Field	Alan
 Field change	Alan değişikliği
 Fields	Alanlar
+Figures	Rakamlar
 File	Dosya
 File or case folder	Dosya ya da durum klasörü
 File picker unavailable.	Dosya seçici kullanılamıyor.
@@ -518,6 +530,8 @@ First cell y+	İlk hücrenin y+ değeri
 First critical back pressure	İlk kritik arka basınç
 First layer for y+ (0: a tenth of the cell)	y+ için ilk tabaka (0: hücrenin onda biri)
 Fit	Sığdır
+Fit the view	Görünüme sığdır
+Fit to the field	Alana uydur
 Fit view	Görünümü sığdır
 Fitting drop	Bağlantı düşüşü
 Fix	Sabitle
@@ -543,6 +557,7 @@ Fluent results	Fluent sonuçları
 Fluid	Akışkan
 Fluid temperature	Akışkan sıcaklığı
 Fluids	Akışkanlar
+Flux	Yüzeylerden akı
 Flux out	Çıkan akı
 Flux out of all patches	Tüm yamalardan çıkan akı
 Flux out of all patches: {} (zero when what comes in goes out)	Tüm yamalardan çıkan akı: {} (giren çıkınca sıfır)
@@ -559,6 +574,7 @@ Force x	Kuvvet x
 Force y	Kuvvet y
 Forced convection over a flat plate (air)	Düz bir plaka üzerinde zorlanmış taşınım (hava)
 Forces	Kuvvetler
+Forces and shape	Kesit kuvvetleri ve şekil
 Forces on nodes	Düğümlerdeki kuvvetler
 Forces on plate	Levhadaki kuvvetler
 Forces on {}	{} üzerindeki kuvvetler
@@ -582,6 +598,8 @@ From	Başlangıç
 From a file	Bir dosyadan
 From an outline	Bir dış hattan
 From sketch	Eskizden
+From the Engineering suite	Mühendislik paketinden
+From the file	Dosyadan
 Front	Ön
 Froude number	Froude sayısı
 Fully defined	Tamamen tanımlı
@@ -593,6 +611,7 @@ Gas constant	Gaz sabiti
 Gas dynamics	Gaz dinamiği
 General	Genel
 Generated	Üretilen
+Geometry	Geometri
 Gerber beam (beam with hinges)	Gerber kirişi (mafsallı kiriş)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Boyutlarını ve yüklerini ver; düzenlemeye devam edebilmen için model yazılır.
@@ -600,6 +619,7 @@ Glass	Cam
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Konik bir kanat için Glauert taşıyıcı çizgi çözümü: kaldırma, indüklenmiş sürükleme ve açıklık verimi.
 Go to the boundary conditions	Sınır koşullarına git
 Go to the fluid	Akışkana git
+Go to the geometry	Geometriye git
 Go to the mesh	Ağa git
 Go to the results	Sonuçlara git
 Go to the run	Çözüme git
@@ -608,6 +628,10 @@ Go to the schemes	Şemalara git
 Go to the solver numbers	Çözücü sayılarına git
 Go to the turbulence model	Türbülans modeline git
 Go to the viscosity	Viskoziteye git
+Good	İyi
+Good afternoon	İyi günler
+Good evening	İyi akşamlar
+Good morning	Günaydın
 Greys	Gri tonları
 Grid	Izgara
 Ground acceleration	Zemin ivmesi
@@ -621,6 +645,7 @@ Harmonic force	Harmonik kuvvet
 Head loss	Yük kaybı
 Heat	Isı
 Heat capacity per volume	Hacim başına ısı kapasitesi
+Heat flow	Isı akışı
 Heat flux	Isı akısı
 Heat flux in	Giren ısı akısı
 Heat generated	Üretilen ısı
@@ -646,7 +671,6 @@ Hexahedra of 20 nodes	20 düğümlü altıyüzlüler
 Hexahedra of 20 nodes, reduced integration	20 düğümlü altıyüzlüler, indirgenmiş integrasyon
 Hexahedra of 8 nodes	8 düğümlü altıyüzlüler
 Hide	Gizle
-Hide the case panel	Durum panelini gizle
 High contrast	Yüksek kontrast
 Highest	En yüksek
 Hinge	Mafsal
@@ -679,6 +703,10 @@ Imbalance	Dengesizlik
 Impact pressure	Darbe basıncı
 In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Kapalı bir tankta duran duvarlar rotorun verdiği torku alır. Burada aralarında {} % fark var.
 In line	Düz sıralı
+In the view	Görünümde
+In these modes along x	Bu modlarda x boyunca
+In these modes along y	Bu modlarda y boyunca
+In these modes along z	Bu modlarda z boyunca
 In time	Zamana bağlı
 Include a verified copy of the Workbench project and its entire _files folder	Workbench projesinin doğrulanmış bir kopyasını ve _files klasörünün tamamını dahil et
 Induced drag coefficient	İndüklenmiş sürükleme katsayısı
@@ -686,7 +714,6 @@ Initial	Başlangıç
 Initial altitude	İlk irtifa
 Initial mass	İlk kütle
 Initial orbital speed	İlk yörünge hızı
-Initial residual	İlk artık
 Inlet	Giriş
 Inlet Mach number	Giriş Mach sayısı
 Inlet diameter	Giriş çapı
@@ -713,9 +740,11 @@ It was changed after the assistant worked on it, so it stays as it is.	Asistan �
 Iterations	Yinelemeler
 Jet into the atmosphere	Atmosfere jet
 Joins	Birleşimler
+Keep	Sakla
 Keep what both share	İkisinin ortak olanını tut
 Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
+Kind of study	Çalışma türü
 Kinematic viscosity	Kinematik viskozite
 L shape	L şekli
 L-shaped arm in torsion	Burulmadaki L biçimli kol
@@ -723,11 +752,14 @@ Laminar	Laminer
 Laminar flow in a duct	Bir kanalda laminer akış
 Largest attached deflection	En büyük bağlı sapma
 Largest bending moment	En büyük eğilme momenti
+Largest cell (m³)	En büyük hücre (m³)
 Largest compression σ2	En büyük basınç gerilmesi σ2
 Largest compression σ3	En büyük basınç σ3
 Largest deflection	En büyük sehim
 Largest displacement	En büyük yer değiştirme
 Largest movement	En büyük hareket
+Largest non-orthogonality	En büyük dik olmama
+Largest skewness	En büyük çarpıklık
 Largest tension σ1	En büyük çekme gerilmesi σ1
 Largest von Mises	En büyük von Mises
 Lasso select	Lasso seçimi
@@ -752,7 +784,8 @@ Lift-curve slope	Kaldırma eğrisi eğimi
 Light	Açık
 Light, dark or the desktop's own	Açık, koyu ya da masaüstünün kendi teması
 Line	Çizgi
-Lines, arcs and splines	Çizgiler, yaylar ve eğriler
+Linear elastic, with small displacements.	Doğrusal elastik, küçük yer değiştirmelerle.
+List	Liste
 Load	Yük
 Load factor	Yük katsayısı
 Load in time	Zamana bağlı yük
@@ -773,19 +806,21 @@ Looks for a new release in the background	Arka planda yeni bir sürüm arar
 Loop	Döngü
 Lower corner	Alt köşe
 Lowest	En düşük
+Lowest frequency	En düşük frekans
 M min…max (kN·m)	M min…maks (kN·m)
 Mach before the shock	Şoktan önce Mach
 Mach number	Mach sayısı
 Making the case…	Durum oluşturuluyor…
 Manning n	Manning n
 Mass	Kütle
-Mass (%)	Kütle (%)
 Mass balance	Kütle dengesi
 Mass flow	Kütle akışı
+Mass imbalance	Kütle dengesizliği
 Mass in the modes	Modlardaki kütle
+Mass moved along x	x boyunca hareket eden kütle
+Mass moved along y	y boyunca hareket eden kütle
+Mass moved along z	z boyunca hareket eden kütle
 Mass of the structure	Yapının kütlesi
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Yapının kütlesi: {} kg. Bu modlar bunun {} %'sini X boyunca, {} %'sini Y boyunca ve {} %'sini Z boyunca hareket ettirir.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Yapının kütlesi: {} kg. Bu modlar bunun {} %'sini yatayda, {} %'sini düşeyde hareket ettirir.
 Mass ratio	Kütle oranı
 Mass x (%)	Kütle x (%)
 Mass y (%)	Kütle y (%)
@@ -798,12 +833,13 @@ Maximum shear	En büyük kayma
 Mean	Ortalama
 Mean coil diameter	Ortalama sarım çapı
 Mean diameter	Ortalama çap
+Mean non-orthogonality	Ortalama dik olmama
 Mean shear	Ortalama kayma
 Measure	Ölç
 Medium	Orta
 Member	Üye
 Member section	Eleman kesiti
-Members	Üyeler
+Members	Çubuklar
 Menu	Menü
 Mesh	Ağ
 Metres per mesh unit	Ağ birimi başına metre
@@ -819,6 +855,7 @@ Model a part	Bir parça modelle
 Model a part first: add a feature.	Önce bir parça modelle: bir özellik ekle.
 Modes	Modlar
 Modes used	Kullanılan modlar
+Modified viscosity	Değiştirilmiş viskozite
 Modify	Değiştir
 Moment	Moment
 Moment My	Moment My
@@ -829,6 +866,7 @@ Moment coefficient about the quarter chord	Çeyrek veter etrafında moment katsa
 Moment {} kN·m at {} m	{} kN·m moment, {} m'de
 Moments about	Etrafındaki moment
 Most layers on the walls	Duvarlarda en çok katman
+Motion	Hareket
 Move	Taşı
 Move down	Aşağı taşı
 Move up	Yukarı taşı
@@ -848,20 +886,20 @@ Name	Ad
 Name of edge {}	{} kenarının adı
 Name one edge inlet: the fluid comes in there.	Bir kenara giriş adı ver: akışkan oradan girer.
 Name one edge outlet: the fluid leaves there.	Bir kenara çıkış adı ver: akışkan oradan çıkar.
-Natural frequencies	Doğal frekanslar
 Natural modes	Doğal modlar
 Navigation	Gezinme
 Near the speed of sound, with shocks	Ses hızına yakın, şok dalgalarıyla
 Needs {} in the time folder.	Zaman klasöründe {} gerekiyor.
 Net	Ağ
 New	Yeni
-New CAD drawing	Yeni CAD çizimi
 New case	Yeni durum
 New case from mesh only. Fluent materials, settings and results are not applied.	Yalnızca ağdan yeni durum. Fluent malzemeleri, ayarları ve sonuçları uygulanmaz.
+New case from this mesh	Bu ağdan yeni durum
 New study	Yeni çalışma
 No finite values.	Sonlu değer yok.
 No hole	Delik yok
 No matching files	Eşleşen dosya yok
+No mesh yet	Henüz ağ yok
 No setting matches	Eşleşen ayar yok
 No tool matches.	Hiçbir araç eşleşmiyor.
 No viscosity	Viskozite yok
@@ -869,6 +907,7 @@ Node	Düğüm
 Nodes	Düğümler
 None	Yok
 None of the Fluent files of the Workbench project is in '{}': {}.	Workbench projesinin Fluent dosyalarının hiçbiri '{}' içinde değil: {}.
+None yet	Henüz yok
 None yet: pick the Dimension tool and click two points.	Henüz yok: Boyut aracını seç ve iki noktaya tıkla.
 Normal shock	Normal şok
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Eksenel kuvvet, moment ve kesme kuvveti taşıyan bir kesitin üst ve alt liflerindeki normal gerilme ile ortalama kayma gerilmesi.
@@ -876,9 +915,10 @@ Normal stress σx	Normal gerilme σx
 Normal stress σy	Normal gerilme σy
 Not a command: {}	Komut değil: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Kapalı değil: {} açık kenar, üçten fazla üçgenle paylaşılan {} kenar
+Not solved yet	Henüz çözülmedi
+Not usable	Kullanılamaz
 Not worked out: {}	Hesaplanmadı: {}
-Nothing here yet. Open a case folder to get started.	Henüz bir şey yok. Başlamak için bir durum klasörü aç.
-Nothing here yet. Start a study or open one.	Henüz bir şey yok. Bir çalışma başlat ya da bir tane aç.
+Nothing drawn yet	Henüz bir şey çizilmedi
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Buradan bir şey gönderilmez: GitHub bu metinle açılır, sen gözden geçirirsin. Sürüm, sistem ve çözücü eklenir; hiçbir yol ya da durum adı eklenmez.
 Nothing matches.	Hiçbir şey eşleşmiyor.
 Nothing needed repairing.	Onarım gerekmedi.
@@ -887,13 +927,13 @@ Nothing to save yet.	Henüz kaydedilecek bir şey yok.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Henüz bir şey yok. Bir şekil ekle ya da başlamak için bir kanat; sonraki her şekil parçaya eklenebilir, parçadan çıkarılabilir ya da parçayla kesiştirilebilir.
 Number	Numara
 Numbers	Sayılar
-Numerics	Sayısal
 Nusselt number	Nusselt sayısı
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Su taşıyan bir boru içinde Nusselt sayısı ve ısı transfer katsayısı.
 Object snap	Nesne yakalama
 Oblique shock	Eğik şok
 Of which friction	Bunun sürtünmesi
 Offset	Kaydırma
+On a member	Bir çubuk üzerinde
 On the labels of the colour scale: {}, {}, {}.	Renk ölçeğinin etiketlerinde: {}, {}, {}.
 Once	Bir kez
 One for each face	Her yüz için bir tane
@@ -906,9 +946,6 @@ Open a case	Bir durum aç
 Open a case first.	Önce bir durum aç.
 Open a case folder…	Bir durum klasörü aç…
 Open a file…	Bir dosya aç…
-Open a geometry	Bir geometri aç
-Open a study	Bir çalışma aç
-Open case	Durum aç
 Open channel (Manning)	Açık kanal (Manning)
 Open on GitHub	GitHub'da aç
 Open part	Parçayı aç
@@ -917,6 +954,7 @@ Open sketch	Eskizi aç
 Open the case {}	{} durumunu aç
 Open the last case when Vortia starts	Vortia başlarken son durumu aç
 Opened {}	{} açıldı
+Openings	Açıklıklar
 Open…	Aç…
 Orifice into the open air	Açık havaya açıklık
 Orifice radius	Açıklık yarıçapı
@@ -925,7 +963,7 @@ Outer diameter	Dış çap
 Outlet	Çıkış
 Outlet diameter	Çıkış çapı
 Outlet pressure	Çıkış basıncı
-Outline	Anahat
+Outline	Dış çizgi
 Outline with named edges	Adlandırılmış kenarlı dış hat
 Overall depth	Toplam yükseklik
 Overview	Genel bakış
@@ -935,6 +973,7 @@ Panels	Paneller
 Parallel	Paralel
 Part	Parça
 Part of the Nodalia suite of open engineering tools.	Nodalia'nın açık mühendislik araçları paketinin bir parçası.
+Parts in three dimensions	Üç boyutlu parçalar
 Passage inside it	İçindeki geçit
 Patch	Yama
 Patches	Yamalar
@@ -942,11 +981,11 @@ Pause	Duraklat
 Pause or resume	Duraklat ya da sürdür
 Pause or resume the run	Çözümü duraklat ya da sürdür
 Paused	Duraklatıldı
-Peak forces	Tepe kuvvetleri
 Peak response	Tepe tepkisi
 Per unit density (m²/s², m³/s²): the solver is incompressible.	Yoğunluk birimi başına (m²/s², m³/s²): çözücü sıkıştırılamazdır.
 Per unit density: give a density to have them in newtons.	Yoğunluk birimi başına: onları newton cinsinden almak için bir yoğunluk ver.
 Performance	Performans
+Period	Periyot
 Period (s)	Periyot (s)
 Perpendicular	Dik
 Perpendicular to	Dik olan
@@ -978,6 +1017,7 @@ Place the matching case '{}' beside the data file.	Eşleşen '{}' durumunu veri 
 Planar nozzle	Düzlemsel nozul
 Planar slot	Düzlemsel yuva
 Plane frame	Düzlem çerçeve
+Plane frames	Düzlem çerçeveler
 Plane model	Düzlemsel model
 Plane of symmetry	Simetri düzlemi
 Plane of the outline (z)	Dış hattın düzlemi (z)
@@ -989,6 +1029,7 @@ Plate	Levha
 Plate length	Plaka uzunluğu
 Plate with a hole between two temperatures	İki sıcaklık arasında delikli bir levha
 Plate with a hole in tension	Çekme altında delikli bir levha
+Plates and flat sections	Levhalar ve düz kesitler
 Play in a loop	Döngüde oynat
 Playback	Oynatma
 Playback speed	Oynatma hızı
@@ -1010,9 +1051,9 @@ Prandtl number	Prandtl sayısı
 Prandtl–Meyer expansion	Prandtl–Meyer genişlemesi
 Preferences	Tercihler
 Pressure	Basınç
-Pressure and friction on the surface	Yüzeydeki basınç ve sürtünme
 Pressure coefficient	Basınç katsayısı
 Pressure coefficient (suction up)	Basınç katsayısı (emme yukarı)
+Pressure drop	Basınç düşüşü
 Pressure drop in a water pipe	Bir su borusunda basınç düşüşü
 Pressure drop of a row, over ρU²/2	Bir sıranın basınç düşüşü, ρU²/2'ye oranla
 Pressure outlet	Basınç çıkışı
@@ -1026,7 +1067,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Duvardaki prizmatik tabakalar
 Prisms of 15 nodes	15 düğümlü prizmalar
 Prisms of 6 nodes	6 düğümlü prizmalar
-Probe	Sonda
 Probes	Sondalar
 Profile	Profil
 Propellant	İtici yakıt
@@ -1035,6 +1075,8 @@ Propulsion and orbits	İtki ve yörüngeler
 Pulse length	Darbe uzunluğu
 Quadrant	Çeyrek
 Quadratic	İkinci dereceden
+Quality	Kalite
+Quick calculations	Hızlı hesaplar
 Quit	Çık
 Radius	Yarıçap
 Radius at the base	Tabandaki yarıçap
@@ -1094,7 +1136,6 @@ Regime: subsonic throughout, the throat is not choked.	Rejim: her yerde altsonik
 Regime: under-expanded, with expansion fans outside the exit.	Rejim: yetersiz genişlemiş, çıkışın dışında genişleme fanlarıyla.
 Relations	İlişkiler
 Release from the static shape	Statik şekilden serbest bırakma
-Reload	Yeniden yükle
 Remove	Kaldır
 Remove corner	Köşeyi kaldır
 Reopen saved native case	Kayıtlı yerel durumu yeniden aç
@@ -1111,6 +1152,7 @@ Residuals	Artıklar
 Response	Tepki
 Response spectrum: acceleration (g) against period	Tepki spektrumu: ivme (g) – periyot karşılaştırması
 Restore	Geri yükle
+Restore this page	Bu sayfayı geri yükle
 Results	Sonuçlar
 Resume	Devam Et
 Reverse the colour scale	Renk ölçeğini ters çevir
@@ -1138,18 +1180,17 @@ Rounded throat	Yuvarlatılmış boğaz
 Row of copies	Kopya sırası
 Rows	Satırlar
 Run	Çalıştır
+Run its mesher, or open a case that has one.	Ağ oluşturucusunu çalıştırın ya da ağı olan bir durum açın.
 Run settings	Çözüm ayarları
 Run the case	Durumu çalıştır
 Run the case to see the solid's temperatures.	Katının sıcaklıklarını görmek için durumu çalıştır.
 Running	Çalışıyor
 Running · {}	Çalışıyor · {}
-Running…	Çalışıyor…
 SRSS (modes far apart)	SRSS (birbirinden uzak modlar)
 SST requires nonzero inlet velocity.	SST sıfır olmayan bir giriş hızı gerektirir.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Güvenlik katsayısı
 Sample	Örnek
-Sampling	Örnekleme
 Sampling…	Örnekleniyor…
 Save	Kaydet
 Save CSV	CSV'ye kaydet
@@ -1161,6 +1202,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Parçayı kaydet
 Save picture	Resmi kaydet
 Save report	Raporu kaydet
+Save the residuals as CSV	Artıkları CSV olarak kaydet
 Save {}	{} kaydet
 Saved to system/controlDict.	system/controlDict dosyasına kaydedildi.
 Saved to {}.	{} konumuna kaydedildi.
@@ -1182,6 +1224,7 @@ Second moment about the strong axis	Güçlü eksene göre ikinci moment
 Second moment about the weak axis	Zayıf eksene göre ikinci moment
 Second moment of area	Alanın ikinci momenti
 Second order	İkinci mertebe
+Second order against first	Birinciye göre ikinci mertebe
 Section	Bölüm
 Section at {} {}	{} {} konumunda kesit
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Kaynaklı bir I ya da H profilinin levha boyutlarından kesit özellikleri (kök yarıçapları dahil değildir).
@@ -1210,7 +1253,6 @@ Shaft in torsion	Burulmadaki mil
 Shape	Şekil
 Share of the area with reversed flow	Ters akışlı alanın payı
 Share of the weight	Ağırlık payı
-Shear (kN)	Kesme (kN)
 Shear Vy	Kesme Vy
 Shear Vz	Kesme Vz
 Shear area	Kayma alanı
@@ -1223,14 +1265,8 @@ Shear stress τzx	Kayma gerilmesi τzx
 Shear, y+, forces and heat flux of this wall are under Results.	Bu duvarın kayma, y+, kuvvet ve ısı akısı Sonuçlar altında.
 Shock angle	Şok açısı
 Shock position A / A*	Şok konumu A / A*
-Shocks, nozzles, wings, pipes	Şok dalgaları, nozullar, kanatlar, borular
 Show	Göster
-Show geometry	Geometriyi göster
-Show heat flow	Isı akışını göster
-Show mesh	Ağı göster
-Show the case panel	Durum panelini göster
 Show the coefficients	Katsayıları göster
-Show the grid	Izgarayı göster
 Show the loading banner	Yükleme afişini göster
 Side	Yan
 Side pipe, from the centre of the bend	Yan boru, dirseğin merkezinden
@@ -1239,9 +1275,9 @@ Sides	Kenarlar
 Significant digits	Anlamlı basamaklar
 Simply supported beam	Basit mesnetli kiriş
 Simply supported beam, uniform load	Düzgün yüklü basit mesnetli kiriş
-Simulate	Benzetim yap
 Size	Boyut
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m yük taşıyan 6 m uzunluğunda bir çelik kirişi boyutlandır ve sehimini denetle
+Size in {}	Boyut, {}
 Size of the part	Parçanın boyutu
 Size of the triangles	Üçgenlerin boyutu
 Size {} × {} mm	Boyut {} × {} mm
@@ -1254,11 +1290,13 @@ Slider H	Kayıcı H
 Slider V	Kayıcı V
 Slip wall ahead	Önde kayma duvarı
 Slot	Yuva
+Smallest cell (m³)	En küçük hücre (m³)
+Smooth	Sürekli
 Snap to the grid	Izgaraya yapıştır
 Solid	Katı
-Solid ({} cells)	Katı ({} hücre)
 Solids	Katılar
 Solve	Çöz
+Solved	Çözüldü
 Solver	Çözücü
 Solver numbers	Çözücü sayıları
 Solving…	Çözülüyor…
@@ -1277,6 +1315,7 @@ Spectrum	Spektrum
 Speed	Hız
 Speed ahead of the tubes	Boruların önündeki hız
 Speed of sound	Ses hızı
+Speed out	Çıkış hızı
 Sphere	Küre
 Sphere stress	Küre gerilmesi
 Spread	Dağılım
@@ -1285,10 +1324,12 @@ Spring index	Yay indeksi
 Spring rate	Yay sabiti
 Square hole	Kare delik
 Square hole in a plate in shear	Kayma altında bir levhada kare delik
+Stability and motion	Kararlılık ve hareket
 Staggered	Şaşırtmalı
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	Şaşırtmalı borular, {} × {} çap aralıklı, Reynolds sayısı {}
 Standard atmosphere	Standart atmosfer
 Start	Başlangıç
+Start a study or pick up where you left off.	Bir çalışma başlatın ya da kaldığınız yerden sürdürün.
 Start at the end of a line or an arc.	Bir çizginin ya da yayın ucundan başla.
 Start from	Başlangıç noktası
 Start from a rectangle and change its sides	Bir dikdörtgenden başla ve kenarlarını değiştir
@@ -1326,9 +1367,6 @@ Stream speed	Akış hızı
 Streamlines	Akım çizgileri
 Stress	Gerilme
 Stress (MPa)	Gerilme (MPa)
-Stress and deformation in a 3D block	Bir 3B blokta gerilme ve deformasyon
-Stress and deformation in a plate	Bir levhada gerilme ve deformasyon
-Stress and deformation in a solid	Bir katıda gerilme ve deformasyon
 Stress at the bottom fibre	Alt liftaki gerilme
 Stress at the top fibre	Üst liftaki gerilme
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Gerilme Pa, kuvvet N cinsinden. Kayma, duvarın akışkana uyguladığı çekmedir; bu yüzden akış boyunca negatiftir.
@@ -1339,13 +1377,12 @@ Stress σz	Gerilme σz
 Strong solution (1) or weak (0)	Kuvvetli çözüm (1) ya da zayıf (0)
 Stronger	Daha güçlü
 Stronger borders and text for low vision	Az görenler için daha güçlü kenarlar ve metin
+Structure	Yapı
 Structures	Yapılar
 Structures and materials	Yapılar ve malzemeler
 Studies	Çalışmalar
 Study	Çalışma
-Study file	Çalışma dosyası
 Study in…	Çalışma konumu…
-Study, geometry or mesh	Çalışma, geometri ya da ağ
 Subcritical flow (mild slope).	Altkritik akış (yumuşak eğim).
 Sudden load	Ani yük
 Sum of fitting loss coefficients	Bağlantı kaybı katsayılarının toplamı
@@ -1371,9 +1408,11 @@ Temperature	Sıcaklık
 Temperature change	Sıcaklık değişimi
 Temperature offset from ISA	ISA'dan sıcaklık sapması
 Temperature once mixed	Karıştıktan sonraki sıcaklık
-Tetrahedra	Dörtyüzlüler
+Temperature out	Çıkış sıcaklığı
+Temperatures in a solid	Katı içindeki sıcaklıklar
 Tetrahedra of 10 nodes	10 düğümlü dörtyüzlüler
 Tetrahedra of 4 nodes	4 düğümlü dörtyüzlüler
+Text	Metin
 That is not a field of the case.	Bu, durumun bir alanı değil.
 That report is already in the list.	Bu rapor listede zaten var.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Geopotansiyel irtifada 1976 Uluslararası Standart Atmosfer, isteğe bağlı bir sıcaklık sapmasıyla.
@@ -1394,6 +1433,7 @@ The case has no mesh yet.	Durumun henüz bir ağı yok.
 The case has no results yet. Run it first.	Durumun henüz sonucu yok. Önce çalıştır.
 The case has no solid.	Durumun katısı yok.
 The case has no wall with results.	Durumun sonucu olan bir duvarı yok.
+The case has no walls.	Durumda duvar yok.
 The centre of rotation	Dönme merkezi
 The colours of the low values go to the high ones	Düşük değerlerin renkleri yüksek değerlere geçer
 The condition type of {} is decided by the mesh.	{} için koşul türü ağ tarafından belirlenir.
@@ -1409,6 +1449,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	Bitiş zamanı başlangıç zamanından sonra olmalı.
 The engine checks these entries when a run starts.	Çözücü, bir çözüm başladığında bu girdileri denetler.
 The engine could not start: {}	Çekirdek başlatılamadı: {}
+The equilibrium is found on the deformed shape, as slender frames need.	Denge, narin çerçevelerin gerektirdiği gibi şekil değiştirmiş yapı üzerinde aranır.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Çıkış basıncı ortamın 0,4'ünün altında (Summerfield): akış nozulun içinde ayrılma olasılığı yüksek.
 The field could not be read.	Alan okunamadı.
 The file could not be read.	Dosya okunamadı.
@@ -1433,6 +1474,7 @@ The menu bar the desktop owns changes language at the next start.	Masaüstünün
 The mesh could not be read.	Ağ okunamadı.
 The mesh has no boundary patches.	Ağın sınır yamaları yok.
 The number of points is between 1 and {}.	Nokta sayısı 1 ile {} arasında.
+The outline is open	Dış çizgi açık
 The part could not be built.	Parça oluşturulamadı.
 The part is still being built.	Parça hâlâ oluşturuluyor.
 The picture could not be taken.	Resim çekilemedi.
@@ -1450,6 +1492,7 @@ The reference pressure	Referans basınç
 The reference speed	Referans hız
 The reference speed needs a number.	Referans hız bir sayı olmalı.
 The report is json, csv or html, not '{}'.	Rapor json, csv ya da html olmalı, '{}' değil.
+The residuals appear as the solver reports each step.	Çözücü her adımı bildirdikçe artıklar görünür.
 The run finished.	Çözüm tamamlandı.
 The run was stopped; what was written before stays in the case.	Çözüm durduruldu; önceden yazılanlar durumda kalır.
 The runs opened from now on start over when they reach the end	Bundan sonra açılan çözümler sona gelince baştan başlar
@@ -1489,10 +1532,11 @@ There are too many reports in the list.	Listede çok fazla rapor var.
 Thermal expansion and restrained stress	Termal genleşme ve kısıtlanmış gerilme
 Thermal strain	Termal birim şekil değiştirme
 These are means over {} s of a flow followed in time.	Bunlar, zaman içinde izlenen bir akışın {} s boyunca ortalamalarıdır.
-They appear as the solver reports each step.	Çözücü her adımı bildirdikçe görünürler.
+They are listed once the mesh is read.	Ağ okununca listelenirler.
 Thin airfoil (NACA four-digit camber)	İnce kanat profili (dört basamaklı NACA kamburluğu)
 Thin-walled pressure vessel	İnce cidarlı basınç kabı
 This case	Bu durum
+This flow has no openings to compare.	Bu akışın karşılaştırılacak açıklığı yok.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Bu, kanadın her metresi için bir kesittir: gerçek bir tanktaki gibi üstten veya alttan bir şey girmez, bu yüzden gücü bütün bir çarkın gücü değildir.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Bu arşivlenmiş bir proje. Kayıtlı ayarlarını ve sonuçlarını korumak için içinde bulunduğu yerel durumu yeniden aç.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Bu, zamanla değişen bir akışın tek bir anıdır, ortalaması değil. Ortalama alınana kadar daha uzun süre çözün.
@@ -1506,6 +1550,7 @@ Three-storey frame with floor masses (try its modes)	Kat kütleli üç katlı ç
 Throat	Boğaz
 Throat area	Boğaz alanı
 Throat diameter	Boğaz çapı
+Through {} openings, at {}	{} açıklıktan, {} değerinde
 Thrust	İtki
 Thrust coefficient	İtki katsayısı
 Tick at least one more report of the same kind.	Aynı türden en az bir rapor daha işaretle.
@@ -1523,6 +1568,8 @@ Tip temperature excess ratio	Uç sıcaklık fazlalığı oranı
 Titanium	Titanyum
 Title	Başlık
 To	Hedef
+To study in any of them	Herhangi birinde çalışmak için
+Today, {}	Bugün, {}
 Tools	Araçlar
 Top	Üst
 Top end (z = depth)	Üst uç (z = derinlik)
@@ -1543,7 +1590,6 @@ Trailing Mach angle	Arka Mach açısı
 Transfer time	Aktarım süresi
 Transform	Dönüştür
 Tresca stress	Tresca gerilmesi
-Triangles	Üçgenler
 Triangles (unstructured)	Üçgenler (yapısız)
 Trim	Kırp
 True airspeed	Gerçek hava hızı
@@ -1565,7 +1611,12 @@ Turbulence intensity	Türbülans yoğunluğu
 Turbulence model	Türbülans modeli
 Turbulent (RANS)	Türbülanslı (RANS)
 Turbulent (k-ω SST, wall functions)	Türbülanslı (k-ω SST, duvar fonksiyonları)
+Turbulent diffusivity	Türbülanslı yayınım
+Turbulent dissipation	Türbülanslı sönümlenme
+Turbulent energy	Türbülans enerjisi
+Turbulent frequency	Türbülans frekansı
 Turbulent pipe flow of water (Gnielinski)	Bir borudaki türbülanslı su akışı (Gnielinski)
+Turbulent viscosity	Türbülans viskozitesi
 Turbulent viscosity over the air's	Türbülans viskozitesinin havanınkine oranı
 Turned outline	Döndürülmüş dış hat
 Turned through	Döndürülen açı
@@ -1591,6 +1642,7 @@ Unknown	Bilinmiyor
 Unsupported boundary	Desteklenmeyen sınır
 Updates	Güncellemeler
 Upstream Mach number	Giriş (akış yukarı) Mach sayısı
+Usable	Kullanılabilir
 Use its largest outline	En büyük dış hattını kullan
 Use of yield	Akma kullanımı
 Use the drawn outline	Çizilen dış hattı kullan
@@ -1655,19 +1707,22 @@ Wing area	Kanat alanı
 Wire diameter	Tel çapı
 With Nodalia's own kernel	Nodalia'nın kendi çekirdeğiyle
 With edges	Kenarlarla
-With its mesh and results	Ağı ve sonuçlarıyla birlikte
 Without edges	Kenarsız
 Wood	Ahşap
 Work out the lift and the drag of a NACA 2412 at 5 degrees	5 derecede bir NACA 2412 profilinin kaldırma ve sürükleme kuvvetlerini hesapla
 Workbench files	Workbench dosyaları
 Workbench project '{}': {}	Workbench projesi '{}': {}
+Worked out as you type	Siz yazarken hesaplanır
 Write interval	Yazma aralığı
 Writes every	Her şuradan yaz
 Written up to	Şu zamana kadar yazıldı
+Written up to {}	{} anına kadar yazıldı
+Yesterday, {}	Dün, {}
 Yield stress	Akma gerilmesi
 Young's modulus	Young modülü
 Young's modulus of the wall	Duvarın Young modülü
 Your own agents over MCP	MCP üzerinden kendi ajanların
+Your own geometry	Kendi geometriniz
 Zero-lift angle	Sıfır kaldırma açısı
 axis {} is not x, y or z	{} ekseni x, y ya da z değil
 chords	veter
@@ -1681,6 +1736,7 @@ horizontal movement (mm)	yatay hareket (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet ya da symmetry; diğer her ad bir duvardır.
 largest movement	en büyük hareket
 lift along	boyunca kaldırma
+lift coefficient	kaldırma katsayısı
 line's end	çizginin sonu
 line's start	çizginin başlangıcı
 load factor	yük faktörü
@@ -1703,7 +1759,9 @@ yields	akar
 {}  ·  Faces {}	{}  ·  Yüzeyler {}
 {} % of the chord	veterin % {}
 {} (missing)	{} (eksik)
+{} along {}	{}, {} boyunca
 {} at {}	{} saatinde {}
+{} at {}°	{}, {}° açıda
 {} cannot be shown on the mesh: {}	{} ağda gösterilemez: {}
 {} cannot change while the case runs.	{} durum çalışırken değiştirilemez.
 {} cells	{} hücre
@@ -1716,6 +1774,7 @@ yields	akar
 {} degrees of freedom	{} serbestlik derecesi
 {} degrees of freedom: dimension or constrain more.	{} serbestlik derecesi: daha fazla boyut ya da kısıt ekle.
 {} edges	{} kenar
+{} elements	{} eleman
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} yüzey  ·  döndürmek için sürükle, sağ tuşla kaydırmak için sürükle, yakınlaştırmak için tekerlek, sıfırlamak için çift tıkla
 {} features	{} özellik
 {} files were not reports.	{} dosya rapor değildi.
@@ -1730,25 +1789,30 @@ yields	akar
 {} is not a vector field, so it has no flow lines.	{} bir vektör alanı değil, bu yüzden akım çizgisi yok.
 {} is not in the {} folder.	{} {} klasöründe değil.
 {} is not text	{} metin değil
+{} iterations	{} yineleme
 {} missing references	{} eksik referans
-{} modes carry {} % of the mass in this direction.	{} mod bu yöndeki kütlenin {} %'sini taşır.
 {} must keep its form, like '{}'.	{} '{}' gibi biçimini korumalı.
 {} needs a number.	{} bir sayı gerektirir.
 {} needs a scheme.	{} bir şema gerektirir.
 {} nodes · {} members	{} düğüm · {} eleman
+{} of {}	{} / {}
 {} of {} checks in a row	{} / {} denetim üst üste
 {} on disk; they are made again when needed	Diskte {}; gerektiğinde yeniden oluşturulur
 {} on the list	Listede {}
+{} patches	{} sınır
 {} points	{} nokta
 {} repeated triangles removed	{} yinelenen üçgen çıkarıldı
 {} rpm, {} m across, Reynolds number {}	{} dev/dak, çap {} m, Reynolds sayısı {}
+{} time steps	{} zaman anı
 {} to {} s	{} ile {} s arası
+{} triangles	{} üçgen
 {} triangles have no area	{} üçgenin alanı yok
 {} triangles turned to agree with their neighbours	{} üçgen komşularıyla uyuşacak biçimde çevrildi
 {} triangles with no area removed	{} alansız üçgen çıkarıldı
 {} triangles, {} vertices	{} üçgen, {} köşe
 {} triangles, {} × {} × {} m	{} üçgen, {} × {} × {} m
 {} — replaced on save	{} — kaydederken değiştirilir
+{}, length	{}, uzunluk
 {}: '{}' cannot be part of a scheme.	{}: '{}' bir şemanın parçası olamaz.
 {}° from where the flow meets it	Akışın çarptığı yerden {}°
 ω (rad/s)	ω (rad/s)

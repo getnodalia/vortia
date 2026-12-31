@@ -6,6 +6,7 @@
 use crate::drawn_plate::{self, Draft, Lie, Start};
 use crate::heat::{Fineness, Hole};
 use crate::player::Player;
+use crate::stage::Stage;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
@@ -713,6 +714,8 @@ type Reply = Result<ElasticSolution, String>;
 
 /// The Stress page's state.
 pub struct Stress {
+    /// The step its window is open on.
+    pub stage: Stage,
     pub setup: Setup,
     pub selected: Option<usize>,
     pub field: Field,
@@ -754,6 +757,7 @@ impl Stress {
             .find(|e| e.id == example)
             .or_else(|| EXAMPLES.first());
         let mut stress = Self {
+            stage: Stage::default(),
             setup: chosen.map_or_else(Setup::default, |e| (e.setup)()),
             selected: None,
             field: Field::VonMises,

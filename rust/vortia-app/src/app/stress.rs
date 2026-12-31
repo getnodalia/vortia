@@ -1,64 +1,123 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The Stress page of Home: a plate drawn deformed and coloured by its stress, held and loaded on
+//! The window of a stress study: a plate drawn deformed and coloured by its stress, held and loaded on
 //! each of its lines, with the numbers beside it. Everything is solved again, on a worker,
 //! whenever anything changes; the hole can be dragged and the lines picked on the drawing itself,
 //! and the load can be played from nothing to the whole of it.
 
 use super::drawn_view::{self, Drawn, ShapeChoice};
+use super::module_frame::{self, Asked, Keep, Standing};
 use super::plate_view::{self as pv, Geom, HOLE_LINE, MPA, Plate, View, label, mpa, newtons, sig};
 use super::structures::short;
+use super::workspace::{self, Mode, Plan, figure};
 use crate::drawn_plate;
-use crate::i18n::tr;
-use crate::stress::{EXAMPLES, Field, Kind, Outcome, RAMP, Setup, Solved, Stress};
-use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
+use crate::i18n::{tr, trf};
+use crate::stage::Stage;
+use crate::stress::{EXAMPLES, Field, Kind, MATERIALS, Outcome, RAMP, Setup, Solved, Stress};
+use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_fem::{ElasticCondition as Condition, ElasticKind};
 
-/// The room the load player takes under the drawing.
-const BAR: f32 = 64.0;
-
-/// Draws the page. Returns whether the person asked to leave it.
-pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Stress) -> bool {
+/// Draws the window of the study. Returns the kind of study the person asked for instead.
+pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Stress) -> Option<Mode> {
     state.tick(ui.ctx());
-    workspace(ui, look, state)
-}
-
-fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Stress) -> bool {
-    let mut pick = None;
-    let mut save = false;
-    let mut send = None;
-    let mut list_asked = false;
-    let close = super::module_bar::ribbon(ui, look, tr("Stress"), |ui| {
-        let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
-        pick = pv::examples_menu(ui, "vortia_stress_examples", state.example, &list);
-        if state.setup.drawn.is_some()
-            && let Some(to) = super::studies::study_menu(ui, "stress")
-        {
-            send = Some(to);
+    let plan = module_frame::plan(ui, true);
+    drawing(ui, look, state, &plan);
+    let standing = standing(state);
+    let picked = module_frame::top(ui, look, &plan, Mode::Stress, &standing, &mut state.stage);
+    let mut asked = Asked::default();
+    workspace::island(ui, look, "left", plan.left, |ui| {
+        ui.spacing_mut().item_spacing.y = 1.0;
+        if state.stage == Stage::Conditions {
+            lines_list(ui, look, state);
+            return;
         }
-        if eng::ribbon_tool(ui, look, "save", tr("Save"), false).clicked() {
-            save = true;
+        eng::panel_header(ui, look, tr("In the view"), |_| {});
+        module_frame::eye(ui, look, "flow-mesh", tr("Mesh"), &mut state.show_mesh);
+        module_frame::eye(
+            ui,
+            look,
+            "stretch",
+            tr("Deformed shape"),
+            &mut state.deformed,
+        );
+        if state.deformed {
+            let current = state.shown().map(|solved| state.scale(solved));
+            ui.horizontal(|ui| {
+                ui.add_space(40.0);
+                pv::magnification_row(ui, look, &mut state.magnification, current);
+            });
         }
-        if eng::ribbon_tool(ui, look, "folder", tr("Studies"), false).clicked() {
-            list_asked = true;
+        workspace::heading(ui, look, tr("Colours"));
+        for field in Field::ALL {
+            let on = state.field == field;
+            if module_frame::pick(ui, look, tr(field.title()), "", on) {
+                state.field = field;
+            }
         }
+        let examples: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
+        asked = module_frame::keep(
+            ui,
+            look,
+            &Keep {
+                module: "stress",
+                examples: &examples,
+                example: state.example,
+                drawn: state.setup.drawn.is_some(),
+            },
+        );
     });
-    state.save_asked |= save;
-    state.send = send.or(state.send);
-    state.start |= list_asked;
-    if let Some(id) = pick {
+    workspace::island(ui, look, "right", plan.right, |ui| match state.stage {
+        Stage::Geometry => plate_panel(ui, look, state),
+        Stage::Material => material_panel(ui, look, state),
+        Stage::Conditions => condition_panel(ui, look, state),
+        Stage::Analysis => analysis_panel(ui, look, state),
+        Stage::Results => results_panel(ui, look, state),
+    });
+    if let Some(room) = plan.bottom {
+        workspace::full_island(ui, look, "bottom", room, |ui| load_bar(ui, look, state));
+    }
+    status(ui, look, state, &plan);
+    state.save_asked |= asked.save;
+    state.send = asked.send.or(state.send);
+    state.start |= asked.studies;
+    if let Some(id) = asked.example {
         state.load_example(id);
     }
-    super::module_bar::body(
-        ui,
-        look,
-        "vortia_stress_panel",
-        state,
-        |ui, state, height| drawing(ui, look, state, height),
-        |ui, state| side_panel(ui, look, state),
-    );
-    close
+    picked
+}
+
+/// How each step of the study stands.
+fn standing(state: &Stress) -> Vec<Standing> {
+    use nodalia_theme::engineering::steps::State::{Attention, Done, Running, Waiting};
+    let s = &state.setup;
+    let lines = s.line_count();
+    let set = (0..lines)
+        .filter_map(|i| s.condition(i))
+        .filter(|c| Kind::of(*c) != Kind::Free)
+        .count();
+    let material = MATERIALS.get(s.material).map_or("Custom", |(n, _, _)| *n);
+    let kind = match s.kind {
+        ElasticKind::PlaneStress => tr("Plane stress"),
+        ElasticKind::PlaneStrain => tr("Plane strain"),
+    };
+    let (solve, found) = match (&state.outcome, state.shown()) {
+        _ if state.solving() => (Running, Waiting),
+        (Outcome::Failed(_), _) => (Attention, Waiting),
+        (_, Some(_)) => (Done, Done),
+        _ => (Waiting, Waiting),
+    };
+    let result = state
+        .shown()
+        .map_or_else(String::new, |s| mpa(s.solution.max_von_mises));
+    let found = if result.is_empty() { found } else { Done };
+    vec![
+        module_frame::shape_standing(lines, s.width, s.height),
+        Standing::new(Stage::Material, Done, tr(material).to_owned()),
+        module_frame::conditions_standing(set, lines),
+        Standing::new(Stage::Analysis, solve, kind.to_owned()),
+        Standing::new(Stage::Results, found, result),
+    ]
 }
 
 // --- the drawing -----------------------------------------------------------------------------
@@ -104,19 +163,14 @@ fn condition_text(c: Condition) -> Option<String> {
     }
 }
 
-fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Stress, height: f32) {
+fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Stress, plan: &Plan) {
     let p = &look.palette;
     let dt = ui.input(|i| i.stable_dt);
     state.player.tick(dt, RAMP);
-    let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(
-        Vec2::new(width, (height - BAR).max(300.0)),
-        egui::Sense::click_and_drag(),
-    );
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
-    let painter = painter.with_clip_rect(response.rect);
+    let response = ui.allocate_rect(plan.full, egui::Sense::click_and_drag());
+    let painter = ui.painter_at(plan.full);
     let plate = geom_of(&state.setup);
-    let view = plate.view(response.rect);
+    let view = plate.view(plan.clear);
     let hover = response.hover_pos();
     let hovered_line = pv::pointer(
         ui,
@@ -127,6 +181,9 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Stress, height: f32) {
         &mut state.selected,
         &mut state.setup.hole_at,
     );
+    if response.clicked() && state.selected.is_some() {
+        state.stage = Stage::Conditions;
+    }
 
     let shown = state.shown().cloned();
     let share = state.load_share();
@@ -165,7 +222,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Stress, height: f32) {
         Some((condition_text(c)?, kind_colour(p, c)))
     });
     if let Some((solved, points)) = &body {
-        legend(&painter, response.rect, solved, state, p);
+        legend(&painter, plan.clear, solved, state, p);
         peak(&painter, solved, points, state.field, share, p);
         if let Some(pos) = hover.filter(|_| !state.dragging)
             && let Some(v) = value_at(points, solved, state.field, pos)
@@ -182,8 +239,6 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Stress, height: f32) {
             );
         }
     }
-    status(&painter, response.rect, state, p);
-    load_bar(ui, look, state);
 }
 
 /// A field's value on the units it is read in: megapascals, or millimetres.
@@ -269,7 +324,7 @@ fn peak(
     painter.circle_stroke(
         pos,
         7.0,
-        Stroke::new(3.0, for_egui::color(p.surface_sunken)),
+        Stroke::new(3.0, for_egui::color(p.surface_window)),
     );
     painter.circle_stroke(pos, 7.0, Stroke::new(1.6, ink));
     let galley = painter.layout_no_wrap(
@@ -319,33 +374,32 @@ fn legend(painter: &egui::Painter, rect: egui::Rect, solved: &Solved, state: &St
     );
 }
 
-/// A word in the corner on what the solver is doing, or why it refused.
-fn status(painter: &egui::Painter, rect: egui::Rect, state: &Stress, p: &Palette) {
-    let (text, colour) = match &state.outcome {
-        Outcome::Failed(why) => (
-            crate::engine_es::message(why),
-            for_egui::color(p.status_danger_fg),
-        ),
-        Outcome::Solving | Outcome::Idle if state.solving() => {
-            (tr("Solving…").to_owned(), for_egui::color(p.text_secondary))
-        }
-        _ => {
-            let hint = if state.setup.drawn.is_none() && state.setup.has_hole() {
-                tr("Drag the hole to move it. Pick a line to hold it or load it.")
-            } else {
-                tr("Pick a line to hold it or load it.")
-            };
-            (hint.to_owned(), for_egui::color(p.text_tertiary))
-        }
+/// The bar at the bottom: what the solver is doing or why it refused, and the size of the mesh.
+fn status(ui: &mut egui::Ui, look: &Look, state: &Stress, plan: &Plan) {
+    let why = match &state.outcome {
+        Outcome::Failed(why) => Some(why.as_str()),
+        _ => None,
     };
-    pv::corner_note(painter, rect, text, colour);
+    let said = module_frame::said(state.solving(), why, state.shown().is_some());
+    let advice = if state.setup.drawn.is_none() && state.setup.has_hole() {
+        tr("Drag the hole to move it. Pick a line to hold it or load it.")
+    } else {
+        tr("Pick a line to hold it or load it.")
+    };
+    let values = state.shown().map_or_else(Vec::new, |solved| {
+        let sol = &solved.solution;
+        vec![
+            trf("{} triangles", &[&sol.triangles.len()]),
+            trf("{} iterations", &[&sol.iterations]),
+        ]
+    });
+    module_frame::status(ui, look, plan, (said.0, &said.1), advice, &values);
 }
 
 /// The shared player, over the load from nothing to the whole of it.
 fn load_bar(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
-    ui.add_space(space::SM);
     let label = format!("{} {} %", tr("Load"), (state.load_share() * 100.0).round());
-    crate::player::bar(ui, &look.palette, &mut state.player, RAMP, &label);
+    module_frame::player(ui, &look.palette, &mut state.player, RAMP, &label);
 }
 
 // --- what holds and loads the plate -----------------------------------------------------------
@@ -374,7 +428,7 @@ fn paint_symbols(painter: &egui::Painter, view: &View, plate: &Geom, setup: &Set
                     painter.line_segment([at, at + n * 9.0 + t * 6.0], stroke);
                 }
                 Condition::Support { .. } => {
-                    painter.circle(at + n * 8.0, 4.5, for_egui::color(p.surface_sunken), stroke);
+                    painter.circle(at + n * 8.0, 4.5, for_egui::color(p.surface_window), stroke);
                 }
                 Condition::Pressure(pressure) => {
                     // Pressing in has its head on the surface; pulling out starts there.
@@ -404,18 +458,6 @@ fn paint_symbols(painter: &egui::Painter, view: &View, plate: &Geom, setup: &Set
 }
 
 // --- the panels ------------------------------------------------------------------------------
-
-fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
-    plate_panel(ui, look, state);
-    ui.add_space(space::MD);
-    material_panel(ui, look, state);
-    ui.add_space(space::MD);
-    lines_panel(ui, look, state);
-    ui.add_space(space::MD);
-    analysis_panel(ui, look, state);
-    ui.add_space(space::MD);
-    results_panel(ui, look, state);
-}
 
 fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
     if state.setup.drawn.is_some() {
@@ -448,7 +490,7 @@ fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
 
 /// The panel of a plate the person draws: its shape, its depth, and the editor of the outline.
 fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
-    super::module_bar::section(ui, look, "stress-plate", tr("Plate"), |ui| {
+    module_frame::panel(ui, look, tr("Plate"), |ui| {
         match drawn_view::shape_choice(ui, look, "stress-plate", true) {
             Some(ShapeChoice::Parametric) => state.use_parametric(),
             Some(ShapeChoice::Draw(start)) => state.draw_own(start),
@@ -487,66 +529,46 @@ fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
     );
 }
 
-fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
+/// The lines of the outline, each with its condition.
+fn lines_list(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
     let p = &look.palette;
-    super::module_bar::section(ui, look, "stress-lines", tr("Boundary lines"), |ui| {
-        if state.setup.line_count() == 0 {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(tr("Close the outline to give its lines a condition."))
-                        .color(for_egui::color(p.text_secondary)),
-                )
-                .wrap(),
-            );
-            return;
+    eng::panel_header(ui, look, tr("Boundary lines"), |_| {});
+    if state.setup.line_count() == 0 {
+        let text = tr("Close the outline to give its lines a condition.");
+        workspace::note(ui, p, text);
+        return;
+    }
+    for index in 0..state.setup.line_count() {
+        let Some(condition) = state.setup.condition(index) else {
+            continue;
+        };
+        let title = state
+            .setup
+            .line_at(index)
+            .map_or_else(String::new, |n| label(&n));
+        let detail = condition_text(condition).unwrap_or_else(|| tr(Kind::Free.title()).to_owned());
+        let on = state.selected == Some(index);
+        let colour = kind_colour(p, condition);
+        if module_frame::condition(ui, look, colour, &title, &detail, on) {
+            state.selected = Some(index);
         }
-        for index in 0..state.setup.line_count() {
-            let Some(condition) = state.setup.condition(index) else {
-                continue;
-            };
-            let title = state
-                .setup
-                .line_at(index)
-                .map_or_else(String::new, |n| label(&n));
-            let picked = state.selected == Some(index);
-            let detail =
-                condition_text(condition).unwrap_or_else(|| tr(Kind::Free.title()).to_owned());
-            let row = ui.horizontal(|ui| {
-                let (dot, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
-                ui.painter()
-                    .circle_filled(dot.center(), 4.5, kind_colour(p, condition));
-                let clicked = ui.selectable_label(picked, title).clicked();
-                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(
-                        RichText::new(detail)
-                            .monospace()
-                            .size(font_size::SMALL)
-                            .color(for_egui::color(p.text_secondary)),
-                    );
-                });
-                clicked
-            });
-            if row.inner {
-                state.selected = Some(index);
-            }
-        }
-        ui.add_space(space::SM);
-        match state.selected {
-            Some(index) if index < state.setup.line_count() => {
-                condition_editor(ui, look, state, index)
-            }
-            _ => {
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(tr(
-                            "Pick a line here or on the drawing to hold it or load it.",
-                        ))
-                        .color(for_egui::color(p.text_secondary)),
-                    )
-                    .wrap(),
-                );
-            }
-        }
+    }
+}
+
+/// The condition of the line that is picked.
+fn condition_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
+    let picked = state
+        .selected
+        .and_then(|i| Some((i, state.setup.line_at(i)?)));
+    let Some((index, name)) = picked else {
+        module_frame::panel(ui, look, tr("Condition"), |ui| {
+            let text = tr("Pick a line here or on the drawing to hold it or load it.");
+            module_frame::hint(ui, look, text);
+        });
+        return;
+    };
+    module_frame::panel(ui, look, &label(&name), |ui| {
+        condition_editor(ui, look, state, index);
     });
 }
 
@@ -606,7 +628,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Stress, index: u
 }
 
 fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
-    super::module_bar::section(ui, look, "stress-analysis", tr("Analysis"), |ui| {
+    module_frame::panel(ui, look, tr("Analysis"), |ui| {
         let s = &mut state.setup;
         ui.horizontal(|ui| {
             if ui
@@ -627,106 +649,43 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
         ui.add_space(space::XS);
         eng::properties(ui, "stress-analysis", |ui| {
             pv::mesh_property(ui, look, "stress-analysis", &mut s.fineness);
-            eng::property(ui, look, tr("Show"), |ui| {
-                egui::ComboBox::from_id_salt("vortia_stress_field")
-                    .selected_text(tr(state.field.title()))
-                    .show_ui(ui, |ui| {
-                        for f in Field::ALL {
-                            if ui
-                                .selectable_label(state.field == f, tr(f.title()))
-                                .clicked()
-                            {
-                                state.field = f;
-                            }
-                        }
-                    });
-            });
         });
         ui.add_space(space::XS);
         ui.checkbox(&mut s.gravity, tr("Self weight"));
-        ui.horizontal(|ui| {
-            ui.checkbox(&mut state.deformed, tr("Deformed shape"));
-            ui.checkbox(&mut state.show_mesh, tr("Show mesh"));
-        });
-        if state.deformed {
-            let current = state.shown().map(|solved| state.scale(solved));
-            pv::magnification_row(ui, look, &mut state.magnification, current);
-        }
     });
 }
 
 fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Stress) {
-    let p = &look.palette;
-    super::module_bar::section(ui, look, "stress-results", tr("Results"), |ui| {
-        if let Outcome::Failed(why) = &state.outcome {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(why))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
-            if state.shown().is_none() {
-                return;
-            }
-            ui.add_space(space::SM);
+    eng::panel_header(ui, look, tr("Results"), |_| {});
+    if let Outcome::Failed(why) = &state.outcome {
+        module_frame::trouble(ui, look, &crate::engine_es::message(why));
+    }
+    let Some(solved) = state.shown().cloned() else {
+        if state.solving() {
+            workspace::note(ui, &look.palette, tr("Solving…"));
         }
-        let Some(solved) = state.shown().cloned() else {
-            ui.label(RichText::new(tr("Solving…")).color(for_egui::color(p.text_secondary)));
-            return;
-        };
-        let sol = &solved.solution;
-        eng::properties(ui, "stress-results", |ui| {
-            eng::property(ui, look, tr("Largest von Mises"), |ui| {
-                eng::value(ui, look, &mpa(sol.max_von_mises));
-            });
-            eng::property(ui, look, tr("Safety factor"), |ui| {
-                pv::safety_value(ui, look, solved.safety());
-            });
-            eng::property(ui, look, tr("Largest tension σ1"), |ui| {
-                eng::value(ui, look, &mpa(sol.max_principal));
-            });
-            eng::property(ui, look, tr("Largest compression σ2"), |ui| {
-                eng::value(ui, look, &mpa(sol.min_principal));
-            });
-            eng::property(ui, look, tr("Largest displacement"), |ui| {
-                eng::value(ui, look, &format!("{} mm", sig(sol.max_displacement * 1e3)));
-            });
-            eng::property(ui, look, tr("Triangles"), |ui| {
-                eng::value(ui, look, &sol.triangles.len().to_string());
-            });
-            eng::property(ui, look, tr("Iterations"), |ui| {
-                eng::value(ui, look, &sol.iterations.to_string());
-            });
-        });
-        if sol.reactions.is_empty() {
-            return;
-        }
-        ui.add_space(space::SM);
-        ui.label(
-            RichText::new(tr("Reactions"))
-                .size(font_size::SMALL)
-                .color(for_egui::color(p.text_tertiary)),
-        );
-        egui::Grid::new("vortia_stress_reactions")
-            .num_columns(2)
-            .spacing([20.0, 2.0])
-            .show(ui, |ui| {
-                for r in &sol.reactions {
-                    ui.label(label(&r.name));
-                    ui.monospace(format!(
-                        "x {} · y {}",
-                        newtons(r.force[0]),
-                        newtons(r.force[1])
-                    ));
-                    ui.end_row();
-                }
-                ui.label(RichText::new(tr("Imbalance")).color(for_egui::color(p.text_secondary)));
-                ui.monospace(format!(
-                    "{:.1e} N",
-                    sol.imbalance[0].hypot(sol.imbalance[1])
-                ));
-                ui.end_row();
-            });
-    });
+        return;
+    };
+    let sol = &solved.solution;
+    let moved = format!("{} mm", sig(sol.max_displacement * 1e3));
+    figure(ui, look, tr("Largest von Mises"), &mpa(sol.max_von_mises));
+    pv::safety_figure(ui, look, solved.safety());
+    figure(ui, look, tr("Largest tension σ1"), &mpa(sol.max_principal));
+    figure(
+        ui,
+        look,
+        tr("Largest compression σ2"),
+        &mpa(sol.min_principal),
+    );
+    figure(ui, look, tr("Largest displacement"), &moved);
+    if sol.reactions.is_empty() {
+        return;
+    }
+    workspace::heading(ui, look, tr("Reactions"));
+    for r in &sol.reactions {
+        let force = format!("x {} · y {}", newtons(r.force[0]), newtons(r.force[1]));
+        figure(ui, look, &label(&r.name), &force);
+    }
+    let off = sol.imbalance[0].hypot(sol.imbalance[1]);
+    figure(ui, look, tr("Imbalance"), &format!("{off:.1e} N"));
 }

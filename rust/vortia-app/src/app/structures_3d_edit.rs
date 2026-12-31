@@ -6,11 +6,10 @@
 // Fixed-size vectors of three components indexed by 0..3: no input decides the index.
 #![allow(clippy::indexing_slicing)]
 
-use crate::i18n::tr;
 use crate::space3d::{self, Projection, V3};
 use crate::structures_edit::{Editor, SpaceEvent, Tool, snap};
-use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
-use nodalia_theme::{Palette, font_size, for_egui};
+use eframe::egui::{self, Color32, Pos2, Stroke};
+use nodalia_theme::{Palette, for_egui};
 use vortia_struct::SpaceModel;
 
 /// How near (pixels) the pointer must be to pick a node.
@@ -182,14 +181,6 @@ pub(super) fn overlay(
     editor: &Editor,
 ) {
     let accent = for_egui::color(p.accent_default);
-    painter.text(
-        // Right of the axes gizmo in the corner.
-        response.rect.left_bottom() + Vec2::new(84.0, -12.0),
-        egui::Align2::LEFT_BOTTOM,
-        tr(editor.tool.space_hint()),
-        egui::FontId::proportional(font_size::SMALL),
-        for_egui::color(p.text_secondary),
-    );
     let ring = |n: usize, colour: Color32| {
         if let Some(node) = model.nodes.get(n) {
             let (q, _) = proj.point(node.position());

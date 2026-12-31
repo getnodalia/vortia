@@ -5,6 +5,7 @@
 //! where it can be tested without a window.
 
 use crate::space3d::{Camera, SpaceView};
+use crate::stage::Stage;
 use std::path::Path;
 use vortia_struct::{
     Modal, Model, Solution, SpaceDirection, SpaceModal, SpaceModel, SpaceSeismic, SpaceSolution,
@@ -51,6 +52,14 @@ impl View {
         View::Response,
         View::Seismic,
     ];
+
+    /// Whether it is a picture of the structure at rest under its loads.
+    pub fn is_still(self) -> bool {
+        !matches!(
+            self,
+            View::Modes | View::Buckling | View::Response | View::Seismic
+        )
+    }
 
     /// The tab's name.
     pub fn title(self) -> &'static str {
@@ -159,6 +168,49 @@ pub struct Structures {
     pub builder: crate::structures_gen::Builder,
     /// The module shows its list of studies, not a study.
     pub start: bool,
+    /// The step of the work on show.
+    pub stage: Stage,
+    /// How the model is being made.
+    pub making: Making,
+    /// Whether the diagram stays on show while the structure is drawn.
+    pub live: bool,
+    /// The member whose results are read, from 0; the hardest worked when none was picked.
+    pub picked: Option<usize>,
+}
+
+/// The ways of making a model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Making {
+    /// Drawn with the tools.
+    #[default]
+    Drawing,
+    /// Written out from its dimensions and loads.
+    Dimensions,
+    /// Typed, or read from a file.
+    Text,
+}
+
+impl Making {
+    /// Every way, in the order of the switch.
+    pub const ALL: [Making; 3] = [Making::Drawing, Making::Dimensions, Making::Text];
+
+    /// The English name on the switch.
+    pub fn title(self) -> &'static str {
+        match self {
+            Making::Drawing => "Drawing",
+            Making::Dimensions => "Dimensions",
+            Making::Text => "Text",
+        }
+    }
+
+    /// What tells it from the others.
+    pub fn id(self) -> &'static str {
+        match self {
+            Making::Drawing => "drawing",
+            Making::Dimensions => "dimensions",
+            Making::Text => "text",
+        }
+    }
 }
 
 /// How many modes the page asks for.
@@ -204,6 +256,10 @@ impl Structures {
             response: None,
             response_node: None,
             start: false,
+            stage: Stage::Results,
+            making: Making::default(),
+            live: false,
+            picked: None,
             playback: {
                 let mut run = crate::player::Player::cycling();
                 run.playing = true;
@@ -267,18 +323,24 @@ impl Structures {
             .to_owned(),
         );
         self.editor.on = true;
+        self.stage = Stage::Geometry;
+        self.making = Making::Drawing;
     }
 
     /// Writes the structure the builder describes into the model, or says why it cannot.
     pub fn build(&mut self) {
         match self.builder.generator().text() {
-            Ok(text) => self.load_text(text),
+            Ok(text) => {
+                self.load_text(text);
+                self.stage = Stage::Geometry;
+            }
             Err(e) => self.notice = Some(e.to_string()),
         }
     }
 
     /// The text changed: read it again, and solve it if it is small.
     pub fn edited(&mut self) {
+        self.picked = None;
         self.modal = None;
         self.buckling = None;
         self.setup = None;

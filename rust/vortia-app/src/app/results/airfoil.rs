@@ -110,7 +110,7 @@ pub(super) fn airfoil_card(
     };
     let told = told(a);
     let small = |text: &str| RichText::new(text).size(font_size::SMALL).color(muted(p));
-    card(ui, p, |ui| {
+    card(ui, |ui| {
         ui.label(RichText::new(tr("Airfoil")).strong());
         ui.label(small(&told.head));
         ui.add_space(space::SM);

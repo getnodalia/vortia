@@ -91,9 +91,7 @@ pub(super) fn openings_card(
     };
     let told = told(r);
     let small = |text: &str| RichText::new(text).size(font_size::SMALL).color(muted(p));
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Inlets and outlets")).strong());
-        ui.add_space(space::SM);
+    card(ui, |ui| {
         egui::ScrollArea::horizontal()
             .id_salt("results-openings-scroll")
             .show(ui, |ui| {

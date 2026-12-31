@@ -206,7 +206,9 @@ impl Player {
     }
 }
 
-const BUTTON: f32 = 30.0;
+/// How tall the bar is when it takes one row.
+pub const HEIGHT: f32 = 30.0;
+const BUTTON: f32 = HEIGHT;
 /// The height of the scrubber.
 const CAPSULE: f32 = 22.0;
 
@@ -327,6 +329,65 @@ pub fn bar(
     label: &str,
 ) -> bool {
     let before = player.frame;
+    keys(ui, player, frames);
+    // A narrow panel (the case viewer's) gets the slider on a row of its own.
+    let compact = ui.available_width() < COMPACT_BELOW;
+    if compact {
+        ui.horizontal(|ui| {
+            transport(ui, p, player, frames);
+            ui.add_space(4.0);
+            options(ui, p, player);
+        });
+        ui.horizontal(|ui| {
+            let width = ui.available_width();
+            slider(ui, player, frames, width);
+        });
+        ui.label(
+            egui::RichText::new(label)
+                .monospace()
+                .color(for_egui::color(p.text_secondary)),
+        );
+    } else {
+        one_row(ui, p, player, frames, label);
+    }
+    player.frame != before
+}
+
+/// The same controls on one row however narrow it is: the slider gives way first, then the label.
+pub fn strip(ui: &mut egui::Ui, p: &Palette, player: &mut Player, frames: usize, label: &str) {
+    keys(ui, player, frames);
+    let label = if ui.available_width() < 380.0 {
+        ""
+    } else {
+        label
+    };
+    one_row(ui, p, player, frames, label);
+}
+
+fn one_row(ui: &mut egui::Ui, p: &Palette, player: &mut Player, frames: usize, label: &str) {
+    ui.horizontal(|ui| {
+        transport(ui, p, player, frames);
+        ui.add_space(4.0);
+        let beside = match (label.is_empty(), ui.available_width() < 400.0) {
+            (true, _) => 124.0,
+            (false, true) => 200.0,
+            (false, false) => 250.0,
+        };
+        let width = (ui.available_width() - beside).max(40.0);
+        slider(ui, player, frames, width);
+        options(ui, p, player);
+        if !label.is_empty() {
+            ui.label(
+                egui::RichText::new(label)
+                    .monospace()
+                    .color(for_egui::color(p.text_secondary)),
+            );
+        }
+    });
+}
+
+/// Keeps the player inside the run, moving while it plays, and answering its keys.
+fn keys(ui: &egui::Ui, player: &mut Player, frames: usize) {
     player.clamp(frames);
     if player.playing {
         ui.ctx().request_repaint();
@@ -349,38 +410,6 @@ pub fn bar(
             player.step(frames, 1);
         }
     }
-    // A narrow panel (the case viewer's) gets the slider on a row of its own.
-    let compact = ui.available_width() < COMPACT_BELOW;
-    if compact {
-        ui.horizontal(|ui| {
-            transport(ui, p, player, frames);
-            ui.add_space(4.0);
-            options(ui, p, player);
-        });
-        ui.horizontal(|ui| {
-            let width = ui.available_width();
-            slider(ui, player, frames, width);
-        });
-        ui.label(
-            egui::RichText::new(label)
-                .monospace()
-                .color(for_egui::color(p.text_secondary)),
-        );
-    } else {
-        ui.horizontal(|ui| {
-            transport(ui, p, player, frames);
-            ui.add_space(4.0);
-            let width = (ui.available_width() - 250.0).max(100.0);
-            slider(ui, player, frames, width);
-            options(ui, p, player);
-            ui.label(
-                egui::RichText::new(label)
-                    .monospace()
-                    .color(for_egui::color(p.text_secondary)),
-            );
-        });
-    }
-    player.frame != before
 }
 
 #[cfg(test)]

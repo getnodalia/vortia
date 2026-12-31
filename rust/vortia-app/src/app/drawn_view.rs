@@ -112,7 +112,7 @@ impl Drawn {
         hovered: Option<usize>,
         colour: impl Fn(usize) -> Option<Color32>,
     ) {
-        let halo = for_egui::color(p.surface_sunken);
+        let halo = for_egui::color(p.surface_window);
         for e in &self.edges {
             let Some(colour) = colour(e.line) else {
                 continue;

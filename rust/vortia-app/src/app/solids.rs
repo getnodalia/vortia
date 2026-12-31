@@ -1,27 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The Solids page of Home: a block drawn in three dimensions, deformed and coloured by its
+//! The window of a study of a solid: a block drawn in three dimensions, deformed and coloured by its
 //! stress, held and loaded on each of its faces, with the numbers beside it. It is solved again,
 //! on a worker, whenever anything changes; the view turns, slides and zooms like the 3D view of
 //! Structures, the faces are picked on the drawing itself, and the load can be played from
 //! nothing to the whole of it.
 
 use super::drawn_view;
+use super::module_frame::{self, Asked, Keep, Standing};
 use super::plate_view::{self as pv, MPA, mpa, newtons, sig};
 use super::structures_3d::{self as view3d, FILL};
+use super::workspace::{self, Mode, Plan, figure};
 use crate::drawn_plate::Start;
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use crate::solids::{
     Condition, EXAMPLES, FACES, Field, Kind, Outcome, RAMP, Setup, Skin, Solids, Solved,
     face_title, mesh,
 };
 use crate::space3d::{Projection, V3};
-use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
+use crate::stage::Stage;
+use crate::stress::MATERIALS;
+use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_fem::solid::Face;
-
-/// The room the load player takes under the drawing.
-const BAR: f32 = 64.0;
 
 /// The four corners of each face, in order round it. A corner is a number of three bits: bit 0 is
 /// set at the far end of x, bit 1 of y and bit 2 of z.
@@ -52,47 +53,119 @@ fn sub(a: V3, b: V3) -> V3 {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
-/// Draws the page. Returns whether the person asked to leave it.
-pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
+/// Draws the window of the study. Returns the kind of study the person asked for instead.
+pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> Option<Mode> {
     state.tick(ui.ctx());
-    workspace(ui, look, state)
-}
-
-fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Solids) -> bool {
-    let mut pick = None;
-    let mut save = false;
-    let mut send = None;
-    let mut list_asked = false;
-    let close = super::module_bar::ribbon(ui, look, tr("Solids"), |ui| {
-        let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
-        pick = pv::examples_menu(ui, "vortia_solids_examples", state.example, &list);
-        if state.setup.piece.is_some()
-            && let Some(to) = super::studies::study_menu(ui, "solids")
-        {
-            send = Some(to);
+    let plan = module_frame::plan(ui, true);
+    drawing(ui, look, state, &plan);
+    let standing = standing(state);
+    let picked = module_frame::top(ui, look, &plan, Mode::Solids, &standing, &mut state.stage);
+    let mut asked = Asked::default();
+    workspace::island(ui, look, "left", plan.left, |ui| {
+        ui.spacing_mut().item_spacing.y = 1.0;
+        if state.stage == Stage::Conditions {
+            faces_list(ui, look, state);
+            return;
         }
-        if eng::ribbon_tool(ui, look, "save", tr("Save"), false).clicked() {
-            save = true;
+        eng::panel_header(ui, look, tr("In the view"), |_| {});
+        module_frame::eye(ui, look, "flow-mesh", tr("Mesh"), &mut state.show_mesh);
+        module_frame::eye(
+            ui,
+            look,
+            "stretch",
+            tr("Deformed shape"),
+            &mut state.deformed,
+        );
+        if state.deformed {
+            let current = state.shown().map(|solved| state.scale(solved));
+            ui.horizontal(|ui| {
+                ui.add_space(40.0);
+                pv::magnification_row(ui, look, &mut state.magnification, current);
+            });
         }
-        if eng::ribbon_tool(ui, look, "folder", tr("Studies"), false).clicked() {
-            list_asked = true;
+        workspace::heading(ui, look, tr("Colours"));
+        for field in Field::ALL {
+            let on = state.field == field;
+            if module_frame::pick(ui, look, tr(field.title()), "", on) {
+                state.field = field;
+            }
         }
+        let examples: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
+        asked = module_frame::keep(
+            ui,
+            look,
+            &Keep {
+                module: "solids",
+                examples: &examples,
+                example: state.example,
+                drawn: state.setup.piece.is_some(),
+            },
+        );
     });
-    state.save_asked |= save;
-    state.send = send.or(state.send);
-    state.start |= list_asked;
-    if let Some(id) = pick {
+    workspace::island(ui, look, "right", plan.right, |ui| match state.stage {
+        Stage::Geometry if state.setup.imported.is_some() => model_panel(ui, look, state),
+        Stage::Geometry => block_panel(ui, look, state),
+        Stage::Material if state.setup.imported.is_none() => material_panel(ui, look, state),
+        Stage::Conditions if state.setup.imported.is_none() => condition_panel(ui, look, state),
+        Stage::Material | Stage::Conditions => deck_panel(ui, look, state.stage),
+        Stage::Analysis => analysis_panel(ui, look, state),
+        Stage::Results => results_panel(ui, look, state),
+    });
+    if let Some(room) = plan.bottom {
+        workspace::full_island(ui, look, "bottom", room, |ui| load_bar(ui, look, state));
+    }
+    status(ui, look, state, &plan);
+    state.save_asked |= asked.save;
+    state.send = asked.send.or(state.send);
+    state.start |= asked.studies;
+    if let Some(id) = asked.example {
         state.load_example(id);
     }
-    super::module_bar::body(
-        ui,
-        look,
-        "vortia_solids_panel",
-        state,
-        |ui, state, height| drawing(ui, look, state, height),
-        |ui, state| side_panel(ui, look, state),
-    );
-    close
+    picked
+}
+
+/// How each step of the study stands.
+fn standing(state: &Solids) -> Vec<Standing> {
+    use nodalia_theme::engineering::steps::State::{Attention, Done, Running, Waiting};
+    let s = &state.setup;
+    let deck = s.imported.is_some();
+    let faces = s.patch_count();
+    let set = (0..faces)
+        .filter(|i| Kind::of(s.patch_condition(*i)) != Kind::Free)
+        .count();
+    let material = MATERIALS.get(s.material).map_or("Custom", |(n, _, _)| *n);
+    let [x, y, z] = s.size;
+    let size = format!("{} × {} × {} m", sig(x), sig(y), sig(z));
+    let of_the_deck = || tr("From the file").to_owned();
+    let (solve, found) = match (&state.outcome, state.shown()) {
+        _ if state.solving() => (Running, Waiting),
+        (Outcome::Failed(_), _) => (Attention, Waiting),
+        (_, Some(_)) => (Done, Done),
+        _ => (Waiting, Waiting),
+    };
+    let result = state
+        .shown()
+        .map_or_else(String::new, |s| mpa(s.solution.max_von_mises));
+    let found = if result.is_empty() { found } else { Done };
+    vec![
+        Standing::new(Stage::Geometry, Done, size),
+        Standing::new(
+            Stage::Material,
+            Done,
+            if deck {
+                of_the_deck()
+            } else {
+                tr(material).to_owned()
+            },
+        ),
+        if deck {
+            Standing::new(Stage::Conditions, Done, of_the_deck())
+        } else {
+            module_frame::conditions_standing(set, faces)
+        },
+        Standing::new(Stage::Analysis, solve, tr("Elastic").to_owned()),
+        Standing::new(Stage::Results, found, result),
+    ]
 }
 
 // --- the drawing -----------------------------------------------------------------------------
@@ -212,19 +285,14 @@ fn inside(points: &[Pos2; 4], pos: Pos2) -> bool {
     true
 }
 
-fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
+fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, plan: &Plan) {
     let p = &look.palette;
     let dt = ui.input(|i| i.stable_dt);
     state.player.tick(dt, RAMP);
-    let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(
-        Vec2::new(width, (height - BAR).max(300.0)),
-        egui::Sense::click_and_drag(),
-    );
-    let rect = response.rect;
-    painter.rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
-    let painter = painter.with_clip_rect(rect);
-
+    let response = ui.allocate_rect(plan.full, egui::Sense::click_and_drag());
+    let painter = ui.painter_at(plan.full);
+    // The part is fitted in what the islands leave free.
+    let rect = plan.clear;
     let fit = f64::from(rect.width().min(rect.height())) * FILL;
     let middle = [
         f64::from(rect.center().x),
@@ -297,6 +365,9 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
     }
     if response.clicked() {
         state.selected = hovered;
+        if hovered.is_some() {
+            state.stage = Stage::Conditions;
+        }
     }
     paint_face_marks(
         &painter,
@@ -342,7 +413,6 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
             );
         }
     }
-    status(&painter, rect, state, p);
     view3d::draw_axes_at(
         &painter,
         p,
@@ -354,8 +424,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Solids, height: f32) {
             ("z", [0.0, 1.0, 0.0]),
         ],
     );
-    view3d::camera_buttons(ui, rect, &mut state.camera);
-    load_bar(ui, look, state);
+    view3d::camera_buttons(ui, look, rect, &mut state.camera);
 }
 
 /// A field's value on the units it is read in: megapascals, or millimetres.
@@ -623,7 +692,7 @@ fn mark(
         }
         Condition::Roller => {
             let centre = frame.screen(add(at, normal, 0.06 * reach)).0;
-            painter.circle(centre, 4.5, for_egui::color(p.surface_sunken), stroke);
+            painter.circle(centre, 4.5, for_egui::color(p.surface_window), stroke);
         }
         Condition::Pressure(pressure) => {
             let far = frame.screen(add(at, normal, 0.32 * reach)).0;
@@ -843,7 +912,7 @@ fn peak(
     painter.circle_stroke(
         pos,
         7.0,
-        Stroke::new(3.0, for_egui::color(p.surface_sunken)),
+        Stroke::new(3.0, for_egui::color(p.surface_window)),
     );
     painter.circle_stroke(pos, 7.0, Stroke::new(1.6, ink));
     let galley = painter.layout_no_wrap(
@@ -892,72 +961,43 @@ fn legend(painter: &egui::Painter, rect: egui::Rect, solved: &Solved, state: &So
     );
 }
 
-/// A word in the corner on what the solver is doing, or why it refused.
-fn status(painter: &egui::Painter, rect: egui::Rect, state: &Solids, p: &Palette) {
-    let (text, colour) = match &state.outcome {
-        Outcome::Failed(why) => (
-            crate::engine_es::message(why),
-            for_egui::color(p.status_danger_fg),
-        ),
-        Outcome::Solving | Outcome::Idle if state.solving() => {
-            (tr("Solving…").to_owned(), for_egui::color(p.text_secondary))
-        }
-        _ if state.setup.imported.is_some() => (
-            tr("Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.")
-                .to_owned(),
-            for_egui::color(p.text_tertiary),
-        ),
-        _ => (
-            tr("Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.")
-                .to_owned(),
-            for_egui::color(p.text_tertiary),
-        ),
+/// The bar at the bottom: what the solver is doing or why it refused, and the size of the mesh.
+fn status(ui: &mut egui::Ui, look: &Look, state: &Solids, plan: &Plan) {
+    let why = match &state.outcome {
+        Outcome::Failed(why) => Some(why.as_str()),
+        _ => None,
     };
-    // The camera buttons sit on the right of the same line, so the note wraps before them.
-    let galley = painter.layout(
-        text,
-        egui::FontId::proportional(font_size::SMALL),
-        colour,
-        (rect.width() - 340.0).max(120.0),
-    );
-    painter.galley(rect.left_top() + Vec2::new(16.0, 14.0), galley, colour);
+    let said = module_frame::said(state.solving(), why, state.shown().is_some());
+    let advice = if state.setup.imported.is_some() {
+        tr("Supports and loads are the deck's. Drag to turn, Shift-drag to slide, scroll to zoom.")
+    } else {
+        tr(
+            "Pick a surface to hold it or load it. Drag to turn, Shift-drag to slide, scroll to zoom.",
+        )
+    };
+    let values = state.shown().map_or_else(Vec::new, |solved| {
+        let sol = &solved.solution;
+        vec![
+            trf("{} elements", &[&sol.tets.len()]),
+            trf("{} iterations", &[&sol.iterations]),
+        ]
+    });
+    module_frame::status(ui, look, plan, (said.0, &said.1), advice, &values);
 }
 
 /// The shared player, over the load from nothing to the whole of it.
 fn load_bar(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
-    ui.add_space(space::SM);
     let label = format!("{} {} %", tr("Load"), (state.load_share() * 100.0).round());
-    crate::player::bar(ui, &look.palette, &mut state.player, RAMP, &label);
+    module_frame::player(ui, &look.palette, &mut state.player, RAMP, &label);
 }
 
 // --- the panels ------------------------------------------------------------------------------
 
-fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
-    if state.setup.imported.is_some() {
-        model_panel(ui, look, state);
-        ui.add_space(space::MD);
-        analysis_panel(ui, look, state);
-        ui.add_space(space::MD);
-        results_panel(ui, look, state);
-        return;
-    }
-    block_panel(ui, look, state);
-    ui.add_space(space::MD);
-    material_panel(ui, look, state);
-    ui.add_space(space::MD);
-    faces_panel(ui, look, state);
-    ui.add_space(space::MD);
-    analysis_panel(ui, look, state);
-    ui.add_space(space::MD);
-    results_panel(ui, look, state);
-}
-
 fn block_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     let piece = state.setup.piece.is_some();
-    super::module_bar::section(
+    module_frame::panel(
         ui,
         look,
-        "solids-block",
         if piece { tr("Piece") } else { tr("Block") },
         |ui| {
             let mut start = None;
@@ -1058,7 +1098,7 @@ fn model_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     };
     let mut back = false;
     let mut units = imported.units;
-    super::module_bar::section(ui, look, "solids-model", tr("Model"), |ui| {
+    module_frame::panel(ui, look, tr("Model"), |ui| {
         deck_row(ui, look, state);
         let model = &imported.model;
         eng::properties(ui, "solids-model", |ui| {
@@ -1155,53 +1195,62 @@ fn patch_label(setup: &Setup, i: usize) -> String {
     }
 }
 
-fn faces_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
+/// The faces of the block, or the surfaces of the piece, each with its condition.
+fn faces_list(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
     let p = &look.palette;
-    let piece = state.setup.piece.is_some();
-    let title = if piece { tr("Surfaces") } else { tr("Faces") };
-    super::module_bar::section(ui, look, "solids-faces", title, |ui| {
-        for index in 0..state.setup.patch_count() {
-            let condition = state.setup.patch_condition(index);
-            let picked = state.selected == Some(index);
-            let detail =
-                condition_text(condition).unwrap_or_else(|| tr(Kind::Free.title()).to_owned());
-            let label = patch_label(&state.setup, index);
-            let row = ui.horizontal(|ui| {
-                let (dot, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
-                ui.painter()
-                    .circle_filled(dot.center(), 4.5, kind_colour(p, condition));
-                let clicked = ui.selectable_label(picked, label).clicked();
-                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(
-                        RichText::new(detail)
-                            .monospace()
-                            .size(font_size::SMALL)
-                            .color(for_egui::color(p.text_secondary)),
-                    );
-                });
-                clicked
-            });
-            if row.inner {
-                state.selected = Some(index);
-            }
+    let title = if state.setup.piece.is_some() {
+        tr("Surfaces")
+    } else {
+        tr("Faces")
+    };
+    eng::panel_header(ui, look, title, |_| {});
+    if state.setup.imported.is_some() {
+        workspace::note(ui, p, tr(DECK));
+        return;
+    }
+    for index in 0..state.setup.patch_count() {
+        let condition = state.setup.patch_condition(index);
+        let detail = condition_text(condition).unwrap_or_else(|| tr(Kind::Free.title()).to_owned());
+        let name = patch_label(&state.setup, index);
+        let on = state.selected == Some(index);
+        let colour = kind_colour(p, condition);
+        if module_frame::condition(ui, look, colour, &name, &detail, on) {
+            state.selected = Some(index);
         }
-        ui.add_space(space::SM);
-        match state.selected.filter(|i| *i < state.setup.patch_count()) {
-            Some(index) => condition_editor(ui, look, state, index),
-            None => {
-                let hint = if piece {
-                    "Pick a surface here or on the drawing to hold it or load it."
-                } else {
-                    "Pick a face here or on the drawing to hold it or load it."
-                };
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(tr(hint)).color(for_egui::color(p.text_secondary)),
-                    )
-                    .wrap(),
-                );
-            }
-        }
+    }
+}
+
+/// Why there is nothing to choose here for a model read from a deck.
+const DECK: &str = "Supports, loads and materials come from the deck and are not edited here.";
+
+fn deck_panel(ui: &mut egui::Ui, look: &Look, stage: Stage) {
+    let title = if stage == Stage::Material {
+        tr("Material")
+    } else {
+        tr("Conditions")
+    };
+    module_frame::panel(ui, look, title, |ui| {
+        module_frame::hint(ui, look, tr(DECK));
+    });
+}
+
+/// The condition of the face that is picked.
+fn condition_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
+    let picked = state.selected.filter(|i| *i < state.setup.patch_count());
+    let Some(index) = picked else {
+        module_frame::panel(ui, look, tr("Condition"), |ui| {
+            let text = if state.setup.piece.is_some() {
+                tr("Pick a surface here or on the drawing to hold it or load it.")
+            } else {
+                tr("Pick a face here or on the drawing to hold it or load it.")
+            };
+            module_frame::hint(ui, look, text);
+        });
+        return;
+    };
+    let name = patch_label(&state.setup, index);
+    module_frame::panel(ui, look, &name, |ui| {
+        condition_editor(ui, look, state, index);
     });
 }
 
@@ -1248,7 +1297,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Solids, index: u
 }
 
 fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
-    super::module_bar::section(ui, look, "solids-analysis", tr("Analysis"), |ui| {
+    module_frame::panel(ui, look, tr("Analysis"), |ui| {
         let own_mesh = state.setup.imported.is_some();
         eng::properties(ui, "solids-analysis", |ui| {
             if !own_mesh {
@@ -1257,129 +1306,54 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
                     ui.checkbox(&mut state.setup.quadratic, tr("Quadratic"));
                 });
             }
-            eng::property(ui, look, tr("Show"), |ui| {
-                egui::ComboBox::from_id_salt("vortia_solids_field")
-                    .selected_text(tr(state.field.title()))
-                    .show_ui(ui, |ui| {
-                        for f in Field::ALL {
-                            if ui
-                                .selectable_label(state.field == f, tr(f.title()))
-                                .clicked()
-                            {
-                                state.field = f;
-                            }
-                        }
-                    });
-            });
         });
         ui.add_space(space::XS);
         if !own_mesh {
             ui.checkbox(&mut state.setup.gravity, tr("Self weight"));
         }
-        ui.horizontal(|ui| {
-            ui.checkbox(&mut state.deformed, tr("Deformed shape"));
-            ui.checkbox(&mut state.show_mesh, tr("Show mesh"));
-        });
-        if state.deformed {
-            let current = state.shown().map(|solved| state.scale(solved));
-            pv::magnification_row(ui, look, &mut state.magnification, current);
-        }
     });
 }
 
 fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Solids) {
-    let p = &look.palette;
-    super::module_bar::section(ui, look, "solids-results", tr("Results"), |ui| {
-        if let Outcome::Failed(why) = &state.outcome {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(why))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
-            if state.shown().is_none() {
-                return;
-            }
-            ui.add_space(space::SM);
+    eng::panel_header(ui, look, tr("Results"), |_| {});
+    if let Outcome::Failed(why) = &state.outcome {
+        module_frame::trouble(ui, look, &crate::engine_es::message(why));
+    }
+    let Some(solved) = state.shown().cloned() else {
+        if state.solving() {
+            workspace::note(ui, &look.palette, tr("Solving…"));
         }
-        let Some(solved) = state.shown().cloned() else {
-            ui.label(RichText::new(tr("Solving…")).color(for_egui::color(p.text_secondary)));
-            return;
-        };
-        let sol = &solved.solution;
-        eng::properties(ui, "solids-results", |ui| {
-            eng::property(ui, look, tr("Largest von Mises"), |ui| {
-                eng::value(ui, look, &mpa(sol.max_von_mises));
-            });
-            eng::property(ui, look, tr("Safety factor"), |ui| {
-                pv::safety_value(ui, look, solved.safety());
-            });
-            eng::property(ui, look, tr("Largest tension σ1"), |ui| {
-                eng::value(ui, look, &mpa(solved.max_tension));
-            });
-            eng::property(ui, look, tr("Largest compression σ3"), |ui| {
-                eng::value(ui, look, &mpa(solved.max_compression));
-            });
-            eng::property(ui, look, tr("Largest displacement"), |ui| {
-                eng::value(ui, look, &format!("{} mm", sig(sol.max_displacement * 1e3)));
-            });
-            eng::property(ui, look, tr("Volume"), |ui| {
-                eng::value(ui, look, &format!("{} m³", sig(sol.volume)));
-            });
-            eng::property(ui, look, tr("Mass"), |ui| {
-                eng::value(ui, look, &format!("{} kg", sig(solved.mass())));
-            });
-            match &solved.setup.imported {
-                Some(imported) => eng::property(ui, look, tr("Elements"), |ui| {
-                    eng::value(ui, look, &imported.model.elements.len().to_string());
-                }),
-                None => eng::property(ui, look, tr("Tetrahedra"), |ui| {
-                    eng::value(ui, look, &sol.tets.len().to_string());
-                }),
-            }
-            eng::property(ui, look, tr("Nodes"), |ui| {
-                eng::value(ui, look, &sol.nodes.len().to_string());
-            });
-            eng::property(ui, look, tr("Iterations"), |ui| {
-                eng::value(ui, look, &sol.iterations.to_string());
-            });
-        });
-        ui.add_space(space::SM);
-        ui.label(
-            RichText::new(tr("Forces"))
-                .size(font_size::SMALL)
-                .color(for_egui::color(p.text_tertiary)),
-        );
-        let components = |f: [f64; 3]| {
-            format!(
-                "x {} · y {} · z {}",
-                newtons(f[0]),
-                newtons(f[1]),
-                newtons(f[2])
-            )
-        };
-        egui::Grid::new("vortia_solids_forces")
-            .num_columns(2)
-            .spacing([20.0, 2.0])
-            .show(ui, |ui| {
-                ui.label(tr("Applied"));
-                ui.monospace(components(sol.applied));
-                ui.end_row();
-                ui.label(tr("Reactions"));
-                ui.monospace(components(sol.reactions));
-                ui.end_row();
-                let off = [
-                    sol.applied[0] + sol.reactions[0],
-                    sol.applied[1] + sol.reactions[1],
-                    sol.applied[2] + sol.reactions[2],
-                ];
-                ui.label(RichText::new(tr("Imbalance")).color(for_egui::color(p.text_secondary)));
-                ui.monospace(format!(
-                    "{:.1e} N",
-                    (off[0] * off[0] + off[1] * off[1] + off[2] * off[2]).sqrt()
-                ));
-                ui.end_row();
-            });
-    });
+        return;
+    };
+    let sol = &solved.solution;
+    let moved = format!("{} mm", sig(sol.max_displacement * 1e3));
+    figure(ui, look, tr("Largest von Mises"), &mpa(sol.max_von_mises));
+    pv::safety_figure(ui, look, solved.safety());
+    figure(ui, look, tr("Largest tension σ1"), &mpa(solved.max_tension));
+    figure(
+        ui,
+        look,
+        tr("Largest compression σ3"),
+        &mpa(solved.max_compression),
+    );
+    figure(ui, look, tr("Largest displacement"), &moved);
+    figure(ui, look, tr("Volume"), &format!("{} m³", sig(sol.volume)));
+    figure(ui, look, tr("Mass"), &format!("{} kg", sig(solved.mass())));
+    figure(ui, look, tr("Nodes"), &sol.nodes.len().to_string());
+    let off: f64 = sol
+        .applied
+        .iter()
+        .zip(sol.reactions)
+        .map(|(a, r)| (a + r).powi(2))
+        .sum();
+    for (title, force) in [
+        (tr("Applied forces"), sol.applied),
+        (tr("Reactions"), sol.reactions),
+    ] {
+        workspace::heading(ui, look, title);
+        for (axis, f) in ["x", "y", "z"].into_iter().zip(force) {
+            figure(ui, look, axis, &newtons(f));
+        }
+    }
+    figure(ui, look, tr("Imbalance"), &format!("{:.1e} N", off.sqrt()));
 }

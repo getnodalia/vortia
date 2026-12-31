@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	'{}/{}'은(는) 사례의 장이 아닙니다.
 ({} {} {}) is outside the mesh	({} {} {})은(는) 메시 밖에 있습니다
 1 is the one with the most volume. Bolt holes count as passages too.	1은 부피가 가장 큰 통로입니다. 볼트 구멍도 통로로 셉니다.
+1 time step	시점 1개
 2D depth (m)	2D 깊이 (m)
 3D	3D
 A .dat file with the coordinates of the profile	익형 좌표가 담긴 .dat 파일
@@ -69,6 +70,7 @@ AI provider, model and API key	AI 제공자, 모델 및 API 키
 About Vortia	Vortia 정보
 About this case	이 사례 정보
 Absolute roughness	절대 거칠기
+Acceleration	가속도
 Active coils	유효 권수
 Add	추가
 Add a corner	모서리 추가
@@ -80,6 +82,7 @@ Adiabatic duct with friction (Fanno)	마찰이 있는 단열 덕트 (파노)
 Aerodynamics	공기역학
 Air moved by a hot wall	뜨거운 벽이 움직이는 공기
 Air speed	대기 속도
+Air, water and gases	공기, 물, 기체
 Airfoil	날개골
 All ({})	전체 ({})
 All archived scalars to CSV	보관된 모든 스칼라를 CSV로
@@ -99,7 +102,6 @@ Ambient	주변
 Ambient pressure	주변 압력
 Amplification	증폭
 An Abaqus or CalculiX .inp deck	Abaqus 또는 CalculiX .inp 덱
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL, OBJ, PLY, glTF, STEP 또는 DXF 파일, Fluent 파일(.cas.h5, .dat.h5, .msh) 또는 Workbench 프로젝트(.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	음속 부근 공기 속의 익형으로 표면에 충격파가 섭니다. 압축성 정상 유동(vortiaCentralFoam)을 점성 없이 또는 k-ω SST나 Spalart–Allmaras 난류로, Vortia가 직접 만드는 C형 격자에서 풉니다. 양력, 항력, 시위를 따른 압력이 결과에 나옵니다. 기본값은 마하 0.73의 RAE 2822로, Fluent 검증에도 쓰이는 풍동 시험입니다.
 Analyse	분석
 Analyse the structure	구조물 해석
@@ -110,7 +112,7 @@ Angle of twist	비틀림 각
 Angle, point {} to {}	각도, 점 {}~{}
 Animated	애니메이션
 Appearance	모양
-Applied	적용됨
+Applied forces	작용하는 힘
 Arc	호
 Arc, 3 points	호, 3점
 Archived data file · {}	보관된 데이터 파일 · {}
@@ -132,6 +134,7 @@ Atmosphere radius	대기 반지름
 Auto	자동
 Average	평균
 Average heat transfer coefficient of an isothermal plate in an air stream.	공기 흐름 속 등온 평판의 평균 열전달 계수.
+Average of {}	{} 평균
 Average shear stress	평균 전단 응력
 Axial force	축력
 Axial force (kN)	축력 (kN)
@@ -148,6 +151,7 @@ Back to the field	장으로 돌아가기
 Baffle thickness	배플 두께
 Baffle width	배플 너비
 Baffles	배플
+Bands	밴드
 Bar	막대
 Base cells along the length	길이 방향 기본 셀 수
 Base shear	밑면 전단
@@ -156,11 +160,11 @@ Baseline	기준선
 Bays	칸
 Bays along x	x 방향 칸
 Bays along z	z 방향 칸
-Beam	빔
+Beam	보
 Beam grid under a central load	중앙 하중을 받는 보 격자
 Beam section	보 단면
+Beams, frames and trusses	보, 골조, 트러스
 Beams, frames and trusses in a plane	평면의 보, 프레임, 트러스
-Beams, frames, trusses and their diagrams	보, 프레임, 트러스와 그 선도
 Bed slope	바닥 경사
 Behaviour factor q	거동 계수 q
 Bending moment	굽힘 모멘트
@@ -189,8 +193,6 @@ Boundary review · imported type → native role	경계 검토 · 가져온 형�
 Box	상자
 Braced tower with floor and wind loads	바닥과 풍하중을 받는 가새 타워
 Break	끊기
-Bring or model a part	부품 가져오기 또는 모델링
-Browse files…	파일 찾아보기…
 Browser	브라우저
 Buckling	좌굴
 Buckling load factors	좌굴 하중 계수
@@ -200,10 +202,13 @@ Build a structure	구조물 만들기
 Build and solve a structure	구조물을 만들고 풀기
 Building the part…	부품을 만드는 중…
 C · Dense sand or stiff clay	C · 조밀한 모래 또는 단단한 점토
+CAD drawing	CAD 도면
 CQC (any modes)	CQC (모든 모드)
 Calculate	계산
 Calculate: {}	계산: {}
+Calculation	계산
 Calibrated airspeed	교정 대기 속도
+Cannot be read	읽을 수 없음
 Cantilever	캔틸레버
 Cantilever block under a tip load	끝 하중을 받는 캔틸레버 블록
 Cantilever under a load	하중을 받는 캔틸레버
@@ -237,11 +242,15 @@ Cf, lowest and highest	Cf, 최저와 최고
 Chamfer	모따기
 Chamfer edges	모서리 모따기
 Change {}	{} 변경
+Changes apply at once and are kept for next time.	변경 사항은 바로 적용되고 저장됩니다.
 Changes how long the next runs take, never their answer	다음 실행의 소요 시간에만 영향을 주며 결과는 바뀌지 않습니다
+Changes not saved	변경 사항 저장 안 됨
 Channel	채널
 Channel with a block	블록이 있는 채널
 Check for updates…	업데이트 확인…
+Check the inputs	입력을 확인하세요
 Checking	확인 중
+Checking the mesh…	메시 확인 중…
 Chip generating heat	열을 내는 칩
 Choose a mesh	메시 선택
 Choose a new folder for the case.	사례를 위한 새 폴더를 고르세요.
@@ -325,6 +334,7 @@ Cold wall	차가운 벽
 Coldest	가장 차가움
 Colour by	색 기준
 Colour scale	색 눈금
+Colours	색상
 Column buckling (Euler)	기둥 좌굴 (오일러)
 Column hanging by its own weight	자중으로 매달린 기둥
 Column section	기둥 단면
@@ -342,13 +352,13 @@ Concrete	콘크리트
 Concrete column under compression	압축을 받는 콘크리트 기둥
 Condition	조건
 Conditions	조건
-Conduction in a plate, steady or in time	판의 전도, 정상 또는 시간에 따름
 Conductivity	열전도율
 Cone	원뿔
 Cone half-angle	원뿔 반각
 Conical nozzle	원뿔형 노즐
 Constrain	구속
 Continuous beam	연속보
+Contours	색상 지도
 Convection	대류
 Convection coefficient	대류 계수
 Converged	수렴함
@@ -394,9 +404,9 @@ Density	밀도
 Density ratio σ	밀도비 σ
 Depth	깊이
 Depth of the one cell	셀 하나의 깊이
-Design	디자인
 Design a converging-diverging nozzle for Mach 2	마하 2용 수축-확대 노즐 설계
 Design back pressure	설계 배압
+Diagram while drawing	그리는 동안의 선도
 Diameter	지름
 Diameter of the main pipe	주관 지름
 Diameter of the side pipe	옆관 지름
@@ -418,6 +428,7 @@ Distributed {} to {} kN/m from {} to {} m	분포 {}~{} kN/m, {}~{} m 구간
 Diverging length	확대 길이
 Done	완료
 Downstream Mach	하류 마하 수
+Drag	항력
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	절점을 바닥 위로 끌어옵니다. Ctrl은 들어 올리고, Shift는 격자를 벗어납니다.
 Drag a node to move it. Hold Shift to leave the grid.	절점을 끌어서 옮기세요. Shift를 누르고 있으면 격자를 벗어납니다.
 Drag an outline around the edges to pick.	모서리 둘레로 윤곽을 끌어 고르세요.
@@ -431,9 +442,8 @@ Draw something first.	먼저 무엇인가 그리세요.
 Draw the cell edges when a mesh opens	메시를 열 때 셀 모서리 그리기
 Draw the outline	윤곽 그리기
 Draw the outline line by line	윤곽을 선마다 그리기
-Draw the region	영역 그리기
 Draw your own from	직접 그리기 시작:
-Draw, mesh and solve	그리기, 메시 만들기, 풀기
+Drawing	도면
 Drawn outline	그린 윤곽
 Drawn region	그려진 영역
 Drawn upside down, as is usual: the suction that lifts is up.	관례대로 뒤집어 그렸습니다. 양력을 내는 흡입이 위쪽입니다.
@@ -451,15 +461,16 @@ Each view can still show or hide them	각 뷰에서 여전히 켜거나 끌 수 
 Edge names	모서리 이름
 Edge {}	모서리 {}
 Edges that share a name are one line: give it one condition.	이름이 같은 모서리는 하나의 선입니다: 조건을 하나만 지정하세요.
-Edit	편집
 Edit in CAD	CAD에서 편집
 Effective-length factor	유효 길이 계수
 Effectiveness	효율
 Efficiency	효율 계수
+Elastic	탄성
 Elastic section modulus	탄성 단면 계수
 Elements	요소
 End	끝
 End time	종료 시간
+Engineering	엔지니어링
 Engineering tools	공학 도구
 Enter a positive 2D depth in metres.	양수인 2D 깊이를 미터 단위로 입력하세요.
 Enter a turbulence intensity above 0 and below 100 %.	0보다 크고 100 % 미만인 난류 강도를 입력하세요.
@@ -496,6 +507,7 @@ Features	기능
 Field	장
 Field change	장 변화
 Fields	장들
+Figures	수치
 File	파일
 File or case folder	파일 또는 사례 폴더
 File picker unavailable.	파일 선택기를 사용할 수 없습니다.
@@ -518,6 +530,8 @@ First cell y+	첫 셀 y+
 First critical back pressure	첫 번째 임계 배압
 First layer for y+ (0: a tenth of the cell)	y+를 위한 첫 층 (0: 셀의 10분의 1)
 Fit	맞춤
+Fit the view	보기에 맞춤
+Fit to the field	장에 맞춤
 Fit view	뷰 맞춤
 Fitting drop	이음쇠 손실
 Fix	고정
@@ -543,6 +557,7 @@ Fluent results	Fluent 결과
 Fluid	유체
 Fluid temperature	유체 온도
 Fluids	유체
+Flux	면을 지나는 유속
 Flux out	유출 플럭스
 Flux out of all patches	모든 패치에서 나가는 플럭스
 Flux out of all patches: {} (zero when what comes in goes out)	모든 패치에서 나가는 플럭스: {} (들어온 만큼 나가면 0)
@@ -559,6 +574,7 @@ Force x	힘 x
 Force y	힘 y
 Forced convection over a flat plate (air)	평판 위 강제 대류 (공기)
 Forces	힘
+Forces and shape	단면력과 변형
 Forces on nodes	절점의 힘
 Forces on plate	판의 힘
 Forces on {}	{}의 힘
@@ -582,6 +598,8 @@ From	시작
 From a file	파일에서
 From an outline	윤곽에서
 From sketch	스케치에서
+From the Engineering suite	엔지니어링 제품군에서
+From the file	파일에서
 Front	전면
 Froude number	프루드 수
 Fully defined	완전히 정의됨
@@ -593,6 +611,7 @@ Gas constant	기체 상수
 Gas dynamics	기체 역학
 General	일반
 Generated	발생
+Geometry	형상
 Gerber beam (beam with hinges)	거버 보 (힌지가 있는 보)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	치수와 하중을 정하면, 계속 편집할 수 있도록 모델이 작성됩니다.
@@ -600,6 +619,7 @@ Glass	유리
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	테이퍼 날개에 대한 글라우어트 양력선 해: 양력, 유도 항력, 스팬 효율.
 Go to the boundary conditions	경계 조건으로 이동
 Go to the fluid	유체로 이동
+Go to the geometry	형상으로 이동
 Go to the mesh	메시로 이동
 Go to the results	결과로 이동
 Go to the run	실행으로 이동
@@ -608,6 +628,10 @@ Go to the schemes	스킴으로 이동
 Go to the solver numbers	솔버 수치로 이동
 Go to the turbulence model	난류 모델로 이동
 Go to the viscosity	점성으로 이동
+Good	좋음
+Good afternoon	안녕하세요
+Good evening	좋은 저녁입니다
+Good morning	좋은 아침입니다
 Greys	회색
 Grid	그리드
 Ground acceleration	지반 가속도
@@ -621,6 +645,7 @@ Harmonic force	조화 힘
 Head loss	수두 손실
 Heat	열
 Heat capacity per volume	부피당 열용량
+Heat flow	열류
 Heat flux	열유속
 Heat flux in	유입 열유속
 Heat generated	발생 열
@@ -646,7 +671,6 @@ Hexahedra of 20 nodes	절점 20개 육면체
 Hexahedra of 20 nodes, reduced integration	절점 20개 육면체, 감소 적분
 Hexahedra of 8 nodes	절점 8개 육면체
 Hide	숨기기
-Hide the case panel	사례 패널 숨기기
 High contrast	고대비
 Highest	최고
 Hinge	힌지
@@ -679,6 +703,10 @@ Imbalance	불균형
 Impact pressure	충격 압력
 In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	닫힌 탱크에서는 멈춰 있는 벽이 로터가 주는 토크를 받습니다. 여기서는 {} % 차이가 납니다.
 In line	일렬
+In the view	보기에서
+In these modes along x	이 모드들의 x 방향
+In these modes along y	이 모드들의 y 방향
+In these modes along z	이 모드들의 z 방향
 In time	시간에 따라
 Include a verified copy of the Workbench project and its entire _files folder	검증된 Workbench 프로젝트 사본과 전체 _files 폴더 포함
 Induced drag coefficient	유도 항력 계수
@@ -686,7 +714,6 @@ Initial	초기
 Initial altitude	초기 고도
 Initial mass	초기 질량
 Initial orbital speed	초기 궤도 속도
-Initial residual	초기 잔차
 Inlet	입구
 Inlet Mach number	입구 마하 수
 Inlet diameter	입구 지름
@@ -713,9 +740,11 @@ It was changed after the assistant worked on it, so it stays as it is.	어시스
 Iterations	반복 횟수
 Jet into the atmosphere	대기로 분사되는 제트
 Joins	이음
+Keep	유지
 Keep what both share	둘이 공유하는 부분 남기기
 Keyboard shortcuts	키보드 단축키
 Kind	종류
+Kind of study	해석 종류
 Kinematic viscosity	동점성
 L shape	L자형
 L-shaped arm in torsion	비틀림을 받는 L자형 암
@@ -723,11 +752,14 @@ Laminar	층류
 Laminar flow in a duct	덕트의 층류
 Largest attached deflection	최대 부착 편향
 Largest bending moment	최대 굽힘 모멘트
+Largest cell (m³)	가장 큰 셀 (m³)
 Largest compression σ2	최대 압축 σ2
 Largest compression σ3	최대 압축 σ3
 Largest deflection	최대 처짐
 Largest displacement	최대 변위
 Largest movement	최대 이동
+Largest non-orthogonality	최대 비직교성
+Largest skewness	최대 왜도
 Largest tension σ1	최대 인장 σ1
 Largest von Mises	최대 폰 미제스
 Lasso select	올가미 선택
@@ -752,7 +784,8 @@ Lift-curve slope	양력 곡선 기울기
 Light	라이트
 Light, dark or the desktop's own	밝음, 어두움 또는 데스크톱 설정
 Line	선
-Lines, arcs and splines	선, 호, 스플라인
+Linear elastic, with small displacements.	선형 탄성, 작은 변위.
+List	목록
 Load	하중
 Load factor	하중 계수
 Load in time	시간에 따른 하중
@@ -773,19 +806,21 @@ Looks for a new release in the background	백그라운드에서 새 릴리스 �
 Loop	반복
 Lower corner	아래쪽 모서리
 Lowest	최저
+Lowest frequency	가장 낮은 진동수
 M min…max (kN·m)	M 최소…최대 (kN·m)
 Mach before the shock	충격파 전 마하 수
 Mach number	마하 수
 Making the case…	사례를 만드는 중…
 Manning n	매닝 n
 Mass	질량
-Mass (%)	질량 (%)
 Mass balance	질량 균형
 Mass flow	질량 유량
+Mass imbalance	질량 불균형
 Mass in the modes	모드의 질량
+Mass moved along x	x 방향으로 움직이는 질량
+Mass moved along y	y 방향으로 움직이는 질량
+Mass moved along z	z 방향으로 움직이는 질량
 Mass of the structure	구조물의 질량
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	구조물의 질량: {} kg. 이 모드들은 X 방향으로 {} %, Y 방향으로 {} %, Z 방향으로 {} %를 움직입니다.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	구조물의 질량: {} kg. 이 모드들은 수평으로 {} %, 수직으로 {} %를 움직입니다.
 Mass ratio	질량비
 Mass x (%)	질량 x (%)
 Mass y (%)	질량 y (%)
@@ -798,12 +833,13 @@ Maximum shear	최대 전단
 Mean	평균
 Mean coil diameter	평균 코일 지름
 Mean diameter	평균 지름
+Mean non-orthogonality	평균 비직교성
 Mean shear	평균 전단
 Measure	측정
 Medium	중간
 Member	멤버
 Member section	부재 단면
-Members	멤버
+Members	부재
 Menu	메뉴
 Mesh	메시
 Metres per mesh unit	메시 단위당 미터
@@ -819,6 +855,7 @@ Model a part	부품 모델링
 Model a part first: add a feature.	먼저 부품을 모델링하세요: 특징을 추가하세요.
 Modes	모드
 Modes used	사용한 모드
+Modified viscosity	수정 점성
 Modify	수정
 Moment	모멘트
 Moment My	모멘트 My
@@ -829,6 +866,7 @@ Moment coefficient about the quarter chord	1/4 시위 기준 모멘트 계수
 Moment {} kN·m at {} m	모멘트 {} kN·m, {} m 위치
 Moments about	둘레의 모멘트
 Most layers on the walls	벽의 최대 층 수
+Motion	운동
 Move	이동
 Move down	아래로 이동
 Move up	위로 이동
@@ -848,20 +886,20 @@ Name	이름
 Name of edge {}	모서리 {}의 이름
 Name one edge inlet: the fluid comes in there.	입구인 모서리 하나의 이름을 지정하세요: 유체가 그곳으로 들어옵니다.
 Name one edge outlet: the fluid leaves there.	출구인 모서리 하나의 이름을 지정하세요: 유체가 그곳으로 나갑니다.
-Natural frequencies	고유 진동수
 Natural modes	고유 모드
 Navigation	탐색
 Near the speed of sound, with shocks	음속 부근, 충격파 있음
 Needs {} in the time folder.	시간 폴더에 {}이(가) 필요합니다.
 Net	넷
 New	새로 만들기
-New CAD drawing	새 CAD 도면
 New case	새 사례
 New case from mesh only. Fluent materials, settings and results are not applied.	메시만으로 만든 새 사례입니다. Fluent 재료, 설정, 결과는 적용되지 않습니다.
+New case from this mesh	이 메시로 새 사례 만들기
 New study	새 해석
 No finite values.	유한한 값이 없습니다.
 No hole	구멍 없음
 No matching files	맞는 파일 없음
+No mesh yet	아직 메시 없음
 No setting matches	일치하는 설정이 없습니다
 No tool matches.	맞는 도구가 없습니다.
 No viscosity	점성 없음
@@ -869,6 +907,7 @@ Node	절점
 Nodes	절점
 None	없음
 None of the Fluent files of the Workbench project is in '{}': {}.	Workbench 프로젝트의 Fluent 파일 중 '{}'에 있는 것은 없습니다: {}.
+None yet	아직 없음
 None yet: pick the Dimension tool and click two points.	아직 없음: 치수 도구를 고르고 두 점을 클릭하세요.
 Normal shock	수직 충격파
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	축력, 모멘트, 전단을 받는 단면의 위·아래 섬유 수직 응력과 평균 전단 응력.
@@ -876,9 +915,10 @@ Normal stress σx	수직 응력 σx
 Normal stress σy	수직 응력 σy
 Not a command: {}	명령이 아닙니다: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	닫히지 않음: 열린 모서리 {}개, 삼각형 두 개 넘게 공유하는 모서리 {}개
+Not solved yet	아직 풀지 않음
+Not usable	사용 불가
 Not worked out: {}	계산되지 않음: {}
-Nothing here yet. Open a case folder to get started.	아직 아무것도 없습니다. 사례 폴더를 열어 시작하세요.
-Nothing here yet. Start a study or open one.	아직 아무것도 없습니다. 해석을 시작하거나 열어 보세요.
+Nothing drawn yet	아직 그린 것이 없음
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	여기서는 아무것도 전송하지 않습니다. GitHub가 이 텍스트를 담아 열리며, 검토할 수 있습니다. 버전, 시스템, 솔버가 추가되며, 경로나 사례 이름은 추가되지 않습니다.
 Nothing matches.	일치하는 항목이 없어요.
 Nothing needed repairing.	복구가 필요하지 않았습니다.
@@ -887,13 +927,13 @@ Nothing to save yet.	아직 저장할 것이 없습니다.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	아직 아무것도 없습니다. 도형을 추가하거나 날개에서 시작하세요. 이후 각 도형은 부품에 더하거나, 부품에서 잘라내거나, 교차시킬 수 있습니다.
 Number	번호
 Numbers	숫자
-Numerics	수치 해석
 Nusselt number	누셀트 수
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	물이 흐르는 파이프 내부의 누셀트 수와 열전달 계수.
 Object snap	객체 스냅
 Oblique shock	경사 충격파
 Of which friction	그중 마찰
 Offset	오프셋
+On a member	부재 위
 On the labels of the colour scale: {}, {}, {}.	색 눈금 표시: {}, {}, {}.
 Once	한 번
 One for each face	면마다 하나
@@ -906,9 +946,6 @@ Open a case	사례 열기
 Open a case first.	먼저 사례를 여세요.
 Open a case folder…	사례 폴더 열기…
 Open a file…	파일 열기…
-Open a geometry	기하 열기
-Open a study	해석 열기
-Open case	사례 열기
 Open channel (Manning)	개수로 (매닝)
 Open on GitHub	GitHub에서 열기
 Open part	부품 열기
@@ -917,6 +954,7 @@ Open sketch	스케치 열기
 Open the case {}	사례 {} 열기
 Open the last case when Vortia starts	Vortia 시작 시 마지막 사례 열기
 Opened {}	{} 열림
+Openings	개구부
 Open…	열기…
 Orifice into the open air	대기 중으로 나가는 오리피스
 Orifice radius	오리피스 반지름
@@ -925,7 +963,7 @@ Outer diameter	외경
 Outlet	출구
 Outlet diameter	출구 지름
 Outlet pressure	출구 압력
-Outline	개요
+Outline	윤곽
 Outline with named edges	이름 붙은 모서리가 있는 윤곽
 Overall depth	전체 깊이
 Overview	개요
@@ -935,6 +973,7 @@ Panels	패널
 Parallel	평행
 Part	부품
 Part of the Nodalia suite of open engineering tools.	Nodalia 공개 공학 도구 모음의 일부입니다.
+Parts in three dimensions	3차원 부품
 Passage inside it	안쪽 통로
 Patch	패치
 Patches	패치들
@@ -942,11 +981,11 @@ Pause	일시정지
 Pause or resume	일시 정지 또는 재개
 Pause or resume the run	실행 일시 정지 또는 재개
 Paused	일시 정지됨
-Peak forces	최대 힘
 Peak response	최대 응답
 Per unit density (m²/s², m³/s²): the solver is incompressible.	단위 밀도당 (m²/s², m³/s²): 솔버는 비압축성입니다.
 Per unit density: give a density to have them in newtons.	단위 밀도당: 뉴턴 단위로 보려면 밀도를 주세요.
 Performance	성능
+Period	주기
 Period (s)	주기 (s)
 Perpendicular	수직
 Perpendicular to	다음에 수직
@@ -978,6 +1017,7 @@ Place the matching case '{}' beside the data file.	맞는 사례 '{}'을(를) �
 Planar nozzle	평면 노즐
 Planar slot	평면 슬롯
 Plane frame	평면 프레임
+Plane frames	평면 골조
 Plane model	평면 모델
 Plane of symmetry	대칭면
 Plane of the outline (z)	윤곽 평면 (z)
@@ -989,6 +1029,7 @@ Plate	판
 Plate length	판 길이
 Plate with a hole between two temperatures	두 온도 사이에 구멍이 있는 판
 Plate with a hole in tension	인장을 받는 구멍이 있는 판
+Plates and flat sections	판과 평면 단면
 Play in a loop	반복 재생
 Playback	재생
 Playback speed	재생 속도
@@ -1010,9 +1051,9 @@ Prandtl number	프란틀 수
 Prandtl–Meyer expansion	프란틀–마이어 팽창
 Preferences	환경설정
 Pressure	압력
-Pressure and friction on the surface	표면의 압력과 마찰
 Pressure coefficient	압력 계수
 Pressure coefficient (suction up)	압력 계수 (흡입이 위로)
+Pressure drop	압력 강하
 Pressure drop in a water pipe	물 파이프의 압력 강하
 Pressure drop of a row, over ρU²/2	한 열의 압력 강하(ρU²/2 기준)
 Pressure outlet	압력 출구
@@ -1026,7 +1067,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	벽의 프리즘 층
 Prisms of 15 nodes	절점 15개 프리즘
 Prisms of 6 nodes	절점 6개 프리즘
-Probe	프로브
 Probes	프로브들
 Profile	프로필
 Propellant	추진제
@@ -1035,6 +1075,8 @@ Propulsion and orbits	추진과 궤도
 Pulse length	펄스 길이
 Quadrant	사분점
 Quadratic	이차
+Quality	품질
+Quick calculations	빠른 계산
 Quit	종료
 Radius	반경
 Radius at the base	밑면의 반지름
@@ -1094,7 +1136,6 @@ Regime: subsonic throughout, the throat is not choked.	흐름 상태: 전 구간
 Regime: under-expanded, with expansion fans outside the exit.	흐름 상태: 저팽창, 출구 밖에 팽창 팬이 있습니다.
 Relations	관계
 Release from the static shape	정적 형상에서 해제
-Reload	다시 불러오기
 Remove	제거
 Remove corner	모서리 제거
 Reopen saved native case	저장된 네이티브 사례 다시 열기
@@ -1111,6 +1152,7 @@ Residuals	잔차
 Response	응답
 Response spectrum: acceleration (g) against period	응답 스펙트럼: 주기에 대한 가속도 (g)
 Restore	복원
+Restore this page	이 페이지 복원
 Results	결과
 Resume	계속
 Reverse the colour scale	색 눈금 뒤집기
@@ -1138,18 +1180,17 @@ Rounded throat	둥근 목
 Row of copies	복사본 줄
 Rows	행
 Run	실행
+Run its mesher, or open a case that has one.	메셔를 실행하거나 메시가 있는 사례를 여세요.
 Run settings	실행 설정
 Run the case	사례 실행
 Run the case to see the solid's temperatures.	고체의 온도를 보려면 사례를 실행하세요.
 Running	실행 중
 Running · {}	실행 중 · {}
-Running…	실행 중…
 SRSS (modes far apart)	SRSS (모드가 멀리 떨어진 경우)
 SST requires nonzero inlet velocity.	SST에는 0이 아닌 입구 속도가 필요합니다.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	안전율
 Sample	샘플
-Sampling	샘플링
 Sampling…	샘플링 중…
 Save	저장
 Save CSV	CSV 저장
@@ -1161,6 +1202,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	부품 저장
 Save picture	그림 저장
 Save report	보고서 저장
+Save the residuals as CSV	잔차를 CSV로 저장
 Save {}	{} 저장
 Saved to system/controlDict.	system/controlDict에 저장되었습니다.
 Saved to {}.	{}에 저장되었습니다.
@@ -1182,6 +1224,7 @@ Second moment about the strong axis	강축에 대한 2차 모멘트
 Second moment about the weak axis	약축에 대한 2차 모멘트
 Second moment of area	단면 2차 모멘트
 Second order	2차 해석
+Second order against first	2차와 1차 비교
 Section	구역
 Section at {} {}	{} {}에서의 단면
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	용접 I형 또는 H형 단면의 단면 성질 (판 치수로부터, 필렛 반경 제외).
@@ -1210,7 +1253,6 @@ Shaft in torsion	비틀림을 받는 축
 Shape	셰이프
 Share of the area with reversed flow	역류 면적의 비율
 Share of the weight	중량 비율
-Shear (kN)	전단 (kN)
 Shear Vy	전단 Vy
 Shear Vz	전단 Vz
 Shear area	전단 면적
@@ -1223,14 +1265,8 @@ Shear stress τzx	전단 응력 τzx
 Shear, y+, forces and heat flux of this wall are under Results.	이 벽의 전단, y+, 힘과 열유속은 결과에 있습니다.
 Shock angle	충격파 각
 Shock position A / A*	충격파 위치 A / A*
-Shocks, nozzles, wings, pipes	충격파, 노즐, 날개, 파이프
 Show	표시
-Show geometry	기하 보기
-Show heat flow	열 흐름 표시
-Show mesh	메시 보기
-Show the case panel	사례 패널 표시
 Show the coefficients	계수 표시
-Show the grid	격자 표시
 Show the loading banner	로딩 배너 표시
 Side	측면
 Side pipe, from the centre of the bend	옆관, 굽힘 중심에서
@@ -1239,9 +1275,9 @@ Sides	변의 수
 Significant digits	유효 숫자
 Simply supported beam	단순 지지 보
 Simply supported beam, uniform load	단순 지지 보, 등분포 하중
-Simulate	시뮬레이션
 Size	크기
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m 하중을 받는 6 m 강철 보의 치수를 정하고 처짐 검토
+Size in {}	크기 ({})
 Size of the part	부품 크기
 Size of the triangles	삼각형 크기
 Size {} × {} mm	크기 {} × {} mm
@@ -1254,11 +1290,13 @@ Slider H	슬라이더 H
 Slider V	슬라이더 V
 Slip wall ahead	앞쪽 미끄럼 벽
 Slot	슬롯
+Smallest cell (m³)	가장 작은 셀 (m³)
+Smooth	연속
 Snap to the grid	격자에 맞춤
 Solid	솔리드
-Solid ({} cells)	고체 (셀 {}개)
 Solids	고체
 Solve	풀기
+Solved	풀이 완료
 Solver	솔버
 Solver numbers	솔버 수치
 Solving…	푸는 중…
@@ -1277,6 +1315,7 @@ Spectrum	스펙트럼
 Speed	속도
 Speed ahead of the tubes	관 앞의 속도
 Speed of sound	음속
+Speed out	출구 속도
 Sphere	구
 Sphere stress	구의 응력
 Spread	편차
@@ -1285,10 +1324,12 @@ Spring index	스프링 지수
 Spring rate	스프링 강성
 Square hole	사각 구멍
 Square hole in a plate in shear	전단을 받는 판의 사각 구멍
+Stability and motion	안정성과 운동
 Staggered	엇갈림
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	엇갈린 관, 간격은 지름의 {} × {}배, 레이놀즈 수 {}
 Standard atmosphere	표준 대기
 Start	시작
+Start a study or pick up where you left off.	해석을 시작하거나 멈춘 곳에서 이어 가세요.
 Start at the end of a line or an arc.	선이나 호의 끝에서 시작하세요.
 Start from	시작 기준
 Start from a rectangle and change its sides	직사각형에서 시작해 변을 바꾸세요
@@ -1326,9 +1367,6 @@ Stream speed	흐름 속도
 Streamlines	유선
 Stress	응력
 Stress (MPa)	응력 (MPa)
-Stress and deformation in a 3D block	3D 블록의 응력과 변형
-Stress and deformation in a plate	판의 응력과 변형
-Stress and deformation in a solid	고체의 응력과 변형
 Stress at the bottom fibre	아래 섬유의 응력
 Stress at the top fibre	위 섬유의 응력
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	응력은 Pa, 힘은 N 단위입니다. 전단은 벽이 유체를 잡아당기는 힘이므로 흐름 방향으로 음수입니다.
@@ -1339,13 +1377,12 @@ Stress σz	응력 σz
 Strong solution (1) or weak (0)	강한 해 (1) 또는 약한 해 (0)
 Stronger	더 강하게
 Stronger borders and text for low vision	저시력을 위한 더 진한 테두리와 텍스트
+Structure	구조물
 Structures	구조물
 Structures and materials	구조와 재료
 Studies	해석
 Study	해석
-Study file	해석 파일
 Study in…	해석 위치…
-Study, geometry or mesh	해석, 기하 또는 메시
 Subcritical flow (mild slope).	상류 (완만한 경사).
 Sudden load	급격한 하중
 Sum of fitting loss coefficients	이음쇠 손실 계수의 합
@@ -1371,9 +1408,11 @@ Temperature	온도
 Temperature change	온도 변화
 Temperature offset from ISA	ISA 기준 온도 편차
 Temperature once mixed	섞인 뒤의 온도
-Tetrahedra	사면체
+Temperature out	출구 온도
+Temperatures in a solid	고체 내부 온도
 Tetrahedra of 10 nodes	절점 10개 사면체
 Tetrahedra of 4 nodes	절점 4개 사면체
+Text	텍스트
 That is not a field of the case.	사례의 장이 아닙니다.
 That report is already in the list.	그 보고서는 이미 목록에 있습니다.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	지오포텐셜 고도에서의 1976년 국제 표준 대기, 선택적 온도 편차 포함.
@@ -1394,6 +1433,7 @@ The case has no mesh yet.	사례에 아직 메시가 없습니다.
 The case has no results yet. Run it first.	사례에 아직 결과가 없습니다. 먼저 실행하세요.
 The case has no solid.	사례에 고체가 없습니다.
 The case has no wall with results.	결과가 있는 벽이 사례에 없습니다.
+The case has no walls.	이 사례에는 벽이 없습니다.
 The centre of rotation	회전 중심
 The colours of the low values go to the high ones	낮은 값과 높은 값의 색을 서로 바꿉니다
 The condition type of {} is decided by the mesh.	{}의 조건 유형은 메시가 정합니다.
@@ -1409,6 +1449,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	종료 시간은 시작 시간 뒤여야 합니다.
 The engine checks these entries when a run starts.	실행이 시작될 때 엔진이 이 항목들을 확인합니다.
 The engine could not start: {}	엔진을 시작할 수 없습니다: {}
+The equilibrium is found on the deformed shape, as slender frames need.	세장한 골조에 필요한 대로 변형된 형상에서 평형을 구합니다.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	출구 압력이 주변 압력의 0.4 미만입니다 (서머필드): 노즐 내부에서 흐름이 떨어질 가능성이 큽니다.
 The field could not be read.	장을 읽을 수 없습니다.
 The file could not be read.	파일을 읽을 수 없습니다.
@@ -1433,6 +1474,7 @@ The menu bar the desktop owns changes language at the next start.	데스크톱�
 The mesh could not be read.	메시를 읽을 수 없습니다.
 The mesh has no boundary patches.	메시에 경계 패치가 없습니다.
 The number of points is between 1 and {}.	점의 개수는 1에서 {} 사이여야 합니다.
+The outline is open	윤곽이 열려 있음
 The part could not be built.	부품을 만들 수 없습니다.
 The part is still being built.	부품을 아직 만드는 중입니다.
 The picture could not be taken.	그림을 저장할 수 없습니다.
@@ -1450,6 +1492,7 @@ The reference pressure	기준 압력
 The reference speed	기준 속도
 The reference speed needs a number.	기준 속도에는 숫자가 필요합니다.
 The report is json, csv or html, not '{}'.	보고서는 json, csv 또는 html이어야 하며, '{}'은(는) 안 됩니다.
+The residuals appear as the solver reports each step.	솔버가 각 단계를 보고하면 잔차가 나타납니다.
 The run finished.	실행이 끝났습니다.
 The run was stopped; what was written before stays in the case.	실행이 중지되었습니다. 그 전에 기록된 내용은 사례에 남습니다.
 The runs opened from now on start over when they reach the end	이제부터 열리는 실행은 끝에 도달하면 처음부터 다시 시작합니다
@@ -1489,10 +1532,11 @@ There are too many reports in the list.	목록에 보고서가 너무 많습니�
 Thermal expansion and restrained stress	열팽창과 구속된 응력
 Thermal strain	열 변형률
 These are means over {} s of a flow followed in time.	시간에 따라 추적한 유동의 {}초 동안의 평균입니다.
-They appear as the solver reports each step.	솔버가 각 단계를 보고할 때마다 나타납니다.
+They are listed once the mesh is read.	메시를 읽으면 목록에 표시됩니다.
 Thin airfoil (NACA four-digit camber)	얇은 날개골 (NACA 4자리 캠버)
 Thin-walled pressure vessel	얇은 벽 압력 용기
 This case	이 케이스
+This flow has no openings to compare.	이 유동에는 비교할 개구부가 없습니다.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	날개 1미터당 단면입니다. 실제 탱크처럼 위나 아래에서 들어오는 것이 없으므로 그 동력은 임펠러 전체의 동력이 아닙니다.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	보관된 프로젝트입니다. 저장된 설정과 결과를 유지하려면 원래 네이티브 사례를 다시 여세요.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	시간에 따라 변하는 유동의 한 순간이며 평균이 아닙니다. 평균이 구해질 때까지 더 오래 계산하세요.
@@ -1506,6 +1550,7 @@ Three-storey frame with floor masses (try its modes)	바닥 질량이 있는 3�
 Throat	목
 Throat area	목 면적
 Throat diameter	목 지름
+Through {} openings, at {}	개구부 {}개, {}
 Thrust	추력
 Thrust coefficient	추력 계수
 Tick at least one more report of the same kind.	같은 종류의 보고서를 하나 이상 더 선택하세요.
@@ -1523,6 +1568,8 @@ Tip temperature excess ratio	끝 온도 초과 비율
 Titanium	티타늄
 Title	제목
 To	끝
+To study in any of them	어느 해석에서나 사용
+Today, {}	오늘 {}
 Tools	도구
 Top	위
 Top end (z = depth)	위 끝 (z = 깊이)
@@ -1543,7 +1590,6 @@ Trailing Mach angle	후행 마하각
 Transfer time	전이 시간
 Transform	변형
 Tresca stress	트레스카 응력
-Triangles	삼각형
 Triangles (unstructured)	삼각형 (비정렬)
 Trim	자르기
 True airspeed	진대기속도
@@ -1565,7 +1611,12 @@ Turbulence intensity	난류 강도
 Turbulence model	난류 모델
 Turbulent (RANS)	난류 (RANS)
 Turbulent (k-ω SST, wall functions)	난류 (k-ω SST, 벽 함수)
+Turbulent diffusivity	난류 확산율
+Turbulent dissipation	난류 소산
+Turbulent energy	난류 에너지
+Turbulent frequency	난류 주파수
 Turbulent pipe flow of water (Gnielinski)	물의 난류 파이프 흐름 (그닐린스키)
+Turbulent viscosity	난류 점성
 Turbulent viscosity over the air's	공기 점성에 대한 난류 점성
 Turned outline	회전된 윤곽
 Turned through	회전 각도
@@ -1591,6 +1642,7 @@ Unknown	알 수 없음
 Unsupported boundary	지원되지 않는 경계
 Updates	업데이트
 Upstream Mach number	상류 마하 수
+Usable	사용 가능
 Use its largest outline	가장 큰 윤곽 사용
 Use of yield	항복 사용률
 Use the drawn outline	그린 윤곽 사용
@@ -1655,19 +1707,22 @@ Wing area	날개 면적
 Wire diameter	선재 지름
 With Nodalia's own kernel	Nodalia 자체 커널 사용
 With edges	모서리 표시
-With its mesh and results	메시와 결과 포함
 Without edges	모서리 없음
 Wood	목재
 Work out the lift and the drag of a NACA 2412 at 5 degrees	5도에서 NACA 2412의 양력과 항력 계산
 Workbench files	Workbench 파일
 Workbench project '{}': {}	Workbench 프로젝트 '{}': {}
+Worked out as you type	입력하는 대로 계산됨
 Write interval	쓰기 간격
 Writes every	매번 쓰기
 Written up to	여기까지 기록됨
+Written up to {}	{}까지 기록됨
+Yesterday, {}	어제 {}
 Yield stress	항복 응력
 Young's modulus	영률
 Young's modulus of the wall	벽의 영률
 Your own agents over MCP	MCP로 연결하는 나만의 에이전트
+Your own geometry	나만의 형상
 Zero-lift angle	무양력 각
 axis {} is not x, y or z	축 {}은(는) x, y, z가 아닙니다
 chords	시위
@@ -1681,6 +1736,7 @@ horizontal movement (mm)	수평 이동 (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet 또는 symmetry. 그 밖의 이름은 모두 벽입니다.
 largest movement	가장 큰 이동
 lift along	양력 방향
+lift coefficient	양력 계수
 line's end	선의 끝
 line's start	선의 시작
 load factor	하중 계수
@@ -1703,7 +1759,9 @@ yields	항복
 {}  ·  Faces {}	{} · 면 {}
 {} % of the chord	시위의 {} %
 {} (missing)	{} (없음)
+{} along {}	{} ({} 방향)
 {} at {}	{}, 위치 {}
+{} at {}°	{} ({}°)
 {} cannot be shown on the mesh: {}	{}을(를) 메시에 표시할 수 없습니다: {}
 {} cannot change while the case runs.	{}은(는) 사례가 실행되는 동안 바꿀 수 없습니다.
 {} cells	{}개 셀
@@ -1716,6 +1774,7 @@ yields	항복
 {} degrees of freedom	자유도 {}
 {} degrees of freedom: dimension or constrain more.	자유도 {}: 치수나 구속을 더 추가하세요.
 {} edges	모서리 {}개
+{} elements	요소 {}개
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	면 {} · 끌어서 회전, 오른쪽 끌기로 이동, 휠로 확대, 더블클릭으로 초기화
 {} features	특징 {}개
 {} files were not reports.	{}개 파일은 보고서가 아닙니다.
@@ -1730,25 +1789,30 @@ yields	항복
 {} is not a vector field, so it has no flow lines.	{}은(는) 벡터 장이 아니므로 유선이 없습니다.
 {} is not in the {} folder.	{}은(는) {} 폴더에 없습니다.
 {} is not text	{}은(는) 텍스트가 아닙니다
+{} iterations	반복 {}회
 {} missing references	누락된 참조 {}개
-{} modes carry {} % of the mass in this direction.	{}개 모드가 이 방향 질량의 {} %를 담당합니다.
 {} must keep its form, like '{}'.	{}은(는) '{}'처럼 형식을 유지해야 합니다.
 {} needs a number.	{}에는 숫자가 필요합니다.
 {} needs a scheme.	{}에는 스킴이 필요합니다.
 {} nodes · {} members	절점 {} · 부재 {}
+{} of {}	{} / {}
 {} of {} checks in a row	연속 {}회 중 {}회 검사
 {} on disk; they are made again when needed	디스크에 {}; 필요할 때 다시 만듭니다
 {} on the list	목록에 {}
+{} patches	경계 {}개
 {} points	점 {}개
 {} repeated triangles removed	중복된 삼각형 {}개 제거
 {} rpm, {} m across, Reynolds number {}	{} rpm, 지름 {} m, 레이놀즈 수 {}
+{} time steps	시점 {}개
 {} to {} s	{}~{} s
+{} triangles	삼각형 {}개
 {} triangles have no area	면적이 없는 삼각형 {}개
 {} triangles turned to agree with their neighbours	이웃과 방향을 맞춘 삼각형 {}개
 {} triangles with no area removed	면적이 없는 삼각형 {}개 제거
 {} triangles, {} vertices	삼각형 {}개, 꼭짓점 {}개
 {} triangles, {} × {} × {} m	삼각형 {}개, {} × {} × {} m
 {} — replaced on save	{} — 저장할 때 바뀝니다
+{}, length	{}, 길이
 {}: '{}' cannot be part of a scheme.	{}: '{}'은(는) 스킴의 일부가 될 수 없습니다.
 {}° from where the flow meets it	유동이 만나는 곳에서 {}°
 ω (rad/s)	ω (rad/s)
