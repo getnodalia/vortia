@@ -65,31 +65,31 @@ limit is listed in
 |---|---|
 | <img src="docs/screenshots/geometry-dark.webp" alt="2D sketch of a nozzle wall with its dimensions, Browser and properties"> | <img src="docs/screenshots/results-speed-dark.webp" alt="Speed field of a jet in the results view"> |
 | Geometry: a nozzle wall in the sketch, with its dimensions | Results: speed field of a jet |
-| <img src="docs/screenshots/menu-dark.webp" alt="The main menu open over the start page"> | <img src="docs/screenshots/preferences-dark.webp" alt="Preferences: appearance, language, theme and window controls"> |
-| Main menu: Preferences, Keyboard Shortcuts, About | Preferences, with Nodalia or desktop window controls |
+| <img src="docs/screenshots/menu-dark.webp" alt="The main menu open over the start page"> | <img src="docs/screenshots/preferences-dark.webp" alt="Preferences: theme and interface size, with every section in the side list"> |
+| Main menu: Preferences, Keyboard Shortcuts, About | Preferences: appearance, language, keyboard, solver and more |
 
 | <img src="docs/screenshots/results-airfoil-speed-dark.webp" alt="Speed field around a NACA 2412 airfoil at 8 degrees"> | <img src="docs/screenshots/results-airfoil-pressure-dark.webp" alt="Pressure field around the same airfoil: suction above, stagnation at the nose"> |
 | Results: speed around a NACA 2412 at 8° | Results: pressure, with the suction peak over the nose |
 
-| <img src="docs/screenshots/body-wake-dark.webp" alt="Flow around a sphere at Reynolds 1,000,000: the speed on a cut through the middle, streamlines, and the wake behind the body"> | <img src="docs/screenshots/body-wake-light.webp" alt="The same view in the light theme"> |
-| A 3D body: speed on a cut through its middle with streamlines | The same, in the light theme |
+| <img src="docs/screenshots/body-wake-dark.webp" alt="Flow around a sphere at Reynolds 1,000,000: the speed on a cut through the middle, with the wake behind the body"> | <img src="docs/screenshots/body-wake-light.webp" alt="The same view in the light theme"> |
+| A 3D body: speed on a cut through its middle | The same, in the light theme |
 
 | <img src="docs/screenshots/new-case-dark.webp" alt="New case: a gallery of cards for every kind of case, grouped by what you start from"> | <img src="docs/screenshots/new-case-light.webp" alt="The same gallery in the light theme"> |
-| New case: every kind of case on a card, with the CAD icons shared by Nodalia's engineering apps | The same, in the light theme |
+| New case: every kind of case on a card with its own drawing | The same, in the light theme |
 
 | <img src="docs/screenshots/cad-sketch-dark.webp" alt="The region editor: ribbon of tools, Browser, canvas with named edges and constraints, properties and status bar"> | <img src="docs/screenshots/cad-part-dark.webp" alt="The part modeller: a NACA wing built on Nodalia's solid kernel, with its features on the left and the flow settings on the right"> |
 | The region editor: ribbon, Browser, canvas, dimensions and degrees of freedom | The part modeller: a wing, its features and the flow around it |
 
-| <img src="docs/screenshots/viewer-display-dark.webp" alt="The 3D view with its Display panel open: colour field, slice plane and scale, floating over the picture"> |
-| The 3D view's Display panel floats over the picture and folds into one button |
+| <img src="docs/screenshots/viewer-display-dark.webp" alt="The 3D view of the flow around a sphere, cut through the middle, with what is shown on the left and the colour map on the right"> |
+| The 3D view: what is shown and measured on the left, the colour map on the right, time underneath |
 
 The sphere pictures come from `vortia new body DIR sphere.stl`, a 1 m sphere in a 1 m/s stream
-of water (Re 1,000,000, Spalart-Allmaras), and `vortia solve DIR` (23 428 cells, converged in 548
-iterations). The jet's results view shows `vortia new jet DIR` stopped at 500 iterations; the sketch
+of water (Re 1,000,000, Spalart-Allmaras), and `vortia solve DIR` (23 252 cells, run to 3 000
+iterations: the mass balance closes, the residuals stay above the target). The jet's results view shows `vortia new jet DIR` stopped at 500 iterations; the sketch
 is the rounded-throat nozzle template. The airfoil pictures come from
-`vortia new airfoil DIR naca=2412 alpha=8` and `vortia solve DIR` (about a minute on one
-core: 20 480 cells, converged in 1 280 iterations, C_L 1.066, C_D 0.0141, one mesh,
-no validation), with the wall-function mesh these cases used by default then. `geometry-light.webp` and
+`vortia new airfoil DIR naca=2412 alpha=8` and `vortia solve DIR` (about three minutes on one
+core: 30 720 cells, run to 4 000 iterations, C_L 1.08, C_D 0.0119, residuals above the
+target, one mesh, no validation). `geometry-light.webp` and
 `results-speed-light.webp` are the same views in light mode. These are interface
 captures, not validation: see [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
