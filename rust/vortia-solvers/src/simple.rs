@@ -30,6 +30,7 @@ use vortia_mesh::PolyMesh;
 
 use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches, read_dict};
 use crate::control::{LinearSolver, RunControl, solve_line};
+use crate::convergence::Watched;
 use crate::error::{Result, SolverError};
 use crate::explicit;
 use crate::heat::Heat;
@@ -43,6 +44,7 @@ use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::openings::{self, Crossing, Openings};
 use crate::rans::{Model, Turbulence};
 use crate::runaway;
+use crate::vortex::Vortex;
 
 /// The schemes `simpleFoam` asks for, checked against what the engine has.
 pub(crate) struct Schemes {
@@ -338,8 +340,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let FlowFields {
         mut u_field,
         mut p_field,
-        u_bc,
-        p_bc,
+        mut u_bc,
+        mut p_bc,
         mut u,
         mut p,
         mut phi,
@@ -358,6 +360,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
     let mut steps = Vec::new();
     let mut monitors = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
+    let lifts = monitors.lift().is_some();
+    let mut forces = Watched::read(case, lifts)?;
+    let mut vortex = Vortex::read(case, (&mesh, &fv), (&p_bc, &u_bc), lifts)?;
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
         let name = run.name(step);
@@ -521,7 +526,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let converged = !residuals.is_empty()
             && mean_flow.as_ref().is_none_or(MeanFlow::settled)
             && converged(&residuals, &counted, &FIELDS);
-        let settled = match openings.as_mut() {
+        let worst = furthest(&residuals, &counted, &FIELDS);
+        let still = match openings.as_mut() {
             Some(o) if !converged => {
                 let crossing = Crossing {
                     phi: &phi,
@@ -529,14 +535,12 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                     p: &p_bc.face_values(&mesh, &p, &fv.delta_coeffs),
                     t: heat.as_ref().map(Heat::on_boundary),
                 };
-                o.still(
-                    openings::values(&mesh, &fv, &crossing),
-                    furthest(&residuals, &counted, &FIELDS),
-                )
+                o.still(openings::values(&mesh, &fv, &crossing), worst)
             }
             _ => false,
         };
-        let written = run.writes(step) || converged || settled;
+        let mut written = run.writes(step) || converged || still;
+        let mut steady = false;
         if !monitors.is_empty() {
             let nu_boundary = match &turbulence {
                 Some(t) => t.nu_eff(&mesh, &fv).1,
@@ -555,9 +559,19 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 numbers: &periodic_numbers(mean_flow.as_ref(), heat.as_ref()),
             };
             monitors.record(&flow, run.time(step), run.delta_t)?;
+            if let (Some(f), Some(now)) = (forces.as_mut(), monitors.coefficients()) {
+                f.take_new(now);
+                steady = !converged && worst.0 <= openings::LOST && f.steady();
+                written |= steady;
+            }
             if written {
                 monitors.write(&flow, &case.dir, &name, (&u_field, &p_field))?;
             }
+        }
+        if written && vortex.is_some() {
+            u_field.store_patch_values(&mesh, &["fixedValue"], &u_bc.face_values(&mesh, &u));
+            let p_b = p_bc.face_values(&mesh, &p, &fv.delta_coeffs);
+            p_field.store_patch_values(&mesh, &["fixedValue"], &p_b);
         }
         if written {
             write_flow(&case.dir, &name, (&mut u_field, &u), (&mut p_field, &p))?;
@@ -583,9 +597,16 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             ));
             break;
         }
-        if let Some(o) = openings.as_ref().filter(|_| settled) {
+        if let Some(o) = openings.as_ref().filter(|_| still) {
             log(&o.said(step));
             break;
+        }
+        if let Some(f) = forces.as_ref().filter(|_| steady) {
+            log(&f.said(step));
+            break;
+        }
+        if let (Some(v), Some(lift)) = (vortex.as_mut(), monitors.lift()) {
+            v.update(lift, &mut p_bc, &mut u_bc);
         }
     }
     monitors.flush()?;

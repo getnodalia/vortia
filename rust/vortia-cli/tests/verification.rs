@@ -824,6 +824,7 @@ fn a_naca_0012_at_five_degrees_follows_thin_airfoil_theory() {
         cells_chord: 60,
         cells_normal: 32,
         cells_wake: 20,
+        yplus: 30.0,
         ..vortia_cases::Airfoil::default()
     };
     vortia_cases::create(dir.path(), &Geometry::Airfoil(foil)).expect("the airfoil is written");
@@ -864,6 +865,50 @@ fn a_naca_0012_at_five_degrees_follows_thin_airfoil_theory() {
             .all(|p| p.cp.is_finite() && p.cf.is_finite()),
         "every surface value is finite"
     );
+}
+
+/// The lift and drag of a NACA 0012 at 10° on a coarse mesh that ends `far` chords away.
+fn lift_and_drag(far: f64, (cells_normal, cells_wake): (usize, usize), vortex: bool) -> [f64; 2] {
+    let dir = tempfile::tempdir().expect("a folder");
+    let foil = vortia_cases::Airfoil {
+        alpha: 10.0,
+        far,
+        wake: far,
+        cells_chord: 48,
+        cells_normal,
+        cells_wake,
+        yplus: 30.0,
+        ..vortia_cases::Airfoil::default()
+    };
+    vortia_cases::create(dir.path(), &Geometry::Airfoil(foil)).expect("the airfoil is written");
+    if !vortex {
+        std::fs::remove_file(dir.path().join("constant/farFieldVortex")).expect("it was there");
+    }
+    let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
+    vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+    let case = Case::open(dir.path()).expect("the results open");
+    let time = case.latest_time().expect("a time was written");
+    let report = case.airfoil(&time).expect("the coefficients are read");
+    [report.cl, report.cd]
+}
+
+/// With the vortex of its lift on the far field, an airfoil has the same drag with the edge of
+/// the mesh at 8 chords as at 40; without it, the near edge adds some 7 %.
+#[test]
+fn an_airfoil_does_not_feel_how_far_its_far_field_is() {
+    let [far, near, plain] = std::thread::scope(|s| {
+        [
+            s.spawn(|| lift_and_drag(40.0, (36, 20), true)),
+            s.spawn(|| lift_and_drag(8.0, (32, 16), true)),
+            s.spawn(|| lift_and_drag(8.0, (32, 16), false)),
+        ]
+        .map(|run| run.join().expect("it runs"))
+    });
+    eprintln!("far {far:?}, near {near:?}, near and without the vortex {plain:?}");
+    for (a, b) in far.iter().zip(near) {
+        assert!((b / a - 1.0).abs() < 0.01, "{near:?} against {far:?}");
+    }
+    assert!(plain[1] > 1.05 * far[1], "{plain:?} against {far:?}");
 }
 
 /// The same turbulent plate with the Spalart–Allmaras model (wall function of Spalding,

@@ -7,6 +7,7 @@
 - Modelo de turbulencia k-ε realizable, el que usa ese tutorial, a elegir en los casos por dentro de una pieza.
 - Perfiles en flujo transónico, otro tutorial de Ansys Fluent: elige un perfil NACA, el RAE 2822 o uno de un archivo, di el Mach y el ángulo, y Vortia encuentra el choque. En el RAE 2822 la sustentación y la resistencia salen a menos de un 4 % de las medidas en el túnel de viento. El cálculo para solo cuando dejan de moverse.
 - Corregido el momento de cabeceo de los perfiles, que salía con el signo cambiado. Si guardaste ese dato de una versión anterior, cámbiale el signo.
+- Los perfiles a baja velocidad son más precisos: a 10° la resistencia de un NACA 0012 sale un 7 % por encima de la referencia de la NASA (antes, un 27 %), y con k-ω SST a menos de un 5 % hasta 15°. Cada cálculo tarda más, y para solo cuando la sustentación y la resistencia dejan de moverse. Los casos que ya tenías no cambian: créalos de nuevo para aprovecharlo.
 - Un cálculo que se dispara para y te lo dice. Antes podía llegar al final con resultados sin sentido y darse por terminado.
 
 ## English
@@ -18,4 +19,5 @@
 - The realizable k-epsilon turbulence model, the one that tutorial uses, can be chosen for the flow inside a part.
 - Airfoils in transonic flow, another Ansys Fluent tutorial: pick a NACA profile, the RAE 2822 or one from a file, give the Mach number and the angle, and Vortia finds the shock. On the RAE 2822 the lift and the drag come within 4 % of the wind-tunnel ones. The run stops by itself once they no longer move.
 - Fixed the pitching moment of airfoils, which had the wrong sign. If you kept that figure from an earlier version, change its sign.
+- Airfoils at low speed are more accurate: at 10° the drag of a NACA 0012 is 7 % above NASA's reference (27 % before), and with k-omega SST within 5 % of it up to 15°. Each run takes longer, and stops by itself once lift and drag no longer move. Cases you already had do not change: create them again to benefit.
 - A run that blows up stops and says so. It could reach the end with meaningless results and count as finished before.

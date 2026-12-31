@@ -1,13 +1,13 @@
-# NACA 0012 airfoil (Spalart–Allmaras, wall functions)
+# NACA 0012 airfoil (Spalart–Allmaras and k-ω SST)
 
 | Field | Value |
 |---|---|
 | Level | Comparison with published results and thin-airfoil theory (not a validation of the mesh) |
-| Physics | Steady incompressible RANS, Spalart–Allmaras, Spalding wall function |
-| Geometry | NACA 0012 (closed trailing edge), chord 1 m, C-grid of six blocks, far field 20 chords, wake 20 chords |
+| Physics | Steady incompressible RANS, Spalart–Allmaras or k-ω SST, down to the wall or with wall functions |
+| Geometry | NACA 0012 (closed trailing edge), chord 1 m, C-grid of six blocks, far field 20 chords, wake 20 chords, with the vortex of its lift on the far field |
 | Conditions | U∞ = 1 m/s at the angle of attack, Re = 6 × 10⁶ on the chord, ν̃ = 4ν in the stream |
-| Meshes | medium 60 × 32 × 20 (5 120 cells), fine 120 × 64 × 40 (20 480 cells); centre of the first cell at y⁺ ≈ 30 |
-| References | NASA Turbulence Modeling Resource, NACA 0012 validation case, CFL3D with Spalart–Allmaras (α = 0: C_D = 0.00819; α = 10: C_L = 1.0909, C_D = 0.01231), and the thin-airfoil lift slope 2π per radian |
+| Meshes | default 120 × 96 × 40 (30 720 cells, centre of the first cell at y⁺ ≈ 1); with wall functions (y⁺ ≈ 30), fine 120 × 64 × 40 (20 480) and medium 60 × 32 × 20 (5 120) |
+| References | NASA Turbulence Modeling Resource, NACA 0012 validation case, CFL3D on 897 × 257 with the far field 500 chords away: [Spalart–Allmaras](https://tmbwg.github.io/turbmodels/naca0012_val_sa.html) and [k-ω SST](https://tmbwg.github.io/turbmodels/naca0012_val_sst.html); and the thin-airfoil lift slope, 2π per radian |
 | Vortia API | `vortia new airfoil DIR alpha=…`, `vortia solve`, `vortia airfoil DIR` |
 
 ## Acceptance
@@ -21,52 +21,75 @@ suction peak below C_p = −1.
 
 ```bash
 cargo build --release -p vortia-cli          # in rust/
-./benchmarks/naca0012-spalart-allmaras/scripts/run_rust.sh /path/to/empty/dir medium
-./benchmarks/naca0012-spalart-allmaras/scripts/run_rust.sh /path/to/empty/dir fine
+./benchmarks/naca0012-spalart-allmaras/scripts/run_rust.sh /path/to/empty/dir default
+./benchmarks/naca0012-spalart-allmaras/scripts/run_rust.sh /path/to/empty/dir sst
 ```
 
-The medium mesh takes about 10 s per angle on one core; the fine one a few minutes.
+The default mesh takes between 70 and 170 s per angle on one core. `fine` and `medium` run the
+meshes with wall functions.
 
 ## Recorded result on the Rust engine (2026-12-31)
 
-C_L, C_D (pressure + viscous) and C_m about the quarter chord, positive nose up, at the iteration
-where the run stopped (residual control, or the 4 000-iteration limit at 0°, at 12° on the medium
-mesh and at 5° on the wall-resolved one). "To the wall" is the fine mesh with 96 cells across and
-the first cell at y⁺ ≈ 1: `vortia new airfoil DIR cells-normal=96 yplus=1`.
+C_L, C_D (pressure + viscous) and C_m about the quarter chord, positive nose up. A run stops when
+its residuals are down or when the three have moved less than 0.1 % in 300 iterations.
 
-| α | mesh | C_L | C_D | C_m | Reference |
+| α | model and mesh | C_L | C_D | C_m | CFL3D C_L | CFL3D C_D |
+|---|---|---|---|---|---|---|
+| 0° | Spalart–Allmaras, default | 0.0000 | 0.00864 | 0.0000 | 0 | 0.00819 (+5.5 %) |
+| 5° | Spalart–Allmaras, default | 0.5484 | 0.00955 | 0.0025 | 2πα = 0.5483 | |
+| 10° | Spalart–Allmaras, default | 1.0671 | 0.01320 | 0.0076 | 1.0909 (−2.2 %) | 0.01231 (+7.2 %) |
+| 15° | Spalart–Allmaras, default | 1.4812 | 0.02453 | 0.0184 | 1.5461 (−4.2 %) | 0.02124 (+15 %) |
+| 0° | k-ω SST, default | 0.0000 | 0.00775 | 0.0000 | 0 | 0.00809 (−4.2 %) |
+| 10° | k-ω SST, default | 1.0648 | 0.01189 | 0.0088 | 1.0778 (−1.2 %) | 0.01236 (−3.8 %) |
+| 15° | k-ω SST, default | 1.4689 | 0.02231 | 0.0225 | 1.5068 (−2.5 %) | 0.02219 (+0.5 %) |
+| 0° | Spalart–Allmaras, wall functions, fine | 0.0000 | 0.00920 | 0.0000 | 0 | 0.00819 (+12 %) |
+| 10° | Spalart–Allmaras, wall functions, fine | 1.0589 | 0.01430 | 0.0085 | 1.0909 (−2.9 %) | 0.01231 (+16 %) |
+| 15° | Spalart–Allmaras, wall functions, fine | 1.107 | 0.0945 | 0.011 | 1.5461 | separates and does not settle |
+
+### The mesh
+
+At 10° with Spalart–Allmaras, on meshes with the shape of the default one:
+
+| Mesh | Cells | C_L | C_D |
+|---|---|---|---|
+| 60 × 48 × 20 (y⁺ 2) | 7 680 | 1.0203 | 0.01768 (did not settle in 4 000 iterations) |
+| 90 × 72 × 30 (y⁺ 1.33) | 17 280 | 1.0574 | 0.01416 |
+| 120 × 96 × 40 (y⁺ 1, the default) | 30 720 | 1.0672 | 0.01321 |
+| 180 × 144 × 60 (y⁺ 0.67) | 69 120 | 1.0706 | 0.01284 |
+
+The three finest tend to C_L 1.071 and C_D 0.0127, 1.8 % below and 3.5 % above CFL3D. The grid
+convergence index is 0.1 and 1 %, but the observed orders, 4.3 and 3.9, are above the scheme's, so
+those margins are optimistic.
+
+### The far field
+
+At 10°, with the vortex of the lift on the far field (`constant/farFieldVortex`) and without it:
+
+| Mesh | Far field | C_L | C_D | C_L without | C_D without |
 |---|---|---|---|---|---|
-| 0° | medium | 0.0000 | 0.01003 | 0.0000 | C_D 0.00819 (+22 %) |
-| 0° | fine | 0.0000 | 0.00920 | 0.0000 | C_D 0.00819 (+12 %) |
-| 0° | to the wall | 0.0000 | 0.00866 | 0.0000 | C_D 0.00819 (+6 %) |
-| 2° | medium | 0.2184 | 0.01022 | 0.0012 | 2πα = 0.2193 (−0.4 %) |
-| 5° | medium | 0.5365 | 0.01175 | 0.0042 | 2πα = 0.5483 (−2.2 %) |
-| 5° | fine | 0.5422 | 0.01052 | 0.0027 | 2πα = 0.5483 (−1.1 %) |
-| 5° | to the wall | 0.5447 | 0.00989 | 0.0024 | 2πα = 0.5483 (−0.7 %) |
-| 8° | medium | 0.8350 | 0.01518 | 0.0090 | 2πα = 0.8773 (−4.8 %) |
-| 10° | medium | 1.0084 | 0.01926 | 0.0141 | C_L 1.0909 (−7.6 %) |
-| 10° | fine | 1.0520 | 0.01552 | 0.0083 | C_L 1.0909 (−3.6 %); C_D 0.01231 (+26 %) |
-| 10° | to the wall | 1.0602 | 0.01446 | 0.0074 | C_L 1.0909 (−2.8 %); C_D 0.01231 (+17 %) |
-| 12° | medium | 0.5194 | 0.07319 | −0.0570 | separated, which the finer meshes are not |
-| 12° | fine | 1.2327 | 0.01931 | 0.0122 | none recorded |
-| 15° | to the wall | 1.4748 | 0.02667 | 0.0181 | C_L above 1.5 |
+| default | 20 chords | 1.0672 | 0.01321 | 1.0602 | 0.01446 |
+| default, with 101 cells across | 45 chords | 1.0667 | 0.01322 | 1.0633 | 0.01380 |
+| 48 × 32 × 16, wall functions | 8 chords | 0.9679 | 0.02277 | 0.9586 | 0.02476 |
+| 48 × 36 × 20, wall functions | 40 chords | 0.9647 | 0.02282 | 0.9623 | 0.02325 |
 
-Until 2026-12-31 the `yplus` setting was the height of the first cell, so its centre, where the
-wall function works, sat at half of it; it is the centre now. The figures recorded on 2026-11-25
-(C_D +16 % at 0° and +27 % at 10° on the fine mesh) were with the old meaning, and their C_m had
-the wrong sign.
+The test `an_airfoil_does_not_feel_how_far_its_far_field_is` keeps the last two rows.
+
+### Before
+
+Until 2026-12-31 the cases held the plain stream on the far field, used wall functions by default
+and took `yplus` for the height of the first cell instead of its centre. On the fine mesh C_D was
+then 16 % high at 0° and 27 % at 10°, and C_m had the wrong sign.
 
 ## What this does and does not show
 
-- The lift slope agrees with thin-airfoil theory and with the reference at 10° to −4 % on the
-  fine mesh and −3 % down to the wall.
-- **The drag is overpredicted**: by 12 to 26 % with a wall function on the fine mesh, by 6 to 17 %
-  down to the wall.
-- **Use a mesh down to the wall near the stall.** With wall functions the medium mesh separates at
-  12°, and at 15° in the earlier study; the wall-resolved one stays attached at 15°, like the
-  reference. Beyond 15° nothing has been compared.
-- These meshes are not a grid-convergence study; there is no GCI here.
-- No OpenFOAM comparison: the same case has not been run in `simpleFoam`.
+- With k-ω SST, lift and drag are within 4.2 % of CFL3D from 0 to 15°.
+- With Spalart–Allmaras the lift is 2 to 4 % low and **the drag is overpredicted**, by 5 to 7 % up
+  to 10° and by 15 % at 15°.
+- **Do not use wall functions near the stall**: the flow separates at 15°, where the reference
+  does not. Beyond 15° nothing has been compared.
+- The pressure along the chord has not been compared with a measurement.
+- No OpenFOAM comparison: the same case has not been run there, and OpenFOAM does not read
+  `constant/farFieldVortex`.
 
 ## What the study found about the solver
 

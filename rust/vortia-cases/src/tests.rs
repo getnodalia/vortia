@@ -1072,6 +1072,11 @@ fn an_airfoil_is_a_c_grid_of_six_blocks_with_the_flow_at_its_angle_of_attack() {
     for file in ["0/nuTilda", "0/nut", "constant/airfoilProperties"] {
         assert!(dir.path().join(file).is_file(), "{file}");
     }
+    // The far field knows of the lift, and the run ends when the forces are steady.
+    let vortex = read(dir.path(), "constant/farFieldVortex");
+    assert!(vortex.contains("(farfield outlet)") && vortex.contains(&want[..5]));
+    assert!(read(dir.path(), "system/controlDict").contains("forceCoeffs"));
+    assert!(read(dir.path(), "system/fvSolution").contains("forcesControl"));
     let turbulence = read(dir.path(), "constant/turbulenceProperties");
     assert!(turbulence.contains("SpalartAllmaras"));
     // The volume of the box is the C grid minus the section; the section is thinner than the box.
@@ -3194,6 +3199,7 @@ fn the_first_cell_of_an_airfoil_has_its_centre_where_its_y_plus_asks() {
         cells_chord: 60,
         cells_normal: 32,
         cells_wake: 20,
+        yplus: 30.0,
         ..Airfoil::default()
     };
     for (case, yplus, reynolds) in [

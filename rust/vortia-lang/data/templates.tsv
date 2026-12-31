@@ -643,3 +643,13 @@ the airfoil has no length	el perfil no tiene longitud
 the airfoil's trailing edge is {} % of the chord thick; up to {} % is closed	el borde de salida del perfil mide un {} % de la cuerda; se cierra hasta un {} %
 the airfoil's upper surface is not above its lower one all along the chord	la cara superior del perfil no queda por encima de la inferior en toda la cuerda
 the file has no airfoil coordinates	el archivo no tiene coordenadas de un perfil
+constant/farFieldVortex: it needs a forceCoeffs among the functions	constant/farFieldVortex: necesita un forceCoeffs entre las functions
+constant/farFieldVortex: it needs 'patches'	constant/farFieldVortex: necesita 'patches'
+constant/farFieldVortex: centre must be a vector	constant/farFieldVortex: centre debe ser un vector
+constant/farFieldVortex: flowVelocity must be a velocity in the x-y plane	constant/farFieldVortex: flowVelocity debe ser una velocidad en el plano x-y
+constant/farFieldVortex: span must be above zero	constant/farFieldVortex: span debe ser mayor que cero
+constant/farFieldVortex: no patch '{}'	constant/farFieldVortex: no hay ningún contorno '{}'
+constant/farFieldVortex: '{}' holds neither the velocity nor the pressure	constant/farFieldVortex: '{}' no fija ni la velocidad ni la presión
+constant/farFieldVortex: the centre is on '{}'	constant/farFieldVortex: el centro está sobre '{}'
+forcesControl needs a forceCoeffs among the functions	forcesControl necesita un forceCoeffs entre las functions
+forcesControl: 'change' must be between 1e-8 and 0.01, and 'iterations' between 2 and 100000	forcesControl: 'change' debe estar entre 1e-8 y 0,01, e 'iterations' entre 2 y 100000

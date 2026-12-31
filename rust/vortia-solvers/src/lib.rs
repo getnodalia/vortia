@@ -50,6 +50,7 @@ pub mod simple;
 pub mod solid;
 pub(crate) mod spalart;
 pub(crate) mod thermo;
+mod vortex;
 mod wall_heat;
 
 pub use case::Case;
