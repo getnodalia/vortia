@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Konvergentně-divergentní štěrbina mezi dvěma stěnami: stlačitelný vzduch, k-ω SST, ustálený (rhoSimpleFoam).
 A corner piece	Rohový díl
 A deep beam held at one end and loaded along its top.	Vysoký nosník upevněný na jednom konci a zatížený podél horní hrany.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Disková turbína pod hřídelí, která vstupuje shora, v obvyklých proporcích. Výpočet trvá několik minut.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Potrubí s parametrem tření 4fL/D: Machovo číslo na výstupu a zda se potrubí ucpe.
 A duct wall you dimension	Stěna potrubí, kterou rozměřuješ
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Kanál, jehož stěnu rozměřuješ ve skice: čáry a oblouky svázané délkami, výškami a poloměry, sítované samotným Vortiem a spuštěné jako tryska (rhoSimpleFoam). Skica se uchovává v případu.
@@ -54,6 +55,7 @@ A report file from another run	Soubor reportu z jiného běhu
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Válcovaný název (IPE300, HEA200) nebo Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Kruhová trubka nebo prostor mezi dvěma širokými deskami, jejichž stěna ohřívá nebo ochlazuje to, co jimi proudí. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tření vedle hodnot hladké trubky.
 A saved sketch	Uložená skica
+A section, in 2D	Řez, ve 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Malý otvor ve stěně, kterým vzduch vytéká do volné atmosféry, jako klín 5° rotačního tělesa: stlačitelný, k-ω SST, ustálený (rhoSimpleFoam). Praktický případ výtoku při tlakovém poměru 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorový rám začíná řádkem space. Uzly berou x y z s y nahoru; pruty lze natočit kolem své osy. Zatížení je v kN, kN/m a kN·m, podél globálních os, když zatížení říká global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Čtvercová krabice uzavřená ze všech stran, jejíž horní stěna klouže: laminární, nestlačitelný, ustálený (simpleFoam). Reynoldsovo číslo 100 jako výchozí, případ Ghia a kol. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mezi deskami
 Between rows	Mezi řadami
 Between tubes of a row	Mezi trubkami řady
+Blade height	Výška lopatek
+Blade length	Délka lopatek
 Blade thickness	Tloušťka lopatek
 Blades	Lopatky
 Blades that turn in a tank	Lopatky, které se otáčejí v nádobě
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Kóta
 Dimensions	Kóty
 Direction	Směr
+Disc diameter	Průměr disku
+Disc thickness	Tloušťka disku
 Discard changes	Zahodit změny
 Displacement	Posunutí
 Display	Zobrazení
@@ -784,6 +790,7 @@ Light	Světlý
 Light, dark or the desktop's own	Světlé, tmavé nebo podle plochy systému
 Line	Čára
 Linear elastic, with small displacements.	Lineárně pružné, s malými posuny.
+Liquid depth	Hloubka kapaliny
 List	Seznam
 Load	Zatížení
 Load factor	Součinitel zatížení
@@ -1520,6 +1527,7 @@ The time step has to be greater than zero.	Časový krok musí být větší ne�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Rychlost je nad 3 m/s, obvykle hranice pro hluk a erozi ve vodovodním potrubí.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Slabá (nebo silná) rázová vlna, kterou klín vytvoří v nadzvukovém proudu, ze vztahu θ–β–M.
 The wedge angle	Úhel klínu
+The whole tank, in 3D	Celá nádrž, ve 3D
 The write interval has to be greater than zero.	Interval zápisu musí být větší než nula.
 The {} folder holds no fields.	Složka {} neobsahuje pole.
 The {} needs three numbers.	{} potřebuje tři čísla.
@@ -1605,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel před tělesem
 Tunnel at each side	Tunel z každé strany
 Tunnel behind the body	Tunel za tělesem
+Turbine above the bottom	Turbína nade dnem
 Turbulence	Turbulence
 Turbulence intensity	Intenzita turbulence
 Turbulence model	Model turbulence
@@ -1696,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Co vté
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Co proudí uvnitř dílu načteného ze souboru: uzavřený povrch prostoru, který tekutina vyplňuje, nebo plný díl kolem něj, jako STL, OBJ, PLY, glTF nebo STEP. Určete, které části jsou vstupy a výstupy; soubor z jednoho kusu se rozdělí na plochy. Síťuje se ve 3D zjemňováním octree s vrstvami na stěnách. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění.
 What goes through a plane across the domain.	Co prochází rovinou řezající doménu.
 What happened	Co se stalo
+What is solved	Co se řeší
 What opens at start and what Home remembers.	Co se otevře při startu a co si Domů pamatuje.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Co ukazuje indikátor, skutečná rychlost a Machovo číslo pro jeden letový stav.
 Wheel zoom speed	Rychlost přiblížení kolečkem

@@ -651,6 +651,10 @@ pub fn build(cells: &Cells, patches: &[Vec<Vec<usize>>]) -> Result<Built> {
                 continue;
             }
             let face = cells.face(fi);
+            // The blocks around an axis all have the same collapsed side on it, which joins no two.
+            if is_collapsed(face) {
+                continue;
+            }
             let Some(bucket) = buckets.get(&key(face)) else {
                 continue;
             };
@@ -752,6 +756,12 @@ pub fn build(cells: &Cells, patches: &[Vec<Vec<usize>>]) -> Result<Built> {
     out.default_patch = (default_start, out.owner.len() - default_start);
     out.cell_face = cell_face;
     Ok(out)
+}
+
+/// Whether a face has no area for want of three different vertices.
+fn is_collapsed(face: &[usize]) -> bool {
+    let first = |(i, v): &(usize, &usize)| !face.iter().take(*i).any(|w| w == *v);
+    face.iter().enumerate().filter(first).count() < 3
 }
 
 /// `face::sameVertices`: the same set of vertices.

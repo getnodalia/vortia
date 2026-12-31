@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Конвергентно-дивергентен процеп между две стени: сгъстим въздух, k-ω SST, установен (rhoSimpleFoam).
 A corner piece	Ъглова част
 A deep beam held at one end and loaded along its top.	Висока греда, закрепена в единия край и натоварена по горната си страна.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Дискова турбина под вал, който влиза отгоре, с обичайните пропорции. Решаването отнема няколко минути.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Тръба с параметър на триене 4fL/D: числото на Мах на изхода и дали тръбата се задръства.
 A duct wall you dimension	Стена на тръба, която размерираш
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Канал, чиято стена се определя в чертеж: линии и дъги, фиксирани с дължини, височини и радиуси, мрежирани от самия Vortia и пуснати като дюза (rhoSimpleFoam). Чертежът се пази в случая.
@@ -54,6 +55,7 @@ A report file from another run	Файл с отчет от друго изпъл
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Стандартно име (IPE300, HEA200) или Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Кръгла тръба или пространството между две широки плочи, чиято стена нагрява или охлажда това, което тече през нея. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 2300 и k-ω SST над него. Топлината не променя течението. Резултатите дават числото на Nusselt и триенето до тези на гладка тръба.
 A saved sketch	Запазена скица
+A section, in 2D	Сечение, в 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Малък отвор в стена, през който въздухът излиза в откритата атмосфера, като клин от 5° от тялото на въртене: сгъстим, k-ω SST, установен (rhoSimpleFoam). Практичният случай на струя при съотношение на налягания 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Пространствената рамка започва с реда space. Възлите приемат x y z с y нагоре; елементите могат да се завъртат около оста си. Товарите са в kN, kN/m и kN·m, по глобалните оси, когато товарът казва global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Квадратна кутия, затворена от всички страни, чиято горна стена се плъзга: ламинарен, несвиваем, установен (simpleFoam). Число на Рейнолдс 100 по подразбиране, случаят на Ghia и др. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Между плочи
 Between rows	Между редовете
 Between tubes of a row	Между тръбите в ред
+Blade height	Височина на лопатките
+Blade length	Дължина на лопатките
 Blade thickness	Дебелина на лопатките
 Blades	Лопатки
 Blades that turn in a tank	Лопатки, които се въртят в резервоар
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Размер
 Dimensions	Размери
 Direction	Посока
+Disc diameter	Диаметър на диска
+Disc thickness	Дебелина на диска
 Discard changes	Отхвърли промените
 Displacement	Преместване
 Display	Показване
@@ -784,6 +790,7 @@ Light	Светла
 Light, dark or the desktop's own	Светла, тъмна или на настолната среда
 Line	Линия
 Linear elastic, with small displacements.	Линейно еластично, с малки премествания.
+Liquid depth	Дълбочина на течността
 List	Списък
 Load	Зареди
 Load factor	Коефициент на натоварване
@@ -1520,6 +1527,7 @@ The time step has to be greater than zero.	Стъпката по време тр
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Скоростта е над 3 m/s, обикновено границата за шум и ерозия във водни тръби.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слабият (или силният) удар, който клин създава в свръхзвуков поток, от връзката θ–β–M.
 The wedge angle	Ъгълът на клина
+The whole tank, in 3D	Целият съд, в 3D
 The write interval has to be greater than zero.	Интервалът на запис трябва да е по-голям от нула.
 The {} folder holds no fields.	Папката {} не съдържа полета.
 The {} needs three numbers.	{} изисква три числа.
@@ -1605,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Тунел пред тялото
 Tunnel at each side	Тунел от всяка страна
 Tunnel behind the body	Тунел зад тялото
+Turbine above the bottom	Турбина над дъното
 Turbulence	Турбуленция
 Turbulence intensity	Интензивност на турбуленцията
 Turbulence model	Модел на турбуленция
@@ -1696,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Как�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Каквото тече вътре в детайл, прочетен от файл: затворената повърхност на пространството, изпълнено от флуида, или плътният детайл около него, като STL, OBJ, PLY, glTF или STEP. Посочете кои части са входове и изходи; файл от едно парче се разделя на страните си. Мрежа в 3D с octree сгъстяване и слоеве по стените. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 2300 и k-ω SST над него. Топлината не променя течението.
 What goes through a plane across the domain.	Какво минава през равнина, пресичаща областта.
 What happened	Какво се случи
+What is solved	Какво се решава
 What opens at start and what Home remembers.	Какво се отваря при старт и какво помни Начало.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Какво показва индикаторът, истинската скорост и числото на Мах за едно летателно условие.
 Wheel zoom speed	Скорост на мащабиране с колелце

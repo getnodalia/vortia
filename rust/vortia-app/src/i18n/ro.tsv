@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	O fantă convergent-divergentă între doi pereți: aer compresibil, k-ω SST, staționar (rhoSimpleFoam).
 A corner piece	O piesă de colț
 A deep beam held at one end and loaded along its top.	O grindă adâncă, blocată la un capăt și încărcată de-a lungul părții de sus.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	O turbină cu disc sub un arbore care intră de sus, cu proporțiile obișnuite. Rezolvarea durează câteva minute.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	O conductă cu parametrul de frecare 4fL/D: numărul Mach la ieșire și dacă conducta se gâtuiește.
 A duct wall you dimension	Un perete de canal pe care îl dimensionezi
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Un canal al cărui perete îl dimensionezi într-un desen: linii și arce fixate prin lungimi, înălțimi și raze, rețea construită de Vortia și rulată ca duză (rhoSimpleFoam). Desenul se păstrează în caz.
@@ -54,6 +55,7 @@ A report file from another run	Un fișier de raport dintr-un alt calcul
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nume laminat (IPE300, HEA200) sau Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	O țeavă rotundă sau spațiul dintre două plăci late, al cărei perete încălzește sau răcește ceea ce curge prin ea. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și frecarea alături de cele ale unei țevi netede.
 A saved sketch	Un desen salvat
+A section, in 2D	O secțiune, în 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un orificiu mic într-un perete care lasă aerul să iasă în atmosfera liberă, ca pană de 5° din corpul de rotație: compresibil, k-ω SST, staționar (rhoSimpleFoam). Cazul practic al unui jet la un raport de presiuni de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un cadru spațial începe cu linia space. Nodurile primesc x y z cu y în sus; barele pot fi rotite în jurul axei lor. Sarcinile sunt în kN, kN/m și kN·m, pe axele globale când o sarcină spune global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	O cutie pătrată închisă pe toate laturile, al cărei perete de sus alunecă: laminar, incompresibil, staționar (simpleFoam). Numărul Reynolds implicit este 100, cazul din Ghia et al. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Între plăci
 Between rows	Între rânduri
 Between tubes of a row	Între țevile unui rând
+Blade height	Înălțimea paletelor
+Blade length	Lungimea paletelor
 Blade thickness	Grosimea palelor
 Blades	Pale
 Blades that turn in a tank	Pale care se rotesc într-un vas
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Cotă
 Dimensions	Cote
 Direction	Direcție
+Disc diameter	Diametrul discului
+Disc thickness	Grosimea discului
 Discard changes	Renunță la modificări
 Displacement	Deplasare
 Display	Afișare
@@ -784,6 +790,7 @@ Light	Luminos
 Light, dark or the desktop's own	Luminos, întunecat sau cel al desktopului
 Line	Linie
 Linear elastic, with small displacements.	Elastic liniar, cu deplasări mici.
+Liquid depth	Adâncimea lichidului
 List	Listă
 Load	Sarcină
 Load factor	Factor de încărcare
@@ -1520,6 +1527,7 @@ The time step has to be greater than zero.	Pasul de timp trebuie să fie mai mar
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Viteza este peste 3 m/s, de obicei limita pentru zgomot și eroziune în conductele de apă.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Șocul slab (sau tare) pe care îl face o pană într-un curent supersonic, din relația θ–β–M.
 The wedge angle	Unghiul penei
+The whole tank, in 3D	Tot rezervorul, în 3D
 The write interval has to be greater than zero.	Intervalul de scriere trebuie să fie mai mare decât zero.
 The {} folder holds no fields.	Dosarul {} nu conține câmpuri.
 The {} needs three numbers.	{} are nevoie de trei numere.
@@ -1605,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel în fața corpului
 Tunnel at each side	Tunel pe fiecare parte
 Tunnel behind the body	Tunel în spatele corpului
+Turbine above the bottom	Turbina deasupra fundului
 Turbulence	Turbulență
 Turbulence intensity	Intensitatea turbulenței
 Turbulence model	Tipul de turbulență
@@ -1696,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Ce intr
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce curge în interiorul unei piese citite dintr-un fișier: suprafața închisă a spațiului umplut de fluid, sau piesa plină din jurul lui, ca STL, OBJ, PLY, glTF sau STEP. Spune care dintre părți sunt intrări și ieșiri; un fișier dintr-o singură bucată este împărțit în fețele lui. Discretizat 3D prin rafinare octree, cu straturi pe pereți. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea.
 What goes through a plane across the domain.	Ce trece printr-un plan transversal al domeniului.
 What happened	Ce s-a întâmplat
+What is solved	Ce se rezolvă
 What opens at start and what Home remembers.	Ce se deschide la pornire și ce își amintește Acasă.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Ce arată indicatorul, viteza reală și numărul Mach pentru o condiție de zbor.
 Wheel zoom speed	Viteza zoomului cu rotița

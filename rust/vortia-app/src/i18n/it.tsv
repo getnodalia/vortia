@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Una fessura convergente-divergente tra due pareti: aria comprimibile, k-ω SST, stazionario (rhoSimpleFoam).
 A corner piece	Un pezzo d'angolo
 A deep beam held at one end and loaded along its top.	Una trave alta bloccata a un'estremità e caricata lungo la sua parte superiore.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Una turbina a disco sotto un albero che entra dall'alto, con le proporzioni consuete. La soluzione richiede alcuni minuti.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Un condotto con parametro d'attrito 4fL/D: il numero di Mach di uscita, e se il condotto si strozza.
 A duct wall you dimension	Parete di condotto che quoti
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Un condotto la cui parete si quota in uno schizzo: linee e archi vincolati da lunghezze, altezze e raggi, con mesh generata da Vortia stessa ed eseguita come ugello (rhoSimpleFoam). Lo schizzo è conservato nel caso.
@@ -54,6 +55,7 @@ A report file from another run	Un file di report da un'altra esecuzione
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nome laminato (IPE300, HEA200) o Nome rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Un tubo tondo, o lo spazio tra due piastre larghe, la cui parete riscalda o raffredda ciò che vi scorre. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso. I risultati danno il numero di Nusselt e l'attrito accanto a quelli di un tubo liscio.
 A saved sketch	Uno schizzo salvato
+A section, in 2D	Una sezione, in 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un piccolo orifizio in una parete che lascia uscire l'aria nell'atmosfera aperta, come spicchio di 5° del corpo di rivoluzione: comprimibile, k-ω SST, stazionario (rhoSimpleFoam). Il caso pratico di un getto con rapporto di pressione 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un telaio spaziale inizia con la riga space. I nodi prendono x y z con y verso l'alto; le aste possono essere ruotate attorno al proprio asse. I carichi sono in kN, kN/m e kN·m, lungo gli assi globali quando un carico dice global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Una scatola quadrata chiusa su ogni lato, con la parete superiore che scorre: laminare, incomprimibile, stazionario (simpleFoam). Numero di Reynolds 100 per impostazione predefinita, il caso di Ghia et al. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Tra piastre
 Between rows	Tra le file
 Between tubes of a row	Tra i tubi di una fila
+Blade height	Altezza delle pale
+Blade length	Lunghezza delle pale
 Blade thickness	Spessore delle pale
 Blades	Pale
 Blades that turn in a tank	Pale che girano in un serbatoio
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Quota
 Dimensions	Quote
 Direction	Direzione
+Disc diameter	Diametro del disco
+Disc thickness	Spessore del disco
 Discard changes	Scarta le modifiche
 Displacement	Spostamento
 Display	Visualizzazione
@@ -784,6 +790,7 @@ Light	Chiaro
 Light, dark or the desktop's own	Chiaro, scuro o quello del desktop
 Line	Linea
 Linear elastic, with small displacements.	Elastico lineare, con piccoli spostamenti.
+Liquid depth	Profondità del liquido
 List	Elenco
 Load	Carico
 Load factor	Fattore di carico
@@ -1520,6 +1527,7 @@ The time step has to be greater than zero.	Il passo temporale deve essere maggio
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	La velocità è sopra 3 m/s, di solito il limite per rumore ed erosione nelle tubazioni dell'acqua.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	L'urto debole (o forte) che un cuneo genera in una corrente supersonica, dalla relazione θ–β–M.
 The wedge angle	L'angolo del cuneo
+The whole tank, in 3D	Tutto il serbatoio, in 3D
 The write interval has to be greater than zero.	L'intervallo di scrittura deve essere maggiore di zero.
 The {} folder holds no fields.	La cartella {} non contiene campi.
 The {} needs three numbers.	{} richiede tre numeri.
@@ -1605,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Galleria davanti al corpo
 Tunnel at each side	Galleria su ciascun lato
 Tunnel behind the body	Galleria dietro al corpo
+Turbine above the bottom	Turbina sopra il fondo
 Turbulence	Turbolenza
 Turbulence intensity	Intensità di turbolenza
 Turbulence model	Modello di turbolenza
@@ -1696,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Ciò ch
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ciò che scorre dentro un pezzo letto da un file: la superficie chiusa dello spazio riempito dal fluido, o il pezzo pieno che lo circonda, in STL, OBJ, PLY, glTF o STEP. Indica quali parti sono ingressi e uscite; un file in un solo pezzo viene diviso nelle sue facce. Discretizzato in 3D con raffinamento octree e strati alle pareti. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso.
 What goes through a plane across the domain.	Ciò che attraversa un piano nel dominio.
 What happened	Cosa è successo
+What is solved	Che cosa si risolve
 What opens at start and what Home remembers.	Cosa si apre all'avvio e cosa ricorda la Home.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Quello che legge lo strumento, la velocità vera e il numero di Mach per una condizione di volo.
 Wheel zoom speed	Velocità di zoom con la rotella

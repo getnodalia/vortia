@@ -64,7 +64,7 @@ pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
 pub use profile::Profile;
 pub use revolved::{QuasiOneD, Revolved};
-pub use stirred::{BAFFLES, ROTOR, StirredTank, TANK};
+pub use stirred::{BAFFLES, ROTOR, StirredTank, TANK, Whole};
 pub use transonic::{FreeStream, GasModel, TransonicAirfoil};
 pub use tube_bank::{InTime, TUBE_BANK_START, TubeArrangement, TubeBank, TubeWall};
 pub use unsteady::{FORCE_RECORD, Unsteady};

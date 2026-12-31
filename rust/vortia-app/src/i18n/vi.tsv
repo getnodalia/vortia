@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Một khe hội tụ-phân kỳ giữa hai thành: không khí nén được, k-ω SST, ổn định (rhoSimpleFoam).
 A corner piece	Chi tiết góc
 A deep beam held at one end and loaded along its top.	Một dầm cao giữ ở một đầu và chịu tải dọc theo mặt trên.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Tuabin đĩa nằm dưới trục đi vào từ phía trên, theo tỷ lệ thông thường. Việc giải mất vài phút.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Ống dẫn có tham số ma sát 4fL/D: số Mach ở đầu ra và liệu ống dẫn có bị nghẹt hay không.
 A duct wall you dimension	Thành ống dẫn bạn ghi kích thước
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Một ống dẫn có thành bạn ghi kích thước trong phác thảo: các đường và cung được giữ bằng chiều dài, chiều cao và bán kính, do chính Vortia chia lưới và chạy như vòi phun (rhoSimpleFoam). Phác thảo được giữ trong trường hợp.
@@ -54,6 +55,7 @@ A report file from another run	Một tệp báo cáo từ lần chạy khác
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Tên thép cán (IPE300, HEA200) hoặc Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Một ống tròn, hoặc khoảng không giữa hai tấm rộng, có thành làm nóng hoặc làm mát chất chảy bên trong. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và ma sát bên cạnh giá trị của ống nhẵn.
 A saved sketch	Một phác thảo đã lưu
+A section, in 2D	Một mặt cắt, 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Một lỗ nhỏ trên thành cho không khí thoát ra khí quyển, như một nêm 5° của vật thể tròn xoay: nén được, k-ω SST, ổn định (rhoSimpleFoam). Trường hợp thực hành của tia phụt ở tỷ số áp suất 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Khung không gian bắt đầu bằng dòng space. Nút nhận x y z với y hướng lên; thanh có thể xoay quanh trục của nó. Tải tính bằng kN, kN/m và kN·m, dọc theo các trục toàn cục khi tải ghi global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Một hộp vuông kín ở mọi phía mà thành trên trượt: tầng, không nén, ổn định (simpleFoam). Mặc định Reynolds là 100, trường hợp của Ghia và cộng sự (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Giữa hai tấm
 Between rows	Giữa các hàng
 Between tubes of a row	Giữa các ống trong một hàng
+Blade height	Chiều cao cánh
+Blade length	Chiều dài cánh
 Blade thickness	Độ dày cánh
 Blades	Cánh
 Blades that turn in a tank	Các cánh quay trong bể
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Kích thước
 Dimensions	Kích thước
 Direction	Hướng
+Disc diameter	Đường kính đĩa
+Disc thickness	Độ dày đĩa
 Discard changes	Bỏ thay đổi
 Displacement	Chuyển vị
 Display	Hiển thị
@@ -784,6 +790,7 @@ Light	Sáng
 Light, dark or the desktop's own	Sáng, tối hoặc theo màn hình
 Line	Đường
 Linear elastic, with small displacements.	Đàn hồi tuyến tính, chuyển vị nhỏ.
+Liquid depth	Độ sâu chất lỏng
 List	Danh sách
 Load	Tải
 Load factor	Hệ số tải
@@ -1520,6 +1527,7 @@ The time step has to be greater than zero.	Bước thời gian phải lớn hơn
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Vận tốc trên 3 m/s, thường là giới hạn về tiếng ồn và ăn mòn trong đường ống nước.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Sóng xung kích yếu (hoặc mạnh) mà nêm tạo ra trong dòng siêu âm, theo quan hệ θ–β–M.
 The wedge angle	Góc nêm
+The whole tank, in 3D	Toàn bộ bể, 3D
 The write interval has to be greater than zero.	Khoảng ghi phải lớn hơn không.
 The {} folder holds no fields.	Thư mục {} không có trường nào.
 The {} needs three numbers.	{} cần ba số.
@@ -1605,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Đường hầm phía trước vật thể
 Tunnel at each side	Đường hầm ở mỗi bên
 Tunnel behind the body	Đường hầm phía sau vật thể
+Turbine above the bottom	Tuabin cách đáy
 Turbulence	Rối
 Turbulence intensity	Cường độ rối
 Turbulence model	Mô hình rối
@@ -1696,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Phần 
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dòng chảy bên trong một chi tiết đọc từ tệp: bề mặt kín của không gian mà chất lưu lấp đầy, hoặc chi tiết đặc bao quanh nó, dạng STL, OBJ, PLY, glTF hoặc STEP. Hãy chỉ ra phần nào là cửa vào và cửa ra; tệp chỉ có một phần được cắt thành các mặt. Chia lưới 3D bằng cách làm mịn octree, có các lớp trên thành. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy.
 What goes through a plane across the domain.	Những gì đi qua một mặt phẳng cắt miền.
 What happened	Chuyện gì đã xảy ra
+What is solved	Phần được giải
 What opens at start and what Home remembers.	Những gì mở khi khởi động và những gì Trang chủ ghi nhớ.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Số đo của đồng hồ, tốc độ thực và số Mach cho một điều kiện bay.
 Wheel zoom speed	Tốc độ phóng to bằng chuột

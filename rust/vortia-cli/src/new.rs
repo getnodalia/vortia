@@ -397,7 +397,7 @@ fn note_duct(dir: &str, geometry: &Geometry) {
     }
 }
 
-/// The model of a stirred tank, and what its section leaves out.
+/// The model of a stirred tank, and what a section leaves out.
 fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     let Geometry::StirredTank(tank) = geometry else {
         return;
@@ -407,6 +407,14 @@ fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     } else {
         "turbulent"
     };
+    if tank.whole.is_some() {
+        out!(
+            "Reynolds number of the rotor: {:.3e} ({model}). Once solved, which takes some minutes, \
+             `vortia rotor {dir}` gives its torque, its power and its power number",
+            tank.reynolds()
+        );
+        return;
+    }
     out!(
         "Reynolds number of the rotor: {:.3e} ({model}). Once solved, `vortia rotor {dir}` gives \
          its torque and its power for each metre of blade. A section leaves out what a real \

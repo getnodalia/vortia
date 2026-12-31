@@ -1387,6 +1387,11 @@ pub fn block_mesh(dict: &Dictionary) -> Result<RawPolyMesh> {
         }
         patch_faces.push(faces);
     }
+    // Sides left out of every patch that collapse to the axis leave no face behind.
+    let rest = topo.default_patch.1 > 0 && patch_faces.last().is_some_and(|f| !f.is_empty());
+    if topo.default_patch.1 > 0 && !rest {
+        patch_faces.pop();
+    }
 
     let built = shapes::build(&cells, &patch_faces)?;
     let mut raw = RawPolyMesh {
@@ -1421,7 +1426,7 @@ pub fn block_mesh(dict: &Dictionary) -> Result<RawPolyMesh> {
             )
         })
         .collect();
-    if topo.default_patch.1 > 0 {
+    if rest {
         specs.push((default_name, default_type, Dictionary::new()));
     }
     for ((name, kind, mut dict), &(start, size)) in specs.into_iter().zip(&built.patches) {

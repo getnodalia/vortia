@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Kuristuva-laajeneva rako kahden seinän välissä: kokoonpuristuva ilma, k-ω SST, vakaa (rhoSimpleFoam).
 A corner piece	Kulmakappale
 A deep beam held at one end and loaded along its top.	Syvä palkki kiinnitettynä toisesta päästä ja kuormitettuna yläpinnaltaan.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Levyturbiini ylhäältä tulevan akselin alla, tavanomaisin mittasuhtein. Ratkaisu kestää muutaman minuutin.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Putki kitkaparametrilla 4fL/D: ulostulon Mach-luku ja tukkeutuuko putki.
 A duct wall you dimension	Kanavan seinä, jonka mitoitat
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Kanava, jonka seinän mitoitat luonnoksessa: viivoja ja kaaria, jotka on sidottu pituuksilla, korkeuksilla ja säteillä, Vortian itsensä verkottama ja suuttimena laskettu (rhoSimpleFoam). Luonnos säilytetään tapauksessa.
@@ -54,6 +55,7 @@ A report file from another run	Raporttitiedosto toisesta ajosta
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valssatun profiilin nimi (IPE300, HEA200) tai Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Pyöreä putki tai kahden leveän levyn väli, jonka seinä lämmittää tai jäähdyttää läpi virtaavaa ainetta. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta. Tulokset antavat Nusseltin luvun ja kitkan sileän putken arvojen rinnalla.
 A saved sketch	Tallennettu luonnos
+A section, in 2D	Leikkaus, 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Pieni aukko seinässä, josta ilma pääsee vapaaseen ilmakehään, 5 asteen kiilana pyörähdyskappaleesta: kokoonpuristuva, k-ω SST, vakaa (rhoSimpleFoam). Harjoitustapaus suihkusta paineen suhteella 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Avaruuskehä alkaa rivillä space. Solmut ottavat x y z:n, y osoittaa ylös; sauvoja voi kiertää akselinsa ympäri. Kuormat ovat kN, kN/m ja kN·m, globaalien akselien suuntaisesti, kun kuorma sanoo global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Neliön muotoinen laatikko, suljettu joka puolelta ja jonka yläseinä liukuu: laminaarinen, kokoonpuristumaton, vakaa (simpleFoam). Reynoldsin luku oletuksena 100, Ghian ym. (1982) tapaus.
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Levyjen välissä
 Between rows	Rivien väli
 Between tubes of a row	Rivin putkien väli
+Blade height	Lapojen korkeus
+Blade length	Lapojen pituus
 Blade thickness	Siipien paksuus
 Blades	Siivet
 Blades that turn in a tank	Siivet, jotka pyörivät säiliössä
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Mitoitus
 Dimensions	Mitat
 Direction	Suunta
+Disc diameter	Levyn halkaisija
+Disc thickness	Levyn paksuus
 Discard changes	Hylkää muutokset
 Displacement	Siirtymä
 Display	Näyttö
@@ -784,6 +790,7 @@ Light	Vaalea
 Light, dark or the desktop's own	Vaalea, tumma tai työpöydän oma
 Line	Viiva
 Linear elastic, with small displacements.	Lineaarisesti kimmoinen, pienet siirtymät.
+Liquid depth	Nesteen syvyys
 List	Luettelo
 Load	Lataa
 Load factor	Kuormakerroin
@@ -1520,6 +1527,7 @@ The time step has to be greater than zero.	Aikavaiheen täytyy olla suurempi kui
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Nopeus on yli 3 m/s, tyypillisesti vesijohtojen melun ja eroosion raja.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Heikko (tai vahva) iskuaalto, jonka kiila muodostaa ylisonisessa virtauksessa θ–β–M-suhteesta.
 The wedge angle	Kiilan kulma
+The whole tank, in 3D	Koko säiliö, 3D
 The write interval has to be greater than zero.	Kirjoitusvälin täytyy olla suurempi kuin nolla.
 The {} folder holds no fields.	Kansio {} ei sisällä kenttiä.
 The {} needs three numbers.	{} tarvitsee kolme lukua.
@@ -1605,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunneli kappaleen edessä
 Tunnel at each side	Tunneli kummallakin puolella
 Tunnel behind the body	Tunneli kappaleen takana
+Turbine above the bottom	Turbiini pohjan yläpuolella
 Turbulence	Turbulenssi
 Turbulence intensity	Turbulenssin intensiteetti
 Turbulence model	Turbulenssimalli
@@ -1696,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Sisää
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Se, mikä virtaa tiedostosta luetun kappaleen sisällä: fluidin täyttämän tilan suljettu pinta tai sitä ympäröivä umpinainen kappale STL-, OBJ-, PLY-, glTF- tai STEP-muodossa. Kerro, mitkä osista ovat tulo- ja lähtöaukkoja; yksiosainen tiedosto jaetaan tahkoihinsa. Verkotetaan 3D:nä octree-tihennyksellä, seinillä kerrokset. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta.
 What goes through a plane across the domain.	Mikä kulkee alueen läpi leikkaavan tason kautta.
 What happened	Mitä tapahtui
+What is solved	Mitä ratkaistaan
 What opens at start and what Home remembers.	Mikä avautuu käynnistyksessä ja mitä Aloitus muistaa.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Mitä mittari näyttää, todellinen nopeus ja Mach-luku yhdelle lentotilalle.
 Wheel zoom speed	Rullan zoomausnopeus
