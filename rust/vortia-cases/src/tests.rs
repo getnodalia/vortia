@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::process::Command;
 
+use vortia_mesh::stl::Stl;
 use vortia_mesh::{MeshGeometry, PolyMesh, check};
 
 use super::*;
@@ -3049,4 +3050,39 @@ fn a_flow_that_no_longer_moves_at_its_openings_ends_its_run() {
     let case = vortia_solvers::Case::open(&case).unwrap();
     let refused = vortia_solvers::simple::run(&case, |_| {}).unwrap_err();
     assert!(refused.to_string().contains("'change'"), "{refused}");
+}
+
+#[test]
+fn the_space_inside_a_solid_is_taken_with_its_openings_as_outlets() {
+    // A block of 200 x 100 x 80 mm with a square bore of 50 mm and a slot of 10 x 50 mm along it.
+    let mut block = Stl::parse(include_bytes!("../tests/data/block.stl")).unwrap();
+    block.scale(0.001).unwrap();
+    for (number, area) in [(1, 2.5e-3), (2, 5.0e-4)] {
+        let (mut part, passages) = Inside::of_solid(&block, number, PIECE_EDGE).unwrap();
+        let [(bore, 2), (slot, 2)] = passages.found[..] else {
+            panic!("{passages:?}");
+        };
+        assert!((bore - 5.0e-4).abs() < 1.0e-12 && (slot - 1.0e-4).abs() < 1.0e-12);
+        assert_eq!(passages.not_flat, 0);
+        assert_eq!(part.surface.parts.len(), 6);
+        assert!(part.pieces[..2].iter().all(|p| matches!(p, Piece::Outlet)));
+        assert!(part.openings().is_err());
+        part.set_piece("opening-1", "inlet").unwrap();
+        let openings = part.openings().unwrap();
+        assert_eq!(openings.len(), 2);
+        assert!(openings.iter().all(|o| (o.area - area).abs() < 1.0e-12));
+    }
+    let refused = |solid: &Stl, passage| {
+        Inside::of_solid(solid, passage, PIECE_EDGE)
+            .unwrap_err()
+            .to_string()
+    };
+    for passage in [0, 3] {
+        assert!(refused(&block, passage).contains("it has 2"));
+    }
+    // The space itself is a solid with nothing inside.
+    let space = Inside::of_solid(&block, 1, PIECE_EDGE).unwrap().0.surface;
+    assert!(refused(&space, 1).contains("no space in the part"));
+    block.triangles.pop();
+    assert!(refused(&block, 1).contains("repair it first"));
 }

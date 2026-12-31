@@ -302,9 +302,10 @@ impl Stl {
         out
     }
 
-    /// The surface with every triangle wound the way its neighbours are and facing out. The
-    /// triangles keep their places; a surface that is not closed is only made consistent as far
-    /// as its edges join it.
+    /// The surface with every triangle wound the way its neighbours are and facing out of what the
+    /// surface encloses: a closed piece inside another, the wall of a void, faces into the void.
+    /// The triangles keep their places; a surface that is not closed is only made consistent as
+    /// far as its edges join it.
     pub fn facing_out(&self) -> Self {
         let of_edge = self.triangles_of_edges();
         // Whether a triangle runs the edge from the lower vertex to the higher.
@@ -314,6 +315,7 @@ impl Stl {
         };
         let mut out = self.clone();
         let mut done = vec![false; self.triangles.len()];
+        let mut pieces: Vec<Vec<usize>> = Vec::new();
         for start in 0..self.triangles.len() {
             if done.get(start).copied().unwrap_or(true) {
                 continue;
@@ -362,8 +364,65 @@ impl Stl {
                     }
                 }
             }
+            pieces.push(piece);
         }
+        out.turn_nested(&pieces);
         out
+    }
+
+    /// Turns over the pieces that stand inside an odd number of others. They all face out.
+    fn turn_nested(&mut self, pieces: &[Vec<usize>]) {
+        let triangles = |piece: &[usize]| -> Vec<[u32; 3]> {
+            let own = piece.iter().filter_map(|&t| self.triangles.get(t));
+            own.copied().collect()
+        };
+        let boxes: Vec<([f64; 3], [f64; 3])> = pieces
+            .iter()
+            .map(|piece| {
+                let (mut low, mut high) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+                for v in triangles(piece).into_iter().flatten() {
+                    for ((l, h), c) in low.iter_mut().zip(&mut high).zip(self.corner(v)) {
+                        *l = l.min(c);
+                        *h = h.max(c);
+                    }
+                }
+                (low, high)
+            })
+            .collect();
+        let inside_box = |(low, high): &([f64; 3], [f64; 3]), (l, h): &([f64; 3], [f64; 3])| {
+            low.iter().zip(l).all(|(a, b)| a > b) && high.iter().zip(h).all(|(a, b)| a < b)
+        };
+        let mut nested: Vec<usize> = Vec::new();
+        for (piece, own) in pieces.iter().zip(&boxes) {
+            let Some(&[first, ..]) = piece.first().and_then(|&t| self.triangles.get(t)) else {
+                continue;
+            };
+            let from = self.corner(first);
+            let around = pieces.iter().zip(&boxes).filter(|(other, their)| {
+                inside_box(own, their) && self.winding(&triangles(other), from) > 0.5
+            });
+            if around.count() % 2 == 1 {
+                nested.extend(piece);
+            }
+        }
+        for t in nested {
+            if let Some(n) = self.triangles.get_mut(t) {
+                n.swap(1, 2);
+            }
+        }
+    }
+
+    /// How many times a closed surface made of the vertices of this one goes round a point: 1
+    /// inside, 0 outside. The sum of the solid angles its triangles are seen under (van Oosterom
+    /// and Strackee, 1983) over that of a sphere.
+    pub(crate) fn winding(&self, triangles: &[[u32; 3]], from: [f64; 3]) -> f64 {
+        let seen = triangles.iter().map(|t| {
+            let [a, b, c] = t.map(|v| sub(self.corner(v), from));
+            let (la, lb, lc) = (norm(a), norm(b), norm(c));
+            let below = la * lb * lc + dot(a, b) * lc + dot(b, c) * la + dot(c, a) * lb;
+            2.0 * dot(a, cross(b, c)).atan2(below)
+        });
+        seen.sum::<f64>() / (4.0 * std::f64::consts::PI)
     }
 
     /// Measures the surface.

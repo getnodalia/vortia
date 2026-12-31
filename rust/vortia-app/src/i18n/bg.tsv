@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' от {} не е записан по начина, по който редакторът го чете; редактирай го във файла.
 '{}/{}' is not a field of the case.	'{}/{}' не е поле на случая.
 ({} {} {}) is outside the mesh	({} {} {}) е извън мрежата
+1 is the one with the most volume. Bolt holes count as passages too.	1 е каналът с най-голям обем. Отворите за болтове също се броят за канали.
 2D depth (m)	2D дълбочина (m)
 3D	3D
 A .dxf drawing	Чертеж .dxf
@@ -910,6 +911,7 @@ Panels	Панели
 Parallel	Успоредно
 Part	Част
 Part of the Nodalia suite of open engineering tools.	Част от пакета Nodalia от отворени инженерни инструменти.
+Passage inside it	Канал вътре в него
 Patch	Кръпка
 Patches	Кръпки
 Pause	Пауза
@@ -1231,6 +1233,7 @@ Solver	Solver
 Solver numbers	Числа на решателя
 Solving…	Решава се…
 Some data files could not be indexed.	Някои файлове с данни не можаха да бъдат индексирани.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Някои отвори излизат през стена, която не е равнинна, и каналите им са пропуснати: завършете ги на равнинна стена в CAD програмата.
 Space frame	Пространствена рамка
 Space frames	Пространствени рамки
 Space model	Пространствен модел
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Машината не можа да старти�
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Изходното налягане е под 0,4 от околното (Summerfield): потокът вероятно ще се отдели в дюзата.
 The field could not be read.	Полето не можа да бъде прочетено.
 The file could not be read.	Файлът не можа да бъде прочетен.
+The file is	Файлът е
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Първите клетки не са нито вътре в слоя до стената (y+ до 5), нито отвъд него (30 или повече): топлината и триенето може да са занижени с 20 %.
 The flow	Потокът
 The flow comes along x.	Потокът идва по x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Мащабът на файла 
 The section could not be computed.	Сечението не можа да бъде изчислено.
 The settings cannot change while the case runs.	Настройките не могат да се променят, докато случаят се изпълнява.
 The smallest inside diameter that carries a flow within a pressure drop.	Най-малкият вътрешен диаметър, който пренася поток в рамките на даден спад на налягането.
+The solid part	Плътният детайл
 The solution left its physical range	Решението излезе извън физическия си диапазон
 The solver's output appears here.	Тук се появява изходът на решателя.
+The space the fluid fills	Пространството, което флуидът запълва
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Скоростта е средната там, където тръбите оставят най-малко място. Референциите са напаснати към измервания, които се разсейват с 15 до 25 %.
 The speed the runs opened from now on start playing at	Скоростта, с която започват да се възпроизвеждат новоотворените изпълнения
 The stream and the lift cannot be along the same axis.	Потокът и подемната сила не могат да са по една и съща ос.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Обем {} m³, повърхнина {} m²
 Von Mises stress	Напрежение по von Mises
 Von Mises stress of the cylinder	Напрежение по von Mises на цилиндъра
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не може да отвори '{}': пусни папка на случай, конструкция (.vor) или файл STL, OBJ, PLY, glTF, STEP, DXF, Fluent или Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia намира пространството вътре в детайла и затваря отворите му, които трябва да са в равнинни стени.
 Vortia page	Страница на Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Ъгъл на клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Заварява повтарящите се ъгли, премахва триъгълниците без площ и повтарящите се, обръща триъгълниците да съвпадат със съседите си и запълва малки дупки. Онова, което не може да реши, се оставя и се брои.
 What comes in less what goes out: {} % of the flow.	Каквото влиза минус каквото излиза: {} % от дебита.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Каквото влиза, би било {} K след смесване, а каквото излиза, е {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Каквото тече вътре в детайл, прочетен от файл: затворената повърхност на пространството, изпълнено от флуида, като STL, OBJ, PLY, glTF или STEP. Посочете кои части са входове и изходи; файл от едно парче се разделя на страните си. Мрежа в 3D с octree сгъстяване и слоеве по стените. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 2300 и k-ω SST над него. Топлината не променя течението.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Каквото тече вътре в детайл, прочетен от файл: затворената повърхност на пространството, изпълнено от флуида, или плътният детайл около него, като STL, OBJ, PLY, glTF или STEP. Посочете кои части са входове и изходи; файл от едно парче се разделя на страните си. Мрежа в 3D с octree сгъстяване и слоеве по стените. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 2300 и k-ω SST над него. Топлината не променя течението.
 What goes through a plane across the domain.	Какво минава през равнина, пресичаща областта.
 What happened	Какво се случи
 What opens at start and what Home remembers.	Какво се отваря при старт и какво помни Начало.

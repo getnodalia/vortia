@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' dari {} tidak ditulis dengan cara yang dibaca editor; edit di berkas.
 '{}/{}' is not a field of the case.	'{}/{}' bukan medan dari kasus.
 ({} {} {}) is outside the mesh	({} {} {}) berada di luar mesh
+1 is the one with the most volume. Bolt holes count as passages too.	1 adalah yang volumenya terbesar. Lubang baut juga dihitung sebagai saluran.
 2D depth (m)	Kedalaman 2D (m)
 3D	3D
 A .dxf drawing	Berkas gambar .dxf
@@ -910,6 +911,7 @@ Panels	Panel
 Parallel	Sejajar
 Part	Bagian
 Part of the Nodalia suite of open engineering tools.	Bagian dari rangkaian alat teknik terbuka Nodalia.
+Passage inside it	Saluran di dalamnya
 Patch	Patch
 Patches	Patch
 Pause	Jeda
@@ -1231,6 +1233,7 @@ Solver	Solver
 Solver numbers	Angka solver
 Solving…	Menyelesaikan…
 Some data files could not be indexed.	Beberapa berkas data tidak dapat diindeks.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Beberapa lubang keluar melalui muka yang tidak datar, dan salurannya tidak disertakan: akhiri lubang itu pada muka datar di program CAD.
 Space frame	Rangka ruang
 Space frames	Rangka ruang
 Space model	Model ruang
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Mesin tidak dapat dimulai: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Tekanan keluar di bawah 0,4 kali ambien (Summerfield): aliran kemungkinan terpisah di dalam nosel.
 The field could not be read.	Medan tidak dapat dibaca.
 The file could not be read.	Berkas tidak dapat dibaca.
+The file is	Berkas ini adalah
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Sel-sel pertama tidak berada di dalam lapisan pada dinding (y+ hingga 5) maupun di luarnya (30 atau lebih): panas dan gesekan bisa terbaca 20 % terlalu rendah.
 The flow	Aliran
 The flow comes along x.	Aliran datang sepanjang x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Skala berkas harus berupa angka
 The section could not be computed.	Penampang tidak dapat dihitung.
 The settings cannot change while the case runs.	Pengaturan tidak dapat berubah saat kasus berjalan.
 The smallest inside diameter that carries a flow within a pressure drop.	Diameter dalam terkecil yang dapat mengalirkan aliran dalam batas penurunan tekanan.
+The solid part	Bagian padat
 The solution left its physical range	Solusi keluar dari rentang fisiknya
 The solver's output appears here.	Keluaran solver muncul di sini.
+The space the fluid fills	Ruang yang diisi fluida
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Kecepatannya adalah rata-rata di tempat pipa menyisakan ruang paling sempit. Rujukan dicocokkan dengan pengukuran yang tersebar 15 sampai 25 %.
 The speed the runs opened from now on start playing at	Kecepatan pemutaran proses yang dibuka mulai sekarang
 The stream and the lift cannot be along the same axis.	Aliran dan gaya angkat tidak boleh berada pada sumbu yang sama.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Volume {} m³, permukaan {} m²
 Von Mises stress	Tegangan von Mises
 Von Mises stress of the cylinder	Tegangan von Mises silinder
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia tidak dapat membuka '{}': seret folder kasus, struktur (.vor), atau berkas STL, OBJ, PLY, glTF, STEP, DXF, Fluent, atau Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia menemukan ruang di dalam bagian dan menutup bukaannya, yang harus berada pada muka datar.
 Vortia page	Halaman Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Sudut baji
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Menyambungkan sudut yang ditulis dua kali, membuang segitiga tanpa luas dan yang berulang, memutar segitiga agar sesuai, dan mengisi lubang kecil. Yang tidak dapat diputuskan dibiarkan dan dihitung.
 What comes in less what goes out: {} % of the flow.	Yang masuk dikurangi yang keluar: {} % dari aliran.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Yang masuk akan bersuhu {} K setelah tercampur, dan yang keluar bersuhu {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Yang mengalir di dalam komponen yang dibaca dari berkas: permukaan tertutup dari ruang yang diisi fluida, sebagai STL, OBJ, PLY, glTF, atau STEP. Tentukan bagian mana yang menjadi saluran masuk dan keluar; berkas yang terdiri dari satu bagian dipotong menjadi muka-mukanya. Dijala dalam 3D dengan penghalusan octree dan lapisan pada dinding. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Yang mengalir di dalam komponen yang dibaca dari berkas: permukaan tertutup dari ruang yang diisi fluida, atau bagian padat di sekelilingnya, sebagai STL, OBJ, PLY, glTF, atau STEP. Tentukan bagian mana yang menjadi saluran masuk dan keluar; berkas yang terdiri dari satu bagian dipotong menjadi muka-mukanya. Dijala dalam 3D dengan penghalusan octree dan lapisan pada dinding. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran.
 What goes through a plane across the domain.	Apa yang melewati bidang di seluruh domain.
 What happened	Apa yang terjadi
 What opens at start and what Home remembers.	Apa yang dibuka saat mulai dan apa yang diingat Beranda.

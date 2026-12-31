@@ -7,7 +7,8 @@ use std::path::{Component, Path, PathBuf};
 use serde_json::{Value, json};
 use vortia_cases::{
     Airfoil, Body, Cavity, Channel, Drawn, Duct, DuctSection, Enclosure, EnclosureShape, Geometry,
-    Inside, Jet, Nozzle, NozzleKind, Physics, Plate, Revolved, TubeArrangement, TubeBank,
+    Inside, Jet, Nozzle, NozzleKind, PIECE_EDGE, Physics, Plate, Revolved, TubeArrangement,
+    TubeBank,
 };
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::stl::Stl;
@@ -22,6 +23,9 @@ use crate::summary::{self, Summary};
 const MOST_BYTES: u64 = 400_000;
 /// The most text of a file handed over at once.
 const MOST_TEXT: usize = 40_000;
+
+/// The most pieces or passages of a part that are listed.
+const MOST_PIECES: usize = 60;
 
 const BUSY: &str = "a run is going on: wait for it with case_results, or stop it with stop_case";
 
@@ -44,7 +48,8 @@ enum Source {
     Region,
     Around,
     Body(PathBuf),
-    Inside(PathBuf),
+    /// The space in a file, or the passage with this number of the solid in it.
+    Inside(PathBuf, Option<usize>),
 }
 
 /// A folder name out of what the model called the case.
@@ -145,7 +150,16 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
             Source::Around
         }
         "body" => Source::Body(geometry_file(text(input, "file")?, &SURFACES)?),
-        "inside" => Source::Inside(geometry_file(text(input, "file")?, &SURFACES)?),
+        "inside" => {
+            let passage = maybe_number(input, "passage")?;
+            if passage.is_some_and(|n| n < 1.0 || n.fract() != 0.0) {
+                return Err("\"passage\" is a whole number, 1 for the most voluminous".to_owned());
+            }
+            Source::Inside(
+                geometry_file(text(input, "file")?, &SURFACES)?,
+                passage.map(|n| n as usize),
+            )
+        }
         other => {
             return Err(format!(
                 "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, \
@@ -200,11 +214,11 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
     if plan.material.is_some() && !matches!(plan.kind, Source::Body(_)) {
         return Err("\"solid\" is for the kind body".to_owned());
     }
-    if plan.repair && !matches!(plan.kind, Source::Body(_) | Source::Inside(_)) {
+    if plan.repair && !matches!(plan.kind, Source::Body(_) | Source::Inside(..)) {
         return Err("\"repair\" is for the kinds body and inside".to_owned());
     }
     if !plan.pieces.is_empty()
-        && !matches!(plan.kind, Source::Inside(_))
+        && !matches!(plan.kind, Source::Inside(..))
         && !matches!(plain_kind(&plan.kind), Some(Geometry::Inside(_)))
     {
         return Err("\"pieces\" is for the kinds inside and mixing-elbow".to_owned());
@@ -239,6 +253,35 @@ fn set(geometry: &mut Geometry, name: &str, value: f64) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
+/// The space inside a solid part, with a note of the passages it has.
+fn space_in(solid: &Stl, taken: usize, notes: &mut Vec<String>) -> Result<Inside, String> {
+    let (part, passages) = Inside::of_solid(solid, taken, PIECE_EDGE).map_err(|e| e.to_string())?;
+    let each: Vec<String> = passages
+        .found
+        .iter()
+        .take(MOST_PIECES)
+        .enumerate()
+        .map(|(n, (volume, openings))| {
+            format!(
+                "passage {} of {volume:.3e} m3 with {openings} openings",
+                n + 1
+            )
+        })
+        .collect();
+    notes.push(format!(
+        "the solid has {} passages, and number {taken} was taken: {}",
+        passages.found.len(),
+        each.join("; ")
+    ));
+    if passages.not_flat > 0 {
+        notes.push(format!(
+            "{} holes come out through a face that is not flat, and their passages are left out",
+            passages.not_flat
+        ));
+    }
+    Ok(part)
+}
+
 /// Makes the geometry, meshes it and writes the case. Slow: called off the UI thread.
 pub(super) fn make(mut plan: Plan) -> Result<Done, String> {
     let mut notes = Vec::new();
@@ -255,9 +298,12 @@ pub(super) fn make(mut plan: Plan) -> Result<Done, String> {
             }
             Geometry::Body(body)
         }
-        Source::Inside(file) => {
+        Source::Inside(file, passage) => {
             let surface = surface(&file, plan.scale, plan.repair, &mut notes)?;
-            Geometry::Inside(Inside::new(surface))
+            Geometry::Inside(match passage {
+                Some(taken) => space_in(&surface, taken, &mut notes)?,
+                None => Inside::new(surface),
+            })
         }
     };
     if let Geometry::Inside(part) = &mut geometry {
@@ -353,7 +399,7 @@ fn pieces_of(part: &Inside) -> String {
     pieces.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
     let each: Vec<String> = pieces
         .iter()
-        .take(60)
+        .take(MOST_PIECES)
         .map(|(piece, (area, [x, y, z]))| {
             format!(
                 "{} ({area:.3e} m², at {x:.4}, {y:.4}, {z:.4} m)",

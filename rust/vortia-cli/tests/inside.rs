@@ -167,3 +167,43 @@ fn an_elbow_is_made_and_a_wrong_one_is_refused() {
     let early = vortia(&["openings", &folder]);
     assert!(said(&early.stderr).contains("solve it first"));
 }
+
+#[test]
+fn a_solid_part_gives_the_space_inside_it() {
+    let dir = tempfile::tempdir().expect("a folder");
+    let file = dir.path().join("block.stl");
+    let block = include_bytes!("../../vortia-cases/tests/data/block.stl");
+    std::fs::write(&file, block).expect("the part is written");
+    let case = dir.path().join("case");
+    let (file, folder) = (file.to_string_lossy(), case.to_string_lossy());
+    let new = |more: &[&str]| {
+        let made = vortia(&[&["new", "inside", &folder, &file, "scale=0.001"], more].concat());
+        (
+            made.status.success(),
+            said(&made.stdout),
+            said(&made.stderr),
+        )
+    };
+
+    // Taken for the space, the block has no openings, and it says what may be wrong.
+    let (made, _, problem) = new(&[]);
+    assert!(!made && problem.contains("add solid=1"), "{problem}");
+    let (made, list, _) = new(&["solid=1"]);
+    assert!(!made && !case.exists());
+    assert!(
+        list.contains("passage 1: 5.0000e-4 m3, 2 openings, the one taken"),
+        "{list}"
+    );
+    assert!(list.contains("passage 2: 1.0000e-4 m3"), "{list}");
+    assert!(list.contains("opening-2: 2.5000e-3 m2"), "{list}");
+    for (wrong, why) in [("passage=3", "it has 2"), ("passage=x", "whole number")] {
+        let (made, _, problem) = new(&[wrong]);
+        assert!(!made && problem.contains(why), "{problem}");
+    }
+
+    let (made, told, problem) = new(&["passage=2", "opening-1=inlet", "cell=0.004", "layers=0"]);
+    assert!(made, "{problem}");
+    assert!(told.contains("opening-1"), "{told}");
+    let boundary = std::fs::read_to_string(case.join("constant/polyMesh/boundary")).unwrap();
+    assert!(boundary.contains("opening-2") && boundary.contains("wall-4"));
+}

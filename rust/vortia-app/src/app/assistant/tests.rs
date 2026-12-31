@@ -442,6 +442,21 @@ fn the_inside_of_a_file_says_its_pieces_until_it_knows_the_openings() {
     let made = go(&mut app, "create_flow_case", &duct).unwrap();
     assert!(made["cells"].as_u64().unwrap() > 100, "{made}");
 
+    // The same, taking the file for the solid part.
+    let block = base.path().join("block.stl");
+    let solid = include_bytes!("../../../../vortia-cases/tests/data/block.stl");
+    std::fs::write(&block, solid).unwrap();
+    let mut slot = json!({"kind": "inside", "name": "slot", "file": block, "scale": 0.001,
+        "passage": 2, "settings": {"cell": 0.004, "layers": 0}});
+    let asked = go(&mut app, "create_flow_case", &slot).unwrap_err();
+    assert!(asked.contains("opening-1"), "{asked}");
+    slot["pieces"] = json!({"opening-1": "inlet"});
+    for (passage, made) in [(json!(0), false), (json!(3), false), (json!(2), true)] {
+        slot["passage"] = passage;
+        let done = go(&mut app, "create_flow_case", &slot);
+        assert_eq!(done.is_ok(), made, "{done:?}");
+    }
+
     let elbow = json!({"kind": "mixing-elbow", "name": "elbow",
         "settings": {"inlet-length": 0.3, "hot-inlet.speed": 2, "cell": 0.012, "layers": 0}});
     let made = go(&mut app, "create_flow_case", &elbow).unwrap();

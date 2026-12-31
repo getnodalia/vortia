@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' của {} không được ghi theo cách trình soạn thảo đọc được; hãy sửa trong tệp.
 '{}/{}' is not a field of the case.	'{}/{}' không phải là trường của trường hợp.
 ({} {} {}) is outside the mesh	({} {} {}) nằm ngoài lưới
+1 is the one with the most volume. Bolt holes count as passages too.	1 là đường có thể tích lớn nhất. Lỗ bu lông cũng được tính là đường thông.
 2D depth (m)	Chiều sâu 2D (m)
 3D	3D
 A .dxf drawing	Một bản vẽ .dxf
@@ -910,6 +911,7 @@ Panels	Bảng
 Parallel	Song song
 Part	Chi tiết
 Part of the Nodalia suite of open engineering tools.	Một phần của bộ công cụ kỹ thuật mở Nodalia.
+Passage inside it	Đường thông bên trong
 Patch	Mảng
 Patches	Các mảng
 Pause	Tạm dừng
@@ -1231,6 +1233,7 @@ Solver	Bộ giải
 Solver numbers	Số của bộ giải
 Solving…	Đang giải…
 Some data files could not be indexed.	Một số tệp dữ liệu không lập chỉ mục được.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Một số lỗ thoát ra qua một mặt không phẳng và đường thông của chúng bị bỏ qua: hãy cho chúng kết thúc trên một mặt phẳng trong chương trình CAD.
 Space frame	Khung không gian
 Space frames	Khung không gian
 Space model	Mô hình không gian
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Không thể khởi động lõi: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Áp suất đầu ra thấp hơn 0,4 lần môi trường (Summerfield): dòng có khả năng tách ra bên trong vòi phun.
 The field could not be read.	Không đọc được trường.
 The file could not be read.	Không đọc được tệp.
+The file is	Tệp là
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Các ô đầu tiên không nằm trong lớp sát thành (y+ đến 5) cũng không nằm ngoài lớp đó (30 trở lên): nhiệt và ma sát có thể thấp hơn 20 %.
 The flow	Dòng chảy
 The flow comes along x.	Dòng chảy đi theo trục x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Tỷ lệ của tệp phải l�
 The section could not be computed.	Không tính được mặt cắt.
 The settings cannot change while the case runs.	Cài đặt không thể thay đổi khi trường hợp đang chạy.
 The smallest inside diameter that carries a flow within a pressure drop.	Đường kính trong nhỏ nhất vẫn cho dòng đi qua trong giới hạn độ giảm áp.
+The solid part	Chi tiết đặc
 The solution left its physical range	Nghiệm đã vượt ra ngoài dải vật lý của nó
 The solver's output appears here.	Đầu ra của bộ giải hiện ở đây.
+The space the fluid fills	Khoảng không mà chất lưu lấp đầy
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Tốc độ là giá trị trung bình ở nơi các ống chừa ít chỗ nhất. Các giá trị tham chiếu được khớp với số đo, vốn phân tán từ 15 đến 25 %.
 The speed the runs opened from now on start playing at	Tốc độ phát của các lần chạy được mở từ bây giờ
 The stream and the lift cannot be along the same axis.	Dòng chảy và lực nâng không thể cùng nằm trên một trục.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Thể tích {} m³, diện tích bề mặt {} m²
 Von Mises stress	Ứng suất von Mises
 Von Mises stress of the cylinder	Ứng suất von Mises của trụ
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia không mở được '{}': hãy thả thư mục trường hợp, kết cấu (.vor), hoặc tệp STL, OBJ, PLY, glTF, STEP, DXF, Fluent hay Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia tìm khoảng không bên trong chi tiết và đóng các lỗ mở của nó, vốn phải nằm trên mặt phẳng.
 Vortia page	Trang Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Góc nêm
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Hàn các góc được ghi hai lần, loại bỏ tam giác không có diện tích và tam giác lặp, đổi hướng tam giác cho khớp nhau, và lấp các lỗ nhỏ. Phần không quyết định được thì giữ lại và được đếm.
 What comes in less what goes out: {} % of the flow.	Phần vào trừ phần ra: {} % lưu lượng.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Phần vào sẽ ở {} K khi đã hòa trộn, còn phần ra ở {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dòng chảy bên trong một chi tiết đọc từ tệp: bề mặt kín của không gian mà chất lưu lấp đầy, dạng STL, OBJ, PLY, glTF hoặc STEP. Hãy chỉ ra phần nào là cửa vào và cửa ra; tệp chỉ có một phần được cắt thành các mặt. Chia lưới 3D bằng cách làm mịn octree, có các lớp trên thành. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dòng chảy bên trong một chi tiết đọc từ tệp: bề mặt kín của không gian mà chất lưu lấp đầy, hoặc chi tiết đặc bao quanh nó, dạng STL, OBJ, PLY, glTF hoặc STEP. Hãy chỉ ra phần nào là cửa vào và cửa ra; tệp chỉ có một phần được cắt thành các mặt. Chia lưới 3D bằng cách làm mịn octree, có các lớp trên thành. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy.
 What goes through a plane across the domain.	Những gì đi qua một mặt phẳng cắt miền.
 What happened	Chuyện gì đã xảy ra
 What opens at start and what Home remembers.	Những gì mở khi khởi động và những gì Trang chủ ghi nhớ.

@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' i {} er ikke skrevet slik redigeringsprogrammet leser det; rediger det i filen.
 '{}/{}' is not a field of the case.	'{}/{}' er ikke et felt i caset.
 ({} {} {}) is outside the mesh	({} {} {}) er utenfor meshet
+1 is the one with the most volume. Bolt holes count as passages too.	1 er den med størst volum. Boltehull teller også som passasjer.
 2D depth (m)	2D-dybde (m)
 3D	3D
 A .dxf drawing	En .dxf-tegning
@@ -910,6 +911,7 @@ Panels	Paneler
 Parallel	Parallell
 Part	Del
 Part of the Nodalia suite of open engineering tools.	En del av Nodalias samling av åpne ingeniørverktøy.
+Passage inside it	Passasje inni den
 Patch	Flate
 Patches	Flater
 Pause	Pause
@@ -1231,6 +1233,7 @@ Solver	Løser
 Solver numbers	Løsertall
 Solving…	Løser…
 Some data files could not be indexed.	Noen datafiler kunne ikke indekseres.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Noen hull kommer ut gjennom en flate som ikke er plan, og passasjene deres er utelatt: la dem ende i en plan flate i CAD-programmet.
 Space frame	Romlig ramme
 Space frames	Romlige rammer
 Space model	Romlig modell
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Motoren kunne ikke starte: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Utløpstrykket er under 0,4 av omgivelsestrykket (Summerfield): strømmen vil sannsynligvis løsne inne i dysen.
 The field could not be read.	Feltet kunne ikke leses.
 The file could not be read.	Filen kunne ikke leses.
+The file is	Filen er
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De første cellene er verken inne i laget ved veggen (y+ opptil 5) eller utenfor det (30 eller mer): varmen og friksjonen kan bli 20 % for lave.
 The flow	Strømmen
 The flow comes along x.	Strømmen kommer langs x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Skalaen til filen må være et 
 The section could not be computed.	Snittet kunne ikke beregnes.
 The settings cannot change while the case runs.	Innstillingene kan ikke endres mens caset kjører.
 The smallest inside diameter that carries a flow within a pressure drop.	Den minste innvendige diameteren som bærer en strømning innenfor et trykkfall.
+The solid part	Den massive delen
 The solution left its physical range	Løsningen forlot sitt fysiske område
 The solver's output appears here.	Løserens utdata vises her.
+The space the fluid fills	Rommet som fluidet fyller
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Hastigheten er middelverdien der rørene gir minst plass. Referansene er tilpasset målinger, som sprer seg med 15 til 25 %.
 The speed the runs opened from now on start playing at	Hastigheten kjøringene som åpnes fra nå av starter avspillingen med
 The stream and the lift cannot be along the same axis.	Strømmen og løftet kan ikke være langs samme akse.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Volum {} m³, overflate {} m²
 Von Mises stress	Von Mises-spenning
 Von Mises stress of the cylinder	Von Mises-spenning i sylinderen
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åpne '{}': slipp en casemappe, en konstruksjon (.vor) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia finner rommet inne i delen og lukker åpningene, som må ligge i plane flater.
 Vortia page	Vortia-siden
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Kilevinkel
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sveiser hjørnene som er skrevet to ganger, fjerner trekanter uten areal og gjentatte, vender trekanter slik at de stemmer, og fyller små hull. Det den ikke kan avgjøre, lar den stå og teller det.
 What comes in less what goes out: {} % of the flow.	Det som går inn minus det som går ut: {} % av strømmen.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Det som går inn, ville holdt {} K etter blanding, og det som går ut, holder {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Det som strømmer inni en del lest fra en fil: den lukkede overflaten av rommet fluidet fyller, som STL, OBJ, PLY, glTF eller STEP. Angi hvilke av flatene som er innløp og utløp; en fil i ett stykke deles i sidene sine. Deles inn i 3D med octree-forfining og lag på veggene. Inkompressibel og stasjonær (simpleFoam): laminær under et Reynolds-tall på 2300, k-ω SST over. Varmen endrer ikke strømningen.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Det som strømmer inni en del lest fra en fil: den lukkede overflaten av rommet fluidet fyller, eller den massive delen rundt det, som STL, OBJ, PLY, glTF eller STEP. Angi hvilke av flatene som er innløp og utløp; en fil i ett stykke deles i sidene sine. Deles inn i 3D med octree-forfining og lag på veggene. Inkompressibel og stasjonær (simpleFoam): laminær under et Reynolds-tall på 2300, k-ω SST over. Varmen endrer ikke strømningen.
 What goes through a plane across the domain.	Det som går gjennom et plan på tvers av domenet.
 What happened	Hva skjedde
 What opens at start and what Home remembers.	Hva som åpnes ved start og hva Hjem husker.

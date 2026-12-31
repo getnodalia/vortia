@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' od {} nije zapisano na način koji uređivač čita; uredi ga u datoteci.
 '{}/{}' is not a field of the case.	'{}/{}' nije polje slučaja.
 ({} {} {}) is outside the mesh	({} {} {}) je van mreže
+1 is the one with the most volume. Bolt holes count as passages too.	1 je prolaz s najvećom zapreminom. Rupe za vijke se također broje kao prolazi.
 2D depth (m)	2D dubina (m)
 3D	3D
 A .dxf drawing	Crtež .dxf
@@ -910,6 +911,7 @@ Panels	Paneli
 Parallel	Paralelno
 Part	Dio
 Part of the Nodalia suite of open engineering tools.	Dio paketa Nodalia otvorenih inženjerskih alata.
+Passage inside it	Prolaz unutar njega
 Patch	Zakrpa
 Patches	Zakrpe
 Pause	Pauza
@@ -1231,6 +1233,7 @@ Solver	Solver
 Solver numbers	Brojevi rješavača
 Solving…	Rješava se…
 Some data files could not be indexed.	Neke datoteke podataka nije bilo moguće indeksirati.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Neke rupe izlaze kroz površinu koja nije ravna i njihovi prolazi su izostavljeni: završi ih na ravnoj površini u CAD programu.
 Space frame	Prostorni okvir
 Space frames	Prostorni okviri
 Space model	Prostorni model
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Mašina nije mogla da se pokrene: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Izlazni pritisak je ispod 0,4 okoline (Summerfield): strujanje vjerovatno odvaja unutar mlaznice.
 The field could not be read.	Polje nije moglo biti pročitano.
 The file could not be read.	Datoteka nije mogla biti pročitana.
+The file is	Datoteka je
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Prve ćelije nisu ni unutar sloja uz zid (y+ do 5) ni izvan njega (30 ili više): toplota i trenje mogu biti 20 % preniski.
 The flow	Strujanje
 The flow comes along x.	Strujanje dolazi duž x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Skala datoteke mora biti poziti
 The section could not be computed.	Presjek nije mogao biti izračunat.
 The settings cannot change while the case runs.	Postavke se ne mogu mijenjati dok se slučaj izvršava.
 The smallest inside diameter that carries a flow within a pressure drop.	Najmanji unutrašnji prečnik koji nosi protok unutar datog pada pritiska.
+The solid part	Puni dio
 The solution left its physical range	Rješenje je izašlo iz svog fizičkog opsega
 The solver's output appears here.	Ovdje se pojavljuje izlaz rješavača.
+The space the fluid fills	Prostor koji ispunjava fluid
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Brzina je srednja tamo gdje cijevi ostavljaju najmanje mjesta. Reference su prilagođene mjerenjima, koja se rasipaju od 15 do 25 %.
 The speed the runs opened from now on start playing at	Brzina kojom se pokretanja otvorena od sada počinju reproducirati
 The stream and the lift cannot be along the same axis.	Strujanje i uzgon ne mogu biti duž iste ose.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Zapremina {} m³, površina {} m²
 Von Mises stress	Naprezanje po von Misesu
 Von Mises stress of the cylinder	Naprezanje po von Misesu cilindra
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ne može otvoriti '{}': prevuci folder slučaja, konstrukciju (.vor) ili datoteku STL, OBJ, PLY, glTF, STEP, DXF, Fluent ili Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia pronalazi prostor unutar dijela i zatvara njegove otvore, koji moraju biti na ravnim površinama.
 Vortia page	Stranica programa Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Ugao klina
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Spaja tjemena zapisana dvaput, izbacuje trouglove bez površine i ponovljene, okreće trouglove da se slažu sa susjedima i popunjava male rupe. Ono što ne može da odluči ostaje i broji se.
 What comes in less what goes out: {} % of the flow.	Ono što ulazi manje ono što izlazi: {} % protoka.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ono što ulazi imalo bi {} K kada se izmiješa, a ono što izlazi ima {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ono što struji unutar dijela učitanog iz datoteke: zatvorena površina prostora koji fluid ispunjava, kao STL, OBJ, PLY, glTF ili STEP. Navedite koji su dijelovi površine ulazi i izlazi; datoteka iz jednog komada dijeli se na svoje strane. Mreži se u 3D octree profinjavanjem, sa slojevima na zidovima. Nestišljivo i stacionarno (simpleFoam): laminarno ispod Rejnoldsovog broja 2300, k-ω SST iznad njega. Toplota ne mijenja strujanje.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ono što struji unutar dijela učitanog iz datoteke: zatvorena površina prostora koji fluid ispunjava, ili puni dio oko njega, kao STL, OBJ, PLY, glTF ili STEP. Navedite koji su dijelovi površine ulazi i izlazi; datoteka iz jednog komada dijeli se na svoje strane. Mreži se u 3D octree profinjavanjem, sa slojevima na zidovima. Nestišljivo i stacionarno (simpleFoam): laminarno ispod Rejnoldsovog broja 2300, k-ω SST iznad njega. Toplota ne mijenja strujanje.
 What goes through a plane across the domain.	Šta prolazi kroz ravan koja siječe domen.
 What happened	Šta se desilo
 What opens at start and what Home remembers.	Šta se otvara pri pokretanju i šta Početna pamti.

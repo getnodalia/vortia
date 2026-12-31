@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' van {} is niet geschreven zoals de editor het leest; bewerk het in het bestand.
 '{}/{}' is not a field of the case.	'{}/{}' is geen veld van de case.
 ({} {} {}) is outside the mesh	({} {} {}) ligt buiten de mesh
+1 is the one with the most volume. Bolt holes count as passages too.	1 is die met het grootste volume. Boutgaten tellen ook als doorgangen.
 2D depth (m)	2D-diepte (m)
 3D	3D
 A .dxf drawing	Een .dxf-tekening
@@ -910,6 +911,7 @@ Panels	Panelen
 Parallel	Evenwijdig
 Part	Onderdeel
 Part of the Nodalia suite of open engineering tools.	Onderdeel van de Nodalia-reeks open technische hulpmiddelen.
+Passage inside it	Doorgang erbinnen
 Patch	Vlak
 Patches	Vlakken
 Pause	Pauzeren
@@ -1231,6 +1233,7 @@ Solver	Solver
 Solver numbers	Solvergetallen
 Solving…	Bezig met oplossen…
 Some data files could not be indexed.	Sommige gegevensbestanden konden niet worden geïndexeerd.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Sommige gaten komen uit in een vlak dat niet vlak is en hun doorgangen zijn weggelaten: laat ze in het CAD-programma in een vlak vlak eindigen.
 Space frame	Ruimtelijk raamwerk
 Space frames	Ruimtelijke raamwerken
 Space model	Ruimtelijk model
@@ -1374,6 +1377,7 @@ The engine could not start: {}	De motor kon niet starten: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	De uitlaatdruk ligt onder 0,4 van de omgevingsdruk (Summerfield): de stroming zal waarschijnlijk loslaten binnen het mondstuk.
 The field could not be read.	Het veld kon niet worden gelezen.
 The file could not be read.	Het bestand kon niet worden gelezen.
+The file is	Het bestand is
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De eerste cellen liggen noch in de laag aan de wand (y+ tot 5) noch erbuiten (30 of meer): warmte en wrijving kunnen 20 % te laag uitvallen.
 The flow	De stroming
 The flow comes along x.	De stroming komt langs x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	De schaal van het bestand moet 
 The section could not be computed.	De doorsnede kon niet worden berekend.
 The settings cannot change while the case runs.	De instellingen kunnen niet veranderen terwijl de case draait.
 The smallest inside diameter that carries a flow within a pressure drop.	De kleinste binnendiameter die een stroming draagt binnen een drukval.
+The solid part	Het massieve onderdeel
 The solution left its physical range	De oplossing verliet haar fysieke bereik
 The solver's output appears here.	De uitvoer van de solver verschijnt hier.
+The space the fluid fills	De ruimte die de vloeistof vult
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	De snelheid is de gemiddelde waar de buizen de minste ruimte laten. De referenties zijn aangepast aan metingen, die 15 tot 25 % spreiden.
 The speed the runs opened from now on start playing at	De snelheid waarmee de berekeningen die vanaf nu worden geopend, beginnen af te spelen
 The stream and the lift cannot be along the same axis.	De stroom en de lift kunnen niet langs dezelfde as liggen.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Volume {} m³, oppervlak {} m²
 Von Mises stress	Von Mises-spanning
 Von Mises stress of the cylinder	Von Mises-spanning van de cilinder
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan '{}' niet openen: zet een casemap, een constructie (.vor) of een STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- of Workbench-bestand neer.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia vindt de ruimte binnen het onderdeel en sluit de openingen, die in vlakke vlakken moeten liggen.
 Vortia page	Vortia-pagina
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Wighoek
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Last de hoekpunten die twee keer zijn geschreven samen, verwijdert driehoeken zonder oppervlakte en dubbele, draait driehoeken zodat ze overeenkomen, en vult kleine gaten. Wat het niet kan beslissen, blijft staan en wordt geteld.
 What comes in less what goes out: {} % of the flow.	Wat erin gaat min wat eruit gaat: {} % van het debiet.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Wat erin gaat zou gemengd {} K zijn, en wat eruit gaat is {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Wat er stroomt in een onderdeel uit een bestand: het gesloten oppervlak van de ruimte die de vloeistof vult, als STL, OBJ, PLY, glTF of STEP. Geef aan welke delen in- en uitlaten zijn; een bestand uit één stuk wordt in zijn vlakken gesneden. In 3D gemaasd met octree-verfijning en lagen op de wanden. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Wat er stroomt in een onderdeel uit een bestand: het gesloten oppervlak van de ruimte die de vloeistof vult, of het massieve onderdeel eromheen, als STL, OBJ, PLY, glTF of STEP. Geef aan welke delen in- en uitlaten zijn; een bestand uit één stuk wordt in zijn vlakken gesneden. In 3D gemaasd met octree-verfijning en lagen op de wanden. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet.
 What goes through a plane across the domain.	Wat door een vlak over het domein gaat.
 What happened	Wat er gebeurde
 What opens at start and what Home remembers.	Wat bij het starten opent en wat Start onthoudt.

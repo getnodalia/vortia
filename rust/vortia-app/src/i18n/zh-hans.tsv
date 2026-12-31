@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	{} 的“{}”未按编辑器可读的方式写入；请在文件中修改。
 '{}/{}' is not a field of the case.	“{}/{}”不是算例中的场。
 ({} {} {}) is outside the mesh	({} {} {}) 位于网格之外
+1 is the one with the most volume. Bolt holes count as passages too.	1 是体积最大的通道。螺栓孔也算作通道。
 2D depth (m)	二维深度（m）
 3D	3D
 A .dxf drawing	.dxf 图纸
@@ -910,6 +911,7 @@ Panels	面板
 Parallel	平行
 Part	零件
 Part of the Nodalia suite of open engineering tools.	Nodalia 开放工程工具套件的一部分。
+Passage inside it	内部通道
 Patch	面片
 Patches	面片
 Pause	暂停
@@ -1231,6 +1233,7 @@ Solver	求解器
 Solver numbers	求解器数值
 Solving…	正在求解…
 Some data files could not be indexed.	部分数据文件无法建立索引。
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	有些孔从非平面的面穿出，其通道已被忽略：请在 CAD 程序中让它们终止于平面。
 Space frame	空间框架
 Space frames	空间框架
 Space model	空间模型
@@ -1374,6 +1377,7 @@ The engine could not start: {}	无法启动求解核心：{}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口压力低于环境压力的 0.4 倍（Summerfield）：流动可能在喷管内分离。
 The field could not be read.	无法读取场。
 The file could not be read.	无法读取该文件。
+The file is	文件内容
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	第一层网格既不在壁面层之内（y+ 不超过 5），也不在其外（30 或以上）：热量和摩擦可能偏低 20 %。
 The flow	流动
 The flow comes along x.	流动沿 x 方向进行。
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	文件的比例必须是正数�
 The section could not be computed.	无法计算截面。
 The settings cannot change while the case runs.	算例运行时不能更改设置。
 The smallest inside diameter that carries a flow within a pressure drop.	在压降范围内能通过给定流量的最小内径。
+The solid part	实心零件
 The solution left its physical range	解已超出其物理范围
 The solver's output appears here.	求解器的输出显示在此处。
+The space the fluid fills	流体充满的空间
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	速度取管间最窄处的平均值。参考值由测量数据拟合而来，测量值的离散为 15 % 到 25 %。
 The speed the runs opened from now on start playing at	之后打开的运行结果开始播放时的速度
 The stream and the lift cannot be along the same axis.	流动方向与升力不能位于同一轴上。
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	体积 {} m³，表面积 {} m²
 Von Mises stress	von Mises 应力
 Von Mises stress of the cylinder	圆柱体的 von Mises 应力
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia 无法打开“{}”：请拖入算例文件夹、结构（.vor），或 STL、OBJ、PLY、glTF、STEP、DXF、Fluent 或 Workbench 文件。
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia 会找到零件内部的空间并封闭其开口，开口必须位于平面上。
 Vortia page	Vortia 页面
 Vy (kN)	Vy（kN）
 Vy max (kN)	Vy max（kN）
@@ -1592,7 +1599,7 @@ Wedge angle	楔角
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	焊接重复写入的角点，去除无面积和重复的三角形，统一三角形朝向，并填补小孔。无法确定的部分保留并计数。
 What comes in less what goes out: {} % of the flow.	流入减流出：流量的 {} %。
 What comes in would be at {} K once mixed, and what goes out is at {} K.	流入的流体混合后为 {} K，流出的为 {} K。
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	从文件读取的零件内部的流动：流体所充满空间的封闭表面，格式为 STL、OBJ、PLY、glTF 或 STEP。请指明哪些部分是入口和出口；只有一个部分的文件会被切分成各个面。以八叉树加密划分三维网格，壁面带边界层。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	从文件读取的零件内部的流动：流体所充满空间的封闭表面或包围它的实心零件，格式为 STL、OBJ、PLY、glTF 或 STEP。请指明哪些部分是入口和出口；只有一个部分的文件会被切分成各个面。以八叉树加密划分三维网格，壁面带边界层。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。
 What goes through a plane across the domain.	穿过计算域内某平面的量。
 What happened	发生了什么
 What opens at start and what Home remembers.	启动时打开什么，以及首页记住什么。

@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' z {} není zapsáno tak, jak ho editor čte; uprav ho v souboru.
 '{}/{}' is not a field of the case.	'{}/{}' není pole případu.
 ({} {} {}) is outside the mesh	({} {} {}) je mimo síť
+1 is the one with the most volume. Bolt holes count as passages too.	1 je průchod s největším objemem. Otvory pro šrouby se také počítají jako průchody.
 2D depth (m)	2D hloubka (m)
 3D	3D
 A .dxf drawing	Výkres .dxf
@@ -910,6 +911,7 @@ Panels	Panely
 Parallel	Rovnoběžně
 Part	Díl
 Part of the Nodalia suite of open engineering tools.	Součást sady Nodalia otevřených inženýrských nástrojů.
+Passage inside it	Průchod uvnitř
 Patch	Záplata
 Patches	Záplaty
 Pause	Pozastavit
@@ -1231,6 +1233,7 @@ Solver	Řešič
 Solver numbers	Čísla řešiče
 Solving…	Řeší se…
 Some data files could not be indexed.	Některé datové soubory nebylo možné indexovat.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Některé otvory vycházejí plochou, která není rovinná, a jejich průchody jsou vynechány: ukončete je na rovinné ploše v programu CAD.
 Space frame	Prostorový rám
 Space frames	Prostorové rámy
 Space model	Prostorový model
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Stroj nelze spustit: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Výstupní tlak je pod 0,4 okolního (Summerfield): proudění se pravděpodobně odtrhne uvnitř trysky.
 The field could not be read.	Pole nelze přečíst.
 The file could not be read.	Soubor nelze přečíst.
+The file is	Soubor je
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	První buňky nejsou ani uvnitř vrstvy u stěny (y+ do 5), ani za ní (30 a více): teplo a tření mohou vyjít o 20 % nižší.
 The flow	Proudění
 The flow comes along x.	Proud přichází podél x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Měřítko souboru musí být k
 The section could not be computed.	Řez nelze vypočítat.
 The settings cannot change while the case runs.	Nastavení nelze změnit, dokud případ běží.
 The smallest inside diameter that carries a flow within a pressure drop.	Nejmenší vnitřní průměr, který přenese průtok v rámci daného tlakového spádu.
+The solid part	Plný díl
 The solution left its physical range	Řešení opustilo svůj fyzikální rozsah
 The solver's output appears here.	Zde se zobrazuje výstup řešiče.
+The space the fluid fills	Prostor, který vyplňuje tekutina
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Rychlost je střední tam, kde trubky nechávají nejméně místa. Referenční hodnoty jsou proloženy měřeními, která mají rozptyl 15 až 25 %.
 The speed the runs opened from now on start playing at	Rychlost, kterou se od této chvíle otevřené běhy spouštějí
 The stream and the lift cannot be along the same axis.	Proud a vztlak nemohou být na stejné ose.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Objem {} m³, povrch {} m²
 Von Mises stress	Napětí podle von Mises
 Von Mises stress of the cylinder	Napětí podle von Mises válce
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nemůže otevřít '{}': přetáhni složku případu, konstrukci (.vor), nebo soubor STL, OBJ, PLY, glTF, STEP, DXF, Fluent či Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia najde prostor uvnitř dílu a uzavře jeho otvory, které musí být v rovinných plochách.
 Vortia page	Stránka Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Úhel klínu
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Svaří vrcholy zapsané dvakrát, odstraní trojúhelníky bez plochy a opakované, otočí trojúhelníky, aby souhlasily se sousedy, a zaplní malé díry. Co nelze rozhodnout, zůstane a spočítá se.
 What comes in less what goes out: {} % of the flow.	Co vtéká minus co vytéká: {} % průtoku.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Co vtéká, by po smíchání mělo {} K, a co vytéká, má {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Co proudí uvnitř dílu načteného ze souboru: uzavřený povrch prostoru, který tekutina vyplňuje, jako STL, OBJ, PLY, glTF nebo STEP. Určete, které části jsou vstupy a výstupy; soubor z jednoho kusu se rozdělí na plochy. Síťuje se ve 3D zjemňováním octree s vrstvami na stěnách. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Co proudí uvnitř dílu načteného ze souboru: uzavřený povrch prostoru, který tekutina vyplňuje, nebo plný díl kolem něj, jako STL, OBJ, PLY, glTF nebo STEP. Určete, které části jsou vstupy a výstupy; soubor z jednoho kusu se rozdělí na plochy. Síťuje se ve 3D zjemňováním octree s vrstvami na stěnách. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění.
 What goes through a plane across the domain.	Co prochází rovinou řezající doménu.
 What happened	Co se stalo
 What opens at start and what Home remembers.	Co se otevře při startu a co si Domů pamatuje.

@@ -409,11 +409,13 @@ fn note_tube_bank(dir: &str, geometry: &Geometry) {
     }
 }
 
-/// `vortia new inside DIR FILE [scale=F] [repair=1] [PIECE=inlet|outlet|symmetry|wall]...
-/// [NAME=VALUE...]`: the flow inside a closed surface with named pieces.
+/// `vortia new inside DIR FILE [scale=F] [repair=1] [solid=1 [passage=N]]
+/// [PIECE=inlet|outlet|symmetry|wall]... [NAME=VALUE...]`: the flow inside a closed surface with
+/// named pieces, or in the space inside a solid part.
 fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     let build = || -> Result<Inside, String> {
         let mut surface = vortia_cad::load(Path::new(file)).map_err(|e| e.to_string())?;
+        let (mut solid, mut passage, mut edge) = (false, 1, None);
         let mut rest = Vec::new();
         for setting in settings {
             let (name, value) = setting
@@ -424,7 +426,14 @@ fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                 "scale" => surface
                     .scale(number_setting(setting)?.1)
                     .map_err(|e| e.to_string())?,
-                "split" => surface = surface.split_at_edges(number_setting(setting)?.1),
+                "split" => edge = Some(number_setting(setting)?.1),
+                "solid" => solid = number_setting(setting)?.1 != 0.0,
+                "passage" => {
+                    solid = true;
+                    passage = value
+                        .parse()
+                        .map_err(|_| format!("'{setting}' is not a whole number"))?;
+                }
                 "repair" => {
                     if number_setting(setting)?.1 == 0.0 {
                         continue;
@@ -442,7 +451,18 @@ fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                 _ => rest.push((name, value, setting)),
             }
         }
-        let mut part = Inside::new(surface);
+        let mut part = if solid {
+            let edge = edge.unwrap_or(vortia_cases::PIECE_EDGE);
+            let (part, passages) =
+                Inside::of_solid(&surface, passage, edge).map_err(|e| e.to_string())?;
+            note_passages(&passages, passage);
+            part
+        } else {
+            Inside::new(match edge {
+                Some(degrees) => surface.split_at_edges(degrees),
+                None => surface.clone(),
+            })
+        };
         // `lid=wall` says what a piece is, and the rest are numbers.
         let (pieces, numbers): (Vec<_>, Vec<_>) = rest
             .into_iter()
@@ -456,6 +476,12 @@ fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         }
         if let Err(e) = part.openings() {
             list_pieces(&part);
+            if !solid && Inside::of_solid(&surface, 1, vortia_cases::PIECE_EDGE).is_ok() {
+                fail!(
+                    "if the file is the solid part and not the space inside it, add solid=1: \
+                     Vortia finds the space and its openings"
+                );
+            }
             return Err(e.to_string());
         }
         Ok(part)
@@ -483,6 +509,32 @@ fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             fail!("{e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// Says which space of a solid was taken, and what was left out.
+fn note_passages(passages: &vortia_cases::Passages, taken: usize) {
+    const MOST: usize = 20;
+    out!("The space inside the part:");
+    for (n, (volume, openings)) in passages.found.iter().enumerate().take(MOST) {
+        let chosen = if n + 1 == taken {
+            ", the one taken"
+        } else {
+            ""
+        };
+        out!(
+            "    passage {}: {volume:.4e} m3, {openings} openings{chosen}",
+            n + 1
+        );
+    }
+    if passages.found.len() > MOST {
+        out!("    and {} smaller ones", passages.found.len() - MOST);
+    }
+    if passages.not_flat > 0 {
+        fail!(
+            "{} holes come out through a face that is not flat, and their passages are left out",
+            passages.not_flat
+        );
     }
 }
 

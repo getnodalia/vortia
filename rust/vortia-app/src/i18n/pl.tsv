@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	„{}” z {} nie jest zapisane w sposób, który edytor odczytuje; edytuj go w pliku.
 '{}/{}' is not a field of the case.	„{}/{}” nie jest polem przypadku.
 ({} {} {}) is outside the mesh	({} {} {}) jest poza siatką
+1 is the one with the most volume. Bolt holes count as passages too.	1 to kanał o największej objętości. Otwory na śruby też liczą się jako kanały.
 2D depth (m)	Głębokość 2D (m)
 3D	3D
 A .dxf drawing	Rysunek .dxf
@@ -910,6 +911,7 @@ Panels	Panele
 Parallel	Równolegle
 Part	Część
 Part of the Nodalia suite of open engineering tools.	Część zestawu narzędzi inżynierskich o otwartym kodzie Nodalii.
+Passage inside it	Kanał wewnątrz
 Patch	Łata
 Patches	Łaty
 Pause	Wstrzymaj
@@ -1231,6 +1233,7 @@ Solver	Solwer
 Solver numbers	Parametry solwera
 Solving…	Obliczanie…
 Some data files could not be indexed.	Nie udało się zindeksować niektórych plików danych.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Niektóre otwory wychodzą przez ścianę, która nie jest płaska, i ich kanały pominięto: zakończ je na płaskiej ścianie w programie CAD.
 Space frame	Rama przestrzenna
 Space frames	Ramy przestrzenne
 Space model	Model przestrzenny
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Silnik nie mógł się uruchomić: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Ciśnienie na wylocie jest poniżej 0,4 ciśnienia otoczenia (Summerfield): przepływ prawdopodobnie oderwie się wewnątrz dyszy.
 The field could not be read.	Nie udało się odczytać pola.
 The file could not be read.	Nie udało się odczytać pliku.
+The file is	Plik to
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Pierwsze komórki nie leżą ani wewnątrz warstwy przy ścianie (y+ do 5), ani poza nią (30 lub więcej): ciepło i tarcie mogą wyjść o 20 % za niskie.
 The flow	Przepływ
 The flow comes along x.	Przepływ biegnie wzdłuż x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Skala pliku musi być dodatnią
 The section could not be computed.	Nie udało się obliczyć przekroju.
 The settings cannot change while the case runs.	Ustawienia nie mogą się zmieniać, gdy przypadek jest uruchomiony.
 The smallest inside diameter that carries a flow within a pressure drop.	Najmniejsza średnica wewnętrzna, która przenosi przepływ w ramach spadku ciśnienia.
+The solid part	Pełna część
 The solution left its physical range	Rozwiązanie wyszło poza swój zakres fizyczny
 The solver's output appears here.	Wyjście solwera pojawi się tutaj.
+The space the fluid fills	Przestrzeń wypełniana przez płyn
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Prędkość jest średnią tam, gdzie rury zostawiają najmniej miejsca. Wartości odniesienia są dopasowane do pomiarów, których rozrzut wynosi od 15 do 25 %.
 The speed the runs opened from now on start playing at	Prędkość, z jaką zaczynają się odtwarzać od teraz otwierane obliczenia
 The stream and the lift cannot be along the same axis.	Strumień i siła nośna nie mogą leżeć na tej samej osi.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Objętość {} m³, powierzchnia {} m²
 Von Mises stress	Naprężenie von Mises
 Von Mises stress of the cylinder	Naprężenie von Mises walca
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nie otworzy „{}”: upuść folder przypadku, konstrukcję (.vor) lub plik STL, OBJ, PLY, glTF, STEP, DXF, Fluent albo Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia znajduje przestrzeń wewnątrz części i zamyka jej otwory, które muszą leżeć na płaskich ścianach.
 Vortia page	Strona Vortii
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks. (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Kąt klina
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Łączy narożniki zapisane dwukrotnie, usuwa trójkąty bez pola i powtórzone, obraca trójkąty, aby zgadzały się z sąsiadami, i wypełnia małe dziury. Tego, czego nie da się rozstrzygnąć, nie rusza się, tylko liczy.
 What comes in less what goes out: {} % of the flow.	To, co wpływa, minus to, co wypływa: {} % przepływu.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	To, co wpływa, miałoby po wymieszaniu {} K, a to, co wypływa, ma {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	To, co płynie wewnątrz części wczytanej z pliku: zamknięta powierzchnia przestrzeni wypełnionej płynem, jako STL, OBJ, PLY, glTF lub STEP. Wskaż, które fragmenty są wlotami i wylotami; plik w jednym kawałku jest dzielony na ścianki. Siatka 3D z zagęszczaniem octree i warstwami przy ścianach. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 2300, powyżej k-ω SST. Ciepło nie zmienia przepływu.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	To, co płynie wewnątrz części wczytanej z pliku: zamknięta powierzchnia przestrzeni wypełnionej płynem, albo otaczająca ją pełna część, jako STL, OBJ, PLY, glTF lub STEP. Wskaż, które fragmenty są wlotami i wylotami; plik w jednym kawałku jest dzielony na ścianki. Siatka 3D z zagęszczaniem octree i warstwami przy ścianach. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 2300, powyżej k-ω SST. Ciepło nie zmienia przepływu.
 What goes through a plane across the domain.	Co przechodzi przez płaszczyznę w poprzek obszaru.
 What happened	Co się stało
 What opens at start and what Home remembers.	Co otwiera się na starcie i co pamięta Start.

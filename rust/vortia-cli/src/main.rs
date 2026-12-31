@@ -57,7 +57,7 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new body DIR FILE.stl|.obj|.ply|.gltf|.glb|.step [scale=F] [NAME=VALUE...]\n\
-    \x20      vortia new inside DIR FILE.stl|.obj|.ply|.step [PIECE=inlet|outlet|symmetry|wall]... [PIECE.speed=F] [scale=F] [split=DEGREES] [NAME=VALUE...]\n\
+    \x20      vortia new inside DIR FILE.stl|.obj|.ply|.step [PIECE=inlet|outlet|symmetry|wall]... [PIECE.speed=F] [scale=F] [split=DEGREES] [solid=1] [passage=N] [NAME=VALUE...]\n\
     \x20      vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N] [turbulence=fluent|kOmegaSST|kOmegaSST-SuzenHoffmann] [order=first|second] [wall-temperature=K|adiabatic]\n\
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\

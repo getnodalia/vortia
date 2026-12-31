@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	{} için '{}' düzenleyicinin okuduğu biçimde yazılmamış; dosyada düzenle.
 '{}/{}' is not a field of the case.	'{}/{}' durumun bir alanı değil.
 ({} {} {}) is outside the mesh	({} {} {}) ağın dışında
+1 is the one with the most volume. Bolt holes count as passages too.	1, hacmi en büyük olandır. Cıvata delikleri de geçit sayılır.
 2D depth (m)	2B derinlik (m)
 3D	3B
 A .dxf drawing	Bir .dxf çizimi
@@ -910,6 +911,7 @@ Panels	Paneller
 Parallel	Paralel
 Part	Parça
 Part of the Nodalia suite of open engineering tools.	Nodalia'nın açık mühendislik araçları paketinin bir parçası.
+Passage inside it	İçindeki geçit
 Patch	Yama
 Patches	Yamalar
 Pause	Duraklat
@@ -1231,6 +1233,7 @@ Solver	Çözücü
 Solver numbers	Çözücü sayıları
 Solving…	Çözülüyor…
 Some data files could not be indexed.	Bazı veri dosyaları dizinlenemedi.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Bazı delikler düz olmayan bir yüzden çıkıyor ve geçitleri dışarıda bırakıldı: CAD programında düz bir yüzde bitmelerini sağlayın.
 Space frame	Uzay çerçeve
 Space frames	Uzay çerçeveler
 Space model	Uzay modeli
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Çekirdek başlatılamadı: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Çıkış basıncı ortamın 0,4'ünün altında (Summerfield): akış nozulun içinde ayrılma olasılığı yüksek.
 The field could not be read.	Alan okunamadı.
 The file could not be read.	Dosya okunamadı.
+The file is	Dosyanın içeriği
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	İlk hücreler ne duvardaki tabakanın içinde (y+ en fazla 5) ne de ötesinde (30 veya üstü): ısı ve sürtünme %20 düşük çıkabilir.
 The flow	Akış
 The flow comes along x.	Akış x boyunca gelir.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Dosyanın ölçeği pozitif bir
 The section could not be computed.	Kesit hesaplanamadı.
 The settings cannot change while the case runs.	Durum çalışırken ayarlar değiştirilemez.
 The smallest inside diameter that carries a flow within a pressure drop.	Bir basınç düşüşü içinde bir akışı taşıyan en küçük iç çap.
+The solid part	Dolu parça
 The solution left its physical range	Çözüm fiziksel aralığından çıktı
 The solver's output appears here.	Çözücünün çıktısı burada görünür.
+The space the fluid fills	Akışkanın doldurduğu boşluk
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Hız, boruların en az yer bıraktığı kesitteki ortalamadır. Referanslar, %15 ila %25 saçılan ölçümlere uydurulmuştur.
 The speed the runs opened from now on start playing at	Bundan sonra açılan çözümlerin oynatılmaya başladığı hız
 The stream and the lift cannot be along the same axis.	Akış ve kaldırma aynı eksende olamaz.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Hacim {} m³, yüzey {} m²
 Von Mises stress	Von Mises gerilmesi
 Von Mises stress of the cylinder	Silindirin von Mises gerilmesi
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia '{}' dosyasını açamıyor: bir durum klasörü, bir yapı (.vor) ya da bir STL, OBJ, PLY, glTF, STEP, DXF, Fluent veya Workbench dosyası bırak.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia parçanın içindeki boşluğu bulur ve açıklıklarını kapatır; açıklıklar düz yüzlerde olmalıdır.
 Vortia page	Vortia sayfası
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Kama açısı
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	İki kez yazılmış köşeleri birleştirir, alansız ve yinelenen üçgenleri çıkarır, üçgenleri komşularıyla uyuşacak biçimde çevirir ve küçük delikleri doldurur. Karar veremediği şeyler kalır ve sayılır.
 What comes in less what goes out: {} % of the flow.	Giren eksi çıkan: akışın % {} kadarı.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Giren, karıştığında {} K olurdu; çıkan ise {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dosyadan okunan bir parçanın içinde akan: akışkanın doldurduğu boşluğun kapalı yüzeyi; STL, OBJ, PLY, glTF veya STEP olarak. Hangi parçaların giriş ve çıkış olduğunu belirtin; tek parça bir dosya yüzlerine ayrılır. Duvarlarda katmanlarla, octree inceltmesiyle 3B olarak ağlanır. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dosyadan okunan bir parçanın içinde akan: akışkanın doldurduğu boşluğun kapalı yüzeyi veya onu çevreleyen dolu parça; STL, OBJ, PLY, glTF veya STEP olarak. Hangi parçaların giriş ve çıkış olduğunu belirtin; tek parça bir dosya yüzlerine ayrılır. Duvarlarda katmanlarla, octree inceltmesiyle 3B olarak ağlanır. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez.
 What goes through a plane across the domain.	Alanın enine bir düzlemden geçen akı.
 What happened	Ne oldu
 What opens at start and what Home remembers.	Başlangıçta ne açılır ve Başlangıç neyi hatırlar.

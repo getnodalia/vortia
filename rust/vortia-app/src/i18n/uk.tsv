@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	«{}» для {} записано не у вигляді, який читає редактор; змініть це у файлі.
 '{}/{}' is not a field of the case.	«{}/{}» не є полем випадку.
 ({} {} {}) is outside the mesh	({} {} {}) поза сіткою
+1 is the one with the most volume. Bolt holes count as passages too.	1 — канал із найбільшим об’ємом. Отвори під болти теж вважаються каналами.
 2D depth (m)	2D глибина (м)
 3D	3D
 A .dxf drawing	Креслення .dxf
@@ -910,6 +911,7 @@ Panels	Панелі
 Parallel	Паралельно
 Part	Деталь
 Part of the Nodalia suite of open engineering tools.	Частина набору відкритих інженерних інструментів Nodalia.
+Passage inside it	Канал усередині неї
 Patch	Ділянка
 Patches	Ділянки
 Pause	Пауза
@@ -1231,6 +1233,7 @@ Solver	Розв’язувач
 Solver numbers	Числа розв’язувача
 Solving…	Розв’язування…
 Some data files could not be indexed.	Деякі файли даних не вдалося проіндексувати.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Деякі отвори виходять через неплоску грань, і їхні канали пропущено: завершіть їх на плоскій грані в програмі САПР.
 Space frame	Просторова рама
 Space frames	Просторові рами
 Space model	Просторова модель
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Ядро не вдалося запустити: 
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Тиск на виході менший за 0,4 від атмосферного (Саммерфілд): течія, ймовірно, відривається всередині сопла.
 The field could not be read.	Поле не вдалося прочитати.
 The file could not be read.	Файл не вдалося прочитати.
+The file is	Файл — це
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Перші комірки не лежать ні всередині шару біля стінки (y+ до 5), ні поза ним (30 і більше): тепло й тертя можуть вийти на 20 % нижчими.
 The flow	Течія
 The flow comes along x.	Потік іде вздовж x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Масштаб файлу ма�
 The section could not be computed.	Переріз не вдалося обчислити.
 The settings cannot change while the case runs.	Налаштування не можна змінювати, поки випадок виконується.
 The smallest inside diameter that carries a flow within a pressure drop.	Найменший внутрішній діаметр, що пропускає потік у межах перепаду тиску.
+The solid part	Суцільна деталь
 The solution left its physical range	Розв’язок вийшов за межі свого фізичного діапазону
 The solver's output appears here.	Вивід розв’язувача з’являється тут.
+The space the fluid fills	Простір, який заповнює середовище
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Швидкість — середня там, де труби лишають найменше місця. Еталони підібрано за вимірюваннями з розкидом від 15 до 25 %.
 The speed the runs opened from now on start playing at	Швидкість, з якою відтворюються розрахунки, відкриті відтепер
 The stream and the lift cannot be along the same axis.	Потік і підіймальна сила не можуть бути вздовж однієї осі.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Об’єм {} м³, площа поверхні {
 Von Mises stress	Напруження за фон Мізесом
 Von Mises stress of the cylinder	Напруження за фон Мізесом циліндра
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не відкриває «{}»: перетягніть папку випадку, конструкцію (.vor) або файл STL, OBJ, PLY, glTF, STEP, DXF, Fluent чи Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia знаходить простір усередині деталі й закриває її отвори, які мають бути на плоских гранях.
 Vortia page	Сторінка Vortia
 Vy (kN)	Vy (кН)
 Vy max (kN)	Vy max (кН)
@@ -1592,7 +1599,7 @@ Wedge angle	Кут клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Зварює кути, записані двічі, видаляє трикутники без площі та повторювані, повертає трикутники, щоб вони узгоджувалися з сусідами, і заповнює малі отвори. Що не вдається вирішити, лишається й підраховується.
 What comes in less what goes out: {} % of the flow.	Те, що входить, мінус те, що виходить: {} % витрати.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Те, що входить, після змішування мало б {} K, а те, що виходить, має {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Те, що тече всередині деталі, прочитаної з файлу: замкнена поверхня простору, який заповнює рідина, як STL, OBJ, PLY, glTF або STEP. Укажіть, які її частини є входами й виходами; файл з одного шматка ділиться на грані. Сітка в 3D з подрібненням octree і шарами на стінках. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Те, що тече всередині деталі, прочитаної з файлу: замкнена поверхня простору, який заповнює рідина, або суцільна деталь навколо нього, як STL, OBJ, PLY, glTF або STEP. Укажіть, які її частини є входами й виходами; файл з одного шматка ділиться на грані. Сітка в 3D з подрібненням octree і шарами на стінках. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію.
 What goes through a plane across the domain.	Те, що проходить через площину поперек області.
 What happened	Що сталося
 What opens at start and what Home remembers.	Що відкривається під час запуску і що пам’ятає Початок.

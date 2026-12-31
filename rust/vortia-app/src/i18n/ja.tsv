@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	{} の '{}' はエディターが読める形式で書かれていません。ファイルで編集してください。
 '{}/{}' is not a field of the case.	'{}/{}' はケースのフィールドではありません。
 ({} {} {}) is outside the mesh	({} {} {}) はメッシュの外にあります
+1 is the one with the most volume. Bolt holes count as passages too.	1 は体積が最大の通路です。ボルト穴も通路として数えます。
 2D depth (m)	2D 奥行き (m)
 3D	3D
 A .dxf drawing	.dxf 図面
@@ -910,6 +911,7 @@ Panels	パネル
 Parallel	平行
 Part	部品
 Part of the Nodalia suite of open engineering tools.	Nodalia のオープンな技術ツール群の一部です。
+Passage inside it	内側の通路
 Patch	パッチ
 Patches	パッチ
 Pause	一時停止
@@ -1231,6 +1233,7 @@ Solver	ソルバー
 Solver numbers	ソルバーの数値
 Solving…	計算中…
 Some data files could not be indexed.	一部のデータファイルはインデックス化できませんでした。
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	平らでない面に抜ける穴があり、その通路は除外されています。CAD プログラムで平らな面で終わるようにしてください。
 Space frame	空間フレーム
 Space frames	空間フレーム
 Space model	空間モデル
@@ -1374,6 +1377,7 @@ The engine could not start: {}	エンジンを開始できませんでした: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口圧力は周囲の 0.4 倍を下回ります (Summerfield): ノズル内で流れが剥離する可能性があります。
 The field could not be read.	フィールドを読み込めませんでした。
 The file could not be read.	ファイルを読み込めませんでした。
+The file is	ファイルの内容
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	最初のセルが壁の層の内側（y+ 5以下）にも外側（30以上）にもありません。熱と摩擦が20 %低く出ることがあります。
 The flow	流れ
 The flow comes along x.	流れは x 方向に流れます。
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	ファイルの尺度は正の�
 The section could not be computed.	断面を計算できませんでした。
 The settings cannot change while the case runs.	ケースの実行中は設定を変更できません。
 The smallest inside diameter that carries a flow within a pressure drop.	圧力損失の範囲内で流れを通す最小の内径。
+The solid part	中実の部品
 The solution left its physical range	解が物理的な範囲から外れました
 The solver's output appears here.	ソルバーの出力はここに表示されます。
+The space the fluid fills	流体が満たす空間
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	速度は管の間が最も狭いところの平均です。基準は測定値への近似式で、測定値には15～25 %のばらつきがあります。
 The speed the runs opened from now on start playing at	今後開く計算の再生速度
 The stream and the lift cannot be along the same axis.	流れと揚力を同じ軸上に置くことはできません。
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	体積 {} m³、表面積 {} m²
 Von Mises stress	フォン・ミーゼス応力
 Von Mises stress of the cylinder	円筒のフォン・ミーゼス応力
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia は '{}' を開けません: ケースフォルダー、構造物 (.vor)、または STL、OBJ、PLY、glTF、STEP、DXF、Fluent、Workbench のファイルをドロップしてください。
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia が部品の内側の空間を見つけ、開口部をふさぎます。開口部は平らな面にある必要があります。
 Vortia page	Vortia のページ
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy 最大 (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	くさびの角度
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	二度書かれた角を溶接し、面積のない三角形と重複したものを取り除き、三角形の向きをそろえ、小さな穴を埋めます。決定できないものは残され、数えられます。
 What comes in less what goes out: {} % of the flow.	流入から流出を引いた差：流量の {} %。
 What comes in would be at {} K once mixed, and what goes out is at {} K.	流入が混ざりきると {} K、流出は {} K です。
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ファイルから読み込んだ部品の内部の流れです。流体が満たす空間の閉じた表面を STL、OBJ、PLY、glTF、STEP で渡します。どの部分が流入口と流出口かを指定してください。1 つの部分だけのファイルは面に分割します。壁に層を付け、八分木の細分化で 3D メッシュを作ります。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ファイルから読み込んだ部品の内部の流れです。流体が満たす空間の閉じた表面、またはそれを囲む中実の部品を STL、OBJ、PLY、glTF、STEP で渡します。どの部分が流入口と流出口かを指定してください。1 つの部分だけのファイルは面に分割します。壁に層を付け、八分木の細分化で 3D メッシュを作ります。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。
 What goes through a plane across the domain.	領域内の断面を通過するもの。
 What happened	発生したこと
 What opens at start and what Home remembers.	起動時に開くものと、ホームが記憶するものです。

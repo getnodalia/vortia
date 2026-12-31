@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	A(z) „{}” ({}) nem a szerkesztő által olvasható formában van; szerkessze a fájlban.
 '{}/{}' is not a field of the case.	A(z) „{}/{}” nem mezője az esetnek.
 ({} {} {}) is outside the mesh	({} {} {}) a hálón kívül esik
+1 is the one with the most volume. Bolt holes count as passages too.	Az 1. a legnagyobb térfogatú. A csavarfuratok is járatnak számítanak.
 2D depth (m)	2D mélység (m)
 3D	3D
 A .dxf drawing	DXF-rajz
@@ -910,6 +911,7 @@ Panels	Panelek
 Parallel	Párhuzamos
 Part	Alkatrész
 Part of the Nodalia suite of open engineering tools.	A Nodalia nyílt mérnöki eszközeinek része.
+Passage inside it	Járat a belsejében
 Patch	Felület
 Patches	Felületek
 Pause	Szünet
@@ -1231,6 +1233,7 @@ Solver	Megoldó
 Solver numbers	Megoldó számai
 Solving…	Megoldás…
 Some data files could not be indexed.	Néhány adatfájlt nem lehetett indexelni.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Néhány furat nem sík felületen lép ki, és a járataik kimaradtak: végződjenek sík felületen a CAD-programban.
 Space frame	Térbeli keret
 Space frames	Térbeli keretek
 Space model	Térbeli modell
@@ -1374,6 +1377,7 @@ The engine could not start: {}	A motort nem lehetett elindítani: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	A kilépési nyomás az ambiens 0,4-e alatt van (Summerfield): az áramlás valószínűleg leválik a fúvókán belül.
 The field could not be read.	A mezőt nem lehetett beolvasni.
 The file could not be read.	A fájlt nem lehetett beolvasni.
+The file is	A fájl tartalma
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Az első cellák se a fal menti rétegen belül (y+ legfeljebb 5), se azon túl (30 vagy több) nincsenek: a hő és a súrlódás 20 %-kal alacsonyabb lehet.
 The flow	Az áramlás
 The flow comes along x.	A áramlás x irányban halad.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	A fájl léptékének pozitív 
 The section could not be computed.	A keresztmetszetet nem lehetett kiszámítani.
 The settings cannot change while the case runs.	A beállítások nem változhatnak, amíg az eset fut.
 The smallest inside diameter that carries a flow within a pressure drop.	A legkisebb belső átmérő, amely egy nyomásesésen belül átengedi az áramlást.
+The solid part	A tömör alkatrész
 The solution left its physical range	A megoldás kilépett a fizikai tartományából
 The solver's output appears here.	A megoldó kimenete itt jelenik meg.
+The space the fluid fills	A tér, amelyet a folyadék kitölt
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	A sebesség az átlagos ott, ahol a csövek a legkevesebb helyet hagyják. A referenciák mérésekre illesztettek, amelyek 15–25 %-ot szórnak.
 The speed the runs opened from now on start playing at	Az ezentúl megnyitott futások lejátszási sebessége
 The stream and the lift cannot be along the same axis.	Az áramlás és a felhajtóerő nem lehet ugyanazon a tengelyen.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Térfogat {} m³, felület {} m²
 Von Mises stress	Von Mises-feszültség
 Von Mises stress of the cylinder	A henger von Mises-feszültsége
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	A Vortia nem nyitja meg a(z) „{}” fájlt: húzzon ide egy eset mappáját, egy szerkezetet (.vor), vagy egy STL, OBJ, PLY, glTF, STEP, DXF, Fluent vagy Workbench fájlt.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	A Vortia megkeresi az alkatrészen belüli teret, és lezárja a nyílásait, amelyeknek sík felületen kell lenniük.
 Vortia page	A Vortia oldala
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Ékszög
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Összevonja a kétszer írt csúcsokat, eltávolítja a területtel nem rendelkező és az ismétlődő háromszögeket, a háromszögeket szomszédjaikhoz igazítja, és kitölti a kis lyukakat. Ami nem dönthető el, az megmarad és meg lesz számolva.
 What comes in less what goes out: {} % of the flow.	Ami belép, mínusz ami kilép: az áramlás {} %-a.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ami belép, összekeveredve {} K lenne, ami kilép, {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ami egy fájlból beolvasott alkatrész belsejében áramlik: a folyadék által kitöltött tér zárt felülete STL, OBJ, PLY, glTF vagy STEP formátumban. Add meg, mely részei belépők és kilépők; az egy darabból álló fájl lapjaira bomlik. 3D-ben hálózva octree-finomítással, rétegekkel a falakon. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ami egy fájlból beolvasott alkatrész belsejében áramlik: a folyadék által kitöltött tér zárt felülete vagy az azt körülvevő tömör alkatrész STL, OBJ, PLY, glTF vagy STEP formátumban. Add meg, mely részei belépők és kilépők; az egy darabból álló fájl lapjaira bomlik. 3D-ben hálózva octree-finomítással, rétegekkel a falakon. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást.
 What goes through a plane across the domain.	Azon a síkon átmenő mennyiség, amely a tartományon áthalad.
 What happened	Mi történt
 What opens at start and what Home remembers.	Mi nyílik meg induláskor, és mit jegyez meg a Kezdőlap.

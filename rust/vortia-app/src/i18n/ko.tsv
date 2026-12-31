@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	{}의 '{}'은(는) 편집기가 읽는 방식으로 적혀 있지 않습니다. 파일에서 직접 고치세요.
 '{}/{}' is not a field of the case.	'{}/{}'은(는) 사례의 장이 아닙니다.
 ({} {} {}) is outside the mesh	({} {} {})은(는) 메시 밖에 있습니다
+1 is the one with the most volume. Bolt holes count as passages too.	1은 부피가 가장 큰 통로입니다. 볼트 구멍도 통로로 셉니다.
 2D depth (m)	2D 깊이 (m)
 3D	3D
 A .dxf drawing	.dxf 도면
@@ -910,6 +911,7 @@ Panels	패널
 Parallel	평행
 Part	부품
 Part of the Nodalia suite of open engineering tools.	Nodalia 공개 공학 도구 모음의 일부입니다.
+Passage inside it	안쪽 통로
 Patch	패치
 Patches	패치들
 Pause	일시정지
@@ -1231,6 +1233,7 @@ Solver	솔버
 Solver numbers	솔버 수치
 Solving…	푸는 중…
 Some data files could not be indexed.	일부 데이터 파일은 색인할 수 없었습니다.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	일부 구멍은 평평하지 않은 면으로 나와서 그 통로가 제외되었습니다. CAD 프로그램에서 평평한 면에서 끝나게 하세요.
 Space frame	공간 프레임
 Space frames	공간 프레임
 Space model	공간 모델
@@ -1374,6 +1377,7 @@ The engine could not start: {}	엔진을 시작할 수 없습니다: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	출구 압력이 주변 압력의 0.4 미만입니다 (서머필드): 노즐 내부에서 흐름이 떨어질 가능성이 큽니다.
 The field could not be read.	장을 읽을 수 없습니다.
 The file could not be read.	파일을 읽을 수 없습니다.
+The file is	파일 내용
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	첫 셀이 벽의 층 안(y+ 5 이하)에도 그 밖(30 이상)에도 있지 않습니다. 열과 마찰이 20 % 낮게 나올 수 있습니다.
 The flow	흐름
 The flow comes along x.	흐름은 x 방향으로 들어옵니다.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	파일의 축척은 양수여�
 The section could not be computed.	단면을 계산할 수 없습니다.
 The settings cannot change while the case runs.	사례가 실행되는 동안에는 설정을 바꿀 수 없습니다.
 The smallest inside diameter that carries a flow within a pressure drop.	주어진 압력 강하 안에서 흐름을 통과시킬 수 있는 가장 작은 내경.
+The solid part	속이 찬 부품
 The solution left its physical range	해가 물리적 범위를 벗어났습니다
 The solver's output appears here.	솔버의 출력이 여기에 나타납니다.
+The space the fluid fills	유체가 채우는 공간
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	속도는 관 사이가 가장 좁은 곳의 평균입니다. 기준값은 측정값에 맞춘 것이며, 측정값은 15~25 % 흩어져 있습니다.
 The speed the runs opened from now on start playing at	이제부터 열리는 실행이 재생될 속도
 The stream and the lift cannot be along the same axis.	흐름과 양력은 같은 축을 따를 수 없습니다.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	부피 {} m³, 표면적 {} m²
 Von Mises stress	폰 미제스 응력
 Von Mises stress of the cylinder	원통의 폰 미제스 응력
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia는 '{}'을(를) 열 수 없습니다: 사례 폴더, 구조물(.vor), 또는 STL, OBJ, PLY, glTF, STEP, DXF, Fluent 또는 Workbench 파일을 끌어다 놓으세요.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia가 부품 안쪽의 공간을 찾아 개구부를 막습니다. 개구부는 평평한 면에 있어야 합니다.
 Vortia page	Vortia 페이지
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy 최대 (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	쐐기 각도
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	두 번 적힌 꼭짓점을 용접하고, 면적이 없는 삼각형과 중복된 삼각형을 제거하며, 삼각형의 방향을 맞추고, 작은 구멍을 채웁니다. 결정할 수 없는 것은 남겨 두고 셉니다.
 What comes in less what goes out: {} % of the flow.	들어오는 양에서 나가는 양을 뺀 값: 유량의 {} %.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	들어오는 유체는 섞이면 {} K가 되고, 나가는 유체는 {} K입니다.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	파일에서 읽은 부품 내부의 흐름입니다. 유체가 채우는 공간의 닫힌 표면을 STL, OBJ, PLY, glTF 또는 STEP으로 줍니다. 어느 부분이 입구와 출구인지 지정하세요. 한 덩어리인 파일은 면으로 나눕니다. 벽에 층을 두고 옥트리 세분화로 3D 메시를 만듭니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	파일에서 읽은 부품 내부의 흐름입니다. 유체가 채우는 공간의 닫힌 표면이나 그것을 둘러싼 속이 찬 부품을 STL, OBJ, PLY, glTF 또는 STEP으로 줍니다. 어느 부분이 입구와 출구인지 지정하세요. 한 덩어리인 파일은 면으로 나눕니다. 벽에 층을 두고 옥트리 세분화로 3D 메시를 만듭니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다.
 What goes through a plane across the domain.	영역을 가로지르는 평면을 통과하는 것.
 What happened	무슨 일이 있었나요
 What opens at start and what Home remembers.	시작할 때 열리는 것과 홈이 기억하는 것입니다.

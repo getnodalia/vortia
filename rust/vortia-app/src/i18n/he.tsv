@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' של {} אינו כתוב בצורה שהעורך קורא; ערוך אותו בקובץ.
 '{}/{}' is not a field of the case.	'{}/{}' אינו שדה של המקרה.
 ({} {} {}) is outside the mesh	({} {} {}) נמצא מחוץ לרשת
+1 is the one with the most volume. Bolt holes count as passages too.	1 הוא בעל הנפח הגדול ביותר. גם חורי ברגים נחשבים למעברים.
 2D depth (m)	עומק דו-ממדי (מ')
 3D	3D
 A .dxf drawing	שרטוט .dxf
@@ -910,6 +911,7 @@ Panels	לוחות
 Parallel	מקביל
 Part	חלק
 Part of the Nodalia suite of open engineering tools.	חלק מחבילת הכלים ההנדסיים הפתוחים של Nodalia.
+Passage inside it	המעבר שבתוכו
 Patch	טלאי
 Patches	טלאים
 Pause	השהה
@@ -1231,6 +1233,7 @@ Solver	פותר
 Solver numbers	מספרי הפותר
 Solving…	פותר…
 Some data files could not be indexed.	לא ניתן היה לאנדקס חלק מקבצי הנתונים.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	חלק מהחורים יוצאים דרך פאה שאינה מישורית, והמעברים שלהם הושמטו: סיים אותם בפאה מישורית בתוכנת ה-CAD.
 Space frame	מסגרת מרחבית
 Space frames	מסגרות מרחביות
 Space model	מודל מרחבי
@@ -1374,6 +1377,7 @@ The engine could not start: {}	המנוע לא הצליח להתחיל: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	לחץ היציאה נמוך מ-0.4 מהסביבתי (Summerfield): הזרימה עלולה להיפרד בתוך הזרבובית.
 The field could not be read.	לא ניתן היה לקרוא את השדה.
 The file could not be read.	לא ניתן היה לקרוא את הקובץ.
+The file is	הקובץ הוא
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	התאים הראשונים אינם בתוך השכבה שליד הדופן (y+ עד 5) ואינם מעבר לה (30 ומעלה): החום והחיכוך עלולים לצאת נמוכים ב-20 %.
 The flow	זרימה
 The flow comes along x.	הזרימה באה לאורך x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	קנה המידה של הקוב
 The section could not be computed.	לא ניתן היה לחשב את החתך.
 The settings cannot change while the case runs.	ההגדרות אינן יכולות להשתנות בזמן שהמקרה רץ.
 The smallest inside diameter that carries a flow within a pressure drop.	הקוטר הפנימי הקטן ביותר שמוביל זרימה בתוך ירידת לחץ נתונה.
+The solid part	החלק המוצק
 The solution left its physical range	הפתרון יצא מטווח הפיזיקלי שלו
 The solver's output appears here.	הפלט של הפותר מופיע כאן.
+The space the fluid fills	החלל שהזורם ממלא
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	המהירות היא הממוצעת במקום שבו הצינורות משאירים הכי מעט מקום. ערכי הייחוס מותאמים למדידות, שפיזורן 15 עד 25 %.
 The speed the runs opened from now on start playing at	המהירות שבה חישובים שייפתחו מעתה יתחילו להתנגן
 The stream and the lift cannot be along the same axis.	הגרר והעילוי אינם יכולים להיות על אותו ציר.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	נפח {} מ"ק, שטח {} מ"ר
 Von Mises stress	מאמץ פון מיזס
 Von Mises stress of the cylinder	מאמץ פון מיזס של הגליל
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia אינה פותחת את '{}': גרור תיקיית מקרה, מבנה (.vor) או קובץ STL, OBJ, PLY, glTF, STEP, DXF, Fluent או Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia מוצאת את החלל שבתוך החלק וסוגרת את פתחיו, שחייבים להיות בפאות מישוריות.
 Vortia page	דף Vortia
 Vy (kN)	Vy (קילוניוטון)
 Vy max (kN)	Vy מקס' (קילוניוטון)
@@ -1592,7 +1599,7 @@ Wedge angle	זווית הטריז
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	מלחים פינות שנכתבו פעמיים, מסירים משולשים ללא שטח ומשולשים חוזרים, הופכים משולשים כך שיתאימו לשכניהם וממלאים חורים קטנים. מה שאינו ניתן להכרעה נשאר וייספר.
 What comes in less what goes out: {} % of the flow.	מה שנכנס פחות מה שיוצא: {} % מהזרימה.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	מה שנכנס היה ב-{} K לאחר ערבוב, ומה שיוצא הוא ב-{} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	מה שזורם בתוך חלק שנקרא מקובץ: המשטח הסגור של החלל שהנוזל ממלא, כ-STL, OBJ, PLY, glTF או STEP. ציינו אילו מחלקיו הם כניסות ויציאות; קובץ מחלק אחד נחתך לפאותיו. רשת תלת-ממדית בעידון octree עם שכבות על הדפנות. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	מה שזורם בתוך חלק שנקרא מקובץ: המשטח הסגור של החלל שהנוזל ממלא, או החלק המוצק שסביבו, כ-STL, OBJ, PLY, glTF או STEP. ציינו אילו מחלקיו הם כניסות ויציאות; קובץ מחלק אחד נחתך לפאותיו. רשת תלת-ממדית בעידון octree עם שכבות על הדפנות. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה.
 What goes through a plane across the domain.	מה שעובר דרך מישור חותך את התחום.
 What happened	מה קרה
 What opens at start and what Home remembers.	מה נפתח בהפעלה ומה דף הבית זוכר.

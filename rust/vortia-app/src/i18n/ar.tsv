@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' من {} غير مكتوب بالطريقة التي يقرؤها المحرر؛ عدّله في الملف.
 '{}/{}' is not a field of the case.	'{}/{}' ليس حقلاً من حقول الحالة.
 ({} {} {}) is outside the mesh	({} {} {}) خارج الشبكة
+1 is the one with the most volume. Bolt holes count as passages too.	الرقم 1 هو الممر الأكبر حجمًا. ثقوب البراغي تُعدّ ممرات أيضًا.
 2D depth (m)	العمق ثنائي الأبعاد (m)
 3D	ثلاثي الأبعاد
 A .dxf drawing	رسم .dxf
@@ -910,6 +911,7 @@ Panels	اللوحات
 Parallel	متوازٍ
 Part	الجزء
 Part of the Nodalia suite of open engineering tools.	جزء من مجموعة Nodalia للأدوات الهندسية المفتوحة.
+Passage inside it	الممر في داخلها
 Patch	الرقعة
 Patches	الرقع
 Pause	إيقاف مؤقت
@@ -1231,6 +1233,7 @@ Solver	Solver
 Solver numbers	أرقام الحلّال
 Solving…	جارٍ الحل…
 Some data files could not be indexed.	تعذّر فهرسة بعض ملفات البيانات.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	بعض الثقوب تخرج من وجه غير مستوٍ، وممراتها مستبعدة: اجعلها تنتهي عند وجه مستوٍ في برنامج CAD.
 Space frame	هيكل فضائي
 Space frames	هياكل فضائية
 Space model	نموذج فضائي
@@ -1374,6 +1377,7 @@ The engine could not start: {}	تعذّر بدء المحرك: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	ضغط المخرج أقل من 0.4 من المحيط (Summerfield): من المرجح أن ينفصل التدفق داخل الفوهة.
 The field could not be read.	تعذّرت قراءة الحقل.
 The file could not be read.	تعذّرت قراءة الملف.
+The file is	الملف هو
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	الخلايا الأولى ليست داخل الطبقة عند الجدار (y+ حتى 5) ولا بعدها (30 أو أكثر): قد تظهر الحرارة والاحتكاك أقل بنسبة 20 %.
 The flow	التدفق
 The flow comes along x.	يأتي التدفق على طول المحور x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	يجب أن يكون مقياس
 The section could not be computed.	تعذّر حساب المقطع.
 The settings cannot change while the case runs.	لا يمكن تغيير الإعدادات أثناء تشغيل الحالة.
 The smallest inside diameter that carries a flow within a pressure drop.	أصغر قطر داخلي يحمل تدفقاً ضمن انخفاض ضغط معيّن.
+The solid part	القطعة المصمتة
 The solution left its physical range	خرج الحل عن نطاقه الفيزيائي
 The solver's output appears here.	يظهر هنا خرج الحلّال.
+The space the fluid fills	الحيّز الذي يملؤه المائع
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	السرعة هي المتوسطة حيث تترك الأنابيب أضيق حيز. المراجع موفَّقة على قياسات تتشتت بين 15 و25 %.
 The speed the runs opened from now on start playing at	السرعة التي تبدأ بها التشغيلات المفتوحة من الآن
 The stream and the lift cannot be along the same axis.	لا يمكن أن يكون التيار والرفع على المحور نفسه.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	الحجم {} m³، السطح {} m²
 Von Mises stress	إجهاد von Mises
 Von Mises stress of the cylinder	إجهاد von Mises للأسطوانة
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	لا يستطيع Vortia فتح '{}': أسقط مجلد حالة أو هيكلاً (.vor) أو ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF أو Fluent أو Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	يعثر Vortia على الحيّز داخل القطعة ويغلق فتحاتها، ويجب أن تكون في أوجه مستوية.
 Vortia page	صفحة Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	زاوية الإسفين
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	يدمج الأركان المكتوبة مرتين، ويزيل المثلثات بلا مساحة والمكررة، ويقلب المثلثات لتتوافق مع جيرانها، ويملأ الثقوب الصغيرة. ما لا يستطيع البتّ فيه يُترك ويُحسب.
 What comes in less what goes out: {} % of the flow.	ما يدخل ناقص ما يخرج: {} % من التدفق.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	ما يدخل يكون عند {} K بعد الخلط، وما يخرج عند {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ما يجري داخل قطعة مقروءة من ملف: السطح المغلق للحيز الذي يملؤه المائع، بصيغة STL أو OBJ أو PLY أو glTF أو STEP. حدد أي أجزائه مداخل وأيها مخارج؛ الملف المكوّن من جزء واحد يُقطع إلى أوجهه. شبكة ثلاثية الأبعاد بتنعيم octree مع طبقات على الجدران. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ما يجري داخل قطعة مقروءة من ملف: السطح المغلق للحيز الذي يملؤه المائع، أو القطعة المصمتة المحيطة به، بصيغة STL أو OBJ أو PLY أو glTF أو STEP. حدد أي أجزائه مداخل وأيها مخارج؛ الملف المكوّن من جزء واحد يُقطع إلى أوجهه. شبكة ثلاثية الأبعاد بتنعيم octree مع طبقات على الجدران. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان.
 What goes through a plane across the domain.	ما يمر عبر مستوى يقطع النطاق.
 What happened	ما الذي حدث
 What opens at start and what Home remembers.	ما يُفتح عند البدء وما تتذكره الصفحة الرئيسية.

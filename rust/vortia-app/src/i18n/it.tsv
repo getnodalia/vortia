@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' di {} non è scritto nel modo letto dall'editor; modificalo nel file.
 '{}/{}' is not a field of the case.	'{}/{}' non è un campo del caso.
 ({} {} {}) is outside the mesh	({} {} {}) è fuori dalla mesh
+1 is the one with the most volume. Bolt holes count as passages too.	1 è quello con il volume maggiore. Anche i fori delle viti contano come passaggi.
 2D depth (m)	Profondità 2D (m)
 3D	3D
 A .dxf drawing	Un disegno .dxf
@@ -910,6 +911,7 @@ Panels	Pannelli
 Parallel	Parallelo
 Part	Parte
 Part of the Nodalia suite of open engineering tools.	Parte della suite di strumenti di ingegneria aperti di Nodalia.
+Passage inside it	Passaggio all’interno
 Patch	Patch
 Patches	Patch
 Pause	Pausa
@@ -1231,6 +1233,7 @@ Solver	Solutore
 Solver numbers	Numeri del solutore
 Solving…	Risoluzione in corso…
 Some data files could not be indexed.	Alcuni file di dati non è stato possibile indicizzarli.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Alcuni fori escono da una faccia che non è piana e i loro passaggi sono esclusi: falli terminare su una faccia piana nel programma CAD.
 Space frame	Telaio spaziale
 Space frames	Telai spaziali
 Space model	Modello spaziale
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Impossibile avviare il motore: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	La pressione di uscita è sotto 0,4 volte l'ambiente (Summerfield): il flusso probabilmente si stacca dentro l'ugello.
 The field could not be read.	Non è stato possibile leggere il campo.
 The file could not be read.	Il file non è stato letto.
+The file is	Il file è
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Le prime celle non sono né dentro lo strato alla parete (y+ fino a 5) né oltre (30 o più): il calore e l'attrito possono risultare più bassi del 20 %.
 The flow	Il flusso
 The flow comes along x.	Il flusso scorre lungo x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	La scala del file deve essere u
 The section could not be computed.	Non è stato possibile calcolare la sezione.
 The settings cannot change while the case runs.	Le impostazioni non possono cambiare mentre il caso è in esecuzione.
 The smallest inside diameter that carries a flow within a pressure drop.	Il diametro interno più piccolo che porta un flusso entro una caduta di pressione.
+The solid part	Il pezzo pieno
 The solution left its physical range	La soluzione è uscita dal suo intervallo fisico
 The solver's output appears here.	L'output del solutore compare qui.
+The space the fluid fills	Lo spazio che il fluido riempie
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	La velocità è quella media dove i tubi lasciano meno spazio. I riferimenti sono adattati a misure, che si disperdono dal 15 al 25 %.
 The speed the runs opened from now on start playing at	La velocità con cui partono le esecuzioni aperte da ora in poi
 The stream and the lift cannot be along the same axis.	La corrente e la portanza non possono essere sullo stesso asse.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Volume {} m³, superficie {} m²
 Von Mises stress	Sforzo di von Mises
 Von Mises stress of the cylinder	Sforzo di von Mises del cilindro
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia non apre '{}': trascina una cartella di caso, una struttura (.vor) o un file STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia trova lo spazio all’interno del pezzo e chiude le sue aperture, che devono trovarsi su facce piane.
 Vortia page	Pagina di Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Angolo del cuneo
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Salda gli angoli scritti due volte, elimina i triangoli senza area e quelli ripetuti, orienta i triangoli in modo concorde e chiude i piccoli fori. Ciò che non può essere deciso viene lasciato e contato.
 What comes in less what goes out: {} % of the flow.	Ciò che entra meno ciò che esce: {} % della portata.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ciò che entra sarebbe a {} K una volta miscelato, e ciò che esce è a {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ciò che scorre dentro un pezzo letto da un file: la superficie chiusa dello spazio riempito dal fluido, in STL, OBJ, PLY, glTF o STEP. Indica quali parti sono ingressi e uscite; un file in un solo pezzo viene diviso nelle sue facce. Discretizzato in 3D con raffinamento octree e strati alle pareti. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ciò che scorre dentro un pezzo letto da un file: la superficie chiusa dello spazio riempito dal fluido, o il pezzo pieno che lo circonda, in STL, OBJ, PLY, glTF o STEP. Indica quali parti sono ingressi e uscite; un file in un solo pezzo viene diviso nelle sue facce. Discretizzato in 3D con raffinamento octree e strati alle pareti. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso.
 What goes through a plane across the domain.	Ciò che attraversa un piano nel dominio.
 What happened	Cosa è successo
 What opens at start and what Home remembers.	Cosa si apre all'avvio e cosa ricorda la Home.

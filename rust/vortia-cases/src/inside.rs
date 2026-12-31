@@ -12,6 +12,7 @@
 use std::collections::HashMap;
 
 use vortia_mesh::bodymesh::{self, InsidePatch, InsideSpec, InsideStats, LayerSpec, SideKind};
+use vortia_mesh::cavity::cavities;
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::stl::Stl;
 use vortia_mesh::vectors::{norm, sub};
@@ -107,6 +108,15 @@ pub struct Opening {
     pub normal: [f64; 3],
 }
 
+/// The passages of a solid part, from which one is taken.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Passages {
+    /// The volume of each, in m³, the most voluminous first, and how many openings it has.
+    pub found: Vec<(f64, usize)>,
+    /// How many holes come out through a face that is not flat. Their passages are left out.
+    pub not_flat: usize,
+}
+
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(CaseError::Invalid(message.into()))
 }
@@ -149,6 +159,43 @@ impl Inside {
             model: EddyModel::default(),
             layers: bodymesh::MAX_LAYERS,
         }
+    }
+
+    /// Water in the space inside a solid part, through its passage number `passage`: 1 is the most
+    /// voluminous. Its openings are outlets until one is made an inlet, and its walls are cut into
+    /// faces where they turn by more than `edge` degrees.
+    pub fn of_solid(solid: &Stl, passage: usize, edge: f64) -> Result<(Self, Passages)> {
+        let inside = cavities(solid, edge).map_err(|e| CaseError::Invalid(e.to_string()))?;
+        let passages = Passages {
+            found: inside
+                .passages
+                .iter()
+                .map(|p| (p.volume, p.openings))
+                .collect(),
+            not_flat: inside.not_flat,
+        };
+        let count = passages.found.len();
+        let Some(chosen) = passage
+            .checked_sub(1)
+            .and_then(|n| inside.passages.into_iter().nth(n))
+        else {
+            return invalid(if count > 0 {
+                format!("there is no passage {passage} in the part: it has {count}")
+            } else if passages.not_flat > 0 {
+                "the passages of the part come out through a face that is not flat: end them on \
+                 a flat face in the CAD program"
+                    .to_owned()
+            } else {
+                "there is no space in the part that a fluid can go through: it needs two \
+                 openings or more in flat faces"
+                    .to_owned()
+            });
+        };
+        let mut part = Self::new(chosen.surface);
+        for piece in part.pieces.iter_mut().take(chosen.openings) {
+            *piece = Piece::Outlet;
+        }
+        Ok((part, passages))
     }
 
     /// Water at 293.15 K and 0.4 m/s in the main pipe of an elbow, and at 313.15 K and 1.2 m/s in

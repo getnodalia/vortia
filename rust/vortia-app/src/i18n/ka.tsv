@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' {}-ში ისე არ არის ჩაწერილი, როგორც რედაქტორი კითხულობს; შეცვალეთ ფაილში.
 '{}/{}' is not a field of the case.	'{}/{}' შემთხვევის ველი არ არის.
 ({} {} {}) is outside the mesh	({} {} {}) ბადის გარეთაა
+1 is the one with the most volume. Bolt holes count as passages too.	1 ყველაზე დიდი მოცულობისაა. ჭანჭიკების ნახვრეტებიც გასასვლელებად ითვლება.
 2D depth (m)	2D სიღრმე (m)
 3D	3D
 A .dxf drawing	.dxf ნახაზი
@@ -910,6 +911,7 @@ Panels	პანელები
 Parallel	პარალელური
 Part	ნაწილი
 Part of the Nodalia suite of open engineering tools.	Nodalia-ს ღია საინჟინრო ხელსაწყოების ნაწილი.
+Passage inside it	გასასვლელი მის შიგნით
 Patch	პატჩი
 Patches	პატჩები
 Pause	პაუზა
@@ -1231,6 +1233,7 @@ Solver	ამომხსნელი
 Solver numbers	ამომხსნელის რიცხვები
 Solving…	მიმდინარეობს ამოხსნა…
 Some data files could not be indexed.	ზოგი მონაცემთა ფაილის ინდექსირება ვერ მოხერხდა.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	ზოგი ნახვრეტი არაბრტყელ წახნაგზე გამოდის და მათი გასასვლელები გამოტოვებულია: დაასრულეთ ისინი ბრტყელ წახნაგზე CAD პროგრამაში.
 Space frame	სივრცითი ჩარჩო
 Space frames	სივრცითი ჩარჩოები
 Space model	სივრცითი მოდელი
@@ -1374,6 +1377,7 @@ The engine could not start: {}	ძრავის გაშვება ვე�
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	გასასვლელის წნევა გარემოს 0.4-ზე დაბალია (სამერფილდი): ნაკადი სავარაუდოდ მოწყდება საქშენის შიგნით.
 The field could not be read.	ველის წაკითხვა ვერ მოხერხდა.
 The file could not be read.	ფაილის წაკითხვა ვერ მოხერხდა.
+The file is	ფაილი არის
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	პირველი უჯრედები არც კედლის ფენის შიგნითაა (y+ 5-მდე) და არც მის გარეთ (30 ან მეტი): სითბო და ხახუნი შეიძლება 20 %-ით დაბალი გამოვიდეს.
 The flow	ნაკადი
 The flow comes along x.	ნაკადი x-ის გასწვრივ მოდის.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	ფაილის მასშ
 The section could not be computed.	კვეთი ვერ გამოითვლება.
 The settings cannot change while the case runs.	პარამეტრები ვერ შეიცვლება, სანამ შემთხვევა მუშაობს.
 The smallest inside diameter that carries a flow within a pressure drop.	ყველაზე მცირე შიდა დიამეტრი, რომელიც ნაკადს გაატარებს მოცემული წნევის დანაკარგის ფარგლებში.
+The solid part	მთლიანი დეტალი
 The solution left its physical range	ამონახსნი ფიზიკური დიაპაზონიდან გავიდა
 The solver's output appears here.	ამომხსნელის გამოტანა აქ ჩნდება.
+The space the fluid fills	სივრცე, რომელსაც სითხე ავსებს
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	სიჩქარე არის საშუალო იქ, სადაც მილები ყველაზე ნაკლებ ადგილს ტოვებენ. საცნობარო მნიშვნელობები მორგებულია გაზომვებზე, რომელთა გაბნევა 15-დან 25 %-მდეა.
 The speed the runs opened from now on start playing at	სიჩქარე, რომლითაც ამის შემდეგ გახსნილი გაშვებები დაიწყებს დაკვრას
 The stream and the lift cannot be along the same axis.	ნაკადი და ამწევი ძალა ერთ ღერძზე ვერ იქნება.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	მოცულობა {} m³, ზედაპ�
 Von Mises stress	ფონ მიზესის დაძაბულობა
 Von Mises stress of the cylinder	ცილინდრის ფონ მიზესის დაძაბულობა
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ვერ ხსნის '{}'-ს: ჩააგდეთ შემთხვევის საქაღალდე, კონსტრუქცია (.vor), ან STL, OBJ, PLY, glTF, STEP, DXF, Fluent ან Workbench ფაილი.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia პოულობს დეტალის შიდა სივრცეს და ხურავს მის ღიობებს, რომლებიც ბრტყელ წახნაგებზე უნდა იყოს.
 Vortia page	Vortia-ს გვერდი
 Vy (kN)	Vy (კნ)
 Vy max (kN)	Vy მაქს (კნ)
@@ -1592,7 +1599,7 @@ Wedge angle	სექტორის კუთხე
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	აერთიანებს ორჯერ ჩაწერილ წვეროებს, შორდება ფართობის არმქონე და განმეორებად სამკუთხედებს, აბრუნებს სამკუთხედებს ერთმანეთის შესაბამისად და ავსებს პატარა ხვრელებს. რისი გადაწყვეტაც არ შეიძლება, რჩება და ითვლება.
 What comes in less what goes out: {} % of the flow.	რაც შედის გამოკლებული რაც გამოდის: ნაკადის {} %.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	რაც შედის, შერევის შემდეგ იქნებოდა {} K, ხოლო რაც გამოდის, არის {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	რაც მიედინება ფაილიდან წაკითხული დეტალის შიგნით: სითხით სავსე სივრცის ჩაკეტილი ზედაპირი, STL, OBJ, PLY, glTF ან STEP სახით. მიუთითეთ, რომელი ნაწილებია შესასვლელები და გამოსასვლელები; ერთნაწილიანი ფაილი წახნაგებად იჭრება. იყოფა 3D ბადედ octree დაწვრილებით, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	რაც მიედინება ფაილიდან წაკითხული დეტალის შიგნით: სითხით სავსე სივრცის ჩაკეტილი ზედაპირი, ან მის გარშემო მთლიანი დეტალი, STL, OBJ, PLY, glTF ან STEP სახით. მიუთითეთ, რომელი ნაწილებია შესასვლელები და გამოსასვლელები; ერთნაწილიანი ფაილი წახნაგებად იჭრება. იყოფა 3D ბადედ octree დაწვრილებით, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის.
 What goes through a plane across the domain.	ის, რაც დომენში სიბრტყეს კვეთს.
 What happened	რა მოხდა
 What opens at start and what Home remembers.	რა იხსნება გაშვებისას და რას იმახსოვრებს მთავარი გვერდი.

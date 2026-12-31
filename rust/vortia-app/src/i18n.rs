@@ -1119,6 +1119,25 @@ pub const ES: &[(&str, &str)] = &[
     ("Diameter of the side pipe", "Diámetro del tubo lateral"),
     ("Radius of the bend", "Radio de la curva"),
     ("Realizable k-ε", "k-ε realizable"),
+    ("The file is", "El archivo es"),
+    (
+        "The space the fluid fills",
+        "El espacio que llena el fluido",
+    ),
+    ("The solid part", "La pieza maciza"),
+    (
+        "Vortia finds the space inside the part and closes its openings, which have to be in flat faces.",
+        "Vortia encuentra el espacio de dentro de la pieza y tapa sus bocas, que tienen que estar en caras planas.",
+    ),
+    ("Passage inside it", "Conducto por dentro"),
+    (
+        "1 is the one with the most volume. Bolt holes count as passages too.",
+        "El 1 es el de más volumen. Los agujeros de los tornillos también cuentan como conductos.",
+    ),
+    (
+        "Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.",
+        "Algunos agujeros salen por una cara que no es plana, y sus conductos quedan fuera: haz que acaben en una cara plana en el programa de CAD.",
+    ),
     (
         "Straight run before the bend",
         "Tramo recto antes de la curva",
@@ -1170,8 +1189,8 @@ pub const ES: &[(&str, &str)] = &[
         "Un tubo que gira en ángulo recto, con otro más fino que se une a él en la curva y trae una corriente más caliente: el primer tutorial de Ansys Fluent. Se malla la mitad en 3D, con capas en las paredes. Incompresible y estacionario (simpleFoam): laminar por debajo de un número de Reynolds de 2300 y k-ω SST por encima. El calor no cambia el flujo. Los resultados dan el caudal, la presión y la temperatura en cada entrada y salida.",
     ),
     (
-        "What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.",
-        "Lo que circula por dentro de una pieza leída de un archivo: la superficie cerrada del espacio que llena el fluido, en STL, OBJ, PLY, glTF o STEP. Di cuáles de sus partes son entradas y salidas; un archivo de una sola parte se divide en sus caras. Se malla en 3D por refinamiento de octree, con capas en las paredes. Incompresible y estacionario (simpleFoam): laminar por debajo de un número de Reynolds de 2300 y k-ω SST por encima. El calor no cambia el flujo.",
+        "What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.",
+        "Lo que circula por dentro de una pieza leída de un archivo: la superficie cerrada del espacio que llena el fluido, o la pieza maciza que lo rodea, en STL, OBJ, PLY, glTF o STEP. Di cuáles de sus partes son entradas y salidas; un archivo de una sola parte se divide en sus caras. Se malla en 3D por refinamiento de octree, con capas en las paredes. Incompresible y estacionario (simpleFoam): laminar por debajo de un número de Reynolds de 2300 y k-ω SST por encima. El calor no cambia el flujo.",
     ),
     (
         "A .stl, .obj, .ply, .gltf, .glb or .step file",

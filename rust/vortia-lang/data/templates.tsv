@@ -614,3 +614,12 @@ this case has no inlets or outlets: all its patches are walls, planes or sides	e
 U must be a vector field	U debe ser un campo vectorial
 '{}' is not a setting of the piece '{}': an inlet has speed, temperature and intensity, a wall temperature or heat-flux, and any piece levels	'{}' no es un ajuste de la parte '{}': una entrada tiene speed, temperature e intensity, una pared temperature o heat-flux, y cualquier parte levels
 the realizable k-epsilon model needs wall functions: ask for a y-plus of 30 or more	el modelo k-epsilon realizable necesita funciones de pared: pide un y-plus de 30 o más
+there is no passage {} in the part: it has {}	no hay un conducto {} en la pieza: tiene {}
+the passages of the part come out through a face that is not flat: end them on a flat face in the CAD program	los conductos de la pieza salen por una cara que no es plana: haz que acaben en una cara plana en el programa de CAD
+there is no space in the part that a fluid can go through: it needs two openings or more in flat faces	no hay dentro de la pieza un espacio por el que pueda pasar un fluido: necesita dos bocas o más en caras planas
+if the file is the solid part and not the space inside it, add solid=1: Vortia finds the space and its openings	si el archivo es la pieza maciza y no el espacio de dentro, añade solid=1: Vortia encuentra el espacio y sus bocas
+{} holes come out through a face that is not flat, and their passages are left out	{} agujeros salen por una cara que no es plana, y sus conductos quedan fuera
+the surface of the part has to be closed to find the space inside it: repair it first	la superficie de la pieza tiene que estar cerrada para encontrar el espacio de dentro: repárala antes
+an opening of the part has {} points round it, over the {} that can be closed	una boca de la pieza tiene {} puntos alrededor, más de los {} que se pueden cerrar
+an opening of the part crosses itself and cannot be closed	una boca de la pieza se cruza consigo misma y no se puede cerrar
+'{}' is not a whole number	'{}' no es un número entero

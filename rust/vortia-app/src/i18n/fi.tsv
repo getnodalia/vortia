@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' kohteessa {} ei ole kirjoitettu tavalla, jonka editori lukee; muokkaa sitä tiedostossa.
 '{}/{}' is not a field of the case.	'{}/{}' ei ole tapauksen kenttä.
 ({} {} {}) is outside the mesh	({} {} {}) on verkon ulkopuolella
+1 is the one with the most volume. Bolt holes count as passages too.	1 on tilavuudeltaan suurin. Myös pultinreiät lasketaan kanaviksi.
 2D depth (m)	2D-syvyys (m)
 3D	3D
 A .dxf drawing	.dxf-piirustus
@@ -910,6 +911,7 @@ Panels	Paneelit
 Parallel	Yhdensuuntainen
 Part	Osa
 Part of the Nodalia suite of open engineering tools.	Osa Nodalian avoimien insinöörityökalujen sarjaa.
+Passage inside it	Kanava sen sisällä
 Patch	Laastari
 Patches	Laastarit
 Pause	Keskeytä
@@ -1231,6 +1233,7 @@ Solver	Ratkaisija
 Solver numbers	Ratkaisijan numerot
 Solving…	Ratkaistaan…
 Some data files could not be indexed.	Joitakin datatiedostoja ei voitu indeksoida.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Jotkin reiät tulevat ulos pinnasta, joka ei ole tasainen, ja niiden kanavat on jätetty pois: päätä ne tasaiseen pintaan CAD-ohjelmassa.
 Space frame	Avaruuskehä
 Space frames	Avaruuskehät
 Space model	Avaruusmalli
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Kone ei voinut käynnistyä: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Ulostulon paine on alle 0,4 ympäristön paineesta (Summerfield): virtaus todennäköisesti irtoaa suuttimen sisällä.
 The field could not be read.	Kenttää ei voitu lukea.
 The file could not be read.	Tiedostoa ei voitu lukea.
+The file is	Tiedosto on
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Ensimmäiset solut eivät ole seinän kerroksen sisällä (y+ enintään 5) eivätkä sen ulkopuolella (30 tai enemmän): lämpö ja kitka voivat jäädä 20 % liian pieniksi.
 The flow	Virtaus
 The flow comes along x.	Virtaus tulee x-suunnassa.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Tiedoston mittakaavan täytyy o
 The section could not be computed.	Leikkausta ei voitu laskea.
 The settings cannot change while the case runs.	Asetukset eivät voi muuttua, kun tapaus on käynnissä.
 The smallest inside diameter that carries a flow within a pressure drop.	Pienin sisähalkaisija, joka kuljettaa virtauksen annetun painehäviön sisällä.
+The solid part	Umpinainen kappale
 The solution left its physical range	Ratkaisu poistui fysikaaliselta alueeltaan
 The solver's output appears here.	Ratkaisijan tuloste ilmestyy tähän.
+The space the fluid fills	Tila, jonka fluidi täyttää
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Nopeus on keskiarvo kohdassa, jossa putkien välissä on vähiten tilaa. Vertailuarvot on sovitettu mittauksiin, joiden hajonta on 15–25 %.
 The speed the runs opened from now on start playing at	Nopeus, jolla tästä eteenpäin avattavat ajot toistuvat
 The stream and the lift cannot be along the same axis.	Virtaus ja nosto eivät voi olla samalla akselilla.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Tilavuus {} m³, pinta {} m²
 Von Mises stress	Von Misesin jännitys
 Von Mises stress of the cylinder	Sylinterin von Misesin jännitys
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia ei avaa tiedostoa '{}': pudota tapauskansio, rakenne (.vor) tai STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- tai Workbench-tiedosto.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia löytää kappaleen sisällä olevan tilan ja sulkee sen aukot, joiden on oltava tasaisilla pinnoilla.
 Vortia page	Vortia-sivu
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Kiilan kulma
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Hitsaa kahdesti kirjoitetut kulmat, poistaa kolmiot ilman pinta-alaa ja toistuvat kolmiot, kääntää kolmiot naapureidensa mukaisiksi ja täyttää pienet reiät. Mitä se ei voi päättää, jää ja lasketaan.
 What comes in less what goes out: {} % of the flow.	Sisään virtaava miinus ulos virtaava: {} % virtauksesta.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Sisään virtaava olisi sekoittuneena {} K, ja ulos virtaava on {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Se, mikä virtaa tiedostosta luetun kappaleen sisällä: fluidin täyttämän tilan suljettu pinta STL-, OBJ-, PLY-, glTF- tai STEP-muodossa. Kerro, mitkä osista ovat tulo- ja lähtöaukkoja; yksiosainen tiedosto jaetaan tahkoihinsa. Verkotetaan 3D:nä octree-tihennyksellä, seinillä kerrokset. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Se, mikä virtaa tiedostosta luetun kappaleen sisällä: fluidin täyttämän tilan suljettu pinta tai sitä ympäröivä umpinainen kappale STL-, OBJ-, PLY-, glTF- tai STEP-muodossa. Kerro, mitkä osista ovat tulo- ja lähtöaukkoja; yksiosainen tiedosto jaetaan tahkoihinsa. Verkotetaan 3D:nä octree-tihennyksellä, seinillä kerrokset. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta.
 What goes through a plane across the domain.	Mikä kulkee alueen läpi leikkaavan tason kautta.
 What happened	Mitä tapahtui
 What opens at start and what Home remembers.	Mikä avautuu käynnistyksessä ja mitä Aloitus muistaa.

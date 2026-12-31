@@ -10,6 +10,7 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	„{}” din {} nu este scris în forma pe care o citește editorul; editează-l în fișier.
 '{}/{}' is not a field of the case.	„{}/{}” nu este un câmp al cazului.
 ({} {} {}) is outside the mesh	({} {} {}) este în afara rețelei
+1 is the one with the most volume. Bolt holes count as passages too.	1 este cel cu volumul cel mai mare. Și găurile șuruburilor se numără drept canale.
 2D depth (m)	Adâncimea 2D (m)
 3D	3D
 A .dxf drawing	Un desen .dxf
@@ -910,6 +911,7 @@ Panels	Panouri
 Parallel	Paralel
 Part	Piesă
 Part of the Nodalia suite of open engineering tools.	Parte din suita Nodalia de instrumente deschise de inginerie.
+Passage inside it	Canal în interior
 Patch	Petec
 Patches	Petece
 Pause	Pauză
@@ -1231,6 +1233,7 @@ Solver	Solver
 Solver numbers	Numerele solverului
 Solving…	Se rezolvă…
 Some data files could not be indexed.	Unele fișiere de date nu au putut fi indexate.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Unele găuri ies printr-o față care nu este plană, iar canalele lor sunt omise: termină-le pe o față plană în programul CAD.
 Space frame	Cadru spațial
 Space frames	Cadre spațiale
 Space model	Model spațial
@@ -1374,6 +1377,7 @@ The engine could not start: {}	Motorul nu a putut porni: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Presiunea de ieșire este sub 0,4 din cea ambiantă (Summerfield): curgerea probabil se desprinde în interiorul duzei.
 The field could not be read.	Câmpul nu a putut fi citit.
 The file could not be read.	Fișierul nu a putut fi citit.
+The file is	Fișierul este
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Primele celule nu sunt nici în stratul de la perete (y+ până la 5), nici dincolo de el (30 sau mai mult): căldura și frecarea pot ieși cu 20 % prea mici.
 The flow	Curgerea
 The flow comes along x.	Curgerea vine pe x.
@@ -1417,8 +1421,10 @@ The scale of the file must be a positive number.	Scara fișierului trebuie să f
 The section could not be computed.	Secțiunea nu a putut fi calculată.
 The settings cannot change while the case runs.	Setările nu pot fi schimbate cât timp cazul rulează.
 The smallest inside diameter that carries a flow within a pressure drop.	Cel mai mic diametru interior care poartă un debit într-o scădere de presiune dată.
+The solid part	Piesa plină
 The solution left its physical range	Soluția a ieșit din domeniul ei fizic
 The solver's output appears here.	Ieșirea solverului apare aici.
+The space the fluid fills	Spațiul umplut de fluid
 The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Viteza este cea medie acolo unde țevile lasă cel mai puțin loc. Referințele sunt ajustate la măsurători, care se împrăștie cu 15 până la 25 %.
 The speed the runs opened from now on start playing at	Viteza de la care pornesc redarea calculele deschise de acum
 The stream and the lift cannot be along the same axis.	Curentul și portanța nu pot fi pe aceeași axă.
@@ -1565,6 +1571,7 @@ Volume {} m³, surface {} m²	Volum {} m³, suprafață {} m²
 Von Mises stress	Tensiune von Mises
 Von Mises stress of the cylinder	Tensiune von Mises a cilindrului
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia nu poate deschide „{}”: trage un dosar de caz, o structură (.vor) sau un fișier STL, OBJ, PLY, glTF, STEP, DXF, Fluent sau Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia găsește spațiul din interiorul piesei și îi închide deschiderile, care trebuie să fie pe fețe plane.
 Vortia page	Pagina Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1592,7 +1599,7 @@ Wedge angle	Unghiul penei
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sudează colțurile scrise de două ori, scoate triunghiurile fără arie și cele repetate, întoarce triunghiurile ca să se potrivească vecinilor și umple găurile mici. Ce nu poate decide rămâne și se numără.
 What comes in less what goes out: {} % of the flow.	Ce intră minus ce iese: {} % din debit.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ce intră ar fi la {} K odată amestecat, iar ce iese este la {} K.
-What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce curge în interiorul unei piese citite dintr-un fișier: suprafața închisă a spațiului umplut de fluid, ca STL, OBJ, PLY, glTF sau STEP. Spune care dintre părți sunt intrări și ieșiri; un fișier dintr-o singură bucată este împărțit în fețele lui. Discretizat 3D prin rafinare octree, cu straturi pe pereți. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce curge în interiorul unei piese citite dintr-un fișier: suprafața închisă a spațiului umplut de fluid, sau piesa plină din jurul lui, ca STL, OBJ, PLY, glTF sau STEP. Spune care dintre părți sunt intrări și ieșiri; un fișier dintr-o singură bucată este împărțit în fețele lui. Discretizat 3D prin rafinare octree, cu straturi pe pereți. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea.
 What goes through a plane across the domain.	Ce trece printr-un plan transversal al domeniului.
 What happened	Ce s-a întâmplat
 What opens at start and what Home remembers.	Ce se deschide la pornire și ce își amintește Acasă.

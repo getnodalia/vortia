@@ -55,7 +55,7 @@ pub use fluent::{
 };
 pub use heating::{Heating, material_names};
 pub use import::{MeshModel, create_from_mesh, create_mesh_case};
-pub use inside::{Inside, Opening, Piece, Stream};
+pub use inside::{EDGE as PIECE_EDGE, Inside, Opening, Passages, Piece, Stream};
 pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;

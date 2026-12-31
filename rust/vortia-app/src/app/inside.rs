@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use eframe::egui::{self, Color32, Context, DragValue, PointerButton, RichText, Sense, Ui};
 use nodalia_theme::{Palette, for_egui};
-use vortia_cases::{EddyModel, Geometry, Inside, Opening, Piece, Stream};
+use vortia_cases::{EddyModel, Geometry, Inside, Opening, PIECE_EDGE, Passages, Piece, Stream};
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::repair::Report;
 use vortia_mesh::stl::{Stl, Summary};
@@ -23,8 +23,6 @@ use crate::i18n::tr;
 use crate::surface::{Camera, Surface};
 use crate::viewer;
 
-/// The angle, in degrees, at which a surface is cut into faces until the person says another.
-const EDGE: f64 = 30.0;
 /// The room the pieces take before their list scrolls.
 const LIST: f32 = 380.0;
 const PICTURE: f32 = 300.0;
@@ -39,6 +37,9 @@ struct Making {
     scale: f64,
     /// The angle the surface is cut into faces at, or `None` to keep the parts of the file.
     edge: Option<f64>,
+    /// When the file is the solid part, the number of the passage in it to take: 1 is the most
+    /// voluminous.
+    passage: Option<usize>,
 }
 
 /// The surface read from a file.
@@ -55,7 +56,9 @@ struct FromFile {
     read: Option<Read>,
     reading: Slot<(Stl, Vec<String>)>,
     repairing: Slot<(Stl, Report)>,
-    making: Slot<Made>,
+    making: Slot<(Made, Option<Passages>)>,
+    /// What was found inside a solid part.
+    passages: Option<Passages>,
     /// What the part is asked to be made with, and what the last one was.
     wanted: Option<Making>,
     made: Option<Making>,
@@ -107,17 +110,24 @@ fn has_parts(surface: &Stl) -> bool {
     surface.parts.len() > 1 && surface.part_of_each().is_some()
 }
 
-fn make(surface: &Stl, making: Making) -> Result<Made, String> {
+fn make(surface: &Stl, making: Making) -> Result<(Made, Option<Passages>), String> {
     let mut surface = surface.clone();
     if making.scale != 1.0 {
         surface.scale(making.scale).map_err(|e| e.to_string())?;
     }
-    if let Some(edge) = making.edge {
-        surface = surface.split_at_edges(edge);
-    }
-    let part = Inside::new(surface);
+    let (part, passages) = if let Some(passage) = making.passage {
+        let (part, passages) =
+            Inside::of_solid(&surface, passage, making.edge.unwrap_or(PIECE_EDGE))
+                .map_err(|e| e.to_string())?;
+        (part, Some(passages))
+    } else {
+        if let Some(edge) = making.edge {
+            surface = surface.split_at_edges(edge);
+        }
+        (Inside::new(surface), None)
+    };
     let picture = Surface::from_parts(&part.surface);
-    Ok((Box::new(part), picture))
+    Ok(((Box::new(part), picture), passages))
 }
 
 impl FromFile {
@@ -148,7 +158,8 @@ impl FromFile {
             Some(Ok((surface, notes))) => {
                 self.wanted = Some(Making {
                     scale: 1.0,
-                    edge: (!has_parts(&surface)).then_some(EDGE),
+                    edge: (!has_parts(&surface)).then_some(PIECE_EDGE),
+                    passage: None,
                 });
                 self.read = Some(Read {
                     summary: surface.summary(),
@@ -172,7 +183,8 @@ impl FromFile {
             }
         }
         let made = match self.making.take() {
-            Some(Ok(made)) => {
+            Some(Ok((made, passages))) => {
+                self.passages = passages;
                 self.problem = None;
                 Some(made)
             }
@@ -245,7 +257,40 @@ impl FromFile {
             row(ui, tr("Size of the part"), |ui| {
                 ui.label(size);
             });
-            if has_parts(&read.surface) {
+            row(ui, tr("The file is"), |ui| {
+                ui.horizontal(|ui| {
+                    if ui
+                        .selectable_label(wanted.passage.is_none(), tr("The space the fluid fills"))
+                        .clicked()
+                    {
+                        wanted.passage = None;
+                    }
+                    if ui
+                        .selectable_label(wanted.passage.is_some(), tr("The solid part"))
+                        .on_hover_text(tr("Vortia finds the space inside the part and closes its openings, which have to be in flat faces."))
+                        .clicked()
+                    {
+                        wanted.passage.get_or_insert(1);
+                    }
+                });
+            });
+            let several = self.passages.as_ref().map_or(0, |p| p.found.len());
+            if let Some(passage) = &mut wanted.passage
+                && several > 1
+            {
+                row(ui, tr("Passage inside it"), |ui| {
+                    ui.add(
+                        DragValue::new(passage)
+                            .speed(0.05)
+                            .range(1..=several)
+                            .suffix(format!(" / {several}")),
+                    )
+                    .on_hover_text(tr(
+                        "1 is the one with the most volume. Bolt holes count as passages too.",
+                    ));
+                });
+            }
+            if wanted.passage.is_none() && has_parts(&read.surface) {
                 row(ui, tr("Pieces"), |ui| {
                     if ui
                         .selectable_label(wanted.edge.is_none(), tr("Those of the file"))
@@ -257,7 +302,7 @@ impl FromFile {
                         .selectable_label(wanted.edge.is_some(), tr("One for each face"))
                         .clicked()
                     {
-                        wanted.edge.get_or_insert(EDGE);
+                        wanted.edge.get_or_insert(PIECE_EDGE);
                     }
                 });
             }
@@ -272,6 +317,12 @@ impl FromFile {
                 });
             }
         });
+        if wanted.passage.is_some() && self.passages.as_ref().is_some_and(|p| p.not_flat > 0) {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                tr("Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program."),
+            );
+        }
         repair_ui(
             ui,
             &read.surface,
@@ -350,6 +401,7 @@ impl InsideForm {
             part.rho_cp = old.rho_cp;
             part.cell = old.cell;
             part.y_plus = old.y_plus;
+            part.model = old.model;
             part.layers = old.layers;
         }
         let camera = match self.picture.take() {
@@ -403,6 +455,12 @@ impl InsideForm {
     /// made yet.
     pub(super) fn recipe(&self) -> Result<Recipe, String> {
         if let Some(problem) = &self.problem {
+            return Err(problem.clone());
+        }
+        if let Source::File(f) = &self.source
+            && let Some(problem) = &f.problem
+        {
+            // What is shown is not what was asked for.
             return Err(problem.clone());
         }
         let Some(part) = &self.part else {
@@ -734,12 +792,14 @@ mod tests {
         let part = form.part.as_mut().unwrap();
         part.set("hot-inlet.speed", 2.0).unwrap();
         part.cell = 0.01;
+        part.choose_model(EddyModel::RealizableKEpsilon);
         if let Source::Elbow(sizes) = &mut form.source {
             sizes.outlet = 0.3;
         }
         form.make_elbow();
         let part = form.part.as_ref().unwrap();
         assert_eq!(part.cell, 0.01);
+        assert_eq!(part.model, EddyModel::RealizableKEpsilon);
         assert!(
             part.pieces
                 .iter()
@@ -779,5 +839,32 @@ mod tests {
         };
         let openings = part.openings().unwrap();
         assert!((openings[0].area - 1.0e-4).abs() < 1.0e-12);
+        // Taken for a solid part it has no passage, and no case is made of the part before.
+        if let Source::File(f) = &mut form.source {
+            f.wanted.as_mut().unwrap().passage = Some(1);
+        }
+        form.settle(&Context::default());
+        assert!(form.recipe().is_err());
+    }
+
+    #[test]
+    fn a_solid_part_is_a_flow_in_one_of_its_passages() {
+        let mut form = InsideForm::file();
+        form.load_now(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../vortia-cases/tests/data/block.stl"
+        ));
+        for (passage, volume) in [(1, 5.0e5), (2, 1.0e5)] {
+            if let Source::File(f) = &mut form.source {
+                f.wanted.as_mut().unwrap().passage = Some(passage);
+            }
+            form.settle(&Context::default());
+            let part = form.part.as_mut().unwrap();
+            assert!((part.surface.summary().volume.unwrap() / volume - 1.0).abs() < 1.0e-9);
+            part.set_piece("opening-1", "inlet").unwrap();
+            assert!(form.recipe().is_ok());
+            assert!(matches!(&form.source, Source::File(f)
+                if f.passages.as_ref().is_some_and(|p| p.found.len() == 2)));
+        }
     }
 }
