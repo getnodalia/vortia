@@ -98,7 +98,7 @@ impl Section {
             Section::View => "view",
             Section::Navigation => "hand",
             Section::Playback => "play",
-            Section::Units => "equal",
+            Section::Units => "ruler",
             Section::Performance => "speed",
             Section::Assistant => "sparkle",
         }

@@ -117,23 +117,24 @@ fn app_icon(ctx: &Context, id: &str) -> Option<TextureId> {
     nodalia_app_icon::texture(ctx, art, Style::Face, 20.0).map(|icon| icon.id())
 }
 
-/// The outline a recent file has where its picture is missing.
+/// The drawing a recent file has where its picture is missing: its module's.
 fn sign(path: &Path) -> &'static str {
     let is = |of: &str| {
         path.extension()
             .is_some_and(|e| e.eq_ignore_ascii_case(crate::project::extension(of)))
     };
-    if !super::studies::is_file(path) {
-        "mesh"
+    let module = if !super::studies::is_file(path) {
+        Mode::Fluids
     } else if is("heat") {
-        "temperature"
+        Mode::Heat
     } else if is("stress") {
-        "stretch"
+        Mode::Stress
     } else if is("solids") {
-        "cube"
+        Mode::Solids
     } else {
-        "triangle"
-    }
+        Mode::Structures
+    };
+    module.entry().icon
 }
 
 /// How a page asks for a file to open.
@@ -503,6 +504,10 @@ impl VortiaApp {
             icon,
             count: "",
         };
+        let module = |id, mode: Mode| {
+            let entry = mode.entry();
+            item(id, entry.name, entry.icon)
+        };
         let mut nav = Vec::new();
         if matches!(self.screen, Screen::Case(_)) {
             nav.push(item("back", tr("Back to the case"), "arrow-left"));
@@ -510,12 +515,12 @@ impl VortiaApp {
         nav.extend([
             item("home", tr("Home"), "home"),
             Nav::Rule,
-            item("fluids", tr("Fluids"), "vectors"),
-            item("structures", tr("Structures"), "triangle"),
-            item("heat", tr("Heat"), "temperature"),
-            item("stress", tr("Stress"), "stretch"),
-            item("solids", tr("Solids"), "cube"),
-            item("tools", tr("Tools"), "calculator"),
+            module("fluids", Mode::Fluids),
+            module("structures", Mode::Structures),
+            module("heat", Mode::Heat),
+            module("stress", Mode::Stress),
+            module("solids", Mode::Solids),
+            module("tools", Mode::Tools),
         ]);
         let found = self.start.suite.as_ref().map(Others::found);
         if let Some(found) = found.filter(|f| !f.apps.is_empty()) {
@@ -690,16 +695,6 @@ mod tests {
             .chain(&["module-draft"])
         {
             assert!(icons::suite::get(name).is_some(), "{name}");
-        }
-        for name in [
-            "triangle",
-            "temperature",
-            "stretch",
-            "cube",
-            "mesh",
-            "vectors",
-        ] {
-            assert!(icons::get(name).is_some(), "{name}");
         }
         let ctx = Context::default();
         for other in nodalia_suite::ENGINEERING

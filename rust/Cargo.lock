@@ -1920,12 +1920,12 @@ dependencies = [
 [[package]]
 name = "nodalia-arco"
 version = "1.320.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=457a6b3ddeb32cc1a1353c9996df0596441bfcf7#457a6b3ddeb32cc1a1353c9996df0596441bfcf7"
 
 [[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=457a6b3ddeb32cc1a1353c9996df0596441bfcf7#457a6b3ddeb32cc1a1353c9996df0596441bfcf7"
 dependencies = [
  "egui",
  "getrandom 0.4.3",
@@ -1976,7 +1976,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=457a6b3ddeb32cc1a1353c9996df0596441bfcf7#457a6b3ddeb32cc1a1353c9996df0596441bfcf7"
 dependencies = [
  "security-framework",
 ]
@@ -1994,7 +1994,7 @@ dependencies = [
 [[package]]
 name = "nodalia-suite"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=457a6b3ddeb32cc1a1353c9996df0596441bfcf7#457a6b3ddeb32cc1a1353c9996df0596441bfcf7"
 dependencies = [
  "serde",
  "serde_json",
@@ -2003,7 +2003,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=457a6b3ddeb32cc1a1353c9996df0596441bfcf7#457a6b3ddeb32cc1a1353c9996df0596441bfcf7"
 dependencies = [
  "egui",
  "nodalia-arco",
