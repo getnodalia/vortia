@@ -59,11 +59,7 @@ impl Mode {
 
     pub(super) fn entry(self) -> mode::Entry<'static> {
         let (icon, name, line) = match self {
-            Mode::Fluids => (
-                "module-flow",
-                tr("Fluids"),
-                tr("How air, water and gases move"),
-            ),
+            Mode::Fluids => ("module-flow", tr("Fluids"), tr("Air, water and gases")),
             Mode::Structures => (
                 "module-structures",
                 tr("Structures"),
@@ -288,8 +284,8 @@ impl Step {
                     .unwrap_or_default();
                 match times {
                     0 => (Waiting, tr("None yet").into()),
-                    1 => (Done, tr("1 time").into()),
-                    n => (Done, trf("{} times", &[&n])),
+                    1 => (Done, tr("1 time step").into()),
+                    n => (Done, trf("{} time steps", &[&n])),
                 }
             }
         }

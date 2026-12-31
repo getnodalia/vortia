@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	« {}/{} » n'est pas un champ du cas.
 ({} {} {}) is outside the mesh	({} {} {}) est en dehors du maillage
 1 is the one with the most volume. Bolt holes count as passages too.	Le 1 est celui qui a le plus grand volume. Les trous de vis comptent aussi comme des passages.
+1 time step	1 instant
 2D depth (m)	Profondeur 2D (m)
 3D	3D
 A .dat file with the coordinates of the profile	Un fichier .dat avec les coordonnées du profil
@@ -68,6 +69,7 @@ AI provider, model and API key	Fournisseur d'IA, modèle et clé API
 About Vortia	À propos de Vortia
 About this case	À propos de ce cas
 Absolute roughness	Rugosité absolue
+Acceleration	Accélération
 Active coils	Spires actives
 Add	Ajouter
 Add a corner	Ajouter un coin
@@ -79,6 +81,7 @@ Adiabatic duct with friction (Fanno)	Conduit adiabatique avec frottement (Fanno)
 Aerodynamics	Aérodynamique
 Air moved by a hot wall	Air mis en mouvement par une paroi chaude
 Air speed	Vitesse de l'air
+Air, water and gases	Air, eau et gaz
 Airfoil	Profil d'aile
 All ({})	Tout ({})
 All archived scalars to CSV	Tous les scalaires archivés en CSV
@@ -98,7 +101,6 @@ Ambient	Ambiant
 Ambient pressure	Pression ambiante
 Amplification	Amplification
 An Abaqus or CalculiX .inp deck	Un fichier .inp d'Abaqus ou de CalculiX
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Un fichier STL, OBJ, PLY, glTF, STEP ou DXF, un fichier Fluent (.cas.h5, .dat.h5, .msh) ou un projet Workbench (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Un profil dans l’air près de la vitesse du son, où des ondes de choc se forment : compressible, stationnaire (vortiaCentralFoam), sans viscosité ou turbulent avec k-ω SST ou Spalart–Allmaras, sur un maillage en C que Vortia crée lui-même. La portance, la traînée et la pression le long de la corde sont dans les résultats. Par défaut, le RAE 2822 à Mach 0,73, un essai en soufflerie qui sert aussi à vérifier Fluent.
 Analyse	Analyser
 Analyse the structure	Analyser la structure
@@ -109,7 +111,7 @@ Angle of twist	Angle de torsion
 Angle, point {} to {}	Angle, point {} à {}
 Animated	Animé
 Appearance	Apparence
-Applied	Appliquée
+Applied forces	Forces appliquées
 Arc	Arc
 Arc, 3 points	Arc, 3 points
 Archived data file · {}	Fichier de données archivé · {}
@@ -131,6 +133,7 @@ Atmosphere radius	Rayon de l'atmosphère
 Auto	Auto
 Average	Moyenne
 Average heat transfer coefficient of an isothermal plate in an air stream.	Coefficient moyen de transfert thermique d'une plaque isotherme dans un écoulement d'air.
+Average of {}	Moyenne de {}
 Average shear stress	Contrainte de cisaillement moyenne
 Axial force	Effort normal
 Axial force (kN)	Effort normal (kN)
@@ -144,6 +147,7 @@ Back (ambient) pressure	Contre-pression (ambiante)
 Back to the block	Retour au bloc
 Back to the case	Retour au cas
 Back to the field	Retour au champ
+Bands	Bandes
 Bar	Barre
 Base cells along the length	Cellules de base le long de la longueur
 Base shear	Effort tranchant à la base
@@ -155,8 +159,8 @@ Bays along z	Travées selon z
 Beam	Poutre
 Beam grid under a central load	Grille de poutres sous une charge centrale
 Beam section	Section des poutres
+Beams, frames and trusses	Poutres, portiques et treillis
 Beams, frames and trusses in a plane	Poutres, portiques et treillis dans un plan
-Beams, frames, trusses and their diagrams	Poutres, portiques, treillis et leurs diagrammes
 Bed slope	Pente du fond
 Behaviour factor q	Coefficient de comportement q
 Bending moment	Moment fléchissant
@@ -182,8 +186,6 @@ Boundary review · imported type → native role	Revue des frontières · type i
 Box	Boîte
 Braced tower with floor and wind loads	Tour contreventée avec charges de plancher et de vent
 Break	Couper
-Bring or model a part	Importer ou modéliser une pièce
-Browse files…	Parcourir les fichiers…
 Browser	Navigateur
 Buckling	Flambement
 Buckling load factors	Coefficients de charge de flambement
@@ -193,10 +195,13 @@ Build a structure	Construire une structure
 Build and solve a structure	Construire et résoudre une structure
 Building the part…	Construction de la pièce…
 C · Dense sand or stiff clay	C · Sable dense ou argile raide
+CAD drawing	Dessin CAO
 CQC (any modes)	CQC (tous modes)
 Calculate	Calculer
 Calculate: {}	Calculer : {}
+Calculation	Calcul
 Calibrated airspeed	Vitesse air corrigée
+Cannot be read	Illisible
 Cantilever	Porte-à-faux
 Cantilever block under a tip load	Bloc en porte-à-faux sous charge en bout
 Cantilever under a load	Porte-à-faux sous charge
@@ -230,11 +235,15 @@ Cf, lowest and highest	Cf, minimum et maximum
 Chamfer	Chanfrein
 Chamfer edges	Chanfreiner les arêtes
 Change {}	Modifier {}
+Changes apply at once and are kept for next time.	Les changements s’appliquent aussitôt et sont conservés.
 Changes how long the next runs take, never their answer	Modifie le temps que prennent les calculs suivants, jamais leur résultat
+Changes not saved	Changements non enregistrés
 Channel	Canal
 Channel with a block	Canal avec un bloc
 Check for updates…	Rechercher des mises à jour…
+Check the inputs	Vérifiez les données
 Checking	Vérification
+Checking the mesh…	Vérification du maillage…
 Chip generating heat	Puce qui dégage de la chaleur
 Choose a mesh	Choisir un maillage
 Choose a new folder for the case.	Choisissez un nouveau dossier pour le cas.
@@ -318,6 +327,7 @@ Cold wall	Paroi froide
 Coldest	Le plus froid
 Colour by	Colorer par
 Colour scale	Échelle de couleurs
+Colours	Couleurs
 Column buckling (Euler)	Flambement d'un poteau (Euler)
 Column hanging by its own weight	Poteau suspendu sous son propre poids
 Column section	Section des poteaux
@@ -335,13 +345,13 @@ Concrete	Béton
 Concrete column under compression	Poteau en béton en compression
 Condition	Condition
 Conditions	Conditions
-Conduction in a plate, steady or in time	Conduction dans une plaque, permanente ou dans le temps
 Conductivity	Conductivité
 Cone	Cône
 Cone half-angle	Demi-angle du cône
 Conical nozzle	Tuyère conique
 Constrain	Contraindre
 Continuous beam	Poutre continue
+Contours	Carte de couleurs
 Convection	Convection
 Convection coefficient	Coefficient de convection
 Converged	Convergé
@@ -387,9 +397,9 @@ Density	Masse volumique
 Density ratio σ	Rapport de masses volumiques σ
 Depth	Profondeur
 Depth of the one cell	Épaisseur d'une seule cellule
-Design	Design
 Design a converging-diverging nozzle for Mach 2	Concevoir une tuyère convergente-divergente pour Mach 2
 Design back pressure	Contre-pression de conception
+Diagram while drawing	Diagramme pendant le dessin
 Diameter	Diamètre
 Diameter of the main pipe	Diamètre du tube principal
 Diameter of the side pipe	Diamètre du tube latéral
@@ -411,6 +421,7 @@ Distributed {} to {} kN/m from {} to {} m	Répartie de {} à {} kN/m de {} à {}
 Diverging length	Longueur divergente
 Done	Terminé
 Downstream Mach	Mach aval
+Drag	Traînée
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Faites glisser un nœud sur le plancher. Ctrl le soulève, Maj le laisse sortir de la grille.
 Drag a node to move it. Hold Shift to leave the grid.	Faites glisser un nœud pour le déplacer. Maintenez Maj pour sortir de la grille.
 Drag an outline around the edges to pick.	Faites glisser un contour autour des arêtes pour les choisir.
@@ -424,9 +435,8 @@ Draw something first.	Dessinez d'abord quelque chose.
 Draw the cell edges when a mesh opens	Dessiner les arêtes des cellules à l'ouverture d'un maillage
 Draw the outline	Dessiner le contour
 Draw the outline line by line	Dessiner le contour ligne par ligne
-Draw the region	Dessiner la zone
 Draw your own from	Dessiner le vôtre à partir de
-Draw, mesh and solve	Dessiner, mailler et résoudre
+Drawing	Dessin
 Drawn outline	Contour dessiné
 Drawn region	Zone dessinée
 Drawn upside down, as is usual: the suction that lifts is up.	Tracé à l’envers, comme d’habitude : la dépression qui porte est en haut.
@@ -444,15 +454,16 @@ Each view can still show or hide them	Chaque vue peut encore les afficher ou les
 Edge names	Noms des arêtes
 Edge {}	Arête {}
 Edges that share a name are one line: give it one condition.	Les arêtes qui portent le même nom forment une seule ligne : donnez-lui une seule condition.
-Edit	Modifier
 Edit in CAD	Modifier dans CAO
 Effective-length factor	Coefficient de longueur de flambement
 Effectiveness	Efficacité
 Efficiency	Rendement
+Elastic	Élastique
 Elastic section modulus	Module de section élastique
 Elements	Éléments
 End	Fin
 End time	Temps de fin
+Engineering	Ingénierie
 Engineering tools	Outils d'ingénierie
 Enter a positive 2D depth in metres.	Saisissez une profondeur 2D positive en mètres.
 Enter a turbulence intensity above 0 and below 100 %.	Saisissez une intensité de turbulence supérieure à 0 et inférieure à 100 %.
@@ -488,6 +499,7 @@ Features	Fonctionnalités
 Field	Champ
 Field change	Variation du champ
 Fields	Champs
+Figures	Chiffres
 File	Fichier
 File or case folder	Fichier ou dossier de cas
 File picker unavailable.	Sélecteur de fichiers indisponible.
@@ -510,6 +522,8 @@ First cell y+	Première cellule y+
 First critical back pressure	Première contre-pression critique
 First layer for y+ (0: a tenth of the cell)	Première couche pour y+ (0 : un dixième de la cellule)
 Fit	Ajuster
+Fit the view	Ajuster la vue
+Fit to the field	Ajuster au champ
 Fit view	Ajuster la vue
 Fitting drop	Perte singulière
 Fix	Fixer
@@ -535,6 +549,7 @@ Fluent results	Résultats Fluent
 Fluid	Fluide
 Fluid temperature	Température du fluide
 Fluids	Fluides
+Flux	Flux aux faces
 Flux out	Flux sortant
 Flux out of all patches	Flux sortant de toutes les plaques
 Flux out of all patches: {} (zero when what comes in goes out)	Flux sortant de toutes les plaques : {} (zéro quand ce qui entre ressort)
@@ -551,6 +566,7 @@ Force x	Force x
 Force y	Force y
 Forced convection over a flat plate (air)	Convection forcée sur une plaque plane (air)
 Forces	Efforts
+Forces and shape	Efforts et déformée
 Forces on nodes	Forces aux nœuds
 Forces on plate	Efforts sur la plaque
 Forces on {}	Efforts sur {}
@@ -573,6 +589,8 @@ From	Depuis
 From a file	Depuis un fichier
 From an outline	À partir d'un contour
 From sketch	Depuis l'esquisse
+From the Engineering suite	De la suite Ingénierie
+From the file	Du fichier
 Front	Vue de face
 Froude number	Nombre de Froude
 Fully defined	Entièrement défini
@@ -584,6 +602,7 @@ Gas constant	Constante des gaz
 Gas dynamics	Dynamique des gaz
 General	Général
 Generated	Produite
+Geometry	Géométrie
 Gerber beam (beam with hinges)	Poutre Gerber (poutre à rotules)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Donnez ses dimensions et ses charges ; le modèle est écrit pour que vous puissiez continuer à le modifier.
@@ -591,6 +610,7 @@ Glass	Verre
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Solution de ligne portante de Glauert pour une aile effilée : portance, traînée induite et efficacité d'envergure.
 Go to the boundary conditions	Aller aux conditions aux limites
 Go to the fluid	Aller au fluide
+Go to the geometry	Aller à la géométrie
 Go to the mesh	Aller au maillage
 Go to the results	Aller aux résultats
 Go to the run	Aller au calcul
@@ -599,6 +619,10 @@ Go to the schemes	Aller aux schémas
 Go to the solver numbers	Aller aux nombres du solveur
 Go to the turbulence model	Aller au modèle de turbulence
 Go to the viscosity	Aller à la viscosité
+Good	Bonne
+Good afternoon	Bon après-midi
+Good evening	Bonsoir
+Good morning	Bonjour
 Greys	Gris
 Grid	Grille
 Ground acceleration	Accélération du sol
@@ -612,6 +636,7 @@ Harmonic force	Force harmonique
 Head loss	Perte de charge
 Heat	Chaleur
 Heat capacity per volume	Capacité thermique par volume
+Heat flow	Flux de chaleur
 Heat flux	Flux de chaleur
 Heat flux in	Flux de chaleur entrant
 Heat generated	Chaleur produite
@@ -637,7 +662,6 @@ Hexahedra of 20 nodes	Hexaèdres à 20 nœuds
 Hexahedra of 20 nodes, reduced integration	Hexaèdres à 20 nœuds, intégration réduite
 Hexahedra of 8 nodes	Hexaèdres à 8 nœuds
 Hide	Masquer
-Hide the case panel	Masquer le panneau du cas
 High contrast	Contraste élevé
 Highest	Maximum
 Hinge	Rotule
@@ -669,6 +693,10 @@ If it was moved or deleted, Home shows instead	Si l'élément a été déplacé 
 Imbalance	Déséquilibre
 Impact pressure	Pression d'impact
 In line	En ligne
+In the view	Dans la vue
+In these modes along x	Dans ces modes selon x
+In these modes along y	Dans ces modes selon y
+In these modes along z	Dans ces modes selon z
 In time	Dans le temps
 Include a verified copy of the Workbench project and its entire _files folder	Inclure une copie vérifiée du projet Workbench et tout son dossier _files
 Induced drag coefficient	Coefficient de traînée induite
@@ -676,7 +704,6 @@ Initial	Initial
 Initial altitude	Altitude initiale
 Initial mass	Masse initiale
 Initial orbital speed	Vitesse orbitale initiale
-Initial residual	Résidu initial
 Inlet	Entrée
 Inlet Mach number	Nombre de Mach à l'entrée
 Inlet diameter	Diamètre d'entrée
@@ -703,9 +730,11 @@ It was changed after the assistant worked on it, so it stays as it is.	Elle a é
 Iterations	Itérations
 Jet into the atmosphere	Jet dans l'atmosphère
 Joins	Liaisons
+Keep	Conserver
 Keep what both share	Garder ce que les deux ont en commun
 Keyboard shortcuts	Raccourcis clavier
 Kind	Type
+Kind of study	Type d’étude
 Kinematic viscosity	Viscosité cinématique
 L shape	Forme en L
 L-shaped arm in torsion	Bras en L en torsion
@@ -713,11 +742,14 @@ Laminar	Laminaire
 Laminar flow in a duct	Écoulement laminaire dans un conduit
 Largest attached deflection	Déviation maximale attachée
 Largest bending moment	Moment fléchissant maximal
+Largest cell (m³)	Plus grande cellule (m³)
 Largest compression σ2	Compression maximale σ2
 Largest compression σ3	Compression maximale σ3
 Largest deflection	Flèche maximale
 Largest displacement	Déplacement maximal
 Largest movement	Mouvement maximal
+Largest non-orthogonality	Non-orthogonalité maximale
+Largest skewness	Obliquité maximale
 Largest tension σ1	Traction maximale σ1
 Largest von Mises	Von Mises maximal
 Lasso select	Sélection au lasso
@@ -742,7 +774,8 @@ Lift-curve slope	Pente de la courbe de portance
 Light	Clair
 Light, dark or the desktop's own	Clair, sombre ou celui du bureau
 Line	Ligne
-Lines, arcs and splines	Lignes, arcs et splines
+Linear elastic, with small displacements.	Élastique linéaire, en petits déplacements.
+List	Liste
 Load	Charge
 Load factor	Coefficient de charge
 Load in time	Charge dans le temps
@@ -763,19 +796,21 @@ Looks for a new release in the background	Recherche une nouvelle version en arri
 Loop	Boucle
 Lower corner	Coin inférieur
 Lowest	Minimum
+Lowest frequency	Fréquence la plus basse
 M min…max (kN·m)	M min…max (kN·m)
 Mach before the shock	Mach avant le choc
 Mach number	Nombre de Mach
 Making the case…	Création du cas…
 Manning n	Coefficient de Manning n
 Mass	Masse
-Mass (%)	Masse (%)
 Mass balance	Bilan de masse
 Mass flow	Débit massique
+Mass imbalance	Déséquilibre de masse
 Mass in the modes	Masse dans les modes
+Mass moved along x	Masse déplacée selon x
+Mass moved along y	Masse déplacée selon y
+Mass moved along z	Masse déplacée selon z
 Mass of the structure	Masse de la structure
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Masse de la structure : {} kg. Ces modes déplacent {} % de celle-ci selon X, {} % selon Y et {} % selon Z.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Masse de la structure : {} kg. Ces modes déplacent {} % de celle-ci horizontalement et {} % verticalement.
 Mass ratio	Rapport de masse
 Mass x (%)	Masse x (%)
 Mass y (%)	Masse y (%)
@@ -788,12 +823,13 @@ Maximum shear	Cisaillement maximal
 Mean	Moyenne
 Mean coil diameter	Diamètre moyen du filetage
 Mean diameter	Diamètre moyen
+Mean non-orthogonality	Non-orthogonalité moyenne
 Mean shear	Cisaillement moyen
 Measure	Mesurer
 Medium	Moyen
 Member	Membre
 Member section	Section des barres
-Members	Membres
+Members	Barres
 Menu	Menu
 Mesh	Maillage
 Metres per mesh unit	Mètres par unité de maillage
@@ -809,6 +845,7 @@ Model a part	Modéliser une pièce
 Model a part first: add a feature.	Modélisez d'abord une pièce : ajoutez une fonction.
 Modes	Modes
 Modes used	Modes utilisés
+Modified viscosity	Viscosité modifiée
 Modify	Modifier
 Moment	Moment
 Moment My	Moment My
@@ -819,6 +856,7 @@ Moment coefficient about the quarter chord	Coefficient de moment au quart de cor
 Moment {} kN·m at {} m	Moment {} kN·m à {} m
 Moments about	Moments autour de
 Most layers on the walls	Nombre maximal de couches aux parois
+Motion	Mouvement
 Move	Déplacer
 Move down	Descendre
 Move up	Monter
@@ -838,20 +876,20 @@ Name	Nom
 Name of edge {}	Nom de l'arête {}
 Name one edge inlet: the fluid comes in there.	Nommez une arête entrée : le fluide y entre.
 Name one edge outlet: the fluid leaves there.	Nommez une arête sortie : le fluide en sort.
-Natural frequencies	Fréquences propres
 Natural modes	Modes propres
 Navigation	Navigation
 Near the speed of sound, with shocks	Près de la vitesse du son, avec des chocs
 Needs {} in the time folder.	Nécessite {} dans le dossier de temps.
 Net	Net
 New	Nouveau
-New CAD drawing	Nouveau dessin CAO
 New case	Nouveau cas
 New case from mesh only. Fluent materials, settings and results are not applied.	Nouveau cas à partir du seul maillage. Les matériaux, réglages et résultats Fluent ne sont pas appliqués.
+New case from this mesh	Nouveau cas à partir de ce maillage
 New study	Nouvelle étude
 No finite values.	Aucune valeur finie.
 No hole	Pas de trou
 No matching files	Aucun fichier correspondant
+No mesh yet	Pas encore de maillage
 No setting matches	Aucun réglage ne correspond
 No tool matches.	Aucun outil ne correspond.
 No viscosity	Sans viscosité
@@ -859,6 +897,7 @@ Node	Nœud
 Nodes	Nœuds
 None	Aucun
 None of the Fluent files of the Workbench project is in '{}': {}.	Aucun des fichiers Fluent du projet Workbench ne se trouve dans « {} » : {}.
+None yet	Aucun pour l’instant
 None yet: pick the Dimension tool and click two points.	Rien pour l'instant : choisissez l'outil Cote et cliquez sur deux points.
 Normal shock	Choc droit
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Contrainte normale aux fibres supérieure et inférieure et contrainte de cisaillement moyenne d'une section soumise à un effort normal, un moment et un effort tranchant.
@@ -866,9 +905,10 @@ Normal stress σx	Contrainte normale σx
 Normal stress σy	Contrainte normale σy
 Not a command: {}	Pas une commande : {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Non fermée : {} arêtes ouvertes, {} arêtes partagées par plus de deux triangles
+Not solved yet	Pas encore résolu
+Not usable	Inutilisable
 Not worked out: {}	Non calculé : {}
-Nothing here yet. Open a case folder to get started.	Rien pour l'instant. Ouvrez un dossier de cas pour commencer.
-Nothing here yet. Start a study or open one.	Rien pour l'instant. Commencez une étude ou ouvrez-en une.
+Nothing drawn yet	Rien de dessiné pour l’instant
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Rien n'est envoyé d'ici : GitHub s'ouvre avec ce texte à relire. La version, le système et le solveur sont ajoutés ; aucun chemin ni nom de cas ne l'est.
 Nothing matches.	Aucun résultat.
 Nothing needed repairing.	Rien n'avait besoin d'être réparé.
@@ -877,13 +917,13 @@ Nothing to save yet.	Rien à enregistrer pour l'instant.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Rien pour l'instant. Ajoutez une forme ou une aile pour commencer ; chaque forme suivante peut être ajoutée à la pièce, découpée dans celle-ci ou intersectée avec elle.
 Number	Nombre
 Numbers	Nombres
-Numerics	Numérique
 Nusselt number	Nombre de Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nombre de Nusselt et coefficient de transfert thermique dans une conduite d'eau.
 Object snap	Accrochage aux objets
 Oblique shock	Choc oblique
 Of which friction	Dont frottement
 Offset	Décalage
+On a member	Sur une barre
 On the labels of the colour scale: {}, {}, {}.	Sur les étiquettes de l'échelle de couleurs : {}, {}, {}.
 Once	Une fois
 One for each face	Une par face
@@ -896,9 +936,6 @@ Open a case	Ouvrir un cas
 Open a case first.	Ouvrez d'abord un cas.
 Open a case folder…	Ouvrir un dossier de cas…
 Open a file…	Ouvrir un fichier…
-Open a geometry	Ouvrir une géométrie
-Open a study	Ouvrir une étude
-Open case	Ouvrir le cas
 Open channel (Manning)	Canal à surface libre (Manning)
 Open on GitHub	Ouvrir sur GitHub
 Open part	Ouvrir la pièce
@@ -907,6 +944,7 @@ Open sketch	Ouvrir l'esquisse
 Open the case {}	Ouvrir le cas {}
 Open the last case when Vortia starts	Ouvrir le dernier cas au démarrage de Vortia
 Opened {}	{} ouvert
+Openings	Ouvertures
 Open…	Ouvrir…
 Orifice into the open air	Orifice débouchant à l'air libre
 Orifice radius	Rayon de l'orifice
@@ -915,7 +953,7 @@ Outer diameter	Diamètre extérieur
 Outlet	Sortie
 Outlet diameter	Diamètre de sortie
 Outlet pressure	Pression de sortie
-Outline	Plan
+Outline	Contour
 Outline with named edges	Contour aux arêtes nommées
 Overall depth	Hauteur totale
 Overview	Vue d'ensemble
@@ -925,6 +963,7 @@ Panels	Panneaux
 Parallel	Parallèle
 Part	Pièce
 Part of the Nodalia suite of open engineering tools.	Une partie de la suite d'outils d'ingénierie ouverts de Nodalia.
+Parts in three dimensions	Pièces en trois dimensions
 Passage inside it	Passage à l’intérieur
 Patch	Plaque
 Patches	Plaques
@@ -932,11 +971,11 @@ Pause	Pause
 Pause or resume	Suspendre ou reprendre
 Pause or resume the run	Suspendre ou reprendre le calcul
 Paused	Suspendu
-Peak forces	Efforts maximaux
 Peak response	Réponse maximale
 Per unit density (m²/s², m³/s²): the solver is incompressible.	Par unité de masse volumique (m²/s², m³/s²) : le solveur est incompressible.
 Per unit density: give a density to have them in newtons.	Par unité de masse volumique : donnez une masse volumique pour les avoir en newtons.
 Performance	Performances
+Period	Période
 Period (s)	Période (s)
 Perpendicular	Perpendiculaire
 Perpendicular to	Perpendiculaire à
@@ -968,6 +1007,7 @@ Place the matching case '{}' beside the data file.	Placez le cas correspondant �
 Planar nozzle	Tuyère plane
 Planar slot	Fente plane
 Plane frame	Portique plan
+Plane frames	Portiques plans
 Plane model	Modèle plan
 Plane of symmetry	Plan de symétrie
 Plane of the outline (z)	Plan du contour (z)
@@ -979,6 +1019,7 @@ Plate	Plaque
 Plate length	Longueur de la plaque
 Plate with a hole between two temperatures	Plaque avec un trou entre deux températures
 Plate with a hole in tension	Plaque avec un trou en traction
+Plates and flat sections	Plaques et sections planes
 Play in a loop	Lire en boucle
 Playback	Lecture
 Playback speed	Vitesse de lecture
@@ -999,9 +1040,9 @@ Prandtl number	Nombre de Prandtl
 Prandtl–Meyer expansion	Détente de Prandtl–Meyer
 Preferences	Préférences
 Pressure	Pression
-Pressure and friction on the surface	Pression et frottement sur la surface
 Pressure coefficient	Coefficient de pression
 Pressure coefficient (suction up)	Coefficient de pression (aspiration vers le haut)
+Pressure drop	Perte de charge
 Pressure drop in a water pipe	Perte de charge dans une conduite d'eau
 Pressure drop of a row, over ρU²/2	Perte de charge d'une rangée, sur ρU²/2
 Pressure outlet	Sortie à pression
@@ -1015,7 +1056,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Couches prismatiques sur la paroi
 Prisms of 15 nodes	Prismes à 15 nœuds
 Prisms of 6 nodes	Prismes à 6 nœuds
-Probe	Sonde
 Probes	Sondes
 Profile	Profil
 Propellant	Propergol
@@ -1024,6 +1064,8 @@ Propulsion and orbits	Propulsion et orbites
 Pulse length	Durée de l'impulsion
 Quadrant	Quadrant
 Quadratic	Quadratique
+Quality	Qualité
+Quick calculations	Calculs rapides
 Quit	Quitter
 Radius	Rayon
 Radius at the base	Rayon à la base
@@ -1083,7 +1125,6 @@ Regime: subsonic throughout, the throat is not choked.	Régime : subsonique part
 Regime: under-expanded, with expansion fans outside the exit.	Régime : sous-détendu, avec des éventails de détente hors de la sortie.
 Relations	Relations
 Release from the static shape	Relâchement de la forme statique
-Reload	Recharger
 Remove	Retirer
 Remove corner	Supprimer le coin
 Reopen saved native case	Rouvrir le cas natif enregistré
@@ -1100,6 +1141,7 @@ Residuals	Résidus
 Response	Réponse
 Response spectrum: acceleration (g) against period	Spectre de réponse : accélération (g) en fonction de la période
 Restore	Restaurer
+Restore this page	Rétablir cette page
 Results	Résultats
 Resume	Reprendre
 Reverse the colour scale	Inverser l'échelle de couleurs
@@ -1125,18 +1167,17 @@ Rounded throat	Col arrondi
 Row of copies	Rangée de copies
 Rows	Lignes
 Run	Exécuter
+Run its mesher, or open a case that has one.	Lancez son mailleur, ou ouvrez un cas qui a un maillage.
 Run settings	Réglages du calcul
 Run the case	Lancer le cas
 Run the case to see the solid's temperatures.	Lancez le cas pour voir les températures du solide.
 Running	En cours
 Running · {}	En cours · {}
-Running…	Exécution en cours…
 SRSS (modes far apart)	SRSS (modes éloignés les uns des autres)
 SST requires nonzero inlet velocity.	SST exige une vitesse d'entrée non nulle.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Coefficient de sécurité
 Sample	Échantillon
-Sampling	Échantillonnage
 Sampling…	Échantillonnage…
 Save	Enregistrer
 Save CSV	Enregistrer en CSV
@@ -1148,6 +1189,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Enregistrer la pièce
 Save picture	Enregistrer l'image
 Save report	Enregistrer le rapport
+Save the residuals as CSV	Enregistrer les résidus en CSV
 Save {}	Enregistrer {}
 Saved to system/controlDict.	Enregistré dans system/controlDict.
 Saved to {}.	Enregistré dans {}.
@@ -1169,6 +1211,7 @@ Second moment about the strong axis	Second moment autour de l'axe fort
 Second moment about the weak axis	Second moment autour de l'axe faible
 Second moment of area	Moment quadratique
 Second order	Second ordre
+Second order against first	Second ordre par rapport au premier
 Section	Section
 Section at {} {}	Coupe à {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Caractéristiques de section d'un profil I ou H soudé à partir de ses dimensions de tôles (les rayons de congé ne sont pas inclus).
@@ -1196,7 +1239,6 @@ Shaft in torsion	Arbre en torsion
 Shape	Forme
 Share of the area with reversed flow	Part de la surface en écoulement inversé
 Share of the weight	Part du poids
-Shear (kN)	Effort tranchant (kN)
 Shear Vy	Cisaillement Vy
 Shear Vz	Cisaillement Vz
 Shear area	Aire de cisaillement
@@ -1209,14 +1251,8 @@ Shear stress τzx	Contrainte de cisaillement τzx
 Shear, y+, forces and heat flux of this wall are under Results.	La contrainte de cisaillement, y+, les efforts et le flux de chaleur de cette paroi sont dans Résultats.
 Shock angle	Angle de choc
 Shock position A / A*	Position du choc A / A*
-Shocks, nozzles, wings, pipes	Ondes de choc, tuyères, ailes, conduites
 Show	Afficher
-Show geometry	Afficher la géométrie
-Show heat flow	Afficher le flux de chaleur
-Show mesh	Afficher le maillage
-Show the case panel	Afficher le panneau du cas
 Show the coefficients	Afficher les coefficients
-Show the grid	Afficher la grille
 Show the loading banner	Afficher la bannière de chargement
 Side	Côté
 Side pipe, from the centre of the bend	Tube latéral, depuis le centre du coude
@@ -1225,9 +1261,9 @@ Sides	Côtés
 Significant digits	Chiffres significatifs
 Simply supported beam	Poutre simplement appuyée
 Simply supported beam, uniform load	Poutre simplement appuyée, charge uniforme
-Simulate	Simuler
 Size	Taille
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimensionner une poutre en acier de 6 m qui porte 12 kN/m et vérifier sa flèche
+Size in {}	Taille en {}
 Size of the part	Taille de la pièce
 Size of the triangles	Taille des triangles
 Size {} × {} mm	Taille {} × {} mm
@@ -1240,11 +1276,13 @@ Slider H	Appui glissant H
 Slider V	Appui glissant V
 Slip wall ahead	Paroi glissante devant
 Slot	Rainure
+Smallest cell (m³)	Plus petite cellule (m³)
+Smooth	Continu
 Snap to the grid	Aimanter à la grille
 Solid	Plein
-Solid ({} cells)	Solide ({} cellules)
 Solids	Solides
 Solve	Résoudre
+Solved	Résolu
 Solver	Solveur
 Solver numbers	Nombres du solveur
 Solving…	Résolution…
@@ -1263,6 +1301,7 @@ Spectrum	Spectre
 Speed	Vitesse
 Speed ahead of the tubes	Vitesse en amont des tubes
 Speed of sound	Vitesse du son
+Speed out	Vitesse de sortie
 Sphere	Sphère
 Sphere stress	Contrainte sphérique
 Spread	Dispersion
@@ -1271,10 +1310,12 @@ Spring index	Indice du ressort
 Spring rate	Raideur du ressort
 Square hole	Trou carré
 Square hole in a plate in shear	Trou carré dans une plaque en cisaillement
+Stability and motion	Stabilité et mouvement
 Staggered	En quinconce
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	Tubes en quinconce, espacés de {} × {} diamètres, nombre de Reynolds {}
 Standard atmosphere	Atmosphère standard
 Start	Début
+Start a study or pick up where you left off.	Commencez une étude ou reprenez là où vous en étiez.
 Start at the end of a line or an arc.	Commencez à l'extrémité d'une ligne ou d'un arc.
 Start from	Partir de
 Start from a rectangle and change its sides	Partir d'un rectangle et modifier ses côtés
@@ -1311,9 +1352,6 @@ Stream speed	Vitesse de l'écoulement
 Streamlines	Lignes de courant
 Stress	Contrainte
 Stress (MPa)	Contrainte (MPa)
-Stress and deformation in a 3D block	Contrainte et déformation dans un bloc 3D
-Stress and deformation in a plate	Contrainte et déformation dans une plaque
-Stress and deformation in a solid	Contrainte et déformation dans un solide
 Stress at the bottom fibre	Contrainte à la fibre inférieure
 Stress at the top fibre	Contrainte à la fibre supérieure
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Contrainte en Pa, force en N. Le cisaillement est la traction de la paroi sur le fluide, négative dans le sens de l'écoulement.
@@ -1324,13 +1362,12 @@ Stress σz	Contrainte σz
 Strong solution (1) or weak (0)	Solution forte (1) ou faible (0)
 Stronger	Plus fort
 Stronger borders and text for low vision	Bordures et texte renforcés pour la malvoyance
+Structure	Structure
 Structures	Structures
 Structures and materials	Structures et matériaux
 Studies	Études
 Study	Étude
-Study file	Fichier d'étude
 Study in…	Étude dans…
-Study, geometry or mesh	Étude, géométrie ou maillage
 Subcritical flow (mild slope).	Écoulement subcritique (pente douce).
 Sudden load	Charge soudaine
 Sum of fitting loss coefficients	Somme des coefficients de pertes singulières
@@ -1355,9 +1392,11 @@ Temperature	Température
 Temperature change	Variation de température
 Temperature offset from ISA	Écart de température par rapport à l'ISA
 Temperature once mixed	Température après mélange
-Tetrahedra	Tétraèdres
+Temperature out	Température de sortie
+Temperatures in a solid	Températures dans un solide
 Tetrahedra of 10 nodes	Tétraèdres à 10 nœuds
 Tetrahedra of 4 nodes	Tétraèdres à 4 nœuds
+Text	Texte
 That is not a field of the case.	Ce n'est pas un champ du cas.
 That report is already in the list.	Ce rapport figure déjà dans la liste.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	L'atmosphère standard internationale de 1976 à une altitude géopotentielle, avec un écart de température facultatif.
@@ -1376,6 +1415,7 @@ The case has no mesh yet.	Le cas n'a pas encore de maillage.
 The case has no results yet. Run it first.	Le cas n'a pas encore de résultats. Lancez-le d'abord.
 The case has no solid.	Le cas ne comporte pas de solide.
 The case has no wall with results.	Le cas ne comporte aucune paroi avec des résultats.
+The case has no walls.	Le cas n’a pas de parois.
 The centre of rotation	Le centre de rotation
 The colours of the low values go to the high ones	Les couleurs des valeurs basses passent aux valeurs hautes
 The condition type of {} is decided by the mesh.	Le type de condition de {} est fixé par le maillage.
@@ -1391,6 +1431,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	Le temps de fin doit être postérieur au temps de début.
 The engine checks these entries when a run starts.	Le moteur vérifie ces entrées au démarrage d'un calcul.
 The engine could not start: {}	Le moteur n'a pas pu démarrer : {}
+The equilibrium is found on the deformed shape, as slender frames need.	L’équilibre est cherché sur la structure déformée, comme l’exigent les portiques élancés.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	La pression de sortie est inférieure à 0,4 fois la pression ambiante (Summerfield) : l'écoulement risque de se décoller à l'intérieur de la tuyère.
 The field could not be read.	Le champ n'a pas pu être lu.
 The file could not be read.	Le fichier n'a pas pu être lu.
@@ -1414,6 +1455,7 @@ The menu bar the desktop owns changes language at the next start.	La barre de me
 The mesh could not be read.	Le maillage n'a pas pu être lu.
 The mesh has no boundary patches.	Le maillage n'a pas de plaques de frontière.
 The number of points is between 1 and {}.	Le nombre de points est compris entre 1 et {}.
+The outline is open	Le contour est ouvert
 The part could not be built.	La pièce n'a pas pu être construite.
 The part is still being built.	La pièce est encore en construction.
 The picture could not be taken.	L'image n'a pas pu être prise.
@@ -1431,6 +1473,7 @@ The reference pressure	La pression de référence
 The reference speed	La vitesse de référence
 The reference speed needs a number.	La vitesse de référence doit être un nombre.
 The report is json, csv or html, not '{}'.	Le rapport est au format json, csv ou html, et non « {} ».
+The residuals appear as the solver reports each step.	Les résidus apparaissent à mesure que le solveur rend compte de chaque pas.
 The run finished.	Le calcul est terminé.
 The run was stopped; what was written before stays in the case.	Le calcul a été arrêté ; ce qui a été écrit avant reste dans le cas.
 The runs opened from now on start over when they reach the end	Les calculs ouverts à partir de maintenant recommencent au début lorsqu'ils atteignent la fin
@@ -1470,10 +1513,11 @@ There are too many reports in the list.	Il y a trop de rapports dans la liste.
 Thermal expansion and restrained stress	Dilatation thermique et contrainte empêchée
 Thermal strain	Déformation thermique
 These are means over {} s of a flow followed in time.	Ce sont des moyennes sur {} s d’un écoulement suivi dans le temps.
-They appear as the solver reports each step.	Elles apparaissent à mesure que le solveur rapporte chaque pas.
+They are listed once the mesh is read.	Elles sont listées une fois le maillage lu.
 Thin airfoil (NACA four-digit camber)	Profil mince (cambrure NACA à quatre chiffres)
 Thin-walled pressure vessel	Récipient sous pression à paroi mince
 This case	Ce cas
+This flow has no openings to compare.	Cet écoulement n’a pas d’ouvertures à comparer.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ceci est un projet archivé. Rouvrez le cas natif qui l'entoure pour conserver ses réglages et résultats enregistrés.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	C’est un instant d’un écoulement qui change avec le temps, pas sa moyenne. Résolvez-le plus longtemps, jusqu’à ce qu’il soit moyenné.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ce modèle compte {} nœuds : il est résolu lorsque vous le demandez, et non à chaque frappe.
@@ -1486,6 +1530,7 @@ Three-storey frame with floor masses (try its modes)	Portique à trois niveaux a
 Throat	Col
 Throat area	Aire du col
 Throat diameter	Diamètre du col
+Through {} openings, at {}	Par {} ouvertures, à {}
 Thrust	Poussée
 Thrust coefficient	Coefficient de poussée
 Tick at least one more report of the same kind.	Cochez au moins un autre rapport du même type.
@@ -1503,6 +1548,8 @@ Tip temperature excess ratio	Rapport de surchauffe en bout de pale
 Titanium	Titane
 Title	Titre
 To	Vers
+To study in any of them	À étudier dans n’importe lequel
+Today, {}	Aujourd’hui, {}
 Tools	Outils
 Top	Haut
 Top end (z = depth)	Extrémité supérieure (z = profondeur)
@@ -1521,7 +1568,6 @@ Trailing Mach angle	Angle de Mach aval
 Transfer time	Durée de transfert
 Transform	Transformation
 Tresca stress	Contrainte de Tresca
-Triangles	Triangles
 Triangles (unstructured)	Triangles (non structurés)
 Trim	Rogner
 True airspeed	Vitesse vraie
@@ -1543,7 +1589,12 @@ Turbulence intensity	Intensité de turbulence
 Turbulence model	Modèle de turbulence
 Turbulent (RANS)	Turbulent (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, fonctions de paroi)
+Turbulent diffusivity	Diffusivité turbulente
+Turbulent dissipation	Dissipation turbulente
+Turbulent energy	Énergie turbulente
+Turbulent frequency	Fréquence turbulente
 Turbulent pipe flow of water (Gnielinski)	Écoulement turbulent d'eau dans une conduite (Gnielinski)
+Turbulent viscosity	Viscosité turbulente
 Turbulent viscosity over the air's	Viscosité turbulente sur celle de l’air
 Turned outline	Contour de révolution
 Turned through	Tourné de
@@ -1569,6 +1620,7 @@ Unknown	Inconnu
 Unsupported boundary	Frontière non prise en charge
 Updates	Mises à jour
 Upstream Mach number	Nombre de Mach en amont
+Usable	Utilisable
 Use its largest outline	Utiliser son contour le plus grand
 Use of yield	Taux de limite élastique
 Use the drawn outline	Utiliser le contour dessiné
@@ -1633,19 +1685,22 @@ Wing area	Surface alaire
 Wire diameter	Diamètre du fil
 With Nodalia's own kernel	Avec le noyau propre à Nodalia
 With edges	Avec les arêtes
-With its mesh and results	Avec son maillage et ses résultats
 Without edges	Sans arêtes
 Wood	Bois
 Work out the lift and the drag of a NACA 2412 at 5 degrees	Calculer la portance et la traînée d'un NACA 2412 à 5 degrés
 Workbench files	Fichiers Workbench
 Workbench project '{}': {}	Projet Workbench « {} » : {}
+Worked out as you type	Calculé pendant la saisie
 Write interval	Intervalle d'écriture
 Writes every	Écrit toutes les
 Written up to	Écrit jusqu'à
+Written up to {}	Écrit jusqu’à {}
+Yesterday, {}	Hier, {}
 Yield stress	Limite d'élasticité
 Young's modulus	Module de Young
 Young's modulus of the wall	Module de Young de la paroi
 Your own agents over MCP	Vos propres agents via MCP
+Your own geometry	Votre propre géométrie
 Zero-lift angle	Angle de portance nulle
 axis {} is not x, y or z	l'axe {} n'est ni x, ni y, ni z
 chords	cordes
@@ -1659,6 +1714,7 @@ horizontal movement (mm)	mouvement horizontal (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet ou symmetry ; tout autre nom est une paroi.
 largest movement	mouvement maximal
 lift along	portance selon
+lift coefficient	coefficient de portance
 line's end	fin de la ligne
 line's start	début de la ligne
 load factor	coefficient de charge
@@ -1681,7 +1737,9 @@ yields	plastifie
 {}  ·  Faces {}	{}  ·  Faces {}
 {} % of the chord	{} % de la corde
 {} (missing)	{} (manquant)
+{} along {}	{} le long de {}
 {} at {}	{} à {}
+{} at {}°	{} à {}°
 {} cannot be shown on the mesh: {}	{} ne peut pas être affiché sur le maillage : {}
 {} cannot change while the case runs.	{} ne peut pas changer pendant que le cas tourne.
 {} cells	{} cellules
@@ -1694,6 +1752,7 @@ yields	plastifie
 {} degrees of freedom	{} degrés de liberté
 {} degrees of freedom: dimension or constrain more.	{} degrés de liberté : cotez ou contraignez davantage.
 {} edges	{} arêtes
+{} elements	{} éléments
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} faces  ·  faites glisser pour tourner, glisser à droite pour déplacer, molette pour zoomer, double-clic pour réinitialiser
 {} features	{} fonctions
 {} files were not reports.	{} fichiers n'étaient pas des rapports.
@@ -1708,24 +1767,29 @@ yields	plastifie
 {} is not a vector field, so it has no flow lines.	{} n'est pas un champ vectoriel, donc il n'a pas de lignes de courant.
 {} is not in the {} folder.	{} ne figure pas dans le dossier {}.
 {} is not text	{} n'est pas du texte
+{} iterations	{} itérations
 {} missing references	{} références manquantes
-{} modes carry {} % of the mass in this direction.	{} modes portent {} % de la masse dans cette direction.
 {} must keep its form, like '{}'.	{} doit garder sa forme, comme « {} ».
 {} needs a number.	{} exige un nombre.
 {} needs a scheme.	{} a besoin d'un schéma.
 {} nodes · {} members	{} nœuds · {} barres
+{} of {}	{} sur {}
 {} of {} checks in a row	{} sur {} contrôles d'affilée
 {} on disk; they are made again when needed	{} sur le disque ; ils sont recréés au besoin
 {} on the list	{} dans la liste
+{} patches	{} frontières
 {} points	{} points
 {} repeated triangles removed	{} triangles répétés supprimés
+{} time steps	{} instants
 {} to {} s	{} à {} s
+{} triangles	{} triangles
 {} triangles have no area	{} triangles n'ont pas d'aire
 {} triangles turned to agree with their neighbours	{} triangles retournés pour concorder avec leurs voisins
 {} triangles with no area removed	{} triangles sans aire supprimés
 {} triangles, {} vertices	{} triangles, {} sommets
 {} triangles, {} × {} × {} m	{} triangles, {} × {} × {} m
 {} — replaced on save	{} — remplacé à l'enregistrement
+{}, length	{}, longueur
 {}: '{}' cannot be part of a scheme.	{} : « {} » ne peut pas faire partie d'un schéma.
 {}° from where the flow meets it	{}° depuis le point d'arrêt
 ω (rad/s)	ω (rad/s)

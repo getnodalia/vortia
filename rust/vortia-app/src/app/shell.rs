@@ -1391,7 +1391,7 @@ pub(super) mod tests {
             let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
                 ui.set_width(width);
                 let look = look_of(&ctx);
-                assert!(geometry_page::page(ui, &look, view, false, None).is_none());
+                assert!(super::super::geometry_page::page(ui, &look, view, false, None).is_none());
             });
             output.textures_delta.clear();
             assert!(!output.shapes.is_empty());

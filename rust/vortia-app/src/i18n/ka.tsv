@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	'{}/{}' შემთხვევის ველი არ არის.
 ({} {} {}) is outside the mesh	({} {} {}) ბადის გარეთაა
 1 is the one with the most volume. Bolt holes count as passages too.	1 ყველაზე დიდი მოცულობისაა. ჭანჭიკების ნახვრეტებიც გასასვლელებად ითვლება.
+1 time step	დროის 1 მომენტი
 2D depth (m)	2D სიღრმე (m)
 3D	3D
 A .dat file with the coordinates of the profile	.dat ფაილი პროფილის კოორდინატებით
@@ -68,6 +69,7 @@ AI provider, model and API key	AI პროვაიდერი, მოდე�
 About Vortia	Vortia-ს შესახებ
 About this case	ამ შემთხვევის შესახებ
 Absolute roughness	აბსოლუტური უხეშობა
+Acceleration	აჩქარება
 Active coils	აქტიური ხვიები
 Add	დამატება
 Add a corner	კუთხის დამატება
@@ -79,6 +81,7 @@ Adiabatic duct with friction (Fanno)	ადიაბატური არხი
 Aerodynamics	აეროდინამიკა
 Air moved by a hot wall	ცხელი კედლით ამოძრავებული ჰაერი
 Air speed	ჰაერის სიჩქარე
+Air, water and gases	ჰაერი, წყალი და აირები
 Airfoil	ფრთის პროფილი
 All ({})	ყველა ({})
 All archived scalars to CSV	ყველა დაარქივებული სკალარი CSV-ში
@@ -98,7 +101,6 @@ Ambient	გარემო
 Ambient pressure	გარემოს წნევა
 Amplification	გაძლიერება
 An Abaqus or CalculiX .inp deck	Abaqus ან CalculiX .inp ფაილი
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL, OBJ, PLY, glTF, STEP ან DXF ფაილი, Fluent ფაილი (.cas.h5, .dat.h5, .msh) ან Workbench პროექტი (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	ფრთის პროფილი ბგერის სიჩქარესთან ახლო ჰაერში, სადაც მასზე დარტყმითი ტალღები დგას: კუმშვადი, სტაციონარული (vortiaCentralFoam), სიბლანტის გარეშე ან ტურბულენტური k-ω SST-ით ან Spalart–Allmaras-ით, C-ბადეზე, რომელსაც Vortia თავად ქმნის. ამწევი ძალა, წინაღობა და წნევა ქორდის გასწვრივ შედეგებშია. ნაგულისხმევია RAE 2822 მახის რიცხვზე 0,73, აეროდინამიკური მილის ცდა, რომლითაც Fluent-საც ამოწმებენ.
 Analyse	ანალიზი
 Analyse the structure	კონსტრუქციის ანალიზი
@@ -109,7 +111,7 @@ Angle of twist	გრეხის კუთხე
 Angle, point {} to {}	კუთხე, წერტილი {}-დან {}-მდე
 Animated	ანიმირებული
 Appearance	გარეგნობა
-Applied	მოდებული
+Applied forces	მოდებული ძალები
 Arc	რკალი
 Arc, 3 points	რკალი, 3 წერტილით
 Archived data file · {}	დაარქივებული მონაცემთა ფაილი · {}
@@ -131,6 +133,7 @@ Atmosphere radius	ატმოსფეროს რადიუსი
 Auto	ავტომატური
 Average	საშუალო
 Average heat transfer coefficient of an isothermal plate in an air stream.	იზოთერმული ფირფიტის საშუალო სითბოგადაცემის კოეფიციენტი ჰაერის ნაკადში.
+Average of {}	{}-ის საშუალო
 Average shear stress	საშუალო ძვრის დაძაბულობა
 Axial force	ღერძული ძალა
 Axial force (kN)	ღერძული ძალა (კნ)
@@ -144,6 +147,7 @@ Back (ambient) pressure	უკანა (გარემოს) წნევა
 Back to the block	ბლოკში დაბრუნება
 Back to the case	შემთხვევაში დაბრუნება
 Back to the field	ველში დაბრუნება
+Bands	ზოლები
 Bar	ზოლი
 Base cells along the length	საბაზო უჯრედები სიგრძის გასწვრივ
 Base shear	საბაზისო ჭრა
@@ -152,11 +156,11 @@ Baseline	საბაზისო ხაზი
 Bays	სიგანეები
 Bays along x	მალები x-ის გასწვრივ
 Bays along z	მალები z-ის გასწვრივ
-Beam	ძელი
+Beam	კოჭი
 Beam grid under a central load	ძელების ბადე ცენტრალური დატვირთვის ქვეშ
 Beam section	ძელის კვეთი
+Beams, frames and trusses	კოჭები, ჩარჩოები და ფერმები
 Beams, frames and trusses in a plane	ბრტყელ სიბრტყეში ძელები, ჩარჩოები და ღეროვანი ფერმები
-Beams, frames, trusses and their diagrams	ძელები, ჩარჩოები, ფერმები და მათი დიაგრამები
 Bed slope	კალაპოტის დახრილობა
 Behaviour factor q	ქცევის კოეფიციენტი q
 Bending moment	მოსახვევი მომენტი
@@ -182,8 +186,6 @@ Boundary review · imported type → native role	საზღვრების 
 Box	ყუთი
 Braced tower with floor and wind loads	დაგრეხილი კოშკი იატაკისა და ქარის დატვირთვებით
 Break	გაწყვეტა
-Bring or model a part	ნაწილის შემოტანა ან მოდელირება
-Browse files…	ფაილების დათვალიერება…
 Browser	ბრაუზერი
 Buckling	გამორჭიმვა
 Buckling load factors	გამკეცების დატვირთვის კოეფიციენტები
@@ -193,10 +195,13 @@ Build a structure	კონსტრუქციის აგება
 Build and solve a structure	კონსტრუქციის აგება და ამოხსნა
 Building the part…	ნაწილის აგება…
 C · Dense sand or stiff clay	C · მკვრივი ქვიშა ან ხისტი თიხა
+CAD drawing	CAD ნახაზი
 CQC (any modes)	CQC (ნებისმიერი რეჟიმი)
 Calculate	გამოთვლა
 Calculate: {}	გამოთვლა: {}
+Calculation	გამოთვლა
 Calibrated airspeed	კალიბრირებული ჰაერის სიჩქარე
+Cannot be read	ვერ იკითხება
 Cantilever	კონსოლი
 Cantilever block under a tip load	კონსოლი ბლოკი წვეროვანი დატვირთვით
 Cantilever under a load	დატვირთული კონსოლი
@@ -230,11 +235,15 @@ Cf, lowest and highest	Cf, უმცირესი და უდიდესი
 Chamfer	ფასკუნჯი
 Chamfer edges	წიბოების შეფასება
 Change {}	{} შეცვლა
+Changes apply at once and are kept for next time.	ცვლილებები მაშინვე მოქმედებს და ინახება.
 Changes how long the next runs take, never their answer	ცვლის შემდეგი გაშვებების ხანგრძლივობას, მაგრამ არასდროს მათ პასუხს
+Changes not saved	ცვლილებები არ არის შენახული
 Channel	არხი
 Channel with a block	არხი ბლოკით
 Check for updates…	განახლებების შემოწმება…
+Check the inputs	შეამოწმეთ მონაცემები
 Checking	შემოწმება
+Checking the mesh…	ბადის შემოწმება…
 Chip generating heat	ჩიპი, რომელიც სითბოს წარმოქმნის
 Choose a mesh	ბადის არჩევა
 Choose a new folder for the case.	აირჩიეთ შემთხვევისთვის ახალი საქაღალდე.
@@ -318,6 +327,7 @@ Cold wall	ცივი კედელი
 Coldest	ყველაზე ცივი
 Colour by	შეფერვა მიხედვით
 Colour scale	ფერთა სკალა
+Colours	ფერები
 Column buckling (Euler)	ღეროს გამორჭიმვა (ეილერი)
 Column hanging by its own weight	საკუთარი წონით დაკიდებული სვეტი
 Column section	სვეტის კვეთი
@@ -335,13 +345,13 @@ Concrete	ბეტონი
 Concrete column under compression	ბეტონის სვეტი კუმშვის ქვეშ
 Condition	პირობა
 Conditions	პირობები
-Conduction in a plate, steady or in time	გამტარობა ფირფიტაში, სტაციონარული ან დროში
 Conductivity	გამტარობა
 Cone	კონუსი
 Cone half-angle	კონუსის ნახევარკუთხე
 Conical nozzle	კონუსური საქშენი
 Constrain	შეზღუდვა
 Continuous beam	უწყვეტი ძელი
+Contours	ფერების რუკა
 Convection	კონვექცია
 Convection coefficient	კონვექციის კოეფიციენტი
 Converged	კონვერგენტული
@@ -387,9 +397,9 @@ Density	სიმკვრივე
 Density ratio σ	სიმკვრივის შეფარდება σ
 Depth	სიღრმე
 Depth of the one cell	ერთი უჯრედის სიღრმე
-Design	დიზაინი
 Design a converging-diverging nozzle for Mach 2	კონვერგენტულ-დივერგენტული საქშენის დაპროექტება მახის 2 რიცხვისთვის
 Design back pressure	საპროექტო უკანა წნევა
+Diagram while drawing	დიაგრამა ხაზვისას
 Diameter	დიამეტრი
 Diameter of the main pipe	მთავარი მილის დიამეტრი
 Diameter of the side pipe	გვერდითი მილის დიამეტრი
@@ -411,6 +421,7 @@ Distributed {} to {} kN/m from {} to {} m	განაწილებული {
 Diverging length	გაფართოებული სიგრძე
 Done	მზადაა
 Downstream Mach	ქვედა დინების მახის რიცხვი
+Drag	წინაღობა
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	გადაათრიეთ კვანძი იატაკზე. Ctrl ამაღლებს მას, Shift ტოვებს ბადეს.
 Drag a node to move it. Hold Shift to leave the grid.	გადაათრიეთ კვანძი მის გადასატანად. Shift-ზე დაჭერით ტოვებთ ბადეს.
 Drag an outline around the edges to pick.	ჩაათრიეთ კონტური კიდეების გარშემო მისათვის.
@@ -424,9 +435,8 @@ Draw something first.	ჯერ რამე დახაზეთ.
 Draw the cell edges when a mesh opens	ბადის გახსნისას ხაზავს უჯრედების კიდეებს
 Draw the outline	კონტურის დახატვა
 Draw the outline line by line	კონტურის ხაზ-ხაზობით დახატვა
-Draw the region	არის დახატვა
 Draw your own from	საკუთარი შექმნა
-Draw, mesh and solve	ხატვა, ბადის გაკეთება და ამოხსნა
+Drawing	ნახაზი
 Drawn outline	დახატული კონტური
 Drawn region	დახატული არე
 Drawn upside down, as is usual: the suction that lifts is up.	დახაზულია ამოყირავებით, როგორც მიღებულია: ამწევი შეწოვა ზემოთაა.
@@ -444,15 +454,16 @@ Each view can still show or hide them	თითოეულ ხედს მა�
 Edge names	კიდეების სახელები
 Edge {}	კიდე {}
 Edges that share a name are one line: give it one condition.	ერთი სახელის მქონე კიდეები ერთ ხაზად ითვლება: მიანიჭეთ ერთი პირობა.
-Edit	რედაქტირება
 Edit in CAD	CAD-ში რედაქტირება
 Effective-length factor	ეფექტური სიგრძის კოეფიციენტი
 Effectiveness	ეფექტურობა
 Efficiency	მარგი ქმედების კოეფიციენტი
+Elastic	დრეკადი
 Elastic section modulus	დრეკადი კვეთის მოდული
 Elements	ელემენტები
 End	დასასრული
 End time	დასრულების დრო
+Engineering	ინჟინერია
 Engineering tools	საინჟინრო ხელსაწყოები
 Enter a positive 2D depth in metres.	შეიყვანეთ დადებითი 2D სიღრმე მეტრებში.
 Enter a turbulence intensity above 0 and below 100 %.	შეიყვანეთ ტურბულენტობის ინტენსივობა 0-ზე მეტი და 100 %-ზე ნაკლები.
@@ -488,6 +499,7 @@ Features	ელემენტები
 Field	ველი
 Field change	ველის ცვლილება
 Fields	ველები
+Figures	ციფრები
 File	ფაილი
 File or case folder	ფაილი ან შემთხვევის საქაღალდე
 File picker unavailable.	ფაილის ამრჩევი მიუწვდომელია.
@@ -510,6 +522,8 @@ First cell y+	პირველი უჯრედის y+
 First critical back pressure	პირველი კრიტიკული უკანა წნევა
 First layer for y+ (0: a tenth of the cell)	პირველი ფენა y+-ისთვის (0: უჯრედის მეათედი)
 Fit	მორგება
+Fit the view	ხედზე მორგება
+Fit to the field	ველზე მორგება
 Fit view	ხედის მორგება
 Fitting drop	ფიტინგის დანაკარგი
 Fix	ფიქსაცია
@@ -535,6 +549,7 @@ Fluent results	Fluent-ის შედეგები
 Fluid	სითხე
 Fluid temperature	სითხის ტემპერატურა
 Fluids	სითხეები
+Flux	ნაკადი წახნაგებში
 Flux out	გამავალი ნაკადი
 Flux out of all patches	ყველა პატჩიდან გასული ნაკადი
 Flux out of all patches: {} (zero when what comes in goes out)	გასული ნაკადი ყველა პატჩიდან: {} (ნული, როცა შემოსული გამოდის)
@@ -551,6 +566,7 @@ Force x	ძალა x
 Force y	ძალა y
 Forced convection over a flat plate (air)	იძულებითი კონვექცია ბრტყელ ფირფიტაზე (ჰაერი)
 Forces	ძალები
+Forces and shape	ძალები და ფორმა
 Forces on nodes	კვანძებზე მოქმედი ძალები
 Forces on plate	ძალები ფირფიტაზე
 Forces on {}	ძალები {}-ზე
@@ -573,6 +589,8 @@ From	-დან
 From a file	ფაილიდან
 From an outline	კონტურიდან
 From sketch	ესკიზიდან
+From the Engineering suite	ინჟინერიის პაკეტიდან
+From the file	ფაილიდან
 Front	წინა
 Froude number	ფრუდის რიცხვი
 Fully defined	სრულად განსაზღვრული
@@ -584,6 +602,7 @@ Gas constant	აირის მუდმივა
 Gas dynamics	აირის დინამიკა
 General	ზოგადი
 Generated	წარმოქმნილი
+Geometry	გეომეტრია
 Gerber beam (beam with hinges)	გერბერის ძელი (სახსრებიანი ძელი)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	მიუთითეთ მისი ზომები და დატვირთვები; მოდელი ჩაიწერება, რომ რედაქტირება გააგრძელოთ.
@@ -591,6 +610,7 @@ Glass	მინა
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	გლაუერტის ამწევი ხაზის ამონახსნი კონუსური ფრთისთვის: ამწევი ძალა, ინდუცირებული წინააღმდეგობა და შუბლის ეფექტურობა.
 Go to the boundary conditions	გადასვლა სასაზღვრო პირობებზე
 Go to the fluid	გადასვლა სითხეზე
+Go to the geometry	გეომეტრიაზე გადასვლა
 Go to the mesh	გადასვლა ბადეზე
 Go to the results	გადასვლა შედეგებზე
 Go to the run	გადასვლა გაშვებაზე
@@ -599,6 +619,10 @@ Go to the schemes	გადასვლა სქემებზე
 Go to the solver numbers	გადასვლა ამომხსნელის რიცხვებზე
 Go to the turbulence model	გადასვლა ტურბულენტობის მოდელზე
 Go to the viscosity	გადასვლა სიბლანტეზე
+Good	კარგი
+Good afternoon	შუადღე მშვიდობისა
+Good evening	საღამო მშვიდობისა
+Good morning	დილა მშვიდობისა
 Greys	ნაცრისფერი
 Grid	ბადე
 Ground acceleration	გრუნტის აჩქარება
@@ -612,6 +636,7 @@ Harmonic force	ჰარმონიული ძალა
 Head loss	წნევის დანაკარგი
 Heat	სითბო
 Heat capacity per volume	თბოტევადობა მოცულობაზე
+Heat flow	სითბური ნაკადი
 Heat flux	სითბოს ნაკადი
 Heat flux in	შემავალი თბური ნაკადი
 Heat generated	წარმოქმნილი სითბო
@@ -637,7 +662,6 @@ Hexahedra of 20 nodes	ოცკვანძიანი ჰექსაედრ
 Hexahedra of 20 nodes, reduced integration	ოცკვანძიანი ჰექსაედრები, შემცირებული ინტეგრირებით
 Hexahedra of 8 nodes	რვაკვანძიანი ჰექსაედრები
 Hide	დამალვა
-Hide the case panel	შემთხვევის პანელის დამალვა
 High contrast	მაღალი კონტრასტი
 Highest	უდიდესი
 Hinge	სახსარი
@@ -669,6 +693,10 @@ If it was moved or deleted, Home shows instead	თუ გადატანი�
 Imbalance	დისბალანსი
 Impact pressure	დარტყმის წნევა
 In line	ხაზობრივი
+In the view	ხედში
+In these modes along x	ამ ფორმებში x-ის გასწვრივ
+In these modes along y	ამ ფორმებში y-ის გასწვრივ
+In these modes along z	ამ ფორმებში z-ის გასწვრივ
 In time	დროში
 Include a verified copy of the Workbench project and its entire _files folder	Workbench პროექტის შემოწმებული ასლისა და მისი მთელი _files საქაღალდის ჩართვა
 Induced drag coefficient	ინდუცირებული წინააღმდეგობის კოეფიციენტი
@@ -676,7 +704,6 @@ Initial	საწყისი
 Initial altitude	საწყისი სიმაღლე
 Initial mass	საწყისი მასა
 Initial orbital speed	საწყისი ორბიტული სიჩქარე
-Initial residual	საწყისი ნარჩენი
 Inlet	შესასვლელი
 Inlet Mach number	შესასვლელის მახის რიცხვი
 Inlet diameter	შემავალი დიამეტრი
@@ -703,9 +730,11 @@ It was changed after the assistant worked on it, so it stays as it is.	ის �
 Iterations	იტერაციები
 Jet into the atmosphere	ჭავლი ატმოსფეროში
 Joins	შეერთებები
+Keep	შენახვა
 Keep what both share	იმის შენარჩუნება, რაც ორივეს აქვს საერთო
 Keyboard shortcuts	კლავიატურის მალსახმობები
 Kind	ტიპი
+Kind of study	კვლევის ტიპი
 Kinematic viscosity	კინემატიკური სიბლანტე
 L shape	L ფორმა
 L-shaped arm in torsion	გ-ს ფორმის მკლავი ბრუნვაზე
@@ -713,11 +742,14 @@ Laminar	ლამინარული
 Laminar flow in a duct	ლამინარული ნაკადი არხში
 Largest attached deflection	უდიდესი მიმაგრებული გადახრა
 Largest bending moment	უდიდესი მოსახვევი მომენტი
+Largest cell (m³)	უდიდესი უჯრედი (მ³)
 Largest compression σ2	უდიდესი კუმშვა σ2
 Largest compression σ3	უდიდესი კუმშვის დაძაბულობა σ3
 Largest deflection	უდიდესი ჩაღუნვა
 Largest displacement	უდიდესი გადაადგილება
 Largest movement	უდიდესი გადაადგილება
+Largest non-orthogonality	უდიდესი არაორთოგონალურობა
+Largest skewness	უდიდესი დახრილობა
 Largest tension σ1	უდიდესი დაჭიმვა σ1
 Largest von Mises	უდიდესი ფონ მიზესი
 Lasso select	ლასოთი არჩევა
@@ -742,7 +774,8 @@ Lift-curve slope	ამწევი მრუდის დახრილობ�
 Light	ნათელი
 Light, dark or the desktop's own	ნათელი, მუქი ან სისტემის საკუთარი
 Line	ხაზი
-Lines, arcs and splines	ხაზები, რკალები და სპლაინები
+Linear elastic, with small displacements.	წრფივად დრეკადი, მცირე გადაადგილებებით.
+List	სია
 Load	ჩატვირთვა
 Load factor	დატვირთვის კოეფიციენტი
 Load in time	დატვირთვა დროში
@@ -763,19 +796,21 @@ Looks for a new release in the background	ფონურ რეჟიმში 
 Loop	ციკლი
 Lower corner	ქვედა კუთხე
 Lowest	უმცირესი
+Lowest frequency	უდაბლესი სიხშირე
 M min…max (kN·m)	M მინ…მაქს (კნ·მ)
 Mach before the shock	მახი დარტყმამდე
 Mach number	მახის რიცხვი
 Making the case…	შემთხვევის შექმნა…
 Manning n	მანინგის n
 Mass	მასა
-Mass (%)	მასა (%)
 Mass balance	მასის ბალანსი
 Mass flow	მასის ნაკადი
+Mass imbalance	მასის დისბალანსი
 Mass in the modes	მასა რეჟიმებში
+Mass moved along x	x-ის გასწვრივ მოძრავი მასა
+Mass moved along y	y-ის გასწვრივ მოძრავი მასა
+Mass moved along z	z-ის გასწვრივ მოძრავი მასა
 Mass of the structure	კონსტრუქციის მასა
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	კონსტრუქციის მასა: {} kg. ეს რეჟიმები მის {} %-ს X-ის გასწვრივ, {} %-ს Y-ის გასწვრივ და {} %-ს Z-ის გასწვრივ მოძრაობს.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	კონსტრუქციის მასა: {} kg. ეს რეჟიმები მის {} %-ს ჰორიზონტალურად და {} %-ს ვერტიკალურად მოძრაობს.
 Mass ratio	მასის შეფარდება
 Mass x (%)	მასა x (%)
 Mass y (%)	მასა y (%)
@@ -788,12 +823,13 @@ Maximum shear	მაქსიმალური ძვრა
 Mean	საშუალო
 Mean coil diameter	საშუალო ხვიის დიამეტრი
 Mean diameter	საშუალო დიამეტრი
+Mean non-orthogonality	საშუალო არაორთოგონალურობა
 Mean shear	საშუალო ძვრა
 Measure	გაზომვა
 Medium	საშუალო
 Member	წევრი
 Member section	ღეროს კვეთი
-Members	წევრები
+Members	ღეროები
 Menu	მენიუ
 Mesh	ბადე
 Metres per mesh unit	მეტრი ბადის ერთეულზე
@@ -809,6 +845,7 @@ Model a part	ნაწილის მოდელირება
 Model a part first: add a feature.	ჯერ მოდელირება გაუკეთეთ ნაწილს: დაამატეთ ელემენტი.
 Modes	რეჟიმები
 Modes used	გამოყენებული რეჟიმები
+Modified viscosity	მოდიფიცირებული სიბლანტე
 Modify	შეცვლა
 Moment	მომენტი
 Moment My	მომენტი My
@@ -819,6 +856,7 @@ Moment coefficient about the quarter chord	მომენტის კოეფ
 Moment {} kN·m at {} m	მომენტი {} kN·m, {} m-ზე
 Moments about	მომენტები ირგვლივ
 Most layers on the walls	ფენების უდიდესი რაოდენობა კედლებზე
+Motion	მოძრაობა
 Move	გადატანა
 Move down	ქვევით ჩამოწევა
 Move up	ზევით აწევა
@@ -838,20 +876,20 @@ Name	სახელი
 Name of edge {}	კიდის {} სახელი
 Name one edge inlet: the fluid comes in there.	დაასახელეთ ერთი შემავალი კიდე: სითხე იქ შემოდის.
 Name one edge outlet: the fluid leaves there.	დაასახელეთ ერთი გამავალი კიდე: სითხე იქიდან გადის.
-Natural frequencies	საკუთარი სიხშირეები
 Natural modes	ბუნებრივი რეჟიმები
 Navigation	ნავიგაცია
 Near the speed of sound, with shocks	ბგერის სიჩქარესთან ახლოს, დარტყმითი ტალღებით
 Needs {} in the time folder.	დროის საქაღალდეში საჭიროა {}.
 Net	ნეტი
 New	ახალი
-New CAD drawing	ახალი CAD ნახაზი
 New case	ახალი შემთხვევა
 New case from mesh only. Fluent materials, settings and results are not applied.	ახალი შემთხვევა მხოლოდ ბადიდან. Fluent-ის მასალები, პარამეტრები და შედეგები არ გამოიყენება.
+New case from this mesh	ახალი შემთხვევა ამ ბადიდან
 New study	ახალი კვლევა
 No finite values.	სასრული მნიშვნელობები არ არის.
 No hole	ხვრელის გარეშე
 No matching files	შესაბამისი ფაილები არ არის
+No mesh yet	ბადე ჯერ არ არის
 No setting matches	პარამეტრი არ ემთხვევა
 No tool matches.	არც ერთი ხელსაწყო არ ემთხვევა.
 No viscosity	სიბლანტის გარეშე
@@ -859,6 +897,7 @@ Node	კვანძი
 Nodes	კვანძები
 None	არცერთი
 None of the Fluent files of the Workbench project is in '{}': {}.	Workbench პროექტის არცერთი Fluent ფაილი არ არის '{}'-ში: {}.
+None yet	ჯერ არ არის
 None yet: pick the Dimension tool and click two points.	ჯერ არაა: აირჩიეთ განზომილების ხელსაწყო და დააწკაპუნეთ ორ წერტილზე.
 Normal shock	ნორმალური დარტყმა
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	ნორმალური დაძაბულობა ზედა და ქვედა ბოჭკოებში და საშუალო ძვრის დაძაბულობა კვეთში, რომელიც ატარებს ღერძულ ძალას, მომენტსა და ძვრას.
@@ -866,9 +905,10 @@ Normal stress σx	ნორმალური დაძაბულობა σx
 Normal stress σy	ნორმალური დაძაბულობა σy
 Not a command: {}	ეს ბრძანება არ არის: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	არ არის დახურული: {} ღია კიდე, {} კიდე ორზე მეტ სამკუთხედს აქვს საერთო
+Not solved yet	ჯერ არ ამოხსნილა
+Not usable	გამოუსადეგარი
 Not worked out: {}	არ არის გამოთვლილი: {}
-Nothing here yet. Open a case folder to get started.	ჯერ არაფერია. შემთხვევის საქაღალდის გასახსნელად დაიწყეთ.
-Nothing here yet. Start a study or open one.	ჯერ არაფერია. დაიწყეთ კვლევა ან გახსენით არსებული.
+Nothing drawn yet	ჯერ არაფერია დახაზული
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	აქედან არაფერი იგზავნება: GitHub გაიხსნება ამ ტექსტით, რომ შეამოწმოთ. დაემატება ვერსია, სისტემა და ამომხსნელი; გზა ან შემთხვევის სახელი არ დაემატება.
 Nothing matches.	არაფერი შეესაბამება.
 Nothing needed repairing.	შეკეთება არ იყო საჭირო.
@@ -877,13 +917,13 @@ Nothing to save yet.	შესანახი ჯერ არაფერია
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	ჯერ არაფერია. დაამატეთ ფორმა ან ფრთა დასაწყებად; ყოველი შემდეგი ფორმა შეიძლება დაემატოს ნაწილს, ამოიჭრას მისგან ან გადაიკვეთოს მასთან.
 Number	რიცხვი
 Numbers	რიცხვები
-Numerics	რიცხვითი
 Nusselt number	ნუსელტის რიცხვი
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	ნუსელტის რიცხვი და სითბოგადაცემის კოეფიციენტი წყლის მილში.
 Object snap	ობიექტზე მიჭერა
 Oblique shock	დახრილი დარტყმა
 Of which friction	აქედან ხახუნი
 Offset	ოფსეტი
+On a member	ღეროზე
 On the labels of the colour scale: {}, {}, {}.	ფერთა სკალის ეტიკეტებზე: {}, {}, {}.
 Once	ერთხელ
 One for each face	თითო ყოველი წახნაგისთვის
@@ -896,9 +936,6 @@ Open a case	შემთხვევის გახსნა
 Open a case first.	ჯერ გახსენით შემთხვევა.
 Open a case folder…	შემთხვევის საქაღალდის გახსნა…
 Open a file…	ფაილის გახსნა…
-Open a geometry	გეომეტრიის გახსნა
-Open a study	კვლევის გახსნა
-Open case	შემთხვევის გახსნა
 Open channel (Manning)	ღია კალაპოტი (მანინგი)
 Open on GitHub	GitHub-ზე გახსნა
 Open part	ნაწილის გახსნა
@@ -907,6 +944,7 @@ Open sketch	ესკიზის გახსნა
 Open the case {}	შემთხვევის გახსნა {}
 Open the last case when Vortia starts	ბოლო შემთხვევის გახსნა Vortia-ს გაშვებისას
 Opened {}	გახსნილია {}
+Openings	ღიობები
 Open…	გახსნა…
 Orifice into the open air	ხვრელი ღია ჰაერში
 Orifice radius	ხვრელის რადიუსი
@@ -915,7 +953,7 @@ Outer diameter	გარე დიამეტრი
 Outlet	გამოსასვლელი
 Outlet diameter	გამოსასვლელი დიამეტრი
 Outlet pressure	გამოსასვლელი წნევა
-Outline	სტრუქტურა
+Outline	კონტური
 Outline with named edges	კონტური დასახელებული კიდეებით
 Overall depth	საერთო სიღრმე
 Overview	მიმოხილვა
@@ -925,6 +963,7 @@ Panels	პანელები
 Parallel	პარალელური
 Part	ნაწილი
 Part of the Nodalia suite of open engineering tools.	Nodalia-ს ღია საინჟინრო ხელსაწყოების ნაწილი.
+Parts in three dimensions	დეტალები სამ განზომილებაში
 Passage inside it	გასასვლელი მის შიგნით
 Patch	პატჩი
 Patches	პატჩები
@@ -932,11 +971,11 @@ Pause	პაუზა
 Pause or resume	პაუზა ან გაგრძელება
 Pause or resume the run	გაშვების პაუზა ან გაგრძელება
 Paused	პაუზაზე
-Peak forces	პიკური ძალები
 Peak response	პიკური რეაქცია
 Per unit density (m²/s², m³/s²): the solver is incompressible.	სიმკვრივის ერთეულზე (m²/s², m³/s²): ამომხსნელი შეუკუმშავია.
 Per unit density: give a density to have them in newtons.	სიმკვრივის ერთეულზე: მიუთითეთ სიმკვრივე, რომ ნიუტონებში მიიღოთ.
 Performance	მუშაობა
+Period	პერიოდი
 Period (s)	პერიოდი (წმ)
 Perpendicular	მართობული
 Perpendicular to	მართობულად
@@ -968,6 +1007,7 @@ Place the matching case '{}' beside the data file.	მოათავსეთ �
 Planar nozzle	ბრტყელი საქშენი
 Planar slot	ბრტყელი ღარი
 Plane frame	ბრტყელი ჩარჩო
+Plane frames	ბრტყელი ჩარჩოები
 Plane model	ბრტყელი მოდელი
 Plane of symmetry	სიმეტრიის სიბრტყე
 Plane of the outline (z)	კონტურის სიბრტყე (z)
@@ -979,6 +1019,7 @@ Plate	ფირფიტა
 Plate length	ფირფიტის სიგრძე
 Plate with a hole between two temperatures	ფირფიტა ხვრელით ორ ტემპერატურას შორის
 Plate with a hole in tension	დაჭიმული ფირფიტა ხვრელით
+Plates and flat sections	ფირფიტები და ბრტყელი კვეთები
 Play in a loop	ციკლურად დაკვრა
 Playback	დაკვრა
 Playback speed	დაკვრის სიჩქარე
@@ -999,9 +1040,9 @@ Prandtl number	პრანდტლის რიცხვი
 Prandtl–Meyer expansion	პრანდტლ-მეიერის გაფართოება
 Preferences	პარამეტრები
 Pressure	წნევა
-Pressure and friction on the surface	წნევა და ხახუნი ზედაპირზე
 Pressure coefficient	წნევის კოეფიციენტი
 Pressure coefficient (suction up)	წნევის კოეფიციენტი (ამოწევა ზევით)
+Pressure drop	წნევის ვარდნა
 Pressure drop in a water pipe	წნევის დანაკარგი წყლის მილში
 Pressure drop of a row, over ρU²/2	ერთი რიგის წნევის ვარდნა, ρU²/2-თან შეფარდებით
 Pressure outlet	გამოსასვლელი წნევა
@@ -1015,7 +1056,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	პრიზმული ფენები კედელზე
 Prisms of 15 nodes	თხუთმეტკვანძიანი პრიზმები
 Prisms of 6 nodes	ექვსკვანძიანი პრიზმები
-Probe	ზონდი
 Probes	ზონდები
 Profile	პროფილი
 Propellant	საწვავი
@@ -1024,6 +1064,8 @@ Propulsion and orbits	ამძრავი და ორბიტები
 Pulse length	იმპულსის ხანგრძლივობა
 Quadrant	კვადრანტი
 Quadratic	კვადრატული
+Quality	ხარისხი
+Quick calculations	სწრაფი გამოთვლები
 Quit	გასვლა
 Radius	რადიუსი
 Radius at the base	რადიუსი ფუძეზე
@@ -1083,7 +1125,6 @@ Regime: subsonic throughout, the throat is not choked.	რეჟიმი: მ�
 Regime: under-expanded, with expansion fans outside the exit.	რეჟიმი: არასაკმარისად გაფართოებული, გასასვლელის გარეთ გაფართოების ვენტილატორებით.
 Relations	დამოკიდებულებები
 Release from the static shape	გათავისუფლება სტატიკური ფორმიდან
-Reload	ხელახლა ჩატვირთვა
 Remove	წაშლა
 Remove corner	კუთხის მოშორება
 Reopen saved native case	შენახული ნატიური შემთხვევის ხელახლა გახსნა
@@ -1100,6 +1141,7 @@ Residuals	ნაშთები
 Response	რეაქცია
 Response spectrum: acceleration (g) against period	რეაქციის სპექტრი: აჩქარება (g) პერიოდის მიმართ
 Restore	აღდგენა
+Restore this page	ამ გვერდის აღდგენა
 Results	შედეგები
 Resume	გაგრძელება
 Reverse the colour scale	ფერთა სკალის შებრუნება
@@ -1125,18 +1167,17 @@ Rounded throat	მომრგვალებული ყელი
 Row of copies	ასლების რიგი
 Rows	სტრიქონები
 Run	გაშვება
+Run its mesher, or open a case that has one.	გაუშვით ბადის გენერატორი ან გახსენით შემთხვევა, რომელსაც ბადე აქვს.
 Run settings	გაშვების პარამეტრები
 Run the case	შემთხვევის გაშვება
 Run the case to see the solid's temperatures.	მყარის ტემპერატურების სანახავად გაუშვით შემთხვევა.
 Running	მიმდინარეობს
 Running · {}	მიმდინარეობს · {}
-Running…	მიმდინარეობს…
 SRSS (modes far apart)	SRSS (რეჟიმები შორს არიან ერთმანეთისგან)
 SST requires nonzero inlet velocity.	SST-ს არანულოვანი შესასვლელი სიჩქარე სჭირდება.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	უსაფრთხოების კოეფიციენტი
 Sample	ნიმუში
-Sampling	შერჩევა
 Sampling…	ნიმუშის აღება…
 Save	შენახვა
 Save CSV	CSV-ის შენახვა
@@ -1148,6 +1189,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	ნაწილის შენახვა
 Save picture	სურათის შენახვა
 Save report	ანგარიშის შენახვა
+Save the residuals as CSV	ნაშთების შენახვა CSV-ად
 Save {}	{}-ის შენახვა
 Saved to system/controlDict.	შენახულია system/controlDict-ში.
 Saved to {}.	შენახულია {}-ში.
@@ -1169,6 +1211,7 @@ Second moment about the strong axis	ინერციის მეორე მ
 Second moment about the weak axis	ინერციის მეორე მომენტი სუსტი ღერძის მიმართ
 Second moment of area	ფართობის მეორე მომენტი
 Second order	მეორე რიგის
+Second order against first	მეორე რიგი პირველთან შედარებით
 Section	სექცია
 Section at {} {}	კვეთი {} {}-ზე
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	შედუღებული I ან H პროფილის კვეთის თვისებები მისი ფირფიტების ზომებიდან (ფესვის რადიუსები არ შედის).
@@ -1196,7 +1239,6 @@ Shaft in torsion	ბრუნვაზე მომუშავე ლილვ�
 Shape	ფიგურა
 Share of the area with reversed flow	საპირისპირო ნაკადის მქონე ფართობის წილი
 Share of the weight	წონის წილი
-Shear (kN)	ჭრა (kN)
 Shear Vy	ძვრა Vy
 Shear Vz	ძვრა Vz
 Shear area	ძვრის ფართობი
@@ -1209,14 +1251,8 @@ Shear stress τzx	ძვრის დაძაბულობა τzx
 Shear, y+, forces and heat flux of this wall are under Results.	ამ კედლის ძვრა, y+, ძალები და სითბური ნაკადი შედეგებშია.
 Shock angle	დარტყმის კუთხე
 Shock position A / A*	დარტყმის პოზიცია A / A*
-Shocks, nozzles, wings, pipes	დარტყმითი ტალღები, საქშენები, ფრთები, მილსადენები
 Show	ჩვენება
-Show geometry	გეომეტრიის ჩვენება
-Show heat flow	სითბური ნაკადის ჩვენება
-Show mesh	ბადის ჩვენება
-Show the case panel	შემთხვევის პანელის ჩვენება
 Show the coefficients	კოეფიციენტების ჩვენება
-Show the grid	ბადის ჩვენება
 Show the loading banner	ჩატვირთვის ბანერის ჩვენება
 Side	მხარე
 Side pipe, from the centre of the bend	გვერდითი მილი, მუხლის ცენტრიდან
@@ -1225,9 +1261,9 @@ Sides	გვერდები
 Significant digits	მნიშვნელოვანი ციფრები
 Simply supported beam	მარტივად დაყრდნობილი ძელი
 Simply supported beam, uniform load	მარტივად დაყრდნობილი ძელი, ერთგვაროვანი დატვირთვით
-Simulate	სიმულაცია
 Size	ზომა
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m დატვირთვის მატარებელი 6 მ ფოლადის სხივის ზომების შერჩევა და მისი ჩაღუნვის შემოწმება
+Size in {}	ზომა, {}
 Size of the part	დეტალის ზომა
 Size of the triangles	სამკუთხედების ზომა
 Size {} × {} mm	ზომა {} × {} mm
@@ -1240,11 +1276,13 @@ Slider H	სლაიდერი H
 Slider V	სლაიდერი V
 Slip wall ahead	სრიალა კედელი წინ
 Slot	ღარი
+Smallest cell (m³)	უმცირესი უჯრედი (მ³)
+Smooth	უწყვეტი
 Snap to the grid	ბადეზე მიჭერა
 Solid	მყარი
-Solid ({} cells)	მყარი ({} უჯრედი)
 Solids	მყარი სხეულები
 Solve	ამოხსნა
+Solved	ამოხსნილია
 Solver	ამომხსნელი
 Solver numbers	ამომხსნელის რიცხვები
 Solving…	მიმდინარეობს ამოხსნა…
@@ -1263,6 +1301,7 @@ Spectrum	სპექტრი
 Speed	სიჩქარე
 Speed ahead of the tubes	სიჩქარე მილების წინ
 Speed of sound	ხმის სიჩქარე
+Speed out	სიჩქარე გამოსასვლელზე
 Sphere	სფერო
 Sphere stress	სფეროს დაძაბულობა
 Spread	გაფანტვა
@@ -1271,10 +1310,12 @@ Spring index	ზამბარის ინდექსი
 Spring rate	ზამბარის სიხისტე
 Square hole	კვადრატული ხვრელი
 Square hole in a plate in shear	კვადრატული ხვრელი ძვრაზე მომუშავე ფირფიტაში
+Stability and motion	მდგრადობა და მოძრაობა
 Staggered	ჭადრაკული
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	ჭადრაკული მილები, დაშორება {} × {} დიამეტრი, რეინოლდსის რიცხვი {}
 Standard atmosphere	სტანდარტული ატმოსფერო
 Start	დასაწყისი
+Start a study or pick up where you left off.	დაიწყეთ კვლევა ან განაგრძეთ იქიდან, სადაც შეჩერდით.
 Start at the end of a line or an arc.	დაიწყეთ ხაზის ან რკალის ბოლოდან.
 Start from	დაწყება ასეთით
 Start from a rectangle and change its sides	დაიწყეთ მართკუთხედით და შეცვალეთ მისი გვერდები
@@ -1311,9 +1352,6 @@ Stream speed	ნაკადის სიჩქარე
 Streamlines	დინების ხაზები
 Stress	დაძაბულობა
 Stress (MPa)	დაძაბულობა (მპა)
-Stress and deformation in a 3D block	დაძაბულობა და დეფორმაცია 3D ბლოკში
-Stress and deformation in a plate	დაძაბულობა და დეფორმაცია ფირფიტაში
-Stress and deformation in a solid	დაძაბულობა და დეფორმაცია მყარში
 Stress at the bottom fibre	დაძაბულობა ქვედა ბოჭკოზე
 Stress at the top fibre	დაძაბულობა ზედა ბოჭკოზე
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	დაძაბულობა Pa-ში, ძალა N-ში. ძვრა კედლის მიერ სითხეზე მოდებული წევაა, ამიტომ ნაკადის გასწვრივ უარყოფითია.
@@ -1324,13 +1362,12 @@ Stress σz	დაძაბულობა σz
 Strong solution (1) or weak (0)	ძლიერი ამონახსნი (1) ან სუსტი (0)
 Stronger	ძლიერი
 Stronger borders and text for low vision	უფრო ძლიერი საზღვრები და ტექსტი დაბალი ხედვისთვის
+Structure	კონსტრუქცია
 Structures	კონსტრუქციები
 Structures and materials	კონსტრუქციები და მასალები
 Studies	კვლევები
 Study	კვლევა
-Study file	კვლევის ფაილი
 Study in…	კვლევა ...-ში
-Study, geometry or mesh	კვლევა, გეომეტრია ან ბადე
 Subcritical flow (mild slope).	ქვეკრიტიკული ნაკადი (მცირე დახრილობა).
 Sudden load	მოულოდნელი დატვირთვა
 Sum of fitting loss coefficients	ფიტინგის დანაკარგის კოეფიციენტების ჯამი
@@ -1355,9 +1392,11 @@ Temperature	ტემპერატურა
 Temperature change	ტემპერატურის ცვლილება
 Temperature offset from ISA	ტემპერატურის გადახრა ISA-დან
 Temperature once mixed	ტემპერატურა შერევის შემდეგ
-Tetrahedra	ტეტრაედრები
+Temperature out	ტემპერატურა გამოსასვლელზე
+Temperatures in a solid	ტემპერატურები მყარ სხეულში
 Tetrahedra of 10 nodes	ათკვანძიანი ტეტრაედრები
 Tetrahedra of 4 nodes	ოთხკვანძიანი ტეტრაედრები
+Text	ტექსტი
 That is not a field of the case.	ეს შემთხვევის ველი არ არის.
 That report is already in the list.	ეს ანგარიში სიაში უკვე არის.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	1976 წლის საერთაშორისო სტანდარტული ატმოსფერო გეოპოტენციურ სიმაღლეზე, არასავალდებულო ტემპერატურის გადახრით.
@@ -1376,6 +1415,7 @@ The case has no mesh yet.	შემთხვევას ჯერ ბადე 
 The case has no results yet. Run it first.	შემთხვევას ჯერ შედეგები არ აქვს. ჯერ გაუშვით.
 The case has no solid.	შემთხვევას მყარი არ აქვს.
 The case has no wall with results.	შემთხვევას შედეგების მქონე კედელი არ აქვს.
+The case has no walls.	შემთხვევას კედლები არ აქვს.
 The centre of rotation	ბრუნვის ცენტრი
 The colours of the low values go to the high ones	დაბალი მნიშვნელობების ფერები მაღალებზე გადადის
 The condition type of {} is decided by the mesh.	{}-ის პირობის ტიპს ბადე განსაზღვრავს.
@@ -1391,6 +1431,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	დასრულების დრო დაწყების დროის შემდეგ უნდა იყოს.
 The engine checks these entries when a run starts.	ძრავა გაშვებისას ამ ჩანაწერებს ამოწმებს.
 The engine could not start: {}	ძრავის გაშვება ვერ მოხერხდა: {}
+The equilibrium is found on the deformed shape, as slender frames need.	წონასწორობა იძებნება დეფორმირებულ ფორმაზე, როგორც ამას მოქნილი ჩარჩოები მოითხოვს.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	გასასვლელის წნევა გარემოს 0.4-ზე დაბალია (სამერფილდი): ნაკადი სავარაუდოდ მოწყდება საქშენის შიგნით.
 The field could not be read.	ველის წაკითხვა ვერ მოხერხდა.
 The file could not be read.	ფაილის წაკითხვა ვერ მოხერხდა.
@@ -1414,6 +1455,7 @@ The menu bar the desktop owns changes language at the next start.	დესკ�
 The mesh could not be read.	ბადის წაკითხვა ვერ მოხერხდა.
 The mesh has no boundary patches.	ბადეს საზღვრის პატჩები არ აქვს.
 The number of points is between 1 and {}.	წერტილების რაოდენობა 1-სა და {}-ს შორისაა.
+The outline is open	კონტური ღიაა
 The part could not be built.	ნაწილის აგება ვერ მოხერხდა.
 The part is still being built.	ნაწილი ჯერ კიდევ შენდება.
 The picture could not be taken.	სურათის გადაღება ვერ მოხერხდა.
@@ -1431,6 +1473,7 @@ The reference pressure	საცნობარო წნევა
 The reference speed	საცნობარო სიჩქარე
 The reference speed needs a number.	საცნობარო სიჩქარეს რიცხვი სჭირდება.
 The report is json, csv or html, not '{}'.	ანგარიში უნდა იყოს json, csv ან html, არა '{}'.
+The residuals appear as the solver reports each step.	ნაშთები ჩნდება, როცა ამომხსნელი ყოველ ნაბიჯს იტყობინება.
 The run finished.	გაშვება დასრულდა.
 The run was stopped; what was written before stays in the case.	გაშვება შეჩერდა; უკვე ჩაწერილი შემთხვევაში რჩება.
 The runs opened from now on start over when they reach the end	ამის შემდეგ გახსნილი გაშვებები ბოლოზე მისვლისას თავიდან დაიწყებენ
@@ -1470,10 +1513,11 @@ There are too many reports in the list.	სიაში ანგარიშე
 Thermal expansion and restrained stress	თერმული გაფართოება და შეკავებული დაძაბულობა
 Thermal strain	თერმული დეფორმაცია
 These are means over {} s of a flow followed in time.	ეს არის დროში მიდევნებული დინების საშუალოები {} წმ-ის განმავლობაში.
-They appear as the solver reports each step.	ჩნდება ამომხსნელის ყოველი ბიჯის შემდეგ.
+They are listed once the mesh is read.	ჩამოითვლება ბადის წაკითხვის შემდეგ.
 Thin airfoil (NACA four-digit camber)	თხელი ფრთა (NACA ოთხციფრიანი ამოზნექილობა)
 Thin-walled pressure vessel	თხელკედლიანი წნევის ჭურჭელი
 This case	ეს შემთხვევა
+This flow has no openings to compare.	ამ დინებას შესადარებელი ღიობები არ აქვს.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	ეს დაარქივებული პროექტია. ხელახლა გახსენით ნატიური შემთხვევა, რომ შენახული პარამეტრები და შედეგები შენარჩუნდეს.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	ეს დროში ცვალებადი დინების ერთი მომენტია და არა მისი საშუალო. ამოხსენით უფრო დიდხანს, სანამ გასაშუალოვდება.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	ამ მოდელს {} კვანძი აქვს: ის მაშინ ამოიხსნება, როცა სთხოვთ და არა ყოველ ღილაკზე.
@@ -1486,6 +1530,7 @@ Three-storey frame with floor masses (try its modes)	სამსართულ
 Throat	ყელი
 Throat area	ყელის ფართობი
 Throat diameter	ყელის დიამეტრი
+Through {} openings, at {}	{} ღიობში, {}-ზე
 Thrust	ბიძგი
 Thrust coefficient	ბიძგის კოეფიციენტი
 Tick at least one more report of the same kind.	მონიშნეთ მინიმუმ ერთი კიდევ იმავე სახის ანგარიში.
@@ -1503,6 +1548,8 @@ Tip temperature excess ratio	წვერის ტემპერატურ�
 Titanium	ტიტანი
 Title	სათაური
 To	-მდე
+To study in any of them	ნებისმიერ მათგანში შესასწავლად
+Today, {}	დღეს, {}
 Tools	ხელსაწყოები
 Top	ზემოთ
 Top end (z = depth)	ზედა ბოლო (z = სიღრმე)
@@ -1521,7 +1568,6 @@ Trailing Mach angle	უკანამავალი მახის კუთ�
 Transfer time	გადასვლის დრო
 Transform	გარდაქმნა
 Tresca stress	ტრესკას დაძაბულობა
-Triangles	სამკუთხედები
 Triangles (unstructured)	სამკუთხედები (არასტრუქტურირებული)
 Trim	შეჭრა
 True airspeed	ჭეშმარიტი ჰაერის სიჩქარე
@@ -1543,7 +1589,12 @@ Turbulence intensity	ტურბულენტობის ინტენს�
 Turbulence model	turbulentობის მოდელი
 Turbulent (RANS)	ტურბულენტური (RANS)
 Turbulent (k-ω SST, wall functions)	ტურბულენტური (k-ω SST, კედლის ფუნქციებით)
+Turbulent diffusivity	ტურბულენტური დიფუზია
+Turbulent dissipation	ტურბულენტური დისიპაცია
+Turbulent energy	ტურბულენტური ენერგია
+Turbulent frequency	ტურბულენტური სიხშირე
 Turbulent pipe flow of water (Gnielinski)	წყლის ტურბულენტური ნაკადი მილში (გნილინსკი)
+Turbulent viscosity	ტურბულენტური სიბლანტე
 Turbulent viscosity over the air's	ტურბულენტური სიბლანტე ჰაერის სიბლანტესთან
 Turned outline	მობრუნებული კონტური
 Turned through	მობრუნებულია
@@ -1569,6 +1620,7 @@ Unknown	უცნობი
 Unsupported boundary	მხარდაუჭერელი საზღვარი
 Updates	განახლებები
 Upstream Mach number	ზედა დინების მახის რიცხვი
+Usable	გამოსადეგი
 Use its largest outline	მისი ყველაზე დიდი კონტურის გამოყენება
 Use of yield	დენადობის გამოყენება
 Use the drawn outline	დახატული კონტურის გამოყენება
@@ -1633,19 +1685,22 @@ Wing area	ფრთის ფართობი
 Wire diameter	მავთულის დიამეტრი
 With Nodalia's own kernel	Nodalia-ს საკუთარი ბირთვით
 With edges	კიდეებით
-With its mesh and results	მის ბადესა და შედეგებთან ერთად
 Without edges	კიდეების გარეშე
 Wood	ხე
 Work out the lift and the drag of a NACA 2412 at 5 degrees	NACA 2412 პროფილის აწევის და წინააღმდეგობის გამოთვლა 5 გრადუსზე
 Workbench files	Workbench ფაილები
 Workbench project '{}': {}	Workbench პროექტი '{}': {}
+Worked out as you type	ითვლება აკრეფისას
 Write interval	ჩაწერის ინტერვალი
 Writes every	წერს ყოველ
 Written up to	ჩაწერილია მდე
+Written up to {}	ჩაწერილია {}-მდე
+Yesterday, {}	გუშინ, {}
 Yield stress	დენადობის ზღვარი
 Young's modulus	იუნგის მოდული
 Young's modulus of the wall	კედლის იუნგის მოდული
 Your own agents over MCP	თქვენი საკუთარი აგენტები MCP-ით
+Your own geometry	თქვენი საკუთარი გეომეტრია
 Zero-lift angle	ნულოვანი ამწევი ძალის კუთხე
 axis {} is not x, y or z	ღერძი {} არ არის x, y ან z
 chords	ქორდა
@@ -1659,6 +1714,7 @@ horizontal movement (mm)	ჰორიზონტალური გადაა
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet ან symmetry; ნებისმიერი სხვა სახელი კედელია.
 largest movement	უდიდესი გადაადგილება
 lift along	ამწევი ძალა გასწვრივ
+lift coefficient	ამწევი ძალის კოეფიციენტი
 line's end	ხაზის დასასრული
 line's start	ხაზის დასაწყისი
 load factor	დატვირთვის კოეფიციენტი
@@ -1681,7 +1737,9 @@ yields	დენადობს
 {}  ·  Faces {}	{}  ·  წახნაგები {}
 {} % of the chord	ქორდის {} %
 {} (missing)	{} (აკლია)
+{} along {}	{} {}-ის გასწვრივ
 {} at {}	{} {}-ზე
+{} at {}°	{} {}°-ზე
 {} cannot be shown on the mesh: {}	{} ბადეზე ვერ გამოჩნდება: {}
 {} cannot change while the case runs.	{} შემთხვევის მუშაობისას ვერ შეიცვლება.
 {} cells	{} უჯრა
@@ -1694,6 +1752,7 @@ yields	დენადობს
 {} degrees of freedom	{} თავისუფლების ხარისხი
 {} degrees of freedom: dimension or constrain more.	{} თავისუფლების ხარისხი: მიუთითეთ კიდევ განზომილება ან შეზღუდვა.
 {} edges	{} კიდე
+{} elements	{} ელემენტი
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} წახნაგი  ·  ჩაჭერით მოაბრუნეთ, მარჯვენათი ჩაჭერით გადაადგილეთ, ბორბლით გააზუსტეთ, ორმაგი დაწკაპუნებით დააბრუნეთ
 {} features	{} ელემენტი
 {} files were not reports.	{} ფაილი ანგარიში არ იყო.
@@ -1708,24 +1767,29 @@ yields	დენადობს
 {} is not a vector field, so it has no flow lines.	{} ვექტორული ველი არ არის, ამიტომ დინების ხაზები არ აქვს.
 {} is not in the {} folder.	{} არ არის {} საქაღალდეში.
 {} is not text	{} ტექსტი არ არის
+{} iterations	{} იტერაცია
 {} missing references	{} დაკარგული მითითება
-{} modes carry {} % of the mass in this direction.	{} რეჟიმი ამ მიმართულებით მასის {} %-ს ატარებს.
 {} must keep its form, like '{}'.	{} ინარჩუნებს ფორმას, როგორც '{}'.
 {} needs a number.	{}-ს რიცხვი სჭირდება.
 {} needs a scheme.	{}-ს სქემა სჭირდება.
 {} nodes · {} members	{} კვანძი · {} ელემენტი
+{} of {}	{} / {}
 {} of {} checks in a row	{} {}-დან შემოწმება ზედიზედ
 {} on disk; they are made again when needed	{} დისკზე; საჭიროებისას ხელახლა იქმნება
 {} on the list	{} სიაში
+{} patches	{} საზღვარი
 {} points	{} წერტილი
 {} repeated triangles removed	{} განმეორებადი სამკუთხედი წაიშალა
+{} time steps	დროის {} მომენტი
 {} to {} s	{}-დან {} წმ-მდე
+{} triangles	{} სამკუთხედი
 {} triangles have no area	{} სამკუთხედს ფართობი არ აქვს
 {} triangles turned to agree with their neighbours	{} სამკუთხედი შეტრიალდა მეზობლების შესაბამისად
 {} triangles with no area removed	{} ფართობის არმქონე სამკუთხედი წაიშალა
 {} triangles, {} vertices	{} სამკუთხედი, {} წვერო
 {} triangles, {} × {} × {} m	{} სამკუთხედი, {} × {} × {} m
 {} — replaced on save	{} — შენახვისას შეიცვლება
+{}, length	{}, სიგრძე
 {}: '{}' cannot be part of a scheme.	{}: '{}' სქემის ნაწილი ვერ იქნება.
 {}° from where the flow meets it	{}° ნაკადის შეხვედრის ადგილიდან
 ω (rad/s)	ω (რად/წმ)

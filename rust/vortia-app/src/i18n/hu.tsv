@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	A(z) „{}/{}” nem mezője az esetnek.
 ({} {} {}) is outside the mesh	({} {} {}) a hálón kívül esik
 1 is the one with the most volume. Bolt holes count as passages too.	Az 1. a legnagyobb térfogatú. A csavarfuratok is járatnak számítanak.
+1 time step	1 időpont
 2D depth (m)	2D mélység (m)
 3D	3D
 A .dat file with the coordinates of the profile	.dat fájl a profil koordinátáival
@@ -68,6 +69,7 @@ AI provider, model and API key	MI-szolgáltató, modell és API-kulcs
 About Vortia	A Vortiáról
 About this case	Erről az esetről
 Absolute roughness	Abszolút érdesség
+Acceleration	Gyorsulás
 Active coils	Aktív menetek
 Add	Hozzáadás
 Add a corner	Sarok hozzáadása
@@ -79,6 +81,7 @@ Adiabatic duct with friction (Fanno)	Adiabatikus súrlódásos csatorna (Fanno)
 Aerodynamics	Aerodinamika
 Air moved by a hot wall	Forró fal által mozgatott levegő
 Air speed	Légsebesség
+Air, water and gases	Levegő, víz és gázok
 Airfoil	Szárnyprofil
 All ({})	Összes ({})
 All archived scalars to CSV	Minden archivált skalár CSV-be
@@ -98,7 +101,6 @@ Ambient	Környezeti
 Ambient pressure	Környezeti nyomás
 Amplification	Erősítés
 An Abaqus or CalculiX .inp deck	Abaqus vagy CalculiX .inp fájl
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL, OBJ, PLY, glTF, STEP vagy DXF fájl, Fluent-fájl (.cas.h5, .dat.h5, .msh) vagy Workbench-projekt (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Szárnyprofil a hangsebességhez közeli levegőben, ahol lökéshullámok állnak rajta: összenyomható, állandósult (vortiaCentralFoam), viszkozitás nélkül vagy turbulensen k-ω SST vagy Spalart–Allmaras modellel, a Vortia által készített C-hálón. A felhajtóerő, az ellenállás és a húr menti nyomás az eredményekben van. Alapértelmezés a RAE 2822 0,73-as Mach-számnál, egy szélcsatorna-mérés, amellyel a Fluentet is ellenőrzik.
 Analyse	Elemzés
 Analyse the structure	Szerkezet elemzése
@@ -109,7 +111,7 @@ Angle of twist	Csavarodási szög
 Angle, point {} to {}	Szög, a {} pontból a {} pontba
 Animated	Animált
 Appearance	Megjelenés
-Applied	Alkalmazott
+Applied forces	Ható erők
 Arc	Ív
 Arc, 3 points	Ív, 3 ponttal
 Archived data file · {}	Archivált adatfájl · {}
@@ -131,6 +133,7 @@ Atmosphere radius	Atmoszféra sugara
 Auto	Automatikus
 Average	Átlag
 Average heat transfer coefficient of an isothermal plate in an air stream.	Állandó hőmérsékletű lemez átlagos hőátadási tényezője levegőáramban.
+Average of {}	{} átlaga
 Average shear stress	Átlagos nyírófeszültség
 Axial force	Normálerő
 Axial force (kN)	Normálerő (kN)
@@ -144,6 +147,7 @@ Back (ambient) pressure	Hátsó (környezeti) nyomás
 Back to the block	Vissza a blokkhoz
 Back to the case	Vissza az esethez
 Back to the field	Vissza a mezőhöz
+Bands	Sávok
 Bar	Vonal
 Base cells along the length	Alaphálózat cellái a hossz mentén
 Base shear	Alapnyíróerő
@@ -152,11 +156,11 @@ Baseline	Alapvonal
 Bays	Nyílások
 Bays along x	Nyílások x irányban
 Bays along z	Nyílások z irányban
-Beam	Sugár
+Beam	Gerenda
 Beam grid under a central load	Gerendarács középső terheléssel
 Beam section	Gerenda keresztmetszete
+Beams, frames and trusses	Gerendák, keretek és rácsos tartók
 Beams, frames and trusses in a plane	Síkbeli gerendák, keretek és rácsos tartók
-Beams, frames, trusses and their diagrams	Gerendák, keretek, rácsos tartók és ábráik
 Bed slope	Mederlejtés
 Behaviour factor q	Viselkedési tényező (q)
 Bending moment	Hajlítónyomaték
@@ -182,8 +186,6 @@ Boundary review · imported type → native role	Peremellenőrzés · importált
 Box	Doboz
 Braced tower with floor and wind loads	Szélterhelésű, merevített torony padlóterhelésekkel
 Break	Törés
-Bring or model a part	Alkatrész behozása vagy modellezése
-Browse files…	Fájlok tallózása…
 Browser	Böngésző
 Buckling	Kihajlás
 Buckling load factors	Kihajlási terhelési tényezők
@@ -193,10 +195,13 @@ Build a structure	Szerkezet készítése
 Build and solve a structure	Szerkezet megrajzolása és megoldása
 Building the part…	Alkatrész építése…
 C · Dense sand or stiff clay	C · Tömör homok vagy merev agyag
+CAD drawing	CAD-rajz
 CQC (any modes)	CQC (bármely módusok)
 Calculate	Számítás
 Calculate: {}	Számítás: {}
+Calculation	Számítás
 Calibrated airspeed	Kalibrált légsebesség
+Cannot be read	Nem olvasható
 Cantilever	Konzol
 Cantilever block under a tip load	Konzol-tömb végterheléssel
 Cantilever under a load	Terhelt konzol
@@ -230,11 +235,15 @@ Cf, lowest and highest	Cf, legkisebb és legnagyobb
 Chamfer	Letörés
 Chamfer edges	Élek letörése
 Change {}	{} módosítása
+Changes apply at once and are kept for next time.	A változások azonnal érvényesek és megmaradnak.
 Changes how long the next runs take, never their answer	A következő futások hosszát változtatja, az eredményt soha nem
+Changes not saved	Nem mentett változások
 Channel	Csatorna
 Channel with a block	Csatorna blokkal
 Check for updates…	Frissítések keresése…
+Check the inputs	Ellenőrizze az adatokat
 Checking	Ellenőrzés
+Checking the mesh…	A háló ellenőrzése…
 Chip generating heat	Hőt termelő chip
 Choose a mesh	Háló kiválasztása
 Choose a new folder for the case.	Válasszon új mappát az esetnek.
@@ -318,6 +327,7 @@ Cold wall	Hideg fal
 Coldest	Leghidegebb
 Colour by	Színezés
 Colour scale	Színskála
+Colours	Színek
 Column buckling (Euler)	Oszlop kihajlása (Euler)
 Column hanging by its own weight	Saját súlyától lógó oszlop
 Column section	Oszlop keresztmetszete
@@ -335,13 +345,13 @@ Concrete	Beton
 Concrete column under compression	Betonoszlop nyomás alatt
 Condition	Feltétel
 Conditions	Feltételek
-Conduction in a plate, steady or in time	Hővezetés lemezben, állandósult vagy időfüggő
 Conductivity	Hővezetés
 Cone	Kúp
 Cone half-angle	Kúp féltávolsága
 Conical nozzle	Kúpos fúvóka
 Constrain	Kényszerítés
 Continuous beam	Folytonos gerenda
+Contours	Színtérkép
 Convection	Konvekció
 Convection coefficient	Konvekciós tényező
 Converged	Konvergált
@@ -387,9 +397,9 @@ Density	Sűrűség
 Density ratio σ	Sűrűségarány σ
 Depth	Mélység
 Depth of the one cell	Egy cella mélysége
-Design	Dizájn
 Design a converging-diverging nozzle for Mach 2	Szűkülő-táguló fúvóka tervezése 2-es Mach-számhoz
 Design back pressure	Tervezési hátsó nyomás
+Diagram while drawing	Diagram rajzolás közben
 Diameter	Átmérő
 Diameter of the main pipe	A főcső átmérője
 Diameter of the side pipe	Az oldalcső átmérője
@@ -411,6 +421,7 @@ Distributed {} to {} kN/m from {} to {} m	Megoszló {} – {} kN/m, {} – {} m 
 Diverging length	Táguló hossz
 Done	Kész
 Downstream Mach	Utánfolyási Mach-szám
+Drag	Ellenállás
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Húzza a csomópontot a padlón. A Ctrl felemeli, a Shift kilép a rácsból.
 Drag a node to move it. Hold Shift to leave the grid.	Húzza a csomópontot a mozgatáshoz. Tartsa lenyomva a Shiftet a rácsból kilépéshez.
 Drag an outline around the edges to pick.	Húzzon körvonalat az élek köré a kijelöléshez.
@@ -424,9 +435,8 @@ Draw something first.	Előbb rajzoljon valamit.
 Draw the cell edges when a mesh opens	Cellaélek rajzolása háló megnyitásakor
 Draw the outline	Körvonal rajzolása
 Draw the outline line by line	Körvonal rajzolása vonalanként
-Draw the region	A tartomány rajzolása
 Draw your own from	Saját rajz kezdése innen
-Draw, mesh and solve	Rajzolás, hálózás és megoldás
+Drawing	Rajz
 Drawn outline	Rajzolt körvonal
 Drawn region	Rajzolt tartomány
 Drawn upside down, as is usual: the suction that lifts is up.	Fejjel lefelé rajzolva, ahogy szokás: az emelő szívás van felül.
@@ -444,15 +454,16 @@ Each view can still show or hide them	Minden nézet továbbra is megjelenítheti
 Edge names	Élnevek
 Edge {}	{} él
 Edges that share a name are one line: give it one condition.	Azonos nevű élek egy vonalat alkotnak: egy feltételt adjon meg nekik.
-Edit	Szerkesztés
 Edit in CAD	Szerkesztés CAD-ben
 Effective-length factor	Hosszcsökkentő tényező
 Effectiveness	Hatásfok
 Efficiency	Hatásfok
+Elastic	Rugalmas
 Elastic section modulus	Rugalmas keresztmetszeti tényező
 Elements	Elemek
 End	Vége
 End time	Befejezési idő
+Engineering	Mérnöki
 Engineering tools	Mérnöki eszközök
 Enter a positive 2D depth in metres.	Adjon meg pozitív 2D mélységet méterben.
 Enter a turbulence intensity above 0 and below 100 %.	Adjon meg 0 és 100 % közötti turbulenciaintenzitást.
@@ -488,6 +499,7 @@ Features	Jellemzők
 Field	Mező
 Field change	Mezőváltozás
 Fields	Mezők
+Figures	Számok
 File	Fájl
 File or case folder	Fájl vagy esetmappa
 File picker unavailable.	A fájlválasztó nem érhető el.
@@ -510,6 +522,8 @@ First cell y+	Első cella y+
 First critical back pressure	Első kritikus hátsó nyomás
 First layer for y+ (0: a tenth of the cell)	Első réteg y+-hoz (0: a cella tizede)
 Fit	Illesztés
+Fit the view	Nézet igazítása
+Fit to the field	Igazítás a mezőhöz
 Fit view	Nézet illesztése
 Fitting drop	Illesztési veszteség
 Fix	Rögzítés
@@ -535,6 +549,7 @@ Fluent results	Fluent-eredmények
 Fluid	Folyadék
 Fluid temperature	A közeg hőmérséklete
 Fluids	Folyadékok
+Flux	Fluxus a lapokon
 Flux out	Kiáramló fluxus
 Flux out of all patches	Össze az összes peremfelület kiáramlása
 Flux out of all patches: {} (zero when what comes in goes out)	Kiáramló fluxus minden peremről: {} (nulla, ha ami bejön, ki is megy)
@@ -551,6 +566,7 @@ Force x	Erő x
 Force y	Erő y
 Forced convection over a flat plate (air)	Kényszerkonvekció lapos lemezen (levegő)
 Forces	Erők
+Forces and shape	Igénybevételek és alak
 Forces on nodes	Csomopontokra ható erők
 Forces on plate	Erők a lemezen
 Forces on {}	Erők ezen: {}
@@ -573,6 +589,8 @@ From	Ettől
 From a file	Fájlból
 From an outline	Körvonalból
 From sketch	Vázlatból
+From the Engineering suite	A Mérnöki csomagból
+From the file	A fájlból
 Front	Elülső
 Froude number	Froude-szám
 Fully defined	Teljesen meghatározott
@@ -584,6 +602,7 @@ Gas constant	Gázállandó
 Gas dynamics	Gázdinamika
 General	Általános
 Generated	Termelt
+Geometry	Geometria
 Gerber beam (beam with hinges)	Gerber-gerenda (csuklós gerenda)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Adja meg a méreteit és terheléseit; a modell szerkesztésre készen íródik ki.
@@ -591,6 +610,7 @@ Glass	Üveg
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauert-féle emelővonal-megoldás kúpos szárnyra: felhajtóerő, indukált ellenállás és fesztávhatásfok.
 Go to the boundary conditions	Ugrás a peremfeltételekhez
 Go to the fluid	Ugrás a folyadékhoz
+Go to the geometry	Ugrás a geometriához
 Go to the mesh	Ugrás a hálóhoz
 Go to the results	Ugrás az eredményekhez
 Go to the run	Ugrás a futtatáshoz
@@ -599,6 +619,10 @@ Go to the schemes	Ugrás a sémákhoz
 Go to the solver numbers	Ugrás a megoldó számaihoz
 Go to the turbulence model	Ugrás a turbulenciamodellhez
 Go to the viscosity	Ugrás a viszkozitáshoz
+Good	Jó
+Good afternoon	Jó napot
+Good evening	Jó estét
+Good morning	Jó reggelt
 Greys	Szürkék
 Grid	Rács
 Ground acceleration	Talajgyorsulás
@@ -612,6 +636,7 @@ Harmonic force	Harmonikus erő
 Head loss	Fejveszteség
 Heat	Hő
 Heat capacity per volume	Térfogati hőkapacitás
+Heat flow	Hőáram
 Heat flux	Hőáram
 Heat flux in	Bejövő hőáram
 Heat generated	Keletkező hő
@@ -637,7 +662,6 @@ Hexahedra of 20 nodes	20 csomópontú hexaéderek
 Hexahedra of 20 nodes, reduced integration	20 csomópontú hexaéderek, csökkentett integrálással
 Hexahedra of 8 nodes	8 csomópontú hexaéderek
 Hide	Elrejtés
-Hide the case panel	Esetpanel elrejtése
 High contrast	Magas kontraszt
 Highest	Legmagasabb
 Hinge	Csukló
@@ -669,6 +693,10 @@ If it was moved or deleted, Home shows instead	Ha át lett helyezve vagy töröl
 Imbalance	Egyensúlyhiány
 Impact pressure	Torlónyomás
 In line	Soros
+In the view	A nézetben
+In these modes along x	Ezekben a módusokban x mentén
+In these modes along y	Ezekben a módusokban y mentén
+In these modes along z	Ezekben a módusokban z mentén
 In time	Időfüggő
 Include a verified copy of the Workbench project and its entire _files folder	Tartalmazza a Workbench-projekt egy ellenőrzött másolatát és teljes _files mappáját
 Induced drag coefficient	Indukált ellenállási tényező
@@ -676,7 +704,6 @@ Initial	Kezdeti
 Initial altitude	Kezdeti magasság
 Initial mass	Kezdeti tömeg
 Initial orbital speed	Kezdeti keringési sebesség
-Initial residual	Kezdeti maradék
 Inlet	Belépő
 Inlet Mach number	Bemeneti Mach-szám
 Inlet diameter	Bemeneti átmérő
@@ -703,9 +730,11 @@ It was changed after the assistant worked on it, so it stays as it is.	Az asszis
 Iterations	Iterációk
 Jet into the atmosphere	Sugár a légkörbe
 Joins	Kötések
+Keep	Megtartás
 Keep what both share	A kettő közös részének megtartása
 Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
+Kind of study	A vizsgálat fajtája
 Kinematic viscosity	Kinematikus viszkozitás
 L shape	L alak
 L-shaped arm in torsion	Csavarásnak kitett L alakú kar
@@ -713,11 +742,14 @@ Laminar	Lamináris
 Laminar flow in a duct	Lamináris áramlás csatornában
 Largest attached deflection	Legnagyobb tapadó eltérülés
 Largest bending moment	Legnagyobb hajlítónyomaték
+Largest cell (m³)	Legnagyobb cella (m³)
 Largest compression σ2	Legnagyobb nyomófeszültség σ2
 Largest compression σ3	Legnagyobb nyomófeszültség σ3
 Largest deflection	Legnagyobb lehajlás
 Largest displacement	Legnagyobb elmozdulás
 Largest movement	Legnagyobb elmozdulás
+Largest non-orthogonality	Legnagyobb nemortogonalitás
+Largest skewness	Legnagyobb ferdeség
 Largest tension σ1	Legnagyobb húzófeszültség σ1
 Largest von Mises	Legnagyobb von Mises
 Lasso select	Lasszós kijelölés
@@ -742,7 +774,8 @@ Lift-curve slope	Felhajtóerő-görbe meredeksége
 Light	Világos
 Light, dark or the desktop's own	Világos, sötét vagy az asztali környezet saját
 Line	Vonal
-Lines, arcs and splines	Vonalak, ívek és spline-ok
+Linear elastic, with small displacements.	Lineárisan rugalmas, kis elmozdulásokkal.
+List	Lista
 Load	Töltet
 Load factor	Terhelési tényező
 Load in time	Terhelés időben
@@ -763,19 +796,21 @@ Looks for a new release in the background	Új kiadást keres a háttérben
 Loop	Ismétlés
 Lower corner	Alsó sarok
 Lowest	Legalacsonyabb
+Lowest frequency	Legalacsonyabb frekvencia
 M min…max (kN·m)	M min…max (kN·m)
 Mach before the shock	Mach-szám a lökéshullám előtt
 Mach number	Mach-szám
 Making the case…	Eset készítése…
 Manning n	Manning n
 Mass	Tömeg
-Mass (%)	Tömeg (%)
 Mass balance	Tömegmérleg
 Mass flow	Tömegáram
+Mass imbalance	Tömegegyensúly-hiba
 Mass in the modes	Tömeg a módusokban
+Mass moved along x	x mentén mozgatott tömeg
+Mass moved along y	y mentén mozgatott tömeg
+Mass moved along z	z mentén mozgatott tömeg
 Mass of the structure	A szerkezet tömege
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	A szerkezet tömege: {} kg. Ezek a módusok X irányban a tömeg {} %-át, Y irányban {} %-át, Z irányban {} %-át mozgatják.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	A szerkezet tömege: {} kg. Ezek a módusok vízszintesen a tömeg {} %-át, függőlegesen {} %-át mozgatják.
 Mass ratio	Tömegarány
 Mass x (%)	Tömeg x (%)
 Mass y (%)	Tömeg y (%)
@@ -788,12 +823,13 @@ Maximum shear	Legnagyobb nyírás
 Mean	Átlag
 Mean coil diameter	Átlagos menetátmérő
 Mean diameter	Átlagátmérő
+Mean non-orthogonality	Átlagos nemortogonalitás
 Mean shear	Átlagos nyírás
 Measure	Mérés
 Medium	Közepes
 Member	Tag
 Member section	Rúd keresztmetszete
-Members	Tagok
+Members	Rudak
 Menu	Menü
 Mesh	Háló
 Metres per mesh unit	Méter hálóegységenként
@@ -809,6 +845,7 @@ Model a part	Alkatrész modellezése
 Model a part first: add a feature.	Előbb modellezzen egy alkatrészt: adjon hozzá egy elemet.
 Modes	Módok
 Modes used	Használt módusok
+Modified viscosity	Módosított viszkozitás
 Modify	Módosítás
 Moment	Nyomaték
 Moment My	Nyomaték My
@@ -819,6 +856,7 @@ Moment coefficient about the quarter chord	Nyomatéki tényező a húrnegyedre
 Moment {} kN·m at {} m	Nyomaték {} kN·m, {} m-nél
 Moments about	Nyomatékok a pont körül
 Most layers on the walls	Legtöbb réteg a falakon
+Motion	Mozgás
 Move	Áthelyezés
 Move down	Mozgatás lefelé
 Move up	Mozgatás felfelé
@@ -838,20 +876,20 @@ Name	Név
 Name of edge {}	{} él neve
 Name one edge inlet: the fluid comes in there.	Nevezzen meg egy élbemenetet: a folyadék ott jön be.
 Name one edge outlet: the fluid leaves there.	Nevezzen meg egy élkimenetet: a folyadék ott távozik.
-Natural frequencies	Sajátfrekvenciák
 Natural modes	Sajátmódusok
 Navigation	Navigáció
 Near the speed of sound, with shocks	Hangsebesség közelében, lökéshullámokkal
 Needs {} in the time folder.	A(z) {} szükséges az időmappában.
 Net	Hálózat
 New	Új
-New CAD drawing	Új CAD-rajz
 New case	Új eset
 New case from mesh only. Fluent materials, settings and results are not applied.	Új eset csak a hálóból. A Fluent-anyagok, beállítások és eredmények nem alkalmazódnak.
+New case from this mesh	Új eset ebből a hálóból
 New study	Új vizsgálat
 No finite values.	Nincs véges érték.
 No hole	Nincs furat
 No matching files	Nincs egyező fájl
+No mesh yet	Még nincs háló
 No setting matches	Nincs egyező beállítás
 No tool matches.	Nincs egyező eszköz.
 No viscosity	Viszkozitás nélkül
@@ -859,6 +897,7 @@ Node	Csomópont
 Nodes	Csomópontok
 None	Nincs
 None of the Fluent files of the Workbench project is in '{}': {}.	A(z) „{}” Workbench-projekt Fluent-fájljai közül egyik sincs itt: {}.
+None yet	Még nincs
 None yet: pick the Dimension tool and click two points.	Még nincs: válassza a Méretezés eszközt, és kattintson két pontra.
 Normal shock	Normál lökéshullám
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Normálfeszültség a felső és alsó szálakban, valamint egy tengelyirányú erőt, nyomatékot és nyírást hordozó keresztmetszet átlagos nyírófeszültsége.
@@ -866,9 +905,10 @@ Normal stress σx	Normálfeszültség σx
 Normal stress σy	Normálfeszültség σy
 Not a command: {}	Nem parancs: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Nem zárt: {} nyitott él, {} él több mint két háromszögben osztozik
+Not solved yet	Még nincs megoldva
+Not usable	Nem használható
 Not worked out: {}	Nincs kiszámítva: {}
-Nothing here yet. Open a case folder to get started.	Még nincs itt semmi. Nyisson meg egy esetmappát a kezdéshez.
-Nothing here yet. Start a study or open one.	Még nincs itt semmi. Indítson vizsgálatot, vagy nyisson meg egyet.
+Nothing drawn yet	Még nincs semmi rajzolva
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Innen semmi nem küldődik el: a GitHub megnyílik ezzel a szöveggel, hogy átnézhesse. A verzió, a rendszer és a megoldó hozzáadódik; elérési út és esetnév nem.
 Nothing matches.	Nincs egyezés.
 Nothing needed repairing.	Nem kellett javítani semmit.
@@ -877,13 +917,13 @@ Nothing to save yet.	Még nincs mit menteni.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Még nincs semmi. Adjon hozzá egy alakzatot, vagy egy szárnyat kiindulásnak; minden új alakzat hozzáadható az alkatrészhez, kivágható belőle vagy metszhető vele.
 Number	Szám
 Numbers	Számok
-Numerics	Numerika
 Nusselt number	Nusselt-szám
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusselt-szám és hőátadási tényező vízszállító csőben.
 Object snap	Objektumrögzítés
 Oblique shock	Ferde lökéshullám
 Of which friction	Ebből súrlódás
 Offset	Eltolás
+On a member	Egy rúdon
 On the labels of the colour scale: {}, {}, {}.	A színskála feliratain: {}, {}, {}.
 Once	Egyszer
 One for each face	Laponként egy
@@ -896,9 +936,6 @@ Open a case	Eset megnyitása
 Open a case first.	Előbb nyisson meg egy esetet.
 Open a case folder…	Esetmappa megnyitása…
 Open a file…	Fájl megnyitása…
-Open a geometry	Geometria megnyitása
-Open a study	Vizsgálat megnyitása
-Open case	Eset megnyitása
 Open channel (Manning)	Nyitott csatorna (Manning)
 Open on GitHub	Megnyitás a GitHubon
 Open part	Alkatrész megnyitása
@@ -907,6 +944,7 @@ Open sketch	Vázlat megnyitása
 Open the case {}	Eset megnyitása: {}
 Open the last case when Vortia starts	Az utolsó eset megnyitása a Vortia indulásakor
 Opened {}	Megnyitva: {}
+Openings	Nyílások
 Open…	Megnyitás…
 Orifice into the open air	Nyílás a szabadba
 Orifice radius	Fúvóka sugara
@@ -915,7 +953,7 @@ Outer diameter	Külső átmérő
 Outlet	Kilépő
 Outlet diameter	Kimeneti átmérő
 Outlet pressure	Kimeneti nyomás
-Outline	Vázlat
+Outline	Körvonal
 Outline with named edges	Körvonal elnevezett élekkel
 Overall depth	Teljes magasság
 Overview	Áttekintés
@@ -925,6 +963,7 @@ Panels	Panelek
 Parallel	Párhuzamos
 Part	Alkatrész
 Part of the Nodalia suite of open engineering tools.	A Nodalia nyílt mérnöki eszközeinek része.
+Parts in three dimensions	Háromdimenziós alkatrészek
 Passage inside it	Járat a belsejében
 Patch	Felület
 Patches	Felületek
@@ -932,11 +971,11 @@ Pause	Szünet
 Pause or resume	Szüneteltetés vagy folytatás
 Pause or resume the run	Futás szüneteltetése vagy folytatása
 Paused	Szüneteltetve
-Peak forces	Csúcserők
 Peak response	Csúcsválasz
 Per unit density (m²/s², m³/s²): the solver is incompressible.	Sűrűségegységre vonatkoztatva (m²/s², m³/s²): a megoldó összenyomhatatlan.
 Per unit density: give a density to have them in newtons.	Sűrűségegységre vonatkoztatva: adjon meg sűrűséget, hogy newtonban kapja meg.
 Performance	Teljesítmény
+Period	Periódusidő
 Period (s)	Periódusidő (s)
 Perpendicular	Merőleges
 Perpendicular to	Merőlegesen erre:
@@ -968,6 +1007,7 @@ Place the matching case '{}' beside the data file.	Helyezze az egyező „{}” 
 Planar nozzle	Síkfúvóka
 Planar slot	Síkbeli rés
 Plane frame	Síkkeret
+Plane frames	Síkbeli keretek
 Plane model	Síkmodell
 Plane of symmetry	Szimmetriasík
 Plane of the outline (z)	A körvonal síkja (z)
@@ -979,6 +1019,7 @@ Plate	Lemez
 Plate length	Lemez hossza
 Plate with a hole between two temperatures	Furatos lemez két hőmérséklet között
 Plate with a hole in tension	Húzott, furatos lemez
+Plates and flat sections	Lemezek és sík keresztmetszetek
 Play in a loop	Lejátszás ciklusban
 Playback	Lejátszás
 Playback speed	Lejátszási sebesség
@@ -999,9 +1040,9 @@ Prandtl number	Prandtl-szám
 Prandtl–Meyer expansion	Prandtl–Meyer-expanzió
 Preferences	Beállítások
 Pressure	Nyomás
-Pressure and friction on the surface	Nyomás és súrlódás a felületen
 Pressure coefficient	Nyomási együttható
 Pressure coefficient (suction up)	Nyomástényező (szívás felfelé)
+Pressure drop	Nyomásesés
 Pressure drop in a water pipe	Nyomásesés vízvezetékben
 Pressure drop of a row, over ρU²/2	Egy sor nyomásesése, ρU²/2-re vonatkoztatva
 Pressure outlet	Nyomáskimenet
@@ -1015,7 +1056,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Határréteg-rétegek a falon
 Prisms of 15 nodes	15 csomópontú prizmák
 Prisms of 6 nodes	6 csomópontú prizmák
-Probe	Szonda
 Probes	Szondák
 Profile	Profil
 Propellant	Hajtóanyag
@@ -1024,6 +1064,8 @@ Propulsion and orbits	Hajtómű és pályák
 Pulse length	Impulzushossz
 Quadrant	Negyedpont
 Quadratic	Másodfokú
+Quality	Minőség
+Quick calculations	Gyors számítások
 Quit	Kilépés
 Radius	Sugár
 Radius at the base	Sugár az alapnál
@@ -1083,7 +1125,6 @@ Regime: subsonic throughout, the throat is not choked.	Üzemmód: végig szubszo
 Regime: under-expanded, with expansion fans outside the exit.	Üzemmód: alultágult, expanziós ventilátorral a kilépésen kívül.
 Relations	Kapcsolatok
 Release from the static shape	Elengedés a statikus alakról
-Reload	Újratöltés
 Remove	Eltávolítás
 Remove corner	Sarok eltávolítása
 Reopen saved native case	Mentett natív eset újranyitása
@@ -1100,6 +1141,7 @@ Residuals	Maradékok
 Response	Válasz
 Response spectrum: acceleration (g) against period	Válaszspektrum: gyorsulás (g) a periódus függvényében
 Restore	Visszaállítás
+Restore this page	Az oldal visszaállítása
 Results	Eredmények
 Resume	Folytatás
 Reverse the colour scale	Színskála megfordítása
@@ -1125,18 +1167,17 @@ Rounded throat	Lekerekített torok
 Row of copies	Másolatsor
 Rows	Sorok
 Run	Futtatás
+Run its mesher, or open a case that has one.	Futtassa a hálózóját, vagy nyisson meg egy esetet, amelynek van hálója.
 Run settings	Futtatási beállítások
 Run the case	Eset futtatása
 Run the case to see the solid's temperatures.	Futtassa az esetet a test hőmérsékletének megtekintéséhez.
 Running	Fut
 Running · {}	Fut · {}
-Running…	Futtatás…
 SRSS (modes far apart)	SRSS (távoli módusok)
 SST requires nonzero inlet velocity.	Az SST nem nulla bemeneti sebességet igényel.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Biztonsági tényező
 Sample	Minta
-Sampling	Mintavétel
 Sampling…	Mintavétel…
 Save	Mentés
 Save CSV	CSV mentése
@@ -1148,6 +1189,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Alkatrész mentése
 Save picture	Kép mentése
 Save report	Jelentés mentése
+Save the residuals as CSV	A maradékok mentése CSV-ként
 Save {}	{} mentése
 Saved to system/controlDict.	Mentve a system/controlDict fájlba.
 Saved to {}.	Mentve ide: {}.
@@ -1169,6 +1211,7 @@ Second moment about the strong axis	Másodrendű nyomaték az erős tengely kör
 Second moment about the weak axis	Másodrendű nyomaték a gyenge tengely körül
 Second moment of area	Területi másodrendű nyomaték
 Second order	Másodrendű
+Second order against first	Másodrend az elsőhöz képest
 Section	Szakasz
 Section at {} {}	Metszet itt: {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Hegesztett I- vagy H-profil keresztmetszeti jellemzői a lemezvastagságokból (gyökérsugarak nélkül).
@@ -1196,7 +1239,6 @@ Shaft in torsion	Tengely csavarásban
 Shape	Alakzat
 Share of the area with reversed flow	Visszafelé áramló terület aránya
 Share of the weight	A súly aránya
-Shear (kN)	Nyíróerő (kN)
 Shear Vy	Nyírás Vy
 Shear Vz	Nyírás Vz
 Shear area	Nyírási felület
@@ -1209,14 +1251,8 @@ Shear stress τzx	Nyírófeszültség τzx
 Shear, y+, forces and heat flux of this wall are under Results.	A nyírás, az y+, az erők és a hőáram ennek a falnak az Eredmények alatt látható.
 Shock angle	Lökéshullám szöge
 Shock position A / A*	Lökéshullám-helyzet A / A*
-Shocks, nozzles, wings, pipes	Lökéshullámok, fúvókák, szárnyak, csővezetékek
 Show	Megjelenítés
-Show geometry	Geometria megjelenítése
-Show heat flow	Hőáram megjelenítése
-Show mesh	Háló megjelenítése
-Show the case panel	Esetpanel megjelenítése
 Show the coefficients	Együtthatók megjelenítése
-Show the grid	Rács megjelenítése
 Show the loading banner	Betöltési csík megjelenítése
 Side	Oldal
 Side pipe, from the centre of the bend	Oldalcső, a könyök középpontjától
@@ -1225,9 +1261,9 @@ Sides	Oldalak
 Significant digits	Értékes jegyek
 Simply supported beam	Egyszerűen megtámasztott gerenda
 Simply supported beam, uniform load	Egyszerűen megtámasztott gerenda, egyenletes terheléssel
-Simulate	Szimuláció
 Size	Méret
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	6 m-es, 12 kN/m terhelésű acéltartó méretezése és lehajlásának ellenőrzése
+Size in {}	Méret, {}
 Size of the part	Az alkatrész mérete
 Size of the triangles	A háromszögek mérete
 Size {} × {} mm	Méret {} × {} mm
@@ -1240,11 +1276,13 @@ Slider H	Csúszka V
 Slider V	Csúszka H
 Slip wall ahead	Csúszó fal előtte
 Slot	Horony
+Smallest cell (m³)	Legkisebb cella (m³)
+Smooth	Folyamatos
 Snap to the grid	Illesztés a rácshoz
 Solid	Szilárd réteg
-Solid ({} cells)	Test ({} cella)
 Solids	Testek
 Solve	Megoldás
+Solved	Megoldva
 Solver	Megoldó
 Solver numbers	Megoldó számai
 Solving…	Megoldás…
@@ -1263,6 +1301,7 @@ Spectrum	Spektrum
 Speed	Sebesség
 Speed ahead of the tubes	Sebesség a csövek előtt
 Speed of sound	Hangsebesség
+Speed out	Kilépő sebesség
 Sphere	Gömb
 Sphere stress	Gömbfeszültség
 Spread	Szórás
@@ -1271,10 +1310,12 @@ Spring index	Rugóindex
 Spring rate	Rugómerevség
 Square hole	Négyzet alakú furat
 Square hole in a plate in shear	Négyzet alakú furat nyírt lemezben
+Stability and motion	Stabilitás és mozgás
 Staggered	Eltolt
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	Eltolt csövek, {} × {} átmérő osztással, Reynolds-szám {}
 Standard atmosphere	Standard légkör
 Start	Indítás
+Start a study or pick up where you left off.	Kezdjen egy vizsgálatot, vagy folytassa ott, ahol abbahagyta.
 Start at the end of a line or an arc.	Kezdje egy vonal vagy ív végén.
 Start from	Kiindulás
 Start from a rectangle and change its sides	Indulás téglalapból, és oldalainak módosítása
@@ -1311,9 +1352,6 @@ Stream speed	Áramlási sebesség
 Streamlines	Áramvonalak
 Stress	Feszültség
 Stress (MPa)	Feszültség (MPa)
-Stress and deformation in a 3D block	Feszültség és alakváltozás 3D-s tömbben
-Stress and deformation in a plate	Feszültség és alakváltozás lemezben
-Stress and deformation in a solid	Feszültség és alakváltozás testben
 Stress at the bottom fibre	Feszültség az alsó szálban
 Stress at the top fibre	Feszültség a felső szálban
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Feszültség Pa-ban, erő N-ban. A nyírás a fal folyadékra gyakorolt húzása, ezért az áramlás mentén negatív.
@@ -1324,13 +1362,12 @@ Stress σz	Feszültség σz
 Strong solution (1) or weak (0)	Erős (1) vagy gyenge (0) megoldás
 Stronger	Erősebb
 Stronger borders and text for low vision	Erősebb keretek és szöveg gyengénlátóknak
+Structure	Szerkezet
 Structures	Szerkezetek
 Structures and materials	Szerkezetek és anyagok
 Studies	Vizsgálatok
 Study	Vizsgálat
-Study file	Vizsgálati fájl
 Study in…	Vizsgálat itt: …
-Study, geometry or mesh	Vizsgálat, geometria vagy háló
 Subcritical flow (mild slope).	Szubkritikus áramlás (enyhe lejtő).
 Sudden load	Hirtelen terhelés
 Sum of fitting loss coefficients	Az illesztési veszteségtényezők összege
@@ -1355,9 +1392,11 @@ Temperature	Hőmérséklet
 Temperature change	Hőmérséklet-változás
 Temperature offset from ISA	Hőmérséklet-eltolás az ISA-hoz képest
 Temperature once mixed	Hőmérséklet összekeveredve
-Tetrahedra	Tetraéderek
+Temperature out	Kilépő hőmérséklet
+Temperatures in a solid	Hőmérsékletek szilárd testben
 Tetrahedra of 10 nodes	10 csomópontú tetraéderek
 Tetrahedra of 4 nodes	4 csomópontú tetraéderek
+Text	Szöveg
 That is not a field of the case.	Ez nem az eset egyik mezője.
 That report is already in the list.	Ez a jelentés már a listában van.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Az 1976-os nemzetközi standard légkör geopotenciális magasságnál, opcionális hőmérséklet-eltolással.
@@ -1376,6 +1415,7 @@ The case has no mesh yet.	Az esetnek még nincs hálója.
 The case has no results yet. Run it first.	Az esetnek még nincs eredménye. Előbb futtassa.
 The case has no solid.	Az esetben nincs test.
 The case has no wall with results.	Az esetnek nincs eredményekkel rendelkező fala.
+The case has no walls.	Az esetnek nincsenek falai.
 The centre of rotation	A forgás középpontja
 The colours of the low values go to the high ones	Az alacsony értékek színei a magasakba mennek át
 The condition type of {} is decided by the mesh.	A(z) {} peremfeltétel típusát a háló határozza meg.
@@ -1391,6 +1431,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	A befejezési időnek a kezdési idő után kell lennie.
 The engine checks these entries when a run starts.	A motor a futás indulásakor ellenőrzi ezeket a bejegyzéseket.
 The engine could not start: {}	A motort nem lehetett elindítani: {}
+The equilibrium is found on the deformed shape, as slender frames need.	Az egyensúlyt a deformált alakon keresi, ahogy a karcsú keretek megkívánják.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	A kilépési nyomás az ambiens 0,4-e alatt van (Summerfield): az áramlás valószínűleg leválik a fúvókán belül.
 The field could not be read.	A mezőt nem lehetett beolvasni.
 The file could not be read.	A fájlt nem lehetett beolvasni.
@@ -1414,6 +1455,7 @@ The menu bar the desktop owns changes language at the next start.	Az asztal men�
 The mesh could not be read.	A hálót nem lehetett beolvasni.
 The mesh has no boundary patches.	A hálónak nincsenek peremfelületei.
 The number of points is between 1 and {}.	A pontok száma 1 és {} között lehet.
+The outline is open	A körvonal nyitott
 The part could not be built.	Az alkatrészt nem lehetett felépíteni.
 The part is still being built.	Az alkatrész még épül.
 The picture could not be taken.	A képet nem sikerült elkészíteni.
@@ -1431,6 +1473,7 @@ The reference pressure	A referencianyomás
 The reference speed	A referenciasebesség
 The reference speed needs a number.	A referenciasebességhez szám kell.
 The report is json, csv or html, not '{}'.	A jelentés json, csv vagy html lehet, nem „{}”.
+The residuals appear as the solver reports each step.	A maradékok akkor jelennek meg, amikor a megoldó jelenti az egyes lépéseket.
 The run finished.	A futás befejeződött.
 The run was stopped; what was written before stays in the case.	A futást leállították; ami addig íródott, az az esetben marad.
 The runs opened from now on start over when they reach the end	Az ezentúl megnyitott futások a végüket elérve újrakezdődnek
@@ -1470,10 +1513,11 @@ There are too many reports in the list.	Túl sok jelentés van a listában.
 Thermal expansion and restrained stress	Hőtágulás és gátolt feszültség
 Thermal strain	Hőfeszültség
 These are means over {} s of a flow followed in time.	Ezek egy időben követett áramlás {} s alatti átlagai.
-They appear as the solver reports each step.	A megoldó minden lépésnél jelenti, és itt jelennek meg.
+They are listed once the mesh is read.	A háló beolvasása után jelennek meg.
 Thin airfoil (NACA four-digit camber)	Vékony szárnyprofil (NACA négyjegyű homorúság)
 Thin-walled pressure vessel	Vékonyfalú nyomástartó edény
 This case	Ez az eset
+This flow has no openings to compare.	Ennek az áramlásnak nincsenek összehasonlítható nyílásai.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ez egy archivált projekt. A mentett beállítások és eredmények megtartásához nyissa meg újra a natív esetet.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ez egy időben változó áramlás egyetlen pillanata, nem az átlaga. Számítsa tovább, amíg az átlagolás el nem kezdődik.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ez a modell {} csomópontot tartalmaz: megoldása kérésre történik, nem minden leütésnél.
@@ -1486,6 +1530,7 @@ Three-storey frame with floor masses (try its modes)	Háromemeletes keret padló
 Throat	Torok
 Throat area	Toroképterület
 Throat diameter	Torokátmérő
+Through {} openings, at {}	{} nyíláson át, {} mellett
 Thrust	Tolóerő
 Thrust coefficient	Tolóerő-tényező
 Tick at least one more report of the same kind.	Jelöljön be legalább egy másik azonos típusú jelentést.
@@ -1503,6 +1548,8 @@ Tip temperature excess ratio	Csúcs hőmérséklet-többlet arány
 Titanium	Titán
 Title	Cím
 To	Ide
+To study in any of them	Bármelyikben vizsgálható
+Today, {}	Ma, {}
 Tools	Eszközök
 Top	Felső
 Top end (z = depth)	Felső vég (z = mélység)
@@ -1521,7 +1568,6 @@ Trailing Mach angle	Hátsó Mach-szög
 Transfer time	Átviteli idő
 Transform	Átalakítás
 Tresca stress	Tresca-feszültség
-Triangles	Háromszögek
 Triangles (unstructured)	Háromszögek (strukturálatlan)
 Trim	Levágás
 True airspeed	Valódi légsebesség
@@ -1543,7 +1589,12 @@ Turbulence intensity	Turbulenciaintenzitás
 Turbulence model	Turbulenciamodell
 Turbulent (RANS)	Turbulens (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulens (k-ω SST, falfüggvényekkel)
+Turbulent diffusivity	Turbulens diffuzivitás
+Turbulent dissipation	Turbulens disszipáció
+Turbulent energy	Turbulens energia
+Turbulent frequency	Turbulens frekvencia
 Turbulent pipe flow of water (Gnielinski)	Vízáramlás turbulens csőben (Gnielinski)
+Turbulent viscosity	Turbulens viszkozitás
 Turbulent viscosity over the air's	Turbulens viszkozitás a levegőéhez képest
 Turned outline	Forgatott körvonal
 Turned through	Elforgatva
@@ -1569,6 +1620,7 @@ Unknown	Ismeretlen
 Unsupported boundary	Nem támogatott peremfeltétel
 Updates	Frissítések
 Upstream Mach number	Felső Mach-szám
+Usable	Használható
 Use its largest outline	Legnagyobb körvonalának használata
 Use of yield	Folyáshatár-kihasználtság
 Use the drawn outline	A rajzolt körvonal használata
@@ -1633,19 +1685,22 @@ Wing area	Szárnyfelület
 Wire diameter	Huzaltávolság
 With Nodalia's own kernel	A Nodalia saját magkernelével
 With edges	Élekkel
-With its mesh and results	Hálóval és eredményekkel együtt
 Without edges	Élek nélkül
 Wood	Fa
 Work out the lift and the drag of a NACA 2412 at 5 degrees	NACA 2412 szárnyprofil felhajtóerejének és ellenállásának kiszámítása 5 fokon
 Workbench files	Workbench-fájlok
 Workbench project '{}': {}	Workbench-projekt „{}”: {}
+Worked out as you type	Gépelés közben számolva
 Write interval	Írási időköz
 Writes every	Ennyi időnként ír
 Written up to	Eddig íródott
+Written up to {}	Kiírva eddig: {}
+Yesterday, {}	Tegnap, {}
 Yield stress	Folyáshatár
 Young's modulus	Young-modulus
 Young's modulus of the wall	A fal Young-modulusa
 Your own agents over MCP	Saját ügynökei MCP-n keresztül
+Your own geometry	Saját geometria
 Zero-lift angle	Nulla emelőerőhöz tartozó szög
 axis {} is not x, y or z	Az {} tengely nem x, y vagy z
 chords	húrhossz
@@ -1659,6 +1714,7 @@ horizontal movement (mm)	vízszintes elmozdulás (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet vagy symmetry; minden más név fal.
 largest movement	legnagyobb elmozdulás
 lift along	emelőerő a tengely mentén
+lift coefficient	felhajtóerő-tényező
 line's end	a vonal vége
 line's start	a vonal kezdete
 load factor	terhelési tényező
@@ -1681,7 +1737,9 @@ yields	folyik
 {}  ·  Faces {}	{}  ·  Lapok {}
 {} % of the chord	a húr {} %-a
 {} (missing)	{} (hiányzik)
+{} along {}	{} {} mentén
 {} at {}	{} itt: {}
+{} at {}°	{}, {}°-nál
 {} cannot be shown on the mesh: {}	A(z) {} nem jeleníthető meg a hálón: {}
 {} cannot change while the case runs.	{} nem változhat, amíg az eset fut.
 {} cells	{} cella
@@ -1694,6 +1752,7 @@ yields	folyik
 {} degrees of freedom	{} szabadsági fok
 {} degrees of freedom: dimension or constrain more.	{} szabadsági fok: méretezzen vagy kényszerítsen többet.
 {} edges	{} élek
+{} elements	{} elem
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} felület  ·  húzással forgatás, jobb gombbal eltolás, görgővel nagyítás, dupla kattintással visszaállítás
 {} features	{} elem
 {} files were not reports.	{} fájl nem volt jelentés.
@@ -1708,24 +1767,29 @@ yields	folyik
 {} is not a vector field, so it has no flow lines.	A(z) {} nem vektormező, így nincs áramvonala.
 {} is not in the {} folder.	A(z) {} nincs a(z) {} mappában.
 {} is not text	A(z) {} nem szöveg
+{} iterations	{} iteráció
 {} missing references	{} hiányzó hivatkozás
-{} modes carry {} % of the mass in this direction.	{} módus viszi ebben az irányban a tömeg {} %-át.
 {} must keep its form, like '{}'.	A(z) {} megtartja az alakját, mint a(z) „{}”.
 {} needs a number.	{} számot igényel.
 {} needs a scheme.	A(z) {} sémát igényel.
 {} nodes · {} members	{} csomópont · {} rúd
+{} of {}	{} / {}
 {} of {} checks in a row	{} / {} ellenőrzés egymás után
 {} on disk; they are made again when needed	{} a lemezen; szükség esetén újra készülnek
 {} on the list	{} a listán
+{} patches	{} perem
 {} points	{} pont
 {} repeated triangles removed	{} ismétlődő háromszög eltávolítva
+{} time steps	{} időpont
 {} to {} s	{} – {} s
+{} triangles	{} háromszög
 {} triangles have no area	{} háromszögnek nincs felülete
 {} triangles turned to agree with their neighbours	{} háromszög a szomszédaihoz igazítva
 {} triangles with no area removed	{} területtel nem rendelkező háromszög eltávolítva
 {} triangles, {} vertices	{} háromszög, {} csúcs
 {} triangles, {} × {} × {} m	{} háromszög, {} × {} × {} m
 {} — replaced on save	{} — mentéskor felülíródik
+{}, length	{}, hossz
 {}: '{}' cannot be part of a scheme.	{}: a(z) „{}” nem lehet része sémának.
 {}° from where the flow meets it	{}° az áramlás érkezési pontjától
 ω (rad/s)	ω (rad/s)

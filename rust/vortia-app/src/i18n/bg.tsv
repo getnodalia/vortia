@@ -11,6 +11,7 @@
 '{}/{}' is not a field of the case.	'{}/{}' не е поле на случая.
 ({} {} {}) is outside the mesh	({} {} {}) е извън мрежата
 1 is the one with the most volume. Bolt holes count as passages too.	1 е каналът с най-голям обем. Отворите за болтове също се броят за канали.
+1 time step	1 момент
 2D depth (m)	2D дълбочина (m)
 3D	3D
 A .dat file with the coordinates of the profile	Файл .dat с координатите на профила
@@ -68,6 +69,7 @@ AI provider, model and API key	Доставчик на ИИ, модел и кл�
 About Vortia	Относно Vortia
 About this case	За този случай
 Absolute roughness	Абсолютна грапавост
+Acceleration	Ускорение
 Active coils	Активни навивки
 Add	Добави
 Add a corner	Добави ъгъл
@@ -79,6 +81,7 @@ Adiabatic duct with friction (Fanno)	Адиабатна тръба с триен
 Aerodynamics	Аеродинамика
 Air moved by a hot wall	Въздух, движен от гореща стена
 Air speed	Скорост на въздуха
+Air, water and gases	Въздух, вода и газове
 Airfoil	Профил на крило
 All ({})	Всички ({})
 All archived scalars to CSV	Всички архивирани скалари в CSV
@@ -98,7 +101,6 @@ Ambient	Околна среда
 Ambient pressure	Околно налягане
 Amplification	Усилване
 An Abaqus or CalculiX .inp deck	Файл .inp на Abaqus или CalculiX
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Файл STL, OBJ, PLY, glTF, STEP или DXF, файл на Fluent (.cas.h5, .dat.h5, .msh) или проект на Workbench (.wbpj)
 An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Профил във въздух близо до скоростта на звука, където върху него стоят ударни вълни: свиваемо, стационарно (vortiaCentralFoam), без вискозитет или турбулентно с k-ω SST или Spalart–Allmaras, върху C-мрежа, която Vortia създава сам. Подемната сила, съпротивлението и налягането по хордата са в резултатите. По подразбиране е RAE 2822 при Мах 0,73 – опит в аеродинамична тръба, с който се проверява и Fluent.
 Analyse	Анализирай
 Analyse the structure	Анализирай конструкцията
@@ -109,7 +111,7 @@ Angle of twist	Ъгъл на усукване
 Angle, point {} to {}	Ъгъл, точка {} до {}
 Animated	Анимирано
 Appearance	Външен вид
-Applied	Приложено
+Applied forces	Приложени сили
 Arc	Дъга
 Arc, 3 points	Дъга, 3 точки
 Archived data file · {}	Архивиран файл с данни · {}
@@ -131,6 +133,7 @@ Atmosphere radius	Радиус на атмосферата
 Auto	Автоматично
 Average	Усредняване
 Average heat transfer coefficient of an isothermal plate in an air stream.	Средният коефициент на топлопреминаване на изотермична плоча във въздушен поток.
+Average of {}	Средно за {}
 Average shear stress	Средно напрежение на срязване
 Axial force	Аксиална сила
 Axial force (kN)	Аксиална сила (kN)
@@ -144,6 +147,7 @@ Back (ambient) pressure	Обратно (околно) налягане
 Back to the block	Обратно към блока
 Back to the case	Обратно към случая
 Back to the field	Обратно към полето
+Bands	Ивици
 Bar	Лента
 Base cells along the length	Базови клетки по дължината
 Base shear	Базово срязване
@@ -152,11 +156,11 @@ Baseline	Базова линия
 Bays	Полета
 Bays along x	Полета по x
 Bays along z	Полета по z
-Beam	Лъч
+Beam	Греда
 Beam grid under a central load	Решетка от греди под централен товар
 Beam section	Сечение на гредата
+Beams, frames and trusses	Греди, рамки и ферми
 Beams, frames and trusses in a plane	Греди, рамки и решетки в равнина
-Beams, frames, trusses and their diagrams	Греди, рамки, решетки и техните диаграми
 Bed slope	Наклон на дъното
 Behaviour factor q	Коефициент на поведение q
 Bending moment	Огъващ момент
@@ -182,8 +186,6 @@ Boundary review · imported type → native role	Преглед на грани�
 Box	Кутия
 Braced tower with floor and wind loads	Укрепена кула с товари от етажи и вятър
 Break	Прекъсване
-Bring or model a part	Внеси или моделирай част
-Browse files…	Разгледай файлове…
 Browser	Браузър
 Buckling	Изкълчване
 Buckling load factors	Коефициенти на натоварване при изкълчване
@@ -193,10 +195,13 @@ Build a structure	Построй конструкция
 Build and solve a structure	Построи и реши конструкция
 Building the part…	Частта се изгражда…
 C · Dense sand or stiff clay	C · Плътен пясък или твърда глина
+CAD drawing	CAD чертеж
 CQC (any modes)	CQC (всякакви модове)
 Calculate	Изчисляване
 Calculate: {}	Изчисли: {}
+Calculation	Изчисление
 Calibrated airspeed	Калибрирана въздушна скорост
+Cannot be read	Не може да се прочете
 Cantilever	Конзола
 Cantilever block under a tip load	Конзолен блок под товар на върха
 Cantilever under a load	Конзола под товар
@@ -230,11 +235,15 @@ Cf, lowest and highest	Cf, най-ниско и най-високо
 Chamfer	Скосяване
 Chamfer edges	Скосявай ръбове
 Change {}	Промени {}
+Changes apply at once and are kept for next time.	Промените важат веднага и се запазват.
 Changes how long the next runs take, never their answer	Променя колко време отнемат следващите изпълнения, никога отговора им
+Changes not saved	Незапазени промени
 Channel	Канал
 Channel with a block	Канал с блок
 Check for updates…	Провери за актуализации…
+Check the inputs	Проверете данните
 Checking	Проверява се
+Checking the mesh…	Проверка на мрежата…
 Chip generating heat	Чип, който генерира топлина
 Choose a mesh	Избери мрежа
 Choose a new folder for the case.	Избери нова папка за случая.
@@ -318,6 +327,7 @@ Cold wall	Студена стена
 Coldest	Най-студено
 Colour by	Оцвети по
 Colour scale	Цветова скала
+Colours	Цветове
 Column buckling (Euler)	Изкълчване на колона (Euler)
 Column hanging by its own weight	Колона, висяща под собственото си тегло
 Column section	Сечение на колоната
@@ -335,13 +345,13 @@ Concrete	Бетон
 Concrete column under compression	Бетонна колона при натиск
 Condition	Условие
 Conditions	Условия
-Conduction in a plate, steady or in time	Проводимост в плоча, установена или във времето
 Conductivity	Топлопроводимост
 Cone	Конус
 Cone half-angle	Полуъгъл на конуса
 Conical nozzle	Конична дюза
 Constrain	Ограничи
 Continuous beam	Непрекъсната греда
+Contours	Цветна карта
 Convection	Конвекция
 Convection coefficient	Коефициент на конвекция
 Converged	Сходимост
@@ -387,9 +397,9 @@ Density	Плътност
 Density ratio σ	Отношение на плътностите σ
 Depth	Дълбочина
 Depth of the one cell	Дълбочина на единичната клетка
-Design	Дизайн
 Design a converging-diverging nozzle for Mach 2	Проектирай конвергентно-дивергентна дюза за Мах 2
 Design back pressure	Проектно обратно налягане
+Diagram while drawing	Диаграма при чертане
 Diameter	Диаметър
 Diameter of the main pipe	Диаметър на главната тръба
 Diameter of the side pipe	Диаметър на страничната тръба
@@ -411,6 +421,7 @@ Distributed {} to {} kN/m from {} to {} m	Разпределено {} до {} kN
 Diverging length	Дължина на дивергентната част
 Done	Готово
 Downstream Mach	Мах по течението
+Drag	Съпротивление
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Провлачи възел по етажа. Ctrl го повдига, Shift го изважда от мрежата.
 Drag a node to move it. Hold Shift to leave the grid.	Провлачи възел, за да го преместиш. Дръж Shift, за да излезеш от мрежата.
 Drag an outline around the edges to pick.	Провлачи контур около ръбовете, за да ги избереш.
@@ -424,9 +435,8 @@ Draw something first.	Първо начертай нещо.
 Draw the cell edges when a mesh opens	Чертай ръбовете на клетките, когато се отвори мрежа
 Draw the outline	Начертай контура
 Draw the outline line by line	Начертай контура ред по ред
-Draw the region	Начертай района
 Draw your own from	Нарисувай сам от
-Draw, mesh and solve	Чертай, мрежи и решавай
+Drawing	Чертеж
 Drawn outline	Начертан контур
 Drawn region	Нарисуван район
 Drawn upside down, as is usual: the suction that lifts is up.	Начертано обърнато, както е прието: засмукването, което повдига, е горе.
@@ -444,15 +454,16 @@ Each view can still show or hide them	Всеки изглед все още мо
 Edge names	Имена на ръбове
 Edge {}	Ръб {}
 Edges that share a name are one line: give it one condition.	Ръбовете с едно и също име са една линия: задай ѝ едно условие.
-Edit	Редактирай
 Edit in CAD	Редактирай в CAD
 Effective-length factor	Коефициент на ефективната дължина
 Effectiveness	Ефективност
 Efficiency	Коефициент на полезно действие
+Elastic	Еластично
 Elastic section modulus	Еластичен модул на сечението
 Elements	Елементи
 End	Край
 End time	Крайно време
+Engineering	Инженерство
 Engineering tools	Инженерни инструменти
 Enter a positive 2D depth in metres.	Въведи положителна 2D дълбочина в метри.
 Enter a turbulence intensity above 0 and below 100 %.	Въведи интензивност на турбуленцията над 0 и под 100 %.
@@ -488,6 +499,7 @@ Features	Елементи
 Field	Поле
 Field change	Промяна на поле
 Fields	Полета
+Figures	Числа
 File	Файл
 File or case folder	Файл или папка на случай
 File picker unavailable.	Избирачът на файлове не е наличен.
@@ -510,6 +522,8 @@ First cell y+	Първа клетка y+
 First critical back pressure	Първо критично обратно налягане
 First layer for y+ (0: a tenth of the cell)	Първи слой за y+ (0: една десета от клетката)
 Fit	Побери
+Fit the view	Побери в изгледа
+Fit to the field	По обхвата на полето
 Fit view	Побери изгледа
 Fitting drop	Спад по съединение
 Fix	Фиксирай
@@ -535,6 +549,7 @@ Fluent results	Резултати от Fluent
 Fluid	Флуид
 Fluid temperature	Температура на флуида
 Fluids	Флуиди
+Flux	Поток през стените
 Flux out	Изходящ поток
 Flux out of all patches	Поток навън през всички кръпки
 Flux out of all patches: {} (zero when what comes in goes out)	Поток навън през всички кръпки: {} (нула, когато каквото влиза, излиза)
@@ -551,6 +566,7 @@ Force x	Сила x
 Force y	Сила y
 Forced convection over a flat plate (air)	Принудителна конвекция по плоска плоча (въздух)
 Forces	Сили
+Forces and shape	Усилия и форма
 Forces on nodes	Сили във възли
 Forces on plate	Сили върху плочата
 Forces on {}	Сили върху {}
@@ -573,6 +589,8 @@ From	От
 From a file	От файл
 From an outline	От контур
 From sketch	От чертеж
+From the Engineering suite	От пакета „Инженерство“
+From the file	От файла
 Front	Отпред
 Froude number	Число на Froude
 Fully defined	Напълно дефинирано
@@ -584,6 +602,7 @@ Gas constant	Газова константа
 Gas dynamics	Динамика на газовете
 General	Общи
 Generated	Генерирана
+Geometry	Геометрия
 Gerber beam (beam with hinges)	Греда Gerber (греда с шарнири)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Задай размерите и товарите ѝ; моделът се записва, за да продължиш да го редактираш.
@@ -591,6 +610,7 @@ Glass	Стъкло
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Решение на Glauert с линия на повдигане за конично крило: подемна сила, индуцирано съпротивление и ефективност на размаха.
 Go to the boundary conditions	Отиди към граничните условия
 Go to the fluid	Отиди към флуида
+Go to the geometry	Към геометрията
 Go to the mesh	Отиди към мрежата
 Go to the results	Отиди към резултатите
 Go to the run	Отиди към изпълнението
@@ -599,6 +619,10 @@ Go to the schemes	Отиди към схемите
 Go to the solver numbers	Отиди към числата на решателя
 Go to the turbulence model	Отиди към модела на турбуленцията
 Go to the viscosity	Отиди към вискозитета
+Good	Добро
+Good afternoon	Добър ден
+Good evening	Добър вечер
+Good morning	Добро утро
 Greys	Сиви
 Grid	Мрежа
 Ground acceleration	Ускорение на терена
@@ -612,6 +636,7 @@ Harmonic force	Хармоничен товар
 Head loss	Загуба на напор
 Heat	Топлина
 Heat capacity per volume	Топлинен капацитет на обем
+Heat flow	Топлинен поток
 Heat flux	Топлинен поток
 Heat flux in	Входящ топлинен поток
 Heat generated	Генерирана топлина
@@ -637,7 +662,6 @@ Hexahedra of 20 nodes	Хексаедри с 20 възела
 Hexahedra of 20 nodes, reduced integration	Хексаедри с 20 възела, редуцирано интегриране
 Hexahedra of 8 nodes	Хексаедри с 8 възела
 Hide	Скриване
-Hide the case panel	Скрий панела на случая
 High contrast	Висок контраст
 Highest	Най-високо
 Hinge	Шарнир
@@ -669,6 +693,10 @@ If it was moved or deleted, Home shows instead	Ако е преместен ил
 Imbalance	Дисбаланс
 Impact pressure	Налягане на удар
 In line	Коридорно
+In the view	В изгледа
+In these modes along x	В тези форми по x
+In these modes along y	В тези форми по y
+In these modes along z	В тези форми по z
 In time	Във времето
 Include a verified copy of the Workbench project and its entire _files folder	Включи проверено копие на проекта на Workbench и цялата му папка _files
 Induced drag coefficient	Коефициент на индуцирано съпротивление
@@ -676,7 +704,6 @@ Initial	Начална
 Initial altitude	Начална височина
 Initial mass	Начална маса
 Initial orbital speed	Начална орбитална скорост
-Initial residual	Начален остатък
 Inlet	Вход
 Inlet Mach number	Число на Мах на входа
 Inlet diameter	Диаметър на входа
@@ -703,9 +730,11 @@ It was changed after the assistant worked on it, so it stays as it is.	Беше 
 Iterations	Итерации
 Jet into the atmosphere	Струя в атмосферата
 Joins	Съединения
+Keep	Запази
 Keep what both share	Запази това, което и двете имат общо
 Keyboard shortcuts	Клавишни комбинации
 Kind	Вид
+Kind of study	Вид изследване
 Kinematic viscosity	Кинематичен вискозитет
 L shape	L форма
 L-shaped arm in torsion	L-образно рамо при усукване
@@ -713,11 +742,14 @@ Laminar	Ламинарен
 Laminar flow in a duct	Ламинарен поток в тръба
 Largest attached deflection	Най-голямо присъединено отклонение
 Largest bending moment	Най-голям огъващ момент
+Largest cell (m³)	Най-голяма клетка (m³)
 Largest compression σ2	Най-голямо свиване σ2
 Largest compression σ3	Най-голямо свиване σ3
 Largest deflection	Най-голямо провисване
 Largest displacement	Най-голямо преместване
 Largest movement	Най-голямо преместване
+Largest non-orthogonality	Най-голяма неортогоналност
+Largest skewness	Най-голяма скосеност
 Largest tension σ1	Най-голямо опъване σ1
 Largest von Mises	Най-голямо напрежение по von Mises
 Lasso select	Избор с lasso
@@ -742,7 +774,8 @@ Lift-curve slope	Наклон на кривата на повдигане
 Light	Светла
 Light, dark or the desktop's own	Светла, тъмна или на настолната среда
 Line	Линия
-Lines, arcs and splines	Линии, дъги и сплайнове
+Linear elastic, with small displacements.	Линейно еластично, с малки премествания.
+List	Списък
 Load	Зареди
 Load factor	Коефициент на натоварване
 Load in time	Товар във времето
@@ -763,19 +796,21 @@ Looks for a new release in the background	Търси нова версия въ�
 Loop	Цикъл
 Lower corner	Долен ъгъл
 Lowest	Най-ниско
+Lowest frequency	Най-ниска честота
 M min…max (kN·m)	M min…max (kN·m)
 Mach before the shock	Мах преди удара
 Mach number	Число на Мах
 Making the case…	Създава се случаят…
 Manning n	Коефициент на Manning n
 Mass	Маса
-Mass (%)	Маса (%)
 Mass balance	Масов баланс
 Mass flow	Масов поток
+Mass imbalance	Дисбаланс на масата
 Mass in the modes	Маса в модовете
+Mass moved along x	Маса, движена по x
+Mass moved along y	Маса, движена по y
+Mass moved along z	Маса, движена по z
 Mass of the structure	Маса на конструкцията
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Маса на конструкцията: {} kg. Тези модове местят {} % от нея по X, {} % по Y и {} % по Z.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Маса на конструкцията: {} kg. Тези модове местят {} % от нея хоризонтално и {} % вертикално.
 Mass ratio	Отношение на масите
 Mass x (%)	Маса x (%)
 Mass y (%)	Маса y (%)
@@ -788,12 +823,13 @@ Maximum shear	Максимално срязване
 Mean	Средно
 Mean coil diameter	Среден диаметър на навивката
 Mean diameter	Среден диаметър
+Mean non-orthogonality	Средна неортогоналност
 Mean shear	Средно срязване
 Measure	Измерване
 Medium	Среден
 Member	Член
 Member section	Сечение на елемента
-Members	Членове
+Members	Пръти
 Menu	Меню
 Mesh	Мрежа
 Metres per mesh unit	Метри на единица от мрежата
@@ -809,6 +845,7 @@ Model a part	Моделирай част
 Model a part first: add a feature.	Първо моделирай част: добави елемент.
 Modes	Режими
 Modes used	Използвани модове
+Modified viscosity	Модифициран вискозитет
 Modify	Модифициране
 Moment	Момент
 Moment My	Момент My
@@ -819,6 +856,7 @@ Moment coefficient about the quarter chord	Коефициент на момен�
 Moment {} kN·m at {} m	Момент {} kN·m при {} m
 Moments about	Моменти около
 Most layers on the walls	Най-много слоеве по стените
+Motion	Движение
 Move	Преместване
 Move down	Премести надолу
 Move up	Премести нагоре
@@ -838,20 +876,20 @@ Name	Име
 Name of edge {}	Име на ръба {}
 Name one edge inlet: the fluid comes in there.	Назначи един ръб за вход: флуидът влиза там.
 Name one edge outlet: the fluid leaves there.	Назначи един ръб за изход: флуидът излиза там.
-Natural frequencies	Собствени честоти
 Natural modes	Собствени модове
 Navigation	Навигация
 Near the speed of sound, with shocks	Близо до скоростта на звука, с ударни вълни
 Needs {} in the time folder.	Нужно е {} в папката на времето.
 Net	Мрежа
 New	Нов
-New CAD drawing	Нов CAD чертеж
 New case	Нов случай
 New case from mesh only. Fluent materials, settings and results are not applied.	Нов случай само от мрежата. Материалите, настройките и резултатите на Fluent не се прилагат.
+New case from this mesh	Нов случай от тази мрежа
 New study	Ново изследване
 No finite values.	Няма крайни стойности.
 No hole	Без отвор
 No matching files	Няма съвпадащи файлове
+No mesh yet	Още няма мрежа
 No setting matches	Няма съвпадаща настройка
 No tool matches.	Няма съвпадащ инструмент.
 No viscosity	Без вискозитет
@@ -859,6 +897,7 @@ Node	Възел
 Nodes	Възли
 None	Няма
 None of the Fluent files of the Workbench project is in '{}': {}.	Нито един от файловете на Fluent в проекта на Workbench не е в '{}': {}.
+None yet	Още няма
 None yet: pick the Dimension tool and click two points.	Още нищо: избери инструмента Размер и щракни върху две точки.
 Normal shock	Нормален удар
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Нормално напрежение в горното и долното влакно и средно напрежение на срязване в сечение, носещо аксиална сила, момент и срязваща сила.
@@ -866,9 +905,10 @@ Normal stress σx	Нормално напрежение σx
 Normal stress σy	Нормално напрежение σy
 Not a command: {}	Не е команда: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Не е затворено: {} отворени ръба, {} ръба, споделени от повече от два триъгълника
+Not solved yet	Още не е решено
+Not usable	Неизползваема
 Not worked out: {}	Не е изчислено: {}
-Nothing here yet. Open a case folder to get started.	Още нищо тук. Отвори папка на случай, за да започнеш.
-Nothing here yet. Start a study or open one.	Още няма нищо тук. Започни изследване или отвори такова.
+Nothing drawn yet	Още нищо не е начертано
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Нищо не се изпраща оттук: GitHub се отваря с този текст, за да го прегледаш. Добавят се версията, системата и решателят; път или име на случай не се добавят.
 Nothing matches.	Нищо не съвпада.
 Nothing needed repairing.	Нищо не трябваше да се поправя.
@@ -877,13 +917,13 @@ Nothing to save yet.	Още нищо за запазване.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Още нищо. Добави форма или крило, за да започнеш; всяка следваща форма може да се добави към частта, да се изреже от нея или да се пресече с нея.
 Number	Число
 Numbers	Числа
-Numerics	Числа
 Nusselt number	Число на Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Число на Nusselt и коефициент на топлопреминаване в тръба с вода.
 Object snap	Захващане към обекти
 Oblique shock	Косо скосен удар
 Of which friction	От него триене
 Offset	Отместване
+On a member	Върху прът
 On the labels of the colour scale: {}, {}, {}.	На етикетите на цветовата скала: {}, {}, {}.
 Once	Веднъж
 One for each face	По една за всяка страна
@@ -896,9 +936,6 @@ Open a case	Отвори случай
 Open a case first.	Първо отвори случай.
 Open a case folder…	Отвори папка на случай…
 Open a file…	Отвори файл…
-Open a geometry	Отвори геометрия
-Open a study	Отвори изследване
-Open case	Отвори случай
 Open channel (Manning)	Открит канал (Manning)
 Open on GitHub	Отвори в GitHub
 Open part	Отвори част
@@ -907,6 +944,7 @@ Open sketch	Отвори скица
 Open the case {}	Отвори случая {}
 Open the last case when Vortia starts	Отвори последния случай при стартиране на Vortia
 Opened {}	Отворено {}
+Openings	Отвори
 Open…	Отваряне…
 Orifice into the open air	Отвор към открития въздух
 Orifice radius	Радиус на отвора
@@ -925,6 +963,7 @@ Panels	Панели
 Parallel	Успоредно
 Part	Част
 Part of the Nodalia suite of open engineering tools.	Част от пакета Nodalia от отворени инженерни инструменти.
+Parts in three dimensions	Детайли в три измерения
 Passage inside it	Канал вътре в него
 Patch	Кръпка
 Patches	Кръпки
@@ -932,11 +971,11 @@ Pause	Пауза
 Pause or resume	Пауза или продължение
 Pause or resume the run	Постави на пауза или продължи изпълнението
 Paused	На пауза
-Peak forces	Пикови сили
 Peak response	Пиков отговор
 Per unit density (m²/s², m³/s²): the solver is incompressible.	На единица плътност (m²/s², m³/s²): решателят е несвиваем.
 Per unit density: give a density to have them in newtons.	На единица плътност: задай плътност, за да ги получиш в нютони.
 Performance	Производителност
+Period	Период
 Period (s)	Период (s)
 Perpendicular	Перпендикулярно
 Perpendicular to	Перпендикулярно на
@@ -968,6 +1007,7 @@ Place the matching case '{}' beside the data file.	Постави съвпада
 Planar nozzle	Равнинна дюза
 Planar slot	Равнинен процеп
 Plane frame	Рамка в равнина
+Plane frames	Равнинни рамки
 Plane model	Модел в равнина
 Plane of symmetry	Равнина на симетрия
 Plane of the outline (z)	Равнина на контура (z)
@@ -979,6 +1019,7 @@ Plate	Плоча
 Plate length	Дължина на плочата
 Plate with a hole between two temperatures	Плоча с отвор между две температури
 Plate with a hole in tension	Плоча с отвор под опън
+Plates and flat sections	Плочи и равнинни сечения
 Play in a loop	Възпроизвеждай в цикъл
 Playback	Възпроизвеждане
 Playback speed	Скорост на възпроизвеждане
@@ -999,9 +1040,9 @@ Prandtl number	Число на Prandtl
 Prandtl–Meyer expansion	Разширение на Prandtl–Meyer
 Preferences	Предпочитания
 Pressure	Налягане
-Pressure and friction on the surface	Налягане и триене по повърхността
 Pressure coefficient	Коефициент на налягането
 Pressure coefficient (suction up)	Коефициент на налягане (засмукване нагоре)
+Pressure drop	Пад на налягането
 Pressure drop in a water pipe	Спад на налягането във водна тръба
 Pressure drop of a row, over ρU²/2	Пад на налягането за един ред, спрямо ρU²/2
 Pressure outlet	Изход с налягане
@@ -1015,7 +1056,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Призматични слоеве по стената
 Prisms of 15 nodes	Призми с 15 възела
 Prisms of 6 nodes	Призми с 6 възела
-Probe	Сонда
 Probes	Сонди
 Profile	Профил
 Propellant	Гориво
@@ -1024,6 +1064,8 @@ Propulsion and orbits	Задвижване и орбити
 Pulse length	Дължина на импулса
 Quadrant	Квадрант
 Quadratic	Квадратични
+Quality	Качество
+Quick calculations	Бързи изчисления
 Quit	Изход
 Radius	Радиус
 Radius at the base	Радиус в основата
@@ -1083,7 +1125,6 @@ Regime: subsonic throughout, the throat is not choked.	Режим: дозвук�
 Regime: under-expanded, with expansion fans outside the exit.	Режим: недоразширена, с вентилатори на разширение извън изхода.
 Relations	Зависимости
 Release from the static shape	Освобождаване от статичната форма
-Reload	Презареди
 Remove	Премахни
 Remove corner	Премахни ъгъл
 Reopen saved native case	Отвори отново запазения роден случай
@@ -1100,6 +1141,7 @@ Residuals	Остатъци
 Response	Отговор
 Response spectrum: acceleration (g) against period	Спектър на отговора: ускорение (g) спрямо период
 Restore	Възстанови
+Restore this page	Възстанови тази страница
 Results	Резултати
 Resume	Продължаване
 Reverse the colour scale	Обърни цветовата скала
@@ -1125,18 +1167,17 @@ Rounded throat	Закръглено гърло
 Row of copies	Ред от копия
 Rows	Редове
 Run	Изпълни
+Run its mesher, or open a case that has one.	Стартирайте генератора на мрежа или отворете случай, който има мрежа.
 Run settings	Настройки на изпълнението
 Run the case	Изпълни случая
 Run the case to see the solid's temperatures.	Изпълни случая, за да видиш температурите на тялото.
 Running	Изпълнява се
 Running · {}	Изпълнява се · {}
-Running…	Изпълнява се…
 SRSS (modes far apart)	SRSS (модове, отдалечени един от друг)
 SST requires nonzero inlet velocity.	SST изисква ненулева входна скорост.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Коефициент на безопасност
 Sample	Образец
-Sampling	Вземане на проби
 Sampling…	Вземат се проби…
 Save	Запази
 Save CSV	Запази CSV
@@ -1148,6 +1189,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Запази част
 Save picture	Запази изображението
 Save report	Запази отчета
+Save the residuals as CSV	Запази остатъците като CSV
 Save {}	Запази {}
 Saved to system/controlDict.	Запазено в system/controlDict.
 Saved to {}.	Запазено в {}.
@@ -1169,6 +1211,7 @@ Second moment about the strong axis	Втори момент около силн�
 Second moment about the weak axis	Втори момент около слабата ос
 Second moment of area	Втори момент на площта
 Second order	Втори ред
+Second order against first	Втори ред спрямо първи
 Section	Раздел
 Section at {} {}	Сечение при {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Свойства на сечението на заварен профил I или H от размерите на листовете му (радиусите при корена не се включват).
@@ -1196,7 +1239,6 @@ Shaft in torsion	Вал при усукване
 Shape	Форма
 Share of the area with reversed flow	Дял на площта с обратен поток
 Share of the weight	Дял от теглото
-Shear (kN)	Срязване (kN)
 Shear Vy	Срязване Vy
 Shear Vz	Срязване Vz
 Shear area	Срязваща площ
@@ -1209,14 +1251,8 @@ Shear stress τzx	Напрежение на срязване τzx
 Shear, y+, forces and heat flux of this wall are under Results.	Срязването, y+, силите и топловият поток на тази стена са под Резултати.
 Shock angle	Ъгъл на удара
 Shock position A / A*	Положение на удара A / A*
-Shocks, nozzles, wings, pipes	Удари, дюзи, крила, тръби
 Show	Покажи
-Show geometry	Покажи геометрията
-Show heat flow	Покажи топлинния поток
-Show mesh	Покажи мрежата
-Show the case panel	Покажи панела на случая
 Show the coefficients	Покажи коефициентите
-Show the grid	Покажи мрежата
 Show the loading banner	Показване на банера за зареждане
 Side	Страна
 Side pipe, from the centre of the bend	Странична тръба, от центъра на коляното
@@ -1225,9 +1261,9 @@ Sides	Страни
 Significant digits	Значещи цифри
 Simply supported beam	Проста греда върху опори
 Simply supported beam, uniform load	Проста греда върху опори, равномерен товар
-Simulate	Симулирай
 Size	Размер
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Оразмери стоманена греда от 6 m, която понася 12 kN/m, и провери провисването ѝ
+Size in {}	Размер в {}
 Size of the part	Размер на детайла
 Size of the triangles	Размер на триъгълниците
 Size {} × {} mm	Размер {} × {} mm
@@ -1240,11 +1276,13 @@ Slider H	Плъзгач H
 Slider V	Плъзгач V
 Slip wall ahead	Плъзгаща стена отпред
 Slot	Процеп
+Smallest cell (m³)	Най-малка клетка (m³)
+Smooth	Плавно
 Snap to the grid	Захвани към мрежата
 Solid	Плътен
-Solid ({} cells)	Тяло ({} клетки)
 Solids	Тела
 Solve	Решаване
+Solved	Решено
 Solver	Solver
 Solver numbers	Числа на решателя
 Solving…	Решава се…
@@ -1263,6 +1301,7 @@ Spectrum	Спектър
 Speed	Скорост
 Speed ahead of the tubes	Скорост пред тръбите
 Speed of sound	Скорост на звука
+Speed out	Скорост на изхода
 Sphere	Сфера
 Sphere stress	Напрежение в сфера
 Spread	Разсейване
@@ -1271,10 +1310,12 @@ Spring index	Индекс на пружината
 Spring rate	Константа на пружината
 Square hole	Квадратен отвор
 Square hole in a plate in shear	Квадратен отвор в плоча под срязване
+Stability and motion	Устойчивост и движение
 Staggered	Шахматно
 Staggered tubes, {} × {} diameters apart, Reynolds number {}	Шахматни тръби на {} × {} диаметъра, число на Рейнолдс {}
 Standard atmosphere	Стандартна атмосфера
 Start	Начало
+Start a study or pick up where you left off.	Започнете изследване или продължете оттам, докъдето стигнахте.
 Start at the end of a line or an arc.	Започни от края на линия или дъга.
 Start from	Започни от
 Start from a rectangle and change its sides	Започни от правоъгълник и промени страните му
@@ -1311,9 +1352,6 @@ Stream speed	Скорост на потока
 Streamlines	Токови линии
 Stress	Напрежение
 Stress (MPa)	Напрежение (MPa)
-Stress and deformation in a 3D block	Напрежение и деформация в триизмерен блок
-Stress and deformation in a plate	Напрежение и деформация в плоча
-Stress and deformation in a solid	Напрежение и деформация в тяло
 Stress at the bottom fibre	Напрежение в долното влакно
 Stress at the top fibre	Напрежение в горното влакно
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Напрежение в Pa, сила в N. Срязването е дърпането на стената върху флуида, отрицателно по посока на потока.
@@ -1324,13 +1362,12 @@ Stress σz	Напрежение σz
 Strong solution (1) or weak (0)	Силно решение (1) или слабо (0)
 Stronger	По-силно
 Stronger borders and text for low vision	По-силни граници и текст за слабо зрение
+Structure	Конструкция
 Structures	Конструкции
 Structures and materials	Конструкции и материали
 Studies	Изследвания
 Study	Изследване
-Study file	Файл на изследване
 Study in…	Изследване в…
-Study, geometry or mesh	Изследване, геометрия или мрежа
 Subcritical flow (mild slope).	Дозвуков поток (слаб наклон).
 Sudden load	Внезапен товар
 Sum of fitting loss coefficients	Сума от коефициентите на загуби по съединения
@@ -1355,9 +1392,11 @@ Temperature	Температура
 Temperature change	Промяна на температурата
 Temperature offset from ISA	Отместване на температурата от ISA
 Temperature once mixed	Температура след смесване
-Tetrahedra	Тетраедри
+Temperature out	Температура на изхода
+Temperatures in a solid	Температури в твърдо тяло
 Tetrahedra of 10 nodes	Тетраедри с 10 възела
 Tetrahedra of 4 nodes	Тетраедри с 4 възела
+Text	Текст
 That is not a field of the case.	Това не е поле на случая.
 That report is already in the list.	Този отчет вече е в списъка.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Международната стандартна атмосфера от 1976 г. при геопотенциална височина, с незадължително отместване на температурата.
@@ -1376,6 +1415,7 @@ The case has no mesh yet.	Случаят още няма мрежа.
 The case has no results yet. Run it first.	Случаят още няма резултати. Първо го изпълни.
 The case has no solid.	Случаят няма тяло.
 The case has no wall with results.	Случаят няма стена с резултати.
+The case has no walls.	Случаят няма стени.
 The centre of rotation	Центърът на въртене
 The colours of the low values go to the high ones	Цветовете на ниските стойности преминават към високите
 The condition type of {} is decided by the mesh.	Типът условие за {} се определя от мрежата.
@@ -1391,6 +1431,7 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	Крайното време трябва да е след началното.
 The engine checks these entries when a run starts.	Машината проверява тези записи, когато започне изпълнение.
 The engine could not start: {}	Машината не можа да стартира: {}
+The equilibrium is found on the deformed shape, as slender frames need.	Равновесието се търси върху деформираната форма, както изискват стройните рамки.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Изходното налягане е под 0,4 от околното (Summerfield): потокът вероятно ще се отдели в дюзата.
 The field could not be read.	Полето не можа да бъде прочетено.
 The file could not be read.	Файлът не можа да бъде прочетен.
@@ -1414,6 +1455,7 @@ The menu bar the desktop owns changes language at the next start.	Лентата
 The mesh could not be read.	Мрежата не можа да бъде прочетена.
 The mesh has no boundary patches.	Мрежата няма гранични кръпки.
 The number of points is between 1 and {}.	Броят на точките е между 1 и {}.
+The outline is open	Контурът е отворен
 The part could not be built.	Частта не можа да бъде изградена.
 The part is still being built.	Частта още се изгражда.
 The picture could not be taken.	Изображението не можа да бъде заснето.
@@ -1431,6 +1473,7 @@ The reference pressure	Референтното налягане
 The reference speed	Референтната скорост
 The reference speed needs a number.	Референтната скорост трябва да е число.
 The report is json, csv or html, not '{}'.	Отчетът е json, csv или html, а не '{}'.
+The residuals appear as the solver reports each step.	Остатъците се появяват, докато решателят съобщава всяка стъпка.
 The run finished.	Изпълнението приключи.
 The run was stopped; what was written before stays in the case.	Изпълнението бе спряно; каквото е записано до момента, остава в случая.
 The runs opened from now on start over when they reach the end	Новоотворените изпълнения започват отначало, когато стигнат края
@@ -1470,10 +1513,11 @@ There are too many reports in the list.	Има твърде много отче�
 Thermal expansion and restrained stress	Топлинно разширение и възпрепятствано напрежение
 Thermal strain	Топлинна деформация
 These are means over {} s of a flow followed in time.	Това са средни стойности за {} s от течение, проследено във времето.
-They appear as the solver reports each step.	Появяват се, докато решателят докладва всяка стъпка.
+They are listed once the mesh is read.	Изброяват се, след като мрежата бъде прочетена.
 Thin airfoil (NACA four-digit camber)	Тънък профил (четирицифрено извиване NACA)
 Thin-walled pressure vessel	Тънкостенен съд под налягане
 This case	Този случай
+This flow has no openings to compare.	Това течение няма отвори за сравнение.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Това е архивиран проект. Отвори отново обхващащия го роден случай, за да запазиш записаните му настройки и резултати.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Това е един момент от течение, което се променя с времето, а не средната му стойност. Решете го за по-дълго, докато започне осредняването.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Този модел има {} възела: решава се, когато поискаш, а не при всеки натиснат клавиш.
@@ -1486,6 +1530,7 @@ Three-storey frame with floor masses (try its modes)	Тристайна рамк
 Throat	Гърло
 Throat area	Площ на гърлото
 Throat diameter	Диаметър на гърлото
+Through {} openings, at {}	През {} отвора, при {}
 Thrust	Тяга
 Thrust coefficient	Коефициент на тягата
 Tick at least one more report of the same kind.	Отметни поне още един отчет от същия вид.
@@ -1503,6 +1548,8 @@ Tip temperature excess ratio	Отношение на прегряването н
 Titanium	Титан
 Title	Заглавие
 To	До
+To study in any of them	За изследване във всяко от тях
+Today, {}	Днес, {}
 Tools	Инструменти
 Top	Отгоре
 Top end (z = depth)	Горен край (z = дълбочина)
@@ -1521,7 +1568,6 @@ Trailing Mach angle	Заден ъгъл на Мах
 Transfer time	Време на прехвърляне
 Transform	Трансформиране
 Tresca stress	Напрежение по Tresca
-Triangles	Триъгълници
 Triangles (unstructured)	Триъгълници (нерегулярни)
 Trim	Изрязване
 True airspeed	Истинска въздушна скорост
@@ -1543,7 +1589,12 @@ Turbulence intensity	Интензивност на турбуленцията
 Turbulence model	Модел на турбуленция
 Turbulent (RANS)	Турбулентен (RANS)
 Turbulent (k-ω SST, wall functions)	Турбулентен (k-ω SST, стенни функции)
+Turbulent diffusivity	Турбулентна дифузия
+Turbulent dissipation	Турбулентна дисипация
+Turbulent energy	Турбулентна енергия
+Turbulent frequency	Турбулентна честота
 Turbulent pipe flow of water (Gnielinski)	Турбулентен поток на вода в тръба (Gnielinski)
+Turbulent viscosity	Турбулентен вискозитет
 Turbulent viscosity over the air's	Турбулентен вискозитет спрямо този на въздуха
 Turned outline	Въртен контур
 Turned through	Завъртяно на
@@ -1569,6 +1620,7 @@ Unknown	Неизвестно
 Unsupported boundary	Неподдържана граница
 Updates	Обновления
 Upstream Mach number	Число на Мах по течението
+Usable	Използваема
 Use its largest outline	Използвай най-големия му контур
 Use of yield	Използване на провлачването
 Use the drawn outline	Използвай начертания контур
@@ -1633,19 +1685,22 @@ Wing area	Площ на крилото
 Wire diameter	Диаметър на тел
 With Nodalia's own kernel	С ядрото на Nodalia
 With edges	С ръбове
-With its mesh and results	С неговата мрежа и резултати
 Without edges	Без ръбове
 Wood	Дърво
 Work out the lift and the drag of a NACA 2412 at 5 degrees	Изчисли подемната и съпротивителната сила на NACA 2412 при 5 градуса
 Workbench files	Файлове на Workbench
 Workbench project '{}': {}	Проект на Workbench '{}': {}
+Worked out as you type	Изчислява се, докато пишете
 Write interval	Интервал на запис
 Writes every	Записва на всеки
 Written up to	Записано до
+Written up to {}	Записано до {}
+Yesterday, {}	Вчера, {}
 Yield stress	Граница на провлачане
 Young's modulus	Модул на Юнг
 Young's modulus of the wall	Модул на Юнг на стената
 Your own agents over MCP	Вашите собствени агенти през MCP
+Your own geometry	Собствена геометрия
 Zero-lift angle	Ъгъл на нулево повдигане
 axis {} is not x, y or z	оста {} не е x, y или z
 chords	хорди
@@ -1659,6 +1714,7 @@ horizontal movement (mm)	хоризонтално преместване (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet или symmetry; всяко друго име е стена.
 largest movement	най-голямо преместване
 lift along	подемна сила по
+lift coefficient	коефициент на повдигане
 line's end	край на линията
 line's start	начало на линията
 load factor	коефициент на натоварване
@@ -1681,7 +1737,9 @@ yields	преминава в течене
 {}  ·  Faces {}	{}  ·  Стени {}
 {} % of the chord	{} % от хордата
 {} (missing)	{} (липсва)
+{} along {}	{} по {}
 {} at {}	{} при {}
+{} at {}°	{} при {}°
 {} cannot be shown on the mesh: {}	{} не може да се покаже на мрежата: {}
 {} cannot change while the case runs.	{} не може да се промени, докато случаят се изпълнява.
 {} cells	{} клетки
@@ -1694,6 +1752,7 @@ yields	преминава в течене
 {} degrees of freedom	{} степени на свобода
 {} degrees of freedom: dimension or constrain more.	{} степени на свобода: постави още размери или ограничения.
 {} edges	{} ръба
+{} elements	{} елемента
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} лица  ·  провлачи за завъртане, десен бутон за плъзгане, колелце за мащаб, двойно щракване за нулиране
 {} features	{} елемента
 {} files were not reports.	{} файла не са отчети.
@@ -1708,24 +1767,29 @@ yields	преминава в течене
 {} is not a vector field, so it has no flow lines.	{} не е векторно поле, затова няма токови линии.
 {} is not in the {} folder.	{} не е в папката {}.
 {} is not text	{} не е текст
+{} iterations	{} итерации
 {} missing references	{} липсващи препратки
-{} modes carry {} % of the mass in this direction.	{} мода носят {} % от масата в тази посока.
 {} must keep its form, like '{}'.	{} трябва да запази формата си, като '{}'.
 {} needs a number.	{} изисква число.
 {} needs a scheme.	{} има нужда от схема.
 {} nodes · {} members	{} възела · {} елемента
+{} of {}	{} от {}
 {} of {} checks in a row	{} от {} проверки една след друга
 {} on disk; they are made again when needed	{} на диска; създават се отново при нужда
 {} on the list	{} в списъка
+{} patches	{} граници
 {} points	{} точки
 {} repeated triangles removed	{} повтарящи се триъгълника премахнати
+{} time steps	{} момента
 {} to {} s	{} до {} s
+{} triangles	{} триъгълника
 {} triangles have no area	{} триъгълника нямат площ
 {} triangles turned to agree with their neighbours	{} триъгълника обърнати да съвпаднат със съседите си
 {} triangles with no area removed	{} триъгълника без площ премахнати
 {} triangles, {} vertices	{} триъгълника, {} върха
 {} triangles, {} × {} × {} m	{} триъгълника, {} × {} × {} m
 {} — replaced on save	{} — заменя се при запис
+{}, length	{}, дължина
 {}: '{}' cannot be part of a scheme.	{}: '{}' не може да е част от схема.
 {}° from where the flow meets it	{}° от мястото, където течението среща тръбата
 ω (rad/s)	ω (rad/s)
