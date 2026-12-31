@@ -19,6 +19,7 @@
     clippy::indexing_slicing
 )]
 
+pub mod addressing;
 pub mod blockmesh;
 pub mod blocks;
 pub mod bodymesh;
@@ -43,6 +44,7 @@ pub mod wall;
 pub mod wedge;
 pub mod workbench;
 
+pub use addressing::{Addressing, CellBlock};
 pub use check::{MeshReport, check};
 pub use error::{MeshError, Result};
 pub use geometry::MeshGeometry;

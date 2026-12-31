@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	En .dxf-tegning
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	En .stl-, .obj-, .ply-, .gltf-, .glb-, .step- eller .dxf-fil
-A .vstruct, .bdf or .inp file	En .vstruct-, .bdf- eller .inp-fil
+A .vor, .bdf or .inp file	En .vor-, .bdf- eller .inp-fil
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	En .wbpj inneholder ikke mesh eller case: de ligger i mappen '{}', som må være ved siden av den. Kopier hele prosjektet (eller arkiver det fra Workbench som .wbpz). Den lister {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	En NACA-vingeprofil med 4 siffer i en strøm ved en hvilken som helst angrepsvinkel, på et C-grid som Vortia meshes selv: turbulent, inkompressibel, stasjonær (simpleFoam) med Spalart–Allmaras eller k-ω SST. Løft-, luftmotstands- og momentkoeffisienter og Cp-kurven kommer ut av `vortia airfoil`. NACA 0012 ved Reynolds 6·10⁶ som standard.
 A block with a volumetric heat source, cooled from below and above.	En blokk med volumetrisk varmekilde, avkjølt fra undersiden og oversiden.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Et legeme lest fra en fil i en vindtunnel bygget rundt det: en STL-, OBJ-, PLY-, glTF- eller STEP-overflate meshes i 3D med oktreforfining (Spalart–Allmaras eller k-ω SST), en DXF-tegning, for eksempel siden av en bil eller en vingeprofil, i 2D med trekanter (laminær, inkompressibel). Luftmotstanden er kraften på flaten `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Et case lagres og vises i meter, kilogram, sekunder, kelvin og pascal
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Et lukket rom med luft, en varm og en kald vegg: fluidet beveger seg fordi den varme siden er lettere. Laminær og stasjonær (buoyantBoussinesqSimpleFoam), for temperaturforskjeller opp til omtrent 30 K i luft og Rayleigh-tall opp til omtrent 10⁸. Tilfellet til de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	En lukket omriss du dimensjonerer i en skisse, med et navn på hver kant: `inlet` er der væsken kommer inn, `outlet` der den går ut, `symmetry` et symmetriplan, og ethvert annet navn en vegg. Meshet med trekanter av Vortia selv og kjørt som laminær, inkompressibel, stasjonær strømning (simpleFoam). Skissen lagres i caset.
 A cold wall heated from one face for a day.	En kald vegg varmet opp fra én flate i ett døgn.
 A compressible-flow solver and its desktop app, written in Rust.	En løser for komprimerbar strømning og dens skrivebordsapp, skrevet i Rust.
@@ -45,6 +46,7 @@ A point on each edge	Et punkt på hver kant
 A pressure on the top and the column's own weight, held at the foot.	Et trykk på toppen og søylens egenvekt, holdt fast ved foten.
 A report file from another run	En rapportfil fra en annen kjøring
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Et valset navn (IPE300, HEA200) eller Navn rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Et rundt rør, eller rommet mellom to brede plater, der veggen varmer eller kjøler det som strømmer gjennom. Inkompressibel og stasjonær (simpleFoam): laminær under et Reynolds-tall på 2300, k-ω SST over. Varmen endrer ikke strømningen. Resultatene gir Nusselt-tallet og friksjonen ved siden av verdiene for et glatt rør.
 A saved sketch	En lagret skisse
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	En liten dysning i en vegg som slipper luft ut i den åpne atmosfæren, som en 5°-kile av rotasjonslegemet: komprimerbar, k-ω SST, stasjonær (rhoSimpleFoam). Øvingscaset for en stråle med trykkforhold 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	En romlig ramme starter med linjeområdet. Noder tar x y z med y oppover; elementer kan rulles om aksen sin. Laster er i kN, kN/m og kN·m, langs de globale aksene når en last sier global.
@@ -70,6 +72,7 @@ Adding up the faces…	Summerer flatene…
 Adding up the field…	Summerer feltet…
 Adiabatic duct with friction (Fanno)	Adiabatisk kanal med friksjon (Fanno)
 Aerodynamics	Aerodynamikk
+Air moved by a hot wall	Luft satt i bevegelse av en varm vegg
 Air speed	Lufthastighet
 Airfoil	Vingeprofil
 All ({})	Alle ({})
@@ -149,6 +152,8 @@ Bed slope	Bunnhelning
 Behaviour factor q	Oppførselsfaktor q
 Bending moment	Bøyemoment
 Bending moment (sagging +)	Bøyemoment (hengende +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Mellom Reynolds-tall på 2300 og 3000 er en kanal verken laminær eller turbulent: ingen korrelasjon gjelder der.
+Between plates	Mellom plater
 Blank	Tom
 Blank drawing	Tom tegning
 Block	Blokk
@@ -204,6 +209,7 @@ Cells along the plate	Celler langs platen
 Cells along the wake	Celler langs vaken
 Cells outside the orifice	Celler utenfor dysen
 Cells to the far field	Celler til fjernfeltet
+Cells up	Celler i høyden
 Cells {}  ·  Faces {}  ·  Points {}	Celler {}  ·  flater {}  ·  punkter {}
 Centre	Senter
 Centre of the base	Senter av bunnen
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grov
 Coefficient h	Koeffisient h
 Coincident	Sammenfallende
+Cold wall	Kald vegg
 Coldest	Kaldest
 Colour by	Farge etter
 Colour scale	Fargeskala
@@ -369,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Konstruer en konvergerende-divergerende dyse for Mach 2
 Design back pressure	Konstruksjonens bakre trykk
 Diameter	Diameter
+Difference	Avvik
 Different section or reference definitions: compare the assumptions before interpreting a change.	Ulike snitt- eller referansedefinisjoner: sammenlign forutsetningene før du tolker en endring.
 Dimension	Dimensjon
 Dimensions	Dimensjoner
@@ -377,6 +385,7 @@ Discard changes	Forkast endringer
 Displacement	Forskyvning
 Display	Visning
 Distance	Avstand
+Distance between the plates	Avstand mellom platene
 Distance to the bottom fibre	Avstand til bunnfiberen
 Distance to the far field	Avstand til fjernfeltet
 Distance to the top fibre	Avstand til toppfiberen
@@ -403,6 +412,7 @@ Draw, mesh and solve	Tegn, mesh og løs
 Drawn outline	Tegnet omriss
 Drawn region	Tegnet område
 Drop a case folder or a geometry file to open it	Slipp en casemappe eller en geometrifil for å åpne den
+Duct	Kanal
 Duct with heat addition (Rayleigh)	Kanal med varmetilførsel (Rayleigh)
 Duplicate case	Dupliser case
 Duplicate the case	Dupliser caset
@@ -576,6 +586,7 @@ Half-sine pulse	Halvsinus-puls
 Harmonic force	Harmonisk kraft
 Head loss	Trykkhøydetap
 Heat	Varme
+Heat capacity per volume	Varmekapasitet per volum
 Heat flux	Varmefluks
 Heat flux in	Varmefluks inn
 Heat generated	Generert varme
@@ -588,6 +599,9 @@ Heat soaking into a wall	Varme som trenger inn i en vegg
 Heat source	Varmekilde
 Heat transfer	Varmeoverføring
 Heat transfer coefficient	Varmeoverføringskoeffisient
+Heat transfer in a pipe	Varmeoverføring i et rør
+Heated duct	Oppvarmet kanal
+Heated enclosure	Oppvarmet rom
 Height	Høyde
 Height z	Høyde z
 Height, point {} to {}	Høyde, punkt {} til {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Ringspenning
 Horizontal	Horisontal
 Hot pipe through a wall	Varmt rør gjennom en vegg
+Hot wall	Varm vegg
 Hottest	Varmest
 How a run plays over time.	Hvordan en kjøring spilles av over tid.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Hvor mye en stang vokser med temperaturen, og spenningen den bærer når begge ender er holdt fast.
@@ -975,6 +990,7 @@ Radius of the tube	Radius på røret
 Rainbow	Regnbue
 Ramp	Rampe
 Ratio of specific heats	Forholdet mellom spesifikke varmer
+Rayleigh number	Rayleigh-tall
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re er mellom 2300 og 4000: friksjonsfaktoren er usikker i dette området.
 Reactions	Reaksjoner
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reaksjoner, største bøyemoment og største nedbøyning for en bjelke på to opplegg under jevnt fordelt last og punktlast.
@@ -1004,6 +1020,7 @@ Rectangular pulse	Rektangulær puls
 Rectangular section	Rektangulært tverrsnitt
 Redo	Gjør om
 Reduce motion	Reduser bevegelse
+Reference	Referanse
 Reference length (0: along the stream)	Referanselengde (0: langs strømmen)
 Reference values	Referanseverdier
 Refinements at the body	Forfininger ved legemet
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	Snu zoom med hjul
 Revert	Gjenopprett
 Revolved (5° wedge)	Rotert (5°-kile)
 Reynolds number	Reynolds-tall
+Reynolds number {}, {} diameters from the inlet	Reynolds-tall {}, {} diametre fra innløpet
 Right reaction	Høyre reaksjon
 Right side	Høyre side
 Rise time	Stigetid
@@ -1054,6 +1072,7 @@ Root chord	Rotkorde
 Rotate	Roter
 Round edges	Avrund kanter
 Round hole	Rundt hull
+Round pipe	Rundt rør
 Rounded throat	Avrundet hals
 Row of copies	Rad med kopier
 Rows	Rader
@@ -1313,9 +1332,11 @@ The engine could not start: {}	Motoren kunne ikke starte: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Utløpstrykket er under 0,4 av omgivelsestrykket (Summerfield): strømmen vil sannsynligvis løsne inne i dysen.
 The field could not be read.	Feltet kunne ikke leses.
 The file could not be read.	Filen kunne ikke leses.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De første cellene er verken inne i laget ved veggen (y+ opptil 5) eller utenfor det (30 eller mer): varmen og friksjonen kan bli 20 % for lave.
 The flow	Strømmen
 The flow comes along x.	Strømmen kommer langs x.
 The flow could not be computed.	Strømningen kunne ikke beregnes.
+The flow has not settled along the duct: make it longer to compare.	Strømningen har ikke stabilisert seg langs kanalen: gjør den lengre for å sammenligne.
 The free-stream pressure	Trykket i fri strøm
 The grey line is the load, as the movement it would cause if it acted slowly.	Den grå linjen er lasten, som bevegelsen den ville gitt hvis den virket sakte.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Sprangen i Machtall, trykk, tetthet, temperatur og totaltrykk over en normal støtbølge.
@@ -1339,6 +1360,8 @@ The position needs a number.	Posisjonen må være et tall.
 The provider, the permissions and access for other programs.	Leverandøren, tillatelsene og tilgangen for andre programmer.
 The reference area	Referanseareal
 The reference density	Referansetetthet
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referansen er et glatt rør: Gnielinskis korrelasjon for varmen, innenfor omtrent 10 %, og Petukhovs for friksjonen.
+The reference is the exact laminar solution.	Referansen er den eksakte laminære løsningen.
 The reference length	Referanselengde
 The reference pressure	Referansetrykk
 The reference speed	Referansehastighet
@@ -1382,6 +1405,7 @@ Thermal strain	Termisk tøyning
 They appear as the solver reports each step.	De vises etter hvert som løseren rapporterer hvert steg.
 Thin airfoil (NACA four-digit camber)	Tynn vingeprofil (NACA firesifret krumning)
 Thin-walled pressure vessel	Tynnveggete trykkbeholder
+This case	Dette tilfellet
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dette er et arkivert prosjekt. Åpne det innebygde caset på nytt for å beholde de lagrede innstillingene og resultatene.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Denne modellen har {} noder: den løses når du ber om det, ikke ved hvert tastetrykk.
 This patch is not in the mesh.	Denne flaten finnes ikke i meshet.
@@ -1489,7 +1513,7 @@ Volume flow	Volumstrøm
 Volume {} m³, surface {} m²	Volum {} m³, overflate {} m²
 Von Mises stress	Von Mises-spenning
 Von Mises stress of the cylinder	Von Mises-spenning i sylinderen
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åpne '{}': slipp en casemappe, en konstruksjon (.vstruct) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan ikke åpne '{}': slipp en casemappe, en konstruksjon (.vor) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
 Vortia page	Vortia-siden
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy maks (kN)

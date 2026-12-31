@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	Un dessin .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Un fichier .stl, .obj, .ply, .gltf, .glb, .step ou .dxf
-A .vstruct, .bdf or .inp file	Un fichier .vstruct, .bdf ou .inp
+A .vor, .bdf or .inp file	Un fichier .vor, .bdf ou .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Un .wbpj ne contient ni maillage ni cas : ils se trouvent dans le dossier « {} », qui doit être à côté. Copiez le projet entier (ou archivez-le depuis Workbench en .wbpz). Il liste {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Profil NACA à quatre chiffres dans un écoulement à un angle d'incidence quelconque, sur une grille en C que Vortia maille elle-même : turbulent, incompressible, permanent (simpleFoam) avec le modèle Spalart–Allmaras ou k-ω SST. Les coefficients de portance, de traînée et de moment, ainsi que la courbe Cp, sont fournis par `vortia airfoil`. Par défaut, NACA 0012 à un nombre de Reynolds de 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Un bloc avec une source de chaleur volumique, refroidi par-dessous et par-dessus.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Un corps lu depuis un fichier, dans une soufflerie construite autour de lui : une surface STL, OBJ, PLY, glTF ou STEP est maillée en 3D par raffinement en octree (Spalart–Allmaras ou k-ω SST), un dessin DXF, par exemple le côté d'une voiture ou un profil d'aile, est maillé en 2D par des triangles (laminaire, incompressible). La traînée est la force sur le patch `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Un cas est conservé et affiché en mètres, kilogrammes, secondes, kelvins et pascals
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Une boîte d'air fermée avec une paroi chaude et une paroi froide : le fluide se déplace parce que le côté chaud est plus léger. Laminaire et stationnaire (buoyantBoussinesqSimpleFoam), pour des écarts de température jusqu'à environ 30 K dans l'air et des nombres de Rayleigh jusqu'à environ 10⁸. Le cas de de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Un contour fermé que vous cotez dans une esquisse, avec un nom sur chaque arête : `inlet` est l'endroit où le fluide entre, `outlet` celui où il sort, `symmetry` un plan de symétrie, et tout autre nom une paroi. Maillé en triangles par Vortia elle-même et calculé comme un écoulement laminaire, incompressible et permanent (simpleFoam). L'esquisse est conservée dans le cas.
 A cold wall heated from one face for a day.	Une paroi froide chauffée sur une face pendant une journée.
 A compressible-flow solver and its desktop app, written in Rust.	Un solveur d'écoulement compressible et son application de bureau, écrit en Rust.
@@ -45,6 +46,7 @@ A point on each edge	Un point sur chaque arête
 A pressure on the top and the column's own weight, held at the foot.	Une pression en tête et le poids propre du poteau, encastré au pied.
 A report file from another run	Un fichier de rapport d'un autre calcul
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nom de profilé laminé (IPE300, HEA200) ou Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Un tube rond, ou l'espace entre deux plaques larges, dont la paroi chauffe ou refroidit ce qui y circule. Incompressible et stationnaire (simpleFoam) : laminaire sous un nombre de Reynolds de 2300, k-ω SST au-dessus. La chaleur ne modifie pas l'écoulement. Les résultats donnent le nombre de Nusselt et le frottement à côté de ceux d'un tube lisse.
 A saved sketch	Esquisse enregistrée
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un petit orifice dans une paroi qui laisse l'air sortir dans l'atmosphère libre, en secteur de 5° du corps de révolution : compressible, k-ω SST, permanent (rhoSimpleFoam). Le cas d'exercice d'un jet à un rapport de pression de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un portique spatial commence par la ligne space. Les nœuds prennent x y z avec y vers le haut ; les barres peuvent tourner autour de leur axe. Les charges sont en kN, kN/m et kN·m, selon les axes globaux lorsqu'une charge indique global.
@@ -70,6 +72,7 @@ Adding up the faces…	Addition des faces…
 Adding up the field…	Addition du champ…
 Adiabatic duct with friction (Fanno)	Conduit adiabatique avec frottement (Fanno)
 Aerodynamics	Aérodynamique
+Air moved by a hot wall	Air mis en mouvement par une paroi chaude
 Air speed	Vitesse de l'air
 Airfoil	Profil d'aile
 All ({})	Tout ({})
@@ -149,6 +152,8 @@ Bed slope	Pente du fond
 Behaviour factor q	Coefficient de comportement q
 Bending moment	Moment fléchissant
 Bending moment (sagging +)	Moment fléchissant (flexion positive)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Entre des nombres de Reynolds de 2300 et 3000, une conduite n'est ni laminaire ni turbulente : aucune corrélation n'y est valable.
+Between plates	Entre plaques
 Blank	Vide
 Blank drawing	Dessin vierge
 Block	Bloc
@@ -204,6 +209,7 @@ Cells along the plate	Cellules le long de la plaque
 Cells along the wake	Cellules le long du sillage
 Cells outside the orifice	Cellules hors de l'orifice
 Cells to the far field	Cellules jusqu'au champ lointain
+Cells up	Cellules en hauteur
 Cells {}  ·  Faces {}  ·  Points {}	Cellules {}  ·  Faces {}  ·  Points {}
 Centre	Centre
 Centre of the base	Centre de la base
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grossier
 Coefficient h	Coefficient h
 Coincident	Coïncidente
+Cold wall	Paroi froide
 Coldest	Le plus froid
 Colour by	Colorer par
 Colour scale	Échelle de couleurs
@@ -369,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Concevoir une tuyère convergente-divergente pour Mach 2
 Design back pressure	Contre-pression de conception
 Diameter	Diamètre
+Difference	Écart
 Different section or reference definitions: compare the assumptions before interpreting a change.	Définitions de section ou de référence différentes : comparez les hypothèses avant d'interpréter une variation.
 Dimension	Cote
 Dimensions	Cotes
@@ -377,6 +385,7 @@ Discard changes	Abandonner les modifications
 Displacement	Déplacement
 Display	Affichage
 Distance	Distance
+Distance between the plates	Distance entre les plaques
 Distance to the bottom fibre	Distance à la fibre inférieure
 Distance to the far field	Distance au champ lointain
 Distance to the top fibre	Distance à la fibre supérieure
@@ -403,6 +412,7 @@ Draw, mesh and solve	Dessiner, mailler et résoudre
 Drawn outline	Contour dessiné
 Drawn region	Zone dessinée
 Drop a case folder or a geometry file to open it	Déposez un dossier de cas ou un fichier de géométrie pour l'ouvrir
+Duct	Conduite
 Duct with heat addition (Rayleigh)	Conduit à apport de chaleur (Rayleigh)
 Duplicate case	Dupliquer le cas
 Duplicate the case	Dupliquer le cas
@@ -576,6 +586,7 @@ Half-sine pulse	Impulsion en demi-sinusoïde
 Harmonic force	Force harmonique
 Head loss	Perte de charge
 Heat	Chaleur
+Heat capacity per volume	Capacité thermique par volume
 Heat flux	Flux de chaleur
 Heat flux in	Flux de chaleur entrant
 Heat generated	Chaleur produite
@@ -588,6 +599,9 @@ Heat soaking into a wall	Chaleur qui pénètre dans une paroi
 Heat source	Source de chaleur
 Heat transfer	Transfert thermique
 Heat transfer coefficient	Coefficient de transfert thermique
+Heat transfer in a pipe	Transfert de chaleur dans un tube
+Heated duct	Conduite chauffée
+Heated enclosure	Enceinte chauffée
 Height	Hauteur
 Height z	Hauteur z
 Height, point {} to {}	Hauteur, point {} à {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Contrainte circonférentielle
 Horizontal	Horizontale
 Hot pipe through a wall	Tuyau chaud traversant une paroi
+Hot wall	Paroi chaude
 Hottest	Le plus chaud
 How a run plays over time.	La manière dont un calcul est lu au fil du temps.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Allongement d'une barre avec la température, et contrainte qu'elle porte lorsque ses deux extrémités sont bloquées.
@@ -975,6 +990,7 @@ Radius of the tube	Rayon du tube
 Rainbow	Arc-en-ciel
 Ramp	Rampe
 Ratio of specific heats	Rapport des chaleurs massiques
+Rayleigh number	Nombre de Rayleigh
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re est compris entre 2300 et 4000 : le coefficient de frottement est incertain dans cette plage.
 Reactions	Réactions
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Réactions, moment fléchissant maximal et flèche maximale d'une poutre sur deux appuis sous charge uniforme et charge ponctuelle.
@@ -1004,6 +1020,7 @@ Rectangular pulse	Impulsion rectangulaire
 Rectangular section	Section rectangulaire
 Redo	Rétablir
 Reduce motion	Réduire les animations
+Reference	Référence
 Reference length (0: along the stream)	Longueur de référence (0 : le long de l'écoulement)
 Reference values	Valeurs de référence
 Refinements at the body	Raffinements sur le corps
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	Inverser le zoom à la molette
 Revert	Rétablir
 Revolved (5° wedge)	En révolution (secteur de 5°)
 Reynolds number	Nombre de Reynolds
+Reynolds number {}, {} diameters from the inlet	Nombre de Reynolds {}, à {} diamètres de l'entrée
 Right reaction	Réaction de droite
 Right side	Côté droit
 Rise time	Temps de montée
@@ -1054,6 +1072,7 @@ Root chord	Corde à l'emplanture
 Rotate	Pivoter
 Round edges	Arrondir les arêtes
 Round hole	Trou rond
+Round pipe	Tube rond
 Rounded throat	Col arrondi
 Row of copies	Rangée de copies
 Rows	Lignes
@@ -1313,9 +1332,11 @@ The engine could not start: {}	Le moteur n'a pas pu démarrer : {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	La pression de sortie est inférieure à 0,4 fois la pression ambiante (Summerfield) : l'écoulement risque de se décoller à l'intérieur de la tuyère.
 The field could not be read.	Le champ n'a pas pu être lu.
 The file could not be read.	Le fichier n'a pas pu être lu.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Les premières cellules ne sont ni dans la couche à la paroi (y+ jusqu'à 5) ni au-delà (30 ou plus) : la chaleur et le frottement peuvent être sous-estimés de 20 %.
 The flow	Écoulement
 The flow comes along x.	L'écoulement arrive selon x.
 The flow could not be computed.	L'écoulement n'a pas pu être calculé.
+The flow has not settled along the duct: make it longer to compare.	L'écoulement ne s'est pas établi le long de la conduite : allongez-la pour comparer.
 The free-stream pressure	La pression de l'écoulement libre
 The grey line is the load, as the movement it would cause if it acted slowly.	La ligne grise est la charge, sous la forme du mouvement qu'elle provoquerait si elle agissait lentement.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Le saut de nombre de Mach, de pression, de masse volumique, de température et de pression totale à travers un choc droit.
@@ -1339,6 +1360,8 @@ The position needs a number.	La position doit être un nombre.
 The provider, the permissions and access for other programs.	Le fournisseur, les autorisations et l'accès des autres programmes.
 The reference area	La surface de référence
 The reference density	La masse volumique de référence
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	La référence est un tube lisse : la corrélation de Gnielinski pour la chaleur, à environ 10 % près, et celle de Petukhov pour le frottement.
+The reference is the exact laminar solution.	La référence est la solution laminaire exacte.
 The reference length	La longueur de référence
 The reference pressure	La pression de référence
 The reference speed	La vitesse de référence
@@ -1382,6 +1405,7 @@ Thermal strain	Déformation thermique
 They appear as the solver reports each step.	Elles apparaissent à mesure que le solveur rapporte chaque pas.
 Thin airfoil (NACA four-digit camber)	Profil mince (cambrure NACA à quatre chiffres)
 Thin-walled pressure vessel	Récipient sous pression à paroi mince
+This case	Ce cas
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ceci est un projet archivé. Rouvrez le cas natif qui l'entoure pour conserver ses réglages et résultats enregistrés.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ce modèle compte {} nœuds : il est résolu lorsque vous le demandez, et non à chaque frappe.
 This patch is not in the mesh.	Cette plaque ne figure pas dans le maillage.
@@ -1489,7 +1513,7 @@ Volume flow	Débit volumique
 Volume {} m³, surface {} m²	Volume {} m³, surface {} m²
 Von Mises stress	Contrainte de von Mises
 Von Mises stress of the cylinder	Contrainte de von Mises du cylindre
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia n'ouvre pas « {} » : déposez un dossier de cas, une structure (.vstruct) ou un fichier STL, OBJ, PLY, glTF, STEP, DXF, Fluent ou Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia n'ouvre pas « {} » : déposez un dossier de cas, une structure (.vor) ou un fichier STL, OBJ, PLY, glTF, STEP, DXF, Fluent ou Workbench.
 Vortia page	Page de Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

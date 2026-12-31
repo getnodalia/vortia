@@ -7,7 +7,8 @@
 //! order: the under-relaxed momentum equation and predictor, `HbyA` and its
 //! flux, the pressure equation, the corrected flux, the relaxed pressure, the
 //! corrected velocity and then the turbulence model. Each iteration is one
-//! "time" step; the run stops early when every field in
+//! "time" step; `consistent yes` makes it SIMPLEC, which needs little relaxation
+//! and far fewer iterations. The run stops early when every field in
 //! `SIMPLE/residualControl` starts its iteration below its tolerance. It reads `U`, `p` (and `phi` when present) and `nu`,
 //! with a turbulence model also `k`, `nut` and `epsilon` or `omega`, and
 //! writes them back with `phi`. With a `T` and a `Pr` in
@@ -20,6 +21,7 @@ use vortia_fv::correction;
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{self, Convection, SnGrad};
 use vortia_fv::stress::div_dev2_grad_t;
+use vortia_fv::surface::sn_grad;
 use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, solution_directions};
 use vortia_fv::{FvGeometry, LduMatrix, Performance, VectorMatrix};
 use vortia_mesh::PolyMesh;
@@ -31,13 +33,15 @@ use crate::explicit;
 use crate::heat::Heat;
 use crate::ico::{
     Algorithm, FlowFields, Step, adjust_phi, constrained_boundary, extrapolated, flux_field,
-    switch, write_flow,
+    laminar, switch, write_flow,
 };
 use crate::laplacian::{Ddt, transport_property};
+use crate::monitors::{Monitors, Snapshot};
 use crate::rans::{Model, Turbulence};
 
 /// The schemes `simpleFoam` asks for, checked against what the engine has.
 pub(crate) struct Schemes {
+    pub(crate) ddt: Ddt,
     pub(crate) convection: Convection,
     pub(crate) momentum_sn_grad: SnGrad,
     pub(crate) pressure_sn_grad: SnGrad,
@@ -51,13 +55,24 @@ impl Schemes {
     /// The schemes of a steady solver whose pressure is the field `p`
     /// (`p_rgh` for the buoyant ones).
     pub(crate) fn read(case: &Case, p: &str) -> Result<Self> {
-        if Ddt::read(case, "ddt(U)")? != Ddt::Steady {
-            return Err(SolverError::Setup(
-                "a steady solver needs ddt(U) steadyState".into(),
-            ));
+        Self::read_for(case, p, true)
+    }
+
+    /// The schemes of a steady or a transient solver.
+    pub(crate) fn read_for(case: &Case, p: &str, steady: bool) -> Result<Self> {
+        let ddt = Ddt::read(case, "ddt(U)")?;
+        if (ddt == Ddt::Steady) != steady {
+            return Err(SolverError::Setup(if steady {
+                "a steady solver needs ddt(U) steadyState".into()
+            } else {
+                "a transient solver needs ddt(U) Euler or backward".into()
+            }));
         }
         let convection = case.convection_with_grad("div(phi,U)")?;
-        let stress = case.scheme("divSchemes", "div((nuEff*dev2(T(grad(U)))))")?;
+        // OpenFOAM 13 names it without the outer parentheses.
+        let stress = case
+            .scheme("divSchemes", "div((nuEff*dev2(T(grad(U)))))")
+            .or_else(|_| case.scheme("divSchemes", "div(nuEff*dev2(T(grad(U))))"))?;
         if stress != ["Gauss", "linear"] {
             return Err(SolverError::Setup(format!(
                 "div scheme '{}' for the viscous stress is not supported yet; use Gauss linear",
@@ -66,6 +81,7 @@ impl Schemes {
         }
         case.require_gauss_linear_grad(p)?;
         Ok(Self {
+            ddt,
             convection,
             momentum_sn_grad: case.laplacian_sn_grad("laplacian(nuEff,U)")?,
             pressure_sn_grad: case.laplacian_sn_grad(&format!("laplacian((1|A(U)),{p})"))?,
@@ -151,7 +167,14 @@ pub(crate) fn residual_control(case: &Case) -> Vec<(String, f64)> {
 pub(crate) fn check_models(case: &Case) -> Result<()> {
     Model::read(case)?;
     check_options(case)?;
-    let transport = read_dict(&case.dir.join("constant").join("transportProperties"))?;
+    let transport = read_dict(&case.constant_file("transportProperties"))?;
+    if let Some(model) = transport.word("viscosityModel")
+        && model != "constant"
+    {
+        return Err(SolverError::Setup(format!(
+            "viscosityModel '{model}' is not supported yet; use constant"
+        )));
+    }
     match transport.word("transportModel") {
         None | Some("Newtonian") => Ok(()),
         Some(other) => Err(SolverError::Setup(format!(
@@ -271,17 +294,20 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.mesh()?;
     check_models(case)?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
-    let schemes = Schemes::read(case, "p")?;
+    let mut schemes = Schemes::read(case, "p")?;
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
-    if case
+    // SIMPLEC, and the `snGrad(p)` its flux takes; the correction of the pressure's Laplacian
+    // goes by its own name too.
+    let consistent = case
         .solution
         .dict("SIMPLE")
         .and_then(|d| switch(d, "consistent"))
         .unwrap_or(false)
-    {
-        return Err(SolverError::Setup(
-            "SIMPLE consistent (SIMPLEC) is not supported yet".into(),
-        ));
+        .then(|| case.face_sn_grad("snGrad(p)"))
+        .transpose()?;
+    if consistent.is_some() {
+        schemes.pressure_sn_grad =
+            case.laplacian_sn_grad("laplacian((1|((1|(1|A(U)))-H(1))),p)")?;
     }
     let relaxation = Relaxation::read(case);
     let residuals = residual_control(case);
@@ -311,6 +337,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let alpha_p = relaxation.field("p");
 
     let mut steps = Vec::new();
+    let mut monitors = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
         let name = run.name(step);
@@ -322,7 +349,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             Some(t) => t.nu_eff(&mesh, &fv),
             None => (
                 vec![nu; mesh.n_cells()],
-                vec![Some(nu); mesh.n_faces().saturating_sub(mesh.n_internal_faces())],
+                vec![Some(nu); mesh.addressing().edges()],
                 vec![nu; mesh.n_faces()],
             ),
         };
@@ -356,13 +383,44 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
         let r_au: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
         let h = u_eqn.h(&mesh, &fv, &u, valid);
-        let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
+        let mut hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
         let hbya_b = constrained_boundary(&mesh, &u_bc, &u, &hbya);
-        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
         let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
         if need_reference {
             adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
         }
+        // SIMPLEC: the neighbours' share of the correction, which SIMPLE leaves out, taken to be
+        // the cell's own. Once settled the two give the same flow.
+        let r_au = match consistent {
+            None => r_au,
+            Some(scheme) => {
+                let r_atu: Vec<f64> = r_au
+                    .iter()
+                    .zip(&u_eqn.h1(&fv))
+                    .map(|(&r, &h1)| 1.0 / (1.0 / r - h1))
+                    .collect();
+                // Without relaxation a cell away from the walls has nothing left of its own.
+                if !r_atu.iter().all(|t| t.is_finite() && *t > 0.0) {
+                    return Err(SolverError::Setup(
+                        "SIMPLE consistent (SIMPLEC) needs a relaxation factor of U below 1".into(),
+                    ));
+                }
+                let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
+                let more_f =
+                    ops::interpolate_linear(&mesh, &fv, &more, &extrapolated(&mesh, &more));
+                let sn = sn_grad(&mesh, &fv, &p_bc, &p, scheme);
+                for (((x, &m), &g), &a) in phi_hbya.iter_mut().zip(&more_f).zip(&sn).zip(&fv.mag_sf)
+                {
+                    *x += m * g * a;
+                }
+                let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
+                for ((x, &m), &g) in hbya.iter_mut().zip(&more).zip(&grad_p) {
+                    *x = *x + g * m;
+                }
+                r_atu
+            }
+        };
+        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
 
         for non_orth in 0..=simple.n_non_orth {
             let mut m = LduMatrix::new(&mesh);
@@ -377,7 +435,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             // The correction is explicit, from the pressure the matrix is
             // assembled with; its flux goes into the face flux as well.
             let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected)
-                .then(|| explicit::pressure_laplacian_correction((&mesh, &fv), &p_bc, &p, &r_au_f));
+                .then(|| explicit::laplacian_correction((&mesh, &fv), &p_bc, &p, &r_au_f));
             if let Some(flux) = &corrected {
                 correction::subtract_divergence(&mut m.source, &mesh, flux);
             }
@@ -422,28 +480,43 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             solves.extend(t.correct(&mesh, &fv, &u, &u_bc, &phi, &mut log)?);
         }
         if let Some(h) = heat.as_mut() {
-            let faces = match &turbulence {
-                Some(t) => t.nu_eff(&mesh, &fv).2,
-                None => vec![nu; mesh.n_faces()],
-            };
-            solves.extend(h.solve(&mesh, &fv, &phi, &faces, &mut log)?);
+            solves.extend(h.solve(&mesh, &fv, &phi, turbulence.as_ref(), &mut log)?);
         }
 
         let converged = !residuals.is_empty()
             && converged(
                 &residuals,
-                &solves,
+                &without_rounding(&solves, &u),
                 &["U", "p", "epsilon", "omega", "k", "nuTilda", "T", "Tsolid"],
             );
         let written = run.writes(step) || converged;
+        if !monitors.is_empty() {
+            let nu_boundary = match &turbulence {
+                Some(t) => t.nu_eff(&mesh, &fv).1,
+                None => laminar(&mesh, nu),
+            };
+            let flow = Snapshot {
+                mesh: &mesh,
+                fv: &fv,
+                u: &u,
+                p: &p,
+                u_bc: &u_bc,
+                p_bc: &p_bc,
+                nu_boundary: &nu_boundary,
+            };
+            monitors.record(&flow, run.time(step), run.delta_t)?;
+            if written {
+                monitors.write(&flow, &case.dir, &name, (&u_field, &p_field))?;
+            }
+        }
         if written {
             write_flow(&case.dir, &name, (&mut u_field, &u), (&mut p_field, &p))?;
             flux_field(&mesh, &phi).write(&case.dir, &name)?;
-            if let Some(t) = &turbulence {
+            if let Some(t) = turbulence.as_mut() {
                 t.write(&mesh, &case.dir, &name)?;
             }
             if let Some(h) = &heat {
-                h.write(&mesh, &case.dir, &name)?;
+                h.write((&mesh, &fv), turbulence.as_ref(), &case.dir, &name)?;
             }
         }
         steps.push(Step {
@@ -458,8 +531,29 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             break;
         }
     }
+    monitors.flush()?;
     log("End\n");
     Ok(steps)
+}
+
+/// The solves without those of a velocity component that is only rounding: the one across a wedge
+/// when the flow does not turn. Its equation has nothing to solve, and its residual, relative to
+/// itself, never falls: with it no axisymmetric run would ever be converged.
+fn without_rounding(solves: &[(String, Performance)], u: &[Vec3]) -> Vec<(String, Performance)> {
+    const ROUNDING: f64 = 1.0e-12;
+    let largest = u.iter().fold(Vec3::default(), |m, v| {
+        Vec3::new(m.x.max(v.x.abs()), m.y.max(v.y.abs()), m.z.max(v.z.abs()))
+    });
+    let limit = ROUNDING * largest.x.max(largest.y).max(largest.z);
+    let still = |name: &str| match name {
+        _ if limit == 0.0 => false,
+        "Ux" => largest.x <= limit,
+        "Uy" => largest.y <= limit,
+        "Uz" => largest.z <= limit,
+        _ => false,
+    };
+    let kept = solves.iter().filter(|(name, _)| !still(name));
+    kept.cloned().collect()
 }
 
 /// Whether every one of `fields` that `residualControl` names began this

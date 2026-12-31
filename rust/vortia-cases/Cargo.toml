@@ -13,4 +13,5 @@ vortia-sketch = { path = "../vortia-sketch" }
 
 [dev-dependencies]
 tempfile = "3"
+vortia-fields = { path = "../vortia-fields" }
 vortia-solvers = { path = "../vortia-solvers" }

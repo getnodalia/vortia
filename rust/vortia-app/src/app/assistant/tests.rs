@@ -372,3 +372,27 @@ fn the_title_bar_opens_the_chat_beside_the_work() {
         "{wide} {beside}"
     );
 }
+
+#[test]
+fn a_closed_drawing_with_a_hot_and_a_cold_edge_is_a_convection_case() {
+    let base = tempfile::tempdir().unwrap();
+    let mut app = app_in(base.path());
+    let room = |physics: &str, right: &str| {
+        json!({"kind": "region", "name": "Room", "physics": physics,
+            "settings": {"cell-size": 4, "hot-temperature": 310},
+            "outline": [{"at": [0, 0], "name": "floor"}, {"at": [40, 0], "name": right},
+                {"at": [40, 40], "name": "ceiling"}, {"at": [0, 40], "name": "hot"}]})
+    };
+    let refused = go(&mut app, "create_flow_case", &room("convection", "wall")).unwrap_err();
+    assert!(refused.contains("'cold'"), "{refused}");
+    assert!(!base.path().join("Room").exists());
+    go(&mut app, "create_flow_case", &room("convection", "cold")).unwrap();
+    let dir = base.path().join("Room");
+    let control = std::fs::read_to_string(dir.join("system/controlDict")).unwrap();
+    assert!(control.contains("buoyantBoussinesqSimpleFoam"));
+    let t = std::fs::read_to_string(dir.join("0/T")).unwrap();
+    assert!(t.contains("uniform 310;"), "{t}");
+    assert!(dir.join("sketch.vortia-sketch").is_file());
+    let channel = json!({"kind": "channel", "name": "Duct", "physics": "convection"});
+    assert!(go(&mut app, "create_flow_case", &channel).is_err());
+}

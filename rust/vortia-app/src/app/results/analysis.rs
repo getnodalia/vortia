@@ -141,7 +141,7 @@ pub(super) fn section_card(
                 ui.selectable_value(&mut form.axis, i, *name);
             }
             ui.add_space(space::MD);
-            ui.label(RichText::new("at").color(muted(p)));
+            ui.label(RichText::new(tr("At")).color(muted(p)));
             ui.add(
                 egui::TextEdit::singleline(&mut form.position)
                     .frame(crate::app::field(ui))

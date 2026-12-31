@@ -7,6 +7,41 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ## [Unreleased]
 
+### Añadido
+
+- Flujo incompresible que cambia con el tiempo: `pimpleFoam`, y `foamRun` con `solver incompressibleFluid;`, que lee el formato de OpenFOAM 13. Laminar o con k-ε, k-ω SST o Spalart–Allmaras, con temperatura, varias correcciones por paso (`nOuterCorrectors`, `residualControl`, `turbOnFinalIterOnly`), paso adaptable y derivada `Euler` o `backward`, de segundo orden también al continuar un cálculo.
+- Dos ajustes propios de `PIMPLE`: `extrapolate yes` empieza cada paso desde los dos anteriores y llega a segundo orden con una sola pasada; `ddtCoupling full` quita la limitación del acoplamiento temporal, cuyo error crece al reducir el paso. Por defecto se hace lo mismo que OpenFOAM.
+- `forces`, `forceCoeffs`, `probes` y `fieldAverage` en `functions` mientras se calcula, y `vortia history CASO [REGISTRO] [-from T] [-csv ARCHIVO] [-report json|csv ARCHIVO]`: medias, extremos, amplitud, frecuencia y número de Strouhal.
+- `vortia new region`: `duration`, `courant` y `reference-length` hacen que el caso siga el tiempo y registre las fuerzas, y `parabolic-inlet=1` da a la entrada un perfil parabólico.
+- `benchmarks/cylinder-wake-re100`: la estela de un cilindro a Re = 100 frente a los valores publicados.
+- SIMPLEC en `simpleFoam` (`SIMPLE { consistent yes; }`). Necesita que la relajación de `U` sea menor que 1.
+- `vortia convergence TAMAÑO=VALOR...`: orden, valor sin error de malla e incertidumbre de cualquier resultado calculado en tres mallas (índice GCI) o en cuatro o más (ajuste de Eça y Hoekstra, que cuenta la dispersión y avisa cuando los valores no convergen de forma regular).
+- `vortia new region` y `vortia new section` avisan cuando una curva dibujada queda cortada en tramos más cortos que las celdas pedidas, y dicen hasta qué tamaño de celda se refina de verdad: por encima, cambiar el tamaño no cambia las celdas de la curva y un estudio de malla sale mal.
+- Convección natural en un recinto cerrado: `vortia new enclosure CARPETA` (un rectángulo con una pared caliente y otra fría), `vortia new region CARPETA DIBUJO physics=convection` (un dibujo cerrado con bordes `hot…` y `cold…`), la ficha «Recinto calentado» de la ventana y el asistente. Al crearlo dice el número de Rayleigh, y avisa cuando es tan alto que el cálculo puede no converger o cuando la diferencia de temperatura es demasiado grande para la aproximación de Boussinesq.
+- `buoyantBoussinesqSimpleFoam` admite mallas de triángulos y no ortogonales (`Gauss linear corrected` también en la temperatura).
+- SIMPLEC en `buoyantBoussinesqSimpleFoam` (`consistent yes`), con un amortiguado propio de la oscilación del fluido estratificado entre iteraciones, que se anula cuando el flujo se asienta.
+- Calor en conductos: `vortia new heated-pipe CARPETA` y `heated-channel` (temperatura o flujo de calor fijos en la pared, laminar o k-ω SST, con la primera celda donde pida `y-plus`), la ficha «Conducto calentado» de la ventana y el asistente. `vortia duct CASO PARED [TIEMPO] [-csv ARCHIVO]` da el Nusselt y la fricción a lo largo del conducto junto a los valores exactos o a los de un tubo liso, y dice cuándo el flujo no se ha asentado o las celdas de la pared no valen; la pestaña Resultados y su informe muestran lo mismo.
+- Pared con flujo de calor en los solvers incompresibles: `turbulentHeatFluxTemperature` con `heatSource flux;`. Necesita `rhoCp` en `transportProperties`.
+- `linearUpwind` para la temperatura y la turbulencia; k-ε admite `inletOutlet`, `turbulentIntensityKineticEnergyInlet` y `turbulentMixingLengthDissipationRateInlet`.
+- Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
+
+### Cambiado
+
+- La convección natural converge en muchas menos iteraciones con SIMPLEC: la cavidad de de Vahl Davis a Ra = 1e6 con 64 × 64 celdas pasa de 3398 a 151. Un caso ya creado sigue como estaba; se cambia con `consistent yes;` en `SIMPLE`, `p_rgh 1;`, `U 0.9;` y `T 0.98;` en la relajación.
+- Un cálculo usa todos los núcleos que le deje Preferencias (o `VORTIA_THREADS`) también al montar las ecuaciones, al resolver la presión y en la tobera, donde hasta ahora trabajaba casi siempre uno solo. Con 4 núcleos tarda aproximadamente la mitad, y algo menos en mallas grandes: un perfil de 160 000 celdas pasa de 18,5 a 7,8 s por cada 30 iteraciones. El resultado no depende del número de núcleos.
+- Desde 16 384 celdas, `smoothSolver` con `symGaussSeidel` reparte las celdas en rangos por sí solo, así que sus iteraciones pueden no coincidir con las de OpenFOAM. La solución es la misma; con `nBlocks 1` se recupera el barrido de OpenFOAM.
+- La tobera (`vortiaCentralFoam`) calcula cada gradiente una vez por paso en lugar de dos: alrededor de un 10 % menos de tiempo con un solo núcleo.
+- Los cálculos incompresibles nuevos tardan entre dos y cuatro veces menos cuando el flujo se asienta, y un tercio menos los que siguen el tiempo: el canal, la cavidad, la placa, el perfil y las regiones y secciones dibujadas se escriben con SIMPLEC y multimalla, y los que siguen el tiempo, con multimalla. El resultado cambia unas décimas por ciento como mucho, porque el flujo entre celdas depende un poco de la relajación de `U`. Los cuerpos en 3D solo cambian la presión a multimalla. Un caso ya creado conserva sus ajustes; para acelerarlo, en `system/fvSolution`: `solver GAMG; smoother GaussSeidel;` en `p`, `consistent yes;` en `SIMPLE`, y relajación 0,7 para `p` y 0,9 para `U`.
+
+### Corregido
+
+- El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
+- Un caso de cuña podía no darse nunca por convergido por el residuo de `Uz`, que solo tenía ruido de redondeo.
+- En los formularios de caso nuevo, un número muy pequeño, como la viscosidad del agua, se veía como 0 y se perdía al arrastrarlo. Ahora se escribe con exponente.
+- Un espacio alrededor de la barra de una unidad (`[m^2 / s]`) cambiaba el signo de los exponentes que siguen.
+- Un informe sellado podía no reconocerse al volver a leerlo si uno de sus números perdía el último dígito.
+- Un círculo o un arco dibujado se cortaba siempre cada 5 grados, así que con celdas más finas que eso el cálculo convergía al flujo alrededor de un polígono. Ahora se corta al tamaño de las celdas de la pared. En un cilindro con celdas 25 veces menores que el diámetro, la resistencia sube un 0,15 %. Los arcos que vienen de un DXF siguen cortados cada 3 grados; los círculos completos, no.
+
 ## [0.43.1] — 2026-12-30
 
 ### Corregido

@@ -945,8 +945,8 @@ pub const ES: &[(&str, &str)] = &[
         "Suelta una carpeta de caso o un archivo de geometría para abrirlo",
     ),
     (
-        "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
-        "Vortia no abre '{}': suelta una carpeta de caso, una estructura (.vstruct) o un archivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.",
+        "Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
+        "Vortia no abre '{}': suelta una carpeta de caso, una estructura (.vor) o un archivo STL, OBJ, PLY, glTF, STEP, DXF, Fluent o Workbench.",
     ),
     ("Structures", "Estructuras"),
     (
@@ -955,10 +955,7 @@ pub const ES: &[(&str, &str)] = &[
     ),
     ("Examples", "Ejemplos"),
     ("Model", "Modelo"),
-    (
-        "A .vstruct, .bdf or .inp file",
-        "Un archivo .vstruct, .bdf o .inp",
-    ),
+    ("A .vor, .bdf or .inp file", "Un archivo .vor, .bdf o .inp"),
     ("Solve", "Calcular"),
     (
         "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
@@ -1108,6 +1105,65 @@ pub const ES: &[(&str, &str)] = &[
     ("Calculate", "Calcular"),
     ("Case", "Caso"),
     ("Cavity", "Cavidad"),
+    ("Heated enclosure", "Recinto calentado"),
+    ("Heated duct", "Conducto calentado"),
+    ("Nusselt number", "Número de Nusselt"),
+    ("Friction factor f", "Factor de fricción f"),
+    (
+        "Heat transfer in a pipe",
+        "Transferencia de calor en un tubo",
+    ),
+    (
+        "A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.",
+        "Un tubo redondo, o el espacio entre dos placas anchas, cuya pared calienta o enfría lo que circula por dentro. Incompresible y estacionario (simpleFoam): laminar por debajo de un número de Reynolds de 2300 y k-ω SST por encima. El calor no cambia el flujo. Los resultados dan el número de Nusselt y la fricción junto a los de un tubo liso.",
+    ),
+    ("Round pipe", "Tubo redondo"),
+    ("Between plates", "Entre placas"),
+    ("Distance between the plates", "Distancia entre las placas"),
+    (
+        "Heat capacity per volume",
+        "Capacidad calorífica por volumen",
+    ),
+    ("Duct", "Conducto"),
+    ("This case", "Este caso"),
+    ("Reference", "Referencia"),
+    ("Difference", "Diferencia"),
+    (
+        "Reynolds number {}, {} diameters from the inlet",
+        "Número de Reynolds {}, a {} diámetros de la entrada",
+    ),
+    (
+        "The reference is the exact laminar solution.",
+        "La referencia es la solución laminar exacta.",
+    ),
+    (
+        "The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.",
+        "La referencia es un tubo liso: la correlación de Gnielinski para el calor, con un margen de un 10 %, y la de Petukhov para la fricción.",
+    ),
+    (
+        "Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.",
+        "Entre números de Reynolds de 2300 y 3000 un conducto no es ni laminar ni turbulento: ahí no vale ninguna correlación.",
+    ),
+    (
+        "The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.",
+        "Las primeras celdas no están ni dentro de la capa de la pared (y+ hasta 5) ni más allá de ella (30 o más): el calor y la fricción pueden salir un 20 % bajos.",
+    ),
+    (
+        "The flow has not settled along the duct: make it longer to compare.",
+        "El flujo no se ha asentado a lo largo del conducto: hazlo más largo para comparar.",
+    ),
+    (
+        "Air moved by a hot wall",
+        "Aire movido por una pared caliente",
+    ),
+    (
+        "A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).",
+        "Una caja cerrada de aire con una pared caliente y otra fría: el fluido se mueve porque el lado caliente pesa menos. Laminar y estacionario (buoyantBoussinesqSimpleFoam), para diferencias de temperatura de hasta unos 30 K en aire y números de Rayleigh de hasta unos 10⁸. El caso de de Vahl Davis (1983).",
+    ),
+    ("Hot wall", "Pared caliente"),
+    ("Cold wall", "Pared fría"),
+    ("Cells up", "Celdas en altura"),
+    ("Rayleigh number", "Número de Rayleigh"),
     ("Cell edges", "Aristas de las celdas"),
     ("Cells", "Celdas"),
     ("Cells across", "Celdas a lo ancho"),

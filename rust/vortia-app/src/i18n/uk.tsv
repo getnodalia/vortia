@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	Креслення .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Файл .stl, .obj, .ply, .gltf, .glb, .step або .dxf
-A .vstruct, .bdf or .inp file	Файл .vstruct, .bdf або .inp
+A .vor, .bdf or .inp file	Файл .vor, .bdf або .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj не містить сітки чи випадку: вони лежать у папці «{}», яка має бути поруч. Скопіюйте весь проєкт (або заархівуйте його у Workbench як .wbpz). Він перелічує {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Профіль крила NACA з 4 цифрами в потоці під будь-яким кутом атаки, на C-сітці, яку Vortia будує сама: турбулентна, нестислива, стаціонарна (simpleFoam) з моделями Spalart–Allmaras або k-ω SST. Коефіцієнти підіймальної сили, опору й моменту та крива Cp отримуються командою `vortia airfoil`. За замовчуванням NACA 0012 за Re = 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Блок з об’ємним джерелом тепла, що охолоджується знизу і зверху.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Тіло, прочитане з файлу, в аеродинамічній трубі, побудованій навколо нього: поверхня STL, OBJ, PLY, glTF або STEP сіткується в 3D октодеревом із згущенням (Spalart–Allmaras або k-ω SST), креслення DXF, наприклад бік автомобіля або профіль крила, — у 2D трикутниками (ламінарна, нестислива). Опір — це сила на ділянці `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Випадок зберігається й показується в метрах, кілограмах, секундах, кельвінах і паскалях
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Замкнена порожнина з повітрям, з гарячою та холодною стінкою: рідина рухається, бо тепла сторона легша. Ламінарна стаціонарна течія (buoyantBoussinesqSimpleFoam), для перепадів температури приблизно до 30 K у повітрі та чисел Релея приблизно до 10⁸. Задача де Валь Девіса (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Замкнений контур, який ви задаєте розмірами в ескізі, з назвою на кожному ребрі: `inlet` — де входить рідина, `outlet` — де виходить, `symmetry` — площина симетрії, будь-яка інша назва — стінка. Сітку з трикутників будує сама Vortia, розрахунок іде як ламінарна, нестислива, стаціонарна течія (simpleFoam). Ескіз зберігається у випадку.
 A cold wall heated from one face for a day.	Холодна стіна, що протягом доби нагрівається з однієї грані.
 A compressible-flow solver and its desktop app, written in Rust.	Розв’язувач стисливої течії та його настільний застосунок, написані мовою Rust.
@@ -45,6 +46,7 @@ A point on each edge	Одна точка на кожному ребрі
 A pressure on the top and the column's own weight, held at the foot.	Тиск згори і власна вага колони, закріпленої в основі.
 A report file from another run	Файл звіту з іншого розрахунку
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Прокатна назва (IPE300, HEA200) або Name rect b=200 h=400 (мм).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Кругла труба або простір між двома широкими пластинами, стінка яких нагріває чи охолоджує те, що тече всередині. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію. Результати дають число Нуссельта й тертя поруч зі значеннями гладкої труби.
 A saved sketch	Збережений ескіз
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Малий отвір у стінці, крізь який повітря виходить у відкриту атмосферу, як клин 5° тіла обертання: стисливе, k-ω SST, стаціонарне (rhoSimpleFoam). Практичний випадок струменя за відношення тисків 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Просторова рама починається з рядка space. Вузли задаються x y z, вісь y спрямована вгору; стрижні можна повертати навколо їхньої осі. Навантаження — у кН, кН/м і кН·м, уздовж глобальних осей, коли навантаження каже global.
@@ -70,6 +72,7 @@ Adding up the faces…	Додавання граней…
 Adding up the field…	Додавання поля…
 Adiabatic duct with friction (Fanno)	Адіабатичний канал з тертям (Фанно)
 Aerodynamics	Аеродинаміка
+Air moved by a hot wall	Повітря, яке рухає гаряча стінка
 Air speed	Швидкість повітря
 Airfoil	Профіль крила
 All ({})	Усі ({})
@@ -149,6 +152,8 @@ Bed slope	Ухил дна
 Behaviour factor q	Коефіцієнт поведінки q
 Bending moment	Згинальний момент
 Bending moment (sagging +)	Згинальний момент (прогин +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	За чисел Рейнольдса від 2300 до 3000 течія в каналі ні ламінарна, ні турбулентна: жодна кореляція там не діє.
+Between plates	Між пластинами
 Blank	Порожній
 Blank drawing	Порожнє креслення
 Block	Блок
@@ -204,6 +209,7 @@ Cells along the plate	Комірок уздовж пластини
 Cells along the wake	Комірок уздовж сліду
 Cells outside the orifice	Комірок поза отвором
 Cells to the far field	Комірок до далекого поля
+Cells up	Комірки по висоті
 Cells {}  ·  Faces {}  ·  Points {}	Комірок {}  ·  Граней {}  ·  Точок {}
 Centre	Центр
 Centre of the base	Центр основи
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Груба
 Coefficient h	Коефіцієнт h
 Coincident	Збігається
+Cold wall	Холодна стінка
 Coldest	Найхолодніше
 Colour by	Розфарбувати за
 Colour scale	Шкала кольорів
@@ -369,6 +376,7 @@ Design	Дизайн
 Design a converging-diverging nozzle for Mach 2	Спроєктувати звужено-розширювальне сопло для числа Маха 2
 Design back pressure	Розрахунковий протитиск
 Diameter	Діаметр
+Difference	Різниця
 Different section or reference definitions: compare the assumptions before interpreting a change.	Різні визначення перерізу або опорних величин: порівняйте припущення, перш ніж тлумачити зміну.
 Dimension	Розмір
 Dimensions	Розміри
@@ -377,6 +385,7 @@ Discard changes	Відкинути зміни
 Displacement	Переміщення
 Display	Відображення
 Distance	Відстань
+Distance between the plates	Відстань між пластинами
 Distance to the bottom fibre	Відстань до нижнього волокна
 Distance to the far field	Відстань до далекого поля
 Distance to the top fibre	Відстань до верхнього волокна
@@ -403,6 +412,7 @@ Draw, mesh and solve	Малювати, сіткувати й розв’язув
 Drawn outline	Намальований контур
 Drawn region	Намальована область
 Drop a case folder or a geometry file to open it	Перетягніть папку випадку або файл геометрії, щоб відкрити
+Duct	Канал
 Duct with heat addition (Rayleigh)	Канал із підведенням тепла (Релей)
 Duplicate case	Дублювати випадок
 Duplicate the case	Дублювати випадок
@@ -576,6 +586,7 @@ Half-sine pulse	Імпульс половинної синусоїди
 Harmonic force	Гармонічна сила
 Head loss	Втрата напору
 Heat	Тепло
+Heat capacity per volume	Теплоємність на об'єм
 Heat flux	Тепловий потік
 Heat flux in	Тепловий потік всередину
 Heat generated	Виділене тепло
@@ -588,6 +599,9 @@ Heat soaking into a wall	Прогрівання тепла крізь стінк
 Heat source	Джерело тепла
 Heat transfer	Теплопередача
 Heat transfer coefficient	Коефіцієнт тепловіддачі
+Heat transfer in a pipe	Теплообмін у трубі
+Heated duct	Нагрітий канал
+Heated enclosure	Нагріта порожнина
 Height	Висота
 Height z	Висота z
 Height, point {} to {}	Висота, точка {} до {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Колове напруження
 Horizontal	Горизонтально
 Hot pipe through a wall	Гаряча труба крізь стінку
+Hot wall	Гаряча стінка
 Hottest	Найгарячіше
 How a run plays over time.	Як програється розрахунок у часі.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	На скільки стрижень подовжується від температури і яке напруження він несе, коли обидва кінці закріплено.
@@ -975,6 +990,7 @@ Radius of the tube	Радіус труби
 Rainbow	Веселка
 Ramp	Лінійне зростання
 Ratio of specific heats	Відношення питомих теплоємностей
+Rayleigh number	Число Релея
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re між 2300 і 4000: коефіцієнт тертя в цьому діапазоні невизначений.
 Reactions	Реакції
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Реакції, найбільший згинальний момент і найбільший прогин балки на двох опорах під рівномірним і зосередженим навантаженням.
@@ -1004,6 +1020,7 @@ Rectangular pulse	Прямокутний імпульс
 Rectangular section	Прямокутний переріз
 Redo	Повторити
 Reduce motion	Зменшити рух
+Reference	Еталон
 Reference length (0: along the stream)	Опорна довжина (0: уздовж потоку)
 Reference values	Опорні значення
 Refinements at the body	Згущення біля тіла
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	Обернути масштабування колесо�
 Revert	Повернути
 Revolved (5° wedge)	Обертове (клин 5°)
 Reynolds number	Число Рейнольдса
+Reynolds number {}, {} diameters from the inlet	Число Рейнольдса {}, {} діаметрів від входу
 Right reaction	Права реакція
 Right side	Права сторона
 Rise time	Час наростання
@@ -1054,6 +1072,7 @@ Root chord	Коренева хорда
 Rotate	Повернути
 Round edges	Заокруглити ребра
 Round hole	Круглий отвір
+Round pipe	Кругла труба
 Rounded throat	Заокруглене горло
 Row of copies	Ряд копій
 Rows	Рядки
@@ -1313,9 +1332,11 @@ The engine could not start: {}	Ядро не вдалося запустити: 
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Тиск на виході менший за 0,4 від атмосферного (Саммерфілд): течія, ймовірно, відривається всередині сопла.
 The field could not be read.	Поле не вдалося прочитати.
 The file could not be read.	Файл не вдалося прочитати.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Перші комірки не лежать ні всередині шару біля стінки (y+ до 5), ні поза ним (30 і більше): тепло й тертя можуть вийти на 20 % нижчими.
 The flow	Течія
 The flow comes along x.	Потік іде вздовж x.
 The flow could not be computed.	Течію не вдалося обчислити.
+The flow has not settled along the duct: make it longer to compare.	Течія не усталилася вздовж каналу: подовжте його, щоб порівняти.
 The free-stream pressure	Тиск вільного потоку
 The grey line is the load, as the movement it would cause if it acted slowly.	Сіра лінія — це навантаження, показане як переміщення, яке воно викликало б за повільної дії.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Стрибок числа Маха, тиску, густини, температури й повного тиску через прямий стрибок ущільнення.
@@ -1339,6 +1360,8 @@ The position needs a number.	Положення має бути числом.
 The provider, the permissions and access for other programs.	Постачальник, дозволи й доступ для інших програм.
 The reference area	Опорна площа
 The reference density	Опорна густина
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Еталон — гладка труба: кореляція Гнелінського для тепла, з точністю близько 10 %, і Петухова для тертя.
+The reference is the exact laminar solution.	Еталон — точний ламінарний розв'язок.
 The reference length	Опорна довжина
 The reference pressure	Опорний тиск
 The reference speed	Опорна швидкість
@@ -1382,6 +1405,7 @@ Thermal strain	Теплова деформація
 They appear as the solver reports each step.	Вони з’являються, коли розв’язувач повідомляє про кожен крок.
 Thin airfoil (NACA four-digit camber)	Тонкий профіль (вигин NACA з 4 цифрами)
 Thin-walled pressure vessel	Тонкостінна посудина під тиском
+This case	Цей випадок
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Це заархівований проєкт. Відкрийте знову власний випадок, у якому він лежить, щоб зберегти його налаштування та результати.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ця модель має {} вузлів: вона розв’язується на запит, а не при кожному натисканні клавіші.
 This patch is not in the mesh.	Цієї граничної ділянки немає в сітці.
@@ -1489,7 +1513,7 @@ Volume flow	Об’ємна витрата
 Volume {} m³, surface {} m²	Об’єм {} м³, площа поверхні {} м²
 Von Mises stress	Напруження за фон Мізесом
 Von Mises stress of the cylinder	Напруження за фон Мізесом циліндра
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не відкриває «{}»: перетягніть папку випадку, конструкцію (.vstruct) або файл STL, OBJ, PLY, glTF, STEP, DXF, Fluent чи Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не відкриває «{}»: перетягніть папку випадку, конструкцію (.vor) або файл STL, OBJ, PLY, glTF, STEP, DXF, Fluent чи Workbench.
 Vortia page	Сторінка Vortia
 Vy (kN)	Vy (кН)
 Vy max (kN)	Vy max (кН)

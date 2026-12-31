@@ -4,7 +4,10 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use vortia_cases::{Airfoil, Cavity, Channel, Geometry, Jet, Nozzle, NozzleKind, Plate};
+use vortia_cases::{
+    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Jet, Nozzle, NozzleKind,
+    Plate,
+};
 
 /// `vortia new KIND DIR [NAME=VALUE...]`.
 pub fn run(args: &[&str]) -> ExitCode {
@@ -25,7 +28,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -48,6 +51,8 @@ pub fn run(args: &[&str]) -> ExitCode {
                     made.application
                 ),
             );
+            note_convection(dir, &geometry);
+            note_duct(dir, &geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -61,6 +66,9 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
     let mut geometry = match kind {
         "channel" => Geometry::Channel(Channel::default()),
         "cavity" => Geometry::Cavity(Cavity::default()),
+        "enclosure" => Geometry::Enclosure(Enclosure::default()),
+        "heated-pipe" => Geometry::Duct(Duct::new(DuctSection::Pipe)),
+        "heated-channel" => Geometry::Duct(Duct::new(DuctSection::Channel)),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
@@ -69,7 +77,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
             ));
         }
     };
@@ -90,6 +98,8 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Airfoil(a) => a.set(name, number),
             Geometry::Body(b) => b.set(name, number),
             Geometry::Revolved(r) => r.set(name, number),
+            Geometry::Enclosure(e) => e.set(name, number),
+            Geometry::Duct(d) => d.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -178,7 +188,7 @@ fn physics_setting(drawn: &mut vortia_cases::Drawn, setting: &str) -> Result<boo
         return Ok(false);
     };
     drawn.physics = vortia_cases::Physics::from_word(word)
-        .ok_or_else(|| format!("physics '{word}' is not one of laminar, potential, rans"))?;
+        .ok_or_else(|| format!("physics '{word}' is not one of laminar, potential, rans, or convection for `vortia new region`"))?;
     Ok(true)
 }
 
@@ -234,6 +244,15 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             }
             return Ok(Geometry::Revolved(revolved));
         }
+        // A closed room that a hot and a cold wall set in motion.
+        if settings.contains(&"physics=convection") {
+            let mut enclosure = Enclosure::drawn(sketch);
+            for setting in rest.filter(|s| **s != "physics=convection") {
+                let (name, number) = number_setting(setting)?;
+                enclosure.set(name, number).map_err(|e| e.to_string())?;
+            }
+            return Ok(Geometry::Enclosure(enclosure));
+        }
         let mut drawn = vortia_cases::Drawn {
             sketch,
             ..Default::default()
@@ -258,6 +277,7 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         Ok(made) => {
             let what = match geometry {
                 Geometry::Revolved(_) => "the axisymmetric region",
+                Geometry::Enclosure(_) => "the closed room",
                 _ => "the drawn region",
             };
             let _ = std::io::Write::write_fmt(
@@ -267,12 +287,82 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                     made.cells, made.points, made.application
                 ),
             );
+            note_finer_curve(&geometry);
+            note_convection(dir, &geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
             fail!("{e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// Says how strong the convection of a closed room is, where its heat is read, and when the
+/// equations or the steady solver are asked for more than they hold for.
+fn note_convection(dir: &str, geometry: &Geometry) {
+    let Geometry::Enclosure(room) = geometry else {
+        return;
+    };
+    if let Ok(rayleigh) = room.rayleigh() {
+        out!(
+            "Rayleigh number on the height: {rayleigh:.3e}. Once solved, `vortia wall {dir} hot` \
+             gives the heat the hot wall puts in"
+        );
+        if room.may_not_settle() {
+            fail!(
+                "at so high a Rayleigh number the run may not converge, and the real flow may be \
+                 neither steady nor laminar: thin cells at the walls help"
+            );
+        }
+    }
+    if room.density_change() > 0.1 {
+        fail!(
+            "the density changes by {:.0} % between the walls and the equations take it as nearly \
+             constant (Boussinesq): with more than about 10 % the result is not to be relied on",
+            100.0 * room.density_change()
+        );
+    }
+}
+
+/// Says how a heated duct is modelled, where its heat transfer is read, and when it is in between
+/// laminar and turbulent, where neither model is right.
+fn note_duct(dir: &str, geometry: &Geometry) {
+    let Geometry::Duct(duct) = geometry else {
+        return;
+    };
+    let reynolds = duct.reynolds();
+    let model = if duct.is_laminar() {
+        "laminar"
+    } else {
+        "turbulent, k-omega SST"
+    };
+    out!(
+        "Reynolds number: {reynolds:.3e} ({model}). Once solved, `vortia duct {dir} wall` gives \
+         the Nusselt number and the friction along it"
+    );
+    if (2300.0..1.0e4).contains(&reynolds) {
+        fail!(
+            "below a Reynolds number of about 10000 a duct is not fully turbulent: expect a larger \
+             error in its heat transfer"
+        );
+    }
+    if !duct.is_laminar() && duct.y_plus > 5.0 && duct.y_plus < 30.0 {
+        fail!(
+            "between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer \
+             at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"
+        );
+    }
+}
+
+/// Says when a curve keeps its cells smaller than asked for: in a mesh study such meshes look
+/// like a series and are not one.
+fn note_finer_curve(geometry: &Geometry) {
+    if let Some(chord) = geometry.finer_curve() {
+        fail!(
+            "a curve is cut into edges of {chord:.3} mm, shorter than the cells: \
+             for a mesh study use cell sizes up to that, so that the curve is refined too"
+        );
     }
 }
 
@@ -326,18 +416,23 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    match vortia_cases::create(Path::new(dir), &Geometry::Drawn(drawn)) {
+    // A flow followed in time has its forces in a record, not in one last field.
+    let forces = if drawn.unsteady.is_some() {
+        format!("history {dir} {}", vortia_cases::FORCE_RECORD)
+    } else {
+        format!("forces {dir} {}", vortia_cad::dxf::BODY_PATCH)
+    };
+    let geometry = Geometry::Drawn(drawn);
+    match vortia_cases::create(Path::new(dir), &geometry) {
         Ok(made) => {
             let _ = std::io::Write::write_fmt(
                 &mut std::io::stdout(),
                 format_args!(
-                    "Wrote the flow around the section ({} cells, {} points) to {dir}; run it with `vortia solve {dir}` ({}), then `vortia forces {dir} {}`\n",
-                    made.cells,
-                    made.points,
-                    made.application,
-                    vortia_cad::dxf::BODY_PATCH
+                    "Wrote the flow around the section ({} cells, {} points) to {dir}; run it with `vortia solve {dir}` ({}), then `vortia {forces}`\n",
+                    made.cells, made.points, made.application
                 ),
             );
+            note_finer_curve(&geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {

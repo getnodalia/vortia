@@ -9,7 +9,7 @@ use vortia_core::Vec3;
 use vortia_fields::{Data, ScalarField, VectorField};
 use vortia_fv::fvgeom::transform;
 use vortia_fv::ops::{self, Convection};
-use vortia_fv::{Boundary, FvGeometry, LduMatrix};
+use vortia_fv::{Boundary, FvGeometry, LduMatrix, time};
 use vortia_mesh::{PatchKind, PolyMesh};
 
 use crate::case::{Case, VELOCITY, VOLUME_FLUX, check_dimensions};
@@ -17,6 +17,7 @@ use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::error::{Result, SolverError};
 use crate::ico::flux_field;
 use crate::laplacian::{Ddt, Step, diffusivity, sn_grad};
+use crate::marching::{Marched, read_last_step, read_older, write_past};
 
 /// Runs the case and returns what each time step did. `log` receives the
 /// lines OpenFOAM would print.
@@ -42,17 +43,23 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         .ok_or_else(|| SolverError::Setup("T does not fit the mesh".into()))?;
     let (phi, flow) = flux(&mesh, &fv, &start)?;
 
+    let mut past = Marched::new(ddt, read_older(&start, "T", mesh.n_cells())?);
+    let mut before = read_last_step(&start);
+
     let mut steps = Vec::new();
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
         let name = run.name(step);
         log(&format!("Time = {name}\n\n"));
-        let old = t.clone();
+        if ddt != Ddt::Steady {
+            past.begin(&t, run.delta_t, before)?;
+            before = Some(run.delta_t);
+        }
         let mut solves = Vec::new();
         for _ in 0..=n_corr {
             let mut m = LduMatrix::new(&mesh);
-            if ddt == Ddt::Euler {
-                ops::ddt_euler(&mut m, &fv, &old, run.delta_t)?;
+            if ddt != Ddt::Steady {
+                time::ddt(&mut m, &fv, past.coeffs().new, &past.known());
             }
             // First, so its round-off falls where OpenFOAM's does.
             if convection.bounded {
@@ -69,6 +76,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             field.internal = Data::NonUniform(t.clone());
             field.drop_zero_gradient_values();
             field.write(&case.dir, &name)?;
+            write_past(&case.dir, &name, &field, &past, (run.time(step), step))?;
             // The flow goes with it, as OpenFOAM writes it, so a run can
             // restart from any time it wrote.
             match &flow {

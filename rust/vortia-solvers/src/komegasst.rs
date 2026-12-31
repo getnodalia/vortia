@@ -29,7 +29,7 @@ use crate::ico::switch_or;
 use crate::kepsilon::{calculated_faces, read_k, read_nut};
 use crate::rans::{
     EquationSetup, InletSource, Kind, LogLaw, ModelField, WallFace, bound, correct_nut_walls,
-    face_diffusivity, near_wall, pow025, rhs, solve, transport, wall_function,
+    face_diffusivity, mixed, near_wall, pow025, rhs, solve, transport, wall_function,
 };
 
 /// `[0 0 -1 0 0 0 0]`.
@@ -81,15 +81,6 @@ impl Coeffs {
             f3: flag("F3")?,
             compressibility: Compressibility::read(d)?,
         })
-    }
-}
-
-/// An `inletOutlet`-style condition, filled in as the field is read.
-fn mixed(source: InletSource) -> Kind {
-    Kind::Mixed {
-        source,
-        ref_value: Vec::new(),
-        fraction: Vec::new(),
     }
 }
 
@@ -248,7 +239,7 @@ impl KOmegaSst {
         (u_bc, u, unevaluated): (&VectorBoundary, &[Vec3], &[usize]),
     ) -> Result<Self> {
         check_wall_dist(case)?;
-        let k = read_k(mesh, dir, true)?;
+        let k = read_k(mesh, dir)?;
         let omega = ModelField::read(mesh, dir, "omega", FREQUENCY, |pf| match pf.kind.as_str() {
             "fixedValue" => Some(Kind::Fixed(Vec::new())),
             "zeroGradient" => Some(Kind::ZeroGradient),
@@ -302,8 +293,21 @@ impl KOmegaSst {
         Ok(model)
     }
 
+    /// The two transport equations with their fields.
+    pub(crate) fn equations(&mut self) -> [(&'static str, &mut EquationSetup, &ModelField); 2] {
+        [
+            ("omega", &mut self.omega_eqn, &self.omega),
+            ("k", &mut self.k_eqn, &self.k),
+        ]
+    }
+
     pub(crate) fn nut(&self) -> &ModelField {
         &self.nut
+    }
+
+    /// k, and the distances to the wall that the wall functions use.
+    pub(crate) fn near_walls(&self) -> (&[f64], &[Vec<f64>]) {
+        (&self.k.cells, &self.y_wall)
     }
 
     /// The medium the model runs in, as of this iteration: `ν` is `μ/ρ`
@@ -644,6 +648,7 @@ impl KOmegaSst {
         source.sub(&ScalarMatrix::su_sp(mesh, fv, &cross, &self.omega.cells));
         omega_eqn.sub(&source);
         add_time(&mut omega_eqn, step, fv, &rho, &self.omega.cells);
+        self.omega_eqn.add_ddt(&mut omega_eqn, fv);
         let mut solves = vec![solve(
             mesh,
             omega_eqn,
@@ -687,6 +692,7 @@ impl KOmegaSst {
             .collect();
         k_eqn.sub(&rhs(mesh, fv, &pk, &susp, &sp, &self.k.cells));
         add_time(&mut k_eqn, step, fv, &rho, &self.k.cells);
+        self.k_eqn.add_ddt(&mut k_eqn, fv);
         solves.push(solve(mesh, k_eqn, &mut self.k, &self.k_eqn, &[], "k", log)?);
         bound(mesh, fv, "k", &mut self.k, log);
 

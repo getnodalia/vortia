@@ -45,8 +45,9 @@ pub(crate) fn subtract_linear_upwind_correction(
 }
 
 /// The explicit face flux `γ |S_f| (k · ∇p)_f` of `laplacian(γ, p)` under
-/// `Gauss linear corrected`, from the pressure the matrix is assembled with.
-pub(crate) fn pressure_laplacian_correction(
+/// `Gauss linear corrected`, from the field (a pressure, a temperature) the
+/// matrix is assembled with.
+pub(crate) fn laplacian_correction(
     (mesh, fv): (&PolyMesh, &FvGeometry),
     p_bc: &Boundary,
     p: &[f64],

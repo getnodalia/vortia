@@ -23,7 +23,7 @@ use crate::error::{Result, SolverError};
 use crate::ico::switch_or;
 use crate::rans::{
     EquationSetup, InletSource, Kind, LogLaw, ModelField, bound, correct_nut_walls,
-    face_diffusivity, near_wall, pow025, rhs, solve, transport, wall_function,
+    face_diffusivity, mixed, near_wall, pow025, rhs, solve, transport, wall_function,
 };
 
 /// `[0 2 -3 0 0 0 0]`.
@@ -82,11 +82,22 @@ impl KEpsilon {
         relax_k: Option<f64>,
         relax_epsilon: Option<f64>,
     ) -> Result<Self> {
-        let k = read_k(mesh, dir, false)?;
+        let k = read_k(mesh, dir)?;
         let epsilon = ModelField::read(mesh, dir, "epsilon", DISSIPATION, |pf| {
             match pf.kind.as_str() {
                 "fixedValue" => Some(Kind::Fixed(Vec::new())),
                 "zeroGradient" => Some(Kind::ZeroGradient),
+                "inletOutlet" => Some(mixed(InletSource::Value)),
+                "turbulentMixingLengthDissipationRateInlet" => {
+                    if pf.settings.word("k").is_some_and(|k| k != "k")
+                        || pf.settings.word("phi").is_some_and(|p| p != "phi")
+                    {
+                        return None;
+                    }
+                    let length = pf.settings.scalar("mixingLength")?;
+                    (length.is_finite() && length > 0.0)
+                        .then(|| mixed(InletSource::DissipationLength(length)))
+                }
                 "epsilonWallFunction" => switch_or(&pf.settings, "lowReCorrection", false, "")
                     .ok()
                     .map(Kind::EpsilonWall),
@@ -105,13 +116,6 @@ impl KEpsilon {
             k_eqn: EquationSetup::read(case, "k", "DkEff", relax_k)?,
             epsilon_eqn: EquationSetup::read(case, "epsilon", "DepsilonEff", relax_epsilon)?,
         };
-        for (setup, key) in [(&model.k_eqn, "k"), (&model.epsilon_eqn, "epsilon")] {
-            if setup.is_corrected() {
-                return Err(SolverError::Setup(format!(
-                    "a corrected laplacian for {key} is not supported yet; use uncorrected"
-                )));
-            }
-        }
         let mut sink = |_: &str| {};
         bound(mesh, fv, "k", &mut model.k, &mut sink);
         bound(mesh, fv, "epsilon", &mut model.epsilon, &mut sink);
@@ -119,8 +123,21 @@ impl KEpsilon {
         Ok(model)
     }
 
+    /// The two transport equations with their fields.
+    pub(crate) fn equations(&mut self) -> [(&'static str, &mut EquationSetup, &ModelField); 2] {
+        [
+            ("epsilon", &mut self.epsilon_eqn, &self.epsilon),
+            ("k", &mut self.k_eqn, &self.k),
+        ]
+    }
+
     pub(crate) fn nut(&self) -> &ModelField {
         &self.nut
+    }
+
+    /// k, and the distances to the wall that the wall functions use.
+    pub(crate) fn near_walls(&self) -> (&[f64], &[Vec<f64>]) {
+        (&self.k.cells, &self.y)
     }
 
     pub(crate) fn nu(&self) -> f64 {
@@ -198,6 +215,9 @@ impl KEpsilon {
             .map(|(&t, &p)| t * p)
             .collect();
 
+        let u_b = u_bc.face_values(mesh, u);
+        self.epsilon
+            .update_inlets(mesh, phi, &u_b, Some(&self.k.faces), c.cmu);
         let wall_cells = wall_function(
             mesh,
             fv,
@@ -214,6 +234,7 @@ impl KEpsilon {
         // ε: (div − laplacian) − (C1 GbyNu Cμ k − SuSp − Sp).
         let gamma = self.diffusivity(mesh, fv, c.sigma_eps);
         let mut eps_eqn = transport(mesh, fv, &self.epsilon, &self.epsilon_eqn, phi, &gamma)?;
+        self.epsilon_eqn.add_ddt(&mut eps_eqn, fv);
         let su: Vec<f64> = g_by_nu
             .iter()
             .zip(&self.k.cells)
@@ -243,8 +264,10 @@ impl KEpsilon {
         bound(mesh, fv, "epsilon", &mut self.epsilon, log);
 
         // k: (div − laplacian) − (G − SuSp − Sp).
+        self.k.update_inlets(mesh, phi, &u_b, None, c.cmu);
         let gamma = self.diffusivity(mesh, fv, c.sigmak);
         let mut k_eqn = transport(mesh, fv, &self.k, &self.k_eqn, phi, &gamma)?;
+        self.k_eqn.add_ddt(&mut k_eqn, fv);
         let susp: Vec<f64> = div_u.iter().map(|&d| (2.0 / 3.0) * d).collect();
         let sp: Vec<f64> = self
             .epsilon
@@ -279,21 +302,13 @@ fn epsilon_wall(kind: &Kind, law: &LogLaw, f: &crate::rans::WallFace) -> (f64, f
 }
 
 /// Reads k: fixed, zero-gradient or `kqRWallFunction` on each patch.
-///
-/// `inlets` lets the conditions that follow the flow through, for the models
-/// that update them.
-pub(crate) fn read_k(mesh: &PolyMesh, dir: &std::path::Path, inlets: bool) -> Result<ModelField> {
-    let mixed = |source| Kind::Mixed {
-        source,
-        ref_value: Vec::new(),
-        fraction: Vec::new(),
-    };
+pub(crate) fn read_k(mesh: &PolyMesh, dir: &std::path::Path) -> Result<ModelField> {
     ModelField::read(mesh, dir, "k", KINEMATIC_PRESSURE, |pf| {
         match pf.kind.as_str() {
             "fixedValue" => Some(Kind::Fixed(Vec::new())),
             "zeroGradient" | "kqRWallFunction" => Some(Kind::ZeroGradient),
-            "inletOutlet" if inlets => Some(mixed(InletSource::Value)),
-            "turbulentIntensityKineticEnergyInlet" if inlets => {
+            "inletOutlet" => Some(mixed(InletSource::Value)),
+            "turbulentIntensityKineticEnergyInlet" => {
                 if pf.settings.word("U").is_some_and(|u| u != "U")
                     || pf.settings.word("phi").is_some_and(|p| p != "phi")
                 {

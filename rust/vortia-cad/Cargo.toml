@@ -10,7 +10,7 @@ vortia-mesh = { path = "../vortia-mesh" }
 vortia-sketch = { path = "../vortia-sketch" }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 # Nodalia's DXF reader (MIT OR Apache-2.0), shared with Forja; pinned by revision.
-nodalia-dxf = { git = "https://github.com/getnodalia/foundation", rev = "a6eb9c3d814ac584f03725b2a0b1dabf70655b2d" }
+nodalia-dxf = { git = "https://github.com/getnodalia/foundation", rev = "07e4878b650e73d30a6ea616e6f773a4be373be3" }
 # Nodalia's STEP reader and tessellator (Apache-2.0), vendored in Torno's tree; pinned by revision.
 solidcore-step = { git = "https://github.com/getnodalia/torno", rev = "6d840f18cf019d251a9d2d2cd6448d0a1fbd9681" }
 solidcore-record = { git = "https://github.com/getnodalia/torno", rev = "6d840f18cf019d251a9d2d2cd6448d0a1fbd9681" }

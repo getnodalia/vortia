@@ -124,6 +124,7 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
         );
     }
     walls(&case, &time, input, &mut out)?;
+    duct(&case, &time, &mut out);
     forces(&case, &time, input, &mut out)?;
     points(&case, &time, input, &mut out)?;
     Ok(Done {
@@ -189,6 +190,37 @@ fn walls(case: &Case, time: &str, input: &Value, out: &mut Value) -> Result<(), 
         add(out, "walls", json!(told));
     }
     Ok(())
+}
+
+/// The settled heat transfer and friction of a case that is a heated duct, beside the reference.
+fn duct(case: &Case, time: &str, out: &mut Value) {
+    use vortia_eng::thermal::{WallCondition, settled_duct};
+    if time == "0" {
+        return;
+    }
+    let Some(d) = case.duct_wall().and_then(|w| case.duct(time, w).ok()) else {
+        return;
+    };
+    let Some(end) = d.developed() else {
+        return;
+    };
+    let wall = if d.wall_is_isothermal() {
+        WallCondition::ConstantTemperature
+    } else {
+        WallCondition::ConstantFlux
+    };
+    let reference = settled_duct(d.reynolds, d.prandtl, d.round, wall).map(|r| {
+        json!({"nusselt": r.nusselt, "darcy_friction": r.friction,
+            "from": if r.exact { "exact laminar solution" } else { "Gnielinski and Petukhov, smooth pipe" }})
+    });
+    add(
+        out,
+        "duct",
+        json!({"reynolds": d.reynolds, "prandtl": d.prandtl, "y_plus_max": d.y_plus,
+            "x": end.x, "nusselt": end.nusselt, "darcy_friction": end.friction,
+            "bulk_temperature": end.bulk_temperature, "wall_temperature": end.wall_temperature,
+            "reference": reference}),
+    );
 }
 
 fn forces(case: &Case, time: &str, input: &Value, out: &mut Value) -> Result<(), String> {

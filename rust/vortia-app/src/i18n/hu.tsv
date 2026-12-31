@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	DXF-rajz
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step vagy .dxf fájl
-A .vstruct, .bdf or .inp file	.vstruct, .bdf vagy .inp fájl
+A .vor, .bdf or .inp file	.vor, .bdf vagy .inp fájl
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	A .wbpj nem tartalmaz hálót vagy esetet: ezek a(z) „{}” mappában vannak, amelynek a fájl mellett kell lennie. Másolja le a teljes projektet (vagy archiválja Workbenchből .wbpz formában). Ez {} elemet sorol fel.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA négyjegyű szárnyprofil tetszőleges támadási szögű áramlásban, a Vortia által maga hálózott C-hálón: turbulens, összenyomhatatlan, állandósult (simpleFoam), Spalart–Allmaras vagy k-ω SST modellel. Az emelő-, ellenállás- és nyomatéktényezők, valamint a Cp-görbe a `vortia airfoil` parancsból származnak. Alapértelmezés: NACA 0012, Reynolds-szám 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Térfogati hőforrással rendelkező tömb, alulról és felülről hűtve.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Fájlból beolvasott test egy szélcsatornában, amely köré épül: az STL, OBJ, PLY, glTF vagy STEP felület oktális finomítással 3D-ben hálózódik (Spalart–Allmaras vagy k-ω SST); DXF-rajz, például egy autó oldala vagy egy szárnyszelvény 2D-ben, háromszögekkel (lamináris, összenyomhatatlan). Az ellenállás a(z) `body` felületen ható erő.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Az eset méterben, kilogrammban, másodpercben, kelvinben és pascalban tárolódik és jelenik meg
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Zárt, levegővel töltött tér egy forró és egy hideg fallal: a közeg azért mozog, mert a meleg oldal könnyebb. Lamináris és állandósult (buoyantBoussinesqSimpleFoam), levegőben legfeljebb körülbelül 30 K hőmérséklet-különbségre és legfeljebb körülbelül 10⁸ Rayleigh-számra. De Vahl Davis esete (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Zárt körvonal, amelyet vázlatban méretez, minden élének nevével: az `inlet` az a hely, ahol a folyadék belép, az `outlet` ahol távozik, a `symmetry` szimmetriasík, bármely más név pedig fal. A Vortia maga háromszögekkel hálózza, és lamináris, összenyomhatatlan, állandósult áramlásként futtatja (simpleFoam). A vázlat az esetben marad meg.
 A cold wall heated from one face for a day.	Egy hideg fal, amelyet egy napon át az egyik lapján melegítenek.
 A compressible-flow solver and its desktop app, written in Rust.	Összenyomható áramlású megoldó és asztali alkalmazása, Rustban írva.
@@ -45,6 +46,7 @@ A point on each edge	Pont minden élen
 A pressure on the top and the column's own weight, held at the foot.	Nyomás a tetején és az oszlop saját súlya, az alapnál megtámasztva.
 A report file from another run	Másik futásból származó jelentésfájl
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Szabványos név (IPE300, HEA200) vagy Név rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Kerek cső vagy két széles lemez közötti tér, amelynek fala fűti vagy hűti a benne áramló közeget. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást. Az eredmények a Nusselt-számot és a súrlódást adják meg a sima cső értékei mellett.
 A saved sketch	Mentett vázlat
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Kis nyílás a falban, amely a levegőt a szabadba engedi, a forgástest 5°-os ékeként: összenyomható, k-ω SST, állandósult (rhoSimpleFoam). Az 1,18-as nyomásaránnyal kiáramló sugár gyakorlati esete.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	A térbeli keret a space sorral kezdődik. A csomópontok x y z koordinátát kapnak, y felfelé mutat; a rudak a tengelyük körül elforgathatók. A terhelések kN, kN/m és kN·m egységűek, és globális tengelyek mentén hatnak, ha a terhelés globálisnak van jelölve.
@@ -70,6 +72,7 @@ Adding up the faces…	A felületek összegzése…
 Adding up the field…	A mező összegzése…
 Adiabatic duct with friction (Fanno)	Adiabatikus súrlódásos csatorna (Fanno)
 Aerodynamics	Aerodinamika
+Air moved by a hot wall	Forró fal által mozgatott levegő
 Air speed	Légsebesség
 Airfoil	Szárnyprofil
 All ({})	Összes ({})
@@ -149,6 +152,8 @@ Bed slope	Mederlejtés
 Behaviour factor q	Viselkedési tényező (q)
 Bending moment	Hajlítónyomaték
 Bending moment (sagging +)	Hajlítónyomaték (hajlás +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	2300 és 3000 közötti Reynolds-számnál a csatorna se nem lamináris, se nem turbulens: ott egyetlen összefüggés sem érvényes.
+Between plates	Lemezek között
 Blank	Üres
 Blank drawing	Üres rajz
 Block	Tömb
@@ -204,6 +209,7 @@ Cells along the plate	Cellák a lemez mentén
 Cells along the wake	Cellák száma a nyomvonal mentén
 Cells outside the orifice	Cellák száma a nyíláson kívül
 Cells to the far field	Cellák száma a távoli térig
+Cells up	Cellák a magasságban
 Cells {}  ·  Faces {}  ·  Points {}	Cellák {}  ·  Lapok {}  ·  Pontok {}
 Centre	Középpont
 Centre of the base	Az alap középpontja
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Durva
 Coefficient h	h együttható
 Coincident	Egybeeső
+Cold wall	Hideg fal
 Coldest	Leghidegebb
 Colour by	Színezés
 Colour scale	Színskála
@@ -369,6 +376,7 @@ Design	Dizájn
 Design a converging-diverging nozzle for Mach 2	Szűkülő-táguló fúvóka tervezése 2-es Mach-számhoz
 Design back pressure	Tervezési hátsó nyomás
 Diameter	Átmérő
+Difference	Eltérés
 Different section or reference definitions: compare the assumptions before interpreting a change.	Eltérő keresztmetszet- vagy vonatkoztatási definíciók: a változás értelmezése előtt hasonlítsa össze a feltevéseket.
 Dimension	Méretezés
 Dimensions	Méretek
@@ -377,6 +385,7 @@ Discard changes	Módosítások elvetése
 Displacement	Elmozdulás
 Display	Megjelenítés
 Distance	Távolság
+Distance between the plates	A lemezek távolsága
 Distance to the bottom fibre	Távolság az alsó szálig
 Distance to the far field	Távolság a távoli térig
 Distance to the top fibre	Távolság a felső szálig
@@ -403,6 +412,7 @@ Draw, mesh and solve	Rajzolás, hálózás és megoldás
 Drawn outline	Rajzolt körvonal
 Drawn region	Rajzolt tartomány
 Drop a case folder or a geometry file to open it	Húzza az eset mappáját vagy egy geometriafájlt ide a megnyitáshoz
+Duct	Csatorna
 Duct with heat addition (Rayleigh)	Hőbevitellel rendelkező csatorna (Rayleigh)
 Duplicate case	Eset másolása
 Duplicate the case	Eset másolása
@@ -576,6 +586,7 @@ Half-sine pulse	Félszinuszos impulzus
 Harmonic force	Harmonikus erő
 Head loss	Fejveszteség
 Heat	Hő
+Heat capacity per volume	Térfogati hőkapacitás
 Heat flux	Hőáram
 Heat flux in	Bejövő hőáram
 Heat generated	Keletkező hő
@@ -588,6 +599,9 @@ Heat soaking into a wall	Hő beszivárgása egy falba
 Heat source	Hőforrás
 Heat transfer	Hőátadás
 Heat transfer coefficient	Hőátadási tényező
+Heat transfer in a pipe	Hőátadás csőben
+Heated duct	Fűtött csatorna
+Heated enclosure	Fűtött zárt tér
 Height	Magasság
 Height z	Magasság z
 Height, point {} to {}	Magasság, a {} pontból a {} pontba
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Körirányú feszültség
 Horizontal	Vízszintes
 Hot pipe through a wall	Forró cső egy falon át
+Hot wall	Forró fal
 Hottest	Legmelegebb
 How a run plays over time.	Egy futás időbeli lejátszása.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Hogyan tágul egy rúd hőmérséklet hatására, és mekkora feszültséget hordoz, ha mindkét vége rögzített.
@@ -975,6 +990,7 @@ Radius of the tube	A cső sugara
 Rainbow	Szivárvány
 Ramp	Rámpa
 Ratio of specific heats	Fajhőarány
+Rayleigh number	Rayleigh-szám
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	A Re 2300 és 4000 között van: a súrlódási tényező ebben a tartományban bizonytalan.
 Reactions	Támaszerők
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Két támaszon fekvő gerenda reakciói, a legnagyobb hajlítónyomaték és legnagyobb lehajlása egyenletes és pontterhelés alatt.
@@ -1004,6 +1020,7 @@ Rectangular pulse	Téglalap impulzus
 Rectangular section	Téglalap keresztmetszet
 Redo	Ismétlés
 Reduce motion	Mozgás csökkentése
+Reference	Referencia
 Reference length (0: along the stream)	Referenciahossz (0: az áramlás irányában)
 Reference values	Referenciaértékek
 Refinements at the body	Finomítások a testnél
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	Görgős nagyítás megfordítása
 Revert	Visszaállítás
 Revolved (5° wedge)	Forgatva (5°-os ék)
 Reynolds number	Reynolds-szám
+Reynolds number {}, {} diameters from the inlet	Reynolds-szám {}, {} átmérőre a belépéstől
 Right reaction	Jobb oldali reakció
 Right side	Jobb oldal
 Rise time	Felfutási idő
@@ -1054,6 +1072,7 @@ Root chord	Gyökérhúr
 Rotate	Forgatás
 Round edges	Élek lekerekítése
 Round hole	Kör alakú furat
+Round pipe	Kerek cső
 Rounded throat	Lekerekített torok
 Row of copies	Másolatsor
 Rows	Sorok
@@ -1313,9 +1332,11 @@ The engine could not start: {}	A motort nem lehetett elindítani: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	A kilépési nyomás az ambiens 0,4-e alatt van (Summerfield): az áramlás valószínűleg leválik a fúvókán belül.
 The field could not be read.	A mezőt nem lehetett beolvasni.
 The file could not be read.	A fájlt nem lehetett beolvasni.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Az első cellák se a fal menti rétegen belül (y+ legfeljebb 5), se azon túl (30 vagy több) nincsenek: a hő és a súrlódás 20 %-kal alacsonyabb lehet.
 The flow	Az áramlás
 The flow comes along x.	A áramlás x irányban halad.
 The flow could not be computed.	Az áramlást nem lehetett kiszámítani.
+The flow has not settled along the duct: make it longer to compare.	Az áramlás nem állandósult a csatorna mentén: az összehasonlításhoz hosszabbítsa meg.
 The free-stream pressure	A szabad áramlás nyomása
 The grey line is the load, as the movement it would cause if it acted slowly.	A szürke vonal a terhelés, mint az a elmozdulás, amelyet lassan ható terhelés okozna.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	A Mach-szám, nyomás, sűrűség, hőmérséklet és össznyomás ugrása egy normál lökéshullámon át.
@@ -1339,6 +1360,8 @@ The position needs a number.	A pozícióhoz szám kell.
 The provider, the permissions and access for other programs.	A szolgáltató, az engedélyek és más programok hozzáférése.
 The reference area	A referenciafelület
 The reference density	A referenciasűrűség
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	A referencia egy sima cső: a hőre Gnielinski összefüggése, körülbelül 10 %-os pontossággal, a súrlódásra Petukhové.
+The reference is the exact laminar solution.	A referencia a pontos lamináris megoldás.
 The reference length	A referenciahossz
 The reference pressure	A referencianyomás
 The reference speed	A referenciasebesség
@@ -1382,6 +1405,7 @@ Thermal strain	Hőfeszültség
 They appear as the solver reports each step.	A megoldó minden lépésnél jelenti, és itt jelennek meg.
 Thin airfoil (NACA four-digit camber)	Vékony szárnyprofil (NACA négyjegyű homorúság)
 Thin-walled pressure vessel	Vékonyfalú nyomástartó edény
+This case	Ez az eset
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ez egy archivált projekt. A mentett beállítások és eredmények megtartásához nyissa meg újra a natív esetet.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ez a modell {} csomópontot tartalmaz: megoldása kérésre történik, nem minden leütésnél.
 This patch is not in the mesh.	Ez a peremfelület nincs a hálóban.
@@ -1489,7 +1513,7 @@ Volume flow	Térfogatáram
 Volume {} m³, surface {} m²	Térfogat {} m³, felület {} m²
 Von Mises stress	Von Mises-feszültség
 Von Mises stress of the cylinder	A henger von Mises-feszültsége
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	A Vortia nem nyitja meg a(z) „{}” fájlt: húzzon ide egy eset mappáját, egy szerkezetet (.vstruct), vagy egy STL, OBJ, PLY, glTF, STEP, DXF, Fluent vagy Workbench fájlt.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	A Vortia nem nyitja meg a(z) „{}” fájlt: húzzon ide egy eset mappáját, egy szerkezetet (.vor), vagy egy STL, OBJ, PLY, glTF, STEP, DXF, Fluent vagy Workbench fájlt.
 Vortia page	A Vortia oldala
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

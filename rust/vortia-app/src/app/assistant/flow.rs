@@ -6,8 +6,8 @@ use std::path::{Component, Path, PathBuf};
 
 use serde_json::{Value, json};
 use vortia_cases::{
-    Airfoil, Body, Cavity, Channel, Drawn, Geometry, Jet, Nozzle, NozzleKind, Physics, Plate,
-    Revolved,
+    Airfoil, Body, Cavity, Channel, Drawn, Duct, DuctSection, Enclosure, EnclosureShape, Geometry,
+    Jet, Nozzle, NozzleKind, Physics, Plate, Revolved,
 };
 use vortia_sketch::Sketch;
 
@@ -111,13 +111,19 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
     let plain = |g| Source::Plain(Box::new(g));
     let kind = match text(input, "kind")? {
         "channel" => plain(Geometry::Channel(Channel::default())),
+        "heated-pipe" => plain(Geometry::Duct(Duct::new(DuctSection::Pipe))),
+        "heated-channel" => plain(Geometry::Duct(Duct::new(DuctSection::Channel))),
         "cavity" => plain(Geometry::Cavity(Cavity::default())),
+        "enclosure" => plain(Geometry::Enclosure(Enclosure::default())),
         "plate" => plain(Geometry::Plate(Plate::default())),
         "plate-turbulent" => plain(Geometry::Plate(Plate::turbulent())),
         "airfoil" => plain(Geometry::Airfoil(Airfoil::default())),
         "nozzle" => plain(Geometry::Nozzle(Nozzle::new(NozzleKind::Planar))),
         "nozzle-axisymmetric" => plain(Geometry::Nozzle(Nozzle::new(NozzleKind::Axisymmetric))),
         "jet" => plain(Geometry::Jet(Jet::default())),
+        "region" if maybe_text(input, "physics")? == Some("convection") => {
+            plain(Geometry::Enclosure(Enclosure::drawn(drawing()?)))
+        }
         "region" => {
             held = Some(drawing()?);
             Source::Region
@@ -129,8 +135,8 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         "body" => Source::Body(geometry_file(text(input, "file")?, &SURFACES)?),
         other => {
             return Err(format!(
-                "\"{other}\" is not a kind of case: channel, cavity, plate, plate-turbulent, \
-                 airfoil, nozzle, nozzle-axisymmetric, jet, region, around or body"
+                "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, cavity, \
+                 enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-axisymmetric, jet, region, around or body"
             ));
         }
     };
@@ -144,10 +150,10 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
     }
     let physics = match maybe_text(input, "physics")? {
         None => None,
-        Some(word) => Some(
-            Physics::from_word(word)
-                .ok_or_else(|| "\"physics\" is laminar, potential or rans".to_owned())?,
-        ),
+        Some("convection") if matches!(plain_kind(&kind), Some(Geometry::Enclosure(_))) => None,
+        Some(word) => Some(Physics::from_word(word).ok_or_else(|| {
+            "\"physics\" is laminar, potential or rans, or convection for a region".to_owned()
+        })?),
     };
     let plan = Plan {
         folder,
@@ -168,10 +174,20 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
     Ok(plan)
 }
 
+/// The geometry of a kind that needs nothing else read.
+fn plain_kind(kind: &Source) -> Option<&Geometry> {
+    match kind {
+        Source::Plain(geometry) => Some(geometry),
+        _ => None,
+    }
+}
+
 fn set(geometry: &mut Geometry, name: &str, value: f64) -> Result<(), String> {
     match geometry {
         Geometry::Channel(c) => c.set(name, value),
+        Geometry::Duct(d) => d.set(name, value),
         Geometry::Cavity(c) => c.set(name, value),
+        Geometry::Enclosure(e) => e.set(name, value),
         Geometry::Plate(p) => p.set(name, value),
         Geometry::Nozzle(n) => n.set(name, value),
         Geometry::Jet(j) => j.set(name, value),
@@ -232,8 +248,12 @@ pub(super) fn make(mut plan: Plan) -> Result<Done, String> {
             return Err(e.to_string());
         }
     };
-    if let Geometry::Drawn(Drawn { sketch, .. }) | Geometry::Revolved(Revolved { sketch, .. }) =
-        &geometry
+    if let Geometry::Drawn(Drawn { sketch, .. })
+    | Geometry::Revolved(Revolved { sketch, .. })
+    | Geometry::Enclosure(Enclosure {
+        shape: EnclosureShape::Drawn(Drawn { sketch, .. }),
+        ..
+    }) = &geometry
     {
         sketch
             .save(&plan.folder.join("sketch.vortia-sketch"))

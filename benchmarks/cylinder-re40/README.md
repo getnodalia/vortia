@@ -23,7 +23,7 @@ The tunnel's sides hold the flow in, so a narrow tunnel reads high: with the sid
 
 The first record (2026-11-26) read 1.734, 1.575 and 1.562 on the same meshes, 3 % higher: the gradient
 and the flux were not corrected for the skewness of the triangles, which added friction (see
-`docs/VALIDATION.md`, 2026-12-30).
+`benchmarks/cylinder-wake-re100`).
 
 ## Reproduce
 

@@ -327,9 +327,10 @@ impl Revolved {
     /// The region to mesh and the wall read from it.
     fn region(&self) -> Result<(Region, Wall)> {
         let invalid = |m: &str| CaseError::Invalid(m.to_owned());
+        let h = size("the cell size", self.cell_size, 1.0e6)?;
         let loops = self
             .sketch
-            .loops(5.0)
+            .loops_for(crate::drawn::CURVE_STEP, h)
             .map_err(|e| CaseError::Invalid(e.to_string()))?;
         let [outline] = loops.as_slice() else {
             return Err(invalid(

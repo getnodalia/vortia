@@ -73,7 +73,7 @@ impl Sketch {
             };
             let Some((a, b)) = entity.ends() else { break };
             let forward = a == here;
-            let mut pts = self.sample(entity, step_degrees)?;
+            let mut pts = self.sample(entity, step_degrees, f64::INFINITY)?;
             if !forward {
                 pts.reverse();
             }
@@ -102,8 +102,13 @@ impl Sketch {
         Ok(out)
     }
 
-    /// The points of one entity from its first end to its second.
-    pub(crate) fn sample(&self, e: &Entity, step_degrees: f64) -> Result<Profile> {
+    /// The points of one entity from its first end to its second, an arc in chords that span
+    /// `step_degrees` and measure `chord` at most.
+    pub(crate) fn sample(&self, e: &Entity, step_degrees: f64, chord: f64) -> Result<Profile> {
+        let cuts = |sweep: f64, radius: f64, fewest: usize| {
+            let steps = (sweep.to_degrees() / step_degrees).max(sweep * radius / chord);
+            (steps.ceil() as usize).clamp(fewest, 4000)
+        };
         let at = |id: PointId| -> Result<(f64, f64)> {
             self.points
                 .get(id)
@@ -128,7 +133,7 @@ impl Sketch {
                 while sweep <= 0.0 {
                     sweep += std::f64::consts::TAU;
                 }
-                let steps = ((sweep.to_degrees() / step_degrees).ceil() as usize).clamp(1, 4000);
+                let steps = cuts(sweep, radius, 1);
                 let mut pts = Vec::with_capacity(steps + 1);
                 for i in 0..=steps {
                     if i == 0 {
@@ -149,7 +154,7 @@ impl Sketch {
                     return Err(bad("a circle needs a radius above zero"));
                 }
                 let a0 = (r.1 - c.1).atan2(r.0 - c.0);
-                let steps = ((360.0 / step_degrees).ceil() as usize).clamp(3, 4000);
+                let steps = cuts(std::f64::consts::TAU, radius, 3);
                 // Closed: the last point is the first again.
                 Ok((0..=steps)
                     .map(|i| {

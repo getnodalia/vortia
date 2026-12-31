@@ -14,12 +14,13 @@
 3D	ثلاثي الأبعاد
 A .dxf drawing	رسم .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	ملف .stl أو .obj أو .ply أو .gltf أو .glb أو .step أو .dxf
-A .vstruct, .bdf or .inp file	ملف .vstruct أو .bdf أو .inp
+A .vor, .bdf or .inp file	ملف .vor أو .bdf أو .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	ملف .wbpj لا يحمل شبكة أو حالة: هي في المجلد '{}' الذي يجب أن يكون بجانبه. انسخ المشروع كاملاً (أو أرشِفه من Workbench بامتداد .wbpz). يسرد {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	جنيح NACA رباعي الأرقام في تيار بأي زاوية هجوم، على شبكة C يُنشئها Vortia بنفسه: مضطرب، غير قابل للانضغاط، مستقر (simpleFoam) مع Spalart–Allmaras أو k-ω SST. تخرج معاملات الرفع والسحب والعزم ومنحنى Cp من الأمر vortia airfoil. الافتراضي هو NACA 0012 عند رينولدز 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	كتلة بمصدر حرارة حجمي، تُبرَّد من الأسفل والأعلى.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	جسم يُقرأ من ملف داخل نفق رياح يُبنى حوله: سطح بصيغة STL أو OBJ أو PLY أو glTF أو STEP يُشبَّك ثلاثياً بتحسين الشجرة الثمانية (Spalart–Allmaras أو k-ω SST)، ومخطط DXF، كجانب سيارة أو مقطع جناح مثلاً، يُشبَّك ثنائياً بالمثلثات (صفائحي، غير قابل للانضغاط). السحب هو القوة على الرقعة `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	تُحفظ الحالة وتُعرض بالمتر والكيلوغرام والثانية والكلفن والباسكال
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	صندوق هواء مغلق له جدار ساخن وآخر بارد: يتحرك المائع لأن الجانب الدافئ أخف. جريان صفائحي ومستقر (buoyantBoussinesqSimpleFoam)، لفروق درجات حرارة تصل إلى نحو 30 K في الهواء وأعداد رايلي تصل إلى نحو 10⁸. مسألة دي فال ديفيس (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	مخطط مغلق تحدد أبعاده في رسم، مع اسم على كل حافة: `inlet` حيث يدخل المائع، و`outlet` حيث يخرج، و`symmetry` مستوى تماثل، وأي اسم آخر يكون جداراً. يُشبَّك بالمثلثات بواسطة Vortia نفسه ويُحسب كتدفق صفائحي، غير قابل للانضغاط، مستقر (simpleFoam). يُحفظ الرسم داخل الحالة.
 A cold wall heated from one face for a day.	جدار بارد يُسخَّن من أحد وجهيه ليوم كامل.
 A compressible-flow solver and its desktop app, written in Rust.	حلّال لتدفق قابل للانضغاط وتطبيق سطح مكتب خاص به، مكتوب بلغة Rust.
@@ -45,6 +46,7 @@ A point on each edge	نقطة على كل حافة
 A pressure on the top and the column's own weight, held at the foot.	ضغط على الأعلى ووزن العمود نفسه، مثبت عند القاعدة.
 A report file from another run	ملف تقرير من تشغيل آخر
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	اسم مدرفل (IPE300، HEA200) أو Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	أنبوب دائري، أو الحيز بين لوحين عريضين، يسخّن جداره ما يجري فيه أو يبرّده. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt والاحتكاك إلى جانب قيم الأنبوب الأملس.
 A saved sketch	مخطط محفوظ
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	فتحة صغيرة في جدار تخرج منها الهواء إلى الغلاف الجوي المفتوح، كقطاع بزاوية 5° من الجسم الدوراني: قابل للانضغاط، k-ω SST، مستقر (rhoSimpleFoam). حالة تطبيقية لنفاثة بنسبة ضغط 1.18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	يبدأ الهيكل الفضائي بالسطر space. تأخذ العقد الإحداثيات x y z مع توجيه y إلى الأعلى؛ ويمكن تدوير العناصر حول محورها. الأحمال بوحدات kN وkN/m وkN·m، وعلى المحاور العامة عندما يُذكر global.
@@ -70,6 +72,7 @@ Adding up the faces…	جارٍ جمع الأوجه…
 Adding up the field…	جارٍ جمع الحقل…
 Adiabatic duct with friction (Fanno)	مجرى معزول مع احتكاك (Fanno)
 Aerodynamics	الديناميكا الهوائية
+Air moved by a hot wall	هواء يحرّكه جدار ساخن
 Air speed	سرعة الهواء
 Airfoil	جنيح
 All ({})	الكل ({})
@@ -149,6 +152,8 @@ Bed slope	ميل القاع
 Behaviour factor q	معامل السلوك q
 Bending moment	عزم الانحناء
 Bending moment (sagging +)	عزم الانحناء (الترهّل موجب)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	بين عددي رينولدز 2300 و3000 لا يكون المجرى صفائحيًا ولا مضطربًا: لا تصح أي علاقة هناك.
+Between plates	بين لوحين
 Blank	فارغ
 Blank drawing	رسم فارغ
 Block	كتلة
@@ -204,6 +209,7 @@ Cells along the plate	خلايا على طول الصفيحة
 Cells along the wake	خلايا على طول الأثر
 Cells outside the orifice	خلايا خارج الفوهة
 Cells to the far field	خلايا حتى المجال البعيد
+Cells up	الخلايا على الارتفاع
 Cells {}  ·  Faces {}  ·  Points {}	الخلايا {}  ·  الأوجه {}  ·  النقاط {}
 Centre	المركز
 Centre of the base	مركز القاعدة
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	خشن
 Coefficient h	المعامل h
 Coincident	متطابق
+Cold wall	جدار بارد
 Coldest	الأكثر برودة
 Colour by	لوّن حسب
 Colour scale	مقياس الألوان
@@ -369,6 +376,7 @@ Design	التصميم
 Design a converging-diverging nozzle for Mach 2	صمّم فوهة متقاربة-متباعدة عند ماخ 2
 Design back pressure	ضغط الخلف التصميمي
 Diameter	القطر
+Difference	الفرق
 Different section or reference definitions: compare the assumptions before interpreting a change.	تعريفات مقطع أو مرجع مختلفة: قارن الافتراضات قبل تفسير أي تغيير.
 Dimension	البُعد
 Dimensions	الأبعاد
@@ -377,6 +385,7 @@ Discard changes	تجاهل التغييرات
 Displacement	الإزاحة
 Display	العرض
 Distance	المسافة
+Distance between the plates	المسافة بين اللوحين
 Distance to the bottom fibre	المسافة إلى الليف السفلي
 Distance to the far field	المسافة إلى المجال البعيد
 Distance to the top fibre	المسافة إلى الليف العلوي
@@ -403,6 +412,7 @@ Draw, mesh and solve	ارسم وشبّك واحسب
 Drawn outline	مخطط مرسوم
 Drawn region	منطقة مرسومة
 Drop a case folder or a geometry file to open it	أسقط مجلد حالة أو ملف هندسة لفتحه
+Duct	مجرى
 Duct with heat addition (Rayleigh)	مجرى بإضافة حرارة (Rayleigh)
 Duplicate case	نسخ الحالة
 Duplicate the case	انسخ الحالة
@@ -576,6 +586,7 @@ Half-sine pulse	نبضة نصف جيبية
 Harmonic force	قوة توافقية
 Head loss	فقد الضغط (الارتفاع)
 Heat	حرارة
+Heat capacity per volume	السعة الحرارية لكل حجم
 Heat flux	تدفق حراري
 Heat flux in	تدفّق الحرارة الداخل
 Heat generated	الحرارة المتولّدة
@@ -588,6 +599,9 @@ Heat soaking into a wall	حرارة تتسرب إلى جدار
 Heat source	مصدر الحرارة
 Heat transfer	انتقال الحرارة
 Heat transfer coefficient	معامل انتقال الحرارة
+Heat transfer in a pipe	انتقال الحرارة في أنبوب
+Heated duct	مجرى مُسخَّن
+Heated enclosure	حيّز مغلق مُسخَّن
 Height	الارتفاع
 Height z	الارتفاع z
 Height, point {} to {}	الارتفاع، من النقطة {} إلى {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	إجهاد الطوق
 Horizontal	أفقي
 Hot pipe through a wall	أنبوب ساخن يخترق جداراً
+Hot wall	جدار ساخن
 Hottest	الأكثر سخونة
 How a run plays over time.	كيف يُعرض التشغيل عبر الزمن.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	كيف يتمدد قضيب مع الحرارة، والإجهاد الذي يحمله عندما تُثبَّت نهايتاه.
@@ -975,6 +990,7 @@ Radius of the tube	نصف قطر الأنبوب
 Rainbow	قوس قزح
 Ramp	المنحدر
 Ratio of specific heats	نسبة الحرارات النوعية
+Rayleigh number	عدد رايلي
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re بين 2300 و4000: معامل الاحتكاك غير مؤكد في هذا النطاق.
 Reactions	ردود الفعل
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	ردود الفعل وأقصى عزم انحناء وأكبر انحراف لعارضة على دعامتين تحت حمل منتظم وحمل نقطي.
@@ -1004,6 +1020,7 @@ Rectangular pulse	نبضة مستطيلة
 Rectangular section	مقطع مستطيل
 Redo	إعادة
 Reduce motion	تقليل الحركة
+Reference	المرجع
 Reference length (0: along the stream)	الطول المرجعي (0: على طول التيار)
 Reference values	القيم المرجعية
 Refinements at the body	تحسينات عند الجسم
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	اعكس تكبير العجلة
 Revert	استرجاع
 Revolved (5° wedge)	مدوَّر (قطاع بزاوية 5°)
 Reynolds number	عدد رينولدز
+Reynolds number {}, {} diameters from the inlet	عدد رينولدز {}، على بُعد {} قطر من المدخل
 Right reaction	رد الفعل الأيمن
 Right side	الضلع الأيمن
 Rise time	زمن الصعود
@@ -1054,6 +1072,7 @@ Root chord	وتر الجذر
 Rotate	تدوير
 Round edges	تقريب الحواف
 Round hole	ثقب دائري
+Round pipe	أنبوب دائري
 Rounded throat	حلق مقوّس
 Row of copies	صف من النسخ
 Rows	الصفوف
@@ -1313,9 +1332,11 @@ The engine could not start: {}	تعذّر بدء المحرك: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	ضغط المخرج أقل من 0.4 من المحيط (Summerfield): من المرجح أن ينفصل التدفق داخل الفوهة.
 The field could not be read.	تعذّرت قراءة الحقل.
 The file could not be read.	تعذّرت قراءة الملف.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	الخلايا الأولى ليست داخل الطبقة عند الجدار (y+ حتى 5) ولا بعدها (30 أو أكثر): قد تظهر الحرارة والاحتكاك أقل بنسبة 20 %.
 The flow	التدفق
 The flow comes along x.	يأتي التدفق على طول المحور x.
 The flow could not be computed.	تعذّر حساب التدفق.
+The flow has not settled along the duct: make it longer to compare.	لم يستقر الجريان على طول المجرى: اجعله أطول للمقارنة.
 The free-stream pressure	ضغط التيار الحر
 The grey line is the load, as the movement it would cause if it acted slowly.	الخط الرمادي هو الحمل، كما تُظهره الحركة التي يُحدثها لو أثّر ببطء.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	القفزة في عدد ماخ والضغط والكثافة ودرجة الحرارة والضغط الكلي عبر صدمة عادية.
@@ -1339,6 +1360,8 @@ The position needs a number.	الموضع يحتاج إلى رقم.
 The provider, the permissions and access for other programs.	المزوّد والأذونات والوصول للبرامج الأخرى.
 The reference area	المساحة المرجعية
 The reference density	الكثافة المرجعية
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	المرجع أنبوب أملس: علاقة Gnielinski للحرارة، بدقة نحو 10 %، وعلاقة Petukhov للاحتكاك.
+The reference is the exact laminar solution.	المرجع هو الحل الصفائحي الدقيق.
 The reference length	الطول المرجعي
 The reference pressure	الضغط المرجعي
 The reference speed	السرعة المرجعية
@@ -1382,6 +1405,7 @@ Thermal strain	الانفعال الحراري
 They appear as the solver reports each step.	تظهر مع إبلاغ الحلّال عن كل خطوة.
 Thin airfoil (NACA four-digit camber)	جنيح رقيق (تقوّس NACA رباعي الأرقام)
 Thin-walled pressure vessel	وعاء ضغط بجدار رقيق
+This case	هذه الحالة
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	هذا مشروع مؤرشف. أعد فتح الحالة الأصلية المحيطة به للاحتفاظ بإعداداته ونتائجه المحفوظة.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	يحتوي هذا النموذج على {} عقدة: يُحلّ عندما تطلب ذلك، لا عند كل ضغطة مفتاح.
 This patch is not in the mesh.	هذه الرقعة ليست في الشبكة.
@@ -1489,7 +1513,7 @@ Volume flow	التدفق الحجمي
 Volume {} m³, surface {} m²	الحجم {} m³، السطح {} m²
 Von Mises stress	إجهاد von Mises
 Von Mises stress of the cylinder	إجهاد von Mises للأسطوانة
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	لا يستطيع Vortia فتح '{}': أسقط مجلد حالة أو هيكلاً (.vstruct) أو ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF أو Fluent أو Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	لا يستطيع Vortia فتح '{}': أسقط مجلد حالة أو هيكلاً (.vor) أو ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF أو Fluent أو Workbench.
 Vortia page	صفحة Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

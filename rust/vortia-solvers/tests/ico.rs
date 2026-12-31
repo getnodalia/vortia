@@ -263,8 +263,8 @@ fn unsupported_settings_are_refused() {
     refuse(
         "system/fvSchemes",
         "default Euler",
-        "default backward",
-        "backward",
+        "default CrankNicolson 0.9",
+        "CrankNicolson",
     );
     refuse(
         "system/fvSolution",

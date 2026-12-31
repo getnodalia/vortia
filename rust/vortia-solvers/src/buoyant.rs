@@ -10,7 +10,9 @@
 //! iteration solves the momentum equation (with `reconstruct` of the buoyancy
 //! and pressure fluxes as its source), the temperature equation with the flux
 //! of the last iteration, and then the pressure equation, as `simpleFoam`
-//! does; the run stops early when every field in `SIMPLE/residualControl`
+//! does, or as SIMPLEC with `consistent yes`, which needs little relaxation and
+//! then damps the oscillation of stratified fluid between iterations
+//! ([`damp_stratification`]); the run stops early when every field in `SIMPLE/residualControl`
 //! starts its iteration below its tolerance.
 //!
 //! It reads `U`, `p_rgh` and `T` (and `p`, which it writes back as
@@ -23,8 +25,9 @@ use vortia_fields::{Data, ScalarField};
 use vortia_fv::limited;
 use vortia_fv::ops::{self, SnGrad};
 use vortia_fv::surface::{reconstruct, sn_grad};
+use vortia_fv::vector::VectorMatrix;
 use vortia_fv::vector::{dot_interpolate_with, solution_directions};
-use vortia_fv::{Boundary, LduMatrix, Performance, ScalarBc, ScalarMatrix};
+use vortia_fv::{Boundary, FvGeometry, LduMatrix, Performance, ScalarBc, ScalarMatrix};
 use vortia_mesh::PolyMesh;
 
 use crate::case::{Case, KINEMATIC_DIFFUSIVITY, check_dimensions, read_dict};
@@ -96,6 +99,32 @@ struct Gradients {
     pressure: SnGrad,
 }
 
+/// Holds back the oscillation of a layered fluid between iterations.
+///
+/// Fluid that rises by `w` where it is warmer above cools its cell by `w ∂T/∂z` over the time the
+/// temperature's relaxation stands for, `1 / rate`, and weighs more: a force `−gβ ∂T/∂z w / rate`
+/// that the momentum equation only sees in the next iteration. With the long steps SIMPLEC allows
+/// the two overshoot each other and the run never settles. The force is therefore taken as
+/// implicit, `D U = D U_old` with `D = gβ ∂T/∂z / rate`: nothing once `U` stops changing.
+fn damp_stratification(
+    u_eqn: &mut VectorMatrix,
+    fv: &FvGeometry,
+    weight: Vec3,
+    grad_t: &[Vec3],
+    rate: &[f64],
+    u: &[Vec3],
+) {
+    let cells = u_eqn.ldu.diag.iter_mut().zip(&mut u_eqn.source);
+    let fields = grad_t.iter().zip(rate).zip(u).zip(fv.volumes());
+    for ((d, s), (((g, &r), &u), &v)) in cells.zip(fields) {
+        let more = -weight.dot(*g) / r * v;
+        if more.is_finite() && more > 0.0 {
+            *d += more;
+            *s = *s + u * more;
+        }
+    }
+}
+
 /// The patches whose pressure gradient the solver sets (`fixedFluxPressure`).
 fn flux_patches(field: &ScalarField, mesh: &PolyMesh) -> Vec<usize> {
     mesh.patches()
@@ -137,22 +166,17 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let schemes = Schemes::read(case, "p_rgh")?;
     case.require_gauss_linear_grad("T")?;
     let t_convection = case.convection_with_grad("div(phi,T)")?;
-    let t_laplacian = case.uncorrected_sn_grad("laplacian(alphaEff,T)")?;
+    let t_laplacian = case.laplacian_sn_grad("laplacian(alphaEff,T)")?;
     let sn = Gradients {
         temperature: case.face_sn_grad("snGrad(rhok)")?,
         pressure: case.face_sn_grad("snGrad(p_rgh)")?,
     };
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
-    if case
+    let consistent = case
         .solution
         .dict("SIMPLE")
         .and_then(|d| switch(d, "consistent"))
-        .unwrap_or(false)
-    {
-        return Err(SolverError::Setup(
-            "SIMPLE consistent (SIMPLEC) is not supported yet".into(),
-        ));
-    }
+        .unwrap_or(false);
     let relaxation = Relaxation::read(case);
     let residuals = residual_control(case);
     let (u_solver, u_controls) = LinearSolver::read(case, "U")?;
@@ -246,6 +270,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         constrain(&mut p_bc, &b, &phi_u, &ones);
     }
 
+    // How fast the last iteration let the temperature of each cell change, 1/s.
+    let mut t_rate: Option<Vec<f64>> = None;
     let mut steps = Vec::new();
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
@@ -256,7 +282,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
 
         // The momentum equation, with the buoyancy and the pressure
         // gradient reconstructed from their face fluxes as its source.
-        let u_eqn = momentum_equation(
+        let mut u_eqn = momentum_equation(
             (&mesh, &fv),
             (&u_bc, &u, &phi),
             &Viscosity {
@@ -267,18 +293,25 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             &schemes,
             alpha_u,
         )?;
-        if simple.momentum_predictor {
+        if let Some(rate) = &t_rate {
+            let grad_t = ops::grad(&mesh, &fv, &t_bc, &t);
+            damp_stratification(&mut u_eqn, &fv, gravity.g * beta, &grad_t, rate, &u);
+        }
+        let force: Vec<f64> = {
             let grad_p = sn_grad(&mesh, &fv, &p_bc, &p_rgh, sn.pressure);
-            let force: Vec<f64> = buoyancy(&t)
+            buoyancy(&t)
                 .iter()
                 .zip(&grad_p)
                 .zip(&fv.mag_sf)
                 .map(|((&b, &g), &a)| b - g * a)
-                .collect();
-            let extra: Vec<Vec3> = reconstruct(&mesh, &fv, &force)
-                .into_iter()
+                .collect()
+        };
+        let force_cells = reconstruct(&mesh, &fv, &force);
+        if simple.momentum_predictor {
+            let extra: Vec<Vec3> = force_cells
+                .iter()
                 .zip(fv.volumes())
-                .map(|(f, &v)| f * v)
+                .map(|(&f, &v)| f * v)
                 .collect();
             let perfs = u_eqn.solve_segregated(&mesh, &mut u, Some(&extra), valid, |m, x, _| {
                 u_solver.solve(m, x, &u_controls)
@@ -313,15 +346,24 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 }
             }
         }
-        t_eqn.sub(&ScalarMatrix::laplacian(
+        let mut conduction = ScalarMatrix::laplacian(
             &mesh,
             &fv,
             &t_bc,
             &alpha_faces,
-            t_laplacian,
-        )?);
+            t_laplacian.without_correction(),
+        )?;
+        if t_laplacian == SnGrad::Corrected {
+            let flux = explicit::laplacian_correction((&mesh, &fv), &t_bc, &t, &alpha_faces);
+            vortia_fv::correction::subtract_divergence(&mut conduction.ldu.source, &mesh, &flux);
+        }
+        t_eqn.sub(&conduction);
         if let Some(a) = alpha_t {
             t_eqn.relax(&mesh, &t, a);
+            t_rate = (consistent && a < 1.0).then(|| {
+                let cells = t_eqn.ldu.diag.iter().zip(fv.volumes());
+                cells.map(|(&d, &v)| (1.0 - a) * d / v).collect()
+            });
         }
         let perf = t_eqn.solve(&mesh, &mut t, |m, x| t_solver.solve(m, x, &t_controls))?;
         log(&solve_line("T", &perf));
@@ -330,8 +372,38 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         // The pressure equation, `pEqn.H`.
         let r_au: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
         let h = u_eqn.h(&mesh, &fv, &u, valid);
-        let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
+        let mut hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
         let hbya_b = constrained_boundary(&mesh, &u_bc, &u, &hbya);
+        let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
+        if need_reference {
+            adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
+        }
+        // SIMPLEC, as in `simple.rs`: `1 / (A − H1)` in place of `1 / A`. What drives the
+        // correction here is the change of the buoyancy and the pressure gradient together, so
+        // both are taken away as the predictor had them.
+        let r_au = if consistent {
+            let r_atu: Vec<f64> = r_au
+                .iter()
+                .zip(&u_eqn.h1(&fv))
+                .map(|(&r, &h1)| 1.0 / (1.0 / r - h1))
+                .collect();
+            if !r_atu.iter().all(|t| t.is_finite() && *t > 0.0) {
+                return Err(SolverError::Setup(
+                    "SIMPLE consistent (SIMPLEC) needs a relaxation factor of U below 1".into(),
+                ));
+            }
+            let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
+            let more_f = ops::interpolate_linear(&mesh, &fv, &more, &extrapolated(&mesh, &more));
+            for ((x, &m), &f) in phi_hbya.iter_mut().zip(&more_f).zip(&force) {
+                *x -= m * f;
+            }
+            for ((x, &m), &f) in hbya.iter_mut().zip(&more).zip(&force_cells) {
+                *x = *x - f * m;
+            }
+            r_atu
+        } else {
+            r_au
+        };
         let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
         let buoyancy_flux = buoyancy(&t);
         let phig: Vec<f64> = buoyancy_flux
@@ -339,10 +411,6 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             .zip(&r_au_f)
             .map(|(&b, &r)| b * r)
             .collect();
-        let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
-        if need_reference {
-            adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
-        }
         for (x, &g) in phi_hbya.iter_mut().zip(&phig) {
             *x += g;
         }
@@ -363,9 +431,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             )?;
             // The correction is explicit, from the pressure the matrix is
             // assembled with; its flux goes into the face flux as well.
-            let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected).then(|| {
-                explicit::pressure_laplacian_correction((&mesh, &fv), &p_bc, &p_rgh, &r_au_f)
-            });
+            let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected)
+                .then(|| explicit::laplacian_correction((&mesh, &fv), &p_bc, &p_rgh, &r_au_f));
             if let Some(flux) = &corrected {
                 vortia_fv::correction::subtract_divergence(&mut m.source, &mesh, flux);
             }

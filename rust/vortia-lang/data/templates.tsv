@@ -163,8 +163,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -516,3 +516,52 @@ the case has no constant/thermophysicalProperties: its gas is not known	el caso 
 the nozzle needs a gas with a constant Cp and a molWeight	la tobera necesita un gas con un Cp constante y un molWeight
 this is not a CFD-Post chart: {}	no es una gráfica de CFD-Post: {}
 could not read {}: this is not a CFD-Post chart: {}	no se pudo leer {}: no es una gráfica de CFD-Post: {}
+a mesh is SIZE=VALUE with two numbers, not '{}'	una malla es TAMAÑO=VALOR con dos números, no '{}'
+convergence needs three meshes or more, each as SIZE=VALUE	convergence necesita tres mallas o más, cada una como TAMAÑO=VALOR
+the size of the cells must be above zero	el tamaño de las celdas debe ser mayor que cero
+a fit needs four meshes or more, each of its own size	un ajuste necesita cuatro mallas o más, cada una con su tamaño
+no curve fits these values	ninguna curva se ajusta a estos valores
+the values oscillate with the mesh; the index does not apply	los valores oscilan con la malla; el índice no se puede aplicar
+two meshes give the same value; the order cannot be estimated	dos mallas dan el mismo valor; no se puede estimar el orden
+an equal-ratio study needs the coarse change above the fine one (a positive order)	con mallas en la misma proporción, el cambio entre las gruesas debe superar al de las finas (un orden positivo)
+an unequal-ratio study needs a positive order	un estudio con proporciones distintas necesita un orden positivo
+the refinement ratios must be above 1 and the safety factor positive	cada malla debe ser más fina que la anterior y el factor de seguridad, positivo
+history needs a case	history necesita un caso
+the case has no postProcessing records	el caso no tiene registros en postProcessing
+the report is json or csv, not '{}'	el informe es json o csv, no '{}'
+no record '{}'; there are {}	no hay ningún registro '{}'; hay {}
+which one: {}	cuál de ellos: {}
+the record is empty	el registro está vacío
+the record {} is empty	el registro {} está vacío
+the record ends at {}, before {}	el registro termina en {}, antes de {}
+its columns are not those of the start before	sus columnas no son las del arranque anterior
+the inlet '{}' has no faces	la entrada '{}' no tiene caras
+a parabolic inlet must be straight, and '{}' is not	una entrada parabólica tiene que ser recta, y '{}' no lo es
+a curve is cut into edges of {} mm, shorter than the cells: for a mesh study use cell sizes up to that, so that the curve is refined too	una curva queda cortada en tramos de {} mm, más cortos que las celdas: para un estudio de malla usa tamaños de celda de hasta ese valor, para que la curva también se refine
+physics '{}' is not one of laminar, potential, rans, or convection for `vortia new region`	la física '{}' no es laminar, potential, rans ni, en `vortia new region`, convection
+Rayleigh number on the height: {}. Once solved, `vortia wall {} hot` gives the heat the hot wall puts in	Número de Rayleigh sobre la altura: {}. Una vez resuelto, `vortia wall {} hot` da el calor que aporta la pared caliente
+at so high a Rayleigh number the run may not converge, and the real flow may be neither steady nor laminar: thin cells at the walls help	con un número de Rayleigh tan alto el cálculo puede no converger, y el flujo real puede no ser estacionario ni laminar: ayudan las celdas finas en las paredes
+the density changes by {} % between the walls and the equations take it as nearly constant (Boussinesq): with more than about 10 % the result is not to be relied on	la densidad cambia un {} % entre las paredes y las ecuaciones la toman como casi constante (Boussinesq): con más de un 10 % aproximadamente el resultado no es fiable
+the hot wall ({} K) must be hotter than the cold one ({} K)	la pared caliente ({} K) tiene que estar más caliente que la fría ({} K)
+this drawing has an edge named '{}', and natural convection is solved here in a closed room: rename the edge if it is a wall	este dibujo tiene un borde llamado '{}', y la convección natural se resuelve aquí en un recinto cerrado: cambia el nombre del borde si es una pared
+natural convection needs an edge whose name starts with 'hot' and one that starts with 'cold'	la convección natural necesita un borde cuyo nombre empiece por 'hot' y otro que empiece por 'cold'
+{} must be an even number, not {}: half go to each side	{} tiene que ser un número par, no {}: la mitad va a cada lado
+Reynolds number: {} (laminar). Once solved, `vortia duct {} wall` gives the Nusselt number and the friction along it	Número de Reynolds: {} (laminar). Una vez resuelto, `vortia duct {} wall` da el número de Nusselt y la fricción a lo largo del conducto
+Reynolds number: {} (turbulent, k-omega SST). Once solved, `vortia duct {} wall` gives the Nusselt number and the friction along it	Número de Reynolds: {} (turbulento, k-omega SST). Una vez resuelto, `vortia duct {} wall` da el número de Nusselt y la fricción a lo largo del conducto
+below a Reynolds number of about 10000 a duct is not fully turbulent: expect a larger error in its heat transfer	por debajo de un número de Reynolds de unos 10000 un conducto no es del todo turbulento: cuenta con un error mayor en el calor
+between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more	entre y-plus=5 e y-plus=30 ni la malla ni las funciones de pared siguen la capa de la pared: el calor y la fricción pueden salir un 20 % bajos; usa y-plus=1, o 30 o más
+with y-plus={} there is room for fewer than 6 cells between the wall and the middle: use y-plus=1, which needs no wall functions	con y-plus={} caben menos de 6 celdas entre la pared y el centro: usa y-plus=1, que no necesita funciones de pared
+the cells at the wall are too thin for this duct: raise y-plus	las celdas de la pared son demasiado finas para este conducto: sube y-plus
+the heat flux must be a number	el flujo de calor debe ser un número
+{} holds only its starting fields: solve it first	{} solo tiene los campos de partida: resuélvelo antes
+the flow carries no temperature: it needs a T and a Pr in transportProperties	el flujo no lleva temperatura: necesita un T y un Pr en transportProperties
+U must be a vector field and T a scalar one	U debe ser un campo vectorial y T uno escalar
+the wall '{}' has fewer than 3 rows of faces along x: the duct must run along x	la pared '{}' tiene menos de 3 filas de caras a lo largo de x: el conducto debe ir a lo largo de x
+the cell at x = {} has no wall face at the same x: the mesh must be made of slices across the duct	la celda en x = {} no tiene una cara de pared en la misma x: la malla debe estar hecha de rodajas a través del conducto
+nothing flows along x in this duct	por este conducto no circula nada a lo largo de x
+this needs an incompressible flow with a nu and a Pr in transportProperties	esto necesita un flujo incompresible con nu y Pr en transportProperties
+transportProperties needs rhoCp (the fluid's density times its specific heat, in J/m3K) for a wall with a heat flux	transportProperties necesita rhoCp (la densidad del fluido por su calor específico, en J/m3K) para una pared con flujo de calor
+T: patch '{}' needs a 'q' of {} items	T: el parche '{}' necesita un 'q' de {} elementos
+{q} must be a positive number up to {}, not {}	{q}: hace falta un número positivo de hasta {}, no {}
+{q} must be between {} and {}, not {}	{q}: hace falta un valor entre {} y {}, no {}
+'{}' is not a setting of {q}	'{}' no es un ajuste de {q}

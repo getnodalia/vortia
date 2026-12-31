@@ -12,6 +12,7 @@ use vortia_foamfile::Dictionary;
 use vortia_fv::correction;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{Convection, SnGrad};
+use vortia_fv::par;
 use vortia_fv::vector::{VectorBc, VectorBoundary};
 use vortia_fv::{Boundary, FvGeometry, Performance, ScalarBc, ScalarMatrix};
 use vortia_mesh::{PatchKind, PolyMesh, wall::near_wall_distance};
@@ -22,6 +23,9 @@ use crate::error::{Result, SolverError};
 use crate::ico::switch_or;
 use crate::kepsilon::KEpsilon;
 use crate::komegasst::{KOmegaSst, Medium};
+use crate::laplacian::Ddt;
+use crate::marching::{Marched, read_older, write_old};
+use crate::wall_heat::{WallHeat, spalding_y_plus};
 
 /// OpenFOAM's `SMALL`, the floor `bound` holds k, ε and ω to.
 pub(crate) const SMALL: f64 = 1.0e-15;
@@ -101,6 +105,21 @@ pub(crate) enum Kind {
         ref_value: Vec<f64>,
         fraction: Vec<f64>,
     },
+    /// A wall with a given heat flux: `flux` per unit of `ρ c_p`, in K m/s and into the fluid,
+    /// and the gradient that puts it in, which follows the turbulence at the wall.
+    HeatFlux {
+        flux: Vec<f64>,
+        gradient: Vec<f64>,
+    },
+}
+
+/// An `inletOutlet`-style condition, filled in as the field is read.
+pub(crate) fn mixed(source: InletSource) -> Kind {
+    Kind::Mixed {
+        source,
+        ref_value: Vec::new(),
+        fraction: Vec::new(),
+    }
 }
 
 /// Where a `Mixed` condition takes its reference value from.
@@ -112,6 +131,8 @@ pub(crate) enum InletSource {
     Intensity(f64),
     /// `turbulentMixingLengthFrequencyInlet`: `√k / (Cmu^¼ L)`.
     MixingLength(f64),
+    /// `turbulentMixingLengthDissipationRateInlet`: `Cmu^¾ k^1.5 / L`.
+    DissipationLength(f64),
     /// `turbulentViscosityRatioFrequencyInlet`: the `ω` whose `k/ω` is this many times the laminar
     /// viscosity.
     FrequencyRatio(f64),
@@ -296,6 +317,11 @@ impl ModelField {
                     ref_value: ref_value.clone(),
                     ref_gradient: Vec::new(),
                 },
+                Kind::HeatFlux { gradient, .. } => ScalarBc::Mixed {
+                    fraction: vec![0.0; patch.size],
+                    ref_value: vec![0.0; patch.size],
+                    ref_gradient: gradient.clone(),
+                },
                 Kind::AlphatWall { .. }
                 | Kind::EpsilonWall(_)
                 | Kind::OmegaWall { .. }
@@ -316,6 +342,28 @@ impl ModelField {
             })
             .collect();
         Boundary { conditions }
+    }
+
+    /// The wall temperature of a given heat flux: the cell's and the rise its gradient makes over
+    /// the distance whose inverse is in `delta`.
+    pub(crate) fn follow_heat_flux(&mut self, mesh: &PolyMesh, delta: &[f64]) {
+        let n_internal = mesh.n_internal_faces();
+        for (patch, kind) in mesh.patches().iter().zip(&self.kinds) {
+            let Kind::HeatFlux { gradient, .. } = kind else {
+                continue;
+            };
+            for (f, &g) in patch.faces().zip(gradient) {
+                let inside = mesh
+                    .owner()
+                    .get(f)
+                    .and_then(|&c| self.cells.get(c))
+                    .copied();
+                let d = delta.get(f).copied().unwrap_or(0.0);
+                if let (Some(slot), Some(t)) = (self.faces.get_mut(f - n_internal), inside) {
+                    *slot = Some(if d > 0.0 { t + g / d } else { t });
+                }
+            }
+        }
     }
 
     /// `correctBoundaryConditions` for the conditions that follow the cells.
@@ -391,6 +439,10 @@ impl ModelField {
                     InletSource::Intensity(intensity) => {
                         let u = u_b.get(b).copied().flatten().unwrap_or_default();
                         Some((1.5 * (*intensity * *intensity)) * u.dot(u))
+                    }
+                    InletSource::DissipationLength(length) => {
+                        let k = k_b.and_then(|k| k.get(b)).copied().flatten().unwrap_or(0.0);
+                        Some(cmu.powf(0.75) * k.powf(1.5) / *length)
                     }
                     InletSource::MixingLength(length) => {
                         let k = k_b.and_then(|k| k.get(b)).copied().flatten().unwrap_or(0.0);
@@ -524,9 +576,58 @@ pub(crate) struct EquationSetup {
     solver: LinearSolver,
     controls: vortia_fv::Controls,
     relax: Option<f64>,
+    /// The field's past, in a transient run.
+    past: Option<Marched<f64>>,
 }
 
 impl EquationSetup {
+    /// Prepares the equation in `field` for a transient run: solved with the
+    /// `<field>Final` entry of `fvSolution` and a `ddt(<field>)`, going on
+    /// from the past kept in `start` when there is one.
+    pub(crate) fn make_transient(
+        &mut self,
+        case: &Case,
+        field: &str,
+        start: &std::path::Path,
+        n_cells: usize,
+    ) -> Result<()> {
+        let key = format!("ddt({field})");
+        let ddt = Ddt::read(case, &key)?;
+        if ddt == Ddt::Steady {
+            return Err(SolverError::Setup(format!(
+                "a transient run needs {key} Euler or backward"
+            )));
+        }
+        self.use_final_solver(case, field)?;
+        let older = if ddt == Ddt::Backward {
+            read_older(start, field, n_cells)?
+        } else {
+            None
+        };
+        self.past = Some(Marched::new(ddt, older));
+        Ok(())
+    }
+
+    /// Starts a time step from the cells `now`.
+    pub(crate) fn begin_step(&mut self, now: &[f64], dt: f64, before: Option<f64>) -> Result<()> {
+        match self.past.as_mut() {
+            Some(past) => past.begin(now, dt, before),
+            None => Ok(()),
+        }
+    }
+
+    /// Adds the time derivative to `eqn`; nothing in a steady run.
+    pub(crate) fn add_ddt(&self, eqn: &mut ScalarMatrix, fv: &FvGeometry) {
+        if let Some(past) = &self.past {
+            vortia_fv::time::ddt(&mut eqn.ldu, fv, past.coeffs().new, &past.known());
+        }
+    }
+
+    /// The value one step back, when a continued run will need it.
+    pub(crate) fn to_keep(&self) -> Option<&[f64]> {
+        self.past.as_ref()?.to_keep()
+    }
+
     /// The delta coefficients of the boundary faces as the Laplacian of this equation takes them.
     pub(crate) fn wall_delta<'a>(&self, fv: &'a FvGeometry) -> &'a [f64] {
         self.sn_grad.without_correction().coeffs(fv)
@@ -537,13 +638,22 @@ impl EquationSetup {
         self.sn_grad == SnGrad::Corrected
     }
 
+    /// Solves with the `<field>Final` entry of `fvSolution`, as OpenFOAM does
+    /// on the last iteration of a time step.
+    pub(crate) fn use_final_solver(&mut self, case: &Case, field: &str) -> Result<()> {
+        let (solver, controls) = LinearSolver::read(case, &format!("{field}Final"))?;
+        self.solver = solver;
+        self.controls = controls;
+        Ok(())
+    }
+
     pub(crate) fn read(
         case: &Case,
         field: &str,
         diffusivity: &str,
         relax: Option<f64>,
     ) -> Result<Self> {
-        let convection = case.convection(&format!("div(phi,{field})"))?;
+        let convection = case.convection_with_grad(&format!("div(phi,{field})"))?;
         let (sn_grad, limit) =
             case.limited_laplacian_sn_grad(&format!("laplacian({diffusivity},{field})"))?;
         let grad = match sn_grad {
@@ -559,6 +669,7 @@ impl EquationSetup {
             solver,
             controls,
             relax,
+            past: None,
         })
     }
 }
@@ -575,9 +686,8 @@ pub(crate) enum Model {
 impl Model {
     /// Reads the model, refusing what the engine does not have.
     pub(crate) fn read(case: &Case) -> Result<Self> {
-        let constant = case.dir.join("constant");
-        let path = constant.join("turbulenceProperties");
-        if !path.is_file() && !constant.join("turbulenceProperties.gz").is_file() {
+        let path = case.constant_file("turbulenceProperties");
+        if !path.is_file() && !path.with_extension("gz").is_file() {
             return Ok(Self::Laminar);
         }
         let d = read_dict(&path)?;
@@ -624,6 +734,9 @@ impl Model {
         }
     }
 }
+
+/// k in the cells, and the distances to the wall that the wall functions of each patch use.
+type NearWalls<'a> = (&'a [f64], &'a [Vec<f64>]);
 
 /// The turbulence model of a run.
 pub(crate) enum Turbulence {
@@ -705,6 +818,117 @@ impl Turbulence {
         (cells, boundary, faces)
     }
 
+    /// The heat law of the wall on every boundary face: `α_eff/ν` for a fluid
+    /// of Prandtl number `pr`, `None` where the wall has no ν_t wall function
+    /// and `ν/Pr` is all there is.
+    pub(crate) fn wall_heat(
+        &self,
+        mesh: &PolyMesh,
+        nu: f64,
+        (pr, prt): (f64, f64),
+    ) -> Vec<Option<f64>> {
+        let (nut, near): (&ModelField, Option<NearWalls>) = match self {
+            Self::KEpsilon(m) => (m.nut(), Some(m.near_walls())),
+            Self::KOmegaSst(m) => (m.nut(), Some(m.near_walls())),
+            Self::SpalartAllmaras(m) => (m.nut(), None),
+        };
+        let mut out = vec![None; nut.faces.len()];
+        let n_internal = mesh.n_internal_faces();
+        for (at, (patch, kind)) in mesh.patches().iter().zip(&nut.kinds).enumerate() {
+            let (law, y_plus): (WallHeat, Box<dyn Fn(usize, usize) -> f64>) = match (kind, near) {
+                (Kind::NutWall(l), Some((k, y))) => {
+                    let y = y.get(at).map_or(&[][..], Vec::as_slice);
+                    let scale = pow025(l.cmu) / nu;
+                    let y_plus = move |i: usize, face: usize| {
+                        let cell = mesh.owner().get(face).copied();
+                        let k = cell.and_then(|c| k.get(c)).copied().unwrap_or(0.0);
+                        scale * y.get(i).copied().unwrap_or(0.0) * k.max(0.0).sqrt()
+                    };
+                    (WallHeat::new(pr, prt, l.kappa, l.e), Box::new(y_plus))
+                }
+                (&Kind::NutSpalding { kappa, e }, _) => {
+                    let y_plus = move |_: usize, face: usize| {
+                        let t = nut.faces.get(face - n_internal).copied().flatten();
+                        spalding_y_plus(1.0 + t.unwrap_or(0.0) / nu, kappa, e)
+                    };
+                    (WallHeat::new(pr, prt, kappa, e), Box::new(y_plus))
+                }
+                _ => continue,
+            };
+            for (i, face) in patch.faces().enumerate() {
+                if let Some(slot) = out.get_mut(face - n_internal) {
+                    *slot = Some(law.diffusivity(y_plus(i, face)));
+                }
+            }
+        }
+        out
+    }
+
+    /// `α_t`, the turbulent diffusivity of the heat, as a field to write: `ν_t/Prt` in the cells
+    /// and, on the boundary, what `alpha` (`α_eff` on every face) has over the fluid's own
+    /// `alpha_lam`. With it the heat through a wall can be read back from the results.
+    pub(crate) fn alphat(
+        &self,
+        mesh: &PolyMesh,
+        prt: f64,
+        alpha_lam: f64,
+        alpha: &[f64],
+    ) -> ScalarField {
+        let nut = match self {
+            Self::KEpsilon(m) => m.nut(),
+            Self::KOmegaSst(m) => m.nut(),
+            Self::SpalartAllmaras(m) => m.nut(),
+        };
+        let mut out = nut.to_write(mesh);
+        out.name = "alphat".into();
+        out.internal = Data::NonUniform(nut.cells.iter().map(|&t| t / prt).collect());
+        for (patch, pf) in mesh.patches().iter().zip(&mut out.boundary) {
+            if matches!(patch.kind, PatchKind::Empty | PatchKind::Wedge)
+                || crate::thermo::is_symmetry_condition(&pf.kind)
+            {
+                continue;
+            }
+            let over = |f| (alpha.get(f).copied().unwrap_or(alpha_lam) - alpha_lam).max(0.0);
+            pf.kind = "calculated".into();
+            pf.settings = Dictionary::default();
+            pf.value = Some(Data::NonUniform(patch.faces().map(over).collect()));
+        }
+        out
+    }
+
+    /// Prepares a transient run: the model solves its equations with the
+    /// `Final` solver dictionaries and the time derivative `ddtSchemes` gives,
+    /// going on from the past in `start`. Each step starts with
+    /// [`Self::begin_step`].
+    pub(crate) fn make_transient(
+        &mut self,
+        case: &Case,
+        start: &std::path::Path,
+        n_cells: usize,
+    ) -> Result<()> {
+        for (name, setup, _) in self.equations() {
+            setup.make_transient(case, name, start, n_cells)?;
+        }
+        Ok(())
+    }
+
+    /// Starts a time step of `dt` after one of `before`.
+    pub(crate) fn begin_step(&mut self, dt: f64, before: Option<f64>) -> Result<()> {
+        for (_, setup, field) in self.equations() {
+            setup.begin_step(&field.cells, dt, before)?;
+        }
+        Ok(())
+    }
+
+    /// The model's transport equations with their fields.
+    fn equations(&mut self) -> Vec<(&'static str, &mut EquationSetup, &ModelField)> {
+        match self {
+            Self::KEpsilon(m) => m.equations().into(),
+            Self::KOmegaSst(m) => m.equations().into(),
+            Self::SpalartAllmaras(m) => vec![m.equation()],
+        }
+    }
+
     /// One `turbulence->correct()`. Logs each solve and returns it.
     pub(crate) fn correct(
         &mut self,
@@ -722,8 +946,19 @@ impl Turbulence {
         }
     }
 
-    /// Writes the model's fields into `dir/time`.
-    pub(crate) fn write(&self, mesh: &PolyMesh, dir: &std::path::Path, time: &str) -> Result<()> {
+    /// Writes the model's fields into `dir/time`, and what a second-order
+    /// scheme needs of the step before.
+    pub(crate) fn write(
+        &mut self,
+        mesh: &PolyMesh,
+        dir: &std::path::Path,
+        time: &str,
+    ) -> Result<()> {
+        for (_, setup, field) in self.equations() {
+            if let Some(old) = setup.to_keep() {
+                write_old(dir, time, &field.to_write(mesh), old)?;
+            }
+        }
         let fields = match self {
             Self::KEpsilon(m) => m.fields().to_vec(),
             Self::KOmegaSst(m) => m.fields().to_vec(),
@@ -746,15 +981,20 @@ pub(crate) fn face_diffusivity(
     cells: &[f64],
     boundary: &[Option<f64>],
 ) -> Vec<f64> {
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for (f, (&o, &n)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
-        let w = fv.weights.get(f).copied().unwrap_or(0.5);
-        let p = cells.get(o).copied().unwrap_or(0.0);
-        let q = cells.get(n).copied().unwrap_or(0.0);
-        out.push(w * (p - q) + q);
-    }
-    out.extend(boundary.iter().map(|b| b.unwrap_or(0.0)));
-    out
+    let from = mesh.n_internal_faces();
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let w = fv.weights.get(f).copied().unwrap_or(0.5);
+            let p = cells.get(o).copied().unwrap_or(0.0);
+            let q = cells.get(n).copied().unwrap_or(0.0);
+            w * (p - q) + q
+        },
+        |e| {
+            let b = boundary.get(e.face - from).copied().flatten();
+            b.unwrap_or(0.0)
+        },
+    )
 }
 
 /// `fvm::div(φ, ψ) − fvm::laplacian(Γ, ψ)` with `Γ` on every face.
@@ -770,6 +1010,13 @@ pub(crate) fn transport(
     let mut m = ScalarMatrix::convection(mesh, fv, &bc, phi, setup.convection.interpolation)?;
     if setup.convection.bounded {
         m.bound_convection(mesh, fv, phi);
+    }
+    // `linearUpwind`: the matrix holds the upwind part and the source the gradient's correction.
+    if let Some(scheme) = setup.convection.interpolation.grad_scheme() {
+        let corr =
+            limited::linear_upwind_correction(scheme, mesh, fv, phi, &field.cells, &field.faces);
+        let flux: Vec<f64> = corr.iter().zip(phi).map(|(&c, &x)| c * x).collect();
+        correction::subtract_divergence(&mut m.ldu.source, mesh, &flux);
     }
     let mut lap =
         ScalarMatrix::laplacian(mesh, fv, &bc, gamma, setup.sn_grad.without_correction())?;

@@ -25,6 +25,8 @@ mod body;
 mod cavity;
 mod channel;
 mod drawn;
+mod duct;
+mod enclosure;
 mod error;
 mod files;
 mod fluent;
@@ -42,6 +44,8 @@ pub use body::{BODY_PATCH, Body, BodyModel};
 pub use cavity::Cavity;
 pub use channel::Channel;
 pub use drawn::{Drawn, Physics};
+pub use duct::{Duct, DuctSection, DuctWall};
+pub use enclosure::{Enclosure, EnclosureShape};
 pub use error::{CaseError, Result};
 pub use fluent::{
     FluentBoundary, FluentCase, FluentOptions, FluentTurbulence, SpaceOrder, WallHeat,
@@ -53,6 +57,7 @@ pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
 pub use revolved::{QuasiOneD, Revolved};
+pub use unsteady::{FORCE_RECORD, Unsteady};
 
 /// The most cells a new case may have: the same ceiling the Qt application
 /// puts on a block mesh.
@@ -80,6 +85,10 @@ pub enum Geometry {
     /// The half section of a body of revolution (a rocket nozzle), drawn with an `axis` edge:
     /// inviscid compressible flow from a total pressure, on a wedge.
     Revolved(Revolved),
+    /// A closed room with a hot and a cold wall: natural convection, laminar and steady.
+    Enclosure(Enclosure),
+    /// A pipe or a channel whose wall heats or cools the flow: incompressible, laminar or k-ω SST.
+    Duct(Duct),
 }
 
 impl Geometry {
@@ -95,6 +104,27 @@ impl Geometry {
             Geometry::Airfoil(_) => "Airfoil",
             Geometry::Body(_) => "Flow around a body",
             Geometry::Revolved(_) => "Axisymmetric compressible region",
+            Geometry::Enclosure(_) => "Heated enclosure",
+            Geometry::Duct(d) => match d.section {
+                DuctSection::Pipe => "Heated pipe",
+                DuctSection::Channel => "Heated channel",
+            },
+        }
+    }
+
+    /// The length, mm, of the edges a drawn curve is cut into when they are
+    /// shorter than the cells asked for. Cells above that size do not make
+    /// the curve coarser, so meshes above it are not one series: their error
+    /// does not fall as a mesh study takes it to.
+    pub fn finer_curve(&self) -> Option<f64> {
+        match self {
+            Geometry::Drawn(d) => drawn::finer_curve(&d.sketch, d.cell_size),
+            Geometry::Revolved(r) => drawn::finer_curve(&r.sketch, r.cell_size),
+            Geometry::Enclosure(e) => match &e.shape {
+                EnclosureShape::Drawn(d) => drawn::finer_curve(&d.sketch, d.cell_size),
+                EnclosureShape::Rectangle { .. } => None,
+            },
+            _ => None,
         }
     }
 }
@@ -128,6 +158,8 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Airfoil(a) => a.files()?,
         Geometry::Body(b) => b.files()?,
         Geometry::Revolved(r) => r.files()?,
+        Geometry::Enclosure(e) => e.files()?,
+        Geometry::Duct(d) => d.files()?,
     };
     files::write_all(dir, &set.files)?;
     let mesh = match &set.raw_mesh {
@@ -185,3 +217,4 @@ pub(crate) fn unknown(name: &str, of: &str) -> CaseError {
 
 #[cfg(test)]
 mod tests;
+mod unsteady;

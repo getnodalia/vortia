@@ -40,6 +40,7 @@ macro_rules! fail {
 }
 
 mod calc;
+mod convergence;
 mod forces;
 mod new;
 mod nozzle;
@@ -51,7 +52,7 @@ mod solid;
 mod structure;
 mod study;
 
-const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
+const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|cavity|enclosure|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
@@ -89,10 +90,13 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20      vortia nozzle CASE [FOLDER] [time=T] [exit=X] [ambient=PA] [reference=CHART.csv]...\n\
     \x20      vortia forces CASE WALL[,WALL...] [-time T] [-rho R] [-uref U] [-aref A] [-lref L]\n\
     \x20             [-drag X Y Z] [-lift X Y Z] [-cofr X Y Z] [-report json|csv|html FILE]\n\
+    \x20      vortia history CASE [NAME [-from T] [-csv FILE] [-report json|csv FILE]]\n\
     \x20      vortia airfoil CASE [-time T] [-csv FILE]\n\
     \x20      vortia compare NUMBER BASELINE REPORT... [-csv FILE]\n\
+    \x20      vortia convergence SIZE=VALUE SIZE=VALUE SIZE=VALUE...\n\
     \x20      vortia volume CASE FIELD [TIME]\n\
     \x20      vortia wall CASE PATCH [TIME]\n\
+    \x20      vortia duct CASE PATCH [TIME] [-csv FILE]\n\
     \x20      vortia solid CASE [TIME]\n\n\
     new          make a case in DIR: a channel, a planar nozzle or an axisymmetric one,\n\
     \x20            with its mesh, fields and settings (NAME=VALUE changes a size or a condition)\n\
@@ -112,7 +116,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            and report its size, geometry and quality\n\
     fields       read every field of TIME (default: the latest), check it\n\
     \x20            fits the mesh and print its range\n\
-    solve        run the solver controlDict names (laplacianFoam today)\n\
+    solve        run the solver controlDict names (incompressible, compressible, heat)\n\
     blockmesh    mesh CASE/system/blockMeshDict into CASE/constant/polyMesh\n\
     setfields    set the cells of the start time as CASE/system/setFieldsDict says\n\
     gmshtofoam   convert a Gmsh .msh file into CASE/constant/polyMesh\n\
@@ -137,12 +141,19 @@ const USAGE: &str = "usage: vortia new channel|cavity|plate|airfoil|nozzle|nozzl
     \x20            `reference` puts a chart exported from Ansys CFD-Post next to them\n\
     forces       force and moment on walls, pressure and viscous, along drag and lift, and as\n\
     \x20            coefficients; its report as JSON, CSV or HTML\n\
+    history      what the run recorded as it went (forces, forceCoeffs and probes of controlDict):\n\
+    \x20            mean and range of each column and, when it swings, its amplitude, frequency\n\
+    \x20            and Strouhal number, and whether its periods repeat; its report as JSON or CSV\n\
     airfoil      lift, drag and moment coefficients of an airfoil case and its Cp and Cf along the\n\
     \x20            surface, as CSV for a plot\n\
-    compare      one number of saved reports (section or forces) against the first or another,\n\
+    compare      one number of saved reports (section, forces or history) against the first or another,\n\
     \x20            with a warning where their definitions differ; refuses a report that was edited\n\
+    convergence  the error of a number from the meshes that gave it, each with the SIZE of its cells:\n\
+    \x20            order, value for no cell size and uncertainty; four meshes or more are fitted, so\n\
+    \x20            values that scatter are counted\n\
     volume       volume, integral, average and range of FIELD over the domain\n\
     wall         shear stress, y+, forces and heat flux on a wall patch\n\
+    duct         Nusselt number and friction along a straight duct, against the correlations\n\
     solid        the solid of a conjugate heat transfer case: its temperatures, and the heat\n\
     \x20            generated and the heat that leaves through its wall";
 

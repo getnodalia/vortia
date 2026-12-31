@@ -2916,8 +2916,19 @@ mod tests {
             app.show_new("");
             frame(&mut app, &ctx);
             for key in [
-                "channel", "cavity", "plate", "airfoil", "planar", "nozzle", "jet", "sketch",
-                "region", "body", "model",
+                "channel",
+                "duct",
+                "cavity",
+                "enclosure",
+                "plate",
+                "airfoil",
+                "planar",
+                "nozzle",
+                "jet",
+                "sketch",
+                "region",
+                "body",
+                "model",
             ] {
                 app.show_new(key);
                 frame(&mut app, &ctx);

@@ -190,7 +190,7 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
         ui.add(
             egui::TextEdit::singleline(&mut state.file)
                 .frame(crate::app::field(ui))
-                .hint_text(tr("A .vstruct, .bdf or .inp file"))
+                .hint_text(tr("A .vor, .bdf or .inp file"))
                 .desired_width((width - 150.0).max(80.0)),
         );
         if ui.button(tr("Open")).clicked() {

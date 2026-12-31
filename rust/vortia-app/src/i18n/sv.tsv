@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	En .dxf-ritning
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	En .stl-, .obj-, .ply-, .gltf-, .glb-, .step- eller .dxf-fil
-A .vstruct, .bdf or .inp file	En .vstruct-, .bdf- eller .inp-fil
+A .vor, .bdf or .inp file	En .vor-, .bdf- eller .inp-fil
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	En .wbpj innehåller inget nät eller fall: de finns i mappen ”{}”, som måste ligga bredvid. Kopiera hela projektet (eller arkivera det från Workbench som .wbpz). Det listar {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	En NACA-profil med 4 siffror i en ström i valfri anfallsvinkel, på ett C-nät som Vortia bygger själv: turbulent, inkompressibel, stationär (simpleFoam) med Spalart–Allmaras eller k-ω SST. Lyft-, motstånds- och momentkoefficienter samt Cp-kurvan tas fram med `vortia airfoil`. Som standard NACA 0012 vid Reynolds 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Ett block med en volymetrisk värmekälla, kylt underifrån och ovanifrån.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	En kropp inläst från en fil i en vindtunnel byggd runt den: en STL-, OBJ-, PLY-, glTF- eller STEP-yta nätas i 3D med oktalträdsförfining (Spalart–Allmaras eller k-ω SST), en DXF-ritning, till exempel en bilsida eller en vingsektion, i 2D med trianglar (laminär, inkompressibel). Motståndet är kraften på ytan `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Ett fall sparas och visas i meter, kilogram, sekunder, kelvin och pascal
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Ett slutet rum med luft, en varm och en kall vägg: fluiden rör sig eftersom den varma sidan är lättare. Laminärt och stationärt (buoyantBoussinesqSimpleFoam), för temperaturskillnader upp till cirka 30 K i luft och Rayleightal upp till cirka 10⁸. Fallet från de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	En sluten kontur som du dimensionerar i en skiss, med ett namn på varje kant: `inlet` är där fluiden kommer in, `outlet` där den lämnar, `symmetry` ett symmetriplan och vilket annat namn som helst en vägg. Nätad med trianglar av Vortia själv och körd som laminär, inkompressibel, stationär strömning (simpleFoam). Skissen sparas i fallet.
 A cold wall heated from one face for a day.	En kall vägg uppvärmd från en sida under en dag.
 A compressible-flow solver and its desktop app, written in Rust.	En lösare för kompressibel strömning och dess skrivbordsapp, skrivna i Rust.
@@ -45,6 +46,7 @@ A point on each edge	En punkt på varje kant
 A pressure on the top and the column's own weight, held at the foot.	Ett tryck på toppen och pelarens egen vikt, fast inspänd vid foten.
 A report file from another run	En rapportfil från en annan körning
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ett valsat namn (IPE300, HEA200) eller Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Ett runt rör, eller utrymmet mellan två breda plattor, vars vägg värmer eller kyler det som strömmar igenom. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och friktionen bredvid dem för ett slätt rör.
 A saved sketch	En sparad skiss
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	En liten öppning i en vägg som låter luft strömma ut i det fria, som en 5° kil av rotationskroppen: kompressibel, k-ω SST, stationär (rhoSimpleFoam). Praktikfallet för en stråle vid ett tryckförhållande på 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	En rumslig ram börjar med raden space. Noder tar x y z med y uppåt; stavar kan vridas kring sin axel. Laster anges i kN, kN/m och kN·m, längs de globala axlarna när en last säger global.
@@ -70,6 +72,7 @@ Adding up the faces…	Summerar ytorna…
 Adding up the field…	Summerar fältet…
 Adiabatic duct with friction (Fanno)	Adiabatiskt rör med friktion (Fanno)
 Aerodynamics	Aerodynamik
+Air moved by a hot wall	Luft i rörelse av en varm vägg
 Air speed	Lufthastighet
 Airfoil	Vingprofil
 All ({})	Alla ({})
@@ -149,6 +152,8 @@ Bed slope	Bottenlutning
 Behaviour factor q	Beteendefaktor q
 Bending moment	Böjmoment
 Bending moment (sagging +)	Böjmoment (hogg +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Mellan Reynolds-tal på 2300 och 3000 är en kanal varken laminär eller turbulent: ingen korrelation gäller där.
+Between plates	Mellan plattor
 Blank	Tom
 Blank drawing	Tom ritning
 Block	Block
@@ -204,6 +209,7 @@ Cells along the plate	Celler längs plattan
 Cells along the wake	Celler längs vaken
 Cells outside the orifice	Celler utanför öppningen
 Cells to the far field	Celler till fjärrfältet
+Cells up	Celler på höjden
 Cells {}  ·  Faces {}  ·  Points {}	Celler {}  ·  Ytor {}  ·  Punkter {}
 Centre	Mittpunkt
 Centre of the base	Bottenmitten
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grov
 Coefficient h	Koefficient h
 Coincident	Sammanfallande
+Cold wall	Kall vägg
 Coldest	Kallast
 Colour by	Färga efter
 Colour scale	Färgskala
@@ -369,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Konstruera ett konvergent-divergent munstycke för Mach 2
 Design back pressure	Dimensionerande mottryck
 Diameter	Diameter
+Difference	Skillnad
 Different section or reference definitions: compare the assumptions before interpreting a change.	Olika snitt- eller referensdefinitioner: jämför antagandena innan du tolkar en förändring.
 Dimension	Dimension
 Dimensions	Dimensioner
@@ -377,6 +385,7 @@ Discard changes	Kassera ändringar
 Displacement	Förflyttning
 Display	Visning
 Distance	Avstånd
+Distance between the plates	Avstånd mellan plattorna
 Distance to the bottom fibre	Avstånd till nedre fibern
 Distance to the far field	Avstånd till fjärrfältet
 Distance to the top fibre	Avstånd till övre fibern
@@ -403,6 +412,7 @@ Draw, mesh and solve	Rita, skapa nät och lös
 Drawn outline	Ritad kontur
 Drawn region	Ritat område
 Drop a case folder or a geometry file to open it	Dra en fallmapp eller en geometrifil hit för att öppna den
+Duct	Kanal
 Duct with heat addition (Rayleigh)	Rör med värmetillförsel (Rayleigh)
 Duplicate case	Duplicera fall
 Duplicate the case	Duplicera fallet
@@ -576,6 +586,7 @@ Half-sine pulse	Halvsinuspuls
 Harmonic force	Harmonisk kraft
 Head loss	Huvudförlust
 Heat	Värme
+Heat capacity per volume	Värmekapacitet per volym
 Heat flux	Värmeflöde
 Heat flux in	Värmeflöde in
 Heat generated	Genererad värme
@@ -588,6 +599,9 @@ Heat soaking into a wall	Värme som tränger in i en vägg
 Heat source	Värmekälla
 Heat transfer	Värmeöverföring
 Heat transfer coefficient	Värmeövergångstal
+Heat transfer in a pipe	Värmeöverföring i ett rör
+Heated duct	Uppvärmd kanal
+Heated enclosure	Uppvärmt rum
 Height	Höjd
 Height z	Höjd z
 Height, point {} to {}	Höjd, punkt {} till {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Ringspänning
 Horizontal	Vågrätt
 Hot pipe through a wall	Varmt rör genom en vägg
+Hot wall	Varm vägg
 Hottest	Varmast
 How a run plays over time.	Hur en körning spelas upp över tiden.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Hur mycket en stång växer med temperaturen, och spänningen den bär när båda ändarna hålls fast.
@@ -975,6 +990,7 @@ Radius of the tube	Rörets radie
 Rainbow	Regnbåge
 Ramp	Ramp
 Ratio of specific heats	Förhållande mellan specifika värmekapaciteter
+Rayleigh number	Rayleightal
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re ligger mellan 2300 och 4000: friktionsfaktorn är osäker i det här området.
 Reactions	Reaktioner
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reaktioner, största böjmoment och största nedböjning för en balk på två stöd med jämnt fördelad last och en punktlast.
@@ -1004,6 +1020,7 @@ Rectangular pulse	Rektangulär puls
 Rectangular section	Rektangulärt tvärsnitt
 Redo	Gör om
 Reduce motion	Minska rörelse
+Reference	Referens
 Reference length (0: along the stream)	Referenslängd (0: längs strömmen)
 Reference values	Referensvärden
 Refinements at the body	Förfiningar vid kroppen
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	Vänd hjulzoomen
 Revert	Återgå
 Revolved (5° wedge)	Roterad (5° kil)
 Reynolds number	Reynolds-tal
+Reynolds number {}, {} diameters from the inlet	Reynolds-tal {}, {} diametrar från inloppet
 Right reaction	Höger reaktion
 Right side	Högra sidan
 Rise time	Stigtid
@@ -1054,6 +1072,7 @@ Root chord	Rotkorda
 Rotate	Rotera
 Round edges	Runda kanter
 Round hole	Runt hål
+Round pipe	Runt rör
 Rounded throat	Rundad strypning
 Row of copies	Rad med kopior
 Rows	Rader
@@ -1313,9 +1332,11 @@ The engine could not start: {}	Kärnan kunde inte starta: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Utloppstrycket är under 0,4 av omgivningen (Summerfield): strömningen lossnar troligen inne i munstycket.
 The field could not be read.	Fältet kunde inte läsas.
 The file could not be read.	Filen kunde inte läsas.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De första cellerna ligger varken i skiktet vid väggen (y+ upp till 5) eller utanför det (30 eller mer): värmen och friktionen kan bli 20 % för låga.
 The flow	Flödet
 The flow comes along x.	Flödet kommer längs x.
 The flow could not be computed.	Strömningen kunde inte beräknas.
+The flow has not settled along the duct: make it longer to compare.	Strömningen har inte stabiliserats längs kanalen: gör den längre för att jämföra.
 The free-stream pressure	Trycket i den ostörda strömmen
 The grey line is the load, as the movement it would cause if it acted slowly.	Den grå linjen är lasten, som förflyttningen den skulle ge om den verkade långsamt.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Språnget i Machtal, tryck, densitet, temperatur och totaltryck över en normal stöt.
@@ -1339,6 +1360,8 @@ The position needs a number.	Positionen måste vara ett tal.
 The provider, the permissions and access for other programs.	Leverantören, behörigheterna och åtkomsten för andra program.
 The reference area	Referensarean
 The reference density	Referensdensiteten
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referensen är ett slätt rör: Gnielinskis korrelation för värmen, inom ungefär 10 %, och Petukhovs för friktionen.
+The reference is the exact laminar solution.	Referensen är den exakta laminära lösningen.
 The reference length	Referenslängden
 The reference pressure	Referenstrycket
 The reference speed	Referenshastigheten
@@ -1382,6 +1405,7 @@ Thermal strain	Termisk töjning
 They appear as the solver reports each step.	De visas när lösaren rapporterar varje steg.
 Thin airfoil (NACA four-digit camber)	Tunn profil (NACA-kamber med fyra siffror)
 Thin-walled pressure vessel	Tunnväggigt tryckkärl
+This case	Detta fall
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Det här är ett arkiverat projekt. Öppna den omgivande ursprungliga fallet igen för att behålla dess sparade inställningar och resultat.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Den här modellen har {} noder: den löses när du begär det, inte vid varje tangenttryckning.
 This patch is not in the mesh.	Den här randytan finns inte i nätet.
@@ -1489,7 +1513,7 @@ Volume flow	Volymflöde
 Volume {} m³, surface {} m²	Volym {} m³, yta {} m²
 Von Mises stress	Von Mises-spänning
 Von Mises stress of the cylinder	Von Mises-spänning i cylindern
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan inte öppna ”{}”: dra hit en fallmapp, en konstruktion (.vstruct) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia kan inte öppna ”{}”: dra hit en fallmapp, en konstruktion (.vor) eller en STL-, OBJ-, PLY-, glTF-, STEP-, DXF-, Fluent- eller Workbench-fil.
 Vortia page	Vortia-sidan
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)

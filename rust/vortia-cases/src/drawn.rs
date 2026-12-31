@@ -14,7 +14,28 @@ use vortia_sketch::{Edge, Loops, Sketch};
 use crate::channel::{at_face_centres, laminar_settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
+use crate::unsteady::{self, Unsteady};
 use crate::{MAX_CELLS, size};
+
+/// A curve is cut every so many degrees at the most, however large the cells.
+pub(crate) const CURVE_STEP: f64 = 5.0;
+
+/// The length of the edges of the finest curve that [`CURVE_STEP`] cuts
+/// shorter than the cells of size `h`, mm: below that size the cells on it
+/// are as small as asked for, above it they stay as they are.
+pub(crate) fn finer_curve(sketch: &Sketch, h: f64) -> Option<f64> {
+    let loops = sketch.loops_for(CURVE_STEP, h).ok()?;
+    loops
+        .iter()
+        .flatten()
+        .filter(|e| e.points.len() > 2)
+        .filter_map(|e| {
+            let (a, b) = (e.points.first()?, e.points.get(1)?);
+            Some((b.0 - a.0).hypot(b.1 - a.1))
+        })
+        .filter(|chord| *chord < 0.95 * h)
+        .reduce(f64::min)
+}
 
 /// The physics a drawn region is solved with. The label each one carries is what a result is
 /// reported under: a potential-flow solution is never presented as a viscous one.
@@ -86,6 +107,11 @@ pub struct Drawn {
     pub intensity: f64,
     /// Prism layers on every wall, if asked for: thin cells that resolve the boundary layer.
     pub layers: Option<Layers>,
+    /// Whether the fluid comes in as in a long channel, `speed` being the mean of the parabola,
+    /// and not at the same speed everywhere.
+    pub parabolic_inlet: bool,
+    /// Follows the flow in time; `None` looks for the steady one.
+    pub unsteady: Option<Unsteady>,
 }
 
 impl Default for Drawn {
@@ -100,6 +126,8 @@ impl Default for Drawn {
             physics: Physics::Laminar,
             intensity: 0.01,
             layers: None,
+            parabolic_inlet: false,
+            unsteady: None,
         }
     }
 }
@@ -142,9 +170,20 @@ fn area(edges: &[Edge]) -> f64 {
     twice
 }
 
+/// `v` made one long; along `x` when it has no length.
+fn unit(v: (f64, f64)) -> (f64, f64) {
+    let norm = v.0.hypot(v.1);
+    if norm > 0.0 {
+        (v.0 / norm + 0.0, v.1 / norm + 0.0)
+    } else {
+        (1.0, 0.0)
+    }
+}
+
 impl Drawn {
     /// Sets one number by its name (`cell-size`, `far-cell-size`, `thickness`, `speed`,
-    /// `viscosity`, `intensity`, `layers`, `first-layer`, `layer-growth`).
+    /// `viscosity`, `intensity`, `layers`, `first-layer`, `layer-growth`, `parabolic-inlet`), or
+    /// one that makes the case follow time: `duration` (s), `courant`, `reference-length` (mm).
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         match name {
             "cell-size" => self.cell_size = value,
@@ -179,6 +218,10 @@ impl Drawn {
                 }
                 self.layers = Some(l);
             }
+            "parabolic-inlet" => self.parabolic_inlet = value != 0.0,
+            "duration" => self.unsteady.get_or_insert_default().duration = value,
+            "courant" => self.unsteady.get_or_insert_default().courant = value,
+            "reference-length" => self.unsteady.get_or_insert_default().length = Some(value),
             _ => return Err(crate::unknown(name, "a drawn region")),
         }
         Ok(())
@@ -210,18 +253,13 @@ impl Drawn {
         out
     }
 
-    pub(crate) fn files(&self) -> Result<FileSet> {
+    /// The drawing cut into edges no longer than the cells, and the names of its edges in the
+    /// order they are met.
+    pub(crate) fn outline(&self) -> Result<(Loops, Vec<String>)> {
         let h = size("the cell size", self.cell_size, 1.0e6)?;
-        let far = match self.far_cell_size {
-            Some(f) => Some(size("the far cell size", f, 1.0e6)?),
-            None => None,
-        };
-        let depth = size("the thickness", self.thickness, 1.0e6)?;
-        let speed = size("the inlet speed", self.speed, 1.0e5)?;
-        let nu = size("the viscosity", self.viscosity, 1.0e3)?;
         let loops = self
             .sketch
-            .loops(5.0)
+            .loops_for(CURVE_STEP, h)
             .map_err(|e| CaseError::Invalid(e.to_string()))?;
         let mut names: Vec<String> = Vec::new();
         for e in loops.iter().flatten() {
@@ -229,25 +267,21 @@ impl Drawn {
                 names.push(e.patch.clone());
             }
         }
-        let has = |r: Role| names.iter().any(|n| role(n) == r);
-        // A layer named "axis" says the drawing is half of a round body, which a flat region
-        // cannot stand for: solved as one, the axis would be a wall.
-        if names.iter().any(|n| n == "axis") {
-            return Err(CaseError::Invalid(
-                "this drawing has an edge named 'axis', so it is the half section of a body of \
-                 revolution and a drawn region is planar: `vortia new region DIR FILE` makes it an \
-                 axisymmetric compressible case (rename the edge if it is a wall)"
-                    .to_owned(),
-            ));
-        }
-        if !has(Role::Inlet) || !has(Role::Outlet) {
-            return Err(CaseError::Invalid(
-                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit')"
-                    .to_owned(),
-            ));
-        }
-        let inlets = Self::inlet_direction(&loops);
+        Ok((loops, names))
+    }
 
+    /// The mesh of triangles inside `loops`, in metres; `role` says what each edge is.
+    pub(crate) fn triangles(
+        &self,
+        loops: &Loops,
+        role: impl Fn(&str) -> Role,
+    ) -> Result<vortia_foamfile::RawPolyMesh> {
+        let h = size("the cell size", self.cell_size, 1.0e6)?;
+        let far = match self.far_cell_size {
+            Some(f) => Some(size("the far cell size", f, 1.0e6)?),
+            None => None,
+        };
+        let depth = size("the thickness", self.thickness, 1.0e6)?;
         let region = Region {
             loops: loops
                 .iter()
@@ -273,6 +307,33 @@ impl Drawn {
         for p in &mut raw.points {
             *p = Vec3::new(p.x * 1e-3, p.y * 1e-3, p.z * 1e-3);
         }
+        Ok(raw)
+    }
+
+    pub(crate) fn files(&self) -> Result<FileSet> {
+        let speed = size("the inlet speed", self.speed, 1.0e5)?;
+        let nu = size("the viscosity", self.viscosity, 1.0e3)?;
+        let (loops, names) = self.outline()?;
+        let has = |r: Role| names.iter().any(|n| role(n) == r);
+        // A layer named "axis" says the drawing is half of a round body, which a flat region
+        // cannot stand for: solved as one, the axis would be a wall.
+        if names.iter().any(|n| n == "axis") {
+            return Err(CaseError::Invalid(
+                "this drawing has an edge named 'axis', so it is the half section of a body of \
+                 revolution and a drawn region is planar: `vortia new region DIR FILE` makes it an \
+                 axisymmetric compressible case (rename the edge if it is a wall)"
+                    .to_owned(),
+            ));
+        }
+        if !has(Role::Inlet) || !has(Role::Outlet) {
+            return Err(CaseError::Invalid(
+                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit')"
+                    .to_owned(),
+            ));
+        }
+        let inlets = Self::inlet_direction(&loops);
+
+        let raw = self.triangles(&loops, role)?;
 
         let mut u = String::new();
         let mut p = String::new();
@@ -282,17 +343,19 @@ impl Drawn {
                     let (nx, ny) = inlets
                         .iter()
                         .find(|(n, _)| n == name)
-                        .map_or((1.0, 0.0), |&(_, v)| v);
-                    let norm = nx.hypot(ny);
-                    let (vx, vy) = if norm > 0.0 {
-                        (speed * nx / norm + 0.0, speed * ny / norm + 0.0)
+                        .map_or((1.0, 0.0), |&(_, v)| unit(v));
+                    let value = if self.parabolic_inlet {
+                        if !unsteady::straight(&loops, name) {
+                            return Err(CaseError::Invalid(format!(
+                                "a parabolic inlet must be straight, and '{name}' is not"
+                            )));
+                        }
+                        unsteady::parabolic(&raw, name, (nx, ny), speed)?
                     } else {
-                        (speed, 0.0)
+                        format!("uniform ({} {} 0)", speed * nx + 0.0, speed * ny + 0.0)
                     };
                     (
-                        format!(
-                            "type            fixedValue;\n        value           uniform ({vx} {vy} 0);"
-                        ),
+                        format!("type            fixedValue;\n        value           {value};"),
                         "type            zeroGradient;".to_owned(),
                     )
                 }
@@ -329,6 +392,24 @@ impl Drawn {
                 .collect();
             files.extend(turbulence_fields(&boundaries, speed, nu, self.intensity)?);
         }
+        if let Some(unsteady) = &self.unsteady {
+            if self.physics == Physics::Potential {
+                return Err(CaseError::Invalid(
+                    "a potential flow has no time to follow: `duration` needs physics=laminar or \
+                     physics=rans"
+                        .into(),
+                ));
+            }
+            let along = inlets.first().map_or((1.0, 0.0), |&(_, v)| unit(v));
+            let turbulent = self.physics == Physics::Rans;
+            unsteady.apply(
+                &mut files,
+                &loops,
+                (along, speed),
+                (self.cell_size, self.thickness),
+                turbulent,
+            )?;
+        }
         files.push(File {
             path: "0/U",
             text: format!(
@@ -350,6 +431,7 @@ impl Drawn {
             solid_mesh: None,
             application: match self.physics {
                 Physics::Potential => "potentialFoam",
+                Physics::Laminar | Physics::Rans if self.unsteady.is_some() => "pimpleFoam",
                 Physics::Laminar | Physics::Rans => "simpleFoam",
             },
         })
@@ -466,7 +548,7 @@ pub(crate) fn potential_settings(nu: f64) -> Vec<File> {
             }
             "system/fvSolution" => {
                 f.text = format!(
-                    "{}solvers\n{{\n    Phi\n    {{\n        solver          PCG;\n        preconditioner  DIC;\n        tolerance       1e-12;\n        relTol          0;\n    }}\n}}\n",
+                    "{}solvers\n{{\n    Phi\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-12;\n        relTol          0;\n    }}\n}}\n",
                     header("dictionary", "system", "fvSolution")
                 );
             }
@@ -512,8 +594,8 @@ pub(crate) fn rans_settings(nu: f64) -> Vec<File> {
                         "        U               1e-06;\n        \"(k|omega)\"    1e-06;\n",
                     )
                     .replace(
-                        "        U               0.7;\n",
-                        "        U               0.7;\n        \"(k|omega)\"    0.7;\n",
+                        "        U               0.9;\n",
+                        "        U               0.9;\n        \"(k|omega)\"    0.8;\n",
                     );
             }
             "constant/turbulenceProperties" => {

@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	שרטוט .dxf
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	קובץ .stl, .obj, .ply, .gltf, .glb, .step או .dxf
-A .vstruct, .bdf or .inp file	קובץ .vstruct, .bdf או .inp
+A .vor, .bdf or .inp file	קובץ .vor, .bdf או .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	קובץ .wbpj אינו מכיל רשת או מקרה: הם נמצאים בתיקייה '{}', שחייבת להיות לידו. העתק את הפרויקט כולו (או ארכב אותו מ-Workbench כקובץ .wbpz). הוא מפרט {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	פרופיל NACA בעל ארבע ספרות בזרימה בכל זווית התקפה, על רשת C ש-Vortia מייצרת בעצמה: טורבולנטי, בלתי דחיס, יציב (simpleFoam) עם Spalart–Allmaras או k-ω SST. מקדמי עילוי, גרר ומומנט וגרף Cp יוצאים מ-`vortia airfoil`. ברירת המחדל היא NACA 0012 במספר ריינולדס 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	בלוק עם מקור חום נפחי, מקורר מלמטה ומלמעלה.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	גוף שנקרא מקובץ בתוך מנהרת רוח שנבנית סביבו: משטח STL, OBJ, PLY, glTF או STEP מרושת בתלת-ממד באמצעות עידון אוקטלי (Spalart–Allmaras או k-ω SST); שרטוט DXF, למשל צד של מכונית או חתך כנף, מרושת בדו-ממד במשולשים (למינרי, בלתי דחיס). הגרר הוא הכוח על הטלאי `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	מקרה נשמר ומוצג במטרים, קילוגרמים, שניות, קלווין ופסקל
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	תיבת אוויר סגורה עם קיר חם וקיר קר: הזורם נע כי הצד החם קל יותר. זרימה למינרית ותמידית (buoyantBoussinesqSimpleFoam), להפרשי טמפרטורה של עד כ-30 K באוויר ולמספרי ריילי של עד כ-10⁸. המקרה של דה ואל דייוויס (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	מתאר סגור שאתה ממדד בסקיצה, עם שם בכל קצה: `inlet` הוא המקום שבו הנוזל נכנס, `outlet` המקום שבו הוא יוצא, `symmetry` הוא מישור סימטריה וכל שם אחר הוא קיר. Vortia עצמה מרשתת אותו במשולשים ומריצה אותו כזרימה למינרית, בלתי דחיסה ויציבה (simpleFoam). הסקיצה נשמרת במקרה.
 A cold wall heated from one face for a day.	קיר קר המחומם מפנים אחד במשך יום.
 A compressible-flow solver and its desktop app, written in Rust.	פותר זרימה דחיסה וכלי השולחן שלו, שנכתבו ב-Rust.
@@ -45,6 +46,7 @@ A point on each edge	נקודה על כל קצה
 A pressure on the top and the column's own weight, held at the foot.	לחץ בראש ומשקל העמוד עצמו, מוחזק בבסיס.
 A report file from another run	קובץ דוח מהרצה אחרת
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	שם של פרופיל מגולגל (IPE300, HEA200) או Name rect b=200 h=400 (מ"מ).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	צינור עגול, או המרווח בין שני לוחות רחבים, שדופנו מחממת או מקררת את מה שזורם בו. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת החיכוך לצד אלה של צינור חלק.
 A saved sketch	סקיצה שמורה
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	פתח קטן בקיר שמוציא אוויר לאטמוספרה הפתוחה, כטריז של 5° מגוף הסיבוב: דחיס, k-ω SST, יציב (rhoSimpleFoam). מקרה תרגול של סילון ביחס לחצים של 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	מסגרת מרחבית מתחילה בשורה space. צמתים לוקחים x y z כש-y מצביע למעלה; מוטות יכולים להסתובב סביב הציר שלהם. עומסים הם בקילוניוטון, קילוניוטון למטר וקילוניוטון-מטר, לאורך הצירים הגלובליים כשעומס אומר global.
@@ -70,6 +72,7 @@ Adding up the faces…	מחבר את הפאות…
 Adding up the field…	מחבר את השדה…
 Adiabatic duct with friction (Fanno)	צינור אדיאבטי עם חיכוך (Fanno)
 Aerodynamics	אווירודינמיקה
+Air moved by a hot wall	אוויר שמניע קיר חם
 Air speed	מהירות האוויר
 Airfoil	פרופיל כנף
 All ({})	הכול ({})
@@ -149,6 +152,8 @@ Bed slope	שיפוע הקרקעית
 Behaviour factor q	מקדם התנהגות q
 Bending moment	מומנט כפיפה
 Bending moment (sagging +)	מומנט כפיפה (כיפוף כלפי מטה +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	בין מספרי ריינולדס 2300 ו-3000 תעלה אינה למינרית ואינה טורבולנטית: שום מתאם אינו תקף שם.
+Between plates	בין לוחות
 Blank	ריק
 Blank drawing	שרטוט ריק
 Block	בלוק
@@ -204,6 +209,7 @@ Cells along the plate	תאים לאורך הלוח
 Cells along the wake	תאים לאורך השביל
 Cells outside the orifice	תאים מחוץ לפתח
 Cells to the far field	תאים עד השדה הרחוק
+Cells up	תאים לגובה
 Cells {}  ·  Faces {}  ·  Points {}	תאים {}  ·  פאות {}  ·  נקודות {}
 Centre	מרכז
 Centre of the base	מרכז הבסיס
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	גס
 Coefficient h	מקדם h
 Coincident	מתלכד
+Cold wall	קיר קר
 Coldest	הקר ביותר
 Colour by	צבע לפי
 Colour scale	סולם צבעים
@@ -369,6 +376,7 @@ Design	עיצוב
 Design a converging-diverging nozzle for Mach 2	תכנן זרבובית מתכנסת-מתפשטת למספר מאך 2
 Design back pressure	לחץ אחורי תכנוני
 Diameter	קוטר
+Difference	הפרש
 Different section or reference definitions: compare the assumptions before interpreting a change.	הגדרות חתך או התייחסות שונות: השווה את ההנחות לפני פירוש שינוי.
 Dimension	ממד
 Dimensions	מידות
@@ -377,6 +385,7 @@ Discard changes	בטל שינויים
 Displacement	הזזה
 Display	תצוגה
 Distance	מרחק
+Distance between the plates	המרחק בין הלוחות
 Distance to the bottom fibre	מרחק לסיב התחתון
 Distance to the far field	מרחק לשדה הרחוק
 Distance to the top fibre	מרחק לסיב העליון
@@ -403,6 +412,7 @@ Draw, mesh and solve	צייר, רשת ופתור
 Drawn outline	מתאר מצויר
 Drawn region	אזור מצויר
 Drop a case folder or a geometry file to open it	גרור תיקיית מקרה או קובץ גיאומטריה כדי לפתוח אותו
+Duct	תעלה
 Duct with heat addition (Rayleigh)	צינור עם הוספת חום (Rayleigh)
 Duplicate case	שכפל מקרה
 Duplicate the case	שכפל את המקרה
@@ -576,6 +586,7 @@ Half-sine pulse	דופק חצי גל סינוסי
 Harmonic force	כוח הרמוני
 Head loss	אובדן גובה לחץ
 Heat	חום
+Heat capacity per volume	קיבול חום ליחידת נפח
 Heat flux	זרם חום
 Heat flux in	זרם חום פנימה
 Heat generated	חום שנוצר
@@ -588,6 +599,9 @@ Heat soaking into a wall	חום חודר לקיר
 Heat source	מקור חום
 Heat transfer	העברת חום
 Heat transfer coefficient	מקדם העברת חום
+Heat transfer in a pipe	מעבר חום בצינור
+Heated duct	תעלה מחוממת
+Heated enclosure	חלל סגור מחומם
 Height	גובה
 Height z	גובה z
 Height, point {} to {}	גובה, נקודה {}–{}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	מאמץ היקפי
 Horizontal	אופקי
 Hot pipe through a wall	צינור חם דרך קיר
+Hot wall	קיר חם
 Hottest	החם ביותר
 How a run plays over time.	איך חישוב מתנגן לאורך זמן.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	כמה מוט גדל עם הטמפרטורה, והמאמץ שהוא נושא כששני קצותיו מוחזקים.
@@ -975,6 +990,7 @@ Radius of the tube	רדיוס הצינור
 Rainbow	קשת בענן
 Ramp	מדרגה
 Ratio of specific heats	יחס החום הסגולי
+Rayleigh number	מספר ריילי
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re נמצא בין 2300 ל-4000: מקדם החיכוך אינו ודאי בטווח הזה.
 Reactions	תגובות
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	תגובות, מומנט כפיפה שיא ותזוזה מקסימלית לקורה על שני תמכים תחת עומס אחיד ועומס נקודתי.
@@ -1004,6 +1020,7 @@ Rectangular pulse	דופק מלבני
 Rectangular section	חתך מלבני
 Redo	בצע שוב
 Reduce motion	הפחת תנועה
+Reference	ערך ייחוס
 Reference length (0: along the stream)	אורך ייחוס (0: לאורך הזרם)
 Reference values	ערכי ייחוס
 Refinements at the body	עידונים בגוף
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	הפוך את זום הגלגלת
 Revert	החזר לגרסה שמורה
 Revolved (5° wedge)	מסתובב (טריז של 5°)
 Reynolds number	מספר ריינולדס
+Reynolds number {}, {} diameters from the inlet	מספר ריינולדס {}, במרחק {} קטרים מהכניסה
 Right reaction	תגובה ימנית
 Right side	הצד הימני
 Rise time	זמן עלייה
@@ -1054,6 +1072,7 @@ Root chord	מיתר שורש
 Rotate	סיבוב
 Round edges	עגל קצוות
 Round hole	חור עגול
+Round pipe	צינור עגול
 Rounded throat	גרון מעוגל
 Row of copies	שורה של עותקים
 Rows	שורות
@@ -1313,9 +1332,11 @@ The engine could not start: {}	המנוע לא הצליח להתחיל: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	לחץ היציאה נמוך מ-0.4 מהסביבתי (Summerfield): הזרימה עלולה להיפרד בתוך הזרבובית.
 The field could not be read.	לא ניתן היה לקרוא את השדה.
 The file could not be read.	לא ניתן היה לקרוא את הקובץ.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	התאים הראשונים אינם בתוך השכבה שליד הדופן (y+ עד 5) ואינם מעבר לה (30 ומעלה): החום והחיכוך עלולים לצאת נמוכים ב-20 %.
 The flow	זרימה
 The flow comes along x.	הזרימה באה לאורך x.
 The flow could not be computed.	לא ניתן היה לחשב את הזרימה.
+The flow has not settled along the duct: make it longer to compare.	הזרימה לא התייצבה לאורך התעלה: האריכו אותה כדי להשוות.
 The free-stream pressure	לחץ הזרם החופשי
 The grey line is the load, as the movement it would cause if it acted slowly.	הקו האפור הוא העומס, כתנועה שהיה גורם לו אילו פעל לאט.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	הקפיצה במספר מאך, בלחץ, בצפיפות, בטמפרטורה ובלחץ הכולל דרך גל הלם נורמלי.
@@ -1339,6 +1360,8 @@ The position needs a number.	המיקום חייב להיות מספר.
 The provider, the permissions and access for other programs.	הספק, ההרשאות והגישה לתוכניות אחרות.
 The reference area	שטח הייחוס
 The reference density	צפיפות הייחוס
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	ערך הייחוס הוא צינור חלק: המתאם של Gnielinski לחום, בדיוק של כ-10 %, ושל Petukhov לחיכוך.
+The reference is the exact laminar solution.	ערך הייחוס הוא הפתרון הלמינרי המדויק.
 The reference length	אורך הייחוס
 The reference pressure	לחץ הייחוס
 The reference speed	מהירות הייחוס
@@ -1382,6 +1405,7 @@ Thermal strain	עיוות תרמי
 They appear as the solver reports each step.	הם מופיעים כשהפותר מדווח על כל צעד.
 Thin airfoil (NACA four-digit camber)	כנף דקה (קמור NACA בעל ארבע ספרות)
 Thin-walled pressure vessel	כלי לחץ בעל קיר דק
+This case	מקרה זה
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	זהו פרויקט מאורכב. פתח מחדש את המקרה המקורי שמכיל אותו כדי לשמור את ההגדרות והתוצאות השמורות.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	למודל זה {} צמתים: הוא נפתר כשאתה מבקש, לא בכל הקשה.
 This patch is not in the mesh.	הטלאי הזה אינו ברשת.
@@ -1489,7 +1513,7 @@ Volume flow	ספיקה נפחית
 Volume {} m³, surface {} m²	נפח {} מ"ק, שטח {} מ"ר
 Von Mises stress	מאמץ פון מיזס
 Von Mises stress of the cylinder	מאמץ פון מיזס של הגליל
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia אינה פותחת את '{}': גרור תיקיית מקרה, מבנה (.vstruct) או קובץ STL, OBJ, PLY, glTF, STEP, DXF, Fluent או Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia אינה פותחת את '{}': גרור תיקיית מקרה, מבנה (.vor) או קובץ STL, OBJ, PLY, glTF, STEP, DXF, Fluent או Workbench.
 Vortia page	דף Vortia
 Vy (kN)	Vy (קילוניוטון)
 Vy max (kN)	Vy מקס' (קילוניוטון)

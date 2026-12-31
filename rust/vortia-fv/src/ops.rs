@@ -18,6 +18,7 @@ use crate::error::{FvError, Result};
 use crate::fvgeom::FvGeometry;
 use crate::ldu::LduMatrix;
 use crate::limited::{self, GradScheme};
+use crate::par::{self, Side, leave, no_edges};
 
 /// `Gauss linear` gradient of a cell field.
 pub fn grad(mesh: &PolyMesh, fv: &FvGeometry, bc: &Boundary, cells: &[f64]) -> Vec<Vec3> {
@@ -83,6 +84,25 @@ impl SnGrad {
     }
 }
 
+/// Adds a coupling of `coeff(f)` across every internal face `f`: off the
+/// diagonal with its sign, and on the diagonal of both cells against it.
+pub(crate) fn couple(m: &mut LduMatrix, coeff: impl Fn(usize) -> f64 + Sync + Send) {
+    par::each2(&mut m.upper, &mut m.lower, |f, up, lo| {
+        let c = coeff(f);
+        *up += c;
+        *lo += c;
+    });
+    par::scatter(
+        &m.cells,
+        &mut m.diag,
+        leave,
+        |f, _, _| coeff(f),
+        |d, c, _| *d -= c,
+        no_edges(),
+        leave,
+    );
+}
+
 /// Adds `−∇·(Γ∇φ)` with constant `gamma` to `m`. `cells` is the current
 /// solution, used by the explicit correction.
 pub fn diffusion(
@@ -94,25 +114,10 @@ pub fn diffusion(
     sn_grad: SnGrad,
     cells: &[f64],
 ) -> Result<()> {
-    let n_internal = mesh.n_internal_faces();
     let dc = sn_grad.coeffs(fv);
-    for f in 0..n_internal {
-        let (Some(&l), Some(&u)) = (m.l.get(f), m.u.get(f)) else {
-            continue;
-        };
-        let coeff =
-            gamma * fv.mag_sf.get(f).copied().unwrap_or(0.0) * dc.get(f).copied().unwrap_or(0.0);
-        if let (Some(up), Some(lo)) = (m.upper.get_mut(f), m.lower.get_mut(f)) {
-            *up -= coeff;
-            *lo -= coeff;
-        }
-        if let Some(d) = m.diag.get_mut(l) {
-            *d += coeff;
-        }
-        if let Some(d) = m.diag.get_mut(u) {
-            *d += coeff;
-        }
-    }
+    couple(m, |f| {
+        -(gamma * fv.mag_sf.get(f).copied().unwrap_or(0.0) * dc.get(f).copied().unwrap_or(0.0))
+    });
 
     for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
         for (i, f) in patch.faces().enumerate() {
@@ -160,28 +165,27 @@ pub fn diffusion(
 
     if sn_grad == SnGrad::Corrected {
         let g = grad(mesh, fv, bc, cells);
-        for f in 0..n_internal {
-            let (Some(&l), Some(&u), Some(&w), Some(&cv)) = (
-                m.l.get(f),
-                m.u.get(f),
-                fv.weights.get(f),
-                fv.corr_vecs.get(f),
-            ) else {
-                continue;
-            };
-            let (Some(&gl), Some(&gu)) = (g.get(l), g.get(u)) else {
-                continue;
-            };
-            let gf = gl * w + gu * (1.0 - w);
-            let flux = gamma * fv.mag_sf.get(f).copied().unwrap_or(0.0) * cv.dot(gf);
+        par::scatter(
+            &m.cells,
+            &mut m.source,
+            leave,
+            |f, l, u| {
+                let (Some(&w), Some(&cv), Some(&gl), Some(&gu)) =
+                    (fv.weights.get(f), fv.corr_vecs.get(f), g.get(l), g.get(u))
+                else {
+                    return 0.0;
+                };
+                let gf = gl * w + gu * (1.0 - w);
+                gamma * fv.mag_sf.get(f).copied().unwrap_or(0.0) * cv.dot(gf)
+            },
             // −∇·(correction flux) moved to the right-hand side.
-            if let Some(s) = m.source.get_mut(l) {
-                *s += flux;
-            }
-            if let Some(s) = m.source.get_mut(u) {
-                *s -= flux;
-            }
-        }
+            |s, flux, side| match side {
+                Side::Owner => *s += flux,
+                Side::Neighbour => *s -= flux,
+            },
+            no_edges(),
+            leave,
+        );
     }
     Ok(())
 }
@@ -310,26 +314,30 @@ pub(crate) fn convection_interior(
             mesh.n_faces()
         )));
     }
-    for f in 0..mesh.n_internal_faces() {
-        let (Some(&l), Some(&u), Some(&flux)) = (m.l.get(f), m.u.get(f), phi.get(f)) else {
-            continue;
-        };
-        let w = scheme.weight(fv, f, flux);
-        // The owner's share goes on the diagonal, the neighbour's off it;
-        // OpenFOAM's `negSumDiag` makes each row sum to the net outflow.
-        let lower = -w * flux;
-        let upper = lower + flux;
-        if let (Some(up), Some(lo)) = (m.upper.get_mut(f), m.lower.get_mut(f)) {
-            *up += upper;
-            *lo += lower;
-        }
-        if let Some(d) = m.diag.get_mut(l) {
-            *d -= lower;
-        }
-        if let Some(d) = m.diag.get_mut(u) {
-            *d -= upper;
-        }
-    }
+    // The owner's share goes on the diagonal, the neighbour's off it;
+    // OpenFOAM's `negSumDiag` makes each row sum to the net outflow.
+    let coeffs = |f: usize| {
+        let flux = phi.get(f).copied().unwrap_or(0.0);
+        let lower = -scheme.weight(fv, f, flux) * flux;
+        (lower, lower + flux)
+    };
+    par::each2(&mut m.upper, &mut m.lower, |f, up, lo| {
+        let (lower, upper) = coeffs(f);
+        *up += upper;
+        *lo += lower;
+    });
+    par::scatter(
+        &m.cells,
+        &mut m.diag,
+        leave,
+        |f, _, _| coeffs(f),
+        |d, (lower, upper), side| match side {
+            Side::Owner => *d -= lower,
+            Side::Neighbour => *d -= upper,
+        },
+        no_edges(),
+        leave,
+    );
     Ok(())
 }
 
@@ -416,45 +424,40 @@ pub fn interpolate_linear(
     cells: &[f64],
     boundary: &[Option<f64>],
 ) -> Vec<f64> {
-    let cell = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or(0.0);
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for f in 0..mesh.n_internal_faces() {
-        let w = fv.weights.get(f).copied().unwrap_or(0.5);
-        let (o, n) = (cell(mesh.owner().get(f)), cell(mesh.neighbour().get(f)));
-        out.push(w * (o - n) + n);
-    }
-    out.extend(boundary.iter().map(|v| v.unwrap_or(0.0)));
-    out
+    let cell = |c: usize| cells.get(c).copied().unwrap_or(0.0);
+    let n_internal = mesh.n_internal_faces();
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let w = fv.weights.get(f).copied().unwrap_or(0.5);
+            w * (cell(o) - cell(n)) + cell(n)
+        },
+        |e| {
+            let v = boundary.get(e.face - n_internal).copied().flatten();
+            v.unwrap_or(0.0)
+        },
+    )
 }
 
 /// `∇·φ` of a face flux given on every face: the net outflow of each cell
 /// over its volume (OpenFOAM's `surfaceIntegrate`). Empty faces carry none.
 pub fn surface_integrate(mesh: &PolyMesh, fv: &FvGeometry, phi: &[f64]) -> Vec<f64> {
+    let n_internal = mesh.n_internal_faces();
+    let flux = |f: usize| phi.get(f).copied().unwrap_or(0.0);
+    let volumes = fv.volumes();
     let mut out = vec![0.0; mesh.n_cells()];
-    for (f, (&o, &n)) in mesh.owner().iter().zip(mesh.neighbour()).enumerate() {
-        let flux = phi.get(f).copied().unwrap_or(0.0);
-        if let Some(v) = out.get_mut(o) {
-            *v += flux;
-        }
-        if let Some(v) = out.get_mut(n) {
-            *v -= flux;
-        }
-    }
-    for patch in mesh.patches() {
-        if patch.kind == vortia_mesh::PatchKind::Empty {
-            continue;
-        }
-        for f in patch.faces() {
-            if let (Some(&o), Some(&flux)) = (mesh.owner().get(f), phi.get(f))
-                && let Some(v) = out.get_mut(o)
-            {
-                *v += flux;
-            }
-        }
-    }
-    for (v, &vol) in out.iter_mut().zip(fv.volumes()) {
-        *v /= vol;
-    }
+    par::scatter(
+        mesh.addressing(),
+        &mut out,
+        leave,
+        |f, _, _| flux(f),
+        |v, flux, side| match side {
+            Side::Owner => *v += flux,
+            Side::Neighbour => *v -= flux,
+        },
+        Some(|v: &mut f64, k: usize| *v += flux(n_internal + k)),
+        |c, v| *v /= volumes.get(c).copied().unwrap_or(1.0),
+    );
     out
 }
 
@@ -477,22 +480,7 @@ pub fn laplacian(
     let dc = sn_grad.coeffs(fv);
     let gm =
         |f: usize| gamma.get(f).copied().unwrap_or(0.0) * fv.mag_sf.get(f).copied().unwrap_or(0.0);
-    for f in 0..mesh.n_internal_faces() {
-        let (Some(&l), Some(&u)) = (m.l.get(f), m.u.get(f)) else {
-            continue;
-        };
-        let coeff = dc.get(f).copied().unwrap_or(0.0) * gm(f);
-        if let (Some(up), Some(lo)) = (m.upper.get_mut(f), m.lower.get_mut(f)) {
-            *up += coeff;
-            *lo += coeff;
-        }
-        if let Some(d) = m.diag.get_mut(l) {
-            *d -= coeff;
-        }
-        if let Some(d) = m.diag.get_mut(u) {
-            *d -= coeff;
-        }
-    }
+    couple(m, |f| dc.get(f).copied().unwrap_or(0.0) * gm(f));
     for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
         for (i, f) in patch.faces().enumerate() {
             let Some(&c) = mesh.owner().get(f) else {
@@ -546,38 +534,36 @@ pub fn laplacian_flux(
     let dc = sn_grad.coeffs(fv);
     let gm =
         |f: usize| gamma.get(f).copied().unwrap_or(0.0) * fv.mag_sf.get(f).copied().unwrap_or(0.0);
-    let cell = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or(0.0);
-    let mut out = Vec::with_capacity(mesh.n_faces());
-    for f in 0..mesh.n_internal_faces() {
-        let coeff = dc.get(f).copied().unwrap_or(0.0) * gm(f);
-        let (o, n) = (cell(mesh.owner().get(f)), cell(mesh.neighbour().get(f)));
-        out.push(coeff * n - coeff * o);
-    }
-    for (patch, cond) in mesh.patches().iter().zip(&bc.conditions) {
-        for (i, f) in patch.faces().enumerate() {
+    let cell = |c: usize| cells.get(c).copied().unwrap_or(0.0);
+    par::faces(
+        mesh,
+        |f, o, n| {
+            let coeff = dc.get(f).copied().unwrap_or(0.0) * gm(f);
+            coeff * cell(n) - coeff * cell(o)
+        },
+        |e| {
+            let (f, i, inside) = (e.face, e.i, cell(e.cell));
             let d = dc.get(f).copied().unwrap_or(0.0);
-            let inside = cell(mesh.owner().get(f));
-            out.push(match cond {
-                ScalarBc::FixedValue(v) => {
+            match bc.conditions.get(e.patch) {
+                Some(ScalarBc::FixedValue(v)) => {
                     let v = v.get(i).copied().unwrap_or(0.0);
                     gm(f) * -d * inside - -gm(f) * (d * v)
                 }
-                ScalarBc::FixedGradient(g) => -(-gm(f) * g.get(i).copied().unwrap_or(0.0)),
-                ScalarBc::Mixed {
+                Some(ScalarBc::FixedGradient(g)) => -(-gm(f) * g.get(i).copied().unwrap_or(0.0)),
+                Some(ScalarBc::Mixed {
                     fraction,
                     ref_value,
                     ref_gradient,
-                } => {
+                }) => {
                     let f_m = fraction.get(i).copied().unwrap_or(0.0);
                     let r = ref_value.get(i).copied().unwrap_or(0.0);
                     let g = ref_gradient.get(i).copied().unwrap_or(0.0);
                     gm(f) * (-f_m * d) * inside - -gm(f) * (f_m * d * r + (1.0 - f_m) * g)
                 }
                 _ => 0.0,
-            });
-        }
-    }
-    out
+            }
+        },
+    )
 }
 
 /// Pins the solution of a matrix with no fixed value at `cell` to `value`

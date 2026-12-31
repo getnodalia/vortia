@@ -824,6 +824,155 @@ fn a_region_drawn_with_named_edges_is_meshed_and_runs_with_the_flow_entering_at_
 }
 
 #[test]
+fn a_drawn_circle_is_as_round_as_the_cells_on_it() {
+    let mut sketch = drawn_duct(false);
+    let circle = sketch
+        .draw_circle((130.0, 25.0), (145.0, 25.0), 0.1)
+        .unwrap();
+    sketch.name(circle, "cylinder");
+    let dir = tempfile::tempdir().unwrap();
+    let drawn = Drawn {
+        sketch,
+        cell_size: 0.5,
+        far_cell_size: Some(5.0),
+        ..Drawn::default()
+    };
+    create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let cylinder = mesh.patch("cylinder").unwrap().faces();
+    let on_it = cylinder.flat_map(|f| mesh.faces().face(f));
+    // Cells of 0.5 mm on a circle cut every 5 degrees, 1.3 mm, would lie inside it.
+    for &p in on_it {
+        let p = mesh.points()[p];
+        let r = (p.x - 0.13).hypot(p.y - 0.025);
+        assert!((r - 0.015).abs() < 1e-9, "{r}");
+    }
+}
+
+/// Six meshes of a cylinder once passed for a series with the same 72 edges on it in four of them.
+#[test]
+fn a_curve_cut_finer_than_the_cells_is_told() {
+    let mut sketch = drawn_duct(false);
+    let circle = sketch
+        .draw_circle((130.0, 25.0), (145.0, 25.0), 0.1)
+        .unwrap();
+    sketch.name(circle, "cylinder");
+    let of = |cell_size| {
+        let drawn = Drawn {
+            sketch: sketch.clone(),
+            cell_size,
+            ..Drawn::default()
+        };
+        Geometry::Drawn(drawn).finer_curve()
+    };
+    // 72 edges on a radius of 15 mm.
+    let edge = 30.0 * 2.5_f64.to_radians().sin();
+    for coarse in [2.0, 4.0] {
+        let told = of(coarse).unwrap();
+        assert!((told - edge).abs() < 1e-9, "{told} against {edge}");
+    }
+    assert_eq!(of(1.3), None);
+    assert_eq!(of(0.5), None);
+    // Straight edges are cut by the mesher, at any size.
+    let straight = Drawn {
+        sketch: drawn_duct(false),
+        cell_size: 20.0,
+        ..Drawn::default()
+    };
+    assert_eq!(Geometry::Drawn(straight).finer_curve(), None);
+}
+
+#[test]
+fn a_drawn_region_followed_in_time_records_the_forces_on_its_body() {
+    for physics in [Physics::Laminar, Physics::Rans] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut drawn = Drawn {
+            sketch: drawn_duct(false),
+            physics,
+            ..Drawn::default()
+        };
+        for (name, value) in [
+            ("duration", 0.01),
+            ("courant", 2.0),
+            ("parabolic-inlet", 1.0),
+        ] {
+            drawn.set(name, value).unwrap();
+        }
+        let made = create(dir.path(), &Geometry::Drawn(drawn)).unwrap();
+        assert_eq!(made.application, "pimpleFoam");
+        // The block is 10 mm across the stream and the slice 10 mm deep; the duct's own walls are
+        // not a body.
+        let control = read(dir.path(), "system/controlDict");
+        assert!(control.contains("(\"block\")"), "{control}");
+        assert!(control.contains("lRef            0.01;"), "{control}");
+        assert!(control.contains("Aref            0.0001;"), "{control}");
+
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        let mut log = String::new();
+        vortia_solvers::run(&case, |l| log.push_str(l)).unwrap();
+        let record = read(dir.path(), "postProcessing/forces/0/coefficient.dat");
+        let rows: Vec<&str> = record.lines().filter(|l| !l.starts_with('#')).collect();
+        assert!(rows.len() > 10, "{record}");
+        let drag: f64 = rows
+            .last()
+            .unwrap()
+            .split_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(drag > 0.5 && drag < 50.0, "{drag}");
+
+        // What comes in is the mean speed over the whole inlet, whatever the mesh.
+        let post = PolyMesh::read_case(dir.path()).unwrap();
+        let geo = MeshGeometry::compute(&post);
+        let u = inlet_velocities(dir.path());
+        let inlet = post.patch("inlet").unwrap().clone();
+        let flow: f64 = inlet
+            .faces()
+            .zip(&u)
+            .map(|(f, v)| v.0 * -geo.face_areas[f].x)
+            .sum();
+        assert!((flow - 0.05 * 0.01).abs() < 1e-12, "{flow}");
+        let fastest = u.iter().map(|v| v.0).fold(0.0, f64::max);
+        assert!(fastest > 1.4 && fastest < 1.5, "{fastest}");
+    }
+    // A potential flow has no time.
+    let dir = tempfile::tempdir().unwrap();
+    let mut drawn = Drawn {
+        sketch: drawn_duct(false),
+        physics: Physics::Potential,
+        ..Drawn::default()
+    };
+    drawn.set("duration", 1.0).unwrap();
+    let err = create(dir.path(), &Geometry::Drawn(drawn)).unwrap_err();
+    assert!(err.to_string().contains("no time"), "{err}");
+}
+
+/// The velocities of the inlet as `0/U` has them.
+fn inlet_velocities(dir: &Path) -> Vec<(f64, f64)> {
+    let text = read(dir, "0/U");
+    let list = text.split_once("nonuniform List<vector>").unwrap().1;
+    let list = list
+        .split_once("(\n")
+        .unwrap()
+        .1
+        .split_once("\n)")
+        .unwrap()
+        .0;
+    list.lines()
+        .map(|l| {
+            let v: Vec<f64> = l
+                .trim_matches(['(', ')'])
+                .split(' ')
+                .map(|w| w.parse().unwrap())
+                .collect();
+            (v[0], v[1])
+        })
+        .collect()
+}
+
+#[test]
 fn a_drawn_region_with_prism_layers_keeps_its_volume_and_runs() {
     let dir = tempfile::tempdir().unwrap();
     let mut drawn = Drawn {
@@ -2428,5 +2577,165 @@ fn the_walls_of_a_fluent_case_are_held_at_the_temperature_that_is_asked() {
     assert!(make(&warm(false), WallHeat::from_word("250")).is_err());
     for word in ["0", "-3", "hot", "nan", "inf", "10000"] {
         assert_eq!(WallHeat::from_word(word), None, "{word}");
+    }
+}
+
+/// The heat the hot wall of a solved room puts in, over what conduction alone would carry across a
+/// square one; the cold wall takes out the same.
+fn nusselt(room: &Enclosure) -> f64 {
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::Enclosure(room.clone())).unwrap();
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    let steps = vortia_solvers::buoyant::run(&case, |_| {}).unwrap();
+    assert!(steps.len() < 5000, "it did not settle");
+    let (mesh, _) = case.mesh().unwrap();
+    let geometry = MeshGeometry::compute(&mesh);
+    let time = dir.path().join(&steps.last().unwrap().time);
+    let t = vortia_fields::ScalarField::read(time.join("T"))
+        .unwrap()
+        .internal
+        .expand(mesh.n_cells())
+        .unwrap();
+    let heat = |patch: &str, wall: f64| -> f64 {
+        let area = &geometry.face_areas;
+        mesh.patch(patch)
+            .unwrap()
+            .faces()
+            .map(|f| {
+                let cell = mesh.owner()[f];
+                let normal = area[f] / area[f].norm();
+                let away = (geometry.face_centres[f] - geometry.cell_centres[cell]).dot(normal);
+                area[f].norm() * (wall - t[cell]) / away
+            })
+            .sum()
+    };
+    let (gained, lost) = (heat("hot", room.hot), -heat("cold", room.cold));
+    assert!(((gained - lost) / gained).abs() < 1e-3, "{gained} {lost}");
+    gained / (0.01 * (room.hot - room.cold))
+}
+
+/// The viscosity that gives a room 40 mm high its Rayleigh number.
+fn at_rayleigh(mut room: Enclosure, rayleigh: f64) -> Enclosure {
+    room.prandtl = 0.71;
+    room.viscosity *= (room.rayleigh().unwrap() / rayleigh).sqrt();
+    room
+}
+
+#[test]
+fn a_heated_enclosure_carries_the_heat_of_the_benchmark() {
+    // De Vahl Davis (1983): the mean Nusselt number at Ra = 1e4 and 1e6.
+    for (rayleigh, reference, percent) in [(1.0e4, 2.243, 0.3), (1.0e6, 8.800, 1.5)] {
+        let found = nusselt(&at_rayleigh(Enclosure::default(), rayleigh));
+        let off = 100.0 * (found / reference - 1.0);
+        assert!(off.abs() < percent, "Ra {rayleigh}: {found}, {off:.2} %");
+    }
+}
+
+/// A closed square drawing of 40 mm, its lines named in order from the floor.
+fn room(names: [&str; 4]) -> vortia_sketch::Sketch {
+    let corners = [(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (0.0, 40.0)];
+    let mut sketch = vortia_sketch::Sketch::default();
+    let points = corners.map(|(x, y)| sketch.point(x, y));
+    for (i, name) in names.iter().enumerate() {
+        let line = sketch.line(points[i], points[(i + 1) % 4]);
+        sketch.name(line, name);
+    }
+    sketch
+}
+
+#[test]
+fn a_drawn_room_is_meshed_with_triangles_and_carries_the_same_heat() {
+    let mut drawn = Enclosure::drawn(room(["floor", "cold", "ceiling", "hot"]));
+    drawn.set("cell-size", 0.8).unwrap();
+    let found = nusselt(&at_rayleigh(drawn, 1.0e5));
+    assert!((found / 4.519 - 1.0).abs() < 0.03, "{found}");
+}
+
+#[test]
+fn a_heated_enclosure_says_what_it_cannot_be() {
+    let refused = |room: &Enclosure| {
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::Enclosure(room.clone()))
+            .unwrap_err()
+            .to_string()
+    };
+    let with = |name: &str, value: f64| {
+        let mut room = Enclosure::default();
+        room.set(name, value).unwrap();
+        room
+    };
+    assert!(refused(&with("hot-temperature", 290.0)).contains("hotter"));
+    assert!(refused(&with("hot-temperature", f64::NAN)).contains("hot temperature"));
+    assert!(refused(&with("cells-x", 33.0)).contains("even"));
+    assert!(refused(&with("grading", 0.0)).contains("grading"));
+    assert!(Enclosure::default().set("cell-size", 1.0).is_err());
+    let open = Enclosure::drawn(room(["floor", "cold", "outlet", "hot"]));
+    assert!(refused(&open).contains("'outlet'"));
+    let still = Enclosure::drawn(room(["floor", "wall", "ceiling", "hot"]));
+    assert!(refused(&still).contains("'cold'"));
+}
+
+#[test]
+fn a_duct_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut duct = Duct::new(DuctSection::Pipe);
+        for &(name, value) in settings {
+            duct.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::Duct(duct))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "diameter",
+        "length",
+        "speed",
+        "viscosity",
+        "prandtl",
+        "rho-cp",
+        "inlet-temperature",
+        "wall-temperature",
+        "y-plus",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    assert!(refused(&[("heat-flux", f64::NAN)]).contains("heat flux"));
+    assert!(refused(&[("cells-x", 0.0)]).contains("cells"));
+    assert!(refused(&[("y-plus", 1000.0)]).contains("y-plus=1"));
+    assert!(Duct::new(DuctSection::Pipe).set("height", 1.0).is_err());
+    assert!(
+        Duct::new(DuctSection::Channel)
+            .set("diameter", 1.0)
+            .is_err()
+    );
+    assert!(Duct::new(DuctSection::Pipe).set("cells-x", 1.5).is_err());
+}
+
+#[test]
+fn the_first_cell_of_a_duct_is_where_its_y_plus_asks() {
+    for (section, y_plus) in [(DuctSection::Pipe, 1.0), (DuctSection::Channel, 40.0)] {
+        let mut duct = Duct::new(section);
+        duct.speed = 5.0;
+        duct.y_plus = y_plus;
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::Duct(duct.clone())).unwrap();
+        let mesh = vortia_solvers::Case::open(dir.path())
+            .unwrap()
+            .mesh()
+            .unwrap()
+            .0;
+        let geometry = MeshGeometry::compute(&mesh);
+        let face = mesh.patch("wall").unwrap().start;
+        let cell = mesh.owner()[face];
+        let y = (geometry.face_centres[face] - geometry.cell_centres[cell])
+            .y
+            .abs();
+        // Blasius: u_tau = U sqrt(0.316 Re^-1/4 / 8), within 5 % of Petukhov's here.
+        let u_tau = duct.speed * (0.316 * duct.reynolds().powf(-0.25) / 8.0).sqrt();
+        let found = y * u_tau / duct.viscosity;
+        assert!((found / y_plus - 1.0).abs() < 0.1, "{found} for {y_plus}");
     }
 }

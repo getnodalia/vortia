@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	.dxf 图纸
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step 或 .dxf 文件
-A .vstruct, .bdf or .inp file	.vstruct、.bdf 或 .inp 文件
+A .vor, .bdf or .inp file	.vor、.bdf 或 .inp 文件
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 不包含网格或算例：它们位于必须与之相邻的文件夹“{}”中。请复制整个项目（或在 Workbench 中存档为 .wbpz）。它列出了 {}。
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	任意攻角下气流中的 NACA 四位数翼型，在 Vortia 自行划分的 C 型网格上计算：湍流、不可压、稳态（simpleFoam），使用 Spalart–Allmaras 或 k-ω SST 模型。升力、阻力和力矩系数以及 Cp 曲线由 `vortia airfoil` 给出。默认为 NACA 0012，雷诺数 6·10⁶。
 A block with a volumetric heat source, cooled from below and above.	带体积热源的块体，从上下两侧冷却。
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	从文件读取的物体，置于为其搭建的风洞中：STL、OBJ、PLY、glTF 或 STEP 曲面通过八叉树加密进行三维划分（Spalart–Allmaras 或 k-ω SST）；DXF 图纸（如汽车侧面或机翼截面）则以三角形进行二维划分（层流、不可压）。阻力为作用在 `body` 面片上的力。
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	算例以米、千克、秒、开尔文和帕斯卡保存和显示
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	一个封闭的空气腔体，一侧壁面热、一侧壁面冷：热的一侧较轻，因此流体产生运动。层流、稳态（buoyantBoussinesqSimpleFoam），适用于空气中不超过约 30 K 的温差和不超过约 10⁸ 的瑞利数。即 de Vahl Davis（1983）的算例。
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	在草图中标注尺寸的闭合轮廓，每条边都有名称：`inlet` 是流体流入处，`outlet` 是流出处，`symmetry` 为对称面，其他任何名称均为壁面。由 Vortia 自行用三角形划分网格，并作为层流、不可压、定常流（simpleFoam）运行。草图保存在算例中。
 A cold wall heated from one face for a day.	一面受热一天的冷墙。
 A compressible-flow solver and its desktop app, written in Rust.	一个用 Rust 编写的可压缩流动求解器及其桌面应用。
@@ -45,6 +46,7 @@ A point on each edge	每条边上的一个点
 A pressure on the top and the column's own weight, held at the foot.	顶部压力与柱自重，底部固定。
 A report file from another run	来自其他运行的报告文件
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	型钢名称（IPE300、HEA200）或 Name rect b=200 h=400（mm）。
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	圆管或两块宽平板之间的空间，其壁面加热或冷却流经的流体。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和摩擦，并与光滑管的数值并列。
 A saved sketch	已保存的草图
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	壁面上的小孔，空气由此排入开放大气，取旋转体的 5° 楔形：可压缩、k-ω SST、稳态（rhoSimpleFoam）。射流压力比为 1.18 的实践算例。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空间框架以 space 行开始。节点输入 x y z，y 轴向上；杆件可绕其轴线旋转。荷载单位为 kN、kN/m 和 kN·m，荷载注明 global 时沿整体坐标轴。
@@ -70,6 +72,7 @@ Adding up the faces…	正在累加面…
 Adding up the field…	正在累加场…
 Adiabatic duct with friction (Fanno)	带摩擦的绝热管道（Fanno）
 Aerodynamics	空气动力学
+Air moved by a hot wall	由热壁驱动的空气
 Air speed	空速
 Airfoil	翼型
 All ({})	全部（{}）
@@ -149,6 +152,8 @@ Bed slope	底坡
 Behaviour factor q	行为系数 q
 Bending moment	弯矩
 Bending moment (sagging +)	弯矩（下凹为正）
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	雷诺数在 2300 与 3000 之间时，管道流动既非层流也非湍流：没有适用的关联式。
+Between plates	平板之间
 Blank	空白
 Blank drawing	空白图纸
 Block	块体
@@ -204,6 +209,7 @@ Cells along the plate	沿板的单元数
 Cells along the wake	尾迹方向的单元数
 Cells outside the orifice	孔口外的单元数
 Cells to the far field	至远场的单元数
+Cells up	高度方向单元数
 Cells {}  ·  Faces {}  ·  Points {}	单元 {}  ·  面 {}  ·  点 {}
 Centre	中心
 Centre of the base	底面中心
@@ -212,7 +218,7 @@ Chamfer	倒角
 Chamfer edges	倒角边
 Change {}	更改 {}
 Changes how long the next runs take, never their answer	改变之后运行所需的时间，从不改变结果
-Channel	频道
+Channel	通道
 Channel with a block	带块体的通道
 Check for updates…	检查更新…
 Checking	正在检查
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	粗
 Coefficient h	系数 h
 Coincident	重合
+Cold wall	冷壁
 Coldest	最冷
 Colour by	着色依据
 Colour scale	颜色标尺
@@ -369,6 +376,7 @@ Design	设计
 Design a converging-diverging nozzle for Mach 2	为马赫数 2 设计收缩-扩张喷管
 Design back pressure	设计背压
 Diameter	直径
+Difference	差异
 Different section or reference definitions: compare the assumptions before interpreting a change.	截面或参考定义不同：解释变化前请先比较其假设。
 Dimension	尺寸
 Dimensions	尺寸
@@ -377,6 +385,7 @@ Discard changes	放弃更改
 Displacement	位移
 Display	显示
 Distance	距离
+Distance between the plates	平板间距
 Distance to the bottom fibre	距底纤维的距离
 Distance to the far field	远场距离
 Distance to the top fibre	距顶纤维的距离
@@ -403,6 +412,7 @@ Draw, mesh and solve	绘制、划分网格并求解
 Drawn outline	绘制的轮廓
 Drawn region	绘制的区域
 Drop a case folder or a geometry file to open it	拖入算例文件夹或几何文件即可打开
+Duct	管道
 Duct with heat addition (Rayleigh)	加热管道（Rayleigh）
 Duplicate case	复制算例
 Duplicate the case	复制算例
@@ -576,6 +586,7 @@ Half-sine pulse	半正弦脉冲
 Harmonic force	简谐力
 Head loss	水头损失
 Heat	热
+Heat capacity per volume	单位体积热容
 Heat flux	热流
 Heat flux in	流入热流
 Heat generated	生成的热量
@@ -588,6 +599,9 @@ Heat soaking into a wall	热量渗入墙体
 Heat source	热源
 Heat transfer	传热
 Heat transfer coefficient	换热系数
+Heat transfer in a pipe	管内传热
+Heated duct	加热管道
+Heated enclosure	加热的封闭腔体
 Height	高度
 Height z	高度 z
 Height, point {} to {}	高度，点 {} 至 {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	环向应力
 Horizontal	水平
 Hot pipe through a wall	穿墙的热管
+Hot wall	热壁
 Hottest	最热
 How a run plays over time.	运行结果如何随时间播放。
 How far a bar grows with temperature, and the stress it carries when both ends are held.	杆件随温度伸长多少，以及两端固定时承受的应力。
@@ -975,6 +990,7 @@ Radius of the tube	管半径
 Rainbow	彩虹
 Ramp	斜坡
 Ratio of specific heats	比热比
+Rayleigh number	瑞利数
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re 介于 2300 与 4000 之间：此区间内的摩擦系数不确定。
 Reactions	支反力
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	两端简支梁在均布荷载与集中荷载作用下的支反力、最大弯矩与最大挠度。
@@ -1004,6 +1020,7 @@ Rectangular pulse	矩形脉冲
 Rectangular section	矩形截面
 Redo	恢复
 Reduce motion	减少动效
+Reference	参考值
 Reference length (0: along the stream)	参考长度（0：沿流动方向）
 Reference values	参考值
 Refinements at the body	物体处的加密
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	反转滚轮缩放
 Revert	还原
 Revolved (5° wedge)	旋转（5° 楔形）
 Reynolds number	雷诺数
+Reynolds number {}, {} diameters from the inlet	雷诺数 {}，距入口 {} 倍直径
 Right reaction	右反力
 Right side	右边
 Rise time	上升时间
@@ -1054,6 +1072,7 @@ Root chord	根弦
 Rotate	旋转
 Round edges	圆角边
 Round hole	圆孔
+Round pipe	圆管
 Rounded throat	圆角喉部
 Row of copies	一排副本
 Rows	行
@@ -1313,9 +1332,11 @@ The engine could not start: {}	无法启动求解核心：{}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口压力低于环境压力的 0.4 倍（Summerfield）：流动可能在喷管内分离。
 The field could not be read.	无法读取场。
 The file could not be read.	无法读取该文件。
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	第一层网格既不在壁面层之内（y+ 不超过 5），也不在其外（30 或以上）：热量和摩擦可能偏低 20 %。
 The flow	流动
 The flow comes along x.	流动沿 x 方向进行。
 The flow could not be computed.	无法计算流动。
+The flow has not settled along the duct: make it longer to compare.	流动沿管道尚未稳定：请加长管道再比较。
 The free-stream pressure	自由流压力
 The grey line is the load, as the movement it would cause if it acted slowly.	灰线为荷载，显示若缓慢作用时将引起的位移。
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	正激波前后马赫数、压力、密度、温度与总压的跃变。
@@ -1339,6 +1360,8 @@ The position needs a number.	位置需要一个数字。
 The provider, the permissions and access for other programs.	提供方、权限以及其他程序的访问权限。
 The reference area	参考面积
 The reference density	参考密度
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	参考值是光滑管：热量用 Gnielinski 关联式（误差约 10 %），摩擦用 Petukhov 公式。
+The reference is the exact laminar solution.	参考值是层流的精确解。
 The reference length	参考长度
 The reference pressure	参考压力
 The reference speed	参考速度
@@ -1382,6 +1405,7 @@ Thermal strain	热应变
 They appear as the solver reports each step.	求解器报告每一步时它们会出现。
 Thin airfoil (NACA four-digit camber)	薄翼型（NACA 四位数弯度）
 Thin-walled pressure vessel	薄壁压力容器
+This case	本算例
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	这是一个已归档的项目。重新打开所属的原生算例，以保留其已保存的设置和结果。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 个节点：仅在您请求时求解，而非每次击键都求解。
 This patch is not in the mesh.	该面片不在网格中。
@@ -1489,7 +1513,7 @@ Volume flow	体积流量
 Volume {} m³, surface {} m²	体积 {} m³，表面积 {} m²
 Von Mises stress	von Mises 应力
 Von Mises stress of the cylinder	圆柱体的 von Mises 应力
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia 无法打开“{}”：请拖入算例文件夹、结构（.vstruct），或 STL、OBJ、PLY、glTF、STEP、DXF、Fluent 或 Workbench 文件。
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia 无法打开“{}”：请拖入算例文件夹、结构（.vor），或 STL、OBJ、PLY、glTF、STEP、DXF、Fluent 或 Workbench 文件。
 Vortia page	Vortia 页面
 Vy (kN)	Vy（kN）
 Vy max (kN)	Vy max（kN）

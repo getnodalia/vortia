@@ -14,12 +14,13 @@
 3D	3D
 A .dxf drawing	DXF цртеж
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Датотека .stl, .obj, .ply, .gltf, .glb, .step или .dxf
-A .vstruct, .bdf or .inp file	Датотека .vstruct, .bdf или .inp
+A .vor, .bdf or .inp file	Датотека .vor, .bdf или .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj не садржи мрежу ни случај: они су у фасцикли „{}”, која мора бити поред њега. Копирај цео пројекат (или га архивирај из Workbench-а као .wbpz). Наводи {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA профил са 4 цифре у струји под било којим нападним углом, на C-мрежи коју Vortia сама прави: турбулентно, нестишљиво, стационарно (simpleFoam) са Spalart–Allmaras или k-ω SST. Коефицијенти узгона, отпора и момента и крива Cp добијају се из `vortia airfoil`. Подразумевано NACA 0012 при Re = 6·10⁶.
 A block with a volumetric heat source, cooled from below and above.	Блок са запреминским извором топлоте, хлађен одоздо и одозго.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Тело учитано из датотеке у аеротунелу изграђеном око њега: STL, OBJ, PLY, glTF или STEP површ се мрежи у 3D октодрвом са згушњавањем (Spalart–Allmaras или k-ω SST), а DXF цртеж, на пример бок аутомобила или профил крила, у 2D троугловима (ламинарно, нестишљиво). Отпор је сила на закрпи `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Случај се чува и приказује у метрима, килограмима, секундама, келвинима и паскалима
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Затворен простор са ваздухом, са врелим и хладним зидом: флуид се креће јер је топла страна лакша. Ламинарно и стационарно (buoyantBoussinesqSimpleFoam), за температурне разлике до око 30 K у ваздуху и Рејлијеве бројеве до око 10⁸. Случај де Вал Дејвиса (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Затворен обрис који димензионишеш у скици, са називом на свакој ивици: `inlet` је место где флуид улази, `outlet` где излази, `symmetry` раван симетрије, а сваки други назив је зид. Мрежа троуглова прави је сама Vortia, а рачуна се као ламинарно, нестишљиво, стационарно струјање (simpleFoam). Скица се чува у случају.
 A cold wall heated from one face for a day.	Хладан зид загрејан с једне стране током дана.
 A compressible-flow solver and its desktop app, written in Rust.	Решавач стишљивог струјања и његова радна апликација, написани у Rust-у.
@@ -45,6 +46,7 @@ A point on each edge	Тачка на свакој ивици
 A pressure on the top and the column's own weight, held at the foot.	Притисак на врху и сопствена тежина стуба, укљештеног у подножју.
 A report file from another run	Датотека извештаја из другог прорачуна
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ваљани назив (IPE300, HEA200) или Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Округла цев или простор између две широке плоче чији зид загрева или хлади оно што кроз њу тече. Нестишљиво и стационарно (simpleFoam): ламинарно испод Рејнолдсовог броја 2300, k-ω SST изнад њега. Топлота не мења струјање. Резултати дају Нуселтов број и трење поред вредности глатке цеви.
 A saved sketch	Сачуван скица
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Мали отвор у зиду кроз који ваздух излази у отворену атмосферу, као клин од 5° тела обртања: стишљиво, k-ω SST, стационарно (rhoSimpleFoam). Практичан случај млаза при односу притисака 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Просторни рам почиње линијом space. Чворови примају x y z са y усмереним нагоре; штапови се могу окретати око своје осе. Оптерећења су у kN, kN/m и kN·m, дуж глобалних оса кад оптерећење каже global.
@@ -70,6 +72,7 @@ Adding up the faces…	Збрајам површи…
 Adding up the field…	Збрајам поље…
 Adiabatic duct with friction (Fanno)	Адијабатска цев са трењем (Фано)
 Aerodynamics	Аеродинамика
+Air moved by a hot wall	Ваздух који покреће врео зид
 Air speed	Брзина ваздуха
 Airfoil	Профил крила
 All ({})	Све ({})
@@ -149,6 +152,8 @@ Bed slope	Нагиб корита
 Behaviour factor q	Фактор понашања q
 Bending moment	Савојни момент
 Bending moment (sagging +)	Савојни момент (прегибање +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Између Рејнолдсових бројева 2300 и 3000 канал није ни ламинаран ни турбулентан: тамо не важи ниједна корелација.
+Between plates	Између плоча
 Blank	Празно
 Blank drawing	Празан цртеж
 Block	Блок
@@ -204,6 +209,7 @@ Cells along the plate	Ћелије дуж плоче
 Cells along the wake	Ћелије дуж трага
 Cells outside the orifice	Ћелије ван отвора
 Cells to the far field	Ћелије до далековог поља
+Cells up	Ћелије по висини
 Cells {}  ·  Faces {}  ·  Points {}	Ћелија {}  ·  Површи {}  ·  Тачака {}
 Centre	Центар
 Centre of the base	Центар базе
@@ -295,6 +301,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Груба
 Coefficient h	Коефицијент h
 Coincident	Подударно
+Cold wall	Хладан зид
 Coldest	Најхладније
 Colour by	Боји по
 Colour scale	Скала боја
@@ -369,6 +376,7 @@ Design	Дизајн
 Design a converging-diverging nozzle for Mach 2	Пројектуј конвергентно-дивергентну млазницу за Мах 2
 Design back pressure	Пројектовани противпритисак
 Diameter	Пречник
+Difference	Разлика
 Different section or reference definitions: compare the assumptions before interpreting a change.	Различите дефиниције пресека или референци: упореди претпоставке пре тумачења промене.
 Dimension	Димензија
 Dimensions	Димензије
@@ -377,6 +385,7 @@ Discard changes	Одбаци измене
 Displacement	Померање
 Display	Приказ
 Distance	Растојање
+Distance between the plates	Растојање између плоча
 Distance to the bottom fibre	Растојање до доњег влакна
 Distance to the far field	Растојање до далековог поља
 Distance to the top fibre	Растојање до горњег влакна
@@ -403,6 +412,7 @@ Draw, mesh and solve	Црта, мрежи и решава
 Drawn outline	Нацртан обрис
 Drawn region	Нацртана област
 Drop a case folder or a geometry file to open it	Превуци фасциклу случаја или датотеку геометрије да је отвориш
+Duct	Канал
 Duct with heat addition (Rayleigh)	Цев са доводом топлоте (Рејли)
 Duplicate case	Дуплирај случај
 Duplicate the case	Дуплирај случај
@@ -576,6 +586,7 @@ Half-sine pulse	Полусинусни импулс
 Harmonic force	Хармонијска сила
 Head loss	Губитак висине
 Heat	Топлота
+Heat capacity per volume	Топлотни капацитет по запремини
 Heat flux	Топлотни ток
 Heat flux in	Улазни топлотни ток
 Heat generated	Генерисана топлота
@@ -588,6 +599,9 @@ Heat soaking into a wall	Топлота која продире у зид
 Heat source	Извор топлоте
 Heat transfer	Пренос топлоте
 Heat transfer coefficient	Коефицијент преноса топлоте
+Heat transfer in a pipe	Пренос топлоте у цеви
+Heated duct	Загрејан канал
+Heated enclosure	Загрејан простор
 Height	Висина
 Height z	Висина z
 Height, point {} to {}	Висина, тачка {} до {}
@@ -611,6 +625,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Обимно напрезање
 Horizontal	Хоризонтално
 Hot pipe through a wall	Врућа цев кроз зид
+Hot wall	Врео зид
 Hottest	Најтоплије
 How a run plays over time.	Како се прорачун одвија кроз време.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Колико се штап издужује са температуром и какав напон носи кад су му оба краја укљештена.
@@ -975,6 +990,7 @@ Radius of the tube	Полупречник цеви
 Rainbow	Дуга
 Ramp	Рампа
 Ratio of specific heats	Однос специфичних топлота
+Rayleigh number	Рејлијев број
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re је између 2300 и 4000: коефицијент трења је у овом опсегу несигуран.
 Reactions	Реакције
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Реакције, највећи савојни момент и највећи угиб греде на два ослонца под равномерним и тачкастим оптерећењем.
@@ -1004,6 +1020,7 @@ Rectangular pulse	Правоугаони импулс
 Rectangular section	Правоугаони пресек
 Redo	Понови
 Reduce motion	Смањи покрете
+Reference	Референца
 Reference length (0: along the stream)	Референтна дужина (0: дуж струје)
 Reference values	Референтне вредности
 Refinements at the body	Згушњавања на телу
@@ -1042,6 +1059,7 @@ Reverse the wheel zoom	Обрни увећање точкићем
 Revert	Врати
 Revolved (5° wedge)	Ротирано (клин 5°)
 Reynolds number	Рејнолдсов број
+Reynolds number {}, {} diameters from the inlet	Рејнолдсов број {}, {} пречника од улаза
 Right reaction	Десна реакција
 Right side	Десна страна
 Rise time	Време успона
@@ -1054,6 +1072,7 @@ Root chord	Тетива на корену
 Rotate	Ротирај
 Round edges	Заобљене ивице
 Round hole	Округли отвор
+Round pipe	Округла цев
 Rounded throat	Заобљено грло
 Row of copies	Низ копија
 Rows	Редови
@@ -1313,9 +1332,11 @@ The engine could not start: {}	Мотор није могао да се покр
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Излазни притисак је испод 0,4 околног (Самерфилд): струјање се вероватно одваја у млазници.
 The field could not be read.	Поље није могло да се прочита.
 The file could not be read.	Датотека није могла да се прочита.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Прве ћелије нису ни унутар слоја уз зид (y+ до 5) ни изван њега (30 или више): топлота и трење могу бити 20 % прениски.
 The flow	Струја
 The flow comes along x.	Струја иде дуж x.
 The flow could not be computed.	Струја није могла да се израчуна.
+The flow has not settled along the duct: make it longer to compare.	Струјање се није усталило дуж канала: продужите га ради поређења.
 The free-stream pressure	Притисак слободне струје
 The grey line is the load, as the movement it would cause if it acted slowly.	Сива линија је оптерећење, као померање које би изазвало кад би деловало споро.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Скок Маховог броја, притиска, густине, температуре и укупног притиска преко нормалног удара.
@@ -1339,6 +1360,8 @@ The position needs a number.	Положај мора бити број.
 The provider, the permissions and access for other programs.	Добављач, дозволе и приступ за друге програме.
 The reference area	Референтна површина
 The reference density	Референтна густина
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Референца је глатка цев: корелација Gnielinski за топлоту, унутар око 10 %, и Petukhov за трење.
+The reference is the exact laminar solution.	Референца је тачно ламинарно решење.
 The reference length	Референтна дужина
 The reference pressure	Референтни притисак
 The reference speed	Референтна брзина
@@ -1382,6 +1405,7 @@ Thermal strain	Топлотна деформација
 They appear as the solver reports each step.	Појављују се како решавач јавља сваки корак.
 Thin airfoil (NACA four-digit camber)	Танак профил (закривљеност NACA од четири цифре)
 Thin-walled pressure vessel	Танкозидни суд под притиском
+This case	Овај случај
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ово је архивиран пројекат. Поново отвори родни случај у којем се налази да сачуваш његова подешавања и резултате.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Овај модел има {} чворова: решава се кад затражиш, а не при сваком притиску тастера.
 This patch is not in the mesh.	Ова закрпа није у мрежи.
@@ -1489,7 +1513,7 @@ Volume flow	Запремински проток
 Volume {} m³, surface {} m²	Запремина {} m³, површина {} m²
 Von Mises stress	Напон по Мизесу
 Von Mises stress of the cylinder	Напон по Мизесу цилиндра
-Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не може да отвори „{}”: превуци фасциклу случаја, конструкцију (.vstruct) или датотеку STL, OBJ, PLY, glTF, STEP, DXF, Fluent или Workbench.
+Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia не може да отвори „{}”: превуци фасциклу случаја, конструкцију (.vor) или датотеку STL, OBJ, PLY, glTF, STEP, DXF, Fluent или Workbench.
 Vortia page	Страница Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy макс (kN)

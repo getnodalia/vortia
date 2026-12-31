@@ -580,7 +580,7 @@ impl VortiaApp {
             let wake = ctx.clone();
             app.global_menu = GlobalMenu::start(&global_menus(), move || wake.request_repaint());
         }
-        // The suite's engineering type (IBM Plex), shared with Forja and Torno.
+        // The suite's engineering type (Nodalia Arco Técnica), shared with Forja and Torno.
         engineering::install_fonts(ctx);
         app.apply_theme(ctx);
         app.apply_display(ctx);
@@ -949,7 +949,7 @@ impl VortiaApp {
             Kind::Study => self.open_study(path),
             Kind::Unknown => {
                 self.notice = Some(trf(
-                    "Vortia does not open '{}': drop a case folder, a structure (.vstruct), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
+                    "Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.",
                     &[&path.display()],
                 ));
                 self.home = true;
@@ -2055,10 +2055,12 @@ fn corner(value: f32) -> CornerRadius {
     CornerRadius::same(value.round().clamp(0.0, 255.0) as u8)
 }
 
-/// An icon of the NDL set painted into a square; nothing when the set lacks the name.
+/// An icon of the NDL set painted into a square, with its node in the accent; nothing when the set
+/// lacks the name.
 fn paint_icon(painter: &egui::Painter, rect: egui::Rect, name: &str, ink: Color32) {
     if let Some(icon) = icons::get(name) {
-        icons::paint(painter, rect, icon, icons::Style::bold(ink));
+        let accent = for_egui::color(palette(painter.ctx()).accent_default);
+        icons::suite::paint_tool(painter, rect, icon, ink, accent);
     }
 }
 
