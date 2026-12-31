@@ -311,7 +311,9 @@ fn a_drawn_flow_a_flow_around_and_an_airfoil_are_meshed() {
         "settings": {"cell-size": 1.5, "speed": 1}});
     let airfoil = json!({"kind": "airfoil", "name": "wing", "settings": {
         "naca": 2412, "alpha": 5, "cells-chord": 30, "cells-normal": 24, "cells-wake": 16}});
-    for input in [step, around, airfoil] {
+    let fast = json!({"kind": "airfoil-compressible", "name": "fast wing", "profile": "rae2822",
+        "settings": {"mach": 0.75, "model": 0, "cells-chord": 24, "cells-normal": 24, "cells-wake": 12}});
+    for input in [step, around, airfoil, fast] {
         let out =
             go(&mut app, "create_flow_case", &input).unwrap_or_else(|e| panic!("{input}: {e}"));
         assert!(out["cells"].as_u64().unwrap() > 100, "{out}");
@@ -321,7 +323,7 @@ fn a_drawn_flow_a_flow_around_and_an_airfoil_are_meshed() {
     let mut wrong = small_channel("wrong");
     wrong["settings"]["reynolds"] = json!(5);
     assert!(go(&mut app, "create_flow_case", &wrong).is_err());
-    assert_eq!(std::fs::read_dir(base.path()).unwrap().count(), 3);
+    assert_eq!(std::fs::read_dir(base.path()).unwrap().count(), 4);
 }
 
 /// One frame of the window, and the names of what is in it.

@@ -1,7 +1,6 @@
 //! What a run records as it goes, from the `functions` of `controlDict`:
 //! `forces`, `forceCoeffs`, `probes` and `fieldAverage`, with OpenFOAM's
-//! entries and files (`postProcessing/<name>/<start time>/…`), for the
-//! incompressible solvers.
+//! entries and files (`postProcessing/<name>/<start time>/…`).
 //!
 //! The force on a wall is the one `vortia forces` works out from a written
 //! time: `Σ p S_f` and the wall's shear stress. Entries of a kind the engine
@@ -36,6 +35,9 @@ pub(crate) struct Snapshot<'a> {
     pub(crate) p: &'a [f64],
     pub(crate) u_bc: &'a VectorBoundary,
     pub(crate) p_bc: &'a Boundary,
+    /// Whether the density is solved: the pressure and the viscosity are then a pressure and a
+    /// dynamic viscosity, and otherwise both are over the density.
+    pub(crate) compressible: bool,
     /// The viscosity on every boundary face, `None` on empty ones.
     pub(crate) nu_boundary: &'a [Option<f64>],
     /// The temperature, in the cells and on every boundary face, when it is solved.
@@ -136,6 +138,8 @@ struct Forces {
     density: f64,
     centre: Vec3,
     coefficients: Option<Coefficients>,
+    /// The drag, lift and moment coefficients last recorded.
+    last: Option<[f64; 3]>,
     /// The coefficients, or the force and then the moment.
     out: Vec<Series>,
 }
@@ -277,6 +281,14 @@ impl Monitors {
 
     pub(crate) fn is_empty(&self) -> bool {
         self.all.is_empty()
+    }
+
+    /// The drag, lift and moment coefficients last recorded by the first `forceCoeffs`.
+    pub(crate) fn coefficients(&self) -> Option<[f64; 3]> {
+        self.all.iter().find_map(|m| match &m.kind {
+            Kind::Forces(f) => f.last,
+            _ => None,
+        })
     }
 
     /// Records the flow at `time`, reached with a step of `delta_t`.
@@ -436,29 +448,27 @@ impl Forces {
             density,
             centre,
             coefficients,
+            last: None,
             out,
         })
     }
 
     fn record(&mut self, flow: &Snapshot, time: f64) -> Result<()> {
+        let scale = if flow.compressible { 1.0 } else { self.density };
         let [pressure, viscous, pressure_moment, viscous_moment] =
-            wall_force(flow, &self.patches, self.centre).map(|v| v * self.density);
+            wall_force(flow, &self.patches, self.centre).map(|v| v * scale);
         let (force, moment) = (pressure + viscous, pressure_moment + viscous_moment);
         let mut out = self.out.iter_mut();
         match &self.coefficients {
             Some(c) => {
                 let dynamic = 0.5 * self.density * c.speed * c.speed * c.area;
+                let drag = force.dot(c.drag) / dynamic;
+                let lift = force.dot(c.lift) / dynamic;
+                let pitch = moment.dot(c.pitch) / (dynamic * c.length);
+                self.last = Some([drag, lift, pitch]);
                 if let Some(s) = out.next() {
-                    s.line(
-                        time,
-                        &format!(
-                            "{:e}\t{:e}\t{:e}\t{:e}",
-                            force.dot(c.drag) / dynamic,
-                            force.dot(c.side) / dynamic,
-                            force.dot(c.lift) / dynamic,
-                            moment.dot(c.pitch) / (dynamic * c.length)
-                        ),
-                    )?;
+                    let side = force.dot(c.side) / dynamic;
+                    s.line(time, &format!("{drag:e}\t{side:e}\t{lift:e}\t{pitch:e}"))?;
                 }
             }
             None => {

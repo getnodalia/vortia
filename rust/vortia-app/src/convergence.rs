@@ -70,9 +70,14 @@ impl Convergence {
         self.status == "converged"
     }
 
+    /// Whether the run ended because its forces were steady, before every cell was.
+    pub fn is_settled(&self) -> bool {
+        self.status == "settled"
+    }
+
     /// How far the run is towards stopping by itself, from 0 to 1.
     pub fn progress(&self) -> f32 {
-        if self.is_converged() {
+        if self.is_converged() || self.is_settled() {
             return 1.0;
         }
         if self.required_samples == 0 {

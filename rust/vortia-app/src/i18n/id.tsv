@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 adalah yang volumenya terbesar. Lubang baut juga dihitung sebagai saluran.
 2D depth (m)	Kedalaman 2D (m)
 3D	3D
+A .dat file with the coordinates of the profile	Berkas .dat berisi koordinat profil
 A .dxf drawing	Berkas gambar .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Berkas .stl, .obj, .ply, .gltf, .glb, atau .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Berkas .stl, .obj, .ply, .gltf, .glb, .step, atau .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Penurunan tekanan yang diizinkan
 Along X (horizontal)	Sepanjang X (horizontal)
 Along Y (vertical)	Sepanjang Y (vertikal)
 Along Z (horizontal)	Sepanjang Z (horizontal)
+Along the chord	Sepanjang tali busur
 Along the member	Sepanjang batang
 Along x	Sepanjang x
 Altitude	Ketinggian
@@ -97,6 +99,7 @@ Ambient pressure	Tekanan ambien
 Amplification	Penguatan
 An Abaqus or CalculiX .inp deck	Berkas .inp Abaqus atau CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Berkas STL, OBJ, PLY, glTF, STEP, atau DXF, berkas Fluent (.cas.h5, .dat.h5, .msh), atau proyek Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Airfoil di udara dekat kecepatan suara, tempat gelombang kejut berdiri di atasnya: termampatkan, tunak (vortiaCentralFoam), tanpa viskositas atau turbulen dengan k-ω SST atau Spalart–Allmaras, pada jala C yang dibuat Vortia sendiri. Gaya angkat, hambat, dan tekanan sepanjang tali busur ada di hasil. Bawaannya RAE 2822 pada Mach 0,73, uji terowongan angin yang juga dipakai untuk memeriksa Fluent.
 Analyse	Analisis
 Analyse the structure	Analisis struktur
 Analysis	Analisis
@@ -325,6 +328,7 @@ Combined peak	Puncak gabungan
 Comes closer	Mendekat
 Command or x,y	Perintah atau x,y
 Compare	Bandingkan
+Compressible airfoil	Airfoil termampatkan
 Compressible slot nozzle	Nosel celah termampatkan
 Compressible, as a wedge	Termampatkan, sebagai baji
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Mach hilir
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Seret simpul di sepanjang lantai. Ctrl mengangkatnya, Shift membiarkannya keluar dari kisi.
 Drag a node to move it. Hold Shift to leave the grid.	Seret simpul untuk memindahkannya. Tahan Shift untuk keluar dari kisi.
 Drag an outline around the edges to pick.	Seret garis luar mengelilingi tepi untuk memilih.
+Drag coefficient	Koefisien hambat
 Drag the hole to move it. Pick a line to give it a condition.	Seret lubang untuk memindahkannya. Pilih garis untuk memberinya kondisi.
 Drag the hole to move it. Pick a line to hold it or load it.	Seret lubang untuk memindahkannya. Pilih garis untuk menahan atau membebaninya.
 Drag to rotate · Double-click to fit	Seret untuk memutar · Klik dua kali untuk menyesuaikan
@@ -424,6 +429,7 @@ Draw your own from	Gambar sendiri dari
 Draw, mesh and solve	Gambar, buat mesh, dan selesaikan
 Drawn outline	Garis luar yang digambar
 Drawn region	Area yang digambar
+Drawn upside down, as is usual: the suction that lifts is up.	Digambar terbalik seperti lazimnya: isapan yang mengangkat ada di atas.
 Drop a case folder or a geometry file to open it	Seret folder kasus atau berkas geometri ke sini untuk membukanya
 Duct	Saluran
 Duct with heat addition (Rayleigh)	Saluran dengan penambahan panas (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Gaya
 Forces on nodes	Gaya pada simpul
 Forces on plate	Gaya pada pelat
 Forces on {}	Gaya pada {}
+Forces steady	Gaya stabil
 Forget the recent cases	Lupakan kasus terbaru
 Frames in three dimensions	Rangka dalam tiga dimensi
 Free	Bebas
@@ -563,6 +570,7 @@ Friction factor f	Faktor gesekan f
 Friction parameter 4 f L / D	Parameter gesekan 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Saluran tanpa gesekan yang dipanaskan hingga suhu totalnya naik dengan rasio tertentu: bilangan Mach keluar.
 From	Dari
+From a file	Dari berkas
 From an outline	Dari garis luar
 From sketch	Dari sketsa
 Front	Depan
@@ -729,6 +737,7 @@ Lid speed	Kecepatan tutup
 Lid-driven square box	Kotak persegi dengan tutup bergerak
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Gaya angkat dan momen profil sayap tipis melengkung, dari teori profil tipis.
 Lift coefficient	Koefisien angkat
+Lift over drag	Gaya angkat per gaya hambat
 Lift-curve slope	Kemiringan kurva angkat
 Light	Terang
 Light, dark or the desktop's own	Terang, gelap, atau milik desktop
@@ -806,6 +815,7 @@ Moment My	Momen My
 Moment Mz	Momen Mz
 Moment about quarter chord	Momen terhadap seperempat tali busur
 Moment at	Momen pada
+Moment coefficient about the quarter chord	Koefisien momen terhadap seperempat tali busur
 Moment {} kN·m at {} m	Momen {} kN·m pada {} m
 Moments about	Momen terhadap
 Most layers on the walls	Lapisan terbanyak pada dinding
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Beri nama satu tepi keluaran: flui
 Natural frequencies	Frekuensi alami
 Natural modes	Moda alami
 Navigation	Navigasi
+Near the speed of sound, with shocks	Dekat kecepatan suara, dengan gelombang kejut
 Needs {} in the time folder.	Perlu {} di folder waktu.
 Net	Net
 New	Baru
@@ -843,6 +854,7 @@ No hole	Tanpa lubang
 No matching files	Tidak ada berkas yang cocok
 No setting matches	Tidak ada pengaturan yang cocok
 No tool matches.	Tidak ada alat yang cocok.
+No viscosity	Tanpa viskositas
 Node	Simpul
 Nodes	Simpul
 None	Tidak Ada
@@ -870,6 +882,7 @@ Nusselt number	Bilangan Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Bilangan Nusselt dan koefisien perpindahan panas di dalam pipa berisi air.
 Object snap	Tangkap objek
 Oblique shock	Kejut miring
+Of which friction	Di antaranya gesekan
 Offset	Offset
 On the labels of the colour scale: {}, {}, {}.	Pada label skala warna: {}, {}, {}.
 Once	Sekali
@@ -1031,6 +1044,7 @@ Read	Dibaca
 Read a file first.	Baca berkas terlebih dahulu.
 Read file	Baca berkas
 Read the case	Baca kasus
+Read the file of the profile first	Baca dulu berkas profilnya
 Read the results of the case	Baca hasil kasus
 Read the results of the study	Baca hasil studi
 Read {}	Baca {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Pilih tepi, lalu klik pusatnya.
 Select edges, then click the drawing to repeat them.	Pilih tepi, lalu klik gambar untuk mengulanginya.
 Select the edges first.	Pilih tepi terlebih dahulu.
 Self weight	Berat sendiri
+Set the pressure from the Reynolds number	Tentukan tekanan dari bilangan Reynolds
 Set unassigned flow boundaries to walls	Atur batas aliran yang belum ditetapkan menjadi dinding
 Set up the heat study of a plate	Siapkan studi panas pada pelat
 Set up the stress study of a plate	Siapkan studi tegangan pada pelat
@@ -1348,6 +1363,7 @@ That report is already in the list.	Laporan itu sudah ada dalam daftar.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Atmosfer Standar Internasional 1976 pada ketinggian geopotensial, dengan selisih suhu opsional.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Solusi Taylor–Maccoll: sudut kejut dan keadaan permukaan kerucut dalam aliran supersonik.
 The Workbench project '{}' has no Fluent case or mesh.	Proyek Workbench '{}' tidak memiliki kasus atau mesh Fluent.
+The air stays slower than sound all along the profile.	Udara tetap lebih lambat dari suara di sepanjang profil.
 The assistant is not available here.	Asisten tidak tersedia di sini.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} tidak ditulis dengan cara yang dibaca editor; edit di berkas.
 The body	Benda
@@ -1528,6 +1544,7 @@ Turbulence model	Model turbulensi
 Turbulent (RANS)	Turbulen (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulen (k-ω SST, dengan fungsi dinding)
 Turbulent pipe flow of water (Gnielinski)	Aliran air turbulen dalam pipa (Gnielinski)
+Turbulent viscosity over the air's	Viskositas turbulen terhadap viskositas udara
 Turned outline	Garis luar yang diputar
 Turned through	Diputar sejauh
 Turning angle	Sudut belok
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Apa yang dibuka saat mulai dan apa 
 What the indicator reads, the true speed and the Mach number for one flight condition.	Yang ditunjukkan indikator, kecepatan sebenarnya, dan bilangan Mach untuk satu kondisi penerbangan.
 Wheel zoom speed	Kecepatan zoom roda
 Where it is saved	Tempat disimpan
+Where the pressure coefficient is below {} the air goes faster than sound.	Di tempat koefisien tekanan di bawah {}, udara lebih cepat dari suara.
 Width	Lebar
 Wing area	Luas sayap
 Wire diameter	Diameter kawat
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Modulus Young dinding
 Your own agents over MCP	Agen Anda sendiri melalui MCP
 Zero-lift angle	Sudut angkat nol
 axis {} is not x, y or z	sumbu {} bukan x, y, atau z
+chords	korda
 constant	konstan
 deformation	deformasi
 distance {}	jarak {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	perpindahan vertikal (mm)
 y+ (min, mean, max)	y+ (min, rata-rata, maks)
 yields	luluh
 {}  ·  Faces {}	{}  ·  Muka {}
+{} % of the chord	{} % tali busur
 {} (missing)	{} (hilang)
 {} at {}	{} pada {}
 {} cannot be shown on the mesh: {}	{} tidak dapat ditampilkan pada mesh: {}

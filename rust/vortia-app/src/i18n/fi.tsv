@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 on tilavuudeltaan suurin. Myös pultinreiät lasketaan kanaviksi.
 2D depth (m)	2D-syvyys (m)
 3D	3D
+A .dat file with the coordinates of the profile	.dat-tiedosto, jossa on profiilin koordinaatit
 A .dxf drawing	.dxf-piirustus
 A .stl, .obj, .ply, .gltf, .glb or .step file	.stl-, .obj-, .ply-, .gltf-, .glb- tai .step-tiedosto
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl-, .obj-, .ply-, .gltf-, .glb-, .step- tai .dxf-tiedosto
@@ -86,6 +87,7 @@ Allowed pressure drop	Sallittu painehäviö
 Along X (horizontal)	X-suunnassa (vaakasuora)
 Along Y (vertical)	Y-suunnassa (pystysuora)
 Along Z (horizontal)	Z-suunnassa (vaakasuora)
+Along the chord	Jännettä pitkin
 Along the member	Sauvaa pitkin
 Along x	X-suunnassa
 Altitude	Korkeus
@@ -97,6 +99,7 @@ Ambient pressure	Ympäristön paine
 Amplification	Vahvistus
 An Abaqus or CalculiX .inp deck	Abaqus- tai CalculiX-tiedosto (.inp)
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL-, OBJ-, PLY-, glTF-, STEP- tai DXF-tiedosto, Fluent-tiedosto (.cas.h5, .dat.h5, .msh) tai Workbench-projekti (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Siipiprofiili ilmassa lähellä äänennopeutta, jolloin sen päällä seisoo iskuaaltoja: kokoonpuristuva, ajasta riippumaton (vortiaCentralFoam), ilman viskositeettia tai turbulentti mallilla k-ω SST tai Spalart–Allmaras, C-verkossa, jonka Vortia tekee itse. Noste, vastus ja paine jännettä pitkin ovat tuloksissa. Oletuksena RAE 2822 Machin luvulla 0,73, tuulitunnelikoe, johon Fluentiakin verrataan.
 Analyse	Analysoi
 Analyse the structure	Analysoi rakenne
 Analysis	Analyysi
@@ -325,6 +328,7 @@ Combined peak	Yhdistetty huippu
 Comes closer	Lähestyy
 Command or x,y	Komento tai x,y
 Compare	Vertaa
+Compressible airfoil	Kokoonpuristuva siipiprofiili
 Compressible slot nozzle	Kokoonpuristuva rakosuutin
 Compressible, as a wedge	Kokoonpuristuva, kiilana
 Concrete	Betoni
@@ -410,6 +414,7 @@ Downstream Mach	Mach virtauksen alavirtaan
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Vedä solmu kerroksen yli. Ctrl nostaa sen, Shift päästää sen ruudukon ulkopuolelle.
 Drag a node to move it. Hold Shift to leave the grid.	Vedä solmu siirtääksesi sen. Pidä Shift painettuna poistuaksesi ruudukosta.
 Drag an outline around the edges to pick.	Vedä ääriviiva reunojen ympäri valitaksesi ne.
+Drag coefficient	Vastuskerroin
 Drag the hole to move it. Pick a line to give it a condition.	Vedä reikää siirtääksesi sitä. Valitse viiva antaaksesi sille ehdon.
 Drag the hole to move it. Pick a line to hold it or load it.	Vedä reikää siirtääksesi sitä. Valitse viiva pitääksesi sen paikallaan tai kuormittaaksesi sitä.
 Drag to rotate · Double-click to fit	Vedä kääntääksesi · Kaksoisnapsauta sovittaaksesi
@@ -424,6 +429,7 @@ Draw your own from	Piirrä oma alkaen
 Draw, mesh and solve	Piirrä, verkota ja ratkaise
 Drawn outline	Piirretty ääriviiva
 Drawn region	Piirretty alue
+Drawn upside down, as is usual: the suction that lifts is up.	Piirretty ylösalaisin tavan mukaan: nostava imu on ylhäällä.
 Drop a case folder or a geometry file to open it	Pudota tapauskansio tai geometriatiedosto avataksesi sen
 Duct	Kanava
 Duct with heat addition (Rayleigh)	Putki lämmön syötöllä (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Voimat
 Forces on nodes	Voimat solmuissa
 Forces on plate	Levyn voimat
 Forces on {}	Voimat kohteessa {}
+Forces steady	Voimat vakaat
 Forget the recent cases	Unohda viimeisimmät tapaukset
 Frames in three dimensions	Kehät kolmessa ulottuvuudessa
 Free	Vapaa
@@ -563,6 +570,7 @@ Friction factor f	Kitkakerroin f
 Friction parameter 4 f L / D	Kitkaparametri 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Kitkaton putki, joka lämmitetään, kunnes sen kokonaislämpötila nousee tietyn suhteen: ulostulon Mach-luku.
 From	Alkaen
+From a file	Tiedostosta
 From an outline	Ääriviivasta
 From sketch	Luonnoksesta
 Front	Etu
@@ -729,6 +737,7 @@ Lid speed	Kannen nopeus
 Lid-driven square box	Neliön muotoinen laatikko, jota kansi ajaa
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Kaarevan ohuen profiilin nosto ja momentti ohuen profiilin teoriasta.
 Lift coefficient	Nostokerroin
+Lift over drag	Noste vastukseen nähden
 Lift-curve slope	Nostokäyrän kulmakerroin
 Light	Vaalea
 Light, dark or the desktop's own	Vaalea, tumma tai työpöydän oma
@@ -806,6 +815,7 @@ Moment My	Momentti My
 Moment Mz	Momentti Mz
 Moment about quarter chord	Momentti neljännesjänteen ympäri
 Moment at	Momentti kohdassa
+Moment coefficient about the quarter chord	Momenttikerroin neljännesjänteen suhteen
 Moment {} kN·m at {} m	Momentti {} kN·m kohdassa {} m
 Moments about	Momentit akselin ympäri
 Most layers on the walls	Seinäkerroksia enintään
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Nimeä yksi reuna ulostuloksi: nes
 Natural frequencies	Luonnolliset taajuudet
 Natural modes	Luonnolliset värähtelymuodot
 Navigation	Navigointi
+Near the speed of sound, with shocks	Lähellä äänennopeutta, iskuaaltoja
 Needs {} in the time folder.	Tarvitsee {} aikakansiossa.
 Net	Verkko
 New	Uusi
@@ -843,6 +854,7 @@ No hole	Ei reikää
 No matching files	Ei vastaavia tiedostoja
 No setting matches	Yksikään asetus ei täsmää
 No tool matches.	Mikään työkalu ei täsmää.
+No viscosity	Ilman viskositeettia
 Node	Solmu
 Nodes	Solmut
 None	Ei mitään
@@ -870,6 +882,7 @@ Nusselt number	Nusseltin luku
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusseltin luku ja lämmönsiirtokerroin vettä kuljettavassa putkessa.
 Object snap	Kohdistus kohteisiin
 Oblique shock	Vino iskuaalto
+Of which friction	Josta kitkaa
 Offset	Siirto
 On the labels of the colour scale: {}, {}, {}.	Värialueen merkinnöissä: {}, {}, {}.
 Once	Kerran
@@ -1031,6 +1044,7 @@ Read	Luettu
 Read a file first.	Lue ensin tiedosto.
 Read file	Lue tiedosto
 Read the case	Lue tapaus
+Read the file of the profile first	Lue ensin profiilin tiedosto
 Read the results of the case	Lue tapauksen tulokset
 Read the results of the study	Lue tutkimuksen tulokset
 Read {}	Lue {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Valitse reunat ja napsauta sitten keskipist
 Select edges, then click the drawing to repeat them.	Valitse reunat ja napsauta sitten piirrosta toistaaksesi ne.
 Select the edges first.	Valitse ensin reunat.
 Self weight	Oma paino
+Set the pressure from the Reynolds number	Määritä paine Reynoldsin luvusta
 Set unassigned flow boundaries to walls	Aseta määrittelemättömät virtausrajat seinämiksi
 Set up the heat study of a plate	Valmistele levyn lämpötilatutkimus
 Set up the stress study of a plate	Valmistele levyn jännitystutkimus
@@ -1348,6 +1363,7 @@ That report is already in the list.	Tuo raportti on jo luettelossa.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Kansainvälinen normaali-ilmakehä vuodelta 1976 geopotentiaalikorkeudessa, valinnaisella lämpötilapoikkeamalla.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll-ratkaisu: kartion iskuaallon kulma ja pinnan tila ylisonisessa virtauksessa.
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektissa '{}' ei ole Fluent-tapausta eikä verkkoa.
+The air stays slower than sound all along the profile.	Ilma pysyy ääntä hitaampana koko profiililla.
 The assistant is not available here.	Avustaja ei ole käytettävissä täällä.
 The block of {} is not written the way the editor reads; edit it in the file.	Kohteen {} lohko ei ole kirjoitettu tavalla, jonka editori lukee; muokkaa sitä tiedostossa.
 The body	Kappale
@@ -1528,6 +1544,7 @@ Turbulence model	Turbulenssimalli
 Turbulent (RANS)	Turbulentti (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulentti (k-ω SST, seinäfunktiot)
 Turbulent pipe flow of water (Gnielinski)	Turbulentti vesivirtaus putkessa (Gnielinski)
+Turbulent viscosity over the air's	Turbulentti viskositeetti ilman viskositeettiin nähden
 Turned outline	Pyörähdysääriviiva
 Turned through	Kierretty kulmaan
 Turning angle	Käännöskulma
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Mikä avautuu käynnistyksessä ja 
 What the indicator reads, the true speed and the Mach number for one flight condition.	Mitä mittari näyttää, todellinen nopeus ja Mach-luku yhdelle lentotilalle.
 Wheel zoom speed	Rullan zoomausnopeus
 Where it is saved	Mihin se on tallennettu
+Where the pressure coefficient is below {} the air goes faster than sound.	Kun painekerroin on alle {}, ilma kulkee ääntä nopeammin.
 Width	Leveys
 Wing area	Siiven pinta-ala
 Wire diameter	Langan halkaisija
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Seinän Youngin moduuli
 Your own agents over MCP	Omat agenttisi MCP:n kautta
 Zero-lift angle	Nollanostokulma
 axis {} is not x, y or z	akseli {} ei ole x, y tai z
+chords	jännettä
 constant	vakio
 deformation	muodonmuutos
 distance {}	etäisyys {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	pystysuora liike (mm)
 y+ (min, mean, max)	y+ (pienin, keskiarvo, suurin)
 yields	myötää
 {}  ·  Faces {}	{}  ·  Pinnat {}
+{} % of the chord	{} % jänteestä
 {} (missing)	{} (puuttuu)
 {} at {}	{} kohdassa {}
 {} cannot be shown on the mesh: {}	{} ei voi näyttää verkossa: {}

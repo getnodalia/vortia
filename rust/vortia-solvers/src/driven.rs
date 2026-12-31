@@ -18,7 +18,8 @@ use crate::error::{Result, SolverError};
 /// The pressure conditions this module sets.
 pub(crate) const PRESSURE_KINDS: &[&str] = &["totalPressure"];
 /// With the programmed one `rho_central` runs.
-pub(crate) const CENTRAL_PRESSURE_KINDS: &[&str] = &["totalPressure", "codedMixed"];
+pub(crate) const CENTRAL_PRESSURE_KINDS: &[&str] =
+    &["totalPressure", "codedMixed", "freestreamPressure"];
 /// The velocity conditions this module sets.
 pub(crate) const VELOCITY_KINDS: &[&str] =
     &["pressureInletVelocity", "pressureInletOutletVelocity"];
@@ -27,6 +28,7 @@ pub(crate) const CENTRAL_VELOCITY_KINDS: &[&str] = &[
     "pressureInletVelocity",
     "pressureInletOutletVelocity",
     "codedFixedValue",
+    "freestreamVelocity",
 ];
 
 /// `pos0`: 1 where `x` is not negative.

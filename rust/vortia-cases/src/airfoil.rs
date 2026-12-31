@@ -8,6 +8,7 @@
 
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
+use crate::profile::Profile;
 use crate::{MAX_CELLS, count, size};
 
 /// Which turbulence model the airfoil runs.
@@ -27,6 +28,8 @@ pub struct Airfoil {
     /// in percent of the chord, the second the position of the camber in tenths of it, the last
     /// two the thickness in percent.
     pub naca: u32,
+    /// A profile given by its points, in place of the four digits.
+    pub profile: Option<Profile>,
     /// Angle of attack, in degrees.
     pub alpha: f64,
     /// Chord length, in metres.
@@ -58,6 +61,7 @@ impl Default for Airfoil {
     fn default() -> Self {
         Self {
             naca: 12,
+            profile: None,
             alpha: 5.0,
             chord: 1.0,
             speed: 50.0,
@@ -75,9 +79,9 @@ impl Default for Airfoil {
 }
 
 /// The depth of the one cell the 2D flow is solved in, as a fraction of the chord.
-const DEPTH: f64 = 0.1;
+pub(crate) const DEPTH: f64 = 0.1;
 /// Points sampled on each surface for the spline the block edge follows.
-const SURFACE_POINTS: usize = 160;
+pub(crate) const SURFACE_POINTS: usize = 160;
 /// Points on the quarter circle of the far field.
 const ARC_POINTS: usize = 32;
 /// Sections of the grading along a surface, which approximate a cosine spacing.
@@ -94,7 +98,10 @@ impl Airfoil {
     /// `model` (0 Spalart–Allmaras, 1 k-ω SST) and `intensity`.
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         match name {
-            "naca" => self.naca = u32::try_from(crate::whole(name, value)?).unwrap_or(u32::MAX),
+            "naca" => {
+                self.naca = u32::try_from(crate::whole(name, value)?).unwrap_or(u32::MAX);
+                self.profile = None;
+            }
             "alpha" => self.alpha = value,
             "chord" => self.chord = value,
             "speed" => self.speed = value,
@@ -120,6 +127,14 @@ impl Airfoil {
             _ => return Err(crate::unknown(name, "an airfoil")),
         }
         Ok(())
+    }
+
+    /// What the profile is called.
+    pub fn label(&self) -> String {
+        match &self.profile {
+            Some(p) => p.name.replace(['"', '\\'], "'"),
+            None => format!("NACA {:04}", self.naca),
+        }
     }
 
     /// The camber, its position and the thickness, as fractions of the chord.
@@ -149,6 +164,9 @@ impl Airfoil {
     /// The upper and lower surfaces from the leading edge to the trailing edge, in chords, with
     /// the closed trailing edge (the thickness law whose last coefficient is −0.1036).
     pub fn surfaces(&self) -> Result<Surfaces> {
+        if let Some(profile) = &self.profile {
+            return Ok(profile.surfaces());
+        }
         let (m, p, t) = self.digits()?;
         let mut upper = Vec::with_capacity(SURFACE_POINTS + 1);
         let mut lower = Vec::with_capacity(SURFACE_POINTS + 1);
@@ -188,21 +206,22 @@ impl Airfoil {
         Ok((upper, lower))
     }
 
-    pub(crate) fn files(&self) -> Result<FileSet> {
-        self.digits()?;
-        let chord = size("the chord", self.chord, 1.0e4)?;
-        let speed = size("the stream speed", self.speed, 1.0e5)?;
-        let reynolds = size("the Reynolds number", self.reynolds, 1.0e10)?;
-        let far = size("the distance to the far field", self.far, 1.0e3)?;
-        let wake = size("the wake length", self.wake, 1.0e3)?;
-        let yplus = size("the y+", self.yplus, 1.0e4)?;
-        let intensity = size("the turbulence intensity", self.intensity, 1.0)?;
+    /// The angle of attack in radians.
+    pub(crate) fn angle(&self) -> Result<f64> {
         if !self.alpha.is_finite() || self.alpha.abs() > 45.0 {
             return Err(CaseError::Invalid(format!(
                 "the angle of attack must be within ±45°, not {}",
                 self.alpha
             )));
         }
+        Ok(self.alpha.to_radians())
+    }
+
+    /// The `blockMeshDict` of the C-grid, with the first cell on the profile `y1` metres high.
+    pub(crate) fn c_grid(&self, y1: f64) -> Result<String> {
+        let chord = size("the chord", self.chord, 1.0e4)?;
+        let far = size("the distance to the far field", self.far, 1.0e3)?;
+        let wake = size("the wake length", self.wake, 1.0e3)?;
         let n_s = count("the cells along a surface", self.cells_chord, 12, 2000)?;
         let n_j = count("the cells to the far field", self.cells_normal, 8, 1000)?;
         let n_w = count("the cells along the wake", self.cells_wake, 4, 1000)?;
@@ -212,14 +231,7 @@ impl Airfoil {
                 "{cells} cells is more than the {MAX_CELLS} a new case may have"
             )));
         }
-        let nu = speed * chord / reynolds;
         let depth = DEPTH * chord;
-
-        // The first cell: the `y+` asked, for a flat plate at the chord's Reynolds number, from
-        // Schlichting's skin friction `Cf = (2 log10 Re − 0.65)^−2.3`.
-        let cf = (2.0 * reynolds.log10() - 0.65).powf(-2.3);
-        let u_tau = speed * (0.5 * cf).sqrt();
-        let y1 = yplus * nu / u_tau;
         let radius = far * chord;
         let ej = expansion_for(y1, radius, n_j);
 
@@ -488,7 +500,7 @@ impl Airfoil {
                 edge_lines.push_str(&format!("    {kind} {} {} ({pts})\n", a + back, b + back));
             }
         }
-        let block_mesh_dict = format!(
+        Ok(format!(
             "{}vertices\n(\n{vertices});\n\n\
              blocks\n(\n{block_lines});\n\n\
              edges\n(\n{edge_lines});\n\n\
@@ -498,9 +510,21 @@ impl Airfoil {
              \x20   outlet\n    {{\n        type patch;\n        faces ({outlet_faces});\n    }}\n\
              \x20   frontAndBack\n    {{\n        type empty;\n        faces ({empty_faces});\n    }}\n);\n",
             header("dictionary", "", "blockMeshDict"),
-        );
+        ))
+    }
 
-        let (sin_a, cos_a) = self.alpha.to_radians().sin_cos();
+    pub(crate) fn files(&self) -> Result<FileSet> {
+        let chord = size("the chord", self.chord, 1.0e4)?;
+        let speed = size("the stream speed", self.speed, 1.0e5)?;
+        let reynolds = size("the Reynolds number", self.reynolds, 1.0e10)?;
+        let yplus = size("the y+", self.yplus, 1.0e4)?;
+        let intensity = size("the turbulence intensity", self.intensity, 1.0)?;
+        let angle = self.angle()?;
+        let nu = speed * chord / reynolds;
+        let depth = DEPTH * chord;
+        let block_mesh_dict = self.c_grid(first_cell(yplus, reynolds, chord))?;
+
+        let (sin_a, cos_a) = angle.sin_cos();
         let (ux, uy) = (speed * cos_a, speed * sin_a);
         let mut files = vec![
             File {
@@ -510,8 +534,9 @@ impl Airfoil {
             File {
                 path: "constant/airfoilProperties",
                 text: format!(
-                    "{}naca            {};\nalpha           {};\nchord           {chord};\ndepth           {depth};\nspeed           {speed};\nreynolds        {reynolds};\ndragDir         ({cos_a} {sin_a} 0);\nliftDir         ({} {cos_a} 0);\npitchCentre     ({} 0 0);\n",
+                    "{}profile         \"{}\";\nnaca            {};\nalpha           {};\nchord           {chord};\ndepth           {depth};\nspeed           {speed};\nreynolds        {reynolds};\ndragDir         ({cos_a} {sin_a} 0);\nliftDir         ({} {cos_a} 0);\npitchCentre     ({} 0 0);\n",
                     header("dictionary", "constant", "airfoilProperties"),
+                    self.label(),
                     self.naca,
                     self.alpha,
                     -sin_a,
@@ -532,42 +557,10 @@ impl Airfoil {
     /// The fields, schemes and settings of the run.
     fn flow_files(&self, (ux, uy): (f64, f64), nu: f64, speed: f64, intensity: f64) -> Vec<File> {
         let spalart = self.model == AirfoilModel::SpalartAllmaras;
-        let field = |class: &str,
-                     name: &'static str,
-                     path: &'static str,
-                     dims: &str,
-                     internal: &str,
-                     patches: [&str; 3]| {
-            let [airfoil, farfield, outlet] = patches;
-            let block = |patch: &str, body: &str| {
-                let mut s = format!("    {patch}\n    {{\n");
-                for line in body.lines() {
-                    s.push_str(&format!("        {}\n", line.trim_start()));
-                }
-                s.push_str("    }\n");
-                s
-            };
-            File {
-                path,
-                text: format!(
-                    "{}dimensions      {dims};\n\ninternalField   {internal};\n\nboundaryField\n{{\n{}{}{}{}}}\n",
-                    header(class, "", name),
-                    block("airfoil", airfoil),
-                    block("farfield", farfield),
-                    block("outlet", outlet),
-                    block("frontAndBack", "type            empty;"),
-                ),
-            }
-        };
-        let inlet_out = |v: &str| {
-            format!(
-                "type            inletOutlet;\ninletValue      uniform {v};\nvalue           uniform {v};"
-            )
-        };
         let fixed = |v: &str| format!("type            fixedValue;\nvalue           uniform {v};");
         let calculated = "type            calculated;\nvalue           uniform 0;";
         let mut files = vec![
-            field(
+            field_file(
                 "volVectorField",
                 "U",
                 "0/U",
@@ -579,7 +572,7 @@ impl Airfoil {
                     "type            zeroGradient;",
                 ],
             ),
-            field(
+            field_file(
                 "volScalarField",
                 "p",
                 "0/p",
@@ -596,7 +589,7 @@ impl Airfoil {
         if spalart {
             // A fully turbulent stream: the working variable at four times the viscosity.
             let nu_tilda = 4.0 * nu;
-            files.push(field(
+            files.push(field_file(
                 "volScalarField",
                 "nuTilda",
                 "0/nuTilda",
@@ -608,7 +601,7 @@ impl Airfoil {
                     &inlet_out(&nu_tilda.to_string()),
                 ],
             ));
-            files.push(field(
+            files.push(field_file(
                 "volScalarField",
                 "nut",
                 "0/nut",
@@ -638,7 +631,7 @@ impl Airfoil {
                     "omegaWallFunction",
                 ),
             ] {
-                files.push(field(
+                files.push(field_file(
                     "volScalarField",
                     name,
                     path,
@@ -651,7 +644,7 @@ impl Airfoil {
                     ],
                 ));
             }
-            files.push(field(
+            files.push(field_file(
                 "volScalarField",
                 "nut",
                 "0/nut",
@@ -716,6 +709,51 @@ impl Airfoil {
         ]);
         files
     }
+}
+
+/// The height of the first cell for a `y+`, for a flat plate at the chord's Reynolds number, from
+/// Schlichting's skin friction `Cf = (2 log10 Re − 0.65)^−2.3`.
+pub(crate) fn first_cell(yplus: f64, reynolds: f64, chord: f64) -> f64 {
+    let cf = (2.0 * reynolds.log10() - 0.65).powf(-2.3);
+    yplus * chord / (reynolds * (0.5 * cf).sqrt())
+}
+
+/// A field of an airfoil case: what it starts as and its conditions on the profile, the far field
+/// and the end of the wake.
+pub(crate) fn field_file(
+    class: &str,
+    name: &'static str,
+    path: &'static str,
+    dims: &str,
+    internal: &str,
+    [airfoil, farfield, outlet]: [&str; 3],
+) -> File {
+    let block = |patch: &str, body: &str| {
+        let mut s = format!("    {patch}\n    {{\n");
+        for line in body.lines() {
+            s.push_str(&format!("        {}\n", line.trim_start()));
+        }
+        s.push_str("    }\n");
+        s
+    };
+    File {
+        path,
+        text: format!(
+            "{}dimensions      {dims};\n\ninternalField   {internal};\n\nboundaryField\n{{\n{}{}{}{}}}\n",
+            header(class, "", name),
+            block("airfoil", airfoil),
+            block("farfield", farfield),
+            block("outlet", outlet),
+            block("frontAndBack", "type            empty;"),
+        ),
+    }
+}
+
+/// `inletOutlet`: `v` where the flow comes in.
+pub(crate) fn inlet_out(v: &str) -> String {
+    format!(
+        "type            inletOutlet;\ninletValue      uniform {v};\nvalue           uniform {v};"
+    )
 }
 
 /// The expansion ratio (last cell over first) of `n` cells that start at `first` and cover

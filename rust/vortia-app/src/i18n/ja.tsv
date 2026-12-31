@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 は体積が最大の通路です。ボルト穴も通路として数えます。
 2D depth (m)	2D 奥行き (m)
 3D	3D
+A .dat file with the coordinates of the profile	翼型の座標を収めた .dat ファイル
 A .dxf drawing	.dxf 図面
 A .stl, .obj, .ply, .gltf, .glb or .step file	.stl、.obj、.ply、.gltf、.glb、または .step ファイル
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step、または .dxf ファイル
@@ -86,6 +87,7 @@ Allowed pressure drop	許容圧力損失
 Along X (horizontal)	X 方向 (水平)
 Along Y (vertical)	Y 方向 (鉛直)
 Along Z (horizontal)	Z 方向 (水平)
+Along the chord	弦に沿って
 Along the member	部材に沿って
 Along x	x 方向
 Altitude	高度
@@ -97,6 +99,7 @@ Ambient pressure	周囲圧力
 Amplification	増幅
 An Abaqus or CalculiX .inp deck	Abaqus または CalculiX の .inp デッキ
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL、OBJ、PLY、glTF、STEP、DXF のファイル、Fluent ファイル (.cas.h5、.dat.h5、.msh)、または Workbench プロジェクト (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	音速付近の空気中の翼型で、表面に衝撃波が立ちます。圧縮性・定常（vortiaCentralFoam）で、粘性なし、または k-ω SST か Spalart–Allmaras による乱流を、Vortia が自ら作る C 型格子で解きます。揚力、抗力、弦に沿った圧力は結果に表示されます。既定は Mach 0.73 の RAE 2822 で、Fluent の検証にも使われる風洞試験です。
 Analyse	解析
 Analyse the structure	構造物を解析
 Analysis	分析
@@ -325,6 +328,7 @@ Combined peak	合成ピーク
 Comes closer	近づく
 Command or x,y	コマンドまたは x,y
 Compare	比較
+Compressible airfoil	圧縮性の翼型
 Compressible slot nozzle	圧縮性の隙間ノズル
 Compressible, as a wedge	くさびとしての圧縮性
 Concrete	コンクリート
@@ -410,6 +414,7 @@ Downstream Mach	下流マッハ数
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	節点を床に沿ってドラッグします。Ctrl で持ち上げ、Shift で格子から外れます。
 Drag a node to move it. Hold Shift to leave the grid.	節点をドラッグして移動します。Shift を押すと格子から外れます。
 Drag an outline around the edges to pick.	辺の周りに輪郭をドラッグして選択します。
+Drag coefficient	抗力係数
 Drag the hole to move it. Pick a line to give it a condition.	穴をドラッグして移動します。線を選ぶと条件を設定できます。
 Drag the hole to move it. Pick a line to hold it or load it.	穴をドラッグして移動します。線を選ぶと固定または荷重を与えられます。
 Drag to rotate · Double-click to fit	ドラッグで回転 · ダブルクリックで全体表示
@@ -424,6 +429,7 @@ Draw your own from	自分で描く元
 Draw, mesh and solve	作図、メッシュ作成、解析
 Drawn outline	描いた輪郭
 Drawn region	描いた領域
+Drawn upside down, as is usual: the suction that lifts is up.	慣例どおり上下を逆に描いています。揚力を生む負圧が上です。
 Drop a case folder or a geometry file to open it	ケースフォルダーまたはジオメトリファイルをここにドロップして開く
 Duct	ダクト
 Duct with heat addition (Rayleigh)	熱付加を伴うダクト (Rayleigh)
@@ -548,6 +554,7 @@ Forces	力
 Forces on nodes	節点に作用する力
 Forces on plate	板に作用する力
 Forces on {}	{} に作用する力
+Forces steady	力が安定
 Forget the recent cases	最近のケースを忘れる
 Frames in three dimensions	空間フレーム
 Free	自由
@@ -563,6 +570,7 @@ Friction factor f	摩擦係数 f
 Friction parameter 4 f L / D	摩擦パラメータ 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	全温度が比率で上がるまで加熱される摩擦のないダクト: 出口マッハ数。
 From	開始
+From a file	ファイルから
 From an outline	輪郭から
 From sketch	スケッチから
 Front	正面
@@ -729,6 +737,7 @@ Lid speed	蓋の速度
 Lid-driven square box	蓋付きの正方形の箱
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	反り付き薄翼型の揚力とモーメント (薄翼理論)。
 Lift coefficient	揚力係数
+Lift over drag	揚抗比
 Lift-curve slope	揚力傾斜
 Light	ライト
 Light, dark or the desktop's own	ライト、ダーク、またはデスクトップの設定
@@ -806,6 +815,7 @@ Moment My	モーメント My
 Moment Mz	モーメント Mz
 Moment about quarter chord	1/4 弦まわりのモーメント
 Moment at	位置のモーメント
+Moment coefficient about the quarter chord	1/4 弦長まわりのモーメント係数
 Moment {} kN·m at {} m	モーメント {} kN·m、位置 {} m
 Moments about	周りのモーメント
 Most layers on the walls	壁の層数の上限
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	出口の辺に名前を付けて�
 Natural frequencies	固有振動数
 Natural modes	固有モード
 Navigation	ナビゲーション
+Near the speed of sound, with shocks	音速付近、衝撃波あり
 Needs {} in the time folder.	時刻フォルダーに {} が必要です。
 Net	ネット
 New	新規
@@ -843,6 +854,7 @@ No hole	穴なし
 No matching files	一致するファイルはありません
 No setting matches	一致する設定はありません
 No tool matches.	一致するツールがありません。
+No viscosity	粘性なし
 Node	節点
 Nodes	節点
 None	なし
@@ -870,6 +882,7 @@ Nusselt number	ヌセルト数
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	水を流す管内のヌセルト数と熱伝達係数。
 Object snap	オブジェクトスナップ
 Oblique shock	斜め衝撃波
+Of which friction	うち摩擦
 Offset	オフセット
 On the labels of the colour scale: {}, {}, {}.	カラースケールのラベル: {}、{}、{}。
 Once	1 回
@@ -1031,6 +1044,7 @@ Read	既読
 Read a file first.	先にファイルを読み込んでください。
 Read file	ファイルを読み込む
 Read the case	ケースを読む
+Read the file of the profile first	先に翼型のファイルを読み込んでください
 Read the results of the case	ケースの結果を読む
 Read the results of the study	解析結果を読む
 Read {}	{} を読む
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	辺を選び、次に中心をクリック�
 Select edges, then click the drawing to repeat them.	辺を選び、次に図面をクリックして繰り返します。
 Select the edges first.	先に辺を選択してください。
 Self weight	自重
+Set the pressure from the Reynolds number	レイノルズ数から圧力を決める
 Set unassigned flow boundaries to walls	割り当てられていない流れ境界を壁に設定
 Set up the heat study of a plate	板の熱解析を設定
 Set up the stress study of a plate	板の応力解析を設定
@@ -1348,6 +1363,7 @@ That report is already in the list.	そのレポートはすでに一覧にあ�
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	幾何ポテンシャル高度における 1976 年国際標準大気、任意の温度オフセット付き。
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll 解: 超音速流中の円錐の衝撃波角と表面状態。
 The Workbench project '{}' has no Fluent case or mesh.	Workbench プロジェクト '{}' に Fluent のケースもメッシュもありません。
+The air stays slower than sound all along the profile.	翼型全体で空気は音速より遅いままです。
 The assistant is not available here.	ここではアシスタントを利用できません。
 The block of {} is not written the way the editor reads; edit it in the file.	{} のブロックはエディターが読める形式で書かれていません。ファイルで編集してください。
 The body	物体
@@ -1528,6 +1544,7 @@ Turbulence model	乱流モデル
 Turbulent (RANS)	乱流 (RANS)
 Turbulent (k-ω SST, wall functions)	乱流 (k-ω SST、壁関数)
 Turbulent pipe flow of water (Gnielinski)	管内の水の乱流 (Gnielinski)
+Turbulent viscosity over the air's	空気の粘性に対する乱流粘性
 Turned outline	回転させた輪郭
 Turned through	回転角
 Turning angle	旋回角
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	起動時に開くものと、ホ�
 What the indicator reads, the true speed and the Mach number for one flight condition.	計器の指示値、真の速度、ある飛行状態のマッハ数。
 Wheel zoom speed	ホイールズームの速度
 Where it is saved	保存先
+Where the pressure coefficient is below {} the air goes faster than sound.	圧力係数が {} を下回るところでは、空気は音速を超えています。
 Width	幅
 Wing area	翼面積
 Wire diameter	線径
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	壁のヤング率
 Your own agents over MCP	MCP で接続する独自のエージェント
 Zero-lift angle	零揚力角
 axis {} is not x, y or z	軸 {} は x、y、z のいずれでもありません
+chords	翼弦
 constant	一定
 deformation	変形
 distance {}	距離 {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	鉛直変位 (mm)
 y+ (min, mean, max)	y+ (最小、平均、最大)
 yields	降伏
 {}  ·  Faces {}	{}  ·  面 {}
+{} % of the chord	弦長の {} %
 {} (missing)	{} (欠落)
 {} at {}	{} ({})
 {} cannot be shown on the mesh: {}	{} はメッシュに表示できません: {}

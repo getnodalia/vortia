@@ -1229,6 +1229,56 @@ pub const ES: &[(&str, &str)] = &[
         "Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.",
         "Tubos en línea por encima de un número de Reynolds de unos 50 000: incluso siguiendo el flujo en el tiempo, el calor puede salir un tercio bajo y la caída de presión, la mitad de lo medido.",
     ),
+    ("From a file", "Desde un archivo"),
+    (
+        "A .dat file with the coordinates of the profile",
+        "Un archivo .dat con las coordenadas del perfil",
+    ),
+    (
+        "Read the file of the profile first",
+        "Lee antes el archivo del perfil",
+    ),
+    ("No viscosity", "Sin viscosidad"),
+    (
+        "Set the pressure from the Reynolds number",
+        "Sacar la presión del número de Reynolds",
+    ),
+    (
+        "Turbulent viscosity over the air's",
+        "Viscosidad turbulenta sobre la del aire",
+    ),
+    ("Lift coefficient", "Coeficiente de sustentación"),
+    ("Mach number", "Número de Mach"),
+    ("Drag coefficient", "Coeficiente de resistencia"),
+    ("Of which friction", "De ella, por fricción"),
+    (
+        "Moment coefficient about the quarter chord",
+        "Coeficiente de momento respecto al cuarto de cuerda",
+    ),
+    ("Lift over drag", "Sustentación entre resistencia"),
+    (
+        "Where the pressure coefficient is below {} the air goes faster than sound.",
+        "Donde el coeficiente de presión baja de {} el aire va más rápido que el sonido.",
+    ),
+    (
+        "The air stays slower than sound all along the profile.",
+        "El aire va más lento que el sonido en todo el perfil.",
+    ),
+    ("Along the chord", "A lo largo de la cuerda"),
+    (
+        "Drawn upside down, as is usual: the suction that lifts is up.",
+        "Dibujado del revés, como es costumbre: la succión que sustenta va arriba.",
+    ),
+    ("{} % of the chord", "{} % de la cuerda"),
+    ("Compressible airfoil", "Perfil compresible"),
+    (
+        "Near the speed of sound, with shocks",
+        "Cerca de la velocidad del sonido, con choques",
+    ),
+    (
+        "An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.",
+        "Un perfil en aire cerca de la velocidad del sonido, donde aparecen ondas de choque: compresible, estacionario (vortiaCentralFoam), sin viscosidad o turbulento con k-ω SST o Spalart–Allmaras, en una malla en C que Vortia genera por sí mismo. Su sustentación, su resistencia y la presión a lo largo de la cuerda salen en los resultados. Por defecto, el RAE 2822 a Mach 0,73, un ensayo en túnel con el que también se comprueba Fluent.",
+    ),
     (
         "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.",
         "Tubos en línea: un flujo estacionario pasa recto entre ellos y deja fluido quieto detrás de cada uno. En un banco real oscila y se mezcla, así que el calor y la caída de presión pueden salir la mitad de lo que se mide.",
@@ -1340,6 +1390,8 @@ pub const ES: &[(&str, &str)] = &[
     ("Conditions", "Condiciones"),
     ("Conical nozzle", "Tobera cónica"),
     ("Converged", "Convergido"),
+    ("chords", "cuerdas"),
+    ("Forces steady", "Fuerzas estables"),
     (
         "Convergence appears once the solver has checked the run.",
         "La convergencia aparece cuando el solver ha comprobado la ejecución.",

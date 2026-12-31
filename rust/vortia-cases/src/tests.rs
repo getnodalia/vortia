@@ -3153,3 +3153,118 @@ fn the_space_inside_a_solid_is_taken_with_its_openings_as_outlets() {
     block.triangles.pop();
     assert!(refused(&block, 1).contains("repair it first"));
 }
+
+fn coarse_transonic(model: GasModel) -> TransonicAirfoil {
+    TransonicAirfoil {
+        foil: Airfoil {
+            cells_chord: 24,
+            cells_normal: 24,
+            cells_wake: 10,
+            ..TransonicAirfoil::default().foil
+        },
+        model,
+        ..TransonicAirfoil::default()
+    }
+}
+
+#[test]
+fn a_compressible_airfoil_has_the_stream_it_was_asked_for() {
+    // VMFL017 of Fluent's verification manual: at its viscosity, its pressure gives its Reynolds
+    // number.
+    let ansys = TransonicAirfoil {
+        viscosity: Some(1.983e-5),
+        ..TransonicAirfoil::default()
+    };
+    let s = ansys.stream().unwrap();
+    assert!((s.pressure / 43_765.0 - 1.0).abs() < 0.01, "{s:?}");
+    assert!((s.speed / 253.4 - 1.0).abs() < 0.001, "{s:?}");
+    // Air at one atmosphere and 300 K, by Sutherland's law: 1.846e-5 Pa s.
+    let open = TransonicAirfoil {
+        reynolds: None,
+        ..TransonicAirfoil::default()
+    };
+    let s = open.stream().unwrap();
+    assert!((s.viscosity / 1.846e-5 - 1.0).abs() < 0.005, "{s:?}");
+    assert!((s.density / 1.1766 - 1.0).abs() < 0.001, "{s:?}");
+}
+
+#[test]
+fn the_first_cell_of_a_compressible_airfoil_has_its_centre_where_its_y_plus_asks() {
+    let dir = tempfile::tempdir().unwrap();
+    let foil = coarse_transonic(GasModel::KOmegaSst);
+    create(dir.path(), &Geometry::TransonicAirfoil(foil.clone())).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geo = MeshGeometry::compute(&mesh);
+    let wall = mesh.patch("airfoil").unwrap();
+    // y+ 1 on a flat plate at that Reynolds number, whose friction is Schlichting's.
+    let cf = (2.0 * 6.5e6_f64.log10() - 0.65).powf(-2.3);
+    let asked = 1.0 / (6.5e6 * (0.5 * cf).sqrt());
+    let mut heights: Vec<f64> = wall
+        .faces()
+        .map(|f| {
+            let n = geo.face_areas[f] / geo.face_areas[f].norm();
+            (geo.face_centres[f] - geo.cell_centres[mesh.owner()[f]]).dot(n)
+        })
+        .collect();
+    heights.sort_by(f64::total_cmp);
+    let middle = heights[heights.len() / 2];
+    assert!((middle / asked - 1.0).abs() < 0.1, "{middle:e} {asked:e}");
+}
+
+#[test]
+fn a_compressible_airfoil_is_meshed_and_runs_with_every_model() {
+    for (model, fields) in [
+        (GasModel::Inviscid, &[][..]),
+        (GasModel::SpalartAllmaras, &["nuTilda", "nut", "alphat"][..]),
+        (GasModel::KOmegaSst, &["k", "omega", "nut", "alphat"][..]),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let case = Geometry::TransonicAirfoil(coarse_transonic(model));
+        let made = create(dir.path(), &case).unwrap();
+        assert_eq!(made.application, "vortiaCentralFoam");
+        assert_eq!(made.cells, 2 * 34 * 24);
+        end_at(dir.path(), 5);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap();
+        for field in ["U", "p", "T", "rho"].iter().chain(fields) {
+            assert!(
+                dir.path().join("5").join(field).is_file(),
+                "{model:?} {field}"
+            );
+        }
+    }
+}
+
+#[test]
+fn what_cannot_be_a_compressible_airfoil_is_refused() {
+    let mut a = coarse_transonic(GasModel::KOmegaSst);
+    for (name, value) in [("speed", 3.0), ("model", 7.0), ("nothing", 1.0)] {
+        let said = a.set(name, value).unwrap_err().to_string();
+        assert!(
+            said.contains("a compressible airfoil") || name == "model",
+            "{said}"
+        );
+    }
+    a.set("pressure", 5.0e4).unwrap();
+    assert_eq!((a.reynolds, a.pressure), (None, 5.0e4));
+    for (name, value) in [
+        ("mach", 0.0),
+        ("temperature", -1.0),
+        ("pressure", f64::NAN),
+        ("reynolds", -5.0),
+        ("viscosity", 0.0),
+        ("viscosity-ratio", 0.0),
+        ("intensity", 0.0),
+        ("iterations", 0.0),
+        ("yplus", 0.0),
+        ("alpha", 200.0),
+    ] {
+        let mut bad = coarse_transonic(GasModel::KOmegaSst);
+        bad.set(name, value).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        assert!(
+            create(dir.path(), &Geometry::TransonicAirfoil(bad)).is_err(),
+            "{name}"
+        );
+    }
+}

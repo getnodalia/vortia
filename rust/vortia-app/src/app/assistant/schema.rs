@@ -38,7 +38,7 @@ A study is solved in the background: call study_results next and it waits. Shape
 Every line or face you do not name in "conditions" is insulated (heat) or free (stress). A stress study needs enough supports to hold the part. A concentrated reading at a fully fixed corner is a singularity of the model, not a real stress: refine once and see whether it settles.
 
 FLOW (create_flow_case, run_case, case_results)
-Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), tube-bank and tube-bank-inline (one period of the tubes of a heat exchanger, staggered or in line: heat and pressure drop), mixing-elbow (a pipe with a bend and a thinner one that joins it, two streams that mix, in 3D: Fluent's first tutorial), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file), inside (flow inside one: the closed surface of the space the fluid fills, or the solid part around it with `passage`).
+Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), tube-bank and tube-bank-inline (one period of the tubes of a heat exchanger, staggered or in line: heat and pressure drop), mixing-elbow (a pipe with a bend and a thinner one that joins it, two streams that mix, in 3D: Fluent's first tutorial), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits, or the coordinates in a file: slow air), airfoil-compressible (the same near the speed of sound, with shocks), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file), inside (flow inside one: the closed surface of the space the fluid fills, or the solid part around it with `passage`).
 In a region name the edges inlet, outlet, and symmetry where it applies; any other name is a wall. An edge called axis makes it the half section of a body of revolution, solved as a compressible flow.
 For inside, "pieces" says which pieces of the surface are inlet, outlet, symmetry or wall; one in a single solid is cut into faces called face-1, face-2… When the file is the solid part itself (a manifold, a valve body, a flanged pipe), give "passage": 1 to take the space inside it, its openings closed as opening-1, opening-2… and its walls wall-1…; an opening is an outlet unless "pieces" says inlet. If you leave "pieces" out, the answer lists them with their area and place: ask the person if it is not clear which are the openings.
 Settings are numbers in SI units, except for region and around, whose lengths are in mm:
@@ -49,7 +49,8 @@ Settings are numbers in SI units, except for region and around, whose lengths ar
   cavity: side depth lid-speed viscosity cells
   enclosure: width height depth cells-x cells-y (even) grading hot-temperature cold-temperature (K) viscosity prandtl expansion gravity
   plate, plate-turbulent: length upstream height depth grading speed viscosity intensity length-scale cells-x cells-up cells-y
-  airfoil: naca (2412) alpha chord speed reynolds far wake yplus intensity model cells-chord cells-normal cells-wake
+  airfoil: naca (2412) alpha chord speed reynolds far wake yplus intensity model cells-chord cells-normal cells-wake; "profile": "rae2822" or the whole path of a .dat file of coordinates instead of naca
+  airfoil-compressible: mach alpha chord temperature (K) reynolds (which sets the pressure) or pressure (Pa) model (0 Spalart-Allmaras, 1 k-omega SST, 2 no viscosity) intensity viscosity-ratio viscosity (Pa s, constant; without it air's follows the temperature) iterations naca far wake yplus cells-chord cells-normal cells-wake, and "profile" as above; the RAE 2822 at Mach 0.73 and 2.79 degrees by default. Lift moves by about 2 % with the mesh: say so
   nozzle, nozzle-axisymmetric: inlet-diameter throat-diameter outlet-diameter converging-length diverging-length inlet-speed inlet-temperature outlet-pressure converging-segments diverging-segments cells-per-segment radial-cells radial-grading wedge-angle half cell-size thickness
   jet: orifice-radius length radius total-pressure total-temperature ambient-pressure axial-cells orifice-cells outer-cells radial-grading wedge-angle
   region, around: cell-size far-cell-size thickness speed viscosity intensity layers first-layer layer-growth; around also upstream downstream lateral; region also parabolic-inlet (1), and for a flow that changes with time duration (s) courant reference-length
@@ -227,13 +228,14 @@ fn flow_case() -> ToolSpec {
          it: run_case does.",
         object(
             with_outline(json!({
-                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "tube-bank", "tube-bank-inline", "mixing-elbow", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
+                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "tube-bank", "tube-bank-inline", "mixing-elbow", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil", "airfoil-compressible",
                     "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body", "inside"]),
                 "name": words("a short name for its folder"),
                 "settings": settings,
                 "physics": one_of(&["laminar", "potential", "rans", "convection"]),
                 "file": words("the whole path of a DXF (region, around) or of a STEP, STL, OBJ, \
                     PLY or glTF file (body, inside) the person gave"),
+                "profile": words("airfoil, airfoil-compressible: rae2822, or the whole path of a .dat file"),
                 "scale": number("multiplies the sizes of the file, such as 0.001 for one in mm"),
                 "solid": words("body: a material to solve the heat inside it too"),
                 "repair": {"type": "boolean", "description": "body, inside: mend holes in its surface"},

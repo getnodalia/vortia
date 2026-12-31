@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 je prolaz s najvećom zapreminom. Rupe za vijke se također broje kao prolazi.
 2D depth (m)	2D dubina (m)
 3D	3D
+A .dat file with the coordinates of the profile	Datoteka .dat s koordinatama profila
 A .dxf drawing	Crtež .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Datoteka .stl, .obj, .ply, .gltf, .glb ili .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Datoteka .stl, .obj, .ply, .gltf, .glb, .step ili .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Dozvoljeni pad pritiska
 Along X (horizontal)	Duž X (horizontalno)
 Along Y (vertical)	Duž Y (vertikalno)
 Along Z (horizontal)	Duž Z (horizontalno)
+Along the chord	Duž tetive
 Along the member	Duž štapa
 Along x	Duž x
 Altitude	Nadmorska visina
@@ -97,6 +99,7 @@ Ambient pressure	Pritisak okoline
 Amplification	Pojačanje
 An Abaqus or CalculiX .inp deck	Datoteka .inp u Abaqus ili CalculiX formatu
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Datoteka STL, OBJ, PLY, glTF, STEP ili DXF, Fluent datoteka (.cas.h5, .dat.h5, .msh) ili Workbench projekat (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Profil u zraku blizu brzine zvuka, gdje na njemu stoje udarni valovi: kompresibilno, stacionarno (vortiaCentralFoam), bez viskoznosti ili turbulentno s k-ω SST ili Spalart–Allmaras, na C-mreži koju Vortia sam pravi. Uzgon, otpor i pritisak duž tetive su u rezultatima. Zadano je RAE 2822 pri Machu 0,73, ispitivanje u zračnom tunelu kojim se provjerava i Fluent.
 Analyse	Analiziraj
 Analyse the structure	Analiziraj konstrukciju
 Analysis	Analiza
@@ -325,6 +328,7 @@ Combined peak	Kombinovani vrh
 Comes closer	Približava se
 Command or x,y	Naredba ili x,y
 Compare	Uporedi
+Compressible airfoil	Kompresibilni profil
 Compressible slot nozzle	Nestišljiva mlaznica s procjepom
 Compressible, as a wedge	Stišljivo, kao klin
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Mah nizvodno
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Povuci čvor preko sprata. Ctrl ga podiže, Shift ga pušta van mreže.
 Drag a node to move it. Hold Shift to leave the grid.	Povuci čvor da ga pomjeriš. Drži Shift da izađeš iz mreže.
 Drag an outline around the edges to pick.	Povuci obris oko ivica da ih izabereš.
+Drag coefficient	Koeficijent otpora
 Drag the hole to move it. Pick a line to give it a condition.	Povuci rupu da je pomjeriš. Izaberi liniju da joj zadaš uslov.
 Drag the hole to move it. Pick a line to hold it or load it.	Povuci rupu da je pomjeriš. Izaberi liniju da je učvrstiš ili opteretiš.
 Drag to rotate · Double-click to fit	Povuci za okretanje · Dvostruki klik za uklapanje
@@ -424,6 +429,7 @@ Draw your own from	Nacrtaj sopstveni iz
 Draw, mesh and solve	Crtaj, mreži i rješavaj
 Drawn outline	Nacrtani obris
 Drawn region	Nacrtana oblast
+Drawn upside down, as is usual: the suction that lifts is up.	Nacrtano naopako, kao što je uobičajeno: usis koji diže je gore.
 Drop a case folder or a geometry file to open it	Prevuci folder slučaja ili datoteku geometrije da je otvoriš
 Duct	Kanal
 Duct with heat addition (Rayleigh)	Cijev s dovođenjem toplote (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Sile
 Forces on nodes	Sile na čvorovima
 Forces on plate	Sile na ploči
 Forces on {}	Sile na {}
+Forces steady	Sile su ustaljene
 Forget the recent cases	Zaboravi nedavne slučajeve
 Frames in three dimensions	Okviri u tri dimenzije
 Free	Slobodno
@@ -563,6 +570,7 @@ Friction factor f	Koeficijent trenja f
 Friction parameter 4 f L / D	Parametar trenja 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Cijev bez trenja zagrijavana dok joj ukupna temperatura ne poraste za dati odnos: Mahov broj na izlazu.
 From	Od
+From a file	Iz datoteke
 From an outline	Iz obrisa
 From sketch	Iz skice
 Front	Prednja
@@ -729,6 +737,7 @@ Lid speed	Brzina poklopca
 Lid-driven square box	Kvadratna kutija koju pokreće poklopac
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Uzgon i moment izvijenog tankog aeroprofila, iz teorije tankog aeroprofila.
 Lift coefficient	Koeficijent uzgona
+Lift over drag	Uzgon prema otporu
 Lift-curve slope	Nagib krive uzgona
 Light	Svijetla
 Light, dark or the desktop's own	Svijetlo, tamno ili kako je na radnoj površini
@@ -806,6 +815,7 @@ Moment My	Moment My
 Moment Mz	Moment Mz
 Moment about quarter chord	Moment oko četvrtine tetive
 Moment at	Moment na
+Moment coefficient about the quarter chord	Koeficijent momenta oko četvrtine tetive
 Moment {} kN·m at {} m	Moment {} kN·m na {} m
 Moments about	Momenti oko
 Most layers on the walls	Najviše slojeva na zidovima
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Imenuj jednu ivicu izlaz: fluid iz
 Natural frequencies	Prirodne frekvencije
 Natural modes	Prirodni modovi
 Navigation	Navigacija
+Near the speed of sound, with shocks	Blizu brzine zvuka, s udarnim valovima
 Needs {} in the time folder.	Potrebno je {} u folderu vremena.
 Net	Mreža
 New	Novo
@@ -843,6 +854,7 @@ No hole	Bez rupe
 No matching files	Nema odgovarajućih datoteka
 No setting matches	Nijedna postavka ne odgovara
 No tool matches.	Nijedan alat ne odgovara.
+No viscosity	Bez viskoznosti
 Node	Čvor
 Nodes	Čvorovi
 None	Nema
@@ -870,6 +882,7 @@ Nusselt number	Nuselov broj
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nuselov broj i koeficijent prenosa toplote u cijevi s vodom.
 Object snap	Hvatanje za objekte
 Oblique shock	Kosi udarni talas
+Of which friction	Od toga trenje
 Offset	Pomak
 On the labels of the colour scale: {}, {}, {}.	Na oznakama skale boja: {}, {}, {}.
 Once	Jednom
@@ -1031,6 +1044,7 @@ Read	Pročitano
 Read a file first.	Prvo učitaj datoteku.
 Read file	Učitaj datoteku
 Read the case	Pročitaj slučaj
+Read the file of the profile first	Prvo učitajte datoteku profila
 Read the results of the case	Pročitaj rezultate slučaja
 Read the results of the study	Pročitaj rezultate studije
 Read {}	Pročitaj {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Izaberi ivice, pa klikni na centar.
 Select edges, then click the drawing to repeat them.	Izaberi ivice, pa klikni na crtež da ih ponoviš.
 Select the edges first.	Prvo izaberi ivice.
 Self weight	Vlastita težina
+Set the pressure from the Reynolds number	Odredi pritisak iz Reynoldsovog broja
 Set unassigned flow boundaries to walls	Nedodijeljene granice strujanja postavi kao zidove
 Set up the heat study of a plate	Pripremi studiju toplote za ploču
 Set up the stress study of a plate	Pripremi studiju naprezanja za ploču
@@ -1348,6 +1363,7 @@ That report is already in the list.	Taj izvještaj je već na listi.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Međunarodna standardna atmosfera iz 1976. na geopotencijalnoj visini, s opcionalnim odstupanjem temperature.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Tejlor–Makolovo rješenje: ugao udarnog talasa i stanje površine konusa u nadzvučnoj struji.
 The Workbench project '{}' has no Fluent case or mesh.	Workbench projekat '{}' nema Fluent slučaj ili mrežu.
+The air stays slower than sound all along the profile.	Zrak ostaje sporiji od zvuka duž cijelog profila.
 The assistant is not available here.	Asistent ovdje nije dostupan.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok od {} nije zapisan na način koji uređivač čita; uredi ga u datoteci.
 The body	Tijelo
@@ -1528,6 +1544,7 @@ Turbulence model	Model turbulencije
 Turbulent (RANS)	Turbulentno (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulentno (k-ω SST, funkcije zida)
 Turbulent pipe flow of water (Gnielinski)	Turbulentno strujanje vode u cijevi (Gnielinski)
+Turbulent viscosity over the air's	Turbulentna viskoznost prema viskoznosti zraka
 Turned outline	Obrnuti obris
 Turned through	Obrnuto za
 Turning angle	Ugao skretanja
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Šta se otvara pri pokretanju i št
 What the indicator reads, the true speed and the Mach number for one flight condition.	Šta pokazuje indikator, prava brzina i Mahov broj za jedan uslov leta.
 Wheel zoom speed	Brzina zumiranja točkićem
 Where it is saved	Gdje je sačuvan
+Where the pressure coefficient is below {} the air goes faster than sound.	Gdje je koeficijent pritiska ispod {}, zrak je brži od zvuka.
 Width	Širina
 Wing area	Površina krila
 Wire diameter	Prečnik žice
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Jungov modul zida
 Your own agents over MCP	Vaši vlastiti agenti preko MCP-a
 Zero-lift angle	Ugao nultog uzgona
 axis {} is not x, y or z	osa {} nije x, y ili z
+chords	tetiva
 constant	konstantna
 deformation	deformacija
 distance {}	udaljenost {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	vertikalno pomjeranje (mm)
 y+ (min, mean, max)	y+ (min, prosjek, maks)
 yields	popušta
 {}  ·  Faces {}	{}  ·  Strane {}
+{} % of the chord	{} % tetive
 {} (missing)	{} (nedostaje)
 {} at {}	{} u {}
 {} cannot be shown on the mesh: {}	{} se ne može prikazati na mreži: {}

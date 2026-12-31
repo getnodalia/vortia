@@ -8,14 +8,17 @@ use nodalia_theme::engineering::{self as eng, Look, layout};
 use nodalia_theme::office;
 use nodalia_theme::{Palette, for_egui, icons, space};
 use vortia_cases::{
-    Airfoil, AirfoilModel, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure,
-    EnclosureShape, Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, TubeArrangement, TubeBank,
+    Airfoil, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure, EnclosureShape,
+    Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, TransonicAirfoil, TubeArrangement, TubeBank,
     TubeWall,
 };
 use vortia_sketch::Measure;
 
+mod airfoils;
 mod dimensions;
 mod studio;
+
+use airfoils::{ProfileForm, airfoil_fields, transonic_fields};
 
 use super::imported::{Imported, Recipe};
 use super::inside::InsideForm;
@@ -35,6 +38,7 @@ pub(super) enum Kind {
     Enclosure,
     Plate,
     Airfoil,
+    TransonicAirfoil,
     PlanarNozzle,
     AxisymmetricNozzle,
     Jet,
@@ -47,7 +51,7 @@ pub(super) enum Kind {
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 16] = [
+    const ALL: [Kind; 17] = [
         Kind::Channel,
         Kind::Duct,
         Kind::TubeBank,
@@ -56,6 +60,7 @@ impl Kind {
         Kind::Enclosure,
         Kind::Plate,
         Kind::Airfoil,
+        Kind::TransonicAirfoil,
         Kind::PlanarNozzle,
         Kind::AxisymmetricNozzle,
         Kind::Jet,
@@ -76,6 +81,7 @@ impl Kind {
             Kind::Enclosure => tr("Heated enclosure"),
             Kind::Plate => tr("Flat plate"),
             Kind::Airfoil => tr("Airfoil"),
+            Kind::TransonicAirfoil => tr("Compressible airfoil"),
             Kind::PlanarNozzle => tr("Planar nozzle"),
             Kind::AxisymmetricNozzle => tr("Axisymmetric nozzle"),
             Kind::Jet => tr("Jet into the atmosphere"),
@@ -98,6 +104,7 @@ impl Kind {
             Kind::Enclosure => "temperature",
             Kind::Plate => "line",
             Kind::Airfoil => "curvature",
+            Kind::TransonicAirfoil => "speed",
             Kind::PlanarNozzle => "nozzle",
             Kind::AxisymmetricNozzle => "revolve",
             Kind::Jet => "flare",
@@ -120,6 +127,7 @@ impl Kind {
             Kind::Enclosure => tr("Air moved by a hot wall"),
             Kind::Plate => tr("Boundary layer on a plate"),
             Kind::Airfoil => tr("NACA 4-digit, any angle"),
+            Kind::TransonicAirfoil => tr("Near the speed of sound, with shocks"),
             Kind::PlanarNozzle => tr("Compressible slot nozzle"),
             Kind::AxisymmetricNozzle => tr("Compressible, as a wedge"),
             Kind::Jet => tr("Orifice into the open air"),
@@ -150,6 +158,7 @@ impl Kind {
                 Kind::Enclosure,
                 Kind::Plate,
                 Kind::Airfoil,
+                Kind::TransonicAirfoil,
                 Kind::PlanarNozzle,
                 Kind::AxisymmetricNozzle,
                 Kind::Jet,
@@ -191,6 +200,9 @@ impl Kind {
             Kind::Airfoil => {
                 "A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default."
             }
+            Kind::TransonicAirfoil => {
+                "An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against."
+            }
             Kind::PlanarNozzle => {
                 "A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam)."
             }
@@ -228,6 +240,10 @@ pub(super) struct NewCase {
     enclosure: Enclosure,
     plate: Plate,
     airfoil: Airfoil,
+    transonic: TransonicAirfoil,
+    /// Where the profiles of both airfoils come from.
+    airfoil_profile: ProfileForm,
+    transonic_profile: ProfileForm,
     planar: Nozzle,
     wedge: Nozzle,
     jet: Jet,
@@ -348,6 +364,9 @@ impl NewCase {
             enclosure: Enclosure::default(),
             plate: Plate::default(),
             airfoil: Airfoil::default(),
+            transonic: TransonicAirfoil::default(),
+            airfoil_profile: ProfileForm::default(),
+            transonic_profile: ProfileForm::transonic(),
             planar: Nozzle::new(NozzleKind::Planar),
             wedge: Nozzle::new(NozzleKind::Axisymmetric),
             jet: Jet::default(),
@@ -395,6 +414,7 @@ impl NewCase {
             Kind::Enclosure => "enclosure",
             Kind::Plate => "plate",
             Kind::Airfoil => "airfoil",
+            Kind::TransonicAirfoil => "compressible-airfoil",
             Kind::PlanarNozzle => "planar-nozzle",
             Kind::AxisymmetricNozzle => "nozzle",
             Kind::Jet => "jet",
@@ -452,6 +472,7 @@ impl NewCase {
             "enclosure" => Kind::Enclosure,
             "plate" => Kind::Plate,
             "airfoil" => Kind::Airfoil,
+            "airfoil-compressible" => Kind::TransonicAirfoil,
             "planar" => Kind::PlanarNozzle,
             "nozzle" => Kind::AxisymmetricNozzle,
             "jet" => Kind::Jet,
@@ -490,7 +511,14 @@ impl NewCase {
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
             Kind::Enclosure => Geometry::Enclosure(self.enclosure.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
-            Kind::Airfoil => Geometry::Airfoil(self.airfoil.clone()),
+            Kind::Airfoil => match self.airfoil_profile.missing(&self.airfoil) {
+                Some(why) => return Err(why),
+                None => Geometry::Airfoil(self.airfoil.clone()),
+            },
+            Kind::TransonicAirfoil => match self.transonic_profile.missing(&self.transonic.foil) {
+                Some(why) => return Err(why),
+                None => Geometry::TransonicAirfoil(self.transonic.clone()),
+            },
             Kind::PlanarNozzle => Geometry::Nozzle(self.planar.clone()),
             Kind::AxisymmetricNozzle => Geometry::Nozzle(self.wedge.clone()),
             Kind::Jet => Geometry::Jet(self.jet.clone()),
@@ -698,7 +726,12 @@ impl NewCase {
             Kind::Cavity => cavity_fields(ui, &mut self.cavity),
             Kind::Enclosure => enclosure_fields(ui, &mut self.enclosure),
             Kind::Plate => plate_fields(ui, &mut self.plate),
-            Kind::Airfoil => airfoil_fields(ui, &mut self.airfoil),
+            Kind::Airfoil => {
+                airfoil_fields(ui, p, &mut self.airfoil, &mut self.airfoil_profile);
+            }
+            Kind::TransonicAirfoil => {
+                transonic_fields(ui, p, &mut self.transonic, &mut self.transonic_profile);
+            }
             Kind::PlanarNozzle => nozzle_fields(ui, &mut self.planar),
             Kind::AxisymmetricNozzle => nozzle_fields(ui, &mut self.wedge),
             Kind::Jet => jet_fields(ui, &mut self.jet),
@@ -2020,57 +2053,6 @@ fn plate_fields(ui: &mut Ui, p: &mut Plate) {
             });
             row(ui, tr("Mixing length"), |ui| {
                 value(ui, &mut p.length_scale, "m")
-            });
-        }
-    });
-}
-
-fn airfoil_fields(ui: &mut Ui, a: &mut Airfoil) {
-    ui.horizontal(|ui| {
-        ui.label(tr("Turbulence model"));
-        for (model, title) in [
-            (AirfoilModel::SpalartAllmaras, "Spalart–Allmaras"),
-            (AirfoilModel::KOmegaSst, "k-ω SST"),
-        ] {
-            if ui.selectable_label(a.model == model, title).clicked() {
-                a.model = model;
-            }
-        }
-    });
-    grid(ui, "new_airfoil", |ui| {
-        row(ui, tr("NACA profile"), |ui| {
-            ui.add(egui::DragValue::new(&mut a.naca).speed(0.2).range(1..=9999));
-        });
-        row(ui, tr("Angle of attack"), |ui| {
-            ui.add(
-                egui::DragValue::new(&mut a.alpha)
-                    .speed(0.1)
-                    .range(-45.0..=45.0)
-                    .suffix(" °"),
-            );
-        });
-        row(ui, tr("Chord"), |ui| value(ui, &mut a.chord, "m"));
-        row(ui, tr("Stream speed"), |ui| value(ui, &mut a.speed, "m/s"));
-        row(ui, tr("Reynolds number"), |ui| {
-            value(ui, &mut a.reynolds, "")
-        });
-        row(ui, tr("Distance to the far field"), |ui| {
-            value(ui, &mut a.far, "chords")
-        });
-        row(ui, tr("Wake length"), |ui| value(ui, &mut a.wake, "chords"));
-        row(ui, tr("Cells along each surface"), |ui| {
-            count(ui, &mut a.cells_chord)
-        });
-        row(ui, tr("Cells to the far field"), |ui| {
-            count(ui, &mut a.cells_normal)
-        });
-        row(ui, tr("Cells along the wake"), |ui| {
-            count(ui, &mut a.cells_wake)
-        });
-        row(ui, tr("First cell y+"), |ui| value(ui, &mut a.yplus, ""));
-        if a.model == AirfoilModel::KOmegaSst {
-            row(ui, tr("Turbulence intensity"), |ui| {
-                value(ui, &mut a.intensity, "")
             });
         }
     });

@@ -36,6 +36,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Laplacianos `limited k` y `limited corrected k` en los solvers incompresibles y de convección natural, para mallas muy inclinadas.
 - `simpleFoam` puede parar cuando ya no cambia lo que se le pide: con `openingsControl { change 0.001; iterations 100; }` en `SIMPLE`, acaba si en las últimas 100 iteraciones los residuos no han bajado a la mitad y ni el reparto del caudal, ni la presión, ni la temperatura de ninguna entrada o salida se han movido más de un 0,1 %. El registro dice que se ha asentado (`settled`), no que ha convergido. Es un ajuste propio, que OpenFOAM ignora; lo llevan los casos nuevos por dentro de una pieza.
 - `linearUpwind` para la temperatura y la turbulencia; k-ε admite `inletOutlet`, `turbulentIntensityKineticEnergyInlet` y `turbulentMixingLengthDissipationRateInlet`.
+- Perfil en flujo compresible: `vortia new airfoil-compressible CARPETA`, con Mach, ángulo y Reynolds o presión, un perfil NACA, el RAE 2822 o el de un archivo de coordenadas (`profile=ARCHIVO`), sin viscosidad, con k-ω SST o con Spalart–Allmaras. También en la ficha «Perfil compresible» de la ventana y en el asistente. `vortia airfoil` da el C_p sónico, y la pestaña Resultados lo dibuja.
+- Contorno de campo lejano en `vortiaCentralFoam`: `freestreamPressure` y `freestreamVelocity`, que dejan salir las ondas. El solver admite también mallas 2D planas y flujo sin viscosidad.
+- Viscosidad de Sutherland (`transport sutherland`) en `vortiaCentralFoam`.
+- `vortiaCentralFoam` escribe el historial de `forces` y `forceCoeffs`, y con `vortiaConvergence { forcesChange 0.001; forcesIterations 500; }` para cuando dejan de moverse. El registro y la ventana dicen «fuerzas estables», no «convergido».
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado
@@ -49,6 +53,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 ### Corregido
 
 - El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
+- El momento de cabeceo de un perfil (`vortia airfoil`, la pestaña Resultados y su informe) salía con el signo cambiado. Ahora es positivo cuando levanta el morro. La sustentación y la resistencia no cambian.
 - Un caso de cuña podía no darse nunca por convergido por el residuo de `Uz`, que solo tenía ruido de redondeo.
 - En los formularios de caso nuevo, un número muy pequeño, como la viscosidad del agua, se veía como 0 y se perdía al arrastrarlo. Ahora se escribe con exponente.
 - Un espacio alrededor de la barra de una unidad (`[m^2 / s]`) cambiaba el signo de los exponentes que siguen.

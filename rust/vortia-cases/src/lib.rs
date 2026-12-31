@@ -36,7 +36,9 @@ mod inside;
 mod jet;
 mod nozzle;
 mod plate;
+mod profile;
 mod revolved;
+mod transonic;
 mod tube_bank;
 
 use std::path::Path;
@@ -59,7 +61,9 @@ pub use inside::{EDGE as PIECE_EDGE, Inside, Opening, Passages, Piece, Stream};
 pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
+pub use profile::Profile;
 pub use revolved::{QuasiOneD, Revolved};
+pub use transonic::{FreeStream, GasModel, TransonicAirfoil};
 pub use tube_bank::{InTime, TUBE_BANK_START, TubeArrangement, TubeBank, TubeWall};
 pub use unsteady::{FORCE_RECORD, Unsteady};
 
@@ -84,6 +88,9 @@ pub enum Geometry {
     Drawn(Drawn),
     /// A NACA 4-digit airfoil at an angle of attack: turbulent incompressible flow on a C-grid.
     Airfoil(Airfoil),
+    /// An airfoil near the speed of sound: compressible flow, inviscid or turbulent, on the same
+    /// C-grid.
+    TransonicAirfoil(TransonicAirfoil),
     /// A closed surface (a sphere, a car, a wing) in a wind tunnel, meshed by octree refinement.
     Body(Body),
     /// The half section of a body of revolution (a rocket nozzle), drawn with an `axis` edge:
@@ -112,6 +119,7 @@ impl Geometry {
             Geometry::Jet(_) => "Jet into the atmosphere",
             Geometry::Drawn(_) => "Drawn region",
             Geometry::Airfoil(_) => "Airfoil",
+            Geometry::TransonicAirfoil(_) => "Compressible airfoil",
             Geometry::Body(_) => "Flow around a body",
             Geometry::Revolved(_) => "Axisymmetric compressible region",
             Geometry::Enclosure(_) => "Heated enclosure",
@@ -171,6 +179,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Jet(j) => j.files()?,
         Geometry::Drawn(d) => d.files()?,
         Geometry::Airfoil(a) => a.files()?,
+        Geometry::TransonicAirfoil(a) => a.files()?,
         Geometry::Body(b) => b.files()?,
         Geometry::Revolved(r) => r.files()?,
         Geometry::Enclosure(e) => e.files()?,

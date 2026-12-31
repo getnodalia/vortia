@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 este cel cu volumul cel mai mare. Și găurile șuruburilor se numără drept canale.
 2D depth (m)	Adâncimea 2D (m)
 3D	3D
+A .dat file with the coordinates of the profile	Un fișier .dat cu coordonatele profilului
 A .dxf drawing	Un desen .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Un fișier .stl, .obj, .ply, .gltf, .glb sau .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Un fișier .stl, .obj, .ply, .gltf, .glb, .step sau .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Scădere de presiune admisă
 Along X (horizontal)	Pe X (orizontal)
 Along Y (vertical)	Pe Y (vertical)
 Along Z (horizontal)	Pe Z (orizontal)
+Along the chord	De-a lungul corzii
 Along the member	De-a lungul barei
 Along x	Pe x
 Altitude	Altitudine
@@ -97,6 +99,7 @@ Ambient pressure	Presiune ambientală
 Amplification	Amplificare
 An Abaqus or CalculiX .inp deck	Un fișier model .inp Abaqus sau CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Un fișier STL, OBJ, PLY, glTF, STEP sau DXF, un fișier Fluent (.cas.h5, .dat.h5, .msh) sau un proiect Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Un profil în aer aproape de viteza sunetului, unde stau pe el unde de șoc: compresibil, staționar (vortiaCentralFoam), fără viscozitate sau turbulent cu k-ω SST ori Spalart–Allmaras, pe o rețea în C pe care Vortia o face singur. Portanța, rezistența și presiunea de-a lungul corzii sunt în rezultate. Implicit, RAE 2822 la Mach 0,73, o încercare în tunel cu care e verificat și Fluent.
 Analyse	Analizează
 Analyse the structure	Analizează structura
 Analysis	Analiză
@@ -325,6 +328,7 @@ Combined peak	Vârf combinat
 Comes closer	Se apropie
 Command or x,y	Comandă sau x,y
 Compare	Comparare
+Compressible airfoil	Profil compresibil
 Compressible slot nozzle	Duză compresibilă cu fantă
 Compressible, as a wedge	Compresibilă, ca pană
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Mach din aval
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Trage un nod pe planșeu. Ctrl îl ridică, Shift îl scoate din grilă.
 Drag a node to move it. Hold Shift to leave the grid.	Trage un nod ca să-l muți. Ține Shift ca să ieși din grilă.
 Drag an outline around the edges to pick.	Trage un contur în jurul muchiilor ca să le alegi.
+Drag coefficient	Coeficient de rezistență
 Drag the hole to move it. Pick a line to give it a condition.	Trage de gaură ca s-o muți. Alege o linie ca să-i dai o condiție.
 Drag the hole to move it. Pick a line to hold it or load it.	Trage de gaură ca s-o muți. Alege o linie ca s-o fixezi sau s-o încarci.
 Drag to rotate · Double-click to fit	Trage pentru rotire · Dublu clic pentru potrivire
@@ -424,6 +429,7 @@ Draw your own from	Desenează singur din
 Draw, mesh and solve	Desenează, rețelează și rezolvă
 Drawn outline	Contur desenat
 Drawn region	Regiune desenată
+Drawn upside down, as is usual: the suction that lifts is up.	Desenat răsturnat, cum se obișnuiește: sucțiunea care ridică e sus.
 Drop a case folder or a geometry file to open it	Trage un dosar de caz sau un fișier de geometrie ca să-l deschizi
 Duct	Conductă
 Duct with heat addition (Rayleigh)	Conductă cu adaos de căldură (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Forțe
 Forces on nodes	Forțe în noduri
 Forces on plate	Forțe pe placă
 Forces on {}	Forțe pe {}
+Forces steady	Forțe stabile
 Forget the recent cases	Uită cazurile recente
 Frames in three dimensions	Cadre în trei dimensiuni
 Free	Liber
@@ -563,6 +570,7 @@ Friction factor f	Factorul de frecare f
 Friction parameter 4 f L / D	Parametrul de frecare 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Conductă fără frecare încălzită până când temperatura ei totală crește cu un raport: numărul Mach la ieșire.
 From	De la
+From a file	Dintr-un fișier
 From an outline	Dintr-un contur
 From sketch	Din desen
 Front	Față
@@ -729,6 +737,7 @@ Lid speed	Viteza capacului
 Lid-driven square box	Cutie pătrată cu capac mobil
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Portanța și momentul unui profil subțire cambrat, din teoria profilului subțire.
 Lift coefficient	Coeficientul de portanță
+Lift over drag	Portanță pe rezistență
 Lift-curve slope	Panta curbei de portanță
 Light	Luminos
 Light, dark or the desktop's own	Luminos, întunecat sau cel al desktopului
@@ -806,6 +815,7 @@ Moment My	Moment My
 Moment Mz	Moment Mz
 Moment about quarter chord	Moment față de sfertul coardei
 Moment at	Moment la
+Moment coefficient about the quarter chord	Coeficient de moment la sfertul corzii
 Moment {} kN·m at {} m	Moment {} kN·m la {} m
 Moments about	Momente față de
 Most layers on the walls	Cele mai multe straturi pe pereți
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Numește o muchie ieșire: fluidul
 Natural frequencies	Frecvențe proprii
 Natural modes	Moduri proprii
 Navigation	Navigare
+Near the speed of sound, with shocks	Aproape de viteza sunetului, cu șocuri
 Needs {} in the time folder.	Are nevoie de {} în dosarul timpului.
 Net	Rețea
 New	Nou
@@ -843,6 +854,7 @@ No hole	Fără gaură
 No matching files	Niciun fișier potrivit
 No setting matches	Nicio setare nu se potrivește
 No tool matches.	Niciun instrument nu se potrivește.
+No viscosity	Fără viscozitate
 Node	Nod
 Nodes	Noduri
 None	Niciunul
@@ -870,6 +882,7 @@ Nusselt number	Numărul Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Numărul Nusselt și coeficientul de transfer termic într-o conductă cu apă.
 Object snap	Accent pe obiecte
 Oblique shock	Șoc oblic
+Of which friction	Din care frecare
 Offset	Decalaj
 On the labels of the colour scale: {}, {}, {}.	Pe etichetele scării de culori: {}, {}, {}.
 Once	O dată
@@ -1031,6 +1044,7 @@ Read	Citit
 Read a file first.	Citește mai întâi un fișier.
 Read file	Citește fișierul
 Read the case	Citește cazul
+Read the file of the profile first	Citiți mai întâi fișierul profilului
 Read the results of the case	Citește rezultatele cazului
 Read the results of the study	Citește rezultatele studiului
 Read {}	Citește {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Selectează muchiile, apoi fă clic pe cent
 Select edges, then click the drawing to repeat them.	Selectează muchiile, apoi fă clic pe desen ca să le repeți.
 Select the edges first.	Selectează mai întâi muchiile.
 Self weight	Greutate proprie
+Set the pressure from the Reynolds number	Determină presiunea din numărul Reynolds
 Set unassigned flow boundaries to walls	Transformă frontierele de curgere nealocate în pereți
 Set up the heat study of a plate	Configurează studiul termic al unei plăci
 Set up the stress study of a plate	Configurează studiul de tensiuni al unei plăci
@@ -1348,6 +1363,7 @@ That report is already in the list.	Acest raport este deja în listă.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Atmosfera Standard Internațională din 1976 la o altitudine geopotențială, cu o abatere de temperatură opțională.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Soluția Taylor–Maccoll: unghiul șocului și starea suprafeței unui con într-un curent supersonic.
 The Workbench project '{}' has no Fluent case or mesh.	Proiectul Workbench „{}” nu are caz sau rețea Fluent.
+The air stays slower than sound all along the profile.	Aerul rămâne mai lent decât sunetul pe tot profilul.
 The assistant is not available here.	Asistentul nu este disponibil aici.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocul lui {} nu este scris în forma pe care o citește editorul; editează-l în fișier.
 The body	Corpul
@@ -1528,6 +1544,7 @@ Turbulence model	Tipul de turbulență
 Turbulent (RANS)	Turbulent (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, funcții de perete)
 Turbulent pipe flow of water (Gnielinski)	Curgere turbulentă de apă în conductă (Gnielinski)
+Turbulent viscosity over the air's	Viscozitatea turbulentă față de cea a aerului
 Turned outline	Contur de revoluție
 Turned through	Rotit cu
 Turning angle	Unghiul de întoarcere
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Ce se deschide la pornire și ce î
 What the indicator reads, the true speed and the Mach number for one flight condition.	Ce arată indicatorul, viteza reală și numărul Mach pentru o condiție de zbor.
 Wheel zoom speed	Viteza zoomului cu rotița
 Where it is saved	Unde este salvat
+Where the pressure coefficient is below {} the air goes faster than sound.	Unde coeficientul de presiune e sub {}, aerul e mai rapid decât sunetul.
 Width	Lățime
 Wing area	Aria aripii
 Wire diameter	Diametrul sârmei
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Modulul lui Young al peretelui
 Your own agents over MCP	Propriii tăi agenți prin MCP
 Zero-lift angle	Unghiul de portanță nulă
 axis {} is not x, y or z	axa {} nu este x, y sau z
+chords	corzi
 constant	constantă
 deformation	deformare
 distance {}	distanță {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	deplasare verticală (mm)
 y+ (min, mean, max)	y+ (minim, medie, maxim)
 yields	cedează
 {}  ·  Faces {}	{}  ·  Fețe {}
+{} % of the chord	{} % din coardă
 {} (missing)	{} (lipsă)
 {} at {}	{} la {}
 {} cannot be shown on the mesh: {}	{} nu poate fi afișat pe rețea: {}

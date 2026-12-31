@@ -5,6 +5,8 @@
 - También vale la pieza maciza: Vortia encuentra el hueco por el que pasa el fluido y tapa sus bocas, sin prepararlo antes en el programa de CAD. Las bocas tienen que estar en caras planas.
 - El codo mezclador, primer tutorial de Ansys Fluent, ya viene preparado. La temperatura media de salida sale como la publicada, y la velocidad máxima y la presión dinámica a menos de un 3 y un 5 %. La temperatura de la pared exterior a la salida cae alrededor de la publicada, pero cambia hasta 5 K con la malla y el modelo.
 - Modelo de turbulencia k-ε realizable, el que usa ese tutorial, a elegir en los casos por dentro de una pieza.
+- Perfiles en flujo transónico, otro tutorial de Ansys Fluent: elige un perfil NACA, el RAE 2822 o uno de un archivo, di el Mach y el ángulo, y Vortia encuentra el choque. En el RAE 2822 la sustentación y la resistencia salen a menos de un 2,5 % de las medidas en el túnel de viento. El cálculo para solo cuando dejan de moverse.
+- Corregido el momento de cabeceo de los perfiles, que salía con el signo cambiado. Si guardaste ese dato de una versión anterior, cámbiale el signo.
 
 ## English
 
@@ -13,3 +15,5 @@
 - The solid part works too: Vortia finds the space the fluid goes through and closes its openings, with nothing to prepare in the CAD program first. The openings have to be in flat faces.
 - The mixing elbow, the first Ansys Fluent tutorial, comes ready. The mean outlet temperature matches the published one, and the top speed and the dynamic pressure are within 3 and 5 %. The outer wall temperature at the outlet falls around the published one, but it moves by up to 5 K with the mesh and the model.
 - The realizable k-epsilon turbulence model, the one that tutorial uses, can be chosen for the flow inside a part.
+- Airfoils in transonic flow, another Ansys Fluent tutorial: pick a NACA profile, the RAE 2822 or one from a file, give the Mach number and the angle, and Vortia finds the shock. On the RAE 2822 the lift and the drag come within 2.5 % of the wind-tunnel ones. The run stops by itself once they no longer move.
+- Fixed the pitching moment of airfoils, which had the wrong sign. If you kept that figure from an earlier version, change its sign.

@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	الرقم 1 هو الممر الأكبر حجمًا. ثقوب البراغي تُعدّ ممرات أيضًا.
 2D depth (m)	العمق ثنائي الأبعاد (m)
 3D	ثلاثي الأبعاد
+A .dat file with the coordinates of the profile	ملف ‎.dat يحوي إحداثيات المقطع
 A .dxf drawing	رسم .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	ملف .stl أو .obj أو .ply أو .gltf أو .glb أو .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	ملف .stl أو .obj أو .ply أو .gltf أو .glb أو .step أو .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	انخفاض الضغط المسموح به
 Along X (horizontal)	على طول X (أفقي)
 Along Y (vertical)	على طول Y (رأسي)
 Along Z (horizontal)	على طول Z (أفقي)
+Along the chord	على طول الوتر
 Along the member	على طول العنصر
 Along x	على طول x
 Altitude	الارتفاع
@@ -97,6 +99,7 @@ Ambient pressure	ضغط المحيط
 Amplification	التضخيم
 An Abaqus or CalculiX .inp deck	ملف Abaqus أو CalculiX بامتداد .inp
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF، أو ملف Fluent (.cas.h5، .dat.h5، .msh)، أو مشروع Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	مقطع جناح في هواء قرب سرعة الصوت حيث تقف عليه موجات صدمية: جريان انضغاطي مستقر (vortiaCentralFoam) بلا لزوجة أو مضطرب بنموذج k-ω SST أو Spalart–Allmaras، على شبكة C يولدها Vortia بنفسه. يظهر الرفع والسحب والضغط على طول الوتر في النتائج. الافتراضي هو RAE 2822 عند ماخ 0.73، وهو اختبار نفق هوائي يُتحقق به من Fluent أيضًا.
 Analyse	حلّل
 Analyse the structure	حلّل الهيكل
 Analysis	التحليل
@@ -325,6 +328,7 @@ Combined peak	ذروة مجتمعة
 Comes closer	يقترب
 Command or x,y	أمر أو x,y
 Compare	مقارنة
+Compressible airfoil	مقطع جناح انضغاطي
 Compressible slot nozzle	شقّ فوهة قابل للانضغاط
 Compressible, as a wedge	قابل للانضغاط، كقطاع إسفين
 Concrete	الخرسانة
@@ -410,6 +414,7 @@ Downstream Mach	عدد ماخ اللاحق
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	اسحب عقدة عبر الأرضية. Ctrl ترفعها، وShift تتركها خارج الشبكة.
 Drag a node to move it. Hold Shift to leave the grid.	اسحب عقدة لتحريكها. اضغط Shift باستمرار لتتركها خارج الشبكة.
 Drag an outline around the edges to pick.	ارسم مخططاً حول الحواف لاختيارها.
+Drag coefficient	معامل السحب
 Drag the hole to move it. Pick a line to give it a condition.	اسحب الثقب لتحريكه. اختر خطاً لإعطائه شرطاً.
 Drag the hole to move it. Pick a line to hold it or load it.	اسحب الثقب لتحريكه. اختر خطاً لتثبيته أو تحميله.
 Drag to rotate · Double-click to fit	اسحب للتدوير · انقر مرتين للملاءمة
@@ -424,6 +429,7 @@ Draw your own from	ارسم بنفسك انطلاقاً من
 Draw, mesh and solve	ارسم وشبّك واحسب
 Drawn outline	مخطط مرسوم
 Drawn region	منطقة مرسومة
+Drawn upside down, as is usual: the suction that lifts is up.	مرسوم مقلوبًا كالمعتاد: الشفط الرافع إلى الأعلى.
 Drop a case folder or a geometry file to open it	أسقط مجلد حالة أو ملف هندسة لفتحه
 Duct	مجرى
 Duct with heat addition (Rayleigh)	مجرى بإضافة حرارة (Rayleigh)
@@ -548,6 +554,7 @@ Forces	القوى
 Forces on nodes	القوى على العقد
 Forces on plate	القوى على الصفيحة
 Forces on {}	القوى على {}
+Forces steady	القوى مستقرة
 Forget the recent cases	انسَ الحالات الحديثة
 Frames in three dimensions	إطارات في ثلاثة أبعاد
 Free	حر
@@ -563,6 +570,7 @@ Friction factor f	معامل الاحتكاك f
 Friction parameter 4 f L / D	معامل الاحتكاك 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	مجرى بلا احتكاك يُسخَّن حتى ترتفع حرارته الكلية بنسبة معيّنة: عدد ماخ عند المخرج.
 From	من
+From a file	من ملف
 From an outline	من مخطط
 From sketch	من رسم
 Front	أمامي
@@ -729,6 +737,7 @@ Lid speed	سرعة الغطاء
 Lid-driven square box	صندوق مربع يحركه الغطاء
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	الرفع والعزم لجنيح رقيق مُقوّس، من نظرية الجنيح الرقيق.
 Lift coefficient	معامل الرفع
+Lift over drag	الرفع إلى السحب
 Lift-curve slope	ميل منحنى الرفع
 Light	فاتح
 Light, dark or the desktop's own	فاتح أو داكن أو مظهر سطح المكتب
@@ -806,6 +815,7 @@ Moment My	العزم My
 Moment Mz	العزم Mz
 Moment about quarter chord	العزم حول ربع الوتر
 Moment at	العزم عند
+Moment coefficient about the quarter chord	معامل العزم حول ربع الوتر
 Moment {} kN·m at {} m	عزم {} kN·m عند {} m
 Moments about	العزوم حول
 Most layers on the walls	أقصى عدد للطبقات على الجدران
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	سمِّ حافة خروج واح�
 Natural frequencies	الترددات الطبيعية
 Natural modes	الأنماط الطبيعية
 Navigation	التنقل
+Near the speed of sound, with shocks	قرب سرعة الصوت مع موجات صدمية
 Needs {} in the time folder.	يحتاج إلى {} في مجلد الزمن.
 Net	الشبكة
 New	جديد
@@ -843,6 +854,7 @@ No hole	بلا ثقب
 No matching files	لا توجد ملفات مطابقة
 No setting matches	لا يوجد إعداد مطابق
 No tool matches.	لا توجد أداة مطابقة.
+No viscosity	بلا لزوجة
 Node	العقدة
 Nodes	العقد
 None	لا شيء
@@ -870,6 +882,7 @@ Nusselt number	عدد Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	عدد Nusselt ومعامل انتقال الحرارة داخل أنبوب يحمل ماءً.
 Object snap	الالتقاط إلى الكائنات
 Oblique shock	صدمة مائلة
+Of which friction	منه بالاحتكاك
 Offset	إزاحة
 On the labels of the colour scale: {}, {}, {}.	على تسميات مقياس الألوان: {}، {}، {}.
 Once	مرة واحدة
@@ -1031,6 +1044,7 @@ Read	قراءة
 Read a file first.	اقرأ ملفاً أولاً.
 Read file	اقرأ الملف
 Read the case	اقرأ الحالة
+Read the file of the profile first	اقرأ ملف المقطع أولًا
 Read the results of the case	اقرأ نتائج الحالة
 Read the results of the study	اقرأ نتائج الدراسة
 Read {}	اقرأ {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	اختر حواف، ثم انقر على ا
 Select edges, then click the drawing to repeat them.	اختر حواف، ثم انقر على الرسم لتكرارها.
 Select the edges first.	اختر الحواف أولاً.
 Self weight	الوزن الذاتي
+Set the pressure from the Reynolds number	حساب الضغط من عدد رينولدز
 Set unassigned flow boundaries to walls	اجعل حدود التدفق غير المعيّنة جدراناً
 Set up the heat study of a plate	جهّز دراسة الحرارة لصفيحة
 Set up the stress study of a plate	جهّز دراسة الإجهاد لصفيحة
@@ -1348,6 +1363,7 @@ That report is already in the list.	هذا التقرير موجود بالفع�
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	الغلاف الجوي القياسي الدولي لعام 1976 عند ارتفاع جيوبوتنشيالي، مع إزاحة حرارية اختيارية.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	حل Taylor–Maccoll: زاوية الصدمة وحالة السطح لمخروط في تيار فوق صوتي.
 The Workbench project '{}' has no Fluent case or mesh.	مشروع Workbench '{}' لا يحتوي على حالة أو شبكة Fluent.
+The air stays slower than sound all along the profile.	يبقى الهواء أبطأ من الصوت على طول المقطع كله.
 The assistant is not available here.	المساعد غير متاح هنا.
 The block of {} is not written the way the editor reads; edit it in the file.	كتلة {} غير مكتوبة بالطريقة التي يقرؤها المحرر؛ عدّلها في الملف.
 The body	الجسم
@@ -1528,6 +1544,7 @@ Turbulence model	نموذج الاضطراب
 Turbulent (RANS)	مضطرب (RANS)
 Turbulent (k-ω SST, wall functions)	مضطرب (k-ω SST، دوال الجدار)
 Turbulent pipe flow of water (Gnielinski)	تدفق ماء مضطرب في أنبوب (Gnielinski)
+Turbulent viscosity over the air's	اللزوجة المضطربة إلى لزوجة الهواء
 Turned outline	مخطط مدوَّر
 Turned through	مدوَّر بزاوية
 Turning angle	زاوية الانعطاف
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	ما يُفتح عند البدء �
 What the indicator reads, the true speed and the Mach number for one flight condition.	ما يقرؤه المؤشر، والسرعة الحقيقية، وعدد ماخ لحالة طيران واحدة.
 Wheel zoom speed	سرعة تكبير العجلة
 Where it is saved	مكان الحفظ
+Where the pressure coefficient is below {} the air goes faster than sound.	حيث يقل معامل الضغط عن {} يتجاوز الهواء سرعة الصوت.
 Width	العرض
 Wing area	مساحة الجناح
 Wire diameter	قطر السلك
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	معامل يونغ لجدار الأنبوب
 Your own agents over MCP	وكلاؤك الخاصون عبر MCP
 Zero-lift angle	زاوية انعدام الرفع
 axis {} is not x, y or z	المحور {} ليس x أو y أو z
+chords	أوتار
 constant	ثابتة
 deformation	التشوه
 distance {}	المسافة {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	الحركة الرأسية (mm)
 y+ (min, mean, max)	y+ (الأدنى، المتوسط، الأعلى)
 yields	يخضع
 {}  ·  Faces {}	{}  ·  الأوجه {}
+{} % of the chord	{} % من الوتر
 {} (missing)	{} (مفقود)
 {} at {}	{} عند {}
 {} cannot be shown on the mesh: {}	لا يمكن عرض {} على الشبكة: {}

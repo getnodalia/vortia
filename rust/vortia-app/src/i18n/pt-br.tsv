@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	A 1 é a de maior volume. Os furos dos parafusos também contam como passagens.
 2D depth (m)	Profundidade 2D (m)
 3D	3D
+A .dat file with the coordinates of the profile	Um arquivo .dat com as coordenadas do perfil
 A .dxf drawing	Um desenho .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Um arquivo .stl, .obj, .ply, .gltf, .glb ou .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Um arquivo .stl, .obj, .ply, .gltf, .glb, .step ou .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Queda de pressão admissível
 Along X (horizontal)	Ao longo de X (horizontal)
 Along Y (vertical)	Ao longo de Y (vertical)
 Along Z (horizontal)	Ao longo de Z (horizontal)
+Along the chord	Ao longo da corda
 Along the member	Ao longo da barra
 Along x	Ao longo de x
 Altitude	Altitude
@@ -97,6 +99,7 @@ Ambient pressure	Pressão ambiente
 Amplification	Amplificação
 An Abaqus or CalculiX .inp deck	Um arquivo .inp do Abaqus ou do CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Um arquivo STL, OBJ, PLY, glTF, STEP ou DXF, um arquivo Fluent (.cas.h5, .dat.h5, .msh) ou um projeto Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Um perfil em ar perto da velocidade do som, onde surgem ondas de choque: compressível, estacionário (vortiaCentralFoam), sem viscosidade ou turbulento com k-ω SST ou Spalart–Allmaras, em uma malha em C que o próprio Vortia gera. A sustentação, o arrasto e a pressão ao longo da corda saem nos resultados. Por padrão, o RAE 2822 a Mach 0,73, um ensaio em túnel com o qual o Fluent também é verificado.
 Analyse	Analisar
 Analyse the structure	Analisar a estrutura
 Analysis	Análise
@@ -325,6 +328,7 @@ Combined peak	Pico combinado
 Comes closer	Aproxima
 Command or x,y	Comando ou x,y
 Compare	Comparar
+Compressible airfoil	Perfil compressível
 Compressible slot nozzle	Bocal de fenda compressível
 Compressible, as a wedge	Compressível, como uma cunha
 Concrete	Concreto
@@ -410,6 +414,7 @@ Downstream Mach	Mach a jusante
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Arraste um nó pelo piso. Ctrl o levanta, Shift o tira da grade.
 Drag a node to move it. Hold Shift to leave the grid.	Arraste um nó para movê-lo. Segure Shift para sair da grade.
 Drag an outline around the edges to pick.	Arraste um contorno ao redor das arestas para selecioná-las.
+Drag coefficient	Coeficiente de arrasto
 Drag the hole to move it. Pick a line to give it a condition.	Arraste o furo para movê-lo. Escolha uma linha para dar a ela uma condição.
 Drag the hole to move it. Pick a line to hold it or load it.	Arraste o furo para movê-lo. Escolha uma linha para segurá-la ou carregá-la.
 Drag to rotate · Double-click to fit	Arraste para girar · Clique duas vezes para ajustar
@@ -424,6 +429,7 @@ Draw your own from	Desenhe o seu a partir de
 Draw, mesh and solve	Desenhar, malhar e resolver
 Drawn outline	Contorno desenhado
 Drawn region	Região desenhada
+Drawn upside down, as is usual: the suction that lifts is up.	Desenhado de cabeça para baixo, como de costume: a sucção que sustenta fica em cima.
 Drop a case folder or a geometry file to open it	Solte uma pasta de caso ou um arquivo de geometria para abri-lo
 Duct	Duto
 Duct with heat addition (Rayleigh)	Duto com adição de calor (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Forças
 Forces on nodes	Forças nos nós
 Forces on plate	Forças na placa
 Forces on {}	Forças em {}
+Forces steady	Forças estáveis
 Forget the recent cases	Esquecer os casos recentes
 Frames in three dimensions	Pórticos em três dimensões
 Free	Livre
@@ -563,6 +570,7 @@ Friction factor f	Fator de atrito f
 Friction parameter 4 f L / D	Parâmetro de atrito 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Duto sem atrito aquecido até que sua temperatura total suba numa razão: o número de Mach na saída.
 From	De
+From a file	De um arquivo
 From an outline	A partir de um contorno
 From sketch	A partir do esboço
 Front	Frente
@@ -729,6 +737,7 @@ Lid speed	Velocidade da tampa
 Lid-driven square box	Caixa quadrada com tampa móvel
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Sustentação e momento de um perfil fino curvo, pela teoria de perfil fino.
 Lift coefficient	Coeficiente de sustentação
+Lift over drag	Sustentação sobre arrasto
 Lift-curve slope	Inclinação da curva de sustentação
 Light	Claro
 Light, dark or the desktop's own	Claro, escuro ou o do sistema
@@ -806,6 +815,7 @@ Moment My	Momento My
 Moment Mz	Momento Mz
 Moment about quarter chord	Momento em torno de um quarto da corda
 Moment at	Momento em
+Moment coefficient about the quarter chord	Coeficiente de momento no quarto de corda
 Moment {} kN·m at {} m	Momento {} kN·m em {} m
 Moments about	Momentos em torno de
 Most layers on the walls	Máximo de camadas nas paredes
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Nomeie uma aresta de saída: o flu
 Natural frequencies	Frequências naturais
 Natural modes	Modos naturais
 Navigation	Navegação
+Near the speed of sound, with shocks	Perto da velocidade do som, com choques
 Needs {} in the time folder.	Precisa de {} na pasta do tempo.
 Net	Rede
 New	Novo
@@ -843,6 +854,7 @@ No hole	Sem furo
 No matching files	Nenhum arquivo correspondente
 No setting matches	Nenhuma configuração corresponde
 No tool matches.	Nenhuma ferramenta corresponde.
+No viscosity	Sem viscosidade
 Node	Nó
 Nodes	Nós
 None	Nenhum
@@ -870,6 +882,7 @@ Nusselt number	Número de Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Número de Nusselt e coeficiente de transferência de calor dentro de um tubo com água.
 Object snap	Captura a objetos
 Oblique shock	Choque oblíquo
+Of which friction	Dele, por atrito
 Offset	Deslocamento
 On the labels of the colour scale: {}, {}, {}.	Nos rótulos da escala de cores: {}, {}, {}.
 Once	Uma vez
@@ -1031,6 +1044,7 @@ Read	Lida
 Read a file first.	Leia um arquivo primeiro.
 Read file	Ler arquivo
 Read the case	Ler o caso
+Read the file of the profile first	Leia antes o arquivo do perfil
 Read the results of the case	Ler os resultados do caso
 Read the results of the study	Ler os resultados do estudo
 Read {}	Ler {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Selecione as arestas e depois clique no cen
 Select edges, then click the drawing to repeat them.	Selecione as arestas e depois clique no desenho para repeti-las.
 Select the edges first.	Selecione as arestas primeiro.
 Self weight	Peso próprio
+Set the pressure from the Reynolds number	Obter a pressão do número de Reynolds
 Set unassigned flow boundaries to walls	Definir as fronteiras de escoamento não atribuídas como paredes
 Set up the heat study of a plate	Preparar o estudo térmico de uma placa
 Set up the stress study of a plate	Preparar o estudo de tensões de uma placa
@@ -1348,6 +1363,7 @@ That report is already in the list.	Esse relatório já está na lista.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	A Atmosfera Padrão Internacional de 1976 em uma altitude geopotencial, com um desvio de temperatura opcional.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	A solução de Taylor–Maccoll: ângulo de choque e estado da superfície de um cone em um escoamento supersônico.
 The Workbench project '{}' has no Fluent case or mesh.	O projeto Workbench '{}' não tem caso ou malha Fluent.
+The air stays slower than sound all along the profile.	O ar fica mais lento que o som em todo o perfil.
 The assistant is not available here.	O assistente não está disponível aqui.
 The block of {} is not written the way the editor reads; edit it in the file.	O bloco de {} não está escrito do jeito que o editor lê; edite-o no arquivo.
 The body	O corpo
@@ -1528,6 +1544,7 @@ Turbulence model	Modelo de turbulência
 Turbulent (RANS)	Turbulento (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulento (k-ω SST, funções de parede)
 Turbulent pipe flow of water (Gnielinski)	Escoamento turbulento de água em tubo (Gnielinski)
+Turbulent viscosity over the air's	Viscosidade turbulenta sobre a do ar
 Turned outline	Contorno torneado
 Turned through	Girado em
 Turning angle	Ângulo de giro
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	O que abre ao iniciar e o que o In�
 What the indicator reads, the true speed and the Mach number for one flight condition.	O que o indicador lê, a velocidade real e o número de Mach para uma condição de voo.
 Wheel zoom speed	Velocidade de zoom da roda
 Where it is saved	Onde é salvo
+Where the pressure coefficient is below {} the air goes faster than sound.	Onde o coeficiente de pressão fica abaixo de {} o ar passa da velocidade do som.
 Width	Largura
 Wing area	Área da asa
 Wire diameter	Diâmetro do arame
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Módulo de elasticidade da parede
 Your own agents over MCP	Seus próprios agentes via MCP
 Zero-lift angle	Ângulo de sustentação nula
 axis {} is not x, y or z	o eixo {} não é x, y ou z
+chords	cordas
 constant	constante
 deformation	deformação
 distance {}	distância {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	movimento vertical (mm)
 y+ (min, mean, max)	y+ (mín., média, máx.)
 yields	escoa
 {}  ·  Faces {}	{}  ·  Faces {}
+{} % of the chord	{} % da corda
 {} (missing)	{} (ausente)
 {} at {}	{} em {}
 {} cannot be shown on the mesh: {}	{} não pode ser mostrado na malha: {}

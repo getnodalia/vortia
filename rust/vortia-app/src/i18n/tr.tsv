@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1, hacmi en büyük olandır. Cıvata delikleri de geçit sayılır.
 2D depth (m)	2B derinlik (m)
 3D	3B
+A .dat file with the coordinates of the profile	Profilin koordinatlarını içeren bir .dat dosyası
 A .dxf drawing	Bir .dxf çizimi
 A .stl, .obj, .ply, .gltf, .glb or .step file	Bir .stl, .obj, .ply, .gltf, .glb ya da .step dosyası
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Bir .stl, .obj, .ply, .gltf, .glb, .step ya da .dxf dosyası
@@ -86,6 +87,7 @@ Allowed pressure drop	İzin verilen basınç düşüşü
 Along X (horizontal)	X boyunca (yatay)
 Along Y (vertical)	Y boyunca (düşey)
 Along Z (horizontal)	Z boyunca (yatay)
+Along the chord	Veter boyunca
 Along the member	Eleman boyunca
 Along x	x boyunca
 Altitude	İrtifa
@@ -97,6 +99,7 @@ Ambient pressure	Ortam basıncı
 Amplification	Büyütme
 An Abaqus or CalculiX .inp deck	Bir Abaqus veya CalculiX .inp modeli
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Bir STL, OBJ, PLY, glTF, STEP ya da DXF dosyası, bir Fluent dosyası (.cas.h5, .dat.h5, .msh) ya da bir Workbench projesi (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Ses hızına yakın havada, üzerinde şok dalgaları duran bir kanat profili: sıkıştırılabilir, kararlı (vortiaCentralFoam), viskozitesiz ya da k-ω SST veya Spalart–Allmaras ile türbülanslı, Vortia'nın kendi oluşturduğu C ağında. Taşıma, sürükleme ve veter boyunca basınç sonuçlardadır. Varsayılan, Mach 0,73'te RAE 2822; Fluent'in de doğrulandığı bir rüzgâr tüneli deneyi.
 Analyse	Çözümle
 Analyse the structure	Yapıyı çözümle
 Analysis	Analiz
@@ -325,6 +328,7 @@ Combined peak	Birleşik tepe
 Comes closer	Yaklaşır
 Command or x,y	Komut ya da x,y
 Compare	Karşılaştır
+Compressible airfoil	Sıkıştırılabilir kanat profili
 Compressible slot nozzle	Sıkıştırılabilir yuva nozulu
 Compressible, as a wedge	Sıkıştırılabilir, kama olarak
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Akış aşağı Mach
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Bir düğümü kat boyunca sürükle. Ctrl onu kaldırır, Shift ızgaradan çıkarır.
 Drag a node to move it. Hold Shift to leave the grid.	Düğümü taşımak için sürükle. Izgaradan çıkmak için Shift'i tut.
 Drag an outline around the edges to pick.	Seçmek için kenarların etrafına bir çerçeve çiz.
+Drag coefficient	Sürükleme katsayısı
 Drag the hole to move it. Pick a line to give it a condition.	Deliği taşımak için sürükle. Bir koşul vermek için bir çizgi seç.
 Drag the hole to move it. Pick a line to hold it or load it.	Deliği taşımak için sürükle. Tutmak ya da yüklemek için bir çizgi seç.
 Drag to rotate · Double-click to fit	Döndürmek için sürükle · Sığdırmak için çift tıkla
@@ -424,6 +429,7 @@ Draw your own from	Şundan kendin çiz
 Draw, mesh and solve	Çiz, ağla ve çöz
 Drawn outline	Çizilen dış hat
 Drawn region	Çizilen bölge
+Drawn upside down, as is usual: the suction that lifts is up.	Alışıldığı gibi ters çizilmiştir: kaldıran emiş yukarıdadır.
 Drop a case folder or a geometry file to open it	Açmak için bir durum klasörü ya da bir geometri dosyası bırak
 Duct	Kanal
 Duct with heat addition (Rayleigh)	Isı katılan kanal (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Kuvvetler
 Forces on nodes	Düğümlerdeki kuvvetler
 Forces on plate	Levhadaki kuvvetler
 Forces on {}	{} üzerindeki kuvvetler
+Forces steady	Kuvvetler kararlı
 Forget the recent cases	Son durumları unut
 Frames in three dimensions	Üç boyutlu çerçeveler
 Free	Serbest
@@ -563,6 +570,7 @@ Friction factor f	Sürtünme katsayısı f
 Friction parameter 4 f L / D	Sürtünme parametresi 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Sürtünmesiz ve toplam sıcaklığı bir oran kadar artana kadar ısıtılan kanal: çıkış Mach sayısı.
 From	Başlangıç
+From a file	Bir dosyadan
 From an outline	Bir dış hattan
 From sketch	Eskizden
 Front	Ön
@@ -729,6 +737,7 @@ Lid speed	Kapak hızı
 Lid-driven square box	Kayan kapaklı kare kutu
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	İnce kanat teorisinden kamburlu ince bir kanat profilinin kaldırması ve momenti.
 Lift coefficient	Kaldırma katsayısı
+Lift over drag	Taşıma bölü sürükleme
 Lift-curve slope	Kaldırma eğrisi eğimi
 Light	Açık
 Light, dark or the desktop's own	Açık, koyu ya da masaüstünün kendi teması
@@ -806,6 +815,7 @@ Moment My	Moment My
 Moment Mz	Moment Mz
 Moment about quarter chord	Çeyrek veter etrafında moment
 Moment at	Moment konumu
+Moment coefficient about the quarter chord	Çeyrek veter etrafında moment katsayısı
 Moment {} kN·m at {} m	{} kN·m moment, {} m'de
 Moments about	Etrafındaki moment
 Most layers on the walls	Duvarlarda en çok katman
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Bir kenara çıkış adı ver: ak�
 Natural frequencies	Doğal frekanslar
 Natural modes	Doğal modlar
 Navigation	Gezinme
+Near the speed of sound, with shocks	Ses hızına yakın, şok dalgalarıyla
 Needs {} in the time folder.	Zaman klasöründe {} gerekiyor.
 Net	Ağ
 New	Yeni
@@ -843,6 +854,7 @@ No hole	Delik yok
 No matching files	Eşleşen dosya yok
 No setting matches	Eşleşen ayar yok
 No tool matches.	Hiçbir araç eşleşmiyor.
+No viscosity	Viskozite yok
 Node	Düğüm
 Nodes	Düğümler
 None	Yok
@@ -870,6 +882,7 @@ Nusselt number	Nusselt sayısı
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Su taşıyan bir boru içinde Nusselt sayısı ve ısı transfer katsayısı.
 Object snap	Nesne yakalama
 Oblique shock	Eğik şok
+Of which friction	Bunun sürtünmesi
 Offset	Kaydırma
 On the labels of the colour scale: {}, {}, {}.	Renk ölçeğinin etiketlerinde: {}, {}, {}.
 Once	Bir kez
@@ -1031,6 +1044,7 @@ Read	Okundu
 Read a file first.	Önce bir dosya oku.
 Read file	Dosyayı oku
 Read the case	Durumu oku
+Read the file of the profile first	Önce profilin dosyasını okuyun
 Read the results of the case	Durumun sonuçlarını oku
 Read the results of the study	Çalışmanın sonuçlarını oku
 Read {}	{} oku
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Kenarları seç, sonra merkeze tıkla.
 Select edges, then click the drawing to repeat them.	Kenarları seç, sonra tekrarlamak için çizime tıkla.
 Select the edges first.	Önce kenarları seç.
 Self weight	Öz ağırlık
+Set the pressure from the Reynolds number	Basıncı Reynolds sayısından belirle
 Set unassigned flow boundaries to walls	Atanmamış akış sınırlarını duvar yap
 Set up the heat study of a plate	Bir levhanın ısı çalışmasını kur
 Set up the stress study of a plate	Bir levhanın gerilme çalışmasını kur
@@ -1348,6 +1363,7 @@ That report is already in the list.	Bu rapor listede zaten var.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Geopotansiyel irtifada 1976 Uluslararası Standart Atmosfer, isteğe bağlı bir sıcaklık sapmasıyla.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll çözümü: üstsonik bir akımda bir koninin şok açısı ve yüzey durumu.
 The Workbench project '{}' has no Fluent case or mesh.	'{}' Workbench projesinde bir Fluent durumu ya da ağı yok.
+The air stays slower than sound all along the profile.	Hava tüm profil boyunca sesten yavaş kalır.
 The assistant is not available here.	Yapay zekâ asistanı burada kullanılamıyor.
 The block of {} is not written the way the editor reads; edit it in the file.	{} bloğu düzenleyicinin okuduğu biçimde yazılmamış; dosyada düzenle.
 The body	Gövde
@@ -1528,6 +1544,7 @@ Turbulence model	Türbülans modeli
 Turbulent (RANS)	Türbülanslı (RANS)
 Turbulent (k-ω SST, wall functions)	Türbülanslı (k-ω SST, duvar fonksiyonları)
 Turbulent pipe flow of water (Gnielinski)	Bir borudaki türbülanslı su akışı (Gnielinski)
+Turbulent viscosity over the air's	Türbülans viskozitesinin havanınkine oranı
 Turned outline	Döndürülmüş dış hat
 Turned through	Döndürülen açı
 Turning angle	Dönme açısı
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Başlangıçta ne açılır ve Baş
 What the indicator reads, the true speed and the Mach number for one flight condition.	Göstergenin okuduğu, gerçek hız ve bir uçuş koşulu için Mach sayısı.
 Wheel zoom speed	Tekerlekle yakınlaştırma hızı
 Where it is saved	Nerede kaydedildi
+Where the pressure coefficient is below {} the air goes faster than sound.	Basınç katsayısının {} altında olduğu yerde hava sesten hızlıdır.
 Width	Genişlik
 Wing area	Kanat alanı
 Wire diameter	Tel çapı
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Duvarın Young modülü
 Your own agents over MCP	MCP üzerinden kendi ajanların
 Zero-lift angle	Sıfır kaldırma açısı
 axis {} is not x, y or z	{} ekseni x, y ya da z değil
+chords	veter
 constant	sabit
 deformation	deformasyon
 distance {}	uzaklık {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	düşey hareket (mm)
 y+ (min, mean, max)	y+ (en küçük, ortalama, en büyük)
 yields	akar
 {}  ·  Faces {}	{}  ·  Yüzeyler {}
+{} % of the chord	veterin % {}
 {} (missing)	{} (eksik)
 {} at {}	{} saatinde {}
 {} cannot be shown on the mesh: {}	{} ağda gösterilemez: {}

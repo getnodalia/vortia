@@ -49,14 +49,23 @@ impl Energy {
     }
 }
 
-/// A perfect gas with constant `Cp`, `μ` and `Pr`.
+/// How the viscosity follows the temperature.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Transport {
+    /// `const`: the viscosity (zero for an inviscid gas) and `1/Pr`.
+    Constant { mu: f64, r_pr: f64 },
+    /// `sutherland`: `μ = As √T / (1 + Ts/T)`, with the conductivity of the modified Eucken
+    /// relation, `κ = μ Cv (1.32 + 1.77 R/Cv)`.
+    Sutherland { a: f64, ts: f64 },
+}
+
+/// A perfect gas with constant `Cp`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Gas {
     pub(crate) energy: Energy,
     r: f64,
     cp: f64,
-    mu: f64,
-    r_pr: f64,
+    transport: Transport,
 }
 
 impl Gas {
@@ -76,7 +85,6 @@ impl Gas {
         for (key, want) in [
             ("type", "hePsiThermo"),
             ("mixture", "pureMixture"),
-            ("transport", "const"),
             ("thermo", "hConst"),
             ("equationOfState", "perfectGas"),
             ("specie", "specie"),
@@ -87,6 +95,12 @@ impl Gas {
                     "thermoType {key} '{got}' is not supported yet; use {want}"
                 )));
             }
+        }
+        let law = thermo.word("transport").unwrap_or("");
+        if !matches!(law, "const" | "sutherland") {
+            return Err(SolverError::Setup(format!(
+                "thermoType transport '{law}' is not supported yet; use const or sutherland"
+            )));
         }
         let energy = match thermo.word("energy") {
             Some("sensibleInternalEnergy") => Energy::Internal,
@@ -120,25 +134,32 @@ impl Gas {
         };
         let w = positive("molWeight", get("specie", "molWeight")?)?;
         let cp = positive("Cp", get("thermodynamics", "Cp")?)?;
-        let mu = if inviscid_ok {
-            let mu = get("transport", "mu")?;
-            if mu < 0.0 {
-                return Err(SolverError::Setup(format!(
-                    "mu must not be negative, not {mu}"
-                )));
+        let transport = if law == "sutherland" {
+            Transport::Sutherland {
+                a: positive("As", get("transport", "As")?)?,
+                ts: positive("Ts", get("transport", "Ts")?)?,
             }
-            mu
         } else {
-            positive("mu", get("transport", "mu")?)?
+            let mu = if inviscid_ok {
+                let mu = get("transport", "mu")?;
+                if mu < 0.0 {
+                    return Err(SolverError::Setup(format!(
+                        "mu must not be negative, not {mu}"
+                    )));
+                }
+                mu
+            } else {
+                positive("mu", get("transport", "mu")?)?
+            };
+            let pr = positive("Pr", get("transport", "Pr")?)?;
+            Transport::Constant { mu, r_pr: 1.0 / pr }
         };
-        let pr = positive("Pr", get("transport", "Pr")?)?;
         let rr = 1.0e3 * (N_A * K_B);
         let gas = Self {
             energy,
             r: rr / w,
             cp,
-            mu,
-            r_pr: 1.0 / pr,
+            transport,
         };
         if gas.cp - gas.r <= 0.0 {
             return Err(SolverError::Setup(format!(
@@ -237,13 +258,27 @@ impl Gas {
         }
     }
 
-    pub(crate) fn mu(&self) -> f64 {
-        self.mu
+    /// Whether the gas has no viscosity at any temperature.
+    pub(crate) fn inviscid(&self) -> bool {
+        matches!(self.transport, Transport::Constant { mu, .. } if mu <= 0.0)
     }
 
-    /// `α = κ/Cp = μ/Pr`.
-    pub(crate) fn alphah(&self) -> f64 {
-        self.mu * self.r_pr
+    /// The viscosity at `t`, a positive temperature.
+    pub(crate) fn mu(&self, t: f64) -> f64 {
+        match self.transport {
+            Transport::Constant { mu, .. } => mu,
+            Transport::Sutherland { a, ts } => a * t.sqrt() / (1.0 + ts / t),
+        }
+    }
+
+    /// `α = κ/Cp`: `μ/Pr` at a constant Prandtl number.
+    pub(crate) fn alphah(&self, t: f64) -> f64 {
+        match self.transport {
+            Transport::Constant { mu, r_pr } => mu * r_pr,
+            Transport::Sutherland { .. } => {
+                self.mu(t) * (1.32 * self.cv() + 1.77 * self.r) / self.cp
+            }
+        }
     }
 }
 
@@ -491,9 +526,9 @@ impl Thermo {
             he_b,
             psi: vec![0.0; n],
             psi_b: vec![None; nb],
-            mu: vec![gas.mu(); n],
+            mu: vec![0.0; n],
             mu_b: vec![None; nb],
-            alpha: vec![gas.alphah(); n],
+            alpha: vec![0.0; n],
             alpha_b: vec![None; nb],
         };
         thermo.correct(mesh, p, p_b)?;
@@ -521,6 +556,8 @@ impl Thermo {
             gas.the(he, p, t)?;
         }
         self.psi = par::of2(p, &t, |&p, &t| gas.psi(p, t));
+        self.mu = par::of(&t, |&t| gas.mu(t));
+        self.alpha = par::of(&t, |&t| gas.alphah(t));
         self.t = t;
         let mut k = 0;
         for (patch, kind) in mesh.patches().iter().zip(&self.kinds) {
@@ -544,8 +581,8 @@ impl Thermo {
                         self.alpha_b.get_mut(k),
                     ) {
                         *psi = Some(gas.psi(p, tv));
-                        *mu = Some(gas.mu());
-                        *alpha = Some(gas.alphah());
+                        *mu = Some(gas.mu(tv));
+                        *alpha = Some(gas.alphah(tv));
                     }
                 }
                 k += 1;
@@ -728,14 +765,35 @@ pub(crate) fn is_symmetry_patch(kind: &PatchKind) -> bool {
 mod tests {
     use super::*;
 
+    #[test]
+    fn sutherland_air_has_the_viscosity_and_conductivity_of_the_tables() {
+        let gas = Gas {
+            transport: Transport::Sutherland {
+                a: 1.458_67e-6,
+                ts: 110.56,
+            },
+            ..air(Energy::Internal)
+        };
+        // Air at one atmosphere: 1.716e-5 Pa s at 273.11 K, 2.29e-5 at 400 K, 2.70e-5 at 500 K.
+        for (t, mu) in [(273.11, 1.716e-5), (400.0, 2.29e-5), (500.0, 2.70e-5)] {
+            assert!((gas.mu(t) / mu - 1.0).abs() < 0.015, "{t} K: {}", gas.mu(t));
+        }
+        // And 0.0263 W/(m K) at 300 K, which the Eucken relation gives within 5 %.
+        let k = gas.alphah(300.0) * 1005.0;
+        assert!((k / 0.0263 - 1.0).abs() < 0.05, "{k}");
+        assert!(!gas.inviscid());
+    }
+
     fn air(energy: Energy) -> Gas {
         let rr = 1.0e3 * (N_A * K_B);
         Gas {
             energy,
             r: rr / 28.9,
             cp: 1005.0,
-            mu: 1.82e-5,
-            r_pr: 1.0 / 0.71,
+            transport: Transport::Constant {
+                mu: 1.82e-5,
+                r_pr: 1.0 / 0.71,
+            },
         }
     }
 

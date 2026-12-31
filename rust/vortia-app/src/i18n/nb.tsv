@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 er den med størst volum. Boltehull teller også som passasjer.
 2D depth (m)	2D-dybde (m)
 3D	3D
+A .dat file with the coordinates of the profile	En .dat-fil med profilets koordinater
 A .dxf drawing	En .dxf-tegning
 A .stl, .obj, .ply, .gltf, .glb or .step file	En .stl-, .obj-, .ply-, .gltf-, .glb- eller .step-fil
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	En .stl-, .obj-, .ply-, .gltf-, .glb-, .step- eller .dxf-fil
@@ -86,6 +87,7 @@ Allowed pressure drop	Tillatt trykkfall
 Along X (horizontal)	Langs X (horisontalt)
 Along Y (vertical)	Langs Y (vertikalt)
 Along Z (horizontal)	Langs Z (horisontalt)
+Along the chord	Langs korden
 Along the member	Langs elementet
 Along x	Langs x
 Altitude	Høyde
@@ -97,6 +99,7 @@ Ambient pressure	Omgivelsestrykk
 Amplification	Forsterkning
 An Abaqus or CalculiX .inp deck	Et Abaqus- eller CalculiX-.inp-dekk
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	En STL-, OBJ-, PLY-, glTF-, STEP- eller DXF-fil, en Fluent-fil (.cas.h5, .dat.h5, .msh) eller et Workbench-prosjekt (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Et vingeprofil i luft nær lydhastigheten, der det står sjokkbølger på det: kompressibelt, stasjonært (vortiaCentralFoam), uten viskositet eller turbulent med k-ω SST eller Spalart–Allmaras, på et C-nett Vortia lager selv. Løft, motstand og trykk langs korden står i resultatene. RAE 2822 ved Mach 0,73 som standard, en vindtunneltest Fluent også kontrolleres mot.
 Analyse	Analyser
 Analyse the structure	Analyser konstruksjonen
 Analysis	Analyse
@@ -325,6 +328,7 @@ Combined peak	Kombinert topp
 Comes closer	Kommer nærmere
 Command or x,y	Kommando eller x,y
 Compare	Sammenlign
+Compressible airfoil	Kompressibelt vingeprofil
 Compressible slot nozzle	Komprimerbar spaltedyse
 Compressible, as a wedge	Komprimerbar, som en kile
 Concrete	Betong
@@ -410,6 +414,7 @@ Downstream Mach	Nedstrøms Mach
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Dra en node over gulvet. Ctrl løfter den, Shift forlater rutenettet.
 Drag a node to move it. Hold Shift to leave the grid.	Dra en node for å flytte den. Hold Shift for å forlate rutenettet.
 Drag an outline around the edges to pick.	Dra en omriss rundt kantene for å velge.
+Drag coefficient	Motstandskoeffisient
 Drag the hole to move it. Pick a line to give it a condition.	Dra hullet for å flytte det. Velg en linje for å gi den en betingelse.
 Drag the hole to move it. Pick a line to hold it or load it.	Dra hullet for å flytte det. Velg en linje for å holde den fast eller belaste den.
 Drag to rotate · Double-click to fit	Dra for å rotere · dobbeltklikk for å tilpasse
@@ -424,6 +429,7 @@ Draw your own from	Tegn din egen fra
 Draw, mesh and solve	Tegn, mesh og løs
 Drawn outline	Tegnet omriss
 Drawn region	Tegnet område
+Drawn upside down, as is usual: the suction that lifts is up.	Tegnet opp ned, som vanlig: suget som løfter, er øverst.
 Drop a case folder or a geometry file to open it	Slipp en casemappe eller en geometrifil for å åpne den
 Duct	Kanal
 Duct with heat addition (Rayleigh)	Kanal med varmetilførsel (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Krefter
 Forces on nodes	Krefter i noder
 Forces on plate	Krefter på platen
 Forces on {}	Krefter på {}
+Forces steady	Kreftene er stabile
 Forget the recent cases	Glem nylige case
 Frames in three dimensions	Rammer i tre dimensjoner
 Free	Fri
@@ -563,6 +570,7 @@ Friction factor f	Friksjonsfaktor f
 Friction parameter 4 f L / D	Friksjonsparameter 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Friksjonsfri kanal oppvarmet til totaltemperaturen øker med et forhold: utløps-Machtallet.
 From	Fra
+From a file	Fra en fil
 From an outline	Fra en omriss
 From sketch	Fra skisse
 Front	Forside
@@ -729,6 +737,7 @@ Lid speed	Lokk-hastighet
 Lid-driven square box	Kvadratisk boks drevet av lokk
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Løft og moment for en buet tynn vingeprofil, fra teorien for tynne vingeprofiler.
 Lift coefficient	Løftekoeffisient
+Lift over drag	Løft over motstand
 Lift-curve slope	Helning på løftekurven
 Light	Lys
 Light, dark or the desktop's own	Lys, mørk eller skrivebordets egen
@@ -806,6 +815,7 @@ Moment My	Moment My
 Moment Mz	Moment Mz
 Moment about quarter chord	Moment om kvartkorden
 Moment at	Moment ved
+Moment coefficient about the quarter chord	Momentkoeffisient om kvartkorden
 Moment {} kN·m at {} m	Moment {} kN·m ved {} m
 Moments about	Momenter om
 Most layers on the walls	Høyeste antall lag på veggene
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Gi en kant navnet utløp: væsken 
 Natural frequencies	Egenfrekvenser
 Natural modes	Egenmoduser
 Navigation	Navigasjon
+Near the speed of sound, with shocks	Nær lydhastigheten, med sjokk
 Needs {} in the time folder.	Trenger {} i tidsmappen.
 Net	Nett
 New	Ny
@@ -843,6 +854,7 @@ No hole	Ingen hull
 No matching files	Ingen passende filer
 No setting matches	Ingen innstilling passer
 No tool matches.	Ingen verktøy samsvarer.
+No viscosity	Uten viskositet
 Node	Node
 Nodes	Noder
 None	Ingen
@@ -870,6 +882,7 @@ Nusselt number	Nusselt-tall
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusselt-tall og varmeoverføringskoeffisient inne i et rør med vann.
 Object snap	Objektfangst
 Oblique shock	Skrå støtbølge
+Of which friction	Herav friksjon
 Offset	Forskyvning
 On the labels of the colour scale: {}, {}, {}.	På fargeskalaens etiketter: {}, {}, {}.
 Once	Én gang
@@ -1031,6 +1044,7 @@ Read	Les
 Read a file first.	Les en fil først.
 Read file	Les fil
 Read the case	Les caset
+Read the file of the profile first	Les filen til profilet først
 Read the results of the case	Les resultatene av caset
 Read the results of the study	Les resultatene av analysen
 Read {}	Les {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Velg kanter, klikk deretter på senteret.
 Select edges, then click the drawing to repeat them.	Velg kanter, klikk deretter på tegningen for å gjenta dem.
 Select the edges first.	Velg kantene først.
 Self weight	Egenvekt
+Set the pressure from the Reynolds number	Bestem trykket fra Reynoldstallet
 Set unassigned flow boundaries to walls	Sett ikke-tildelte strømningsrandflater til vegger
 Set up the heat study of a plate	Sett opp varmeanalysen for en plate
 Set up the stress study of a plate	Sett opp spenningsanalysen for en plate
@@ -1348,6 +1363,7 @@ That report is already in the list.	Den rapporten står allerede i listen.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Standardatmosfæren fra 1976 ved geopotensiell høyde, med valgfritt temperaturavvik.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll-løsningen: støtbølgevinkel og overflatetilstand for en kjegle i en supersonisk strøm.
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-prosjektet '{}' har ingen Fluent-case eller mesh.
+The air stays slower than sound all along the profile.	Luften holder seg langsommere enn lyden langs hele profilet.
 The assistant is not available here.	Assistenten er ikke tilgjengelig her.
 The block of {} is not written the way the editor reads; edit it in the file.	Blokken for {} er ikke skrevet slik redigeringsprogrammet leser den; rediger den i filen.
 The body	Legemet
@@ -1528,6 +1544,7 @@ Turbulence model	Turbulensmodell
 Turbulent (RANS)	Turbulent (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, veggfunksjoner)
 Turbulent pipe flow of water (Gnielinski)	Turbulent rørstrømning med vann (Gnielinski)
+Turbulent viscosity over the air's	Turbulent viskositet i forhold til luftens
 Turned outline	Dreid omriss
 Turned through	Dreid gjennom
 Turning angle	Dreievinkel
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Hva som åpnes ved start og hva Hje
 What the indicator reads, the true speed and the Mach number for one flight condition.	Hva instrumentet viser, den sanne hastigheten og Machtallet for én flyforhold.
 Wheel zoom speed	Zoomhastighet med hjul
 Where it is saved	Hvor det lagres
+Where the pressure coefficient is below {} the air goes faster than sound.	Der trykkoeffisienten er under {}, går luften raskere enn lyden.
 Width	Bredde
 Wing area	Vingeareal
 Wire diameter	Trådens diameter
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Veggens Youngs modul
 Your own agents over MCP	Dine egne agenter over MCP
 Zero-lift angle	Nullløftvinkel
 axis {} is not x, y or z	aksen {} er ikke x, y eller z
+chords	korder
 constant	konstant
 deformation	deformasjon
 distance {}	avstand {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	vertikal bevegelse (mm)
 y+ (min, mean, max)	y+ (min, middel, maks)
 yields	flyter
 {}  ·  Faces {}	{}  ·  flater {}
+{} % of the chord	{} % av korden
 {} (missing)	{} (mangler)
 {} at {}	{} ved {}
 {} cannot be shown on the mesh: {}	{} kan ikke vises på meshet: {}

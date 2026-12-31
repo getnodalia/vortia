@@ -401,6 +401,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 p: &p,
                 u_bc: &u_bc,
                 p_bc: &p_bc,
+                compressible: false,
                 nu_boundary: &nu_boundary,
                 t: None,
                 numbers: &[],

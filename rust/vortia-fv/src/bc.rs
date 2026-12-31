@@ -158,6 +158,20 @@ impl Boundary {
                         ref_gradient: Vec::new(),
                     }
                 }
+                // Held at the stream's value until the solver weighs it.
+                "freestreamPressure" if driven.contains(&"freestreamPressure") => {
+                    let given = pf
+                        .settings
+                        .values("freestreamValue")
+                        .map(|v| Data::<f64>::parse(v, "freestreamValue"))
+                        .transpose()?;
+                    let what = "freestreamPressure's freestreamValue";
+                    ScalarBc::Mixed {
+                        fraction: vec![1.0; patch.size],
+                        ref_value: values(given.as_ref(), patch, what)?,
+                        ref_gradient: Vec::new(),
+                    }
+                }
                 "inletOutlet" if driven.contains(&"inletOutlet") => {
                     let given = pf
                         .settings

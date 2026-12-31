@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 是体积最大的通道。螺栓孔也算作通道。
 2D depth (m)	二维深度（m）
 3D	3D
+A .dat file with the coordinates of the profile	包含翼型坐标的 .dat 文件
 A .dxf drawing	.dxf 图纸
 A .stl, .obj, .ply, .gltf, .glb or .step file	.stl、.obj、.ply、.gltf、.glb 或 .step 文件
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step 或 .dxf 文件
@@ -86,6 +87,7 @@ Allowed pressure drop	允许压降
 Along X (horizontal)	沿 X（水平）
 Along Y (vertical)	沿 Y（竖向）
 Along Z (horizontal)	沿 Z（水平）
+Along the chord	沿弦线
 Along the member	沿杆件
 Along x	沿 x
 Altitude	高度
@@ -97,6 +99,7 @@ Ambient pressure	环境压力
 Amplification	放大系数
 An Abaqus or CalculiX .inp deck	Abaqus 或 CalculiX 的 .inp 模型文件
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL、OBJ、PLY、glTF、STEP 或 DXF 文件，Fluent 文件（.cas.h5、.dat.h5、.msh），或 Workbench 项目（.wbpj）
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	接近声速的空气中的翼型，其表面会出现激波：可压缩、定常（vortiaCentralFoam），无黏性，或用 k-ω SST 或 Spalart–Allmaras 计算湍流，网格为 Vortia 自行生成的 C 型网格。升力、阻力和沿弦线的压力见结果。默认为马赫数 0.73 的 RAE 2822，这是也用来校核 Fluent 的风洞试验。
 Analyse	分析
 Analyse the structure	分析结构
 Analysis	分析
@@ -325,6 +328,7 @@ Combined peak	组合峰值
 Comes closer	靠近
 Command or x,y	命令或 x,y
 Compare	比较
+Compressible airfoil	可压缩翼型
 Compressible slot nozzle	可压缩缝隙喷管
 Compressible, as a wedge	楔形可压缩流
 Concrete	混凝土
@@ -410,6 +414,7 @@ Downstream Mach	下游马赫数
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	沿楼板拖动节点。Ctrl 将其抬起，Shift 使其离开网格。
 Drag a node to move it. Hold Shift to leave the grid.	拖动节点以移动它。按住 Shift 可使其离开网格。
 Drag an outline around the edges to pick.	拖出一个框以选取边。
+Drag coefficient	阻力系数
 Drag the hole to move it. Pick a line to give it a condition.	拖动孔可以移动它。选择一条线可为其设置条件。
 Drag the hole to move it. Pick a line to hold it or load it.	拖动孔可移动它。选取一条线以施加约束或荷载。
 Drag to rotate · Double-click to fit	拖动旋转 · 双击适应窗口
@@ -424,6 +429,7 @@ Draw your own from	自定义，从
 Draw, mesh and solve	绘制、划分网格并求解
 Drawn outline	绘制的轮廓
 Drawn region	绘制的区域
+Drawn upside down, as is usual: the suction that lifts is up.	按惯例上下颠倒绘制：产生升力的吸力在上方。
 Drop a case folder or a geometry file to open it	拖入算例文件夹或几何文件即可打开
 Duct	管道
 Duct with heat addition (Rayleigh)	加热管道（Rayleigh）
@@ -548,6 +554,7 @@ Forces	力
 Forces on nodes	节点上的力
 Forces on plate	板上的力
 Forces on {}	{} 上的力
+Forces steady	受力已稳定
 Forget the recent cases	清除最近算例
 Frames in three dimensions	三维框架
 Free	自由
@@ -563,6 +570,7 @@ Friction factor f	摩擦系数 f
 Friction parameter 4 f L / D	摩擦参数 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	无摩擦管道被加热至总温按给定比例升高：出口马赫数。
 From	从
+From a file	从文件
 From an outline	由轮廓生成
 From sketch	来自草图
 Front	前视
@@ -729,6 +737,7 @@ Lid speed	盖板速度
 Lid-driven square box	顶盖驱动的方腔
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	依据薄翼理论计算有弯度薄翼型的升力与力矩。
 Lift coefficient	升力系数
+Lift over drag	升阻比
 Lift-curve slope	升力曲线斜率
 Light	浅色
 Light, dark or the desktop's own	浅色、深色或跟随桌面
@@ -806,6 +815,7 @@ Moment My	弯矩 My
 Moment Mz	弯矩 Mz
 Moment about quarter chord	绕四分之一弦长的力矩
 Moment at	弯矩位于
+Moment coefficient about the quarter chord	绕四分之一弦点的力矩系数
 Moment {} kN·m at {} m	弯矩 {} kN·m，位于 {} m
 Moments about	力矩中心
 Most layers on the walls	壁面最多层数
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	将一条边命名为 outlet：流
 Natural frequencies	固有频率
 Natural modes	固有振型
 Navigation	导航
+Near the speed of sound, with shocks	接近声速，带激波
 Needs {} in the time folder.	时间文件夹中需要 {}。
 Net	网络
 New	新建
@@ -843,6 +854,7 @@ No hole	无孔
 No matching files	没有匹配的文件
 No setting matches	没有匹配的设置
 No tool matches.	没有匹配的工具。
+No viscosity	无黏性
 Node	节点
 Nodes	节点
 None	无
@@ -870,6 +882,7 @@ Nusselt number	努塞尔数
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	管内水的努塞尔数与换热系数。
 Object snap	对象捕捉
 Oblique shock	斜激波
+Of which friction	其中摩擦
 Offset	偏移
 On the labels of the colour scale: {}, {}, {}.	颜色标尺的标签：{}、{}、{}。
 Once	一次
@@ -1031,6 +1044,7 @@ Read	已读
 Read a file first.	请先读取文件。
 Read file	读取文件
 Read the case	读取算例
+Read the file of the profile first	请先读取翼型文件
 Read the results of the case	读取算例结果
 Read the results of the study	读取分析结果
 Read {}	读取 {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	选择边，然后单击中心。
 Select edges, then click the drawing to repeat them.	选择边，然后单击图纸以重复它们。
 Select the edges first.	请先选择边。
 Self weight	自重
+Set the pressure from the Reynolds number	由雷诺数确定压力
 Set unassigned flow boundaries to walls	将未指定的流动边界设为壁面
 Set up the heat study of a plate	设置板的热分析
 Set up the stress study of a plate	设置板的应力分析
@@ -1348,6 +1363,7 @@ That report is already in the list.	该报告已在列表中。
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	1976 年国际标准大气，取位势高度，可选温度偏差。
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Taylor–Maccoll 解：超声速气流中锥体的激波角与表面状态。
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 项目“{}”中没有 Fluent 算例或网格。
+The air stays slower than sound all along the profile.	空气在整个翼型上都慢于声速。
 The assistant is not available here.	此处无法使用助手。
 The block of {} is not written the way the editor reads; edit it in the file.	{} 的块未按编辑器可读的方式写入；请在文件中修改。
 The body	物体
@@ -1528,6 +1544,7 @@ Turbulence model	湍流模型
 Turbulent (RANS)	湍流（RANS）
 Turbulent (k-ω SST, wall functions)	湍流（k-ω SST，壁面函数）
 Turbulent pipe flow of water (Gnielinski)	水在管内的湍流（Gnielinski）
+Turbulent viscosity over the air's	湍流黏度与空气黏度之比
 Turned outline	旋转轮廓
 Turned through	旋转角度
 Turning angle	转角
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	启动时打开什么，以及首�
 What the indicator reads, the true speed and the Mach number for one flight condition.	指示空速、真空速与某一飞行条件下的马赫数。
 Wheel zoom speed	滚轮缩放速度
 Where it is saved	保存位置
+Where the pressure coefficient is below {} the air goes faster than sound.	压力系数低于 {} 处，空气快于声速。
 Width	宽度
 Wing area	机翼面积
 Wire diameter	线径
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	管壁杨氏模量
 Your own agents over MCP	通过 MCP 使用你自己的智能体
 Zero-lift angle	零升力角
 axis {} is not x, y or z	轴 {} 不是 x、y 或 z
+chords	倍弦长
 constant	恒定
 deformation	变形
 distance {}	距离 {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	竖向位移（mm）
 y+ (min, mean, max)	y+（最小、平均、最大）
 yields	屈服
 {}  ·  Faces {}	{}  ·  面 {}
+{} % of the chord	弦长的 {} %
 {} (missing)	{}（缺失）
 {} at {}	{} 位于 {}
 {} cannot be shown on the mesh: {}	无法在网格上显示 {}：{}

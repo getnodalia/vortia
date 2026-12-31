@@ -52,7 +52,7 @@ mod solid;
 mod structure;
 mod study;
 
-const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-bank|tube-bank-inline|elbow|cavity|enclosure|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
+const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-bank|tube-bank-inline|elbow|cavity|enclosure|plate|airfoil|airfoil-compressible|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\

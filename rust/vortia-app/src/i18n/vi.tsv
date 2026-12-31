@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 là đường có thể tích lớn nhất. Lỗ bu lông cũng được tính là đường thông.
 2D depth (m)	Chiều sâu 2D (m)
 3D	3D
+A .dat file with the coordinates of the profile	Tệp .dat chứa tọa độ của biên dạng
 A .dxf drawing	Một bản vẽ .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Một tệp .stl, .obj, .ply, .gltf, .glb hoặc .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Một tệp .stl, .obj, .ply, .gltf, .glb, .step hoặc .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Độ giảm áp cho phép
 Along X (horizontal)	Theo X (ngang)
 Along Y (vertical)	Theo Y (đứng)
 Along Z (horizontal)	Theo Z (ngang)
+Along the chord	Dọc dây cung
 Along the member	Dọc theo thanh
 Along x	Theo x
 Altitude	Độ cao
@@ -97,6 +99,7 @@ Ambient pressure	Áp suất môi trường
 Amplification	Khuếch đại
 An Abaqus or CalculiX .inp deck	Tệp .inp của Abaqus hoặc CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Tệp STL, OBJ, PLY, glTF, STEP hoặc DXF, tệp Fluent (.cas.h5, .dat.h5, .msh) hoặc dự án Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Biên dạng cánh trong không khí gần tốc độ âm thanh, nơi có sóng xung kích trên bề mặt: nén được, dừng (vortiaCentralFoam), không nhớt hoặc rối với k-ω SST hay Spalart–Allmaras, trên lưới chữ C do Vortia tự tạo. Lực nâng, lực cản và áp suất dọc dây cung có trong kết quả. Mặc định là RAE 2822 ở Mach 0,73, một thử nghiệm ống khí động cũng dùng để kiểm chứng Fluent.
 Analyse	Phân tích
 Analyse the structure	Phân tích kết cấu
 Analysis	Phân tích
@@ -325,6 +328,7 @@ Combined peak	Đỉnh tổng hợp
 Comes closer	Lại gần
 Command or x,y	Lệnh hoặc x,y
 Compare	So sánh
+Compressible airfoil	Biên dạng cánh nén được
 Compressible slot nozzle	Vòi phun khe nén được
 Compressible, as a wedge	Nén được, như một nêm
 Concrete	Bê tông
@@ -410,6 +414,7 @@ Downstream Mach	Số Mach phía hạ lưu
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Kéo một nút dọc theo sàn. Ctrl để nâng nó lên, Shift để đưa nó ra khỏi lưới.
 Drag a node to move it. Hold Shift to leave the grid.	Kéo một nút để di chuyển nó. Giữ Shift để đưa ra khỏi lưới.
 Drag an outline around the edges to pick.	Kéo một khung bao quanh các cạnh để chọn.
+Drag coefficient	Hệ số lực cản
 Drag the hole to move it. Pick a line to give it a condition.	Kéo lỗ để di chuyển. Chọn một đường để gán điều kiện cho nó.
 Drag the hole to move it. Pick a line to hold it or load it.	Kéo lỗ để di chuyển. Chọn một đường để giữ hoặc chịu tải.
 Drag to rotate · Double-click to fit	Kéo để xoay · Nhấp đúp để vừa khung
@@ -424,6 +429,7 @@ Draw your own from	Tự vẽ từ
 Draw, mesh and solve	Vẽ, chia lưới và giải
 Drawn outline	Đường bao đã vẽ
 Drawn region	Vùng đã vẽ
+Drawn upside down, as is usual: the suction that lifts is up.	Vẽ lộn ngược như thường lệ: lực hút nâng ở phía trên.
 Drop a case folder or a geometry file to open it	Thả thư mục trường hợp hoặc tệp hình học vào đây để mở
 Duct	Ống dẫn
 Duct with heat addition (Rayleigh)	Ống dẫn có cấp nhiệt (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Lực
 Forces on nodes	Lực tại nút
 Forces on plate	Lực trên tấm
 Forces on {}	Lực trên {}
+Forces steady	Lực đã ổn định
 Forget the recent cases	Xóa các trường hợp gần đây
 Frames in three dimensions	Khung trong không gian ba chiều
 Free	Tự do
@@ -563,6 +570,7 @@ Friction factor f	Hệ số ma sát f
 Friction parameter 4 f L / D	Tham số ma sát 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Ống dẫn đoạn nhiệt không ma sát được nung đến khi nhiệt độ toàn phần tăng theo một tỷ lệ: số Mach đầu ra.
 From	Từ
+From a file	Từ tệp
 From an outline	Từ một đường bao
 From sketch	Từ phác thảo
 Front	Mặt trước
@@ -729,6 +737,7 @@ Lid speed	Tốc độ nắp
 Lid-driven square box	Hộp vuông có nắp trượt
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Lực nâng và mômen của cánh mỏng có độ cong, theo lý thuyết cánh mỏng.
 Lift coefficient	Hệ số lực nâng
+Lift over drag	Lực nâng trên lực cản
 Lift-curve slope	Độ dốc đường cong lực nâng
 Light	Sáng
 Light, dark or the desktop's own	Sáng, tối hoặc theo màn hình
@@ -806,6 +815,7 @@ Moment My	Mômen My
 Moment Mz	Mômen Mz
 Moment about quarter chord	Mômen quanh một phần tư dây cung
 Moment at	Mômen tại
+Moment coefficient about the quarter chord	Hệ số mô men quanh một phần tư dây cung
 Moment {} kN·m at {} m	Mômen {} kN·m tại {} m
 Moments about	Mômen quanh
 Most layers on the walls	Số lớp nhiều nhất trên thành
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Đặt tên một cạnh là outle
 Natural frequencies	Tần số riêng
 Natural modes	Dạng dao động riêng
 Navigation	Điều hướng
+Near the speed of sound, with shocks	Gần tốc độ âm thanh, có sóng xung kích
 Needs {} in the time folder.	Cần {} trong thư mục thời gian.
 Net	Net
 New	Mới
@@ -843,6 +854,7 @@ No hole	Không có lỗ
 No matching files	Không có tệp khớp
 No setting matches	Không có cài đặt nào khớp
 No tool matches.	Không có công cụ nào khớp.
+No viscosity	Không nhớt
 Node	Nút
 Nodes	Nút
 None	Không có
@@ -870,6 +882,7 @@ Nusselt number	Số Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Số Nusselt và hệ số truyền nhiệt trong ống dẫn nước.
 Object snap	Bắt điểm đối tượng
 Oblique shock	Sóng xung kích xiên
+Of which friction	Trong đó do ma sát
 Offset	Lệch
 On the labels of the colour scale: {}, {}, {}.	Trên nhãn của thang màu: {}, {}, {}.
 Once	Một lần
@@ -1031,6 +1044,7 @@ Read	Đã đọc
 Read a file first.	Hãy đọc một tệp trước.
 Read file	Đọc tệp
 Read the case	Đọc trường hợp
+Read the file of the profile first	Hãy đọc tệp biên dạng trước
 Read the results of the case	Đọc kết quả của trường hợp
 Read the results of the study	Đọc kết quả của bài toán
 Read {}	Đọc {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Chọn các cạnh, rồi nhấp vào tâm.
 Select edges, then click the drawing to repeat them.	Chọn các cạnh, rồi nhấp vào bản vẽ để lặp lại chúng.
 Select the edges first.	Hãy chọn các cạnh trước.
 Self weight	Trọng lượng bản thân
+Set the pressure from the Reynolds number	Tính áp suất từ số Reynolds
 Set unassigned flow boundaries to walls	Đặt các biên dòng chưa gán thành thành cứng
 Set up the heat study of a plate	Thiết lập bài toán nhiệt cho tấm
 Set up the stress study of a plate	Thiết lập bài toán ứng suất cho tấm
@@ -1348,6 +1363,7 @@ That report is already in the list.	Báo cáo đó đã có trong danh sách.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Khí quyển tiêu chuẩn quốc tế 1976 ở độ cao địa thế vị, với độ lệch nhiệt độ tùy chọn.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Nghiệm Taylor–Maccoll: góc sóng xung kích và trạng thái bề mặt của nón trong dòng siêu âm.
 The Workbench project '{}' has no Fluent case or mesh.	Dự án Workbench '{}' không có trường hợp hoặc lưới Fluent.
+The air stays slower than sound all along the profile.	Không khí chậm hơn âm thanh dọc toàn bộ biên dạng.
 The assistant is not available here.	Trợ lý không khả dụng ở đây.
 The block of {} is not written the way the editor reads; edit it in the file.	Khối của {} không được ghi theo cách trình soạn thảo đọc được; hãy sửa trong tệp.
 The body	Vật thể
@@ -1528,6 +1544,7 @@ Turbulence model	Mô hình rối
 Turbulent (RANS)	Rối (RANS)
 Turbulent (k-ω SST, wall functions)	Rối (k-ω SST, hàm thành)
 Turbulent pipe flow of water (Gnielinski)	Dòng rối trong ống nước (Gnielinski)
+Turbulent viscosity over the air's	Độ nhớt rối so với của không khí
 Turned outline	Đường bao tiện
 Turned through	Quay qua
 Turning angle	Góc quay
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Những gì mở khi khởi động
 What the indicator reads, the true speed and the Mach number for one flight condition.	Số đo của đồng hồ, tốc độ thực và số Mach cho một điều kiện bay.
 Wheel zoom speed	Tốc độ phóng to bằng chuột
 Where it is saved	Nơi lưu
+Where the pressure coefficient is below {} the air goes faster than sound.	Nơi hệ số áp suất dưới {}, không khí nhanh hơn âm thanh.
 Width	Chiều rộng
 Wing area	Diện tích cánh
 Wire diameter	Đường kính dây
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Mô đun Young của thành
 Your own agents over MCP	Các tác tử của riêng bạn qua MCP
 Zero-lift angle	Góc nâng không
 axis {} is not x, y or z	trục {} không phải x, y hay z
+chords	dây cung
 constant	không đổi
 deformation	biến dạng
 distance {}	khoảng cách {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	chuyển vị đứng (mm)
 y+ (min, mean, max)	y+ (nhỏ nhất, trung bình, lớn nhất)
 yields	chảy dẻo
 {}  ·  Faces {}	{}  ·  Mặt {}
+{} % of the chord	{} % dây cung
 {} (missing)	{} (thiếu)
 {} at {}	{} tại {}
 {} cannot be shown on the mesh: {}	{} không thể hiện trên lưới: {}

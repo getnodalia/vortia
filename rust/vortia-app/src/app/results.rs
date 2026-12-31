@@ -16,10 +16,11 @@ use nodalia_theme::{Palette, component, font_size, for_egui, space};
 use vortia_core::{Aabb, Vec3};
 use vortia_mesh::PatchKind;
 use vortia_post::{
-    Case, DuctReport, FieldReport, FieldValues, ForceReport, OpeningsReport, Sample, SectionReport,
-    SurfaceReport, TubeBankReport, WallReport,
+    AirfoilReport, Case, DuctReport, FieldReport, FieldValues, ForceReport, OpeningsReport, Sample,
+    SectionReport, SurfaceReport, TubeBankReport, WallReport,
 };
 
+mod airfoil;
 mod analysis;
 mod compare;
 mod duct;
@@ -288,6 +289,8 @@ pub struct Results {
     duct: Slot<Option<DuctReport>>,
     /// The case read as a bank of tubes, when it is one, and what is drawn around a tube.
     tube_bank: Slot<Option<TubeBankReport>>,
+    airfoil: Slot<Option<AirfoilReport>>,
+    along: airfoil::Along,
     openings: Slot<Option<OpeningsReport>>,
     around: tube_bank::Around,
     line: LineForm,
@@ -345,6 +348,7 @@ impl Results {
         self.walls.poll();
         self.duct.poll();
         self.tube_bank.poll();
+        self.airfoil.poll();
         self.openings.poll();
         if self.forces_form.is_empty()
             && let Slot::Done(Ok(walls)) = &self.walls
@@ -407,6 +411,12 @@ impl Results {
             let case = Arc::clone(&case);
             self.tube_bank = spawn(ctx, move || Ok(tube_bank::of(&case, &time)));
         }
+        if self.airfoil.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.airfoil = spawn(ctx, move || Ok(airfoil::of(&case, &time)));
+        }
         if self.openings.is_idle()
             && let Some(time) = self.time.clone()
         {
@@ -446,6 +456,7 @@ impl Results {
         self.walls = Slot::Idle;
         self.duct = Slot::Idle;
         self.tube_bank = Slot::Idle;
+        self.airfoil = Slot::Idle;
         self.openings = Slot::Idle;
         self.profile = Slot::Idle;
         self.probe = Slot::Idle;
@@ -541,6 +552,7 @@ pub(super) fn results_tab(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: &
             ui.add_space(space::MD);
             duct::duct_card(ui, p, &results.duct);
             tube_bank::tube_bank_card(ui, p, &results.tube_bank, &mut results.around);
+            airfoil::airfoil_card(ui, p, &results.airfoil, &mut results.along);
             openings::openings_card(ui, p, &results.openings);
             results.scroll_to(ui, Card::Probe);
             probe_card(ui, p, &case, results);
@@ -588,6 +600,9 @@ fn report_row(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
             }
             if let Slot::Done(Ok(Some(bank))) = &results.tube_bank {
                 body.push_str(&tube_bank::markdown(bank));
+            }
+            if let Slot::Done(Ok(Some(foil))) = &results.airfoil {
+                body.push_str(&airfoil::markdown(foil));
             }
             if let Slot::Done(Ok(Some(openings))) = &results.openings {
                 body.push_str(&openings::markdown(openings));

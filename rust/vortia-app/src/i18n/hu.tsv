@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	Az 1. a legnagyobb térfogatú. A csavarfuratok is járatnak számítanak.
 2D depth (m)	2D mélység (m)
 3D	3D
+A .dat file with the coordinates of the profile	.dat fájl a profil koordinátáival
 A .dxf drawing	DXF-rajz
 A .stl, .obj, .ply, .gltf, .glb or .step file	.stl, .obj, .ply, .gltf, .glb vagy .step fájl
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step vagy .dxf fájl
@@ -86,6 +87,7 @@ Allowed pressure drop	Megengedett nyomásesés
 Along X (horizontal)	X irányban (vízszintes)
 Along Y (vertical)	Y irányban (függőleges)
 Along Z (horizontal)	Z irányban (vízszintes)
+Along the chord	A húr mentén
 Along the member	A rúd mentén
 Along x	x mentén
 Altitude	Magasság
@@ -97,6 +99,7 @@ Ambient pressure	Környezeti nyomás
 Amplification	Erősítés
 An Abaqus or CalculiX .inp deck	Abaqus vagy CalculiX .inp fájl
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL, OBJ, PLY, glTF, STEP vagy DXF fájl, Fluent-fájl (.cas.h5, .dat.h5, .msh) vagy Workbench-projekt (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Szárnyprofil a hangsebességhez közeli levegőben, ahol lökéshullámok állnak rajta: összenyomható, állandósult (vortiaCentralFoam), viszkozitás nélkül vagy turbulensen k-ω SST vagy Spalart–Allmaras modellel, a Vortia által készített C-hálón. A felhajtóerő, az ellenállás és a húr menti nyomás az eredményekben van. Alapértelmezés a RAE 2822 0,73-as Mach-számnál, egy szélcsatorna-mérés, amellyel a Fluentet is ellenőrzik.
 Analyse	Elemzés
 Analyse the structure	Szerkezet elemzése
 Analysis	Elemzés
@@ -325,6 +328,7 @@ Combined peak	Kombinált csúcs
 Comes closer	Közeledik
 Command or x,y	Parancs vagy x,y
 Compare	Összehasonlítás
+Compressible airfoil	Összenyomható szárnyprofil
 Compressible slot nozzle	Összenyomható résfúvóka
 Compressible, as a wedge	Összenyomható, ékként
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Utánfolyási Mach-szám
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Húzza a csomópontot a padlón. A Ctrl felemeli, a Shift kilép a rácsból.
 Drag a node to move it. Hold Shift to leave the grid.	Húzza a csomópontot a mozgatáshoz. Tartsa lenyomva a Shiftet a rácsból kilépéshez.
 Drag an outline around the edges to pick.	Húzzon körvonalat az élek köré a kijelöléshez.
+Drag coefficient	Ellenállás-tényező
 Drag the hole to move it. Pick a line to give it a condition.	Húzással mozgatható a furat. Válasszon egy vonalat a feltétel megadásához.
 Drag the hole to move it. Pick a line to hold it or load it.	Húzással mozgatható a furat. Válasszon egy vonalat a rögzítéshez vagy terheléshez.
 Drag to rotate · Double-click to fit	Húzással forgatás · Dupla kattintással illesztés
@@ -424,6 +429,7 @@ Draw your own from	Saját rajz kezdése innen
 Draw, mesh and solve	Rajzolás, hálózás és megoldás
 Drawn outline	Rajzolt körvonal
 Drawn region	Rajzolt tartomány
+Drawn upside down, as is usual: the suction that lifts is up.	Fejjel lefelé rajzolva, ahogy szokás: az emelő szívás van felül.
 Drop a case folder or a geometry file to open it	Húzza az eset mappáját vagy egy geometriafájlt ide a megnyitáshoz
 Duct	Csatorna
 Duct with heat addition (Rayleigh)	Hőbevitellel rendelkező csatorna (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Erők
 Forces on nodes	Csomopontokra ható erők
 Forces on plate	Erők a lemezen
 Forces on {}	Erők ezen: {}
+Forces steady	Az erők állandósultak
 Forget the recent cases	A legutóbbi esetek elfelejtése
 Frames in three dimensions	Térbeli keretek
 Free	Szabad
@@ -563,6 +570,7 @@ Friction factor f	Súrlódási tényező f
 Friction parameter 4 f L / D	Súrlódási paraméter 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Súrlódásmentes csatorna, amelynek össz-hőmérséklete arányosan nő: a kilépési Mach-szám.
 From	Ettől
+From a file	Fájlból
 From an outline	Körvonalból
 From sketch	Vázlatból
 Front	Elülső
@@ -729,6 +737,7 @@ Lid speed	Fedőlap sebessége
 Lid-driven square box	Fedett négyzetes doboz
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Vékony, görbített szárnyprofil felhajtóereje és nyomatéka a vékony szárnyprofil-elmélet szerint.
 Lift coefficient	Felhajtóerő-tényező
+Lift over drag	Felhajtóerő és ellenállás aránya
 Lift-curve slope	Felhajtóerő-görbe meredeksége
 Light	Világos
 Light, dark or the desktop's own	Világos, sötét vagy az asztali környezet saját
@@ -806,6 +815,7 @@ Moment My	Nyomaték My
 Moment Mz	Nyomaték Mz
 Moment about quarter chord	Nyomaték a negyedhúrra
 Moment at	Nyomaték itt:
+Moment coefficient about the quarter chord	Nyomatéki tényező a húrnegyedre
 Moment {} kN·m at {} m	Nyomaték {} kN·m, {} m-nél
 Moments about	Nyomatékok a pont körül
 Most layers on the walls	Legtöbb réteg a falakon
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Nevezzen meg egy élkimenetet: a f
 Natural frequencies	Sajátfrekvenciák
 Natural modes	Sajátmódusok
 Navigation	Navigáció
+Near the speed of sound, with shocks	Hangsebesség közelében, lökéshullámokkal
 Needs {} in the time folder.	A(z) {} szükséges az időmappában.
 Net	Hálózat
 New	Új
@@ -843,6 +854,7 @@ No hole	Nincs furat
 No matching files	Nincs egyező fájl
 No setting matches	Nincs egyező beállítás
 No tool matches.	Nincs egyező eszköz.
+No viscosity	Viszkozitás nélkül
 Node	Csomópont
 Nodes	Csomópontok
 None	Nincs
@@ -870,6 +882,7 @@ Nusselt number	Nusselt-szám
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusselt-szám és hőátadási tényező vízszállító csőben.
 Object snap	Objektumrögzítés
 Oblique shock	Ferde lökéshullám
+Of which friction	Ebből súrlódás
 Offset	Eltolás
 On the labels of the colour scale: {}, {}, {}.	A színskála feliratain: {}, {}, {}.
 Once	Egyszer
@@ -1031,6 +1044,7 @@ Read	Olvasva
 Read a file first.	Előbb olvasson be egy fájlt.
 Read file	Fájl beolvasása
 Read the case	Eset beolvasása
+Read the file of the profile first	Előbb olvassa be a profil fájlját
 Read the results of the case	Az eset eredményeinek beolvasása
 Read the results of the study	A vizsgálat eredményeinek megnyitása
 Read {}	{} beolvasása
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Jelöljön ki éleket, majd kattintson a k�
 Select edges, then click the drawing to repeat them.	Jelöljön ki éleket, majd kattintson a rajzra az ismétléshez.
 Select the edges first.	Előbb jelölje ki az éleket.
 Self weight	Saját súly
+Set the pressure from the Reynolds number	A nyomás a Reynolds-számból
 Set unassigned flow boundaries to walls	A ki nem osztott áramlási peremek legyenek falak
 Set up the heat study of a plate	Lemez hővizsgálatának beállítása
 Set up the stress study of a plate	Lemez feszültségvizsgálatának beállítása
@@ -1348,6 +1363,7 @@ That report is already in the list.	Ez a jelentés már a listában van.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Az 1976-os nemzetközi standard légkör geopotenciális magasságnál, opcionális hőmérséklet-eltolással.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	A Taylor–Maccoll-megoldás: lökéshullám-szög és egy kúp felületi állapota szuperszonikus áramban.
 The Workbench project '{}' has no Fluent case or mesh.	A(z) „{}” Workbench-projektben nincs Fluent-eset vagy háló.
+The air stays slower than sound all along the profile.	A levegő a teljes profil mentén lassabb a hangnál.
 The assistant is not available here.	Az asszisztens itt nem érhető el.
 The block of {} is not written the way the editor reads; edit it in the file.	A(z) {} blokkja nem a szerkesztő által olvasható formában van; szerkessze a fájlban.
 The body	A test
@@ -1528,6 +1544,7 @@ Turbulence model	Turbulenciamodell
 Turbulent (RANS)	Turbulens (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulens (k-ω SST, falfüggvényekkel)
 Turbulent pipe flow of water (Gnielinski)	Vízáramlás turbulens csőben (Gnielinski)
+Turbulent viscosity over the air's	Turbulens viszkozitás a levegőéhez képest
 Turned outline	Forgatott körvonal
 Turned through	Elforgatva
 Turning angle	Fordulási szög
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Mi nyílik meg induláskor, és mit
 What the indicator reads, the true speed and the Mach number for one flight condition.	Amit a műszer mutat, a valódi sebesség és a Mach-szám egy repülési állapotra.
 Wheel zoom speed	Görgős nagyítás sebessége
 Where it is saved	Hol van mentve
+Where the pressure coefficient is below {} the air goes faster than sound.	Ahol a nyomástényező {} alatt van, a levegő gyorsabb a hangnál.
 Width	Szélesség
 Wing area	Szárnyfelület
 Wire diameter	Huzaltávolság
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	A fal Young-modulusa
 Your own agents over MCP	Saját ügynökei MCP-n keresztül
 Zero-lift angle	Nulla emelőerőhöz tartozó szög
 axis {} is not x, y or z	Az {} tengely nem x, y vagy z
+chords	húrhossz
 constant	állandó
 deformation	alakváltozás
 distance {}	távolság {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	függőleges elmozdulás (mm)
 y+ (min, mean, max)	y+ (min, átlag, max)
 yields	folyik
 {}  ·  Faces {}	{}  ·  Lapok {}
+{} % of the chord	a húr {} %-a
 {} (missing)	{} (hiányzik)
 {} at {}	{} itt: {}
 {} cannot be shown on the mesh: {}	A(z) {} nem jeleníthető meg a hálón: {}

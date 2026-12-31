@@ -7,8 +7,8 @@ use std::path::{Component, Path, PathBuf};
 use serde_json::{Value, json};
 use vortia_cases::{
     Airfoil, Body, Cavity, Channel, Drawn, Duct, DuctSection, Enclosure, EnclosureShape, Geometry,
-    Inside, Jet, Nozzle, NozzleKind, PIECE_EDGE, Physics, Plate, Revolved, TubeArrangement,
-    TubeBank,
+    Inside, Jet, Nozzle, NozzleKind, PIECE_EDGE, Physics, Plate, Profile, Revolved,
+    TransonicAirfoil, TubeArrangement, TubeBank,
 };
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::stl::Stl;
@@ -135,6 +135,7 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         "plate" => plain(Geometry::Plate(Plate::default())),
         "plate-turbulent" => plain(Geometry::Plate(Plate::turbulent())),
         "airfoil" => plain(Geometry::Airfoil(Airfoil::default())),
+        "airfoil-compressible" => plain(Geometry::TransonicAirfoil(TransonicAirfoil::default())),
         "nozzle" => plain(Geometry::Nozzle(Nozzle::new(NozzleKind::Planar))),
         "nozzle-axisymmetric" => plain(Geometry::Nozzle(Nozzle::new(NozzleKind::Axisymmetric))),
         "jet" => plain(Geometry::Jet(Jet::default())),
@@ -163,10 +164,27 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         other => {
             return Err(format!(
                 "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, \
-                 tube-bank-inline, mixing-elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-axisymmetric, jet, region, around, body or inside"
+                 tube-bank-inline, mixing-elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-axisymmetric, jet, region, around, body or inside"
             ));
         }
     };
+    if let Some(name) = maybe_text(input, "profile")? {
+        let foil = match &mut kind {
+            Source::Plain(geometry) => match geometry.as_mut() {
+                Geometry::Airfoil(a) => Some(a),
+                Geometry::TransonicAirfoil(a) => Some(&mut a.foil),
+                _ => None,
+            },
+            _ => None,
+        }
+        .ok_or("\"profile\" is for the kinds airfoil and airfoil-compressible")?;
+        let profile = if name.eq_ignore_ascii_case("rae2822") {
+            Profile::rae_2822()
+        } else {
+            Profile::read(&geometry_file(name, &["dat", "txt"])?)
+        };
+        foil.profile = Some(profile.map_err(|e| e.to_string())?);
+    }
     let mut settings = Vec::new();
     for (name, value) in entries(input, "settings")? {
         let value = value
@@ -246,6 +264,7 @@ fn set(geometry: &mut Geometry, name: &str, value: f64) -> Result<(), String> {
         Geometry::Jet(j) => j.set(name, value),
         Geometry::Drawn(d) => d.set(name, value),
         Geometry::Airfoil(a) => a.set(name, value),
+        Geometry::TransonicAirfoil(a) => a.set(name, value),
         Geometry::Body(b) => b.set(name, value),
         Geometry::Revolved(r) => r.set(name, value),
         Geometry::Inside(i) => i.set(name, value),

@@ -12,7 +12,15 @@
 //! samples in a row once it has run `minimumIterations`. Each sample is
 //! reported as a `VORTIA_CONVERGENCE` line and in `vortia-convergence.json`,
 //! which the app reads.
+//!
+//! What is asked of a wing is there long before the last cell is still. With
+//! `forcesChange` and a `forceCoeffs` among the `functions`, a run also ends
+//! when its drag, lift and moment coefficients have moved less than that
+//! part of themselves in the last `forcesIterations` iterations, while the
+//! mass balances; it is reported as `settled`, not as `converged`. Both
+//! entries are Vortia's own.
 
+use std::collections::VecDeque;
 use std::path::Path;
 
 use vortia_core::Vec3;
@@ -32,6 +40,38 @@ pub(crate) struct Limits {
     pub(crate) field_tolerance: f64,
     pub(crate) absolute_mass_tolerance: f64,
     pub(crate) equation_tolerance: f64,
+    pub(crate) forces: Option<Settling>,
+}
+
+/// When the forces are taken for steady: the part of themselves they may move, and in how many
+/// iterations.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Settling {
+    change: f64,
+    iterations: i64,
+}
+
+impl Settling {
+    /// Whether coefficients of drag, lift and moment, the oldest first, are steady. The drag is
+    /// measured by itself; the lift and the moment, which may be nothing, by the largest of them.
+    fn steady(&self, seen: &VecDeque<[f64; 3]>) -> bool {
+        let Some(&[drag, lift, moment]) = seen.back() else {
+            return false;
+        };
+        if i64::try_from(seen.len()).unwrap_or(0) < self.iterations {
+            return false;
+        }
+        let largest = drag.abs().max(lift.abs()).max(moment.abs());
+        let moved = |of: fn(&[f64; 3]) -> f64| {
+            let range = |(l, h): (f64, f64), v: f64| (l.min(v), h.max(v));
+            let (low, high) = seen.iter().map(of).fold((f64::MAX, f64::MIN), range);
+            high - low
+        };
+        // Compared so that a number that is not one is not steady.
+        moved(|v| v[0]) <= self.change * drag.abs()
+            && moved(|v| v[1]) <= self.change * largest
+            && moved(|v| v[2]) <= self.change * largest
+    }
 }
 
 impl Default for Limits {
@@ -44,6 +84,7 @@ impl Default for Limits {
             field_tolerance: 1e-3,
             absolute_mass_tolerance: 1e-9,
             equation_tolerance: 1e-5,
+            forces: None,
         }
     }
 }
@@ -59,6 +100,9 @@ impl Limits {
             && within(self.field_tolerance, 1e-8, 0.01)
             && within(self.absolute_mass_tolerance, 1e-15, 1e-6)
             && within(self.equation_tolerance, 1e-8, 1e-3)
+            && self.forces.is_none_or(|f| {
+                within(f.change, 1e-8, 0.01) && (2..=100_000).contains(&f.iterations)
+            })
     }
 
     /// The limits and whether reaching them stops the run (`enabled`).
@@ -81,6 +125,10 @@ impl Limits {
             equation_tolerance: d
                 .scalar("equationTolerance")
                 .unwrap_or(base.equation_tolerance),
+            forces: d.scalar("forcesChange").map(|change| Settling {
+                change,
+                iterations: d.label("forcesIterations").unwrap_or(500),
+            }),
         };
         if !limits.valid() {
             return Err(SolverError::Setup(
@@ -122,9 +170,40 @@ impl Default for Metrics {
 struct Policy {
     limits: Limits,
     stable: i64,
+    /// The coefficients of the last iterations, when they may end the run.
+    forces: VecDeque<[f64; 3]>,
 }
 
 impl Policy {
+    fn new(limits: Limits) -> Self {
+        Self {
+            limits,
+            stable: 0,
+            forces: VecDeque::new(),
+        }
+    }
+
+    /// Keeps the coefficients of an iteration.
+    fn watch(&mut self, coefficients: [f64; 3]) {
+        if let Some(s) = self.limits.forces {
+            self.forces.push_back(coefficients);
+            while i64::try_from(self.forces.len()).unwrap_or(i64::MAX) > s.iterations {
+                self.forces.pop_front();
+            }
+        }
+    }
+
+    /// Whether the forces are steady in a flow that keeps its mass.
+    fn settled(&self, elapsed: i64, m: &Metrics) -> bool {
+        let l = &self.limits;
+        m.physical
+            && m.open_boundary
+            && m.global_mass <= l.mass_tolerance
+            && m.local_mass <= l.mass_tolerance
+            && elapsed >= l.minimum_iterations
+            && l.forces.is_some_and(|f| f.steady(&self.forces))
+    }
+
     fn sample(&mut self, elapsed: i64, m: &Metrics) -> bool {
         let l = &self.limits;
         let finite = [
@@ -191,6 +270,7 @@ pub(crate) struct Monitor {
     incoming: f64,
     outgoing: f64,
     reached: bool,
+    settled: bool,
     sampled: bool,
     metrics: Metrics,
     path: std::path::PathBuf,
@@ -212,7 +292,7 @@ impl Monitor {
         mut log: impl FnMut(&str),
     ) -> Self {
         let monitor = Self {
-            policy: Policy { limits, stable: 0 },
+            policy: Policy::new(limits),
             automatic,
             old_p: fields.p.0.to_vec(),
             old_t: fields.t.0.to_vec(),
@@ -224,6 +304,7 @@ impl Monitor {
             incoming: 0.0,
             outgoing: 0.0,
             reached: false,
+            settled: false,
             sampled: false,
             metrics: Metrics::default(),
             path: case.join("vortia-convergence.json"),
@@ -238,8 +319,20 @@ impl Monitor {
         (self.elapsed + 1) % self.policy.limits.interval == 0
     }
 
+    /// Keeps the drag, lift and moment coefficients of an iteration, which may end the run.
+    pub(crate) fn watch(&mut self, coefficients: Option<[f64; 3]>) {
+        if let Some(c) = coefficients {
+            self.policy.watch(c);
+        }
+    }
+
+    /// Whether the run ends because its forces are steady, before every cell is.
+    pub(crate) fn settled(&self) -> bool {
+        self.settled && !self.reached
+    }
+
     /// Counts the iteration that ended at `time` and, every `interval`
-    /// iterations, samples the run. `Ok(true)` when it has converged and
+    /// iterations, samples the run. `Ok(true)` when it has converged or settled and
     /// stopping on it is on; an error when a field is not finite or a
     /// positive one is not positive.
     #[allow(clippy::too_many_arguments)]
@@ -365,12 +458,15 @@ impl Monitor {
         self.old_u.extend_from_slice(fields.u.0);
         self.checked = time;
         self.reached = self.policy.sample(self.elapsed, &m);
+        self.settled = self.policy.settled(self.elapsed, &m);
         self.sampled = true;
         self.metrics = m;
         let status = if !m.physical {
             "invalid"
         } else if self.reached {
             "converged"
+        } else if self.settled {
+            "settled"
         } else if self.elapsed < l.minimum_iterations {
             "warming"
         } else if self.policy.stable > 0 {
@@ -384,14 +480,17 @@ impl Monitor {
                 "automatic checks detected invalid numerical fields".into(),
             ));
         }
-        Ok(self.automatic && self.reached)
+        Ok(self.automatic && (self.reached || self.settled))
     }
 
     /// The final report: `converged` only when the run ended on a sample
-    /// that was.
+    /// that was, and `settled` when its forces were steady there.
     pub(crate) fn finish(&self, time: f64, log: impl FnMut(&str)) {
-        let status = if self.reached && self.elapsed % self.policy.limits.interval == 0 {
+        let sampled = self.elapsed % self.policy.limits.interval == 0;
+        let status = if self.reached && sampled {
             "converged"
+        } else if self.settled && sampled {
+            "settled"
         } else if self.metrics.physical {
             "limit"
         } else {
@@ -443,15 +542,12 @@ mod tests {
     }
 
     fn policy() -> Policy {
-        Policy {
-            limits: Limits {
-                interval: 10,
-                minimum_iterations: 20,
-                stable_samples: 3,
-                ..Limits::default()
-            },
-            stable: 0,
-        }
+        Policy::new(Limits {
+            interval: 10,
+            minimum_iterations: 20,
+            stable_samples: 3,
+            ..Limits::default()
+        })
     }
 
     #[test]
@@ -508,6 +604,42 @@ mod tests {
     }
 
     #[test]
+    fn steady_forces_end_a_run_that_keeps_its_mass() {
+        let settling = |change, iterations| {
+            Policy::new(Limits {
+                minimum_iterations: 50,
+                forces: Some(Settling { change, iterations }),
+                ..Limits::default()
+            })
+        };
+        let mut p = settling(1.0e-3, 50);
+        for i in 0..200 {
+            let left = 0.9_f64.powi(i);
+            p.watch([0.017 * (1.0 + left), 0.8 * (1.0 - left), -0.09]);
+            let steady = p.settled(i64::from(i) + 1, &good());
+            // The drag moves by a thousandth of itself from iteration 66 on.
+            assert_eq!(steady, i >= 66 + 49, "at {i}");
+        }
+        let leaking = Metrics {
+            local_mass: 0.5,
+            ..good()
+        };
+        assert!(!p.settled(200, &leaking));
+        assert!(!p.settled(49, &good()), "too early");
+        p.watch([f64::NAN, 0.8, -0.09]);
+        assert!(!p.settled(201, &good()));
+
+        // A lift of nothing is measured by the drag, and without being asked nothing is steady.
+        let mut p = settling(1.0e-3, 2);
+        p.watch([0.01, 1.0e-9, 0.0]);
+        p.watch([0.01, -1.0e-9, 0.0]);
+        assert!(p.settled(100, &good()));
+        let mut p = policy();
+        p.watch([0.01, 0.8, 0.0]);
+        assert!(!p.settled(100, &good()));
+    }
+
+    #[test]
     fn limits_outside_their_range_are_refused() {
         let parse = |text: &str| {
             let src = format!("vortiaConvergence {{ {text} }}");
@@ -530,6 +662,8 @@ mod tests {
             "massTolerance 1;",
             "equationTolerance 0;",
             "fieldTolerance 1e-12;",
+            "forcesChange 0;",
+            "forcesChange 0.001; forcesIterations 1;",
         ] {
             assert!(Limits::read(&parse(bad)).is_err(), "{bad}");
         }

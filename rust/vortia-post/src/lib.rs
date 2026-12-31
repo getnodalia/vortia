@@ -46,7 +46,7 @@ mod surfacecoef;
 mod tube_bank;
 mod wall;
 
-pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, SurfacePoint};
+pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, GasStream, SurfacePoint};
 pub use balance::{BalanceHistory, MassBalance};
 pub use case::{Case, FieldReport, FieldValues, MAX_LINE_POINTS, PatchReport, Sample};
 pub use compare::{DEFINITIONS_DIFFER, Row, compare, comparison_csv};

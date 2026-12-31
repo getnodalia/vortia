@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 is die met het grootste volume. Boutgaten tellen ook als doorgangen.
 2D depth (m)	2D-diepte (m)
 3D	3D
+A .dat file with the coordinates of the profile	Een .dat-bestand met de coördinaten van het profiel
 A .dxf drawing	Een .dxf-tekening
 A .stl, .obj, .ply, .gltf, .glb or .step file	Een .stl-, .obj-, .ply-, .gltf-, .glb- of .step-bestand
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Een .stl-, .obj-, .ply-, .gltf-, .glb-, .step- of .dxf-bestand
@@ -86,6 +87,7 @@ Allowed pressure drop	Toegestane drukval
 Along X (horizontal)	Langs X (horizontaal)
 Along Y (vertical)	Langs Y (verticaal)
 Along Z (horizontal)	Langs Z (horizontaal)
+Along the chord	Langs de koorde
 Along the member	Langs de staaf
 Along x	Langs x
 Altitude	Hoogte
@@ -97,6 +99,7 @@ Ambient pressure	Omgevingsdruk
 Amplification	Versterking
 An Abaqus or CalculiX .inp deck	Een Abaqus- of CalculiX-.inp-deck
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Een STL-, OBJ-, PLY-, glTF-, STEP- of DXF-bestand, een Fluent-bestand (.cas.h5, .dat.h5, .msh) of een Workbench-project (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Een vleugelprofiel in lucht dicht bij de geluidssnelheid, waar schokgolven op staan: samendrukbaar, stationair (vortiaCentralFoam), zonder viscositeit of turbulent met k-ω SST of Spalart–Allmaras, op een C-rooster dat Vortia zelf maakt. Lift, weerstand en druk langs de koorde staan in de resultaten. Standaard de RAE 2822 bij Mach 0,73, een windtunnelproef waarmee ook Fluent wordt gecontroleerd.
 Analyse	Analyseren
 Analyse the structure	Analyseer de constructie
 Analysis	Analyse
@@ -325,6 +328,7 @@ Combined peak	Gecombineerde piek
 Comes closer	Komt dichterbij
 Command or x,y	Opdracht of x,y
 Compare	Vergelijken
+Compressible airfoil	Samendrukbaar vleugelprofiel
 Compressible slot nozzle	Samendrukbaar sleufmondstuk
 Compressible, as a wedge	Samendrukbaar, als een wig
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Stroomafwaarts Mach
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Sleep een knooppunt over de vloer. Ctrl tilt het op, Shift laat het rooster los.
 Drag a node to move it. Hold Shift to leave the grid.	Sleep een knooppunt om het te verplaatsen. Houd Shift ingedrukt om het rooster te verlaten.
 Drag an outline around the edges to pick.	Sleep een omtrek om de randen heen om ze te kiezen.
+Drag coefficient	Weerstandscoëfficiënt
 Drag the hole to move it. Pick a line to give it a condition.	Sleep het gat om het te verplaatsen. Kies een lijn om er een voorwaarde aan te geven.
 Drag the hole to move it. Pick a line to hold it or load it.	Sleep het gat om het te verplaatsen. Kies een lijn om hem vast te houden of te belasten.
 Drag to rotate · Double-click to fit	Slepen om te draaien · dubbelklikken om te passen
@@ -424,6 +429,7 @@ Draw your own from	Zelf tekenen vanaf
 Draw, mesh and solve	Tekenen, meshen en oplossen
 Drawn outline	Getekende omtrek
 Drawn region	Getekend gebied
+Drawn upside down, as is usual: the suction that lifts is up.	Ondersteboven getekend, zoals gebruikelijk: de zuiging die optilt staat boven.
 Drop a case folder or a geometry file to open it	Zet een casemap of een geometriebestand neer om het te openen
 Duct	Kanaal
 Duct with heat addition (Rayleigh)	Kanaal met warmtetoevoer (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Krachten
 Forces on nodes	Krachten op knooppunten
 Forces on plate	Krachten op plaat
 Forces on {}	Krachten op {}
+Forces steady	Krachten stabiel
 Forget the recent cases	Recente cases vergeten
 Frames in three dimensions	Raamwerken in drie dimensies
 Free	Vrij
@@ -563,6 +570,7 @@ Friction factor f	Wrijvingsfactor f
 Friction parameter 4 f L / D	Wrijvingsparameter 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Wrijvingsloos kanaal verwarmd tot de totale temperatuur met een verhouding stijgt: het Machgetal aan de uitgang.
 From	Van
+From a file	Uit een bestand
 From an outline	Uit een omtrek
 From sketch	Uit schets
 Front	Voor
@@ -729,6 +737,7 @@ Lid speed	Snelheid van het deksel
 Lid-driven square box	Vierkante doos met bewegende deksel
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Lift en moment van een gebogen dunne vleugelprofiel, uit de dunne-vleugelprofieltheorie.
 Lift coefficient	Liftcoëfficiënt
+Lift over drag	Lift gedeeld door weerstand
 Lift-curve slope	Helling van de liftcurve
 Light	Licht
 Light, dark or the desktop's own	Licht, donker of de eigen instelling van het bureaublad
@@ -806,6 +815,7 @@ Moment My	Moment My
 Moment Mz	Moment Mz
 Moment about quarter chord	Moment om het kwartkoorde
 Moment at	Moment bij
+Moment coefficient about the quarter chord	Momentcoëfficiënt om de kwartkoorde
 Moment {} kN·m at {} m	Moment {} kN·m bij {} m
 Moments about	Momenten om
 Most layers on the walls	Hoogste aantal lagen op de wanden
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Noem één rand uitlaat: daar verl
 Natural frequencies	Eigenfrequenties
 Natural modes	Eigenmodi
 Navigation	Navigatie
+Near the speed of sound, with shocks	Dicht bij de geluidssnelheid, met schokken
 Needs {} in the time folder.	Heeft {} nodig in de tijdmap.
 Net	Net
 New	Nieuw
@@ -843,6 +854,7 @@ No hole	Geen gat
 No matching files	Geen passende bestanden
 No setting matches	Geen instelling komt overeen
 No tool matches.	Geen enkel hulpmiddel komt overeen.
+No viscosity	Zonder viscositeit
 Node	Knooppunt
 Nodes	Knooppunten
 None	Geen
@@ -870,6 +882,7 @@ Nusselt number	Nusselt-getal
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusselt-getal en warmteoverdrachtscoëfficiënt in een buis met water.
 Object snap	Objectsnap
 Oblique shock	Schuine schok
+Of which friction	Waarvan wrijving
 Offset	Verschuiving
 On the labels of the colour scale: {}, {}, {}.	Op de labels van de kleurenschaal: {}, {}, {}.
 Once	Eenmaal
@@ -1031,6 +1044,7 @@ Read	Gelezen
 Read a file first.	Lees eerst een bestand.
 Read file	Bestand lezen
 Read the case	Lees de case
+Read the file of the profile first	Lees eerst het bestand van het profiel
 Read the results of the case	Lees de resultaten van de case
 Read the results of the study	Lees de resultaten van de studie
 Read {}	Lees {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Selecteer randen en klik daarna op het midd
 Select edges, then click the drawing to repeat them.	Selecteer randen en klik daarna op de tekening om ze te herhalen.
 Select the edges first.	Selecteer eerst de randen.
 Self weight	Eigen gewicht
+Set the pressure from the Reynolds number	Druk bepalen uit het Reynoldsgetal
 Set unassigned flow boundaries to walls	Niet-toegewezen stroomrandvlakken als wanden instellen
 Set up the heat study of a plate	Stel de warmtestudie van een plaat in
 Set up the stress study of a plate	Stel de spanningsstudie van een plaat in
@@ -1348,6 +1363,7 @@ That report is already in the list.	Dat rapport staat al in de lijst.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	De Internationale Standaardatmosfeer van 1976 op een geopotentiële hoogte, met een optionele temperatuurafwijking.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	De oplossing van Taylor–Maccoll: schokhoek en oppervlaktetoestand van een kegel in een supersonische stroom.
 The Workbench project '{}' has no Fluent case or mesh.	Het Workbench-project '{}' heeft geen Fluent-case of mesh.
+The air stays slower than sound all along the profile.	De lucht blijft langs het hele profiel langzamer dan het geluid.
 The assistant is not available here.	De assistent is hier niet beschikbaar.
 The block of {} is not written the way the editor reads; edit it in the file.	Het blok van {} is niet geschreven zoals de editor het leest; bewerk het in het bestand.
 The body	Het lichaam
@@ -1528,6 +1544,7 @@ Turbulence model	Turbulentiemodel
 Turbulent (RANS)	Turbulent (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulent (k-ω SST, wandfuncties)
 Turbulent pipe flow of water (Gnielinski)	Turbulente buisstroming van water (Gnielinski)
+Turbulent viscosity over the air's	Turbulente viscositeit ten opzichte van die van lucht
 Turned outline	Gedraaide omtrek
 Turned through	Gedraaid over
 Turning angle	Draaihoek
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Wat bij het starten opent en wat St
 What the indicator reads, the true speed and the Mach number for one flight condition.	Wat de indicator aangeeft, de ware snelheid en het Machgetal voor één vluchtconditie.
 Wheel zoom speed	Zoomsnelheid van het wiel
 Where it is saved	Waar hij wordt opgeslagen
+Where the pressure coefficient is below {} the air goes faster than sound.	Waar de drukcoëfficiënt onder {} ligt, gaat de lucht sneller dan het geluid.
 Width	Breedte
 Wing area	Vleugeloppervlak
 Wire diameter	Draaddiameter
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Elasticiteitsmodulus van de wand
 Your own agents over MCP	Je eigen agenten via MCP
 Zero-lift angle	Nullifthoek
 axis {} is not x, y or z	as {} is niet x, y of z
+chords	koorden
 constant	constant
 deformation	vervorming
 distance {}	afstand {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	verticale beweging (mm)
 y+ (min, mean, max)	y+ (min, gemiddeld, max)
 yields	bezwijkt
 {}  ·  Faces {}	{}  ·  vlakken {}
+{} % of the chord	{} % van de koorde
 {} (missing)	{} (ontbreekt)
 {} at {}	{} bij {}
 {} cannot be shown on the mesh: {}	{} kan niet op de mesh worden getoond: {}

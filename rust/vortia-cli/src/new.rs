@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use vortia_cases::{
     Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Inside, Jet, Nozzle,
-    NozzleKind, Plate, TubeArrangement, TubeBank,
+    NozzleKind, Plate, Profile, TransonicAirfoil, TubeArrangement, TubeBank,
 };
 use vortia_mesh::elbow::MixingElbow;
 
@@ -32,7 +32,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -85,6 +85,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "nozzle-wedge" => Geometry::Nozzle(Nozzle::new(NozzleKind::Axisymmetric)),
         "jet" => Geometry::Jet(Jet::default()),
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
+        "airfoil-compressible" => Geometry::TransonicAirfoil(TransonicAirfoil::default()),
         "elbow" => {
             // Its sizes make the surface, so they come before anything is said of its pieces.
             let mut sizes = MixingElbow::default();
@@ -104,11 +105,24 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         }
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet"
             ));
         }
     };
     for setting in settings {
+        if let Some(file) = setting.strip_prefix("profile=") {
+            let foil = match &mut geometry {
+                Geometry::Airfoil(a) => a,
+                Geometry::TransonicAirfoil(a) => &mut a.foil,
+                _ => return Err("only an airfoil has a profile".into()),
+            };
+            let profile = match file {
+                "rae2822" => Profile::rae_2822(),
+                file => Profile::read(Path::new(file)),
+            };
+            foil.profile = Some(profile.map_err(|e| e.to_string())?);
+            continue;
+        }
         let (name, number) = number_setting(setting)?;
         match &mut geometry {
             Geometry::Channel(c) => c.set(name, number),
@@ -118,6 +132,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Jet(j) => j.set(name, number),
             Geometry::Drawn(d) => d.set(name, number),
             Geometry::Airfoil(a) => a.set(name, number),
+            Geometry::TransonicAirfoil(a) => a.set(name, number),
             Geometry::Body(b) => b.set(name, number),
             Geometry::Revolved(r) => r.set(name, number),
             Geometry::Enclosure(e) => e.set(name, number),

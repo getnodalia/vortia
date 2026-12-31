@@ -2924,6 +2924,7 @@ mod tests {
                 "enclosure",
                 "plate",
                 "airfoil",
+                "airfoil-compressible",
                 "planar",
                 "nozzle",
                 "jet",

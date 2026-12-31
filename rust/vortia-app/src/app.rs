@@ -1502,6 +1502,7 @@ pub fn status_label(status: &str) -> (&'static str, Tone) {
         "checking" => (tr("Checking"), Tone::Info),
         "stabilizing" => (tr("Settling"), Tone::Warning),
         "converged" => (tr("Converged"), Tone::Success),
+        "settled" => (tr("Forces steady"), Tone::Success),
         "limit" => (tr("Time limit reached"), Tone::Warning),
         "invalid" => (tr("The solution left its physical range"), Tone::Danger),
         _ => (tr("Unknown"), Tone::Info),

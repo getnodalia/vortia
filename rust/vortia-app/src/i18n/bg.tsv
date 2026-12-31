@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 е каналът с най-голям обем. Отворите за болтове също се броят за канали.
 2D depth (m)	2D дълбочина (m)
 3D	3D
+A .dat file with the coordinates of the profile	Файл .dat с координатите на профила
 A .dxf drawing	Чертеж .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Файл .stl, .obj, .ply, .gltf, .glb или .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Файл .stl, .obj, .ply, .gltf, .glb, .step или .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Допустим спад на налягането
 Along X (horizontal)	По X (хоризонтално)
 Along Y (vertical)	По Y (вертикално)
 Along Z (horizontal)	По Z (хоризонтално)
+Along the chord	По хордата
 Along the member	По елемента
 Along x	По x
 Altitude	Надморска височина
@@ -97,6 +99,7 @@ Ambient pressure	Околно налягане
 Amplification	Усилване
 An Abaqus or CalculiX .inp deck	Файл .inp на Abaqus или CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Файл STL, OBJ, PLY, glTF, STEP или DXF, файл на Fluent (.cas.h5, .dat.h5, .msh) или проект на Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Профил във въздух близо до скоростта на звука, където върху него стоят ударни вълни: свиваемо, стационарно (vortiaCentralFoam), без вискозитет или турбулентно с k-ω SST или Spalart–Allmaras, върху C-мрежа, която Vortia създава сам. Подемната сила, съпротивлението и налягането по хордата са в резултатите. По подразбиране е RAE 2822 при Мах 0,73 – опит в аеродинамична тръба, с който се проверява и Fluent.
 Analyse	Анализирай
 Analyse the structure	Анализирай конструкцията
 Analysis	Анализ
@@ -325,6 +328,7 @@ Combined peak	Комбиниран пик
 Comes closer	Приближава се
 Command or x,y	Команда или x,y
 Compare	Сравняване
+Compressible airfoil	Свиваем профил
 Compressible slot nozzle	Сгъстим дюзов процеп
 Compressible, as a wedge	Сгъстим, като клин
 Concrete	Бетон
@@ -410,6 +414,7 @@ Downstream Mach	Мах по течението
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Провлачи възел по етажа. Ctrl го повдига, Shift го изважда от мрежата.
 Drag a node to move it. Hold Shift to leave the grid.	Провлачи възел, за да го преместиш. Дръж Shift, за да излезеш от мрежата.
 Drag an outline around the edges to pick.	Провлачи контур около ръбовете, за да ги избереш.
+Drag coefficient	Коефициент на съпротивление
 Drag the hole to move it. Pick a line to give it a condition.	Провлачи отвора, за да го преместиш. Избери линия, за да ѝ зададеш условие.
 Drag the hole to move it. Pick a line to hold it or load it.	Провлачи отвора, за да го преместиш. Избери линия, за да я закрепиш или натовариш.
 Drag to rotate · Double-click to fit	Провлачи, за да завъртиш · Двойно щракване за побиране
@@ -424,6 +429,7 @@ Draw your own from	Нарисувай сам от
 Draw, mesh and solve	Чертай, мрежи и решавай
 Drawn outline	Начертан контур
 Drawn region	Нарисуван район
+Drawn upside down, as is usual: the suction that lifts is up.	Начертано обърнато, както е прието: засмукването, което повдига, е горе.
 Drop a case folder or a geometry file to open it	Пусни папка на случай или файл с геометрия, за да я отвориш
 Duct	Канал
 Duct with heat addition (Rayleigh)	Тръба с подвеждане на топлина (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Сили
 Forces on nodes	Сили във възли
 Forces on plate	Сили върху плочата
 Forces on {}	Сили върху {}
+Forces steady	Силите са установени
 Forget the recent cases	Забрави скорошните случаи
 Frames in three dimensions	Рамки в три измерения
 Free	Свободен
@@ -563,6 +570,7 @@ Friction factor f	Коефициент на триене f
 Friction parameter 4 f L / D	Параметър на триене 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Тръба без триене, нагрявана, докато общата ѝ температура се повиши с дадено отношение: числото на Мах на изхода.
 From	От
+From a file	От файл
 From an outline	От контур
 From sketch	От чертеж
 Front	Отпред
@@ -729,6 +737,7 @@ Lid speed	Скорост на капака
 Lid-driven square box	Квадратна кутия, задвижвана от капака
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Подемна сила и момент на извит тънък профил, от теорията на тънкия профил.
 Lift coefficient	Коефициент на повдигане
+Lift over drag	Подемна сила към съпротивление
 Lift-curve slope	Наклон на кривата на повдигане
 Light	Светла
 Light, dark or the desktop's own	Светла, тъмна или на настолната среда
@@ -806,6 +815,7 @@ Moment My	Момент My
 Moment Mz	Момент Mz
 Moment about quarter chord	Момент около четвъртина от хордата
 Moment at	Момент при
+Moment coefficient about the quarter chord	Коефициент на момента спрямо четвъртината на хордата
 Moment {} kN·m at {} m	Момент {} kN·m при {} m
 Moments about	Моменти около
 Most layers on the walls	Най-много слоеве по стените
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Назначи един ръб з�
 Natural frequencies	Собствени честоти
 Natural modes	Собствени модове
 Navigation	Навигация
+Near the speed of sound, with shocks	Близо до скоростта на звука, с ударни вълни
 Needs {} in the time folder.	Нужно е {} в папката на времето.
 Net	Мрежа
 New	Нов
@@ -843,6 +854,7 @@ No hole	Без отвор
 No matching files	Няма съвпадащи файлове
 No setting matches	Няма съвпадаща настройка
 No tool matches.	Няма съвпадащ инструмент.
+No viscosity	Без вискозитет
 Node	Възел
 Nodes	Възли
 None	Няма
@@ -870,6 +882,7 @@ Nusselt number	Число на Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Число на Nusselt и коефициент на топлопреминаване в тръба с вода.
 Object snap	Захващане към обекти
 Oblique shock	Косо скосен удар
+Of which friction	От него триене
 Offset	Отместване
 On the labels of the colour scale: {}, {}, {}.	На етикетите на цветовата скала: {}, {}, {}.
 Once	Веднъж
@@ -1031,6 +1044,7 @@ Read	Прочетено
 Read a file first.	Първо прочети файл.
 Read file	Прочети файла
 Read the case	Прочети случая
+Read the file of the profile first	Първо прочетете файла на профила
 Read the results of the case	Прочети резултатите от случая
 Read the results of the study	Прочети резултатите от изследването
 Read {}	Прочети {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Избери ръбове, после щр�
 Select edges, then click the drawing to repeat them.	Избери ръбове, после щракни върху чертежа, за да ги повториш.
 Select the edges first.	Първо избери ръбовете.
 Self weight	Собствено тегло
+Set the pressure from the Reynolds number	Налягането да се определя от числото на Рейнолдс
 Set unassigned flow boundaries to walls	Неназначените граници на потока да станат стени
 Set up the heat study of a plate	Подготви топлинно изследване на плоча
 Set up the stress study of a plate	Подготви изследване на напрежения в плоча
@@ -1348,6 +1363,7 @@ That report is already in the list.	Този отчет вече е в спис�
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Международната стандартна атмосфера от 1976 г. при геопотенциална височина, с незадължително отместване на температурата.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Решението на Taylor–Maccoll: ъгъл на удара и състояние на повърхността на конус в свръхзвуков поток.
 The Workbench project '{}' has no Fluent case or mesh.	Проектът на Workbench '{}' няма случай или мрежа на Fluent.
+The air stays slower than sound all along the profile.	Въздухът остава по-бавен от звука по целия профил.
 The assistant is not available here.	Асистентът не е наличен тук.
 The block of {} is not written the way the editor reads; edit it in the file.	Блокът на {} не е записан по начина, по който редакторът го чете; редактирай го във файла.
 The body	Тялото
@@ -1528,6 +1544,7 @@ Turbulence model	Модел на турбуленция
 Turbulent (RANS)	Турбулентен (RANS)
 Turbulent (k-ω SST, wall functions)	Турбулентен (k-ω SST, стенни функции)
 Turbulent pipe flow of water (Gnielinski)	Турбулентен поток на вода в тръба (Gnielinski)
+Turbulent viscosity over the air's	Турбулентен вискозитет спрямо този на въздуха
 Turned outline	Въртен контур
 Turned through	Завъртяно на
 Turning angle	Ъгъл на завой
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Какво се отваря при
 What the indicator reads, the true speed and the Mach number for one flight condition.	Какво показва индикаторът, истинската скорост и числото на Мах за едно летателно условие.
 Wheel zoom speed	Скорост на мащабиране с колелце
 Where it is saved	Къде е запазен
+Where the pressure coefficient is below {} the air goes faster than sound.	Където коефициентът на налягането е под {}, въздухът е по-бърз от звука.
 Width	Ширина
 Wing area	Площ на крилото
 Wire diameter	Диаметър на тел
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Модул на Юнг на стената
 Your own agents over MCP	Вашите собствени агенти през MCP
 Zero-lift angle	Ъгъл на нулево повдигане
 axis {} is not x, y or z	оста {} не е x, y или z
+chords	хорди
 constant	постоянна
 deformation	деформация
 distance {}	разстояние {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	вертикално преместване (mm)
 y+ (min, mean, max)	y+ (мин., средно, макс.)
 yields	преминава в течене
 {}  ·  Faces {}	{}  ·  Стени {}
+{} % of the chord	{} % от хордата
 {} (missing)	{} (липсва)
 {} at {}	{} при {}
 {} cannot be shown on the mesh: {}	{} не може да се покаже на мрежата: {}

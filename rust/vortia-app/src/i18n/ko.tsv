@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1은 부피가 가장 큰 통로입니다. 볼트 구멍도 통로로 셉니다.
 2D depth (m)	2D 깊이 (m)
 3D	3D
+A .dat file with the coordinates of the profile	익형 좌표가 담긴 .dat 파일
 A .dxf drawing	.dxf 도면
 A .stl, .obj, .ply, .gltf, .glb or .step file	.stl, .obj, .ply, .gltf, .glb 또는 .step 파일
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step 또는 .dxf 파일
@@ -86,6 +87,7 @@ Allowed pressure drop	허용 압력 강하
 Along X (horizontal)	X 방향 (수평)
 Along Y (vertical)	Y 방향 (수직)
 Along Z (horizontal)	Z 방향 (수평)
+Along the chord	시위를 따라
 Along the member	부재를 따라
 Along x	x 방향
 Altitude	고도
@@ -97,6 +99,7 @@ Ambient pressure	주변 압력
 Amplification	증폭
 An Abaqus or CalculiX .inp deck	Abaqus 또는 CalculiX .inp 덱
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL, OBJ, PLY, glTF, STEP 또는 DXF 파일, Fluent 파일(.cas.h5, .dat.h5, .msh) 또는 Workbench 프로젝트(.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	음속 부근 공기 속의 익형으로 표면에 충격파가 섭니다. 압축성 정상 유동(vortiaCentralFoam)을 점성 없이 또는 k-ω SST나 Spalart–Allmaras 난류로, Vortia가 직접 만드는 C형 격자에서 풉니다. 양력, 항력, 시위를 따른 압력이 결과에 나옵니다. 기본값은 마하 0.73의 RAE 2822로, Fluent 검증에도 쓰이는 풍동 시험입니다.
 Analyse	분석
 Analyse the structure	구조물 해석
 Analysis	분석
@@ -325,6 +328,7 @@ Combined peak	결합 최댓값
 Comes closer	가까워짐
 Command or x,y	명령 또는 x,y
 Compare	비교
+Compressible airfoil	압축성 익형
 Compressible slot nozzle	압축성 슬롯 노즐
 Compressible, as a wedge	쐐기로 나타낸 압축성 유동
 Concrete	콘크리트
@@ -410,6 +414,7 @@ Downstream Mach	하류 마하 수
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	절점을 바닥 위로 끌어옵니다. Ctrl은 들어 올리고, Shift는 격자를 벗어납니다.
 Drag a node to move it. Hold Shift to leave the grid.	절점을 끌어서 옮기세요. Shift를 누르고 있으면 격자를 벗어납니다.
 Drag an outline around the edges to pick.	모서리 둘레로 윤곽을 끌어 고르세요.
+Drag coefficient	항력 계수
 Drag the hole to move it. Pick a line to give it a condition.	구멍을 끌어 옮기세요. 선을 골라 조건을 지정하세요.
 Drag the hole to move it. Pick a line to hold it or load it.	구멍을 끌어 옮기세요. 고정하거나 하중을 가할 선을 고르세요.
 Drag to rotate · Double-click to fit	끌어서 회전 · 더블클릭으로 맞춤
@@ -424,6 +429,7 @@ Draw your own from	직접 그리기 시작:
 Draw, mesh and solve	그리기, 메시 만들기, 풀기
 Drawn outline	그린 윤곽
 Drawn region	그려진 영역
+Drawn upside down, as is usual: the suction that lifts is up.	관례대로 뒤집어 그렸습니다. 양력을 내는 흡입이 위쪽입니다.
 Drop a case folder or a geometry file to open it	사례 폴더나 기하 파일을 끌어다 놓아 열기
 Duct	덕트
 Duct with heat addition (Rayleigh)	열 공급이 있는 덕트 (레일리)
@@ -548,6 +554,7 @@ Forces	힘
 Forces on nodes	절점의 힘
 Forces on plate	판의 힘
 Forces on {}	{}의 힘
+Forces steady	힘이 안정됨
 Forget the recent cases	최근 사례 지우기
 Frames in three dimensions	3차원 프레임
 Free	자유
@@ -563,6 +570,7 @@ Friction factor f	마찰 계수 f
 Friction parameter 4 f L / D	마찰 매개변수 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	전온도가 비율만큼 올라갈 때까지 가열되는 무마찰 덕트: 출구 마하 수.
 From	시작
+From a file	파일에서
 From an outline	윤곽에서
 From sketch	스케치에서
 Front	전면
@@ -729,6 +737,7 @@ Lid speed	뚜껑 속도
 Lid-driven square box	뚜껑 구동 정사각형 상자
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	얇은 날개 이론에 따른 캠버가 있는 얇은 날개골의 양력과 모멘트.
 Lift coefficient	양력 계수
+Lift over drag	양항비
 Lift-curve slope	양력 곡선 기울기
 Light	라이트
 Light, dark or the desktop's own	밝음, 어두움 또는 데스크톱 설정
@@ -806,6 +815,7 @@ Moment My	모멘트 My
 Moment Mz	모멘트 Mz
 Moment about quarter chord	1/4 시위 주위 모멘트
 Moment at	위치의 모멘트
+Moment coefficient about the quarter chord	1/4 시위 기준 모멘트 계수
 Moment {} kN·m at {} m	모멘트 {} kN·m, {} m 위치
 Moments about	둘레의 모멘트
 Most layers on the walls	벽의 최대 층 수
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	출구인 모서리 하나의 이�
 Natural frequencies	고유 진동수
 Natural modes	고유 모드
 Navigation	탐색
+Near the speed of sound, with shocks	음속 부근, 충격파 있음
 Needs {} in the time folder.	시간 폴더에 {}이(가) 필요합니다.
 Net	넷
 New	새로 만들기
@@ -843,6 +854,7 @@ No hole	구멍 없음
 No matching files	맞는 파일 없음
 No setting matches	일치하는 설정이 없습니다
 No tool matches.	맞는 도구가 없습니다.
+No viscosity	점성 없음
 Node	절점
 Nodes	절점
 None	없음
@@ -870,6 +882,7 @@ Nusselt number	누셀트 수
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	물이 흐르는 파이프 내부의 누셀트 수와 열전달 계수.
 Object snap	객체 스냅
 Oblique shock	경사 충격파
+Of which friction	그중 마찰
 Offset	오프셋
 On the labels of the colour scale: {}, {}, {}.	색 눈금 표시: {}, {}, {}.
 Once	한 번
@@ -1031,6 +1044,7 @@ Read	읽음
 Read a file first.	먼저 파일을 읽으세요.
 Read file	파일 읽기
 Read the case	사례 읽기
+Read the file of the profile first	먼저 익형 파일을 읽으세요
 Read the results of the case	사례 결과 읽기
 Read the results of the study	해석 결과 읽기
 Read {}	{} 읽기
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	모서리를 선택한 다음 중심을 클
 Select edges, then click the drawing to repeat them.	모서리를 선택한 다음 도면을 클릭해 반복하세요.
 Select the edges first.	먼저 모서리를 선택하세요.
 Self weight	자중
+Set the pressure from the Reynolds number	레이놀즈 수로 압력 정하기
 Set unassigned flow boundaries to walls	지정되지 않은 유동 경계를 벽으로 설정
 Set up the heat study of a plate	판의 열 해석 설정
 Set up the stress study of a plate	판의 응력 해석 설정
@@ -1348,6 +1363,7 @@ That report is already in the list.	그 보고서는 이미 목록에 있습니�
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	지오포텐셜 고도에서의 1976년 국제 표준 대기, 선택적 온도 편차 포함.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	테일러–맥콜 해: 초음속 흐름 속 원뿔의 충격파 각과 표면 상태.
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 프로젝트 '{}'에는 Fluent 사례나 메시가 없습니다.
+The air stays slower than sound all along the profile.	익형 전체에서 공기가 음속보다 느립니다.
 The assistant is not available here.	여기서는 어시스턴트를 사용할 수 없습니다.
 The block of {} is not written the way the editor reads; edit it in the file.	{}의 블록은 편집기가 읽는 방식으로 적혀 있지 않습니다. 파일에서 직접 고치세요.
 The body	물체
@@ -1528,6 +1544,7 @@ Turbulence model	난류 모델
 Turbulent (RANS)	난류 (RANS)
 Turbulent (k-ω SST, wall functions)	난류 (k-ω SST, 벽 함수)
 Turbulent pipe flow of water (Gnielinski)	물의 난류 파이프 흐름 (그닐린스키)
+Turbulent viscosity over the air's	공기 점성에 대한 난류 점성
 Turned outline	회전된 윤곽
 Turned through	회전 각도
 Turning angle	선회각
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	시작할 때 열리는 것과 홈�
 What the indicator reads, the true speed and the Mach number for one flight condition.	지시계가 읽는 값, 진속도, 한 비행 조건의 마하 수.
 Wheel zoom speed	휠 확대 속도
 Where it is saved	저장 위치
+Where the pressure coefficient is below {} the air goes faster than sound.	압력 계수가 {}보다 낮은 곳에서는 공기가 음속보다 빠릅니다.
 Width	너비
 Wing area	날개 면적
 Wire diameter	선재 지름
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	벽의 영률
 Your own agents over MCP	MCP로 연결하는 나만의 에이전트
 Zero-lift angle	무양력 각
 axis {} is not x, y or z	축 {}은(는) x, y, z가 아닙니다
+chords	시위
 constant	일정
 deformation	변형
 distance {}	거리 {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	수직 이동 (mm)
 y+ (min, mean, max)	y+ (최소, 평균, 최대)
 yields	항복
 {}  ·  Faces {}	{} · 면 {}
+{} % of the chord	시위의 {} %
 {} (missing)	{} (없음)
 {} at {}	{}, 위치 {}
 {} cannot be shown on the mesh: {}	{}을(를) 메시에 표시할 수 없습니다: {}

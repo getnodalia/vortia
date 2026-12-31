@@ -702,7 +702,10 @@ fn review(app: &VortiaApp) -> Option<String> {
             found.push(results::trouble_text(&trouble));
         }
         if case.outcome == Some(crate::session::Outcome::Done)
-            && case.report.as_ref().is_some_and(|r| !r.is_converged())
+            && case
+                .report
+                .as_ref()
+                .is_some_and(|r| !(r.is_converged() || r.is_settled()))
         {
             found.push(
                 "the run ended without converging: its numbers are not to be relied on".to_owned(),

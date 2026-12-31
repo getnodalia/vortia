@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 ყველაზე დიდი მოცულობისაა. ჭანჭიკების ნახვრეტებიც გასასვლელებად ითვლება.
 2D depth (m)	2D სიღრმე (m)
 3D	3D
+A .dat file with the coordinates of the profile	.dat ფაილი პროფილის კოორდინატებით
 A .dxf drawing	.dxf ნახაზი
 A .stl, .obj, .ply, .gltf, .glb or .step file	.stl, .obj, .ply, .gltf, .glb ან .step ფაილი
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step ან .dxf ფაილი
@@ -86,6 +87,7 @@ Allowed pressure drop	დასაშვები წნევის დან�
 Along X (horizontal)	X ღერძის გასწვრივ (ჰორიზონტალური)
 Along Y (vertical)	Y ღერძის გასწვრივ (ვერტიკალური)
 Along Z (horizontal)	Z ღერძის გასწვრივ (ჰორიზონტალური)
+Along the chord	ქორდის გასწვრივ
 Along the member	ელემენტის გასწვრივ
 Along x	x-ის გასწვრივ
 Altitude	სიმაღლე
@@ -97,6 +99,7 @@ Ambient pressure	გარემოს წნევა
 Amplification	გაძლიერება
 An Abaqus or CalculiX .inp deck	Abaqus ან CalculiX .inp ფაილი
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	STL, OBJ, PLY, glTF, STEP ან DXF ფაილი, Fluent ფაილი (.cas.h5, .dat.h5, .msh) ან Workbench პროექტი (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	ფრთის პროფილი ბგერის სიჩქარესთან ახლო ჰაერში, სადაც მასზე დარტყმითი ტალღები დგას: კუმშვადი, სტაციონარული (vortiaCentralFoam), სიბლანტის გარეშე ან ტურბულენტური k-ω SST-ით ან Spalart–Allmaras-ით, C-ბადეზე, რომელსაც Vortia თავად ქმნის. ამწევი ძალა, წინაღობა და წნევა ქორდის გასწვრივ შედეგებშია. ნაგულისხმევია RAE 2822 მახის რიცხვზე 0,73, აეროდინამიკური მილის ცდა, რომლითაც Fluent-საც ამოწმებენ.
 Analyse	ანალიზი
 Analyse the structure	კონსტრუქციის ანალიზი
 Analysis	ანალიზი
@@ -325,6 +328,7 @@ Combined peak	გაერთიანებული პიკი
 Comes closer	უახლოვდება
 Command or x,y	ბრძანება ან x,y
 Compare	შედარება
+Compressible airfoil	კუმშვადი პროფილი
 Compressible slot nozzle	შეკუმშადი ღარის საქშენი
 Compressible, as a wedge	შეკუმშადი, როგორც სექტორი
 Concrete	ბეტონი
@@ -410,6 +414,7 @@ Downstream Mach	ქვედა დინების მახის რიც�
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	გადაათრიეთ კვანძი იატაკზე. Ctrl ამაღლებს მას, Shift ტოვებს ბადეს.
 Drag a node to move it. Hold Shift to leave the grid.	გადაათრიეთ კვანძი მის გადასატანად. Shift-ზე დაჭერით ტოვებთ ბადეს.
 Drag an outline around the edges to pick.	ჩაათრიეთ კონტური კიდეების გარშემო მისათვის.
+Drag coefficient	წინაღობის კოეფიციენტი
 Drag the hole to move it. Pick a line to give it a condition.	ხვრელის გადასატანად ჩაავლეთ. ხაზის ავსანიშნავად აირჩიეთ ხაზი.
 Drag the hole to move it. Pick a line to hold it or load it.	ხვრელის გადასატანად ჩაჭერით გადაათრიეთ. აირჩიეთ ხაზი, რომ დაიჭიროთ ან დატვირთოთ.
 Drag to rotate · Double-click to fit	ჩაჭერით მოაბრუნეთ · ორმაგი დაწკაპუნებით მოარგეთ
@@ -424,6 +429,7 @@ Draw your own from	საკუთარი შექმნა
 Draw, mesh and solve	ხატვა, ბადის გაკეთება და ამოხსნა
 Drawn outline	დახატული კონტური
 Drawn region	დახატული არე
+Drawn upside down, as is usual: the suction that lifts is up.	დახაზულია ამოყირავებით, როგორც მიღებულია: ამწევი შეწოვა ზემოთაა.
 Drop a case folder or a geometry file to open it	ჩააგდეთ შემთხვევის საქაღალდე ან გეომეტრიის ფაილი გასახსნელად
 Duct	არხი
 Duct with heat addition (Rayleigh)	არხი სითბოს დამატებით (რეილი)
@@ -548,6 +554,7 @@ Forces	ძალები
 Forces on nodes	კვანძებზე მოქმედი ძალები
 Forces on plate	ძალები ფირფიტაზე
 Forces on {}	ძალები {}-ზე
+Forces steady	ძალები დამყარებულია
 Forget the recent cases	ბოლო შემთხვევების წაშლა
 Frames in three dimensions	სამგანზომილებიანი ჩარჩოები
 Free	თავისუფალი
@@ -563,6 +570,7 @@ Friction factor f	ხახუნის კოეფიციენტი f
 Friction parameter 4 f L / D	ხახუნის პარამეტრი 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	უხახუნო არხი, რომელიც თბება, სანამ მისი ჯამური ტემპერატურა შეფარდებით არ გაიზრდება: გასასვლელი მახის რიცხვი.
 From	-დან
+From a file	ფაილიდან
 From an outline	კონტურიდან
 From sketch	ესკიზიდან
 Front	წინა
@@ -729,6 +737,7 @@ Lid speed	სახურავის სიჩქარე
 Lid-driven square box	ფარაკიანი კვადრატული ყუთი
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	ამოზნექილი თხელი ფრთის ამწევი ძალა და მომენტი, თხელი ფრთის თეორიით.
 Lift coefficient	ამწევი ძალის კოეფიციენტი
+Lift over drag	ამწევი ძალა წინაღობასთან
 Lift-curve slope	ამწევი მრუდის დახრილობა
 Light	ნათელი
 Light, dark or the desktop's own	ნათელი, მუქი ან სისტემის საკუთარი
@@ -806,6 +815,7 @@ Moment My	მომენტი My
 Moment Mz	მომენტი Mz
 Moment about quarter chord	მომენტი მეოთხედი ქორდის მიმართ
 Moment at	მომენტი წერტილში
+Moment coefficient about the quarter chord	მომენტის კოეფიციენტი ქორდის მეოთხედის მიმართ
 Moment {} kN·m at {} m	მომენტი {} kN·m, {} m-ზე
 Moments about	მომენტები ირგვლივ
 Most layers on the walls	ფენების უდიდესი რაოდენობა კედლებზე
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	დაასახელეთ ე
 Natural frequencies	საკუთარი სიხშირეები
 Natural modes	ბუნებრივი რეჟიმები
 Navigation	ნავიგაცია
+Near the speed of sound, with shocks	ბგერის სიჩქარესთან ახლოს, დარტყმითი ტალღებით
 Needs {} in the time folder.	დროის საქაღალდეში საჭიროა {}.
 Net	ნეტი
 New	ახალი
@@ -843,6 +854,7 @@ No hole	ხვრელის გარეშე
 No matching files	შესაბამისი ფაილები არ არის
 No setting matches	პარამეტრი არ ემთხვევა
 No tool matches.	არც ერთი ხელსაწყო არ ემთხვევა.
+No viscosity	სიბლანტის გარეშე
 Node	კვანძი
 Nodes	კვანძები
 None	არცერთი
@@ -870,6 +882,7 @@ Nusselt number	ნუსელტის რიცხვი
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	ნუსელტის რიცხვი და სითბოგადაცემის კოეფიციენტი წყლის მილში.
 Object snap	ობიექტზე მიჭერა
 Oblique shock	დახრილი დარტყმა
+Of which friction	აქედან ხახუნი
 Offset	ოფსეტი
 On the labels of the colour scale: {}, {}, {}.	ფერთა სკალის ეტიკეტებზე: {}, {}, {}.
 Once	ერთხელ
@@ -1031,6 +1044,7 @@ Read	წაკითხვა
 Read a file first.	ჯერ წაიკითხეთ ფაილი.
 Read file	ფაილის წაკითხვა
 Read the case	შემთხვევის წაკითხვა
+Read the file of the profile first	ჯერ პროფილის ფაილი წაიკითხეთ
 Read the results of the case	შემთხვევის შედეგების წაკითხვა
 Read the results of the study	კვლევის შედეგების წაკითხვა
 Read {}	{} წაკითხვა
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	აირჩიეთ კიდეები
 Select edges, then click the drawing to repeat them.	აირჩიეთ კიდეები, შემდეგ ჩაჭერით დააწკაპუნეთ ნახაზზე მათი გასამეორებლად.
 Select the edges first.	ჯერ აირჩიეთ კიდეები.
 Self weight	საკუთარი წონა
+Set the pressure from the Reynolds number	წნევის განსაზღვრა რეინოლდსის რიცხვით
 Set unassigned flow boundaries to walls	დანიშნულებას არმქონე ნაკადის საზღვრები გახადეთ კედლები
 Set up the heat study of a plate	ფირფიტის თერმული კვლევის დაყენება
 Set up the stress study of a plate	ფირფიტის დაძაბულობის კვლევის დაყენება
@@ -1348,6 +1363,7 @@ That report is already in the list.	ეს ანგარიში სიაშ
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	1976 წლის საერთაშორისო სტანდარტული ატმოსფერო გეოპოტენციურ სიმაღლეზე, არასავალდებულო ტემპერატურის გადახრით.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	ტეილორ-მაკკოლის ამონახსნი: დარტყმის კუთხე და კონუსის ზედაპირის მდგომარეობა ზებგერით ნაკადში.
 The Workbench project '{}' has no Fluent case or mesh.	Workbench პროექტ '{}'-ში Fluent შემთხვევა ან ბადე არ არის.
+The air stays slower than sound all along the profile.	ჰაერი მთელ პროფილზე ბგერაზე ნელია.
 The assistant is not available here.	ასისტენტი აქ მიუწვდომელია.
 The block of {} is not written the way the editor reads; edit it in the file.	{}-ის ბლოკი ისე არ არის ჩაწერილი, როგორც რედაქტორი კითხულობს; შეცვალეთ ფაილში.
 The body	სხეული
@@ -1528,6 +1544,7 @@ Turbulence model	turbulentობის მოდელი
 Turbulent (RANS)	ტურბულენტური (RANS)
 Turbulent (k-ω SST, wall functions)	ტურბულენტური (k-ω SST, კედლის ფუნქციებით)
 Turbulent pipe flow of water (Gnielinski)	წყლის ტურბულენტური ნაკადი მილში (გნილინსკი)
+Turbulent viscosity over the air's	ტურბულენტური სიბლანტე ჰაერის სიბლანტესთან
 Turned outline	მობრუნებული კონტური
 Turned through	მობრუნებულია
 Turning angle	შემობრუნების კუთხე
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	რა იხსნება გა
 What the indicator reads, the true speed and the Mach number for one flight condition.	რას აჩვენებს მაჩვენებელი, ჭეშმარიტი სიჩქარე და მახის რიცხვი ერთი ფრენის პირობისთვის.
 Wheel zoom speed	ბორბლით გაზუსტების სიჩქარე
 Where it is saved	სად ინახება
+Where the pressure coefficient is below {} the air goes faster than sound.	სადაც წნევის კოეფიციენტი {}-ზე დაბალია, ჰაერი ბგერაზე სწრაფია.
 Width	სიგანე
 Wing area	ფრთის ფართობი
 Wire diameter	მავთულის დიამეტრი
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	კედლის იუნგის მოდუ�
 Your own agents over MCP	თქვენი საკუთარი აგენტები MCP-ით
 Zero-lift angle	ნულოვანი ამწევი ძალის კუთხე
 axis {} is not x, y or z	ღერძი {} არ არის x, y ან z
+chords	ქორდა
 constant	მუდმივი
 deformation	დეფორმაცია
 distance {}	მანძილი {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	ვერტიკალური გადაადგ�
 y+ (min, mean, max)	y+ (მინ, საშ, მაქს)
 yields	დენადობს
 {}  ·  Faces {}	{}  ·  წახნაგები {}
+{} % of the chord	ქორდის {} %
 {} (missing)	{} (აკლია)
 {} at {}	{} {}-ზე
 {} cannot be shown on the mesh: {}	{} ბადეზე ვერ გამოჩნდება: {}

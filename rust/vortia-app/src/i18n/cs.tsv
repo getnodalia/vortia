@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 je průchod s největším objemem. Otvory pro šrouby se také počítají jako průchody.
 2D depth (m)	2D hloubka (m)
 3D	3D
+A .dat file with the coordinates of the profile	Soubor .dat se souřadnicemi profilu
 A .dxf drawing	Výkres .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	Soubor .stl, .obj, .ply, .gltf, .glb nebo .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Soubor .stl, .obj, .ply, .gltf, .glb, .step nebo .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	Dovolený tlakový spád
 Along X (horizontal)	Podél X (vodorovně)
 Along Y (vertical)	Podél Y (svisle)
 Along Z (horizontal)	Podél Z (vodorovně)
+Along the chord	Podél tětivy
 Along the member	Podél prutu
 Along x	Podél x
 Altitude	Nadmořská výška
@@ -97,6 +99,7 @@ Ambient pressure	Tlak okolí
 Amplification	Zesílení
 An Abaqus or CalculiX .inp deck	Soubor .inp pro Abaqus nebo CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Soubor STL, OBJ, PLY, glTF, STEP nebo DXF, soubor Fluentu (.cas.h5, .dat.h5, .msh) nebo projekt Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Profil ve vzduchu blízko rychlosti zvuku, kde na něm stojí rázové vlny: stlačitelné, ustálené (vortiaCentralFoam), bez viskozity nebo turbulentní s k-ω SST či Spalart–Allmaras, na C-síti, kterou Vortia vytvoří sama. Vztlak, odpor a tlak podél tětivy jsou ve výsledcích. Výchozí je RAE 2822 při Machu 0,73, zkouška v tunelu, podle níž se ověřuje i Fluent.
 Analyse	Analyzovat
 Analyse the structure	Analyzuj konstrukci
 Analysis	Analýza
@@ -325,6 +328,7 @@ Combined peak	Kombinovaná špička
 Comes closer	Přibližuje se
 Command or x,y	Příkaz nebo x,y
 Compare	Porovnat
+Compressible airfoil	Stlačitelný profil
 Compressible slot nozzle	Stlačitelná štěrbinová tryska
 Compressible, as a wedge	Stlačitelné, jako klín
 Concrete	Beton
@@ -410,6 +414,7 @@ Downstream Mach	Machovo číslo za
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Přetáhni uzel přes podlaží. Ctrl ho zvedne, Shift ho pustí z mřížky.
 Drag a node to move it. Hold Shift to leave the grid.	Přetáhni uzel, abys ho posunul. Podrž Shift, abys opustil mřížku.
 Drag an outline around the edges to pick.	Vytáhni obrys kolem hran, aby se vybraly.
+Drag coefficient	Součinitel odporu
 Drag the hole to move it. Pick a line to give it a condition.	Táhni otvorem a přesuneš jej. Vyber čáru a přiřaď jí podmínku.
 Drag the hole to move it. Pick a line to hold it or load it.	Táhni otvorem a přesuneš jej. Vyber čáru, aby ji šlo upevnit nebo zatížit.
 Drag to rotate · Double-click to fit	Tažením otočíš · Dvojklikem přizpůsobíš
@@ -424,6 +429,7 @@ Draw your own from	Nakreslit vlastní z
 Draw, mesh and solve	Kresli, sítuj a řeš
 Drawn outline	Nakreslený obrys
 Drawn region	Nakreslená oblast
+Drawn upside down, as is usual: the suction that lifts is up.	Kresleno vzhůru nohama, jak je zvykem: sání, které zvedá, je nahoře.
 Drop a case folder or a geometry file to open it	Přetáhni složku případu nebo soubor geometrie, aby se otevřel
 Duct	Kanál
 Duct with heat addition (Rayleigh)	Potrubí s přívodem tepla (Rayleigh)
@@ -548,6 +554,7 @@ Forces	Síly
 Forces on nodes	Síly v uzlech
 Forces on plate	Síly na desce
 Forces on {}	Síly na {}
+Forces steady	Síly ustálené
 Forget the recent cases	Zapomenout nedávné případy
 Frames in three dimensions	Rámy ve třech rozměrech
 Free	Volné
@@ -563,6 +570,7 @@ Friction factor f	Součinitel tření f
 Friction parameter 4 f L / D	Parametr tření 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Adiabatické potrubí zahřívané, dokud se jeho celková teplota nezvýší v daném poměru: Machovo číslo na výstupu.
 From	Od
+From a file	Ze souboru
 From an outline	Z obrysu
 From sketch	Ze skici
 Front	Zepředu
@@ -729,6 +737,7 @@ Lid speed	Rychlost víka
 Lid-driven square box	Čtvercová krabice poháněná víkem
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Vztlak a moment prohnutého tenkého profilu podle teorie tenkého profilu.
 Lift coefficient	Součinitel vztlaku
+Lift over drag	Vztlak ku odporu
 Lift-curve slope	Sklon křivky vztlaku
 Light	Světlý
 Light, dark or the desktop's own	Světlé, tmavé nebo podle plochy systému
@@ -806,6 +815,7 @@ Moment My	Moment My
 Moment Mz	Moment Mz
 Moment about quarter chord	Moment kolem čtvrtiny tětivy
 Moment at	Moment při
+Moment coefficient about the quarter chord	Součinitel momentu ke čtvrtině tětivy
 Moment {} kN·m at {} m	Moment {} kN·m v {} m
 Moments about	Momenty kolem
 Most layers on the walls	Nejvíce vrstev na stěnách
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	Pojmenuj jednu hranu výstup: teku
 Natural frequencies	Vlastní frekvence
 Natural modes	Vlastní tvary kmitů
 Navigation	Navigace
+Near the speed of sound, with shocks	Blízko rychlosti zvuku, s rázovými vlnami
 Needs {} in the time folder.	Potřebuje {} ve složce času.
 Net	Síť
 New	Nový
@@ -843,6 +854,7 @@ No hole	Bez otvoru
 No matching files	Žádné odpovídající soubory
 No setting matches	Žádné nastavení neodpovídá
 No tool matches.	Žádný nástroj neodpovídá.
+No viscosity	Bez viskozity
 Node	Uzel
 Nodes	Uzly
 None	Žádné
@@ -870,6 +882,7 @@ Nusselt number	Nusseltovo číslo
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Nusseltovo číslo a součinitel přestupu tepla v potrubí s vodou.
 Object snap	Uchycení k objektům
 Oblique shock	Šikmá rázová vlna
+Of which friction	Z toho tření
 Offset	Odsazení
 On the labels of the colour scale: {}, {}, {}.	Na popiscích barevné škály: {}, {}, {}.
 Once	Jednou
@@ -1031,6 +1044,7 @@ Read	Přečteno
 Read a file first.	Nejdřív načti soubor.
 Read file	Načíst soubor
 Read the case	Přečti případ
+Read the file of the profile first	Nejprve načtěte soubor profilu
 Read the results of the case	Přečti výsledky případu
 Read the results of the study	Přečti výsledky studie
 Read {}	Přečti {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	Vyber hrany a pak klikni na střed.
 Select edges, then click the drawing to repeat them.	Vyber hrany a pak klikni na výkres, aby se zopakovaly.
 Select the edges first.	Nejdřív vyber hrany.
 Self weight	Vlastní tíha
+Set the pressure from the Reynolds number	Určit tlak z Reynoldsova čísla
 Set unassigned flow boundaries to walls	Nepřiřazené hranice proudu nastavit jako stěny
 Set up the heat study of a plate	Připrav studii přenosu tepla desky
 Set up the stress study of a plate	Připrav studii napětí desky
@@ -1348,6 +1363,7 @@ That report is already in the list.	Tento report už je v seznamu.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Mezinárodní standardní atmosféra z roku 1976 v geopotenciální výšce, s volitelnou odchylkou teploty.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Řešení Taylora a Maccolla: úhel rázové vlny a stav povrchu kužele v nadzvukovém proudu.
 The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench '{}' nemá případ ani síť Fluentu.
+The air stays slower than sound all along the profile.	Vzduch zůstává podél celého profilu pomalejší než zvuk.
 The assistant is not available here.	Asistent zde není dostupný.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} není zapsán tak, jak ho editor čte; uprav ho v souboru.
 The body	Těleso
@@ -1528,6 +1544,7 @@ Turbulence model	Model turbulence
 Turbulent (RANS)	Turbulentní (RANS)
 Turbulent (k-ω SST, wall functions)	Turbulentní (k-ω SST, stěnové funkce)
 Turbulent pipe flow of water (Gnielinski)	Turbulentní proudění vody v potrubí (Gnielinski)
+Turbulent viscosity over the air's	Turbulentní viskozita vůči viskozitě vzduchu
 Turned outline	Vysoustružený obrys
 Turned through	Otočeno o
 Turning angle	Úhel otočení
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	Co se otevře při startu a co si D
 What the indicator reads, the true speed and the Mach number for one flight condition.	Co ukazuje indikátor, skutečná rychlost a Machovo číslo pro jeden letový stav.
 Wheel zoom speed	Rychlost přiblížení kolečkem
 Where it is saved	Kde je uložen
+Where the pressure coefficient is below {} the air goes faster than sound.	Kde je součinitel tlaku pod {}, je vzduch rychlejší než zvuk.
 Width	Šířka
 Wing area	Plocha křídla
 Wire diameter	Průměr drátu
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	Youngův modul stěny
 Your own agents over MCP	Vaši vlastní agenti přes MCP
 Zero-lift angle	Úhel nulového vztlaku
 axis {} is not x, y or z	osa {} není x, y nebo z
+chords	tětiv
 constant	konstantní
 deformation	deformace
 distance {}	vzdálenost {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	svislý posun (mm)
 y+ (min, mean, max)	y+ (min, průměr, max)
 yields	plasticita
 {}  ·  Faces {}	{}  ·  Stěny {}
+{} % of the chord	{} % tětivy
 {} (missing)	{} (chybí)
 {} at {}	{} při {}
 {} cannot be shown on the mesh: {}	{} nelze zobrazit na síti: {}

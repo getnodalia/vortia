@@ -13,6 +13,7 @@
 1 is the one with the most volume. Bolt holes count as passages too.	1 הוא בעל הנפח הגדול ביותר. גם חורי ברגים נחשבים למעברים.
 2D depth (m)	עומק דו-ממדי (מ')
 3D	3D
+A .dat file with the coordinates of the profile	קובץ ‎.dat עם קואורדינטות הפרופיל
 A .dxf drawing	שרטוט .dxf
 A .stl, .obj, .ply, .gltf, .glb or .step file	קובץ .stl, .obj, .ply, .gltf, .glb או .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	קובץ .stl, .obj, .ply, .gltf, .glb, .step או .dxf
@@ -86,6 +87,7 @@ Allowed pressure drop	ירידת לחץ מותרת
 Along X (horizontal)	בכיוון X (אופקי)
 Along Y (vertical)	בכיוון Y (אנכי)
 Along Z (horizontal)	בכיוון Z (אופקי)
+Along the chord	לאורך המיתר
 Along the member	לאורך המוט
 Along x	לאורך x
 Altitude	גובה
@@ -97,6 +99,7 @@ Ambient pressure	לחץ סביבתי
 Amplification	הגברה
 An Abaqus or CalculiX .inp deck	קובץ .inp של Abaqus או CalculiX
 An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	קובץ STL, OBJ, PLY, glTF, STEP או DXF, קובץ Fluent (.cas.h5, .dat.h5, .msh) או פרויקט Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	פרופיל כנף באוויר קרוב למהירות הקול, שבו עומדים עליו גלי הלם: זרימה דחיסה ועמידה (vortiaCentralFoam), ללא צמיגות או טורבולנטית עם k-ω SST או Spalart–Allmaras, על רשת C ש-Vortia יוצר בעצמו. העילוי, הגרר והלחץ לאורך המיתר מופיעים בתוצאות. ברירת המחדל היא RAE 2822 במאך 0.73, ניסוי במנהרת רוח שגם Fluent נבדק מולו.
 Analyse	נתח
 Analyse the structure	נתח את המבנה
 Analysis	ניתוח
@@ -325,6 +328,7 @@ Combined peak	שיא משולב
 Comes closer	מתקרב
 Command or x,y	פקודה או x,y
 Compare	השוואה
+Compressible airfoil	פרופיל כנף דחיס
 Compressible slot nozzle	זרבובית חריץ דחיסה
 Compressible, as a wedge	דחיסה, כטריז
 Concrete	בטון
@@ -410,6 +414,7 @@ Downstream Mach	מאך במורד הזרם
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	גרור צומת על פני הרצפה. Ctrl מרים אותו, Shift משחרר אותו מחוץ לרשת.
 Drag a node to move it. Hold Shift to leave the grid.	גרור צומת כדי להזיז אותו. החזק Shift כדי לצאת מהרשת.
 Drag an outline around the edges to pick.	גרור מתאר סביב הקצוות כדי לבחור אותם.
+Drag coefficient	מקדם גרר
 Drag the hole to move it. Pick a line to give it a condition.	גרור את החור כדי להזיז אותו. בחר קו כדי לתת לו תנאי.
 Drag the hole to move it. Pick a line to hold it or load it.	גרור את החור כדי להזיז אותו. בחר קו כדי להחזיק אותו או לטעון אותו.
 Drag to rotate · Double-click to fit	גרור כדי לסובב · לחיצה כפולה כדי להתאים
@@ -424,6 +429,7 @@ Draw your own from	צייר משלך מתוך
 Draw, mesh and solve	צייר, רשת ופתור
 Drawn outline	מתאר מצויר
 Drawn region	אזור מצויר
+Drawn upside down, as is usual: the suction that lifts is up.	מצויר הפוך, כמקובל: היניקה המרימה למעלה.
 Drop a case folder or a geometry file to open it	גרור תיקיית מקרה או קובץ גיאומטריה כדי לפתוח אותו
 Duct	תעלה
 Duct with heat addition (Rayleigh)	צינור עם הוספת חום (Rayleigh)
@@ -548,6 +554,7 @@ Forces	כוחות
 Forces on nodes	כוחות בצמתים
 Forces on plate	כוחות על הלוח
 Forces on {}	כוחות על {}
+Forces steady	הכוחות יציבים
 Forget the recent cases	שכח את המקרים האחרונים
 Frames in three dimensions	מסגרות בשלושה ממדים
 Free	חופשי
@@ -563,6 +570,7 @@ Friction factor f	מקדם חיכוך f
 Friction parameter 4 f L / D	פרמטר חיכוך 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	צינור ללא חיכוך שמחממים עד שהטמפרטורה הכוללת שלו עולה ביחס מסוים: מספר מאך ביציאה.
 From	מ-
+From a file	מקובץ
 From an outline	ממתאר
 From sketch	מהסקיצה
 Front	קדמי
@@ -729,6 +737,7 @@ Lid speed	מהירות המכסה
 Lid-driven square box	קופסה מרובעת שהמכסה מניע
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	עילוי ומומנט של כנף דקה מקומרת, מתורת הכנף הדקה.
 Lift coefficient	מקדם עילוי
+Lift over drag	עילוי חלקי גרר
 Lift-curve slope	שיפוע עקומת העילוי
 Light	בהיר
 Light, dark or the desktop's own	בהיר, כהה או כמו שולחן העבודה
@@ -806,6 +815,7 @@ Moment My	מומנט My
 Moment Mz	מומנט Mz
 Moment about quarter chord	מומנט סביב רבע המיתר
 Moment at	מומנט ב-
+Moment coefficient about the quarter chord	מקדם מומנט סביב רבע המיתר
 Moment {} kN·m at {} m	מומנט {} קילוניוטון-מטר ב-{} מ'
 Moments about	מומנטים סביב
 Most layers on the walls	מספר השכבות המרבי על הדפנות
@@ -831,6 +841,7 @@ Name one edge outlet: the fluid leaves there.	תן שם לקצה אחד כפלט
 Natural frequencies	תדרים טבעיים
 Natural modes	צורות תנודה טבעיות
 Navigation	ניווט
+Near the speed of sound, with shocks	קרוב למהירות הקול, עם גלי הלם
 Needs {} in the time folder.	דורש {} בתיקיית הזמן.
 Net	רשת
 New	חדש
@@ -843,6 +854,7 @@ No hole	ללא חור
 No matching files	אין קבצים תואמים
 No setting matches	אין הגדרה תואמת
 No tool matches.	אין כלי תואם.
+No viscosity	ללא צמיגות
 Node	צומת
 Nodes	צמתים
 None	ללא
@@ -870,6 +882,7 @@ Nusselt number	מספר נוסלט
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	מספר נוסלט ומקדם העברת חום בתוך צינור המוביל מים.
 Object snap	הצמדה לאובייקטים
 Oblique shock	גל הלם אלכסוני
+Of which friction	מתוכו חיכוך
 Offset	היסט
 On the labels of the colour scale: {}, {}, {}.	על התוויות של סולם הצבעים: {}, {}, {}.
 Once	פעם אחת
@@ -1031,6 +1044,7 @@ Read	קרא
 Read a file first.	קרא קובץ קודם.
 Read file	קרא קובץ
 Read the case	קרא את המקרה
+Read the file of the profile first	קראו קודם את קובץ הפרופיל
 Read the results of the case	קרא את תוצאות המקרה
 Read the results of the study	קרא את תוצאות החקירה
 Read {}	קרא {}
@@ -1167,6 +1181,7 @@ Select edges, then click the centre.	בחר קצוות, ואז לחץ על המ�
 Select edges, then click the drawing to repeat them.	בחר קצוות, ואז לחץ על השרטוט כדי לשכפל אותם.
 Select the edges first.	בחר את הקצוות קודם.
 Self weight	משקל עצמי
+Set the pressure from the Reynolds number	קביעת הלחץ ממספר ריינולדס
 Set unassigned flow boundaries to walls	הגדר גבולות זרימה לא מוקצים כקירות
 Set up the heat study of a plate	הכן חקירת חום של לוח
 Set up the stress study of a plate	הכן חקירת מאמצים של לוח
@@ -1348,6 +1363,7 @@ That report is already in the list.	הדוח הזה כבר ברשימה.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	האטמוספרה הבינלאומית התקנית של 1976 בגובה גיאופוטנציאלי, עם סטיית טמפרטורה אופציונלית.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	פתרון Taylor–Maccoll: זווית גל הלם ומצב המשטח של חרוט בזרם על-קולי.
 The Workbench project '{}' has no Fluent case or mesh.	לפרויקט Workbench '{}' אין מקרה Fluent או רשת.
+The air stays slower than sound all along the profile.	האוויר נשאר איטי מהקול לאורך כל הפרופיל.
 The assistant is not available here.	העוזר אינו זמין כאן.
 The block of {} is not written the way the editor reads; edit it in the file.	הבלוק של {} אינו כתוב בצורה שהעורך קורא; ערוך אותו בקובץ.
 The body	הגוף
@@ -1528,6 +1544,7 @@ Turbulence model	מודל טורבולנציה
 Turbulent (RANS)	טורבולנטי (RANS)
 Turbulent (k-ω SST, wall functions)	טורבולנטי (k-ω SST, פונקציות קיר)
 Turbulent pipe flow of water (Gnielinski)	זרימה טורבולנטית של מים בצינור (Gnielinski)
+Turbulent viscosity over the air's	צמיגות טורבולנטית ביחס לזו של האוויר
 Turned outline	מתאר מסתובב
 Turned through	מסתובב בזווית
 Turning angle	זווית הסיבוב
@@ -1610,6 +1627,7 @@ What opens at start and what Home remembers.	מה נפתח בהפעלה ומה �
 What the indicator reads, the true speed and the Mach number for one flight condition.	מה שהמד מראה, המהירות האמיתית ומספר המאך למצב טיסה אחד.
 Wheel zoom speed	מהירות זום בגלגלת
 Where it is saved	איפה הוא נשמר
+Where the pressure coefficient is below {} the air goes faster than sound.	היכן שמקדם הלחץ נמוך מ-{} האוויר מהיר מהקול.
 Width	רוחב
 Wing area	שטח הכנף
 Wire diameter	קוטר החוט
@@ -1630,6 +1648,7 @@ Young's modulus of the wall	מודול יאנג של הקיר
 Your own agents over MCP	הסוכנים שלכם דרך MCP
 Zero-lift angle	זווית עילוי אפס
 axis {} is not x, y or z	הציר {} אינו x, y או z
+chords	מיתרים
 constant	קבועה
 deformation	עיוות
 distance {}	מרחק {}
@@ -1660,6 +1679,7 @@ vertical movement (mm)	תנועה אנכית (מ"מ)
 y+ (min, mean, max)	y+ (מינ', ממוצע, מקס')
 yields	מגיע לכניעה
 {}  ·  Faces {}	{}  ·  פאות {}
+{} % of the chord	{} % מהמיתר
 {} (missing)	{} (חסר)
 {} at {}	{} ב-{}
 {} cannot be shown on the mesh: {}	לא ניתן להציג את {} ברשת: {}

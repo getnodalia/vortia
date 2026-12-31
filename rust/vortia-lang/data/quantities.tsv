@@ -293,3 +293,9 @@ the speed of an inlet	la velocidad de una entrada
 the temperature of an inlet	la temperatura de una entrada
 the temperature of a wall	la temperatura de una pared
 the flow inside a part	el flujo dentro de una pieza
+a compressible airfoil	un perfil compresible
+the mach number	el número de Mach
+the stream's temperature	la temperatura de la corriente
+the stream's pressure	la presión de la corriente
+the viscosity ratio	la relación de viscosidades
+the iterations	las iteraciones

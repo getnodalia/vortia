@@ -163,8 +163,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -625,3 +625,19 @@ the surface of the part has to be closed to find the space inside it: repair it 
 an opening of the part has {} points round it, over the {} that can be closed	una boca de la pieza tiene {} puntos alrededor, más de los {} que se pueden cerrar
 an opening of the part crosses itself and cannot be closed	una boca de la pieza se cruza consigo misma y no se puede cerrar
 '{}' is not a whole number	'{}' no es un número entero
+thermoType transport '{}' is not supported yet; use const or sutherland	el transporte '{}' de thermoType aún no se admite; usa const o sutherland
+vortiaCentralFoam requires a 2D mesh in the xy plane or an x-axis wedge in it	vortiaCentralFoam necesita una malla 2D en el plano xy o una cuña de eje x en él
+p: freestreamPressure on '{}' with another U is not supported yet	p: freestreamPressure en '{}' con otra U aún no se admite
+patch '{}': freestreamVelocity needs a 'freestreamValue' of {} items	parche '{}': freestreamVelocity necesita un 'freestreamValue' de {} elementos
+airfoilProperties needs a positive density	airfoilProperties necesita una densidad positiva
+only an airfoil has a profile	solo un perfil alar tiene un archivo de perfil
+model is 0 (Spalart–Allmaras), 1 (k-ω SST) or 2 (inviscid)	model es 0 (Spalart–Allmaras), 1 (k-ω SST) o 2 (sin viscosidad)
+could not read '{}': {}	no se pudo leer '{}': {}
+'{}' is too large for a list of airfoil coordinates	'{}' es demasiado grande para ser una lista de coordenadas de un perfil
+'{}' is not a pair of airfoil coordinates	'{}' no es un par de coordenadas de un perfil
+an airfoil may have {} points on a surface at most	un perfil puede tener {} puntos por cara como máximo
+an airfoil needs at least {} points on each surface	un perfil necesita al menos {} puntos en cada cara
+the airfoil has no length	el perfil no tiene longitud
+the airfoil's trailing edge is {} % of the chord thick; up to {} % is closed	el borde de salida del perfil mide un {} % de la cuerda; se cierra hasta un {} %
+the airfoil's upper surface is not above its lower one all along the chord	la cara superior del perfil no queda por encima de la inferior en toda la cuerda
+the file has no airfoil coordinates	el archivo no tiene coordenadas de un perfil
