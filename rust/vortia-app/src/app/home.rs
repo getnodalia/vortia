@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Home: every kind of study to start, what was opened last, and the other apps of the suite. The
+//! Home: every kind of study to start, what was opened last, here and in the rest of the suite. The
 //! pages that start a study (a flow, a module's list) are drawn beside the same navigation.
 
 use std::path::{Path, PathBuf};
@@ -522,15 +522,6 @@ impl VortiaApp {
             module("solids", Mode::Solids),
             module("tools", Mode::Tools),
         ]);
-        let found = self.start.suite.as_ref().map(Others::found);
-        if let Some(found) = found.filter(|f| !f.apps.is_empty()) {
-            nav.push(Nav::Heading(tr("Engineering")));
-            nav.extend(found.apps.iter().map(|(other, _)| Nav::App {
-                id: other.id,
-                name: other.name,
-                icon: app_icon(ctx, other.id),
-            }));
-        }
         let foot = [
             item("open", tr("Open…"), "folder"),
             item("preferences", tr("Preferences"), "settings"),
@@ -639,16 +630,7 @@ impl VortiaApp {
             Some("stress") => Mode::Stress,
             Some("solids") => Mode::Solids,
             Some("tools") => Mode::Tools,
-            Some(id) => {
-                let opened = self.start.suite.as_ref().and_then(|s| {
-                    let at = s.found().apps.iter().position(|(app, _)| app.id == id)?;
-                    Some(s.open(at))
-                });
-                if let Some(Err(message)) = opened {
-                    self.notice = Some(message);
-                }
-                return;
-            }
+            Some(_) => return,
         };
         self.notice = None;
         if self.list_open() != Some(mode) {
