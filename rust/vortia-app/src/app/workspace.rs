@@ -57,7 +57,7 @@ impl Mode {
         Mode::Tools,
     ];
 
-    fn entry(self) -> mode::Entry<'static> {
+    pub(super) fn entry(self) -> mode::Entry<'static> {
         let (icon, name, line) = match self {
             Mode::Fluids => (
                 "module-flow",
@@ -80,17 +80,25 @@ impl Mode {
                 tr("Solids"),
                 tr("Parts in three dimensions"),
             ),
-            Mode::Tools => (
-                "module-notebook",
-                tr("Engineering tools"),
-                tr("Quick calculations"),
-            ),
+            Mode::Tools => ("module-notebook", tr("Tools"), tr("Quick calculations")),
         };
         mode::Entry { icon, name, line }
     }
 
     pub(super) fn command(self) -> Cmd {
         Cmd::Mode(self)
+    }
+
+    /// What starts a study of this kind, whatever was left of an earlier one.
+    pub(super) fn new_study(self) -> Cmd {
+        match self {
+            Mode::Fluids => Cmd::New,
+            Mode::Structures => Cmd::Structures,
+            Mode::Heat => Cmd::Heat,
+            Mode::Stress => Cmd::Stress,
+            Mode::Solids => Cmd::Solids,
+            Mode::Tools => Cmd::Tools,
+        }
     }
 }
 
@@ -104,6 +112,18 @@ pub(super) fn top_row(
     list: &[steps::Step],
     open: usize,
 ) -> (Option<Mode>, Option<usize>) {
+    let (picked, rest) = mode_island(ui, look, row, current);
+    (picked, steps::bar(ui, look, rest, list, open))
+}
+
+/// The mode selector at the left of `row`. Returns the kind of study asked for and what is left
+/// of the row.
+pub(super) fn mode_island(
+    ui: &mut egui::Ui,
+    look: &Look,
+    row: Rect,
+    current: Mode,
+) -> (Option<Mode>, Rect) {
     let entries = Mode::ALL.map(Mode::entry);
     let name = entries
         .iter()
@@ -126,7 +146,42 @@ pub(super) fn top_row(
     )
     .and_then(|i| Mode::ALL.get(i).copied())
     .filter(|m| *m != current);
-    (picked, steps::bar(ui, look, right, list, open))
+    (picked, right)
+}
+
+/// What the top row says on a page without steps: its name, a line under it, and `end` at the
+/// right of the row.
+pub(super) fn title_island(
+    ui: &mut egui::Ui,
+    look: &Look,
+    room: Rect,
+    (name, line): (&str, &str),
+    end: impl FnOnce(&mut egui::Ui),
+) {
+    full_island(ui, look, "title", room, |ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            end(ui);
+            ui.add_space(8.0);
+            let p = &look.palette;
+            let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::hover());
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Heading, true, name));
+            let painter = ui.painter();
+            let words = |text: &str, font: FontId, ink: Color32| {
+                let mut job = egui::text::LayoutJob::simple_singleline(text.to_owned(), font, ink);
+                job.wrap =
+                    egui::text::TextWrapping::truncate_at_width((rect.width() - 8.0).max(24.0));
+                painter.layout_job(job)
+            };
+            let ink = for_egui::color(p.text_primary);
+            let name = words(name, eng::panel_title(), ink);
+            let line = words(line, eng::caption(), muted(p));
+            let height = name.size().y + 2.0 + line.size().y;
+            let at = Pos2::new(rect.left() + 8.0, rect.center().y - height / 2.0);
+            let under = at + vec2(0.0, name.size().y + 2.0);
+            painter.galley(at, name, ink);
+            painter.galley(under, line, ink);
+        });
+    });
 }
 
 /// A step of a flow study.

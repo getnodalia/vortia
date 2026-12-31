@@ -4,9 +4,9 @@ use crate::i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 
 use eframe::egui::{self, Context, DragValue, Frame, Margin, RichText, Ui};
+use nodalia_theme::engineering::home as page;
 use nodalia_theme::engineering::{self as eng, Look, layout};
-use nodalia_theme::office;
-use nodalia_theme::{Palette, for_egui, icons, space};
+use nodalia_theme::{Palette, for_egui, space};
 use vortia_cases::{
     Airfoil, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure, EnclosureShape,
     Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, TransonicAirfoil, TubeArrangement, TubeBank,
@@ -20,9 +20,11 @@ mod studio;
 
 use airfoils::{ProfileForm, airfoil_fields, transonic_fields};
 
+use super::case_art::{self, Art};
 use super::imported::{Imported, Recipe};
 use super::inside::InsideForm;
 use super::modelled::Modelled;
+use super::module_start::link;
 use super::results::{Slot, spawn};
 use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
 use crate::sketch_editor::{SketchEditor, Template};
@@ -93,29 +95,6 @@ impl Kind {
         }
     }
 
-    /// The CAD icon of the shared set the card and the page wear.
-    fn icon(self) -> &'static str {
-        match self {
-            Kind::Channel => "arrows-horizontal",
-            Kind::Duct => "cylinder",
-            Kind::TubeBank => "pattern",
-            Kind::Elbow => "connector-elbow",
-            Kind::Cavity => "square",
-            Kind::Enclosure => "temperature",
-            Kind::Plate => "line",
-            Kind::Airfoil => "curvature",
-            Kind::TransonicAirfoil => "speed",
-            Kind::PlanarNozzle => "nozzle",
-            Kind::AxisymmetricNozzle => "revolve",
-            Kind::Jet => "flare",
-            Kind::Sketch => "sketch",
-            Kind::Region => "region",
-            Kind::Imported => "import",
-            Kind::Inside => "hole",
-            Kind::Modelled => "cube",
-        }
-    }
-
     /// The line under the name on its card.
     fn tagline(self) -> &'static str {
         match self {
@@ -145,8 +124,18 @@ impl Kind {
         matches!(self, Kind::Sketch | Kind::Region | Kind::Modelled)
     }
 
-    /// The groups the gallery lists, with what each holds.
-    const GROUPS: [(&'static str, &'static [Kind]); 3] = [
+    /// The groups the gallery lists, with what each holds: a geometry of your own first.
+    const GROUPS: [(&'static str, &'static [Kind]); 2] = [
+        (
+            "Your own geometry",
+            &[
+                Kind::Region,
+                Kind::Sketch,
+                Kind::Modelled,
+                Kind::Imported,
+                Kind::Inside,
+            ],
+        ),
         (
             "Ready-made cases",
             &[
@@ -163,11 +152,6 @@ impl Kind {
                 Kind::AxisymmetricNozzle,
                 Kind::Jet,
             ],
-        ),
-        ("Draw the region", &[Kind::Sketch, Kind::Region]),
-        (
-            "Bring or model a part",
-            &[Kind::Imported, Kind::Inside, Kind::Modelled],
         ),
     ];
 
@@ -617,35 +601,36 @@ impl NewCase {
         })
     }
 
-    /// The page of New: the gallery of kinds, then the form of the one picked. The studio kinds
-    /// are drawn by [`NewCase::studio`] instead, which takes the whole window.
-    pub(super) fn ui(&mut self, ui: &mut Ui, look: &Look, p: &Palette) -> Ask {
-        if self.chosen {
-            self.detail(ui, look, p)
-        } else {
-            self.gallery(ui, look);
-            Ask::Nothing
-        }
-    }
-
-    /// Every kind of case on a card, in the groups they belong to.
-    fn gallery(&mut self, ui: &mut Ui, look: &Look) {
-        let home = eng::home_look(look);
+    /// Every kind of case on a card, the ones with a geometry of your own first.
+    pub(super) fn gallery(&mut self, ui: &mut Ui, look: &Look) {
         let mut picked = None;
         for (heading, kinds) in Kind::GROUPS {
-            office::section(ui, &home, tr(heading), |ui| {
-                let cards: Vec<eng::StartCard> = kinds
-                    .iter()
-                    .map(|kind| eng::StartCard {
-                        icon: kind.icon(),
-                        name: kind.title(),
-                        detail: kind.tagline(),
-                    })
-                    .collect();
-                if let Some(i) = eng::start_cards(ui, look, &cards) {
-                    picked = kinds.get(i).copied();
-                }
-            });
+            let arts: Vec<_> = kinds
+                .iter()
+                .map(|kind| {
+                    let art = Art::Case(*kind);
+                    move |painter: &egui::Painter, at: egui::Rect| {
+                        case_art::paint(painter, at, look, art);
+                    }
+                })
+                .collect();
+            let list: Vec<page::Start> = arts
+                .iter()
+                .zip(kinds)
+                .map(|(art, kind)| page::Start {
+                    art,
+                    name: kind.title(),
+                    detail: kind.tagline(),
+                })
+                .collect();
+            let card = page::section(
+                ui,
+                look,
+                tr(heading),
+                |_| {},
+                |ui| page::starts(ui, look, &list, |_, _| {}),
+            );
+            picked = card.and_then(|i| kinds.get(i)).copied().or(picked);
         }
         if let Some(kind) = picked {
             self.choose(kind);
@@ -653,66 +638,53 @@ impl NewCase {
     }
 
     /// The form of the kind picked: its numbers beside what the case is, and where it goes.
-    fn detail(&mut self, ui: &mut Ui, look: &Look, p: &Palette) -> Ask {
+    pub(super) fn detail(&mut self, ui: &mut Ui, look: &Look, notice: Option<&str>) -> Ask {
         let mut ask = Ask::Nothing;
-        let palette = &look.palette;
-        ui.horizontal(|ui| {
-            if ui
-                .add(
-                    egui::Button::new(
-                        RichText::new(format!("‹  {}", tr("All cases")))
-                            .color(for_egui::color(palette.accent_text)),
-                    )
-                    .frame(false),
-                )
-                .clicked()
-            {
-                self.leave();
-            }
-        });
-        ui.add_space(space::SM);
-        ui.label(
-            RichText::new(self.kind.title())
-                .font(eng::page_title())
-                .color(for_egui::color(palette.text_primary)),
-        );
-        ui.add_space(space::MD);
+        if link(ui, look, &format!("‹  {}", tr("All cases"))) {
+            self.leave();
+        }
+        ui.add_space(6.0);
+        page::greeting(ui, look, self.kind.title(), self.kind.tagline());
+        super::home::notice(ui, look, notice);
         let total = ui.available_width();
-        let side = (total * 0.36).clamp(240.0, 340.0);
-        let main = (total - side - 16.0).max(240.0);
+        let gap = layout::GAP;
+        let side = (total * 0.34).clamp(240.0, 360.0);
+        let main = (total - side - gap).max(240.0);
         ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = 16.0;
+            ui.spacing_mut().item_spacing.x = gap;
             ui.allocate_ui_with_layout(
                 egui::vec2(main, 0.0),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
-                    card(ui, look, tr("Settings"), |ui| self.fields(ui, p));
+                    card(ui, look, tr("Settings"), |ui| {
+                        self.fields(ui, &look.palette)
+                    })
                 },
             );
             ui.allocate_ui_with_layout(
                 egui::vec2(side, 0.0),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
+                    ui.spacing_mut().item_spacing.y = gap;
                     card(ui, look, tr("About this case"), |ui| {
-                        self.about_card(ui, look)
+                        self.about_card(ui, look);
+                    });
+                    card(ui, look, tr("Where it is saved"), |ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.folder)
+                                .frame(crate::app::field(ui))
+                                .hint_text(tr("Folder for the new case"))
+                                .desired_width(ui.available_width() - 16.0),
+                        );
+                        ui.add_space(space::SM);
+                        ui.horizontal(|ui| {
+                            if self.create_button(ui, &look.palette) {
+                                ask = Ask::Create;
+                            }
+                        });
                     });
                 },
             );
-        });
-        ui.add_space(space::MD);
-        card(ui, look, tr("Where it is saved"), |ui| {
-            ui.horizontal(|ui| {
-                let width = (ui.available_width() - 140.0).max(160.0);
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.folder)
-                        .frame(crate::app::field(ui))
-                        .hint_text(tr("Folder for the new case"))
-                        .desired_width(width),
-                );
-                if self.create_button(ui, p) {
-                    ask = Ask::Create;
-                }
-            });
         });
         ask
     }
@@ -744,21 +716,18 @@ impl NewCase {
         }
     }
 
-    /// What the case is: the icon of its kind, the words and, for a sketch, its wall.
+    /// What the case is: its drawing and the words.
     fn about_card(&self, ui: &mut Ui, look: &Look) {
         let palette = &look.palette;
-        let (badge, _) = ui.allocate_exact_size(egui::vec2(48.0, 48.0), egui::Sense::hover());
-        ui.painter()
-            .rect_filled(badge, 12.0, for_egui::color(palette.accent_subtle));
-        if let Some(glyph) = icons::get(self.kind.icon()) {
-            icons::suite::paint_color_tool(
-                ui.painter(),
-                badge.shrink(10.0),
-                glyph,
-                for_egui::color(palette.text_primary),
-                for_egui::color(palette.accent_default),
-            );
-        }
+        let size = egui::vec2(ui.available_width(), 104.0);
+        let (well, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+        ui.painter().rect_filled(
+            well,
+            layout::ROW_RADIUS,
+            for_egui::color(palette.surface_window),
+        );
+        let at = egui::Rect::from_center_size(well.center(), egui::Vec2::splat(72.0));
+        case_art::paint(ui.painter(), at, look, Art::Case(self.kind));
         ui.add_space(space::SM);
         ui.label(
             RichText::new(tr(self.kind.about())).color(for_egui::color(palette.text_secondary)),
@@ -766,11 +735,11 @@ impl NewCase {
     }
 }
 
-/// A titled card of the page: a raised surface with a hairline edge.
+/// A titled island of the page.
 fn card<R>(ui: &mut Ui, look: &Look, title: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
     let p = &look.palette;
     Frame::NONE
-        .fill(for_egui::color(p.surface_raised))
+        .fill(for_egui::color(p.surface_panel))
         .stroke(egui::Stroke::new(1.0, for_egui::color(p.border_subtle)))
         .corner_radius(layout::ISLAND_RADIUS)
         .inner_margin(Margin::same(14))
@@ -2170,7 +2139,7 @@ mod tests {
     }
 
     #[test]
-    fn the_gallery_lists_every_kind_once_and_each_has_an_icon_of_the_shared_set() {
+    fn the_gallery_lists_every_kind_once() {
         let listed: Vec<Kind> = Kind::GROUPS
             .iter()
             .flat_map(|(_, kinds)| kinds.iter().copied())
@@ -2178,7 +2147,6 @@ mod tests {
         assert_eq!(listed.len(), Kind::ALL.len());
         for kind in Kind::ALL {
             assert_eq!(listed.iter().filter(|k| **k == kind).count(), 1, "{kind:?}");
-            assert!(icons::get(kind.icon()).is_some(), "{kind:?}");
             assert!(!kind.tagline().is_empty());
         }
     }

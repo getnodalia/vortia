@@ -2,15 +2,15 @@
 //! (`nodalia_theme::engineering::preferences`), the same as in Circuito, Ábaco and Forja. Every
 //! change applies at once and is kept in the preferences file; nothing here needs a restart.
 
-use eframe::egui::{self, ComboBox, Context, DragValue, Slider, Stroke, Ui, vec2};
+use eframe::egui::{self, ComboBox, Context, DragValue, Slider, Ui, vec2};
+use nodalia_theme::engineering::Look;
 use nodalia_theme::engineering::preferences::pictures::{
     contrast, interface_size, motion, theme, theme_system,
 };
 use nodalia_theme::engineering::preferences::{self as prefs_ui, Cx};
 use nodalia_theme::engineering::preferences::{Card, Picture};
-use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::thumbs::{self, Thumbs};
-use nodalia_theme::{Mode, about, for_egui, space};
+use nodalia_theme::{Mode, for_egui, space};
 
 use super::{ACCENT, SHORTCUTS, VortiaApp, palette, theme_label};
 use crate::i18n::{Choice, tr, trf};
@@ -130,7 +130,52 @@ impl Section {
             | Section::Shortcuts
             | Section::Updates
             | Section::Assistant => tr("Interface"),
-            _ => tr("Design"),
+            _ => tr("Studies"),
+        }
+    }
+
+    /// Whether the page has choices to put back as they came.
+    fn resets(self) -> bool {
+        !matches!(
+            self,
+            Section::General | Section::Shortcuts | Section::Updates | Section::Assistant
+        )
+    }
+
+    /// Puts the choices of the page back as they came; what they are about, such as the recent
+    /// cases, stays.
+    fn reset(self, p: &mut Prefs) {
+        let new = Prefs::default();
+        match self {
+            Section::General | Section::Shortcuts | Section::Updates | Section::Assistant => {}
+            Section::Appearance => {
+                p.theme = new.theme;
+                p.ui_scale = new.ui_scale;
+                p.high_contrast = new.high_contrast;
+                p.reduced_motion = new.reduced_motion;
+                p.loading_banner = new.loading_banner;
+            }
+            Section::Files => {
+                p.reopen_last = new.reopen_last;
+                p.recent_limit = new.recent_limit;
+                p.recent_thumbnails = new.recent_thumbnails;
+            }
+            Section::View => {
+                p.colours = new.colours;
+                p.reverse_colours = new.reverse_colours;
+                p.cell_edges = new.cell_edges;
+            }
+            Section::Navigation => {
+                p.orbit_speed = new.orbit_speed;
+                p.zoom_speed = new.zoom_speed;
+                p.invert_wheel = new.invert_wheel;
+            }
+            Section::Playback => {
+                p.play_speed = new.play_speed;
+                p.play_loop = new.play_loop;
+            }
+            Section::Units => p.digits = new.digits,
+            Section::Performance => p.threads = new.threads,
         }
     }
 }
@@ -206,55 +251,63 @@ fn speed(ui: &mut Ui, cx: &Cx, label: &str, hint: &str, value: &mut u16) {
 impl VortiaApp {
     /// The window. Returns whether it should close.
     pub(super) fn preferences_window(&mut self, ctx: &Context) -> bool {
-        let look = Look::new(palette(ctx));
-        let screen = ctx.content_rect().size();
-        let width = (screen.x - 80.0).clamp(560.0, 860.0);
-        let height = (screen.y - 190.0).clamp(280.0, 520.0);
-        let frame = eng::island(&look).inner_margin(16).stroke(Stroke::new(
-            1.0,
-            for_egui::color(look.palette.border_subtle),
-        ));
+        let look = Look::new(palette(ctx)).with_drafting();
+        let room = ctx.content_rect().size();
         let before = self.prefs.clone();
-        let mut close = false;
-        let modal = egui::Modal::new(egui::Id::unique("preferences")).frame(frame);
+        let id = egui::Id::NULL.with("vortia-preferences-state");
+        let mut state: prefs_ui::State = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
+        if Section::from_key(&state.page).is_none() {
+            state.page = self.pref_section.key().to_owned();
+        }
+        let open = Section::from_key(&state.page).unwrap_or_default();
+        let as_it_came = match state.query.is_empty() && open.resets() {
+            true => tr("Restore this page"),
+            false => "",
+        };
+        let words = prefs_ui::Window {
+            title: tr("Preferences"),
+            note: tr("Changes apply at once and are kept for next time."),
+            reset: as_it_came,
+            close_id: id.with("close"),
+            size: vec2(
+                (room.x - 60.0).clamp(520.0, 1020.0),
+                (room.y - 60.0).clamp(280.0, 720.0),
+            ),
+        };
+        let labels = prefs_ui::Labels {
+            search: tr("Search settings"),
+            no_match: tr("No setting matches"),
+        };
+        let pages = Section::ALL.map(|s| {
+            prefs_ui::Page::new(s.key(), s.label(), s.group())
+                .icon(s.icon())
+                .about(s.about())
+        });
+        let modal = egui::Modal::new(egui::Id::unique("preferences")).frame(prefs_ui::frame(&look));
         let response = modal.show(ctx, |ui| {
-            ui.set_width(width.min(screen.x - 40.0));
-            let id = egui::Id::NULL.with("vortia-preferences-state");
-            let close_id = id.with("close");
-            close = about::heading(ui, &eng::about_look(&look), tr("Preferences"), close_id).closed;
-            ui.add_space(6.0);
-            let pages: Vec<prefs_ui::Page> = Section::ALL
-                .iter()
-                .map(|s| {
-                    prefs_ui::Page::new(s.key(), s.label(), s.group())
-                        .icon(s.icon())
-                        .about(s.about())
-                })
-                .collect();
-            let mut state: prefs_ui::State = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-            if Section::from_key(&state.page).is_none() {
-                state.page = self.pref_section.key().to_owned();
-            }
-            let labels = prefs_ui::Labels {
-                search: tr("Search settings"),
-                no_match: tr("No setting matches"),
-            };
-            ui.allocate_ui(vec2(width - 40.0, height), |ui| {
-                prefs_ui::show(ui, &look, &pages, &mut state, &labels, |ui, cx, key| {
+            prefs_ui::window(
+                ui,
+                &look,
+                &words,
+                &pages,
+                &mut state,
+                &labels,
+                |ui, cx, key| {
                     if let Some(section) = Section::from_key(key) {
                         self.preferences_page(ui, cx, section);
                     }
-                });
-            });
-            if let Some(section) = Section::from_key(&state.page) {
-                self.pref_section = section;
-            }
-            ui.data_mut(|d| d.insert_temp(id, state));
+                },
+            )
         });
+        if response.inner.reset {
+            open.reset(&mut self.prefs);
+        }
+        self.pref_section = Section::from_key(&state.page).unwrap_or_default();
+        ctx.data_mut(|d| d.insert_temp(id, state));
         if self.prefs != before {
             self.prefs_changed(ctx, &before);
         }
-        close || response.should_close()
+        response.inner.closed || response.should_close()
     }
 
     /// Applies what changed in the preferences and keeps them.
@@ -588,4 +641,28 @@ fn shortcuts_page(ui: &mut Ui, cx: &Cx) {
         }
     });
     ui.add_space(space::SM);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_is_put_back_alone() {
+        let mut p = Prefs {
+            digits: DIGITS_MAX,
+            threads: 3,
+            recent_limit: RECENT_MIN,
+            ..Prefs::default()
+        };
+        let fresh = Prefs::default();
+        Section::Units.reset(&mut p);
+        assert_eq!((p.digits, p.threads), (fresh.digits, 3));
+        Section::Files.reset(&mut p);
+        assert_eq!((p.recent_limit, p.threads), (fresh.recent_limit, 3));
+        for section in Section::ALL {
+            section.reset(&mut p);
+        }
+        assert_eq!(p, fresh);
+    }
 }

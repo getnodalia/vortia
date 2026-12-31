@@ -8,8 +8,10 @@ use eframe::egui::{self, Context};
 use nodalia_theme::engineering::Look;
 use vortia_sketch::Sketch;
 
-use super::module_start::{self, Module, New, Pick};
+use super::case_art::Art;
+use super::module_start::{self, List, Module, New, Pick};
 use super::recent_thumbs::Recent;
+use super::workspace::Mode;
 use super::{VortiaApp, newcase};
 use crate::drawn_plate::{Draft, Start};
 use crate::i18n::{tr, trf};
@@ -20,18 +22,22 @@ use newcase::Cad;
 /// The four outlines a plate or a piece can start from, in the order of [`Start::ALL`].
 const OUTLINES: [New; 4] = [
     New {
+        art: Art::Rectangle,
         name: "Rectangle",
         detail: "Start from a rectangle and change its sides",
     },
     New {
+        art: Art::Hole,
         name: "Rectangle with a hole",
         detail: "A plate with a round hole",
     },
     New {
+        art: Art::Corner,
         name: "L shape",
         detail: "A corner piece",
     },
     New {
+        art: Art::Blank,
         name: "Blank drawing",
         detail: "Draw the outline line by line",
     },
@@ -39,28 +45,27 @@ const OUTLINES: [New; 4] = [
 
 const FRAMES: [New; 2] = [
     New {
+        art: Art::PlaneFrame,
         name: "Plane model",
         detail: "Beams, frames and trusses in a plane",
     },
     New {
+        art: Art::SpaceFrame,
         name: "Space model",
         detail: "Frames in three dimensions",
     },
 ];
 
-fn files<'a>(recent: &'a [Recent], extensions: &[&str]) -> Vec<&'a Recent> {
-    recent
-        .iter()
-        .filter(|r| {
-            r.path
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| extensions.iter().any(|x| e.eq_ignore_ascii_case(x)))
-        })
-        .collect()
+/// Whether the path names a study kept in one file, and not the folder of a case.
+pub(super) fn is_file(path: &Path) -> bool {
+    project::is_study(path) || has(path, crate::openfile::STRUCTURE)
 }
 
-type Chosen = Option<(&'static str, Pick)>;
+fn has(path: &Path, extensions: &[&str]) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| extensions.iter().any(|x| e.eq_ignore_ascii_case(x)))
+}
 
 /// The physics a drawing can be studied in.
 pub(super) const PHYSICS: [(&str, &str); 4] = [
@@ -86,79 +91,54 @@ pub(super) fn study_menu(ui: &mut egui::Ui, module: &str) -> Option<&'static str
     to
 }
 
-pub(super) fn structures(
+/// The page of a module with no study open.
+pub(super) fn list(
     ui: &mut egui::Ui,
     look: &Look,
-    recent: &[Recent],
-    path: &mut String,
-    notice: Option<&str>,
-) -> Chosen {
-    let examples: Vec<_> = vortia_struct::examples::ALL
-        .iter()
-        .chain(vortia_struct::examples::SPACE.iter())
-        .map(|e| (e.id, e.title, e.title))
-        .collect();
+    mode: Mode,
+    list: &mut List,
+) -> Option<(&'static str, Pick)> {
+    let id = match mode {
+        Mode::Structures => "structures",
+        Mode::Heat => "heat",
+        Mode::Stress => "stress",
+        Mode::Solids => "solids",
+        Mode::Fluids | Mode::Tools => return None,
+    };
+    let examples: Vec<_> = match mode {
+        Mode::Heat => crate::heat::EXAMPLES
+            .iter()
+            .map(|e| (e.id, e.title, e.detail))
+            .collect(),
+        Mode::Stress => crate::stress::EXAMPLES
+            .iter()
+            .map(|e| (e.id, e.title, e.detail))
+            .collect(),
+        Mode::Solids => crate::solids::EXAMPLES
+            .iter()
+            .map(|e| (e.id, e.title, e.detail))
+            .collect(),
+        _ => vortia_struct::examples::ALL
+            .iter()
+            .chain(vortia_struct::examples::SPACE.iter())
+            .map(|e| (e.id, e.title, e.title))
+            .collect(),
+    };
+    let frames = mode == Mode::Structures;
     let module = Module {
-        icon: "chart",
-        name: tr("Structures"),
-        detail: tr("Beams, frames, trusses and their diagrams"),
-        starts: &FRAMES,
+        mode,
+        starts: if frames { &FRAMES } else { &OUTLINES },
         examples: &examples,
     };
-    let recent = files(recent, crate::openfile::STRUCTURE);
-    module_start::page(ui, look, &module, &recent, path, notice).map(|p| ("structures", p))
-}
-
-macro_rules! plate_module {
-    ($fn:ident, $id:literal, $examples:path, $icon:literal, $name:literal, $detail:literal) => {
-        pub(super) fn $fn(
-            ui: &mut egui::Ui,
-            look: &Look,
-            recent: &[Recent],
-            path: &mut String,
-            notice: Option<&str>,
-        ) -> Chosen {
-            let examples: Vec<_> = $examples
-                .iter()
-                .map(|e| (e.id, e.title, e.detail))
-                .collect();
-            let module = Module {
-                icon: $icon,
-                name: tr($name),
-                detail: tr($detail),
-                starts: &OUTLINES,
-                examples: &examples,
-            };
-            let recent = files(recent, &[project::extension($id)]);
-            module_start::page(ui, look, &module, &recent, path, notice).map(|p| ($id, p))
-        }
+    let own = [project::extension(id)];
+    let own = if frames {
+        crate::openfile::STRUCTURE
+    } else {
+        &own
     };
+    let recent: Vec<&Recent> = list.recent.iter().filter(|r| has(&r.path, own)).collect();
+    module_start::page(ui, look, &module, &recent, list).map(|pick| (id, pick))
 }
-
-plate_module!(
-    heat,
-    "heat",
-    crate::heat::EXAMPLES,
-    "temperature",
-    "Heat",
-    "Conduction in a plate, steady or in time"
-);
-plate_module!(
-    stress,
-    "stress",
-    crate::stress::EXAMPLES,
-    "stretch",
-    "Stress",
-    "Stress and deformation in a plate"
-);
-plate_module!(
-    solids,
-    "solids",
-    crate::solids::EXAMPLES,
-    "cube",
-    "Solids",
-    "Stress and deformation in a solid"
-);
 
 fn heat_drawing(page: &crate::heat::Heat) -> Option<&Sketch> {
     page.setup.drawn.as_ref()
@@ -177,14 +157,13 @@ impl VortiaApp {
     pub(super) fn module_pick(&mut self, ctx: &Context, (module, pick): (&'static str, Pick)) {
         self.notice = None;
         match pick {
-            Pick::Close => match module {
-                "structures" => self.structures = None,
-                "heat" => self.heat = None,
-                "stress" => self.stress = None,
-                _ => self.solids = None,
-            },
-            Pick::Browse => self.picker = Some(false),
-            Pick::Open(path) => self.open_path(ctx, &path),
+            Pick::Browse(folder) => self.picker = Some(folder),
+            Pick::Open(path) => {
+                self.open_path(ctx, &path);
+                if self.notice.is_none() {
+                    self.path_input.clear();
+                }
+            }
             Pick::Example(id) => match module {
                 "structures" => self.show_structures(id),
                 "heat" => self.show_heat(id),
@@ -391,7 +370,7 @@ impl VortiaApp {
                 }
             }
         }
-        self.prefs.remember(&path);
+        self.remember(&path);
         self.save_prefs();
     }
 
@@ -406,7 +385,7 @@ impl VortiaApp {
             }
         };
         self.show_study(study, Some(path.to_path_buf()));
-        self.prefs.remember(path);
+        self.remember(path);
         self.save_prefs();
     }
 

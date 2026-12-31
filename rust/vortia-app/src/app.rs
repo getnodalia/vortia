@@ -31,16 +31,17 @@ use crate::surface;
 use crate::viewer::Viewer;
 
 mod assistant;
+mod case_art;
 mod drawn_view;
+mod geometry_page;
 mod heat;
+mod home;
 mod imported;
 mod inside;
 mod modelled;
-mod module_bar;
 mod module_frame;
 mod module_start;
 mod newcase;
-mod overview;
 mod plate_view;
 mod preferences;
 mod recent_thumbs;
@@ -543,6 +544,8 @@ pub struct VortiaApp {
     pref_section: preferences::Section,
     /// Home is showing over the open case (it always shows when there is none).
     home: bool,
+    /// What Home keeps between frames.
+    start: home::Start,
     /// Native picker request. True restricts selection to case folders.
     picker: Option<bool>,
     /// Home is showing the engineering tools.
@@ -561,9 +564,8 @@ pub struct VortiaApp {
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
     search: Option<String>,
-    /// The geometry file Home is showing, and the path being typed for the next one.
+    /// The geometry file on screen.
     stl: Option<crate::stlview::StlView>,
-    stl_input: String,
     /// The problem report being written: its title and its text.
     report: (String, String),
     /// Looks for a new version, offers it and installs it.
@@ -686,6 +688,7 @@ impl VortiaApp {
                 Some(_) => recent_thumbs::Pictures::new(),
                 None => recent_thumbs::Pictures::in_memory(),
             },
+            start: home::Start::new(prefs_file.is_some()),
             banner_stay: splash::stay(prefs_file.as_deref()),
             prefs_file,
             applied: None,
@@ -708,7 +711,6 @@ impl VortiaApp {
                 .with_style(nodalia_update::egui::Style::Engineering),
             check_updates_at_start: false,
             stl: None,
-            stl_input: String::new(),
             report: (String::new(), String::new()),
             #[cfg(target_os = "linux")]
             global_menu: None,
@@ -737,7 +739,7 @@ impl VortiaApp {
         let application = vortia_solvers::case::read_dict(&dir.join("system").join("controlDict"))
             .ok()
             .and_then(|control| control.word("application").map(str::to_owned));
-        self.prefs.remember(dir);
+        self.remember(dir);
         self.save_prefs();
         self.notice = None;
         self.home = false;
@@ -998,7 +1000,6 @@ impl VortiaApp {
                 }
             }
             Kind::Geometry => {
-                self.stl_input = path.display().to_string();
                 self.show_stl(ctx, path.to_path_buf());
             }
             Kind::Structure => {

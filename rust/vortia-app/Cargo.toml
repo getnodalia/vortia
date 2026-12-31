@@ -29,6 +29,8 @@ vortia-post = { path = "../vortia-post" }
 vortia-sketch = { path = "../vortia-sketch" }
 vortia-solvers = { path = "../vortia-solvers" }
 serde_json = "1"
+# The clock of the machine, for the times on Home.
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "system_fonts", "x11", "wayland"] }
 # The loading banner and the eframe wrapper that shows it while the app gets ready.
