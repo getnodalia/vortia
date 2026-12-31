@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	קופסה מרובעת סגורה מכל צד שהקיר העליון שלה מחליק: למינרי, בלתי דחיס, יציב (simpleFoam). מספר ריינולדס 100 כברירת מחדל, המקרה של Ghia וחב' (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	לוח פלדה נמשך מקצה אחד: המאמץ מצטבר בחור.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	ערוץ דו-ממדי ישר שהנוזל נכנס אליו מהשמאל: למינרי, בלתי דחיס, יציב (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	מכל ובמרכזו רוטור, במבט מלמעלה, עם מחיצות על הדופן או בלעדיהן. לא דחיס ויציב (simpleFoam), כשהנוזל סביב הלהבים נפתר במערכת שמסתובבת איתם: למינרי מתחת למספר ריינולדס 300, טורבולנטי מעליו. התוצאות נותנות את המומנט וההספק לכל מטר של להב. בלי להבים ומחיצות זו הזרימה בין שני גלילים, שהמומנט הלמינרי שלה ידוע במדויק.
 A thin plate loaded in its own plane	לוח דק הנטען במישורו
 A wall for each of the {} parts, to read their forces apart	קיר לכל אחד מ-{} החלקים, כדי לקרוא את הכוחות שלהם בנפרד
 A wing	כנף
@@ -144,6 +145,9 @@ Back (ambient) pressure	לחץ אחורי (סביבתי)
 Back to the block	חזור לבלוק
 Back to the case	חזור למקרה
 Back to the field	חזור לשדה
+Baffle thickness	עובי המחיצות
+Baffle width	רוחב המחיצות
+Baffles	מחיצות
 Bar	פס
 Base cells along the length	תאי בסיס לאורך האורך
 Base shear	גזירת בסיס
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	בין לוחות
 Between rows	בין השורות
 Between tubes of a row	בין צינורות בשורה
+Blade thickness	עובי הלהבים
+Blades	להבים
+Blades that turn in a tank	להבים שמסתובבים במכל
 Blank	ריק
 Blank drawing	שרטוט ריק
 Block	בלוק
@@ -466,6 +473,7 @@ Erase	מחיקה
 Euler load (kN)	עומס אוילר (קילוניוטון)
 Event	אירוע
 Every setting has to be a number.	כל הגדרה חייבת להיות מספר.
+Exact torque between two cylinders	מומנט מדויק בין שני גלילים
 Examples	דוגמאות
 Exhaust velocity	מהירות פליטה
 Exit Mach	מאך ביציאה
@@ -563,6 +571,7 @@ Free-stream Mach number	מספר מאך של הזרם החופשי
 Free-stream pressure	לחץ הזרם החופשי
 Frequency	תדר
 Frequency (Hz)	תדר (הרץ)
+Friction	חיכוך
 Friction along the stream	חיכוך לאורך הזרם
 Friction coefficient	מקדם חיכוך
 Friction drop	אובדן חיכוך
@@ -668,6 +677,7 @@ I or H section	חתך I או H
 If it was moved or deleted, Home shows instead	אם הוא הוזז או נמחק, דף הבית מציג משהו אחר במקומו
 Imbalance	חוסר איזון
 Impact pressure	לחץ פגיעה
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	במכל סגור הדפנות הנייחות מקבלות את המומנט שהרוטור נותן. כאן הם נבדלים ב-{} %.
 In line	בקו ישר
 In time	לאורך זמן
 Include a verified copy of the Workbench project and its entire _files folder	כלול עותק מאומת של פרויקט Workbench ואת כל תיקיית _files שלו
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	מסגרת פורטל עם עומס רוח 
 Position of maximum camber	מיקום הקמור המקסימלי
 Potential flow	זרימה פוטנציאלית
 Power	הספק
+Power over {}	הספק חלקי {}
 Prandtl number	מספר פרנדטל
 Prandtl–Meyer expansion	התרחבות Prandtl–Meyer
 Preferences	העדפות
@@ -1118,6 +1129,8 @@ Roller V	גלגלת V
 Rolling the wheel forward moves away instead of closer	גלילה קדימה מתרחקת במקום להתקרב
 Root chord	מיתר שורש
 Rotate	סיבוב
+Rotor	רוטור
+Rotor diameter	קוטר הרוטור
 Round edges	עגל קצוות
 Round hole	חור עגול
 Round pipe	צינור עגול
@@ -1192,6 +1205,7 @@ Settlement y	שקיעה y
 Settlement θ	שקיעה θ
 Settling	שקיעה
 Setup	הגדרות
+Shaft diameter	קוטר הציר
 Shaft in torsion	פיר בפיתול
 Shape	צורה
 Share of the area with reversed flow	חלק השטח עם זרימה הפוכה
@@ -1295,6 +1309,7 @@ Steps	שלבים
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	קשיחות, תזוזה ומאמץ גזירה מתוקן Wahl של קפיץ סליל מחוט עגול.
 Still	עומד
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	עדיין לא סגור: {} קצוות פתוחים, {} שחולקים יותר משני משולשים, {} קצוות מכוונים נגד שכנם.
+Stirred tank	מכל בחישה
 Stop	עצור
 Stop the current run	עצור את החישוב הנוכחי
 Stop the current run and wait for it to finish before opening another case.	עצור את החישוב הנוכחי והמתן לסיומו לפני שתפתח מקרה אחר.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (קילוניוטון-מטר)
 T max (kN·m)	T מקס' (קילוניוטון-מטר)
 Tangent	משיק
 Tangent arc	קשת משיקה
+Tank diameter	קוטר המכל
 Temperature	טמפרטורה
 Temperature change	שינוי טמפרטורה
 Temperature offset from ISA	סטיית טמפרטורה מ-ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	לפרויקט Workbench '{}' אין מקרה Fluent או רשת.
 The air stays slower than sound all along the profile.	האוויר נשאר איטי מהקול לאורך כל הפרופיל.
 The assistant is not available here.	העוזר אינו זמין כאן.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	הלהבים נשארים במקום שבו צוירו בזמן שהנוזל מסתובב סביבם. אם יש משהו קבוע בקרבת מקום, מיקום אחר נותן מומנט שונה במקצת.
 The block of {} is not written the way the editor reads; edit it in the file.	הבלוק של {} אינו כתוב בצורה שהעורך קורא; ערוך אותו בקובץ.
 The body	הגוף
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	שכבת הגבול הופכת לטורבולנטית בחלקה לאורך הלוח; משתמשים בקורלציה המעורבת.
 The calculation stopped unexpectedly.	החישוב נעצר באופן בלתי צפוי.
 The case could not be copied: {}	לא ניתן היה להעתיק את המקרה: {}
 The case could not be read.	לא ניתן היה לקרוא את המקרה.
+The case does not say the density of its fluid: torque and power are divided by it.	המקרה אינו מציין את צפיפות הנוזל: המומנט וההספק מחולקים בה.
 The case has no folder name.	למקרה אין שם תיקייה.
 The case has no mesh yet.	למקרה עדיין אין רשת.
 The case has no results yet. Run it first.	למקרה עדיין אין תוצאות. הרץ אותו קודם.
@@ -1397,6 +1415,7 @@ The file could not be read.	לא ניתן היה לקרוא את הקובץ.
 The file is	הקובץ הוא
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	התאים הראשונים אינם בתוך השכבה שליד הדופן (y+ עד 5) ואינם מעבר לה (30 ומעלה): החום והחיכוך עלולים לצאת נמוכים ב-20 %.
 The flow	זרימה
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	הזרימה מאחורי הלהבים מתנדנדת: המומנט הוא הממוצע של {} האיטרציות האחרונות, שבהן נע מ-{} עד {}. הטבלה היא של האחרונה.
 The flow comes along x.	הזרימה באה לאורך x.
 The flow could not be computed.	לא ניתן היה לחשב את הזרימה.
 The flow has not settled along the duct: make it longer to compare.	הזרימה לא התייצבה לאורך התעלה: האריכו אותה כדי להשוות.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	הם מופיעים כשהפותר 
 Thin airfoil (NACA four-digit camber)	כנף דקה (קמור NACA בעל ארבע ספרות)
 Thin-walled pressure vessel	כלי לחץ בעל קיר דק
 This case	מקרה זה
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	זהו חתך, לכל מטר של להב: דבר אינו נכנס מלמעלה או מלמטה כמו במכל אמיתי, ולכן ההספק אינו זה של בוחש שלם.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	זהו פרויקט מאורכב. פתח מחדש את המקרה המקורי שמכיל אותו כדי לשמור את ההגדרות והתוצאות השמורות.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	זהו רגע אחד של זרימה המשתנה עם הזמן, לא הממוצע שלה. יש לפתור אותה למשך זמן ארוך יותר, עד שיחושב ממוצע.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	למודל זה {} צמתים: הוא נפתר כשאתה מבקש, לא בכל הקשה.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	קצה עליון (z = עומק)
 Top side	הצד העליון
 Torque	מומנט פיתול
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	מומנט מהספק ומהירות, מאמץ הגזירה על המשטח וזווית הפיתול של פיר מלא או חלול.
+Torque on each wall	מומנט על כל דופן
+Torque to turn it	המומנט הדרוש לסיבובו
 Torus	טורוס
 Total	סך הכול
 Total drop	אובדן כולל
@@ -1719,6 +1741,7 @@ yields	מגיע לכניעה
 {} on the list	{} ברשימה
 {} points	{} נקודות
 {} repeated triangles removed	{} משולשים חוזרים הוסרו
+{} rpm, {} m across, Reynolds number {}	{} סל״ד, קוטר {} מ׳, מספר ריינולדס {}
 {} to {} s	{} עד {} שנ'
 {} triangles have no area	ל-{} משולשים אין שטח
 {} triangles turned to agree with their neighbours	{} משולשים הופכו כך שיתאימו לשכניהם

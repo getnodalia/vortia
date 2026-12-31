@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	En kvadratisk kasse lukket på alle sider, hvor topvæggen glider: laminar, inkompressibel, stationær (simpleFoam). Reynolds-tal 100 som standard, casen fra Ghia m.fl. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	En stålplade trukket fra den ene ende: spændingen hober sig op ved hullet.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	En lige 2D-kanal med væsken, der kommer ind fra venstre: laminar, inkompressibel, stationær (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	En tank med en rotor i midten, set ovenfra, med eller uden skærme på væggen. Inkompressibel og stationær (simpleFoam), hvor væsken omkring bladene løses i et system, der drejer med dem: laminar under et Reynoldstal på 300, turbulent over. Resultaterne giver moment og effekt for hver meter blad. Uden blade og skærme er det strømningen mellem to cylindre, hvis laminare moment kendes nøjagtigt.
 A thin plate loaded in its own plane	En tynd plade belastet i sit eget plan
 A wall for each of the {} parts, to read their forces apart	En væg for hver af de {} dele, så deres kræfter kan læses hver for sig
 A wing	En vinge
@@ -144,6 +145,9 @@ Back (ambient) pressure	Modtryk (omgivelse)
 Back to the block	Tilbage til blokken
 Back to the case	Tilbage til casen
 Back to the field	Tilbage til feltet
+Baffle thickness	Skærmenes tykkelse
+Baffle width	Skærmenes bredde
+Baffles	Skærme
 Bar	Bjælke
 Base cells along the length	Grundceller langs længden
 Base shear	Basisforskydning
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mellem plader
 Between rows	Mellem rækker
 Between tubes of a row	Mellem rør i en række
+Blade thickness	Bladenes tykkelse
+Blades	Blade
+Blades that turn in a tank	Blade, der drejer i en tank
 Blank	Tom
 Blank drawing	Tom tegning
 Block	Blok
@@ -466,6 +473,7 @@ Erase	Visk ud
 Euler load (kN)	Eulerlast (kN)
 Event	Begivenhed
 Every setting has to be a number.	Hver indstilling skal være et tal.
+Exact torque between two cylinders	Nøjagtigt moment mellem to cylindre
 Examples	Eksempler
 Exhaust velocity	Udstødningshastighed
 Exit Mach	Mach ved udløb
@@ -563,6 +571,7 @@ Free-stream Mach number	Mach-tal for frit flow
 Free-stream pressure	Frie strømmens tryk
 Frequency	Frekvens
 Frequency (Hz)	Frekvens (Hz)
+Friction	Friktion
 Friction along the stream	Friktion langs strømmen
 Friction coefficient	Friktionskoefficient
 Friction drop	Friktionsfald
@@ -668,6 +677,7 @@ I or H section	I- eller H-profil
 If it was moved or deleted, Home shows instead	Hvis den er flyttet eller slettet, vises Start i stedet
 Imbalance	Ubalance
 Impact pressure	Staugningstryk
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	I en lukket tank optager de stillestående vægge det moment, rotoren giver. Her afviger de {} %.
 In line	På linje
 In time	Over tid
 Include a verified copy of the Workbench project and its entire _files folder	Medtag en verificeret kopi af Workbench-projektet og hele dets _files-mappe
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Portalramme med vind- og tagslast
 Position of maximum camber	Position for største krumning
 Potential flow	Potentialestrømning
 Power	Effekt
+Power over {}	Effekt over {}
 Prandtl number	Prandtls tal
 Prandtl–Meyer expansion	Prandtl–Meyer-ekspansion
 Preferences	Indstillinger
@@ -1118,6 +1129,8 @@ Roller V	Rulle V
 Rolling the wheel forward moves away instead of closer	At rulle hjulet fremad flytter væk i stedet for nærmere
 Root chord	Rodkorde
 Rotate	Rotér
+Rotor	Rotor
+Rotor diameter	Rotorens diameter
 Round edges	Afrund kanter
 Round hole	Rundt hul
 Round pipe	Rundt rør
@@ -1192,6 +1205,7 @@ Settlement y	Sætning y
 Settlement θ	Sætning θ
 Settling	Sedimentering
 Setup	Opsætning
+Shaft diameter	Akslens diameter
 Shaft in torsion	Aksel i torsion
 Shape	Form
 Share of the area with reversed flow	Andel af arealet med omvendt strømning
@@ -1295,6 +1309,7 @@ Steps	Trin
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Stivhed, nedbøjning og Wahl-korrigeret forskydningsspænding for en skruefjeder af rund tråd.
 Still	Stille
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Stadig ikke lukket: {} åbne kanter, {} delt af mere end to trekanter, {} kanter vendt mod deres nabo.
+Stirred tank	Omrørt tank
 Stop	Stop
 Stop the current run	Stop den igangværende kørsel
 Stop the current run and wait for it to finish before opening another case.	Stop den igangværende kørsel, og vent på, at den er færdig, før du åbner en anden case.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T maks. (kN·m)
 Tangent	Tangent
 Tangent arc	Tangentbue
+Tank diameter	Tankens diameter
 Temperature	Temperatur
 Temperature change	Temperaturændring
 Temperature offset from ISA	Temperaturafvigelse fra ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektet '{}' har ingen Fluent-case eller -net.
 The air stays slower than sound all along the profile.	Luften forbliver langsommere end lyden langs hele profilet.
 The assistant is not available here.	Assistenten er ikke tilgængelig her.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Bladene bliver, hvor de er tegnet, mens væsken drejer om dem. Er noget fast tæt på, giver en anden stilling et noget andet moment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blokken for {} er ikke skrevet på den måde, editoren læser; redigér den i filen.
 The body	Legemet
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Grænselaget bliver turbulent et stykke ude på pladen; den blandede korrelation bruges.
 The calculation stopped unexpectedly.	Beregningen stoppede uventet.
 The case could not be copied: {}	Casen kunne ikke kopieres: {}
 The case could not be read.	Casen kunne ikke læses.
+The case does not say the density of its fluid: torque and power are divided by it.	Sagen angiver ikke væskens densitet: moment og effekt er divideret med den.
 The case has no folder name.	Casen har intet mappenavn.
 The case has no mesh yet.	Casen har endnu intet net.
 The case has no results yet. Run it first.	Casen har endnu ingen resultater. Kør den først.
@@ -1397,6 +1415,7 @@ The file could not be read.	Filen kunne ikke læses.
 The file is	Filen er
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De første celler er hverken inde i laget ved væggen (y+ op til 5) eller uden for det (30 eller mere): varmen og friktionen kan blive 20 % for lave.
 The flow	Strømmen
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Strømningen bag bladene svinger: momentet er middelværdien af de sidste {} iterationer, hvor det gik fra {} til {}. Tabellen er fra den sidste.
 The flow comes along x.	Strømmen kommer langs x.
 The flow could not be computed.	Strømningen kunne ikke beregnes.
 The flow has not settled along the duct: make it longer to compare.	Strømningen er ikke faldet til ro langs kanalen: gør den længere for at sammenligne.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	De vises, mens løseren rapporterer
 Thin airfoil (NACA four-digit camber)	Tynd vinge (NACA firecifret krumning)
 Thin-walled pressure vessel	Tyndvægget trykbeholder
 This case	Dette tilfælde
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Dette er et snit, for hver meter blad: intet kommer ind oppefra eller nedefra som i en rigtig tank, så effekten er ikke et helt løbehjuls.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dette er et arkiveret projekt. Åbn den omgivende oprindelige case igen for at beholde dens gemte indstillinger og resultater.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Dette er ét øjeblik af en strømning, der ændrer sig med tiden, ikke dens middelværdi. Løs den i længere tid, indtil den midles.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Denne model har {} knuder: den løses, når du beder om det, ikke ved hvert tastetryk.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Øvre ende (z = dybde)
 Top side	Overside
 Torque	Drejningsmoment
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Drejningsmoment ud fra effekt og omdrejninger, overfladeforskydningsspændingen og vridningsvinklen for en massiv eller hul aksel.
+Torque on each wall	Moment på hver væg
+Torque to turn it	Moment til at dreje den
 Torus	Torus
 Total	I alt
 Total drop	Samlet fald
@@ -1719,6 +1741,7 @@ yields	flyder
 {} on the list	{} på listen
 {} points	{} punkter
 {} repeated triangles removed	{} gentagne trekanter fjernet
+{} rpm, {} m across, Reynolds number {}	{} o/min, diameter {} m, Reynoldstal {}
 {} to {} s	{} til {} s
 {} triangles have no area	{} trekanter har intet areal
 {} triangles turned to agree with their neighbours	{} trekanter vendt, så de passer med naboerne

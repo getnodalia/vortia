@@ -43,6 +43,10 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Campo lejano de un perfil que sustenta, en `simpleFoam`: `constant/farFieldVortex` suma a la corriente el vórtice de la sustentación que registra `forceCoeffs`. Los casos de `vortia new airfoil` lo llevan. OpenFOAM no lee ese archivo.
 - `Gauss reverseLinear` para `1/A(U)` en el laplaciano de la presión de `simpleFoam`, `pimpleFoam` y los solvers con flotación, y para la parte de SIMPLEC en `interpolationSchemes`. Mantiene unidas las presiones de una celda ancha y otra mucho más estrecha.
 - `simpleFoam` puede parar cuando las fuerzas dejan de moverse: `forcesControl { change 0.001; iterations 300; }` en `SIMPLE`, con un `forceCoeffs` entre las `functions`.
+- Piezas que giran en `simpleFoam`: `constant/MRFProperties`, como en OpenFOAM, resuelve una zona de celdas en un marco que gira. Las paredes de la zona giran con ella, salvo las de `nonRotatingPatches`. Admite varias zonas que no se toquen; el borde de cada una tiene que ser redondo alrededor de su eje. `pimpleFoam`, `rhoSimpleFoam` y el solver de convección natural lo rechazan con un mensaje.
+- Depósito agitado en 2D: `vortia new stirred-tank CARPETA`, con palas, deflectores, medidas, velocidad y fluido como ajustes, la ficha «Depósito agitado» de la ventana y el asistente. Laminar por debajo de un número de Reynolds de 300, y k-ε realizable o k-ω SST por encima.
+- `vortia rotor CASO [TIEMPO] [-density RHO] [-csv ARCHIVO]`: par, potencia y número de potencia de lo que gira, el par de cada pared y cuánto se llevan los dos en un recipiente cerrado. La pestaña Resultados, su informe y el asistente muestran lo mismo.
+- `forcesControl { swinging yes; }`: para un flujo que oscila sin cambiar de media, `simpleFoam` acaba cuando lo que está quieto es la media. Si algo gira, mira todos los `forceCoeffs`.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado

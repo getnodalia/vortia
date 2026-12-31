@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	O cutie pătrată închisă pe toate laturile, al cărei perete de sus alunecă: laminar, incompresibil, staționar (simpleFoam). Numărul Reynolds implicit este 100, cazul din Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	O placă de oțel trasă de un capăt: tensiunea se adună la gaură.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Un canal drept 2D cu fluidul intrând pe stânga: laminar, incompresibil, staționar (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Un vas cu un rotor în centru, văzut de sus, cu sau fără șicane pe perete. Incompresibil și staționar (simpleFoam), fluidul din jurul palelor fiind rezolvat într-un sistem care se rotește cu ele: laminar sub un număr Reynolds de 300, turbulent peste. Rezultatele dau cuplul și puterea pentru fiecare metru de pală. Fără pale și șicane este curgerea dintre doi cilindri, al cărei cuplu laminar este cunoscut exact.
 A thin plate loaded in its own plane	O placă subțire încărcată în planul ei
 A wall for each of the {} parts, to read their forces apart	Un perete pentru fiecare dintre cele {} piese, ca să le citești forțele separat
 A wing	O aripă
@@ -144,6 +145,9 @@ Back (ambient) pressure	Presiunea din spate (ambiantă)
 Back to the block	Înapoi la bloc
 Back to the case	Înapoi la caz
 Back to the field	Înapoi la câmp
+Baffle thickness	Grosimea șicanelor
+Baffle width	Lățimea șicanelor
+Baffles	Șicane
 Bar	Bară
 Base cells along the length	Celule de bază pe lungime
 Base shear	Forfecarea de bază
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Între plăci
 Between rows	Între rânduri
 Between tubes of a row	Între țevile unui rând
+Blade thickness	Grosimea palelor
+Blades	Pale
+Blades that turn in a tank	Pale care se rotesc într-un vas
 Blank	Gol
 Blank drawing	Desen gol
 Block	Bloc
@@ -466,6 +473,7 @@ Erase	Ștergere
 Euler load (kN)	Sarcina Euler (kN)
 Event	Eveniment
 Every setting has to be a number.	Fiecare setare trebuie să fie un număr.
+Exact torque between two cylinders	Cuplul exact între doi cilindri
 Examples	Exemple
 Exhaust velocity	Viteza de evacuare
 Exit Mach	Mach la ieșire
@@ -563,6 +571,7 @@ Free-stream Mach number	Numărul Mach al curentului liber
 Free-stream pressure	Presiunea curentului liber
 Frequency	Frecvență
 Frequency (Hz)	Frecvența (Hz)
+Friction	Frecare
 Friction along the stream	Frecare de-a lungul curentului
 Friction coefficient	Coeficient de frecare
 Friction drop	Scădere prin frecare
@@ -668,6 +677,7 @@ I or H section	Secțiune I sau H
 If it was moved or deleted, Home shows instead	Dacă a fost mutat sau șters, Acasă afișează în schimb
 Imbalance	Dezechilibru
 Impact pressure	Presiune de impact
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Într-un vas închis pereții nemișcați primesc cuplul dat de rotor. Aici diferă cu {} %.
 In line	Aliniate
 In time	În timp
 Include a verified copy of the Workbench project and its entire _files folder	Include o copie verificată a proiectului Workbench și întregul său dosar _files
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Cadru portal cu sarcină de vânt și de ac
 Position of maximum camber	Poziția cambrării maxime
 Potential flow	Curgere potențială
 Power	Putere
+Power over {}	Puterea împărțită la {}
 Prandtl number	Numărul Prandtl
 Prandtl–Meyer expansion	Expansiunea Prandtl–Meyer
 Preferences	Preferințe
@@ -1118,6 +1129,8 @@ Roller V	Rulou V
 Rolling the wheel forward moves away instead of closer	Rotirea rotiței înainte îndepărtează în loc să apropie
 Root chord	Coarda la rădăcină
 Rotate	Rotire
+Rotor	Rotor
+Rotor diameter	Diametrul rotorului
 Round edges	Rotunjește muchiile
 Round hole	Gaură rotundă
 Round pipe	Țeavă rotundă
@@ -1192,6 +1205,7 @@ Settlement y	Tasare y
 Settlement θ	Tasare θ
 Settling	Stabilizare
 Setup	Configurare
+Shaft diameter	Diametrul arborelui
 Shaft in torsion	Arbore la torsiune
 Shape	Formă
 Share of the area with reversed flow	Ponderea ariei cu curgere inversată
@@ -1295,6 +1309,7 @@ Steps	Pași
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Rigiditate, săgeată și tensiune tangențială corectată Wahl a unui arc elicoidal din sârmă rotundă.
 Still	Liniștit
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Încă nu este închisă: {} muchii deschise, {} comune cu mai mult de două triunghiuri, {} muchii orientate invers față de vecin.
+Stirred tank	Vas agitat
 Stop	Oprește
 Stop the current run	Oprește calculul curent
 Stop the current run and wait for it to finish before opening another case.	Oprește calculul curent și așteaptă să se termine înainte de a deschide alt caz.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangentă
 Tangent arc	Arc tangent
+Tank diameter	Diametrul vasului
 Temperature	Temperatură
 Temperature change	Variația temperaturii
 Temperature offset from ISA	Abatere de temperatură față de ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Proiectul Workbench „{}” nu are caz sau rețea Fluent.
 The air stays slower than sound all along the profile.	Aerul rămâne mai lent decât sunetul pe tot profilul.
 The assistant is not available here.	Asistentul nu este disponibil aici.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Palele rămân unde sunt desenate în timp ce fluidul se rotește în jurul lor. Dacă ceva fix este aproape, altă poziție dă un cuplu puțin diferit.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocul lui {} nu este scris în forma pe care o citește editorul; editează-l în fișier.
 The body	Corpul
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Stratul limită devine turbulent pe parcursul plăcii; se folosește corelația mixtă.
 The calculation stopped unexpectedly.	Calculul s-a oprit neașteptat.
 The case could not be copied: {}	Cazul nu a putut fi copiat: {}
 The case could not be read.	Cazul nu a putut fi citit.
+The case does not say the density of its fluid: torque and power are divided by it.	Cazul nu spune densitatea fluidului: cuplul și puterea sunt împărțite la ea.
 The case has no folder name.	Cazul nu are nume de dosar.
 The case has no mesh yet.	Cazul nu are încă rețea.
 The case has no results yet. Run it first.	Cazul nu are încă rezultate. Rulează-l mai întâi.
@@ -1397,6 +1415,7 @@ The file could not be read.	Fișierul nu a putut fi citit.
 The file is	Fișierul este
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Primele celule nu sunt nici în stratul de la perete (y+ până la 5), nici dincolo de el (30 sau mai mult): căldura și frecarea pot ieși cu 20 % prea mici.
 The flow	Curgerea
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Curgerea din spatele palelor oscilează: cuplul este media ultimelor {} iterații, în care a mers de la {} la {}. Tabelul este al ultimei.
 The flow comes along x.	Curgerea vine pe x.
 The flow could not be computed.	Curgerea nu a putut fi calculată.
 The flow has not settled along the duct: make it longer to compare.	Curgerea nu s-a stabilizat de-a lungul conductei: prelungiți-o pentru a compara.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Apar pe măsură ce solverul raport
 Thin airfoil (NACA four-digit camber)	Profil subțire (cambrare NACA cu patru cifre)
 Thin-walled pressure vessel	Recipient sub presiune cu pereți subțiri
 This case	Acest caz
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Aceasta este o secțiune, pentru fiecare metru de pală: nu intră nimic de sus sau de jos ca într-un vas real, deci puterea nu este cea a unui agitator întreg.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Acesta este un proiect arhivat. Redeschide cazul nativ care îl conține ca să păstrezi setările și rezultatele salvate.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Acesta este un moment al unei curgeri care se schimbă în timp, nu media ei. Rezolvați-o mai mult timp, până când se mediază.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Acest model are {} noduri: se rezolvă când ceri, nu la fiecare apăsare de tastă.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Capătul de sus (z = adâncime)
 Top side	Latura de sus
 Torque	Moment de torsiune
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Moment de torsiune din putere și turație, tensiunea tangențială de la suprafață și unghiul de torsiune ale unui arbore plin sau gol.
+Torque on each wall	Cuplul pe fiecare perete
+Torque to turn it	Cuplul pentru a-l roti
 Torus	Tor
 Total	Total
 Total drop	Scădere totală
@@ -1719,6 +1741,7 @@ yields	cedează
 {} on the list	{} în listă
 {} points	{} puncte
 {} repeated triangles removed	{} triunghiuri repetate eliminate
+{} rpm, {} m across, Reynolds number {}	{} rot/min, diametru {} m, numărul Reynolds {}
 {} to {} s	{} până la {} s
 {} triangles have no area	{} triunghiuri nu au arie
 {} triangles turned to agree with their neighbours	{} triunghiuri întoarse ca să se potrivească vecinilor

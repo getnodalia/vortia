@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Квадратна кутија затворена са свих страна чији се горњи зид клиже: ламинарно, нестишљиво, стационарно (simpleFoam). Рејнолдсов број подразумевано 100, случај по Гији и сарадницима (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Челична плоча повучена с једног краја: напон се нагомилава код отвора.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Прави 2D канал са флуидом који улази с леве стране: ламинарно, нестишљиво, стационарно (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Суд са ротором у средини, гледан одозго, са преградама на зиду или без њих. Нестишљиво и стационарно (simpleFoam), а флуид око лопатица решава се у систему који се окреће с њима: ламинарно испод Рејнолдсовог броја 300, турбулентно изнад њега. Резултати дају момент и снагу по метру лопатице. Без лопатица и преграда то је струјање између два цилиндра, чији је ламинарни момент тачно познат.
 A thin plate loaded in its own plane	Танка плоча оптерећена у својој равни
 A wall for each of the {} parts, to read their forces apart	Зид за сваки од {} делова, да се њихове силе читају одвојено
 A wing	Крило
@@ -144,6 +145,9 @@ Back (ambient) pressure	Противпритисак (околине)
 Back to the block	Назад на блок
 Back to the case	Назад на случај
 Back to the field	Назад на поље
+Baffle thickness	Дебљина преграда
+Baffle width	Ширина преграда
+Baffles	Преграде
 Bar	Трака
 Base cells along the length	Основне ћелије дуж дужине
 Base shear	Базна сила смицања
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Између плоча
 Between rows	Између редова
 Between tubes of a row	Између цеви у реду
+Blade thickness	Дебљина лопатица
+Blades	Лопатице
+Blades that turn in a tank	Лопатице које се окрећу у суду
 Blank	Празно
 Blank drawing	Празан цртеж
 Block	Блок
@@ -466,6 +473,7 @@ Erase	Обриши
 Euler load (kN)	Ојлерово оптерећење (kN)
 Event	Догађај
 Every setting has to be a number.	Свако подешавање мора бити број.
+Exact torque between two cylinders	Тачан момент између два цилиндра
 Examples	Примери
 Exhaust velocity	Брзина издувања
 Exit Mach	Мах на излазу
@@ -563,6 +571,7 @@ Free-stream Mach number	Махов број слободне струје
 Free-stream pressure	Притисак слободне струје
 Frequency	Учесталост
 Frequency (Hz)	Учесталост (Hz)
+Friction	Трење
 Friction along the stream	Трење дуж струје
 Friction coefficient	Коефицијент трења
 Friction drop	Пад услед трења
@@ -668,6 +677,7 @@ I or H section	I или H пресек
 If it was moved or deleted, Home shows instead	Ако је премештен или обрисан, уместо њега се приказује Почетна
 Imbalance	Неравнотежа
 Impact pressure	Динамички притисак
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	У затвореном суду непомични зидови примају момент који даје ротор. Овде се разликују за {} %.
 In line	У линији
 In time	У времену
 Include a verified copy of the Workbench project and its entire _files folder	Укључи проверену копију Workbench пројекта и цео његов фолдер _files
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Портални рам са оптерећ
 Position of maximum camber	Положај највеће закривљености
 Potential flow	Потенцијално струјање
 Power	Снага
+Power over {}	Снага кроз {}
 Prandtl number	Прандтлов број
 Prandtl–Meyer expansion	Прандтл–Мејерово проширење
 Preferences	Подешавања
@@ -1118,6 +1129,8 @@ Roller V	Ваљак V
 Rolling the wheel forward moves away instead of closer	Окретање точкића напред удаљава уместо приближавања
 Root chord	Тетива на корену
 Rotate	Ротирај
+Rotor	Ротор
+Rotor diameter	Пречник ротора
 Round edges	Заобљене ивице
 Round hole	Округли отвор
 Round pipe	Округла цев
@@ -1192,6 +1205,7 @@ Settlement y	Слегање y
 Settlement θ	Слегање θ
 Settling	Смиравање
 Setup	Подешавање
+Shaft diameter	Пречник вратила
 Shaft in torsion	Вратило на увијање
 Shape	Облик
 Share of the area with reversed flow	Удео површине са обрнутим током
@@ -1295,6 +1309,7 @@ Steps	Koraci
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Крутост, угиб и смичући напон са Воловом поправком завојне опруге од округле жице.
 Still	Мирно
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Још није затворено: {} отворених ивица, {} дељених са више од два троугла, {} ивица намотаних супротно од суседа.
+Stirred tank	Суд са мешалицом
 Stop	Заустави
 Stop the current run	Заустави тренутни прорачун
 Stop the current run and wait for it to finish before opening another case.	Заустави тренутни прорачун и сачекај да се заврши пре отварања другог случаја.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T макс (kN·m)
 Tangent	Тангентно
 Tangent arc	Тангентни лук
+Tank diameter	Пречник суда
 Temperature	Температура
 Temperature change	Промена температуре
 Temperature offset from ISA	Одступање температуре од ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench пројекат „{}” нема Fluent случај ни мрежу.
 The air stays slower than sound all along the profile.	Ваздух остаје спорији од звука дуж целог профила.
 The assistant is not available here.	Асистент овде није доступан.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопатице остају где су нацртане док се флуид окреће око њих. Ако је близу нешто непомично, други положај даје нешто другачији момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блок за {} није записан на начин који уређивач чита; измени га у датотеци.
 The body	Тело
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Гранични слој постаје турбулентан на делу плоче; користи се мешана корелација.
 The calculation stopped unexpectedly.	Прорачун се неочекивано зауставио.
 The case could not be copied: {}	Случај није могуће копирати: {}
 The case could not be read.	Случај није могао да се прочита.
+The case does not say the density of its fluid: torque and power are divided by it.	Случај не наводи густину флуида: момент и снага подељени су њоме.
 The case has no folder name.	Случај нема назив фасцикле.
 The case has no mesh yet.	Случај још нема мрежу.
 The case has no results yet. Run it first.	Случај још нема резултате. Прво га покрени.
@@ -1397,6 +1415,7 @@ The file could not be read.	Датотека није могла да се пр�
 The file is	Датотека је
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Прве ћелије нису ни унутар слоја уз зид (y+ до 5) ни изван њега (30 или више): топлота и трење могу бити 20 % прениски.
 The flow	Струја
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Струјање иза лопатица се њише: момент је средња вредност последњих {} итерација, у којима се кретао од {} до {}. Табела је за последњу.
 The flow comes along x.	Струја иде дуж x.
 The flow could not be computed.	Струја није могла да се израчуна.
 The flow has not settled along the duct: make it longer to compare.	Струјање се није усталило дуж канала: продужите га ради поређења.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Појављују се како р
 Thin airfoil (NACA four-digit camber)	Танак профил (закривљеност NACA од четири цифре)
 Thin-walled pressure vessel	Танкозидни суд под притиском
 This case	Овај случај
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ово је пресек, по метру лопатице: ништа не улази одозго ни одоздо, као у стварном суду, па снага није снага целе мешалице.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ово је архивиран пројекат. Поново отвори родни случај у којем се налази да сачуваш његова подешавања и резултате.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ово је један тренутак струјања које се мења с временом, а не његова средња вредност. Решавајте га дуже, док не почне осредњавање.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Овај модел има {} чворова: решава се кад затражиш, а не при сваком притиску тастера.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Горњи крај (z = дубина)
 Top side	Горња страна
 Torque	Обртни момент
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Обртни момент из снаге и броја обртаја, површински смичући напон и угао увијања пуног или шупљег вратила.
+Torque on each wall	Момент на сваком зиду
+Torque to turn it	Момент за окретање
 Torus	Торус
 Total	Укупно
 Total drop	Укупни пад
@@ -1719,6 +1741,7 @@ yields	попушта
 {} on the list	{} на списку
 {} points	{} тачака
 {} repeated triangles removed	{} понављаних троуглова уклоњено
+{} rpm, {} m across, Reynolds number {}	{} о/мин, пречник {} m, Рејнолдсов број {}
 {} to {} s	од {} до {} s
 {} triangles have no area	{} троуглова нема површину
 {} triangles turned to agree with their neighbours	{} троуглова окренуто да се слаже са суседима

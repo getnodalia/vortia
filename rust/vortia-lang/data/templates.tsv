@@ -165,8 +165,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -653,3 +653,27 @@ constant/farFieldVortex: '{}' holds neither the velocity nor the pressure	consta
 constant/farFieldVortex: the centre is on '{}'	constant/farFieldVortex: el centro está sobre '{}'
 forcesControl needs a forceCoeffs among the functions	forcesControl necesita un forceCoeffs entre las functions
 forcesControl: 'change' must be between 1e-8 and 0.01, and 'iterations' between 2 and 100000	forcesControl: 'change' debe estar entre 1e-8 y 0,01, e 'iterations' entre 2 y 100000
+constant/MRFProperties: {}: another zone has some of its cells	constant/MRFProperties: {}: otra zona tiene algunas de sus celdas
+constant/MRFProperties: '{}' is not supported here	constant/MRFProperties: '{}' no se admite aquí
+constant/MRFProperties: {}: origin must be a vector	constant/MRFProperties: {}: origin debe ser un vector
+constant/MRFProperties: {}: axis must be a vector that is not zero	constant/MRFProperties: {}: axis debe ser un vector distinto de cero
+constant/MRFProperties: {}: omega must be one number, in rad/s	constant/MRFProperties: {}: omega debe ser un solo número, en rad/s
+constant/MRFProperties: {}: it needs 'cellZone'	constant/MRFProperties: {}: necesita 'cellZone'
+constant/MRFProperties: {}: the mesh has no cell zone '{}'	constant/MRFProperties: {}: la malla no tiene ninguna zona de celdas '{}'
+constant/MRFProperties: {}: the cell zone '{}' does not fit the mesh	constant/MRFProperties: {}: la zona de celdas '{}' no encaja con la malla
+constant/MRFProperties: {}: no patch '{}'	constant/MRFProperties: {}: no hay ningún contorno '{}'
+constant/MRFProperties: two of its zones touch each other	constant/MRFProperties: dos de sus zonas se tocan
+constant/MRFProperties: a zone that reaches the sides of a wedge is not supported	constant/MRFProperties: no se admite una zona que llegue a los lados de una cuña
+constant/MRFProperties: {}: the edge of the zone, or a wall in it that stands still, is not round about its axis; list a wall in nonRotatingPatches only if it is	constant/MRFProperties: {}: el borde de la zona, o una pared quieta dentro de ella, no es redondo alrededor de su eje; pon una pared en nonRotatingPatches solo si lo es
+constant/MRFProperties: the wall '{}' turns, so its U must be noSlip or fixedValue	constant/MRFProperties: la pared '{}' gira, así que su U debe ser noSlip o fixedValue
+the density must be a positive number	la densidad debe ser un número positivo
+no wall turns with the zone '{}'	ninguna pared gira con la zona '{}'
+-density needs a number, in kg/m3	-density necesita un número, en kg/m3
+nothing turns in this case: it has no zone switched on in constant/MRFProperties	en este caso no gira nada: no tiene ninguna zona activa en constant/MRFProperties
+a blade and a baffle are at the same angle, or there is no room between two of them: change the blade angle, or use fewer or thinner ones	una pala y un deflector están en el mismo ángulo, o no hay sitio entre dos de ellos: cambia el ángulo de las palas, o usa menos o más finos
+there may be no blades or two at least, and the same goes for the baffles	puede no haber palas o haber dos como mínimo, y lo mismo vale para los deflectores
+the blade angle must be a number	el ángulo de las palas debe ser un número
+the shaft must be thinner than nine tenths of the rotor	el eje debe ser más fino que nueve décimas del rotor
+the blades do not fit around the shaft: use fewer or thinner ones, or a wider shaft	las palas no caben alrededor del eje: usa menos o más finas, o un eje más ancho
+the rotor must leave some room to the baffles, or to the tank's wall: a twentieth of its radius at least	el rotor debe dejar algo de sitio hasta los deflectores, o hasta la pared del depósito: una vigésima parte de su radio como mínimo
+the cells at the walls are too thin for this tank: raise y-plus	las celdas de las paredes son demasiado finas para este depósito: sube y-plus

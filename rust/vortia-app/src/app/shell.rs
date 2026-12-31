@@ -2919,6 +2919,7 @@ mod tests {
                 "channel",
                 "duct",
                 "tube-bank",
+                "stirred-tank",
                 "elbow",
                 "cavity",
                 "enclosure",

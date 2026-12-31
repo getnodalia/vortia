@@ -50,6 +50,17 @@ pub(crate) struct Limits {
 pub(crate) struct Settling {
     change: f64,
     iterations: i64,
+    /// Whether the forces are those of something that turns: its blades pull each other's way and
+    /// what is left is the moment, so the drag may be nothing too.
+    turning: bool,
+    /// Whether they are those of a flow that swings: what must be steady is their mean, from one
+    /// half of the iterations to the other.
+    swinging: bool,
+}
+
+/// Whether a switch is on.
+fn is_on(word: &str) -> bool {
+    !matches!(word, "no" | "off" | "false" | "n" | "none" | "0")
 }
 
 /// Whether `x` is a number between `lo` and `hi`.
@@ -65,7 +76,8 @@ impl Settling {
     }
 
     /// Whether coefficients of drag, lift and moment, the oldest first, are steady. The drag is
-    /// measured by itself; the lift and the moment, which may be nothing, by the largest of them.
+    /// measured by itself, unless something turns; the lift and the moment, which may be nothing, by
+    /// the largest of them.
     fn steady(&self, seen: &VecDeque<[f64; 3]>) -> bool {
         let Some(&[drag, lift, moment]) = seen.back() else {
             return false;
@@ -74,13 +86,23 @@ impl Settling {
             return false;
         }
         let largest = drag.abs().max(lift.abs()).max(moment.abs());
+        let half = seen.len() / 2;
         let moved = |of: fn(&[f64; 3]) -> f64| {
+            if self.swinging {
+                let mean = |half: &mut dyn Iterator<Item = &[f64; 3]>| {
+                    let (n, sum) = half.fold((0.0, 0.0), |(n, sum), v| (n + 1.0, sum + of(v)));
+                    sum / n
+                };
+                let (before, after) = (seen.iter().take(half), seen.iter().skip(half));
+                return (mean(&mut { before }) - mean(&mut { after })).abs();
+            }
             let range = |(l, h): (f64, f64), v: f64| (l.min(v), h.max(v));
             let (low, high) = seen.iter().map(of).fold((f64::MAX, f64::MIN), range);
             high - low
         };
         // Compared so that a number that is not one is not steady.
-        moved(|v| v[0]) <= self.change * drag.abs()
+        let of_drag = if self.turning { largest } else { drag.abs() };
+        moved(|v| v[0]) <= self.change * of_drag
             && moved(|v| v[1]) <= self.change * largest
             && moved(|v| v[2]) <= self.change * largest
     }
@@ -139,6 +161,8 @@ impl Limits {
                 iterations: d
                     .label("forcesIterations")
                     .unwrap_or(Settling::DEFAULT_ITERATIONS),
+                turning: false,
+                swinging: false,
             }),
         };
         if !limits.valid() {
@@ -146,14 +170,13 @@ impl Limits {
                 "invalid vortiaConvergence controls".into(),
             ));
         }
-        let enabled = d
-            .word("enabled")
-            .is_none_or(|w| !matches!(w, "no" | "off" | "false" | "n" | "none" | "0"));
+        let enabled = d.word("enabled").is_none_or(is_on);
         Ok((limits, enabled))
     }
 }
 
 /// The coefficients of the last iterations, and when they are steady.
+#[derive(Clone)]
 pub(crate) struct Watched {
     settling: Settling,
     seen: VecDeque<[f64; 3]>,
@@ -170,31 +193,38 @@ impl Watched {
     /// `SIMPLE { forcesControl { change 1e-4; iterations 500; } }`, an entry of Vortia's own that
     /// OpenFOAM ignores: a steady run may end when its first `forceCoeffs` has not moved by more
     /// than that part in so many iterations, though its residuals are still above their tolerance.
-    pub(crate) fn read(case: &Case, monitored: bool) -> Result<Option<Self>> {
+    /// With `swinging yes`, when its mean over one half of them is that of the other half.
+    ///
+    /// Where something turns, all its `forceCoeffs` must be steady: a tank takes far longer to feel
+    /// the rotor than the rotor to feel the tank. There is one of these for each it has to follow.
+    pub(crate) fn read(case: &Case, monitored: usize, turning: bool) -> Result<Vec<Self>> {
         let Some(d) = case
             .solution
             .dict("SIMPLE")
             .and_then(|s| s.dict("forcesControl"))
         else {
-            return Ok(None);
+            return Ok(Vec::new());
         };
         let settling = Settling {
             change: d.scalar("change").unwrap_or(1.0e-4),
             iterations: d
                 .label("iterations")
                 .unwrap_or(Settling::DEFAULT_ITERATIONS),
+            turning,
+            swinging: d.word("swinging").is_some_and(is_on),
         };
         if !settling.valid() {
             return Err(SolverError::Setup(
                 "forcesControl: 'change' must be between 1e-8 and 0.01, and 'iterations' between 2 and 100000".into(),
             ));
         }
-        if !monitored {
+        if monitored == 0 {
             return Err(SolverError::Setup(
                 "forcesControl needs a forceCoeffs among the functions".into(),
             ));
         }
-        Ok(Some(Self::new(settling)))
+        let followed = if turning { monitored } else { 1 };
+        Ok(vec![Self::new(settling); followed])
     }
 
     /// Keeps the coefficients of an iteration.
@@ -219,8 +249,13 @@ impl Watched {
 
     /// How the run ended, for its log.
     pub(crate) fn said(&self, step: u64) -> String {
+        let what = if self.settling.swinging {
+            "the means of "
+        } else {
+            ""
+        };
         format!(
-            "\nSIMPLE solution settled in {step} iterations: in the last {} the drag, the lift and \
+            "\nSIMPLE solution settled in {step} iterations: in the last {} {what}the drag, the lift and \
              the moment moved less than {} %\n\n",
             self.settling.iterations,
             self.settling.change * 100.0
@@ -691,7 +726,12 @@ mod tests {
         let settling = |change, iterations| {
             Policy::new(Limits {
                 minimum_iterations: 50,
-                forces: Some(Settling { change, iterations }),
+                forces: Some(Settling {
+                    change,
+                    iterations,
+                    turning: false,
+                    swinging: false,
+                }),
                 ..Limits::default()
             })
         };
@@ -757,6 +797,8 @@ mod tests {
         let mut w = Watched::new(Settling {
             change: 1.0e-3,
             iterations: 3,
+            turning: false,
+            swinging: false,
         });
         // Its drag still falls, and is recorded once every ten iterations.
         for i in 0..100 {
@@ -768,5 +810,29 @@ mod tests {
         }
         assert!(w.steady());
         assert!(w.said(40).contains("settled in 40 iterations"));
+    }
+
+    #[test]
+    fn what_swings_is_steady_when_its_mean_is() {
+        let steady = |turning, swinging, moment: &dyn Fn(f64) -> [f64; 3]| {
+            let mut w = Watched::new(Settling {
+                change: 0.01,
+                iterations: 100,
+                turning,
+                swinging,
+            });
+            (0..100).for_each(|i| w.take_new(moment(f64::from(i))));
+            w.steady()
+        };
+        let swing = |i: f64| 0.05 * (0.4 * std::f64::consts::PI * i).sin();
+        let rotor = |i: f64| [1.0e-3 * swing(i), 0.0, -0.04 * (1.0 + swing(i))];
+        assert!(steady(true, true, &rotor));
+        assert!(!steady(true, false, &rotor), "it moves by a tenth");
+        // A drag of nothing is measured by itself where nothing turns.
+        assert!(!steady(false, false, &|i| [1.0e-6 * i, 0.0, -0.04]));
+        assert!(steady(true, false, &|i| [1.0e-6 * i, 0.0, -0.04]));
+        // One that still falls.
+        let falls = |i: f64| [0.0, 0.0, -0.04 * (1.0 + swing(i) - 0.001 * i)];
+        assert!(!steady(true, true, &falls));
     }
 }

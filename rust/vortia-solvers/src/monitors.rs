@@ -20,6 +20,7 @@ use vortia_mesh::{PatchKind, PolyMesh};
 
 use crate::case::{Case, key_matches};
 use crate::error::{Result, SolverError};
+use crate::frames::Frames;
 use crate::heat::Heat;
 use crate::ico::switch;
 use crate::mean_flow::MeanFlow;
@@ -44,6 +45,8 @@ pub(crate) struct Snapshot<'a> {
     pub(crate) t: Option<(&'a [f64], &'a [Option<f64>])>,
     /// The numbers of a periodic flow, by the name its averages keep them under.
     pub(crate) numbers: &'a [(&'static str, f64)],
+    /// The zones that turn, if any.
+    pub(crate) frames: Option<&'a Frames>,
 }
 
 /// The numbers a [`Snapshot`] of a periodic flow gives.
@@ -285,8 +288,13 @@ impl Monitors {
 
     /// The drag, lift and moment coefficients last recorded by the first `forceCoeffs`.
     pub(crate) fn coefficients(&self) -> Option<[f64; 3]> {
-        self.all.iter().find_map(|m| match &m.kind {
-            Kind::Forces(f) => f.last,
+        self.every_coefficient().find_map(|c| c)
+    }
+
+    /// The same of every `forceCoeffs`.
+    pub(crate) fn every_coefficient(&self) -> impl Iterator<Item = Option<[f64; 3]>> {
+        self.all.iter().filter_map(|m| match &m.kind {
+            Kind::Forces(f) if f.coefficients.is_some() => Some(f.last),
             _ => None,
         })
     }
@@ -531,7 +539,9 @@ fn wall_force(flow: &Snapshot, patches: &[usize], centre: Vec3) -> [Vec3; 4] {
             {
                 let n = sf / area;
                 let d = (fc - cc).dot(n);
-                let slip = uc - uw;
+                // A wall that turns carries what is by it along without friction: what counts is
+                // how much faster it goes than the wall would there.
+                let slip = uc - flow.frames.and_then(|t| t.beside(f)).unwrap_or(uw);
                 if d > 0.0 {
                     viscous = (slip - n * slip.dot(n)) * (nu / d * area);
                 }

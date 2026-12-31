@@ -444,7 +444,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
         "Posición de la carga puntual desde el apoyo izquierdo",
     ),
     ("Polar second moment", "Momento de inercia polar"),
-    ("Power", "Potencia"),
     ("Principal angle", "Ángulo principal"),
     ("Principal stress σ1", "Tensión principal σ1"),
     ("Principal stress σ2", "Tensión principal σ2"),

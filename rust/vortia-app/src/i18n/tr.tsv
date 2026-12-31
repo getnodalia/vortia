@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Her yanı kapalı, üst duvarı kayan kare bir kutu: laminer, sıkıştırılamaz, kararlı (simpleFoam). Varsayılan Reynolds sayısı 100, Ghia ve arkadaşlarının (1982) durumu.
 A steel plate pulled from one end: the stress piles up at the hole.	Bir ucundan çekilen çelik levha: gerilme delikte yığılır.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Girişi solda olan akışkanlı düz bir 2B kanal: laminer, sıkıştırılamaz, kararlı (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Ortasında rotor olan bir tankın üstten görünüşü; duvarında engeller olabilir de olmayabilir de. Sıkıştırılamaz ve kararlı (simpleFoam); kanatların çevresindeki akışkan onlarla birlikte dönen bir eksen takımında çözülür: 300 Reynolds sayısının altında laminer, üstünde türbülanslı. Sonuçlar kanadın her metresi için torku ve gücü verir. Kanat ve engel yoksa iki silindir arasındaki akıştır ve laminer torku kesin olarak bilinir.
 A thin plate loaded in its own plane	Kendi düzleminde yüklü ince bir levha
 A wall for each of the {} parts, to read their forces apart	{} parçanın her biri için bir duvar; kuvvetlerini ayrı ayrı okumak için
 A wing	Bir kanat
@@ -144,6 +145,9 @@ Back (ambient) pressure	Arka (ortam) basıncı
 Back to the block	Bloğa dön
 Back to the case	Duruma dön
 Back to the field	Alana dön
+Baffle thickness	Engel kalınlığı
+Baffle width	Engel genişliği
+Baffles	Engeller
 Bar	Çubuk
 Base cells along the length	Uzunluk boyunca temel hücre
 Base shear	Taban kesme kuvveti
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Levhalar arasında
 Between rows	Sıralar arası
 Between tubes of a row	Bir sıranın boruları arası
+Blade thickness	Kanat kalınlığı
+Blades	Kanatlar
+Blades that turn in a tank	Tankta dönen kanatlar
 Blank	Boş
 Blank drawing	Boş çizim
 Block	Blok
@@ -466,6 +473,7 @@ Erase	Sil
 Euler load (kN)	Euler yükü (kN)
 Event	Etkinlik
 Every setting has to be a number.	Her ayar bir sayı olmalı.
+Exact torque between two cylinders	İki silindir arasındaki kesin tork
 Examples	Örnekler
 Exhaust velocity	Egzoz hızı
 Exit Mach	Çıkış Mach sayısı
@@ -563,6 +571,7 @@ Free-stream Mach number	Serbest akış Mach sayısı
 Free-stream pressure	Serbest akış basıncı
 Frequency	Frekans
 Frequency (Hz)	Frekans (Hz)
+Friction	Sürtünme
 Friction along the stream	Akış boyunca sürtünme
 Friction coefficient	Sürtünme katsayısı
 Friction drop	Sürtünme düşüşü
@@ -668,6 +677,7 @@ I or H section	I ya da H kesiti
 If it was moved or deleted, Home shows instead	Taşındıysa ya da silindiyse bunun yerine Başlangıç gösterilir
 Imbalance	Dengesizlik
 Impact pressure	Darbe basıncı
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Kapalı bir tankta duran duvarlar rotorun verdiği torku alır. Burada aralarında {} % fark var.
 In line	Düz sıralı
 In time	Zamana bağlı
 Include a verified copy of the Workbench project and its entire _files folder	Workbench projesinin doğrulanmış bir kopyasını ve _files klasörünün tamamını dahil et
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Rüzgâr ve çatı yüklü portal çerçeve
 Position of maximum camber	Maksimum kamburluk konumu
 Potential flow	Potansiyel akış
 Power	Güç
+Power over {}	Güç bölü {}
 Prandtl number	Prandtl sayısı
 Prandtl–Meyer expansion	Prandtl–Meyer genişlemesi
 Preferences	Tercihler
@@ -1118,6 +1129,8 @@ Roller V	Silindir V
 Rolling the wheel forward moves away instead of closer	Tekerleği öne çevirmek yakınlaştırmak yerine uzaklaştırır
 Root chord	Kök veter
 Rotate	Döndür
+Rotor	Rotor
+Rotor diameter	Rotor çapı
 Round edges	Kenarları yuvarla
 Round hole	Yuvarlak delik
 Round pipe	Yuvarlak boru
@@ -1192,6 +1205,7 @@ Settlement y	Oturma y
 Settlement θ	Oturma θ
 Settling	Oturma
 Setup	Kurulum
+Shaft diameter	Mil çapı
 Shaft in torsion	Burulmadaki mil
 Shape	Şekil
 Share of the area with reversed flow	Ters akışlı alanın payı
@@ -1295,6 +1309,7 @@ Steps	Adımlar
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Yuvarlak telden bir sarmal yayın rijitliği, sehimi ve Wahl düzeltmeli kayma gerilmesi.
 Still	Sakin
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Hâlâ kapalı değil: {} açık kenar, üçten fazla üçgenle paylaşılan {}, komşusuna ters sarılmış {} kenar.
+Stirred tank	Karıştırmalı tank
 Stop	Durdur
 Stop the current run	Geçerli çözümü durdur
 Stop the current run and wait for it to finish before opening another case.	Geçerli çözümü durdur ve başka bir durum açmadan önce bitmesini bekle.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T maks (kN·m)
 Tangent	Teğet
 Tangent arc	Teğet yay
+Tank diameter	Tank çapı
 Temperature	Sıcaklık
 Temperature change	Sıcaklık değişimi
 Temperature offset from ISA	ISA'dan sıcaklık sapması
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	'{}' Workbench projesinde bir Fluent durumu ya da ağı yok.
 The air stays slower than sound all along the profile.	Hava tüm profil boyunca sesten yavaş kalır.
 The assistant is not available here.	Yapay zekâ asistanı burada kullanılamıyor.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Kanatlar çizildikleri yerde kalır, akışkan çevrelerinde döner. Yakında sabit bir şey varsa başka bir konum biraz farklı bir tork verir.
 The block of {} is not written the way the editor reads; edit it in the file.	{} bloğu düzenleyicinin okuduğu biçimde yazılmamış; dosyada düzenle.
 The body	Gövde
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Sınır tabaka plakanın bir kısmında türbülanslı olur; karma korelasyon kullanılır.
 The calculation stopped unexpectedly.	Hesaplama beklenmedik biçimde durdu.
 The case could not be copied: {}	Durum kopyalanamadı: {}
 The case could not be read.	Durum okunamadı.
+The case does not say the density of its fluid: torque and power are divided by it.	Durum, akışkanının yoğunluğunu belirtmiyor: tork ve güç ona bölünmüştür.
 The case has no folder name.	Durumun klasör adı yok.
 The case has no mesh yet.	Durumun henüz bir ağı yok.
 The case has no results yet. Run it first.	Durumun henüz sonucu yok. Önce çalıştır.
@@ -1397,6 +1415,7 @@ The file could not be read.	Dosya okunamadı.
 The file is	Dosyanın içeriği
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	İlk hücreler ne duvardaki tabakanın içinde (y+ en fazla 5) ne de ötesinde (30 veya üstü): ısı ve sürtünme %20 düşük çıkabilir.
 The flow	Akış
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Kanatların arkasındaki akış salınıyor: tork, son {} yinelemenin ortalamasıdır; bu sırada {} ile {} arasında değişti. Tablo sonuncusuna aittir.
 The flow comes along x.	Akış x boyunca gelir.
 The flow could not be computed.	Akış hesaplanamadı.
 The flow has not settled along the duct: make it longer to compare.	Akış kanal boyunca oturmadı: karşılaştırmak için kanalı uzatın.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Çözücü her adımı bildirdikçe
 Thin airfoil (NACA four-digit camber)	İnce kanat profili (dört basamaklı NACA kamburluğu)
 Thin-walled pressure vessel	İnce cidarlı basınç kabı
 This case	Bu durum
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Bu, kanadın her metresi için bir kesittir: gerçek bir tanktaki gibi üstten veya alttan bir şey girmez, bu yüzden gücü bütün bir çarkın gücü değildir.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Bu arşivlenmiş bir proje. Kayıtlı ayarlarını ve sonuçlarını korumak için içinde bulunduğu yerel durumu yeniden aç.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Bu, zamanla değişen bir akışın tek bir anıdır, ortalaması değil. Ortalama alınana kadar daha uzun süre çözün.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Bu modelin {} düğümü var: her tuş vuruşunda değil, istediğinde çözülür.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Üst uç (z = derinlik)
 Top side	Üst kenar
 Torque	Tork
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Dolu ya da içi boş bir milin güçten ve devirden torku, yüzey kayma gerilmesi ve burulma açısı.
+Torque on each wall	Her duvardaki tork
+Torque to turn it	Döndürmek için gereken tork
 Torus	Simit
 Total	Toplam
 Total drop	Toplam düşüş
@@ -1719,6 +1741,7 @@ yields	akar
 {} on the list	Listede {}
 {} points	{} nokta
 {} repeated triangles removed	{} yinelenen üçgen çıkarıldı
+{} rpm, {} m across, Reynolds number {}	{} dev/dak, çap {} m, Reynolds sayısı {}
 {} to {} s	{} ile {} s arası
 {} triangles have no area	{} üçgenin alanı yok
 {} triangles turned to agree with their neighbours	{} üçgen komşularıyla uyuşacak biçimde çevrildi

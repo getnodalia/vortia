@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四方が閉じ、上壁が滑る正方形の箱: 層流・非圧縮性・定常 (simpleFoam)。既定のレイノルズ数は 100 で、Ghia ら (1982) の事例です。
 A steel plate pulled from one end: the stress piles up at the hole.	鋼板の一端を引っ張る: 応力は穴に集中します。
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左から流体が流入する、直線的な 2D チャネル: 層流・非圧縮性・定常 (simpleFoam)。
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	中央にローターがある槽を上から見たもので、壁の邪魔板はあってもなくてもかまいません。非圧縮の定常流れ（simpleFoam）で、羽根の周りの流体は羽根とともに回る座標系で解きます。レイノルズ数 300 未満は層流、それ以上は乱流です。結果には羽根 1 メートルあたりのトルクと動力が示されます。羽根も邪魔板もなければ 2 つの円筒の間の流れになり、その層流トルクは厳密に知られています。
 A thin plate loaded in its own plane	自身の面内で荷重を受ける薄い板
 A wall for each of the {} parts, to read their forces apart	{} 個の部品それぞれに壁を作成し、力を個別に読み取れるようにします
 A wing	翼
@@ -144,6 +145,9 @@ Back (ambient) pressure	背圧 (周囲)
 Back to the block	ブロックに戻る
 Back to the case	ケースに戻る
 Back to the field	フィールドに戻る
+Baffle thickness	邪魔板の厚さ
+Baffle width	邪魔板の幅
+Baffles	邪魔板
 Bar	棒
 Base cells along the length	長さ方向の基本セル数
 Base shear	ベースせん断力
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	平板の間
 Between rows	列の間隔
 Between tubes of a row	列内の管の間隔
+Blade thickness	羽根の厚さ
+Blades	羽根
+Blades that turn in a tank	槽の中で回る羽根
 Blank	空白
 Blank drawing	空の図面
 Block	ブロック
@@ -466,6 +473,7 @@ Erase	消去
 Euler load (kN)	Euler 荷重 (kN)
 Event	イベント
 Every setting has to be a number.	すべての設定は数値でなければなりません。
+Exact torque between two cylinders	2 円筒間の厳密なトルク
 Examples	例題
 Exhaust velocity	排気速度
 Exit Mach	出口マッハ数
@@ -563,6 +571,7 @@ Free-stream Mach number	自由流マッハ数
 Free-stream pressure	自由流の圧力
 Frequency	周波数
 Frequency (Hz)	振動数 (Hz)
+Friction	摩擦
 Friction along the stream	流れに沿った摩擦
 Friction coefficient	摩擦係数
 Friction drop	摩擦による損失
@@ -668,6 +677,7 @@ I or H section	I 形または H 形断面
 If it was moved or deleted, Home shows instead	移動または削除された場合は、代わりにホームを表示します
 Imbalance	不均衡
 Impact pressure	衝撃圧
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	閉じた槽では、静止した壁がローターの与えるトルクを受けます。ここでは {} % 異なります。
 In line	碁盤目
 In time	時間変化
 Include a verified copy of the Workbench project and its entire _files folder	Workbench プロジェクトの検証済みコピーと、その _files フォルダー全体を含める
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	風荷重と屋根荷重を受けるラー�
 Position of maximum camber	最大キャンバーの位置
 Potential flow	ポテンシャル流
 Power	電源
+Power over {}	動力 ÷ {}
 Prandtl number	プラントル数
 Prandtl–Meyer expansion	Prandtl–Meyer 膨張
 Preferences	環境設定
@@ -1118,6 +1129,8 @@ Roller V	ローラー V
 Rolling the wheel forward moves away instead of closer	ホイールを手前に回すと、近づかずに遠ざかります
 Root chord	付け根の翼弦
 Rotate	回転
+Rotor	ローター
+Rotor diameter	ローターの直径
 Round edges	辺を丸める
 Round hole	丸い穴
 Round pipe	円管
@@ -1192,6 +1205,7 @@ Settlement y	沈下 y
 Settlement θ	沈下 θ
 Settling	沈降
 Setup	セットアップ
+Shaft diameter	軸の直径
 Shaft in torsion	ねじりを受ける軸
 Shape	シェイプ
 Share of the area with reversed flow	逆流領域の面積割合
@@ -1295,6 +1309,7 @@ Steps	手順
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	丸線コイルばねの剛性、たわみ、Wahl 補正のせん断応力。
 Still	静止
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	まだ閉じていません: 開いた辺 {}、3 つ以上の三角形が共有する辺 {}、隣と逆向きの辺 {}。
+Stirred tank	撹拌槽
 Stop	停止
 Stop the current run	現在の実行を停止
 Stop the current run and wait for it to finish before opening another case.	現在の実行を停止し、終了を待ってから別のケースを開いてください。
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T 最大 (kN·m)
 Tangent	接線
 Tangent arc	接線円弧
+Tank diameter	槽の直径
 Temperature	温度
 Temperature change	温度変化
 Temperature offset from ISA	ISA からの温度オフセット
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench プロジェクト '{}' に Fluent のケースもメッシュもありません。
 The air stays slower than sound all along the profile.	翼型全体で空気は音速より遅いままです。
 The assistant is not available here.	ここではアシスタントを利用できません。
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	羽根は描かれた位置にとどまり、流体がその周りを回ります。近くに固定されたものがあると、別の位置ではトルクが多少変わります。
 The block of {} is not written the way the editor reads; edit it in the file.	{} のブロックはエディターが読める形式で書かれていません。ファイルで編集してください。
 The body	物体
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	境界層は板に沿って途中から乱流になります。混合相関を使用します。
 The calculation stopped unexpectedly.	計算が予期せず停止しました。
 The case could not be copied: {}	ケースをコピーできませんでした: {}
 The case could not be read.	ケースを読み込めませんでした。
+The case does not say the density of its fluid: torque and power are divided by it.	このケースには流体の密度が示されていません。トルクと動力は密度で割った値です。
 The case has no folder name.	ケースにフォルダー名がありません。
 The case has no mesh yet.	ケースにはまだメッシュがありません。
 The case has no results yet. Run it first.	ケースにはまだ結果がありません。先に実行してください。
@@ -1397,6 +1415,7 @@ The file could not be read.	ファイルを読み込めませんでした。
 The file is	ファイルの内容
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	最初のセルが壁の層の内側（y+ 5以下）にも外側（30以上）にもありません。熱と摩擦が20 %低く出ることがあります。
 The flow	流れ
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	羽根の後ろの流れは揺れています。トルクは最後の {} 反復の平均で、その間に {} から {} まで変化しました。表は最後の反復のものです。
 The flow comes along x.	流れは x 方向に流れます。
 The flow could not be computed.	流れを計算できませんでした。
 The flow has not settled along the duct: make it longer to compare.	流れがダクトに沿って落ち着いていません。比較するにはダクトを長くしてください。
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	ソルバーが各ステップを�
 Thin airfoil (NACA four-digit camber)	薄翼型 (NACA 4 桁キャンバー)
 Thin-walled pressure vessel	薄肉圧力容器
 This case	このケース
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	これは羽根 1 メートルあたりの断面です。実際の槽のように上下から流れ込むものがないため、動力は羽根車全体のものではありません。
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	これはアーカイブされたプロジェクトです。保存された設定と結果を保つには、ネイティブのケースを開き直してください。
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	これは時間変化する流れの一瞬であり、平均ではありません。平均が取られるまで、より長く計算してください。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	このモデルには {} 個の節点があります: キーを押すたびではなく、要求されたときに解きます。
@@ -1509,6 +1529,8 @@ Top end (z = depth)	上端 (z = 深さ)
 Top side	上辺
 Torque	トルク
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	動力と回転数から求めたトルク、中実または中空軸の表面せん断応力とねじれ角。
+Torque on each wall	各壁のトルク
+Torque to turn it	回すのに必要なトルク
 Torus	トーラス
 Total	合計
 Total drop	全降下量
@@ -1719,6 +1741,7 @@ yields	降伏
 {} on the list	{} (一覧内)
 {} points	点 {} 個
 {} repeated triangles removed	重複した三角形 {} 個を削除
+{} rpm, {} m across, Reynolds number {}	{} rpm、直径 {} m、レイノルズ数 {}
 {} to {} s	{} から {} s
 {} triangles have no area	三角形 {} 個は面積がありません
 {} triangles turned to agree with their neighbours	隣の三角形と向きをそろえた三角形 {} 個

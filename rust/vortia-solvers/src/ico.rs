@@ -406,6 +406,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 compressible: false,
                 nu_boundary: &nu_boundary,
                 t: None,
+                frames: None,
                 numbers: &[],
             };
             monitors.record(&flow, tick.time, delta_t)?;

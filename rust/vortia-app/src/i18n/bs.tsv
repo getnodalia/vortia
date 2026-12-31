@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kvadratna kutija zatvorena sa svih strana čiji se gornji zid kliže: laminaran, nestišljiv, ustaljen (simpleFoam). Rejnoldsov broj 100 podrazumijevano, slučaj Ghia i dr. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Čelična ploča zategnuta s jednog kraja: naprezanje se gomila kod rupe.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Prav 2D kanal kroz koji fluid ulazi s lijeve strane: laminaran, nestišljiv, ustaljen (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Posuda s rotorom u sredini, gledana odozgo, sa pregradama na zidu ili bez njih. Nestišljivo i stacionarno (simpleFoam), a fluid oko lopatica rješava se u sistemu koji se okreće s njima: laminarno ispod Reynoldsovog broja 300, turbulentno iznad njega. Rezultati daju moment i snagu po metru lopatice. Bez lopatica i pregrada to je strujanje između dva cilindra, čiji je laminarni moment tačno poznat.
 A thin plate loaded in its own plane	Tanka ploča opterećena u svojoj ravni
 A wall for each of the {} parts, to read their forces apart	Zid za svaki od {} dijelova, da se njihove sile čitaju odvojeno
 A wing	Krilo
@@ -144,6 +145,9 @@ Back (ambient) pressure	Pritisak iza (okoline)
 Back to the block	Nazad na blok
 Back to the case	Nazad na slučaj
 Back to the field	Nazad na polje
+Baffle thickness	Debljina pregrada
+Baffle width	Širina pregrada
+Baffles	Pregrade
 Bar	Traka
 Base cells along the length	Osnovne ćelije po dužini
 Base shear	Bazno smicanje
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Između ploča
 Between rows	Između redova
 Between tubes of a row	Između cijevi u redu
+Blade thickness	Debljina lopatica
+Blades	Lopatice
+Blades that turn in a tank	Lopatice koje se okreću u posudi
 Blank	Prazno
 Blank drawing	Prazan crtež
 Block	Blok
@@ -466,6 +473,7 @@ Erase	Briši
 Euler load (kN)	Ojlerovo opterećenje (kN)
 Event	Događaj
 Every setting has to be a number.	Svaka postavka mora biti broj.
+Exact torque between two cylinders	Tačan moment između dva cilindra
 Examples	Primjeri
 Exhaust velocity	Brzina izduvavanja
 Exit Mach	Mah na izlazu
@@ -563,6 +571,7 @@ Free-stream Mach number	Mahov broj slobodne struje
 Free-stream pressure	Pritisak slobodne struje
 Frequency	Frekvencija
 Frequency (Hz)	Frekvencija (Hz)
+Friction	Trenje
 Friction along the stream	Trenje duž struje
 Friction coefficient	Koeficijent trenja
 Friction drop	Pad usljed trenja
@@ -668,6 +677,7 @@ I or H section	I ili H presjek
 If it was moved or deleted, Home shows instead	Ako je premješten ili obrisan, umjesto njega se prikazuje Početna
 Imbalance	Neravnoteža
 Impact pressure	Udarni pritisak
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	U zatvorenoj posudi nepomični zidovi primaju moment koji daje rotor. Ovdje se razlikuju za {} %.
 In line	U liniji
 In time	U vremenu
 Include a verified copy of the Workbench project and its entire _files folder	Uključi provjerenu kopiju Workbench projekta i cijeli njegov folder _files
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Portalni okvir s opterećenjem od vjetra i 
 Position of maximum camber	Položaj najveće zakrivljenosti
 Potential flow	Potencijalno strujanje
 Power	Snaga
+Power over {}	Snaga kroz {}
 Prandtl number	Prantlov broj
 Prandtl–Meyer expansion	Prandtl–Meyerovo širenje
 Preferences	Postavke
@@ -1118,6 +1129,8 @@ Roller V	Valjak V
 Rolling the wheel forward moves away instead of closer	Pomicanje točkića naprijed udaljava umjesto da približava
 Root chord	Korijenska tetiva
 Rotate	Rotiraj
+Rotor	Rotor
+Rotor diameter	Prečnik rotora
 Round edges	Zaobli ivice
 Round hole	Okrugla rupa
 Round pipe	Okrugla cijev
@@ -1192,6 +1205,7 @@ Settlement y	Sleganje y
 Settlement θ	Sleganje θ
 Settling	Taloženje
 Setup	Podešavanje
+Shaft diameter	Prečnik vratila
 Shaft in torsion	Osovina pod uvijanjem
 Shape	Oblik
 Share of the area with reversed flow	Udio površine sa obrnutim strujanjem
@@ -1295,6 +1309,7 @@ Steps	Koraci
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Krutost, progib i smično naprezanje s Valovom korekcijom helikoidne opruge od okrugle žice.
 Still	Mirno
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	I dalje nije zatvorena: {} otvorenih ivica, {} zajedničkih za više od dva trougla, {} ivica suprotno orijentisanih u odnosu na susjeda.
+Stirred tank	Posuda s miješalicom
 Stop	Zaustavi
 Stop the current run	Zaustavi trenutno pokretanje
 Stop the current run and wait for it to finish before opening another case.	Zaustavi trenutno pokretanje i sačekaj da završi prije otvaranja drugog slučaja.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangentno
 Tangent arc	Tangentni luk
+Tank diameter	Prečnik posude
 Temperature	Temperatura
 Temperature change	Promjena temperature
 Temperature offset from ISA	Odstupanje temperature od ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench projekat '{}' nema Fluent slučaj ili mrežu.
 The air stays slower than sound all along the profile.	Zrak ostaje sporiji od zvuka duž cijelog profila.
 The assistant is not available here.	Asistent ovdje nije dostupan.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Lopatice ostaju gdje su nacrtane dok se fluid okreće oko njih. Ako je blizu nešto nepomično, drugi položaj daje nešto drugačiji moment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok od {} nije zapisan na način koji uređivač čita; uredi ga u datoteci.
 The body	Tijelo
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Granični sloj postaje turbulentan na dijelu ploče; koristi se mješovita korelacija.
 The calculation stopped unexpectedly.	Proračun se neočekivano zaustavio.
 The case could not be copied: {}	Slučaj nije mogao biti kopiran: {}
 The case could not be read.	Slučaj nije mogao biti pročitan.
+The case does not say the density of its fluid: torque and power are divided by it.	Slučaj ne navodi gustoću fluida: moment i snaga podijeljeni su njome.
 The case has no folder name.	Slučaj nema naziv foldera.
 The case has no mesh yet.	Slučaj još nema mrežu.
 The case has no results yet. Run it first.	Slučaj još nema rezultate. Prvo ga pokreni.
@@ -1397,6 +1415,7 @@ The file could not be read.	Datoteka nije mogla biti pročitana.
 The file is	Datoteka je
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Prve ćelije nisu ni unutar sloja uz zid (y+ do 5) ni izvan njega (30 ili više): toplota i trenje mogu biti 20 % preniski.
 The flow	Strujanje
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Strujanje iza lopatica se njiše: moment je srednja vrijednost posljednjih {} iteracija, u kojima se kretao od {} do {}. Tabela je za posljednju.
 The flow comes along x.	Strujanje dolazi duž x.
 The flow could not be computed.	Strujanje nije moglo biti izračunato.
 The flow has not settled along the duct: make it longer to compare.	Strujanje se nije ustalilo duž kanala: produžite ga za poređenje.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Pojavljuju se kako rješavač prija
 Thin airfoil (NACA four-digit camber)	Tanki aeroprofil (četvorocifreno izvijanje NACA)
 Thin-walled pressure vessel	Posuda pod pritiskom s tankim zidom
 This case	Ovaj slučaj
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ovo je presjek, po metru lopatice: ništa ne ulazi odozgo ni odozdo, kao u stvarnoj posudi, pa snaga nije snaga cijele miješalice.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ovo je arhivirani projekat. Ponovo otvori okolni izvorni slučaj da zadržiš njegove sačuvane postavke i rezultate.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ovo je jedan trenutak strujanja koje se mijenja s vremenom, a ne njegova srednja vrijednost. Rješavajte ga duže, dok ne počne usrednjavanje.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ovaj model ima {} čvorova: rješava se kad ga zatražiš, a ne pri svakom pritisku tipke.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Gornji kraj (z = dubina)
 Top side	Gornja strana
 Torque	Obrtni moment
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Obrtni moment iz snage i brzine, površinski napon smicanja i ugao uvijanja pune ili šuplje osovine.
+Torque on each wall	Moment na svakom zidu
+Torque to turn it	Moment za okretanje
 Torus	Torus
 Total	Ukupno
 Total drop	Ukupan pad
@@ -1719,6 +1741,7 @@ yields	popušta
 {} on the list	{} na listi
 {} points	{} tačaka
 {} repeated triangles removed	Uklonjeno {} ponovljenih trouglova
+{} rpm, {} m across, Reynolds number {}	{} o/min, prečnik {} m, Reynoldsov broj {}
 {} to {} s	{} do {} s
 {} triangles have no area	{} trouglova nema površinu
 {} triangles turned to agree with their neighbours	{} trouglova okrenuto da se slaže sa susjedima

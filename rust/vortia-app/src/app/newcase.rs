@@ -8,9 +8,9 @@ use nodalia_theme::engineering::{self as eng, Look, layout};
 use nodalia_theme::office;
 use nodalia_theme::{Palette, for_egui, icons, space};
 use vortia_cases::{
-    Airfoil, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure, EnclosureShape,
-    Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, TransonicAirfoil, TubeArrangement, TubeBank,
-    TubeWall,
+    Airfoil, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, EddyModel, Enclosure,
+    EnclosureShape, Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, StirredTank,
+    TransonicAirfoil, TubeArrangement, TubeBank, TubeWall,
 };
 use vortia_sketch::Measure;
 
@@ -33,6 +33,7 @@ pub(super) enum Kind {
     Channel,
     Duct,
     TubeBank,
+    StirredTank,
     Elbow,
     Cavity,
     Enclosure,
@@ -51,10 +52,11 @@ pub(super) enum Kind {
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 17] = [
+    const ALL: [Kind; 18] = [
         Kind::Channel,
         Kind::Duct,
         Kind::TubeBank,
+        Kind::StirredTank,
         Kind::Elbow,
         Kind::Cavity,
         Kind::Enclosure,
@@ -76,6 +78,7 @@ impl Kind {
             Kind::Channel => tr("Channel"),
             Kind::Duct => tr("Heated duct"),
             Kind::TubeBank => tr("Tube bank"),
+            Kind::StirredTank => tr("Stirred tank"),
             Kind::Elbow => tr("Mixing elbow"),
             Kind::Cavity => tr("Cavity"),
             Kind::Enclosure => tr("Heated enclosure"),
@@ -99,6 +102,7 @@ impl Kind {
             Kind::Channel => "arrows-horizontal",
             Kind::Duct => "cylinder",
             Kind::TubeBank => "pattern",
+            Kind::StirredTank => "rotate",
             Kind::Elbow => "connector-elbow",
             Kind::Cavity => "square",
             Kind::Enclosure => "temperature",
@@ -122,6 +126,7 @@ impl Kind {
             Kind::Channel => tr("Laminar flow in a duct"),
             Kind::Duct => tr("Heat transfer in a pipe"),
             Kind::TubeBank => tr("Flow across heated tubes"),
+            Kind::StirredTank => tr("Blades that turn in a tank"),
             Kind::Elbow => tr("Two streams that mix in a pipe"),
             Kind::Cavity => tr("Lid-driven square box"),
             Kind::Enclosure => tr("Air moved by a hot wall"),
@@ -153,6 +158,7 @@ impl Kind {
                 Kind::Channel,
                 Kind::Duct,
                 Kind::TubeBank,
+                Kind::StirredTank,
                 Kind::Elbow,
                 Kind::Cavity,
                 Kind::Enclosure,
@@ -181,6 +187,9 @@ impl Kind {
             }
             Kind::TubeBank => {
                 "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
+            }
+            Kind::StirredTank => {
+                "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly."
             }
             Kind::Elbow => {
                 "A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet."
@@ -236,6 +245,7 @@ pub(super) struct NewCase {
     channel: Channel,
     duct: Duct,
     tube_bank: TubeBank,
+    stirred_tank: StirredTank,
     cavity: Cavity,
     enclosure: Enclosure,
     plate: Plate,
@@ -360,6 +370,7 @@ impl NewCase {
             channel: Channel::default(),
             duct: Duct::new(DuctSection::Pipe),
             tube_bank: TubeBank::new(TubeArrangement::Staggered),
+            stirred_tank: StirredTank::default(),
             cavity: Cavity::default(),
             enclosure: Enclosure::default(),
             plate: Plate::default(),
@@ -409,6 +420,7 @@ impl NewCase {
             Kind::Channel => "channel",
             Kind::Duct => "heated-duct",
             Kind::TubeBank => "tube-bank",
+            Kind::StirredTank => "stirred-tank",
             Kind::Elbow => "mixing-elbow",
             Kind::Cavity => "cavity",
             Kind::Enclosure => "enclosure",
@@ -467,6 +479,7 @@ impl NewCase {
             "channel" => Kind::Channel,
             "duct" => Kind::Duct,
             "tube-bank" => Kind::TubeBank,
+            "stirred-tank" => Kind::StirredTank,
             "elbow" => Kind::Elbow,
             "cavity" => Kind::Cavity,
             "enclosure" => Kind::Enclosure,
@@ -508,6 +521,7 @@ impl NewCase {
             Kind::Channel => Geometry::Channel(self.channel.clone()),
             Kind::Duct => Geometry::Duct(self.duct.clone()),
             Kind::TubeBank => Geometry::TubeBank(self.tube_bank.clone()),
+            Kind::StirredTank => Geometry::StirredTank(self.stirred_tank.clone()),
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
             Kind::Enclosure => Geometry::Enclosure(self.enclosure.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
@@ -723,6 +737,7 @@ impl NewCase {
             Kind::Channel => channel_fields(ui, &mut self.channel),
             Kind::Duct => duct_fields(ui, &mut self.duct),
             Kind::TubeBank => tube_bank_fields(ui, &mut self.tube_bank),
+            Kind::StirredTank => stirred_tank_fields(ui, &mut self.stirred_tank),
             Kind::Cavity => cavity_fields(ui, &mut self.cavity),
             Kind::Enclosure => enclosure_fields(ui, &mut self.enclosure),
             Kind::Plate => plate_fields(ui, &mut self.plate),
@@ -1976,6 +1991,67 @@ fn tube_bank_fields(ui: &mut Ui, b: &mut TubeBank) {
             row(ui, tr("First cell y+"), |ui| value(ui, &mut b.y_plus, ""));
         }
         let reynolds = b.reynolds();
+        if reynolds.is_finite() {
+            row(ui, tr("Reynolds number"), |ui| {
+                ui.label(rounded(reynolds));
+            });
+        }
+    });
+}
+
+fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
+    // None is a number of blades too: a cylinder that turns.
+    let some = |ui: &mut Ui, v: &mut usize| {
+        let before = *v;
+        ui.add(DragValue::new(v).speed(0.1).range(0..=24));
+        // One alone would leave the rotor out of balance and the mesh without its other side.
+        if *v == 1 {
+            *v = if before > 1 { 0 } else { 2 };
+        }
+    };
+    grid(ui, "new_stirred_tank", |ui| {
+        row(ui, tr("Tank diameter"), |ui| {
+            value(ui, &mut t.tank_diameter, "m")
+        });
+        row(ui, tr("Rotor diameter"), |ui| {
+            value(ui, &mut t.rotor_diameter, "m")
+        });
+        row(ui, tr("Blades"), |ui| some(ui, &mut t.blades));
+        if t.blades > 0 {
+            row(ui, tr("Blade thickness"), |ui| {
+                value(ui, &mut t.blade_thickness, "m")
+            });
+            row(ui, tr("Shaft diameter"), |ui| {
+                value(ui, &mut t.shaft_diameter, "m")
+            });
+        }
+        row(ui, tr("Baffles"), |ui| some(ui, &mut t.baffles));
+        if t.baffles > 0 {
+            row(ui, tr("Baffle width"), |ui| {
+                value(ui, &mut t.baffle_width, "m")
+            });
+            row(ui, tr("Baffle thickness"), |ui| {
+                value(ui, &mut t.baffle_thickness, "m")
+            });
+        }
+        row(ui, tr("Speed"), |ui| value(ui, &mut t.rpm, "rpm"));
+        row(ui, tr("Density"), |ui| value(ui, &mut t.density, "kg/m³"));
+        row(ui, tr("Viscosity"), |ui| {
+            value(ui, &mut t.viscosity, "m²/s")
+        });
+        row(ui, tr("Cells across"), |ui| count(ui, &mut t.cells));
+        if !t.is_laminar() {
+            row(ui, tr("Turbulence model"), |ui| {
+                for (model, title) in [
+                    (EddyModel::RealizableKEpsilon, tr("Realizable k-ε")),
+                    (EddyModel::KOmegaSst, "k-ω SST"),
+                ] {
+                    ui.selectable_value(&mut t.model, model, title);
+                }
+            });
+            row(ui, tr("First cell y+"), |ui| value(ui, &mut t.y_plus, ""));
+        }
+        let reynolds = t.reynolds();
         if reynolds.is_finite() {
             row(ui, tr("Reynolds number"), |ui| {
                 ui.label(rounded(reynolds));

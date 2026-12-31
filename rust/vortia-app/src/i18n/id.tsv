@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kotak persegi yang tertutup di setiap sisi dengan dinding atas yang bergeser: laminar, tak-termampatkan, tunak (simpleFoam). Bilangan Reynolds bawaan 100, kasus Ghia dkk. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Pelat baja yang ditarik dari satu ujung: tegangan menumpuk di lubang.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Saluran 2D lurus dengan fluida masuk dari kiri: laminar, tak-termampatkan, tunak (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Tangki dengan rotor di tengah, dilihat dari atas, dengan atau tanpa sekat pada dindingnya. Tak termampatkan dan tunak (simpleFoam), dengan fluida di sekitar bilah diselesaikan dalam kerangka yang berputar bersamanya: laminar di bawah bilangan Reynolds 300, turbulen di atasnya. Hasilnya memberi torsi dan daya untuk setiap meter bilah. Tanpa bilah atau sekat, ini adalah aliran di antara dua silinder, yang torsi laminarnya diketahui secara eksak.
 A thin plate loaded in its own plane	Pelat tipis yang dibebani pada bidangnya sendiri
 A wall for each of the {} parts, to read their forces apart	Satu dinding untuk setiap {} bagian, agar gayanya bisa dibaca terpisah
 A wing	Sayap
@@ -144,6 +145,9 @@ Back (ambient) pressure	Tekanan balik (ambien)
 Back to the block	Kembali ke blok
 Back to the case	Kembali ke kasus
 Back to the field	Kembali ke medan
+Baffle thickness	Tebal sekat
+Baffle width	Lebar sekat
+Baffles	Sekat
 Bar	Batang
 Base cells along the length	Sel dasar sepanjang panjang
 Base shear	Geser dasar
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Di antara pelat
 Between rows	Antarbaris
 Between tubes of a row	Antara pipa dalam satu baris
+Blade thickness	Tebal bilah
+Blades	Bilah
+Blades that turn in a tank	Bilah yang berputar di dalam tangki
 Blank	Kosong
 Blank drawing	Gambar kosong
 Block	Blok
@@ -466,6 +473,7 @@ Erase	Hapus
 Euler load (kN)	Beban Euler (kN)
 Event	Peristiwa
 Every setting has to be a number.	Setiap pengaturan harus berupa angka.
+Exact torque between two cylinders	Torsi eksak di antara dua silinder
 Examples	Contoh
 Exhaust velocity	Kecepatan gas buang
 Exit Mach	Mach keluar
@@ -563,6 +571,7 @@ Free-stream Mach number	Bilangan Mach aliran bebas
 Free-stream pressure	Tekanan aliran bebas
 Frequency	Frekuensi
 Frequency (Hz)	Frekuensi (Hz)
+Friction	Gesekan
 Friction along the stream	Gesekan sepanjang aliran
 Friction coefficient	Koefisien gesekan
 Friction drop	Penurunan gesekan
@@ -668,6 +677,7 @@ I or H section	Penampang I atau H
 If it was moved or deleted, Home shows instead	Jika dipindahkan atau dihapus, Beranda akan menampilkan ini sebagai gantinya
 Imbalance	Ketidakseimbangan
 Impact pressure	Tekanan impak
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Dalam tangki tertutup, dinding yang diam menerima torsi yang diberikan rotor. Di sini keduanya berbeda {} %.
 In line	Sejajar
 In time	Dalam waktu
 Include a verified copy of the Workbench project and its entire _files folder	Sertakan salinan proyek Workbench yang terverifikasi beserta seluruh folder _files-nya
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Rangka portal dengan beban angin dan atap
 Position of maximum camber	Posisi lengkungan maksimum
 Potential flow	Aliran potensial
 Power	Daya
+Power over {}	Daya dibagi {}
 Prandtl number	Bilangan Prandtl
 Prandtl–Meyer expansion	Ekspansi Prandtl–Meyer
 Preferences	Preferensi
@@ -1118,6 +1129,8 @@ Roller V	Rol V
 Rolling the wheel forward moves away instead of closer	Memutar roda ke depan menjauhkan, bukan mendekatkan
 Root chord	Tali busur pangkal
 Rotate	Putar
+Rotor	Rotor
+Rotor diameter	Diameter rotor
 Round edges	Bulatkan tepi
 Round hole	Lubang bundar
 Round pipe	Pipa bundar
@@ -1192,6 +1205,7 @@ Settlement y	Penurunan y
 Settlement θ	Penurunan θ
 Settling	Pengendapan
 Setup	Pengaturan
+Shaft diameter	Diameter poros
 Shaft in torsion	Poros dalam puntiran
 Shape	Bentuk
 Share of the area with reversed flow	Bagian area dengan aliran terbalik
@@ -1295,6 +1309,7 @@ Steps	Langkah
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Kekakuan, lendutan, dan tegangan geser terkoreksi Wahl pada pegas lilitan kawat bulat.
 Still	Diam
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Masih belum tertutup: {} tepi terbuka, {} dimiliki bersama oleh lebih dari dua segitiga, {} tepi berlawanan dengan tetangganya.
+Stirred tank	Tangki berpengaduk
 Stop	Berhenti
 Stop the current run	Hentikan proses yang sedang berjalan
 Stop the current run and wait for it to finish before opening another case.	Hentikan proses yang sedang berjalan dan tunggu sampai selesai sebelum membuka kasus lain.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T maks (kN·m)
 Tangent	Singgung
 Tangent arc	Busur singgung
+Tank diameter	Diameter tangki
 Temperature	Suhu
 Temperature change	Perubahan suhu
 Temperature offset from ISA	Selisih suhu terhadap ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Proyek Workbench '{}' tidak memiliki kasus atau mesh Fluent.
 The air stays slower than sound all along the profile.	Udara tetap lebih lambat dari suara di sepanjang profil.
 The assistant is not available here.	Asisten tidak tersedia di sini.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Bilah tetap di tempat digambar sementara fluida berputar di sekitarnya. Jika ada benda diam di dekatnya, posisi lain memberi torsi yang agak berbeda.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} tidak ditulis dengan cara yang dibaca editor; edit di berkas.
 The body	Benda
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Lapisan batas menjadi turbulen di sebagian jalur sepanjang pelat; korelasi campuran digunakan.
 The calculation stopped unexpectedly.	Perhitungan berhenti secara tak terduga.
 The case could not be copied: {}	Kasus tidak dapat disalin: {}
 The case could not be read.	Kasus tidak dapat dibaca.
+The case does not say the density of its fluid: torque and power are divided by it.	Kasus ini tidak menyebutkan massa jenis fluidanya: torsi dan daya dibagi dengannya.
 The case has no folder name.	Kasus tidak memiliki nama folder.
 The case has no mesh yet.	Kasus belum memiliki mesh.
 The case has no results yet. Run it first.	Kasus belum memiliki hasil. Jalankan dahulu.
@@ -1397,6 +1415,7 @@ The file could not be read.	Berkas tidak dapat dibaca.
 The file is	Berkas ini adalah
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Sel-sel pertama tidak berada di dalam lapisan pada dinding (y+ hingga 5) maupun di luarnya (30 atau lebih): panas dan gesekan bisa terbaca 20 % terlalu rendah.
 The flow	Aliran
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Aliran di belakang bilah berayun: torsi adalah rata-rata {} iterasi terakhir, yang berkisar dari {} hingga {}. Tabel ini dari iterasi terakhir.
 The flow comes along x.	Aliran datang sepanjang x.
 The flow could not be computed.	Aliran tidak dapat dihitung.
 The flow has not settled along the duct: make it longer to compare.	Aliran belum mapan di sepanjang saluran: perpanjang untuk membandingkan.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Muncul saat solver melaporkan setia
 Thin airfoil (NACA four-digit camber)	Profil sayap tipis (lengkungan NACA empat digit)
 Thin-walled pressure vessel	Bejana tekan berdinding tipis
 This case	Kasus ini
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ini adalah penampang, untuk setiap meter bilah: tidak ada yang masuk dari atas atau bawah seperti dalam tangki nyata, jadi dayanya bukan daya pengaduk utuh.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ini adalah proyek terarsip. Buka kembali kasus asli yang tersimpan untuk mempertahankan pengaturan dan hasil yang disimpan.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ini satu saat dari aliran yang berubah terhadap waktu, bukan rata-ratanya. Selesaikan lebih lama, sampai dirata-ratakan.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Model ini memiliki {} simpul: diselesaikan saat Anda memintanya, bukan pada setiap ketukan tombol.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Ujung atas (z = kedalaman)
 Top side	Sisi atas
 Torque	Momen puntir
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Momen puntir dari daya dan kecepatan putar, tegangan geser permukaan, dan sudut puntir poros pejal atau berongga.
+Torque on each wall	Torsi pada setiap dinding
+Torque to turn it	Torsi untuk memutarnya
 Torus	Torus
 Total	Total
 Total drop	Penurunan total
@@ -1719,6 +1741,7 @@ yields	luluh
 {} on the list	{} pada daftar
 {} points	{} titik
 {} repeated triangles removed	{} segitiga berulang dihapus
+{} rpm, {} m across, Reynolds number {}	{} rpm, diameter {} m, bilangan Reynolds {}
 {} to {} s	{} hingga {} s
 {} triangles have no area	{} segitiga tidak memiliki luas
 {} triangles turned to agree with their neighbours	{} segitiga diputar agar sesuai dengan tetangganya

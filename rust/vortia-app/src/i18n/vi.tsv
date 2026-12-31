@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Một hộp vuông kín ở mọi phía mà thành trên trượt: tầng, không nén, ổn định (simpleFoam). Mặc định Reynolds là 100, trường hợp của Ghia và cộng sự (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Một tấm thép kéo từ một đầu: ứng suất dồn lại ở lỗ.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Một kênh 2D thẳng với chất lỏng đi vào từ bên trái: tầng, không nén, ổn định (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Một bể có rôto ở giữa, nhìn từ trên xuống, có hoặc không có tấm chắn trên thành. Không nén được và dừng (simpleFoam), chất lỏng quanh các cánh được giải trong hệ quay cùng chúng: chảy tầng dưới số Reynolds 300, chảy rối ở trên. Kết quả cho mô-men xoắn và công suất trên mỗi mét cánh. Không có cánh và tấm chắn thì đó là dòng chảy giữa hai hình trụ, có mô-men chảy tầng được biết chính xác.
 A thin plate loaded in its own plane	Tấm mỏng chịu tải trong mặt phẳng của nó
 A wall for each of the {} parts, to read their forces apart	Một thành cho mỗi trong {} chi tiết, để đọc lực của chúng riêng
 A wing	Một cánh
@@ -144,6 +145,9 @@ Back (ambient) pressure	Áp suất sau (môi trường)
 Back to the block	Quay lại khối
 Back to the case	Quay lại trường hợp
 Back to the field	Quay lại trường
+Baffle thickness	Độ dày tấm chắn
+Baffle width	Chiều rộng tấm chắn
+Baffles	Tấm chắn
 Bar	Thanh
 Base cells along the length	Số ô cơ sở dọc theo chiều dài
 Base shear	Lực cắt đáy
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Giữa hai tấm
 Between rows	Giữa các hàng
 Between tubes of a row	Giữa các ống trong một hàng
+Blade thickness	Độ dày cánh
+Blades	Cánh
+Blades that turn in a tank	Các cánh quay trong bể
 Blank	Trống
 Blank drawing	Bản vẽ trống
 Block	Khối
@@ -466,6 +473,7 @@ Erase	Xóa nét
 Euler load (kN)	Tải Euler (kN)
 Event	Sự kiện
 Every setting has to be a number.	Mỗi cài đặt phải là một số.
+Exact torque between two cylinders	Mô-men chính xác giữa hai hình trụ
 Examples	Ví dụ
 Exhaust velocity	Vận tốc phụt
 Exit Mach	Số Mach đầu ra
@@ -563,6 +571,7 @@ Free-stream Mach number	Số Mach của dòng tự do
 Free-stream pressure	Áp suất dòng tự do
 Frequency	Tần số
 Frequency (Hz)	Tần số (Hz)
+Friction	Ma sát
 Friction along the stream	Ma sát dọc theo dòng
 Friction coefficient	Hệ số ma sát
 Friction drop	Tổn thất do ma sát
@@ -668,6 +677,7 @@ I or H section	Tiết diện chữ I hoặc H
 If it was moved or deleted, Home shows instead	Nếu tệp đã bị di chuyển hoặc xóa, Trang chủ sẽ hiển thị thay thế
 Imbalance	Mất cân bằng
 Impact pressure	Áp suất va đập
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Trong bể kín, các thành đứng yên nhận mô-men mà rôto tạo ra. Ở đây chúng lệch nhau {} %.
 In line	Thẳng hàng
 In time	Theo thời gian
 Include a verified copy of the Workbench project and its entire _files folder	Gồm một bản sao đã kiểm chứng của dự án Workbench và toàn bộ thư mục _files của nó
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Khung cổng với tải gió và mái
 Position of maximum camber	Vị trí độ cong lớn nhất
 Potential flow	Dòng thế
 Power	Nguồn
+Power over {}	Công suất chia cho {}
 Prandtl number	Số Prandtl
 Prandtl–Meyer expansion	Giãn nở Prandtl–Meyer
 Preferences	Tùy chọn
@@ -1118,6 +1129,8 @@ Roller V	Con lăn V
 Rolling the wheel forward moves away instead of closer	Lăn chuột về phía trước làm ra xa thay vì lại gần
 Root chord	Dây cung gốc
 Rotate	Xoay
+Rotor	Rôto
+Rotor diameter	Đường kính rôto
 Round edges	Bo tròn cạnh
 Round hole	Lỗ tròn
 Round pipe	Ống tròn
@@ -1192,6 +1205,7 @@ Settlement y	Lún y
 Settlement θ	Lún θ
 Settling	Ổn định
 Setup	Thiết lập
+Shaft diameter	Đường kính trục
 Shaft in torsion	Trục chịu xoắn
 Shape	Hình dạng
 Share of the area with reversed flow	Phần diện tích có dòng ngược
@@ -1295,6 +1309,7 @@ Steps	Các bước
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Độ cứng, độ võng và ứng suất cắt đã hiệu chỉnh Wahl của lò xo cuộn bằng dây tròn.
 Still	Tĩnh
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Vẫn chưa kín: {} cạnh hở, {} cạnh được dùng bởi hơn hai tam giác, {} cạnh có hướng ngược với lân cận.
+Stirred tank	Bể khuấy
 Stop	Dừng
 Stop the current run	Dừng lần chạy hiện tại
 Stop the current run and wait for it to finish before opening another case.	Dừng lần chạy hiện tại và đợi nó kết thúc trước khi mở trường hợp khác.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tiếp tuyến
 Tangent arc	Cung tiếp tuyến
+Tank diameter	Đường kính bể
 Temperature	Nhiệt độ
 Temperature change	Thay đổi nhiệt độ
 Temperature offset from ISA	Độ lệch nhiệt độ so với ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Dự án Workbench '{}' không có trường hợp hoặc lưới Fluent.
 The air stays slower than sound all along the profile.	Không khí chậm hơn âm thanh dọc toàn bộ biên dạng.
 The assistant is not available here.	Trợ lý không khả dụng ở đây.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Các cánh ở yên chỗ được vẽ trong khi chất lỏng quay quanh chúng. Nếu có vật cố định ở gần, vị trí khác sẽ cho mô-men hơi khác.
 The block of {} is not written the way the editor reads; edit it in the file.	Khối của {} không được ghi theo cách trình soạn thảo đọc được; hãy sửa trong tệp.
 The body	Vật thể
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Lớp biên chuyển thành rối ở một phần dọc theo tấm; dùng tương quan hỗn hợp.
 The calculation stopped unexpectedly.	Phép tính đã dừng đột ngột.
 The case could not be copied: {}	Không thể sao chép trường hợp: {}
 The case could not be read.	Không đọc được trường hợp.
+The case does not say the density of its fluid: torque and power are divided by it.	Bài toán không cho khối lượng riêng của chất lỏng: mô-men và công suất đã được chia cho nó.
 The case has no folder name.	Trường hợp không có tên thư mục.
 The case has no mesh yet.	Trường hợp chưa có lưới.
 The case has no results yet. Run it first.	Trường hợp chưa có kết quả. Hãy chạy nó trước.
@@ -1397,6 +1415,7 @@ The file could not be read.	Không đọc được tệp.
 The file is	Tệp là
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Các ô đầu tiên không nằm trong lớp sát thành (y+ đến 5) cũng không nằm ngoài lớp đó (30 trở lên): nhiệt và ma sát có thể thấp hơn 20 %.
 The flow	Dòng chảy
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Dòng chảy sau các cánh dao động: mô-men là trung bình của {} vòng lặp cuối, trong đó nó đi từ {} đến {}. Bảng là của vòng cuối.
 The flow comes along x.	Dòng chảy đi theo trục x.
 The flow could not be computed.	Không tính được dòng chảy.
 The flow has not settled along the duct: make it longer to compare.	Dòng chảy chưa ổn định dọc theo ống: hãy kéo dài ống để so sánh.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Chúng xuất hiện khi bộ giả
 Thin airfoil (NACA four-digit camber)	Cánh mỏng (độ cong NACA bốn chữ số)
 Thin-walled pressure vessel	Bình áp thành mỏng
 This case	Trường hợp này
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Đây là một mặt cắt, trên mỗi mét cánh: không có gì vào từ trên hay dưới như trong bể thật, nên công suất không phải của cả cánh khuấy.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Đây là một dự án đã lưu trữ. Mở lại trường hợp gốc để giữ cài đặt và kết quả đã lưu.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Đây là một thời điểm của dòng chảy thay đổi theo thời gian, không phải giá trị trung bình. Hãy giải lâu hơn, cho đến khi được lấy trung bình.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Mô hình này có {} nút: nó được giải khi bạn yêu cầu, không phải sau mỗi lần gõ phím.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Đầu trên (z = chiều sâu)
 Top side	Cạnh trên
 Torque	Mômen xoắn
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Mômen xoắn theo công suất và tốc độ, ứng suất cắt bề mặt và góc xoắn của trục đặc hoặc rỗng.
+Torque on each wall	Mô-men trên mỗi thành
+Torque to turn it	Mô-men để quay nó
 Torus	Hình xuyến
 Total	Tổng
 Total drop	Tổng giảm
@@ -1719,6 +1741,7 @@ yields	chảy dẻo
 {} on the list	{} trong danh sách
 {} points	{} điểm
 {} repeated triangles removed	{} tam giác lặp đã bị loại bỏ
+{} rpm, {} m across, Reynolds number {}	{} vòng/phút, đường kính {} m, số Reynolds {}
 {} to {} s	từ {} đến {} s
 {} triangles have no area	{} tam giác không có diện tích
 {} triangles turned to agree with their neighbours	{} tam giác đã đổi hướng cho khớp với các tam giác lân cận

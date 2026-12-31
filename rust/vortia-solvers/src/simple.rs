@@ -33,6 +33,7 @@ use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::convergence::Watched;
 use crate::error::{Result, SolverError};
 use crate::explicit;
+use crate::frames::Frames;
 use crate::heat::Heat;
 use crate::ico::{
     Algorithm, FlowFields, Step, adjust_phi, constrained_boundary, extrapolated, flux_field,
@@ -183,11 +184,11 @@ pub(crate) fn residual_control(case: &Case) -> Vec<(String, f64)> {
 }
 
 /// Refuses a turbulence or transport model the engine does not have: it
-/// has laminar flow, k-ε and k-ω SST, of a Newtonian fluid. `mean_flow` as in
+/// has laminar flow, k-ε and k-ω SST, of a Newtonian fluid. `takes` as in
 /// [`check_options`].
-pub(crate) fn check_models(case: &Case, mean_flow: bool) -> Result<()> {
+pub(crate) fn check_models(case: &Case, takes: Takes) -> Result<()> {
     Model::read(case)?;
-    check_options(case, mean_flow)?;
+    check_options(case, takes)?;
     let transport = read_dict(&case.constant_file("transportProperties"))?;
     if let Some(model) = transport.word("viscosityModel")
         && model != "constant"
@@ -204,17 +205,25 @@ pub(crate) fn check_models(case: &Case, mean_flow: bool) -> Result<()> {
     }
 }
 
-/// Refuses active `MRFProperties` and `fvOptions`, which the engine does not have, but for the
-/// force that keeps a periodic flow going ([`crate::mean_flow`]) where `mean_flow` says that the
-/// solver takes it.
-pub(crate) fn check_options(case: &Case, mean_flow: bool) -> Result<()> {
+/// What a solver takes of what [`check_options`] would refuse.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Takes {
+    pub(crate) mean_flow: bool,
+    pub(crate) frames: bool,
+}
+
+/// Refuses active `MRFProperties` and `fvOptions` a solver does not take. `mean_flow` says that it
+/// takes the force that keeps a periodic flow going ([`crate::mean_flow`]), and `frames` that it
+/// takes zones that turn ([`crate::frames`]).
+pub(crate) fn check_options(case: &Case, Takes { mean_flow, frames }: Takes) -> Result<()> {
     let refused = |what: &str| {
         Err(SolverError::Setup(format!(
             "{what} is not supported yet; remove it or set its entries inactive"
         )))
     };
     let path = case.dir.join("constant").join("MRFProperties");
-    if (path.is_file() || path.with_extension("gz").is_file())
+    if !frames
+        && (path.is_file() || path.with_extension("gz").is_file())
         && has_active_entry(&read_dict(&path)?)
     {
         return refused("constant/MRFProperties");
@@ -315,7 +324,11 @@ pub(crate) fn momentum_equation(
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.periodic_mesh()?;
-    check_models(case, true)?;
+    let takes = Takes {
+        mean_flow: true,
+        frames: true,
+    };
+    check_models(case, takes)?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
     let mut schemes = Schemes::read(case, "p")?;
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
@@ -353,6 +366,14 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         mut phi,
         need_reference,
     } = FlowFields::read(&start, &mesh, &fv)?;
+    let frames = Frames::read(case, &mesh, &fv)?;
+    if let Some(frames) = &frames {
+        frames.turn_walls(&mesh, &mut u_bc)?;
+        // The flux a run is resumed from is relative already.
+        if !(start.join("phi").is_file() || start.join("phi.gz").is_file()) {
+            frames.make_relative(&mut phi);
+        }
+    }
     let mut turbulence =
         Turbulence::read(case, &mesh, &fv, &start, nu, (&u_bc, &u, &[]), |name| {
             relaxation.equation(name)
@@ -367,7 +388,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let mut steps = Vec::new();
     let mut monitors = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
     let lifts = monitors.lift().is_some();
-    let mut forces = Watched::read(case, lifts)?;
+    let recorded = monitors.every_coefficient().count();
+    let mut forces = Watched::read(case, recorded, frames.is_some())?;
     let mut vortex = Vortex::read(case, (&mesh, &fv), (&p_bc, &u_bc), lifts)?;
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
@@ -398,6 +420,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         if let Some(force) = &mean_flow {
             force.push(&mut u_eqn, &fv);
         }
+        if let Some(frames) = &frames {
+            frames.push(&mut u_eqn, &fv, &u);
+        }
         if simple.momentum_predictor {
             let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
             let extra: Vec<Vec3> = grad_p
@@ -420,6 +445,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let mut hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
         let hbya_b = constrained_boundary(&mesh, &u_bc, &u, &hbya);
         let mut phi_hbya = dot_interpolate_with(schemes.flux, &mesh, &fv, &hbya, &hbya_b);
+        if let Some(frames) = &frames {
+            frames.make_relative(&mut phi_hbya);
+        }
         if need_reference {
             adjust_phi(&mesh, &u_bc, &mut phi_hbya)?;
         }
@@ -563,14 +591,20 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 compressible: false,
                 nu_boundary: &nu_boundary,
                 t: heat.as_ref().map(Heat::everywhere),
+                frames: frames.as_ref(),
                 numbers: &periodic_numbers(mean_flow.as_ref(), heat.as_ref()),
             };
             monitors.record(&flow, run.time(step), run.delta_t)?;
-            if let (Some(f), Some(now)) = (forces.as_mut(), monitors.coefficients()) {
-                f.take_new(now);
-                steady = !converged && worst.0 <= openings::LOST && f.steady();
-                written |= steady;
+            for (f, now) in forces.iter_mut().zip(monitors.every_coefficient()) {
+                if let Some(now) = now {
+                    f.take_new(now);
+                }
             }
+            steady = !converged
+                && worst.0 <= openings::LOST
+                && !forces.is_empty()
+                && forces.iter().all(Watched::steady);
+            written |= steady;
             if written {
                 monitors.write(&flow, &case.dir, &name, (&u_field, &p_field))?;
             }
@@ -579,6 +613,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             u_field.store_patch_values(&mesh, &["fixedValue"], &u_bc.face_values(&mesh, &u));
             let p_b = p_bc.face_values(&mesh, &p, &fv.delta_coeffs);
             p_field.store_patch_values(&mesh, &["fixedValue"], &p_b);
+        }
+        if let Some(frames) = frames.as_ref().filter(|_| written) {
+            frames.store(&mesh, &mut u_field, &u_bc.face_values(&mesh, &u));
         }
         if written {
             write_flow(&case.dir, &name, (&mut u_field, &u), (&mut p_field, &p))?;
@@ -608,7 +645,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             log(&o.said(step));
             break;
         }
-        if let Some(f) = forces.as_ref().filter(|_| steady) {
+        if let Some(f) = forces.first().filter(|_| steady) {
             log(&f.said(step));
             break;
         }

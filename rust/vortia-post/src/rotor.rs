@@ -1,0 +1,354 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! What it takes to turn a rotor: the torque on the walls of each zone that turns and the power
+//! that is, with the torque on the walls that stand still beside them.
+//!
+//! In a closed vessel with a steady flow both torques are the same: what the rotor gives to the
+//! fluid, the vessel takes from it. How far they are from each other says how much of the answer
+//! is still to come, or is lost in the mesh.
+
+use std::f64::consts::PI;
+
+use vortia_core::Vec3;
+use vortia_fields::TurningZone;
+use vortia_foamfile::{Dictionary, Entry, FoamFile, Value};
+use vortia_mesh::PatchKind;
+
+use crate::case::Case;
+use crate::error::{PostError, Result};
+use crate::forces::{ForceReference, ForceReport};
+use crate::history::History;
+
+/// The torque about the axis on one wall, split into its two parts.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WallTorque {
+    pub patch: String,
+    /// In the sense the rotor turns.
+    pub pressure: f64,
+    pub friction: f64,
+}
+
+impl WallTorque {
+    pub fn total(&self) -> f64 {
+        self.pressure + self.friction
+    }
+}
+
+/// The torque of the rotor over the last iterations of a run that recorded it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Swinging {
+    pub mean: f64,
+    pub least: f64,
+    pub most: f64,
+    pub iterations: usize,
+}
+
+/// How many iterations a mean is taken over, and how few there may be.
+const LAST: usize = 500;
+const FEWEST: usize = 100;
+/// A torque that moves by less than this part stands still.
+const STILL: f64 = 2.0e-3;
+
+/// A zone that turns, and the torques about its axis.
+///
+/// In a 2D case torque and power are those of a metre along the axis. In an incompressible case
+/// without a density they are divided by it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RotorReport {
+    pub zone: String,
+    /// In rad/s, never negative: torques are told in the sense it turns.
+    pub speed: f64,
+    /// Twice the farthest a turning wall reaches from the axis.
+    pub diameter: f64,
+    /// How long what turns is along the axis, when the case is not 2D.
+    pub height: Option<f64>,
+    pub density: Option<f64>,
+    pub viscosity: Option<f64>,
+    /// Whether torque and power are still to be multiplied by the density.
+    pub per_unit_density: bool,
+    /// What the fluid does to the walls that turn, and to those that do not.
+    pub turning: Vec<WallTorque>,
+    pub still: Vec<WallTorque>,
+    /// Whether nothing comes in nor goes out.
+    pub closed: bool,
+    /// The torque of the laminar flow between two cylinders, when the case is that one.
+    pub exact: Option<f64>,
+    /// When the torque still swung at the end of the run: the walls above are of one moment of it.
+    pub swinging: Option<Swinging>,
+}
+
+impl RotorReport {
+    /// What the shaft must give to keep it turning: negative when the flow drives the rotor. The
+    /// mean of it when it swings.
+    pub fn torque(&self) -> f64 {
+        self.swinging.map_or(self.moment(), |s| s.mean)
+    }
+
+    /// The same as the fields of this time have it.
+    fn moment(&self) -> f64 {
+        -self.turning.iter().map(WallTorque::total).sum::<f64>()
+    }
+
+    /// What the walls that stand still take, in the sense the rotor turns.
+    pub fn held(&self) -> f64 {
+        self.still.iter().map(WallTorque::total).sum()
+    }
+
+    pub fn power(&self) -> f64 {
+        self.torque() * self.speed
+    }
+
+    pub fn is_two_dimensional(&self) -> bool {
+        self.height.is_none()
+    }
+
+    /// Turns a second by the diameter squared, over the viscosity.
+    pub fn reynolds(&self) -> Option<f64> {
+        let nu = self.viscosity.filter(|nu| *nu > 0.0)?;
+        Some(self.speed / (2.0 * PI) * self.diameter.powi(2) / nu)
+    }
+
+    /// The power over `ρ N³ D⁵`, or over `ρ N³ D⁴` for that of a metre. Not for a gas, whose
+    /// density is not one.
+    pub fn power_number(&self) -> Option<f64> {
+        let density = match self.density {
+            _ if self.per_unit_density => 1.0,
+            density => density?,
+        };
+        let n = self.speed / (2.0 * PI);
+        let size = self
+            .diameter
+            .powi(if self.is_two_dimensional() { 4 } else { 5 });
+        Some(self.power() / (density * n.powi(3) * size))
+    }
+
+    /// How far the two torques are from each other, over that of the rotor. Only a closed vessel
+    /// has to keep them the same.
+    pub fn imbalance(&self) -> Option<f64> {
+        let torque = self.moment();
+        (self.closed && !self.still.is_empty() && torque != 0.0)
+            .then(|| (self.held() - torque) / torque)
+    }
+
+    /// One row per wall.
+    pub fn csv(&self) -> String {
+        let mut out = String::from("zone,wall,turns,pressure torque,friction torque,torque\n");
+        for (walls, turns) in [(&self.turning, "yes"), (&self.still, "no")] {
+            for w in walls {
+                out.push_str(&format!(
+                    "{},{},{turns},{},{},{}\n",
+                    crate::report::csv_text(&self.zone),
+                    crate::report::csv_text(&w.patch),
+                    w.pressure,
+                    w.friction,
+                    w.total()
+                ));
+            }
+        }
+        out
+    }
+}
+
+impl Case {
+    /// The rotors of the case at `time`, one for each zone that turns; none if it has none. The
+    /// density is the one given, or `rho` in the properties of an incompressible fluid.
+    pub fn rotors(&self, time: &str, density: Option<f64>) -> Result<Vec<RotorReport>> {
+        if density.is_some_and(|rho| !(rho.is_finite() && rho > 0.0)) {
+            return Err(PostError::Invalid(
+                "the density must be a positive number".into(),
+            ));
+        }
+        let zones = self.turning()?;
+        zones
+            .iter()
+            .filter(|z| z.omega.norm() > 0.0)
+            .map(|z| self.rotor(time, z, &zones, density))
+            .collect()
+    }
+
+    fn rotor(
+        &self,
+        time: &str,
+        zone: &TurningZone,
+        zones: &[TurningZone],
+        density: Option<f64>,
+    ) -> Result<RotorReport> {
+        let speed = zone.omega.norm();
+        let axis = zone.omega * (1.0 / speed);
+        let mesh = self.mesh();
+        let moves = |name: &str, zone: &TurningZone| {
+            mesh.patch(name).is_some_and(|patch| {
+                let inside = |f: usize| {
+                    let cell = mesh.owner().get(f);
+                    cell.is_some_and(|c| zone.cells.binary_search(c).is_ok())
+                };
+                zone.turns(patch) && patch.faces().any(inside)
+            })
+        };
+        let fluid = self.incompressible();
+        let density = density.or(fluid.and_then(|f| f.1));
+        let viscosity = fluid.map(|f| f.0);
+        let reference = ForceReference {
+            // What the coefficients of a gas ask for and nothing here uses.
+            density: Some(density.unwrap_or(1.0)),
+            centre: zone.origin,
+            ..ForceReference::default()
+        };
+        let (mut turning, mut still) = (Vec::new(), Vec::new());
+        // The least and the most the two kinds of wall are away from the axis, and along it.
+        let (mut near, mut far) = ([f64::MAX; 2], [0.0_f64; 2]);
+        let (mut low, mut high) = (f64::MAX, f64::MIN);
+        for patch in mesh.patches() {
+            if patch.kind != PatchKind::Wall || patch.size == 0 {
+                continue;
+            }
+            let turns = moves(&patch.name, zone);
+            // The rotor of another zone takes its own.
+            if !turns && zones.iter().any(|z| moves(&patch.name, z)) {
+                continue;
+            }
+            let of: ForceReport =
+                self.forces(time, std::slice::from_ref(&patch.name), &reference)?;
+            let walls = if turns { &mut turning } else { &mut still };
+            walls.push(WallTorque {
+                patch: patch.name.clone(),
+                pressure: of.pressure_moment.dot(axis),
+                friction: of.viscous_moment.dot(axis),
+            });
+            for at in patch.faces().flat_map(|f| mesh.face_points(f)) {
+                let arm: Vec3 = at - zone.origin;
+                let along = arm.dot(axis);
+                let away = (arm - axis * along).norm();
+                let k = usize::from(!turns);
+                if let (Some(n), Some(f)) = (near.get_mut(k), far.get_mut(k)) {
+                    *n = n.min(away);
+                    *f = f.max(away);
+                }
+                if turns {
+                    low = low.min(along);
+                    high = high.max(along);
+                }
+            }
+        }
+        if turning.is_empty() {
+            return Err(PostError::Invalid(format!(
+                "no wall turns with the zone '{}'",
+                zone.name
+            )));
+        }
+        let long = high - low;
+        let flat = mesh.patches().iter().any(|p| p.kind == PatchKind::Empty);
+        if flat && long > 0.0 {
+            for wall in turning.iter_mut().chain(&mut still) {
+                wall.pressure /= long;
+                wall.friction /= long;
+            }
+        }
+        let closed = !mesh
+            .patches()
+            .iter()
+            .any(|p| p.size > 0 && p.kind == PatchKind::Patch);
+        // Two cylinders, one in the other, and nothing else.
+        let round = |k: usize| match (near.get(k), far.get(k)) {
+            (Some(&n), Some(&f)) if f > 0.0 && f - n < 1e-4 * f => Some(f),
+            _ => None,
+        };
+        let laminar = self
+            .field_names(time)?
+            .iter()
+            .all(|n| n != "nut" && n != "k");
+        let exact = match (round(0), round(1), viscosity) {
+            (Some(a), Some(b), Some(nu)) if flat && laminar && closed && b > a => {
+                let (a, b) = (a * a, b * b);
+                Some(4.0 * PI * nu * density.unwrap_or(1.0) * speed * a * b / (b - a))
+            }
+            _ => None,
+        };
+        let mut report = RotorReport {
+            zone: zone.name.clone(),
+            speed,
+            diameter: 2.0 * far.first().copied().unwrap_or(0.0),
+            height: (!flat).then_some(long),
+            density,
+            viscosity,
+            per_unit_density: fluid.is_some() && density.is_none(),
+            turning,
+            still,
+            closed,
+            exact,
+            swinging: None,
+        };
+        report.swinging = self.swinging(time, zone, axis, &report);
+        Ok(report)
+    }
+
+    /// The last iterations of the torque, when a `forceCoeffs` recorded that of the same walls up
+    /// to `time` and it did not stand still.
+    fn swinging(
+        &self,
+        time: &str,
+        zone: &TurningZone,
+        axis: Vec3,
+        report: &RotorReport,
+    ) -> Option<Swinging> {
+        let control = FoamFile::open(self.path().join("system/controlDict")).ok()?;
+        let control = control.dictionary().ok()?.1;
+        let mut walls: Vec<&str> = report.turning.iter().map(|w| w.patch.as_str()).collect();
+        walls.sort_unstable();
+        let triple = |v: &Value| match v.as_list()? {
+            [x, y, z] => Some(Vec3::new(x.as_scalar()?, y.as_scalar()?, z.as_scalar()?)),
+            _ => None,
+        };
+        let same = |d: &Dictionary| {
+            let mut patches: Vec<&str> = d
+                .value("patches")?
+                .as_list()?
+                .iter()
+                .filter_map(Value::as_word)
+                .collect();
+            patches.sort_unstable();
+            let about = d.value("CofR").and_then(triple)? - zone.origin;
+            let pitch = d.value("pitchAxis").and_then(triple)?;
+            let away = (about - axis * about.dot(axis)).norm();
+            let along = pitch.dot(axis).abs() / pitch.norm().max(f64::MIN_POSITIVE);
+            (d.word("type") == Some("forceCoeffs")
+                && patches == walls
+                && away < 1e-6 * report.diameter
+                && along > 0.999_999)
+                .then_some(())
+        };
+        let (name, _) = control
+            .dict("functions")?
+            .entries()
+            .find(|(_, e)| matches!(e, Entry::Dict(d) if same(d).is_some()))?;
+        let record = History::read(self.path(), name).ok()?;
+        let column = record.columns.iter().position(|c| c == "CmPitch")?;
+        let seen = record.values.get(column)?;
+        let ends = time.parse::<f64>().ok()?;
+        let last = *seen.last().filter(|v| **v != 0.0)?;
+        if record
+            .times
+            .last()
+            .is_none_or(|t| (t - ends).abs() > 1e-9 * ends)
+        {
+            return None;
+        }
+        // The first half of a short run is still finding its way.
+        let n = LAST.min(seen.len() / 2);
+        let window = seen.get(seen.len() - n..).filter(|_| n >= FEWEST)?;
+        // The torque goes with the coefficient, whatever that is over.
+        let scale = report.moment() / last;
+        let (mut least, mut most, mut sum) = (f64::MAX, f64::MIN, 0.0);
+        for v in window.iter().map(|v| v * scale) {
+            least = least.min(v);
+            most = most.max(v);
+            sum += v;
+        }
+        let mean = sum / n as f64;
+        (most - least > STILL * mean.abs()).then_some(Swinging {
+            mean,
+            least,
+            most,
+            iterations: n,
+        })
+    }
+}

@@ -25,6 +25,7 @@ pub(crate) mod driven;
 pub mod error;
 pub(crate) mod explicit;
 mod far_field;
+mod frames;
 pub(crate) mod gas_turbulence;
 pub(crate) mod heat;
 pub mod ico;

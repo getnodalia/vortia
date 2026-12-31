@@ -81,7 +81,13 @@ impl Unsteady {
             let length = size("the reference length", self.length.unwrap_or(across), 1.0e9)? * 1e-3;
             format!(
                 "\nfunctions\n{{\n{}}}\n",
-                force_record(&names, (along, speed), length, length * depth * 1e-3)
+                force_record(
+                    FORCE_RECORD,
+                    &names,
+                    (along, speed),
+                    length,
+                    length * depth * 1e-3
+                )
             )
         };
         for f in files {
@@ -102,9 +108,10 @@ impl Unsteady {
     }
 }
 
-/// The `forceCoeffs` entry [`FORCE_RECORD`]: the forces on `patches` every step, over `speed`
+/// The `forceCoeffs` entry `name`, [`FORCE_RECORD`] for the body a case is about: the forces on `patches` every step, over `speed`
 /// along a direction, a length and an area, in SI units.
 pub(crate) fn force_record(
+    name: &str,
     patches: &[String],
     (along, speed): ((f64, f64), f64),
     length: f64,
@@ -112,7 +119,7 @@ pub(crate) fn force_record(
 ) -> String {
     let quoted: Vec<String> = patches.iter().map(|n| format!("\"{n}\"")).collect();
     format!(
-        "    {FORCE_RECORD}\n    {{\n        type            forceCoeffs;\n        \
+        "    {name}\n    {{\n        type            forceCoeffs;\n        \
          patches         ({});\n        rho             rhoInf;\n        rhoInf          1;\n        \
          magUInf         {speed};\n        lRef            {length};\n        Aref            {area};\n        \
          dragDir         ({} {} 0);\n        liftDir         ({} {} 0);\n        pitchAxis       (0 0 1);\n        \

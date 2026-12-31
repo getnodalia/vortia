@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Čtvercová krabice uzavřená ze všech stran, jejíž horní stěna klouže: laminární, nestlačitelný, ustálený (simpleFoam). Reynoldsovo číslo 100 jako výchozí, případ Ghia a kol. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Ocelová deska tažená z jednoho konce: napětí se hromadí u otvoru.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Přímý 2D kanál, kterým vstupuje tekutina zleva: laminární, nestlačitelný, ustálený (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Nádoba s rotorem uprostřed při pohledu shora, s narážkami na stěně nebo bez nich. Nestlačitelné a ustálené (simpleFoam), tekutina kolem lopatek se řeší v soustavě, která se otáčí s nimi: laminární pod Reynoldsovým číslem 300, turbulentní nad ním. Výsledky udávají moment a výkon na metr lopatky. Bez lopatek a narážek jde o proudění mezi dvěma válci, jehož laminární moment je přesně známý.
 A thin plate loaded in its own plane	Tenká deska zatížená ve své rovině
 A wall for each of the {} parts, to read their forces apart	Stěna pro každý z {} dílů, aby se jejich síly četly odděleně
 A wing	Křídlo
@@ -144,6 +145,9 @@ Back (ambient) pressure	Zpětný (okolní) tlak
 Back to the block	Zpět na blok
 Back to the case	Zpět na případ
 Back to the field	Zpět na pole
+Baffle thickness	Tloušťka narážek
+Baffle width	Šířka narážek
+Baffles	Narážky
 Bar	Prut
 Base cells along the length	Základní buňky podél délky
 Base shear	Základní smyková síla
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mezi deskami
 Between rows	Mezi řadami
 Between tubes of a row	Mezi trubkami řady
+Blade thickness	Tloušťka lopatek
+Blades	Lopatky
+Blades that turn in a tank	Lopatky, které se otáčejí v nádobě
 Blank	Prázdné
 Blank drawing	Prázdný výkres
 Block	Blok
@@ -466,6 +473,7 @@ Erase	Guma
 Euler load (kN)	Eulerovo zatížení (kN)
 Event	Událost
 Every setting has to be a number.	Každé nastavení musí být číslo.
+Exact torque between two cylinders	Přesný moment mezi dvěma válci
 Examples	Příklady
 Exhaust velocity	Rychlost výfuku
 Exit Mach	Machovo číslo na výstupu
@@ -563,6 +571,7 @@ Free-stream Mach number	Machovo číslo volného proudu
 Free-stream pressure	Tlak volného proudu
 Frequency	Frekvence
 Frequency (Hz)	Frekvence (Hz)
+Friction	Tření
 Friction along the stream	Tření podél proudu
 Friction coefficient	Součinitel tření
 Friction drop	Ztráta třením
@@ -668,6 +677,7 @@ I or H section	Profil I nebo H
 If it was moved or deleted, Home shows instead	Pokud byl přesunut nebo smazán, místo něj se zobrazí Domů
 Imbalance	Nerovnováha
 Impact pressure	Rázový tlak
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	V uzavřené nádobě přebírají nehybné stěny moment, který dává rotor. Zde se liší o {} %.
 In line	V zákrytu
 In time	V čase
 Include a verified copy of the Workbench project and its entire _files folder	Přiložit ověřenou kopii projektu Workbench a celou jeho složku _files
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Portálový rám s větrem a zatížením s
 Position of maximum camber	Poloha maximálního prohnutí
 Potential flow	Potenciální proudění
 Power	Výkon
+Power over {}	Výkon dělený {}
 Prandtl number	Prandtlovo číslo
 Prandtl–Meyer expansion	Prandtl–Meyerova expanze
 Preferences	Předvolby
@@ -1118,6 +1129,8 @@ Roller V	Váleček V
 Rolling the wheel forward moves away instead of closer	Otočení kolečka dopředu oddaluje místo přibližování
 Root chord	Kořenová tětiva
 Rotate	Otočit
+Rotor	Rotor
+Rotor diameter	Průměr rotoru
 Round edges	Zaoblit hrany
 Round hole	Kulatý otvor
 Round pipe	Kruhová trubka
@@ -1192,6 +1205,7 @@ Settlement y	Posun podpory y
 Settlement θ	Posun podpory θ
 Settling	Usazování
 Setup	Nastavení
+Shaft diameter	Průměr hřídele
 Shaft in torsion	Hřídel v krutu
 Shape	Tvar
 Share of the area with reversed flow	Podíl plochy se zpětným prouděním
@@ -1295,6 +1309,7 @@ Steps	Kroky
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Tuhost, průhyb a smykové napětí s Wahlovou korekcí šroubové pružiny z kulatého drátu.
 Still	Nehybné
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Stále není uzavřený: {} otevřených hran, {} sdílených více než dvěma trojúhelníky, {} hran orientovaných proti sousedovi.
+Stirred tank	Míchaná nádoba
 Stop	Zastavit
 Stop the current run	Zastavit probíhající běh
 Stop the current run and wait for it to finish before opening another case.	Zastav probíhající běh a počkej, až doběhne, než otevřeš jiný případ.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tečně
 Tangent arc	Tečný oblouk
+Tank diameter	Průměr nádoby
 Temperature	Teplota
 Temperature change	Změna teploty
 Temperature offset from ISA	Odchylka teploty od ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench '{}' nemá případ ani síť Fluentu.
 The air stays slower than sound all along the profile.	Vzduch zůstává podél celého profilu pomalejší než zvuk.
 The assistant is not available here.	Asistent zde není dostupný.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Lopatky zůstávají tam, kde jsou nakreslené, a tekutina se otáčí kolem nich. Je-li poblíž něco pevného, jiná poloha dá poněkud jiný moment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} není zapsán tak, jak ho editor čte; uprav ho v souboru.
 The body	Těleso
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Mezní vrstva se na části desky stává turbulentní; použije se smíšená korelace.
 The calculation stopped unexpectedly.	Výpočet se neočekávaně zastavil.
 The case could not be copied: {}	Případ nelze zkopírovat: {}
 The case could not be read.	Případ nelze přečíst.
+The case does not say the density of its fluid: torque and power are divided by it.	Případ neuvádí hustotu tekutiny: moment a výkon jsou jí vydělené.
 The case has no folder name.	Případ nemá název složky.
 The case has no mesh yet.	Případ ještě nemá síť.
 The case has no results yet. Run it first.	Případ ještě nemá výsledky. Nejdřív ho spusť.
@@ -1397,6 +1415,7 @@ The file could not be read.	Soubor nelze přečíst.
 The file is	Soubor je
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	První buňky nejsou ani uvnitř vrstvy u stěny (y+ do 5), ani za ní (30 a více): teplo a tření mohou vyjít o 20 % nižší.
 The flow	Proudění
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Proudění za lopatkami kmitá: moment je průměr posledních {} iterací, ve kterých se měnil od {} do {}. Tabulka je z poslední.
 The flow comes along x.	Proud přichází podél x.
 The flow could not be computed.	Proudění nelze vypočítat.
 The flow has not settled along the duct: make it longer to compare.	Proudění se podél kanálu neustálilo: pro porovnání ho prodlužte.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Objeví se, jak řešič hlásí je
 Thin airfoil (NACA four-digit camber)	Tenký profil (čtyřmístné prohnutí NACA)
 Thin-walled pressure vessel	Tenkostěnná tlaková nádoba
 This case	Tento případ
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Jde o řez, na metr lopatky: shora ani zdola nic nepřitéká jako ve skutečné nádobě, takže výkon není výkonem celého míchadla.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Toto je archivovaný projekt. Znovu otevři obklopující nativní případ, aby sis zachoval uložená nastavení a výsledky.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Toto je jeden okamžik proudění, které se mění v čase, ne jeho průměr. Počítejte je déle, dokud se nezačne průměrovat.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tento model má {} uzlů: počítá se, až to vyžádáš, ne při každém stisku klávesy.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Horní konec (z = hloubka)
 Top side	Horní strana
 Torque	Krouticí moment
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Krouticí moment z výkonu a otáček, smykové napětí na povrchu a úhel zkroucení plné nebo duté hřídele.
+Torque on each wall	Moment na každé stěně
+Torque to turn it	Moment k otáčení
 Torus	Torus
 Total	Celkem
 Total drop	Celkový spád
@@ -1719,6 +1741,7 @@ yields	plasticita
 {} on the list	{} v seznamu
 {} points	{} bodů
 {} repeated triangles removed	{} opakovaných trojúhelníků odstraněno
+{} rpm, {} m across, Reynolds number {}	{} ot/min, průměr {} m, Reynoldsovo číslo {}
 {} to {} s	{} až {} s
 {} triangles have no area	{} trojúhelníků nemá plochu
 {} triangles turned to agree with their neighbours	{} trojúhelníků otočeno, aby souhlasily se sousedy

@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Квадратна коробка, закрита з усіх боків, верхня стінка якої ковзає: ламінарна, нестислива, стаціонарна (simpleFoam). Число Рейнольдса за замовчуванням 100, випадок Гіа та ін. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Сталева пластина, розтягнута з одного кінця: напруження нагромаджується біля отвору.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Прямий двовимірний канал із рідиною, що входить зліва: ламінарна, нестислива, стаціонарна (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Бак із ротором посередині, вигляд згори, з перегородками на стінці або без них. Нестисливе та стаціонарне (simpleFoam); рідина навколо лопатей розв'язується в системі, що обертається разом із ними: ламінарна за числа Рейнольдса нижче 300, турбулентна вище. Результати дають момент і потужність на метр лопаті. Без лопатей і перегородок це течія між двома циліндрами, ламінарний момент якої відомий точно.
 A thin plate loaded in its own plane	Тонка пластина, навантажена в своїй площині
 A wall for each of the {} parts, to read their forces apart	Стінка для кожної з {} деталей, щоб читати їхні сили окремо
 A wing	Крило
@@ -144,6 +145,9 @@ Back (ambient) pressure	Протитиск (атмосферний)
 Back to the block	Назад до блоку
 Back to the case	Назад до випадку
 Back to the field	Назад до поля
+Baffle thickness	Товщина перегородок
+Baffle width	Ширина перегородок
+Baffles	Перегородки
 Bar	Стрижень
 Base cells along the length	Базових комірок за довжиною
 Base shear	Базова поперечна сила
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Між пластинами
 Between rows	Між рядами
 Between tubes of a row	Між трубами ряду
+Blade thickness	Товщина лопатей
+Blades	Лопаті
+Blades that turn in a tank	Лопаті, що обертаються в баку
 Blank	Порожній
 Blank drawing	Порожнє креслення
 Block	Блок
@@ -466,6 +473,7 @@ Erase	Стерти
 Euler load (kN)	Навантаження Ейлера (кН)
 Event	Подія
 Every setting has to be a number.	Кожне налаштування має бути числом.
+Exact torque between two cylinders	Точний момент між двома циліндрами
 Examples	Приклади
 Exhaust velocity	Швидкість витікання
 Exit Mach	Число Маха на виході
@@ -563,6 +571,7 @@ Free-stream Mach number	Число Маха невозмущеного пото�
 Free-stream pressure	Тиск вільного потоку
 Frequency	Частота
 Frequency (Hz)	Частота (Гц)
+Friction	Тертя
 Friction along the stream	Тертя вздовж потоку
 Friction coefficient	Коефіцієнт тертя
 Friction drop	Втрати на тертя
@@ -668,6 +677,7 @@ I or H section	Переріз двотавр або H
 If it was moved or deleted, Home shows instead	Якщо його перемістили або видалили, натомість відкривається Початок
 Imbalance	Дисбаланс
 Impact pressure	Ударний тиск
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	У закритому баку нерухомі стінки сприймають момент, який дає ротор. Тут вони розходяться на {} %.
 In line	Коридорне
 In time	У часі
 Include a verified copy of the Workbench project and its entire _files folder	Включити перевірену копію проєкту Workbench і всю його папку _files
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Портальна рама з навант
 Position of maximum camber	Положення найбільшої кривизни
 Potential flow	Потенціальна течія
 Power	Живлення
+Power over {}	Потужність, поділена на {}
 Prandtl number	Число Прандтля
 Prandtl–Meyer expansion	Розширення Прандтля–Мейєра
 Preferences	Налаштування
@@ -1118,6 +1129,8 @@ Roller V	Ролик V
 Rolling the wheel forward moves away instead of closer	Прокручування колеса вперед віддаляє замість наближення
 Root chord	Коренева хорда
 Rotate	Повернути
+Rotor	Ротор
+Rotor diameter	Діаметр ротора
 Round edges	Заокруглити ребра
 Round hole	Круглий отвір
 Round pipe	Кругла труба
@@ -1192,6 +1205,7 @@ Settlement y	Осідання y
 Settlement θ	Осідання θ
 Settling	Усталення
 Setup	Налаштування
+Shaft diameter	Діаметр вала
 Shaft in torsion	Вал під крученням
 Shape	Фігура
 Share of the area with reversed flow	Частка площі з оберненою течією
@@ -1295,6 +1309,7 @@ Steps	Кроки
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Жорсткість, прогин і дотичне напруження з поправкою Вала для циліндричної пружини з круглого дроту.
 Still	Спокійний
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Досі не замкнуто: {} відкритих ребер, {} спільних для більш ніж двох трикутників, {} ребер, намотаних проти сусіда.
+Stirred tank	Бак із мішалкою
 Stop	Зупинити
 Stop the current run	Зупинити поточний розрахунок
 Stop the current run and wait for it to finish before opening another case.	Зупинити поточний розрахунок і дочекатися його завершення, перш ніж відкривати інший випадок.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (кН·м)
 T max (kN·m)	T max (кН·м)
 Tangent	Дотично
 Tangent arc	Дотична дуга
+Tank diameter	Діаметр бака
 Temperature	Температура
 Temperature change	Зміна температури
 Temperature offset from ISA	Відхилення температури від ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Проєкт Workbench «{}» не містить випадку чи сітки Fluent.
 The air stays slower than sound all along the profile.	Уздовж усього профілю повітря повільніше за звук.
 The assistant is not available here.	Асистент тут недоступний.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопаті лишаються там, де намальовані, а рідина обертається навколо них. Якщо поруч є щось нерухоме, інше положення дасть дещо інший момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блок {} записано не у вигляді, який читає редактор; змініть це у файлі.
 The body	Тіло
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Прикордонний шар на частині пластини стає турбулентним; використано змішану кореляцію.
 The calculation stopped unexpectedly.	Розрахунок зупинився несподівано.
 The case could not be copied: {}	Випадок не вдалося скопіювати: {}
 The case could not be read.	Випадок не вдалося прочитати.
+The case does not say the density of its fluid: torque and power are divided by it.	У випадку не вказано густину рідини: момент і потужність поділено на неї.
 The case has no folder name.	Випадок не має назви папки.
 The case has no mesh yet.	У випадку ще немає сітки.
 The case has no results yet. Run it first.	У випадку ще немає результатів. Спершу запустіть його.
@@ -1397,6 +1415,7 @@ The file could not be read.	Файл не вдалося прочитати.
 The file is	Файл — це
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Перші комірки не лежать ні всередині шару біля стінки (y+ до 5), ні поза ним (30 і більше): тепло й тертя можуть вийти на 20 % нижчими.
 The flow	Течія
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Течія за лопатями коливається: момент — це середнє за останні {} ітерацій, у яких він змінювався від {} до {}. Таблиця стосується останньої.
 The flow comes along x.	Потік іде вздовж x.
 The flow could not be computed.	Течію не вдалося обчислити.
 The flow has not settled along the duct: make it longer to compare.	Течія не усталилася вздовж каналу: подовжте його, щоб порівняти.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Вони з’являються, �
 Thin airfoil (NACA four-digit camber)	Тонкий профіль (вигин NACA з 4 цифрами)
 Thin-walled pressure vessel	Тонкостінна посудина під тиском
 This case	Цей випадок
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Це переріз, на метр лопаті: згори й знизу нічого не надходить, як у справжньому баку, тому потужність не є потужністю цілої мішалки.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Це заархівований проєкт. Відкрийте знову власний випадок, у якому він лежить, щоб зберегти його налаштування та результати.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Це одна мить течії, що змінюється з часом, а не її середнє. Рахуйте довше, доки не почнеться усереднення.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ця модель має {} вузлів: вона розв’язується на запит, а не при кожному натисканні клавіші.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Верхній торець (z = глибина)
 Top side	Верхня сторона
 Torque	Крутний момент
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Крутний момент за потужністю і частотою обертання, дотичне напруження на поверхні та кут закручування суцільного або порожнистого вала.
+Torque on each wall	Момент на кожній стінці
+Torque to turn it	Момент для обертання
 Torus	Тор
 Total	Разом
 Total drop	Повний перепад
@@ -1719,6 +1741,7 @@ yields	текучість
 {} on the list	{} у списку
 {} points	{} точок
 {} repeated triangles removed	{} повторюваних трикутників видалено
+{} rpm, {} m across, Reynolds number {}	{} об/хв, діаметр {} м, число Рейнольдса {}
 {} to {} s	від {} до {} с
 {} triangles have no area	{} трикутників не мають площі
 {} triangles turned to agree with their neighbours	{} трикутників повернуто, щоб узгодитися з сусідами

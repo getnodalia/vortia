@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Een vierkante doos die aan alle kanten gesloten is en waarvan de bovenwand schuift: laminair, onsamendrukbaar, stationair (simpleFoam). Reynoldsgetal standaard 100, het geval van Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Een stalen plaat die aan één uiteinde wordt getrokken: de spanning hoopt zich op bij het gat.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Een rechte 2D-kanaal met vloeistof die van links binnenkomt: laminair, onsamendrukbaar, stationair (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Een tank met een rotor in het midden, van boven gezien, met of zonder keerschotten aan de wand. Onsamendrukbaar en stationair (simpleFoam), waarbij de vloeistof rond de bladen wordt opgelost in een stelsel dat meedraait: laminair onder een Reynoldsgetal van 300, turbulent erboven. De resultaten geven het koppel en het vermogen per meter blad. Zonder bladen en keerschotten is het de stroming tussen twee cilinders, waarvan het laminaire koppel exact bekend is.
 A thin plate loaded in its own plane	Een dunne plaat belast in zijn eigen vlak
 A wall for each of the {} parts, to read their forces apart	Een wand voor elk van de {} onderdelen, om hun krachten apart af te lezen
 A wing	Een vleugel
@@ -144,6 +145,9 @@ Back (ambient) pressure	Tegendruk (omgevingsdruk)
 Back to the block	Terug naar het blok
 Back to the case	Terug naar de case
 Back to the field	Terug naar het veld
+Baffle thickness	Dikte van de keerschotten
+Baffle width	Breedte van de keerschotten
+Baffles	Keerschotten
 Bar	Balk
 Base cells along the length	Basiscellen langs de lengte
 Base shear	Basisdwarskracht
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Tussen platen
 Between rows	Tussen rijen
 Between tubes of a row	Tussen buizen van een rij
+Blade thickness	Dikte van de bladen
+Blades	Bladen
+Blades that turn in a tank	Bladen die in een tank draaien
 Blank	Leeg
 Blank drawing	Lege tekening
 Block	Blok
@@ -466,6 +473,7 @@ Erase	Gummen
 Euler load (kN)	Euler-belasting (kN)
 Event	Gebeurtenis
 Every setting has to be a number.	Elke instelling moet een getal zijn.
+Exact torque between two cylinders	Exact koppel tussen twee cilinders
 Examples	Voorbeelden
 Exhaust velocity	Uitlaatsnelheid
 Exit Mach	Uitgangs-Mach
@@ -563,6 +571,7 @@ Free-stream Mach number	Machgetal van de vrije stroom
 Free-stream pressure	Druk van de vrije stroom
 Frequency	Frequentie
 Frequency (Hz)	Frequentie (Hz)
+Friction	Wrijving
 Friction along the stream	Wrijving langs de stroom
 Friction coefficient	Wrijvingscoëfficiënt
 Friction drop	Wrijvingsverlies
@@ -668,6 +677,7 @@ I or H section	I- of H-profiel
 If it was moved or deleted, Home shows instead	Als hij is verplaatst of verwijderd, toont Start in plaats daarvan
 Imbalance	Onbalans
 Impact pressure	Staudruk
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	In een gesloten tank nemen de stilstaande wanden het koppel op dat de rotor geeft. Hier verschillen ze {} %.
 In line	In lijn
 In time	In de tijd
 Include a verified copy of the Workbench project and its entire _files folder	Een geverifieerde kopie van het Workbench-project en de volledige _files-map meenemen
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Portaalraamwerk met wind- en dakbelasting
 Position of maximum camber	Positie van de maximale welving
 Potential flow	Potentiaalstroming
 Power	Voeding
+Power over {}	Vermogen gedeeld door {}
 Prandtl number	Prandtl-getal
 Prandtl–Meyer expansion	Prandtl–Meyer-expansie
 Preferences	Voorkeuren
@@ -1118,6 +1129,8 @@ Roller V	Rol V
 Rolling the wheel forward moves away instead of closer	Het wiel naar voren draaien beweegt weg in plaats van dichterbij
 Root chord	Wortelkoorde
 Rotate	Draaien
+Rotor	Rotor
+Rotor diameter	Rotordiameter
 Round edges	Randen afronden
 Round hole	Rond gat
 Round pipe	Ronde buis
@@ -1192,6 +1205,7 @@ Settlement y	Zetting y
 Settlement θ	Zetting θ
 Settling	Bezinking
 Setup	Instelling
+Shaft diameter	Asdiameter
 Shaft in torsion	As op torsie
 Shape	Vorm
 Share of the area with reversed flow	Aandeel van het oppervlak met omgekeerde stroming
@@ -1295,6 +1309,7 @@ Steps	Stappen
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Stijfheid, doorbuiging en de met Wahl gecorrigeerde schuifspanning van een ronddraadveer.
 Still	Stil
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Nog steeds niet gesloten: {} open randen, {} gedeeld door meer dan twee driehoeken, {} randen gewikkeld tegen hun buur.
+Stirred tank	Geroerde tank
 Stop	Stoppen
 Stop the current run	De lopende berekening stoppen
 Stop the current run and wait for it to finish before opening another case.	Stop de lopende berekening en wacht tot ze klaar is voordat je een andere case opent.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Raaklijn
 Tangent arc	Raakboog
+Tank diameter	Tankdiameter
 Temperature	Temperatuur
 Temperature change	Temperatuurverandering
 Temperature offset from ISA	Temperatuurafwijking ten opzichte van ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Het Workbench-project '{}' heeft geen Fluent-case of mesh.
 The air stays slower than sound all along the profile.	De lucht blijft langs het hele profiel langzamer dan het geluid.
 The assistant is not available here.	De assistent is hier niet beschikbaar.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	De bladen blijven waar ze getekend zijn terwijl de vloeistof eromheen draait. Staat er iets vasts dichtbij, dan geeft een andere stand een iets ander koppel.
 The block of {} is not written the way the editor reads; edit it in the file.	Het blok van {} is niet geschreven zoals de editor het leest; bewerk het in het bestand.
 The body	Het lichaam
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	De grenslaag wordt een stuk langs de plaat turbulent; de gemengde correlatie wordt gebruikt.
 The calculation stopped unexpectedly.	De berekening is onverwacht gestopt.
 The case could not be copied: {}	De case kon niet worden gekopieerd: {}
 The case could not be read.	De case kon niet worden gelezen.
+The case does not say the density of its fluid: torque and power are divided by it.	De casus noemt de dichtheid van de vloeistof niet: koppel en vermogen zijn erdoor gedeeld.
 The case has no folder name.	De case heeft geen mapnaam.
 The case has no mesh yet.	De case heeft nog geen mesh.
 The case has no results yet. Run it first.	De case heeft nog geen resultaten. Voer hem eerst uit.
@@ -1397,6 +1415,7 @@ The file could not be read.	Het bestand kon niet worden gelezen.
 The file is	Het bestand is
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De eerste cellen liggen noch in de laag aan de wand (y+ tot 5) noch erbuiten (30 of meer): warmte en wrijving kunnen 20 % te laag uitvallen.
 The flow	De stroming
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	De stroming achter de bladen schommelt: het koppel is het gemiddelde van de laatste {} iteraties, waarin het van {} tot {} ging. De tabel is van de laatste.
 The flow comes along x.	De stroming komt langs x.
 The flow could not be computed.	De stroming kon niet worden berekend.
 The flow has not settled along the duct: make it longer to compare.	De stroming is langs het kanaal niet tot rust gekomen: maak het langer om te vergelijken.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Ze verschijnen terwijl de solver el
 Thin airfoil (NACA four-digit camber)	Dunne vleugel (NACA vier-cijferige welving)
 Thin-walled pressure vessel	Dunwandig drukvat
 This case	Dit geval
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Dit is een doorsnede, per meter blad: van boven en onder komt niets binnen zoals in een echte tank, dus het vermogen is niet dat van een hele roerder.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dit is een gearchiveerd project. Open de bijbehorende eigen case opnieuw om de bewaarde instellingen en resultaten te behouden.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Dit is één moment van een stroming die in de tijd verandert, niet het gemiddelde. Los haar langer op, tot er wordt gemiddeld.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Dit model heeft {} knooppunten: het wordt opgelost wanneer je erom vraagt, niet bij elke toetsaanslag.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Bovenste uiteinde (z = diepte)
 Top side	Bovenste zijde
 Torque	Koppel
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Koppel uit vermogen en toerental, de oppervlakteschuifspanning en de torsiehoek van een massieve of holle as.
+Torque on each wall	Koppel op elke wand
+Torque to turn it	Koppel om hem te draaien
 Torus	Torus
 Total	Totaal
 Total drop	Totale daling
@@ -1719,6 +1741,7 @@ yields	bezwijkt
 {} on the list	{} in de lijst
 {} points	{} punten
 {} repeated triangles removed	{} dubbele driehoeken verwijderd
+{} rpm, {} m across, Reynolds number {}	{} tpm, diameter {} m, Reynoldsgetal {}
 {} to {} s	{} tot {} s
 {} triangles have no area	{} driehoeken hebben geen oppervlakte
 {} triangles turned to agree with their neighbours	{} driehoeken gedraaid om overeen te komen met hun buren

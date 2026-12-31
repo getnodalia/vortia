@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Una scatola quadrata chiusa su ogni lato, con la parete superiore che scorre: laminare, incomprimibile, stazionario (simpleFoam). Numero di Reynolds 100 per impostazione predefinita, il caso di Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Una piastra d'acciaio tirata da un'estremità: lo sforzo si accumula al foro.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Un canale 2D rettilineo con il fluido in ingresso da sinistra: laminare, incomprimibile, stazionario (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Un serbatoio con un rotore al centro, visto dall'alto, con o senza frangiflutti sulla parete. Incomprimibile e stazionario (simpleFoam), con il fluido intorno alle pale risolto in un sistema che gira con loro: laminare sotto un numero di Reynolds di 300, turbolento sopra. I risultati danno la coppia e la potenza per ogni metro di pala. Senza pale né frangiflutti è il flusso tra due cilindri, la cui coppia laminare è nota esattamente.
 A thin plate loaded in its own plane	Una piastra sottile caricata nel proprio piano
 A wall for each of the {} parts, to read their forces apart	Una parete per ciascuna delle {} parti, per leggerne separatamente le forze
 A wing	Un'ala
@@ -144,6 +145,9 @@ Back (ambient) pressure	Pressione di contropressione (ambiente)
 Back to the block	Torna al blocco
 Back to the case	Torna al caso
 Back to the field	Torna al campo
+Baffle thickness	Spessore dei frangiflutti
+Baffle width	Larghezza dei frangiflutti
+Baffles	Frangiflutti
 Bar	Asta
 Base cells along the length	Celle di base lungo la lunghezza
 Base shear	Taglio alla base
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Tra piastre
 Between rows	Tra le file
 Between tubes of a row	Tra i tubi di una fila
+Blade thickness	Spessore delle pale
+Blades	Pale
+Blades that turn in a tank	Pale che girano in un serbatoio
 Blank	Vuoto
 Blank drawing	Disegno vuoto
 Block	Blocco
@@ -466,6 +473,7 @@ Erase	Cancella
 Euler load (kN)	Carico di Eulero (kN)
 Event	Evento
 Every setting has to be a number.	Ogni impostazione deve essere un numero.
+Exact torque between two cylinders	Coppia esatta tra due cilindri
 Examples	Esempi
 Exhaust velocity	Velocità di scarico
 Exit Mach	Mach di uscita
@@ -563,6 +571,7 @@ Free-stream Mach number	Numero di Mach della corrente libera
 Free-stream pressure	Pressione della corrente libera
 Frequency	Frequenza
 Frequency (Hz)	Frequenza (Hz)
+Friction	Attrito
 Friction along the stream	Attrito lungo la corrente
 Friction coefficient	Coefficiente d'attrito
 Friction drop	Caduta per attrito
@@ -668,6 +677,7 @@ I or H section	Sezione a I o a H
 If it was moved or deleted, Home shows instead	Se è stato spostato o eliminato, viene mostrata la Home
 Imbalance	Squilibrio
 Impact pressure	Pressione d'impatto
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	In un serbatoio chiuso le pareti ferme ricevono la coppia che dà il rotore. Qui differiscono del {} %.
 In line	In linea
 In time	Nel tempo
 Include a verified copy of the Workbench project and its entire _files folder	Includi una copia verificata del progetto Workbench e l'intera cartella _files
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Telaio a portale con carico di vento e di c
 Position of maximum camber	Posizione della freccia massima
 Potential flow	Flusso potenziale
 Power	Alimentazione
+Power over {}	Potenza su {}
 Prandtl number	Numero di Prandtl
 Prandtl–Meyer expansion	Espansione di Prandtl–Meyer
 Preferences	Preferenze
@@ -1118,6 +1129,8 @@ Roller V	Rullo V
 Rolling the wheel forward moves away instead of closer	Far scorrere la rotella in avanti allontana invece di avvicinare
 Root chord	Corda di radice
 Rotate	Ruota
+Rotor	Rotore
+Rotor diameter	Diametro del rotore
 Round edges	Arrotonda spigoli
 Round hole	Foro circolare
 Round pipe	Tubo tondo
@@ -1192,6 +1205,7 @@ Settlement y	Cedimento y
 Settlement θ	Cedimento θ
 Settling	Sedimentazione
 Setup	Impostazione
+Shaft diameter	Diametro dell'albero
 Shaft in torsion	Albero in torsione
 Shape	Forma
 Share of the area with reversed flow	Quota dell'area con flusso invertito
@@ -1295,6 +1309,7 @@ Steps	Passi
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Rigidezza, freccia e sforzo di taglio corretto Wahl di una molla elicoidale a filo tondo.
 Still	Fermo
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Ancora non chiusa: {} spigoli aperti, {} condivisi da più di due triangoli, {} spigoli orientati contro il vicino.
+Stirred tank	Serbatoio agitato
 Stop	Ferma
 Stop the current run	Ferma l'esecuzione corrente
 Stop the current run and wait for it to finish before opening another case.	Ferma l'esecuzione corrente e attendi che termini prima di aprire un altro caso.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangente
 Tangent arc	Arco tangente
+Tank diameter	Diametro del serbatoio
 Temperature	Temperatura
 Temperature change	Variazione di temperatura
 Temperature offset from ISA	Scarto di temperatura rispetto all'ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Il progetto Workbench '{}' non ha un caso o una mesh Fluent.
 The air stays slower than sound all along the profile.	L’aria resta più lenta del suono lungo tutto il profilo.
 The assistant is not available here.	L'assistente non è disponibile qui.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Le pale restano dove sono disegnate mentre il fluido gira intorno a loro. Se c'è qualcosa di fisso vicino, un'altra posizione dà una coppia un po' diversa.
 The block of {} is not written the way the editor reads; edit it in the file.	Il blocco di {} non è scritto nel modo letto dall'editor; modificalo nel file.
 The body	Il corpo
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Lo strato limite diventa turbolento a metà della piastra; si usa la correlazione mista.
 The calculation stopped unexpectedly.	Il calcolo si è interrotto inaspettatamente.
 The case could not be copied: {}	Il caso non è stato copiato: {}
 The case could not be read.	Non è stato possibile leggere il caso.
+The case does not say the density of its fluid: torque and power are divided by it.	Il caso non indica la densità del suo fluido: coppia e potenza sono divise per essa.
 The case has no folder name.	Il caso non ha un nome di cartella.
 The case has no mesh yet.	Il caso non ha ancora una mesh.
 The case has no results yet. Run it first.	Il caso non ha ancora risultati. Eseguilo prima.
@@ -1397,6 +1415,7 @@ The file could not be read.	Il file non è stato letto.
 The file is	Il file è
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Le prime celle non sono né dentro lo strato alla parete (y+ fino a 5) né oltre (30 o più): il calore e l'attrito possono risultare più bassi del 20 %.
 The flow	Il flusso
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Il flusso dietro le pale oscilla: la coppia è la media delle ultime {} iterazioni, in cui è andata da {} a {}. La tabella è dell'ultima.
 The flow comes along x.	Il flusso scorre lungo x.
 The flow could not be computed.	Non è stato possibile calcolare il flusso.
 The flow has not settled along the duct: make it longer to compare.	Il flusso non si è assestato lungo il condotto: allungalo per confrontare.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Compaiono man mano che il solutore 
 Thin airfoil (NACA four-digit camber)	Profilo sottile (curvatura NACA a 4 cifre)
 Thin-walled pressure vessel	Recipiente in pressione a parete sottile
 This case	Questo caso
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	È una sezione, per ogni metro di pala: dall'alto e dal basso non entra nulla come in un serbatoio reale, quindi la sua potenza non è quella di una girante intera.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Questo è un progetto archiviato. Riapri il caso nativo salvato per mantenere le sue impostazioni e i suoi risultati.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Questo è un istante di un flusso che cambia nel tempo, non la sua media. Risolvilo più a lungo, finché non viene mediato.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Questo modello ha {} nodi: viene risolto quando lo chiedi, non a ogni tasto premuto.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Estremità superiore (z = profondità)
 Top side	Lato superiore
 Torque	Coppia torcente
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Coppia torcente da potenza e velocità, sforzo di taglio superficiale e angolo di torsione di un albero pieno o cavo.
+Torque on each wall	Coppia su ogni parete
+Torque to turn it	Coppia per farlo girare
 Torus	Toro
 Total	Totale
 Total drop	Caduta totale
@@ -1719,6 +1741,7 @@ yields	snervamento
 {} on the list	{} nell'elenco
 {} points	{} punti
 {} repeated triangles removed	{} triangoli ripetuti rimossi
+{} rpm, {} m across, Reynolds number {}	{} giri/min, {} m di diametro, numero di Reynolds {}
 {} to {} s	Da {} a {} s
 {} triangles have no area	{} triangoli senza area
 {} triangles turned to agree with their neighbours	{} triangoli orientati in modo concorde con i vicini

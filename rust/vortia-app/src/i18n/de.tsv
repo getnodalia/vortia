@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Ein quadratischer, allseits geschlossener Kasten, dessen obere Wand gleitet: laminar, inkompressibel, stationär (simpleFoam). Reynolds-Zahl standardmäßig 100, der Fall von Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Eine Stahlplatte, von einem Ende gezogen: Die Spannung staut sich am Loch.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Ein gerader 2D-Kanal, durch den das Fluid von links einströmt: laminar, inkompressibel, stationär (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Ein Behälter mit einem Rotor in der Mitte, von oben gesehen, mit oder ohne Strombrecher an der Wand. Inkompressibel und stationär (simpleFoam), wobei das Fluid um die Schaufeln in einem mitdrehenden System gelöst wird: laminar unter einer Reynolds-Zahl von 300, darüber turbulent. Die Ergebnisse nennen Drehmoment und Leistung je Meter Schaufel. Ohne Schaufeln und Strombrecher ist es die Strömung zwischen zwei Zylindern, deren laminares Drehmoment exakt bekannt ist.
 A thin plate loaded in its own plane	Eine dünne Platte, belastet in ihrer eigenen Ebene
 A wall for each of the {} parts, to read their forces apart	Eine Wand für jedes der {} Teile, um ihre Kräfte getrennt zu lesen
 A wing	Ein Flügel
@@ -144,6 +145,9 @@ Back (ambient) pressure	Gegendruck (Umgebung)
 Back to the block	Zurück zum Block
 Back to the case	Zurück zum Fall
 Back to the field	Zurück zum Feld
+Baffle thickness	Dicke der Strombrecher
+Baffle width	Breite der Strombrecher
+Baffles	Strombrecher
 Bar	Stab
 Base cells along the length	Grundzellen über die Länge
 Base shear	Basisquerkraft
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Zwischen Platten
 Between rows	Zwischen den Reihen
 Between tubes of a row	Zwischen Rohren einer Reihe
+Blade thickness	Schaufeldicke
+Blades	Schaufeln
+Blades that turn in a tank	Schaufeln, die sich in einem Behälter drehen
 Blank	Leer
 Blank drawing	Leere Zeichnung
 Block	Block
@@ -466,6 +473,7 @@ Erase	Radieren
 Euler load (kN)	Eulerlast (kN)
 Event	Ereignis
 Every setting has to be a number.	Jede Einstellung muss eine Zahl sein.
+Exact torque between two cylinders	Exaktes Drehmoment zwischen zwei Zylindern
 Examples	Beispiele
 Exhaust velocity	Austrittsgeschwindigkeit
 Exit Mach	Mach-Zahl am Austritt
@@ -563,6 +571,7 @@ Free-stream Mach number	Mach-Zahl der ungestörten Strömung
 Free-stream pressure	Druck der freien Strömung
 Frequency	Frequenz
 Frequency (Hz)	Frequenz (Hz)
+Friction	Reibung
 Friction along the stream	Reibung entlang der Strömung
 Friction coefficient	Reibungskoeffizient
 Friction drop	Reibungsverlust
@@ -668,6 +677,7 @@ I or H section	I- oder H-Profil
 If it was moved or deleted, Home shows instead	Wenn er verschoben oder gelöscht wurde, zeigt Start stattdessen etwas an
 Imbalance	Ungleichgewicht
 Impact pressure	Staudruck
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	In einem geschlossenen Behälter nehmen die stehenden Wände das Drehmoment des Rotors auf. Hier weichen sie um {} % ab.
 In line	Fluchtend
 In time	Zeitabhängig
 Include a verified copy of the Workbench project and its entire _files folder	Eine geprüfte Kopie des Workbench-Projekts und seines ganzen _files-Ordners einschließen
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Portalrahmen mit Wind- und Dachlast
 Position of maximum camber	Lage der größten Wölbung
 Potential flow	Potentialströmung
 Power	Leistung
+Power over {}	Leistung durch {}
 Prandtl number	Prandtl-Zahl
 Prandtl–Meyer expansion	Prandtl-Meyer-Expansion
 Preferences	Einstellungen
@@ -1118,6 +1129,8 @@ Roller V	Rolle V
 Rolling the wheel forward moves away instead of closer	Das Rad nach vorn zu drehen entfernt statt zu nähern
 Root chord	Wurzelprofiltiefe
 Rotate	Drehen
+Rotor	Rotor
+Rotor diameter	Rotordurchmesser
 Round edges	Kanten runden
 Round hole	Rundes Loch
 Round pipe	Rundes Rohr
@@ -1192,6 +1205,7 @@ Settlement y	Setzung y
 Settlement θ	Setzung θ
 Settling	Absetzen
 Setup	Einrichtung
+Shaft diameter	Wellendurchmesser
 Shaft in torsion	Welle auf Torsion
 Shape	Form
 Share of the area with reversed flow	Anteil der Fläche mit Rückströmung
@@ -1295,6 +1309,7 @@ Steps	Schritte
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Steifigkeit, Durchbiegung und Wahl-korrigierte Schubspannung einer Schraubenfeder aus Runddraht.
 Still	Ruhig
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Immer noch nicht geschlossen: {} offene Kanten, {} von mehr als zwei Dreiecken geteilt, {} Kanten gegen ihren Nachbarn ausgerichtet.
+Stirred tank	Rührbehälter
 Stop	Stopp
 Stop the current run	Aktuellen Lauf stoppen
 Stop the current run and wait for it to finish before opening another case.	Den aktuellen Lauf stoppen und warten, bis er beendet ist, bevor ein anderer Fall geöffnet wird.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangential
 Tangent arc	Tangentialer Bogen
+Tank diameter	Behälterdurchmesser
 Temperature	Temperatur
 Temperature change	Temperaturänderung
 Temperature offset from ISA	Temperaturabweichung von ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Das Workbench-Projekt '{}' enthält keinen Fluent-Fall und kein Netz.
 The air stays slower than sound all along the profile.	Die Luft bleibt am ganzen Profil langsamer als der Schall.
 The assistant is not available here.	Der Assistent ist hier nicht verfügbar.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Die Schaufeln bleiben, wo sie gezeichnet sind, während das Fluid sich um sie dreht. Ist etwas Festes in der Nähe, ergibt eine andere Stellung ein etwas anderes Drehmoment.
 The block of {} is not written the way the editor reads; edit it in the file.	Der Block von {} ist nicht so geschrieben, wie der Editor ihn liest; in der Datei bearbeiten.
 The body	Der Körper
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Die Grenzschicht wird auf einem Teil der Platte turbulent; es wird die gemischte Korrelation verwendet.
 The calculation stopped unexpectedly.	Die Berechnung ist unerwartet beendet worden.
 The case could not be copied: {}	Der Fall konnte nicht kopiert werden: {}
 The case could not be read.	Der Fall konnte nicht gelesen werden.
+The case does not say the density of its fluid: torque and power are divided by it.	Der Fall nennt die Dichte seines Fluids nicht: Drehmoment und Leistung sind durch sie geteilt.
 The case has no folder name.	Der Fall hat keinen Ordnernamen.
 The case has no mesh yet.	Der Fall hat noch kein Netz.
 The case has no results yet. Run it first.	Der Fall hat noch keine Ergebnisse. Zuerst ausführen.
@@ -1397,6 +1415,7 @@ The file could not be read.	Die Datei konnte nicht gelesen werden.
 The file is	Die Datei ist
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Die ersten Zellen liegen weder in der Schicht an der Wand (y+ bis 5) noch jenseits davon (30 oder mehr): Wärme und Reibung können 20 % zu niedrig ausfallen.
 The flow	Die Strömung
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Die Strömung hinter den Schaufeln schwankt: Das Drehmoment ist der Mittelwert der letzten {} Iterationen, in denen es von {} bis {} reichte. Die Tabelle gilt für die letzte.
 The flow comes along x.	Die Strömung kommt entlang x.
 The flow could not be computed.	Die Strömung konnte nicht berechnet werden.
 The flow has not settled along the duct: make it longer to compare.	Die Strömung hat sich entlang des Kanals nicht eingestellt: Verlängern Sie ihn zum Vergleichen.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	Sie erscheinen, während der Löser
 Thin airfoil (NACA four-digit camber)	Dünnes Profil (Wölbung NACA vierstellig)
 Thin-walled pressure vessel	Dünnwandiger Druckbehälter
 This case	Dieser Fall
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Das ist ein Schnitt, je Meter Schaufel: Von oben und unten strömt nichts zu wie in einem echten Behälter, daher ist die Leistung nicht die eines ganzen Rührers.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dies ist ein archiviertes Projekt. Den umgebenden Originalfall erneut öffnen, um seine gespeicherten Einstellungen und Ergebnisse zu behalten.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Das ist ein Augenblick einer zeitlich veränderlichen Strömung, nicht ihr Mittelwert. Rechnen Sie länger, bis gemittelt wird.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Dieses Modell hat {} Knoten: Es wird gelöst, wenn Sie es verlangen, nicht bei jedem Tastendruck.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Oberes Ende (z = Tiefe)
 Top side	Oberseite
 Torque	Torsionsmoment
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Torsionsmoment aus Leistung und Drehzahl, die Oberflächenschubspannung und der Verdrehwinkel einer massiven oder hohlen Welle.
+Torque on each wall	Drehmoment an jeder Wand
+Torque to turn it	Drehmoment zum Antreiben
 Torus	Torus
 Total	Gesamt
 Total drop	Gesamtabfall
@@ -1719,6 +1741,7 @@ yields	fließt
 {} on the list	{} in der Liste
 {} points	{} Punkte
 {} repeated triangles removed	{} doppelte Dreiecke entfernt
+{} rpm, {} m across, Reynolds number {}	{} U/min, {} m Durchmesser, Reynolds-Zahl {}
 {} to {} s	{} bis {} s
 {} triangles have no area	{} Dreiecke haben keine Fläche
 {} triangles turned to agree with their neighbours	{} Dreiecke gedreht, damit sie zu ihren Nachbarn passen

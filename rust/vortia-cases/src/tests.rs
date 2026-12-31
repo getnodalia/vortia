@@ -2849,6 +2849,132 @@ fn a_bank_of_tubes_leaves_the_room_and_the_first_cell_it_should() {
 }
 
 #[test]
+fn a_stirred_tank_is_all_its_room_and_its_middle_turns() {
+    for (blades, baffles, model) in [
+        (6, 4, EddyModel::RealizableKEpsilon),
+        (0, 0, EddyModel::RealizableKEpsilon),
+        (3, 2, EddyModel::KOmegaSst),
+        (2, 7, EddyModel::RealizableKEpsilon),
+    ] {
+        let tank = StirredTank {
+            blades,
+            baffles,
+            model,
+            ..StirredTank::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let what = format!("{blades} blades, {baffles} baffles");
+        let geometry = MeshGeometry::compute(&mesh);
+        assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0), "{what}");
+        let report = check(&mesh, &geometry);
+        let bad = report.unsolvable();
+        assert!(bad.is_empty(), "{what}: {bad:?}");
+
+        let circle = |d: f64| 0.25 * std::f64::consts::PI * d * d;
+        let solid = if blades == 0 {
+            circle(tank.rotor_diameter)
+        } else {
+            let reach = 0.5 * (tank.rotor_diameter - tank.shaft_diameter);
+            circle(tank.shaft_diameter) + blades as f64 * reach * tank.blade_thickness
+        };
+        let held = baffles as f64 * tank.baffle_width * tank.baffle_thickness;
+        let height = {
+            let z = mesh.points().iter().map(|p| p.z);
+            z.clone().fold(f64::MIN, f64::max) - z.fold(f64::MAX, f64::min)
+        };
+        let room = circle(tank.tank_diameter) - solid - held;
+        let area = geometry.total_volume() / height;
+        assert!((area / room - 1.0).abs() < 0.01, "{what}: {area} {room}");
+
+        // The zone holds the rotor and none of what stands still.
+        let zones = read(dir.path(), "constant/polyMesh/cellZones");
+        let list = zones.split("List<label>").nth(1).unwrap();
+        let turning: std::collections::HashSet<usize> = list[list.find('(').unwrap()..]
+            .split(|c: char| !c.is_ascii_digit())
+            .filter_map(|n| n.parse().ok())
+            .collect();
+        let inside = |cell: usize| turning.contains(&cell);
+        let cells = |patch: &str| {
+            let patch = mesh.patch(patch).unwrap();
+            mesh.owner()[patch.start..patch.start + patch.size].to_vec()
+        };
+        assert!(cells("rotor").into_iter().all(inside), "{what}");
+        assert!(!cells("tank").into_iter().any(inside), "{what}");
+        if baffles > 0 {
+            assert!(!cells("baffles").into_iter().any(inside), "{what}");
+        } else {
+            assert!(mesh.patch("baffles").is_none(), "{what}");
+        }
+
+        let turbulence = read(dir.path(), "constant/turbulenceProperties");
+        let (eddy, field) = match model {
+            EddyModel::KOmegaSst => ("kOmegaSST", "0/omega"),
+            EddyModel::RealizableKEpsilon => ("realizableKE", "0/epsilon"),
+        };
+        assert!(turbulence.contains(eddy), "{turbulence}");
+        assert!(dir.path().join(field).is_file());
+        end_at(dir.path(), 3);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap();
+    }
+
+    let mut slow = StirredTank::default();
+    slow.set("viscosity", 1.0e-3).unwrap();
+    assert!(slow.is_laminar());
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::StirredTank(slow)).unwrap();
+    assert!(read(dir.path(), "constant/turbulenceProperties").contains("laminar"));
+    assert!(!dir.path().join("0/k").exists());
+}
+
+#[test]
+fn a_stirred_tank_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut tank = StirredTank::default();
+        for &(name, value) in settings {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "tank-diameter",
+        "rotor-diameter",
+        "shaft-diameter",
+        "blade-thickness",
+        "baffle-width",
+        "baffle-thickness",
+        "viscosity",
+        "density",
+        "y-plus",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    for value in [0.0, f64::NAN, f64::INFINITY] {
+        assert!(!refused(&[("rpm", value)]).is_empty(), "rpm {value}");
+    }
+    assert!(refused(&[("blades", 1.0)]).contains("two at least"));
+    assert!(refused(&[("blades", 25.0)]).contains("blades"));
+    assert!(refused(&[("blade-angle", f64::NAN)]).contains("angle"));
+    assert!(refused(&[("blade-angle", 0.0)]).contains("same angle"));
+    assert!(refused(&[("shaft-diameter", 0.095)]).contains("shaft"));
+    assert!(refused(&[("blade-thickness", 0.02)]).contains("do not fit"));
+    assert!(refused(&[("baffle-width", 0.099)]).contains("some room"));
+    assert!(refused(&[("rotor-diameter", 0.31)]).contains("some room"));
+    assert!(refused(&[("y-plus", 5.0)]).contains("30 or more"));
+    assert!(refused(&[("cells", 4.0)]).contains("cells"));
+    let mut tank = StirredTank::default();
+    assert!(tank.set("blades", 2.5).is_err());
+    assert!(tank.set("height", 1.0).is_err());
+}
+
+#[test]
 fn a_bank_followed_in_time_has_whole_tubes_and_no_plane_of_symmetry() {
     for (arrangement, pitches) in [
         (TubeArrangement::InLine, (2.0, 2.0)),

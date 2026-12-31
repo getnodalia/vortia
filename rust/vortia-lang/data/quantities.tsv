@@ -299,3 +299,14 @@ the stream's temperature	la temperatura de la corriente
 the stream's pressure	la presión de la corriente
 the viscosity ratio	la relación de viscosidades
 the iterations	las iteraciones
+the tank's diameter	el diámetro del depósito
+the rotor's diameter	el diámetro del rotor
+the shaft's diameter	el diámetro del eje
+the speed of the rotor	la velocidad del rotor
+the blades	las palas
+the baffles	los deflectores
+the blades' thickness	el grosor de las palas
+the baffles' width	el ancho de los deflectores
+the baffles' thickness	el grosor de los deflectores
+the cells across the tank	las celdas a lo ancho del depósito
+a stirred tank	un depósito agitado

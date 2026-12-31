@@ -1295,6 +1295,57 @@ pub const ES: &[(&str, &str)] = &[
         "Create the case in time instead of steady to follow how it swings.",
         "Crea el caso en el tiempo en vez de estacionario para seguir cómo oscila.",
     ),
+    ("Stirred tank", "Depósito agitado"),
+    (
+        "Blades that turn in a tank",
+        "Palas que giran en un depósito",
+    ),
+    (
+        "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.",
+        "Un depósito con un rotor en el centro, visto desde arriba, con o sin deflectores en la pared. Incompresible y estacionario (simpleFoam), con el fluido que rodea las palas resuelto en un sistema que gira con ellas: laminar por debajo de un número de Reynolds de 300, turbulento por encima. Los resultados dan el par y la potencia por cada metro de pala. Sin palas ni deflectores es el flujo entre dos cilindros, cuyo par laminar se conoce de forma exacta.",
+    ),
+    ("Tank diameter", "Diámetro del depósito"),
+    ("Rotor diameter", "Diámetro del rotor"),
+    ("Shaft diameter", "Diámetro del eje"),
+    ("Blades", "Palas"),
+    ("Blade thickness", "Grosor de las palas"),
+    ("Baffles", "Deflectores"),
+    ("Baffle width", "Ancho de los deflectores"),
+    ("Baffle thickness", "Grosor de los deflectores"),
+    ("Rotor", "Rotor"),
+    ("Power", "Potencia"),
+    ("Torque to turn it", "Par para hacerlo girar"),
+    ("Power over {}", "Potencia entre {}"),
+    (
+        "Exact torque between two cylinders",
+        "Par exacto entre dos cilindros",
+    ),
+    ("Torque on each wall", "Par en cada pared"),
+    ("Friction", "Fricción"),
+    (
+        "{} rpm, {} m across, Reynolds number {}",
+        "{} rpm, {} m de diámetro, número de Reynolds {}",
+    ),
+    (
+        "The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.",
+        "El flujo detrás de las palas oscila: el par es la media de las últimas {} iteraciones, en las que fue de {} a {}. La tabla es de la última.",
+    ),
+    (
+        "In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.",
+        "En un depósito cerrado las paredes quietas reciben el par que da el rotor. Aquí difieren un {} %.",
+    ),
+    (
+        "The case does not say the density of its fluid: torque and power are divided by it.",
+        "El caso no dice la densidad de su fluido: el par y la potencia están divididos por ella.",
+    ),
+    (
+        "This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.",
+        "Es una sección, por cada metro de pala: no entra nada por encima ni por debajo, como sí ocurre en un depósito real, así que su potencia no es la de un rodete completo.",
+    ),
+    (
+        "The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.",
+        "Las palas se quedan donde están dibujadas mientras el fluido gira a su alrededor. Si hay algo fijo cerca, otra posición da un par algo distinto.",
+    ),
     (
         "Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.",
         "Las funciones de pared no aciertan bien dónde se separa el flujo de un tubo redondo: el calor puede salir un 40 % bajo y la caída de presión un 40 % alta. Usa una primera celda con y+ = 1.",

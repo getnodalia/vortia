@@ -58,6 +58,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	En kvadratisk låda, stängd på alla sidor, vars övre vägg glider: laminär, inkompressibel, stationär (simpleFoam). Reynolds-talet är som standard 100, fallet från Ghia m.fl. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	En stålplatta dragen från ena änden: spänningen samlas vid hålet.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	En rak 2D-kanal med fluiden inkommande till vänster: laminär, inkompressibel, stationär (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	En tank med en rotor i mitten, sedd uppifrån, med eller utan bafflar på väggen. Inkompressibel och stationär (simpleFoam), där vätskan runt bladen löses i ett system som snurrar med dem: laminär under ett Reynoldstal på 300, turbulent över. Resultaten ger vridmoment och effekt för varje meter blad. Utan blad och bafflar är det strömningen mellan två cylindrar, vars laminära vridmoment är exakt känt.
 A thin plate loaded in its own plane	En tunn platta belastad i sitt eget plan
 A wall for each of the {} parts, to read their forces apart	En vägg för var och en av de {} delarna, för att läsa deras krafter var för sig
 A wing	En vinge
@@ -144,6 +145,9 @@ Back (ambient) pressure	Mottryck (omgivning)
 Back to the block	Tillbaka till blocket
 Back to the case	Tillbaka till fallet
 Back to the field	Tillbaka till fältet
+Baffle thickness	Bafflarnas tjocklek
+Baffle width	Bafflarnas bredd
+Baffles	Bafflar
 Bar	Lodstreck
 Base cells along the length	Basceller längs längden
 Base shear	Basskjuvkraft
@@ -165,6 +169,9 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mellan plattor
 Between rows	Mellan rader
 Between tubes of a row	Mellan rör i en rad
+Blade thickness	Bladens tjocklek
+Blades	Blad
+Blades that turn in a tank	Blad som snurrar i en tank
 Blank	Tom
 Blank drawing	Tom ritning
 Block	Block
@@ -466,6 +473,7 @@ Erase	Radera
 Euler load (kN)	Eulerlast (kN)
 Event	Händelse
 Every setting has to be a number.	Varje inställning måste vara ett tal.
+Exact torque between two cylinders	Exakt vridmoment mellan två cylindrar
 Examples	Exempel
 Exhaust velocity	Utströmningshastighet
 Exit Mach	Machtal vid utloppet
@@ -563,6 +571,7 @@ Free-stream Mach number	Machtal i den ostörda strömmen
 Free-stream pressure	Trycket i den ostörda strömmen
 Frequency	Frekvens
 Frequency (Hz)	Frekvens (Hz)
+Friction	Friktion
 Friction along the stream	Friktion längs strömmen
 Friction coefficient	Friktionskoefficient
 Friction drop	Friktionsförlust
@@ -668,6 +677,7 @@ I or H section	I- eller H-profil
 If it was moved or deleted, Home shows instead	Om det flyttats eller tagits bort visas Start i stället
 Imbalance	Obalans
 Impact pressure	Stötryck
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	I en sluten tank tar de stillastående väggarna upp vridmomentet som rotorn ger. Här skiljer de sig {} %.
 In line	I linje
 In time	I tiden
 Include a verified copy of the Workbench project and its entire _files folder	Ta med en verifierad kopia av Workbench-projektet och hela dess _files-mapp
@@ -995,6 +1005,7 @@ Portal frame with wind and roof load	Portalram med vind- och takbelastning
 Position of maximum camber	Läge för största kamber
 Potential flow	Potentialströmning
 Power	Effekt
+Power over {}	Effekt genom {}
 Prandtl number	Prandtltal
 Prandtl–Meyer expansion	Prandtl–Meyer-expansion
 Preferences	Inställningar
@@ -1118,6 +1129,8 @@ Roller V	Rulle V
 Rolling the wheel forward moves away instead of closer	Att rulla hjulet framåt zoomar bort i stället för in
 Root chord	Rotkorda
 Rotate	Rotera
+Rotor	Rotor
+Rotor diameter	Rotorns diameter
 Round edges	Runda kanter
 Round hole	Runt hål
 Round pipe	Runt rör
@@ -1192,6 +1205,7 @@ Settlement y	Sättning y
 Settlement θ	Sättning θ
 Settling	Inlöpning
 Setup	Inställning
+Shaft diameter	Axelns diameter
 Shaft in torsion	Axel i vridning
 Shape	Form
 Share of the area with reversed flow	Andel av ytan med omvänd strömning
@@ -1295,6 +1309,7 @@ Steps	Steg
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Styvhet, nedböjning och Wahl-korrigerad skjuvspänning för en spiralfjäder av rund tråd.
 Still	Stilla
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Fortfarande inte sluten: {} öppna kanter, {} delade av fler än två trianglar, {} kanter lindade mot sin granne.
+Stirred tank	Omrörd tank
 Stop	Stoppa
 Stop the current run	Stoppa den pågående körningen
 Stop the current run and wait for it to finish before opening another case.	Stoppa den pågående körningen och vänta tills den är klar innan du öppnar ett annat fall.
@@ -1351,6 +1366,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangent
 Tangent arc	Tangentbåge
+Tank diameter	Tankens diameter
 Temperature	Temperatur
 Temperature change	Temperaturförändring
 Temperature offset from ISA	Temperaturavvikelse från ISA
@@ -1365,12 +1381,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektet ”{}” har inget Fluent-fall eller nät.
 The air stays slower than sound all along the profile.	Luften förblir långsammare än ljudet längs hela profilen.
 The assistant is not available here.	Assistenten är inte tillgänglig här.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Bladen stannar där de är ritade medan vätskan snurrar runt dem. Finns något fast i närheten ger ett annat läge ett något annat vridmoment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocket för {} är inte skrivet på ett sätt som redigeraren läser; redigera det i filen.
 The body	Kroppen
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Gränsskiktet blir turbulent en bit längs plattan; den blandade korrelationen används.
 The calculation stopped unexpectedly.	Beräkningen stoppade oväntat.
 The case could not be copied: {}	Fallet kunde inte kopieras: {}
 The case could not be read.	Fallet kunde inte läsas.
+The case does not say the density of its fluid: torque and power are divided by it.	Fallet anger inte vätskans densitet: vridmoment och effekt är delade med den.
 The case has no folder name.	Fallet har inget mappnamn.
 The case has no mesh yet.	Fallet har inget nät ännu.
 The case has no results yet. Run it first.	Fallet har inga resultat ännu. Kör det först.
@@ -1397,6 +1415,7 @@ The file could not be read.	Filen kunde inte läsas.
 The file is	Filen är
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De första cellerna ligger varken i skiktet vid väggen (y+ upp till 5) eller utanför det (30 eller mer): värmen och friktionen kan bli 20 % för låga.
 The flow	Flödet
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Strömningen bakom bladen svänger: vridmomentet är medelvärdet av de sista {} iterationerna, där det gick från {} till {}. Tabellen är från den sista.
 The flow comes along x.	Flödet kommer längs x.
 The flow could not be computed.	Strömningen kunde inte beräknas.
 The flow has not settled along the duct: make it longer to compare.	Strömningen har inte stabiliserats längs kanalen: gör den längre för att jämföra.
@@ -1474,6 +1493,7 @@ They appear as the solver reports each step.	De visas när lösaren rapporterar 
 Thin airfoil (NACA four-digit camber)	Tunn profil (NACA-kamber med fyra siffror)
 Thin-walled pressure vessel	Tunnväggigt tryckkärl
 This case	Detta fall
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Detta är ett snitt, för varje meter blad: inget kommer in uppifrån eller nerifrån som i en verklig tank, så effekten är inte ett helt impellers.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Det här är ett arkiverat projekt. Öppna den omgivande ursprungliga fallet igen för att behålla dess sparade inställningar och resultat.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Detta är ett ögonblick av en strömning som ändras med tiden, inte dess medelvärde. Lös den längre, tills den medelvärdesbildas.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Den här modellen har {} noder: den löses när du begär det, inte vid varje tangenttryckning.
@@ -1509,6 +1529,8 @@ Top end (z = depth)	Övre änden (z = djup)
 Top side	Övre sidan
 Torque	Vridmoment
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Vridmoment ur effekt och varvtal, ytskjuvspänning och vridningsvinkel för en massiv eller ihålig axel.
+Torque on each wall	Vridmoment på varje vägg
+Torque to turn it	Vridmoment för att snurra den
 Torus	Torus
 Total	Totalt
 Total drop	Total förlust
@@ -1719,6 +1741,7 @@ yields	flyter
 {} on the list	{} i listan
 {} points	{} punkter
 {} repeated triangles removed	{} upprepade trianglar borttagna
+{} rpm, {} m across, Reynolds number {}	{} varv/min, diameter {} m, Reynoldstal {}
 {} to {} s	{} till {} s
 {} triangles have no area	{} trianglar har ingen area
 {} triangles turned to agree with their neighbours	{} trianglar vända så att de stämmer med grannarna
