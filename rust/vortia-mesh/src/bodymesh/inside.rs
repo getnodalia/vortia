@@ -20,6 +20,7 @@ use super::octree::{Lattice, Octree, Refinement};
 use super::{LayerSpec, LayerStats, MAX_LEVEL, Region, SideKind, SnapStats, assemble, snap};
 use crate::error::{MeshError, Result};
 use crate::stl::{Stl, SurfacePart};
+use crate::vectors::{cross, dot, sub};
 
 type P = [f64; 3];
 
@@ -69,19 +70,6 @@ pub struct InsideStats {
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(MeshError::Invalid(message.into()))
-}
-fn sub(a: P, b: P) -> P {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn dot(a: P, b: P) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: P, b: P) -> P {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
 }
 fn unit(a: P) -> P {
     let n = dot(a, a).sqrt();

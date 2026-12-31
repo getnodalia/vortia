@@ -24,6 +24,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use crate::error::{MeshError, Result};
 use crate::stl::{Stl, Summary, SurfacePart};
+use crate::vectors::{cross, dot, sub};
 
 /// What [`repair`] may do.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -148,22 +149,6 @@ impl Report {
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(MeshError::Invalid(message.into()))
-}
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// The directions, `(from, to)`, each shared edge is walked in, by edge: `(low, high)`.

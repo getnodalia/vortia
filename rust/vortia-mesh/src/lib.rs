@@ -42,6 +42,7 @@ pub mod repair;
 pub mod stl;
 pub mod su2;
 pub mod tri2d;
+pub mod vectors;
 pub mod wall;
 pub mod wedge;
 pub mod workbench;

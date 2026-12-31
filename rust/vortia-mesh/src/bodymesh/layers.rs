@@ -18,6 +18,7 @@ use crate::check::{SKEW_THRESHOLD, face_skewness};
 use crate::error::{MeshError, Result};
 use crate::geometry::MeshGeometry;
 use crate::polymesh::PolyMesh;
+use crate::vectors::{add, cross, dot, norm, scale, sub};
 
 /// The most layers asked for.
 pub const MAX_LAYERS: usize = 20;
@@ -66,29 +67,6 @@ pub struct LayerStats {
 
 fn bad<T>(message: impl Into<String>) -> Result<T> {
     Err(MeshError::Invalid(message.into()))
-}
-
-fn sub(a: P, b: P) -> P {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn add(a: P, b: P) -> P {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-fn scale(a: P, s: f64) -> P {
-    [a[0] * s, a[1] * s, a[2] * s]
-}
-fn dot(a: P, b: P) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: P, b: P) -> P {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-fn norm(a: P) -> f64 {
-    dot(a, a).sqrt()
 }
 fn p3(v: Vec3) -> P {
     [v.x, v.y, v.z]

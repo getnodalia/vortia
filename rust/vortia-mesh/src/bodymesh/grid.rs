@@ -7,6 +7,7 @@
 //! counts each crossing exactly once on a watertight surface.
 
 use crate::stl::Stl;
+use crate::vectors::{cross, dot, sub};
 
 /// The component `a` (0, 1 or 2) of a point; any other `a` reads as 0.
 pub(super) fn at<T: Copy + Default>(v: &[T; 3], a: usize) -> T {
@@ -18,22 +19,6 @@ pub(super) fn put<T>(v: &mut [T; 3], a: usize, x: T) {
     if let Some(slot) = v.get_mut(a) {
         *slot = x;
     }
-}
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 #[derive(Clone, Copy)]

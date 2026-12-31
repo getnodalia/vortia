@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use vortia_mesh::bodymesh::{self, InsidePatch, InsideSpec, InsideStats, LayerSpec, SideKind};
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::stl::Stl;
+use vortia_mesh::vectors::{norm, sub};
 
 use crate::duct::{Eddies, LAMINAR, RESOLVED, Relaxation, settings};
 use crate::error::{CaseError, Result};
@@ -103,14 +104,6 @@ pub struct Opening {
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(CaseError::Invalid(message.into()))
-}
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn length(a: [f64; 3]) -> f64 {
-    a.iter().map(|x| x * x).sum::<f64>().sqrt()
 }
 
 impl Inside {
@@ -295,7 +288,7 @@ impl Inside {
             ];
             if let Some((sum, total)) = areas.get_mut(part) {
                 *sum = [sum[0] + s[0], sum[1] + s[1], sum[2] + s[2]];
-                *total += length(s);
+                *total += norm(s);
             }
         }
         let mut rims = vec![0.0; self.surface.parts.len()];
@@ -305,7 +298,7 @@ impl Inside {
                     if self.is_wall(other)
                         && let Some(r) = rims.get_mut(part)
                     {
-                        *r += length(sub(corner(*p), corner(*q)));
+                        *r += norm(sub(corner(*p), corner(*q)));
                     }
                 }
             }
@@ -332,7 +325,7 @@ impl Inside {
                 Piece::Outlet => flow / out,
                 _ => continue,
             };
-            let net = length(sum);
+            let net = norm(sum);
             if net < 0.99 * area {
                 return invalid(format!("the opening '{}' has to be flat", part.name));
             }

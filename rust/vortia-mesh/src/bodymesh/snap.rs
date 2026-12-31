@@ -15,6 +15,7 @@ use vortia_core::Vec3;
 use vortia_foamfile::RawPolyMesh;
 
 use super::grid::TriGrid;
+use crate::vectors::{add, cross, dot, norm, scale, sub};
 
 /// What snapping did.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -34,30 +35,6 @@ type P = [f64; 3];
 fn get<T: Copy + Default>(v: &[T], i: usize) -> T {
     v.get(i).copied().unwrap_or_default()
 }
-
-fn sub(a: P, b: P) -> P {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn add(a: P, b: P) -> P {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-fn scale(a: P, s: f64) -> P {
-    [a[0] * s, a[1] * s, a[2] * s]
-}
-fn dot(a: P, b: P) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: P, b: P) -> P {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-fn norm(a: P) -> f64 {
-    dot(a, a).sqrt()
-}
-
 /// The centre and the area vector (along the right-hand normal of the ring) of a face.
 fn face_geometry(ring: &[usize], pts: &[P]) -> (P, P) {
     let n = ring.len();
