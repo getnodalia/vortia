@@ -53,6 +53,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 ### Corregido
 
 - El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
+- Un cálculo incompresible o de convección natural que se dispara para y lo dice. Antes podía llegar hasta la última iteración con velocidades sin sentido y darse por terminado.
+- `yplus` en los perfiles y en los cuerpos 3D es el del centro de la primera celda, que es donde trabaja la función de pared. Antes era su altura, y el centro quedaba a la mitad. Los casos nuevos tienen la primera celda el doble de alta; los ya creados no cambian.
+- Un perfil incompresible no admite un campo lejano a más de 50 cuerdas, porque el cálculo se disparaba.
 - El momento de cabeceo de un perfil (`vortia airfoil`, la pestaña Resultados y su informe) salía con el signo cambiado. Ahora es positivo cuando levanta el morro. La sustentación y la resistencia no cambian.
 - Un caso de cuña podía no darse nunca por convergido por el residuo de `Uz`, que solo tenía ruido de redondeo.
 - En los formularios de caso nuevo, un número muy pequeño, como la viscosidad del agua, se veía como 0 y se perdía al arrastrarlo. Ahora se escribe con exponente.

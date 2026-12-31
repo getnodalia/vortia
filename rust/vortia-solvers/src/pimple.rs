@@ -49,6 +49,7 @@ use crate::marching;
 use crate::mean_flow::MeanFlow;
 use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::rans::Turbulence;
+use crate::runaway;
 use crate::simple::{Relaxation, Schemes, Viscosity, check_models, momentum_equation};
 
 /// The most passes one time step may take.
@@ -478,6 +479,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 force.correct(&fv, &mut flow.u, &r_a, Some(past.rate()), &mut log);
             }
 
+            runaway::check(&name, &flow.u)?;
             if let Some(t) = turbulence
                 .as_mut()
                 .filter(|_| last || !passes.model_in_last_only)

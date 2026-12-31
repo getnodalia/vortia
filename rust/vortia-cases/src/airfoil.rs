@@ -48,7 +48,7 @@ pub struct Airfoil {
     pub cells_normal: usize,
     /// Cells along the wake.
     pub cells_wake: usize,
-    /// The first cell's height, as a `y+` for a flat plate at this Reynolds number.
+    /// The `y+` of the first cell's centre, for a flat plate at this Reynolds number.
     pub yplus: f64,
     pub model: AirfoilModel,
     /// Free-stream turbulence intensity of the k-ω SST run (a fraction of the speed).
@@ -80,6 +80,10 @@ impl Default for Airfoil {
 
 /// The depth of the one cell the 2D flow is solved in, as a fraction of the chord.
 pub(crate) const DEPTH: f64 = 0.1;
+/// The furthest far field of an incompressible airfoil, in chords. Past some 60 the columns of
+/// cells above the profile are thousands of times taller than wide at the outer edge, and
+/// `simpleFoam` blows up there; `vortiaCentralFoam` does not.
+const FURTHEST: f64 = 50.0;
 /// Points sampled on each surface for the spline the block edge follows.
 pub(crate) const SURFACE_POINTS: usize = 160;
 /// Points on the quarter circle of the far field.
@@ -522,7 +526,13 @@ impl Airfoil {
         let angle = self.angle()?;
         let nu = speed * chord / reynolds;
         let depth = DEPTH * chord;
-        let block_mesh_dict = self.c_grid(first_cell(yplus, reynolds, chord))?;
+        if self.far > FURTHEST {
+            return Err(CaseError::Invalid(format!(
+                "an incompressible airfoil takes a far field at up to {FURTHEST} chords, not {}",
+                self.far
+            )));
+        }
+        let block_mesh_dict = self.c_grid(first_height(yplus, reynolds, chord))?;
 
         let (sin_a, cos_a) = angle.sin_cos();
         let (ux, uy) = (speed * cos_a, speed * sin_a);
@@ -711,11 +721,11 @@ impl Airfoil {
     }
 }
 
-/// The height of the first cell for a `y+`, for a flat plate at the chord's Reynolds number, from
+/// The height of the first cell that puts its centre at a `y+`, for a flat plate at the chord's Reynolds number, from
 /// Schlichting's skin friction `Cf = (2 log10 Re − 0.65)^−2.3`.
-pub(crate) fn first_cell(yplus: f64, reynolds: f64, chord: f64) -> f64 {
+pub(crate) fn first_height(yplus: f64, reynolds: f64, chord: f64) -> f64 {
     let cf = (2.0 * reynolds.log10() - 0.65).powf(-2.3);
-    yplus * chord / (reynolds * (0.5 * cf).sqrt())
+    2.0 * yplus * chord / (reynolds * (0.5 * cf).sqrt())
 }
 
 /// A field of an airfoil case: what it starts as and its conditions on the profile, the far field

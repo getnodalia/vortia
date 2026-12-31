@@ -63,7 +63,7 @@ pub struct Body {
     pub layers: usize,
     /// How much thicker each layer is than the one under it.
     pub layer_growth: f64,
-    /// The y+ the first layer is sized for (from a flat-plate friction estimate); 0 sizes it as
+    /// The y+ of the centre of the first layer (from a flat-plate friction estimate); 0 sizes it as
     /// a tenth of the surface cell instead.
     pub yplus: f64,
     /// Whether a surface made of named parts gets a wall patch for each (`body_<part>`), so the
@@ -259,7 +259,8 @@ impl Body {
                 let reynolds = size("the Reynolds number", self.reynolds, 1.0e10)?;
                 // y = y+ nu / u_tau, with u_tau = U sqrt(cf / 2) and the flat-plate cf.
                 let friction = 0.026 * reynolds.powf(-1.0 / 7.0);
-                yplus * length / (reynolds * (0.5 * friction).sqrt())
+                // The centre of the layer goes there, at half its height.
+                2.0 * yplus * length / (reynolds * (0.5 * friction).sqrt())
             } else {
                 0.1 * base / f64::from(1u32 << self.levels)
             };

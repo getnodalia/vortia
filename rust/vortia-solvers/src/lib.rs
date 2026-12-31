@@ -43,6 +43,7 @@ pub(crate) mod rans;
 pub(crate) mod realizable;
 pub mod rho_central;
 pub mod rho_simple;
+mod runaway;
 pub mod scalar_transport;
 pub mod set_fields;
 pub mod simple;

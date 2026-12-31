@@ -8,7 +8,7 @@
 //! air's viscosity follows from the temperature; a Reynolds number, as wind tunnels give, sets
 //! the pressure instead.
 
-use crate::airfoil::{Airfoil, DEPTH, field_file, first_cell, inlet_out};
+use crate::airfoil::{Airfoil, DEPTH, field_file, first_height, inlet_out};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::size;
@@ -198,7 +198,7 @@ impl TransonicAirfoil {
         let sst = self.model == GasModel::KOmegaSst;
         let y1 = if viscous {
             // The y+ is that of the cell's centre, which is where the wall functions take it.
-            2.0 * first_cell(yplus, reynolds, chord)
+            first_height(yplus, reynolds, chord)
         } else {
             // Nearly square cells on the surface, which has no boundary layer.
             0.32 * chord / foil.cells_chord.max(1) as f64

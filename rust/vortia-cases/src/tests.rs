@@ -3189,26 +3189,57 @@ fn a_compressible_airfoil_has_the_stream_it_was_asked_for() {
 }
 
 #[test]
-fn the_first_cell_of_a_compressible_airfoil_has_its_centre_where_its_y_plus_asks() {
-    let dir = tempfile::tempdir().unwrap();
-    let foil = coarse_transonic(GasModel::KOmegaSst);
-    create(dir.path(), &Geometry::TransonicAirfoil(foil.clone())).unwrap();
-    let mesh = PolyMesh::read_case(dir.path()).unwrap();
-    let geo = MeshGeometry::compute(&mesh);
-    let wall = mesh.patch("airfoil").unwrap();
-    // y+ 1 on a flat plate at that Reynolds number, whose friction is Schlichting's.
-    let cf = (2.0 * 6.5e6_f64.log10() - 0.65).powf(-2.3);
-    let asked = 1.0 / (6.5e6 * (0.5 * cf).sqrt());
-    let mut heights: Vec<f64> = wall
-        .faces()
-        .map(|f| {
-            let n = geo.face_areas[f] / geo.face_areas[f].norm();
-            (geo.face_centres[f] - geo.cell_centres[mesh.owner()[f]]).dot(n)
+fn the_first_cell_of_an_airfoil_has_its_centre_where_its_y_plus_asks() {
+    let coarse = Airfoil {
+        cells_chord: 60,
+        cells_normal: 32,
+        cells_wake: 20,
+        ..Airfoil::default()
+    };
+    for (case, yplus, reynolds) in [
+        (
+            Geometry::TransonicAirfoil(coarse_transonic(GasModel::KOmegaSst)),
+            1.0,
+            6.5e6_f64,
+        ),
+        (Geometry::Airfoil(coarse), 30.0, 6.0e6),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &case).unwrap();
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let geo = MeshGeometry::compute(&mesh);
+        let wall = mesh.patch("airfoil").unwrap();
+        // The y+ of a flat plate at that Reynolds number, whose friction is Schlichting's.
+        let cf = (2.0 * reynolds.log10() - 0.65).powf(-2.3);
+        let asked = yplus / (reynolds * (0.5 * cf).sqrt());
+        let mut heights: Vec<f64> = wall
+            .faces()
+            .map(|f| {
+                let n = geo.face_areas[f] / geo.face_areas[f].norm();
+                (geo.face_centres[f] - geo.cell_centres[mesh.owner()[f]]).dot(n)
+            })
+            .collect();
+        heights.sort_by(f64::total_cmp);
+        let middle = heights[heights.len() / 2];
+        assert!((middle / asked - 1.0).abs() < 0.1, "{middle:e} {asked:e}");
+    }
+}
+
+#[test]
+fn an_incompressible_airfoil_with_a_far_field_too_far_away_is_refused() {
+    let far = |far: f64| {
+        Geometry::Airfoil(Airfoil {
+            far,
+            ..Airfoil::default()
         })
-        .collect();
-    heights.sort_by(f64::total_cmp);
-    let middle = heights[heights.len() / 2];
-    assert!((middle / asked - 1.0).abs() < 0.1, "{middle:e} {asked:e}");
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let error = create(&dir.path().join("a"), &far(60.0)).unwrap_err();
+    assert!(
+        error.to_string().contains("up to 50 chords, not 60"),
+        "{error}"
+    );
+    create(&dir.path().join("b"), &far(50.0)).unwrap();
 }
 
 #[test]

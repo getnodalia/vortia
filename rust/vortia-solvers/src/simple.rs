@@ -42,6 +42,7 @@ use crate::mean_flow::{MeanFlow, active_options, is_mean_flow};
 use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::openings::{self, Crossing, Openings};
 use crate::rans::{Model, Turbulence};
+use crate::runaway;
 
 /// The schemes `simpleFoam` asks for, checked against what the engine has.
 pub(crate) struct Schemes {
@@ -505,6 +506,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         for (((uc, &hb), &r), &g) in u.iter_mut().zip(&hbya).zip(&r_au).zip(&grad_p) {
             *uc = hb - g * r;
         }
+        runaway::check(&name, &u)?;
         if let Some(force) = mean_flow.as_mut() {
             force.correct(&fv, &mut u, &r_au, None, &mut log);
         }

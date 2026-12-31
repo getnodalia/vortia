@@ -40,6 +40,7 @@ use crate::ico::{
 };
 use crate::laplacian::transport_property;
 use crate::rans::Model;
+use crate::runaway;
 use crate::simple::{
     Relaxation, Schemes, Viscosity, check_models, converged, momentum_equation, residual_control,
 };
@@ -489,6 +490,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         for (((uc, &hb), &r), &c) in u.iter_mut().zip(&hbya).zip(&r_au).zip(&rec) {
             *uc = hb + c * r;
         }
+        runaway::check(&name, &u)?;
 
         // `p = p_rgh + ρ_k gh`, and the level of `p_rgh` set from the
         // reference pressure when nothing fixes it.
