@@ -46,9 +46,11 @@ use crate::ico::{
 };
 use crate::laplacian::{Ddt, transport_property};
 use crate::marching;
-use crate::monitors::{Monitors, Snapshot};
+use crate::mean_flow::MeanFlow;
+use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::rans::Turbulence;
-use crate::simple::{Relaxation, Schemes, Viscosity, check_models, momentum_equation};
+use crate::runaway;
+use crate::simple::{Relaxation, Schemes, Takes, Viscosity, check_models, momentum_equation};
 
 /// The most passes one time step may take.
 const MAX_OUTER: i64 = 1000;
@@ -199,7 +201,10 @@ impl Setting<'_> {
         let (mesh, fv) = (self.mesh, self.fv);
         let sn_grad = self.schemes.pressure_sn_grad;
         let r_au: Vec<f64> = u_eqn.a(mesh, fv).iter().map(|&a| 1.0 / a).collect();
-        let r_au_f = ops::interpolate_linear(mesh, fv, &r_au, &extrapolated(mesh, &r_au));
+        let r_au_f = self
+            .schemes
+            .pressure_mean
+            .apply(mesh, fv, &r_au, &extrapolated(mesh, &r_au));
         for corr in 1..=self.algorithm.n_correctors {
             let h = u_eqn.h(mesh, fv, &flow.u, self.valid);
             let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
@@ -226,7 +231,13 @@ impl Setting<'_> {
                 // The correction is explicit, from the pressure the matrix is
                 // assembled with; its flux goes into the face flux as well.
                 let corrected = (sn_grad == SnGrad::Corrected).then(|| {
-                    explicit::laplacian_correction((mesh, fv), self.p_bc, &flow.p, &r_au_f)
+                    explicit::laplacian_correction(
+                        (mesh, fv),
+                        self.p_bc,
+                        &flow.p,
+                        &r_au_f,
+                        self.schemes.pressure_limit,
+                    )
                 });
                 if let Some(flux) = &corrected {
                     correction::subtract_divergence(&mut m.source, mesh, flux);
@@ -298,8 +309,14 @@ fn extrapolate(flow: &mut Flow, past: &Past, dt: f64) {
 /// Runs the case and returns what each time step did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
-    let (mesh, fv) = case.mesh()?;
-    check_models(case)?;
+    let (mesh, fv) = case.periodic_mesh()?;
+    check_models(
+        case,
+        Takes {
+            mean_flow: true,
+            frames: false,
+        },
+    )?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
     let schemes = Schemes::read_for(case, "p", false)?;
     let pimple = Algorithm::read(case, "PIMPLE", mesh.n_cells())?;
@@ -346,6 +363,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     if let Some(h) = heat.as_mut() {
         h.make_transient(case, &start, mesh.n_cells())?;
     }
+    let mut mean_flow = MeanFlow::read(case, &start)?;
     let setting = Setting {
         mesh: &mesh,
         fv: &fv,
@@ -428,6 +446,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             if let Some(alpha) = equation_factor("U", last) {
                 u_eqn.relax(&mesh, &flow.u, alpha);
             }
+            if let Some(force) = &mean_flow {
+                force.push(&mut u_eqn, &fv);
+            }
 
             if pimple.momentum_predictor {
                 let grad_p = ops::grad(&mesh, &fv, &p_bc, &flow.p);
@@ -462,6 +483,12 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 },
             )?;
 
+            if let Some(force) = mean_flow.as_mut() {
+                let r_a: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
+                force.correct(&fv, &mut flow.u, &r_a, Some(past.rate()), &mut log);
+            }
+
+            runaway::check(&name, &flow.u)?;
             if let Some(t) = turbulence
                 .as_mut()
                 .filter(|_| last || !passes.model_in_last_only)
@@ -495,7 +522,11 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 p: &flow.p,
                 u_bc: &u_bc,
                 p_bc: &p_bc,
+                compressible: false,
                 nu_boundary: &nu_boundary,
+                t: heat.as_ref().map(Heat::everywhere),
+                frames: None,
+                numbers: &periodic_numbers(mean_flow.as_ref(), heat.as_ref()),
             };
             monitors.record(&flow, tick.time, delta_t)?;
             if written {
@@ -510,6 +541,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 (&mut p_field, &flow.p),
             )?;
             flux_field(&mesh, &flow.phi).write(&case.dir, &name)?;
+            if let Some(force) = &mean_flow {
+                force.write(&case.dir, &name)?;
+            }
             if let Some(t) = turbulence.as_mut() {
                 t.write(&mesh, &case.dir, &name)?;
             }

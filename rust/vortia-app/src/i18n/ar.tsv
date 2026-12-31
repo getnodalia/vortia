@@ -10,9 +10,13 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' من {} غير مكتوب بالطريقة التي يقرؤها المحرر؛ عدّله في الملف.
 '{}/{}' is not a field of the case.	'{}/{}' ليس حقلاً من حقول الحالة.
 ({} {} {}) is outside the mesh	({} {} {}) خارج الشبكة
+1 is the one with the most volume. Bolt holes count as passages too.	الرقم 1 هو الممر الأكبر حجمًا. ثقوب البراغي تُعدّ ممرات أيضًا.
+1 time step	لحظة واحدة
 2D depth (m)	العمق ثنائي الأبعاد (m)
 3D	ثلاثي الأبعاد
+A .dat file with the coordinates of the profile	ملف ‎.dat يحوي إحداثيات المقطع
 A .dxf drawing	رسم .dxf
+A .stl, .obj, .ply, .gltf, .glb or .step file	ملف .stl أو .obj أو .ply أو .gltf أو .glb أو .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	ملف .stl أو .obj أو .ply أو .gltf أو .glb أو .step أو .dxf
 A .vor, .bdf or .inp file	ملف .vor أو .bdf أو .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	ملف .wbpj لا يحمل شبكة أو حالة: هي في المجلد '{}' الذي يجب أن يكون بجانبه. انسخ المشروع كاملاً (أو أرشِفه من Workbench بامتداد .wbpz). يسرد {}.
@@ -29,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	شقّ متقارب-متباعد بين جدارين: هواء قابل للانضغاط، k-ω SST، مستقر (rhoSimpleFoam).
 A corner piece	قطعة بزاوية
 A deep beam held at one end and loaded along its top.	عارضة عميقة مثبتة من طرف واحد ومحمّلة على طولها العلوي.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	توربين بقرص تحت عمود يدخل من الأعلى، بنسبه المعتادة. يستغرق حله بضع دقائق.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	مجرى بمعامل احتكاك 4fL/D: عدد ماخ عند المخرج، وهل يحدث اختناق في المجرى.
 A duct wall you dimension	جدار مجرى تحدد أبعاده
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	قناة يُحدَّد جدارها في رسم: خطوط وأقواس مثبتة بأطوال وارتفاعات ونصف أقطار، تُشبَّك بواسطة Vortia نفسه وتُحسب كفوهة (rhoSimpleFoam). يُحفظ الرسم داخل الحالة.
@@ -37,9 +42,11 @@ A hot block losing heat by convection, in time.	كتلة ساخنة تفقد ح�
 A hot side, a cold side and a hole the heat has to go round.	جانب ساخن وجانب بارد وثقب يجب أن تمر الحرارة حوله.
 A long body whose ends are held	جسم طويل طرفاه مثبتان
 A long body with a bore under pressure, in plane strain.	جسم طويل بتجويف تحت الضغط، في انفعال مستوٍ.
+A new face begins at an angle of	يبدأ وجه جديد عند زاوية
 A part file (.vortia-part)	ملف جزء (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	جزء تنمذجه هنا بنواة Nodalia الخاصة، مثل الأنوية في Torno وForja: صناديق وأسطوانات ومخاريط وكرات وحلقات دائرية ومقاطع أجنحة، أو مخطط DXF مبثوق على محور، أو مخطط مدوَّر حول محور، يُضاف كل منها إلى الجزء أو يُقصّ منه أو يتقاطع معه. يُشبَّك التدفق حوله ثلاثياً بتحسين الشجرة الثمانية (Spalart–Allmaras أو k-ω SST)؛ ويمكن أيضاً حفظ الجزء بصيغة STL. السحب هو القوة على الرقعة `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	أنبوب يُحفظ عند 80 °C في جدار خرساني يبرده الهواء الخارجي.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	أنبوب ينعطف بزاوية قائمة، ينضم إليه في الانحناء أنبوب أرفع يحمل تيارًا أدفأ: الدرس الأول في Ansys Fluent. يُشبَّك نصفه ثلاثي الأبعاد مع طبقات على الجدران. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج التدفق والضغط ودرجة الحرارة عند كل مدخل ومخرج.
 A plate with a round hole	صفيحة بثقب دائري
 A point of the axis (along z)	نقطة من المحور (على طول z)
 A point on each edge	نقطة على كل حافة
@@ -48,11 +55,13 @@ A report file from another run	ملف تقرير من تشغيل آخر
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	اسم مدرفل (IPE300، HEA200) أو Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	أنبوب دائري، أو الحيز بين لوحين عريضين، يسخّن جداره ما يجري فيه أو يبرّده. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt والاحتكاك إلى جانب قيم الأنبوب الأملس.
 A saved sketch	مخطط محفوظ
+A section, in 2D	مقطع ثنائي الأبعاد
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	فتحة صغيرة في جدار تخرج منها الهواء إلى الغلاف الجوي المفتوح، كقطاع بزاوية 5° من الجسم الدوراني: قابل للانضغاط، k-ω SST، مستقر (rhoSimpleFoam). حالة تطبيقية لنفاثة بنسبة ضغط 1.18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	يبدأ الهيكل الفضائي بالسطر space. تأخذ العقد الإحداثيات x y z مع توجيه y إلى الأعلى؛ ويمكن تدوير العناصر حول محورها. الأحمال بوحدات kN وkN/m وkN·m، وعلى المحاور العامة عندما يُذكر global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	صندوق مربع مغلق من كل جهة وجداره العلوي ينزلق: صفائحي، غير قابل للانضغاط، مستقر (simpleFoam). عدد رينولدز الافتراضي 100، وهي حالة Ghia وآخرين (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	صفيحة فولاذية تُشدّ من طرف واحد: يتراكم الإجهاد عند الثقب.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	قناة مستقيمة ثنائية الأبعاد يدخل إليها المائع من اليسار: صفائحي، غير قابل للانضغاط، مستقر (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	خزان في وسطه دوّار، كما يُرى من الأعلى، مع عوارض على جداره أو من دونها. لا انضغاطي ومستقر (simpleFoam)، ويُحل المائع المحيط بالشفرات في إطار يدور معها: صفحي تحت عدد رينولدز 300 ومضطرب فوقه. تعطي النتائج العزم والقدرة لكل متر من الشفرة. من دون شفرات أو عوارض يكون الجريان بين أسطوانتين، وعزمه الصفحي معروف بدقة.
 A thin plate loaded in its own plane	صفيحة رقيقة محمّلة في مستواها
 A wall for each of the {} parts, to read their forces apart	جدار لكل جزء من الأجزاء الـ {} لقراءة قواها كلاً على حدة
 A wing	جناح
@@ -63,6 +72,7 @@ AI provider, model and API key	مزوّد الذكاء الاصطناعي وال
 About Vortia	حول Vortia
 About this case	عن هذه الحالة
 Absolute roughness	الخشونة المطلقة
+Acceleration	التسارع
 Active coils	اللفات الفعّالة
 Add	إضافة
 Add a corner	أضف ركناً
@@ -74,6 +84,7 @@ Adiabatic duct with friction (Fanno)	مجرى معزول مع احتكاك (Fann
 Aerodynamics	الديناميكا الهوائية
 Air moved by a hot wall	هواء يحرّكه جدار ساخن
 Air speed	سرعة الهواء
+Air, water and gases	الهواء والماء والغازات
 Airfoil	جنيح
 All ({})	الكل ({})
 All archived scalars to CSV	كل القيم القياسية المؤرشفة إلى CSV
@@ -82,6 +93,7 @@ Allowed pressure drop	انخفاض الضغط المسموح به
 Along X (horizontal)	على طول X (أفقي)
 Along Y (vertical)	على طول Y (رأسي)
 Along Z (horizontal)	على طول Z (أفقي)
+Along the chord	على طول الوتر
 Along the member	على طول العنصر
 Along x	على طول x
 Altitude	الارتفاع
@@ -92,7 +104,7 @@ Ambient	المحيط
 Ambient pressure	ضغط المحيط
 Amplification	التضخيم
 An Abaqus or CalculiX .inp deck	ملف Abaqus أو CalculiX بامتداد .inp
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF، أو ملف Fluent (.cas.h5، .dat.h5، .msh)، أو مشروع Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	مقطع جناح في هواء قرب سرعة الصوت حيث تقف عليه موجات صدمية: جريان انضغاطي مستقر (vortiaCentralFoam) بلا لزوجة أو مضطرب بنموذج k-ω SST أو Spalart–Allmaras، على شبكة C يولدها Vortia بنفسه. يظهر الرفع والسحب والضغط على طول الوتر في النتائج. الافتراضي هو RAE 2822 عند ماخ 0.73، وهو اختبار نفق هوائي يُتحقق به من Fluent أيضًا.
 Analyse	حلّل
 Analyse the structure	حلّل الهيكل
 Analysis	التحليل
@@ -102,7 +114,7 @@ Angle of twist	زاوية الالتواء
 Angle, point {} to {}	الزاوية، من النقطة {} إلى {}
 Animated	متحرك
 Appearance	المظهر
-Applied	المطبَّق
+Applied forces	القوى المؤثرة
 Arc	قوس
 Arc, 3 points	قوس، 3 نقاط
 Archived data file · {}	ملف بيانات مؤرشف · {}
@@ -110,6 +122,8 @@ Area	المساحة
 Area {}	المساحة {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	المساحة وعزوم القصور الثانوية ومعاملات المقطع ونصف قطر الدوران لمستطيل صلب.
 Around a CAD file	حول ملف CAD
+Around a tube	حول أنبوب
+Arrangement	الترتيب
 Array	مصفوفة
 Arrows	أسهم
 Aspect ratio	نسبة الاستطالة
@@ -122,6 +136,7 @@ Atmosphere radius	نصف قطر الغلاف الجوي
 Auto	تلقائي
 Average	المتوسط
 Average heat transfer coefficient of an isothermal plate in an air stream.	متوسط معامل انتقال الحرارة لصفيحة متساوية الحرارة في تيار هواء.
+Average of {}	متوسط {}
 Average shear stress	متوسط إجهاد القص
 Axial force	القوة المحورية
 Axial force (kN)	القوة المحورية (kN)
@@ -135,6 +150,10 @@ Back (ambient) pressure	ضغط الخلف (المحيط)
 Back to the block	العودة إلى الكتلة
 Back to the case	العودة إلى الحالة
 Back to the field	العودة إلى الحقل
+Baffle thickness	سُمك العارضة
+Baffle width	عرض العارضة
+Baffles	العوارض
+Bands	نطاقات
 Bar	شريط
 Base cells along the length	خلايا أساسية على طول الطول
 Base shear	القص القاعدي
@@ -143,17 +162,24 @@ Baseline	خط الأساس
 Bays	الفتحات
 Bays along x	الفتحات على طول x
 Bays along z	الفتحات على طول z
-Beam	شعاع
+Beam	كمرة
 Beam grid under a central load	شبكة عوارض تحت حمل مركزي
 Beam section	مقطع العارضة
+Beams, frames and trusses	كمرات وإطارات وجمالونات
 Beams, frames and trusses in a plane	عوارض وإطارات وجمالونات في مستوى
-Beams, frames, trusses and their diagrams	عوارض وإطارات وجمالونات ومخططاتها
 Bed slope	ميل القاع
 Behaviour factor q	معامل السلوك q
 Bending moment	عزم الانحناء
 Bending moment (sagging +)	عزم الانحناء (الترهّل موجب)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	بين عددي رينولدز 2300 و3000 لا يكون المجرى صفائحيًا ولا مضطربًا: لا تصح أي علاقة هناك.
 Between plates	بين لوحين
+Between rows	بين الصفوف
+Between tubes of a row	بين أنابيب الصف
+Blade height	ارتفاع الشفرة
+Blade length	طول الشفرة
+Blade thickness	سُمك الشفرة
+Blades	الشفرات
+Blades that turn in a tank	شفرات تدور داخل خزان
 Blank	فارغ
 Blank drawing	رسم فارغ
 Block	كتلة
@@ -171,8 +197,6 @@ Boundary review · imported type → native role	مراجعة الحدود · ا
 Box	مربع
 Braced tower with floor and wind loads	برج مدعَّم بأحمال الأرضيات والرياح
 Break	كسر
-Bring or model a part	أحضر جزءاً أو انمذجه
-Browse files…	تصفّح الملفات…
 Browser	المتصفح
 Buckling	الانبعاج
 Buckling load factors	معاملات حمل الانبعاج
@@ -182,10 +206,13 @@ Build a structure	ابنِ هيكلاً
 Build and solve a structure	ابنِ هيكلاً وحلّه
 Building the part…	جارٍ بناء الجزء…
 C · Dense sand or stiff clay	C · رمل كثيف أو طين صلب
+CAD drawing	رسم CAD
 CQC (any modes)	CQC (أي أنماط)
 Calculate	احسب
 Calculate: {}	احسب: {}
+Calculation	الحساب
 Calibrated airspeed	سرعة الهواء المعايرة
+Cannot be read	تتعذر القراءة
 Cantilever	كابولي
 Cantilever block under a tip load	كتلة كابولي تحت حمل طرفي
 Cantilever under a load	كابولي تحت حمل
@@ -197,6 +224,7 @@ Cavity	تجويف
 Cell edges	حواف الخلايا
 Cell size	حجم الخلية
 Cell size at the body (0: automatic)	حجم الخلية عند الجسم (0: تلقائي)
+Cell size away from the walls (0: automatic)	حجم الخلية بعيدًا عن الجدران (0: تلقائي)
 Cells	الخلايا
 Cells across	خلايا عبر
 Cells across the orifice	خلايا عبر الفوهة
@@ -207,6 +235,7 @@ Cells along each surface	خلايا على طول كل سطح
 Cells along the axis	خلايا على طول المحور
 Cells along the plate	خلايا على طول الصفيحة
 Cells along the wake	خلايا على طول الأثر
+Cells around half a tube	الخلايا حول نصف أنبوب
 Cells outside the orifice	خلايا خارج الفوهة
 Cells to the far field	خلايا حتى المجال البعيد
 Cells up	الخلايا على الارتفاع
@@ -217,11 +246,15 @@ Cf, lowest and highest	Cf، الأدنى والأعلى
 Chamfer	شطب
 Chamfer edges	شطب الحواف
 Change {}	غيّر {}
+Changes apply at once and are kept for next time.	تُطبَّق التغييرات فورًا وتُحفظ.
 Changes how long the next runs take, never their answer	يغيّر مدة التشغيلات التالية فقط، ولا يغيّر نتيجتها أبداً
+Changes not saved	تغييرات غير محفوظة
 Channel	القناة
 Channel with a block	قناة بكتلة
 Check for updates…	التحقق من التحديثات…
+Check the inputs	راجع المدخلات
 Checking	جارٍ التحقق
+Checking the mesh…	جارٍ فحص الشبكة…
 Chip generating heat	شريحة تولّد حرارة
 Choose a mesh	اختر شبكة
 Choose a new folder for the case.	اختر مجلداً جديداً للحالة.
@@ -305,6 +338,7 @@ Cold wall	جدار بارد
 Coldest	الأكثر برودة
 Colour by	لوّن حسب
 Colour scale	مقياس الألوان
+Colours	الألوان
 Column buckling (Euler)	انبعاج العمود (Euler)
 Column hanging by its own weight	عمود معلّق بوزنه الذاتي
 Column section	مقطع العمود
@@ -315,19 +349,20 @@ Combined peak	ذروة مجتمعة
 Comes closer	يقترب
 Command or x,y	أمر أو x,y
 Compare	مقارنة
+Compressible airfoil	مقطع جناح انضغاطي
 Compressible slot nozzle	شقّ فوهة قابل للانضغاط
 Compressible, as a wedge	قابل للانضغاط، كقطاع إسفين
 Concrete	الخرسانة
 Concrete column under compression	عمود خرساني تحت الانضغاط
 Condition	الشرط
 Conditions	الشروط
-Conduction in a plate, steady or in time	التوصيل في صفيحة، مستقر أو مع الزمن
 Conductivity	الموصلية
 Cone	مخروط
 Cone half-angle	نصف زاوية المخروط
 Conical nozzle	فوهة مخروطية
 Constrain	قيّد
 Continuous beam	عارضة مستمرة
+Contours	خريطة ألوان
 Convection	حمل حراري
 Convection coefficient	معامل الحمل الحراري
 Converged	متقارب
@@ -346,6 +381,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp وCf على أوجه ا
 Cp, lowest and highest	Cp، الأدنى والأعلى
 Create case	أنشئ الحالة
 Create editable case	أنشئ حالة قابلة للتحرير
+Create the case in time instead of steady to follow how it swings.	أنشئ الحالة مع الزمن بدلًا من المستقرة لتتبع كيف يتأرجح.
 Create the flow case {}	أنشئ حالة التدفق {}
 Critical closure time	زمن الإغلاق الحرج
 Critical depth	العمق الحرج
@@ -372,15 +408,19 @@ Density	الكثافة
 Density ratio σ	نسبة الكثافة σ
 Depth	العمق
 Depth of the one cell	عمق الخلية الواحدة
-Design	التصميم
 Design a converging-diverging nozzle for Mach 2	صمّم فوهة متقاربة-متباعدة عند ماخ 2
 Design back pressure	ضغط الخلف التصميمي
+Diagram while drawing	المخطط أثناء الرسم
 Diameter	القطر
+Diameter of the main pipe	قطر الأنبوب الرئيسي
+Diameter of the side pipe	قطر الأنبوب الجانبي
 Difference	الفرق
 Different section or reference definitions: compare the assumptions before interpreting a change.	تعريفات مقطع أو مرجع مختلفة: قارن الافتراضات قبل تفسير أي تغيير.
 Dimension	البُعد
 Dimensions	الأبعاد
 Direction	الاتجاه
+Disc diameter	قطر القرص
+Disc thickness	سُمك القرص
 Discard changes	تجاهل التغييرات
 Displacement	الإزاحة
 Display	العرض
@@ -394,9 +434,11 @@ Distributed {} to {} kN/m from {} to {} m	موزّع من {} إلى {} kN/m من
 Diverging length	طول التباعد
 Done	تم
 Downstream Mach	عدد ماخ اللاحق
+Drag	قوة السحب
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	اسحب عقدة عبر الأرضية. Ctrl ترفعها، وShift تتركها خارج الشبكة.
 Drag a node to move it. Hold Shift to leave the grid.	اسحب عقدة لتحريكها. اضغط Shift باستمرار لتتركها خارج الشبكة.
 Drag an outline around the edges to pick.	ارسم مخططاً حول الحواف لاختيارها.
+Drag coefficient	معامل السحب
 Drag the hole to move it. Pick a line to give it a condition.	اسحب الثقب لتحريكه. اختر خطاً لإعطائه شرطاً.
 Drag the hole to move it. Pick a line to hold it or load it.	اسحب الثقب لتحريكه. اختر خطاً لتثبيته أو تحميله.
 Drag to rotate · Double-click to fit	اسحب للتدوير · انقر مرتين للملاءمة
@@ -406,11 +448,11 @@ Draw something first.	ارسم شيئاً أولاً.
 Draw the cell edges when a mesh opens	ارسم حواف الخلايا عند فتح شبكة
 Draw the outline	ارسم المخطط
 Draw the outline line by line	ارسم المخطط خطاً خطاً
-Draw the region	ارسم المنطقة
 Draw your own from	ارسم بنفسك انطلاقاً من
-Draw, mesh and solve	ارسم وشبّك واحسب
+Drawing	الرسم
 Drawn outline	مخطط مرسوم
 Drawn region	منطقة مرسومة
+Drawn upside down, as is usual: the suction that lifts is up.	مرسوم مقلوبًا كالمعتاد: الشفط الرافع إلى الأعلى.
 Drop a case folder or a geometry file to open it	أسقط مجلد حالة أو ملف هندسة لفتحه
 Duct	مجرى
 Duct with heat addition (Rayleigh)	مجرى بإضافة حرارة (Rayleigh)
@@ -425,11 +467,11 @@ Each view can still show or hide them	يمكن لكل عرض أن يُظهرها
 Edge names	أسماء الحواف
 Edge {}	الحافة {}
 Edges that share a name are one line: give it one condition.	الحواف التي تحمل الاسم نفسه تشكّل خطاً واحداً: أعطه شرطاً واحداً.
-Edit	تعديل
 Edit in CAD	حرّر في CAD
 Effective-length factor	معامل الطول الفعّال
 Effectiveness	الفعالية
 Efficiency	الكفاءة
+Elastic	مرن
 Elastic section modulus	معامل المقطع المرن
 Elements	العناصر
 End	النهاية
@@ -447,6 +489,7 @@ Erase	محو
 Euler load (kN)	حمل Euler (kN)
 Event	حدث
 Every setting has to be a number.	يجب أن يكون كل إعداد رقماً.
+Exact torque between two cylinders	العزم الدقيق بين أسطوانتين
 Examples	أمثلة
 Exhaust velocity	سرعة العادم
 Exit Mach	عدد ماخ عند المخرج
@@ -469,6 +512,7 @@ Features	الميزات
 Field	الحقل
 Field change	تغيّر الحقل
 Fields	الحقول
+Figures	الأرقام
 File	ملف
 File or case folder	ملف أو مجلد حالة
 File picker unavailable.	منتقي الملفات غير متاح.
@@ -491,6 +535,8 @@ First cell y+	y+ للخلية الأولى
 First critical back pressure	ضغط الخلف الحرج الأول
 First layer for y+ (0: a tenth of the cell)	الطبقة الأولى لقيمة y+ (0: عُشر الخلية)
 Fit	ملاءمة
+Fit the view	ملاءمة العرض
+Fit to the field	ملاءمة للحقل
 Fit view	ملاءمة العرض
 Fitting drop	انخفاض الوصلة
 Fix	ثبّت
@@ -505,14 +551,18 @@ Flange thickness	سماكة الشفة
 Flange width	عرض الشفة
 Flat plate	صفيحة مسطحة
 Flow	التدفق
+Flow across heated tubes	جريان عبر أنابيب ساخنة
 Flow deflection	انحراف التدفق
 Flow depth	عمق التدفق
+Flow out	التدفق الخارج
 Flow turning round a convex corner through an expansion fan.	دوران التدفق حول ركن محدّب عبر مروحة تمدد.
 Flow velocity stopped	توقفت سرعة التدفق
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	التدفق والعمق العادي والحرج وعدد فرود لقناة شبه منحرفة.
 Fluent results	نتائج Fluent
 Fluid	المائع
+Fluid temperature	درجة حرارة المائع
 Fluids	الموائع
+Flux	التدفق عبر الأوجه
 Flux out	التدفق الخارج
 Flux out of all patches	التدفق الخارج من كل الرقع
 Flux out of all patches: {} (zero when what comes in goes out)	التدفق الخارج من كل الرقع: {} (صفر عندما يخرج ما دخل)
@@ -529,9 +579,11 @@ Force x	قوة x
 Force y	قوة y
 Forced convection over a flat plate (air)	الحمل القسري على صفيحة مسطحة (هواء)
 Forces	القوى
+Forces and shape	القوى الداخلية والشكل
 Forces on nodes	القوى على العقد
 Forces on plate	القوى على الصفيحة
 Forces on {}	القوى على {}
+Forces steady	القوى مستقرة
 Forget the recent cases	انسَ الحالات الحديثة
 Frames in three dimensions	إطارات في ثلاثة أبعاد
 Free	حر
@@ -540,14 +592,19 @@ Free-stream Mach number	عدد ماخ للتيار الحر
 Free-stream pressure	ضغط التيار الحر
 Frequency	التردد
 Frequency (Hz)	التردد (Hz)
+Friction	الاحتكاك
 Friction along the stream	الاحتكاك على طول التيار
+Friction coefficient	معامل الاحتكاك
 Friction drop	انخفاض الاحتكاك
 Friction factor f	معامل الاحتكاك f
 Friction parameter 4 f L / D	معامل الاحتكاك 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	مجرى بلا احتكاك يُسخَّن حتى ترتفع حرارته الكلية بنسبة معيّنة: عدد ماخ عند المخرج.
 From	من
+From a file	من ملف
 From an outline	من مخطط
 From sketch	من رسم
+From the Engineering suite	من حزمة الهندسة
+From the file	من الملف
 Front	أمامي
 Froude number	عدد فرود
 Fully defined	محدَّد بالكامل
@@ -559,6 +616,7 @@ Gas constant	ثابت الغاز
 Gas dynamics	ديناميكا الغازات
 General	عام
 Generated	المتولّدة
+Geometry	الشكل الهندسي
 Gerber beam (beam with hinges)	عارضة Gerber (عارضة بمفصلات)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	حدّد أبعاده وأحماله؛ يُكتب النموذج لتواصل تحريره.
@@ -566,6 +624,7 @@ Glass	الزجاج
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	حل Glauert لخط الرفع لجناح مدبّب: الرفع، والسحب المستحث، وكفاءة الباع.
 Go to the boundary conditions	انتقل إلى شروط الحدود
 Go to the fluid	انتقل إلى المائع
+Go to the geometry	الانتقال إلى الشكل الهندسي
 Go to the mesh	انتقل إلى الشبكة
 Go to the results	انتقل إلى النتائج
 Go to the run	انتقل إلى التشغيل
@@ -574,6 +633,10 @@ Go to the schemes	انتقل إلى المخططات
 Go to the solver numbers	انتقل إلى أرقام الحلّال
 Go to the turbulence model	انتقل إلى نموذج الاضطراب
 Go to the viscosity	انتقل إلى اللزوجة
+Good	جيدة
+Good afternoon	طاب مساؤك
+Good evening	مساء الخير
+Good morning	صباح الخير
 Greys	الرماديات
 Grid	الشبكة
 Ground acceleration	تسارع الأرض
@@ -587,6 +650,7 @@ Harmonic force	قوة توافقية
 Head loss	فقد الضغط (الارتفاع)
 Heat	حرارة
 Heat capacity per volume	السعة الحرارية لكل حجم
+Heat flow	التدفق الحراري
 Heat flux	تدفق حراري
 Heat flux in	تدفّق الحرارة الداخل
 Heat generated	الحرارة المتولّدة
@@ -602,6 +666,7 @@ Heat transfer coefficient	معامل انتقال الحرارة
 Heat transfer in a pipe	انتقال الحرارة في أنبوب
 Heated duct	مجرى مُسخَّن
 Heated enclosure	حيّز مغلق مُسخَّن
+Heated wall	جدار مسخن
 Height	الارتفاع
 Height z	الارتفاع z
 Height, point {} to {}	الارتفاع، من النقطة {} إلى {}
@@ -611,7 +676,6 @@ Hexahedra of 20 nodes	سداسيات أوجه بعشرين عقدة
 Hexahedra of 20 nodes, reduced integration	سداسيات أوجه بعشرين عقدة، بتكامل مختزل
 Hexahedra of 8 nodes	سداسيات أوجه بثماني عقد
 Hide	إخفاء
-Hide the case panel	أخفِ لوحة الحالة
 High contrast	تباين عالٍ
 Highest	الأعلى
 Hinge	مفصل
@@ -642,6 +706,12 @@ I or H section	مقطع I أو H
 If it was moved or deleted, Home shows instead	إن نُقل الملف أو حُذف، تظهر الصفحة الرئيسية بدلاً منه
 Imbalance	اختلال التوازن
 Impact pressure	ضغط الصدمة
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	في خزان مغلق تتلقى الجدران الساكنة العزم الذي يعطيه الدوّار. هنا يختلفان بمقدار {} %.
+In line	متحاذٍ
+In the view	في العرض
+In these modes along x	في هذه الأنماط على طول x
+In these modes along y	في هذه الأنماط على طول y
+In these modes along z	في هذه الأنماط على طول z
 In time	مع الزمن
 Include a verified copy of the Workbench project and its entire _files folder	ضمّ نسخة متحقَّقاً منها من مشروع Workbench ومجلد _files كاملاً
 Induced drag coefficient	معامل السحب المستحث
@@ -649,14 +719,16 @@ Initial	البداية
 Initial altitude	الارتفاع الابتدائي
 Initial mass	الكتلة الابتدائية
 Initial orbital speed	السرعة المدارية الابتدائية
-Initial residual	البقايا الأولية
+Inlet	مدخل
 Inlet Mach number	عدد ماخ عند الدخول
 Inlet diameter	قطر الدخول
 Inlet speed	سرعة الدخول
 Inlet temperature	حرارة الدخول
 Inlet velocity (m/s)	سرعة الدخول (m/s)
+Inlets and outlets	المداخل والمخارج
 Inputs	المدخلات
 Inside	الداخل
+Inside a CAD file	داخل ملف CAD
 Inside diameter	القطر الداخلي
 Insulated	معزول
 Integral	التكامل
@@ -673,9 +745,11 @@ It was changed after the assistant worked on it, so it stays as it is.	تغيّ�
 Iterations	التكرارات
 Jet into the atmosphere	نفاثة إلى الغلاف الجوي
 Joins	الوصلات
+Keep	احتفاظ
 Keep what both share	احتفظ بما يشتركان فيه
 Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
+Kind of study	نوع الدراسة
 Kinematic viscosity	اللزوجة الحركية
 L shape	شكل L
 L-shaped arm in torsion	ذراع على شكل L تحت الالتواء
@@ -683,11 +757,14 @@ Laminar	صفائحي
 Laminar flow in a duct	تدفق صفائحي في مجرى
 Largest attached deflection	أكبر انحراف متصل
 Largest bending moment	أكبر عزم انحناء
+Largest cell (m³)	أكبر خلية (م³)
 Largest compression σ2	أكبر انضغاط σ2
 Largest compression σ3	أكبر انضغاط σ3
 Largest deflection	أكبر انحراف
 Largest displacement	أكبر إزاحة
 Largest movement	أكبر حركة
+Largest non-orthogonality	أكبر عدم تعامد
+Largest skewness	أكبر انحراف
 Largest tension σ1	أكبر شد σ1
 Largest von Mises	أكبر إجهاد فون ميزس
 Lasso select	تحديد بالحبل
@@ -707,11 +784,14 @@ Lid speed	سرعة الغطاء
 Lid-driven square box	صندوق مربع يحركه الغطاء
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	الرفع والعزم لجنيح رقيق مُقوّس، من نظرية الجنيح الرقيق.
 Lift coefficient	معامل الرفع
+Lift over drag	الرفع إلى السحب
 Lift-curve slope	ميل منحنى الرفع
 Light	فاتح
 Light, dark or the desktop's own	فاتح أو داكن أو مظهر سطح المكتب
 Line	خط
-Lines, arcs and splines	خطوط وأقواس ومنحنيات
+Linear elastic, with small displacements.	مرن خطي، بإزاحات صغيرة.
+Liquid depth	عمق السائل
+List	قائمة
 Load	تحميل
 Load factor	معامل الحمل
 Load in time	الحمل مع الزمن
@@ -732,19 +812,21 @@ Looks for a new release in the background	يبحث عن إصدار جديد في
 Loop	تكرار
 Lower corner	الركن السفلي
 Lowest	الأدنى
+Lowest frequency	أدنى تردد
 M min…max (kN·m)	M من min إلى max (kN·m)
 Mach before the shock	ماخ قبل الصدمة
 Mach number	عدد ماخ
 Making the case…	جارٍ إنشاء الحالة…
 Manning n	معامل Manning n
 Mass	الكتلة
-Mass (%)	الكتلة (%)
 Mass balance	توازن الكتلة
 Mass flow	التدفق الكتلي
+Mass imbalance	اختلال توازن الكتلة
 Mass in the modes	الكتلة في الأنماط
+Mass moved along x	الكتلة المتحركة على طول x
+Mass moved along y	الكتلة المتحركة على طول y
+Mass moved along z	الكتلة المتحركة على طول z
 Mass of the structure	كتلة الهيكل
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	كتلة الهيكل: {} kg. تحرّك هذه الأنماط {} % منها على X، و{} % على Y، و{} % على Z.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	كتلة الهيكل: {} kg. تحرّك هذه الأنماط {} % منها أفقياً و{} % منها رأسياً.
 Mass ratio	نسبة الكتلة
 Mass x (%)	الكتلة x (%)
 Mass y (%)	الكتلة y (%)
@@ -757,12 +839,13 @@ Maximum shear	أكبر قص
 Mean	المتوسط
 Mean coil diameter	متوسط قطر اللفة
 Mean diameter	القطر المتوسط
+Mean non-orthogonality	متوسط عدم التعامد
 Mean shear	متوسط القص
 Measure	قياس
 Medium	متوسط
 Member	عضو
 Member section	مقطع العنصر
-Members	الأعضاء
+Members	القضبان
 Menu	القائمة
 Mesh	الشبكة
 Metres per mesh unit	أمتار لكل وحدة شبكة
@@ -770,6 +853,7 @@ Midpoint	منتصف
 Minimize	تصغير
 Minimum	الحد الأدنى
 Mirror	مرآة
+Mixing elbow	كوع الخلط
 Mixing length	طول الخلط
 Mode	الوضع
 Model	النموذج
@@ -777,14 +861,18 @@ Model a part	انمذج جزءاً
 Model a part first: add a feature.	انمذج جزءاً أولاً: أضف ميزة.
 Modes	الأوضاع
 Modes used	الأنماط المستخدمة
+Modified viscosity	اللزوجة المعدّلة
 Modify	تعديل
 Moment	عزم
 Moment My	العزم My
 Moment Mz	العزم Mz
 Moment about quarter chord	العزم حول ربع الوتر
 Moment at	العزم عند
+Moment coefficient about the quarter chord	معامل العزم حول ربع الوتر
 Moment {} kN·m at {} m	عزم {} kN·m عند {} m
 Moments about	العزوم حول
+Most layers on the walls	أقصى عدد للطبقات على الجدران
+Motion	الحركة
 Move	نقل
 Move down	انقل لأسفل
 Move up	انقل لأعلى
@@ -804,25 +892,28 @@ Name	الاسم
 Name of edge {}	اسم الحافة {}
 Name one edge inlet: the fluid comes in there.	سمِّ حافة دخول واحدة: يدخل المائع منها.
 Name one edge outlet: the fluid leaves there.	سمِّ حافة خروج واحدة: يخرج المائع منها.
-Natural frequencies	الترددات الطبيعية
 Natural modes	الأنماط الطبيعية
 Navigation	التنقل
+Near the speed of sound, with shocks	قرب سرعة الصوت مع موجات صدمية
 Needs {} in the time folder.	يحتاج إلى {} في مجلد الزمن.
 Net	الشبكة
 New	جديد
-New CAD drawing	رسم CAD جديد
 New case	حالة جديدة
 New case from mesh only. Fluent materials, settings and results are not applied.	حالة جديدة من الشبكة فقط. لا تُطبَّق مواد Fluent وإعداداتها ونتائجها.
+New case from this mesh	حالة جديدة من هذه الشبكة
 New study	دراسة جديدة
 No finite values.	لا توجد قيم منتهية.
 No hole	بلا ثقب
 No matching files	لا توجد ملفات مطابقة
+No mesh yet	لا توجد شبكة بعد
 No setting matches	لا يوجد إعداد مطابق
 No tool matches.	لا توجد أداة مطابقة.
+No viscosity	بلا لزوجة
 Node	العقدة
 Nodes	العقد
 None	لا شيء
 None of the Fluent files of the Workbench project is in '{}': {}.	لا يوجد أي ملف من ملفات Fluent في مشروع Workbench داخل '{}': {}.
+None yet	لا شيء بعد
 None yet: pick the Dimension tool and click two points.	لا شيء بعد: اختر أداة البُعد وانقر على نقطتين.
 Normal shock	صدمة عادية
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	الإجهاد العادي عند الليفين العلوي والسفلي ومتوسط إجهاد القص لمقطع يحمل قوة محورية وعزماً وقصّاً.
@@ -830,9 +921,10 @@ Normal stress σx	الإجهاد العادي σx
 Normal stress σy	الإجهاد العادي σy
 Not a command: {}	ليس أمراً: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	غير مغلق: {} حواف مفتوحة، {} حواف مشتركة بين أكثر من مثلثين
+Not solved yet	لم يُحل بعد
+Not usable	غير صالحة
 Not worked out: {}	لم يُحسب: {}
-Nothing here yet. Open a case folder to get started.	لا شيء هنا بعد. افتح مجلد حالة للبدء.
-Nothing here yet. Start a study or open one.	لا شيء هنا بعد. ابدأ دراسة أو افتح واحدة.
+Nothing drawn yet	لم يُرسم شيء بعد
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	لا يُرسل شيء من هنا: يُفتح GitHub مع هذا النص لتراجعه. تُضاف الإصدارة والنظام والحلّال؛ ولا يُضاف أي مسار أو اسم حالة.
 Nothing matches.	لا يطابق شيء.
 Nothing needed repairing.	لم يكن شيء يحتاج إلى إصلاح.
@@ -841,15 +933,18 @@ Nothing to save yet.	لا شيء للحفظ بعد.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	لا شيء بعد. أضف شكلاً، أو جناحاً للبدء منه؛ ويمكن إضافة كل شكل تالٍ إلى الجزء، أو قصّه منه، أو أخذ تقاطعه معه.
 Number	رقم
 Numbers	الأرقام
-Numerics	العددية
 Nusselt number	عدد Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	عدد Nusselt ومعامل انتقال الحرارة داخل أنبوب يحمل ماءً.
 Object snap	الالتقاط إلى الكائنات
 Oblique shock	صدمة مائلة
+Of which friction	منه بالاحتكاك
 Offset	إزاحة
+On a member	على قضيب
 On the labels of the colour scale: {}, {}, {}.	على تسميات مقياس الألوان: {}، {}، {}.
 Once	مرة واحدة
+One for each face	جزء لكل وجه
 One number of saved reports side by side, against the baseline.	عدد من التقارير المحفوظة جنباً إلى جنب، مقابل خط الأساس.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	دورة واحدة من أنابيب مبادل حراري في عمق الحزمة، حيث يرى كل صف الجريان نفسه. غير قابل للانضغاط ومستقر (simpleFoam) أو متابَع مع الزمن (pimpleFoam): صفائحي تحت عدد رينولدز 300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt وهبوط الضغط لصف واحد إلى جانب العلاقات التجريبية.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	عبارة واحدة في كل سطر: عقدة، أو عنصر، أو دعامة، أو حمل، أو مقطع، أو مادة، أو كتلة. الوحدات kN وm وGPa وMPa وmm وkg. أحمال العناصر تتبع العنصر: الحمل الهابط على عارضة مرسومة من اليسار إلى اليمين يكون سالباً.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	شكل النمط وتردّده فقط لهما معنى: الشكل مرسوم مكبَّراً، وتأرجحه صورة للحركة وليس سرعتها.
 Open	فتح
@@ -857,9 +952,6 @@ Open a case	افتح حالة
 Open a case first.	افتح حالة أولاً.
 Open a case folder…	افتح مجلد حالة…
 Open a file…	افتح ملفاً…
-Open a geometry	افتح هندسة
-Open a study	افتح دراسة
-Open case	افتح حالة
 Open channel (Manning)	قناة مفتوحة (Manning)
 Open on GitHub	فتح على GitHub
 Open part	افتح جزءاً
@@ -868,14 +960,16 @@ Open sketch	افتح مخططاً
 Open the case {}	افتح الحالة {}
 Open the last case when Vortia starts	افتح آخر حالة عند بدء تشغيل Vortia
 Opened {}	فُتح {}
+Openings	الفتحات
 Open…	فتح…
 Orifice into the open air	فتحة إلى الهواء الطلق
 Orifice radius	نصف قطر الفوهة
 Ortho	تعامد
 Outer diameter	القطر الخارجي
+Outlet	مخرج
 Outlet diameter	قطر المخرج
 Outlet pressure	ضغط المخرج
-Outline	مخطط
+Outline	المحيط
 Outline with named edges	مخطط بحواف مسماة
 Overall depth	العمق الكلي
 Overview	نظرة عامة
@@ -885,17 +979,19 @@ Panels	اللوحات
 Parallel	متوازٍ
 Part	الجزء
 Part of the Nodalia suite of open engineering tools.	جزء من مجموعة Nodalia للأدوات الهندسية المفتوحة.
+Parts in three dimensions	قطع ثلاثية الأبعاد
+Passage inside it	الممر في داخلها
 Patch	الرقعة
 Patches	الرقع
 Pause	إيقاف مؤقت
 Pause or resume	إيقاف مؤقت أو استئناف
 Pause or resume the run	أوقف التشغيل مؤقتاً أو استأنفه
 Paused	متوقف مؤقتاً
-Peak forces	ذروات القوى
 Peak response	ذروة الاستجابة
 Per unit density (m²/s², m³/s²): the solver is incompressible.	لكل وحدة كثافة (m²/s²، m³/s²): الحلّال غير قابل للانضغاط.
 Per unit density: give a density to have them in newtons.	لكل وحدة كثافة: أعطِ كثافة لتحصل عليها بالنيوتن.
 Performance	الأداء
+Period	الدور
 Period (s)	الدور (s)
 Perpendicular	متعامد
 Perpendicular to	عمودي على
@@ -916,15 +1012,18 @@ Pick two lines, or two arcs or circles.	اختر خطين، أو قوسين، أ
 Pick two lines.	اختر خطين.
 Pictures of the recent cases	صور الحالات الحديثة
 Piece	قطعة
+Pieces	الأجزاء
 Pin	تثبيت
 Pin fin	زعنفة دبوسية
 Pipe diameter for a pressure budget	قطر الأنبوب لميزانية ضغط
 Pipe length	طول الأنبوب
 Pipes and channels	الأنابيب والقنوات
+Pipes, valves, manifolds…	أنابيب وصمامات ومشعبات…
 Place the matching case '{}' beside the data file.	ضع الحالة المطابقة '{}' بجانب ملف البيانات.
 Planar nozzle	فوهة مستوية
 Planar slot	شقّ مستوٍ
 Plane frame	إطار مستوٍ
+Plane frames	إطارات مستوية
 Plane model	نموذج مستوٍ
 Plane of symmetry	مستوى التماثل
 Plane of the outline (z)	مستوى المخطط (z)
@@ -936,6 +1035,7 @@ Plate	صفيحة
 Plate length	طول الصفيحة
 Plate with a hole between two temperatures	صفيحة بثقب بين درجتي حرارة
 Plate with a hole in tension	صفيحة بثقب تحت الشد
+Plates and flat sections	صفائح ومقاطع مستوية
 Play in a loop	شغّل في حلقة
 Playback	التشغيل
 Playback speed	سرعة التشغيل
@@ -952,13 +1052,16 @@ Portal frame with wind and roof load	إطار بوابة بحمل رياح وس�
 Position of maximum camber	موضع أقصى تقوّس
 Potential flow	التدفق الكامن
 Power	القدرة
+Power over {}	القدرة على {}
 Prandtl number	عدد Prandtl
 Prandtl–Meyer expansion	تمدد Prandtl–Meyer
 Preferences	التفضيلات
 Pressure	الضغط
-Pressure and friction on the surface	الضغط والاحتكاك على السطح
+Pressure coefficient	معامل الضغط
 Pressure coefficient (suction up)	معامل الضغط Cp (الشفط إلى الأعلى)
+Pressure drop	هبوط الضغط
 Pressure drop in a water pipe	انخفاض الضغط في أنبوب ماء
+Pressure drop of a row, over ρU²/2	هبوط الضغط لصف، نسبةً إلى ρU²/2
 Pressure outlet	مخرج بضغط
 Pressures on faces	الضغوط على الأوجه
 Pressurised hole in a plate	ثقب مضغوط في صفيحة
@@ -970,7 +1073,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	طبقات منشورية على الجدار
 Prisms of 15 nodes	منشورات بخمس عشرة عقدة
 Prisms of 6 nodes	منشورات بست عقد
-Probe	مسبار
 Probes	المسابير
 Profile	الملف الشخصي
 Propellant	الوقود الدافع
@@ -979,12 +1081,15 @@ Propulsion and orbits	الدفع والمدارات
 Pulse length	طول النبضة
 Quadrant	ربع
 Quadratic	تربيعي
+Quality	الجودة
+Quick calculations	حسابات سريعة
 Quit	إنهاء
 Radius	نصف القطر
 Radius at the base	نصف القطر عند القاعدة
 Radius at the top	نصف القطر عند القمة
 Radius of edge {}	نصف قطر الحافة {}
 Radius of gyration	نصف قطر الدوران
+Radius of the bend	نصف قطر الانحناء
 Radius of the ring	نصف قطر الحلقة
 Radius of the tube	نصف قطر الأنبوب
 Rainbow	قوس قزح
@@ -998,6 +1103,7 @@ Read	قراءة
 Read a file first.	اقرأ ملفاً أولاً.
 Read file	اقرأ الملف
 Read the case	اقرأ الحالة
+Read the file of the profile first	اقرأ ملف المقطع أولًا
 Read the results of the case	اقرأ نتائج الحالة
 Read the results of the study	اقرأ نتائج الدراسة
 Read {}	اقرأ {}
@@ -1010,6 +1116,7 @@ Reading the mesh…	جارٍ قراءة الشبكة…
 Reading…	جارٍ القراءة…
 Ready	جاهز
 Ready-made cases	حالات جاهزة
+Realizable k-ε	k-ε القابل للتحقق
 Recent	الأخيرة
 Recent cases kept	عدد الحالات الحديثة المحفوظة
 Rectangle	مستطيل
@@ -1035,7 +1142,6 @@ Regime: subsonic throughout, the throat is not choked.	النظام: دون سر
 Regime: under-expanded, with expansion fans outside the exit.	النظام: تمدد ناقص، مع مراوح تمدد خارج المخرج.
 Relations	العلاقات
 Release from the static shape	الإفلات من الشكل الساكن
-Reload	أعد التحميل
 Remove	إزالة
 Remove corner	أزِل الركن
 Reopen saved native case	أعد فتح الحالة الأصلية المحفوظة
@@ -1052,6 +1158,7 @@ Residuals	البواقي
 Response	الاستجابة
 Response spectrum: acceleration (g) against period	طيف الاستجابة: التسارع (g) مقابل الدور
 Restore	استعادة
+Restore this page	استعادة هذه الصفحة
 Results	النتائج
 Resume	استئناف
 Reverse the colour scale	اعكس مقياس الألوان
@@ -1070,6 +1177,8 @@ Roller V	بكرة رأسية
 Rolling the wheel forward moves away instead of closer	دفع العجلة للأمام يُبعد بدلاً من أن يقرّب
 Root chord	وتر الجذر
 Rotate	تدوير
+Rotor	الدوّار
+Rotor diameter	قطر الدوّار
 Round edges	تقريب الحواف
 Round hole	ثقب دائري
 Round pipe	أنبوب دائري
@@ -1077,18 +1186,17 @@ Rounded throat	حلق مقوّس
 Row of copies	صف من النسخ
 Rows	الصفوف
 Run	تشغيل
+Run its mesher, or open a case that has one.	شغّل مولّد الشبكة أو افتح حالة تحتوي على شبكة.
 Run settings	إعدادات التشغيل
 Run the case	شغّل الحالة
 Run the case to see the solid's temperatures.	شغّل الحالة لرؤية درجات حرارة المجسم الصلب.
 Running	جارٍ التشغيل
 Running · {}	جارٍ التشغيل · {}
-Running…	جارٍ التشغيل…
 SRSS (modes far apart)	SRSS (أنماط متباعدة)
 SST requires nonzero inlet velocity.	يتطلب SST سرعة دخول غير صفرية.
 STL, OBJ, STEP, DXF…	STL وOBJ وSTEP وDXF…
 Safety factor	معامل الأمان
 Sample	عيّنة
-Sampling	أخذ العينات
 Sampling…	جارٍ أخذ العينات…
 Save	حفظ
 Save CSV	احفظ CSV
@@ -1100,6 +1208,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	احفظ الجزء
 Save picture	حفظ الصورة
 Save report	احفظ التقرير
+Save the residuals as CSV	حفظ البواقي بصيغة CSV
 Save {}	احفظ {}
 Saved to system/controlDict.	حُفظ في system/controlDict.
 Saved to {}.	حُفظ في {}.
@@ -1121,6 +1230,7 @@ Second moment about the strong axis	عزم القصور الثاني حول ال
 Second moment about the weak axis	عزم القصور الثاني حول المحور الضعيف
 Second moment of area	عزم القصور الثاني للمساحة
 Second order	من الرتبة الثانية
+Second order against first	الرتبة الثانية مقابل الأولى
 Section	قسم
 Section at {} {}	مقطع عند {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	خصائص مقطع لبروفيل I أو H ملحوم من مقاسات صفائحه (لا تُحسب أنصاف أقطار الجذر).
@@ -1133,6 +1243,7 @@ Select edges, then click the centre.	اختر حواف، ثم انقر على ا
 Select edges, then click the drawing to repeat them.	اختر حواف، ثم انقر على الرسم لتكرارها.
 Select the edges first.	اختر الحواف أولاً.
 Self weight	الوزن الذاتي
+Set the pressure from the Reynolds number	حساب الضغط من عدد رينولدز
 Set unassigned flow boundaries to walls	اجعل حدود التدفق غير المعيّنة جدراناً
 Set up the heat study of a plate	جهّز دراسة الحرارة لصفيحة
 Set up the stress study of a plate	جهّز دراسة الإجهاد لصفيحة
@@ -1143,11 +1254,11 @@ Settlement y	هبوط y
 Settlement θ	هبوط θ
 Settling	الاستقرار
 Setup	الإعداد
+Shaft diameter	قطر العمود
 Shaft in torsion	عمود تحت الالتواء
 Shape	الشكل
 Share of the area with reversed flow	حصة المساحة ذات التدفق المعكوس
 Share of the weight	حصة الوزن
-Shear (kN)	القص (kN)
 Shear Vy	القص Vy
 Shear Vz	القص Vz
 Shear area	مساحة القص
@@ -1160,24 +1271,20 @@ Shear stress τzx	إجهاد القص τzx
 Shear, y+, forces and heat flux of this wall are under Results.	القص و y+ والقوى وتدفق الحرارة لهذا الجدار موجودة تحت النتائج.
 Shock angle	زاوية الصدمة
 Shock position A / A*	موضع الصدمة A / A*
-Shocks, nozzles, wings, pipes	صدمات وفوهات وأجنحة وأنابيب
 Show	إظهار
-Show geometry	إظهار الهندسة
-Show heat flow	إظهار تدفّق الحرارة
-Show mesh	إظهار الشبكة
-Show the case panel	أظهر لوحة الحالة
 Show the coefficients	إظهار المعاملات
-Show the grid	أظهر الشبكة
 Show the loading banner	إظهار شريط التحميل
 Side	جانبي
+Side pipe, from the centre of the bend	الأنبوب الجانبي، من مركز الانحناء
 Side slope (horizontal per vertical)	ميل الجانب (أفقي لكل رأسي)
 Sides	الأضلاع
 Significant digits	الأرقام المعنوية
 Simply supported beam	عارضة مستندة ببساطة
 Simply supported beam, uniform load	عارضة مستندة ببساطة تحت حمل منتظم
-Simulate	محاكاة
 Size	الحجم
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	صمّم عارضة فولاذية بطول 6 m تحمل 12 kN/m وتحقّق من سهمها
+Size in {}	الحجم بوحدة {}
+Size of the part	حجم القطعة
 Size of the triangles	حجم المثلثات
 Size {} × {} mm	المقاس {} × {} mm
 Size {} × {} × {}	الحجم {} × {} × {}
@@ -1189,15 +1296,18 @@ Slider H	منزلق أفقي
 Slider V	منزلق رأسي
 Slip wall ahead	جدار انزلاقي أمامه
 Slot	شقّ
+Smallest cell (m³)	أصغر خلية (م³)
+Smooth	متصل
 Snap to the grid	الالتقاط إلى الشبكة
 Solid	لون صلب
-Solid ({} cells)	المجسم الصلب ({} خلايا)
 Solids	مجسمات صلبة
 Solve	حل
+Solved	تم الحل
 Solver	Solver
 Solver numbers	أرقام الحلّال
 Solving…	جارٍ الحل…
 Some data files could not be indexed.	تعذّر فهرسة بعض ملفات البيانات.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	بعض الثقوب تخرج من وجه غير مستوٍ، وممراتها مستبعدة: اجعلها تنتهي عند وجه مستوٍ في برنامج CAD.
 Space frame	هيكل فضائي
 Space frames	هياكل فضائية
 Space model	نموذج فضائي
@@ -1209,19 +1319,27 @@ Specific heat	الحرارة النوعية
 Specific impulse	الدفع النوعي
 Spectrum	الطيف
 Speed	السرعة
+Speed ahead of the tubes	السرعة أمام الأنابيب
 Speed of sound	سرعة الصوت
+Speed out	سرعة الخروج
 Sphere	كرة
 Sphere stress	إجهاد الكرة
+Spread	التشتت
 Spring	الربيع
 Spring index	مؤشر الزنبرك
 Spring rate	معدل الزنبرك
 Square hole	ثقب مربع
 Square hole in a plate in shear	ثقب مربع في صفيحة تحت القص
+Stability and motion	الاستقرار والحركة
+Staggered	متخالف
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	أنابيب متخالفة، تباعدها {} × {} قطر، عدد رينولدز {}
 Standard atmosphere	الغلاف الجوي القياسي
 Start	البداية
+Start a study or pick up where you left off.	ابدأ دراسة أو تابع من حيث توقفت.
 Start at the end of a line or an arc.	ابدأ من نهاية خط أو قوس.
 Start from	ابدأ من
 Start from a rectangle and change its sides	ابدأ من مستطيل وغيّر أضلاعه
+Start of the side pipe, below the centre	بداية الأنبوب الجانبي، تحت المركز
 Start time	زمن البداية
 Starting…	جارٍ البدء…
 Starts over	يبدأ من جديد
@@ -1238,6 +1356,7 @@ Steps	الخطوات
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	الصلابة والانحراف وإجهاد القص المصحَّح بمعامل Wahl لزنبرك لفائف من سلك دائري.
 Still	ثابت
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	ما زال غير مغلق: {} حواف مفتوحة، {} مشتركة بين أكثر من مثلثين، {} حواف عكس اتجاه جارتها.
+Stirred tank	خزان مع خلّاط
 Stop	إيقاف
 Stop the current run	أوقف التشغيل الحالي
 Stop the current run and wait for it to finish before opening another case.	أوقف التشغيل الحالي وانتظر انتهاءه قبل فتح حالة أخرى.
@@ -1247,14 +1366,13 @@ Stopping	جارٍ الإيقاف
 Stops at the end	يتوقف عند النهاية
 Storeys	الطوابق
 Straight duct	مجرى مستقيم
+Straight run after the bend	الجزء المستقيم بعد الانحناء
+Straight run before the bend	الجزء المستقيم قبل الانحناء
 Stream along	التيار على طول
 Stream speed	سرعة التيار
 Streamlines	خطوط الانسياب
 Stress	الإجهاد
 Stress (MPa)	الإجهاد (MPa)
-Stress and deformation in a 3D block	الإجهاد والتشوه في كتلة ثلاثية الأبعاد
-Stress and deformation in a plate	الإجهاد والتشوه في صفيحة
-Stress and deformation in a solid	الإجهاد والتشوه في مجسم صلب
 Stress at the bottom fibre	الإجهاد عند الليف السفلي
 Stress at the top fibre	الإجهاد عند الليف العلوي
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	الإجهاد بالباسكال، والقوة بالنيوتن. القص هو سحب الجدار للمائع، وهو سالب على طول التدفق.
@@ -1265,13 +1383,12 @@ Stress σz	الإجهاد σz
 Strong solution (1) or weak (0)	حل قوي (1) أو ضعيف (0)
 Stronger	أقوى
 Stronger borders and text for low vision	حدود ونص أقوى لضعاف البصر
+Structure	الهيكل
 Structures	الهياكل
 Structures and materials	الإنشاءات والمواد
 Studies	الدراسات
 Study	دراسة
-Study file	ملف الدراسة
 Study in…	دراسة في…
-Study, geometry or mesh	دراسة أو هندسة أو شبكة
 Subcritical flow (mild slope).	تدفق دون الحرج (ميل خفيف).
 Sudden load	حمل مفاجئ
 Sum of fitting loss coefficients	مجموع معاملات خسائر الوصلات
@@ -1286,34 +1403,43 @@ Surface T / T∞	T / T∞ على السطح
 Surface p / p∞	p / p∞ على السطح
 Surfaces	الأسطح
 Surge pressure	ضغط الاندفاع
+Symmetry plane	مستوى التماثل
 Symmetry plane on the axis	مستوى تماثل على المحور
 T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	مماس
 Tangent arc	قوس مماس
+Tank diameter	قطر الخزان
 Temperature	الحرارة
 Temperature change	تغيّر درجة الحرارة
 Temperature offset from ISA	إزاحة الحرارة عن ISA
-Tetrahedra	رباعيات الأوجه
+Temperature once mixed	درجة الحرارة بعد الخلط
+Temperature out	درجة حرارة الخروج
+Temperatures in a solid	درجات الحرارة في جسم صلب
 Tetrahedra of 10 nodes	رباعيات أوجه بعشر عقد
 Tetrahedra of 4 nodes	رباعيات أوجه بأربع عقد
+Text	النص
 That is not a field of the case.	هذا ليس حقلاً من حقول الحالة.
 That report is already in the list.	هذا التقرير موجود بالفعل في القائمة.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	الغلاف الجوي القياسي الدولي لعام 1976 عند ارتفاع جيوبوتنشيالي، مع إزاحة حرارية اختيارية.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	حل Taylor–Maccoll: زاوية الصدمة وحالة السطح لمخروط في تيار فوق صوتي.
 The Workbench project '{}' has no Fluent case or mesh.	مشروع Workbench '{}' لا يحتوي على حالة أو شبكة Fluent.
+The air stays slower than sound all along the profile.	يبقى الهواء أبطأ من الصوت على طول المقطع كله.
 The assistant is not available here.	المساعد غير متاح هنا.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	تبقى الشفرات حيث رُسمت بينما يدور المائع حولها. إذا كان شيء ثابت قريبًا، فإن موضعًا آخر يعطي عزمًا مختلفًا بعض الشيء.
 The block of {} is not written the way the editor reads; edit it in the file.	كتلة {} غير مكتوبة بالطريقة التي يقرؤها المحرر؛ عدّلها في الملف.
 The body	الجسم
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	تصبح الطبقة الحدّية مضطربة في جزء من الصفيحة؛ يُستخدم الارتباط المختلط.
 The calculation stopped unexpectedly.	توقف الحساب بشكل غير متوقع.
 The case could not be copied: {}	تعذّر نسخ الحالة: {}
 The case could not be read.	تعذّرت قراءة الحالة.
+The case does not say the density of its fluid: torque and power are divided by it.	لا تذكر الحالة كثافة المائع: العزم والقدرة مقسومان عليها.
 The case has no folder name.	ليس للحالة اسم مجلد.
 The case has no mesh yet.	ليس للحالة شبكة بعد.
 The case has no results yet. Run it first.	ليس للحالة نتائج بعد. شغّلها أولاً.
 The case has no solid.	ليس للحالة مجسم صلب.
 The case has no wall with results.	ليس للحالة أي جدار يحمل نتائج.
+The case has no walls.	لا توجد جدران في الحالة.
 The centre of rotation	مركز الدوران
 The colours of the low values go to the high ones	تنتقل ألوان القيم المنخفضة إلى القيم المرتفعة
 The condition type of {} is decided by the mesh.	نوع شرط {} تحدده الشبكة.
@@ -1329,11 +1455,14 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	يجب أن يكون زمن النهاية بعد زمن البداية.
 The engine checks these entries when a run starts.	يتحقق المحرك من هذه الإدخالات عند بدء التشغيل.
 The engine could not start: {}	تعذّر بدء المحرك: {}
+The equilibrium is found on the deformed shape, as slender frames need.	يُبحث عن الاتزان على الشكل المشوَّه، كما تتطلب الإطارات النحيلة.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	ضغط المخرج أقل من 0.4 من المحيط (Summerfield): من المرجح أن ينفصل التدفق داخل الفوهة.
 The field could not be read.	تعذّرت قراءة الحقل.
 The file could not be read.	تعذّرت قراءة الملف.
+The file is	الملف هو
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	الخلايا الأولى ليست داخل الطبقة عند الجدار (y+ حتى 5) ولا بعدها (30 أو أكثر): قد تظهر الحرارة والاحتكاك أقل بنسبة 20 %.
 The flow	التدفق
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	يتأرجح الجريان خلف الشفرات: العزم هو متوسط آخر {} تكرار، وقد تراوح فيها من {} إلى {}. الجدول للتكرار الأخير.
 The flow comes along x.	يأتي التدفق على طول المحور x.
 The flow could not be computed.	تعذّر حساب التدفق.
 The flow has not settled along the duct: make it longer to compare.	لم يستقر الجريان على طول المجرى: اجعله أطول للمقارنة.
@@ -1351,12 +1480,14 @@ The menu bar the desktop owns changes language at the next start.	يتغيّر �
 The mesh could not be read.	تعذّرت قراءة الشبكة.
 The mesh has no boundary patches.	ليس للشبكة رقع حدودية.
 The number of points is between 1 and {}.	عدد النقاط بين 1 و{}.
+The outline is open	المحيط مفتوح
 The part could not be built.	تعذّر بناء الجزء.
 The part is still being built.	الجزء ما زال قيد البناء.
 The picture could not be taken.	تعذّر التقاط الصورة.
 The picture that covers the window while Vortia gets ready	الصورة التي تغطي النافذة بينما يستعد Vortia
 The position	الموضع
 The position needs a number.	الموضع يحتاج إلى رقم.
+The pressure is p/ρ	الضغط هو p/ρ
 The provider, the permissions and access for other programs.	المزوّد والأذونات والوصول للبرامج الأخرى.
 The reference area	المساحة المرجعية
 The reference density	الكثافة المرجعية
@@ -1367,6 +1498,7 @@ The reference pressure	الضغط المرجعي
 The reference speed	السرعة المرجعية
 The reference speed needs a number.	السرعة المرجعية تحتاج إلى رقم.
 The report is json, csv or html, not '{}'.	التقرير بصيغة json أو csv أو html، وليس '{}'.
+The residuals appear as the solver reports each step.	تظهر البواقي كلما أبلغ الحلّال عن خطوة.
 The run finished.	انتهى التشغيل.
 The run was stopped; what was written before stays in the case.	أُوقف التشغيل؛ ما كُتب قبل ذلك يبقى في الحالة.
 The runs opened from now on start over when they reach the end	التشغيلات المفتوحة من الآن تبدأ من جديد عند بلوغ النهاية
@@ -1374,8 +1506,11 @@ The scale of the file must be a positive number.	يجب أن يكون مقياس
 The section could not be computed.	تعذّر حساب المقطع.
 The settings cannot change while the case runs.	لا يمكن تغيير الإعدادات أثناء تشغيل الحالة.
 The smallest inside diameter that carries a flow within a pressure drop.	أصغر قطر داخلي يحمل تدفقاً ضمن انخفاض ضغط معيّن.
+The solid part	القطعة المصمتة
 The solution left its physical range	خرج الحل عن نطاقه الفيزيائي
 The solver's output appears here.	يظهر هنا خرج الحلّال.
+The space the fluid fills	الحيّز الذي يملؤه المائع
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	السرعة هي المتوسطة حيث تترك الأنابيب أضيق حيز. المراجع موفَّقة على قياسات تتشتت بين 15 و25 %.
 The speed the runs opened from now on start playing at	السرعة التي تبدأ بها التشغيلات المفتوحة من الآن
 The stream and the lift cannot be along the same axis.	لا يمكن أن يكون التيار والرفع على المحور نفسه.
 The stress grows towards the top, where the bar is held.	يتزايد الإجهاد نحو الأعلى، حيث يُثبَّت القضيب.
@@ -1392,6 +1527,7 @@ The time step has to be greater than zero.	يجب أن تكون خطوة الز�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	السرعة فوق 3 m/s، وهو عادةً الحد لأجل الضوضاء والتآكل في خطوط المياه.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	الصدمة الضعيفة (أو القوية) التي يحدثها إسفين في تيار فوق صوتي، من علاقة θ–β–M.
 The wedge angle	زاوية الإسفين
+The whole tank, in 3D	الخزان كله ثلاثي الأبعاد
 The write interval has to be greater than zero.	يجب أن تكون فترة الكتابة أكبر من الصفر.
 The {} folder holds no fields.	مجلد {} لا يحتوي على حقول.
 The {} needs three numbers.	يحتاج {} إلى ثلاثة أرقام.
@@ -1402,13 +1538,18 @@ There are too many copies of this case.	توجد نسخ كثيرة جداً من
 There are too many reports in the list.	توجد تقارير كثيرة جداً في القائمة.
 Thermal expansion and restrained stress	التمدد الحراري والإجهاد المقيَّد
 Thermal strain	الانفعال الحراري
-They appear as the solver reports each step.	تظهر مع إبلاغ الحلّال عن كل خطوة.
+These are means over {} s of a flow followed in time.	هذه متوسطات على مدى {} ثانية لجريان متابَع مع الزمن.
+They are listed once the mesh is read.	تُدرج بعد قراءة الشبكة.
 Thin airfoil (NACA four-digit camber)	جنيح رقيق (تقوّس NACA رباعي الأرقام)
 Thin-walled pressure vessel	وعاء ضغط بجدار رقيق
 This case	هذه الحالة
+This flow has no openings to compare.	لا توجد فتحات للمقارنة في هذا الجريان.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	هذا مقطع، لكل متر من الشفرة: لا يدخل شيء من الأعلى أو الأسفل كما في الخزان الحقيقي، لذلك فقدرته ليست قدرة دافعة كاملة.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	هذا مشروع مؤرشف. أعد فتح الحالة الأصلية المحيطة به للاحتفاظ بإعداداته ونتائجه المحفوظة.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	هذه لحظة واحدة من جريان يتغير مع الزمن، وليست متوسطه. احسبه لمدة أطول حتى يُؤخذ المتوسط.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	يحتوي هذا النموذج على {} عقدة: يُحلّ عندما تطلب ذلك، لا عند كل ضغطة مفتاح.
 This patch is not in the mesh.	هذه الرقعة ليست في الشبكة.
+Those of the file	أجزاء الملف
 Threads for a run	خيوط للتشغيل
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	ثلاث بكرات تحل محل بقية الكتلة: الإجهاد واحد في كل مكان.
 Three-span continuous beam	عارضة مستمرة من ثلاثة بحور
@@ -1416,6 +1557,7 @@ Three-storey frame with floor masses (try its modes)	إطار من ثلاثة ط
 Throat	الحلق
 Throat area	مساحة الحلق
 Throat diameter	قطر الحلق
+Through {} openings, at {}	عبر {} فتحات، عند {}
 Thrust	الدفع
 Thrust coefficient	معامل الدفع
 Tick at least one more report of the same kind.	حدّد تقريراً آخر واحداً على الأقل من النوع نفسه.
@@ -1433,12 +1575,16 @@ Tip temperature excess ratio	نسبة فرق درجة الحرارة عند ال
 Titanium	التيتانيوم
 Title	العنوان
 To	إلى
+To study in any of them	للدراسة في أي منها
+Today, {}	اليوم، {}
 Tools	الأدوات
 Top	علوي
 Top end (z = depth)	الطرف العلوي (z = العمق)
 Top side	الضلع العلوي
 Torque	العزم
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	العزم من القدرة والسرعة، وإجهاد القص السطحي وزاوية الالتواء لعمود مصمت أو مجوف.
+Torque on each wall	العزم على كل جدار
+Torque to turn it	العزم اللازم لتدويره
 Torus	حلقة
 Total	الإجمالي
 Total drop	إجمالي الانخفاض
@@ -1451,7 +1597,6 @@ Trailing Mach angle	زاوية ماخ الخلفية
 Transfer time	زمن النقل
 Transform	تحويل
 Tresca stress	إجهاد Tresca
-Triangles	مثلثات
 Triangles (unstructured)	مثلثات (غير منظّمة)
 Trim	قص
 True airspeed	السرعة الحقيقية للهواء
@@ -1459,21 +1604,35 @@ True, calibrated and equivalent airspeed	السرعة الحقيقية والم�
 Truss	جمالون
 Truss bar	قضيب الجمالون
 Truss span	بحر الجمالون
+Tube bank	حزمة أنابيب
+Tube diameter	قطر الأنابيب
+Tubes	الأنابيب
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	أنابيب متراصة فوق عدد رينولدز يقارب 50 000: حتى مع تتبع الجريان زمنيًا قد تقل الحرارة بمقدار الثلث وينخفض هبوط الضغط إلى نصف القيم المقيسة.
+Tubes in line, {} × {} diameters apart, Reynolds number {}	أنابيب متحاذية، تباعدها {} × {} قطر، عدد رينولدز {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	أنابيب متحاذية: يمر الجريان المستقر بينها في خط مستقيم ويترك مائعًا ساكنًا خلف كل منها. في الحزمة الحقيقية يتأرجح ويختلط، لذا قد تخرج الحرارة وهبوط الضغط نصف ما يُقاس.
 Tunnel ahead of the body	نفق أمام الجسم
 Tunnel at each side	نفق على كل جانب
 Tunnel behind the body	نفق خلف الجسم
+Turbine above the bottom	ارتفاع التوربين فوق القاع
 Turbulence	الاضطراب
 Turbulence intensity	شدة الاضطراب
 Turbulence model	نموذج الاضطراب
 Turbulent (RANS)	مضطرب (RANS)
 Turbulent (k-ω SST, wall functions)	مضطرب (k-ω SST، دوال الجدار)
+Turbulent diffusivity	الانتشارية المضطربة
+Turbulent dissipation	التبدد المضطرب
+Turbulent energy	الطاقة المضطربة
+Turbulent frequency	التردد المضطرب
 Turbulent pipe flow of water (Gnielinski)	تدفق ماء مضطرب في أنبوب (Gnielinski)
+Turbulent viscosity	اللزوجة المضطربة
+Turbulent viscosity over the air's	اللزوجة المضطربة إلى لزوجة الهواء
 Turned outline	مخطط مدوَّر
 Turned through	مدوَّر بزاوية
 Turning angle	زاوية الانعطاف
 Turning speed	سرعة الدوران
 Turns off the animations of the interface	يوقف الرسوم المتحركة في الواجهة
 Two burns between circular, coplanar orbits at given altitudes.	احتراقان بين مدارين دائريين متحدي المستوى عند ارتفاعين معطيين.
+Two streams that mix in a pipe	تياران يختلطان في أنبوب
 Two-level space frame with floor and wind loads	هيكل فضائي من طابقين بأحمال الأرضيات والرياح
 Two-span beam with a settling support	عارضة من بحرين مع دعامة تهبط
 Type	النوع
@@ -1491,6 +1650,7 @@ Unknown	غير معروف
 Unsupported boundary	حد غير مدعوم
 Updates	التحديثات
 Upstream Mach number	عدد ماخ عند المنبع
+Usable	صالحة
 Use its largest outline	استخدم أكبر مخطط له
 Use of yield	استخدام الخضوع
 Use the drawn outline	استخدم المخطط المرسوم
@@ -1514,6 +1674,7 @@ Volume {} m³, surface {} m²	الحجم {} m³، السطح {} m²
 Von Mises stress	إجهاد von Mises
 Von Mises stress of the cylinder	إجهاد von Mises للأسطوانة
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	لا يستطيع Vortia فتح '{}': أسقط مجلد حالة أو هيكلاً (.vor) أو ملف STL أو OBJ أو PLY أو glTF أو STEP أو DXF أو Fluent أو Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	يعثر Vortia على الحيّز داخل القطعة ويغلق فتحاتها، ويجب أن تكون في أوجه مستوية.
 Vortia page	صفحة Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1522,7 +1683,9 @@ Vz max (kN)	Vz max (kN)
 Wahl factor	معامل Wahl
 Wake length	طول الأثر
 Wall	الجدار
+Wall at a temperature	جدار عند درجة حرارة
 Wall by part	جدار لكل جزء
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	لا تحدد دوال الجدار جيدًا أين ينفصل الجريان عن أنبوب دائري: قد تخرج الحرارة أقل بنسبة 40 % وهبوط الضغط أعلى بنسبة 40 %. استخدم خلية أولى عند y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	دوال الجدار · نسبة اللزوجة الدوامية عند الدخول 10
 Wall thickness	سماكة الجدار
 Walls	الجدران
@@ -1537,33 +1700,44 @@ Web shear area	مساحة قص العصب
 Web thickness	سماكة العصب
 Wedge angle	زاوية الإسفين
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	يدمج الأركان المكتوبة مرتين، ويزيل المثلثات بلا مساحة والمكررة، ويقلب المثلثات لتتوافق مع جيرانها، ويملأ الثقوب الصغيرة. ما لا يستطيع البتّ فيه يُترك ويُحسب.
+What comes in less what goes out: {} % of the flow.	ما يدخل ناقص ما يخرج: {} % من التدفق.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	ما يدخل يكون عند {} K بعد الخلط، وما يخرج عند {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ما يجري داخل قطعة مقروءة من ملف: السطح المغلق للحيز الذي يملؤه المائع، أو القطعة المصمتة المحيطة به، بصيغة STL أو OBJ أو PLY أو glTF أو STEP. حدد أي أجزائه مداخل وأيها مخارج؛ الملف المكوّن من جزء واحد يُقطع إلى أوجهه. شبكة ثلاثية الأبعاد بتنعيم octree مع طبقات على الجدران. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان.
 What goes through a plane across the domain.	ما يمر عبر مستوى يقطع النطاق.
 What happened	ما الذي حدث
+What is solved	ما الذي يُحل
 What opens at start and what Home remembers.	ما يُفتح عند البدء وما تتذكره الصفحة الرئيسية.
 What the indicator reads, the true speed and the Mach number for one flight condition.	ما يقرؤه المؤشر، والسرعة الحقيقية، وعدد ماخ لحالة طيران واحدة.
 Wheel zoom speed	سرعة تكبير العجلة
 Where it is saved	مكان الحفظ
+Where the pressure coefficient is below {} the air goes faster than sound.	حيث يقل معامل الضغط عن {} يتجاوز الهواء سرعة الصوت.
 Width	العرض
 Wing area	مساحة الجناح
 Wire diameter	قطر السلك
 With Nodalia's own kernel	بنواة Nodalia الخاصة
 With edges	مع الحواف
-With its mesh and results	مع شبكته ونتائجه
 Without edges	بدون حواف
 Wood	الخشب
 Work out the lift and the drag of a NACA 2412 at 5 degrees	احسب الرفع والسحب لـ NACA 2412 عند زاوية 5 درجات
 Workbench files	ملفات Workbench
 Workbench project '{}': {}	مشروع Workbench '{}': {}
+Worked out as you type	يُحسب أثناء الكتابة
 Write interval	فترة الكتابة
 Writes every	يكتب كل
 Written up to	مكتوب حتى
+Written up to {}	مكتوب حتى {}
+Yesterday, {}	أمس، {}
 Yield stress	إجهاد الخضوع
 Young's modulus	معامل يونغ
 Young's modulus of the wall	معامل يونغ لجدار الأنبوب
 Your own agents over MCP	وكلاؤك الخاصون عبر MCP
+Your own geometry	الشكل الهندسي الخاص بك
 Zero-lift angle	زاوية انعدام الرفع
 axis {} is not x, y or z	المحور {} ليس x أو y أو z
+chords	أوتار
+constant	ثابتة
 deformation	التشوه
+distance {}	المسافة {}
 enlarged	مكبَّر
 from rho	من rho
 from the {} folder	من مجلد {}
@@ -1571,6 +1745,7 @@ horizontal movement (mm)	الحركة الأفقية (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet أو outlet أو symmetry؛ وأي اسم آخر يكون جداراً.
 largest movement	أكبر حركة
 lift along	الرفع على طول
+lift coefficient	معامل الرفع
 line's end	نهاية الخط
 line's start	بداية الخط
 load factor	معامل الحمل
@@ -1586,12 +1761,16 @@ steps or s, as the case writes	خطوات أو s، كما تكتبها الحا�
 the engine stopped unexpectedly; the case was left as it was	توقف المحرك بشكل غير متوقع؛ تُركت الحالة كما كانت.
 the file	الملف
 the position of the section is not a number	موضع المقطع ليس رقماً.
+turbulence	اضطراب
 vertical movement (mm)	الحركة الرأسية (mm)
 y+ (min, mean, max)	y+ (الأدنى، المتوسط، الأعلى)
 yields	يخضع
 {}  ·  Faces {}	{}  ·  الأوجه {}
+{} % of the chord	{} % من الوتر
 {} (missing)	{} (مفقود)
+{} along {}	{} على طول {}
 {} at {}	{} عند {}
+{} at {}°	{} عند {}°
 {} cannot be shown on the mesh: {}	لا يمكن عرض {} على الشبكة: {}
 {} cannot change while the case runs.	لا يمكن تغيير {} أثناء تشغيل الحالة.
 {} cells	{} خلية
@@ -1604,6 +1783,7 @@ yields	يخضع
 {} degrees of freedom	{} درجات حرية
 {} degrees of freedom: dimension or constrain more.	{} درجات حرية: أضف أبعاداً أو قيوداً أخرى.
 {} edges	{} حواف
+{} elements	{} عناصر
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} وجهاً  ·  اسحب للتدوير، واسحب بالزر الأيمن للانزلاق، والعجلة للتكبير، وانقر مرتين للإعادة
 {} features	{} ميزات
 {} files were not reports.	{} ملفات لم تكن تقارير.
@@ -1618,23 +1798,30 @@ yields	يخضع
 {} is not a vector field, so it has no flow lines.	{} ليس حقل متجهات، لذلك ليس له خطوط تدفق.
 {} is not in the {} folder.	{} ليس في مجلد {}.
 {} is not text	{} ليس نصاً
+{} iterations	{} تكرارات
 {} missing references	{} مراجع مفقودة
-{} modes carry {} % of the mass in this direction.	{} أنماط تحمل {} % من الكتلة في هذا الاتجاه.
 {} must keep its form, like '{}'.	يجب أن يحتفظ {} بشكله، مثل '{}'.
 {} needs a number.	{} يحتاج إلى رقم.
 {} needs a scheme.	{} يحتاج إلى مخطط.
 {} nodes · {} members	{} عقدة · {} عناصر
+{} of {}	{} من {}
 {} of {} checks in a row	{} من {} فحوصات متتالية
 {} on disk; they are made again when needed	{} على القرص؛ تُنشأ من جديد عند الحاجة
 {} on the list	{} في القائمة
+{} patches	{} حدود
 {} points	{} نقاط
 {} repeated triangles removed	أُزيلت {} مثلثات مكررة
+{} rpm, {} m across, Reynolds number {}	{} دورة/دقيقة، القطر {} م، عدد رينولدز {}
+{} time steps	اللحظات: {}
 {} to {} s	من {} إلى {} s
+{} triangles	{} مثلثات
 {} triangles have no area	{} مثلثات بلا مساحة
 {} triangles turned to agree with their neighbours	قُلبت {} مثلثات لتتوافق مع جيرانها
 {} triangles with no area removed	أُزيلت {} مثلثات بلا مساحة
 {} triangles, {} vertices	{} مثلثات، {} رؤوس
 {} triangles, {} × {} × {} m	{} مثلثات، {} × {} × {} m
 {} — replaced on save	{} — يُستبدل عند الحفظ
+{}, length	{}، الطول
 {}: '{}' cannot be part of a scheme.	{}: لا يمكن أن يكون '{}' جزءاً من مخطط.
+{}° from where the flow meets it	{}° من حيث يلتقي الجريان بالأنبوب
 ω (rad/s)	ω (rad/s)

@@ -13,6 +13,7 @@ use vortia_post::{Case, SurfaceReport};
 
 use super::analysis::write_report;
 use super::forces::axis_name;
+use super::form;
 use super::{Results, Slot, card, plain, spawn, wait};
 use crate::app::{accent_button, corner, muted};
 use crate::facepaint::FacePaint;
@@ -82,8 +83,7 @@ pub(super) fn surface_card(
 ) {
     let (mut ask, mut save) = (false, false);
     let mut paint: Option<FacePaint> = None;
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Pressure and friction on the surface")).strong());
+    card(ui, |ui| {
         ui.label(
             RichText::new(tr("Cp and Cf on the faces of the walls chosen in Forces."))
                 .size(font_size::SMALL)
@@ -95,19 +95,14 @@ pub(super) fn surface_card(
             return;
         }
         let form = &mut results.surface_form;
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Plot along")).color(muted(p)));
-            for i in 0..3 {
-                ui.selectable_value(&mut form.along, i, axis_name(i));
-            }
-            ui.add_space(space::MD);
-            ui.label(RichText::new(tr("Free-stream pressure")).color(muted(p)));
-            ui.add(
-                egui::TextEdit::singleline(&mut form.free_pressure)
-                    .frame(crate::app::field(ui))
-                    .desired_width(70.0),
-            );
-        });
+        form::pick(ui, p, tr("Plot along"), &mut form.along, &form::AXES);
+        form::amount(
+            ui,
+            p,
+            tr("Free-stream pressure"),
+            "",
+            &mut form.free_pressure,
+        );
         ui.add_space(space::SM);
         ask = accent_button(ui, p, tr("Show the coefficients")).clicked();
         match &results.surface {
@@ -139,7 +134,7 @@ pub(super) fn surface_card(
                     "Cf",
                 );
                 ui.add_space(space::SM);
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button(trf("Save {}", &[&"CSV"])).clicked() {
                         save = true;
                     }
@@ -149,15 +144,8 @@ pub(super) fn surface_card(
                     if ui.button(tr("Paint Cf on the body")).clicked() {
                         paint = Some(FacePaint::from_report("Cf", report, |f| f.cf_stream));
                     }
-                    if let Some((ok, message)) = &results.saved_surface {
-                        let tone = if *ok {
-                            p.status_success_fg
-                        } else {
-                            p.status_danger_fg
-                        };
-                        ui.colored_label(for_egui::color(tone), message.as_str());
-                    }
                 });
+                form::said(ui, p, results.saved_surface.as_ref());
             }
         }
     });
@@ -450,7 +438,7 @@ mod tests {
         let draw = |results: &mut Results| {
             let p = crate::app::palette(&ctx);
             let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-                super::super::results_tab(ui, &p, dir.path(), results);
+                super::super::analysis(ui, &p, dir.path(), results, super::super::Card::Surface);
             });
             out.textures_delta.clear();
         };

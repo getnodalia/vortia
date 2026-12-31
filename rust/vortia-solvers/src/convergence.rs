@@ -12,7 +12,15 @@
 //! samples in a row once it has run `minimumIterations`. Each sample is
 //! reported as a `VORTIA_CONVERGENCE` line and in `vortia-convergence.json`,
 //! which the app reads.
+//!
+//! What is asked of a wing is there long before the last cell is still. With
+//! `forcesChange` and a `forceCoeffs` among the `functions`, a run also ends
+//! when its drag, lift and moment coefficients have moved less than that
+//! part of themselves in the last `forcesIterations` iterations, while the
+//! mass balances; it is reported as `settled`, not as `converged`. Both
+//! entries are Vortia's own.
 
+use std::collections::VecDeque;
 use std::path::Path;
 
 use vortia_core::Vec3;
@@ -20,6 +28,7 @@ use vortia_foamfile::Dictionary;
 use vortia_fv::{FvGeometry, ops};
 use vortia_mesh::{PatchKind, PolyMesh};
 
+use crate::case::Case;
 use crate::error::{Result, SolverError};
 
 /// The limits of `controlDict`'s `vortiaConvergence`.
@@ -32,6 +41,71 @@ pub(crate) struct Limits {
     pub(crate) field_tolerance: f64,
     pub(crate) absolute_mass_tolerance: f64,
     pub(crate) equation_tolerance: f64,
+    pub(crate) forces: Option<Settling>,
+}
+
+/// When the forces are taken for steady: the part of themselves they may move, and in how many
+/// iterations.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Settling {
+    change: f64,
+    iterations: i64,
+    /// Whether the forces are those of something that turns: its blades pull each other's way and
+    /// what is left is the moment, so the drag may be nothing too.
+    turning: bool,
+    /// Whether they are those of a flow that swings: what must be steady is their mean, from one
+    /// half of the iterations to the other.
+    swinging: bool,
+}
+
+/// Whether a switch is on.
+fn is_on(word: &str) -> bool {
+    !matches!(word, "no" | "off" | "false" | "n" | "none" | "0")
+}
+
+/// Whether `x` is a number between `lo` and `hi`.
+fn within(x: f64, lo: f64, hi: f64) -> bool {
+    x.is_finite() && (lo..=hi).contains(&x)
+}
+
+impl Settling {
+    const DEFAULT_ITERATIONS: i64 = 500;
+
+    fn valid(&self) -> bool {
+        within(self.change, 1e-8, 0.01) && (2..=100_000).contains(&self.iterations)
+    }
+
+    /// Whether coefficients of drag, lift and moment, the oldest first, are steady. The drag is
+    /// measured by itself, unless something turns; the lift and the moment, which may be nothing, by
+    /// the largest of them.
+    fn steady(&self, seen: &VecDeque<[f64; 3]>) -> bool {
+        let Some(&[drag, lift, moment]) = seen.back() else {
+            return false;
+        };
+        if i64::try_from(seen.len()).unwrap_or(0) < self.iterations {
+            return false;
+        }
+        let largest = drag.abs().max(lift.abs()).max(moment.abs());
+        let half = seen.len() / 2;
+        let moved = |of: fn(&[f64; 3]) -> f64| {
+            if self.swinging {
+                let mean = |half: &mut dyn Iterator<Item = &[f64; 3]>| {
+                    let (n, sum) = half.fold((0.0, 0.0), |(n, sum), v| (n + 1.0, sum + of(v)));
+                    sum / n
+                };
+                let (before, after) = (seen.iter().take(half), seen.iter().skip(half));
+                return (mean(&mut { before }) - mean(&mut { after })).abs();
+            }
+            let range = |(l, h): (f64, f64), v: f64| (l.min(v), h.max(v));
+            let (low, high) = seen.iter().map(of).fold((f64::MAX, f64::MIN), range);
+            high - low
+        };
+        // Compared so that a number that is not one is not steady.
+        let of_drag = if self.turning { largest } else { drag.abs() };
+        moved(|v| v[0]) <= self.change * of_drag
+            && moved(|v| v[1]) <= self.change * largest
+            && moved(|v| v[2]) <= self.change * largest
+    }
 }
 
 impl Default for Limits {
@@ -44,13 +118,13 @@ impl Default for Limits {
             field_tolerance: 1e-3,
             absolute_mass_tolerance: 1e-9,
             equation_tolerance: 1e-5,
+            forces: None,
         }
     }
 }
 
 impl Limits {
     fn valid(&self) -> bool {
-        let within = |x: f64, lo: f64, hi: f64| x.is_finite() && x >= lo && x <= hi;
         (1..=10_000).contains(&self.interval)
             && self.minimum_iterations >= self.interval
             && self.minimum_iterations <= 200_000
@@ -59,6 +133,7 @@ impl Limits {
             && within(self.field_tolerance, 1e-8, 0.01)
             && within(self.absolute_mass_tolerance, 1e-15, 1e-6)
             && within(self.equation_tolerance, 1e-8, 1e-3)
+            && self.forces.is_none_or(|f| f.valid())
     }
 
     /// The limits and whether reaching them stops the run (`enabled`).
@@ -81,16 +156,110 @@ impl Limits {
             equation_tolerance: d
                 .scalar("equationTolerance")
                 .unwrap_or(base.equation_tolerance),
+            forces: d.scalar("forcesChange").map(|change| Settling {
+                change,
+                iterations: d
+                    .label("forcesIterations")
+                    .unwrap_or(Settling::DEFAULT_ITERATIONS),
+                turning: false,
+                swinging: false,
+            }),
         };
         if !limits.valid() {
             return Err(SolverError::Setup(
                 "invalid vortiaConvergence controls".into(),
             ));
         }
-        let enabled = d
-            .word("enabled")
-            .is_none_or(|w| !matches!(w, "no" | "off" | "false" | "n" | "none" | "0"));
+        let enabled = d.word("enabled").is_none_or(is_on);
         Ok((limits, enabled))
+    }
+}
+
+/// The coefficients of the last iterations, and when they are steady.
+#[derive(Clone)]
+pub(crate) struct Watched {
+    settling: Settling,
+    seen: VecDeque<[f64; 3]>,
+}
+
+impl Watched {
+    fn new(settling: Settling) -> Self {
+        Self {
+            settling,
+            seen: VecDeque::new(),
+        }
+    }
+
+    /// `SIMPLE { forcesControl { change 1e-4; iterations 500; } }`, an entry of Vortia's own that
+    /// OpenFOAM ignores: a steady run may end when its first `forceCoeffs` has not moved by more
+    /// than that part in so many iterations, though its residuals are still above their tolerance.
+    /// With `swinging yes`, when its mean over one half of them is that of the other half.
+    ///
+    /// Where something turns, all its `forceCoeffs` must be steady: a tank takes far longer to feel
+    /// the rotor than the rotor to feel the tank. There is one of these for each it has to follow.
+    pub(crate) fn read(case: &Case, monitored: usize, turning: bool) -> Result<Vec<Self>> {
+        let Some(d) = case
+            .solution
+            .dict("SIMPLE")
+            .and_then(|s| s.dict("forcesControl"))
+        else {
+            return Ok(Vec::new());
+        };
+        let settling = Settling {
+            change: d.scalar("change").unwrap_or(1.0e-4),
+            iterations: d
+                .label("iterations")
+                .unwrap_or(Settling::DEFAULT_ITERATIONS),
+            turning,
+            swinging: d.word("swinging").is_some_and(is_on),
+        };
+        if !settling.valid() {
+            return Err(SolverError::Setup(
+                "forcesControl: 'change' must be between 1e-8 and 0.01, and 'iterations' between 2 and 100000".into(),
+            ));
+        }
+        if monitored == 0 {
+            return Err(SolverError::Setup(
+                "forcesControl needs a forceCoeffs among the functions".into(),
+            ));
+        }
+        let followed = if turning { monitored } else { 1 };
+        Ok(vec![Self::new(settling); followed])
+    }
+
+    /// Keeps the coefficients of an iteration.
+    pub(crate) fn take(&mut self, coefficients: [f64; 3]) {
+        self.seen.push_back(coefficients);
+        while i64::try_from(self.seen.len()).unwrap_or(i64::MAX) > self.settling.iterations {
+            self.seen.pop_front();
+        }
+    }
+
+    /// As [`take`](Self::take), unless they are the ones before: a record that is not written every
+    /// iteration must not pass for one that stands still.
+    pub(crate) fn take_new(&mut self, coefficients: [f64; 3]) {
+        if self.seen.back() != Some(&coefficients) {
+            self.take(coefficients);
+        }
+    }
+
+    pub(crate) fn steady(&self) -> bool {
+        self.settling.steady(&self.seen)
+    }
+
+    /// How the run ended, for its log.
+    pub(crate) fn said(&self, step: u64) -> String {
+        let what = if self.settling.swinging {
+            "the means of "
+        } else {
+            ""
+        };
+        format!(
+            "\nSIMPLE solution settled in {step} iterations: in the last {} {what}the drag, the lift and \
+             the moment moved less than {} %\n\n",
+            self.settling.iterations,
+            self.settling.change * 100.0
+        )
     }
 }
 
@@ -122,9 +291,37 @@ impl Default for Metrics {
 struct Policy {
     limits: Limits,
     stable: i64,
+    /// The coefficients of the last iterations, when they may end the run.
+    forces: Option<Watched>,
 }
 
 impl Policy {
+    fn new(limits: Limits) -> Self {
+        Self {
+            stable: 0,
+            forces: limits.forces.map(Watched::new),
+            limits,
+        }
+    }
+
+    /// Keeps the coefficients of an iteration.
+    fn watch(&mut self, coefficients: [f64; 3]) {
+        if let Some(f) = &mut self.forces {
+            f.take(coefficients);
+        }
+    }
+
+    /// Whether the forces are steady in a flow that keeps its mass.
+    fn settled(&self, elapsed: i64, m: &Metrics) -> bool {
+        let l = &self.limits;
+        m.physical
+            && m.open_boundary
+            && m.global_mass <= l.mass_tolerance
+            && m.local_mass <= l.mass_tolerance
+            && elapsed >= l.minimum_iterations
+            && self.forces.as_ref().is_some_and(Watched::steady)
+    }
+
     fn sample(&mut self, elapsed: i64, m: &Metrics) -> bool {
         let l = &self.limits;
         let finite = [
@@ -191,6 +388,7 @@ pub(crate) struct Monitor {
     incoming: f64,
     outgoing: f64,
     reached: bool,
+    settled: bool,
     sampled: bool,
     metrics: Metrics,
     path: std::path::PathBuf,
@@ -212,7 +410,7 @@ impl Monitor {
         mut log: impl FnMut(&str),
     ) -> Self {
         let monitor = Self {
-            policy: Policy { limits, stable: 0 },
+            policy: Policy::new(limits),
             automatic,
             old_p: fields.p.0.to_vec(),
             old_t: fields.t.0.to_vec(),
@@ -224,6 +422,7 @@ impl Monitor {
             incoming: 0.0,
             outgoing: 0.0,
             reached: false,
+            settled: false,
             sampled: false,
             metrics: Metrics::default(),
             path: case.join("vortia-convergence.json"),
@@ -238,8 +437,20 @@ impl Monitor {
         (self.elapsed + 1) % self.policy.limits.interval == 0
     }
 
+    /// Keeps the drag, lift and moment coefficients of an iteration, which may end the run.
+    pub(crate) fn watch(&mut self, coefficients: Option<[f64; 3]>) {
+        if let Some(c) = coefficients {
+            self.policy.watch(c);
+        }
+    }
+
+    /// Whether the run ends because its forces are steady, before every cell is.
+    pub(crate) fn settled(&self) -> bool {
+        self.settled && !self.reached
+    }
+
     /// Counts the iteration that ended at `time` and, every `interval`
-    /// iterations, samples the run. `Ok(true)` when it has converged and
+    /// iterations, samples the run. `Ok(true)` when it has converged or settled and
     /// stopping on it is on; an error when a field is not finite or a
     /// positive one is not positive.
     #[allow(clippy::too_many_arguments)]
@@ -365,12 +576,15 @@ impl Monitor {
         self.old_u.extend_from_slice(fields.u.0);
         self.checked = time;
         self.reached = self.policy.sample(self.elapsed, &m);
+        self.settled = self.policy.settled(self.elapsed, &m);
         self.sampled = true;
         self.metrics = m;
         let status = if !m.physical {
             "invalid"
         } else if self.reached {
             "converged"
+        } else if self.settled {
+            "settled"
         } else if self.elapsed < l.minimum_iterations {
             "warming"
         } else if self.policy.stable > 0 {
@@ -384,14 +598,17 @@ impl Monitor {
                 "automatic checks detected invalid numerical fields".into(),
             ));
         }
-        Ok(self.automatic && self.reached)
+        Ok(self.automatic && (self.reached || self.settled))
     }
 
     /// The final report: `converged` only when the run ended on a sample
-    /// that was.
+    /// that was, and `settled` when its forces were steady there.
     pub(crate) fn finish(&self, time: f64, log: impl FnMut(&str)) {
-        let status = if self.reached && self.elapsed % self.policy.limits.interval == 0 {
+        let sampled = self.elapsed % self.policy.limits.interval == 0;
+        let status = if self.reached && sampled {
             "converged"
+        } else if self.settled && sampled {
+            "settled"
         } else if self.metrics.physical {
             "limit"
         } else {
@@ -443,15 +660,12 @@ mod tests {
     }
 
     fn policy() -> Policy {
-        Policy {
-            limits: Limits {
-                interval: 10,
-                minimum_iterations: 20,
-                stable_samples: 3,
-                ..Limits::default()
-            },
-            stable: 0,
-        }
+        Policy::new(Limits {
+            interval: 10,
+            minimum_iterations: 20,
+            stable_samples: 3,
+            ..Limits::default()
+        })
     }
 
     #[test]
@@ -508,6 +722,47 @@ mod tests {
     }
 
     #[test]
+    fn steady_forces_end_a_run_that_keeps_its_mass() {
+        let settling = |change, iterations| {
+            Policy::new(Limits {
+                minimum_iterations: 50,
+                forces: Some(Settling {
+                    change,
+                    iterations,
+                    turning: false,
+                    swinging: false,
+                }),
+                ..Limits::default()
+            })
+        };
+        let mut p = settling(1.0e-3, 50);
+        for i in 0..200 {
+            let left = 0.9_f64.powi(i);
+            p.watch([0.017 * (1.0 + left), 0.8 * (1.0 - left), -0.09]);
+            let steady = p.settled(i64::from(i) + 1, &good());
+            // The drag moves by a thousandth of itself from iteration 66 on.
+            assert_eq!(steady, i >= 66 + 49, "at {i}");
+        }
+        let leaking = Metrics {
+            local_mass: 0.5,
+            ..good()
+        };
+        assert!(!p.settled(200, &leaking));
+        assert!(!p.settled(49, &good()), "too early");
+        p.watch([f64::NAN, 0.8, -0.09]);
+        assert!(!p.settled(201, &good()));
+
+        // A lift of nothing is measured by the drag, and without being asked nothing is steady.
+        let mut p = settling(1.0e-3, 2);
+        p.watch([0.01, 1.0e-9, 0.0]);
+        p.watch([0.01, -1.0e-9, 0.0]);
+        assert!(p.settled(100, &good()));
+        let mut p = policy();
+        p.watch([0.01, 0.8, 0.0]);
+        assert!(!p.settled(100, &good()));
+    }
+
+    #[test]
     fn limits_outside_their_range_are_refused() {
         let parse = |text: &str| {
             let src = format!("vortiaConvergence {{ {text} }}");
@@ -530,8 +785,54 @@ mod tests {
             "massTolerance 1;",
             "equationTolerance 0;",
             "fieldTolerance 1e-12;",
+            "forcesChange 0;",
+            "forcesChange 0.001; forcesIterations 1;",
         ] {
             assert!(Limits::read(&parse(bad)).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn forces_recorded_now_and_then_do_not_pass_for_steady_ones() {
+        let mut w = Watched::new(Settling {
+            change: 1.0e-3,
+            iterations: 3,
+            turning: false,
+            swinging: false,
+        });
+        // Its drag still falls, and is recorded once every ten iterations.
+        for i in 0..100 {
+            w.take_new([0.01 * (1.0 - 0.02 * f64::from(i / 10)), 0.5, 0.0]);
+            assert!(!w.steady());
+        }
+        for i in 0..3 {
+            w.take_new([0.008, 0.5 + 1.0e-6 * f64::from(i), 0.0]);
+        }
+        assert!(w.steady());
+        assert!(w.said(40).contains("settled in 40 iterations"));
+    }
+
+    #[test]
+    fn what_swings_is_steady_when_its_mean_is() {
+        let steady = |turning, swinging, moment: &dyn Fn(f64) -> [f64; 3]| {
+            let mut w = Watched::new(Settling {
+                change: 0.01,
+                iterations: 100,
+                turning,
+                swinging,
+            });
+            (0..100).for_each(|i| w.take_new(moment(f64::from(i))));
+            w.steady()
+        };
+        let swing = |i: f64| 0.05 * (0.4 * std::f64::consts::PI * i).sin();
+        let rotor = |i: f64| [1.0e-3 * swing(i), 0.0, -0.04 * (1.0 + swing(i))];
+        assert!(steady(true, true, &rotor));
+        assert!(!steady(true, false, &rotor), "it moves by a tenth");
+        // A drag of nothing is measured by itself where nothing turns.
+        assert!(!steady(false, false, &|i| [1.0e-6 * i, 0.0, -0.04]));
+        assert!(steady(true, false, &|i| [1.0e-6 * i, 0.0, -0.04]));
+        // One that still falls.
+        let falls = |i: f64| [0.0, 0.0, -0.04 * (1.0 + swing(i) - 0.001 * i)];
+        assert!(!steady(true, true, &falls));
     }
 }

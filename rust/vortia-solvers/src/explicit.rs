@@ -15,16 +15,20 @@ pub(crate) struct Velocity<'a> {
 }
 
 /// Removes the divergence of `γ |S_f| (k · ∇U)_f` from `source`, the
-/// explicit half of `laplacian(γ, U)` under `Gauss linear corrected`.
+/// explicit half of `laplacian(γ, U)` under `Gauss linear corrected`, or
+/// `limited k` when there is a `limit`.
 pub(crate) fn subtract_vector_laplacian_correction(
     source: &mut [Vec3],
     (mesh, fv): (&PolyMesh, &FvGeometry),
-    scheme: GradScheme,
+    (scheme, limit): (GradScheme, Option<f64>),
     u: &Velocity,
     gamma_f: &[f64],
 ) {
     let (g, _) = stress::grad(scheme, mesh, fv, u.bc, u.cells);
-    let corr = correction::sn_grad_correction_vector(mesh, fv, &g);
+    let mut corr = correction::sn_grad_correction_vector(mesh, fv, &g);
+    if let Some(k) = limit {
+        corr = correction::limit_correction(mesh, fv, u.cells, &corr, k, Vec3::norm);
+    }
     let flux = correction::scale_by_gamma_mag_sf(fv, gamma_f, &corr);
     correction::subtract_divergence(source, mesh, &flux);
 }
@@ -45,15 +49,19 @@ pub(crate) fn subtract_linear_upwind_correction(
 }
 
 /// The explicit face flux `γ |S_f| (k · ∇p)_f` of `laplacian(γ, p)` under
-/// `Gauss linear corrected`, from the field (a pressure, a temperature) the
-/// matrix is assembled with.
+/// `Gauss linear corrected`, or `limited k` when there is a `limit`, from the
+/// field (a pressure, a temperature) the matrix is assembled with.
 pub(crate) fn laplacian_correction(
     (mesh, fv): (&PolyMesh, &FvGeometry),
     p_bc: &Boundary,
     p: &[f64],
     gamma_f: &[f64],
+    limit: Option<f64>,
 ) -> Vec<f64> {
     let g = ops::grad(mesh, fv, p_bc, p);
-    let corr = correction::sn_grad_correction(mesh, fv, &g);
+    let mut corr = correction::sn_grad_correction(mesh, fv, &g);
+    if let Some(k) = limit {
+        corr = correction::limit_correction(mesh, fv, p, &corr, k, f64::abs);
+    }
     correction::scale_by_gamma_mag_sf(fv, gamma_f, &corr)
 }

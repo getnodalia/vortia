@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::process::Command;
 
+use vortia_mesh::stl::Stl;
 use vortia_mesh::{MeshGeometry, PolyMesh, check};
 
 use super::*;
@@ -1071,6 +1072,11 @@ fn an_airfoil_is_a_c_grid_of_six_blocks_with_the_flow_at_its_angle_of_attack() {
     for file in ["0/nuTilda", "0/nut", "constant/airfoilProperties"] {
         assert!(dir.path().join(file).is_file(), "{file}");
     }
+    // The far field knows of the lift, and the run ends when the forces are steady.
+    let vortex = read(dir.path(), "constant/farFieldVortex");
+    assert!(vortex.contains("(farfield outlet)") && vortex.contains(&want[..5]));
+    assert!(read(dir.path(), "system/controlDict").contains("forceCoeffs"));
+    assert!(read(dir.path(), "system/fvSolution").contains("forcesControl"));
     let turbulence = read(dir.path(), "constant/turbulenceProperties");
     assert!(turbulence.contains("SpalartAllmaras"));
     // The volume of the box is the C grid minus the section; the section is thinner than the box.
@@ -2738,4 +2744,800 @@ fn the_first_cell_of_a_duct_is_where_its_y_plus_asks() {
         let found = y * u_tau / duct.viscosity;
         assert!((found / y_plus - 1.0).abs() < 0.1, "{found} for {y_plus}");
     }
+}
+
+#[test]
+fn a_bank_of_tubes_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut bank = TubeBank::new(TubeArrangement::Staggered);
+        for &(name, value) in settings {
+            bank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::TubeBank(bank))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "diameter",
+        "transverse-pitch",
+        "longitudinal-pitch",
+        "speed",
+        "viscosity",
+        "prandtl",
+        "rho-cp",
+        "bulk-temperature",
+        "wall-temperature",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    // Tubes that touch, in a row and from one row to the next.
+    assert!(refused(&[("transverse-pitch", 0.0105)]).contains("transverse pitch"));
+    assert!(
+        refused(&[("transverse-pitch", 0.012), ("longitudinal-pitch", 0.008)]).contains("next row")
+    );
+    assert!(refused(&[("wall-temperature", 300.0)]).contains("no heat"));
+    assert!(refused(&[("heat-flux", f64::NAN)]).contains("heat flux"));
+    assert!(refused(&[("cells-around", 4.0)]).contains("cells"));
+    assert!(refused(&[("speed", 0.5), ("y-plus", 0.0)]).contains("y-plus"));
+    assert!(refused(&[("speed", 0.5), ("y-plus", 900.0)]).contains("y-plus=1"));
+    assert!(refused(&[("unsteady", 1.0), ("duration", 0.0)]).contains("duration"));
+    assert!(refused(&[("courant", -1.0)]).contains("Courant"));
+    let mut bank = TubeBank::new(TubeArrangement::InLine);
+    assert!(bank.set("unsteady", 2.0).is_err());
+    assert!(bank.set("height", 1.0).is_err());
+    assert!(bank.set("cells-around", 20.5).is_err());
+}
+
+#[test]
+fn a_bank_of_tubes_leaves_the_room_and_the_first_cell_it_should() {
+    let square = 1.25 * 2.0_f64.sqrt();
+    for (arrangement, pitches, speed) in [
+        (TubeArrangement::Staggered, (2.0, 2.0), 0.005),
+        (TubeArrangement::Staggered, (2.0, 2.0), 0.5),
+        // Rows that reach into each other: a square bank turned by 45° and triangles.
+        (TubeArrangement::Staggered, (square, 0.5 * square), 0.005),
+        (TubeArrangement::Staggered, (1.25, 1.0825), 0.005),
+        (TubeArrangement::Staggered, (2.17, 0.625), 0.005),
+        (TubeArrangement::Staggered, (1.5, 4.0), 0.005),
+        (TubeArrangement::InLine, (1.25, 1.25), 0.005),
+        (TubeArrangement::InLine, (3.0, 1.5), 0.5),
+    ] {
+        let mut bank = TubeBank::new(arrangement);
+        let d = bank.diameter;
+        bank.transverse_pitch = pitches.0 * d;
+        bank.longitudinal_pitch = pitches.1 * d;
+        bank.speed = speed;
+        bank.cells_around = 64;
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::TubeBank(bank.clone())).unwrap();
+        let mesh = vortia_solvers::Case::open(dir.path())
+            .unwrap()
+            .mesh()
+            .unwrap()
+            .0;
+        let geometry = MeshGeometry::compute(&mesh);
+        assert!(
+            geometry.cell_volumes.iter().all(|&v| v > 0.0),
+            "{pitches:?}"
+        );
+        let rows = if arrangement == TubeArrangement::Staggered {
+            2.0
+        } else {
+            1.0
+        };
+        let height = 0.5 * bank.transverse_pitch;
+        let room = rows * (bank.longitudinal_pitch * height - std::f64::consts::PI * d * d / 8.0);
+        let volume: f64 = geometry.cell_volumes.iter().sum();
+        assert!(
+            (volume / (room * height) - 1.0).abs() < 3.0e-3,
+            "{pitches:?}: {volume}"
+        );
+        if !bank.is_laminar() {
+            let patch = mesh.patch("tubes").unwrap();
+            let u_tau = bank.greatest_speed() * (2.5 / bank.reynolds().sqrt()).sqrt();
+            for face in patch.start..patch.start + patch.size {
+                let cell = mesh.owner()[face];
+                let y = (geometry.face_centres[face] - geometry.cell_centres[cell]).norm();
+                let y_plus = y * u_tau / bank.viscosity;
+                assert!((0.8..5.0).contains(&y_plus), "{pitches:?}: {y_plus}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_stirred_tank_is_all_its_room_and_its_middle_turns() {
+    for (blades, baffles, model) in [
+        (6, 4, EddyModel::RealizableKEpsilon),
+        (0, 0, EddyModel::RealizableKEpsilon),
+        (3, 2, EddyModel::KOmegaSst),
+        (2, 7, EddyModel::RealizableKEpsilon),
+    ] {
+        let tank = StirredTank {
+            blades,
+            baffles,
+            model,
+            ..StirredTank::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let what = format!("{blades} blades, {baffles} baffles");
+        let geometry = MeshGeometry::compute(&mesh);
+        assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0), "{what}");
+        let report = check(&mesh, &geometry);
+        let bad = report.unsolvable();
+        assert!(bad.is_empty(), "{what}: {bad:?}");
+
+        let circle = |d: f64| 0.25 * std::f64::consts::PI * d * d;
+        let solid = if blades == 0 {
+            circle(tank.rotor_diameter)
+        } else {
+            let reach = 0.5 * (tank.rotor_diameter - tank.shaft_diameter);
+            circle(tank.shaft_diameter) + blades as f64 * reach * tank.blade_thickness
+        };
+        let held = baffles as f64 * tank.baffle_width * tank.baffle_thickness;
+        let height = {
+            let z = mesh.points().iter().map(|p| p.z);
+            z.clone().fold(f64::MIN, f64::max) - z.fold(f64::MAX, f64::min)
+        };
+        let room = circle(tank.tank_diameter) - solid - held;
+        let area = geometry.total_volume() / height;
+        assert!((area / room - 1.0).abs() < 0.01, "{what}: {area} {room}");
+
+        // The zone holds the rotor and none of what stands still.
+        let zones = read(dir.path(), "constant/polyMesh/cellZones");
+        let list = zones.split("List<label>").nth(1).unwrap();
+        let turning: std::collections::HashSet<usize> = list[list.find('(').unwrap()..]
+            .split(|c: char| !c.is_ascii_digit())
+            .filter_map(|n| n.parse().ok())
+            .collect();
+        let inside = |cell: usize| turning.contains(&cell);
+        let cells = |patch: &str| {
+            let patch = mesh.patch(patch).unwrap();
+            mesh.owner()[patch.start..patch.start + patch.size].to_vec()
+        };
+        assert!(cells("rotor").into_iter().all(inside), "{what}");
+        assert!(!cells("tank").into_iter().any(inside), "{what}");
+        if baffles > 0 {
+            assert!(!cells("baffles").into_iter().any(inside), "{what}");
+        } else {
+            assert!(mesh.patch("baffles").is_none(), "{what}");
+        }
+
+        let turbulence = read(dir.path(), "constant/turbulenceProperties");
+        let (eddy, field) = match model {
+            EddyModel::KOmegaSst => ("kOmegaSST", "0/omega"),
+            EddyModel::RealizableKEpsilon => ("realizableKE", "0/epsilon"),
+        };
+        assert!(turbulence.contains(eddy), "{turbulence}");
+        assert!(dir.path().join(field).is_file());
+        end_at(dir.path(), 3);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap();
+    }
+
+    let mut slow = StirredTank::default();
+    slow.set("viscosity", 1.0e-3).unwrap();
+    assert!(slow.is_laminar());
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::StirredTank(slow)).unwrap();
+    assert!(read(dir.path(), "constant/turbulenceProperties").contains("laminar"));
+    assert!(!dir.path().join("0/k").exists());
+}
+
+#[test]
+fn a_whole_stirred_tank_is_all_its_liquid_and_turns_with_its_shaft() {
+    let mut tank = StirredTank::default();
+    for (name, value) in [("whole", 1.0), ("cells", 24.0), ("viscosity", 1.0e-3)] {
+        tank.set(name, value).unwrap();
+    }
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geometry = MeshGeometry::compute(&mesh);
+    assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0));
+    let bad = check(&mesh, &geometry).unsolvable();
+    assert!(bad.is_empty(), "{bad:?}");
+    // Nothing is left of the sides that close on the axis.
+    let names: Vec<&str> = mesh.patches().iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["rotor", "tank", "baffles", "surface"]);
+
+    let whole = tank.whole.unwrap();
+    let circle = |d: f64| 0.25 * std::f64::consts::PI * d * d;
+    let depth = whole.liquid_height;
+    let disc = circle(whole.disc_diameter) * whole.disc_thickness;
+    let shaft = circle(tank.shaft_diameter) * (depth - whole.clearance);
+    // What the disc does not already take of a blade.
+    let on_disc = 0.5 * (whole.disc_diameter - tank.rotor_diameter) + whole.blade_length;
+    let blade = whole.blade_length * whole.blade_height - on_disc * whole.disc_thickness;
+    let solid = disc
+        + shaft
+        + tank.blades as f64 * blade * tank.blade_thickness
+        + tank.baffles as f64 * tank.baffle_width * tank.baffle_thickness * depth;
+    let room = circle(tank.tank_diameter) * depth - solid;
+    let volume = geometry.total_volume();
+    assert!((volume / room - 1.0).abs() < 0.005, "{volume} {room}");
+    let patch = mesh.patch("surface").unwrap();
+    let area: f64 = (patch.start..patch.start + patch.size)
+        .map(|f| geometry.face_areas[f].norm())
+        .sum();
+    let open = circle(tank.tank_diameter)
+        - circle(tank.shaft_diameter)
+        - tank.baffles as f64 * tank.baffle_width * tank.baffle_thickness;
+    assert!((area / open - 1.0).abs() < 0.005, "{area} {open}");
+
+    let zones = read(dir.path(), "constant/polyMesh/cellZones");
+    let list = zones.split("List<label>").nth(1).unwrap();
+    let turning: std::collections::HashSet<usize> = list[list.find('(').unwrap()..]
+        .split(|c: char| !c.is_ascii_digit())
+        .filter_map(|n| n.parse().ok())
+        .collect();
+    let cells = |patch: &str| {
+        let patch = mesh.patch(patch).unwrap();
+        mesh.owner()[patch.start..patch.start + patch.size].to_vec()
+    };
+    // The shaft turns up to the surface.
+    assert!(cells("rotor").into_iter().all(|c| turning.contains(&c)));
+    for still in ["tank", "baffles"] {
+        assert!(!cells(still).into_iter().any(|c| turning.contains(&c)));
+    }
+    end_at(dir.path(), 3);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap();
+}
+
+#[test]
+fn a_whole_stirred_tank_keeps_its_proportions_until_told_otherwise() {
+    let mut tank = StirredTank::default();
+    assert!(tank.set("clearance", 0.1).is_err(), "a section has none");
+    for (name, value) in [
+        ("whole", 1.0),
+        ("clearance", 0.12),
+        ("tank-diameter", 0.6),
+        ("rotor-diameter", 0.2),
+    ] {
+        tank.set(name, value).unwrap();
+    }
+    let whole = tank.whole.unwrap();
+    assert_eq!((whole.liquid_height, whole.clearance), (0.6, 0.12));
+    assert!((whole.blade_height - 0.04).abs() < 1.0e-12);
+    assert!((whole.disc_diameter - 0.15).abs() < 1.0e-12);
+    tank.set("whole", 0.0).unwrap();
+    assert_eq!(tank.cells, StirredTank::default().cells);
+
+    let refused = |settings: &[(&str, f64)]| {
+        let mut tank = StirredTank::default();
+        tank.set_whole(true);
+        for &(name, value) in settings {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "liquid-height",
+        "clearance",
+        "disc-diameter",
+        "disc-thickness",
+        "blade-height",
+        "blade-length",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    assert!(refused(&[("blades", 0.0)]).contains("two blades"));
+    assert!(refused(&[("clearance", 0.005)]).contains("inside the liquid"));
+    assert!(refused(&[("clearance", 0.295)]).contains("inside the liquid"));
+    assert!(refused(&[("blade-length", 0.04)]).contains("shorter"));
+    assert!(refused(&[("disc-diameter", 0.04)]).contains("the disc must end"));
+    assert!(refused(&[("disc-diameter", 0.1)]).contains("the disc must end"));
+    assert!(refused(&[("blade-height", 0.003)]).contains("twice as high"));
+}
+
+#[test]
+fn a_stirred_tank_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut tank = StirredTank::default();
+        for &(name, value) in settings {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "tank-diameter",
+        "rotor-diameter",
+        "shaft-diameter",
+        "blade-thickness",
+        "baffle-width",
+        "baffle-thickness",
+        "viscosity",
+        "density",
+        "y-plus",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    for value in [0.0, f64::NAN, f64::INFINITY] {
+        assert!(!refused(&[("rpm", value)]).is_empty(), "rpm {value}");
+    }
+    assert!(refused(&[("blades", 1.0)]).contains("two at least"));
+    assert!(refused(&[("blades", 25.0)]).contains("blades"));
+    assert!(refused(&[("blade-angle", f64::NAN)]).contains("angle"));
+    assert!(refused(&[("blade-angle", 0.0)]).contains("same angle"));
+    assert!(refused(&[("shaft-diameter", 0.095)]).contains("shaft"));
+    assert!(refused(&[("blade-thickness", 0.02)]).contains("do not fit"));
+    assert!(refused(&[("baffle-width", 0.099)]).contains("some room"));
+    assert!(refused(&[("rotor-diameter", 0.31)]).contains("some room"));
+    assert!(refused(&[("y-plus", 5.0)]).contains("30 or more"));
+    assert!(refused(&[("cells", 4.0)]).contains("cells"));
+    let mut tank = StirredTank::default();
+    assert!(tank.set("blades", 2.5).is_err());
+    assert!(tank.set("height", 1.0).is_err());
+}
+
+#[test]
+fn a_bank_followed_in_time_has_whole_tubes_and_no_plane_of_symmetry() {
+    for (arrangement, pitches) in [
+        (TubeArrangement::InLine, (2.0, 2.0)),
+        (TubeArrangement::Staggered, (2.0, 2.0)),
+        (TubeArrangement::Staggered, (2.17, 0.625)),
+    ] {
+        let mut bank = TubeBank::new(arrangement);
+        let d = bank.diameter;
+        bank.transverse_pitch = pitches.0 * d;
+        bank.longitudinal_pitch = pitches.1 * d;
+        bank.cells_around = 64;
+        assert_eq!(bank.duration(), None);
+        bank.set("unsteady", 1.0).unwrap();
+        // 100 times what the flow takes to go by a tube.
+        let duration = bank.duration().unwrap();
+        assert!((duration * bank.greatest_speed() / d / 100.0 - 1.0).abs() < 1.0e-12);
+        let dir = tempfile::tempdir().unwrap();
+        let made = create(dir.path(), &Geometry::TubeBank(bank.clone())).unwrap();
+        assert_eq!(made.application, "pimpleFoam");
+        // Opening it joins the periodic sides, which refuses them if their faces do not match.
+        let mesh = vortia_solvers::Case::open(dir.path())
+            .unwrap()
+            .mesh()
+            .unwrap()
+            .0;
+        let geometry = MeshGeometry::compute(&mesh);
+        assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0));
+        let row =
+            bank.longitudinal_pitch * bank.transverse_pitch - std::f64::consts::PI * d * d / 4.0;
+        let volume: f64 = geometry.cell_volumes.iter().sum();
+        let depth = 0.5 * bank.transverse_pitch;
+        assert!(
+            (volume / (2.0 * row * depth) - 1.0).abs() < 3.0e-3,
+            "{pitches:?}: {volume}"
+        );
+        for name in ["top", "bottom", "upstream", "downstream"] {
+            assert_eq!(
+                mesh.patch(name).unwrap().kind,
+                vortia_mesh::PatchKind::Cyclic,
+                "{name}"
+            );
+        }
+        // It starts across the bank one way in a row and the other in the next.
+        let start = vortia_fields::VectorField::read(dir.path().join("0/U")).unwrap();
+        let start = start.internal.expand(mesh.n_cells()).unwrap();
+        for (u, centre) in start.iter().zip(&geometry.cell_centres) {
+            // The line between two staggered rows leans.
+            let from = (centre.x / bank.longitudinal_pitch - 1.0).abs();
+            if arrangement == TubeArrangement::InLine && from > 1.0e-6 {
+                assert_eq!(u.y > 0.0, centre.x < bank.longitudinal_pitch, "{centre:?}");
+            }
+        }
+        let across: f64 = start.iter().map(|u| u.y).sum();
+        assert!(across.abs() < 1.0e-9 && start.iter().any(|u| u.y > 0.0));
+        let around = mesh.patch("tubes").unwrap();
+        assert!(around.size >= 4 * 64, "{}", around.size);
+        let control = std::fs::read_to_string(dir.path().join("system/controlDict")).unwrap();
+        for word in ["fieldAverage", "forceCoeffs", "adjustTimeStep"] {
+            assert!(control.contains(word), "{word}: {control}");
+        }
+    }
+}
+
+/// The surface of a duct along x, 0.4 m long and 0.05 m on each side, with no parts.
+fn square_duct() -> vortia_mesh::stl::Stl {
+    let corner = |i: u32| {
+        let at = |bit: u32, far: f64| if i & bit == 0 { 0.0 } else { far };
+        [at(1, 0.4), at(2, 0.05), at(4, 0.05)]
+    };
+    let sides = [
+        [0, 4, 6, 2],
+        [1, 3, 7, 5],
+        [0, 1, 5, 4],
+        [2, 6, 7, 3],
+        [0, 2, 3, 1],
+        [4, 5, 7, 6],
+    ];
+    vortia_mesh::stl::Stl {
+        vertices: (0..8).map(corner).collect(),
+        triangles: sides
+            .iter()
+            .flat_map(|[a, b, c, d]| [[*a, *b, *c], [*a, *c, *d]])
+            .collect(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_part_with_no_names_is_cut_into_faces_that_can_be_inlets_and_outlets() {
+    let mut duct = Inside::new(square_duct());
+    assert_eq!(duct.surface.parts.len(), 6);
+    assert!(duct.pieces.iter().all(|p| *p == Piece::Wall));
+    let told = duct.openings().unwrap_err().to_string();
+    assert!(told.contains("at least one inlet and one outlet"), "{told}");
+
+    // The widest faces come first, so the ends are the last two.
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    duct.set("face-5.speed", 0.02).unwrap();
+    let openings = duct.openings().unwrap();
+    assert_eq!(openings.len(), 2);
+    for o in &openings {
+        assert!((o.area - 2.5e-3).abs() < 1.0e-12, "{o:?}");
+        assert!((o.hydraulic_diameter - 0.05).abs() < 1.0e-12, "{o:?}");
+        assert!((o.reynolds - 1000.0).abs() < 1.0e-6, "{o:?}");
+        assert!(o.normal[0].abs() > 0.999, "{o:?}");
+    }
+    assert!(openings[0].normal[0] * openings[1].normal[0] < 0.0);
+    assert!(duct.is_laminar().unwrap() && !duct.has_heat());
+
+    // A wall that heats, and settings that are not there.
+    duct.set("face-1.heat-flux", 500.0).unwrap();
+    assert!(duct.has_heat());
+    assert_eq!(duct.mixed_temperature().unwrap(), None);
+    for (name, value) in [
+        ("face-9.speed", 1.0),
+        ("face-6.speed", 1.0),
+        ("face-1.speed", 1.0),
+        ("face-5.heat-flux", 1.0),
+        ("colour", 1.0),
+    ] {
+        assert!(duct.set(name, value).is_err(), "{name}");
+    }
+    assert!(duct.set_piece("face-1", "door").is_err());
+    for wrong in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut duct = duct.clone();
+        duct.set("face-5.speed", wrong).unwrap();
+        assert!(duct.openings().is_err(), "{wrong}");
+    }
+}
+
+#[test]
+fn the_inside_of_a_part_becomes_a_case_the_solver_opens() {
+    let mut duct = Inside::new(square_duct());
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    duct.set_piece("face-4", "symmetry").unwrap();
+    duct.set("face-5.speed", 0.5).unwrap();
+    duct.set("face-1.temperature", 320.0).unwrap();
+    duct.set("cell", 0.005).unwrap();
+    assert!(!duct.is_laminar().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::Inside(duct)).unwrap();
+    let mesh = vortia_solvers::Case::open(dir.path())
+        .unwrap()
+        .mesh()
+        .unwrap()
+        .0;
+    let geometry = MeshGeometry::compute(&mesh);
+    assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0));
+    let volume: f64 = geometry.cell_volumes.iter().sum();
+    assert!((volume / 1.0e-3 - 1.0).abs() < 1.0e-6, "{volume}");
+    let area = |name: &str| -> f64 {
+        let patch = mesh.patch(name).unwrap();
+        (patch.start..patch.start + patch.size)
+            .map(|f| geometry.face_areas[f].norm())
+            .sum()
+    };
+    assert!((area("face-5") - 2.5e-3).abs() < 1.0e-9);
+    assert!((area("face-1") - 0.02).abs() < 1.0e-9);
+    // The cells at the walls are thin, and the ones at the openings follow them.
+    let wall = mesh.patch("face-1").unwrap();
+    let thin = (wall.start..wall.start + wall.size)
+        .map(|f| {
+            (geometry.face_centres[f] - geometry.cell_centres[mesh.owner()[f]])
+                .dot(geometry.face_areas[f])
+                / geometry.face_areas[f].norm()
+        })
+        .fold(0.0, f64::max);
+    assert!(thin < 1.0e-4, "{thin}");
+    let read = |name: &str| std::fs::read_to_string(dir.path().join(name)).unwrap();
+    assert!(read("0/U").contains("symmetryPlane"));
+    assert!(read("0/T").contains("320"));
+    assert!(read("0/omega").contains("face-5"));
+}
+
+/// The model Fluent's tutorial uses: ε in the place of ω, the same eddies, and wall functions.
+#[test]
+fn the_inside_of_a_part_runs_with_the_realizable_model() {
+    let mut duct = Inside::new(square_duct());
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    duct.set("face-5.speed", 1.0).unwrap();
+    duct.set("cell", 0.0125).unwrap();
+    assert_eq!(duct.y_plus, 1.0);
+    duct.set("realizable-k-epsilon", 1.0).unwrap();
+    assert_eq!(
+        (duct.model, duct.y_plus),
+        (EddyModel::RealizableKEpsilon, 40.0)
+    );
+    let mut fine = duct.clone();
+    fine.set("y-plus", 1.0).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let refused = create(dir.path(), &Geometry::Inside(fine)).unwrap_err();
+    assert!(refused.to_string().contains("wall functions"), "{refused}");
+
+    create(dir.path(), &Geometry::Inside(duct.clone())).unwrap();
+    let path = |name: &str| dir.path().join(name);
+    assert!(path("0/epsilon").is_file() && !path("0/omega").exists());
+    let control = std::fs::read_to_string(path("system/controlDict")).unwrap();
+    std::fs::write(
+        path("system/controlDict"),
+        control.replace("5000;", "60;").replace("1000;", "60;"),
+    )
+    .unwrap();
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    let steps = vortia_solvers::simple::run(&case, |_| {}).unwrap();
+    let first = |step: usize| {
+        steps[step]
+            .solves
+            .iter()
+            .map(|s| s.1.initial_residual)
+            .fold(0.0, f64::max)
+    };
+    assert!(first(59) < 0.1 * first(0), "{}", first(59));
+
+    // Back to k-ω SST, the mesh reaches the wall again.
+    duct.set("realizable-k-epsilon", 0.0).unwrap();
+    assert_eq!((duct.model, duct.y_plus), (EddyModel::KOmegaSst, 1.0));
+}
+
+/// The numbers Ansys gives for its first tutorial: a Reynolds number of 50 800 in the main pipe
+/// and streams that mix to 296.3 K.
+#[test]
+fn the_mixing_elbow_is_the_one_of_the_tutorial() {
+    let elbow = Inside::elbow(&vortia_mesh::elbow::MixingElbow::default()).unwrap();
+    let openings = elbow.openings().unwrap();
+    let of = |name: &str| openings.iter().find(|o| o.name == name).unwrap();
+    assert!((of("cold-inlet").reynolds / 50_800.0 - 1.0).abs() < 0.01);
+    assert!((of("hot-inlet").reynolds / 38_100.0 - 1.0).abs() < 0.01);
+    // One part of the flow in four comes from the pipe a quarter as wide, three times as fast.
+    assert!((of("outlet").speed / 0.475 - 1.0).abs() < 0.01);
+    let mixed = elbow.mixed_temperature().unwrap().unwrap();
+    assert!((mixed - 296.31).abs() < 0.02, "{mixed}");
+    assert!(elbow.has_heat() && !elbow.is_laminar().unwrap());
+}
+
+#[test]
+fn a_flow_that_no_longer_moves_at_its_openings_ends_its_run() {
+    let dir = tempfile::tempdir().unwrap();
+    let case = dir.path().join("duct");
+    let mut duct = Inside::new(square_duct());
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    for (name, value) in [("face-5.speed", 0.02), ("cell", 0.0125), ("layers", 0.0)] {
+        duct.set(name, value).unwrap();
+    }
+    crate::create(&case, &Geometry::Inside(duct)).unwrap();
+    let file = case.join("system/fvSolution");
+    let asked = std::fs::read_to_string(&file).unwrap();
+    // No residual is ever that small: only the openings can end it.
+    for tolerance in ["1e-05;", "1e-06;"] {
+        assert!(asked.contains(tolerance));
+    }
+    let never = asked
+        .replace("1e-05;", "1e-30;")
+        .replace("1e-06;", "1e-30;");
+    std::fs::write(&file, &never).unwrap();
+    let run = |case: &std::path::Path| {
+        let mut said = String::new();
+        let case = vortia_solvers::Case::open(case).unwrap();
+        let steps = vortia_solvers::simple::run(&case, |line| said.push_str(line)).unwrap();
+        (steps.len(), said)
+    };
+    let (steps, said) = run(&case);
+    assert!(said.contains(&format!("solution settled in {steps} iterations")));
+    assert!((200..2000).contains(&steps), "{steps}");
+    assert!(case.join(steps.to_string()).join("U").is_file());
+
+    std::fs::write(&file, never.replace("change 0.001", "change 2")).unwrap();
+    let case = vortia_solvers::Case::open(&case).unwrap();
+    let refused = vortia_solvers::simple::run(&case, |_| {}).unwrap_err();
+    assert!(refused.to_string().contains("'change'"), "{refused}");
+}
+
+#[test]
+fn the_space_inside_a_solid_is_taken_with_its_openings_as_outlets() {
+    // A block of 200 x 100 x 80 mm with a square bore of 50 mm and a slot of 10 x 50 mm along it.
+    let mut block = Stl::parse(include_bytes!("../tests/data/block.stl")).unwrap();
+    block.scale(0.001).unwrap();
+    for (number, area) in [(1, 2.5e-3), (2, 5.0e-4)] {
+        let (mut part, passages) = Inside::of_solid(&block, number, PIECE_EDGE).unwrap();
+        let [(bore, 2), (slot, 2)] = passages.found[..] else {
+            panic!("{passages:?}");
+        };
+        assert!((bore - 5.0e-4).abs() < 1.0e-12 && (slot - 1.0e-4).abs() < 1.0e-12);
+        assert_eq!(passages.not_flat, 0);
+        assert_eq!(part.surface.parts.len(), 6);
+        assert!(part.pieces[..2].iter().all(|p| matches!(p, Piece::Outlet)));
+        assert!(part.openings().is_err());
+        part.set_piece("opening-1", "inlet").unwrap();
+        let openings = part.openings().unwrap();
+        assert_eq!(openings.len(), 2);
+        assert!(openings.iter().all(|o| (o.area - area).abs() < 1.0e-12));
+    }
+    let refused = |solid: &Stl, passage| {
+        Inside::of_solid(solid, passage, PIECE_EDGE)
+            .unwrap_err()
+            .to_string()
+    };
+    for passage in [0, 3] {
+        assert!(refused(&block, passage).contains("it has 2"));
+    }
+    // The space itself is a solid with nothing inside.
+    let space = Inside::of_solid(&block, 1, PIECE_EDGE).unwrap().0.surface;
+    assert!(refused(&space, 1).contains("no space in the part"));
+    block.triangles.pop();
+    assert!(refused(&block, 1).contains("repair it first"));
+}
+
+fn coarse_transonic(model: GasModel) -> TransonicAirfoil {
+    TransonicAirfoil {
+        foil: Airfoil {
+            cells_chord: 24,
+            cells_normal: 24,
+            cells_wake: 10,
+            ..TransonicAirfoil::default().foil
+        },
+        model,
+        ..TransonicAirfoil::default()
+    }
+}
+
+#[test]
+fn a_compressible_airfoil_has_the_stream_it_was_asked_for() {
+    // VMFL017 of Fluent's verification manual: at its viscosity, its pressure gives its Reynolds
+    // number.
+    let ansys = TransonicAirfoil {
+        viscosity: Some(1.983e-5),
+        ..TransonicAirfoil::default()
+    };
+    let s = ansys.stream().unwrap();
+    assert!((s.pressure / 43_765.0 - 1.0).abs() < 0.01, "{s:?}");
+    assert!((s.speed / 253.4 - 1.0).abs() < 0.001, "{s:?}");
+    // Air at one atmosphere and 300 K, by Sutherland's law: 1.846e-5 Pa s.
+    let open = TransonicAirfoil {
+        reynolds: None,
+        ..TransonicAirfoil::default()
+    };
+    let s = open.stream().unwrap();
+    assert!((s.viscosity / 1.846e-5 - 1.0).abs() < 0.005, "{s:?}");
+    assert!((s.density / 1.1766 - 1.0).abs() < 0.001, "{s:?}");
+}
+
+#[test]
+fn the_first_cell_of_an_airfoil_has_its_centre_where_its_y_plus_asks() {
+    let coarse = Airfoil {
+        cells_chord: 60,
+        cells_normal: 32,
+        cells_wake: 20,
+        yplus: 30.0,
+        ..Airfoil::default()
+    };
+    for (case, yplus, reynolds) in [
+        (
+            Geometry::TransonicAirfoil(coarse_transonic(GasModel::KOmegaSst)),
+            1.0,
+            6.5e6_f64,
+        ),
+        (Geometry::Airfoil(coarse), 30.0, 6.0e6),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &case).unwrap();
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let geo = MeshGeometry::compute(&mesh);
+        let wall = mesh.patch("airfoil").unwrap();
+        // The y+ of a flat plate at that Reynolds number, whose friction is Schlichting's.
+        let cf = (2.0 * reynolds.log10() - 0.65).powf(-2.3);
+        let asked = yplus / (reynolds * (0.5 * cf).sqrt());
+        let mut heights: Vec<f64> = wall
+            .faces()
+            .map(|f| {
+                let n = geo.face_areas[f] / geo.face_areas[f].norm();
+                (geo.face_centres[f] - geo.cell_centres[mesh.owner()[f]]).dot(n)
+            })
+            .collect();
+        heights.sort_by(f64::total_cmp);
+        let middle = heights[heights.len() / 2];
+        assert!((middle / asked - 1.0).abs() < 0.1, "{middle:e} {asked:e}");
+    }
+}
+
+#[test]
+fn a_compressible_airfoil_is_meshed_and_runs_with_every_model() {
+    for (model, fields) in [
+        (GasModel::Inviscid, &[][..]),
+        (GasModel::SpalartAllmaras, &["nuTilda", "nut", "alphat"][..]),
+        (GasModel::KOmegaSst, &["k", "omega", "nut", "alphat"][..]),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let case = Geometry::TransonicAirfoil(coarse_transonic(model));
+        let made = create(dir.path(), &case).unwrap();
+        assert_eq!(made.application, "vortiaCentralFoam");
+        assert_eq!(made.cells, 2 * 34 * 24);
+        end_at(dir.path(), 5);
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap();
+        for field in ["U", "p", "T", "rho"].iter().chain(fields) {
+            assert!(
+                dir.path().join("5").join(field).is_file(),
+                "{model:?} {field}"
+            );
+        }
+    }
+}
+
+#[test]
+fn what_cannot_be_a_compressible_airfoil_is_refused() {
+    let mut a = coarse_transonic(GasModel::KOmegaSst);
+    for (name, value) in [("speed", 3.0), ("model", 7.0), ("nothing", 1.0)] {
+        let said = a.set(name, value).unwrap_err().to_string();
+        assert!(
+            said.contains("a compressible airfoil") || name == "model",
+            "{said}"
+        );
+    }
+    a.set("pressure", 5.0e4).unwrap();
+    assert_eq!((a.reynolds, a.pressure), (None, 5.0e4));
+    for (name, value) in [
+        ("mach", 0.0),
+        ("temperature", -1.0),
+        ("pressure", f64::NAN),
+        ("reynolds", -5.0),
+        ("viscosity", 0.0),
+        ("viscosity-ratio", 0.0),
+        ("intensity", 0.0),
+        ("iterations", 0.0),
+        ("yplus", 0.0),
+        ("alpha", 200.0),
+    ] {
+        let mut bad = coarse_transonic(GasModel::KOmegaSst);
+        bad.set(name, value).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        assert!(
+            create(dir.path(), &Geometry::TransonicAirfoil(bad)).is_err(),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn an_incompressible_airfoil_with_a_distant_far_field_ties_its_wide_cells_to_the_thin_ones() {
+    let schemes = |far: f64| {
+        let dir = tempfile::tempdir().unwrap();
+        let foil = Airfoil {
+            far,
+            ..Airfoil::default()
+        };
+        create(dir.path(), &Geometry::Airfoil(foil)).unwrap();
+        std::fs::read_to_string(dir.path().join("system/fvSchemes")).unwrap()
+    };
+    assert_eq!(schemes(51.0).matches("reverseLinear").count(), 3);
+    assert_eq!(schemes(50.0).matches("reverseLinear").count(), 0);
 }

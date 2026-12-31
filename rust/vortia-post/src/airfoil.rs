@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The results an aerodynamicist reads off an airfoil run: the lift, drag and pitching-moment
 //! coefficients about the quarter chord, and the pressure and skin-friction coefficients along
-//! the surface (`Cp = p / ½U²`, `Cf = τ / ½U²`).
+//! the surface (`Cp = p / ½U²`, `Cf = τ / ½U²`; for a gas `Cp = (p − p∞) / ½ρU²` and
+//! `Cf = τ / ½ρU²`, with the stream's pressure and density).
 //!
-//! The case is one that `vortia new airfoil` made: its `constant/airfoilProperties` says the
+//! The case is one that `vortia new airfoil` or `vortia new airfoil-compressible` made: its `constant/airfoilProperties` says the
 //! chord, the span, the stream speed and the angle of attack, and the profile is the wall patch
 //! `airfoil`. The stream is at the angle of attack and the chord lies on the x axis, so the drag
 //! is along the stream and the lift across it.
@@ -18,17 +19,43 @@ use crate::forces::ForceReference;
 /// The wall patch of an airfoil case.
 pub const AIRFOIL_PATCH: &str = "airfoil";
 
+/// The stream of a compressible case.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GasStream {
+    pub mach: f64,
+    /// Static pressure, in Pa.
+    pub pressure: f64,
+    pub density: f64,
+}
+
+impl GasStream {
+    /// The pressure coefficient at which air reaches the speed of sound without losses: a surface
+    /// below it is supersonic. `None` without a Mach number.
+    pub fn sonic_cp(&self) -> Option<f64> {
+        const G: f64 = 1.4;
+        let m2 = self.mach * self.mach;
+        (m2 > 0.0).then(|| {
+            let expansion = (2.0 + (G - 1.0) * m2) / (G + 1.0);
+            2.0 / (G * m2) * (expansion.powf(G / (G - 1.0)) - 1.0)
+        })
+    }
+}
+
 /// What `constant/airfoilProperties` says.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AirfoilSettings {
-    pub naca: f64,
+    /// What the profile is called, such as `NACA 0012`.
+    pub profile: String,
     /// Angle of attack, in degrees.
     pub alpha: f64,
     pub chord: f64,
     /// The span of the slice the 2D mesh is, in m.
     pub depth: f64,
     pub speed: f64,
+    /// Zero for a flow without viscosity.
     pub reynolds: f64,
+    /// Of a compressible case only.
+    pub gas: Option<GasStream>,
 }
 
 /// The pressure and skin friction on one face of the profile.
@@ -105,8 +132,23 @@ impl Case {
                     PostError::Invalid(format!("airfoilProperties has no number '{key}'"))
                 })
         };
+        // Cases from before profiles had names give the digits alone.
+        let profile = match dict.values("profile").and_then(|v| v.first()) {
+            Some(vortia_foamfile::Value::Str(name)) => name.to_string(),
+            _ => format!("NACA {:04}", number("naca")?),
+        };
+        let gas = if dict.values("mach").is_some() {
+            Some(GasStream {
+                mach: number("mach")?,
+                pressure: number("pressure")?,
+                density: number("density")?,
+            })
+        } else {
+            None
+        };
         let settings = AirfoilSettings {
-            naca: number("naca")?,
+            profile,
+            gas,
             alpha: number("alpha")?,
             chord: number("chord")?,
             depth: number("depth")?,
@@ -118,6 +160,11 @@ impl Case {
                 "airfoilProperties needs a positive chord, depth and speed".into(),
             ));
         }
+        if settings.gas.is_some_and(|g| g.density <= 0.0) {
+            return Err(PostError::Invalid(
+                "airfoilProperties needs a positive density".into(),
+            ));
+        }
         Ok(settings)
     }
 
@@ -126,7 +173,7 @@ impl Case {
         let s = self.airfoil_settings()?;
         let (sin_a, cos_a) = s.alpha.to_radians().sin_cos();
         let reference = ForceReference {
-            density: None,
+            density: s.gas.map(|g| g.density),
             speed: s.speed,
             area: s.chord * s.depth,
             length: s.chord,
@@ -142,7 +189,9 @@ impl Case {
                 .find(|m| m.key == key)
                 .map_or(f64::NAN, |m| m.value)
         };
-        let q = 0.5 * s.speed * s.speed * s.chord * s.depth;
+        let dynamic = 0.5 * s.gas.map_or(1.0, |g| g.density) * s.speed * s.speed;
+        let q = dynamic * s.chord * s.depth;
+        let still = s.gas.map_or(0.0, |g| g.pressure);
 
         let patch = self
             .mesh()
@@ -153,7 +202,6 @@ impl Case {
         let FieldValues::Scalar(p) = self.patch_field(time, "p", AIRFOIL_PATCH)? else {
             return Err(PostError::Invalid("p is not a scalar field".into()));
         };
-        let dynamic = 0.5 * s.speed * s.speed;
         let mut surface = Vec::with_capacity(patch.size);
         for (k, face) in patch.faces().enumerate() {
             let (Some(&sf), Some(&fc), Some(&shear), Some(&pk)) = (
@@ -173,7 +221,7 @@ impl Case {
             surface.push(SurfacePoint {
                 x: fc.x / s.chord,
                 y: fc.y / s.chord,
-                cp: pk / dynamic,
+                cp: (pk - still) / dynamic,
                 cf: along / dynamic,
                 upper,
             });
@@ -188,7 +236,8 @@ impl Case {
             settings: s,
             cl: value("cl"),
             cd: value("cd"),
-            cm: value("cm"),
+            // The side axis is drag × lift: a positive moment about it takes the nose down.
+            cm: -value("cm"),
             cd_pressure: value("pressureDrag") / q,
             cd_viscous: value("viscousDrag") / q,
             surface,

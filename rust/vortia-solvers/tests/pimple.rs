@@ -380,9 +380,8 @@ fn decay_case(dir: &Path, dt: &str, end: &str) {
     );
 }
 
-/// k and ε of the decay at `t`, for C₂ = 1.92.
-fn exact_decay(k0: f64, e0: f64, t: f64) -> (f64, f64) {
-    let c2 = 1.92;
+/// k and ε of the decay at `t`.
+fn exact_decay(c2: f64, k0: f64, e0: f64, t: f64) -> (f64, f64) {
     let g = 1.0 + (c2 - 1.0) * e0 * t / k0;
     (
         k0 * g.powf(-1.0 / (c2 - 1.0)),
@@ -395,7 +394,7 @@ fn exact_decay(k0: f64, e0: f64, t: f64) -> (f64, f64) {
 #[test]
 fn kepsilon_decay_follows_the_closed_form() {
     let end = 0.5;
-    let (k_exact, e_exact) = exact_decay(1.0, 2.0, end);
+    let (k_exact, e_exact) = exact_decay(1.92, 1.0, 2.0, end);
     let mut errors = Vec::new();
     for dt in ["0.01", "0.005"] {
         let dir = tempfile::tempdir().unwrap();
@@ -420,6 +419,27 @@ fn kepsilon_decay_follows_the_closed_form() {
         coarse.0 / fine.0 > 1.7 && coarse.0 / fine.0 < 2.3,
         "k converges at first order: {coarse:?} then {fine:?}"
     );
+}
+
+/// Without strain the realizable model decays by the same law, with its own C₂ = 1.9, and ν_t is
+/// `k²/(4 ε)`.
+#[test]
+fn realizable_kepsilon_decay_follows_the_closed_form() {
+    let (k_exact, e_exact) = exact_decay(1.9, 1.0, 2.0, 0.5);
+    let dir = tempfile::tempdir().unwrap();
+    decay_case(dir.path(), "0.005", "0.5");
+    let path = dir.path().join("constant/momentumTransport");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, text.replace("kEpsilon", "realizableKE")).unwrap();
+    pimple::run(&Case::open(dir.path()).unwrap(), |_| {}).unwrap();
+    let read = |name: &str| {
+        let f = ScalarField::read(dir.path().join("0.5").join(name)).unwrap();
+        f.internal.expand(16).unwrap().to_vec()[0]
+    };
+    let (k, e, nut) = (read("k"), read("epsilon"), read("nut"));
+    assert!((k - k_exact).abs() < 0.02 * k_exact, "{k}, not {k_exact}");
+    assert!((e - e_exact).abs() < 0.02 * e_exact, "{e}, not {e_exact}");
+    assert!((nut - k * k / (4.0 * e)).abs() < 1e-6 * nut, "{nut}");
 }
 
 /// The same decay for k-ω SST away from walls: `ω = ω₀ / g`,
@@ -471,7 +491,7 @@ fn turbulence_decays_at_second_order_with_backward() {
             let g: f64 = 1.0 + 0.0828 * 20.0 * 0.5;
             ((g.powf(-0.09 / 0.0828), 20.0 / g), "omega")
         } else {
-            (exact_decay(1.0, 2.0, 0.5), "epsilon")
+            (exact_decay(1.92, 1.0, 2.0, 0.5), "epsilon")
         };
         [
             (read("k") - exact.0).abs() / exact.0,

@@ -311,7 +311,9 @@ fn a_drawn_flow_a_flow_around_and_an_airfoil_are_meshed() {
         "settings": {"cell-size": 1.5, "speed": 1}});
     let airfoil = json!({"kind": "airfoil", "name": "wing", "settings": {
         "naca": 2412, "alpha": 5, "cells-chord": 30, "cells-normal": 24, "cells-wake": 16}});
-    for input in [step, around, airfoil] {
+    let fast = json!({"kind": "airfoil-compressible", "name": "fast wing", "profile": "rae2822",
+        "settings": {"mach": 0.75, "model": 0, "cells-chord": 24, "cells-normal": 24, "cells-wake": 12}});
+    for input in [step, around, airfoil, fast] {
         let out =
             go(&mut app, "create_flow_case", &input).unwrap_or_else(|e| panic!("{input}: {e}"));
         assert!(out["cells"].as_u64().unwrap() > 100, "{out}");
@@ -321,7 +323,7 @@ fn a_drawn_flow_a_flow_around_and_an_airfoil_are_meshed() {
     let mut wrong = small_channel("wrong");
     wrong["settings"]["reynolds"] = json!(5);
     assert!(go(&mut app, "create_flow_case", &wrong).is_err());
-    assert_eq!(std::fs::read_dir(base.path()).unwrap().count(), 3);
+    assert_eq!(std::fs::read_dir(base.path()).unwrap().count(), 4);
 }
 
 /// One frame of the window, and the names of what is in it.
@@ -394,5 +396,74 @@ fn a_closed_drawing_with_a_hot_and_a_cold_edge_is_a_convection_case() {
     assert!(t.contains("uniform 310;"), "{t}");
     assert!(dir.join("sketch.vortia-sketch").is_file());
     let channel = json!({"kind": "channel", "name": "Duct", "physics": "convection"});
+    assert!(go(&mut app, "create_flow_case", &channel).is_err());
+}
+
+#[test]
+fn the_inside_of_a_file_says_its_pieces_until_it_knows_the_openings() {
+    let base = tempfile::tempdir().unwrap();
+    let mut app = app_in(base.path());
+    let file = base.path().join("duct.stl");
+    let mut text = String::from("solid duct\n");
+    for [a, b, c, d] in [
+        [0, 4, 6, 2],
+        [1, 3, 7, 5],
+        [0, 1, 5, 4],
+        [2, 6, 7, 3],
+        [0, 2, 3, 1],
+        [4, 5, 7, 6],
+    ] {
+        for triangle in [[a, b, c], [a, c, d]] {
+            text.push_str("facet normal 0 0 0\nouter loop\n");
+            for i in triangle {
+                let at = |bit: i32, far: i32| if i & bit == 0 { 0 } else { far };
+                text.push_str(&format!(
+                    "vertex {} {} {}\n",
+                    at(1, 90),
+                    at(2, 30),
+                    at(4, 30)
+                ));
+            }
+            text.push_str("endloop\nendfacet\n");
+        }
+    }
+    text.push_str("endsolid duct\n");
+    std::fs::write(&file, text).unwrap();
+
+    let mut duct = json!({"kind": "inside", "name": "duct", "file": file, "scale": 0.001,
+        "settings": {"cell": 0.005}});
+    let asked = go(&mut app, "create_flow_case", &duct).unwrap_err();
+    assert!(
+        asked.contains("face-1") && asked.contains("face-6"),
+        "{asked}"
+    );
+    assert!(!base.path().join("duct").exists());
+
+    duct["pieces"] = json!({"face-5": "inlet", "face-6": "outlet"});
+    duct["settings"]["face-5.speed"] = json!(0.02);
+    let made = go(&mut app, "create_flow_case", &duct).unwrap();
+    assert!(made["cells"].as_u64().unwrap() > 100, "{made}");
+
+    // The same, taking the file for the solid part.
+    let block = base.path().join("block.stl");
+    let solid = include_bytes!("../../../../vortia-cases/tests/data/block.stl");
+    std::fs::write(&block, solid).unwrap();
+    let mut slot = json!({"kind": "inside", "name": "slot", "file": block, "scale": 0.001,
+        "passage": 2, "settings": {"cell": 0.004, "layers": 0}});
+    let asked = go(&mut app, "create_flow_case", &slot).unwrap_err();
+    assert!(asked.contains("opening-1"), "{asked}");
+    slot["pieces"] = json!({"opening-1": "inlet"});
+    for (passage, made) in [(json!(0), false), (json!(3), false), (json!(2), true)] {
+        slot["passage"] = passage;
+        let done = go(&mut app, "create_flow_case", &slot);
+        assert_eq!(done.is_ok(), made, "{done:?}");
+    }
+
+    let elbow = json!({"kind": "mixing-elbow", "name": "elbow",
+        "settings": {"inlet-length": 0.3, "hot-inlet.speed": 2, "cell": 0.012, "layers": 0}});
+    let made = go(&mut app, "create_flow_case", &elbow).unwrap();
+    assert!(made.to_string().contains("hot-inlet"), "{made}");
+    let mut channel = small_channel("other");
+    channel["pieces"] = json!({"face-5": "inlet"});
     assert!(go(&mut app, "create_flow_case", &channel).is_err());
 }

@@ -2,7 +2,7 @@
 //! two screens, the welcome and the case.
 
 use crate::i18n::{tr, trf};
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -28,17 +28,20 @@ use crate::residuals::Residuals;
 use crate::session::{Event, Outcome, Session};
 use crate::summary::{self, Summary};
 use crate::surface;
-use crate::viewer::{Source, Viewer};
+use crate::viewer::Viewer;
 
 mod assistant;
+mod case_art;
 mod drawn_view;
+mod geometry_page;
 mod heat;
+mod home;
 mod imported;
+mod inside;
 mod modelled;
-mod module_bar;
+mod module_frame;
 mod module_start;
 mod newcase;
-mod overview;
 mod plate_view;
 mod preferences;
 mod recent_thumbs;
@@ -57,7 +60,8 @@ mod structures_response;
 mod structures_seismic;
 mod studies;
 mod tools;
-use results::{Results, results_tab};
+mod workspace;
+use results::Results;
 use shell::Selection;
 pub use shell::app_icon;
 pub use splash::banner;
@@ -141,11 +145,10 @@ struct CaseView {
     /// The folder changed (a run ended): read it again.
     summary_stale: bool,
     tab: Tab,
-    /// What the Browser has picked besides a view, and the groups of its tree that are closed.
+    /// What is picked on the picture or in its list.
     selection: Selection,
-    /// Whether the Case panel on the right is open. It starts as a thin rail so the body gets the room.
-    properties_open: bool,
-    collapsed: HashSet<&'static str>,
+    /// What the islands around the picture keep.
+    bench: workspace::Bench,
     /// The run settings as typed, and how the last save went (`true` when it worked).
     form: Option<SettingsForm>,
     form_message: Option<(bool, String)>,
@@ -202,8 +205,9 @@ pub enum TabName {
 /// What the main part of the case screen shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tab {
-    Run,
+    Geometry,
     Mesh,
+    Run,
     Results,
     Conditions,
     Numerics,
@@ -303,10 +307,9 @@ impl CaseView {
             summary: None,
             summary_rx: None,
             summary_stale: true,
-            tab: Tab::Run,
+            tab: Tab::Geometry,
             selection: Selection::default(),
-            properties_open: false,
-            collapsed: HashSet::new(),
+            bench: workspace::Bench::default(),
             form: None,
             form_message: None,
             conditions: None,
@@ -357,12 +360,56 @@ impl CaseView {
         }
     }
 
-    /// Reads the mesh on a thread the first time the viewer is wanted, and takes what it read.
+    /// Opens the conditions of this field, unless the one on screen has edits to save.
+    fn open_conditions(&mut self, field: &str) {
+        let open = self
+            .conditions
+            .as_ref()
+            .and_then(|c| c.current.as_ref().ok())
+            .map(|c| c.field.as_str());
+        if open == Some(field) {
+            return;
+        }
+        if self.edited_field().is_some() {
+            self.conditions_message = Some((
+                false,
+                tr("Save or revert this field before switching fields.").into(),
+            ));
+            return;
+        }
+        self.conditions_field = Some(field.to_owned());
+        self.conditions = None;
+        self.conditions_rx = None;
+        self.conditions_message = None;
+    }
+
+    fn residuals_file(&self) -> PathBuf {
+        self.dir
+            .join("postProcessing")
+            .join("residuals")
+            .join("residuals.csv")
+    }
+
+    /// Reads the residuals the last run of the case left, once.
+    fn read_residuals(&mut self) {
+        if self.bench.residuals_read {
+            return;
+        }
+        self.bench.residuals_read = true;
+        if self.residuals.is_empty()
+            && !self.running()
+            && let Ok(text) = std::fs::read_to_string(self.residuals_file())
+        {
+            self.residuals = Residuals::from_csv(&text);
+        }
+    }
+
+    /// Reads the mesh on a thread, and takes what it read.
     fn ensure_viewer(&mut self, ctx: &Context) {
-        // The Results tab asked to see a quantity on the body: the Mesh tab shows it.
+        // An analysis asked to see a quantity on the body.
         if let Some(paint) = self.results.paint.take() {
             self.pending_paint = Some(paint);
-            self.tab = Tab::Mesh;
+            self.tab = Tab::Results;
         }
         if let Some(Ok(viewer)) = &mut self.viewer
             && let Some(paint) = self.pending_paint.take()
@@ -388,7 +435,7 @@ impl CaseView {
             }));
             self.viewer_rx = None;
         }
-        if self.tab == Tab::Mesh && self.viewer.is_none() && self.viewer_rx.is_none() {
+        if self.viewer.is_none() && self.viewer_rx.is_none() {
             let repaint = ctx.clone();
             self.viewer_rx = Some(surface::spawn(self.dir.clone(), move || {
                 repaint.request_repaint()
@@ -401,6 +448,14 @@ impl CaseView {
         if let Some(rx) = &self.summary_rx
             && let Ok(summary) = rx.try_recv()
         {
+            // A case that was calculated opens on what came out of it.
+            if self.summary.is_none()
+                && self.tab == Tab::Geometry
+                && self.selection == Selection::Nothing
+                && summary.times.iter().any(|t| t != "0")
+            {
+                self.tab = Tab::Results;
+            }
             self.summary = Some(summary);
             self.summary_rx = None;
         }
@@ -449,6 +504,20 @@ impl CaseView {
         if done {
             self.session = None;
             self.summary_stale = true;
+            self.bench.run_ended();
+            if matches!(self.viewer, Some(Err(_))) {
+                // The run may have made the mesh that was missing.
+                self.viewer = None;
+            }
+            if !self.residuals.is_empty() {
+                // Kept for the next time the case is opened. A folder that cannot be written
+                // costs the plot of another day, and the run itself says so.
+                let _ = vortia_foamfile::write::atomic(
+                    &self.residuals_file(),
+                    self.residuals.csv().as_bytes(),
+                );
+            }
+            self.results.refresh();
         }
     }
 }
@@ -475,6 +544,8 @@ pub struct VortiaApp {
     pref_section: preferences::Section,
     /// Home is showing over the open case (it always shows when there is none).
     home: bool,
+    /// What Home keeps between frames.
+    start: home::Start,
     /// Native picker request. True restricts selection to case folders.
     picker: Option<bool>,
     /// Home is showing the engineering tools.
@@ -487,13 +558,14 @@ pub struct VortiaApp {
     stress: Option<crate::stress::Stress>,
     /// Home is showing the solids page.
     solids: Option<crate::solids::Solids>,
+    /// The studies that are not on screen, as they were left.
+    shelf: shell::Shelf,
     /// Home is showing the form that starts a case.
     new_case: Option<newcase::NewCase>,
     /// The command search, with what was typed, while it is open.
     search: Option<String>,
-    /// The geometry file Home is showing, and the path being typed for the next one.
+    /// The geometry file on screen.
     stl: Option<crate::stlview::StlView>,
-    stl_input: String,
     /// The problem report being written: its title and its text.
     report: (String, String),
     /// Looks for a new version, offers it and installs it.
@@ -520,8 +592,9 @@ const UPDATE_APP: nodalia_update::App = nodalia_update::App {
 /// The views of a case the View menu goes to: label, action and view.
 #[cfg(target_os = "linux")]
 const VIEWS: &[(&str, &str, Tab)] = &[
-    ("Run", "go:run", Tab::Run),
+    ("Geometry", "go:geometry", Tab::Geometry),
     ("Mesh", "go:mesh", Tab::Mesh),
+    ("Run", "go:run", Tab::Run),
     ("Results", "go:results", Tab::Results),
     ("Boundary conditions", "go:conditions", Tab::Conditions),
     ("Fluid", "go:fluid", Tab::Fluid),
@@ -615,6 +688,7 @@ impl VortiaApp {
                 Some(_) => recent_thumbs::Pictures::new(),
                 None => recent_thumbs::Pictures::in_memory(),
             },
+            start: home::Start::new(prefs_file.is_some()),
             banner_stay: splash::stay(prefs_file.as_deref()),
             prefs_file,
             applied: None,
@@ -630,13 +704,13 @@ impl VortiaApp {
             heat: None,
             stress: None,
             solids: None,
+            shelf: shell::Shelf::default(),
             new_case: None,
             search: None,
             updater: nodalia_update::egui::Updater::new(UPDATE_APP)
                 .with_style(nodalia_update::egui::Style::Engineering),
             check_updates_at_start: false,
             stl: None,
-            stl_input: String::new(),
             report: (String::new(), String::new()),
             #[cfg(target_os = "linux")]
             global_menu: None,
@@ -665,7 +739,7 @@ impl VortiaApp {
         let application = vortia_solvers::case::read_dict(&dir.join("system").join("controlDict"))
             .ok()
             .and_then(|control| control.word("application").map(str::to_owned));
-        self.prefs.remember(dir);
+        self.remember(dir);
         self.save_prefs();
         self.notice = None;
         self.home = false;
@@ -926,7 +1000,6 @@ impl VortiaApp {
                 }
             }
             Kind::Geometry => {
-                self.stl_input = path.display().to_string();
                 self.show_stl(ctx, path.to_path_buf());
             }
             Kind::Structure => {
@@ -1040,10 +1113,10 @@ impl VortiaApp {
         }
     }
 
-    /// Switches the open case to its mesh, coloured with a field of the latest time.
+    /// Opens the results of the case, coloured with a field of the latest time.
     pub fn show_mesh_field(&mut self, field: &str) {
-        self.show_mesh();
         if let Screen::Case(case) = &mut self.screen {
+            case.tab = Tab::Results;
             case.first_field = Some(field.to_owned());
         }
     }
@@ -1052,15 +1125,16 @@ impl VortiaApp {
     /// through the mesh, once the field is shown.
     pub fn show_slice(&mut self, axis: usize, at: f32) {
         if let Screen::Case(case) = &mut self.screen {
+            case.tab = Tab::Results;
             case.first_slice = Some((axis, at));
         }
     }
 
-    /// Picks the solid in the Browser: its properties open beside the picture.
+    /// Picks the solid: its properties open beside the picture.
     pub fn show_solid(&mut self) {
         if let Screen::Case(case) = &mut self.screen {
             case.selection = Selection::Solid;
-            case.properties_open = true;
+            case.tab = Tab::Geometry;
         }
     }
 
@@ -1501,6 +1575,7 @@ pub fn status_label(status: &str) -> (&'static str, Tone) {
         "checking" => (tr("Checking"), Tone::Info),
         "stabilizing" => (tr("Settling"), Tone::Warning),
         "converged" => (tr("Converged"), Tone::Success),
+        "settled" => (tr("Forces steady"), Tone::Success),
         "limit" => (tr("Time limit reached"), Tone::Warning),
         "invalid" => (tr("The solution left its physical range"), Tone::Danger),
         _ => (tr("Unknown"), Tone::Info),
@@ -1534,67 +1609,61 @@ pub fn grouped(n: usize) -> String {
 }
 
 fn convergence_card(ui: &mut egui::Ui, p: &Palette, report: Option<&Convergence>) {
-    Frame::NONE
-        .fill(for_egui::color(p.surface_sunken))
-        .corner_radius(corner(component::CONTROL_RADIUS))
-        .inner_margin(Margin::same(space::MD as i8))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            let Some(r) = report else {
+    ui.vertical(|ui| {
+        ui.set_width(ui.available_width());
+        let Some(r) = report else {
+            ui.label(
+                RichText::new(tr(tr(
+                    "Convergence appears once the solver has checked the run.",
+                )))
+                .color(muted(p)),
+            );
+            return;
+        };
+        let (label, tone) = status_label(&r.status);
+        ui.horizontal(|ui| {
+            let (fg, bg) = tone_colors(p, tone);
+            Frame::NONE
+                .fill(bg)
+                .corner_radius(corner(radius::FULL))
+                .inner_margin(Margin::symmetric(space::MD as i8, space::XS as i8))
+                .show(ui, |ui| ui.label(RichText::new(label).color(fg)));
+            if r.automatic {
                 ui.label(
-                    RichText::new(tr(tr(
-                        "Convergence appears once the solver has checked the run.",
-                    )))
+                    RichText::new(trf(
+                        "{} of {} checks in a row",
+                        &[&r.stable_samples, &r.required_samples],
+                    ))
                     .color(muted(p)),
                 );
-                return;
-            };
-            let (label, tone) = status_label(&r.status);
-            ui.horizontal(|ui| {
-                let (fg, bg) = tone_colors(p, tone);
-                Frame::NONE
-                    .fill(bg)
-                    .corner_radius(corner(radius::FULL))
-                    .inner_margin(Margin::symmetric(space::MD as i8, space::XS as i8))
-                    .show(ui, |ui| ui.label(RichText::new(label).color(fg)));
-                if r.automatic {
+            }
+        });
+        if r.automatic {
+            ui.add_space(space::SM);
+            ui.add(egui::ProgressBar::new(r.progress()).desired_height(component::PROGRESS_HEIGHT));
+        }
+        ui.add_space(space::SM);
+        egui::Grid::new("convergence")
+            .num_columns(3)
+            .spacing([space::XL, space::XS])
+            .show(ui, |ui| {
+                for (name, value, limit) in [
+                    (tr("Mass balance"), r.global_mass, r.mass_tolerance),
+                    (tr("Local mass"), r.local_mass, r.mass_tolerance),
+                    (tr("Equations"), r.equation_error, r.equation_tolerance),
+                    (tr("Field change"), r.field_change, r.field_tolerance),
+                ] {
+                    ui.label(RichText::new(name).color(muted(p)));
+                    ui.label(RichText::new(scientific(value)).monospace());
                     ui.label(
-                        RichText::new(trf(
-                            "{} of {} checks in a row",
-                            &[&r.stable_samples, &r.required_samples],
-                        ))
-                        .color(muted(p)),
+                        RichText::new(format!("limit {}", scientific(limit)))
+                            .monospace()
+                            .color(muted(p)),
                     );
+                    ui.end_row();
                 }
             });
-            if r.automatic {
-                ui.add_space(space::SM);
-                ui.add(
-                    egui::ProgressBar::new(r.progress()).desired_height(component::PROGRESS_HEIGHT),
-                );
-            }
-            ui.add_space(space::SM);
-            egui::Grid::new("convergence")
-                .num_columns(3)
-                .spacing([space::XL, space::XS])
-                .show(ui, |ui| {
-                    for (name, value, limit) in [
-                        (tr("Mass balance"), r.global_mass, r.mass_tolerance),
-                        (tr("Local mass"), r.local_mass, r.mass_tolerance),
-                        (tr("Equations"), r.equation_error, r.equation_tolerance),
-                        (tr("Field change"), r.field_change, r.field_tolerance),
-                    ] {
-                        ui.label(RichText::new(name).color(muted(p)));
-                        ui.label(RichText::new(scientific(value)).monospace());
-                        ui.label(
-                            RichText::new(format!("limit {}", scientific(limit)))
-                                .monospace()
-                                .color(muted(p)),
-                        );
-                        ui.end_row();
-                    }
-                });
-        });
+    });
 }
 
 /// One dictionary of `system` (the solver numbers of fvSolution, the schemes of fvSchemes), to
@@ -1707,30 +1776,16 @@ fn conditions_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
         });
         return;
     };
-    let mut pick: Option<String> = None;
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(tr("Field")).color(muted(p)));
-        let shown = loaded
-            .current
-            .as_ref()
-            .map(|c| c.field.clone())
-            .unwrap_or_default();
-        egui::ComboBox::from_id_salt("conditions-field")
-            .selected_text(shown.as_str())
-            .show_ui(ui, |ui| {
-                for name in &loaded.fields {
-                    if ui.selectable_label(*name == shown, name).clicked() && *name != shown {
-                        pick = Some(name.clone());
-                    }
-                }
-            });
-        ui.label(
-            RichText::new(trf("from the {} folder", &[&time]))
-                .size(font_size::SMALL)
-                .color(muted(p)),
-        );
-    });
-    ui.add_space(space::SM);
+    let said = loaded.current.as_ref().map(|c| c.field.as_str());
+    ui.label(
+        RichText::new(format!(
+            "{} {}",
+            said.unwrap_or_default(),
+            trf("from the {} folder", &[&time])
+        ))
+        .font(engineering::caption())
+        .color(muted(p)),
+    );
     let (mut save, mut revert) = (false, false);
     match loaded.current.as_mut() {
         Err(message) => {
@@ -1801,16 +1856,7 @@ fn conditions_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
         };
         ui.colored_label(for_egui::color(tone), message.as_str());
     }
-    if pick.is_some() && case.edited_field().is_some() {
-        case.conditions_message = Some((
-            false,
-            tr("Save or revert this field before switching fields.").into(),
-        ));
-    } else if let Some(name) = pick {
-        case.conditions_field = Some(name);
-        case.conditions = None;
-        case.conditions_message = None;
-    } else if revert {
+    if revert {
         case.conditions = None;
         case.conditions_message = None;
     } else if save && let Some(Ok(field)) = case.conditions.as_ref().map(|l| &l.current) {
@@ -1827,16 +1873,19 @@ fn conditions_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
     }
 }
 
+/// The room of the name of an entry.
+const ENTRY: f32 = 128.0;
+
 /// One entry: its name, and its value in a box when it can be edited.
 fn condition_row(ui: &mut egui::Ui, p: &Palette, key: &str, item: &mut conditions::Item, id: &str) {
     ui.horizontal(|ui| {
         ui.add_space(space::MD);
         ui.allocate_ui_with_layout(
-            Vec2::new(140.0, 24.0),
+            Vec2::new(ENTRY, 24.0),
             Layout::left_to_right(Align::Center),
             |ui| {
-                ui.set_min_width(140.0);
-                ui.label(RichText::new(key).color(muted(p)));
+                ui.set_width(ENTRY);
+                ui.add(egui::Label::new(RichText::new(key).color(muted(p))).truncate());
             },
         );
         if item.editable {
@@ -1844,7 +1893,7 @@ fn condition_row(ui: &mut egui::Ui, p: &Palette, key: &str, item: &mut condition
                 egui::TextEdit::singleline(&mut item.text)
                     .frame(crate::app::field(ui))
                     .id_salt((id, key))
-                    .desired_width(ui.available_width().clamp(200.0, 420.0)),
+                    .desired_width(ui.available_width().clamp(120.0, 420.0)),
             );
         } else {
             ui.label(item.text.as_str());
@@ -1865,17 +1914,18 @@ fn choice_row(
     ui.horizontal(|ui| {
         ui.add_space(space::MD);
         ui.allocate_ui_with_layout(
-            Vec2::new(140.0, 24.0),
+            Vec2::new(ENTRY, 24.0),
             Layout::left_to_right(Align::Center),
             |ui| {
-                ui.set_min_width(140.0);
-                ui.label(RichText::new(key).color(muted(p)));
+                ui.set_width(ENTRY);
+                ui.add(egui::Label::new(RichText::new(key).color(muted(p))).truncate());
             },
         );
         let current = item.text.clone();
         egui::ComboBox::from_id_salt((id, key))
             .selected_text(current.as_str())
-            .width(220.0)
+            .width(ui.available_width().clamp(120.0, 260.0))
+            .truncate()
             .show_ui(ui, |ui| {
                 if !words.contains(&current.as_str()) {
                     ui.selectable_value(&mut item.text, current.clone(), current.as_str());
@@ -1887,7 +1937,7 @@ fn choice_row(
     });
     if let Some(fields) = numerics::model_fields(&item.text) {
         ui.horizontal(|ui| {
-            ui.add_space(space::MD + 148.0);
+            ui.add_space(space::MD + ENTRY + 8.0);
             ui.label(
                 RichText::new(trf("Needs {} in the time folder.", &[&fields]))
                     .size(font_size::SMALL)
@@ -1980,33 +2030,6 @@ fn settings_tab(ui: &mut egui::Ui, p: &Palette, case: &mut CaseView) {
     }
 }
 
-/// The mesh of the case, or why there is none to show.
-fn mesh_tab(
-    ui: &mut egui::Ui,
-    p: &Palette,
-    viewer: Option<&mut Result<Viewer, String>>,
-    source: &Source,
-) {
-    match viewer {
-        None => {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                ui.label(tr("Reading the mesh…"));
-            });
-        }
-        Some(Err(message)) => {
-            ui.colored_label(for_egui::color(p.status_danger_fg), message.as_str());
-        }
-        Some(Ok(viewer)) => viewer.show(
-            ui,
-            for_egui::color(p.surface_sunken),
-            muted(p),
-            component::CONTROL_RADIUS.round().clamp(0.0, 255.0) as u8,
-            source,
-        ),
-    }
-}
-
 fn tone_colors(p: &Palette, tone: Tone) -> (Color32, Color32) {
     let (fg, bg) = match tone {
         Tone::Info => (p.status_info_fg, p.status_info_bg),
@@ -2044,7 +2067,13 @@ pub(crate) fn dialog_frame(ctx: &Context) -> egui::Frame {
 
 /// The frame every text field of the app wears: the engineering suite's.
 pub(crate) fn field(ui: &egui::Ui) -> egui::Frame {
-    engineering::field(&engineering::Look::new(palette(ui.ctx())))
+    // The figures of Arco Mono stand a little high in their line: this brings them to the middle.
+    engineering::field(&engineering::Look::new(palette(ui.ctx()))).inner_margin(Margin {
+        left: 8,
+        right: 8,
+        top: 8,
+        bottom: 6,
+    })
 }
 
 fn muted(p: &Palette) -> Color32 {
@@ -2534,7 +2563,7 @@ mod tests {
     }
 
     #[test]
-    fn a_quantity_asked_for_on_the_body_is_painted_in_the_mesh_tab() {
+    fn a_quantity_asked_for_on_the_body_is_painted_in_the_results() {
         let case = case_dir();
         let data = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../vortia-foamfile/tests/data/cavity-ascii");
@@ -2560,8 +2589,8 @@ mod tests {
                 && let Some(Ok(viewer)) = &view.viewer
                 && viewer.painted().is_some()
             {
-                // The Results tab handed it over and the screen moved to the mesh.
-                assert_eq!(view.tab, Tab::Mesh);
+                // The analysis handed it over to the picture.
+                assert_eq!(view.tab, Tab::Results);
                 assert!(view.results.paint.is_none());
                 painted = true;
                 break;

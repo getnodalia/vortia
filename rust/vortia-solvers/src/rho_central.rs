@@ -38,9 +38,11 @@ use crate::driven::{
     CENTRAL_PRESSURE_KINDS, CENTRAL_VELOCITY_KINDS, PressureVelocity, TotalPressure,
 };
 use crate::error::{Result, SolverError};
+use crate::far_field::FreeStream;
 use crate::gas_turbulence::{GasSst, Turbulence};
 use crate::ico::{Step, switch};
 use crate::lusgs;
+use crate::monitors::{Monitors, Snapshot};
 use crate::rans::{Model, face_diffusivity};
 use crate::rho_simple::{WithBoundary, calculated_field, mul, mul_b, read_calculated};
 use crate::spalart::{self, SpalartAllmaras};
@@ -787,7 +789,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 .into(),
         ));
     }
-    let viscous = if gas.mu() > 0.0 {
+    let viscous = if !gas.inviscid() {
         Some(Viscous::read(case)?)
     } else {
         None
@@ -800,10 +802,11 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             ));
         }
         Model::SpalartAllmaras(_) | Model::KOmegaSst(_) => {}
-        Model::KEpsilon(_) => {
-            return Err(SolverError::Setup(
-                "kEpsilon is not supported in this solver; use SpalartAllmaras or kOmegaSST".into(),
-            ));
+        Model::KEpsilon(variant, _) => {
+            return Err(SolverError::Setup(format!(
+                "{} is not supported in this solver; use SpalartAllmaras or kOmegaSST",
+                variant.name()
+            )));
         }
     }
     let stepping = Stepping::read(case)?;
@@ -816,12 +819,6 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         if stepping == Stepping::Euler {
             return Err(SolverError::Setup(
                 "vortiaCentralFoam requires localEuler".into(),
-            ));
-        }
-        if switch(&case.control, "noSwirl") != Some(true) {
-            return Err(SolverError::Setup(
-                "vortiaCentralFoam requires an x-axis wedge in the xy plane and noSwirl true"
-                    .into(),
             ));
         }
         if switch(&case.control, "implicit").is_none() && case.control.get("implicit").is_some() {
@@ -865,6 +862,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     let mut u_bc = VectorBoundary::from_field_with(&u_field, &mesh, CENTRAL_VELOCITY_KINDS)?;
     let u_driven = PressureVelocity::read(&u_field, &mesh, &fv)?;
     let programmed = Programmed::read(&p.file, &u_field, &mesh)?;
+    let stream = FreeStream::read(&p.file, &u_field, &mesh)?;
     if let Some(c) = u_bc.conditions.iter().find(|c| {
         !matches!(
             c,
@@ -896,6 +894,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     }
     let mut u_b = u_bc.face_values(&mesh, &u);
     u_driven.initial_values(&mesh, &mut u_b);
+    stream.update(&mesh, &fv, &mut p.bc, &mut u_bc, &u_b);
 
     let (mut rho, mut rho_b): WithBoundary =
         if !vortia && (start.join("rho").is_file() || start.join("rho.gz").is_file()) {
@@ -923,9 +922,16 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         .patches()
         .iter()
         .any(|p| p.kind == PatchKind::Wedge && p.size > 0);
-    if vortia && !(wedge && valid[0] && valid[1]) {
+    // Two dimensions, a slab or a revolved wedge: the third component of the velocity is held at
+    // zero, which on a wedge is the swirl.
+    if vortia && !(valid[0] && valid[1] && (wedge || !valid[2])) {
         return Err(SolverError::Setup(
-            "vortiaCentralFoam requires an x-axis wedge in the xy plane".into(),
+            "vortiaCentralFoam requires a 2D mesh in the xy plane or an x-axis wedge in it".into(),
+        ));
+    }
+    if vortia && wedge && switch(&case.control, "noSwirl") != Some(true) {
+        return Err(SolverError::Setup(
+            "vortiaCentralFoam requires an x-axis wedge in the xy plane and noSwirl true".into(),
         ));
     }
     let mut turbulence = match &model {
@@ -1012,6 +1018,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     } else {
         None
     };
+    let mut records = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
     let mut converged = false;
     for step in 1..=run.n_steps {
         crate::cancel::check()?;
@@ -1394,6 +1401,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 });
             }
             u_driven.update(&mesh, &fv, &mut u_bc, &rho_b, &phi);
+            stream.update(&mesh, &fv, &mut p.bc, &mut u_bc, &u_b);
             programmed.update_velocity(&mesh, &fv, &mut u_bc, (&u, &thermo.t, &p_cells));
             u_b = u_bc.face_values(&mesh, &u);
             // The momentum on the boundary takes the density the step began
@@ -1564,7 +1572,32 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
                 "diagonal:  Solving for {line}, Initial residual = 0, Final residual = 0, No Iterations 0\n"
             ));
         }
+        // The viscosity of the walls is the one the step took their friction with.
+        let mu_boundary: Vec<Option<f64>> = match &viscous_start {
+            _ if records.is_empty() => Vec::new(),
+            Some(s) => (n_internal..n_faces)
+                .map(|f| s.mu_f.get(f).copied())
+                .collect(),
+            None => vec![None; n_faces - n_internal],
+        };
+        let flow = Snapshot {
+            mesh: &mesh,
+            fv: &fv,
+            u: &u,
+            p: &p_cells,
+            u_bc: &u_bc,
+            p_bc: &p.bc,
+            compressible: true,
+            nu_boundary: &mu_boundary,
+            t: Some((&thermo.t, &thermo.t_b)),
+            frames: None,
+            numbers: &[],
+        };
+        if !records.is_empty() {
+            records.record(&flow, run.time(step), run.delta_t)?;
+        }
         if let Some(m) = monitor.as_mut() {
+            m.watch(records.coefficients());
             let sample = sampled_start.as_ref().map(|(p, t, rho, u, c)| {
                 (
                     p.as_slice(),
@@ -1600,6 +1633,9 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
         // vortiaCentralFoam always keeps the state its run ends on, and the
         // one a converged run stops on.
         let written = run.writes(step) || (vortia && (step == run.n_steps || converged));
+        if written && !records.is_empty() {
+            records.write(&flow, &case.dir, &name, (&u_field, &p.file))?;
+        }
         if written {
             u_field.internal = Data::NonUniform(u.clone());
             u_field.drop_zero_gradient_values();
@@ -1639,10 +1675,16 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             written,
         });
         if converged {
-            log("Vortia: converged; stopping the run\n");
+            let settled = monitor.as_ref().is_some_and(Monitor::settled);
+            log(if settled {
+                "Vortia: the forces are steady; stopping the run\n"
+            } else {
+                "Vortia: converged; stopping the run\n"
+            });
             break;
         }
     }
+    records.flush()?;
     if let Some(m) = &monitor {
         m.finish(run.start_time + steps.len() as f64 * run.delta_t, &mut log);
     }

@@ -1,6 +1,8 @@
 # English<TAB>Spanish, one message a line. {} is a value, {q} a quantity named in the message.
 # \t, \n and \\ stand for a tab, a newline and a backslash.
 {q} must be a positive number, got {}	{q} debe ser un número positivo, no {}
+the run blew up before {}: speeds grew without limit; try lower relaxation factors, a shorter time step or a mesh whose cells change less in size from one to the next	el cálculo se disparó antes de {}: las velocidades crecieron sin límite; prueba con factores de relajación más bajos, un paso de tiempo más corto o una malla cuyas celdas cambien menos de tamaño de una a otra
+interpolation scheme '{}' for {} is not supported yet; use linear or reverseLinear	el esquema de interpolación '{}' de {} todavía no se admite; usa linear o reverseLinear
 {q} must be a finite number, got {}	{q} debe ser un número finito, no {}
 The model has no nodes	El modelo no tiene nudos
 The model has no members	El modelo no tiene barras
@@ -163,8 +165,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -565,3 +567,118 @@ T: patch '{}' needs a 'q' of {} items	T: el parche '{}' necesita un 'q' de {} el
 {q} must be a positive number up to {}, not {}	{q}: hace falta un número positivo de hasta {}, no {}
 {q} must be between {} and {}, not {}	{q}: hace falta un valor entre {} y {}, no {}
 '{}' is not a setting of {q}	'{}' no es un ajuste de {q}
+a steady flow runs straight between tubes in line: the heat and the pressure drop can read half of what is measured; unsteady=1 follows the flow in time instead	un flujo estacionario pasa recto entre los tubos en línea: el calor y la caída de presión pueden salir la mitad de lo que se mide; unsteady=1 sigue el flujo en el tiempo
+tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured	los tubos en línea por encima de un número de Reynolds de unos 50 000, incluso siguiendo el flujo en el tiempo, pueden dar un calor un tercio bajo y la mitad de la caída de presión medida
+unsteady must be 0 or 1	unsteady tiene que ser 0 o 1
+wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high; use y-plus=1	las funciones de pared no aciertan bien dónde se separa el flujo de un tubo redondo: el calor puede salir un 40 % bajo y la caída de presión un 40 % alta; usa y-plus=1
+Reynolds number between the tubes: {} (laminar). Once solved, `vortia tube-bank {}` gives the Nusselt number and the pressure drop of a row	Número de Reynolds entre los tubos: {} (laminar). Una vez resuelto, `vortia tube-bank {}` da el número de Nusselt y la caída de presión de una fila
+Reynolds number between the tubes: {} (turbulent, k-omega SST). Once solved, `vortia tube-bank {}` gives the Nusselt number and the pressure drop of a row	Número de Reynolds entre los tubos: {} (turbulento, k-omega SST). Una vez resuelto, `vortia tube-bank {}` da el número de Nusselt y la caída de presión de una fila
+this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides and two more that are cyclic or symmetry planes	este caso no es un periodo de un banco de tubos: necesita una pared redonda, dos lados cíclicos y otros dos que sean cíclicos o planos de simetría
+the cells at the tubes are too thin for this bank: raise y-plus	las celdas junto a los tubos son demasiado finas para este banco: sube y-plus
+{q} must be between {} and 50 diameters, not {}	{q}: hace falta un valor entre {} y 50 diámetros, no {}
+the tubes are at the temperature of the fluid: there is no heat to work out	los tubos están a la temperatura del fluido: no hay calor que calcular
+the rows are too close to each other for how far apart their tubes are: raise the longitudinal pitch	las filas están demasiado juntas para lo separados que están sus tubos: sube el paso longitudinal
+this is not one period of a bank of tubes: its walls are not half circles of one size with their centres on the symmetry planes	esto no es un periodo de un banco de tubos: sus paredes no son medios círculos del mismo tamaño con el centro en los planos de simetría
+this is not one period of a bank of tubes: it has no walls	esto no es un periodo de un banco de tubos: no tiene paredes
+this is not one period of a bank of tubes: it needs two periodic sides across x	esto no es un periodo de un banco de tubos: necesita dos lados periódicos perpendiculares a x
+this is not one period of a bank of tubes: its rows are neither one behind the other nor staggered	esto no es un periodo de un banco de tubos: sus filas no están ni una detrás de otra ni al tresbolillo
+nothing flows along x through this bank	por este banco no circula nada a lo largo de x
+a bank of tubes is measured in an incompressible flow only	un banco de tubos solo se mide en un flujo incompresible
+{}/uniform holds no pressure gradient: the flow must be driven by a meanVelocityForce	{}/uniform no tiene gradiente de presión: el flujo debe moverlo un meanVelocityForce
+patch '{}' is cyclic but does not name its neighbourPatch	el parche '{}' es cíclico pero no nombra su neighbourPatch
+patch '{}' names '{}' as its other side, which is not a cyclic patch of the mesh	el parche '{}' nombra '{}' como su otro lado, que no es un parche cíclico de la malla
+the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones	los lados periódicos '{}' y '{}' tienen {} y {} caras: deben tener las mismas
+the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of {} away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a un periodo de {} en el otro lado
+{} wall faces have no thin layers, because they do not fit there: the friction and the heat on them are rough	{} caras de pared no tienen capas finas, porque ahí no caben: la fricción y el calor en ellas son aproximados
+the part has no piece '{}': it has {}	la pieza no tiene ninguna parte '{}': tiene {}
+'{}' is not what a piece can be: inlet, outlet, symmetry or wall	'{}' no es algo que pueda ser una parte: inlet, outlet, symmetry o wall
+the piece '{}' is missing	falta la parte '{}'
+the surface has no pieces to tell the inlets and outlets by	la superficie no tiene partes con las que distinguir las entradas y salidas
+the opening '{}' has to be flat	la abertura '{}' tiene que ser plana
+the opening '{}' has no wall round it	la abertura '{}' no tiene pared alrededor
+the flow inside a part needs at least one inlet and one outlet	el flujo dentro de una pieza necesita al menos una entrada y una salida
+at most {} prism layers can be grown	se pueden crear {} capas de prismas como mucho
+every size of the elbow has to be above zero	todas las medidas del codo tienen que ser mayores que cero
+the bend is so tight that the pipe would cut itself	la curva es tan cerrada que el tubo se cortaría a sí mismo
+the side pipe has to be thinner than 0.75 of the main one	el tubo lateral tiene que medir menos de 0,75 del principal
+the side pipe has to join the main one within its bend	el tubo lateral tiene que unirse al principal dentro de la curva
+the side pipe begins inside the main one: start it further down	el tubo lateral empieza dentro del principal: ponle el inicio más abajo
+{} triangles have no area	{} triángulos no tienen área
+the surface falls into {} smooth faces: give it named pieces instead	la superficie se divide en {} caras suaves: dale partes con nombre
+the surface has no named pieces to tell the inlets from the walls	la superficie no tiene partes con nombre para distinguir las entradas de las paredes
+'{}' can be refined {} times at most	'{}' se puede refinar {} veces como mucho
+the cells need a size above zero	las celdas necesitan un tamaño mayor que cero
+the surface falls into {} smooth faces: it is too rough to follow its edges	la superficie se divide en {} caras suaves: es demasiado irregular para seguir sus aristas
+the cells are over 4096 times smaller than the part	las celdas son más de 4096 veces menores que la pieza
+the box round the part alone has far more cells than the limit	solo la caja que rodea la pieza ya tiene muchas más celdas que el límite
+the mesh would have {} cells, over the limit of {}: use larger cells	la malla tendría {} celdas, por encima del límite de {}: usa celdas mayores
+'{}' got no cell faces: it is smaller than the cells there, refine it	'{}' no recibió ninguna cara de celda: es menor que las celdas que hay ahí, refínala
+this case has no inlets or outlets: all its patches are walls, planes or sides	este caso no tiene entradas ni salidas: todos sus parches son paredes, planos o lados
+{} must be a scalar field	{} debe ser un campo escalar
+U must be a vector field	U debe ser un campo vectorial
+'{}' is not a setting of the piece '{}': an inlet has speed, temperature and intensity, a wall temperature or heat-flux, and any piece levels	'{}' no es un ajuste de la parte '{}': una entrada tiene speed, temperature e intensity, una pared temperature o heat-flux, y cualquier parte levels
+the realizable k-epsilon model needs wall functions: ask for a y-plus of 30 or more	el modelo k-epsilon realizable necesita funciones de pared: pide un y-plus de 30 o más
+there is no passage {} in the part: it has {}	no hay un conducto {} en la pieza: tiene {}
+the passages of the part come out through a face that is not flat: end them on a flat face in the CAD program	los conductos de la pieza salen por una cara que no es plana: haz que acaben en una cara plana en el programa de CAD
+there is no space in the part that a fluid can go through: it needs two openings or more in flat faces	no hay dentro de la pieza un espacio por el que pueda pasar un fluido: necesita dos bocas o más en caras planas
+if the file is the solid part and not the space inside it, add solid=1: Vortia finds the space and its openings	si el archivo es la pieza maciza y no el espacio de dentro, añade solid=1: Vortia encuentra el espacio y sus bocas
+{} holes come out through a face that is not flat, and their passages are left out	{} agujeros salen por una cara que no es plana, y sus conductos quedan fuera
+the surface of the part has to be closed to find the space inside it: repair it first	la superficie de la pieza tiene que estar cerrada para encontrar el espacio de dentro: repárala antes
+an opening of the part has {} points round it, over the {} that can be closed	una boca de la pieza tiene {} puntos alrededor, más de los {} que se pueden cerrar
+an opening of the part crosses itself and cannot be closed	una boca de la pieza se cruza consigo misma y no se puede cerrar
+'{}' is not a whole number	'{}' no es un número entero
+thermoType transport '{}' is not supported yet; use const or sutherland	el transporte '{}' de thermoType aún no se admite; usa const o sutherland
+vortiaCentralFoam requires a 2D mesh in the xy plane or an x-axis wedge in it	vortiaCentralFoam necesita una malla 2D en el plano xy o una cuña de eje x en él
+p: freestreamPressure on '{}' with another U is not supported yet	p: freestreamPressure en '{}' con otra U aún no se admite
+patch '{}': freestreamVelocity needs a 'freestreamValue' of {} items	parche '{}': freestreamVelocity necesita un 'freestreamValue' de {} elementos
+airfoilProperties needs a positive density	airfoilProperties necesita una densidad positiva
+only an airfoil has a profile	solo un perfil alar tiene un archivo de perfil
+model is 0 (Spalart–Allmaras), 1 (k-ω SST) or 2 (inviscid)	model es 0 (Spalart–Allmaras), 1 (k-ω SST) o 2 (sin viscosidad)
+could not read '{}': {}	no se pudo leer '{}': {}
+'{}' is too large for a list of airfoil coordinates	'{}' es demasiado grande para ser una lista de coordenadas de un perfil
+'{}' is not a pair of airfoil coordinates	'{}' no es un par de coordenadas de un perfil
+an airfoil may have {} points on a surface at most	un perfil puede tener {} puntos por cara como máximo
+an airfoil needs at least {} points on each surface	un perfil necesita al menos {} puntos en cada cara
+the airfoil has no length	el perfil no tiene longitud
+the airfoil's trailing edge is {} % of the chord thick; up to {} % is closed	el borde de salida del perfil mide un {} % de la cuerda; se cierra hasta un {} %
+the airfoil's upper surface is not above its lower one all along the chord	la cara superior del perfil no queda por encima de la inferior en toda la cuerda
+the file has no airfoil coordinates	el archivo no tiene coordenadas de un perfil
+constant/farFieldVortex: it needs a forceCoeffs among the functions	constant/farFieldVortex: necesita un forceCoeffs entre las functions
+constant/farFieldVortex: it needs 'patches'	constant/farFieldVortex: necesita 'patches'
+constant/farFieldVortex: centre must be a vector	constant/farFieldVortex: centre debe ser un vector
+constant/farFieldVortex: flowVelocity must be a velocity in the x-y plane	constant/farFieldVortex: flowVelocity debe ser una velocidad en el plano x-y
+constant/farFieldVortex: span must be above zero	constant/farFieldVortex: span debe ser mayor que cero
+constant/farFieldVortex: no patch '{}'	constant/farFieldVortex: no hay ningún contorno '{}'
+constant/farFieldVortex: '{}' holds neither the velocity nor the pressure	constant/farFieldVortex: '{}' no fija ni la velocidad ni la presión
+constant/farFieldVortex: the centre is on '{}'	constant/farFieldVortex: el centro está sobre '{}'
+forcesControl needs a forceCoeffs among the functions	forcesControl necesita un forceCoeffs entre las functions
+forcesControl: 'change' must be between 1e-8 and 0.01, and 'iterations' between 2 and 100000	forcesControl: 'change' debe estar entre 1e-8 y 0,01, e 'iterations' entre 2 y 100000
+constant/MRFProperties: {}: another zone has some of its cells	constant/MRFProperties: {}: otra zona tiene algunas de sus celdas
+constant/MRFProperties: '{}' is not supported here	constant/MRFProperties: '{}' no se admite aquí
+constant/MRFProperties: {}: origin must be a vector	constant/MRFProperties: {}: origin debe ser un vector
+constant/MRFProperties: {}: axis must be a vector that is not zero	constant/MRFProperties: {}: axis debe ser un vector distinto de cero
+constant/MRFProperties: {}: omega must be one number, in rad/s	constant/MRFProperties: {}: omega debe ser un solo número, en rad/s
+constant/MRFProperties: {}: it needs 'cellZone'	constant/MRFProperties: {}: necesita 'cellZone'
+constant/MRFProperties: {}: the mesh has no cell zone '{}'	constant/MRFProperties: {}: la malla no tiene ninguna zona de celdas '{}'
+constant/MRFProperties: {}: the cell zone '{}' does not fit the mesh	constant/MRFProperties: {}: la zona de celdas '{}' no encaja con la malla
+constant/MRFProperties: {}: no patch '{}'	constant/MRFProperties: {}: no hay ningún contorno '{}'
+constant/MRFProperties: two of its zones touch each other	constant/MRFProperties: dos de sus zonas se tocan
+constant/MRFProperties: a zone that reaches the sides of a wedge is not supported	constant/MRFProperties: no se admite una zona que llegue a los lados de una cuña
+constant/MRFProperties: {}: the edge of the zone, or a wall in it that stands still, is not round about its axis; list a wall in nonRotatingPatches only if it is	constant/MRFProperties: {}: el borde de la zona, o una pared quieta dentro de ella, no es redondo alrededor de su eje; pon una pared en nonRotatingPatches solo si lo es
+constant/MRFProperties: the wall '{}' turns, so its U must be noSlip or fixedValue	constant/MRFProperties: la pared '{}' gira, así que su U debe ser noSlip o fixedValue
+the density must be a positive number	la densidad debe ser un número positivo
+no wall turns with the zone '{}'	ninguna pared gira con la zona '{}'
+-density needs a number, in kg/m3	-density necesita un número, en kg/m3
+nothing turns in this case: it has no zone switched on in constant/MRFProperties	en este caso no gira nada: no tiene ninguna zona activa en constant/MRFProperties
+a blade and a baffle are at the same angle, or there is no room between two of them: change the blade angle, or use fewer or thinner ones	una pala y un deflector están en el mismo ángulo, o no hay sitio entre dos de ellos: cambia el ángulo de las palas, o usa menos o más finos
+there may be no blades or two at least, and the same goes for the baffles	puede no haber palas o haber dos como mínimo, y lo mismo vale para los deflectores
+the blade angle must be a number	el ángulo de las palas debe ser un número
+the shaft must be thinner than nine tenths of the rotor	el eje debe ser más fino que nueve décimas del rotor
+a whole tank needs a turbine with two blades or more	un depósito entero necesita una turbina con dos palas o más
+the blades must be twice as high as the disc is thick, or more	las palas deben tener al menos el doble de altura que el grosor del disco
+the turbine must be inside the liquid, clear of its surface and of the bottom	la turbina debe estar dentro del líquido, separada de su superficie y del fondo
+the blades of a turbine start away from its shaft: make them shorter	las palas de una turbina empiezan separadas de su eje: hazlas más cortas
+the disc must end between the two ends of the blades, which stand on it	el disco debe acabar entre los dos extremos de las palas, que se apoyan en él
+the blades do not fit around the shaft: use fewer or thinner ones, or a wider shaft	las palas no caben alrededor del eje: usa menos o más finas, o un eje más ancho
+the rotor must leave some room to the baffles, or to the tank's wall: a twentieth of its radius at least	el rotor debe dejar algo de sitio hasta los deflectores, o hasta la pared del depósito: una vigésima parte de su radio como mínimo
+the cells at the walls are too thin for this tank: raise y-plus	las celdas de las paredes son demasiado finas para este depósito: sube y-plus

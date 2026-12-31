@@ -268,9 +268,71 @@ pub fn label_with(digits: u8, value: f32) -> String {
     }
 }
 
+/// What a field of a flow is, in words.
+pub fn field_name(field: &str) -> Option<&'static str> {
+    Some(match field {
+        "U" => tr("Velocity"),
+        "p" | "p_rgh" => tr("Pressure"),
+        "T" => tr("Temperature"),
+        "k" => tr("Turbulent energy"),
+        "omega" => tr("Turbulent frequency"),
+        "epsilon" => tr("Turbulent dissipation"),
+        "nut" => tr("Turbulent viscosity"),
+        "nuTilda" => tr("Modified viscosity"),
+        "alphat" => tr("Turbulent diffusivity"),
+        "rho" => tr("Density"),
+        "phi" => tr("Flux"),
+        _ => return None,
+    })
+}
+
+/// The unit a field of a flow is in, when its name says it.
+pub fn unit_of(field: &str) -> &'static str {
+    match field {
+        "U" => "m/s",
+        "T" => "K",
+        "rho" => "kg/m³",
+        "k" => "m²/s²",
+        _ => "",
+    }
+}
+
+/// A field in words, with its unit when it is known.
+pub fn title_of(field: &str) -> String {
+    let name = field_name(field).unwrap_or(field);
+    match unit_of(field) {
+        "" => name.to_owned(),
+        unit => format!("{name} ({unit})"),
+    }
+}
+
+/// A value of a scale that goes this far: no more digits than tell two ticks apart.
+pub fn tick(value: f32, span: f32) -> String {
+    let span = span.abs();
+    if !(1e-3..1e5).contains(&span) || !value.is_finite() {
+        return label_with(3, value);
+    }
+    let decimals = (2.0 - span.log10().floor()).clamp(0.0, 6.0) as usize;
+    let text = format!("{value:.decimals$}");
+    if text.contains('.') {
+        text.trim_end_matches('0').trim_end_matches('.').to_owned()
+    } else {
+        text
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_ticks_of_a_scale_have_the_digits_that_tell_them_apart() {
+        assert_eq!(tick(43.2468, 172.9), "43");
+        assert_eq!(tick(0.0253, 172.9), "0");
+        assert_eq!(tick(300.254, 4.0), "300.25");
+        assert_eq!(tick(100_000.0, 2.0e5), "1.00e5");
+        assert_eq!(tick(0.0, 0.0), "0");
+    }
 
     fn write(dir: &Path, time: &str, name: &str, class: &str, internal: &str) {
         let path = dir.join(time).join(name);

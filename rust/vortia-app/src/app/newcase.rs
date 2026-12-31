@@ -4,20 +4,27 @@ use crate::i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 
 use eframe::egui::{self, Context, DragValue, Frame, Margin, RichText, Ui};
+use nodalia_theme::engineering::home as page;
 use nodalia_theme::engineering::{self as eng, Look, layout};
-use nodalia_theme::office;
-use nodalia_theme::{Palette, for_egui, icons, space};
+use nodalia_theme::{Palette, for_egui, space};
 use vortia_cases::{
-    Airfoil, AirfoilModel, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure,
-    EnclosureShape, Geometry, Jet, Nozzle, NozzleKind, Plate,
+    Airfoil, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, EddyModel, Enclosure,
+    EnclosureShape, Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, StirredTank,
+    TransonicAirfoil, TubeArrangement, TubeBank, TubeWall,
 };
 use vortia_sketch::Measure;
 
+mod airfoils;
 mod dimensions;
 mod studio;
 
+use airfoils::{ProfileForm, airfoil_fields, transonic_fields};
+
+use super::case_art::{self, Art};
 use super::imported::{Imported, Recipe};
+use super::inside::InsideForm;
 use super::modelled::Modelled;
+use super::module_start::link;
 use super::results::{Slot, spawn};
 use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
 use crate::sketch_editor::{SketchEditor, Template};
@@ -27,34 +34,44 @@ use crate::sketch_editor::{SketchEditor, Template};
 pub(super) enum Kind {
     Channel,
     Duct,
+    TubeBank,
+    StirredTank,
+    Elbow,
     Cavity,
     Enclosure,
     Plate,
     Airfoil,
+    TransonicAirfoil,
     PlanarNozzle,
     AxisymmetricNozzle,
     Jet,
     Sketch,
     Region,
     Imported,
+    Inside,
     Modelled,
 }
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 13] = [
+    const ALL: [Kind; 18] = [
         Kind::Channel,
         Kind::Duct,
+        Kind::TubeBank,
+        Kind::StirredTank,
+        Kind::Elbow,
         Kind::Cavity,
         Kind::Enclosure,
         Kind::Plate,
         Kind::Airfoil,
+        Kind::TransonicAirfoil,
         Kind::PlanarNozzle,
         Kind::AxisymmetricNozzle,
         Kind::Jet,
         Kind::Sketch,
         Kind::Region,
         Kind::Imported,
+        Kind::Inside,
         Kind::Modelled,
     ];
 
@@ -62,36 +79,22 @@ impl Kind {
         match self {
             Kind::Channel => tr("Channel"),
             Kind::Duct => tr("Heated duct"),
+            Kind::TubeBank => tr("Tube bank"),
+            Kind::StirredTank => tr("Stirred tank"),
+            Kind::Elbow => tr("Mixing elbow"),
             Kind::Cavity => tr("Cavity"),
             Kind::Enclosure => tr("Heated enclosure"),
             Kind::Plate => tr("Flat plate"),
             Kind::Airfoil => tr("Airfoil"),
+            Kind::TransonicAirfoil => tr("Compressible airfoil"),
             Kind::PlanarNozzle => tr("Planar nozzle"),
             Kind::AxisymmetricNozzle => tr("Axisymmetric nozzle"),
             Kind::Jet => tr("Jet into the atmosphere"),
             Kind::Sketch => tr("From sketch"),
             Kind::Region => tr("Drawn region"),
             Kind::Imported => tr("Around a CAD file"),
+            Kind::Inside => tr("Inside a CAD file"),
             Kind::Modelled => tr("Model a part"),
-        }
-    }
-
-    /// The CAD icon of the shared set the card and the page wear.
-    fn icon(self) -> &'static str {
-        match self {
-            Kind::Channel => "arrows-horizontal",
-            Kind::Duct => "cylinder",
-            Kind::Cavity => "square",
-            Kind::Enclosure => "temperature",
-            Kind::Plate => "line",
-            Kind::Airfoil => "curvature",
-            Kind::PlanarNozzle => "nozzle",
-            Kind::AxisymmetricNozzle => "revolve",
-            Kind::Jet => "flare",
-            Kind::Sketch => "sketch",
-            Kind::Region => "region",
-            Kind::Imported => "import",
-            Kind::Modelled => "cube",
         }
     }
 
@@ -100,16 +103,21 @@ impl Kind {
         match self {
             Kind::Channel => tr("Laminar flow in a duct"),
             Kind::Duct => tr("Heat transfer in a pipe"),
+            Kind::TubeBank => tr("Flow across heated tubes"),
+            Kind::StirredTank => tr("Blades that turn in a tank"),
+            Kind::Elbow => tr("Two streams that mix in a pipe"),
             Kind::Cavity => tr("Lid-driven square box"),
             Kind::Enclosure => tr("Air moved by a hot wall"),
             Kind::Plate => tr("Boundary layer on a plate"),
             Kind::Airfoil => tr("NACA 4-digit, any angle"),
+            Kind::TransonicAirfoil => tr("Near the speed of sound, with shocks"),
             Kind::PlanarNozzle => tr("Compressible slot nozzle"),
             Kind::AxisymmetricNozzle => tr("Compressible, as a wedge"),
             Kind::Jet => tr("Orifice into the open air"),
             Kind::Sketch => tr("A duct wall you dimension"),
             Kind::Region => tr("Outline with named edges"),
             Kind::Imported => tr("STL, OBJ, STEP, DXF…"),
+            Kind::Inside => tr("Pipes, valves, manifolds…"),
             Kind::Modelled => tr("With Nodalia's own kernel"),
         }
     }
@@ -120,24 +128,36 @@ impl Kind {
         matches!(self, Kind::Sketch | Kind::Region | Kind::Modelled)
     }
 
-    /// The groups the gallery lists, with what each holds.
-    const GROUPS: [(&'static str, &'static [Kind]); 3] = [
+    /// The groups the gallery lists, with what each holds: a geometry of your own first.
+    const GROUPS: [(&'static str, &'static [Kind]); 2] = [
+        (
+            "Your own geometry",
+            &[
+                Kind::Region,
+                Kind::Sketch,
+                Kind::Modelled,
+                Kind::Imported,
+                Kind::Inside,
+            ],
+        ),
         (
             "Ready-made cases",
             &[
                 Kind::Channel,
                 Kind::Duct,
+                Kind::TubeBank,
+                Kind::StirredTank,
+                Kind::Elbow,
                 Kind::Cavity,
                 Kind::Enclosure,
                 Kind::Plate,
                 Kind::Airfoil,
+                Kind::TransonicAirfoil,
                 Kind::PlanarNozzle,
                 Kind::AxisymmetricNozzle,
                 Kind::Jet,
             ],
         ),
-        ("Draw the region", &[Kind::Sketch, Kind::Region]),
-        ("Bring or model a part", &[Kind::Imported, Kind::Modelled]),
     ];
 
     fn about(self) -> &'static str {
@@ -147,6 +167,18 @@ impl Kind {
             }
             Kind::Duct => {
                 "A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe."
+            }
+            Kind::TubeBank => {
+                "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
+            }
+            Kind::StirredTank => {
+                "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly."
+            }
+            Kind::Elbow => {
+                "A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet."
+            }
+            Kind::Inside => {
+                "What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow."
             }
             Kind::Cavity => {
                 "A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982)."
@@ -159,6 +191,9 @@ impl Kind {
             }
             Kind::Airfoil => {
                 "A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default."
+            }
+            Kind::TransonicAirfoil => {
+                "An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against."
             }
             Kind::PlanarNozzle => {
                 "A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam)."
@@ -192,10 +227,16 @@ pub(super) struct NewCase {
     folder: String,
     channel: Channel,
     duct: Duct,
+    tube_bank: TubeBank,
+    stirred_tank: StirredTank,
     cavity: Cavity,
     enclosure: Enclosure,
     plate: Plate,
     airfoil: Airfoil,
+    transonic: TransonicAirfoil,
+    /// Where the profiles of both airfoils come from.
+    airfoil_profile: ProfileForm,
+    transonic_profile: ProfileForm,
     planar: Nozzle,
     wedge: Nozzle,
     jet: Jet,
@@ -220,6 +261,9 @@ pub(super) struct NewCase {
     drawn: Drawn,
     /// The body or drawing read from a file.
     imported: Imported,
+    /// The mixing elbow, and the part read from a file to study what flows inside.
+    elbow: InsideForm,
+    inside: InsideForm,
     /// The part modelled here.
     modelled: Modelled,
     /// The case being written, on its thread.
@@ -308,10 +352,15 @@ impl NewCase {
             folder: String::new(),
             channel: Channel::default(),
             duct: Duct::new(DuctSection::Pipe),
+            tube_bank: TubeBank::new(TubeArrangement::Staggered),
+            stirred_tank: StirredTank::default(),
             cavity: Cavity::default(),
             enclosure: Enclosure::default(),
             plate: Plate::default(),
             airfoil: Airfoil::default(),
+            transonic: TransonicAirfoil::default(),
+            airfoil_profile: ProfileForm::default(),
+            transonic_profile: ProfileForm::transonic(),
             planar: Nozzle::new(NozzleKind::Planar),
             wedge: Nozzle::new(NozzleKind::Axisymmetric),
             jet: Jet::default(),
@@ -328,6 +377,8 @@ impl NewCase {
             region_file: String::new(),
             drawn: Drawn::default(),
             imported: Imported::default(),
+            elbow: InsideForm::elbow(),
+            inside: InsideForm::file(),
             modelled: Modelled::default(),
             making: Slot::Idle,
             chosen: false,
@@ -351,16 +402,21 @@ impl NewCase {
         let stem = match self.kind {
             Kind::Channel => "channel",
             Kind::Duct => "heated-duct",
+            Kind::TubeBank => "tube-bank",
+            Kind::StirredTank => "stirred-tank",
+            Kind::Elbow => "mixing-elbow",
             Kind::Cavity => "cavity",
             Kind::Enclosure => "enclosure",
             Kind::Plate => "plate",
             Kind::Airfoil => "airfoil",
+            Kind::TransonicAirfoil => "compressible-airfoil",
             Kind::PlanarNozzle => "planar-nozzle",
             Kind::AxisymmetricNozzle => "nozzle",
             Kind::Jet => "jet",
             Kind::Sketch => "sketch",
             Kind::Region => "region",
             Kind::Imported | Kind::Modelled => "body",
+            Kind::Inside => "part",
         };
         let free = (1..1000)
             .map(|n| {
@@ -405,16 +461,21 @@ impl NewCase {
         let kind = match key {
             "channel" => Kind::Channel,
             "duct" => Kind::Duct,
+            "tube-bank" => Kind::TubeBank,
+            "stirred-tank" => Kind::StirredTank,
+            "elbow" => Kind::Elbow,
             "cavity" => Kind::Cavity,
             "enclosure" => Kind::Enclosure,
             "plate" => Kind::Plate,
             "airfoil" => Kind::Airfoil,
+            "airfoil-compressible" => Kind::TransonicAirfoil,
             "planar" => Kind::PlanarNozzle,
             "nozzle" => Kind::AxisymmetricNozzle,
             "jet" => Kind::Jet,
             "sketch" => Kind::Sketch,
             "region" => Kind::Region,
             "body" => Kind::Imported,
+            "inside" => Kind::Inside,
             "model" => Kind::Modelled,
             _ => return false,
         };
@@ -442,16 +503,27 @@ impl NewCase {
         let geometry = match self.kind {
             Kind::Channel => Geometry::Channel(self.channel.clone()),
             Kind::Duct => Geometry::Duct(self.duct.clone()),
+            Kind::TubeBank => Geometry::TubeBank(self.tube_bank.clone()),
+            Kind::StirredTank => Geometry::StirredTank(self.stirred_tank.clone()),
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
             Kind::Enclosure => Geometry::Enclosure(self.enclosure.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
-            Kind::Airfoil => Geometry::Airfoil(self.airfoil.clone()),
+            Kind::Airfoil => match self.airfoil_profile.missing(&self.airfoil) {
+                Some(why) => return Err(why),
+                None => Geometry::Airfoil(self.airfoil.clone()),
+            },
+            Kind::TransonicAirfoil => match self.transonic_profile.missing(&self.transonic.foil) {
+                Some(why) => return Err(why),
+                None => Geometry::TransonicAirfoil(self.transonic.clone()),
+            },
             Kind::PlanarNozzle => Geometry::Nozzle(self.planar.clone()),
             Kind::AxisymmetricNozzle => Geometry::Nozzle(self.wedge.clone()),
             Kind::Jet => Geometry::Jet(self.jet.clone()),
             Kind::Sketch => Geometry::Nozzle(self.sketched_nozzle()?),
             Kind::Region => Geometry::Drawn(self.drawn_region()?),
             Kind::Imported => return self.imported.recipe(),
+            Kind::Elbow => return self.elbow.recipe(),
+            Kind::Inside => return self.inside.recipe(),
             Kind::Modelled => self.modelled.geometry()?,
         };
         Ok(Box::new(move || Ok(geometry)))
@@ -511,7 +583,11 @@ impl NewCase {
             return false;
         }
         // Nothing to make while the file is read or its surface repaired.
-        let ready = self.kind != Kind::Imported || !self.imported.is_busy();
+        let ready = match self.kind {
+            Kind::Imported => !self.imported.is_busy(),
+            Kind::Inside => !self.inside.is_busy(),
+            _ => true,
+        };
         ui.add_enabled_ui(ready, |ui| {
             super::accent_button(ui, p, tr("Create case")).clicked()
         })
@@ -538,35 +614,36 @@ impl NewCase {
         })
     }
 
-    /// The page of New: the gallery of kinds, then the form of the one picked. The studio kinds
-    /// are drawn by [`NewCase::studio`] instead, which takes the whole window.
-    pub(super) fn ui(&mut self, ui: &mut Ui, look: &Look, p: &Palette) -> Ask {
-        if self.chosen {
-            self.detail(ui, look, p)
-        } else {
-            self.gallery(ui, look);
-            Ask::Nothing
-        }
-    }
-
-    /// Every kind of case on a card, in the groups they belong to.
-    fn gallery(&mut self, ui: &mut Ui, look: &Look) {
-        let home = eng::home_look(look);
+    /// Every kind of case on a card, the ones with a geometry of your own first.
+    pub(super) fn gallery(&mut self, ui: &mut Ui, look: &Look) {
         let mut picked = None;
         for (heading, kinds) in Kind::GROUPS {
-            office::section(ui, &home, tr(heading), |ui| {
-                let cards: Vec<eng::StartCard> = kinds
-                    .iter()
-                    .map(|kind| eng::StartCard {
-                        icon: kind.icon(),
-                        name: kind.title(),
-                        detail: kind.tagline(),
-                    })
-                    .collect();
-                if let Some(i) = eng::start_cards(ui, look, &cards) {
-                    picked = kinds.get(i).copied();
-                }
-            });
+            let arts: Vec<_> = kinds
+                .iter()
+                .map(|kind| {
+                    let art = Art::Case(*kind);
+                    move |painter: &egui::Painter, at: egui::Rect| {
+                        case_art::paint(painter, at, look, art);
+                    }
+                })
+                .collect();
+            let list: Vec<page::Start> = arts
+                .iter()
+                .zip(kinds)
+                .map(|(art, kind)| page::Start {
+                    art,
+                    name: kind.title(),
+                    detail: kind.tagline(),
+                })
+                .collect();
+            let card = page::section(
+                ui,
+                look,
+                tr(heading),
+                |_| {},
+                |ui| page::starts(ui, look, &list, |_, _| {}),
+            );
+            picked = card.and_then(|i| kinds.get(i)).copied().or(picked);
         }
         if let Some(kind) = picked {
             self.choose(kind);
@@ -574,66 +651,53 @@ impl NewCase {
     }
 
     /// The form of the kind picked: its numbers beside what the case is, and where it goes.
-    fn detail(&mut self, ui: &mut Ui, look: &Look, p: &Palette) -> Ask {
+    pub(super) fn detail(&mut self, ui: &mut Ui, look: &Look, notice: Option<&str>) -> Ask {
         let mut ask = Ask::Nothing;
-        let palette = &look.palette;
-        ui.horizontal(|ui| {
-            if ui
-                .add(
-                    egui::Button::new(
-                        RichText::new(format!("‹  {}", tr("All cases")))
-                            .color(for_egui::color(palette.accent_text)),
-                    )
-                    .frame(false),
-                )
-                .clicked()
-            {
-                self.leave();
-            }
-        });
-        ui.add_space(space::SM);
-        ui.label(
-            RichText::new(self.kind.title())
-                .font(eng::page_title())
-                .color(for_egui::color(palette.text_primary)),
-        );
-        ui.add_space(space::MD);
+        if link(ui, look, &format!("‹  {}", tr("All cases"))) {
+            self.leave();
+        }
+        ui.add_space(6.0);
+        page::greeting(ui, look, self.kind.title(), self.kind.tagline());
+        super::home::notice(ui, look, notice);
         let total = ui.available_width();
-        let side = (total * 0.36).clamp(240.0, 340.0);
-        let main = (total - side - 16.0).max(240.0);
+        let gap = layout::GAP;
+        let side = (total * 0.34).clamp(240.0, 360.0);
+        let main = (total - side - gap).max(240.0);
         ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = 16.0;
+            ui.spacing_mut().item_spacing.x = gap;
             ui.allocate_ui_with_layout(
                 egui::vec2(main, 0.0),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
-                    card(ui, look, tr("Settings"), |ui| self.fields(ui, p));
+                    card(ui, look, tr("Settings"), |ui| {
+                        self.fields(ui, &look.palette)
+                    })
                 },
             );
             ui.allocate_ui_with_layout(
                 egui::vec2(side, 0.0),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
+                    ui.spacing_mut().item_spacing.y = gap;
                     card(ui, look, tr("About this case"), |ui| {
-                        self.about_card(ui, look)
+                        self.about_card(ui, look);
+                    });
+                    card(ui, look, tr("Where it is saved"), |ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.folder)
+                                .frame(crate::app::field(ui))
+                                .hint_text(tr("Folder for the new case"))
+                                .desired_width(ui.available_width() - 16.0),
+                        );
+                        ui.add_space(space::SM);
+                        ui.horizontal(|ui| {
+                            if self.create_button(ui, &look.palette) {
+                                ask = Ask::Create;
+                            }
+                        });
                     });
                 },
             );
-        });
-        ui.add_space(space::MD);
-        card(ui, look, tr("Where it is saved"), |ui| {
-            ui.horizontal(|ui| {
-                let width = (ui.available_width() - 140.0).max(160.0);
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.folder)
-                        .frame(crate::app::field(ui))
-                        .hint_text(tr("Folder for the new case"))
-                        .desired_width(width),
-                );
-                if self.create_button(ui, p) {
-                    ask = Ask::Create;
-                }
-            });
         });
         ask
     }
@@ -643,35 +707,41 @@ impl NewCase {
         match self.kind {
             Kind::Channel => channel_fields(ui, &mut self.channel),
             Kind::Duct => duct_fields(ui, &mut self.duct),
+            Kind::TubeBank => tube_bank_fields(ui, &mut self.tube_bank),
+            Kind::StirredTank => stirred_tank_fields(ui, &mut self.stirred_tank),
             Kind::Cavity => cavity_fields(ui, &mut self.cavity),
             Kind::Enclosure => enclosure_fields(ui, &mut self.enclosure),
             Kind::Plate => plate_fields(ui, &mut self.plate),
-            Kind::Airfoil => airfoil_fields(ui, &mut self.airfoil),
+            Kind::Airfoil => {
+                airfoil_fields(ui, p, &mut self.airfoil, &mut self.airfoil_profile);
+            }
+            Kind::TransonicAirfoil => {
+                transonic_fields(ui, p, &mut self.transonic, &mut self.transonic_profile);
+            }
             Kind::PlanarNozzle => nozzle_fields(ui, &mut self.planar),
             Kind::AxisymmetricNozzle => nozzle_fields(ui, &mut self.wedge),
             Kind::Jet => jet_fields(ui, &mut self.jet),
             Kind::Sketch => {}
             Kind::Region => self.region_fields(ui),
             Kind::Imported => self.imported.ui(ui),
+            Kind::Elbow => self.elbow.ui(ui, p),
+            Kind::Inside => self.inside.ui(ui, p),
             Kind::Modelled => self.modelled.ui(ui, p),
         }
     }
 
-    /// What the case is: the icon of its kind, the words and, for a sketch, its wall.
+    /// What the case is: its drawing and the words.
     fn about_card(&self, ui: &mut Ui, look: &Look) {
         let palette = &look.palette;
-        let (badge, _) = ui.allocate_exact_size(egui::vec2(48.0, 48.0), egui::Sense::hover());
-        ui.painter()
-            .rect_filled(badge, 12.0, for_egui::color(palette.accent_subtle));
-        if let Some(glyph) = icons::get(self.kind.icon()) {
-            icons::suite::paint_color_tool(
-                ui.painter(),
-                badge.shrink(10.0),
-                glyph,
-                for_egui::color(palette.text_primary),
-                for_egui::color(palette.accent_default),
-            );
-        }
+        let size = egui::vec2(ui.available_width(), 104.0);
+        let (well, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+        ui.painter().rect_filled(
+            well,
+            layout::ROW_RADIUS,
+            for_egui::color(palette.surface_window),
+        );
+        let at = egui::Rect::from_center_size(well.center(), egui::Vec2::splat(72.0));
+        case_art::paint(ui.painter(), at, look, Art::Case(self.kind));
         ui.add_space(space::SM);
         ui.label(
             RichText::new(tr(self.kind.about())).color(for_egui::color(palette.text_secondary)),
@@ -679,11 +749,11 @@ impl NewCase {
     }
 }
 
-/// A titled card of the page: a raised surface with a hairline edge.
+/// A titled island of the page.
 fn card<R>(ui: &mut Ui, look: &Look, title: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
     let p = &look.palette;
     Frame::NONE
-        .fill(for_egui::color(p.surface_raised))
+        .fill(for_egui::color(p.surface_panel))
         .stroke(egui::Stroke::new(1.0, for_egui::color(p.border_subtle)))
         .corner_radius(layout::ISLAND_RADIUS)
         .inner_margin(Margin::same(14))
@@ -1801,10 +1871,197 @@ fn duct_fields(ui: &mut Ui, d: &mut Duct) {
         let reynolds = d.reynolds();
         if reynolds.is_finite() {
             row(ui, tr("Reynolds number"), |ui| {
-                ui.label(format!("{reynolds:.3e}"));
+                ui.label(rounded(reynolds));
             });
         }
     });
+}
+
+/// Three digits, written out up to a million: `99.7`, `23000`.
+pub(super) fn rounded(v: f64) -> String {
+    if !(1.0..1.0e6).contains(&v) {
+        return format!("{v:.2e}");
+    }
+    let digit = 10.0_f64.powf(v.log10().floor() - 2.0);
+    let places = usize::from(v < 100.0) + usize::from(v < 10.0);
+    format!("{:.places$}", (v / digit).round() * digit)
+}
+
+fn tube_bank_fields(ui: &mut Ui, b: &mut TubeBank) {
+    grid(ui, "new_tube_bank", |ui| {
+        row(ui, tr("Arrangement"), |ui| {
+            for (arrangement, title) in [
+                (TubeArrangement::Staggered, tr("Staggered")),
+                (TubeArrangement::InLine, tr("In line")),
+            ] {
+                ui.selectable_value(&mut b.arrangement, arrangement, title);
+            }
+        });
+        row(ui, tr("Time"), |ui| {
+            let steady = b.in_time.is_none();
+            if ui.selectable_label(steady, tr("Steady")).clicked() {
+                b.in_time = None;
+            }
+            if ui.selectable_label(!steady, tr("In time")).clicked() && steady {
+                b.in_time = Some(InTime::default());
+            }
+        });
+        if let Some(mut duration) = b.duration() {
+            row(ui, tr("Duration"), |ui| {
+                let before = duration;
+                value(ui, &mut duration, "s");
+                if duration != before
+                    && let Some(time) = &mut b.in_time
+                {
+                    time.duration = Some(duration);
+                }
+            });
+        }
+        row(ui, tr("Tube diameter"), |ui| {
+            value(ui, &mut b.diameter, "m")
+        });
+        row(ui, tr("Between tubes of a row"), |ui| {
+            value(ui, &mut b.transverse_pitch, "m")
+        });
+        row(ui, tr("Between rows"), |ui| {
+            value(ui, &mut b.longitudinal_pitch, "m")
+        });
+        row(ui, tr("Speed ahead of the tubes"), |ui| {
+            value(ui, &mut b.speed, "m/s")
+        });
+        row(ui, tr("Fluid temperature"), |ui| {
+            value(ui, &mut b.bulk_temperature, "K")
+        });
+        row(ui, tr("Tubes"), |ui| {
+            let held = matches!(b.wall, TubeWall::Temperature(_));
+            if ui.selectable_label(held, tr("Fixed temperature")).clicked() && !held {
+                b.wall = TubeWall::Temperature(b.bulk_temperature + 100.0);
+            }
+            if ui.selectable_label(!held, tr("Heat flux")).clicked() && held {
+                b.wall = TubeWall::HeatFlux(10_000.0);
+            }
+        });
+        match &mut b.wall {
+            TubeWall::Temperature(t) => row(ui, tr("Temperature"), |ui| value(ui, t, "K")),
+            TubeWall::HeatFlux(q) => row(ui, tr("Heat flux"), |ui| value(ui, q, "W/m²")),
+        }
+        row(ui, tr("Viscosity"), |ui| {
+            value(ui, &mut b.viscosity, "m²/s")
+        });
+        row(ui, tr("Prandtl number"), |ui| value(ui, &mut b.prandtl, ""));
+        row(ui, tr("Heat capacity per volume"), |ui| {
+            value(ui, &mut b.rho_cp, "J/(m³·K)")
+        });
+        row(ui, tr("Cells around half a tube"), |ui| {
+            count(ui, &mut b.cells_around)
+        });
+        if !b.is_laminar() {
+            row(ui, tr("First cell y+"), |ui| value(ui, &mut b.y_plus, ""));
+        }
+        let reynolds = b.reynolds();
+        if reynolds.is_finite() {
+            row(ui, tr("Reynolds number"), |ui| {
+                ui.label(rounded(reynolds));
+            });
+        }
+    });
+}
+
+fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
+    // None is a number of blades too: a cylinder that turns.
+    let some = |ui: &mut Ui, v: &mut usize| {
+        let before = *v;
+        ui.add(DragValue::new(v).speed(0.1).range(0..=24));
+        // One alone would leave the rotor out of balance and the mesh without its other side.
+        if *v == 1 {
+            *v = if before > 1 { 0 } else { 2 };
+        }
+    };
+    let before = t.clone();
+    grid(ui, "new_stirred_tank", |ui| {
+        row(ui, tr("What is solved"), |ui| {
+            let mut whole = t.whole.is_some();
+            ui.selectable_value(&mut whole, false, tr("A section, in 2D"));
+            ui.selectable_value(&mut whole, true, tr("The whole tank, in 3D"));
+            t.set_whole(whole);
+        });
+        row(ui, tr("Tank diameter"), |ui| {
+            value(ui, &mut t.tank_diameter, "m")
+        });
+        row(ui, tr("Rotor diameter"), |ui| {
+            value(ui, &mut t.rotor_diameter, "m")
+        });
+        if let Some(whole) = &mut t.whole {
+            // A turbine is nothing without its blades.
+            t.blades = t.blades.max(2);
+            row(ui, tr("Liquid depth"), |ui| {
+                value(ui, &mut whole.liquid_height, "m")
+            });
+            row(ui, tr("Turbine above the bottom"), |ui| {
+                value(ui, &mut whole.clearance, "m")
+            });
+            row(ui, tr("Disc diameter"), |ui| {
+                value(ui, &mut whole.disc_diameter, "m")
+            });
+            row(ui, tr("Disc thickness"), |ui| {
+                value(ui, &mut whole.disc_thickness, "m")
+            });
+            row(ui, tr("Blade height"), |ui| {
+                value(ui, &mut whole.blade_height, "m")
+            });
+            row(ui, tr("Blade length"), |ui| {
+                value(ui, &mut whole.blade_length, "m")
+            });
+        }
+        row(ui, tr("Blades"), |ui| some(ui, &mut t.blades));
+        if t.blades > 0 {
+            row(ui, tr("Blade thickness"), |ui| {
+                value(ui, &mut t.blade_thickness, "m")
+            });
+            row(ui, tr("Shaft diameter"), |ui| {
+                value(ui, &mut t.shaft_diameter, "m")
+            });
+        }
+        row(ui, tr("Baffles"), |ui| some(ui, &mut t.baffles));
+        if t.baffles > 0 {
+            row(ui, tr("Baffle width"), |ui| {
+                value(ui, &mut t.baffle_width, "m")
+            });
+            row(ui, tr("Baffle thickness"), |ui| {
+                value(ui, &mut t.baffle_thickness, "m")
+            });
+        }
+        row(ui, tr("Speed"), |ui| value(ui, &mut t.rpm, "rpm"));
+        row(ui, tr("Density"), |ui| value(ui, &mut t.density, "kg/m³"));
+        row(ui, tr("Viscosity"), |ui| {
+            value(ui, &mut t.viscosity, "m²/s")
+        });
+        row(ui, tr("Cells across"), |ui| count(ui, &mut t.cells));
+        if !t.is_laminar() {
+            row(ui, tr("Turbulence model"), |ui| {
+                for (model, title) in [
+                    (EddyModel::RealizableKEpsilon, tr("Realizable k-ε")),
+                    (EddyModel::KOmegaSst, "k-ω SST"),
+                ] {
+                    ui.selectable_value(&mut t.model, model, title);
+                }
+            });
+            row(ui, tr("First cell y+"), |ui| value(ui, &mut t.y_plus, ""));
+        }
+        let reynolds = t.reynolds();
+        if reynolds.is_finite() {
+            row(ui, tr("Reynolds number"), |ui| {
+                ui.label(rounded(reynolds));
+            });
+        }
+    });
+    t.keep_proportions(&before);
+    if t.whole.is_some() {
+        ui.add_space(space::SM);
+        ui.label(RichText::new(tr(
+            "A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.",
+        )).weak());
+    }
 }
 
 fn enclosure_fields(ui: &mut Ui, e: &mut Enclosure) {
@@ -1876,57 +2133,6 @@ fn plate_fields(ui: &mut Ui, p: &mut Plate) {
             });
             row(ui, tr("Mixing length"), |ui| {
                 value(ui, &mut p.length_scale, "m")
-            });
-        }
-    });
-}
-
-fn airfoil_fields(ui: &mut Ui, a: &mut Airfoil) {
-    ui.horizontal(|ui| {
-        ui.label(tr("Turbulence model"));
-        for (model, title) in [
-            (AirfoilModel::SpalartAllmaras, "Spalart–Allmaras"),
-            (AirfoilModel::KOmegaSst, "k-ω SST"),
-        ] {
-            if ui.selectable_label(a.model == model, title).clicked() {
-                a.model = model;
-            }
-        }
-    });
-    grid(ui, "new_airfoil", |ui| {
-        row(ui, tr("NACA profile"), |ui| {
-            ui.add(egui::DragValue::new(&mut a.naca).speed(0.2).range(1..=9999));
-        });
-        row(ui, tr("Angle of attack"), |ui| {
-            ui.add(
-                egui::DragValue::new(&mut a.alpha)
-                    .speed(0.1)
-                    .range(-45.0..=45.0)
-                    .suffix(" °"),
-            );
-        });
-        row(ui, tr("Chord"), |ui| value(ui, &mut a.chord, "m"));
-        row(ui, tr("Stream speed"), |ui| value(ui, &mut a.speed, "m/s"));
-        row(ui, tr("Reynolds number"), |ui| {
-            value(ui, &mut a.reynolds, "")
-        });
-        row(ui, tr("Distance to the far field"), |ui| {
-            value(ui, &mut a.far, "chords")
-        });
-        row(ui, tr("Wake length"), |ui| value(ui, &mut a.wake, "chords"));
-        row(ui, tr("Cells along each surface"), |ui| {
-            count(ui, &mut a.cells_chord)
-        });
-        row(ui, tr("Cells to the far field"), |ui| {
-            count(ui, &mut a.cells_normal)
-        });
-        row(ui, tr("Cells along the wake"), |ui| {
-            count(ui, &mut a.cells_wake)
-        });
-        row(ui, tr("First cell y+"), |ui| value(ui, &mut a.yplus, ""));
-        if a.model == AirfoilModel::KOmegaSst {
-            row(ui, tr("Turbulence intensity"), |ui| {
-                value(ui, &mut a.intensity, "")
             });
         }
     });
@@ -2044,7 +2250,7 @@ mod tests {
     }
 
     #[test]
-    fn the_gallery_lists_every_kind_once_and_each_has_an_icon_of_the_shared_set() {
+    fn the_gallery_lists_every_kind_once() {
         let listed: Vec<Kind> = Kind::GROUPS
             .iter()
             .flat_map(|(_, kinds)| kinds.iter().copied())
@@ -2052,7 +2258,6 @@ mod tests {
         assert_eq!(listed.len(), Kind::ALL.len());
         for kind in Kind::ALL {
             assert_eq!(listed.iter().filter(|k| **k == kind).count(), 1, "{kind:?}");
-            assert!(icons::get(kind.icon()).is_some(), "{kind:?}");
             assert!(!kind.tagline().is_empty());
         }
     }
@@ -2090,6 +2295,10 @@ mod tests {
             if kind == Kind::Modelled {
                 // A part built, and a mesh as coarse as the form allows.
                 form.modelled.prepare_for_test();
+                form.propose(base.path());
+            }
+            if kind == Kind::Inside {
+                form.inside.prepare_for_test(base.path());
                 form.propose(base.path());
             }
             let dir = form.create_now().unwrap();
@@ -2253,6 +2462,20 @@ mod tests {
             // The mesh came from the unstructured mesher, not from a blockMeshDict.
             assert!(!dir.join("system/blockMeshDict").exists(), "{kind:?}");
             assert!(dir.join("constant/polyMesh/points").exists(), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_reynolds_number_is_written_out_with_three_digits() {
+        for (v, text) in [
+            (99.704, "99.7"),
+            (7.0, "7.00"),
+            (299.4, "299"),
+            (23_004.0, "23000"),
+            (0.5, "5.00e-1"),
+            (2.0e6, "2.00e6"),
+        ] {
+            assert_eq!(rounded(v), text);
         }
     }
 }

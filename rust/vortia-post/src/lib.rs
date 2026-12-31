@@ -33,8 +33,10 @@ mod gci;
 mod history;
 mod map;
 mod nozzle;
+mod openings;
 mod refinement;
 mod report;
+mod rotor;
 mod seal;
 mod section;
 mod sha256;
@@ -42,9 +44,10 @@ mod slice;
 mod stats;
 mod streamline;
 mod surfacecoef;
+mod tube_bank;
 mod wall;
 
-pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, SurfacePoint};
+pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, GasStream, SurfacePoint};
 pub use balance::{BalanceHistory, MassBalance};
 pub use case::{Case, FieldReport, FieldValues, MAX_LINE_POINTS, PatchReport, Sample};
 pub use compare::{DEFINITIONS_DIFFER, Row, compare, comparison_csv};
@@ -61,8 +64,10 @@ pub use nozzle::{
     Difference, GasPoint, IdealNozzle, Line, MAX_REFERENCE_BYTES, NozzleAnalysis, NozzleOptions,
     Quantity, Reference,
 };
+pub use openings::{OpeningFlow, OpeningTemperature, OpeningsReport};
 pub use refinement::{Refinement, Trend, refinement};
 pub use report::{Metric, SECTION_SCHEMA, SectionReport};
+pub use rotor::{RotorReport, Swinging, WallTorque};
 pub use seal::{MAX_REPORT_BYTES, Sealed, digest, seal};
 pub use section::{Density, SectionAnalysis, SectionOptions};
 pub use sha256::sha256_hex;
@@ -70,6 +75,7 @@ pub use slice::SlicePolygon;
 pub use stats::{PatchStats, VolumeStats};
 pub use streamline::{MAX_STREAMLINE_POINTS, Streamline, StreamlineEnd};
 pub use surfacecoef::{MAX_SURFACE_FACES, SurfaceFace, SurfaceReport};
+pub use tube_bank::{IN_LINE_IN_TIME, TubeBankHeat, TubeBankRead, TubeBankReport, TubePoint};
 pub use wall::WallReport;
 
 #[cfg(test)]

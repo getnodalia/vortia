@@ -112,6 +112,15 @@ pub struct FaceList {
 }
 
 impl FaceList {
+    /// Adds a face at the end.
+    pub fn push(&mut self, points: &[usize]) {
+        if self.offsets.is_empty() {
+            self.offsets.push(0);
+        }
+        self.points.extend_from_slice(points);
+        self.offsets.push(self.points.len());
+    }
+
     pub fn len(&self) -> usize {
         self.offsets.len().saturating_sub(1)
     }

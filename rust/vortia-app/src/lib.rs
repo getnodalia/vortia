@@ -52,6 +52,7 @@ pub mod sketch_editor;
 pub mod solids;
 pub mod solids_es;
 pub mod space3d;
+pub mod stage;
 pub mod stlview;
 pub mod stress;
 pub mod stress_es;

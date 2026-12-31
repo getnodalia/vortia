@@ -177,6 +177,11 @@ impl VectorBoundary {
                     pf.kind
                 )));
             }
+            if crate::bc::is_periodic(patch, &pf.kind)? {
+                assignable.push(false);
+                conditions.push(VectorBc::ZeroGradient);
+                continue;
+            }
             let bc = match pf.kind.as_str() {
                 "fixedValue" => VectorBc::FixedValue(given()?),
                 "noSlip" => VectorBc::FixedValue(vec![Vec3::default(); patch.size]),
@@ -199,6 +204,25 @@ impl VectorBoundary {
                 }
                 "codedFixedValue" if driven.contains(&"codedFixedValue") => {
                     VectorBc::FixedValue(given()?)
+                }
+                // Held at the stream's value until the solver weighs it.
+                "freestreamVelocity" if driven.contains(&"freestreamVelocity") => {
+                    let ref_value = pf
+                        .settings
+                        .values("freestreamValue")
+                        .map(|v| Data::<Vec3>::parse(v, "freestreamValue"))
+                        .transpose()?
+                        .and_then(|d| d.expand(patch.size))
+                        .ok_or_else(|| {
+                            FvError::Condition(format!(
+                                "patch '{}': freestreamVelocity needs a 'freestreamValue' of {} items",
+                                patch.name, patch.size
+                            ))
+                        })?;
+                    VectorBc::Mixed {
+                        mask: vec![Vec3::new(1.0, 1.0, 1.0); patch.size],
+                        ref_value,
+                    }
                 }
                 "pressureInletOutletVelocity"
                     if driven.contains(&"pressureInletOutletVelocity") =>

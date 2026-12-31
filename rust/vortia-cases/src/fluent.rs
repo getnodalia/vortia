@@ -889,6 +889,7 @@ pub(crate) fn write(
     let size = files::write_raw(dir, &mesh)?;
     Ok(FluentCase {
         created: Created {
+            bare_faces: 0,
             cells: size.cells,
             points: size.points,
             solid_cells: 0,

@@ -5,6 +5,7 @@
 
 use crate::drawn_plate::{self, Draft, Start};
 use crate::player::Player;
+use crate::stage::Stage;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
@@ -629,6 +630,8 @@ type Reply = Result<HeatSolution, String>;
 
 /// The Heat page's state.
 pub struct Heat {
+    /// The step its window is open on.
+    pub stage: Stage,
     pub setup: Setup,
     /// The line that is picked (an index for [`line_name`]).
     pub selected: Option<usize>,
@@ -672,6 +675,7 @@ impl Heat {
             .find(|e| e.id == example)
             .or_else(|| EXAMPLES.first());
         let mut heat = Self {
+            stage: Stage::default(),
             setup: chosen.map_or_else(Setup::default, |e| (e.setup)()),
             selected: None,
             show_mesh: false,

@@ -11,6 +11,7 @@ use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_core::Aabb;
 use vortia_post::{Case, Density, SectionOptions, SectionReport};
 
+use super::form;
 use super::{Results, Slot, card, plain, spawn, wait};
 use crate::app::{accent_button, muted};
 
@@ -109,16 +110,6 @@ impl SectionForm {
     }
 }
 
-pub(super) fn field(ui: &mut egui::Ui, p: &Palette, name: &str, unit: &str, text: &mut String) {
-    ui.label(RichText::new(name).color(muted(p)));
-    ui.add(
-        egui::TextEdit::singleline(text)
-            .frame(crate::app::field(ui))
-            .desired_width(90.0),
-    );
-    ui.label(RichText::new(unit).size(font_size::SMALL).color(muted(p)));
-}
-
 pub(super) fn section_card(
     ui: &mut egui::Ui,
     p: &Palette,
@@ -126,8 +117,7 @@ pub(super) fn section_card(
     results: &mut Results,
 ) {
     let (mut ask, mut save) = (false, None::<&'static str>);
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Section")).strong());
+    card(ui, |ui| {
         ui.label(
             RichText::new(tr("What goes through a plane across the domain."))
                 .size(font_size::SMALL)
@@ -135,24 +125,14 @@ pub(super) fn section_card(
         );
         ui.add_space(space::SM);
         let form = &mut results.section_form;
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Perpendicular to")).color(muted(p)));
-            for (i, name) in ["x", "y", "z"].iter().enumerate() {
-                ui.selectable_value(&mut form.axis, i, *name);
-            }
-            ui.add_space(space::MD);
-            ui.label(RichText::new(tr("At")).color(muted(p)));
-            ui.add(
-                egui::TextEdit::singleline(&mut form.position)
-                    .frame(crate::app::field(ui))
-                    .desired_width(90.0),
-            );
+        form::pick(ui, p, tr("Perpendicular to"), &mut form.axis, &form::AXES);
+        form::amount(ui, p, tr("At"), "m", &mut form.position);
+        form::row(ui, p, "", |ui| {
             ui.checkbox(&mut form.reverse, tr("positive against the axis"));
         });
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Density")).color(muted(p)));
+        form::row(ui, p, tr("Density"), |ui| {
             ui.selectable_value(&mut form.from_field, true, tr("from rho"));
-            ui.selectable_value(&mut form.from_field, false, "constant");
+            ui.selectable_value(&mut form.from_field, false, tr("constant"));
             if !form.from_field {
                 ui.add(
                     egui::TextEdit::singleline(&mut form.density)
@@ -165,18 +145,18 @@ pub(super) fn section_card(
                         .color(muted(p)),
                 );
             }
-            ui.checkbox(&mut form.kinematic, "pressure is p/ρ");
+        });
+        form::row(ui, p, "", |ui| {
+            ui.checkbox(&mut form.kinematic, tr("The pressure is p/ρ"));
         });
         egui::CollapsingHeader::new(RichText::new(tr("Reference values")).color(muted(p)))
             .id_salt("section-reference")
             .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    field(ui, p, tr("Pressure"), "Pa", &mut form.reference_pressure);
-                    field(ui, p, tr("Density"), "kg/m³", &mut form.reference_density);
-                    field(ui, p, tr("Speed"), "m/s", &mut form.reference_speed);
-                    field(ui, p, tr("Area"), "m²", &mut form.reference_area);
-                    field(ui, p, tr("Wedge angle"), "° (≤ 5, x axis)", &mut form.wedge);
-                });
+                form::amount(ui, p, tr("Pressure"), "Pa", &mut form.reference_pressure);
+                form::amount(ui, p, tr("Density"), "kg/m³", &mut form.reference_density);
+                form::amount(ui, p, tr("Speed"), "m/s", &mut form.reference_speed);
+                form::amount(ui, p, tr("Area"), "m²", &mut form.reference_area);
+                form::amount(ui, p, tr("Wedge angle"), "° (≤ 5, x axis)", &mut form.wedge);
             });
         ui.add_space(space::SM);
         ask = accent_button(ui, p, tr("Analyse")).clicked();
@@ -207,15 +187,8 @@ pub(super) fn section_card(
                             save = Some(format);
                         }
                     }
-                    if let Some((ok, message)) = &results.saved {
-                        let tone = if *ok {
-                            p.status_success_fg
-                        } else {
-                            p.status_danger_fg
-                        };
-                        ui.colored_label(for_egui::color(tone), message.as_str());
-                    }
                 });
+                form::said(ui, p, results.saved.as_ref());
                 ui.label(
                     RichText::new(
                         "The resultant is the momentum flux plus the pressure term through the \

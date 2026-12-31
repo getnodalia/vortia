@@ -19,6 +19,9 @@
 //!
 //! A wall whose `T` condition is `conjugate` is the face of a solid in `constant/solid`; the
 //! solid's temperature is solved with the fluid's and written beside it ([`crate::conjugate`]).
+//!
+//! In a periodic flow `constant/periodicHeat` says that the temperature goes on changing from one
+//! period to the next ([`crate::periodic_heat`]).
 
 use vortia_fields::{Data, PatchField};
 use vortia_foamfile::Dictionary;
@@ -29,6 +32,7 @@ use crate::case::{Case, read_dict};
 use crate::conjugate::{Conjugate, has_solid};
 use crate::error::{Result, SolverError};
 use crate::marching::write_old;
+use crate::periodic_heat::PeriodicHeat;
 use crate::rans::{EquationSetup, InletSource, Kind, ModelField, Turbulence, solve, transport};
 
 /// `[0 0 0 1 0 0 0]`.
@@ -47,6 +51,10 @@ pub(crate) struct Heat {
     prt: f64,
     /// The solid this temperature is tied to, when a wall is `conjugate`.
     solid: Option<Conjugate>,
+    /// How it goes from one period to the next, when the flow is periodic and heated.
+    periodic: Option<PeriodicHeat>,
+    /// The time step under way, 0 in a steady run.
+    step: f64,
 }
 
 /// A number of `transportProperties`, with or without its dimensions.
@@ -135,7 +143,8 @@ impl Heat {
                 )));
             }
         }
-        let setup = EquationSetup::read(case, "T", "alphaEff", relax("T"))?;
+        let mut setup = EquationSetup::read(case, "T", "alphaEff", relax("T"))?;
+        let periodic = PeriodicHeat::read(case, mesh, start, &t, &mut setup)?;
         let coupled: Vec<usize> = t
             .kinds
             .iter()
@@ -172,6 +181,8 @@ impl Heat {
             pr,
             prt,
             solid,
+            periodic,
+            step: 0.0,
         }))
     }
 
@@ -187,11 +198,15 @@ impl Heat {
                 "a transient run does not couple a solid yet; remove the conjugate walls".into(),
             ));
         }
+        if let Some(periodic) = &mut self.periodic {
+            periodic.make_transient(start, &mut self.setup);
+        }
         self.setup.make_transient(case, "T", start, n_cells)
     }
 
     /// Starts a time step of `dt` after one of `before`.
     pub(crate) fn begin_step(&mut self, dt: f64, before: Option<f64>) -> Result<()> {
+        self.step = dt;
         self.setup.begin_step(&self.t.cells, dt, before)
     }
 
@@ -217,6 +232,21 @@ impl Heat {
             }
         }
         alpha
+    }
+
+    /// The temperature in the cells and on the boundary faces.
+    pub(crate) fn everywhere(&self) -> (&[f64], &[Option<f64>]) {
+        (&self.t.cells, &self.t.faces)
+    }
+
+    /// The bulk temperature where the flow enters the period, when it is periodic and heated.
+    pub(crate) fn bulk(&self) -> Option<f64> {
+        self.periodic.as_ref().map(PeriodicHeat::bulk_now)
+    }
+
+    /// The temperature on the boundary faces.
+    pub(crate) fn on_boundary(&self) -> &[Option<f64>] {
+        &self.t.faces
     }
 
     /// One solve of the temperature with the flux `phi` and the turbulence of
@@ -247,6 +277,19 @@ impl Heat {
                     })
                     .collect();
             }
+        }
+        if let Some(periodic) = &mut self.periodic {
+            let flow = (phi, &gamma[..]);
+            let Some(eqn) = periodic.equation((mesh, fv), &self.t, &self.setup, flow)? else {
+                return Ok(Vec::new());
+            };
+            let perf = solve(mesh, eqn, &mut self.t, &self.setup, &[], "T", log)?;
+            self.t.follow_heat_flux(mesh, delta);
+            let flow = (phi, &gamma[..], delta);
+            if let Some(moved) = periodic.settle((mesh, fv), &mut self.t, flow, self.step, log)? {
+                self.setup.change_past(|t| moved.on(t));
+            }
+            return Ok(vec![perf]);
         }
         let mut eqn = transport(mesh, fv, &self.t, &self.setup, phi, &gamma)?;
         self.setup.add_ddt(&mut eqn, fv);
@@ -287,6 +330,9 @@ impl Heat {
         out.write(dir, time)?;
         if let Some(solid) = &self.solid {
             solid.write(dir, time)?;
+        }
+        if let Some(periodic) = &self.periodic {
+            periodic.write(dir, time)?;
         }
         Ok(())
     }

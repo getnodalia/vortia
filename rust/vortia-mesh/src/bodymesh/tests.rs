@@ -163,8 +163,7 @@ fn neighbouring_cells_differ_by_one_level_at_most() {
     let tree = Octree::build(
         lattice,
         &Refinement {
-            surface: &grid,
-            surface_level: 3,
+            surfaces: &[(grid, 3)],
             regions: &[],
             max_cells: 1_000_000,
         },

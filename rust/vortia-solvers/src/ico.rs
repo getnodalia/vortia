@@ -31,6 +31,7 @@ use crate::marching::{
     write_old_vec,
 };
 use crate::monitors::{Monitors, Snapshot};
+use crate::runaway;
 use crate::scalar_transport::face_values;
 
 /// What one time step did.
@@ -252,7 +253,7 @@ pub(crate) fn laminar(mesh: &PolyMesh, nu: f64) -> Vec<Option<f64>> {
 /// Runs the case and returns what each time step did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
-    let (mesh, fv) = case.mesh()?;
+    let (mesh, fv) = case.periodic_mesh()?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
     let nu_faces = vec![nu; mesh.n_faces()];
     let schemes = Schemes::read(case)?;
@@ -391,6 +392,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 *uc = hb - g * r;
             }
         }
+        runaway::check(&name, &u)?;
 
         let written = tick.writes;
         if !monitors.is_empty() {
@@ -401,7 +403,11 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 p: &p,
                 u_bc: &u_bc,
                 p_bc: &p_bc,
+                compressible: false,
                 nu_boundary: &nu_boundary,
+                t: None,
+                frames: None,
+                numbers: &[],
             };
             monitors.record(&flow, tick.time, delta_t)?;
             if written {
@@ -555,6 +561,11 @@ impl Past {
         self.before
     }
 
+    /// What `∂U/∂t` takes of the velocity being worked out, in 1/s.
+    pub(crate) fn rate(&self) -> f64 {
+        self.u.coeffs().new
+    }
+
     /// `∂U/∂t`.
     pub(crate) fn ddt(&self, mesh: &PolyMesh, fv: &FvGeometry) -> VectorMatrix {
         VectorMatrix::ddt(mesh, fv, self.u.coeffs().new, &self.u.known())
@@ -706,15 +717,22 @@ pub(crate) fn adjust_phi(mesh: &PolyMesh, bc: &VectorBoundary, phi: &mut [f64]) 
 
 /// `phi` as the `surfaceScalarField` OpenFOAM writes.
 pub(crate) fn flux_field(mesh: &PolyMesh, phi: &[f64]) -> ScalarField {
+    let phi = &mesh.to_file_faces(phi);
+    let mesh = mesh.file_mesh();
     let n_internal = mesh.n_internal_faces();
     let boundary = mesh
         .patches()
         .iter()
         .map(|patch| {
             let empty = patch.kind == PatchKind::Empty;
+            let kind = match patch.kind {
+                PatchKind::Empty => "empty",
+                PatchKind::Cyclic => "cyclic",
+                _ => "calculated",
+            };
             PatchField {
                 key: patch.name.clone(),
-                kind: if empty { "empty" } else { "calculated" }.to_owned(),
+                kind: kind.to_owned(),
                 value: (!empty).then(|| {
                     Data::NonUniform(
                         patch

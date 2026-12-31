@@ -21,7 +21,7 @@ use crate::case::{Case, check_dimensions, read_dict};
 use crate::control::{LinearSolver, solve_line};
 use crate::error::{Result, SolverError};
 use crate::ico::switch_or;
-use crate::kepsilon::KEpsilon;
+use crate::kepsilon::{KEpsilon, Variant};
 use crate::komegasst::{KOmegaSst, Medium};
 use crate::laplacian::Ddt;
 use crate::marching::{Marched, read_older, write_old};
@@ -178,6 +178,10 @@ impl ModelField {
             let pf = file.patch_field(patch).ok_or_else(|| {
                 SolverError::Setup(format!("{name}: no condition for patch '{}'", patch.name))
             })?;
+            if vortia_fv::bc::is_periodic(patch, &pf.kind)? {
+                kinds.push(Kind::ZeroGradient);
+                continue;
+            }
             let mut kind = if pf.kind == "empty" {
                 Kind::Empty
             } else if pf.kind == "wedge" || crate::thermo::is_symmetry_condition(&pf.kind) {
@@ -543,7 +547,9 @@ impl ModelField {
                 let mut pf = self.file.patch_field(patch)?.clone();
                 pf.key = patch.name.clone();
                 pf.value = match kind {
-                    Kind::ZeroGradient if pf.kind == "zeroGradient" => None,
+                    Kind::ZeroGradient if matches!(pf.kind.as_str(), "zeroGradient" | "cyclic") => {
+                        None
+                    }
                     Kind::Empty | Kind::Fixed(_) => pf.value,
                     _ => Some(Data::NonUniform(
                         patch
@@ -567,15 +573,15 @@ impl ModelField {
 
 /// How one of the model's equations is discretised and solved.
 pub(crate) struct EquationSetup {
-    convection: Convection,
-    sn_grad: SnGrad,
+    pub(crate) convection: Convection,
+    pub(crate) sn_grad: SnGrad,
     /// `grad(<field>)`, the gradient the non-orthogonal correction takes.
-    grad: GradScheme,
+    pub(crate) grad: GradScheme,
     /// The coefficient of a `limited` Laplacian.
-    limit: Option<f64>,
+    pub(crate) limit: Option<f64>,
     solver: LinearSolver,
     controls: vortia_fv::Controls,
-    relax: Option<f64>,
+    pub(crate) relax: Option<f64>,
     /// The field's past, in a transient run.
     past: Option<Marched<f64>>,
 }
@@ -613,6 +619,13 @@ impl EquationSetup {
         match self.past.as_mut() {
             Some(past) => past.begin(now, dt, before),
             None => Ok(()),
+        }
+    }
+
+    /// Changes the values of the steps before.
+    pub(crate) fn change_past(&mut self, change: impl Fn(f64) -> f64) {
+        if let Some(past) = &mut self.past {
+            past.change(change);
         }
     }
 
@@ -677,7 +690,7 @@ impl EquationSetup {
 /// What `constant/turbulenceProperties` selects.
 pub(crate) enum Model {
     Laminar,
-    KEpsilon(Option<Dictionary>),
+    KEpsilon(Variant, Option<Dictionary>),
     KOmegaSst(Option<Dictionary>),
     /// `rhoCentralFoam` only; the RAS dictionary, for its coefficients.
     SpalartAllmaras(Dictionary),
@@ -707,7 +720,10 @@ impl Model {
                 let model = ras.word("RASModel").or_else(|| ras.word("model"));
                 let coeffs = |name: &str| ras.dict(&format!("{name}Coeffs")).cloned();
                 let model = match model {
-                    Some("kEpsilon") => Self::KEpsilon(coeffs("kEpsilon")),
+                    Some("kEpsilon") => Self::KEpsilon(Variant::Standard, coeffs("kEpsilon")),
+                    Some("realizableKE") => {
+                        Self::KEpsilon(Variant::Realizable, coeffs("realizableKE"))
+                    }
                     // `coeffDict()` is the model's own dictionary, or the RAS one.
                     Some("kOmegaSST") => {
                         Self::KOmegaSst(coeffs("kOmegaSST").or_else(|| Some(ras.clone())))
@@ -715,7 +731,7 @@ impl Model {
                     Some("SpalartAllmaras") => Self::SpalartAllmaras(ras.clone()),
                     other => {
                         return Err(SolverError::Setup(format!(
-                            "RAS model '{}' is not supported yet; use kEpsilon, kOmegaSST or SpalartAllmaras",
+                            "RAS model '{}' is not supported yet; use kEpsilon, realizableKE, kOmegaSST or SpalartAllmaras",
                             other.unwrap_or("")
                         )));
                     }
@@ -773,15 +789,15 @@ impl Turbulence {
                     )?,
                 )))
             }
-            Model::KEpsilon(coeffs) => Some(Self::KEpsilon(Box::new(KEpsilon::read(
+            Model::KEpsilon(variant, coeffs) => Some(Self::KEpsilon(Box::new(KEpsilon::read(
                 case,
                 mesh,
                 fv,
                 dir,
-                coeffs.as_ref(),
+                (variant, coeffs.as_ref()),
                 nu,
-                relax("k"),
-                relax("epsilon"),
+                [relax("k"), relax("epsilon")],
+                (flow.0, flow.1),
             )?))),
             Model::KOmegaSst(coeffs) => Some(Self::KOmegaSst(Box::new(KOmegaSst::read(
                 case,
@@ -883,8 +899,10 @@ impl Turbulence {
         out.name = "alphat".into();
         out.internal = Data::NonUniform(nut.cells.iter().map(|&t| t / prt).collect());
         for (patch, pf) in mesh.patches().iter().zip(&mut out.boundary) {
-            if matches!(patch.kind, PatchKind::Empty | PatchKind::Wedge)
-                || crate::thermo::is_symmetry_condition(&pf.kind)
+            if matches!(
+                patch.kind,
+                PatchKind::Empty | PatchKind::Wedge | PatchKind::Cyclic
+            ) || crate::thermo::is_symmetry_condition(&pf.kind)
             {
                 continue;
             }

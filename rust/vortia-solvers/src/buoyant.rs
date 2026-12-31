@@ -40,8 +40,10 @@ use crate::ico::{
 };
 use crate::laplacian::transport_property;
 use crate::rans::Model;
+use crate::runaway;
 use crate::simple::{
-    Relaxation, Schemes, Viscosity, check_models, converged, momentum_equation, residual_control,
+    Relaxation, Schemes, Takes, Viscosity, check_models, converged, momentum_equation,
+    residual_control,
 };
 
 const TEMPERATURE: [i32; 7] = [0, 0, 0, 1, 0, 0, 0];
@@ -143,7 +145,7 @@ fn flux_patches(field: &ScalarField, mesh: &PolyMesh) -> Vec<usize> {
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.mesh()?;
-    check_models(case)?;
+    check_models(case, Takes::default())?;
     if !matches!(Model::read(case)?, Model::Laminar) {
         return Err(SolverError::Setup(
             "buoyantBoussinesqSimpleFoam runs laminar only for now: \
@@ -177,6 +179,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         .dict("SIMPLE")
         .and_then(|d| switch(d, "consistent"))
         .unwrap_or(false);
+    let simplec_mean = case.simplec_mean()?;
     let relaxation = Relaxation::read(case);
     let residuals = residual_control(case);
     let (u_solver, u_controls) = LinearSolver::read(case, "U")?;
@@ -354,7 +357,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             t_laplacian.without_correction(),
         )?;
         if t_laplacian == SnGrad::Corrected {
-            let flux = explicit::laplacian_correction((&mesh, &fv), &t_bc, &t, &alpha_faces);
+            let flux = explicit::laplacian_correction((&mesh, &fv), &t_bc, &t, &alpha_faces, None);
             vortia_fv::correction::subtract_divergence(&mut conduction.ldu.source, &mesh, &flux);
         }
         t_eqn.sub(&conduction);
@@ -393,7 +396,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 ));
             }
             let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
-            let more_f = ops::interpolate_linear(&mesh, &fv, &more, &extrapolated(&mesh, &more));
+            let more_f = simplec_mean.apply(&mesh, &fv, &more, &extrapolated(&mesh, &more));
             for ((x, &m), &f) in phi_hbya.iter_mut().zip(&more_f).zip(&force) {
                 *x -= m * f;
             }
@@ -404,7 +407,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         } else {
             r_au
         };
-        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
+        let r_au_f = schemes
+            .pressure_mean
+            .apply(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
         let buoyancy_flux = buoyancy(&t);
         let phig: Vec<f64> = buoyancy_flux
             .iter()
@@ -431,8 +436,15 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             )?;
             // The correction is explicit, from the pressure the matrix is
             // assembled with; its flux goes into the face flux as well.
-            let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected)
-                .then(|| explicit::laplacian_correction((&mesh, &fv), &p_bc, &p_rgh, &r_au_f));
+            let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected).then(|| {
+                explicit::laplacian_correction(
+                    (&mesh, &fv),
+                    &p_bc,
+                    &p_rgh,
+                    &r_au_f,
+                    schemes.pressure_limit,
+                )
+            });
             if let Some(flux) = &corrected {
                 vortia_fv::correction::subtract_divergence(&mut m.source, &mesh, flux);
             }
@@ -482,6 +494,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         for (((uc, &hb), &r), &c) in u.iter_mut().zip(&hbya).zip(&r_au).zip(&rec) {
             *uc = hb + c * r;
         }
+        runaway::check(&name, &u)?;
 
         // `p = p_rgh + ρ_k gh`, and the level of `p_rgh` set from the
         // reference pressure when nothing fixes it.

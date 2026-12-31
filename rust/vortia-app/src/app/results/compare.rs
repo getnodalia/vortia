@@ -208,8 +208,7 @@ pub(super) fn compare_card(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: 
         form.rescan(dir);
     }
     let (mut rescan, mut add, mut save) = (false, false, false);
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Compare")).strong());
+    card(ui, |ui| {
         ui.label(
             RichText::new(tr(
                 "One number of saved reports side by side, against the baseline.",
@@ -298,7 +297,7 @@ pub(super) fn compare_card(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: 
                 egui::TextEdit::singleline(&mut form.extra)
                     .frame(crate::app::field(ui))
                     .hint_text(tr("A report file from another run"))
-                    .desired_width(320.0),
+                    .desired_width((ui.available_width() - 110.0).max(120.0)),
             );
             if ui.button(tr("Add")).clicked() {
                 add = true;

@@ -595,8 +595,8 @@ fn unsupported_turbulence_settings_are_refused() {
     refuse(
         "constant/turbulenceProperties",
         "kEpsilon",
-        "realizableKE",
-        "RAS model 'realizableKE'",
+        "RNGkEpsilon",
+        "RAS model 'RNGkEpsilon'",
     );
     // A switch is a word or a number: `0` is off like `off`.
     for off in ["off", "f", "0"] {

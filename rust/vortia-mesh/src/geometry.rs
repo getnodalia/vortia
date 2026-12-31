@@ -31,6 +31,10 @@ pub struct MeshGeometry {
 
 impl MeshGeometry {
     pub fn compute(mesh: &PolyMesh) -> Self {
+        // The cells of a mesh whose periodic sides are one are those it had with its two sides.
+        if let Some(joined) = mesh.joined_geometry() {
+            return joined;
+        }
         let (face_centres, face_areas) = face_centres_and_areas(mesh);
         let (cell_centres, cell_volumes) =
             cell_centres_and_volumes(mesh, &face_centres, &face_areas);

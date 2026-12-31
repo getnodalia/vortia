@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 
 use vortia_core::Vec3;
-use vortia_post::{Case, PatchStats, VolumeStats};
+use vortia_post::{Case, PatchStats, TubeBankRead, VolumeStats};
 
 use crate::{shown, usage_error};
 
@@ -92,9 +92,45 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
             };
             finish(duct(case, patch, time, csv))
         }
+        ["openings", case, rest @ ..] => {
+            let (time, csv) = match rest {
+                [] => (None, None),
+                ["-csv", file] => (None, Some(*file)),
+                [time] if *time != "-csv" => (Some(*time), None),
+                [time, "-csv", file] => (Some(*time), Some(*file)),
+                _ => return Some(usage_error("wrong number of arguments")),
+            };
+            finish(openings(case, time, csv))
+        }
+        ["tube-bank", case, rest @ ..] => {
+            let (time, csv) = match rest {
+                [] => (None, None),
+                ["-csv", file] => (None, Some(*file)),
+                [time] if *time != "-csv" => (Some(*time), None),
+                [time, "-csv", file] => (Some(*time), Some(*file)),
+                _ => return Some(usage_error("wrong number of arguments")),
+            };
+            finish(tube_bank(case, time, csv))
+        }
+        ["rotor", case, rest @ ..] => {
+            let mut wants = (None, None, None);
+            let mut rest = rest.iter();
+            while let Some(word) = rest.next() {
+                match *word {
+                    "-csv" => wants.1 = rest.next().copied(),
+                    "-density" => match rest.next().and_then(|v| v.parse().ok()) {
+                        Some(rho) => wants.2 = Some(rho),
+                        None => return Some(usage_error("-density needs a number, in kg/m3")),
+                    },
+                    time if wants.0.is_none() && !time.starts_with('-') => wants.0 = Some(time),
+                    _ => return Some(usage_error("wrong number of arguments")),
+                }
+            }
+            finish(rotor(case, wants))
+        }
         [
-            "duct" | "probe" | "sample" | "streamline" | "export" | "patch" | "flux" | "balance"
-            | "volume" | "wall",
+            "duct" | "openings" | "tube-bank" | "rotor" | "probe" | "sample" | "streamline"
+            | "export" | "patch" | "flux" | "balance" | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -445,6 +481,235 @@ fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Resul
     }
     Ok(out)
 }
+
+/// The heat transfer and the pressure drop of a bank of tubes, and beside them what the
+/// correlations give.
+fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let tubes = case.tube_bank_wall().ok_or_else(|| {
+        "this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides \
+         and two more that are cyclic or symmetry planes"
+            .to_owned()
+    })?;
+    let b = case.tube_bank(&time, tubes).map_err(|e| e.to_string())?;
+    let (across, along) = b.pitch_ratios();
+    let arrangement = if b.staggered { "staggered" } else { "in line" };
+    let mut out = format!(
+        "Time {}  {arrangement}, pitches {across:.3} x {along:.3} diameters of {:.6} m, rows in the period: {}\n    speed {:.5e} m/s, between the tubes {:.5e} m/s, Reynolds number {:.4e}, y+ up to {:.3}\n",
+        shown(&time),
+        b.diameter,
+        b.rows,
+        b.speeds.0,
+        b.speeds.1,
+        b.reynolds,
+        b.y_plus,
+    );
+    let prandtl = b.heat.map_or(f64::NAN, |h| h.prandtl);
+    let known = vortia_eng::tube_bank::tube_bank(b.reynolds, prandtl, (across, along), b.staggered);
+    let off = |found: f64, value: f64| 100.0 * (found / value - 1.0);
+    if let Some(h) = b.heat {
+        out.push_str(&format!(
+            "    fluid {:.3} K in, {:.3} K out, tubes {:.3} K, Prandtl number {}\nNu {:.3}\n",
+            h.bulk.0, h.bulk.1, h.wall_temperature, h.prandtl, h.nusselt
+        ));
+        for (name, value) in [("Zukauskas", known.zukauskas), ("ESDU 73031", known.esdu)] {
+            if let Some(nu) = value {
+                out.push_str(&format!(
+                    "    {name}: {nu:.3} ({:+.1} %)\n",
+                    off(h.nusselt, nu)
+                ));
+            }
+        }
+    }
+    out.push_str(&format!(
+        "Pressure drop of a row: {:.4} of rho U^2/2\n",
+        b.pressure_drop
+    ));
+    if let Some(drop) = known.pressure {
+        out.push_str(&format!(
+            "    Gaddis and Gnielinski: {drop:.4} ({:+.1} %)\n",
+            off(b.pressure_drop, drop)
+        ));
+    }
+    match b.read {
+        TubeBankRead::Mean(time) => {
+            out.push_str(&format!("Mean over {time:.4} s of the flow\n"));
+        }
+        TubeBankRead::Moment => out.push_str(MOMENT),
+        TubeBankRead::Steady if !b.staggered => out.push_str(IN_LINE),
+        TubeBankRead::Steady => {}
+    }
+    if b.is_beyond_what_time_mends() {
+        out.push_str("Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured\n");
+    }
+    if b.y_plus > 5.0 {
+        out.push_str(WALL_FUNCTIONS);
+    }
+    if let Some(file) = csv {
+        std::fs::write(file, b.csv()).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// The torque and the power of what turns.
+fn rotor(
+    case: &str,
+    (time, csv, density): (Option<&str>, Option<&str>, Option<f64>),
+) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let rotors = case.rotors(&time, density).map_err(|e| e.to_string())?;
+    if rotors.is_empty() {
+        return Err(
+            "nothing turns in this case: it has no zone switched on in constant/MRFProperties"
+                .into(),
+        );
+    }
+    let mut out = format!("Time {}\n", shown(&time));
+    for r in &rotors {
+        let turns = r.speed * 30.0 / std::f64::consts::PI;
+        out.push_str(&format!(
+            "{}  {turns:.6} rpm, diameter {:.6} m",
+            r.zone, r.diameter
+        ));
+        if let Some(reynolds) = r.reynolds() {
+            out.push_str(&format!(", Reynolds number {reynolds:.4e}"));
+        }
+        let (torque, power) = match (r.per_unit_density, r.is_two_dimensional()) {
+            (false, false) => ("N m", "W"),
+            (false, true) => ("N m per metre", "W per metre"),
+            (true, false) => ("m5/s2 (over the density)", "m5/s3 (over the density)"),
+            (true, true) => (
+                "m4/s2 (a metre, over the density)",
+                "m4/s3 (a metre, over the density)",
+            ),
+        };
+        out.push_str(&format!(
+            "\n    torque to turn it {:.6e} {torque}\n    power {:.6e} {power}\n",
+            r.torque(),
+            r.power()
+        ));
+        if let Some(s) = r.swinging {
+            out.push_str(&format!(
+                "    a mean of the last {} iterations, in which the torque went from {:.4e} to {:.4e}\n",
+                s.iterations, s.least, s.most
+            ));
+        }
+        if let Some(number) = r.power_number() {
+            let over = if r.is_two_dimensional() {
+                "rho N^3 D^4"
+            } else {
+                "rho N^3 D^5"
+            };
+            out.push_str(&format!("    power number {number:.5} (over {over})\n"));
+        }
+        for (walls, does) in [(&r.turning, "turns"), (&r.still, "stands still")] {
+            for w in walls {
+                out.push_str(&format!(
+                    "    {} {does}: pressure {:.5e}, friction {:.5e}\n",
+                    w.patch, w.pressure, w.friction
+                ));
+            }
+        }
+        if let Some(exact) = r.exact {
+            out.push_str(&format!(
+                "    exact between two cylinders: {exact:.6e} ({:+.1} %)\n",
+                100.0 * (r.torque() / exact - 1.0)
+            ));
+        }
+        if let Some(off) = r.imbalance() {
+            out.push_str(&format!(
+                "    what stands still takes {:.2} % {} than what the rotor gives\n",
+                100.0 * off.abs(),
+                if off < 0.0 { "less" } else { "more" }
+            ));
+        }
+    }
+    if let Some(file) = csv {
+        let table: String = rotors
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                let csv = r.csv();
+                let head = csv.find('\n').filter(|_| i > 0).map_or(0, |n| n + 1);
+                csv.get(head..).unwrap_or_default().to_owned()
+            })
+            .collect();
+        std::fs::write(file, table).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// What goes through each inlet and outlet.
+fn openings(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let report = case.openings(&time).map_err(|e| e.to_string())?;
+    let (flow, pressure) = if report.kinematic {
+        ("m3/s", "m2/s2")
+    } else {
+        ("kg/s", "Pa")
+    };
+    let mut out = format!("Time {}\n", shown(&time));
+    for o in &report.openings {
+        let way = if o.flux < 0.0 { "in" } else { "out" };
+        out.push_str(&format!(
+            "{}\n    {way}: {:.5e} {flow} at {:.4} m/s through {:.5e} m2\n    pressure {:.5e} {pressure}\n",
+            o.name,
+            o.flux.abs(),
+            o.speed.abs(),
+            o.area,
+            o.pressure
+        ));
+        if let Some(total) = o.total_pressure {
+            out.push_str(&format!("    total pressure {total:.5e} {pressure}\n"));
+        }
+        if let Some(t) = o.temperature {
+            out.push_str(&format!(
+                "    temperature {:.3} K, from {:.3} to {:.3}, spread {:.3}\n",
+                t.mean, t.min, t.max, t.spread
+            ));
+        }
+    }
+    out.push_str(&format!("In against out: {:+.4} %\n", report.imbalance));
+    if let (Some(mixed), Some(left)) = (report.mixed_inflow(), report.mean_outflow()) {
+        out.push_str(&format!(
+            "What comes in would mix to {mixed:.3} K and what leaves is at {left:.3} K\n"
+        ));
+    }
+    if let Some(file) = csv {
+        std::fs::write(file, report.csv()).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// Why the results of tubes with wall functions are off.
+const WALL_FUNCTIONS: &str = "Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use y-plus=1\n";
+
+/// Why the results of tubes in line read low.
+const IN_LINE: &str = "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured. `unsteady=1` follows the flow in time\n";
+
+/// Why one moment of a flow in time is no result.
+const MOMENT: &str = "This is one moment of a flow that changes with time, not its mean: solve it for longer, until it averages\n";
 
 /// The settled duct `d` is compared with, and whose numbers they are.
 fn reference(d: &vortia_post::DuctReport) -> Option<(vortia_eng::thermal::DuctReference, &str)> {

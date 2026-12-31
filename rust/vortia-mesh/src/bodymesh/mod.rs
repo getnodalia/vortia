@@ -12,13 +12,17 @@
 
 mod assemble;
 mod grid;
+mod inside;
 mod layers;
 mod octree;
 mod parts;
 mod regions;
 mod snap;
 
-pub use layers::{LayerSpec, LayerStats, MAX_LAYERS, add_layers};
+pub use inside::{
+    InsidePatch, InsideSpec, InsideStats, SHARP_ANGLE, mesh_inside, split_at_sharp_edges,
+};
+pub use layers::{LayerSpec, LayerStats, MAX_LAYERS, add_layers, add_open_layers};
 pub use octree::Region;
 pub use parts::{MAX_PARTS, part_patches, patch_name};
 pub use regions::{FaceMesh, InterfaceMatch, match_interface};
@@ -239,19 +243,21 @@ pub fn mesh_body(surface: &Stl, spec: &BodySpec) -> Result<BodyMeshes> {
             .surface_level
             .max(spec.regions.iter().map(|r| r.level).max().unwrap_or(0)),
     };
+    let surfaces = [(grid, spec.surface_level)];
     let tree = Octree::build(
         lattice,
         &Refinement {
-            surface: &grid,
-            surface_level: spec.surface_level,
+            surfaces: &surfaces,
             regions: &spec.regions,
             max_cells: spec.max_cells,
         },
     )?;
+    let [(grid, _)] = surfaces;
     let assemble::Assembled {
         mut mesh,
         mut stats,
         solid,
+        ..
     } = assemble::assemble(&tree, &grid, spec, spec.solid)?;
     let finest = size.iter().copied().fold(0.0, f64::max) / f64::from(1u32 << spec.surface_level);
     let mut body = None;

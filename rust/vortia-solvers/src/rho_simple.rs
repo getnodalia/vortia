@@ -37,7 +37,7 @@ use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, switch};
 use crate::komegasst::Medium;
 use crate::laplacian::Ddt;
 use crate::rans::{Model, face_diffusivity};
-use crate::simple::{Relaxation, check_options, residual_control};
+use crate::simple::{Relaxation, Takes, check_options, residual_control};
 use crate::thermo::{DENSITY, Flow, Gas, PRESSURE, Thermo};
 
 /// The schemes `rhoSimpleFoam` asks for, checked against what the engine
@@ -172,12 +172,13 @@ fn check_models(case: &Case) -> Result<Model> {
                 .into(),
         ));
     }
-    if matches!(model, Model::KEpsilon(_)) {
-        return Err(SolverError::Setup(
-            "rhoSimpleFoam with kEpsilon is not supported yet; use kOmegaSST or laminar".into(),
-        ));
+    if let Model::KEpsilon(variant, _) = &model {
+        return Err(SolverError::Setup(format!(
+            "rhoSimpleFoam with {} is not supported yet; use kOmegaSST or laminar",
+            variant.name()
+        )));
     }
-    check_options(case)?;
+    check_options(case, Takes::default())?;
     let pressure = case.solution.dict("SIMPLE").cloned().unwrap_or_default();
     if switch(&pressure, "transonic") == Some(true) {
         return Err(SolverError::Setup(
@@ -342,7 +343,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             explicit::subtract_vector_laplacian_correction(
                 &mut u_lap.source,
                 (&mesh, &fv),
-                schemes.velocity_grad,
+                (schemes.velocity_grad, None),
                 &velocity,
                 &rho_nu_f,
             );
@@ -554,7 +555,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             // The correction is explicit, from the pressure of the matrix's
             // assembly; its flux goes into the face flux as well.
             let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected).then(|| {
-                explicit::laplacian_correction((&mesh, &fv), &p.bc, &p.cells, &rho_r_atu_f)
+                explicit::laplacian_correction((&mesh, &fv), &p.bc, &p.cells, &rho_r_atu_f, None)
             });
             if let Some(flux) = &corrected {
                 correction::subtract_divergence(&mut m.source, &mesh, flux);

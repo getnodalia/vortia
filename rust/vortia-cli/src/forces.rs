@@ -281,12 +281,22 @@ fn make_airfoil(args: &[&str]) -> Result<String, Failure> {
     let r = opened.airfoil(&time).map_err(|e| failed(e.to_string()))?;
     let s = &r.settings;
     let mut text = format!(
-        "Time {}  NACA {:04}  alpha {}°  Re {:e}\n",
+        "Time {}  {}  alpha {}°",
         shown(&time),
-        s.naca,
-        s.alpha,
-        s.reynolds
+        shown(&s.profile),
+        s.alpha
     );
+    if let Some(gas) = &s.gas {
+        text.push_str(&format!("  Mach {}", gas.mach));
+    }
+    if s.reynolds > 0.0 {
+        // It is worked out from the stream, so it carries the rounding of that.
+        let rounded = format!("{:.5e}", s.reynolds).parse().unwrap_or(s.reynolds);
+        text.push_str(&format!("  Re {rounded:e}"));
+    } else {
+        text.push_str("  inviscid");
+    }
+    text.push('\n');
     text.push_str(&format!("    Lift coefficient Cl          {:.5}\n", r.cl));
     text.push_str(&format!(
         "    Drag coefficient Cd          {:.5}  (pressure {:.5}, viscous {:.5})\n",
@@ -295,6 +305,11 @@ fn make_airfoil(args: &[&str]) -> Result<String, Failure> {
     text.push_str(&format!("    Moment coefficient Cm (c/4)  {:.5}\n", r.cm));
     if let Some(peak) = r.suction_peak() {
         text.push_str(&format!("    Suction peak Cp              {peak:.4}\n"));
+    }
+    if let Some(sonic) = s.gas.and_then(|g| g.sonic_cp()) {
+        text.push_str(&format!(
+            "    Sonic Cp                     {sonic:.4}  (the flow is supersonic below it)\n"
+        ));
     }
     if let Some(file) = csv {
         let body = r.surface_csv();

@@ -119,6 +119,20 @@ impl Surface {
     /// An STL surface as one patch: each triangle is a face, so a border is an open edge (a hole
     /// in the surface), and a closed solid has none.
     pub fn from_stl(name: &str, stl: &vortia_mesh::stl::Stl) -> Self {
+        Self::of_triangles(stl, [(name, 0..stl.triangles.len())])
+    }
+
+    /// An STL surface with a patch for each of its parts.
+    pub fn from_parts(stl: &vortia_mesh::stl::Stl) -> Self {
+        let parts = stl.parts.iter().map(|p| (p.name.as_str(), p.start..p.end));
+        Self::of_triangles(stl, parts)
+    }
+
+    /// The runs of triangles of an STL surface, a patch each.
+    fn of_triangles<'a>(
+        stl: &vortia_mesh::stl::Stl,
+        patches: impl IntoIterator<Item = (&'a str, std::ops::Range<usize>)>,
+    ) -> Self {
         let mut surface = Surface::default();
         let points: Vec<[f32; 3]> = stl
             .vertices
@@ -128,34 +142,39 @@ impl Surface {
         surface.face_starts.push(0);
         let kept = stl.triangles.len().min(MAX_TRIANGLES);
         surface.truncated = kept < stl.triangles.len();
-        for (n, triangle) in stl.triangles.iter().take(kept).enumerate() {
-            if triangle.iter().any(|&i| i as usize >= points.len()) {
-                continue;
+        for (name, run) in patches {
+            let first = surface.triangles.len();
+            let run = run.start.min(kept)..run.end.min(kept);
+            for (n, triangle) in run
+                .clone()
+                .zip(stl.triangles.get(run.clone()).unwrap_or(&[]))
+            {
+                if triangle.iter().any(|&i| i as usize >= points.len()) {
+                    continue;
+                }
+                let n = u32::try_from(n).unwrap_or(u32::MAX);
+                surface.triangles.push(*triangle);
+                surface.triangle_cells.push(n);
+                surface
+                    .triangle_faces
+                    .push(u32::try_from(surface.face_source.len()).unwrap_or(u32::MAX));
+                surface.face_source.push(n);
+                surface.loops.extend(triangle);
+                surface.face_starts.push(surface.loops.len() as u32);
             }
-            surface.triangles.push(*triangle);
-            surface
-                .triangle_cells
-                .push(u32::try_from(n).unwrap_or(u32::MAX));
-            surface
-                .triangle_faces
-                .push(u32::try_from(surface.face_source.len()).unwrap_or(u32::MAX));
-            surface
-                .face_source
-                .push(u32::try_from(n).unwrap_or(u32::MAX));
-            surface.loops.extend(triangle);
-            surface.face_starts.push(surface.loops.len() as u32);
+            // Each triangle is a face.
+            let all = first..surface.triangles.len();
+            surface.patches.push(PatchSurface {
+                name: name.to_owned(),
+                kind: "wall".to_owned(),
+                faces: all.len(),
+                start_face: run.start,
+                triangles: all.clone(),
+                face_range: all,
+                border: 0..0,
+            });
         }
         surface.cells = surface.triangles.len();
-        let faces = surface.face_starts.len().saturating_sub(1);
-        surface.patches.push(PatchSurface {
-            name: name.to_owned(),
-            kind: "wall".to_owned(),
-            faces,
-            start_face: 0,
-            triangles: 0..surface.triangles.len(),
-            face_range: 0..faces,
-            border: 0..0,
-        });
         surface.fit(points);
         surface
     }

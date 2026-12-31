@@ -8,7 +8,7 @@ use vortia_foamfile::{Dictionary, FaceList, RawPatch, RawPolyMesh};
 
 use super::grid::{TriGrid, at, put};
 use super::octree::{Key, Octree};
-use super::{BodySpec, BodyStats};
+use super::{BodySpec, BodyStats, Side};
 use crate::error::{MeshError, Result};
 
 /// A face before it has its nodes: a rectangle in the lattice, with the cells on its two sides.
@@ -34,12 +34,14 @@ fn origin(tree: &Octree, k: Key) -> ([i64; 3], i64) {
     (o, size)
 }
 
-/// Which leaves are in the air: outside the body and joined to the far field. The second list
-/// has the leaves that are outside the body, joined to the far field or not: the rest are the
-/// body's.
-fn air(tree: &Octree, grid: &TriGrid, leaves: &[Key]) -> Result<(Vec<bool>, Vec<bool>)> {
+/// Which leaves are outside the surface: the ones it cuts, by their centre.
+fn outside(
+    tree: &Octree,
+    grid: &TriGrid,
+    leaves: &[Key],
+    index: &HashMap<Key, usize>,
+) -> Vec<bool> {
     let mut scratch = Vec::new();
-    let index: HashMap<Key, usize> = leaves.iter().enumerate().map(|(i, &k)| (k, i)).collect();
     let cut: Vec<bool> = leaves
         .iter()
         .map(|&k| {
@@ -94,7 +96,7 @@ fn air(tree: &Octree, grid: &TriGrid, leaves: &[Key]) -> Result<(Vec<bool>, Vec<
         }
     }
     // A cut cell is kept when its centre is in the air.
-    let candidate: Vec<bool> = leaves
+    leaves
         .iter()
         .enumerate()
         .map(|(i, &k)| {
@@ -104,18 +106,17 @@ fn air(tree: &Octree, grid: &TriGrid, leaves: &[Key]) -> Result<(Vec<bool>, Vec<
                 outside.get(i).copied().unwrap_or(false)
             }
         })
-        .collect();
+        .collect()
+}
 
-    // Only the air joined to the far field is kept: a pocket shut inside a body is dropped.
-    let seed = tree
-        .covering(tree.lattice.max_level, [0, 0, 0])
-        .and_then(|k| index.get(&k).copied())
-        .filter(|&i| candidate.get(i).copied().unwrap_or(false))
-        .ok_or_else(|| {
-            MeshError::Invalid(
-                "the corner of the domain is inside the body: the domain must surround it".into(),
-            )
-        })?;
+/// The leaves joined to the leaf `seed` through faces, among the `candidate` ones.
+fn joined(
+    tree: &Octree,
+    leaves: &[Key],
+    index: &HashMap<Key, usize>,
+    candidate: &[bool],
+    seed: usize,
+) -> Vec<bool> {
     let mut kept = vec![false; leaves.len()];
     let mut queue = VecDeque::from([seed]);
     if let Some(s) = kept.get_mut(seed) {
@@ -138,7 +139,112 @@ fn air(tree: &Octree, grid: &TriGrid, leaves: &[Key]) -> Result<(Vec<bool>, Vec<
             }
         }
     }
+    kept
+}
+
+/// Which leaves are in the air: outside the body and joined to the far field. The second list
+/// has the leaves that are outside the body, joined to the far field or not: the rest are the
+/// body's.
+fn air(tree: &Octree, grid: &TriGrid, leaves: &[Key]) -> Result<(Vec<bool>, Vec<bool>)> {
+    let index: HashMap<Key, usize> = leaves.iter().enumerate().map(|(i, &k)| (k, i)).collect();
+    let candidate = outside(tree, grid, leaves, &index);
+
+    // Only the air joined to the far field is kept: a pocket shut inside a body is dropped.
+    let seed = tree
+        .covering(tree.lattice.max_level, [0, 0, 0])
+        .and_then(|k| index.get(&k).copied())
+        .filter(|&i| candidate.get(i).copied().unwrap_or(false))
+        .ok_or_else(|| {
+            MeshError::Invalid(
+                "the corner of the domain is inside the body: the domain must surround it".into(),
+            )
+        })?;
+    let kept = joined(tree, leaves, &index, &candidate, seed);
     Ok((kept, candidate))
+}
+
+/// The leaf that covers the place `shift` cells of its own size away from `k`.
+fn beside(tree: &Octree, k: Key, shift: [i64; 3]) -> Option<Key> {
+    let mut p = [0i64; 3];
+    for a in 0..3 {
+        put(&mut p, a, i64::from(at(&k.at, a)) + at(&shift, a));
+    }
+    tree.lattice
+        .in_range(k.level, p)
+        .then(|| tree.covering(k.level, [p[0] as u32, p[1] as u32, p[2] as u32]))
+        .flatten()
+}
+
+/// Which leaves fill the inside of the surface: the largest region of them joined through
+/// faces, and how many leaves were in smaller ones and are dropped. Two kept cells that share
+/// an edge and no face would pinch the wall there, so one of the cells between them is taken
+/// in too.
+fn interior(tree: &Octree, grid: &TriGrid, leaves: &[Key]) -> Result<(Vec<bool>, usize)> {
+    let index: HashMap<Key, usize> = leaves.iter().enumerate().map(|(i, &k)| (k, i)).collect();
+    let mut candidate: Vec<bool> = outside(tree, grid, leaves, &index)
+        .into_iter()
+        .map(|o| !o)
+        .collect();
+    let is = |mask: &[bool], k: Option<Key>| {
+        k.and_then(|k| index.get(&k))
+            .and_then(|&i| mask.get(i))
+            .copied()
+            .unwrap_or(false)
+    };
+    for _ in 0..4 {
+        let mut add: HashSet<usize> = HashSet::new();
+        for (i, &k) in leaves.iter().enumerate() {
+            if !candidate.get(i).copied().unwrap_or(false) {
+                continue;
+            }
+            for axis in 0..3usize {
+                for (du, dv) in [(1i64, 1i64), (1, -1)] {
+                    let (u, v) = ((axis + 1) % 3, (axis + 2) % 3);
+                    let mut one = [0i64; 3];
+                    put(&mut one, u, du);
+                    let mut two = [0i64; 3];
+                    put(&mut two, v, dv);
+                    let mut both = one;
+                    put(&mut both, v, dv);
+                    let (first, second) = (beside(tree, k, one), beside(tree, k, two));
+                    if is(&candidate, beside(tree, k, both))
+                        && !is(&candidate, first)
+                        && !is(&candidate, second)
+                        && let Some(&j) = first.or(second).and_then(|k| index.get(&k))
+                    {
+                        add.insert(j);
+                    }
+                }
+            }
+        }
+        if add.is_empty() {
+            break;
+        }
+        for j in add {
+            if let Some(c) = candidate.get_mut(j) {
+                *c = true;
+            }
+        }
+    }
+    let total = candidate.iter().filter(|&&c| c).count();
+    let mut best: Option<(usize, Vec<bool>)> = None;
+    let mut left = candidate;
+    while let Some(seed) = left.iter().position(|&c| c) {
+        let region = joined(tree, leaves, &index, &left, seed);
+        let n = region.iter().filter(|&&r| r).count();
+        for (l, &r) in left.iter_mut().zip(&region) {
+            *l = *l && !r;
+        }
+        if best.as_ref().is_none_or(|(most, _)| n > *most) {
+            best = Some((n, region));
+        }
+    }
+    let Some((n, region)) = best else {
+        return Err(MeshError::Invalid(
+            "no cell fits inside the surface: use smaller cells".into(),
+        ));
+    };
+    Ok((region, total - n))
 }
 
 /// Appends the nodes along the edge `a -> b` (without `b`): its end and every node of the
@@ -169,6 +275,23 @@ pub(super) struct Assembled {
     pub stats: BodyStats,
     /// For each cell, whether it is in the body (empty when only the air was meshed).
     pub solid: Vec<bool>,
+    /// The leaf each cell is.
+    order: Vec<Key>,
+}
+
+/// The inside of a closed surface, whose whole boundary is one patch called `boundary`, and how
+/// many cells lay in pockets apart from it and were left out.
+pub(super) fn assemble_inside(
+    tree: &Octree,
+    grid: &TriGrid,
+    boundary: &str,
+) -> Result<(Assembled, usize)> {
+    let mut leaves: Vec<Key> = tree.leaves.iter().copied().collect();
+    leaves.sort_unstable();
+    let (kept, dropped) = interior(tree, grid, &leaves)?;
+    let mut made = build(tree, &leaves, &kept, boundary, None)?;
+    made.stats.leaves = leaves.len();
+    Ok((made, dropped))
 }
 
 /// The air around the body, or with `with_solid` the air and the body in one mesh, whose faces
@@ -197,17 +320,32 @@ pub(super) fn assemble(
             .map(|(&o, &a)| a || !o)
             .collect();
     }
-    let in_body: HashSet<Key> = leaves
-        .iter()
-        .zip(&outside)
-        .filter(|(_, o)| !**o)
-        .map(|(&k, _)| k)
-        .collect();
+    let mut made = build(tree, &leaves, &kept, &spec.body, Some(&spec.sides))?;
+    if with_solid {
+        let in_body: HashSet<Key> = leaves
+            .iter()
+            .zip(&outside)
+            .filter(|(_, o)| !**o)
+            .map(|(&k, _)| k)
+            .collect();
+        made.solid = made.order.iter().map(|k| in_body.contains(k)).collect();
+    }
+    Ok(made)
+}
 
+/// The mesh of the leaves that are `kept`. The faces against a leaf that is not are the patch
+/// `body`; those on the edge of the domain are its `sides`, or `body` too when it has none.
+fn build(
+    tree: &Octree,
+    leaves: &[Key],
+    kept: &[bool],
+    body: &str,
+    sides: Option<&[Side; 6]>,
+) -> Result<Assembled> {
     // Cell numbers: the kept leaves in order of position, so neighbouring cells are near.
     let mut cells: Vec<Key> = leaves
         .iter()
-        .zip(&kept)
+        .zip(kept)
         .filter(|(_, keep)| **keep)
         .map(|(&k, _)| k)
         .collect();
@@ -217,11 +355,11 @@ pub(super) fn assemble(
     });
     let number: HashMap<Key, usize> = cells.iter().enumerate().map(|(i, &k)| (k, i)).collect();
     if cells.is_empty() {
-        return Err(MeshError::Invalid("no cell is left in the air".into()));
+        return Err(MeshError::Invalid("no cell is left to mesh".into()));
     }
 
     let mut faces: Vec<Face> = Vec::new();
-    for &c in &leaves {
+    for &c in leaves {
         let me = number.get(&c).copied();
         let (o, size) = origin(tree, c);
         for axis in 0..3 {
@@ -241,7 +379,10 @@ pub(super) fn assemble(
                     // The edge of the domain.
                     if me.is_some() {
                         let (lo, hi) = side(me, None);
-                        let patch = 1 + axis * 2 + usize::from(sign > 0);
+                        let patch = match sides {
+                            Some(_) => 1 + axis * 2 + usize::from(sign > 0),
+                            None => 0,
+                        };
                         faces.push(Face {
                             axis,
                             plane,
@@ -371,9 +512,12 @@ pub(super) fn assemble(
             continue;
         }
         let (name, kind) = if p == 0 {
-            (spec.body.clone(), "wall".to_owned())
+            (body.to_owned(), "wall".to_owned())
         } else {
-            let side = spec.sides.get(p - 1).cloned().unwrap_or_default();
+            let side = sides
+                .and_then(|s| s.get(p - 1))
+                .cloned()
+                .unwrap_or_default();
             (side.name, side.kind.foam_name().to_owned())
         };
         patches.push(RawPatch {
@@ -396,11 +540,6 @@ pub(super) fn assemble(
         parts: Vec::new(),
         solid_cells: 0,
     };
-    let solid = if with_solid {
-        cells.iter().map(|k| in_body.contains(k)).collect()
-    } else {
-        Vec::new()
-    };
     Ok(Assembled {
         mesh: RawPolyMesh {
             points,
@@ -412,6 +551,7 @@ pub(super) fn assemble(
             face_zones: Vec::new(),
         },
         stats,
-        solid,
+        solid: Vec::new(),
+        order: cells,
     })
 }

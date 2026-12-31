@@ -5,9 +5,10 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use vortia_cases::{
-    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Jet, Nozzle, NozzleKind,
-    Plate,
+    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Inside, Jet, Nozzle,
+    NozzleKind, Plate, Profile, StirredTank, TransonicAirfoil, TubeArrangement, TubeBank,
 };
+use vortia_mesh::elbow::MixingElbow;
 
 /// `vortia new KIND DIR [NAME=VALUE...]`.
 pub fn run(args: &[&str]) -> ExitCode {
@@ -23,12 +24,15 @@ pub fn run(args: &[&str]) -> ExitCode {
     if let ["body", dir, file, settings @ ..] = args {
         return from_body(dir, file, settings);
     }
+    if let ["inside", dir, file, settings @ ..] = args {
+        return from_inside(dir, file, settings);
+    }
     if let ["section", dir, file, settings @ ..] = args {
         return from_section(dir, file, settings);
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -53,6 +57,11 @@ pub fn run(args: &[&str]) -> ExitCode {
             );
             note_convection(dir, &geometry);
             note_duct(dir, &geometry);
+            note_tube_bank(dir, &geometry);
+            note_stirred_tank(dir, &geometry);
+            if let Geometry::Inside(part) = &geometry {
+                note_inside(dir, part, &made);
+            }
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -69,25 +78,54 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "enclosure" => Geometry::Enclosure(Enclosure::default()),
         "heated-pipe" => Geometry::Duct(Duct::new(DuctSection::Pipe)),
         "heated-channel" => Geometry::Duct(Duct::new(DuctSection::Channel)),
+        "tube-bank" => Geometry::TubeBank(TubeBank::new(TubeArrangement::Staggered)),
+        "tube-bank-inline" => Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine)),
+        "stirred-tank" => Geometry::StirredTank(StirredTank::default()),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
         "nozzle-wedge" => Geometry::Nozzle(Nozzle::new(NozzleKind::Axisymmetric)),
         "jet" => Geometry::Jet(Jet::default()),
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
+        "airfoil-compressible" => Geometry::TransonicAirfoil(TransonicAirfoil::default()),
+        "elbow" => {
+            // Its sizes make the surface, so they come before anything is said of its pieces.
+            let mut sizes = MixingElbow::default();
+            let mut rest = Vec::new();
+            for setting in settings {
+                let (name, value) = number_setting(setting)?;
+                if !sizes.set(name, value) {
+                    rest.push(*setting);
+                }
+            }
+            let mut elbow = Inside::elbow(&sizes).map_err(|e| e.to_string())?;
+            for setting in rest {
+                let (name, value) = number_setting(setting)?;
+                elbow.set(name, value).map_err(|e| e.to_string())?;
+            }
+            return Ok(Geometry::Inside(elbow));
+        }
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet"
             ));
         }
     };
     for setting in settings {
-        let (name, value) = setting
-            .split_once('=')
-            .ok_or_else(|| format!("'{setting}' is not NAME=VALUE"))?;
-        let number: f64 = value
-            .parse()
-            .map_err(|_| format!("'{value}' in '{setting}' is not a number"))?;
+        if let Some(file) = setting.strip_prefix("profile=") {
+            let foil = match &mut geometry {
+                Geometry::Airfoil(a) => a,
+                Geometry::TransonicAirfoil(a) => &mut a.foil,
+                _ => return Err("only an airfoil has a profile".into()),
+            };
+            let profile = match file {
+                "rae2822" => Profile::rae_2822(),
+                file => Profile::read(Path::new(file)),
+            };
+            foil.profile = Some(profile.map_err(|e| e.to_string())?);
+            continue;
+        }
+        let (name, number) = number_setting(setting)?;
         match &mut geometry {
             Geometry::Channel(c) => c.set(name, number),
             Geometry::Cavity(c) => c.set(name, number),
@@ -96,10 +134,14 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Jet(j) => j.set(name, number),
             Geometry::Drawn(d) => d.set(name, number),
             Geometry::Airfoil(a) => a.set(name, number),
+            Geometry::TransonicAirfoil(a) => a.set(name, number),
             Geometry::Body(b) => b.set(name, number),
             Geometry::Revolved(r) => r.set(name, number),
             Geometry::Enclosure(e) => e.set(name, number),
             Geometry::Duct(d) => d.set(name, number),
+            Geometry::TubeBank(b) => b.set(name, number),
+            Geometry::StirredTank(t) => t.set(name, number),
+            Geometry::Inside(i) => i.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -348,6 +390,275 @@ fn note_duct(dir: &str, geometry: &Geometry) {
         );
     }
     if !duct.is_laminar() && duct.y_plus > 5.0 && duct.y_plus < 30.0 {
+        fail!(
+            "between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer \
+             at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"
+        );
+    }
+}
+
+/// The model of a stirred tank, and what a section leaves out.
+fn note_stirred_tank(dir: &str, geometry: &Geometry) {
+    let Geometry::StirredTank(tank) = geometry else {
+        return;
+    };
+    let model = if tank.is_laminar() {
+        "laminar"
+    } else {
+        "turbulent"
+    };
+    if tank.whole.is_some() {
+        out!(
+            "Reynolds number of the rotor: {:.3e} ({model}). Once solved, which takes some minutes, \
+             `vortia rotor {dir}` gives its torque, its power and its power number",
+            tank.reynolds()
+        );
+        return;
+    }
+    out!(
+        "Reynolds number of the rotor: {:.3e} ({model}). Once solved, `vortia rotor {dir}` gives \
+         its torque and its power for each metre of blade. A section leaves out what a real \
+         impeller draws in from above and below, so its power is not that of a whole one",
+        tank.reynolds()
+    );
+}
+
+/// Says how a bank of tubes is modelled, where its heat transfer is read, and when its results
+/// are known to be off.
+fn note_tube_bank(dir: &str, geometry: &Geometry) {
+    let Geometry::TubeBank(bank) = geometry else {
+        return;
+    };
+    let reynolds = bank.reynolds();
+    let model = if bank.is_laminar() {
+        "laminar"
+    } else {
+        "turbulent, k-omega SST"
+    };
+    out!(
+        "Reynolds number between the tubes: {reynolds:.3e} ({model}). Once solved, \
+         `vortia tube-bank {dir}` gives the Nusselt number and the pressure drop of a row"
+    );
+    if let Some(duration) = bank.duration() {
+        out!(
+            "It follows {duration:.4} s of the flow and averages what comes after the first \
+             {:.4} s, which can take many minutes",
+            vortia_cases::TUBE_BANK_START * duration
+        );
+    } else if bank.arrangement == TubeArrangement::InLine {
+        fail!(
+            "a steady flow runs straight between tubes in line: the heat and the pressure drop can \
+             read half of what is measured; unsteady=1 follows the flow in time instead"
+        );
+    }
+    if bank.duration().is_some()
+        && bank.arrangement == TubeArrangement::InLine
+        && reynolds > vortia_post::IN_LINE_IN_TIME
+    {
+        fail!(
+            "tubes in line above a Reynolds number of about 50 000: even followed in time, the heat \
+             can read a third low and the pressure drop half of what is measured"
+        );
+    }
+    if !bank.is_laminar() && bank.y_plus > 5.0 {
+        fail!(
+            "wall functions do not find well where the flow leaves a round tube: the heat can read \
+             40 % low and the pressure drop 40 % high; use y-plus=1"
+        );
+    }
+}
+
+/// `vortia new inside DIR FILE [scale=F] [repair=1] [solid=1 [passage=N]]
+/// [PIECE=inlet|outlet|symmetry|wall]... [NAME=VALUE...]`: the flow inside a closed surface with
+/// named pieces, or in the space inside a solid part.
+fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
+    let build = || -> Result<Inside, String> {
+        let mut surface = vortia_cad::load(Path::new(file)).map_err(|e| e.to_string())?;
+        let (mut solid, mut passage, mut edge) = (false, 1, None);
+        let mut rest = Vec::new();
+        for setting in settings {
+            let (name, value) = setting
+                .split_once('=')
+                .ok_or_else(|| format!("'{setting}' is not NAME=VALUE"))?;
+            match name {
+                // The unit of the file: 0.001 for millimetres.
+                "scale" => surface
+                    .scale(number_setting(setting)?.1)
+                    .map_err(|e| e.to_string())?,
+                "split" => edge = Some(number_setting(setting)?.1),
+                "solid" => solid = number_setting(setting)?.1 != 0.0,
+                "passage" => {
+                    solid = true;
+                    passage = value
+                        .parse()
+                        .map_err(|_| format!("'{setting}' is not a whole number"))?;
+                }
+                "repair" => {
+                    if number_setting(setting)?.1 == 0.0 {
+                        continue;
+                    }
+                    let (mended, report) = vortia_mesh::repair::repair(
+                        &surface,
+                        vortia_mesh::repair::Options::default(),
+                    )
+                    .map_err(|e| e.to_string())?;
+                    for line in report.describe() {
+                        out!("repair: {line}");
+                    }
+                    surface = mended;
+                }
+                _ => rest.push((name, value, setting)),
+            }
+        }
+        let mut part = if solid {
+            let edge = edge.unwrap_or(vortia_cases::PIECE_EDGE);
+            let (part, passages) =
+                Inside::of_solid(&surface, passage, edge).map_err(|e| e.to_string())?;
+            note_passages(&passages, passage);
+            part
+        } else {
+            Inside::new(match edge {
+                Some(degrees) => surface.split_at_edges(degrees),
+                None => surface.clone(),
+            })
+        };
+        // `lid=wall` says what a piece is, and the rest are numbers.
+        let (pieces, numbers): (Vec<_>, Vec<_>) = rest
+            .into_iter()
+            .partition(|(name, ..)| part.surface.parts.iter().any(|p| p.name == *name));
+        for (name, what, _) in pieces {
+            part.set_piece(name, what).map_err(|e| e.to_string())?;
+        }
+        for (_, _, setting) in numbers {
+            let (name, number) = number_setting(setting)?;
+            part.set(name, number).map_err(|e| e.to_string())?;
+        }
+        if let Err(e) = part.openings() {
+            list_pieces(&part);
+            if !solid && Inside::of_solid(&surface, 1, vortia_cases::PIECE_EDGE).is_ok() {
+                fail!(
+                    "if the file is the solid part and not the space inside it, add solid=1: \
+                     Vortia finds the space and its openings"
+                );
+            }
+            return Err(e.to_string());
+        }
+        Ok(part)
+    };
+    let part = match build() {
+        Ok(p) => p,
+        Err(message) => {
+            fail!("{message}");
+            return ExitCode::from(2);
+        }
+    };
+    match vortia_cases::create(Path::new(dir), &Geometry::Inside(part.clone())) {
+        Ok(made) => {
+            out!(
+                "Wrote the inside of the part ({} cells, {} points) to {dir}; run it with \
+                 `vortia solve {dir}` ({})",
+                made.cells,
+                made.points,
+                made.application
+            );
+            note_inside(dir, &part, &made);
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Says which space of a solid was taken, and what was left out.
+fn note_passages(passages: &vortia_cases::Passages, taken: usize) {
+    const MOST: usize = 20;
+    out!("The space inside the part:");
+    for (n, (volume, openings)) in passages.found.iter().enumerate().take(MOST) {
+        let chosen = if n + 1 == taken {
+            ", the one taken"
+        } else {
+            ""
+        };
+        out!(
+            "    passage {}: {volume:.4e} m3, {openings} openings{chosen}",
+            n + 1
+        );
+    }
+    if passages.found.len() > MOST {
+        out!("    and {} smaller ones", passages.found.len() - MOST);
+    }
+    if passages.not_flat > 0 {
+        fail!(
+            "{} holes come out through a face that is not flat, and their passages are left out",
+            passages.not_flat
+        );
+    }
+}
+
+/// The pieces of a part, the widest first, to tell which are the inlets and outlets.
+fn list_pieces(part: &Inside) {
+    const MOST: usize = 40;
+    let mut pieces: Vec<_> = part
+        .surface
+        .parts
+        .iter()
+        .zip(part.surface.part_places())
+        .collect();
+    pieces.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
+    out!("The pieces of the surface:");
+    for (piece, (area, [x, y, z])) in pieces.iter().take(MOST) {
+        out!(
+            "    {}: {area:.4e} m2, its middle at ({x:.4}, {y:.4}, {z:.4}) m",
+            piece.name
+        );
+    }
+    if pieces.len() > MOST {
+        out!("    and {} smaller ones", pieces.len() - MOST);
+    }
+}
+
+/// Says what goes through each opening of a part, how the flow is modelled, where its results are
+/// read and where the mesh is not what was asked for.
+fn note_inside(dir: &str, part: &Inside, made: &vortia_cases::Created) {
+    let Ok(openings) = part.openings() else {
+        return;
+    };
+    for o in &openings {
+        out!(
+            "    {}: {:.5} m wide, {:.4} m/s, Reynolds number {:.3e}",
+            o.name,
+            o.hydraulic_diameter,
+            o.speed,
+            o.reynolds
+        );
+    }
+    let laminar = part.is_laminar().unwrap_or(false);
+    let model = if laminar {
+        "laminar"
+    } else if part.model == vortia_cases::EddyModel::RealizableKEpsilon {
+        "turbulent, realizable k-epsilon"
+    } else {
+        "turbulent, k-omega SST"
+    };
+    out!(
+        "The flow is taken as {model}. Once solved, `vortia openings {dir}` gives the flow, the \
+         pressure and the temperature at each opening"
+    );
+    if part.has_heat()
+        && let Ok(Some(mixed)) = part.mixed_temperature()
+    {
+        out!("Once mixed, the streams are at {mixed:.3} K");
+    }
+    if made.bare_faces > 0 {
+        fail!(
+            "{} wall faces have no thin layers, because they do not fit there: the friction and the \
+             heat on them are rough",
+            made.bare_faces
+        );
+    }
+    if !laminar && part.y_plus > 5.0 && part.y_plus < 30.0 {
         fail!(
             "between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer \
              at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"

@@ -3,14 +3,14 @@
 //! frame, written out as a model the drawing tools and the text then take over. Nothing here is an
 //! example: every length, load and section is the engineer's.
 
-use super::module_bar;
+use super::module_frame;
 use super::plate_view::number;
 use crate::i18n::tr;
 use crate::structures::Structures;
 use crate::structures_gen::Kind;
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{font_size, for_egui, space};
+use nodalia_theme::space;
 use vortia_struct::generate::{MAX_COUNT, TrussKind};
 
 /// A list of lengths: one field each, a button to take one away and one to add another.
@@ -47,13 +47,11 @@ fn name(ui: &mut egui::Ui, text: &mut String) {
 
 pub(super) fn section(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let mut build = false;
-    module_bar::section(ui, look, "st-build", tr("Build a structure"), |ui| {
-        ui.label(
-            RichText::new(tr(
-                "Give its dimensions and loads; the model is written for you to keep editing.",
-            ))
-            .size(font_size::SMALL)
-            .color(for_egui::color(look.palette.text_secondary)),
+    module_frame::panel(ui, look, tr("Build a structure"), |ui| {
+        module_frame::hint(
+            ui,
+            look,
+            tr("Give its dimensions and loads; the model is written for you to keep editing."),
         );
         ui.add_space(space::XS);
         let b = &mut state.builder;
@@ -153,15 +151,13 @@ pub(super) fn section(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
                 });
             }
         });
-        ui.label(
-            RichText::new(tr(
-                "A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).",
-            ))
-            .size(font_size::SMALL)
-            .color(for_egui::color(look.palette.text_tertiary)),
+        module_frame::hint(
+            ui,
+            look,
+            tr("A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm)."),
         );
         ui.add_space(space::XS);
-        build = ui.button(tr("Build")).clicked();
+        build = super::accent_button(ui, &look.palette, tr("Build")).clicked();
     });
     if build {
         state.build();

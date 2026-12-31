@@ -1,86 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The frame of a drawing that is being edited, the way a CAD program has it: a palette of tools
-//! down the left, what the tool in hand needs along the top, a status bar under the drawing and,
-//! on the right, the properties of what is picked. Everything here only reads and changes the
+//! What the island beside a drawing that is being edited has: what the tool in hand needs before
+//! the next click, and the properties of what is picked. Everything here only reads and changes the
 //! editor's state and asks the page to edit the model; what an edit does lives in
 //! `structures_edit` and `vortia_struct::edit`.
 
+use super::module_frame;
 use crate::i18n::{tr, trf};
 use crate::structures::Structures;
 use crate::structures_edit::{LoadMode, MAX_LOAD, Selection, Spread, Tool};
-use eframe::egui::{self, RichText, Vec2};
+use eframe::egui::{self, RichText};
 use nodalia_theme::engineering::{self as eng, Look};
 use nodalia_theme::{for_egui, space};
 use vortia_struct::edit::SupportKind;
 use vortia_struct::{Kind, LoadKind, Model};
 
 /// The tools this drawing offers.
-fn tools(is_space: bool) -> &'static [Tool] {
+pub(super) fn tools(is_space: bool) -> &'static [Tool] {
     if is_space { &Tool::SPACE } else { &Tool::PLANE }
 }
-
-/// The switch that turns editing on, beside the tabs of the views.
-pub(super) fn edit_toggle(ui: &mut egui::Ui, state: &mut Structures) {
-    let on = state.editor.on;
-    if ui.selectable_label(on, tr("Edit")).clicked() {
-        state.editor.on = !on;
-        state.editor.from = None;
-        state.editor.dragging = None;
-        state.editor.cursor = None;
-    }
-}
-
-/// The palette: one button per tool, then undo. Beside the drawing, as tall as it is.
-pub(super) fn palette(
-    ui: &mut egui::Ui,
-    look: &Look,
-    state: &mut Structures,
-    is_space: bool,
-    height: f32,
-) {
-    let tools = tools(is_space);
-    let look = &look.clone().with_drafting();
-    ui.allocate_ui_with_layout(
-        Vec2::new(PALETTE_WIDTH, height),
-        egui::Layout::top_down(egui::Align::Center),
-        |ui| {
-            eng::island(look).show(ui, |ui| {
-                ui.set_width(PALETTE_WIDTH - 24.0);
-                ui.spacing_mut().item_spacing = Vec2::new(0.0, 2.0);
-                egui::ScrollArea::vertical()
-                    .id_salt("vortia_structure_palette")
-                    .max_height((height - 24.0).max(120.0))
-                    .show(ui, |ui| {
-                        ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
-                            for tool in tools {
-                                let active = state.editor.tool == *tool;
-                                if eng::ribbon_tool(ui, look, tool.icon(), tr(tool.title()), active)
-                                    .clicked()
-                                {
-                                    state.editor.tool = *tool;
-                                    state.editor.from = None;
-                                    state.editor.dragging = None;
-                                }
-                            }
-                            ui.add_space(space::SM);
-                            let undo = ui.add_enabled_ui(state.editor.can_undo(), |ui| {
-                                eng::ribbon_tool(ui, look, "undo", tr("Undo"), false)
-                            });
-                            if undo.inner.clicked() {
-                                state.undo();
-                            }
-                        });
-                    });
-            });
-        },
-    );
-}
-
-/// The width the palette is given beside the drawing.
-const PALETTE_WIDTH: f32 = 92.0;
-
-/// The height of the strip of options, kept when a tool has none.
-pub(super) const OPTIONS_HEIGHT: f32 = 32.0;
 
 /// Whether the tool in hand has anything to set before the click.
 pub(super) fn has_options(tool: Tool, is_space: bool) -> bool {
@@ -91,137 +28,89 @@ pub(super) fn has_options(tool: Tool, is_space: bool) -> bool {
     }
 }
 
+/// One of a few things, picked from a menu: each with its English name.
+fn one_of<T: Copy + PartialEq>(
+    ui: &mut egui::Ui,
+    id: &str,
+    now: &mut T,
+    all: &[(T, &'static str)],
+) {
+    let name = all.iter().find(|(v, _)| v == now).map_or("", |(_, n)| *n);
+    egui::ComboBox::from_id_salt(("vortia_structure_tool", id))
+        .width(150.0)
+        .selected_text(tr(name))
+        .show_ui(ui, |ui| {
+            for (value, name) in all {
+                ui.selectable_value(now, *value, tr(name));
+            }
+        });
+}
+
 /// What the tool in hand needs to know before the next click.
 pub(super) fn options(ui: &mut egui::Ui, look: &Look, state: &mut Structures, is_space: bool) {
     let editor = &mut state.editor;
-    let secondary = for_egui::color(look.palette.text_secondary);
-    let label = |ui: &mut egui::Ui, text: &'static str| {
-        ui.label(RichText::new(tr(text)).color(secondary));
-    };
-    ui.horizontal_wrapped(|ui| match editor.tool {
-        Tool::Member if !is_space => {
-            label(ui, "Bar");
-            for kind in [Kind::Frame, Kind::Truss] {
-                let name = if kind == Kind::Frame {
-                    "Beam"
+    let tool = editor.tool;
+    module_frame::panel(ui, look, tr(tool.title()), |ui| {
+        eng::properties(ui, "structure-tool", |ui| match tool {
+            Tool::Member => {
+                let all = [(Kind::Frame, "Beam"), (Kind::Truss, "Truss bar")];
+                eng::property(ui, look, tr("Kind"), |ui| {
+                    one_of(ui, "bar", &mut editor.bar, &all);
+                });
+            }
+            Tool::Support => {
+                let all = SupportKind::ALL.map(|k| (k, k.title()));
+                eng::property(ui, look, tr("Kind"), |ui| {
+                    one_of(ui, "support", &mut editor.support, &all);
+                });
+                if editor.support == SupportKind::Spring {
+                    for (value, (name, unit)) in editor.spring.iter_mut().zip([
+                        ("kx", " kN/m"),
+                        ("ky", " kN/m"),
+                        ("kθ", " kN·m/rad"),
+                    ]) {
+                        eng::property(ui, look, name, |ui| {
+                            ui.add(
+                                egui::DragValue::new(value)
+                                    .speed(100.0)
+                                    .range(0.0..=1.0e12)
+                                    .suffix(unit),
+                            );
+                        });
+                    }
+                }
+            }
+            Tool::Load => {
+                if !is_space {
+                    let all = LoadMode::ALL.map(|m| (m, m.title()));
+                    eng::property(ui, look, tr("Direction"), |ui| {
+                        one_of(ui, "direction", &mut editor.load_mode, &all);
+                    });
+                    if editor.load_mode != LoadMode::Moment {
+                        let all = [Spread::Uniform, Spread::Point].map(|s| (s, s.title()));
+                        eng::property(ui, look, tr("On a member"), |ui| {
+                            one_of(ui, "spread", &mut editor.spread, &all);
+                        });
+                    }
+                }
+                let unit = if is_space {
+                    " kN"
                 } else {
-                    "Truss bar"
+                    editor.load_mode.unit()
                 };
-                if ui.selectable_label(editor.bar == kind, tr(name)).clicked() {
-                    editor.bar = kind;
-                }
+                eng::property(ui, look, tr("Value"), |ui| {
+                    ui.add(
+                        egui::DragValue::new(&mut editor.load)
+                            .speed(0.5)
+                            .range(-MAX_LOAD..=MAX_LOAD)
+                            .suffix(unit),
+                    );
+                });
             }
-        }
-        Tool::Support if !is_space => {
-            for kind in SupportKind::ALL {
-                if ui
-                    .selectable_label(editor.support == kind, tr(kind.title()))
-                    .clicked()
-                {
-                    editor.support = kind;
-                }
-            }
-            if editor.support == SupportKind::Spring {
-                ui.separator();
-                for (k, name, unit) in [
-                    (0, "kx", " kN/m"),
-                    (1, "ky", " kN/m"),
-                    (2, "kθ", " kN·m/rad"),
-                ] {
-                    ui.label(RichText::new(name).color(secondary));
-                    if let Some(value) = editor.spring.get_mut(k) {
-                        ui.add(
-                            egui::DragValue::new(value)
-                                .speed(100.0)
-                                .range(0.0..=1.0e12)
-                                .suffix(unit),
-                        );
-                    }
-                }
-            }
-        }
-        Tool::Load => {
-            if !is_space {
-                for mode in LoadMode::ALL {
-                    if ui
-                        .selectable_label(editor.load_mode == mode, tr(mode.title()))
-                        .clicked()
-                    {
-                        editor.load_mode = mode;
-                    }
-                }
-                if editor.load_mode != LoadMode::Moment {
-                    ui.separator();
-                    for spread in [Spread::Uniform, Spread::Point] {
-                        if ui
-                            .selectable_label(editor.spread == spread, tr(spread.title()))
-                            .clicked()
-                        {
-                            editor.spread = spread;
-                        }
-                    }
-                }
-                ui.separator();
-            }
-            label(ui, "Value");
-            let unit = if is_space {
-                " kN"
-            } else {
-                editor.load_mode.unit()
-            };
-            ui.add(
-                egui::DragValue::new(&mut editor.load)
-                    .speed(0.5)
-                    .range(-MAX_LOAD..=MAX_LOAD)
-                    .suffix(unit),
-            );
-        }
-        _ => {}
+            _ => {}
+        });
+        module_frame::hint(ui, look, tr(tool.hint_for(is_space)));
     });
-}
-
-/// The status bar: the hint for the tool, then what the pointer is over and the drafting aids.
-pub(super) fn status(ui: &mut egui::Ui, look: &Look, state: &mut Structures, is_space: bool) {
-    let (nodes, members) = if is_space {
-        state
-            .space_draft
-            .as_ref()
-            .map_or((0, 0), |m| (m.nodes.len(), m.members.len()))
-    } else {
-        state
-            .draft
-            .as_ref()
-            .map_or((0, 0), |m| (m.nodes.len(), m.members.len()))
-    };
-    let hint = tr(state.editor.tool.hint_for(is_space));
-    let cursor = state.editor.cursor;
-    let (mut snap, mut grid) = (state.editor.snap, state.editor.grid);
-    eng::status_bar(
-        ui,
-        |ui| {
-            let room = (ui.available_width() - 400.0).max(120.0);
-            ui.scope(|ui| {
-                ui.set_max_width(room);
-                ui.add(egui::Label::new(hint).truncate());
-            });
-        },
-        |ui| {
-            if !is_space {
-                if eng::status_toggle(ui, look, "snap", tr("Snap to the grid"), snap).clicked() {
-                    snap = !snap;
-                }
-                if eng::status_toggle(ui, look, "grid", tr("Show the grid"), grid).clicked() {
-                    grid = !grid;
-                }
-            }
-            eng::status_value(ui, look, &trf("{} nodes · {} members", &[&nodes, &members]));
-            if let Some([x, y]) = cursor.filter(|_| !is_space) {
-                eng::status_value(ui, look, &format!("x {x:.3}  y {y:.3} m"));
-            }
-        },
-    );
-    state.editor.snap = snap;
-    state.editor.grid = grid;
 }
 
 // --- the properties of what is picked ---------------------------------------------------------
@@ -290,22 +179,16 @@ pub(super) fn inspector(ui: &mut egui::Ui, look: &Look, state: &mut Structures) 
         Some(Selection::Node(_)) => tr("Node"),
         Some(Selection::Member(_)) => tr("Member"),
     };
-    super::module_bar::section(ui, look, "st-inspector", title, |ui| {
-        match state.editor.selection {
-            None => {
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(tr(
-                            "Pick a node or a member with the select tool to see and change it.",
-                        ))
-                        .color(for_egui::color(look.palette.text_secondary)),
-                    )
-                    .wrap(),
-                );
-            }
-            Some(Selection::Node(n)) => act = node_properties(ui, look, state, &model, n),
-            Some(Selection::Member(i)) => act = member_properties(ui, look, &model, i),
+    module_frame::panel(ui, look, title, |ui| match state.editor.selection {
+        None => {
+            module_frame::hint(
+                ui,
+                look,
+                tr("Pick a node or a member with the select tool to see and change it."),
+            );
         }
+        Some(Selection::Node(n)) => act = node_properties(ui, look, state, &model, n),
+        Some(Selection::Member(i)) => act = member_properties(ui, look, &model, i),
     });
     if let Some((act, joins)) = act {
         let delete = matches!(act, Act::Delete(_));

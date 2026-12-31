@@ -52,11 +52,12 @@ mod solid;
 mod structure;
 mod study;
 
-const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|cavity|enclosure|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
+const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-bank|tube-bank-inline|stirred-tank|elbow|cavity|enclosure|plate|airfoil|airfoil-compressible|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new body DIR FILE.stl|.obj|.ply|.gltf|.glb|.step [scale=F] [NAME=VALUE...]\n\
+    \x20      vortia new inside DIR FILE.stl|.obj|.ply|.step [PIECE=inlet|outlet|symmetry|wall]... [PIECE.speed=F] [scale=F] [split=DEGREES] [solid=1] [passage=N] [NAME=VALUE...]\n\
     \x20      vortia new fluent DIR CASE.cas.h5 [DATA.dat.h5] [wedge-angle=DEG] [iterations=N] [turbulence=fluent|kOmegaSST|kOmegaSST-SuzenHoffmann] [order=first|second] [wall-temperature=K|adiabatic]\n\
     \x20      vortia sketch template duct|nozzle|rounded-nozzle|channel-with-block FILE [NAME=VALUE...]\n\
     \x20      vortia sketch info FILE\n\
@@ -97,6 +98,9 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|cavity
     \x20      vortia volume CASE FIELD [TIME]\n\
     \x20      vortia wall CASE PATCH [TIME]\n\
     \x20      vortia duct CASE PATCH [TIME] [-csv FILE]\n\
+    \x20      vortia tube-bank CASE [TIME] [-csv FILE]\n\
+    \x20      vortia rotor CASE [TIME] [-density RHO] [-csv FILE]\n\
+    \x20      vortia openings CASE [TIME] [-csv FILE]\n\
     \x20      vortia solid CASE [TIME]\n\n\
     new          make a case in DIR: a channel, a planar nozzle or an axisymmetric one,\n\
     \x20            with its mesh, fields and settings (NAME=VALUE changes a size or a condition)\n\
@@ -154,6 +158,9 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|cavity
     volume       volume, integral, average and range of FIELD over the domain\n\
     wall         shear stress, y+, forces and heat flux on a wall patch\n\
     duct         Nusselt number and friction along a straight duct, against the correlations\n\
+    tube-bank    Nusselt number and pressure drop of a bank of tubes, against the correlations\n\
+    rotor        torque and power of what turns (constant/MRFProperties), and the walls that take it\n\
+    openings     flow, pressure and temperature at each inlet and outlet, and how well mixed\n\
     solid        the solid of a conjugate heat transfer case: its temperatures, and the heat\n\
     \x20            generated and the heat that leaves through its wall";
 

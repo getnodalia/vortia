@@ -1,7 +1,6 @@
 //! What a run records as it goes, from the `functions` of `controlDict`:
 //! `forces`, `forceCoeffs`, `probes` and `fieldAverage`, with OpenFOAM's
-//! entries and files (`postProcessing/<name>/<start time>/…`), for the
-//! incompressible solvers.
+//! entries and files (`postProcessing/<name>/<start time>/…`).
 //!
 //! The force on a wall is the one `vortia forces` works out from a written
 //! time: `Σ p S_f` and the wall's shear stress. Entries of a kind the engine
@@ -21,7 +20,10 @@ use vortia_mesh::{PatchKind, PolyMesh};
 
 use crate::case::{Case, key_matches};
 use crate::error::{Result, SolverError};
+use crate::frames::Frames;
+use crate::heat::Heat;
 use crate::ico::switch;
+use crate::mean_flow::MeanFlow;
 
 /// The most points all the probes of a case may have.
 const MAX_PROBES: usize = 10_000;
@@ -34,8 +36,27 @@ pub(crate) struct Snapshot<'a> {
     pub(crate) p: &'a [f64],
     pub(crate) u_bc: &'a VectorBoundary,
     pub(crate) p_bc: &'a Boundary,
+    /// Whether the density is solved: the pressure and the viscosity are then a pressure and a
+    /// dynamic viscosity, and otherwise both are over the density.
+    pub(crate) compressible: bool,
     /// The viscosity on every boundary face, `None` on empty ones.
     pub(crate) nu_boundary: &'a [Option<f64>],
+    /// The temperature, in the cells and on every boundary face, when it is solved.
+    pub(crate) t: Option<(&'a [f64], &'a [Option<f64>])>,
+    /// The numbers of a periodic flow, by the name its averages keep them under.
+    pub(crate) numbers: &'a [(&'static str, f64)],
+    /// The zones that turn, if any.
+    pub(crate) frames: Option<&'a Frames>,
+}
+
+/// The numbers a [`Snapshot`] of a periodic flow gives.
+pub(crate) fn periodic_numbers(
+    force: Option<&MeanFlow>,
+    heat: Option<&Heat>,
+) -> Vec<(&'static str, f64)> {
+    let force = force.map(|f| (GRADIENT, f.force()));
+    let bulk = heat.and_then(Heat::bulk).map(|t| (BULK, t));
+    force.into_iter().chain(bulk).collect()
 }
 
 /// When a monitor records.
@@ -120,6 +141,8 @@ struct Forces {
     density: f64,
     centre: Vec3,
     coefficients: Option<Coefficients>,
+    /// The drag, lift and moment coefficients last recorded.
+    last: Option<[f64; 3]>,
     /// The coefficients, or the force and then the moment.
     out: Vec<Series>,
 }
@@ -138,6 +161,10 @@ struct Average {
     /// `⟨u'u'⟩` as `xx xy xz yy yz zz`, and `⟨p'²⟩`.
     uu: Option<Vec<[f64; 6]>>,
     pp: Option<Vec<f64>>,
+    /// `⟨T⟩` in the cells and on the boundary faces.
+    t: Option<(Vec<f64>, Vec<Option<f64>>)>,
+    /// The means of [`Snapshot::numbers`].
+    numbers: Vec<(&'static str, f64)>,
     /// The time averaged over so far.
     total: f64,
 }
@@ -257,6 +284,30 @@ impl Monitors {
 
     pub(crate) fn is_empty(&self) -> bool {
         self.all.is_empty()
+    }
+
+    /// The drag, lift and moment coefficients last recorded by the first `forceCoeffs`.
+    pub(crate) fn coefficients(&self) -> Option<[f64; 3]> {
+        self.every_coefficient().find_map(|c| c)
+    }
+
+    /// The same of every `forceCoeffs`.
+    pub(crate) fn every_coefficient(&self) -> impl Iterator<Item = Option<[f64; 3]>> {
+        self.all.iter().filter_map(|m| match &m.kind {
+            Kind::Forces(f) if f.coefficients.is_some() => Some(f.last),
+            _ => None,
+        })
+    }
+
+    /// The lift last recorded by the first `forceCoeffs`, a force over the density.
+    pub(crate) fn lift(&self) -> Option<f64> {
+        self.all.iter().find_map(|m| match &m.kind {
+            Kind::Forces(f) => f.coefficients.as_ref().map(|c| {
+                let [_, lift, _] = f.last.unwrap_or_default();
+                0.5 * lift * c.speed * c.speed * c.area
+            }),
+            _ => None,
+        })
     }
 
     /// Records the flow at `time`, reached with a step of `delta_t`.
@@ -416,29 +467,27 @@ impl Forces {
             density,
             centre,
             coefficients,
+            last: None,
             out,
         })
     }
 
     fn record(&mut self, flow: &Snapshot, time: f64) -> Result<()> {
+        let scale = if flow.compressible { 1.0 } else { self.density };
         let [pressure, viscous, pressure_moment, viscous_moment] =
-            wall_force(flow, &self.patches, self.centre).map(|v| v * self.density);
+            wall_force(flow, &self.patches, self.centre).map(|v| v * scale);
         let (force, moment) = (pressure + viscous, pressure_moment + viscous_moment);
         let mut out = self.out.iter_mut();
         match &self.coefficients {
             Some(c) => {
                 let dynamic = 0.5 * self.density * c.speed * c.speed * c.area;
+                let drag = force.dot(c.drag) / dynamic;
+                let lift = force.dot(c.lift) / dynamic;
+                let pitch = moment.dot(c.pitch) / (dynamic * c.length);
+                self.last = Some([drag, lift, pitch]);
                 if let Some(s) = out.next() {
-                    s.line(
-                        time,
-                        &format!(
-                            "{:e}\t{:e}\t{:e}\t{:e}",
-                            force.dot(c.drag) / dynamic,
-                            force.dot(c.side) / dynamic,
-                            force.dot(c.lift) / dynamic,
-                            moment.dot(c.pitch) / (dynamic * c.length)
-                        ),
-                    )?;
+                    let side = force.dot(c.side) / dynamic;
+                    s.line(time, &format!("{drag:e}\t{side:e}\t{lift:e}\t{pitch:e}"))?;
                 }
             }
             None => {
@@ -490,7 +539,9 @@ fn wall_force(flow: &Snapshot, patches: &[usize], centre: Vec3) -> [Vec3; 4] {
             {
                 let n = sf / area;
                 let d = (fc - cc).dot(n);
-                let slip = uc - uw;
+                // A wall that turns carries what is by it along without friction: what counts is
+                // how much faster it goes than the wall would there.
+                let slip = uc - flow.frames.and_then(|t| t.beside(f)).unwrap_or(uw);
                 if d > 0.0 {
                     viscous = (slip - n * slip.dot(n)) * (nu / d * area);
                 }
@@ -650,6 +701,12 @@ fn containing(mesh: &PolyMesh, fv: &FvGeometry, points: &[Vec3]) -> Vec<Option<u
 /// Where a time keeps how long its averages are.
 const AVERAGES: &str = "fieldAverage";
 
+/// The force that keeps a periodic flow going, over the density.
+pub(crate) const GRADIENT: &str = "gradient";
+/// The bulk temperature of a heated periodic flow where it enters the period.
+pub(crate) const BULK: &str = "bulkTemperature";
+const NUMBERS: [&str; 2] = [GRADIENT, BULK];
+
 impl Average {
     fn read(name: &str, d: &Dictionary, mesh: &PolyMesh, start: &Path) -> Result<Self> {
         let n = mesh.n_cells();
@@ -687,25 +744,38 @@ impl Average {
                     out.p = Some(vec![0.0; n]);
                     out.pp = fluctuations.then(|| vec![0.0; n]);
                 }
+                "T" if fluctuations => {
+                    return Err(bad(name, "prime2Mean is for U and p, not T"));
+                }
+                "T" => {
+                    let faces = mesh.n_faces() - mesh.n_internal_faces();
+                    out.t = Some((vec![0.0; n], vec![None; faces]));
+                }
                 other => {
-                    return Err(bad(name, format!("it can average U and p, not '{other}'")));
+                    return Err(bad(
+                        name,
+                        format!("it can average U, p and T, not '{other}'"),
+                    ));
                 }
             }
         }
         if switch(d, "restartOnRestart") != Some(true) {
-            out.resume(name, start)?;
+            out.resume(name, start, mesh)?;
         }
         Ok(out)
     }
 
     /// Takes the averages the start time has, when it has all of them.
-    fn resume(&mut self, name: &str, start: &Path) -> Result<()> {
-        let total = FoamFile::open(start.join("uniform").join(AVERAGES))
+    fn resume(&mut self, name: &str, start: &Path, mesh: &PolyMesh) -> Result<()> {
+        let kept = FoamFile::open(start.join("uniform").join(AVERAGES))
             .ok()
             .and_then(|f| f.dictionary().ok())
-            .and_then(|(_, d)| d.dict(name).and_then(|d| d.scalar("totalTime")))
-            .filter(|t| *t > 0.0 && t.is_finite());
-        let Some(total) = total else {
+            .and_then(|(_, d)| d.dict(name).cloned());
+        let number = |key: &str| {
+            let d = kept.as_ref()?;
+            d.scalar(key).filter(|t| t.is_finite())
+        };
+        let Some(total) = number("totalTime").filter(|t| *t > 0.0) else {
             return Ok(());
         };
         fn load<T: FieldValue>(start: &Path, name: &str, into: &mut Option<Vec<T>>) -> Result<()> {
@@ -722,6 +792,27 @@ impl Average {
         load(start, "pMean", &mut self.p)?;
         load(start, "UPrime2Mean", &mut self.uu)?;
         load(start, "pPrime2Mean", &mut self.pp)?;
+        if let Some((cells, faces)) = &mut self.t {
+            let f = ScalarField::read(start.join("TMean"))?;
+            let misfit = || SolverError::Setup("TMean does not fit the mesh".into());
+            *cells = f.internal.expand(cells.len()).ok_or_else(misfit)?;
+            let first = mesh.n_internal_faces();
+            for patch in mesh.patches() {
+                let Some(value) = f.patch_field(patch).and_then(|p| p.value.as_ref()) else {
+                    continue;
+                };
+                let values = value.expand(patch.size).ok_or_else(misfit)?;
+                let slots = faces.iter_mut().skip(patch.start.saturating_sub(first));
+                for (slot, v) in slots.zip(values) {
+                    *slot = Some(v);
+                }
+            }
+        }
+        for key in NUMBERS {
+            if let Some(value) = number(key) {
+                self.numbers.push((key, value));
+            }
+        }
         self.total = total;
         Ok(())
     }
@@ -750,6 +841,20 @@ impl Average {
                     }
                 }
                 *m = *m + d * new;
+            }
+        }
+        if let (Some((cells, faces)), Some((t, on_faces))) = (&mut self.t, flow.t) {
+            for (m, &t) in cells.iter_mut().zip(t) {
+                *m += (t - *m) * new;
+            }
+            for (m, &t) in faces.iter_mut().zip(on_faces) {
+                *m = t.map(|t| m.map_or(t, |m| m + (t - m) * new));
+            }
+        }
+        for &(key, value) in flow.numbers {
+            match self.numbers.iter_mut().find(|(k, _)| *k == key) {
+                Some((_, mean)) => *mean += (value - *mean) * new,
+                None => self.numbers.push((key, value)),
             }
         }
         if let Some(mean) = &mut self.p {
@@ -785,6 +890,11 @@ impl Average {
             let dims = p_field.dimensions.clone();
             calculated("pMean", dims, mesh, p, &faces).write(case, name)?;
         }
+        if let (Some((cells, faces)), Some(_)) = (&self.t, flow.t) {
+            let dims = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0].map(Value::Scalar);
+            let dims = Value::Dimensions(dims.to_vec());
+            calculated("TMean", dims, mesh, cells, faces).write(case, name)?;
+        }
         // Zero where the condition fixes the field, the cell's elsewhere:
         // the flow may still fluctuate there.
         if let Some(uu) = &self.uu {
@@ -810,9 +920,14 @@ impl Average {
             .write(case, name)?;
         }
         let file = case.join(name).join("uniform").join(AVERAGES);
+        let numbers: String = self
+            .numbers
+            .iter()
+            .map(|(key, value)| format!("    {key} {value:e};\n"))
+            .collect();
         let text = format!(
             "FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class dictionary;\n    \
-             object {AVERAGES};\n}}\n\n{monitor}\n{{\n    totalTime {:e};\n}}\n",
+             object {AVERAGES};\n}}\n\n{monitor}\n{{\n    totalTime {:e};\n{numbers}}}\n",
             self.total
         );
         crate::marching::write_state(&file, &text)
@@ -870,11 +985,15 @@ fn calculated<T: FieldValue>(
         .patches()
         .iter()
         .map(|patch| {
-            let empty = patch.kind == PatchKind::Empty;
+            let kind = match patch.kind {
+                PatchKind::Empty => "empty",
+                PatchKind::Cyclic => "cyclic",
+                _ => "calculated",
+            };
             PatchField {
                 key: patch.name.clone(),
-                kind: if empty { "empty" } else { "calculated" }.to_owned(),
-                value: (!empty).then(|| {
+                kind: kind.to_owned(),
+                value: (kind == "calculated").then(|| {
                     Data::NonUniform(
                         patch
                             .faces()

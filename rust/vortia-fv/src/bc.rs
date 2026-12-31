@@ -36,6 +36,27 @@ pub enum ScalarBc {
     },
 }
 
+/// Whether `kind` is the condition of a periodic side, which both the patch and the field must
+/// say. The faces of a joined pair are faces between cells ([`PolyMesh::join_periodic`]), so the
+/// condition has nothing left to do; a mesh whose sides were not joined is one the solver does
+/// not take.
+pub fn is_periodic(patch: &Patch, kind: &str) -> Result<bool> {
+    if (patch.kind == PatchKind::Cyclic) != (kind == "cyclic") {
+        return Err(FvError::Condition(format!(
+            "patch '{}' is a {} patch but the field says {kind}",
+            patch.name,
+            patch.kind.name(),
+        )));
+    }
+    if patch.kind == PatchKind::Cyclic && patch.size > 0 {
+        return Err(FvError::Condition(format!(
+            "patch '{}' is cyclic: this solver does not take periodic sides yet",
+            patch.name
+        )));
+    }
+    Ok(patch.kind == PatchKind::Cyclic)
+}
+
 /// One condition per mesh patch, in patch order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Boundary {
@@ -76,6 +97,10 @@ impl Boundary {
                     patch.kind.name(),
                     pf.kind
                 )));
+            }
+            if is_periodic(patch, &pf.kind)? {
+                conditions.push(ScalarBc::ZeroGradient);
+                continue;
             }
             let bc = match pf.kind.as_str() {
                 "fixedValue" => {
@@ -130,6 +155,20 @@ impl Boundary {
                     ScalarBc::Mixed {
                         fraction: values(read("valueFraction")?.as_ref(), patch, "valueFraction")?,
                         ref_value: values(read("refValue")?.as_ref(), patch, "refValue")?,
+                        ref_gradient: Vec::new(),
+                    }
+                }
+                // Held at the stream's value until the solver weighs it.
+                "freestreamPressure" if driven.contains(&"freestreamPressure") => {
+                    let given = pf
+                        .settings
+                        .values("freestreamValue")
+                        .map(|v| Data::<f64>::parse(v, "freestreamValue"))
+                        .transpose()?;
+                    let what = "freestreamPressure's freestreamValue";
+                    ScalarBc::Mixed {
+                        fraction: vec![1.0; patch.size],
+                        ref_value: values(given.as_ref(), patch, what)?,
                         ref_gradient: Vec::new(),
                     }
                 }

@@ -6,89 +6,63 @@
 // Fixed-size vectors of three components indexed by 0..3: no input decides the index.
 #![allow(clippy::indexing_slicing)]
 
-use super::structures::{heading, number, short};
-use super::structures_cad as cad;
-use crate::i18n::{tr, trf};
+use super::module_frame;
+use super::structures::{Reaction, Room, balance, members, notes, reactions, short, used};
+use super::workspace::figure;
+use crate::i18n::tr;
 use crate::space3d::{self, Camera, Projection, SpaceView, V3};
+use crate::stage::Stage;
 use crate::structures::{Outcome, Structures};
 use crate::structures_edit::{Editor, SpaceEvent};
 use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{Palette, font_size, for_egui, space};
+use nodalia_theme::{Palette, font_size, for_egui, icons, space};
 use vortia_struct::{SpaceLoadKind, SpaceModel, SpaceSolution};
 
 /// How much of the view's short side the structure fills.
 pub(super) const FILL: f64 = 0.86;
 
-/// The tabs, the 3D view and its camera buttons.
-pub(super) fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
+/// The frame in space, with its diagrams or what is being drawn of it.
+pub(super) fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Structures, room: Room) {
     let p = &look.palette;
-    let top = ui.cursor().top();
-    ui.horizontal(|ui| {
-        let items: Vec<(SpaceView, &str)> =
-            SpaceView::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
-        super::module_bar::tabs(ui, look, &items, &mut state.space_view);
-        if state.space_draft.is_some() {
-            ui.separator();
-            cad::edit_toggle(ui, state);
-        }
-    });
-    let dynamic = matches!(state.space_view, SpaceView::Modes | SpaceView::Seismic);
-    let editing = state.editor.on && state.space_draft.is_some() && !dynamic;
-    if editing {
-        if cad::has_options(state.editor.tool, true) {
-            cad::options(ui, look, state, true);
-        } else {
-            // The strip keeps its height so the drawing does not jump between tools.
-            ui.allocate_space(egui::vec2(0.0, cad::OPTIONS_HEIGHT));
-        }
-    }
-    ui.add_space(space::SM);
-    let rest = (height - (ui.cursor().top() - top)).max(300.0);
-    let drawing = if editing { rest - 36.0 } else { rest };
-    let view = state.space_view;
-    match view {
-        SpaceView::Modes => return super::structures_3d_dynamics::modes(ui, look, state, rest),
-        SpaceView::Seismic => {
-            return super::structures_3d_dynamics::quake_view(ui, look, state, rest);
-        }
-        _ => {}
-    }
-    let note = match (&state.outcome, &state.notice) {
-        (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
-        (Outcome::Failed(why), _) if !why.is_empty() => Some(crate::engine_es::message(why)),
-        _ => None,
-    };
-    let out = ui
-        .horizontal_top(|ui| {
-            if editing {
-                cad::palette(ui, look, state, true, drawing);
+    let drawing = state.stage == Stage::Geometry;
+    if !drawing {
+        match state.space_view {
+            SpaceView::Modes => {
+                return super::structures_3d_dynamics::modes(ui, look, state, room);
             }
-            let (model, solution) = match (&state.outcome, &state.space_draft) {
-                (Outcome::Space(both), _) => (&both.0, Some(&both.1)),
-                (_, Some(draft)) => (draft, None),
-                _ => return None,
-            };
-            Some(canvas(
-                ui,
-                p,
-                model,
-                solution,
-                view,
-                &mut state.camera,
-                drawing,
-                &state.editor,
-                note.filter(|_| solution.is_none() || state.editor.on),
-            ))
-        })
-        .inner;
-    let Some(out) = out else {
-        let why = super::structures::nothing_to_draw(state);
-        super::structures::placeholder(ui, p, why, rest);
-        return;
+            SpaceView::Seismic => {
+                return super::structures_3d_dynamics::quake_view(ui, look, state, room);
+            }
+            _ => {}
+        }
+    }
+    // While it is drawn only the frame and its loads are on show, unless asked otherwise.
+    let view = match state.space_view {
+        _ if drawing && !state.live => SpaceView::Loads,
+        SpaceView::Modes | SpaceView::Seismic => SpaceView::MomentZ,
+        view => view,
     };
-    if editing {
-        cad::status(ui, look, state, true);
+    let picked = state.picked.filter(|_| state.stage == Stage::Results);
+    let (model, solution) = match (&state.outcome, &state.space_draft) {
+        (Outcome::Space(both), _) => (&both.0, Some(&both.1)),
+        (_, Some(draft)) => (draft, None),
+        _ => return room.say(ui, p, super::structures::nothing_to_draw(state)),
+    };
+    let out = canvas(
+        ui,
+        look,
+        model,
+        solution,
+        view,
+        &mut state.camera,
+        room,
+        &state.editor,
+        picked,
+    );
+    if out.picked.is_some() {
+        state.picked = out.picked;
+        state.stage = Stage::Results;
     }
     for event in out.events {
         state.space_edit_event(event);
@@ -141,31 +115,79 @@ pub(super) fn steer(
     }
 }
 
-/// The camera presets, in the corner of the view where a 3D program keeps them.
-pub(super) fn camera_buttons(ui: &mut egui::Ui, rect: egui::Rect, camera: &mut Camera) {
-    let area = egui::Rect::from_min_max(
-        rect.left_top() + Vec2::new(12.0, 8.0),
-        rect.right_top() + Vec2::new(-12.0, 40.0),
-    );
-    let mut overlay = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(area)
-            .layout(egui::Layout::right_to_left(egui::Align::Min)),
-    );
-    overlay.spacing_mut().item_spacing.x = 4.0;
-    if overlay.button(tr("Fit")).clicked() {
-        camera.zoom = 1.0;
-        camera.pan = [0.0; 2];
-    }
-    for (label, preset) in [
-        ("Top", Camera::top()),
-        ("Side", Camera::side()),
-        ("Front", Camera::front()),
+/// The camera presets, in a floating bar in the corner of the view.
+pub(super) fn camera_buttons(
+    ui: &mut egui::Ui,
+    look: &Look,
+    rect: egui::Rect,
+    camera: &mut Camera,
+) {
+    const HEIGHT: f32 = 32.0;
+    let p = &look.palette;
+    let presets = [
         ("3D", Camera::iso()),
-    ] {
-        if overlay.button(tr(label)).clicked() {
+        ("Front", Camera::front()),
+        ("Side", Camera::side()),
+        ("Top", Camera::top()),
+    ];
+    let ink = for_egui::color(p.text_primary);
+    let words: Vec<_> = presets
+        .iter()
+        .map(|(name, _)| {
+            let name = tr(name);
+            let text = ui
+                .painter()
+                .layout_no_wrap(name.to_owned(), eng::label(), ink);
+            (name, text)
+        })
+        .collect();
+    let width = words.iter().map(|(_, w)| w.size().x + 18.0).sum::<f32>() + HEIGHT + 8.0;
+    let bar = egui::Rect::from_min_size(
+        rect.right_top() - Vec2::new(width, 0.0),
+        Vec2::new(width, HEIGHT),
+    );
+    let painter = ui.painter_at(bar.expand(1.0));
+    painter.rect(
+        bar,
+        HEIGHT / 2.0,
+        for_egui::color(p.surface_panel),
+        Stroke::new(1.0, for_egui::color(p.border_subtle)),
+        egui::StrokeKind::Inside,
+    );
+    let mut left = bar.left() + 4.0;
+    let mut button = |ui: &mut egui::Ui, name: &str, width: f32| {
+        let place = egui::Rect::from_min_size(
+            egui::pos2(left, bar.top() + 3.0),
+            Vec2::new(width, HEIGHT - 6.0),
+        );
+        left = place.right();
+        let id = ui.make_persistent_id(("vortia-camera", name));
+        let response = ui.interact(place, id, egui::Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+        if response.hovered() {
+            painter.rect_filled(
+                place,
+                place.height() / 2.0,
+                for_egui::color(p.control_bg_hover),
+            );
+        }
+        (place, response.clicked())
+    };
+    for ((name, text), (_, preset)) in words.into_iter().zip(presets) {
+        let (place, clicked) = button(ui, name, text.size().x + 18.0);
+        painter.galley(place.center() - text.size() / 2.0, text, ink);
+        if clicked {
             *camera = preset;
         }
+    }
+    let (place, clicked) = button(ui, tr("Fit"), HEIGHT);
+    if let Some(glyph) = icons::get("fit") {
+        let place = egui::Rect::from_center_size(place.center(), Vec2::splat(16.0));
+        icons::suite::paint_tool(&painter, place, glyph, ink, ink);
+    }
+    if clicked {
+        camera.zoom = 1.0;
+        camera.pan = [0.0; 2];
     }
 }
 
@@ -177,26 +199,25 @@ pub(super) fn pos(q: [f64; 2]) -> Pos2 {
 struct CanvasOut {
     events: Vec<SpaceEvent>,
     frame: (V3, f64),
+    /// The member clicked while the view only shows.
+    picked: Option<usize>,
 }
 
 #[allow(clippy::too_many_arguments)]
 fn canvas(
     ui: &mut egui::Ui,
-    p: &Palette,
+    look: &Look,
     model: &SpaceModel,
     solution: Option<&SpaceSolution>,
     view: SpaceView,
     camera: &mut Camera,
-    height: f32,
+    room: Room,
     editor: &Editor,
-    note: Option<String>,
+    picked: Option<usize>,
 ) -> CanvasOut {
-    let width = ui.available_width().max(320.0);
-    let (response, painter) =
-        ui.allocate_painter(Vec2::new(width, height), egui::Sense::click_and_drag());
-    let rect = response.rect;
-    painter.rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
-    let painter = painter.with_clip_rect(rect);
+    let p = &look.palette;
+    let (response, painter) = room.surface(ui, egui::Sense::click_and_drag());
+    let rect = room.clear;
     let fit = f64::from(rect.width().min(rect.height())) * FILL;
     let middle = [
         f64::from(rect.center().x),
@@ -217,7 +238,18 @@ fn canvas(
     steer(ui, &response, camera, fit, owns_drag);
     let proj = camera.projection(frame.0, frame.1, middle, fit);
 
+    let mut under = None;
+
     draw_ground(&painter, p, model, &proj);
+    let ends = picked
+        .and_then(|i| model.members.get(i))
+        .and_then(|m| Some((node_point(model, m.start)?, node_point(model, m.end)?)));
+    if let Some((a, b)) = ends {
+        painter.line_segment(
+            [pos(proj.point(a).0), pos(proj.point(b).0)],
+            Stroke::new(9.0, for_egui::color(p.accent_default).gamma_multiply(0.35)),
+        );
+    }
     match solution {
         Some(solution) if view != SpaceView::Loads => {
             let k = space3d::scale(view, model, solution);
@@ -234,13 +266,8 @@ fn canvas(
             } else {
                 tr(view.unit()).to_owned()
             };
-            painter.text(
-                rect.left_top() + Vec2::new(14.0, 12.0),
-                egui::Align2::LEFT_TOP,
-                format!("{} ({})", tr(view.title()), scale_text),
-                egui::FontId::proportional(font_size::SMALL),
-                for_egui::color(p.text_secondary),
-            );
+            let title = format!("{} ({})", tr(view.title()), scale_text);
+            room.caption(&painter, p, title);
         }
         // Loads asked for, or a structure that does not solve yet: what has been drawn and loaded.
         _ => {
@@ -251,25 +278,17 @@ fn canvas(
     draw_supports(&painter, p, model, &proj);
     draw_names(&painter, p, model, &proj);
     draw_gizmo(&painter, p, rect, &proj);
-    if !editor.on {
-        painter.text(
-            rect.right_bottom() - Vec2::new(14.0, 12.0),
-            egui::Align2::RIGHT_BOTTOM,
-            tr("Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset."),
-            egui::FontId::proportional(font_size::SMALL),
-            for_egui::color(p.text_tertiary),
-        );
-    }
     if editor.on {
         super::structures_3d_edit::overlay(ui, &response, &painter, p, model, &proj, editor);
     } else if let Some(solution) = solution {
-        hover(&response, &painter, p, model, solution, &proj);
+        under = hover(&response, &painter, p, model, solution, &proj);
     }
-    if let Some(note) = note {
-        super::structures::banner(&painter, p, rect, &note);
+    camera_buttons(ui, look, rect, camera);
+    CanvasOut {
+        events,
+        frame,
+        picked: under.filter(|_| response.clicked()),
     }
-    camera_buttons(ui, rect, camera);
-    CanvasOut { events, frame }
 }
 
 /// Whether member `i` is a truss bar.
@@ -836,6 +855,7 @@ fn draw_loads(painter: &egui::Painter, p: &Palette, model: &SpaceModel, proj: &P
 
 // --- the pointer -----------------------------------------------------------------------------
 
+/// What the diagrams say under the pointer. Returns the member it is on.
 fn hover(
     response: &egui::Response,
     painter: &egui::Painter,
@@ -843,31 +863,18 @@ fn hover(
     model: &SpaceModel,
     solution: &SpaceSolution,
     proj: &Projection,
-) {
-    let Some(pointer) = response.hover_pos() else {
-        return;
-    };
-    if response.dragged() {
-        return;
-    }
-    let Some(hit) = space3d::probe(
+) -> Option<usize> {
+    let pointer = response.hover_pos().filter(|_| !response.dragged())?;
+    let hit = space3d::probe(
         model,
         solution,
         proj,
         [f64::from(pointer.x), f64::from(pointer.y)],
         14.0,
-    ) else {
-        return;
-    };
-    let (Some(m), Some(r)) = (
-        model.members.get(hit.member),
-        solution.members.get(hit.member),
-    ) else {
-        return;
-    };
-    let Some(a) = node_point(model, m.start) else {
-        return;
-    };
+    )?;
+    let m = model.members.get(hit.member)?;
+    let r = solution.members.get(hit.member)?;
+    let a = node_point(model, m.start)?;
     let ex = r.axes[0];
     let on: V3 = std::array::from_fn(|c| a[c] + ex[c] * hit.at);
     painter.circle(
@@ -895,6 +902,7 @@ fn hover(
         let total = (hit.d[1] * hit.d[1] + hit.d[2] * hit.d[2]).sqrt();
         line(ui, "Deflection", format!("{} mm", short(total * 1e3)));
     });
+    Some(hit.member)
 }
 
 // --- the tables ------------------------------------------------------------------------------
@@ -908,137 +916,75 @@ fn peak(v: &[f64]) -> f64 {
     v.iter().fold(0.0_f64, |m, x| m.max(x.abs()))
 }
 
-/// The reactions and the member extremes of a solved space frame.
-pub(super) fn tables(ui: &mut egui::Ui, look: &Look, model: &SpaceModel, solution: &SpaceSolution) {
-    let p = &look.palette;
-    super::module_bar::section(ui, look, "st3-reactions", tr("Reactions"), |ui| {
-        egui::ScrollArea::horizontal()
-            .id_salt("vortia_space_reactions_scroll")
-            .show(ui, |ui| {
-                egui::Grid::new("vortia_space_reactions")
-                    .num_columns(7)
-                    .spacing([26.0, 2.0])
-                    .show(ui, |ui| {
-                        for head in [
-                            "Node",
-                            "Fx (kN)",
-                            "Fy (kN)",
-                            "Fz (kN)",
-                            "Mx (kN·m)",
-                            "My (kN·m)",
-                            "Mz (kN·m)",
-                        ] {
-                            heading(ui, p, head);
-                        }
-                        ui.end_row();
-                        for r in &solution.reactions {
-                            let name = model.nodes.get(r.node).map_or("?", |n| n.name.as_str());
-                            ui.label(name);
-                            for value in r.f {
-                                if value.abs() < 1e-6 {
-                                    ui.label(
-                                        RichText::new("–").color(for_egui::color(p.text_tertiary)),
-                                    );
-                                } else {
-                                    number(ui, short(value / 1e3));
-                                }
-                            }
-                            ui.end_row();
-                        }
-                    });
-            });
+/// The reactions, and the members with the one picked in full.
+pub(super) fn tables(
+    ui: &mut egui::Ui,
+    look: &Look,
+    model: &SpaceModel,
+    solution: &SpaceSolution,
+    picked: &mut Option<usize>,
+) {
+    let part = |from: usize| -> Vec<Reaction> {
+        solution
+            .reactions
+            .iter()
+            .map(|r| {
+                let name = model.nodes.get(r.node).map_or("?", |n| n.name.as_str());
+                (name, std::array::from_fn(|c| r.f.get(from + c).copied()))
+            })
+            .collect()
+    };
+    module_frame::panel(ui, look, tr("Reactions"), |ui| {
+        let heads = ["Node", "Fx (kN)", "Fy (kN)", "Fz (kN)"];
+        reactions(ui, look, "forces", &heads, &part(0));
+        let moments = part(3);
+        if moments
+            .iter()
+            .any(|(_, m)| m.iter().flatten().any(|v| v.abs() >= 1e-6))
+        {
+            ui.add_space(space::SM);
+            let heads = ["Node", "Mx (kN·m)", "My (kN·m)", "Mz (kN·m)"];
+            reactions(ui, look, "moments", &heads, &moments);
+        }
     });
-    ui.add_space(space::MD);
-    super::module_bar::section(ui, look, "st3-members", tr("Members"), |ui| {
-        egui::ScrollArea::horizontal()
-            .id_salt("vortia_space_members")
-            .show(ui, |ui| {
-                egui::Grid::new("vortia_space_extremes")
-                    .num_columns(10)
-                    .spacing([22.0, 2.0])
-                    .show(ui, |ui| {
-                        for head in [
-                            "Member",
-                            "Length (m)",
-                            "N min…max (kN)",
-                            "Vy max (kN)",
-                            "Vz max (kN)",
-                            "T max (kN·m)",
-                            "My max (kN·m)",
-                            "Mz max (kN·m)",
-                            "Deflection (mm)",
-                            "Stress (MPa)",
-                            "Use of yield",
-                        ] {
-                            heading(ui, p, head);
-                        }
-                        ui.end_row();
-                        for (m, r) in model.members.iter().zip(&solution.members) {
-                            let (n_lo, n_hi) = range(&r.n);
-                            ui.label(&m.name);
-                            number(ui, short(r.length));
-                            number(ui, format!("{} … {}", short(n_lo / 1e3), short(n_hi / 1e3)));
-                            for v in [&r.vy, &r.vz, &r.t, &r.my, &r.mz] {
-                                number(ui, short(peak(v) / 1e3));
-                            }
-                            let defl =
-                                r.dy.iter()
-                                    .zip(&r.dz)
-                                    .fold(0.0_f64, |b, (y, z)| b.max(y.hypot(*z)));
-                            number(ui, short(defl * 1e3));
-                            number(ui, short(r.max_stress / 1e6));
-                            if r.utilisation > 0.0 {
-                                let u = r.utilisation;
-                                let colour = if u > 1.0 {
-                                    p.status_danger_fg
-                                } else if u > 0.8 {
-                                    p.status_warning_fg
-                                } else {
-                                    p.status_success_fg
-                                };
-                                ui.label(
-                                    RichText::new(format!("{:.0} %", u * 100.0))
-                                        .font(eng::value_font())
-                                        .color(for_egui::color(colour)),
-                                );
-                            } else {
-                                ui.label(
-                                    RichText::new("–").color(for_egui::color(p.text_tertiary)),
-                                );
-                            }
-                            ui.end_row();
-                        }
-                    });
-            });
-    });
-    ui.add_space(space::SM);
-    let worst = solution
-        .residual
+    let list: Vec<(&str, Option<f64>)> = model
+        .members
         .iter()
-        .fold(0.0_f64, |m, v| m.max(v.abs()));
-    let ok = worst <= 1e-6 * solution.scale.max(1.0);
-    ui.label(
-        RichText::new(if ok {
-            tr("Equilibrium check passed: the loads and the reactions balance.").to_owned()
-        } else {
-            trf(
-                "Equilibrium check failed: {} N out of balance.",
-                &[&short(worst)],
-            )
-        })
-        .color(for_egui::color(if ok {
-            p.status_success_fg
-        } else {
-            p.status_danger_fg
-        })),
-    );
-    for note in &solution.notes {
-        ui.add(
-            egui::Label::new(
-                RichText::new(crate::engine_es::message(note))
-                    .color(for_egui::color(p.status_info_fg)),
-            )
-            .wrap(),
+        .zip(&solution.members)
+        .map(|(m, r)| (m.name.as_str(), Some(r.utilisation)))
+        .collect();
+    members(ui, look, &list, picked, |ui, i| {
+        let Some(r) = solution.members.get(i) else {
+            return;
+        };
+        figure(ui, look, tr("Length"), &format!("{} m", short(r.length)));
+        let (lo, hi) = range(&r.n);
+        let axial = format!("{} … {} kN", short(lo / 1e3), short(hi / 1e3));
+        figure(ui, look, tr("Axial force"), &axial);
+        for (name, values, unit) in [
+            ("Shear Vy", &r.vy, "kN"),
+            ("Shear Vz", &r.vz, "kN"),
+            ("Torque", &r.t, "kN·m"),
+            ("Moment My", &r.my, "kN·m"),
+            ("Moment Mz", &r.mz, "kN·m"),
+        ] {
+            let most = format!("{} {unit}", short(peak(values) / 1e3));
+            figure(ui, look, tr(name), &most);
+        }
+        let moved =
+            r.dy.iter()
+                .zip(&r.dz)
+                .fold(0.0_f64, |b, (y, z)| b.max(y.hypot(*z)));
+        figure(
+            ui,
+            look,
+            tr("Deflection"),
+            &format!("{} mm", short(moved * 1e3)),
         );
-    }
+        let stress = format!("{} MPa", short(r.max_stress / 1e6));
+        figure(ui, look, tr("Stress"), &stress);
+        used(ui, look, Some(r.utilisation));
+    });
+    balance(ui, look, &solution.residual, 1e-6 * solution.scale.max(1.0));
+    notes(ui, look, &solution.notes);
 }

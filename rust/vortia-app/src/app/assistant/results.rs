@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use vortia_core::Vec3;
-use vortia_post::{Case, FieldValues, ForceReference};
+use vortia_post::{Case, FieldValues, ForceReference, TubeBankRead};
 
 use super::Done;
 use super::input::{add, list, maybe_number, maybe_numbers, maybe_text, numbers, text};
@@ -125,6 +125,9 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
     }
     walls(&case, &time, input, &mut out)?;
     duct(&case, &time, &mut out);
+    tube_bank(&case, &time, &mut out);
+    rotors(&case, &time, &mut out);
+    openings(&case, &time, &mut out);
     forces(&case, &time, input, &mut out)?;
     points(&case, &time, input, &mut out)?;
     Ok(Done {
@@ -220,6 +223,111 @@ fn duct(case: &Case, time: &str, out: &mut Value) {
             "x": end.x, "nusselt": end.nusselt, "darcy_friction": end.friction,
             "bulk_temperature": end.bulk_temperature, "wall_temperature": end.wall_temperature,
             "reference": reference}),
+    );
+}
+
+/// The heat transfer and the pressure drop of a case that is a bank of tubes, beside the
+/// correlations.
+fn tube_bank(case: &Case, time: &str, out: &mut Value) {
+    if time == "0" {
+        return;
+    }
+    let Some(b) = case
+        .tube_bank_wall()
+        .and_then(|w| case.tube_bank(time, w).ok())
+    else {
+        return;
+    };
+    let prandtl = b.heat.map(|h| h.prandtl);
+    let known = vortia_eng::tube_bank::tube_bank(
+        b.reynolds,
+        prandtl.unwrap_or(f64::NAN),
+        b.pitch_ratios(),
+        b.staggered,
+    );
+    add(
+        out,
+        "tube_bank",
+        json!({"staggered": b.staggered, "pitches_over_diameter": [b.pitch_ratios().0, b.pitch_ratios().1],
+            "reynolds": b.reynolds, "speed_between_tubes": b.speeds.1, "y_plus_max": b.y_plus,
+            "pressure_drop_per_row_over_dynamic": b.pressure_drop,
+            "heat": b.heat.map(|h| json!({"nusselt": h.nusselt, "prandtl": h.prandtl,
+                "bulk_in": h.bulk.0, "bulk_out": h.bulk.1, "tubes": h.wall_temperature})),
+            "reference": {"nusselt_zukauskas": known.zukauskas, "nusselt_esdu": known.esdu,
+                "pressure_drop_gaddis_gnielinski": known.pressure},
+            "mean_over_seconds": match b.read { TubeBankRead::Mean(t) => Some(t), _ => None },
+            "note": match b.read {
+                TubeBankRead::Moment => "One moment of a flow that changes with time, not its mean: solve it for longer.",
+                TubeBankRead::Steady if !b.staggered => "The references scatter by 15 to 25 %. In line, a steady flow reads low, down to half of them: unsteady 1 follows it in time.",
+                _ if b.is_beyond_what_time_mends() => "The references scatter by 15 to 25 %. In line above a Reynolds number of about 50 000 the heat reads up to a third low and the pressure drop half, even followed in time.",
+                _ => "The references scatter by 15 to 25 %." }}),
+    );
+}
+
+/// The torque and the power of what turns.
+fn rotors(case: &Case, time: &str, out: &mut Value) {
+    if time == "0" {
+        return;
+    }
+    let Ok(rotors) = case.rotors(time, None) else {
+        return;
+    };
+    if rotors.is_empty() {
+        return;
+    }
+    let walls = |walls: &[vortia_post::WallTorque]| -> Vec<Value> {
+        let one = |w: &vortia_post::WallTorque| json!({"wall": w.patch, "pressure": w.pressure, "friction": w.friction});
+        walls.iter().map(one).collect()
+    };
+    let told: Vec<Value> = rotors
+        .iter()
+        .map(|r| {
+            json!({"zone": r.zone, "rad_per_s": r.speed, "diameter": r.diameter, "reynolds": r.reynolds(),
+                "torque": r.torque(), "power": r.power(), "power_number": r.power_number(),
+                "units": match (r.per_unit_density, r.is_two_dimensional()) {
+                    (false, false) => "N m and W",
+                    (false, true) => "N m and W for each metre along the axis",
+                    (true, false) => "divided by the density, which the case does not say",
+                    (true, true) => "for each metre along the axis, divided by the density, which the case does not say",
+                },
+                "torque_on_turning_walls": walls(&r.turning), "torque_on_still_walls": walls(&r.still),
+                "exact_torque_between_cylinders": r.exact,
+                "still_walls_take_more_than_the_rotor_gives_by": r.imbalance(),
+                "torque_swings": r.swinging.map(|s| json!({"mean_of_iterations": s.iterations, "from": s.least, "to": s.most})),
+                "note": "The blades stay where they are drawn (frozen rotor). A 2D section leaves out what a real impeller draws in from above and below, so its power is not that of the whole one."})
+        })
+        .collect();
+    add(out, "rotors", json!(told));
+}
+
+/// What goes through each inlet and outlet.
+fn openings(case: &Case, time: &str, out: &mut Value) {
+    if time == "0" {
+        return;
+    }
+    let Ok(r) = case.openings(time) else {
+        return;
+    };
+    if r.openings.len() < 2 {
+        return;
+    }
+    let each: Vec<Value> = r
+        .openings
+        .iter()
+        .take(40)
+        .map(|o| {
+            json!({"name": o.name, "area": o.area, "flow_out": o.flux, "speed_out": o.speed,
+                "pressure": o.pressure, "total_pressure": o.total_pressure,
+                "temperature": o.temperature.map(|t| json!({"mean": t.mean, "min": t.min,
+                    "max": t.max, "standard_deviation": t.spread}))})
+        })
+        .collect();
+    add(
+        out,
+        "openings",
+        json!({"each": each, "flow_in": if r.kinematic { "m³/s" } else { "kg/s" },
+            "imbalance_percent": r.imbalance, "inflow_once_mixed": r.mixed_inflow(),
+            "outflow_mean_temperature": r.mean_outflow()}),
     );
 }
 

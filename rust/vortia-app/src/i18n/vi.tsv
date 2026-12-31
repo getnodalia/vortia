@@ -10,9 +10,13 @@
 '{}' of {} is not written the way the editor reads; edit it in the file.	'{}' của {} không được ghi theo cách trình soạn thảo đọc được; hãy sửa trong tệp.
 '{}/{}' is not a field of the case.	'{}/{}' không phải là trường của trường hợp.
 ({} {} {}) is outside the mesh	({} {} {}) nằm ngoài lưới
+1 is the one with the most volume. Bolt holes count as passages too.	1 là đường có thể tích lớn nhất. Lỗ bu lông cũng được tính là đường thông.
+1 time step	1 thời điểm
 2D depth (m)	Chiều sâu 2D (m)
 3D	3D
+A .dat file with the coordinates of the profile	Tệp .dat chứa tọa độ của biên dạng
 A .dxf drawing	Một bản vẽ .dxf
+A .stl, .obj, .ply, .gltf, .glb or .step file	Một tệp .stl, .obj, .ply, .gltf, .glb hoặc .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Một tệp .stl, .obj, .ply, .gltf, .glb, .step hoặc .dxf
 A .vor, .bdf or .inp file	Tệp .vor, .bdf hoặc .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Tệp .wbpj không chứa lưới hay trường hợp: chúng nằm trong thư mục '{}', phải nằm cạnh nó. Hãy sao chép toàn bộ dự án (hoặc nén từ Workbench thành .wbpz). Dự án liệt kê {}.
@@ -29,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Một khe hội tụ-phân kỳ giữa hai thành: không khí nén được, k-ω SST, ổn định (rhoSimpleFoam).
 A corner piece	Chi tiết góc
 A deep beam held at one end and loaded along its top.	Một dầm cao giữ ở một đầu và chịu tải dọc theo mặt trên.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Tuabin đĩa nằm dưới trục đi vào từ phía trên, theo tỷ lệ thông thường. Việc giải mất vài phút.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Ống dẫn có tham số ma sát 4fL/D: số Mach ở đầu ra và liệu ống dẫn có bị nghẹt hay không.
 A duct wall you dimension	Thành ống dẫn bạn ghi kích thước
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Một ống dẫn có thành bạn ghi kích thước trong phác thảo: các đường và cung được giữ bằng chiều dài, chiều cao và bán kính, do chính Vortia chia lưới và chạy như vòi phun (rhoSimpleFoam). Phác thảo được giữ trong trường hợp.
@@ -37,9 +42,11 @@ A hot block losing heat by convection, in time.	Một khối nóng mất nhiệt
 A hot side, a cold side and a hole the heat has to go round.	Một phía nóng, một phía lạnh và một lỗ mà nhiệt phải đi vòng qua.
 A long body whose ends are held	Vật thể dài có hai đầu được giữ
 A long body with a bore under pressure, in plane strain.	Một vật thể dài có lỗ khoan dưới áp suất, trong biến dạng phẳng.
+A new face begins at an angle of	Một mặt mới bắt đầu ở góc
 A part file (.vortia-part)	Tệp chi tiết (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Một chi tiết bạn mô hình hóa ở đây bằng lõi riêng của Nodalia, giống chi tiết của Torno và Forja: hộp, trụ, nón, cầu, xuyến, mặt cắt cánh hoặc đường bao DXF đùn dọc một trục, đường bao quay quanh nó, mỗi cái được thêm vào chi tiết, cắt khỏi nó hoặc giao với nó. Dòng chảy quanh nó được chia lưới 3D bằng tinh chỉnh octree (Spalart–Allmaras hoặc k-ω SST); chi tiết cũng có thể lưu thành STL. Lực cản là lực trên mảng `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Một ống giữ ở 80 °C trong tường bê tông được làm nguội bởi không khí bên ngoài.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Một ống rẽ vuông góc, có một ống nhỏ hơn nối vào chỗ cong và đưa vào dòng nóng hơn: bài hướng dẫn đầu tiên của Ansys Fluent. Một nửa được chia lưới 3D, có các lớp trên thành. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho lưu lượng, áp suất và nhiệt độ ở mỗi cửa vào và cửa ra.
 A plate with a round hole	Tấm có lỗ tròn
 A point of the axis (along z)	Một điểm của trục (theo z)
 A point on each edge	Một điểm trên mỗi cạnh
@@ -48,11 +55,13 @@ A report file from another run	Một tệp báo cáo từ lần chạy khác
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Tên thép cán (IPE300, HEA200) hoặc Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Một ống tròn, hoặc khoảng không giữa hai tấm rộng, có thành làm nóng hoặc làm mát chất chảy bên trong. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và ma sát bên cạnh giá trị của ống nhẵn.
 A saved sketch	Một phác thảo đã lưu
+A section, in 2D	Một mặt cắt, 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Một lỗ nhỏ trên thành cho không khí thoát ra khí quyển, như một nêm 5° của vật thể tròn xoay: nén được, k-ω SST, ổn định (rhoSimpleFoam). Trường hợp thực hành của tia phụt ở tỷ số áp suất 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Khung không gian bắt đầu bằng dòng space. Nút nhận x y z với y hướng lên; thanh có thể xoay quanh trục của nó. Tải tính bằng kN, kN/m và kN·m, dọc theo các trục toàn cục khi tải ghi global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Một hộp vuông kín ở mọi phía mà thành trên trượt: tầng, không nén, ổn định (simpleFoam). Mặc định Reynolds là 100, trường hợp của Ghia và cộng sự (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Một tấm thép kéo từ một đầu: ứng suất dồn lại ở lỗ.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Một kênh 2D thẳng với chất lỏng đi vào từ bên trái: tầng, không nén, ổn định (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Một bể có rôto ở giữa, nhìn từ trên xuống, có hoặc không có tấm chắn trên thành. Không nén được và dừng (simpleFoam), chất lỏng quanh các cánh được giải trong hệ quay cùng chúng: chảy tầng dưới số Reynolds 300, chảy rối ở trên. Kết quả cho mô-men xoắn và công suất trên mỗi mét cánh. Không có cánh và tấm chắn thì đó là dòng chảy giữa hai hình trụ, có mô-men chảy tầng được biết chính xác.
 A thin plate loaded in its own plane	Tấm mỏng chịu tải trong mặt phẳng của nó
 A wall for each of the {} parts, to read their forces apart	Một thành cho mỗi trong {} chi tiết, để đọc lực của chúng riêng
 A wing	Một cánh
@@ -63,6 +72,7 @@ AI provider, model and API key	Nhà cung cấp AI, mô hình và khóa API
 About Vortia	Giới thiệu Vortia
 About this case	Về trường hợp này
 Absolute roughness	Độ nhám tuyệt đối
+Acceleration	Gia tốc
 Active coils	Số vòng hoạt động
 Add	Thêm
 Add a corner	Thêm góc
@@ -74,6 +84,7 @@ Adiabatic duct with friction (Fanno)	Ống dẫn đoạn nhiệt có ma sát (Fa
 Aerodynamics	Khí động học
 Air moved by a hot wall	Không khí chuyển động nhờ vách nóng
 Air speed	Tốc độ không khí
+Air, water and gases	Không khí, nước và khí
 Airfoil	Cánh khí động
 All ({})	Tất cả ({})
 All archived scalars to CSV	Tất cả các vô hướng đã lưu trữ sang CSV
@@ -82,6 +93,7 @@ Allowed pressure drop	Độ giảm áp cho phép
 Along X (horizontal)	Theo X (ngang)
 Along Y (vertical)	Theo Y (đứng)
 Along Z (horizontal)	Theo Z (ngang)
+Along the chord	Dọc dây cung
 Along the member	Dọc theo thanh
 Along x	Theo x
 Altitude	Độ cao
@@ -92,7 +104,7 @@ Ambient	Môi trường
 Ambient pressure	Áp suất môi trường
 Amplification	Khuếch đại
 An Abaqus or CalculiX .inp deck	Tệp .inp của Abaqus hoặc CalculiX
-An STL, OBJ, PLY, glTF, STEP or DXF file, a Fluent file (.cas.h5, .dat.h5, .msh) or a Workbench project (.wbpj)	Tệp STL, OBJ, PLY, glTF, STEP hoặc DXF, tệp Fluent (.cas.h5, .dat.h5, .msh) hoặc dự án Workbench (.wbpj)
+An airfoil in air near the speed of sound, where shocks stand on it: compressible, steady (vortiaCentralFoam), without viscosity or turbulent with k-ω SST or Spalart–Allmaras, on a C-grid Vortia meshes itself. Its lift, drag and pressure along the chord are in the results. The RAE 2822 at Mach 0.73 by default, a wind-tunnel test Fluent is also checked against.	Biên dạng cánh trong không khí gần tốc độ âm thanh, nơi có sóng xung kích trên bề mặt: nén được, dừng (vortiaCentralFoam), không nhớt hoặc rối với k-ω SST hay Spalart–Allmaras, trên lưới chữ C do Vortia tự tạo. Lực nâng, lực cản và áp suất dọc dây cung có trong kết quả. Mặc định là RAE 2822 ở Mach 0,73, một thử nghiệm ống khí động cũng dùng để kiểm chứng Fluent.
 Analyse	Phân tích
 Analyse the structure	Phân tích kết cấu
 Analysis	Phân tích
@@ -102,7 +114,7 @@ Angle of twist	Góc xoắn
 Angle, point {} to {}	Góc, điểm {} đến {}
 Animated	Có hoạt ảnh
 Appearance	Giao diện
-Applied	Đã đặt
+Applied forces	Lực tác dụng
 Arc	Cung tròn
 Arc, 3 points	Cung, 3 điểm
 Archived data file · {}	Tệp dữ liệu đã lưu trữ · {}
@@ -110,6 +122,8 @@ Area	Vùng
 Area {}	Diện tích {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Diện tích, mômen quán tính, mômen kháng uốn và bán kính quán tính của hình chữ nhật đặc.
 Around a CAD file	Quanh một tệp CAD
+Around a tube	Quanh một ống
+Arrangement	Bố trí
 Array	Mảng
 Arrows	Mũi tên
 Aspect ratio	Tỷ số khung
@@ -122,6 +136,7 @@ Atmosphere radius	Bán kính khí quyển
 Auto	Tự động
 Average	Trung bình
 Average heat transfer coefficient of an isothermal plate in an air stream.	Hệ số truyền nhiệt trung bình của tấm đẳng nhiệt trong dòng không khí.
+Average of {}	Trung bình của {}
 Average shear stress	Ứng suất cắt trung bình
 Axial force	Lực dọc trục
 Axial force (kN)	Lực dọc trục (kN)
@@ -135,6 +150,10 @@ Back (ambient) pressure	Áp suất sau (môi trường)
 Back to the block	Quay lại khối
 Back to the case	Quay lại trường hợp
 Back to the field	Quay lại trường
+Baffle thickness	Độ dày tấm chắn
+Baffle width	Chiều rộng tấm chắn
+Baffles	Tấm chắn
+Bands	Dải màu
 Bar	Thanh
 Base cells along the length	Số ô cơ sở dọc theo chiều dài
 Base shear	Lực cắt đáy
@@ -143,17 +162,24 @@ Baseline	Đường cơ sở
 Bays	Gian
 Bays along x	Gian theo x
 Bays along z	Gian theo z
-Beam	Tia
+Beam	Dầm
 Beam grid under a central load	Lưới dầm dưới tải tập trung ở giữa
 Beam section	Tiết diện dầm
+Beams, frames and trusses	Dầm, khung và giàn
 Beams, frames and trusses in a plane	Dầm, khung và giàn trong mặt phẳng
-Beams, frames, trusses and their diagrams	Dầm, khung, giàn và biểu đồ của chúng
 Bed slope	Độ dốc đáy
 Behaviour factor q	Hệ số ứng xử q
 Bending moment	Mômen uốn
 Bending moment (sagging +)	Mômen uốn (võng +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Giữa số Reynolds 2300 và 3000, dòng trong ống không chảy tầng cũng không chảy rối: không tương quan nào đúng ở đó.
 Between plates	Giữa hai tấm
+Between rows	Giữa các hàng
+Between tubes of a row	Giữa các ống trong một hàng
+Blade height	Chiều cao cánh
+Blade length	Chiều dài cánh
+Blade thickness	Độ dày cánh
+Blades	Cánh
+Blades that turn in a tank	Các cánh quay trong bể
 Blank	Trống
 Blank drawing	Bản vẽ trống
 Block	Khối
@@ -171,8 +197,6 @@ Boundary review · imported type → native role	Rà soát biên · loại đã 
 Box	Hộp
 Braced tower with floor and wind loads	Tháp có giằng với tải sàn và gió
 Break	Tách
-Bring or model a part	Mang vào hoặc mô hình hóa một chi tiết
-Browse files…	Duyệt tệp…
 Browser	Trình duyệt
 Buckling	Mất ổn định
 Buckling load factors	Hệ số tải mất ổn định
@@ -182,10 +206,13 @@ Build a structure	Dựng một kết cấu
 Build and solve a structure	Dựng và giải một kết cấu
 Building the part…	Đang dựng chi tiết…
 C · Dense sand or stiff clay	C · Cát chặt hoặc đất sét cứng
+CAD drawing	Bản vẽ CAD
 CQC (any modes)	CQC (mọi dạng)
 Calculate	Tính toán
 Calculate: {}	Tính: {}
+Calculation	Tính toán
 Calibrated airspeed	Tốc độ không khí hiệu chỉnh
+Cannot be read	Không đọc được
 Cantilever	Dầm console
 Cantilever block under a tip load	Khối console chịu tải ở đầu mút
 Cantilever under a load	Console chịu tải
@@ -197,6 +224,7 @@ Cavity	Hốc
 Cell edges	Cạnh ô
 Cell size	Kích thước ô
 Cell size at the body (0: automatic)	Kích thước ô tại vật thể (0: tự động)
+Cell size away from the walls (0: automatic)	Kích thước ô xa thành (0: tự động)
 Cells	Ô
 Cells across	Số ô qua
 Cells across the orifice	Số ô qua lỗ phun
@@ -207,6 +235,7 @@ Cells along each surface	Số ô dọc theo mỗi bề mặt
 Cells along the axis	Số ô dọc theo trục
 Cells along the plate	Số ô dọc theo tấm
 Cells along the wake	Số ô dọc theo vệt
+Cells around half a tube	Số ô quanh nửa ống
 Cells outside the orifice	Số ô ngoài lỗ phun
 Cells to the far field	Số ô tới trường xa
 Cells up	Số ô theo chiều cao
@@ -217,11 +246,15 @@ Cf, lowest and highest	Cf, thấp nhất và cao nhất
 Chamfer	Vát góc
 Chamfer edges	Vát cạnh
 Change {}	Thay đổi {}
+Changes apply at once and are kept for next time.	Thay đổi có hiệu lực ngay và được lưu lại.
 Changes how long the next runs take, never their answer	Thay đổi thời gian của các lần chạy tiếp theo, không bao giờ thay đổi kết quả
+Changes not saved	Thay đổi chưa lưu
 Channel	Kênh
 Channel with a block	Kênh có một khối
 Check for updates…	Kiểm tra cập nhật…
+Check the inputs	Kiểm tra dữ liệu nhập
 Checking	Đang kiểm tra
+Checking the mesh…	Đang kiểm tra lưới…
 Chip generating heat	Phoi sinh nhiệt
 Choose a mesh	Chọn một lưới
 Choose a new folder for the case.	Chọn thư mục mới cho trường hợp.
@@ -305,6 +338,7 @@ Cold wall	Vách lạnh
 Coldest	Lạnh nhất
 Colour by	Tô màu theo
 Colour scale	Thang màu
+Colours	Màu sắc
 Column buckling (Euler)	Mất ổn định cột (Euler)
 Column hanging by its own weight	Cột treo bởi trọng lượng bản thân
 Column section	Tiết diện cột
@@ -315,19 +349,20 @@ Combined peak	Đỉnh tổng hợp
 Comes closer	Lại gần
 Command or x,y	Lệnh hoặc x,y
 Compare	So sánh
+Compressible airfoil	Biên dạng cánh nén được
 Compressible slot nozzle	Vòi phun khe nén được
 Compressible, as a wedge	Nén được, như một nêm
 Concrete	Bê tông
 Concrete column under compression	Cột bê tông chịu nén
 Condition	Điều kiện
 Conditions	Điều kiện
-Conduction in a plate, steady or in time	Dẫn nhiệt trong tấm, ổn định hoặc theo thời gian
 Conductivity	Độ dẫn nhiệt
 Cone	Hình nón
 Cone half-angle	Nửa góc nón
 Conical nozzle	Vòi phun hình nón
 Constrain	Ràng buộc
 Continuous beam	Dầm liên tục
+Contours	Bản đồ màu
 Convection	Đối lưu
 Convection coefficient	Hệ số đối lưu
 Converged	Đã hội tụ
@@ -346,6 +381,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp và Cf trên các mặt
 Cp, lowest and highest	Cp, thấp nhất và cao nhất
 Create case	Tạo trường hợp
 Create editable case	Tạo trường hợp có thể sửa
+Create the case in time instead of steady to follow how it swings.	Tạo trường hợp theo thời gian thay vì ổn định để theo dõi dòng chảy dao động ra sao.
 Create the flow case {}	Tạo trường hợp dòng chảy {}
 Critical closure time	Thời gian đóng tới hạn
 Critical depth	Độ sâu tới hạn
@@ -372,15 +408,19 @@ Density	Khối lượng riêng
 Density ratio σ	Tỷ số khối lượng riêng σ
 Depth	Chiều sâu
 Depth of the one cell	Chiều sâu của một ô
-Design	Thiết kế
 Design a converging-diverging nozzle for Mach 2	Thiết kế vòi phun hội tụ-phân kỳ cho Mach 2
 Design back pressure	Áp suất sau thiết kế
+Diagram while drawing	Biểu đồ khi vẽ
 Diameter	Đường kính
+Diameter of the main pipe	Đường kính ống chính
+Diameter of the side pipe	Đường kính ống nhánh
 Difference	Chênh lệch
 Different section or reference definitions: compare the assumptions before interpreting a change.	Định nghĩa mặt cắt hoặc tham chiếu khác nhau: hãy so sánh các giả định trước khi giải thích một thay đổi.
 Dimension	Kích thước
 Dimensions	Kích thước
 Direction	Hướng
+Disc diameter	Đường kính đĩa
+Disc thickness	Độ dày đĩa
 Discard changes	Bỏ thay đổi
 Displacement	Chuyển vị
 Display	Hiển thị
@@ -394,9 +434,11 @@ Distributed {} to {} kN/m from {} to {} m	Phân bố {} đến {} kN/m từ {} �
 Diverging length	Chiều dài phân kỳ
 Done	Xong
 Downstream Mach	Số Mach phía hạ lưu
+Drag	Lực cản
 Drag a node across the floor. Ctrl lifts it, Shift leaves the grid.	Kéo một nút dọc theo sàn. Ctrl để nâng nó lên, Shift để đưa nó ra khỏi lưới.
 Drag a node to move it. Hold Shift to leave the grid.	Kéo một nút để di chuyển nó. Giữ Shift để đưa ra khỏi lưới.
 Drag an outline around the edges to pick.	Kéo một khung bao quanh các cạnh để chọn.
+Drag coefficient	Hệ số lực cản
 Drag the hole to move it. Pick a line to give it a condition.	Kéo lỗ để di chuyển. Chọn một đường để gán điều kiện cho nó.
 Drag the hole to move it. Pick a line to hold it or load it.	Kéo lỗ để di chuyển. Chọn một đường để giữ hoặc chịu tải.
 Drag to rotate · Double-click to fit	Kéo để xoay · Nhấp đúp để vừa khung
@@ -406,11 +448,11 @@ Draw something first.	Hãy vẽ gì đó trước.
 Draw the cell edges when a mesh opens	Vẽ các cạnh ô khi một lưới được mở
 Draw the outline	Vẽ đường bao
 Draw the outline line by line	Vẽ đường bao từng đoạn
-Draw the region	Vẽ miền
 Draw your own from	Tự vẽ từ
-Draw, mesh and solve	Vẽ, chia lưới và giải
+Drawing	Bản vẽ
 Drawn outline	Đường bao đã vẽ
 Drawn region	Vùng đã vẽ
+Drawn upside down, as is usual: the suction that lifts is up.	Vẽ lộn ngược như thường lệ: lực hút nâng ở phía trên.
 Drop a case folder or a geometry file to open it	Thả thư mục trường hợp hoặc tệp hình học vào đây để mở
 Duct	Ống dẫn
 Duct with heat addition (Rayleigh)	Ống dẫn có cấp nhiệt (Rayleigh)
@@ -425,11 +467,11 @@ Each view can still show or hide them	Mỗi khung nhìn vẫn có thể hiện h
 Edge names	Tên cạnh
 Edge {}	Cạnh {}
 Edges that share a name are one line: give it one condition.	Các cạnh cùng tên là một đường: gán cho nó một điều kiện.
-Edit	Sửa
 Edit in CAD	Sửa trong CAD
 Effective-length factor	Hệ số chiều dài hiệu dụng
 Effectiveness	Hiệu quả
 Efficiency	Hiệu suất
+Elastic	Đàn hồi
 Elastic section modulus	Mômen kháng uốn đàn hồi
 Elements	Phần tử
 End	Kết thúc
@@ -447,6 +489,7 @@ Erase	Xóa nét
 Euler load (kN)	Tải Euler (kN)
 Event	Sự kiện
 Every setting has to be a number.	Mỗi cài đặt phải là một số.
+Exact torque between two cylinders	Mô-men chính xác giữa hai hình trụ
 Examples	Ví dụ
 Exhaust velocity	Vận tốc phụt
 Exit Mach	Số Mach đầu ra
@@ -469,6 +512,7 @@ Features	Tính năng
 Field	Trường
 Field change	Thay đổi trường
 Fields	Các trường
+Figures	Số liệu
 File	Tệp
 File or case folder	Tệp hoặc thư mục trường hợp
 File picker unavailable.	Không có bộ chọn tệp.
@@ -491,6 +535,8 @@ First cell y+	y+ của ô đầu tiên
 First critical back pressure	Áp suất sau tới hạn thứ nhất
 First layer for y+ (0: a tenth of the cell)	Lớp đầu cho y+ (0: một phần mười của ô)
 Fit	Vừa khung
+Fit the view	Vừa khung nhìn
+Fit to the field	Khớp với trường
 Fit view	Vừa khung nhìn
 Fitting drop	Tổn thất phụ kiện
 Fix	Cố định
@@ -505,14 +551,18 @@ Flange thickness	Độ dày cánh
 Flange width	Bề rộng cánh
 Flat plate	Tấm phẳng
 Flow	Dòng
+Flow across heated tubes	Dòng chảy ngang qua các ống nóng
 Flow deflection	Độ lệch dòng
 Flow depth	Độ sâu dòng
+Flow out	Lưu lượng ra
 Flow turning round a convex corner through an expansion fan.	Dòng rẽ quanh góc lồi qua quạt giãn nở.
 Flow velocity stopped	Vận tốc dòng bị dừng
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Độ sâu dòng, độ sâu chuẩn và tới hạn cùng số Froude của kênh hình thang.
 Fluent results	Kết quả Fluent
 Fluid	Chất lỏng
+Fluid temperature	Nhiệt độ chất lưu
 Fluids	Chất lỏng
+Flux	Thông lượng qua các mặt
 Flux out	Thông lượng ra
 Flux out of all patches	Thông lượng ra qua tất cả các mảng
 Flux out of all patches: {} (zero when what comes in goes out)	Thông lượng qua tất cả các mảng: {} (bằng không khi lượng vào bằng lượng ra)
@@ -529,9 +579,11 @@ Force x	Lực x
 Force y	Lực y
 Forced convection over a flat plate (air)	Đối lưu cưỡng bức trên tấm phẳng (không khí)
 Forces	Lực
+Forces and shape	Nội lực và hình dạng
 Forces on nodes	Lực tại nút
 Forces on plate	Lực trên tấm
 Forces on {}	Lực trên {}
+Forces steady	Lực đã ổn định
 Forget the recent cases	Xóa các trường hợp gần đây
 Frames in three dimensions	Khung trong không gian ba chiều
 Free	Tự do
@@ -540,14 +592,19 @@ Free-stream Mach number	Số Mach của dòng tự do
 Free-stream pressure	Áp suất dòng tự do
 Frequency	Tần số
 Frequency (Hz)	Tần số (Hz)
+Friction	Ma sát
 Friction along the stream	Ma sát dọc theo dòng
+Friction coefficient	Hệ số ma sát
 Friction drop	Tổn thất do ma sát
 Friction factor f	Hệ số ma sát f
 Friction parameter 4 f L / D	Tham số ma sát 4 f L / D
 Frictionless duct heated until its total temperature rises by a ratio: the exit Mach number.	Ống dẫn đoạn nhiệt không ma sát được nung đến khi nhiệt độ toàn phần tăng theo một tỷ lệ: số Mach đầu ra.
 From	Từ
+From a file	Từ tệp
 From an outline	Từ một đường bao
 From sketch	Từ phác thảo
+From the Engineering suite	Từ bộ Kỹ thuật
+From the file	Từ tệp
 Front	Mặt trước
 Froude number	Số Froude
 Fully defined	Đã xác định đầy đủ
@@ -559,6 +616,7 @@ Gas constant	Hằng số khí
 Gas dynamics	Động lực học khí
 General	Chung
 Generated	Được sinh ra
+Geometry	Hình học
 Gerber beam (beam with hinges)	Dầm Gerber (dầm có bản lề)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Nhập kích thước và tải; mô hình được ghi ra để bạn tiếp tục sửa.
@@ -566,6 +624,7 @@ Glass	Kính
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Nghiệm đường nâng Glauert cho cánh thuôn: lực nâng, lực cản cảm ứng và hiệu suất sải.
 Go to the boundary conditions	Đến các điều kiện biên
 Go to the fluid	Đến chất lỏng
+Go to the geometry	Đến phần hình học
 Go to the mesh	Đến lưới
 Go to the results	Đến kết quả
 Go to the run	Đến lần chạy
@@ -574,6 +633,10 @@ Go to the schemes	Đến sơ đồ
 Go to the solver numbers	Đến các số của bộ giải
 Go to the turbulence model	Đến mô hình rối
 Go to the viscosity	Đến độ nhớt
+Good	Tốt
+Good afternoon	Chào buổi chiều
+Good evening	Chào buổi tối
+Good morning	Chào buổi sáng
 Greys	Thang xám
 Grid	Lưới
 Ground acceleration	Gia tốc nền
@@ -587,6 +650,7 @@ Harmonic force	Lực điều hòa
 Head loss	Tổn thất cột áp
 Heat	Nhiệt
 Heat capacity per volume	Nhiệt dung trên thể tích
+Heat flow	Dòng nhiệt
 Heat flux	Thông lượng nhiệt
 Heat flux in	Dòng nhiệt vào
 Heat generated	Nhiệt sinh ra
@@ -602,6 +666,7 @@ Heat transfer coefficient	Hệ số truyền nhiệt
 Heat transfer in a pipe	Truyền nhiệt trong ống
 Heated duct	Ống dẫn được gia nhiệt
 Heated enclosure	Khoang kín được gia nhiệt
+Heated wall	Thành được gia nhiệt
 Height	Chiều cao
 Height z	Chiều cao z
 Height, point {} to {}	Chiều cao, điểm {} đến {}
@@ -611,7 +676,6 @@ Hexahedra of 20 nodes	Lục diện 20 nút
 Hexahedra of 20 nodes, reduced integration	Lục diện 20 nút, tích phân giảm
 Hexahedra of 8 nodes	Lục diện 8 nút
 Hide	Ẩn
-Hide the case panel	Ẩn bảng trường hợp
 High contrast	Độ tương phản cao
 Highest	Cao nhất
 Hinge	Bản lề
@@ -642,6 +706,12 @@ I or H section	Tiết diện chữ I hoặc H
 If it was moved or deleted, Home shows instead	Nếu tệp đã bị di chuyển hoặc xóa, Trang chủ sẽ hiển thị thay thế
 Imbalance	Mất cân bằng
 Impact pressure	Áp suất va đập
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Trong bể kín, các thành đứng yên nhận mô-men mà rôto tạo ra. Ở đây chúng lệch nhau {} %.
+In line	Thẳng hàng
+In the view	Trong khung nhìn
+In these modes along x	Trong các dạng này theo x
+In these modes along y	Trong các dạng này theo y
+In these modes along z	Trong các dạng này theo z
 In time	Theo thời gian
 Include a verified copy of the Workbench project and its entire _files folder	Gồm một bản sao đã kiểm chứng của dự án Workbench và toàn bộ thư mục _files của nó
 Induced drag coefficient	Hệ số lực cản cảm ứng
@@ -649,14 +719,16 @@ Initial	Ban đầu
 Initial altitude	Độ cao ban đầu
 Initial mass	Khối lượng ban đầu
 Initial orbital speed	Vận tốc quỹ đạo ban đầu
-Initial residual	Phần dư ban đầu
+Inlet	Cửa vào
 Inlet Mach number	Số Mach đầu vào
 Inlet diameter	Đường kính đầu vào
 Inlet speed	Tốc độ đầu vào
 Inlet temperature	Nhiệt độ đầu vào
 Inlet velocity (m/s)	Vận tốc đầu vào (m/s)
+Inlets and outlets	Cửa vào và cửa ra
 Inputs	Đầu vào
 Inside	Bên trong
+Inside a CAD file	Bên trong một tệp CAD
 Inside diameter	Đường kính trong
 Insulated	Cách nhiệt
 Integral	Tích phân
@@ -673,9 +745,11 @@ It was changed after the assistant worked on it, so it stays as it is.	Nó đã 
 Iterations	Số lần lặp
 Jet into the atmosphere	Tia phụt vào khí quyển
 Joins	Mối nối
+Keep	Giữ lại
 Keep what both share	Giữ phần chung của cả hai
 Keyboard shortcuts	Phím tắt
 Kind	Loại
+Kind of study	Loại bài toán
 Kinematic viscosity	Độ nhớt động học
 L shape	Hình chữ L
 L-shaped arm in torsion	Tay đòn chữ L chịu xoắn
@@ -683,11 +757,14 @@ Laminar	Tầng
 Laminar flow in a duct	Dòng tầng trong ống dẫn
 Largest attached deflection	Độ lệch bám lớn nhất
 Largest bending moment	Mômen uốn lớn nhất
+Largest cell (m³)	Ô lớn nhất (m³)
 Largest compression σ2	Nén lớn nhất σ2
 Largest compression σ3	Nén lớn nhất σ3
 Largest deflection	Độ võng lớn nhất
 Largest displacement	Chuyển vị lớn nhất
 Largest movement	Chuyển động lớn nhất
+Largest non-orthogonality	Độ không trực giao lớn nhất
+Largest skewness	Độ lệch lớn nhất
 Largest tension σ1	Kéo lớn nhất σ1
 Largest von Mises	Von Mises lớn nhất
 Lasso select	Chọn bằng lasso
@@ -707,11 +784,14 @@ Lid speed	Tốc độ nắp
 Lid-driven square box	Hộp vuông có nắp trượt
 Lift and moment of a cambered thin airfoil, from thin-airfoil theory.	Lực nâng và mômen của cánh mỏng có độ cong, theo lý thuyết cánh mỏng.
 Lift coefficient	Hệ số lực nâng
+Lift over drag	Lực nâng trên lực cản
 Lift-curve slope	Độ dốc đường cong lực nâng
 Light	Sáng
 Light, dark or the desktop's own	Sáng, tối hoặc theo màn hình
 Line	Đường
-Lines, arcs and splines	Đường thẳng, cung và đường spline
+Linear elastic, with small displacements.	Đàn hồi tuyến tính, chuyển vị nhỏ.
+Liquid depth	Độ sâu chất lỏng
+List	Danh sách
 Load	Tải
 Load factor	Hệ số tải
 Load in time	Tải theo thời gian
@@ -732,19 +812,21 @@ Looks for a new release in the background	Tìm phiên bản mới ở nền
 Loop	Lặp
 Lower corner	Góc dưới
 Lowest	Thấp nhất
+Lowest frequency	Tần số thấp nhất
 M min…max (kN·m)	M min…max (kN·m)
 Mach before the shock	Số Mach trước sóng xung kích
 Mach number	Số Mach
 Making the case…	Đang tạo trường hợp…
 Manning n	Hệ số Manning n
 Mass	Khối lượng
-Mass (%)	Khối lượng (%)
 Mass balance	Cân bằng khối lượng
 Mass flow	Lưu lượng khối lượng
+Mass imbalance	Mất cân bằng khối lượng
 Mass in the modes	Khối lượng trong các dạng dao động
+Mass moved along x	Khối lượng chuyển động theo x
+Mass moved along y	Khối lượng chuyển động theo y
+Mass moved along z	Khối lượng chuyển động theo z
 Mass of the structure	Khối lượng của kết cấu
-Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.	Khối lượng của kết cấu: {} kg. Các dạng này làm chuyển động {} % khối lượng theo X, {} % theo Y và {} % theo Z.
-Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.	Khối lượng của kết cấu: {} kg. Các dạng này làm chuyển động {} % khối lượng theo phương ngang và {} % theo phương đứng.
 Mass ratio	Tỷ số khối lượng
 Mass x (%)	Khối lượng x (%)
 Mass y (%)	Khối lượng y (%)
@@ -757,12 +839,13 @@ Maximum shear	Ứng suất cắt lớn nhất
 Mean	Trung bình
 Mean coil diameter	Đường kính trung bình vòng xoắn
 Mean diameter	Đường kính trung bình
+Mean non-orthogonality	Độ không trực giao trung bình
 Mean shear	Ứng suất cắt trung bình
 Measure	Đo
 Medium	Vừa
 Member	Thành viên
 Member section	Tiết diện thanh
-Members	Thành viên
+Members	Thanh
 Menu	Thực đơn
 Mesh	Lưới
 Metres per mesh unit	Mét trên một đơn vị lưới
@@ -770,6 +853,7 @@ Midpoint	Trung điểm
 Minimize	Thu nhỏ
 Minimum	Tối thiểu
 Mirror	Gương
+Mixing elbow	Khuỷu hòa trộn
 Mixing length	Chiều dài trộn
 Mode	Chế độ
 Model	Mô hình
@@ -777,14 +861,18 @@ Model a part	Mô hình hóa một chi tiết
 Model a part first: add a feature.	Hãy mô hình hóa chi tiết trước: thêm một đặc trưng.
 Modes	Chế độ
 Modes used	Các dạng đã dùng
+Modified viscosity	Độ nhớt hiệu chỉnh
 Modify	Chỉnh sửa
 Moment	Mômen
 Moment My	Mômen My
 Moment Mz	Mômen Mz
 Moment about quarter chord	Mômen quanh một phần tư dây cung
 Moment at	Mômen tại
+Moment coefficient about the quarter chord	Hệ số mô men quanh một phần tư dây cung
 Moment {} kN·m at {} m	Mômen {} kN·m tại {} m
 Moments about	Mômen quanh
+Most layers on the walls	Số lớp nhiều nhất trên thành
+Motion	Chuyển động
 Move	Di chuyển
 Move down	Xuống
 Move up	Lên
@@ -804,25 +892,28 @@ Name	Tên
 Name of edge {}	Tên của cạnh {}
 Name one edge inlet: the fluid comes in there.	Đặt tên một cạnh là inlet: chất lỏng đi vào ở đó.
 Name one edge outlet: the fluid leaves there.	Đặt tên một cạnh là outlet: chất lỏng đi ra ở đó.
-Natural frequencies	Tần số riêng
 Natural modes	Dạng dao động riêng
 Navigation	Điều hướng
+Near the speed of sound, with shocks	Gần tốc độ âm thanh, có sóng xung kích
 Needs {} in the time folder.	Cần {} trong thư mục thời gian.
 Net	Net
 New	Mới
-New CAD drawing	Bản vẽ CAD mới
 New case	Trường hợp mới
 New case from mesh only. Fluent materials, settings and results are not applied.	Trường hợp mới chỉ từ lưới. Vật liệu, cài đặt và kết quả Fluent không được áp dụng.
+New case from this mesh	Trường hợp mới từ lưới này
 New study	Bài toán mới
 No finite values.	Không có giá trị hữu hạn.
 No hole	Không có lỗ
 No matching files	Không có tệp khớp
+No mesh yet	Chưa có lưới
 No setting matches	Không có cài đặt nào khớp
 No tool matches.	Không có công cụ nào khớp.
+No viscosity	Không nhớt
 Node	Nút
 Nodes	Nút
 None	Không có
 None of the Fluent files of the Workbench project is in '{}': {}.	Không có tệp Fluent nào của dự án Workbench nằm trong '{}': {}.
+None yet	Chưa có
 None yet: pick the Dimension tool and click two points.	Chưa có gì: hãy chọn công cụ Kích thước và nhấp hai điểm.
 Normal shock	Sóng xung kích thẳng
 Normal stress at the top and bottom fibres and average shear stress of a section carrying an axial force, a moment and a shear.	Ứng suất pháp ở thớ trên và thớ dưới và ứng suất cắt trung bình của tiết diện chịu lực dọc trục, mômen và lực cắt.
@@ -830,9 +921,10 @@ Normal stress σx	Ứng suất pháp σx
 Normal stress σy	Ứng suất pháp σy
 Not a command: {}	Không phải là lệnh: {}
 Not closed: {} open edges, {} edges shared by more than two triangles	Chưa kín: {} cạnh hở, {} cạnh được dùng bởi hơn hai tam giác
+Not solved yet	Chưa giải
+Not usable	Không dùng được
 Not worked out: {}	Chưa tính: {}
-Nothing here yet. Open a case folder to get started.	Chưa có gì ở đây. Mở một thư mục trường hợp để bắt đầu.
-Nothing here yet. Start a study or open one.	Chưa có gì ở đây. Hãy tạo hoặc mở một bài toán.
+Nothing drawn yet	Chưa vẽ gì
 Nothing is sent from here: GitHub opens with this text for you to review. The version, the system and the solver are added; no path or case name is.	Không có gì được gửi từ đây: GitHub mở với nội dung này để bạn xem lại. Phiên bản, hệ thống và bộ giải được thêm vào; không có đường dẫn hay tên trường hợp.
 Nothing matches.	Không có gì khớp.
 Nothing needed repairing.	Không cần sửa gì.
@@ -841,15 +933,18 @@ Nothing to save yet.	Chưa có gì để lưu.
 Nothing yet. Add a shape, or a wing to start from; each next shape can be added to the part, cut out of it or intersected with it.	Chưa có gì. Thêm một hình, hoặc một cánh để bắt đầu; mỗi hình tiếp theo có thể được thêm vào chi tiết, cắt khỏi nó hoặc giao với nó.
 Number	Số
 Numbers	Số
-Numerics	Số học
 Nusselt number	Số Nusselt
 Nusselt number and heat transfer coefficient inside a pipe carrying water.	Số Nusselt và hệ số truyền nhiệt trong ống dẫn nước.
 Object snap	Bắt điểm đối tượng
 Oblique shock	Sóng xung kích xiên
+Of which friction	Trong đó do ma sát
 Offset	Lệch
+On a member	Trên một thanh
 On the labels of the colour scale: {}, {}, {}.	Trên nhãn của thang màu: {}, {}, {}.
 Once	Một lần
+One for each face	Mỗi mặt một phần
 One number of saved reports side by side, against the baseline.	Một số báo cáo đã lưu đặt cạnh nhau, so với mốc chuẩn.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Một chu kỳ của các ống trong thiết bị trao đổi nhiệt, sâu bên trong chùm, nơi mọi hàng đều gặp cùng một dòng chảy. Không nén được và dừng (simpleFoam) hoặc được theo dõi theo thời gian (pimpleFoam): chảy tầng dưới số Reynolds 300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và độ sụt áp của một hàng bên cạnh các tương quan.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Mỗi dòng một lệnh: nút, thanh, gối, tải, tiết diện, vật liệu, khối lượng. Đơn vị là kN, m, GPa, MPa, mm và kg. Tải trên thanh đi theo thanh: tải hướng xuống trên dầm vẽ từ trái sang phải là âm.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Chỉ hình dạng của một dạng dao động và tần số của nó có ý nghĩa: hình được vẽ phóng to, và độ lắc của nó chỉ là hình ảnh của chuyển động, không phải tốc độ của nó.
 Open	Mở
@@ -857,9 +952,6 @@ Open a case	Mở trường hợp
 Open a case first.	Hãy mở một trường hợp trước.
 Open a case folder…	Mở thư mục trường hợp…
 Open a file…	Mở tệp…
-Open a geometry	Mở một hình học
-Open a study	Mở bài toán
-Open case	Mở trường hợp
 Open channel (Manning)	Kênh hở (Manning)
 Open on GitHub	Mở trên GitHub
 Open part	Mở chi tiết
@@ -868,11 +960,13 @@ Open sketch	Mở phác thảo
 Open the case {}	Mở trường hợp {}
 Open the last case when Vortia starts	Mở trường hợp gần nhất khi khởi động Vortia
 Opened {}	Đã mở {}
+Openings	Cửa vào ra
 Open…	Mở…
 Orifice into the open air	Lỗ thoát ra không khí tự do
 Orifice radius	Bán kính lỗ phun
 Ortho	Vuông góc
 Outer diameter	Đường kính ngoài
+Outlet	Cửa ra
 Outlet diameter	Đường kính đầu ra
 Outlet pressure	Áp suất đầu ra
 Outline	Đường viền
@@ -885,17 +979,19 @@ Panels	Bảng
 Parallel	Song song
 Part	Chi tiết
 Part of the Nodalia suite of open engineering tools.	Một phần của bộ công cụ kỹ thuật mở Nodalia.
+Parts in three dimensions	Chi tiết ba chiều
+Passage inside it	Đường thông bên trong
 Patch	Mảng
 Patches	Các mảng
 Pause	Tạm dừng
 Pause or resume	Tạm dừng hoặc tiếp tục
 Pause or resume the run	Tạm dừng hoặc tiếp tục lần chạy
 Paused	Đã tạm dừng
-Peak forces	Lực đỉnh
 Peak response	Phản ứng đỉnh
 Per unit density (m²/s², m³/s²): the solver is incompressible.	Trên một đơn vị khối lượng riêng (m²/s², m³/s²): bộ giải là không nén được.
 Per unit density: give a density to have them in newtons.	Trên một đơn vị khối lượng riêng: nhập khối lượng riêng để có đơn vị newton.
 Performance	Hiệu năng
+Period	Chu kỳ
 Period (s)	Chu kỳ (s)
 Perpendicular	Vuông góc
 Perpendicular to	Vuông góc với
@@ -916,15 +1012,18 @@ Pick two lines, or two arcs or circles.	Chọn hai đường, hoặc hai cung ho
 Pick two lines.	Chọn hai đường.
 Pictures of the recent cases	Ảnh xem trước của các trường hợp gần đây
 Piece	Chi tiết
+Pieces	Các phần
 Pin	Ghim
 Pin fin	Cánh trụ chốt
 Pipe diameter for a pressure budget	Đường kính ống theo ngân sách áp suất
 Pipe length	Chiều dài ống
 Pipes and channels	Ống và kênh
+Pipes, valves, manifolds…	Ống, van, ống góp…
 Place the matching case '{}' beside the data file.	Đặt trường hợp khớp '{}' cạnh tệp dữ liệu.
 Planar nozzle	Vòi phun phẳng
 Planar slot	Khe phẳng
 Plane frame	Khung phẳng
+Plane frames	Khung phẳng
 Plane model	Mô hình phẳng
 Plane of symmetry	Mặt phẳng đối xứng
 Plane of the outline (z)	Mặt phẳng của đường bao (z)
@@ -936,6 +1035,7 @@ Plate	Tấm
 Plate length	Chiều dài tấm
 Plate with a hole between two temperatures	Tấm có lỗ giữa hai nhiệt độ
 Plate with a hole in tension	Tấm có lỗ chịu kéo
+Plates and flat sections	Tấm và tiết diện phẳng
 Play in a loop	Phát lặp
 Playback	Phát lại
 Playback speed	Tốc độ phát
@@ -952,13 +1052,16 @@ Portal frame with wind and roof load	Khung cổng với tải gió và mái
 Position of maximum camber	Vị trí độ cong lớn nhất
 Potential flow	Dòng thế
 Power	Nguồn
+Power over {}	Công suất chia cho {}
 Prandtl number	Số Prandtl
 Prandtl–Meyer expansion	Giãn nở Prandtl–Meyer
 Preferences	Tùy chọn
 Pressure	Áp suất
-Pressure and friction on the surface	Áp suất và ma sát trên bề mặt
+Pressure coefficient	Hệ số áp suất
 Pressure coefficient (suction up)	Hệ số áp suất (hút lên)
+Pressure drop	Độ giảm áp suất
 Pressure drop in a water pipe	Độ giảm áp trong ống nước
+Pressure drop of a row, over ρU²/2	Độ sụt áp của một hàng, chia cho ρU²/2
 Pressure outlet	Đầu ra áp suất
 Pressures on faces	Áp suất trên mặt
 Pressurised hole in a plate	Lỗ có áp suất trong tấm
@@ -970,7 +1073,6 @@ Principal stresses, maximum shear and the von Mises and Tresca equivalents of a 
 Prism layers on the wall	Các lớp lăng trụ trên thành
 Prisms of 15 nodes	Lăng trụ 15 nút
 Prisms of 6 nodes	Lăng trụ 6 nút
-Probe	Đầu đo
 Probes	Các đầu đo
 Profile	Hồ sơ
 Propellant	Nhiên liệu đẩy
@@ -979,12 +1081,15 @@ Propulsion and orbits	Động cơ đẩy và quỹ đạo
 Pulse length	Độ dài xung
 Quadrant	Góc phần tư
 Quadratic	Bậc hai
+Quality	Chất lượng
+Quick calculations	Tính nhanh
 Quit	Thoát
 Radius	Bán kính
 Radius at the base	Bán kính ở đáy
 Radius at the top	Bán kính ở đỉnh
 Radius of edge {}	Bán kính cạnh {}
 Radius of gyration	Bán kính quán tính
+Radius of the bend	Bán kính chỗ cong
 Radius of the ring	Bán kính vòng
 Radius of the tube	Bán kính ống
 Rainbow	Cầu vồng
@@ -998,6 +1103,7 @@ Read	Đã đọc
 Read a file first.	Hãy đọc một tệp trước.
 Read file	Đọc tệp
 Read the case	Đọc trường hợp
+Read the file of the profile first	Hãy đọc tệp biên dạng trước
 Read the results of the case	Đọc kết quả của trường hợp
 Read the results of the study	Đọc kết quả của bài toán
 Read {}	Đọc {}
@@ -1010,6 +1116,7 @@ Reading the mesh…	Đang đọc lưới…
 Reading…	Đang đọc…
 Ready	Sẵn sàng
 Ready-made cases	Trường hợp có sẵn
+Realizable k-ε	k-ε khả thi
 Recent	Gần đây
 Recent cases kept	Số trường hợp gần đây được giữ lại
 Rectangle	Hình chữ nhật
@@ -1035,7 +1142,6 @@ Regime: subsonic throughout, the throat is not choked.	Chế độ: dưới âm 
 Regime: under-expanded, with expansion fans outside the exit.	Chế độ: giãn chưa đủ, có quạt giãn nở bên ngoài đầu ra.
 Relations	Quan hệ
 Release from the static shape	Giải phóng khỏi hình dạng tĩnh
-Reload	Tải lại
 Remove	Gỡ bỏ
 Remove corner	Bỏ góc
 Reopen saved native case	Mở lại trường hợp gốc đã lưu
@@ -1052,6 +1158,7 @@ Residuals	Phần dư
 Response	Đáp ứng
 Response spectrum: acceleration (g) against period	Phổ phản ứng: gia tốc (g) theo chu kỳ
 Restore	Khôi phục
+Restore this page	Khôi phục trang này
 Results	Kết quả
 Resume	Tiếp tục
 Reverse the colour scale	Đảo thang màu
@@ -1070,6 +1177,8 @@ Roller V	Con lăn V
 Rolling the wheel forward moves away instead of closer	Lăn chuột về phía trước làm ra xa thay vì lại gần
 Root chord	Dây cung gốc
 Rotate	Xoay
+Rotor	Rôto
+Rotor diameter	Đường kính rôto
 Round edges	Bo tròn cạnh
 Round hole	Lỗ tròn
 Round pipe	Ống tròn
@@ -1077,18 +1186,17 @@ Rounded throat	Họng bo tròn
 Row of copies	Dãy bản sao
 Rows	Hàng
 Run	Chạy
+Run its mesher, or open a case that has one.	Chạy bộ chia lưới của nó hoặc mở một trường hợp đã có lưới.
 Run settings	Cài đặt lần chạy
 Run the case	Chạy trường hợp
 Run the case to see the solid's temperatures.	Chạy trường hợp để xem nhiệt độ của vật rắn.
 Running	Đang chạy
 Running · {}	Đang chạy · {}
-Running…	Đang chạy…
 SRSS (modes far apart)	SRSS (các dạng cách xa nhau)
 SST requires nonzero inlet velocity.	SST cần vận tốc vào khác 0.
 STL, OBJ, STEP, DXF…	STL, OBJ, STEP, DXF…
 Safety factor	Hệ số an toàn
 Sample	Mẫu
-Sampling	Lấy mẫu
 Sampling…	Đang lấy mẫu…
 Save	Lưu
 Save CSV	Lưu CSV
@@ -1100,6 +1208,7 @@ Save or revert your edits before running, or duplicate the case to run a new cop
 Save part	Lưu chi tiết
 Save picture	Lưu ảnh
 Save report	Lưu báo cáo
+Save the residuals as CSV	Lưu phần dư thành CSV
 Save {}	Lưu {}
 Saved to system/controlDict.	Đã lưu vào system/controlDict.
 Saved to {}.	Đã lưu vào {}.
@@ -1121,6 +1230,7 @@ Second moment about the strong axis	Mômen quán tính đối với trục mạn
 Second moment about the weak axis	Mômen quán tính đối với trục yếu
 Second moment of area	Mômen quán tính diện tích
 Second order	Bậc hai
+Second order against first	Bậc hai so với bậc một
 Section	Phần
 Section at {} {}	Mặt cắt tại {} {}
 Section properties of a welded I or H profile from its plate sizes (root radii are not included).	Đặc trưng tiết diện của thép chữ I hoặc H hàn từ kích thước các bản thép (không tính bán kính góc lượn).
@@ -1133,6 +1243,7 @@ Select edges, then click the centre.	Chọn các cạnh, rồi nhấp vào tâm.
 Select edges, then click the drawing to repeat them.	Chọn các cạnh, rồi nhấp vào bản vẽ để lặp lại chúng.
 Select the edges first.	Hãy chọn các cạnh trước.
 Self weight	Trọng lượng bản thân
+Set the pressure from the Reynolds number	Tính áp suất từ số Reynolds
 Set unassigned flow boundaries to walls	Đặt các biên dòng chưa gán thành thành cứng
 Set up the heat study of a plate	Thiết lập bài toán nhiệt cho tấm
 Set up the stress study of a plate	Thiết lập bài toán ứng suất cho tấm
@@ -1143,11 +1254,11 @@ Settlement y	Lún y
 Settlement θ	Lún θ
 Settling	Ổn định
 Setup	Thiết lập
+Shaft diameter	Đường kính trục
 Shaft in torsion	Trục chịu xoắn
 Shape	Hình dạng
 Share of the area with reversed flow	Phần diện tích có dòng ngược
 Share of the weight	Phần trọng lượng
-Shear (kN)	Lực cắt (kN)
 Shear Vy	Lực cắt Vy
 Shear Vz	Lực cắt Vz
 Shear area	Diện tích cắt
@@ -1160,24 +1271,20 @@ Shear stress τzx	Ứng suất cắt τzx
 Shear, y+, forces and heat flux of this wall are under Results.	Ứng suất cắt, y+, lực và thông lượng nhiệt của thành này nằm trong Kết quả.
 Shock angle	Góc sóng xung kích
 Shock position A / A*	Vị trí sóng xung kích A / A*
-Shocks, nozzles, wings, pipes	Sóng xung kích, vòi phun, cánh, ống dẫn
 Show	Hiển thị
-Show geometry	Hiện hình học
-Show heat flow	Hiện dòng nhiệt
-Show mesh	Hiện lưới
-Show the case panel	Hiện bảng trường hợp
 Show the coefficients	Hiện các hệ số
-Show the grid	Hiện lưới
 Show the loading banner	Hiển thị biểu ngữ tải
 Side	Mặt bên
+Side pipe, from the centre of the bend	Ống nhánh, tính từ tâm chỗ cong
 Side slope (horizontal per vertical)	Độ dốc bên (ngang trên đứng)
 Sides	Số cạnh
 Significant digits	Chữ số có nghĩa
 Simply supported beam	Dầm đơn giản
 Simply supported beam, uniform load	Dầm đơn giản, tải đều
-Simulate	Mô phỏng
 Size	Kích thước
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Chọn tiết diện dầm thép dài 6 m chịu 12 kN/m và kiểm tra độ võng
+Size in {}	Kích thước theo {}
+Size of the part	Kích thước của chi tiết
 Size of the triangles	Kích thước tam giác
 Size {} × {} mm	Kích thước {} × {} mm
 Size {} × {} × {}	Kích thước {} × {} × {}
@@ -1189,15 +1296,18 @@ Slider H	Gối trượt H
 Slider V	Gối trượt V
 Slip wall ahead	Thành trượt phía trước
 Slot	Rãnh
+Smallest cell (m³)	Ô nhỏ nhất (m³)
+Smooth	Liên tục
 Snap to the grid	Bắt vào lưới
 Solid	Chất rắn
-Solid ({} cells)	Vật rắn ({} ô)
 Solids	Vật rắn
 Solve	Giải
+Solved	Đã giải
 Solver	Bộ giải
 Solver numbers	Số của bộ giải
 Solving…	Đang giải…
 Some data files could not be indexed.	Một số tệp dữ liệu không lập chỉ mục được.
+Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Một số lỗ thoát ra qua một mặt không phẳng và đường thông của chúng bị bỏ qua: hãy cho chúng kết thúc trên một mặt phẳng trong chương trình CAD.
 Space frame	Khung không gian
 Space frames	Khung không gian
 Space model	Mô hình không gian
@@ -1209,19 +1319,27 @@ Specific heat	Nhiệt dung riêng
 Specific impulse	Xung riêng
 Spectrum	Phổ
 Speed	Tốc độ
+Speed ahead of the tubes	Tốc độ trước các ống
 Speed of sound	Tốc độ âm thanh
+Speed out	Vận tốc ra
 Sphere	Hình cầu
 Sphere stress	Ứng suất cầu
+Spread	Độ phân tán
 Spring	Lò xo
 Spring index	Chỉ số lò xo
 Spring rate	Độ cứng lò xo
 Square hole	Lỗ vuông
 Square hole in a plate in shear	Lỗ vuông trong tấm chịu cắt
+Stability and motion	Ổn định và chuyển động
+Staggered	So le
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Ống so le, cách nhau {} × {} đường kính, số Reynolds {}
 Standard atmosphere	Khí quyển tiêu chuẩn
 Start	Bắt đầu
+Start a study or pick up where you left off.	Bắt đầu một bài toán hoặc tiếp tục từ chỗ đã dừng.
 Start at the end of a line or an arc.	Bắt đầu tại đầu của một đường hoặc một cung.
 Start from	Bắt đầu từ
 Start from a rectangle and change its sides	Bắt đầu từ một hình chữ nhật và đổi các cạnh của nó
+Start of the side pipe, below the centre	Điểm đầu ống nhánh, dưới tâm
 Start time	Thời gian bắt đầu
 Starting…	Đang khởi động…
 Starts over	Bắt đầu lại
@@ -1238,6 +1356,7 @@ Steps	Các bước
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Độ cứng, độ võng và ứng suất cắt đã hiệu chỉnh Wahl của lò xo cuộn bằng dây tròn.
 Still	Tĩnh
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Vẫn chưa kín: {} cạnh hở, {} cạnh được dùng bởi hơn hai tam giác, {} cạnh có hướng ngược với lân cận.
+Stirred tank	Bể khuấy
 Stop	Dừng
 Stop the current run	Dừng lần chạy hiện tại
 Stop the current run and wait for it to finish before opening another case.	Dừng lần chạy hiện tại và đợi nó kết thúc trước khi mở trường hợp khác.
@@ -1247,14 +1366,13 @@ Stopping	Đang dừng
 Stops at the end	Dừng ở cuối
 Storeys	Tầng
 Straight duct	Ống thẳng
+Straight run after the bend	Đoạn thẳng sau chỗ cong
+Straight run before the bend	Đoạn thẳng trước chỗ cong
 Stream along	Dòng chảy dọc theo
 Stream speed	Tốc độ dòng
 Streamlines	Đường dòng
 Stress	Ứng suất
 Stress (MPa)	Ứng suất (MPa)
-Stress and deformation in a 3D block	Ứng suất và biến dạng trong khối 3D
-Stress and deformation in a plate	Ứng suất và biến dạng trong tấm
-Stress and deformation in a solid	Ứng suất và biến dạng trong vật rắn
 Stress at the bottom fibre	Ứng suất ở thớ dưới
 Stress at the top fibre	Ứng suất ở thớ trên
 Stress in Pa, force in N. Shear is the wall's pull on the fluid, so it is negative along the flow.	Ứng suất tính bằng Pa, lực tính bằng N. Ứng suất cắt là lực kéo của thành lên chất lỏng, nên âm dọc theo dòng chảy.
@@ -1265,13 +1383,12 @@ Stress σz	Ứng suất σz
 Strong solution (1) or weak (0)	Nghiệm mạnh (1) hoặc yếu (0)
 Stronger	Mạnh
 Stronger borders and text for low vision	Viền và chữ đậm hơn cho người thị lực kém
+Structure	Kết cấu
 Structures	Kết cấu
 Structures and materials	Kết cấu và vật liệu
 Studies	Bài toán
 Study	Bài toán
-Study file	Tệp bài toán
 Study in…	Bài toán trong…
-Study, geometry or mesh	Bài toán, hình học hoặc lưới
 Subcritical flow (mild slope).	Dòng dưới tới hạn (độ dốc thoải).
 Sudden load	Tải đột ngột
 Sum of fitting loss coefficients	Tổng hệ số tổn thất phụ kiện
@@ -1286,34 +1403,43 @@ Surface T / T∞	Bề mặt T / T∞
 Surface p / p∞	Bề mặt p / p∞
 Surfaces	Các bề mặt
 Surge pressure	Áp suất tăng đột ngột
+Symmetry plane	Mặt phẳng đối xứng
 Symmetry plane on the axis	Mặt phẳng đối xứng trên trục
 T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tiếp tuyến
 Tangent arc	Cung tiếp tuyến
+Tank diameter	Đường kính bể
 Temperature	Nhiệt độ
 Temperature change	Thay đổi nhiệt độ
 Temperature offset from ISA	Độ lệch nhiệt độ so với ISA
-Tetrahedra	Tứ diện
+Temperature once mixed	Nhiệt độ sau khi hòa trộn
+Temperature out	Nhiệt độ ra
+Temperatures in a solid	Nhiệt độ trong vật rắn
 Tetrahedra of 10 nodes	Tứ diện 10 nút
 Tetrahedra of 4 nodes	Tứ diện 4 nút
+Text	Văn bản
 That is not a field of the case.	Đó không phải là một trường của trường hợp.
 That report is already in the list.	Báo cáo đó đã có trong danh sách.
 The 1976 International Standard Atmosphere at a geopotential altitude, with an optional temperature offset.	Khí quyển tiêu chuẩn quốc tế 1976 ở độ cao địa thế vị, với độ lệch nhiệt độ tùy chọn.
 The Taylor–Maccoll solution: shock angle and surface state of a cone in a supersonic stream.	Nghiệm Taylor–Maccoll: góc sóng xung kích và trạng thái bề mặt của nón trong dòng siêu âm.
 The Workbench project '{}' has no Fluent case or mesh.	Dự án Workbench '{}' không có trường hợp hoặc lưới Fluent.
+The air stays slower than sound all along the profile.	Không khí chậm hơn âm thanh dọc toàn bộ biên dạng.
 The assistant is not available here.	Trợ lý không khả dụng ở đây.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Các cánh ở yên chỗ được vẽ trong khi chất lỏng quay quanh chúng. Nếu có vật cố định ở gần, vị trí khác sẽ cho mô-men hơi khác.
 The block of {} is not written the way the editor reads; edit it in the file.	Khối của {} không được ghi theo cách trình soạn thảo đọc được; hãy sửa trong tệp.
 The body	Vật thể
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Lớp biên chuyển thành rối ở một phần dọc theo tấm; dùng tương quan hỗn hợp.
 The calculation stopped unexpectedly.	Phép tính đã dừng đột ngột.
 The case could not be copied: {}	Không thể sao chép trường hợp: {}
 The case could not be read.	Không đọc được trường hợp.
+The case does not say the density of its fluid: torque and power are divided by it.	Bài toán không cho khối lượng riêng của chất lỏng: mô-men và công suất đã được chia cho nó.
 The case has no folder name.	Trường hợp không có tên thư mục.
 The case has no mesh yet.	Trường hợp chưa có lưới.
 The case has no results yet. Run it first.	Trường hợp chưa có kết quả. Hãy chạy nó trước.
 The case has no solid.	Trường hợp không có vật rắn.
 The case has no wall with results.	Trường hợp không có thành nào có kết quả.
+The case has no walls.	Trường hợp này không có thành.
 The centre of rotation	Tâm quay
 The colours of the low values go to the high ones	Màu của giá trị thấp chuyển sang giá trị cao
 The condition type of {} is decided by the mesh.	Loại điều kiện của {} do lưới quyết định.
@@ -1329,11 +1455,14 @@ The edge nearest each point, within a millimetre, is rounded: type a point on it
 The end time has to be after the start time.	Thời điểm kết thúc phải sau thời điểm bắt đầu.
 The engine checks these entries when a run starts.	Bộ giải kiểm tra các mục này khi một lần chạy bắt đầu.
 The engine could not start: {}	Không thể khởi động lõi: {}
+The equilibrium is found on the deformed shape, as slender frames need.	Cân bằng được tìm trên hình dạng đã biến dạng, như các khung mảnh yêu cầu.
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Áp suất đầu ra thấp hơn 0,4 lần môi trường (Summerfield): dòng có khả năng tách ra bên trong vòi phun.
 The field could not be read.	Không đọc được trường.
 The file could not be read.	Không đọc được tệp.
+The file is	Tệp là
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Các ô đầu tiên không nằm trong lớp sát thành (y+ đến 5) cũng không nằm ngoài lớp đó (30 trở lên): nhiệt và ma sát có thể thấp hơn 20 %.
 The flow	Dòng chảy
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Dòng chảy sau các cánh dao động: mô-men là trung bình của {} vòng lặp cuối, trong đó nó đi từ {} đến {}. Bảng là của vòng cuối.
 The flow comes along x.	Dòng chảy đi theo trục x.
 The flow could not be computed.	Không tính được dòng chảy.
 The flow has not settled along the duct: make it longer to compare.	Dòng chảy chưa ổn định dọc theo ống: hãy kéo dài ống để so sánh.
@@ -1351,12 +1480,14 @@ The menu bar the desktop owns changes language at the next start.	Thanh menu do 
 The mesh could not be read.	Không đọc được lưới.
 The mesh has no boundary patches.	Lưới không có mảng biên.
 The number of points is between 1 and {}.	Số điểm nằm trong khoảng từ 1 đến {}.
+The outline is open	Đường viền đang hở
 The part could not be built.	Không dựng được chi tiết.
 The part is still being built.	Chi tiết vẫn đang được dựng.
 The picture could not be taken.	Không thể chụp ảnh.
 The picture that covers the window while Vortia gets ready	Ảnh phủ cửa sổ khi Vortia đang chuẩn bị
 The position	Vị trí
 The position needs a number.	Vị trí cần một số.
+The pressure is p/ρ	Áp suất là p/ρ
 The provider, the permissions and access for other programs.	Nhà cung cấp, quyền và quyền truy cập cho các chương trình khác.
 The reference area	Diện tích tham chiếu
 The reference density	Khối lượng riêng tham chiếu
@@ -1367,6 +1498,7 @@ The reference pressure	Áp suất tham chiếu
 The reference speed	Tốc độ tham chiếu
 The reference speed needs a number.	Tốc độ tham chiếu cần một số.
 The report is json, csv or html, not '{}'.	Báo cáo phải là json, csv hoặc html, không phải '{}'.
+The residuals appear as the solver reports each step.	Phần dư xuất hiện khi bộ giải báo cáo từng bước.
 The run finished.	Lần chạy đã kết thúc.
 The run was stopped; what was written before stays in the case.	Lần chạy đã dừng; những gì đã ghi trước đó vẫn còn trong trường hợp.
 The runs opened from now on start over when they reach the end	Các lần chạy được mở từ bây giờ sẽ bắt đầu lại khi đến cuối
@@ -1374,8 +1506,11 @@ The scale of the file must be a positive number.	Tỷ lệ của tệp phải l�
 The section could not be computed.	Không tính được mặt cắt.
 The settings cannot change while the case runs.	Cài đặt không thể thay đổi khi trường hợp đang chạy.
 The smallest inside diameter that carries a flow within a pressure drop.	Đường kính trong nhỏ nhất vẫn cho dòng đi qua trong giới hạn độ giảm áp.
+The solid part	Chi tiết đặc
 The solution left its physical range	Nghiệm đã vượt ra ngoài dải vật lý của nó
 The solver's output appears here.	Đầu ra của bộ giải hiện ở đây.
+The space the fluid fills	Khoảng không mà chất lưu lấp đầy
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Tốc độ là giá trị trung bình ở nơi các ống chừa ít chỗ nhất. Các giá trị tham chiếu được khớp với số đo, vốn phân tán từ 15 đến 25 %.
 The speed the runs opened from now on start playing at	Tốc độ phát của các lần chạy được mở từ bây giờ
 The stream and the lift cannot be along the same axis.	Dòng chảy và lực nâng không thể cùng nằm trên một trục.
 The stress grows towards the top, where the bar is held.	Ứng suất tăng lên phía trên, nơi thanh được giữ.
@@ -1392,6 +1527,7 @@ The time step has to be greater than zero.	Bước thời gian phải lớn hơn
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Vận tốc trên 3 m/s, thường là giới hạn về tiếng ồn và ăn mòn trong đường ống nước.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Sóng xung kích yếu (hoặc mạnh) mà nêm tạo ra trong dòng siêu âm, theo quan hệ θ–β–M.
 The wedge angle	Góc nêm
+The whole tank, in 3D	Toàn bộ bể, 3D
 The write interval has to be greater than zero.	Khoảng ghi phải lớn hơn không.
 The {} folder holds no fields.	Thư mục {} không có trường nào.
 The {} needs three numbers.	{} cần ba số.
@@ -1402,13 +1538,18 @@ There are too many copies of this case.	Trường hợp này đã có quá nhi�
 There are too many reports in the list.	Danh sách có quá nhiều báo cáo.
 Thermal expansion and restrained stress	Giãn nở nhiệt và ứng suất khi bị cản
 Thermal strain	Biến dạng nhiệt
-They appear as the solver reports each step.	Chúng xuất hiện khi bộ giải báo cáo từng bước.
+These are means over {} s of a flow followed in time.	Đây là các giá trị trung bình trong {} s của dòng chảy được theo dõi theo thời gian.
+They are listed once the mesh is read.	Chúng được liệt kê sau khi đọc lưới.
 Thin airfoil (NACA four-digit camber)	Cánh mỏng (độ cong NACA bốn chữ số)
 Thin-walled pressure vessel	Bình áp thành mỏng
 This case	Trường hợp này
+This flow has no openings to compare.	Dòng chảy này không có cửa để so sánh.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Đây là một mặt cắt, trên mỗi mét cánh: không có gì vào từ trên hay dưới như trong bể thật, nên công suất không phải của cả cánh khuấy.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Đây là một dự án đã lưu trữ. Mở lại trường hợp gốc để giữ cài đặt và kết quả đã lưu.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Đây là một thời điểm của dòng chảy thay đổi theo thời gian, không phải giá trị trung bình. Hãy giải lâu hơn, cho đến khi được lấy trung bình.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Mô hình này có {} nút: nó được giải khi bạn yêu cầu, không phải sau mỗi lần gõ phím.
 This patch is not in the mesh.	Mảng này không có trong lưới.
+Those of the file	Các phần của tệp
 Threads for a run	Luồng cho một lần chạy
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Ba con lăn thay cho phần còn lại của khối: ứng suất ở mọi nơi đều như nhau.
 Three-span continuous beam	Dầm liên tục ba nhịp
@@ -1416,6 +1557,7 @@ Three-storey frame with floor masses (try its modes)	Khung ba tầng với khố
 Throat	Họng
 Throat area	Diện tích họng
 Throat diameter	Đường kính họng
+Through {} openings, at {}	Qua {} cửa, tại {}
 Thrust	Lực đẩy
 Thrust coefficient	Hệ số lực đẩy
 Tick at least one more report of the same kind.	Chọn thêm ít nhất một báo cáo cùng loại.
@@ -1433,12 +1575,16 @@ Tip temperature excess ratio	Tỷ số độ vượt nhiệt độ đầu
 Titanium	Titan
 Title	Tiêu đề
 To	Đến
+To study in any of them	Để nghiên cứu ở bất kỳ mục nào
+Today, {}	Hôm nay, {}
 Tools	Công cụ
 Top	Trên
 Top end (z = depth)	Đầu trên (z = chiều sâu)
 Top side	Cạnh trên
 Torque	Mômen xoắn
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Mômen xoắn theo công suất và tốc độ, ứng suất cắt bề mặt và góc xoắn của trục đặc hoặc rỗng.
+Torque on each wall	Mô-men trên mỗi thành
+Torque to turn it	Mô-men để quay nó
 Torus	Hình xuyến
 Total	Tổng
 Total drop	Tổng giảm
@@ -1451,7 +1597,6 @@ Trailing Mach angle	Góc Mach đuôi
 Transfer time	Thời gian chuyển
 Transform	Biến đổi
 Tresca stress	Ứng suất Tresca
-Triangles	Tam giác
 Triangles (unstructured)	Tam giác (không có cấu trúc)
 Trim	Cắt
 True airspeed	Tốc độ không khí thực
@@ -1459,21 +1604,35 @@ True, calibrated and equivalent airspeed	Tốc độ không khí thực, hiệu 
 Truss	Giàn
 Truss bar	Thanh giàn
 Truss span	Nhịp giàn
+Tube bank	Chùm ống
+Tube diameter	Đường kính ống
+Tubes	Các ống
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Ống thẳng hàng khi số Reynolds trên khoảng 50 000: ngay cả khi theo dõi theo thời gian, nhiệt có thể thấp hơn một phần ba và độ sụt áp chỉ bằng một nửa giá trị đo.
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Ống thẳng hàng, cách nhau {} × {} đường kính, số Reynolds {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Ống thẳng hàng: dòng dừng chảy thẳng giữa các ống và để lại chất lưu đứng yên sau mỗi ống. Trong chùm thật, dòng dao động và hòa trộn, nên nhiệt và độ sụt áp có thể chỉ bằng một nửa giá trị đo được.
 Tunnel ahead of the body	Đường hầm phía trước vật thể
 Tunnel at each side	Đường hầm ở mỗi bên
 Tunnel behind the body	Đường hầm phía sau vật thể
+Turbine above the bottom	Tuabin cách đáy
 Turbulence	Rối
 Turbulence intensity	Cường độ rối
 Turbulence model	Mô hình rối
 Turbulent (RANS)	Rối (RANS)
 Turbulent (k-ω SST, wall functions)	Rối (k-ω SST, hàm thành)
+Turbulent diffusivity	Độ khuếch tán rối
+Turbulent dissipation	Tiêu tán rối
+Turbulent energy	Năng lượng rối
+Turbulent frequency	Tần số rối
 Turbulent pipe flow of water (Gnielinski)	Dòng rối trong ống nước (Gnielinski)
+Turbulent viscosity	Độ nhớt rối
+Turbulent viscosity over the air's	Độ nhớt rối so với của không khí
 Turned outline	Đường bao tiện
 Turned through	Quay qua
 Turning angle	Góc quay
 Turning speed	Tốc độ xoay
 Turns off the animations of the interface	Tắt hoạt ảnh của giao diện
 Two burns between circular, coplanar orbits at given altitudes.	Hai lần đốt giữa các quỹ đạo tròn đồng phẳng ở các độ cao đã cho.
+Two streams that mix in a pipe	Hai dòng hòa trộn trong một ống
 Two-level space frame with floor and wind loads	Khung không gian hai tầng với tải sàn và gió
 Two-span beam with a settling support	Dầm hai nhịp với gối lún
 Type	Kiểu
@@ -1491,6 +1650,7 @@ Unknown	Không rõ
 Unsupported boundary	Biên không được hỗ trợ
 Updates	Cập nhật
 Upstream Mach number	Số Mach đầu vào thượng lưu
+Usable	Dùng được
 Use its largest outline	Dùng đường bao lớn nhất
 Use of yield	Mức sử dụng giới hạn chảy
 Use the drawn outline	Dùng đường bao đã vẽ
@@ -1514,6 +1674,7 @@ Volume {} m³, surface {} m²	Thể tích {} m³, diện tích bề mặt {} m²
 Von Mises stress	Ứng suất von Mises
 Von Mises stress of the cylinder	Ứng suất von Mises của trụ
 Vortia does not open '{}': drop a case folder, a structure (.vor), or an STL, OBJ, PLY, glTF, STEP, DXF, Fluent or Workbench file.	Vortia không mở được '{}': hãy thả thư mục trường hợp, kết cấu (.vor), hoặc tệp STL, OBJ, PLY, glTF, STEP, DXF, Fluent hay Workbench.
+Vortia finds the space inside the part and closes its openings, which have to be in flat faces.	Vortia tìm khoảng không bên trong chi tiết và đóng các lỗ mở của nó, vốn phải nằm trên mặt phẳng.
 Vortia page	Trang Vortia
 Vy (kN)	Vy (kN)
 Vy max (kN)	Vy max (kN)
@@ -1522,7 +1683,9 @@ Vz max (kN)	Vz max (kN)
 Wahl factor	Hệ số Wahl
 Wake length	Chiều dài vệt
 Wall	Thành
+Wall at a temperature	Thành ở một nhiệt độ
 Wall by part	Thành theo từng chi tiết
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Hàm tường không xác định tốt nơi dòng tách khỏi ống tròn: nhiệt có thể thấp hơn 40 % và độ sụt áp cao hơn 40 %. Hãy dùng ô đầu tiên ở y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Hàm thành · Tỷ số độ nhớt xoáy đầu vào 10
 Wall thickness	Độ dày thành
 Walls	Thành
@@ -1537,33 +1700,44 @@ Web shear area	Diện tích cắt của bụng
 Web thickness	Độ dày bụng
 Wedge angle	Góc nêm
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Hàn các góc được ghi hai lần, loại bỏ tam giác không có diện tích và tam giác lặp, đổi hướng tam giác cho khớp nhau, và lấp các lỗ nhỏ. Phần không quyết định được thì giữ lại và được đếm.
+What comes in less what goes out: {} % of the flow.	Phần vào trừ phần ra: {} % lưu lượng.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Phần vào sẽ ở {} K khi đã hòa trộn, còn phần ra ở {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dòng chảy bên trong một chi tiết đọc từ tệp: bề mặt kín của không gian mà chất lưu lấp đầy, hoặc chi tiết đặc bao quanh nó, dạng STL, OBJ, PLY, glTF hoặc STEP. Hãy chỉ ra phần nào là cửa vào và cửa ra; tệp chỉ có một phần được cắt thành các mặt. Chia lưới 3D bằng cách làm mịn octree, có các lớp trên thành. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy.
 What goes through a plane across the domain.	Những gì đi qua một mặt phẳng cắt miền.
 What happened	Chuyện gì đã xảy ra
+What is solved	Phần được giải
 What opens at start and what Home remembers.	Những gì mở khi khởi động và những gì Trang chủ ghi nhớ.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Số đo của đồng hồ, tốc độ thực và số Mach cho một điều kiện bay.
 Wheel zoom speed	Tốc độ phóng to bằng chuột
 Where it is saved	Nơi lưu
+Where the pressure coefficient is below {} the air goes faster than sound.	Nơi hệ số áp suất dưới {}, không khí nhanh hơn âm thanh.
 Width	Chiều rộng
 Wing area	Diện tích cánh
 Wire diameter	Đường kính dây
 With Nodalia's own kernel	Với lõi riêng của Nodalia
 With edges	Có cạnh
-With its mesh and results	Cùng lưới và kết quả
 Without edges	Không có cạnh
 Wood	Gỗ
 Work out the lift and the drag of a NACA 2412 at 5 degrees	Tính lực nâng và lực cản của NACA 2412 ở góc 5 độ
 Workbench files	Tệp Workbench
 Workbench project '{}': {}	Dự án Workbench '{}': {}
+Worked out as you type	Tính ngay khi bạn gõ
 Write interval	Khoảng ghi
 Writes every	Ghi mỗi
 Written up to	Đã ghi đến
+Written up to {}	Đã ghi đến {}
+Yesterday, {}	Hôm qua, {}
 Yield stress	Giới hạn chảy
 Young's modulus	Mô đun Young
 Young's modulus of the wall	Mô đun Young của thành
 Your own agents over MCP	Các tác tử của riêng bạn qua MCP
+Your own geometry	Hình học của bạn
 Zero-lift angle	Góc nâng không
 axis {} is not x, y or z	trục {} không phải x, y hay z
+chords	dây cung
+constant	không đổi
 deformation	biến dạng
+distance {}	khoảng cách {}
 enlarged	đã phóng to
 from rho	từ rho
 from the {} folder	từ thư mục {}
@@ -1571,6 +1745,7 @@ horizontal movement (mm)	chuyển vị ngang (mm)
 inlet, outlet or symmetry; any other name is a wall.	inlet, outlet hoặc symmetry; mọi tên khác là thành.
 largest movement	chuyển động lớn nhất
 lift along	lực nâng dọc theo
+lift coefficient	hệ số lực nâng
 line's end	điểm cuối của đường
 line's start	điểm đầu của đường
 load factor	hệ số tải
@@ -1586,12 +1761,16 @@ steps or s, as the case writes	bước hoặc s, theo cách trường hợp ghi
 the engine stopped unexpectedly; the case was left as it was	lõi đã dừng đột ngột; trường hợp được giữ nguyên như cũ
 the file	tệp
 the position of the section is not a number	vị trí của mặt cắt không phải là một số
+turbulence	rối
 vertical movement (mm)	chuyển vị đứng (mm)
 y+ (min, mean, max)	y+ (nhỏ nhất, trung bình, lớn nhất)
 yields	chảy dẻo
 {}  ·  Faces {}	{}  ·  Mặt {}
+{} % of the chord	{} % dây cung
 {} (missing)	{} (thiếu)
+{} along {}	{} dọc theo {}
 {} at {}	{} tại {}
+{} at {}°	{} ở {}°
 {} cannot be shown on the mesh: {}	{} không thể hiện trên lưới: {}
 {} cannot change while the case runs.	{} không thể thay đổi khi trường hợp đang chạy.
 {} cells	{} ô
@@ -1604,6 +1783,7 @@ yields	chảy dẻo
 {} degrees of freedom	{} bậc tự do
 {} degrees of freedom: dimension or constrain more.	{} bậc tự do: hãy ghi thêm kích thước hoặc ràng buộc.
 {} edges	{} cạnh
+{} elements	{} phần tử
 {} faces  ·  drag to turn, right-drag to slide, wheel to zoom, double-click to reset	{} mặt  ·  kéo để xoay, kéo phải để trượt, lăn chuột để phóng to, nhấp đúp để đặt lại
 {} features	{} đặc trưng
 {} files were not reports.	{} tệp không phải là báo cáo.
@@ -1618,23 +1798,30 @@ yields	chảy dẻo
 {} is not a vector field, so it has no flow lines.	{} không phải là trường vectơ, nên không có đường dòng.
 {} is not in the {} folder.	{} không có trong thư mục {}.
 {} is not text	{} không phải là văn bản
+{} iterations	{} vòng lặp
 {} missing references	{} tham chiếu bị thiếu
-{} modes carry {} % of the mass in this direction.	{} dạng dao động chứa {} % khối lượng theo phương này.
 {} must keep its form, like '{}'.	{} phải giữ nguyên dạng của nó, như '{}'.
 {} needs a number.	{} cần một số.
 {} needs a scheme.	{} cần một sơ đồ.
 {} nodes · {} members	{} nút · {} thanh
+{} of {}	{} trên {}
 {} of {} checks in a row	{} trên {} kiểm tra liên tiếp
 {} on disk; they are made again when needed	{} trên đĩa; chúng được tạo lại khi cần
 {} on the list	{} trong danh sách
+{} patches	{} biên
 {} points	{} điểm
 {} repeated triangles removed	{} tam giác lặp đã bị loại bỏ
+{} rpm, {} m across, Reynolds number {}	{} vòng/phút, đường kính {} m, số Reynolds {}
+{} time steps	{} thời điểm
 {} to {} s	từ {} đến {} s
+{} triangles	{} tam giác
 {} triangles have no area	{} tam giác không có diện tích
 {} triangles turned to agree with their neighbours	{} tam giác đã đổi hướng cho khớp với các tam giác lân cận
 {} triangles with no area removed	{} tam giác không có diện tích đã bị loại bỏ
 {} triangles, {} vertices	{} tam giác, {} đỉnh
 {} triangles, {} × {} × {} m	{} tam giác, {} × {} × {} m
 {} — replaced on save	{} — được thay thế khi lưu
+{}, length	{}, chiều dài
 {}: '{}' cannot be part of a scheme.	{}: '{}' không thể là một phần của sơ đồ.
+{}° from where the flow meets it	{}° tính từ nơi dòng gặp ống
 ω (rad/s)	ω (rad/s)

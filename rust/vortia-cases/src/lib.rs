@@ -32,10 +32,15 @@ mod files;
 mod fluent;
 mod heating;
 mod import;
+mod inside;
 mod jet;
 mod nozzle;
 mod plate;
+mod profile;
 mod revolved;
+mod stirred;
+mod transonic;
+mod tube_bank;
 
 use std::path::Path;
 
@@ -44,7 +49,7 @@ pub use body::{BODY_PATCH, Body, BodyModel};
 pub use cavity::Cavity;
 pub use channel::Channel;
 pub use drawn::{Drawn, Physics};
-pub use duct::{Duct, DuctSection, DuctWall};
+pub use duct::{Duct, DuctSection, DuctWall, EddyModel};
 pub use enclosure::{Enclosure, EnclosureShape};
 pub use error::{CaseError, Result};
 pub use fluent::{
@@ -53,10 +58,15 @@ pub use fluent::{
 };
 pub use heating::{Heating, material_names};
 pub use import::{MeshModel, create_from_mesh, create_mesh_case};
+pub use inside::{EDGE as PIECE_EDGE, Inside, Opening, Passages, Piece, Stream};
 pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
+pub use profile::Profile;
 pub use revolved::{QuasiOneD, Revolved};
+pub use stirred::{BAFFLES, ROTOR, StirredTank, TANK, Whole};
+pub use transonic::{FreeStream, GasModel, TransonicAirfoil};
+pub use tube_bank::{InTime, TUBE_BANK_START, TubeArrangement, TubeBank, TubeWall};
 pub use unsteady::{FORCE_RECORD, Unsteady};
 
 /// The most cells a new case may have: the same ceiling the Qt application
@@ -80,6 +90,9 @@ pub enum Geometry {
     Drawn(Drawn),
     /// A NACA 4-digit airfoil at an angle of attack: turbulent incompressible flow on a C-grid.
     Airfoil(Airfoil),
+    /// An airfoil near the speed of sound: compressible flow, inviscid or turbulent, on the same
+    /// C-grid.
+    TransonicAirfoil(TransonicAirfoil),
     /// A closed surface (a sphere, a car, a wing) in a wind tunnel, meshed by octree refinement.
     Body(Body),
     /// The half section of a body of revolution (a rocket nozzle), drawn with an `axis` edge:
@@ -89,6 +102,15 @@ pub enum Geometry {
     Enclosure(Enclosure),
     /// A pipe or a channel whose wall heats or cools the flow: incompressible, laminar or k-ω SST.
     Duct(Duct),
+    /// One period of the flow across a bank of tubes that heat or cool it: incompressible, laminar
+    /// or k-ω SST, with the mean speed held and no inlet.
+    TubeBank(TubeBank),
+    /// A tank stirred by blades that turn, seen from above: incompressible and steady, laminar or
+    /// k-ω SST, in a frame that turns with them.
+    StirredTank(StirredTank),
+    /// The inside of a part with named inlets, outlets and walls: incompressible, laminar or k-ω
+    /// SST, each inlet with its own speed, temperature and turbulence.
+    Inside(Inside),
 }
 
 impl Geometry {
@@ -102,6 +124,7 @@ impl Geometry {
             Geometry::Jet(_) => "Jet into the atmosphere",
             Geometry::Drawn(_) => "Drawn region",
             Geometry::Airfoil(_) => "Airfoil",
+            Geometry::TransonicAirfoil(_) => "Compressible airfoil",
             Geometry::Body(_) => "Flow around a body",
             Geometry::Revolved(_) => "Axisymmetric compressible region",
             Geometry::Enclosure(_) => "Heated enclosure",
@@ -109,6 +132,9 @@ impl Geometry {
                 DuctSection::Pipe => "Heated pipe",
                 DuctSection::Channel => "Heated channel",
             },
+            Geometry::TubeBank(_) => "Tube bank",
+            Geometry::StirredTank(_) => "Stirred tank",
+            Geometry::Inside(_) => "Flow inside a part",
         }
     }
 
@@ -136,6 +162,8 @@ pub struct Created {
     pub points: usize,
     /// The cells of the solid written beside the fluid (0 when the case has none).
     pub solid_cells: usize,
+    /// The wall faces left without thin layers, because not even thinner ones fit there.
+    pub bare_faces: usize,
     /// The solver the case's `controlDict` names.
     pub application: &'static str,
 }
@@ -148,6 +176,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
             dir.display()
         )));
     }
+    let mut bare_faces = 0;
     let set = match geometry {
         Geometry::Channel(c) => c.files()?,
         Geometry::Nozzle(n) => n.files()?,
@@ -156,10 +185,18 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Jet(j) => j.files()?,
         Geometry::Drawn(d) => d.files()?,
         Geometry::Airfoil(a) => a.files()?,
+        Geometry::TransonicAirfoil(a) => a.files()?,
         Geometry::Body(b) => b.files()?,
         Geometry::Revolved(r) => r.files()?,
         Geometry::Enclosure(e) => e.files()?,
         Geometry::Duct(d) => d.files()?,
+        Geometry::TubeBank(b) => b.files()?,
+        Geometry::StirredTank(t) => t.files()?,
+        Geometry::Inside(i) => {
+            let (set, meshed) = i.files()?;
+            bare_faces = meshed.layering.bare;
+            set
+        }
     };
     files::write_all(dir, &set.files)?;
     let mesh = match &set.raw_mesh {
@@ -174,6 +211,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         cells: mesh.cells,
         points: mesh.points,
         solid_cells,
+        bare_faces,
         application: set.application,
     })
 }

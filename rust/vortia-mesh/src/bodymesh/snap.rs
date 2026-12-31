@@ -9,10 +9,13 @@
 //! points, smooth the displacement inwards, back off where quality fails); it is written here
 //! from that description.
 
+use std::collections::HashMap;
+
 use vortia_core::Vec3;
 use vortia_foamfile::RawPolyMesh;
 
 use super::grid::TriGrid;
+use crate::vectors::{add, cross, dot, norm, scale, sub};
 
 /// What snapping did.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -32,30 +35,6 @@ type P = [f64; 3];
 fn get<T: Copy + Default>(v: &[T], i: usize) -> T {
     v.get(i).copied().unwrap_or_default()
 }
-
-fn sub(a: P, b: P) -> P {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn add(a: P, b: P) -> P {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-fn scale(a: P, s: f64) -> P {
-    [a[0] * s, a[1] * s, a[2] * s]
-}
-fn dot(a: P, b: P) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: P, b: P) -> P {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-fn norm(a: P) -> f64 {
-    dot(a, a).sqrt()
-}
-
 /// The centre and the area vector (along the right-hand normal of the ring) of a face.
 fn face_geometry(ring: &[usize], pts: &[P]) -> (P, P) {
     let n = ring.len();
@@ -333,7 +312,10 @@ pub(super) fn snap(mesh: &mut RawPolyMesh, grid: &TriGrid, reach: f64) -> SnapSt
         return SnapStats::default();
     };
     let wall: Vec<usize> = (first.start_face..first.start_face + first.n_faces).collect();
-    snap_wall(mesh, grid, reach, &wall, 1)
+    let mut scratch = Vec::new();
+    snap_wall(mesh, reach, &wall, 1, None, |_, x| {
+        grid.nearest(x, reach, &mut scratch)
+    })
 }
 
 /// As [`snap`], with the wall given as faces: the faces between the air and a solid, which are
@@ -344,17 +326,38 @@ pub(super) fn snap_between_regions(
     reach: f64,
     wall: &[usize],
 ) -> SnapStats {
-    snap_wall(mesh, grid, reach, wall, 0)
+    let mut scratch = Vec::new();
+    snap_wall(mesh, reach, wall, 0, None, |_, x| {
+        grid.nearest(x, reach, &mut scratch)
+    })
+}
+
+/// The points of the wall each one of them is spaced out between as they are moved.
+pub(super) type Spacing = HashMap<usize, Vec<usize>>;
+
+/// Moves the points of the faces `wall`, the whole boundary of the mesh, to where `goal` says each
+/// belongs (given the point and where it is now). Before each move a point goes halfway to the
+/// middle of its neighbours in `spacing`: the two ends of a step of the wall would land on the
+/// same place of the surface otherwise, and could not both reach it.
+pub(super) fn snap_to(
+    mesh: &mut RawPolyMesh,
+    reach: f64,
+    wall: &[usize],
+    spacing: &Spacing,
+    goal: impl FnMut(usize, P) -> Option<P>,
+) -> SnapStats {
+    snap_wall(mesh, reach, wall, mesh.patches.len(), Some(spacing), goal)
 }
 
 /// `wall` are the faces whose points are moved; the patches from `first_side` on are the ones
-/// whose points stay.
+/// whose points stay. `goal` gives where a wall point belongs, from where it is now.
 fn snap_wall(
     mesh: &mut RawPolyMesh,
-    grid: &TriGrid,
     reach: f64,
     wall: &[usize],
     first_side: usize,
+    spacing: Option<&Spacing>,
+    mut goal: impl FnMut(usize, P) -> Option<P>,
 ) -> SnapStats {
     let mut stats = SnapStats::default();
     let n_points = mesh.points.len();
@@ -410,13 +413,25 @@ fn snap_wall(
 
     let (original, _) = top.measure(&pts, None);
     let mut pts = pts;
-    let mut scratch = Vec::new();
-    for _ in 0..PASSES {
+    let passes = if spacing.is_some() {
+        2 * PASSES
+    } else {
+        PASSES
+    };
+    for _ in 0..passes {
         // Where each wall point wants to go from where it is now.
         let mut shift = vec![[0.0; 3]; n_points];
         for &p in &free_wall {
             let x = get(&pts, p);
-            if let Some(q) = grid.nearest(x, reach, &mut scratch)
+            let from = match spacing.and_then(|s| s.get(&p)) {
+                Some(near) if !near.is_empty() => {
+                    let sum = near.iter().fold([0.0; 3], |sum, &q| add(sum, get(&pts, q)));
+                    let middle = scale(sum, 1.0 / near.len() as f64);
+                    scale(add(x, middle), 0.5)
+                }
+                _ => x,
+            };
+            if let Some(q) = goal(p, from)
                 && let Some(s) = shift.get_mut(p)
             {
                 *s = sub(q, x);
@@ -480,8 +495,7 @@ fn snap_wall(
         .iter()
         .filter(|&&p| {
             let x = get(&pts, p);
-            grid.nearest(x, reach, &mut scratch)
-                .is_some_and(|q| norm(sub(q, x)) < 0.004 * reach)
+            goal(p, x).is_some_and(|q| norm(sub(q, x)) < 0.004 * reach)
         })
         .count();
     for (p, x) in mesh.points.iter_mut().zip(&pts) {

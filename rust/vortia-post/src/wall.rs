@@ -9,10 +9,13 @@
 //! is negative for flow in the positive direction, as OpenFOAM reports it.
 
 use vortia_core::Vec3;
-use vortia_foamfile::{FoamFile, Value};
+use vortia_foamfile::{Dictionary, FoamFile, Value};
 
 use crate::case::{Case, FieldValues};
 use crate::error::{PostError, Result};
+
+/// In J/(kmol·K).
+const MOLAR_GAS_CONSTANT: f64 = 8_314.462_618;
 
 /// What the wall's flow solver means by viscosity.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -22,8 +25,31 @@ enum Fluid {
     /// of `ρ Cp` (K m/s), with the `alphat` of the results; `prt`, the turbulent Prandtl number,
     /// is for results that have none.
     Kinematic { nu: f64, pr: Option<f64>, prt: f64 },
-    /// `mu`, `Cp` and `Pr` of a constant-property gas, with `rho` from the fields.
-    Gas { mu: f64, cp: f64, pr: f64 },
+    /// A gas with a constant `Cp`, with `rho` from the fields.
+    Gas { cp: f64, law: GasLaw },
+}
+
+/// The viscosity `μ` of a gas and its `κ/Cp`, as the solver takes them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum GasLaw {
+    /// `const`: `mu` and `Pr`.
+    Constant { mu: f64, pr: f64 },
+    /// `sutherland`: `As`, `Ts` and `κ/μCp` of the modified Eucken relation.
+    Sutherland { a: f64, ts: f64, r_pr: f64 },
+}
+
+impl GasLaw {
+    /// `μ` and `κ/Cp` at the temperature `t`; not a number where a law needs one and has none.
+    fn at(self, t: f64) -> (f64, f64) {
+        match self {
+            Self::Constant { mu, pr } => (mu, mu / pr),
+            Self::Sutherland { a, ts, r_pr } if t > 0.0 => {
+                let mu = a * t.sqrt() / (1.0 + ts / t);
+                (mu, mu * r_pr)
+            }
+            Self::Sutherland { .. } => (f64::NAN, f64::NAN),
+        }
+    }
 }
 
 /// A patch seen as a wall.
@@ -83,19 +109,35 @@ impl WallReport {
     }
 }
 
+/// A number that is not negative, with or without its dimensions before it.
+fn number(d: &Dictionary, key: &str) -> Option<f64> {
+    d.values(key)
+        .and_then(|v| v.last())
+        .and_then(Value::as_scalar)
+        .filter(|v| v.is_finite() && *v >= 0.0)
+}
+
 impl Case {
     /// Shear stress, `y+`, forces and heat flux on a patch at `time`.
     pub fn wall(&self, time: &str, patch_name: &str) -> Result<WallReport> {
+        self.wall_of(time, patch_name, "")
+    }
+
+    /// [`Self::wall`] from the fields whose names end in `kind`, such as the `Mean` ones a run
+    /// averages: those of `U`, `p` and `T`.
+    pub(crate) fn wall_of(&self, time: &str, patch_name: &str, kind: &str) -> Result<WallReport> {
         let patch = self
             .mesh()
             .patch(patch_name)
             .ok_or_else(|| PostError::Invalid(format!("no patch '{patch_name}'")))?
             .clone();
         let fluid = self.fluid()?;
-        let FieldValues::Vector(u_cells) = self.field(time, "U")? else {
+        let FieldValues::Vector(u_cells) = self.field(time, &format!("U{kind}"))? else {
             return Err(PostError::Invalid("U is not a vector field".into()));
         };
-        let FieldValues::Vector(u_wall) = self.patch_field(time, "U", patch_name)? else {
+        let FieldValues::Vector(u_wall) =
+            self.patch_field(time, &format!("U{kind}"), patch_name)?
+        else {
             return Err(PostError::Invalid("U is not a vector field".into()));
         };
         let scalar = |name: &str| -> Result<Option<(Vec<f64>, Vec<f64>)>> {
@@ -112,20 +154,27 @@ impl Case {
         };
         let nut = scalar("nut")?;
         let alphat = scalar("alphat")?;
-        let temperature = scalar("T")?;
+        let temperature = scalar(&format!("T{kind}"))?;
         let rho = scalar("rho")?;
         if matches!(fluid, Fluid::Gas { .. }) && rho.is_none() {
             return Err(PostError::Invalid(
                 "a gas needs its density: the time has no 'rho'".into(),
             ));
         }
-        let pressure = scalar("p")?;
+        let pressure = scalar(&format!("p{kind}"))?;
 
         let n = patch.size;
         let (mut shear, mut y_plus) = (Vec::with_capacity(n), Vec::with_capacity(n));
         let mut areas = Vec::with_capacity(n);
         let mut heat = Vec::with_capacity(n);
         let (mut area, mut viscous, mut pressure_force) = (0.0, Vec3::default(), Vec3::default());
+        let turning = self.turning()?;
+        let turns = |cell: usize| {
+            let zone = turning
+                .iter()
+                .find(|z| z.cells.binary_search(&cell).is_ok());
+            zone.filter(|z| z.turns(&patch))
+        };
         for (k, face) in patch.faces().enumerate() {
             let get = |v: &[Vec3]| v.get(k).copied();
             let (Some(&sf), Some(&fc), Some(&cell)) = (
@@ -166,9 +215,13 @@ impl Case {
             };
             let (_, nut_w) = at(&nut);
             let (_, rho_w) = at(&rho);
+            let (mu, alpha) = match fluid {
+                Fluid::Gas { law, .. } => law.at(at(&temperature).1),
+                Fluid::Kinematic { .. } => (0.0, 0.0),
+            };
             let (nu_lam, scale) = match fluid {
                 Fluid::Kinematic { nu, .. } => (nu, 1.0),
-                Fluid::Gas { mu, .. } if rho_w > 0.0 => (mu / rho_w, rho_w),
+                Fluid::Gas { .. } if rho_w > 0.0 => (mu / rho_w, rho_w),
                 Fluid::Gas { .. } => (f64::NAN, 0.0),
             };
             if d.is_nan() || d <= 0.0 || !nu_lam.is_finite() {
@@ -177,7 +230,9 @@ impl Case {
                 heat.push(0.0);
                 continue;
             }
-            let jump = uw - uc;
+            // A wall that turns carries what is by it along without friction: what counts is how
+            // much faster the fluid goes than the wall would there.
+            let jump = turns(cell).map_or(uw, |z| z.velocity(cc)) - uc;
             let tangential = jump - normal * jump.dot(normal);
             let nu_eff = nu_lam + nut_w;
             let tau = tangential * (nu_eff / d);
@@ -186,11 +241,11 @@ impl Case {
             viscous = viscous - stress * magnitude;
             y_plus.push(d * (tau.norm()).sqrt() / nu_lam);
             shear.push(stress);
-            if let Fluid::Gas { mu, cp, pr } = fluid {
+            if let Fluid::Gas { cp, .. } = fluid {
                 let (_, t_w) = at(&temperature);
                 let (t_c, _) = at(&temperature);
                 let (_, alphat_w) = at(&alphat);
-                heat.push(cp * (mu / pr + alphat_w) * (t_w - t_c) / d);
+                heat.push(cp * (alpha + alphat_w) * (t_w - t_c) / d);
             } else if let Fluid::Kinematic {
                 nu,
                 pr: Some(pr),
@@ -239,40 +294,76 @@ impl Case {
         }
     }
 
+    /// Whether the flow is incompressible, its pressure over the density.
+    pub(crate) fn is_kinematic(&self) -> Result<bool> {
+        Ok(matches!(self.fluid()?, Fluid::Kinematic { .. }))
+    }
+
+    /// The kinematic viscosity of an incompressible flow.
+    pub(crate) fn kinematic_viscosity(&self) -> Result<f64> {
+        match self.fluid()? {
+            Fluid::Kinematic { nu, .. } if nu > 0.0 => Ok(nu),
+            _ => Err(PostError::Invalid(
+                "this needs an incompressible flow with a nu in transportProperties".into(),
+            )),
+        }
+    }
+
+    /// One of the files of `constant`.
+    fn properties(&self, name: &str) -> Option<Dictionary> {
+        let file = FoamFile::open(self.path().join("constant").join(name)).ok()?;
+        file.dictionary().ok().map(|(_, d)| d)
+    }
+
+    /// The properties of an incompressible fluid, with its viscosity.
+    fn transport(&self) -> Option<(Dictionary, f64)> {
+        // OpenFOAM 13 calls the first file by the second name.
+        ["transportProperties", "physicalProperties"]
+            .iter()
+            .filter_map(|name| self.properties(name))
+            .find_map(|d| number(&d, "nu").map(|nu| (d, nu)))
+    }
+
+    /// The viscosity of an incompressible fluid, and its density when the case says it: no solver
+    /// needs it.
+    pub(crate) fn incompressible(&self) -> Option<(f64, Option<f64>)> {
+        let (d, nu) = self.transport()?;
+        Some((nu, number(&d, "rho").filter(|rho| *rho > 0.0)))
+    }
+
     /// The viscosity the case's solver uses, from `constant`.
     fn fluid(&self) -> Result<Fluid> {
-        let constant = self.path().join("constant");
-        let read = |name: &str| -> Option<vortia_foamfile::Dictionary> {
-            FoamFile::open(constant.join(name))
-                .ok()
-                .and_then(|f| f.dictionary().ok())
-                .map(|(_, d)| d)
-        };
-        let number = |d: &vortia_foamfile::Dictionary, key: &str| {
-            d.values(key)
-                .and_then(|v| v.last())
-                .and_then(Value::as_scalar)
-                .filter(|v| v.is_finite() && *v >= 0.0)
-        };
-        // OpenFOAM 13 calls the first file by the second name.
-        if let Some((d, nu)) = ["transportProperties", "physicalProperties"]
-            .iter()
-            .filter_map(|name| read(name))
-            .find_map(|d| number(&d, "nu").map(|nu| (d, nu)))
-        {
+        if let Some((d, nu)) = self.transport() {
             let pr = number(&d, "Pr").filter(|p| *p > 0.0);
             let prt = number(&d, "Prt").filter(|p| *p > 0.0).unwrap_or(0.85);
             return Ok(Fluid::Kinematic { nu, pr, prt });
         }
-        if let Some(d) = read("thermophysicalProperties")
+        if let Some(d) = self.properties("thermophysicalProperties")
             && let Some(m) = d.dict("mixture")
         {
-            let transport = m.dict("transport");
-            let mu = transport.and_then(|t| number(t, "mu"));
-            let pr = transport.and_then(|t| number(t, "Pr")).filter(|p| *p > 0.0);
-            let cp = m.dict("thermodynamics").and_then(|t| number(t, "Cp"));
-            if let (Some(mu), Some(pr), Some(cp)) = (mu, pr, cp) {
-                return Ok(Fluid::Gas { mu, cp, pr });
+            let transport = |key: &str| m.dict("transport").and_then(|t| number(t, key));
+            let law = match (transport("mu"), transport("Pr").filter(|p| *p > 0.0)) {
+                (Some(mu), Some(pr)) => Some(GasLaw::Constant { mu, pr }),
+                _ => None,
+            };
+            let cp = m
+                .dict("thermodynamics")
+                .and_then(|t| number(t, "Cp"))
+                .filter(|cp| *cp > 0.0);
+            let weight = m
+                .dict("specie")
+                .and_then(|t| number(t, "molWeight"))
+                .filter(|w| *w > 0.0);
+            let law = law.or_else(|| {
+                let r = MOLAR_GAS_CONSTANT / weight?;
+                Some(GasLaw::Sutherland {
+                    a: transport("As")?,
+                    ts: transport("Ts")?,
+                    r_pr: (1.32 * (cp? - r) + 1.77 * r) / cp?,
+                })
+            });
+            if let (Some(law), Some(cp)) = (law, cp) {
+                return Ok(Fluid::Gas { cp, law });
             }
         }
         Err(PostError::Invalid(

@@ -156,12 +156,11 @@ pub fn cell_limiter(
     );
 
     let centres = &fv.geo.cell_centres;
-    let cf = &fv.geo.face_centres;
     let n_internal = mesh.n_internal_faces();
     // What cell `c` may keep of its gradient for its value at `face`.
-    let ratio = |c: usize, face: usize| {
-        let (Some(&centre), Some(&face_centre), Some(&grad), Some(&(hi, lo))) =
-            (centres.get(c), cf.get(face), g.get(c), range.get(c))
+    let ratio = |c: usize, face: Option<Vec3>| {
+        let (Some(&centre), Some(face_centre), Some(&grad), Some(&(hi, lo))) =
+            (centres.get(c), face, g.get(c), range.get(c))
         else {
             return 1.0;
         };
@@ -183,12 +182,12 @@ pub fn cell_limiter(
         leave,
         |f, o, n| (f, o, n),
         |l, &(f, o, n), side| match side {
-            Side::Owner => limit(l, ratio(o, f)),
-            Side::Neighbour => limit(l, ratio(n, f)),
+            Side::Owner => limit(l, ratio(o, fv.face_centre_from(f, false))),
+            Side::Neighbour => limit(l, ratio(n, fv.face_centre_from(f, true))),
         },
         Some(|l: &mut f64, k: usize| {
             if let (Some(Some(_)), Some(&c)) = (boundary.get(k), behind.get(k)) {
-                limit(l, ratio(c, n_internal + k));
+                limit(l, ratio(c, fv.face_centre_from(n_internal + k, false)));
             }
         }),
         leave,
@@ -268,15 +267,11 @@ pub fn linear_upwind_correction(
 /// The same from a gradient already in hand.
 pub fn correction_from(mesh: &PolyMesh, fv: &FvGeometry, phi: &[f64], g: &[Vec3]) -> Vec<f64> {
     let centres = &fv.geo.cell_centres;
-    let cf = &fv.geo.face_centres;
     par::inner(mesh, |f, o, n| {
-        let up = if phi.get(f).copied().unwrap_or(0.0) > 0.0 {
-            o
-        } else {
-            n
-        };
-        match (centres.get(up), cf.get(f), g.get(up)) {
-            (Some(&c), Some(&face), Some(&grad)) => (face - c).dot(grad),
+        let owner = phi.get(f).copied().unwrap_or(0.0) > 0.0;
+        let up = if owner { o } else { n };
+        match (centres.get(up), fv.face_centre_from(f, !owner), g.get(up)) {
+            (Some(&c), Some(face), Some(&grad)) => (face - c).dot(grad),
             _ => 0.0,
         }
     })

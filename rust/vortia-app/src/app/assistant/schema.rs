@@ -38,15 +38,20 @@ A study is solved in the background: call study_results next and it waits. Shape
 Every line or face you do not name in "conditions" is insulated (heat) or free (stress). A stress study needs enough supports to hold the part. A concentrated reading at a fully fixed corner is a singularity of the model, not a real stress: refine once and see whether it settles.
 
 FLOW (create_flow_case, run_case, case_results)
-Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file).
+Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), tube-bank and tube-bank-inline (one period of the tubes of a heat exchanger, staggered or in line: heat and pressure drop), stirred-tank (blades that turn in a tank with baffles: torque and power, of a 2D section for each metre of blade, or of the whole tank in 3D with a disc turbine, the one to use when the power itself is asked for; a section without blades nor baffles, the flow between two cylinders), mixing-elbow (a pipe with a bend and a thinner one that joins it, two streams that mix, in 3D: Fluent's first tutorial), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits, or the coordinates in a file: slow air), airfoil-compressible (the same near the speed of sound, with shocks), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file), inside (flow inside one: the closed surface of the space the fluid fills, or the solid part around it with `passage`).
 In a region name the edges inlet, outlet, and symmetry where it applies; any other name is a wall. An edge called axis makes it the half section of a body of revolution, solved as a compressible flow.
+For inside, "pieces" says which pieces of the surface are inlet, outlet, symmetry or wall; one in a single solid is cut into faces called face-1, face-2… When the file is the solid part itself (a manifold, a valve body, a flanged pipe), give "passage": 1 to take the space inside it, its openings closed as opening-1, opening-2… and its walls wall-1…; an opening is an outlet unless "pieces" says inlet. If you leave "pieces" out, the answer lists them with their area and place: ask the person if it is not clear which are the openings.
 Settings are numbers in SI units, except for region and around, whose lengths are in mm:
   channel: length height depth speed viscosity cells-x cells-y
   heated-pipe, heated-channel: diameter (pipe) or height (channel) length speed viscosity prandtl rho-cp (J/(m³ K)) inlet-temperature wall-temperature (K) or heat-flux (W/m², negative cools) y-plus (1, or 30 or more) cells-x; water at 1 m/s by default, turbulence follows from the Reynolds number
+  tube-bank, tube-bank-inline: diameter transverse-pitch longitudinal-pitch (m) speed (ahead of the tubes) viscosity prandtl rho-cp bulk-temperature wall-temperature (K) or heat-flux (W/m²) y-plus cells-around; unsteady (1: follows the flow in time and averages it, which takes many minutes; a turbulent bank in line needs it) duration (s) courant; water at a Reynolds number of 100 by default, laminar below 300
+  stirred-tank: tank-diameter rotor-diameter shaft-diameter (m) blades (0, or 2 or more) blade-thickness baffles (0, or 2 or more) baffle-width baffle-thickness blade-angle (degrees from the first baffle) rpm (negative turns to the right) viscosity density (kg/m³) y-plus (30 or more; 1 only with k-omega SST) realizable-k-epsilon (1 by default; 0: k-omega SST) cells (across the tank); water at 120 rpm by default, laminar below a Reynolds number N D²/viscosity of 300. The power of a section is not that of a whole impeller: say so. whole (1: the whole tank in 3D, some minutes) and with it liquid-height clearance (turbine over the bottom) disc-diameter disc-thickness blade-height blade-length (m), of the usual proportions of a Rushton turbine unless given; cells is then 40 by default
+  mixing-elbow, inside: viscosity prandtl rho-cp cell (0: automatic) y-plus layers realizable-k-epsilon (1: that turbulence model with wall functions and y-plus 40, what Fluent's tutorial uses; 0: k-omega SST), and of each piece PIECE.speed PIECE.temperature PIECE.intensity (inlets; intensity 0.05 is 5 %), PIECE.temperature or PIECE.heat-flux (walls), PIECE.levels (times its cells are halved); the pieces of mixing-elbow are cold-inlet hot-inlet outlet symmetry wall wall-side, and it also takes the sizes diameter side-diameter bend inlet-length outlet-length side-offset side-start
   cavity: side depth lid-speed viscosity cells
   enclosure: width height depth cells-x cells-y (even) grading hot-temperature cold-temperature (K) viscosity prandtl expansion gravity
   plate, plate-turbulent: length upstream height depth grading speed viscosity intensity length-scale cells-x cells-up cells-y
-  airfoil: naca (2412) alpha chord speed reynolds far wake yplus intensity model cells-chord cells-normal cells-wake
+  airfoil: naca (2412) alpha chord speed reynolds far (20 chords, which is enough; past 50 the drag comes out some 2 % higher) wake yplus (1, or 30 with cells-normal 64: quicker, but some 7 % more drag and no use near the stall) intensity model (0 Spalart-Allmaras, 1 k-omega SST) cells-chord cells-normal cells-wake; "profile": "rae2822" or the whole path of a .dat file of coordinates instead of naca
+  airfoil-compressible: mach alpha chord temperature (K) reynolds (which sets the pressure) or pressure (Pa) model (0 Spalart-Allmaras, 1 k-omega SST, 2 no viscosity) intensity viscosity-ratio viscosity (Pa s, constant; without it air's follows the temperature) iterations naca far wake yplus cells-chord cells-normal cells-wake, and "profile" as above; the RAE 2822 at Mach 0.73 and 2.79 degrees by default. Lift moves by about 2 % with the mesh: say so
   nozzle, nozzle-axisymmetric: inlet-diameter throat-diameter outlet-diameter converging-length diverging-length inlet-speed inlet-temperature outlet-pressure converging-segments diverging-segments cells-per-segment radial-cells radial-grading wedge-angle half cell-size thickness
   jet: orifice-radius length radius total-pressure total-temperature ambient-pressure axial-cells orifice-cells outer-cells radial-grading wedge-angle
   region, around: cell-size far-cell-size thickness speed viscosity intensity layers first-layer layer-growth; around also upstream downstream lateral; region also parabolic-inlet (1), and for a flow that changes with time duration (s) courant reference-length
@@ -224,16 +229,21 @@ fn flow_case() -> ToolSpec {
          it: run_case does.",
         object(
             with_outline(json!({
-                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
-                    "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body"]),
+                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "tube-bank", "tube-bank-inline", "stirred-tank", "mixing-elbow", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil", "airfoil-compressible",
+                    "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body", "inside"]),
                 "name": words("a short name for its folder"),
                 "settings": settings,
                 "physics": one_of(&["laminar", "potential", "rans", "convection"]),
                 "file": words("the whole path of a DXF (region, around) or of a STEP, STL, OBJ, \
-                    PLY or glTF file (body) the person gave"),
-                "scale": number("multiplies the sizes of the file, such as 0.001 for a body in mm"),
+                    PLY or glTF file (body, inside) the person gave"),
+                "profile": words("airfoil, airfoil-compressible: rae2822, or the whole path of a .dat file"),
+                "scale": number("multiplies the sizes of the file, such as 0.001 for one in mm"),
                 "solid": words("body: a material to solve the heat inside it too"),
-                "repair": {"type": "boolean", "description": "body: mend holes in its surface"},
+                "repair": {"type": "boolean", "description": "body, inside: mend holes in its surface"},
+                "passage": {"type": "integer", "description": "inside: the file is the solid part; take the space inside it, 1 the most voluminous passage"},
+                "pieces": {"type": "object",
+                    "additionalProperties": one_of(&["inlet", "outlet", "symmetry", "wall"]),
+                    "description": "inside: what each piece of the surface is, by its name"},
             })),
             &["kind", "name"],
         ),
@@ -245,7 +255,7 @@ fn case_results() -> ToolSpec {
     tool(
         "case_results",
         "Waits for the run to end, or a minute and a half, and reads the case: how it converged, averages and extremes of \
-         each field per patch, mass balance, lift and drag of an airfoil; and the walls, forces, \
+         each field per patch, mass balance, flow, pressure and temperature at each inlet and outlet, lift and drag of an airfoil; and the walls, forces, \
          points or line asked for.",
         object(
             json!({

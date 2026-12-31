@@ -291,7 +291,7 @@ fn mean_angle_by_cosine(degrees: &[f64]) -> f64 {
 
 /// How far the face centre lies from where the line between the two cell
 /// centres crosses the face, relative to the cell spacing and the face size.
-fn face_skewness(
+pub(crate) fn face_skewness(
     mesh: &PolyMesh,
     facei: usize,
     sf: Vec3,

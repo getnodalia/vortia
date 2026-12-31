@@ -3,6 +3,7 @@
 //! canvas, its four sides and its hole, picking a line, dragging the hole, the colour scale and the
 //! tag under the pointer. A page adds what is its own: its conditions and its field.
 
+use super::module_frame;
 use crate::heat::{Fineness, Hole};
 use crate::i18n::tr;
 use crate::stress::MATERIALS;
@@ -300,7 +301,7 @@ fn blank_of(painter: &egui::Painter, view: &View, plate: &Plate, p: &Palette) {
 
 /// The hole is cut out of the colours: it takes the colour of the drawing's ground.
 fn paint_hole_of(painter: &egui::Painter, view: &View, plate: &Plate, p: &Palette) {
-    let ground = for_egui::color(p.surface_sunken);
+    let ground = for_egui::color(p.surface_window);
     match plate.hole {
         Hole::None => {}
         Hole::Round => {
@@ -330,7 +331,7 @@ fn outlines_of(
     hovered: Option<usize>,
     colour: impl Fn(usize) -> Option<Color32>,
 ) {
-    let halo = for_egui::color(p.surface_sunken);
+    let halo = for_egui::color(p.surface_window);
     let draw = |points: Vec<Pos2>, index: usize, closed: bool| {
         let Some(colour) = colour(index) else {
             return;
@@ -611,22 +612,6 @@ pub(super) fn probe_tag(painter: &egui::Painter, pos: Pos2, text: String, p: &Pa
     );
 }
 
-/// A word in the corner, in a colour.
-pub(super) fn corner_note(
-    painter: &egui::Painter,
-    rect: egui::Rect,
-    text: String,
-    colour: Color32,
-) {
-    painter.text(
-        rect.left_top() + Vec2::new(16.0, 14.0),
-        Align2::LEFT_TOP,
-        text,
-        egui::FontId::proportional(font_size::SMALL),
-        colour,
-    );
-}
-
 /// The title of a line by the name it carries: the sides and the hole have words of their own,
 /// a line the person named shows the name as typed.
 pub(super) fn label(name: &str) -> String {
@@ -684,7 +669,7 @@ pub(super) struct Shape<'a> {
 
 /// The foldable Plate panel.
 pub(super) fn plate_section(ui: &mut egui::Ui, look: &Look, key: &'static str, shape: Shape) {
-    super::module_bar::section(ui, look, key, tr("Plate"), |ui| {
+    module_frame::panel(ui, look, tr("Plate"), |ui| {
         *shape.choice = super::drawn_view::shape_choice(ui, look, key, false);
         eng::properties(ui, key, |ui| {
             eng::property(ui, look, tr("Width"), |ui| {
@@ -782,7 +767,7 @@ pub(super) fn material_section(
     custom_material: &mut Material,
     custom_yield: &mut f64,
 ) {
-    super::module_bar::section(ui, look, key, tr("Material"), |ui| {
+    module_frame::panel(ui, look, tr("Material"), |ui| {
         let custom = *material >= MATERIALS.len();
         let properties = |material: usize, custom: Material| {
             MATERIALS.get(material).map_or(custom, |(_, m, _)| *m)
@@ -885,31 +870,16 @@ pub(super) fn magnification_row(
     });
 }
 
-/// How many times the yield stress the body carries, green when it holds and red when it yields.
-pub(super) fn safety_value(ui: &mut egui::Ui, look: &Look, safety: Option<f64>) {
+/// The safety factor as a figure, in the colour of what it says.
+pub(super) fn safety_figure(ui: &mut egui::Ui, look: &Look, safety: Option<f64>) {
     let p = &look.palette;
-    match safety {
-        Some(n) => {
-            let ink = if n >= 1.0 {
-                p.status_success_fg
-            } else {
-                p.status_danger_fg
-            };
-            let text = if n >= 1.0 {
-                format!("{n:.2}")
-            } else {
-                format!("{n:.2} · {}", tr("yields"))
-            };
-            ui.label(
-                egui::RichText::new(text)
-                    .font(eng::value_font())
-                    .color(for_egui::color(ink)),
-            );
-        }
-        None => {
-            eng::value(ui, look, "—");
-        }
-    }
+    let (text, ink) = match safety {
+        Some(n) if n >= 1.0 => (format!("{n:.2}"), p.status_success_fg),
+        Some(n) => (format!("{n:.2} · {}", tr("yields")), p.status_danger_fg),
+        None => ("—".to_owned(), p.text_primary),
+    };
+    let ink = for_egui::color(ink);
+    super::workspace::figure_in(ui, look, tr("Safety factor"), &text, ink);
 }
 
 /// The row that picks how fine the mesh is.
@@ -930,29 +900,4 @@ pub(super) fn mesh_property(
                 }
             });
     });
-}
-
-/// The Examples menu of a page's bar. Returns the id that was picked.
-pub(super) fn examples_menu(
-    ui: &mut egui::Ui,
-    key: &'static str,
-    current: Option<&str>,
-    examples: &[(&'static str, &'static str, &'static str)],
-) -> Option<&'static str> {
-    let mut pick = None;
-    egui::ComboBox::from_id_salt(key)
-        .selected_text(tr("Examples"))
-        .width(260.0)
-        .show_ui(ui, |ui| {
-            for (id, title, detail) in examples {
-                if ui
-                    .selectable_label(current == Some(*id), tr(title))
-                    .on_hover_text(tr(detail))
-                    .clicked()
-                {
-                    pick = Some(*id);
-                }
-            }
-        });
-    pick
 }

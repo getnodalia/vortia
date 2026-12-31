@@ -272,7 +272,10 @@ impl<T: FieldValue> Field<T> {
     /// instead of the cells'.
     pub fn drop_zero_gradient_values(&mut self) {
         for pf in &mut self.boundary {
-            if matches!(pf.kind.as_str(), "zeroGradient" | "fixedGradient") {
+            if matches!(
+                pf.kind.as_str(),
+                "zeroGradient" | "fixedGradient" | "cyclic"
+            ) {
                 pf.value = None;
             }
         }
@@ -297,7 +300,6 @@ impl<T: FieldValue> Field<T> {
     /// the flow, which a reader would otherwise find stale. `values` holds
     /// one entry per boundary face in patch order (`None` on empty faces).
     pub fn store_patch_values(&mut self, mesh: &PolyMesh, kinds: &[&str], values: &[Option<T>]) {
-        let n_internal = mesh.n_internal_faces();
         for patch in mesh.patches() {
             let Some(i) = self.patch_field_index(patch) else {
                 continue;
@@ -308,30 +310,46 @@ impl<T: FieldValue> Field<T> {
             if !kinds.contains(&found.kind.as_str()) {
                 continue;
             }
-            let faces: Option<Vec<T>> = patch
-                .faces()
-                .map(|f| values.get(f.checked_sub(n_internal)?).copied().flatten())
-                .collect();
-            let Some(faces) = faces else { continue };
-            // A pattern or group entry serves several patches, which hold
-            // different values: the patch gets an entry of its own, which
-            // OpenFOAM looks up first.
-            let i = if found.key == patch.name {
-                i
-            } else {
+            self.hold(mesh, patch, values, None);
+        }
+    }
+
+    /// Makes `patch` a `fixedValue` one that holds these values, laid out as in
+    /// [`store_patch_values`](Self::store_patch_values).
+    pub fn hold_patch_values(&mut self, mesh: &PolyMesh, patch: &Patch, values: &[Option<T>]) {
+        self.hold(mesh, patch, values, Some("fixedValue"));
+    }
+
+    fn hold(&mut self, mesh: &PolyMesh, patch: &Patch, values: &[Option<T>], kind: Option<&str>) {
+        let n_internal = mesh.n_internal_faces();
+        let faces: Option<Vec<T>> = patch
+            .faces()
+            .map(|f| values.get(f.checked_sub(n_internal)?).copied().flatten())
+            .collect();
+        let (Some(i), Some(faces)) = (self.patch_field_index(patch), faces) else {
+            return;
+        };
+        // A pattern or group entry serves several patches, which hold different values: the patch
+        // gets an entry of its own, which OpenFOAM looks up first.
+        let i = match self.boundary.get(i) {
+            Some(found) if found.key != patch.name => {
                 let mut own = found.clone();
                 own.key = patch.name.clone();
                 self.boundary.push(own);
                 self.boundary.len() - 1
-            };
-            let Some(pf) = self.boundary.get_mut(i) else {
-                continue;
-            };
-            pf.value = Some(match faces.split_first() {
-                Some((&first, rest)) if rest.iter().all(|&v| v == first) => Data::Uniform(first),
-                _ => Data::NonUniform(faces),
-            });
+            }
+            _ => i,
+        };
+        let Some(pf) = self.boundary.get_mut(i) else {
+            return;
+        };
+        if let Some(kind) = kind {
+            pf.kind = kind.to_owned();
         }
+        pf.value = Some(match faces.split_first() {
+            Some((&first, rest)) if rest.iter().all(|&v| v == first) => Data::Uniform(first),
+            _ => Data::NonUniform(faces),
+        });
     }
 
     /// How many internal values the field must have on `mesh`.
@@ -353,7 +371,8 @@ impl<T: FieldValue> Field<T> {
         if let Some(len) = self.internal.count().filter(|&len| len != n) {
             return Err(mismatch(format!("{len} internal values for {n}")));
         }
-        for patch in mesh.patches() {
+        // A mesh whose periodic sides were made one has no faces on them; the file still may.
+        for patch in mesh.file_mesh().patches() {
             let pf = self
                 .patch_field(patch)
                 .ok_or_else(|| mismatch(format!("no condition for patch '{}'", patch.name)))?;
@@ -396,7 +415,7 @@ fn is_word(s: &str) -> bool {
             .any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | ';' | '{' | '}'))
 }
 
-fn pattern_matches(pattern: &str, name: &str) -> bool {
+pub(crate) fn pattern_matches(pattern: &str, name: &str) -> bool {
     let inner = pattern
         .strip_prefix('(')
         .and_then(|p| p.strip_suffix(')'))

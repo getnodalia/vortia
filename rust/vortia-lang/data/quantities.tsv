@@ -283,3 +283,36 @@ a nozzle	una tobera
 a plate	una placa
 an airfoil	un perfil
 an axisymmetric region	una región axisimétrica
+the transverse pitch	el paso transversal
+the longitudinal pitch	el paso longitudinal
+the distance to the tubes of the next row	la distancia a los tubos de la fila siguiente
+the bulk temperature	la temperatura media del fluido
+the cells around half a tube	las celdas alrededor de medio tubo
+a bank of tubes	un banco de tubos
+the speed of an inlet	la velocidad de una entrada
+the temperature of an inlet	la temperatura de una entrada
+the temperature of a wall	la temperatura de una pared
+the flow inside a part	el flujo dentro de una pieza
+a compressible airfoil	un perfil compresible
+the mach number	el número de Mach
+the stream's temperature	la temperatura de la corriente
+the stream's pressure	la presión de la corriente
+the viscosity ratio	la relación de viscosidades
+the iterations	las iteraciones
+the tank's diameter	el diámetro del depósito
+the rotor's diameter	el diámetro del rotor
+the shaft's diameter	el diámetro del eje
+the speed of the rotor	la velocidad del rotor
+the blades	las palas
+the baffles	los deflectores
+the blades' thickness	el grosor de las palas
+the liquid's depth	la profundidad del líquido
+the turbine's height over the bottom	la altura de la turbina sobre el fondo
+the disc's diameter	el diámetro del disco
+the disc's thickness	el grosor del disco
+the blades' height	la altura de las palas
+the blades' length	el largo de las palas
+the baffles' width	el ancho de los deflectores
+the baffles' thickness	el grosor de los deflectores
+the cells across the tank	las celdas a lo ancho del depósito
+a stirred tank	un depósito agitado

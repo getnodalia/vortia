@@ -4,28 +4,32 @@
 //! Everything is calculated by `vortia-post`, on a thread, so a large case does not freeze the
 //! window; this file holds the forms, the jobs and the drawing.
 
+use crate::fieldview;
 use crate::i18n::{tr, trf};
 use std::panic::AssertUnwindSafe;
 use std::path::Path;
 use std::sync::{Arc, mpsc};
 
-use eframe::egui::{
-    self, Align2, Context, FontId, Frame, Margin, Pos2, RichText, Sense, Stroke, Vec2,
-};
+use eframe::egui::{self, Align2, Context, FontId, Pos2, RichText, Sense, Stroke, Vec2};
 use nodalia_theme::{Palette, component, font_size, for_egui, space};
 use vortia_core::{Aabb, Vec3};
 use vortia_mesh::PatchKind;
 use vortia_post::{
-    Case, DuctReport, FieldReport, FieldValues, ForceReport, Sample, SectionReport, SurfaceReport,
-    WallReport,
+    AirfoilReport, Case, DuctReport, FieldReport, FieldValues, ForceReport, OpeningsReport,
+    RotorReport, Sample, SectionReport, SurfaceReport, TubeBankReport, WallReport,
 };
 
+mod airfoil;
 mod analysis;
 mod compare;
 mod duct;
 mod forces;
+mod form;
+mod openings;
+mod rotor;
 mod summary;
 mod surface;
+mod tube_bank;
 
 use super::{accent_button, corner, muted};
 use analysis::{SectionForm, section_card};
@@ -40,10 +44,12 @@ const LINE_POINTS: usize = 100;
 /// The height of the plot.
 const PLOT_HEIGHT: f32 = 220.0;
 
-/// A card of the tab the ribbon can take the reader to.
+/// An analysis of the results, in an island of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Card {
     Overview,
+    Openings,
+    Surface,
     Walls,
     Probe,
     Line,
@@ -62,7 +68,7 @@ pub(super) enum Slot<T> {
 }
 
 impl<T> Slot<T> {
-    fn poll(&mut self) {
+    pub(super) fn poll(&mut self) {
         let arrived = match self {
             Slot::Working(rx) => match rx.try_recv() {
                 Ok(result) => Some(result),
@@ -78,7 +84,7 @@ impl<T> Slot<T> {
         }
     }
 
-    fn is_idle(&self) -> bool {
+    pub(super) fn is_idle(&self) -> bool {
         matches!(self, Slot::Idle)
     }
 
@@ -284,6 +290,13 @@ pub struct Results {
     walls: Slot<Vec<WallReport>>,
     /// The case read as a heated duct, when it is one.
     duct: Slot<Option<DuctReport>>,
+    /// The case read as a bank of tubes, when it is one, and what is drawn around a tube.
+    tube_bank: Slot<Option<TubeBankReport>>,
+    rotors: Slot<Vec<RotorReport>>,
+    airfoil: Slot<Option<AirfoilReport>>,
+    along: airfoil::Along,
+    openings: Slot<Option<OpeningsReport>>,
+    around: tube_bank::Around,
     line: LineForm,
     profile: Slot<Profile>,
     choice: usize,
@@ -304,9 +317,13 @@ pub struct Results {
     /// takes it to the viewer.
     pub(super) paint: Option<crate::facepaint::FacePaint>,
     saved_report: Option<(bool, String)>,
-    /// The card the ribbon asked to be scrolled to.
-    jump: Option<Card>,
-    /// The ribbon asked for the report to be saved.
+    /// The field along the middle of the case, for the plot under the picture, and the last one
+    /// that was read: it stays up while the next is on its way.
+    axis: Slot<Option<AxisLine>>,
+    axis_shown: Option<AxisLine>,
+    /// A time that is drawn and was not among the ones read, once the case was read again for it.
+    missing: Option<String>,
+    /// The report was asked for from outside its card.
     save_report: bool,
     compare_form: CompareForm,
     /// The case was read and the forms filled in once.
@@ -314,30 +331,25 @@ pub struct Results {
 }
 
 impl Results {
-    /// Has the tab scroll to `card` the next time it is drawn.
-    pub(super) fn show(&mut self, card: Card) {
-        self.jump = Some(card);
-    }
-
     /// Has the tab write the report the next time it is drawn.
     pub(super) fn ask_for_report(&mut self) {
         self.save_report = true;
     }
 
-    /// Scrolls to `card` when it is the one asked for, once.
-    fn scroll_to(&mut self, ui: &egui::Ui, card: Card) {
-        if self.jump == Some(card) {
-            self.jump = None;
-            ui.scroll_to_cursor(Some(egui::Align::TOP));
-        }
-    }
-
     /// Takes what the threads finished and starts what is wanted.
-    fn update(&mut self, dir: &Path, ctx: &Context) {
+    pub(super) fn update(&mut self, dir: &Path, ctx: &Context) {
         self.case.poll();
         self.report.poll();
         self.walls.poll();
         self.duct.poll();
+        self.tube_bank.poll();
+        self.rotors.poll();
+        self.airfoil.poll();
+        self.openings.poll();
+        self.axis.poll();
+        if let Slot::Done(Ok(line)) = &self.axis {
+            self.axis_shown.clone_from(line);
+        }
         if self.forces_form.is_empty()
             && let Slot::Done(Ok(walls)) = &self.walls
         {
@@ -393,6 +405,36 @@ impl Results {
             let case = Arc::clone(&case);
             self.duct = spawn(ctx, move || Ok(duct::of(&case, &time)));
         }
+        if self.tube_bank.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.tube_bank = spawn(ctx, move || Ok(tube_bank::of(&case, &time)));
+        }
+        if self.rotors.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.rotors = spawn(ctx, move || Ok(rotor::of(&case, &time)));
+        }
+        if self.airfoil.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.airfoil = spawn(ctx, move || Ok(airfoil::of(&case, &time)));
+        }
+        if self.openings.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.openings = spawn(ctx, move || Ok(openings::of(&case, &time)));
+        }
+        if self.axis.is_idle()
+            && let (Some(time), Some(field)) = (self.time.clone(), self.field.clone())
+        {
+            let case = Arc::clone(&case);
+            self.axis = spawn(ctx, move || Ok(AxisLine::of(&case, &time, &field)));
+        }
         if self.report.is_idle()
             && let (Some(time), Some(field)) = (self.time.clone(), self.field.clone())
         {
@@ -401,6 +443,124 @@ impl Results {
                 case.report(&time, &field).map_err(|e| e.to_string())
             });
         }
+    }
+
+    /// Measures on this field at this time from now on.
+    pub(super) fn look_at(&mut self, time: &str, field: &str) {
+        let Slot::Done(Ok(case)) = &self.case else {
+            return;
+        };
+        if !self.started {
+            return;
+        }
+        let case = Arc::clone(case);
+        if self.time.as_deref() != Some(time) {
+            if self.times.iter().any(|t| t == time) {
+                self.missing = None;
+                self.set_time(&case, time);
+            } else if self.missing.as_deref() != Some(time) {
+                // A run has written more since the case was read.
+                self.refresh();
+                self.missing = Some(time.to_owned());
+                return;
+            }
+        }
+        if self.field.as_deref() != Some(field) && self.fields.iter().any(|f| f == field) {
+            self.field = Some(field.to_owned());
+            self.forget();
+        }
+    }
+
+    /// Why nothing can be measured, when it cannot.
+    pub(super) fn trouble(&self) -> Option<&str> {
+        match (&self.case, &self.report) {
+            (Slot::Done(Err(message)), _) | (_, Slot::Done(Err(message))) => Some(message),
+            _ => None,
+        }
+    }
+
+    /// The field along the middle of the case.
+    pub(super) fn axis(&self) -> Option<&AxisLine> {
+        self.axis_shown.as_ref()
+    }
+
+    /// The point of the probe on the picture, with what was read there.
+    pub(super) fn mark(&self) -> Option<crate::viewer::Mark> {
+        let Slot::Done(Ok(probe)) = &self.probe else {
+            return None;
+        };
+        probe.cell?;
+        let value = match probe.value.as_slice() {
+            [x, y, z] => (x * x + y * y + z * z).sqrt(),
+            [one] => *one,
+            _ => return None,
+        };
+        let field = self.field.as_deref().unwrap_or_default();
+        Some(crate::viewer::Mark {
+            at: [probe.at.x, probe.at.y, probe.at.z].map(|v| v as f32),
+            text: format!("{} {}", said(value), fieldview::unit_of(field)),
+        })
+    }
+
+    /// The figures this flow is judged by: the coefficients of an airfoil, what goes through the
+    /// openings, or how the field is spread when it has neither.
+    pub(super) fn key_figures(&self) -> Option<KeyFigures> {
+        let four = said;
+        let row = |name: &str, value: String| (name.to_owned(), value);
+        if let Slot::Done(Ok(Some(foil))) = &self.airfoil {
+            let mut rows = vec![
+                row(tr("Drag"), format!("{:.5}", foil.cd)),
+                row(tr("Moment"), format!("{:.4}", foil.cm)),
+            ];
+            if foil.cd > 0.0 {
+                rows.push(row(
+                    tr("Lift over drag"),
+                    format!("{:.1}", foil.cl / foil.cd),
+                ));
+            }
+            return Some(KeyFigures {
+                title: tr("Airfoil"),
+                value: format!("{:.4}", foil.cl),
+                unit: tr("lift coefficient").to_owned(),
+                line: trf(
+                    "{} at {}°",
+                    &[&foil.settings.profile, &plain(foil.settings.alpha)],
+                ),
+                rows,
+            });
+        }
+        if matches!(self.openings, Slot::Working(_))
+            || matches!(self.airfoil, Slot::Working(_))
+            || matches!(self.rotors, Slot::Working(_))
+        {
+            return None;
+        }
+        if let Slot::Done(Ok(rotors)) = &self.rotors
+            && let [rotor] = rotors.as_slice()
+        {
+            return Some(rotor::figures(rotor));
+        }
+        if let Slot::Done(Ok(Some(r))) = &self.openings {
+            return Some(through(r));
+        }
+        let Slot::Done(Ok(report)) = &self.report else {
+            return None;
+        };
+        let v = &report.volume;
+        Some(KeyFigures {
+            title: tr("Figures"),
+            value: match v.average.as_slice() {
+                [one] => four(*one),
+                many => four(many.iter().map(|v| v * v).sum::<f64>().sqrt()),
+            },
+            unit: fieldview::unit_of(&report.field).to_owned(),
+            line: trf("Average of {}", &[&report.field]),
+            rows: vec![
+                row(tr("Minimum"), shown(&v.min)),
+                row(tr("Maximum"), shown(&v.max)),
+                row(tr("Volume"), format!("{} m³", plain(v.volume))),
+            ],
+        })
     }
 
     fn set_time(&mut self, case: &Case, time: &str) {
@@ -425,8 +585,13 @@ impl Results {
         self.report = Slot::Idle;
         self.walls = Slot::Idle;
         self.duct = Slot::Idle;
+        self.tube_bank = Slot::Idle;
+        self.rotors = Slot::Idle;
+        self.airfoil = Slot::Idle;
+        self.openings = Slot::Idle;
         self.profile = Slot::Idle;
         self.probe = Slot::Idle;
+        self.axis = Slot::Idle;
         self.section = Slot::Idle;
         self.saved = None;
         self.forces = Slot::Idle;
@@ -437,16 +602,136 @@ impl Results {
     }
 
     /// Reads the case again, for a run that wrote more times.
-    fn refresh(&mut self) {
+    pub(super) fn refresh(&mut self) {
         let (time, field) = (self.time.take(), self.field.take());
-        *self = Self::default();
+        *self = Self {
+            axis_shown: self.axis_shown.take(),
+            ..Self::default()
+        };
         self.time = time;
         self.field = field;
     }
 }
 
-/// The Results tab.
-pub(super) fn results_tab(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: &mut Results) {
+/// Four digits, and a power of ten where plain figures would be mostly zeros.
+fn said(v: f64) -> String {
+    if v == 0.0 || (1.0e-3..1.0e6).contains(&v.abs()) {
+        duct::four_digits(v)
+    } else {
+        format!("{v:.3e}")
+    }
+}
+
+/// The figures a flow is judged by: the one that matters most, and the rest under it.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct KeyFigures {
+    pub title: &'static str,
+    pub value: String,
+    pub unit: String,
+    pub line: String,
+    pub rows: Vec<(String, String)>,
+}
+
+/// What goes through a flow with openings.
+fn through(r: &OpeningsReport) -> KeyFigures {
+    let four = said;
+    let (flow, pressure) = if r.kinematic {
+        ("m³/s", "m²/s²")
+    } else {
+        ("kg/s", "Pa")
+    };
+    let into: f64 = r.openings.iter().map(|o| -o.flux.min(0.0)).sum();
+    // The mean over the openings on one side, by what goes through each.
+    let mean = |out: bool, of: &dyn Fn(&vortia_post::OpeningFlow) -> f64| {
+        let side = || r.openings.iter().filter(move |o| (o.flux > 0.0) == out);
+        let whole: f64 = side().map(|o| o.flux.abs()).sum();
+        (whole > 0.0).then(|| side().map(|o| o.flux.abs() * of(o)).sum::<f64>() / whole)
+    };
+    let mut rows = Vec::new();
+    if let Some(speed) = mean(true, &|o| o.speed) {
+        rows.push((tr("Speed out").to_owned(), format!("{} m/s", four(speed))));
+    }
+    if let (Some(from), Some(to)) = (mean(false, &|o| o.pressure), mean(true, &|o| o.pressure)) {
+        rows.push((
+            tr("Pressure drop").to_owned(),
+            format!("{} {pressure}", four(from - to)),
+        ));
+    }
+    if let Some(out) = r.mean_outflow() {
+        rows.push((tr("Temperature out").to_owned(), format!("{out:.1} K")));
+    }
+    rows.push((
+        tr("Mass imbalance").to_owned(),
+        format!("{:.3} %", r.imbalance.abs()),
+    ));
+    KeyFigures {
+        title: tr("Flow"),
+        value: four(into),
+        unit: flow.to_owned(),
+        line: trf("Through {} openings, at {}", &[&r.openings.len(), &r.time]),
+        rows,
+    }
+}
+
+/// The field along the middle of the case, from one end of its longest side to the other.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct AxisLine {
+    pub title: String,
+    pub runs: Vec<Vec<(f64, f64)>>,
+}
+
+impl AxisLine {
+    fn of(case: &Case, time: &str, field: &str) -> Option<Self> {
+        let bounds = case.bounds();
+        let size = bounds.size();
+        let (start, end, points) = LineForm::along(&bounds).parse().ok()?;
+        let (axis, across) = if size.x >= size.y && size.x >= size.z {
+            ("x", Vec3::new(0.0, 0.48 * size.y, 0.0))
+        } else if size.y >= size.z {
+            ("y", Vec3::new(0.48 * size.x, 0.0, 0.0))
+        } else {
+            ("z", Vec3::new(0.48 * size.x, 0.0, 0.0))
+        };
+        // Through the middle; what is half of something, or a slice of something round, has its
+        // axis along one side.
+        let half = case.mesh().patches().iter().any(|p| {
+            matches!(
+                p.kind,
+                PatchKind::Wedge | PatchKind::Symmetry | PatchKind::SymmetryPlane
+            )
+        });
+        let (middle, side) = (Vec3::default(), across * -1.0);
+        let lines = if half { [side, middle] } else { [middle, side] };
+        let best = lines
+            .into_iter()
+            .filter_map(|shift| {
+                let line = (start + shift, end + shift);
+                let profile = Profile::take(case, time, field, line, points).ok()?;
+                let inside = profile.samples.iter().filter(|s| s.cell.is_some()).count();
+                Some((inside, profile))
+            })
+            .reduce(|a, b| if b.0 > a.0 { b } else { a })?;
+        let (_, profile) = best;
+        let runs = profile.runs(profile.choices().len().saturating_sub(1));
+        let name = fieldview::field_name(field).unwrap_or(field);
+        (!runs.is_empty()).then(|| Self {
+            title: match fieldview::unit_of(field) {
+                "" => trf("{} along {}", &[&name, &axis]),
+                unit => format!("{} ({unit})", trf("{} along {}", &[&name, &axis])),
+            },
+            runs,
+        })
+    }
+}
+
+/// One analysis of the results.
+pub(super) fn analysis(
+    ui: &mut egui::Ui,
+    p: &Palette,
+    dir: &Path,
+    results: &mut Results,
+    which: Card,
+) {
     results.update(dir, ui.ctx());
     let case = match &results.case {
         Slot::Working(_) | Slot::Idle => {
@@ -466,75 +751,39 @@ pub(super) fn results_tab(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: &
         }
         return;
     }
-    let mut pick_time: Option<String> = None;
-    let mut pick_field: Option<String> = None;
-    let mut refresh = false;
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(tr("Time")).color(muted(p)));
-        let shown = results.time.clone().unwrap_or_default();
-        egui::ComboBox::from_id_salt("results-time")
-            .selected_text(shown.as_str())
-            .show_ui(ui, |ui| {
-                for t in results.times.iter().rev() {
-                    if ui.selectable_label(*t == shown, t).clicked() && *t != shown {
-                        pick_time = Some(t.clone());
-                    }
-                }
-            });
-        ui.add_space(space::MD);
-        ui.label(RichText::new(tr("Field")).color(muted(p)));
-        let shown = results.field.clone().unwrap_or_default();
-        egui::ComboBox::from_id_salt("results-field")
-            .selected_text(shown.as_str())
-            .show_ui(ui, |ui| {
-                for f in &results.fields {
-                    if ui.selectable_label(*f == shown, f).clicked() && *f != shown {
-                        pick_field = Some(f.clone());
-                    }
-                }
-            });
-        ui.add_space(space::MD);
-        refresh = ui.button(tr("Reload")).clicked();
-    });
-    if let Some(t) = pick_time {
-        results.set_time(&case, &t);
-    } else if let Some(f) = pick_field {
-        results.field = Some(f);
-        results.forget();
-    } else if refresh {
-        results.refresh();
-    }
-    ui.add_space(space::SM);
-    egui::ScrollArea::vertical()
-        .id_salt("results")
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            results.scroll_to(ui, Card::Overview);
+    let nothing = |ui: &mut egui::Ui, text: &str| {
+        ui.label(RichText::new(text).color(muted(p)));
+    };
+    match which {
+        Card::Overview => {
             overview(ui, p, results);
             ui.add_space(space::SM);
             report_row(ui, p, &case, results);
             ui.add_space(space::MD);
-            results.scroll_to(ui, Card::Walls);
-            walls_card(ui, p, &results.walls);
-            ui.add_space(space::MD);
             duct::duct_card(ui, p, &results.duct);
-            results.scroll_to(ui, Card::Probe);
-            probe_card(ui, p, &case, results);
-            ui.add_space(space::MD);
-            results.scroll_to(ui, Card::Line);
-            line_card(ui, p, &case, results);
-            ui.add_space(space::MD);
-            results.scroll_to(ui, Card::Section);
-            section_card(ui, p, &case, results);
-            ui.add_space(space::MD);
-            results.scroll_to(ui, Card::Forces);
-            forces_card(ui, p, &case, results);
-            ui.add_space(space::MD);
-            surface_card(ui, p, &case, results);
-            ui.add_space(space::MD);
-            results.scroll_to(ui, Card::Compare);
-            compare_card(ui, p, dir, results);
-        });
+            tube_bank::tube_bank_card(ui, p, &results.tube_bank, &mut results.around);
+            rotor::rotor_card(ui, p, &results.rotors);
+            airfoil::airfoil_card(ui, p, &results.airfoil, &mut results.along);
+        }
+        Card::Openings => match &results.openings {
+            Slot::Done(Ok(Some(_))) => openings::openings_card(ui, p, &results.openings),
+            Slot::Done(_) => nothing(ui, tr("This flow has no openings to compare.")),
+            _ => wait(ui, tr("Adding up the field…")),
+        },
+        Card::Walls => match &results.walls {
+            Slot::Done(Ok(walls)) if walls.is_empty() => {
+                nothing(ui, tr("The case has no walls."));
+            }
+            Slot::Done(_) => walls_card(ui, p, &results.walls),
+            _ => wait(ui, tr("Adding up the field…")),
+        },
+        Card::Probe => probe_card(ui, p, &case, results),
+        Card::Line => line_card(ui, p, &case, results),
+        Card::Section => section_card(ui, p, &case, results),
+        Card::Forces => forces_card(ui, p, &case, results),
+        Card::Surface => surface_card(ui, p, &case, results),
+        Card::Compare => compare_card(ui, p, dir, results),
+    }
 }
 
 /// The button that writes what the tab shows as a Markdown report in the case.
@@ -561,6 +810,18 @@ fn report_row(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
             let mut body = summary::markdown(&name, report, walls, forces);
             if let Slot::Done(Ok(Some(duct))) = &results.duct {
                 body.push_str(&duct::markdown(duct));
+            }
+            if let Slot::Done(Ok(Some(bank))) = &results.tube_bank {
+                body.push_str(&tube_bank::markdown(bank));
+            }
+            if let Slot::Done(Ok(rotors)) = &results.rotors {
+                body.push_str(&rotor::markdown(rotors));
+            }
+            if let Slot::Done(Ok(Some(foil))) = &results.airfoil {
+                body.push_str(&airfoil::markdown(foil));
+            }
+            if let Slot::Done(Ok(Some(openings))) = &results.openings {
+                body.push_str(&openings::markdown(openings));
             }
             let field: String = report
                 .field
@@ -618,16 +879,12 @@ fn wait(ui: &mut egui::Ui, text: &str) {
     });
 }
 
-fn card<R>(ui: &mut egui::Ui, p: &Palette, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    Frame::NONE
-        .fill(for_egui::color(p.surface_sunken))
-        .corner_radius(corner(component::CONTROL_RADIUS))
-        .inner_margin(Margin::same(space::MD as i8))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            add(ui)
-        })
-        .inner
+fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    ui.vertical(|ui| {
+        ui.set_width(ui.available_width());
+        add(ui)
+    })
+    .inner
 }
 
 /// A number with a few digits, plain where it is of a size to read and scientific otherwise.
@@ -642,7 +899,17 @@ fn plain(v: f64) -> String {
         let s = format!("{v:.5}");
         s.trim_end_matches('0').trim_end_matches('.').to_owned()
     } else {
-        format!("{v:.4e}")
+        // The digits that are there: `8e-4`, not `8.0000e-4`.
+        let s = format!("{v:.4e}");
+        match s.split_once('e') {
+            Some((digits, power)) => {
+                format!(
+                    "{}e{power}",
+                    digits.trim_end_matches('0').trim_end_matches('.')
+                )
+            }
+            None => s,
+        }
     }
 }
 
@@ -657,7 +924,7 @@ fn shown(values: &[f64]) -> String {
 }
 
 fn overview(ui: &mut egui::Ui, p: &Palette, results: &Results) {
-    card(ui, p, |ui| match &results.report {
+    card(ui, |ui| match &results.report {
         Slot::Idle | Slot::Working(_) => wait(ui, tr("Adding up the field…")),
         Slot::Done(Err(message)) => {
             ui.colored_label(for_egui::color(p.status_danger_fg), message.as_str());
@@ -666,7 +933,8 @@ fn overview(ui: &mut egui::Ui, p: &Palette, results: &Results) {
             ui.label(RichText::new(trf("{} at {}", &[&report.field, &report.time])).strong());
             ui.add_space(space::SM);
             let v = &report.volume;
-            ui.horizontal_wrapped(|ui| {
+            let look = super::shell::look_of(ui.ctx());
+            ui.scope(|ui| {
                 for (name, value) in [
                     (tr("Cells"), v.cells.to_string()),
                     (tr("Volume"), plain(v.volume)),
@@ -675,9 +943,7 @@ fn overview(ui: &mut egui::Ui, p: &Palette, results: &Results) {
                     (tr("Maximum"), shown(&v.max)),
                     (tr("Integral"), shown(&v.integral)),
                 ] {
-                    ui.label(RichText::new(name).color(muted(p)));
-                    ui.label(value);
-                    ui.add_space(space::MD);
+                    super::workspace::figure(ui, &look, name, &value);
                 }
             });
             ui.add_space(space::MD);
@@ -743,17 +1009,14 @@ fn walls_card(ui: &mut egui::Ui, p: &Palette, walls: &Slot<Vec<WallReport>>) {
         Slot::Idle | Slot::Working(_) => return,
         Slot::Done(Ok(reports)) if reports.is_empty() => return,
         Slot::Done(Err(message)) => {
-            card(ui, p, |ui| {
-                ui.label(RichText::new(tr("Walls")).strong());
+            card(ui, |ui| {
                 ui.label(RichText::new(trf("Not worked out: {}", &[&message])).color(muted(p)));
             });
             return;
         }
         Slot::Done(Ok(reports)) => reports,
     };
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Walls")).strong());
-        ui.add_space(space::SM);
+    card(ui, |ui| {
         egui::ScrollArea::horizontal()
             .id_salt("results-walls-scroll")
             .show(ui, |ui| {
@@ -807,27 +1070,13 @@ fn walls_card(ui: &mut egui::Ui, p: &Palette, walls: &Slot<Vec<WallReport>>) {
     });
 }
 
-fn point_row(ui: &mut egui::Ui, label: &str, p: &Palette, form: &mut PointForm) {
-    ui.label(RichText::new(label).color(muted(p)));
-    for (text, axis) in form.0.iter_mut().zip(["x", "y", "z"]) {
-        ui.label(RichText::new(axis).size(font_size::SMALL).color(muted(p)));
-        ui.add(
-            egui::TextEdit::singleline(text)
-                .frame(crate::app::field(ui))
-                .desired_width(86.0),
-        );
-    }
-}
-
 fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Results) {
     let mut ask = false;
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Probe")).strong());
+    card(ui, |ui| {
+        form::point(ui, p, tr("At"), &mut results.point.0);
         ui.add_space(space::SM);
-        ui.horizontal(|ui| {
-            point_row(ui, tr("At"), p, &mut results.point);
-            ask = accent_button(ui, p, tr("Read")).clicked();
-        });
+        ask = accent_button(ui, p, tr("Read")).clicked();
+        ui.add_space(space::SM);
         match &results.probe {
             Slot::Working(_) => wait(ui, tr("Reading…")),
             Slot::Done(Err(message)) => {
@@ -862,24 +1111,13 @@ fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
 
 fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Results) {
     let (mut ask, mut save) = (false, false);
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Line")).strong());
+    card(ui, |ui| {
+        form::point(ui, p, tr("From"), &mut results.line.start.0);
+        form::point(ui, p, tr("To"), &mut results.line.end.0);
+        form::amount(ui, p, tr("Points"), "", &mut results.line.points);
         ui.add_space(space::SM);
-        ui.horizontal(|ui| point_row(ui, tr("From"), p, &mut results.line.start));
-        ui.horizontal(|ui| {
-            point_row(ui, tr("To"), p, &mut results.line.end);
-            ui.label(
-                RichText::new(tr("Points"))
-                    .size(font_size::SMALL)
-                    .color(muted(p)),
-            );
-            ui.add(
-                egui::TextEdit::singleline(&mut results.line.points)
-                    .frame(crate::app::field(ui))
-                    .desired_width(56.0),
-            );
-            ask = accent_button(ui, p, tr("Sample")).clicked();
-        });
+        ask = accent_button(ui, p, tr("Sample")).clicked();
+        ui.add_space(space::SM);
         match &results.profile {
             Slot::Idle => {}
             Slot::Working(_) => wait(ui, tr("Sampling…")),
@@ -897,7 +1135,9 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
                     });
                 }
                 let choice = results.choice.min(choices.len().saturating_sub(1));
-                plot(ui, p, &profile.runs(choice));
+                plot(ui, p, &profile.runs(choice), &|x| {
+                    trf("distance {}", &[&plain(x)])
+                });
                 ui.horizontal(|ui| {
                     save = ui.button(tr("Save CSV")).clicked();
                     if let Some((ok, message)) = &results.saved {
@@ -946,9 +1186,9 @@ fn save_csv(dir: &Path, profile: &Profile) -> (bool, String) {
     }
 }
 
-/// The values against the distance along the line, with the range at the corners and the
+/// The values against where they are, said by `along`, with the range at the corners and the
 /// reading under the pointer.
-fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>]) {
+fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>], along: &dyn Fn(f64) -> String) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), PLOT_HEIGHT), Sense::hover());
     let painter = ui.painter_at(rect);
@@ -1023,7 +1263,7 @@ fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>]) {
     painter.text(
         Pos2::new(inner.right(), rect.bottom() - 4.0),
         Align2::RIGHT_BOTTOM,
-        format!("distance {}", plain(x1)),
+        along(x1),
         small.clone(),
         muted(p),
     );
@@ -1049,7 +1289,7 @@ fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>]) {
     {
         let spot = to_screen((x, y));
         painter.circle_filled(spot, 4.0, ink);
-        let text = format!("{}  at {}", plain(y), plain(x));
+        let text = trf("{} at {}", &[&plain(y), &plain(x)]);
         let anchor = if spot.x > rect.center().x {
             Align2::RIGHT_BOTTOM
         } else {
@@ -1146,7 +1386,7 @@ mod tests {
         assert_eq!(plain(0.0), "0");
         assert_eq!(plain(2.5), "2.5");
         assert_eq!(plain(101325.0), "101325");
-        assert_eq!(plain(1.0e-7), "1.0000e-7");
+        assert_eq!(plain(1.0e-7), "1e-7");
         assert_eq!(shown(&[1.0, 2.0, 3.0]), "(1 2 3)");
     }
 
@@ -1250,7 +1490,19 @@ mod tests {
         let draw = |dir: &Path, results: &mut Results| {
             let p = super::super::palette(&ctx);
             let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-                results_tab(ui, &p, dir, results);
+                for card in [
+                    Card::Overview,
+                    Card::Openings,
+                    Card::Walls,
+                    Card::Probe,
+                    Card::Line,
+                    Card::Section,
+                    Card::Forces,
+                    Card::Surface,
+                    Card::Compare,
+                ] {
+                    ui.push_id(card as usize, |ui| analysis(ui, &p, dir, results, card));
+                }
             });
             out.textures_delta.clear();
         };
