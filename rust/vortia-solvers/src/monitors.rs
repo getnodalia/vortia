@@ -291,6 +291,17 @@ impl Monitors {
         })
     }
 
+    /// The lift last recorded by the first `forceCoeffs`, a force over the density.
+    pub(crate) fn lift(&self) -> Option<f64> {
+        self.all.iter().find_map(|m| match &m.kind {
+            Kind::Forces(f) => f.coefficients.as_ref().map(|c| {
+                let [_, lift, _] = f.last.unwrap_or_default();
+                0.5 * lift * c.speed * c.speed * c.area
+            }),
+            _ => None,
+        })
+    }
+
     /// Records the flow at `time`, reached with a step of `delta_t`.
     pub(crate) fn record(&mut self, flow: &Snapshot, time: f64, delta_t: f64) -> Result<()> {
         self.steps += 1;

@@ -31,6 +31,7 @@ use crate::marching::{
     write_old_vec,
 };
 use crate::monitors::{Monitors, Snapshot};
+use crate::runaway;
 use crate::scalar_transport::face_values;
 
 /// What one time step did.
@@ -391,6 +392,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 *uc = hb - g * r;
             }
         }
+        runaway::check(&name, &u)?;
 
         let written = tick.writes;
         if !monitors.is_empty() {

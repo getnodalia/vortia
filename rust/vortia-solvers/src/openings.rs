@@ -22,7 +22,7 @@ use crate::case::Case;
 use crate::error::{Result, SolverError};
 
 /// Above it a residual says that the run has not found its flow yet, however still it looks.
-const LOST: f64 = 1.0e-2;
+pub(crate) const LOST: f64 = 1.0e-2;
 
 /// The most iterations it can be asked to look back on.
 const LONGEST: f64 = 1.0e5;

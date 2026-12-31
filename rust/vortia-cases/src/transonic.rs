@@ -8,7 +8,7 @@
 //! air's viscosity follows from the temperature; a Reynolds number, as wind tunnels give, sets
 //! the pressure instead.
 
-use crate::airfoil::{Airfoil, DEPTH, field_file, first_cell, inlet_out};
+use crate::airfoil::{Airfoil, DEPTH, field_file, first_height, force_coefficients, inlet_out};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::size;
@@ -198,7 +198,7 @@ impl TransonicAirfoil {
         let sst = self.model == GasModel::KOmegaSst;
         let y1 = if viscous {
             // The y+ is that of the cell's centre, which is where the wall functions take it.
-            2.0 * first_cell(yplus, reynolds, chord)
+            first_height(yplus, reynolds, chord)
         } else {
             // Nearly square cells on the surface, which has no boundary layer.
             0.32 * chord / foil.cells_chord.max(1) as f64
@@ -281,14 +281,7 @@ impl TransonicAirfoil {
                 &inlet_out(&format!("{t:?}")),
             ),
         ];
-        // Drag, lift and moment every iteration, which also tell when the run may end.
-        let forces = format!(
-            "    {}\n    {{\n        type            forceCoeffs;\n        patches         (airfoil);\n        rho             rhoInf;\n        rhoInf          {density:?};\n        magUInf         {speed:?};\n        lRef            {chord};\n        Aref            {:?};\n        dragDir         ({cos_a} {sin_a} 0);\n        liftDir         ({} {cos_a} 0);\n        CofR            ({} 0 0);\n        writeControl    timeStep;\n        writeInterval   1;\n    }}\n",
-            crate::FORCE_RECORD,
-            DEPTH * chord * chord,
-            -sin_a,
-            0.25 * chord,
-        );
+        let forces = force_coefficients((speed * cos_a, speed * sin_a), chord, density);
         let nu = viscosity / density;
         if sst {
             let k = 1.5 * (speed * intensity).powi(2);

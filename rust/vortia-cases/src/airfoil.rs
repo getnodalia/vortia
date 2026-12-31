@@ -17,7 +17,7 @@ pub enum AirfoilModel {
     /// Spalart–Allmaras with Spalding's wall function: the aerospace default, good for attached
     /// and mildly separated flow at any first-cell height.
     SpalartAllmaras,
-    /// k-ω SST with wall functions (needs the first cell in the log layer, `yplus` of 30 or more).
+    /// k-ω SST, down to the wall or with wall functions (`yplus` around 1, or of 30 or more).
     KOmegaSst,
 }
 
@@ -48,7 +48,7 @@ pub struct Airfoil {
     pub cells_normal: usize,
     /// Cells along the wake.
     pub cells_wake: usize,
-    /// The first cell's height, as a `y+` for a flat plate at this Reynolds number.
+    /// The `y+` of the first cell's centre, for a flat plate at this Reynolds number.
     pub yplus: f64,
     pub model: AirfoilModel,
     /// Free-stream turbulence intensity of the k-ω SST run (a fraction of the speed).
@@ -69,9 +69,9 @@ impl Default for Airfoil {
             far: 20.0,
             wake: 20.0,
             cells_chord: 120,
-            cells_normal: 64,
+            cells_normal: 96,
             cells_wake: 40,
-            yplus: 30.0,
+            yplus: 1.0,
             model: AirfoilModel::SpalartAllmaras,
             intensity: 0.001,
         }
@@ -80,6 +80,10 @@ impl Default for Airfoil {
 
 /// The depth of the one cell the 2D flow is solved in, as a fraction of the chord.
 pub(crate) const DEPTH: f64 = 0.1;
+/// The furthest far field of an incompressible airfoil, in chords. Past some 60 the columns of
+/// cells above the profile are thousands of times taller than wide at the outer edge, and
+/// `simpleFoam` blows up there; `vortiaCentralFoam` does not.
+const FURTHEST: f64 = 50.0;
 /// Points sampled on each surface for the spline the block edge follows.
 pub(crate) const SURFACE_POINTS: usize = 160;
 /// Points on the quarter circle of the far field.
@@ -522,7 +526,13 @@ impl Airfoil {
         let angle = self.angle()?;
         let nu = speed * chord / reynolds;
         let depth = DEPTH * chord;
-        let block_mesh_dict = self.c_grid(first_cell(yplus, reynolds, chord))?;
+        if self.far > FURTHEST {
+            return Err(CaseError::Invalid(format!(
+                "an incompressible airfoil takes a far field at up to {FURTHEST} chords, not {}",
+                self.far
+            )));
+        }
+        let block_mesh_dict = self.c_grid(first_height(yplus, reynolds, chord))?;
 
         let (sin_a, cos_a) = angle.sin_cos();
         let (ux, uy) = (speed * cos_a, speed * sin_a);
@@ -545,6 +555,14 @@ impl Airfoil {
             },
         ];
         files.extend(self.flow_files((ux, uy), nu, speed, intensity));
+        files.push(File {
+            path: "constant/farFieldVortex",
+            text: format!(
+                "{}// The far field of an airfoil that lifts: the stream and the vortex its lift is, seen from\n// afar. Vortia's own; OpenFOAM ignores this file and holds the plain stream there.\npatches         (farfield outlet);\ncentre          ({} 0 0);\nflowVelocity    ({ux} {uy} 0);\nspan            {depth};\n",
+                header("dictionary", "constant", "farFieldVortex"),
+                0.25 * chord,
+            ),
+        });
         Ok(FileSet {
             files,
             block_mesh_dict,
@@ -674,8 +692,9 @@ impl Airfoil {
             File {
                 path: "system/controlDict",
                 text: format!(
-                    "{}application     simpleFoam;\nstartFrom       startTime;\nstartTime       0;\nstopAt          endTime;\nendTime         4000;\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   500;\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  8;\ntimeFormat      general;\ntimePrecision   6;\nrunTimeModifiable true;\n",
-                    header("dictionary", "system", "controlDict")
+                    "{}application     simpleFoam;\nstartFrom       startTime;\nstartTime       0;\nstopAt          endTime;\nendTime         4000;\ndeltaT          1;\nwriteControl    timeStep;\nwriteInterval   500;\npurgeWrite      0;\nwriteFormat     ascii;\nwritePrecision  8;\ntimeFormat      general;\ntimePrecision   6;\nrunTimeModifiable true;\n\nfunctions\n{{\n{}}}\n",
+                    header("dictionary", "system", "controlDict"),
+                    force_coefficients((ux, uy), self.chord, 1.0),
                 ),
             },
             File {
@@ -688,7 +707,7 @@ impl Airfoil {
             File {
                 path: "system/fvSolution",
                 text: format!(
-                    "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 2;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.7;\n    }}\n    equations\n    {{\n        U               0.9;\n{relaxation}    }}\n}}\n",
+                    "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    U\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-09;\n        relTol          0.05;\n    }}\n\n{extra_solvers}}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 2;\n    forcesControl\n    {{\n        change          0.001;\n        iterations      300;\n    }}\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n{residuals}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               0.7;\n    }}\n    equations\n    {{\n        U               0.9;\n{relaxation}    }}\n}}\n",
                     header("dictionary", "system", "fvSolution")
                 ),
             },
@@ -711,11 +730,25 @@ impl Airfoil {
     }
 }
 
-/// The height of the first cell for a `y+`, for a flat plate at the chord's Reynolds number, from
+/// The `forceCoeffs` entry of an airfoil: drag, lift and moment about the quarter chord every
+/// iteration, which also tell when the run may end.
+pub(crate) fn force_coefficients((ux, uy): (f64, f64), chord: f64, density: f64) -> String {
+    let speed = ux.hypot(uy);
+    let (cos_a, sin_a) = (ux / speed, uy / speed);
+    format!(
+        "    {}\n    {{\n        type            forceCoeffs;\n        patches         (airfoil);\n        rho             rhoInf;\n        rhoInf          {density:?};\n        magUInf         {speed:?};\n        lRef            {chord};\n        Aref            {:?};\n        dragDir         ({cos_a} {sin_a} 0);\n        liftDir         ({} {cos_a} 0);\n        CofR            ({} 0 0);\n        writeControl    timeStep;\n        writeInterval   1;\n    }}\n",
+        crate::FORCE_RECORD,
+        DEPTH * chord * chord,
+        -sin_a,
+        0.25 * chord,
+    )
+}
+
+/// The height of the first cell that puts its centre at a `y+`, for a flat plate at the chord's Reynolds number, from
 /// Schlichting's skin friction `Cf = (2 log10 Re − 0.65)^−2.3`.
-pub(crate) fn first_cell(yplus: f64, reynolds: f64, chord: f64) -> f64 {
+pub(crate) fn first_height(yplus: f64, reynolds: f64, chord: f64) -> f64 {
     let cf = (2.0 * reynolds.log10() - 0.65).powf(-2.3);
-    yplus * chord / (reynolds * (0.5 * cf).sqrt())
+    2.0 * yplus * chord / (reynolds * (0.5 * cf).sqrt())
 }
 
 /// A field of an airfoil case: what it starts as and its conditions on the profile, the far field

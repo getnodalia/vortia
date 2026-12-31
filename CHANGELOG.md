@@ -40,10 +40,13 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Contorno de campo lejano en `vortiaCentralFoam`: `freestreamPressure` y `freestreamVelocity`, que dejan salir las ondas. El solver admite también mallas 2D planas y flujo sin viscosidad.
 - Viscosidad de Sutherland (`transport sutherland`) en `vortiaCentralFoam`.
 - `vortiaCentralFoam` escribe el historial de `forces` y `forceCoeffs`, y con `vortiaConvergence { forcesChange 0.001; forcesIterations 500; }` para cuando dejan de moverse. El registro y la ventana dicen «fuerzas estables», no «convergido».
+- Campo lejano de un perfil que sustenta, en `simpleFoam`: `constant/farFieldVortex` suma a la corriente el vórtice de la sustentación que registra `forceCoeffs`. Los casos de `vortia new airfoil` lo llevan. OpenFOAM no lee ese archivo.
+- `simpleFoam` puede parar cuando las fuerzas dejan de moverse: `forcesControl { change 0.001; iterations 300; }` en `SIMPLE`, con un `forceCoeffs` entre las `functions`.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado
 
+- `vortia new airfoil` malla hasta la pared por defecto (`cells-normal=96`, `yplus=1`) y registra la sustentación, la resistencia y el momento en cada iteración. En un NACA 0012 a 10° la resistencia pasa de un 27 % por encima de la referencia de la NASA a un 7 %, y a 15° ya no se desprende. Tarda unas tres veces más que con función de pared; `cells-normal=64 yplus=30` da la malla de antes.
 - La convección natural converge en muchas menos iteraciones con SIMPLEC: la cavidad de de Vahl Davis a Ra = 1e6 con 64 × 64 celdas pasa de 3398 a 151. Un caso ya creado sigue como estaba; se cambia con `consistent yes;` en `SIMPLE`, `p_rgh 1;`, `U 0.9;` y `T 0.98;` en la relajación.
 - Un cálculo usa todos los núcleos que le deje Preferencias (o `VORTIA_THREADS`) también al montar las ecuaciones, al resolver la presión y en la tobera, donde hasta ahora trabajaba casi siempre uno solo. Con 4 núcleos tarda aproximadamente la mitad, y algo menos en mallas grandes: un perfil de 160 000 celdas pasa de 18,5 a 7,8 s por cada 30 iteraciones. El resultado no depende del número de núcleos.
 - Desde 16 384 celdas, `smoothSolver` con `symGaussSeidel` reparte las celdas en rangos por sí solo, así que sus iteraciones pueden no coincidir con las de OpenFOAM. La solución es la misma; con `nBlocks 1` se recupera el barrido de OpenFOAM.
@@ -53,6 +56,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 ### Corregido
 
 - El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
+- Un cálculo incompresible o de convección natural que se dispara para y lo dice. Antes podía llegar hasta la última iteración con velocidades sin sentido y darse por terminado.
+- `yplus` en los perfiles y en los cuerpos 3D es el del centro de la primera celda, que es donde trabaja la función de pared. Antes era su altura, y el centro quedaba a la mitad. Los casos nuevos tienen la primera celda el doble de alta; los ya creados no cambian.
+- Un perfil incompresible no admite un campo lejano a más de 50 cuerdas, porque el cálculo se disparaba.
 - El momento de cabeceo de un perfil (`vortia airfoil`, la pestaña Resultados y su informe) salía con el signo cambiado. Ahora es positivo cuando levanta el morro. La sustentación y la resistencia no cambian.
 - Un caso de cuña podía no darse nunca por convergido por el residuo de `Uz`, que solo tenía ruido de redondeo.
 - En los formularios de caso nuevo, un número muy pequeño, como la viscosidad del agua, se veía como 0 y se perdía al arrastrarlo. Ahora se escribe con exponente.
