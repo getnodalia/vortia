@@ -1,5 +1,7 @@
 ## Español
 
+- Corregido el calor de las paredes en flujo turbulento con agua u otros líquidos: salía el doble del real o más. Con aire no se notaba. Repite los casos de este tipo que hayas calculado.
+- Calor en conductos: un tubo o un canal que se calienta o se enfría es un caso nuevo, y los resultados dan el número de Nusselt y la fricción junto a los de un tubo liso.
 - Convección natural: un recinto cerrado con una pared caliente y otra fría se crea como caso nuevo, y desde la terminal o el asistente también a partir de un dibujo.
 - Flujos que cambian con el tiempo: `pimpleFoam` con fuerzas, sondas y medias, y `vortia history` para la frecuencia y el número de Strouhal.
 - Los cálculos incompresibles nuevos tardan entre dos y cuatro veces menos, y todos aprovechan mejor los núcleos del ordenador.
@@ -10,6 +12,8 @@
 
 ## English
 
+- Fixed the heat through walls in turbulent flow of water and other liquids: it came out twice the real one or more. With air it did not show. Run such cases again.
+- Heat in ducts: a pipe or a channel that is heated or cooled is a new case, and the results give the Nusselt number and the friction beside those of a smooth pipe.
 - Natural convection: a closed box with a hot wall and a cold one is a new case, and from the terminal or the assistant it can also start from a drawing.
 - Flows that change with time: `pimpleFoam` with forces, probes and averages, and `vortia history` for the frequency and the Strouhal number.
 - New incompressible cases solve two to four times faster, and every run makes better use of the computer's cores.

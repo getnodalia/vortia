@@ -4,7 +4,10 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use vortia_cases::{Airfoil, Cavity, Channel, Enclosure, Geometry, Jet, Nozzle, NozzleKind, Plate};
+use vortia_cases::{
+    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Jet, Nozzle, NozzleKind,
+    Plate,
+};
 
 /// `vortia new KIND DIR [NAME=VALUE...]`.
 pub fn run(args: &[&str]) -> ExitCode {
@@ -25,7 +28,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -49,6 +52,7 @@ pub fn run(args: &[&str]) -> ExitCode {
                 ),
             );
             note_convection(dir, &geometry);
+            note_duct(dir, &geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -63,6 +67,8 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "channel" => Geometry::Channel(Channel::default()),
         "cavity" => Geometry::Cavity(Cavity::default()),
         "enclosure" => Geometry::Enclosure(Enclosure::default()),
+        "heated-pipe" => Geometry::Duct(Duct::new(DuctSection::Pipe)),
+        "heated-channel" => Geometry::Duct(Duct::new(DuctSection::Channel)),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
@@ -71,7 +77,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
             ));
         }
     };
@@ -93,6 +99,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Body(b) => b.set(name, number),
             Geometry::Revolved(r) => r.set(name, number),
             Geometry::Enclosure(e) => e.set(name, number),
+            Geometry::Duct(d) => d.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -314,6 +321,36 @@ fn note_convection(dir: &str, geometry: &Geometry) {
             "the density changes by {:.0} % between the walls and the equations take it as nearly \
              constant (Boussinesq): with more than about 10 % the result is not to be relied on",
             100.0 * room.density_change()
+        );
+    }
+}
+
+/// Says how a heated duct is modelled, where its heat transfer is read, and when it is in between
+/// laminar and turbulent, where neither model is right.
+fn note_duct(dir: &str, geometry: &Geometry) {
+    let Geometry::Duct(duct) = geometry else {
+        return;
+    };
+    let reynolds = duct.reynolds();
+    let model = if duct.is_laminar() {
+        "laminar"
+    } else {
+        "turbulent, k-omega SST"
+    };
+    out!(
+        "Reynolds number: {reynolds:.3e} ({model}). Once solved, `vortia duct {dir} wall` gives \
+         the Nusselt number and the friction along it"
+    );
+    if (2300.0..1.0e4).contains(&reynolds) {
+        fail!(
+            "below a Reynolds number of about 10000 a duct is not fully turbulent: expect a larger \
+             error in its heat transfer"
+        );
+    }
+    if !duct.is_laminar() && duct.y_plus > 5.0 && duct.y_plus < 30.0 {
+        fail!(
+            "between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer \
+             at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"
         );
     }
 }

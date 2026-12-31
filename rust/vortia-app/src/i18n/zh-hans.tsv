@@ -46,6 +46,7 @@ A point on each edge	每条边上的一个点
 A pressure on the top and the column's own weight, held at the foot.	顶部压力与柱自重，底部固定。
 A report file from another run	来自其他运行的报告文件
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	型钢名称（IPE300、HEA200）或 Name rect b=200 h=400（mm）。
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	圆管或两块宽平板之间的空间，其壁面加热或冷却流经的流体。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和摩擦，并与光滑管的数值并列。
 A saved sketch	已保存的草图
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	壁面上的小孔，空气由此排入开放大气，取旋转体的 5° 楔形：可压缩、k-ω SST、稳态（rhoSimpleFoam）。射流压力比为 1.18 的实践算例。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空间框架以 space 行开始。节点输入 x y z，y 轴向上；杆件可绕其轴线旋转。荷载单位为 kN、kN/m 和 kN·m，荷载注明 global 时沿整体坐标轴。
@@ -151,6 +152,8 @@ Bed slope	底坡
 Behaviour factor q	行为系数 q
 Bending moment	弯矩
 Bending moment (sagging +)	弯矩（下凹为正）
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	雷诺数在 2300 与 3000 之间时，管道流动既非层流也非湍流：没有适用的关联式。
+Between plates	平板之间
 Blank	空白
 Blank drawing	空白图纸
 Block	块体
@@ -215,7 +218,7 @@ Chamfer	倒角
 Chamfer edges	倒角边
 Change {}	更改 {}
 Changes how long the next runs take, never their answer	改变之后运行所需的时间，从不改变结果
-Channel	频道
+Channel	通道
 Channel with a block	带块体的通道
 Check for updates…	检查更新…
 Checking	正在检查
@@ -373,6 +376,7 @@ Design	设计
 Design a converging-diverging nozzle for Mach 2	为马赫数 2 设计收缩-扩张喷管
 Design back pressure	设计背压
 Diameter	直径
+Difference	差异
 Different section or reference definitions: compare the assumptions before interpreting a change.	截面或参考定义不同：解释变化前请先比较其假设。
 Dimension	尺寸
 Dimensions	尺寸
@@ -381,6 +385,7 @@ Discard changes	放弃更改
 Displacement	位移
 Display	显示
 Distance	距离
+Distance between the plates	平板间距
 Distance to the bottom fibre	距底纤维的距离
 Distance to the far field	远场距离
 Distance to the top fibre	距顶纤维的距离
@@ -407,6 +412,7 @@ Draw, mesh and solve	绘制、划分网格并求解
 Drawn outline	绘制的轮廓
 Drawn region	绘制的区域
 Drop a case folder or a geometry file to open it	拖入算例文件夹或几何文件即可打开
+Duct	管道
 Duct with heat addition (Rayleigh)	加热管道（Rayleigh）
 Duplicate case	复制算例
 Duplicate the case	复制算例
@@ -580,6 +586,7 @@ Half-sine pulse	半正弦脉冲
 Harmonic force	简谐力
 Head loss	水头损失
 Heat	热
+Heat capacity per volume	单位体积热容
 Heat flux	热流
 Heat flux in	流入热流
 Heat generated	生成的热量
@@ -592,6 +599,8 @@ Heat soaking into a wall	热量渗入墙体
 Heat source	热源
 Heat transfer	传热
 Heat transfer coefficient	换热系数
+Heat transfer in a pipe	管内传热
+Heated duct	加热管道
 Heated enclosure	加热的封闭腔体
 Height	高度
 Height z	高度 z
@@ -1011,6 +1020,7 @@ Rectangular pulse	矩形脉冲
 Rectangular section	矩形截面
 Redo	恢复
 Reduce motion	减少动效
+Reference	参考值
 Reference length (0: along the stream)	参考长度（0：沿流动方向）
 Reference values	参考值
 Refinements at the body	物体处的加密
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	反转滚轮缩放
 Revert	还原
 Revolved (5° wedge)	旋转（5° 楔形）
 Reynolds number	雷诺数
+Reynolds number {}, {} diameters from the inlet	雷诺数 {}，距入口 {} 倍直径
 Right reaction	右反力
 Right side	右边
 Rise time	上升时间
@@ -1061,6 +1072,7 @@ Root chord	根弦
 Rotate	旋转
 Round edges	圆角边
 Round hole	圆孔
+Round pipe	圆管
 Rounded throat	圆角喉部
 Row of copies	一排副本
 Rows	行
@@ -1320,9 +1332,11 @@ The engine could not start: {}	无法启动求解核心：{}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口压力低于环境压力的 0.4 倍（Summerfield）：流动可能在喷管内分离。
 The field could not be read.	无法读取场。
 The file could not be read.	无法读取该文件。
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	第一层网格既不在壁面层之内（y+ 不超过 5），也不在其外（30 或以上）：热量和摩擦可能偏低 20 %。
 The flow	流动
 The flow comes along x.	流动沿 x 方向进行。
 The flow could not be computed.	无法计算流动。
+The flow has not settled along the duct: make it longer to compare.	流动沿管道尚未稳定：请加长管道再比较。
 The free-stream pressure	自由流压力
 The grey line is the load, as the movement it would cause if it acted slowly.	灰线为荷载，显示若缓慢作用时将引起的位移。
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	正激波前后马赫数、压力、密度、温度与总压的跃变。
@@ -1346,6 +1360,8 @@ The position needs a number.	位置需要一个数字。
 The provider, the permissions and access for other programs.	提供方、权限以及其他程序的访问权限。
 The reference area	参考面积
 The reference density	参考密度
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	参考值是光滑管：热量用 Gnielinski 关联式（误差约 10 %），摩擦用 Petukhov 公式。
+The reference is the exact laminar solution.	参考值是层流的精确解。
 The reference length	参考长度
 The reference pressure	参考压力
 The reference speed	参考速度
@@ -1389,6 +1405,7 @@ Thermal strain	热应变
 They appear as the solver reports each step.	求解器报告每一步时它们会出现。
 Thin airfoil (NACA four-digit camber)	薄翼型（NACA 四位数弯度）
 Thin-walled pressure vessel	薄壁压力容器
+This case	本算例
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	这是一个已归档的项目。重新打开所属的原生算例，以保留其已保存的设置和结果。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 个节点：仅在您请求时求解，而非每次击键都求解。
 This patch is not in the mesh.	该面片不在网格中。

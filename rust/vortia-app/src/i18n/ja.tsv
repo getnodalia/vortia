@@ -46,6 +46,7 @@ A point on each edge	各辺上の点
 A pressure on the top and the column's own weight, held at the foot.	上面の圧力と柱自身の重さがあり、基部で保持されています。
 A report file from another run	別の計算のレポートファイル
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	規格名 (IPE300、HEA200) または 名前 rect b=200 h=400 (mm)。
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	壁が中を流れる流体を加熱または冷却する円管、または広い2枚の平板の間の空間です。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果には、ヌセルト数と摩擦が滑らかな管の値と並んで示されます。
 A saved sketch	保存されたスケッチ
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	外気へ空気を排出する壁の小さなオリフィスを、回転体の 5° 扇形として表したもの: 圧縮性、k-ω SST、定常 (rhoSimpleFoam)。圧力比 1.18 の噴流の実習事例です。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空間フレームは space 行で始まります。節点は y を上向きとする x y z を取ります。部材は軸の周りに回転できます。荷重は kN、kN/m、kN·m で、荷重に global と指定されている場合は全体座標軸に沿います。
@@ -151,6 +152,8 @@ Bed slope	河床勾配
 Behaviour factor q	応答修正係数 q
 Bending moment	曲げモーメント
 Bending moment (sagging +)	曲げモーメント (下に凸 +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	レイノルズ数2300から3000の間では、ダクトは層流でも乱流でもなく、成り立つ相関式はありません。
+Between plates	平板の間
 Blank	空白
 Blank drawing	空の図面
 Block	ブロック
@@ -373,6 +376,7 @@ Design	デザイン
 Design a converging-diverging nozzle for Mach 2	マッハ 2 用の末広ノズルを設計する
 Design back pressure	設計背圧
 Diameter	直径
+Difference	差
 Different section or reference definitions: compare the assumptions before interpreting a change.	セクションまたは基準の定義が異なります: 変化を解釈する前に前提を比較してください。
 Dimension	寸法
 Dimensions	寸法
@@ -381,6 +385,7 @@ Discard changes	変更を破棄
 Displacement	変位
 Display	表示
 Distance	距離
+Distance between the plates	平板の間隔
 Distance to the bottom fibre	下縁繊維までの距離
 Distance to the far field	遠方場までの距離
 Distance to the top fibre	上縁繊維までの距離
@@ -407,6 +412,7 @@ Draw, mesh and solve	作図、メッシュ作成、解析
 Drawn outline	描いた輪郭
 Drawn region	描いた領域
 Drop a case folder or a geometry file to open it	ケースフォルダーまたはジオメトリファイルをここにドロップして開く
+Duct	ダクト
 Duct with heat addition (Rayleigh)	熱付加を伴うダクト (Rayleigh)
 Duplicate case	ケースを複製
 Duplicate the case	ケースを複製
@@ -580,6 +586,7 @@ Half-sine pulse	半正弦パルス
 Harmonic force	調和力
 Head loss	水頭損失
 Heat	熱
+Heat capacity per volume	体積あたりの熱容量
 Heat flux	熱流束
 Heat flux in	流入熱流束
 Heat generated	発生する熱
@@ -592,6 +599,8 @@ Heat soaking into a wall	壁に熱がしみ込む
 Heat source	熱源
 Heat transfer	熱伝達
 Heat transfer coefficient	熱伝達係数
+Heat transfer in a pipe	管内の熱伝達
+Heated duct	加熱ダクト
 Heated enclosure	加熱された密閉空間
 Height	高さ
 Height z	高さ z
@@ -1011,6 +1020,7 @@ Rectangular pulse	矩形パルス
 Rectangular section	長方形断面
 Redo	やり直し
 Reduce motion	アニメーションを減らす
+Reference	基準
 Reference length (0: along the stream)	基準長さ (0: 流れの方向)
 Reference values	基準値
 Refinements at the body	物体での細分化
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	ホイールズームを反転
 Revert	元に戻す
 Revolved (5° wedge)	回転 (5° 扇形)
 Reynolds number	レイノルズ数
+Reynolds number {}, {} diameters from the inlet	レイノルズ数 {}、入口から直径の {} 倍
 Right reaction	右反力
 Right side	右辺
 Rise time	立ち上がり時間
@@ -1061,6 +1072,7 @@ Root chord	付け根の翼弦
 Rotate	回転
 Round edges	辺を丸める
 Round hole	丸い穴
+Round pipe	円管
 Rounded throat	丸みのあるのど部
 Row of copies	コピーの列
 Rows	行
@@ -1320,9 +1332,11 @@ The engine could not start: {}	エンジンを開始できませんでした: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	出口圧力は周囲の 0.4 倍を下回ります (Summerfield): ノズル内で流れが剥離する可能性があります。
 The field could not be read.	フィールドを読み込めませんでした。
 The file could not be read.	ファイルを読み込めませんでした。
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	最初のセルが壁の層の内側（y+ 5以下）にも外側（30以上）にもありません。熱と摩擦が20 %低く出ることがあります。
 The flow	流れ
 The flow comes along x.	流れは x 方向に流れます。
 The flow could not be computed.	流れを計算できませんでした。
+The flow has not settled along the duct: make it longer to compare.	流れがダクトに沿って落ち着いていません。比較するにはダクトを長くしてください。
 The free-stream pressure	自由流の圧力
 The grey line is the load, as the movement it would cause if it acted slowly.	灰色の線は荷重で、ゆっくり作用した場合に生じる変位を示します。
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	垂直衝撃波の前後でのマッハ数、圧力、密度、温度、全圧の変化。
@@ -1346,6 +1360,8 @@ The position needs a number.	位置には数値が必要です。
 The provider, the permissions and access for other programs.	プロバイダー、権限、他のプログラムからのアクセスです。
 The reference area	基準面積
 The reference density	基準密度
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	基準は滑らかな管です。熱はGnielinskiの相関式（誤差約10 %）、摩擦はPetukhovの式によります。
+The reference is the exact laminar solution.	基準は層流の厳密解です。
 The reference length	基準長さ
 The reference pressure	基準圧力
 The reference speed	基準速度
@@ -1389,6 +1405,7 @@ Thermal strain	熱ひずみ
 They appear as the solver reports each step.	ソルバーが各ステップを報告すると表示されます。
 Thin airfoil (NACA four-digit camber)	薄翼型 (NACA 4 桁キャンバー)
 Thin-walled pressure vessel	薄肉圧力容器
+This case	このケース
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	これはアーカイブされたプロジェクトです。保存された設定と結果を保つには、ネイティブのケースを開き直してください。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	このモデルには {} 個の節点があります: キーを押すたびではなく、要求されたときに解きます。
 This patch is not in the mesh.	このパッチはメッシュにありません。

@@ -82,9 +82,19 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
         ["wall", case, patch, time @ ..] if time.len() <= 1 => {
             finish(wall(case, patch, time.first().copied()))
         }
+        ["duct", case, patch, rest @ ..] => {
+            let (time, csv) = match rest {
+                [] => (None, None),
+                ["-csv", file] => (None, Some(*file)),
+                [time] if *time != "-csv" => (Some(*time), None),
+                [time, "-csv", file] => (Some(*time), Some(*file)),
+                _ => return Some(usage_error("wrong number of arguments")),
+            };
+            finish(duct(case, patch, time, csv))
+        }
         [
-            "probe" | "sample" | "streamline" | "export" | "patch" | "flux" | "balance" | "volume"
-            | "wall",
+            "duct" | "probe" | "sample" | "streamline" | "export" | "patch" | "flux" | "balance"
+            | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -354,6 +364,103 @@ fn wall(case: &str, patch: &str, time: Option<&str>) -> Result<String, String> {
         ));
     }
     Ok(out)
+}
+
+/// The Nusselt number and the friction along a duct, and beside them what the correlations of a
+/// developed flow give.
+fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
+    const ROWS: usize = 10;
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let d = case.duct(&time, patch).map_err(|e| e.to_string())?;
+    let mut out = format!(
+        "Time {}  patch {}\n    hydraulic diameter {:.6} m, Reynolds number {:.4e}, Prandtl number {}, y+ up to {:.3}\n    {:>10}  {:>10}  {:>10}  {:>10}  {:>10}\n",
+        shown(&time),
+        shown(patch),
+        d.hydraulic_diameter,
+        d.reynolds,
+        d.prandtl,
+        d.y_plus,
+        "x/D",
+        "T fluid",
+        "T wall",
+        "Nu",
+        "f"
+    );
+    let start = case.bounds().min.x;
+    let mut row = |s: &vortia_post::DuctStation| {
+        out.push_str(&format!(
+            "    {:>10.3}  {:>10.3}  {:>10.3}  {:>10.3}  {:>10.5}\n",
+            (s.x - start) / d.hydraulic_diameter,
+            s.bulk_temperature,
+            s.wall_temperature,
+            s.nusselt,
+            s.friction
+        ));
+    };
+    let every = d.stations.len().div_ceil(ROWS).max(1);
+    d.stations.iter().step_by(every).for_each(&mut row);
+    if let Some(end) = d.developed() {
+        out.push_str(&format!(
+            "Developed, at x/D = {:.1}: Nu {:.3}, f {:.5}\n",
+            (end.x - start) / d.hydraulic_diameter,
+            end.nusselt,
+            end.friction,
+        ));
+        out.push_str(&match reference(&d) {
+            Some((settled, source)) => {
+                let off = |found: f64, value: f64| 100.0 * (found / value - 1.0);
+                let nusselt = settled.nusselt.map_or_else(String::new, |nu| {
+                    format!("Nu {nu:.3} ({:+.1} %), ", off(end.nusselt, nu))
+                });
+                format!(
+                    "{source}: {nusselt}f {:.5} ({:+.1} %)\n",
+                    settled.friction,
+                    off(end.friction, settled.friction)
+                )
+            }
+            None => "Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there\n".to_owned(),
+        });
+    }
+    if d.is_between_wall_treatments() {
+        out.push_str("The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low\n");
+    }
+    if let Some((nu, f)) = d.still_changing()
+        && !(nu.abs() < 0.02 && f.abs() < 0.02)
+    {
+        out.push_str(&format!(
+            "The flow has not settled along the duct: over the last part Nu still changes by {:.1} % and f by {:.1} %; a longer duct is needed to compare\n",
+            100.0 * nu.abs(),
+            100.0 * f.abs()
+        ));
+    }
+    if let Some(file) = csv {
+        std::fs::write(file, d.csv()).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// The settled duct `d` is compared with, and whose numbers they are.
+fn reference(d: &vortia_post::DuctReport) -> Option<(vortia_eng::thermal::DuctReference, &str)> {
+    use vortia_eng::thermal::{WallCondition, settled_duct};
+    let wall = if d.wall_is_isothermal() {
+        WallCondition::ConstantTemperature
+    } else {
+        WallCondition::ConstantFlux
+    };
+    let found = settled_duct(d.reynolds, d.prandtl, d.round, wall)?;
+    let source = match (found.exact, d.round) {
+        (true, true) => "Laminar in a round pipe, exact",
+        (true, false) => "Laminar between plates, exact",
+        (false, _) => "Gnielinski and Petukhov, smooth pipe",
+    };
+    Some((found, source))
 }
 
 #[cfg(test)]

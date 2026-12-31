@@ -52,7 +52,7 @@ mod solid;
 mod structure;
 mod study;
 
-const USAGE: &str = "usage: vortia new channel|cavity|enclosure|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
+const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|cavity|enclosure|plate|airfoil|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
@@ -96,6 +96,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|enclosure|plate|airfoil|no
     \x20      vortia convergence SIZE=VALUE SIZE=VALUE SIZE=VALUE...\n\
     \x20      vortia volume CASE FIELD [TIME]\n\
     \x20      vortia wall CASE PATCH [TIME]\n\
+    \x20      vortia duct CASE PATCH [TIME] [-csv FILE]\n\
     \x20      vortia solid CASE [TIME]\n\n\
     new          make a case in DIR: a channel, a planar nozzle or an axisymmetric one,\n\
     \x20            with its mesh, fields and settings (NAME=VALUE changes a size or a condition)\n\
@@ -152,6 +153,7 @@ const USAGE: &str = "usage: vortia new channel|cavity|enclosure|plate|airfoil|no
     \x20            values that scatter are counted\n\
     volume       volume, integral, average and range of FIELD over the domain\n\
     wall         shear stress, y+, forces and heat flux on a wall patch\n\
+    duct         Nusselt number and friction along a straight duct, against the correlations\n\
     solid        the solid of a conjugate heat transfer case: its temperatures, and the heat\n\
     \x20            generated and the heat that leaves through its wall";
 

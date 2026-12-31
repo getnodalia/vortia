@@ -157,6 +157,54 @@ pub fn gnielinski(re_d: f64, pr: f64, k: f64, d: f64) -> Result<Convection> {
     Ok(convection(nu, k, d))
 }
 
+/// The Reynolds number, on the hydraulic diameter, up to which the flow in a duct stays laminar.
+pub const DUCT_LAMINAR: f64 = 2300.0;
+
+/// What a smooth duct does once its flow has settled.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DuctReference {
+    /// The Nusselt number on the hydraulic diameter; none for a Prandtl number outside the
+    /// correlation's range.
+    pub nusselt: Option<f64>,
+    /// Darcy's friction factor.
+    pub friction: f64,
+    /// Whether these are exact, for laminar flow, or a fit to measurements.
+    pub exact: bool,
+}
+
+/// The settled heat transfer and friction of a smooth duct, a round pipe or the space between two
+/// wide plates, whose wall is at one temperature or gives one heat flux: Shah and London's (1978)
+/// exact laminar values, and Gnielinski's and Petukhov's correlations for turbulent flow. Between
+/// Reynolds numbers of 2300 and 3000 the flow is neither and there is nothing to compare with.
+#[must_use]
+pub fn settled_duct(re_d: f64, pr: f64, round: bool, wall: WallCondition) -> Option<DuctReference> {
+    if re_d >= 3000.0 {
+        return Some(DuctReference {
+            // The fit was made to 0.5 <= Pr <= 2000: a liquid metal is far below it.
+            nusselt: gnielinski(re_d, pr, 1.0, 1.0)
+                .ok()
+                .filter(|_| (0.5..=2000.0).contains(&pr))
+                .map(|c| c.nu),
+            friction: petukhov_friction(re_d),
+            exact: false,
+        });
+    }
+    if !(re_d > 0.0 && re_d < DUCT_LAMINAR) {
+        return None;
+    }
+    let (nusselt, constant) = match (round, wall) {
+        (true, WallCondition::ConstantTemperature) => (3.657, 64.0),
+        (true, WallCondition::ConstantFlux) => (4.364, 64.0),
+        (false, WallCondition::ConstantTemperature) => (7.541, 96.0),
+        (false, WallCondition::ConstantFlux) => (8.235, 96.0),
+    };
+    Some(DuctReference {
+        nusselt: Some(nusselt),
+        friction: constant / re_d,
+        exact: true,
+    })
+}
+
 /// Boundary condition of a laminar pipe flow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WallCondition {
@@ -826,6 +874,27 @@ pub fn lmtd(dt1: f64, dt2: f64) -> Result<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_settled_duct_is_exact_or_correlated_and_nothing_in_between() {
+        use WallCondition::{ConstantFlux, ConstantTemperature};
+        let pipe = settled_duct(1000.0, 0.7, true, ConstantFlux).unwrap();
+        assert_eq!(
+            (pipe.nusselt, pipe.friction, pipe.exact),
+            (Some(4.364), 0.064, true)
+        );
+        let plates = settled_duct(1000.0, 0.7, false, ConstantTemperature).unwrap();
+        assert_eq!((plates.nusselt, plates.friction), (Some(7.541), 0.096));
+        for re in [2300.0, 2999.0, 0.0, -5.0, f64::NAN] {
+            assert_eq!(settled_duct(re, 0.7, true, ConstantFlux), None, "{re}");
+        }
+        // By hand: f = (0.79 ln 5e4 - 1.64)^-2, Nu = (f/8) 49000 Pr / (1 + 12.7 (f/8)^1/2 (Pr^2/3 - 1)).
+        let air = settled_duct(5.0e4, 0.7, true, ConstantFlux).unwrap();
+        assert!((air.nusselt.unwrap() / 104.19 - 1.0).abs() < 1.0e-3);
+        assert!((air.friction / 0.020957 - 1.0).abs() < 1.0e-4);
+        let metal = settled_duct(5.0e4, 0.01, true, ConstantFlux).unwrap();
+        assert_eq!(metal.nusselt, None);
+    }
 
     fn close(a: f64, b: f64, tol: f64) {
         assert!(

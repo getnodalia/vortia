@@ -19,7 +19,8 @@ use crate::error::{PostError, Result};
 enum Fluid {
     /// `nu` from `transportProperties`: stresses are per unit density. With a
     /// `Pr` there, a `T` is carried by the flow and its heat flux is per unit
-    /// of `ρ Cp` (K m/s); `prt` is the turbulent Prandtl number.
+    /// of `ρ Cp` (K m/s), with the `alphat` of the results; `prt`, the turbulent Prandtl number,
+    /// is for results that have none.
     Kinematic { nu: f64, pr: Option<f64>, prt: f64 },
     /// `mu`, `Cp` and `Pr` of a constant-property gas, with `rho` from the fields.
     Gas { mu: f64, cp: f64, pr: f64 },
@@ -198,7 +199,14 @@ impl Case {
             {
                 let (t_c, _) = at(&temperature);
                 let (_, t_w) = at(&temperature);
-                heat.push((nu / pr + nut_w / prt) * (t_w - t_c) / d);
+                // The solver writes what it used at the wall; results without it are from before
+                // the heat had a wall law of its own.
+                let turbulent = if alphat.is_some() {
+                    at(&alphat).1
+                } else {
+                    nut_w / prt
+                };
+                heat.push((nu / pr + turbulent) * (t_w - t_c) / d);
             } else {
                 heat.push(0.0);
             }
@@ -216,6 +224,19 @@ impl Case {
             viscous_force: viscous,
             pressure_force: pressure.is_some().then_some(pressure_force),
         })
+    }
+
+    /// The kinematic viscosity and the Prandtl number of an incompressible flow with heat.
+    pub(crate) fn kinematic_fluid(&self) -> Result<(f64, f64)> {
+        match self.fluid()? {
+            Fluid::Kinematic {
+                nu, pr: Some(pr), ..
+            } if nu > 0.0 => Ok((nu, pr)),
+            _ => Err(PostError::Invalid(
+                "this needs an incompressible flow with a nu and a Pr in transportProperties"
+                    .into(),
+            )),
+        }
     }
 
     /// The viscosity the case's solver uses, from `constant`.

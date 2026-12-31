@@ -101,7 +101,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
     ),
     ("Free-stream Mach number", "Mach de la corriente libre"),
     ("Friction drop", "Caída por fricción"),
-    ("Friction factor f", "Factor de fricción f"),
     (
         "Friction parameter 4 f L / D",
         "Parámetro de fricción 4 f L / D",
@@ -165,7 +164,6 @@ pub const ES_TOOLS: &[(&str, &str)] = &[
         "Momento respecto al cuarto de cuerda",
     ),
     ("Normal shock", "Onda de choque normal"),
-    ("Nusselt number", "Número de Nusselt"),
     (
         "Nusselt number and heat transfer coefficient inside a pipe carrying water.",
         "Número de Nusselt y coeficiente de transferencia de calor dentro de una tubería con agua.",

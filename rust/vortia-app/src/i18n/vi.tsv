@@ -46,6 +46,7 @@ A point on each edge	Một điểm trên mỗi cạnh
 A pressure on the top and the column's own weight, held at the foot.	Áp suất trên đỉnh và trọng lượng bản thân cột, giữ ở chân.
 A report file from another run	Một tệp báo cáo từ lần chạy khác
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Tên thép cán (IPE300, HEA200) hoặc Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Một ống tròn, hoặc khoảng không giữa hai tấm rộng, có thành làm nóng hoặc làm mát chất chảy bên trong. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và ma sát bên cạnh giá trị của ống nhẵn.
 A saved sketch	Một phác thảo đã lưu
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Một lỗ nhỏ trên thành cho không khí thoát ra khí quyển, như một nêm 5° của vật thể tròn xoay: nén được, k-ω SST, ổn định (rhoSimpleFoam). Trường hợp thực hành của tia phụt ở tỷ số áp suất 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Khung không gian bắt đầu bằng dòng space. Nút nhận x y z với y hướng lên; thanh có thể xoay quanh trục của nó. Tải tính bằng kN, kN/m và kN·m, dọc theo các trục toàn cục khi tải ghi global.
@@ -151,6 +152,8 @@ Bed slope	Độ dốc đáy
 Behaviour factor q	Hệ số ứng xử q
 Bending moment	Mômen uốn
 Bending moment (sagging +)	Mômen uốn (võng +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Giữa số Reynolds 2300 và 3000, dòng trong ống không chảy tầng cũng không chảy rối: không tương quan nào đúng ở đó.
+Between plates	Giữa hai tấm
 Blank	Trống
 Blank drawing	Bản vẽ trống
 Block	Khối
@@ -373,6 +376,7 @@ Design	Thiết kế
 Design a converging-diverging nozzle for Mach 2	Thiết kế vòi phun hội tụ-phân kỳ cho Mach 2
 Design back pressure	Áp suất sau thiết kế
 Diameter	Đường kính
+Difference	Chênh lệch
 Different section or reference definitions: compare the assumptions before interpreting a change.	Định nghĩa mặt cắt hoặc tham chiếu khác nhau: hãy so sánh các giả định trước khi giải thích một thay đổi.
 Dimension	Kích thước
 Dimensions	Kích thước
@@ -381,6 +385,7 @@ Discard changes	Bỏ thay đổi
 Displacement	Chuyển vị
 Display	Hiển thị
 Distance	Khoảng cách
+Distance between the plates	Khoảng cách giữa hai tấm
 Distance to the bottom fibre	Khoảng cách tới thớ dưới
 Distance to the far field	Khoảng cách tới trường xa
 Distance to the top fibre	Khoảng cách tới thớ trên
@@ -407,6 +412,7 @@ Draw, mesh and solve	Vẽ, chia lưới và giải
 Drawn outline	Đường bao đã vẽ
 Drawn region	Vùng đã vẽ
 Drop a case folder or a geometry file to open it	Thả thư mục trường hợp hoặc tệp hình học vào đây để mở
+Duct	Ống dẫn
 Duct with heat addition (Rayleigh)	Ống dẫn có cấp nhiệt (Rayleigh)
 Duplicate case	Nhân bản trường hợp
 Duplicate the case	Nhân bản trường hợp
@@ -580,6 +586,7 @@ Half-sine pulse	Xung nửa hình sin
 Harmonic force	Lực điều hòa
 Head loss	Tổn thất cột áp
 Heat	Nhiệt
+Heat capacity per volume	Nhiệt dung trên thể tích
 Heat flux	Thông lượng nhiệt
 Heat flux in	Dòng nhiệt vào
 Heat generated	Nhiệt sinh ra
@@ -592,6 +599,8 @@ Heat soaking into a wall	Nhiệt thấm vào tường
 Heat source	Nguồn nhiệt
 Heat transfer	Truyền nhiệt
 Heat transfer coefficient	Hệ số truyền nhiệt
+Heat transfer in a pipe	Truyền nhiệt trong ống
+Heated duct	Ống dẫn được gia nhiệt
 Heated enclosure	Khoang kín được gia nhiệt
 Height	Chiều cao
 Height z	Chiều cao z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Xung chữ nhật
 Rectangular section	Tiết diện chữ nhật
 Redo	Làm lại
 Reduce motion	Giảm chuyển động
+Reference	Tham chiếu
 Reference length (0: along the stream)	Chiều dài tham chiếu (0: theo dòng chảy)
 Reference values	Giá trị tham chiếu
 Refinements at the body	Tinh chỉnh tại vật thể
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Đảo chiều phóng to bằng chuột
 Revert	Hoàn nguyên
 Revolved (5° wedge)	Quay tròn (nêm 5°)
 Reynolds number	Số Reynolds
+Reynolds number {}, {} diameters from the inlet	Số Reynolds {}, cách đầu vào {} đường kính
 Right reaction	Phản lực phải
 Right side	Cạnh phải
 Rise time	Thời gian tăng
@@ -1061,6 +1072,7 @@ Root chord	Dây cung gốc
 Rotate	Xoay
 Round edges	Bo tròn cạnh
 Round hole	Lỗ tròn
+Round pipe	Ống tròn
 Rounded throat	Họng bo tròn
 Row of copies	Dãy bản sao
 Rows	Hàng
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Không thể khởi động lõi: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Áp suất đầu ra thấp hơn 0,4 lần môi trường (Summerfield): dòng có khả năng tách ra bên trong vòi phun.
 The field could not be read.	Không đọc được trường.
 The file could not be read.	Không đọc được tệp.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Các ô đầu tiên không nằm trong lớp sát thành (y+ đến 5) cũng không nằm ngoài lớp đó (30 trở lên): nhiệt và ma sát có thể thấp hơn 20 %.
 The flow	Dòng chảy
 The flow comes along x.	Dòng chảy đi theo trục x.
 The flow could not be computed.	Không tính được dòng chảy.
+The flow has not settled along the duct: make it longer to compare.	Dòng chảy chưa ổn định dọc theo ống: hãy kéo dài ống để so sánh.
 The free-stream pressure	Áp suất dòng tự do
 The grey line is the load, as the movement it would cause if it acted slowly.	Đường xám là tải trọng, được thể hiện bằng chuyển vị mà nó gây ra nếu tác dụng chậm.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Bước nhảy số Mach, áp suất, khối lượng riêng, nhiệt độ và áp suất toàn phần qua sóng xung kích thẳng.
@@ -1346,6 +1360,8 @@ The position needs a number.	Vị trí cần một số.
 The provider, the permissions and access for other programs.	Nhà cung cấp, quyền và quyền truy cập cho các chương trình khác.
 The reference area	Diện tích tham chiếu
 The reference density	Khối lượng riêng tham chiếu
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Tham chiếu là ống nhẵn: tương quan Gnielinski cho nhiệt, sai số khoảng 10 %, và tương quan Petukhov cho ma sát.
+The reference is the exact laminar solution.	Tham chiếu là nghiệm chảy tầng chính xác.
 The reference length	Chiều dài tham chiếu
 The reference pressure	Áp suất tham chiếu
 The reference speed	Tốc độ tham chiếu
@@ -1389,6 +1405,7 @@ Thermal strain	Biến dạng nhiệt
 They appear as the solver reports each step.	Chúng xuất hiện khi bộ giải báo cáo từng bước.
 Thin airfoil (NACA four-digit camber)	Cánh mỏng (độ cong NACA bốn chữ số)
 Thin-walled pressure vessel	Bình áp thành mỏng
+This case	Trường hợp này
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Đây là một dự án đã lưu trữ. Mở lại trường hợp gốc để giữ cài đặt và kết quả đã lưu.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Mô hình này có {} nút: nó được giải khi bạn yêu cầu, không phải sau mỗi lần gõ phím.
 This patch is not in the mesh.	Mảng này không có trong lưới.

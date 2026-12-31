@@ -46,6 +46,7 @@ A point on each edge	En punkt på varje kant
 A pressure on the top and the column's own weight, held at the foot.	Ett tryck på toppen och pelarens egen vikt, fast inspänd vid foten.
 A report file from another run	En rapportfil från en annan körning
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ett valsat namn (IPE300, HEA200) eller Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Ett runt rör, eller utrymmet mellan två breda plattor, vars vägg värmer eller kyler det som strömmar igenom. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och friktionen bredvid dem för ett slätt rör.
 A saved sketch	En sparad skiss
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	En liten öppning i en vägg som låter luft strömma ut i det fria, som en 5° kil av rotationskroppen: kompressibel, k-ω SST, stationär (rhoSimpleFoam). Praktikfallet för en stråle vid ett tryckförhållande på 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	En rumslig ram börjar med raden space. Noder tar x y z med y uppåt; stavar kan vridas kring sin axel. Laster anges i kN, kN/m och kN·m, längs de globala axlarna när en last säger global.
@@ -151,6 +152,8 @@ Bed slope	Bottenlutning
 Behaviour factor q	Beteendefaktor q
 Bending moment	Böjmoment
 Bending moment (sagging +)	Böjmoment (hogg +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Mellan Reynolds-tal på 2300 och 3000 är en kanal varken laminär eller turbulent: ingen korrelation gäller där.
+Between plates	Mellan plattor
 Blank	Tom
 Blank drawing	Tom ritning
 Block	Block
@@ -373,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Konstruera ett konvergent-divergent munstycke för Mach 2
 Design back pressure	Dimensionerande mottryck
 Diameter	Diameter
+Difference	Skillnad
 Different section or reference definitions: compare the assumptions before interpreting a change.	Olika snitt- eller referensdefinitioner: jämför antagandena innan du tolkar en förändring.
 Dimension	Dimension
 Dimensions	Dimensioner
@@ -381,6 +385,7 @@ Discard changes	Kassera ändringar
 Displacement	Förflyttning
 Display	Visning
 Distance	Avstånd
+Distance between the plates	Avstånd mellan plattorna
 Distance to the bottom fibre	Avstånd till nedre fibern
 Distance to the far field	Avstånd till fjärrfältet
 Distance to the top fibre	Avstånd till övre fibern
@@ -407,6 +412,7 @@ Draw, mesh and solve	Rita, skapa nät och lös
 Drawn outline	Ritad kontur
 Drawn region	Ritat område
 Drop a case folder or a geometry file to open it	Dra en fallmapp eller en geometrifil hit för att öppna den
+Duct	Kanal
 Duct with heat addition (Rayleigh)	Rör med värmetillförsel (Rayleigh)
 Duplicate case	Duplicera fall
 Duplicate the case	Duplicera fallet
@@ -580,6 +586,7 @@ Half-sine pulse	Halvsinuspuls
 Harmonic force	Harmonisk kraft
 Head loss	Huvudförlust
 Heat	Värme
+Heat capacity per volume	Värmekapacitet per volym
 Heat flux	Värmeflöde
 Heat flux in	Värmeflöde in
 Heat generated	Genererad värme
@@ -592,6 +599,8 @@ Heat soaking into a wall	Värme som tränger in i en vägg
 Heat source	Värmekälla
 Heat transfer	Värmeöverföring
 Heat transfer coefficient	Värmeövergångstal
+Heat transfer in a pipe	Värmeöverföring i ett rör
+Heated duct	Uppvärmd kanal
 Heated enclosure	Uppvärmt rum
 Height	Höjd
 Height z	Höjd z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Rektangulär puls
 Rectangular section	Rektangulärt tvärsnitt
 Redo	Gör om
 Reduce motion	Minska rörelse
+Reference	Referens
 Reference length (0: along the stream)	Referenslängd (0: längs strömmen)
 Reference values	Referensvärden
 Refinements at the body	Förfiningar vid kroppen
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Vänd hjulzoomen
 Revert	Återgå
 Revolved (5° wedge)	Roterad (5° kil)
 Reynolds number	Reynolds-tal
+Reynolds number {}, {} diameters from the inlet	Reynolds-tal {}, {} diametrar från inloppet
 Right reaction	Höger reaktion
 Right side	Högra sidan
 Rise time	Stigtid
@@ -1061,6 +1072,7 @@ Root chord	Rotkorda
 Rotate	Rotera
 Round edges	Runda kanter
 Round hole	Runt hål
+Round pipe	Runt rör
 Rounded throat	Rundad strypning
 Row of copies	Rad med kopior
 Rows	Rader
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Kärnan kunde inte starta: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Utloppstrycket är under 0,4 av omgivningen (Summerfield): strömningen lossnar troligen inne i munstycket.
 The field could not be read.	Fältet kunde inte läsas.
 The file could not be read.	Filen kunde inte läsas.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De första cellerna ligger varken i skiktet vid väggen (y+ upp till 5) eller utanför det (30 eller mer): värmen och friktionen kan bli 20 % för låga.
 The flow	Flödet
 The flow comes along x.	Flödet kommer längs x.
 The flow could not be computed.	Strömningen kunde inte beräknas.
+The flow has not settled along the duct: make it longer to compare.	Strömningen har inte stabiliserats längs kanalen: gör den längre för att jämföra.
 The free-stream pressure	Trycket i den ostörda strömmen
 The grey line is the load, as the movement it would cause if it acted slowly.	Den grå linjen är lasten, som förflyttningen den skulle ge om den verkade långsamt.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Språnget i Machtal, tryck, densitet, temperatur och totaltryck över en normal stöt.
@@ -1346,6 +1360,8 @@ The position needs a number.	Positionen måste vara ett tal.
 The provider, the permissions and access for other programs.	Leverantören, behörigheterna och åtkomsten för andra program.
 The reference area	Referensarean
 The reference density	Referensdensiteten
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referensen är ett slätt rör: Gnielinskis korrelation för värmen, inom ungefär 10 %, och Petukhovs för friktionen.
+The reference is the exact laminar solution.	Referensen är den exakta laminära lösningen.
 The reference length	Referenslängden
 The reference pressure	Referenstrycket
 The reference speed	Referenshastigheten
@@ -1389,6 +1405,7 @@ Thermal strain	Termisk töjning
 They appear as the solver reports each step.	De visas när lösaren rapporterar varje steg.
 Thin airfoil (NACA four-digit camber)	Tunn profil (NACA-kamber med fyra siffror)
 Thin-walled pressure vessel	Tunnväggigt tryckkärl
+This case	Detta fall
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Det här är ett arkiverat projekt. Öppna den omgivande ursprungliga fallet igen för att behålla dess sparade inställningar och resultat.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Den här modellen har {} noder: den löses när du begär det, inte vid varje tangenttryckning.
 This patch is not in the mesh.	Den här randytan finns inte i nätet.

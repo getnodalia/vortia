@@ -46,6 +46,7 @@ A point on each edge	נקודה על כל קצה
 A pressure on the top and the column's own weight, held at the foot.	לחץ בראש ומשקל העמוד עצמו, מוחזק בבסיס.
 A report file from another run	קובץ דוח מהרצה אחרת
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	שם של פרופיל מגולגל (IPE300, HEA200) או Name rect b=200 h=400 (מ"מ).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	צינור עגול, או המרווח בין שני לוחות רחבים, שדופנו מחממת או מקררת את מה שזורם בו. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת החיכוך לצד אלה של צינור חלק.
 A saved sketch	סקיצה שמורה
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	פתח קטן בקיר שמוציא אוויר לאטמוספרה הפתוחה, כטריז של 5° מגוף הסיבוב: דחיס, k-ω SST, יציב (rhoSimpleFoam). מקרה תרגול של סילון ביחס לחצים של 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	מסגרת מרחבית מתחילה בשורה space. צמתים לוקחים x y z כש-y מצביע למעלה; מוטות יכולים להסתובב סביב הציר שלהם. עומסים הם בקילוניוטון, קילוניוטון למטר וקילוניוטון-מטר, לאורך הצירים הגלובליים כשעומס אומר global.
@@ -151,6 +152,8 @@ Bed slope	שיפוע הקרקעית
 Behaviour factor q	מקדם התנהגות q
 Bending moment	מומנט כפיפה
 Bending moment (sagging +)	מומנט כפיפה (כיפוף כלפי מטה +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	בין מספרי ריינולדס 2300 ו-3000 תעלה אינה למינרית ואינה טורבולנטית: שום מתאם אינו תקף שם.
+Between plates	בין לוחות
 Blank	ריק
 Blank drawing	שרטוט ריק
 Block	בלוק
@@ -373,6 +376,7 @@ Design	עיצוב
 Design a converging-diverging nozzle for Mach 2	תכנן זרבובית מתכנסת-מתפשטת למספר מאך 2
 Design back pressure	לחץ אחורי תכנוני
 Diameter	קוטר
+Difference	הפרש
 Different section or reference definitions: compare the assumptions before interpreting a change.	הגדרות חתך או התייחסות שונות: השווה את ההנחות לפני פירוש שינוי.
 Dimension	ממד
 Dimensions	מידות
@@ -381,6 +385,7 @@ Discard changes	בטל שינויים
 Displacement	הזזה
 Display	תצוגה
 Distance	מרחק
+Distance between the plates	המרחק בין הלוחות
 Distance to the bottom fibre	מרחק לסיב התחתון
 Distance to the far field	מרחק לשדה הרחוק
 Distance to the top fibre	מרחק לסיב העליון
@@ -407,6 +412,7 @@ Draw, mesh and solve	צייר, רשת ופתור
 Drawn outline	מתאר מצויר
 Drawn region	אזור מצויר
 Drop a case folder or a geometry file to open it	גרור תיקיית מקרה או קובץ גיאומטריה כדי לפתוח אותו
+Duct	תעלה
 Duct with heat addition (Rayleigh)	צינור עם הוספת חום (Rayleigh)
 Duplicate case	שכפל מקרה
 Duplicate the case	שכפל את המקרה
@@ -580,6 +586,7 @@ Half-sine pulse	דופק חצי גל סינוסי
 Harmonic force	כוח הרמוני
 Head loss	אובדן גובה לחץ
 Heat	חום
+Heat capacity per volume	קיבול חום ליחידת נפח
 Heat flux	זרם חום
 Heat flux in	זרם חום פנימה
 Heat generated	חום שנוצר
@@ -592,6 +599,8 @@ Heat soaking into a wall	חום חודר לקיר
 Heat source	מקור חום
 Heat transfer	העברת חום
 Heat transfer coefficient	מקדם העברת חום
+Heat transfer in a pipe	מעבר חום בצינור
+Heated duct	תעלה מחוממת
 Heated enclosure	חלל סגור מחומם
 Height	גובה
 Height z	גובה z
@@ -1011,6 +1020,7 @@ Rectangular pulse	דופק מלבני
 Rectangular section	חתך מלבני
 Redo	בצע שוב
 Reduce motion	הפחת תנועה
+Reference	ערך ייחוס
 Reference length (0: along the stream)	אורך ייחוס (0: לאורך הזרם)
 Reference values	ערכי ייחוס
 Refinements at the body	עידונים בגוף
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	הפוך את זום הגלגלת
 Revert	החזר לגרסה שמורה
 Revolved (5° wedge)	מסתובב (טריז של 5°)
 Reynolds number	מספר ריינולדס
+Reynolds number {}, {} diameters from the inlet	מספר ריינולדס {}, במרחק {} קטרים מהכניסה
 Right reaction	תגובה ימנית
 Right side	הצד הימני
 Rise time	זמן עלייה
@@ -1061,6 +1072,7 @@ Root chord	מיתר שורש
 Rotate	סיבוב
 Round edges	עגל קצוות
 Round hole	חור עגול
+Round pipe	צינור עגול
 Rounded throat	גרון מעוגל
 Row of copies	שורה של עותקים
 Rows	שורות
@@ -1320,9 +1332,11 @@ The engine could not start: {}	המנוע לא הצליח להתחיל: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	לחץ היציאה נמוך מ-0.4 מהסביבתי (Summerfield): הזרימה עלולה להיפרד בתוך הזרבובית.
 The field could not be read.	לא ניתן היה לקרוא את השדה.
 The file could not be read.	לא ניתן היה לקרוא את הקובץ.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	התאים הראשונים אינם בתוך השכבה שליד הדופן (y+ עד 5) ואינם מעבר לה (30 ומעלה): החום והחיכוך עלולים לצאת נמוכים ב-20 %.
 The flow	זרימה
 The flow comes along x.	הזרימה באה לאורך x.
 The flow could not be computed.	לא ניתן היה לחשב את הזרימה.
+The flow has not settled along the duct: make it longer to compare.	הזרימה לא התייצבה לאורך התעלה: האריכו אותה כדי להשוות.
 The free-stream pressure	לחץ הזרם החופשי
 The grey line is the load, as the movement it would cause if it acted slowly.	הקו האפור הוא העומס, כתנועה שהיה גורם לו אילו פעל לאט.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	הקפיצה במספר מאך, בלחץ, בצפיפות, בטמפרטורה ובלחץ הכולל דרך גל הלם נורמלי.
@@ -1346,6 +1360,8 @@ The position needs a number.	המיקום חייב להיות מספר.
 The provider, the permissions and access for other programs.	הספק, ההרשאות והגישה לתוכניות אחרות.
 The reference area	שטח הייחוס
 The reference density	צפיפות הייחוס
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	ערך הייחוס הוא צינור חלק: המתאם של Gnielinski לחום, בדיוק של כ-10 %, ושל Petukhov לחיכוך.
+The reference is the exact laminar solution.	ערך הייחוס הוא הפתרון הלמינרי המדויק.
 The reference length	אורך הייחוס
 The reference pressure	לחץ הייחוס
 The reference speed	מהירות הייחוס
@@ -1389,6 +1405,7 @@ Thermal strain	עיוות תרמי
 They appear as the solver reports each step.	הם מופיעים כשהפותר מדווח על כל צעד.
 Thin airfoil (NACA four-digit camber)	כנף דקה (קמור NACA בעל ארבע ספרות)
 Thin-walled pressure vessel	כלי לחץ בעל קיר דק
+This case	מקרה זה
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	זהו פרויקט מאורכב. פתח מחדש את המקרה המקורי שמכיל אותו כדי לשמור את ההגדרות והתוצאות השמורות.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	למודל זה {} צמתים: הוא נפתר כשאתה מבקש, לא בכל הקשה.
 This patch is not in the mesh.	הטלאי הזה אינו ברשת.

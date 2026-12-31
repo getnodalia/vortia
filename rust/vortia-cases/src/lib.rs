@@ -25,6 +25,7 @@ mod body;
 mod cavity;
 mod channel;
 mod drawn;
+mod duct;
 mod enclosure;
 mod error;
 mod files;
@@ -43,6 +44,7 @@ pub use body::{BODY_PATCH, Body, BodyModel};
 pub use cavity::Cavity;
 pub use channel::Channel;
 pub use drawn::{Drawn, Physics};
+pub use duct::{Duct, DuctSection, DuctWall};
 pub use enclosure::{Enclosure, EnclosureShape};
 pub use error::{CaseError, Result};
 pub use fluent::{
@@ -85,6 +87,8 @@ pub enum Geometry {
     Revolved(Revolved),
     /// A closed room with a hot and a cold wall: natural convection, laminar and steady.
     Enclosure(Enclosure),
+    /// A pipe or a channel whose wall heats or cools the flow: incompressible, laminar or k-ω SST.
+    Duct(Duct),
 }
 
 impl Geometry {
@@ -101,6 +105,10 @@ impl Geometry {
             Geometry::Body(_) => "Flow around a body",
             Geometry::Revolved(_) => "Axisymmetric compressible region",
             Geometry::Enclosure(_) => "Heated enclosure",
+            Geometry::Duct(d) => match d.section {
+                DuctSection::Pipe => "Heated pipe",
+                DuctSection::Channel => "Heated channel",
+            },
         }
     }
 
@@ -151,6 +159,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Body(b) => b.files()?,
         Geometry::Revolved(r) => r.files()?,
         Geometry::Enclosure(e) => e.files()?,
+        Geometry::Duct(d) => d.files()?,
     };
     files::write_all(dir, &set.files)?;
     let mesh = match &set.raw_mesh {

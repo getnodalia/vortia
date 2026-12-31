@@ -46,6 +46,7 @@ A point on each edge	Un point sur chaque arête
 A pressure on the top and the column's own weight, held at the foot.	Une pression en tête et le poids propre du poteau, encastré au pied.
 A report file from another run	Un fichier de rapport d'un autre calcul
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nom de profilé laminé (IPE300, HEA200) ou Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Un tube rond, ou l'espace entre deux plaques larges, dont la paroi chauffe ou refroidit ce qui y circule. Incompressible et stationnaire (simpleFoam) : laminaire sous un nombre de Reynolds de 2300, k-ω SST au-dessus. La chaleur ne modifie pas l'écoulement. Les résultats donnent le nombre de Nusselt et le frottement à côté de ceux d'un tube lisse.
 A saved sketch	Esquisse enregistrée
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un petit orifice dans une paroi qui laisse l'air sortir dans l'atmosphère libre, en secteur de 5° du corps de révolution : compressible, k-ω SST, permanent (rhoSimpleFoam). Le cas d'exercice d'un jet à un rapport de pression de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un portique spatial commence par la ligne space. Les nœuds prennent x y z avec y vers le haut ; les barres peuvent tourner autour de leur axe. Les charges sont en kN, kN/m et kN·m, selon les axes globaux lorsqu'une charge indique global.
@@ -151,6 +152,8 @@ Bed slope	Pente du fond
 Behaviour factor q	Coefficient de comportement q
 Bending moment	Moment fléchissant
 Bending moment (sagging +)	Moment fléchissant (flexion positive)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Entre des nombres de Reynolds de 2300 et 3000, une conduite n'est ni laminaire ni turbulente : aucune corrélation n'y est valable.
+Between plates	Entre plaques
 Blank	Vide
 Blank drawing	Dessin vierge
 Block	Bloc
@@ -373,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Concevoir une tuyère convergente-divergente pour Mach 2
 Design back pressure	Contre-pression de conception
 Diameter	Diamètre
+Difference	Écart
 Different section or reference definitions: compare the assumptions before interpreting a change.	Définitions de section ou de référence différentes : comparez les hypothèses avant d'interpréter une variation.
 Dimension	Cote
 Dimensions	Cotes
@@ -381,6 +385,7 @@ Discard changes	Abandonner les modifications
 Displacement	Déplacement
 Display	Affichage
 Distance	Distance
+Distance between the plates	Distance entre les plaques
 Distance to the bottom fibre	Distance à la fibre inférieure
 Distance to the far field	Distance au champ lointain
 Distance to the top fibre	Distance à la fibre supérieure
@@ -407,6 +412,7 @@ Draw, mesh and solve	Dessiner, mailler et résoudre
 Drawn outline	Contour dessiné
 Drawn region	Zone dessinée
 Drop a case folder or a geometry file to open it	Déposez un dossier de cas ou un fichier de géométrie pour l'ouvrir
+Duct	Conduite
 Duct with heat addition (Rayleigh)	Conduit à apport de chaleur (Rayleigh)
 Duplicate case	Dupliquer le cas
 Duplicate the case	Dupliquer le cas
@@ -580,6 +586,7 @@ Half-sine pulse	Impulsion en demi-sinusoïde
 Harmonic force	Force harmonique
 Head loss	Perte de charge
 Heat	Chaleur
+Heat capacity per volume	Capacité thermique par volume
 Heat flux	Flux de chaleur
 Heat flux in	Flux de chaleur entrant
 Heat generated	Chaleur produite
@@ -592,6 +599,8 @@ Heat soaking into a wall	Chaleur qui pénètre dans une paroi
 Heat source	Source de chaleur
 Heat transfer	Transfert thermique
 Heat transfer coefficient	Coefficient de transfert thermique
+Heat transfer in a pipe	Transfert de chaleur dans un tube
+Heated duct	Conduite chauffée
 Heated enclosure	Enceinte chauffée
 Height	Hauteur
 Height z	Hauteur z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Impulsion rectangulaire
 Rectangular section	Section rectangulaire
 Redo	Rétablir
 Reduce motion	Réduire les animations
+Reference	Référence
 Reference length (0: along the stream)	Longueur de référence (0 : le long de l'écoulement)
 Reference values	Valeurs de référence
 Refinements at the body	Raffinements sur le corps
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Inverser le zoom à la molette
 Revert	Rétablir
 Revolved (5° wedge)	En révolution (secteur de 5°)
 Reynolds number	Nombre de Reynolds
+Reynolds number {}, {} diameters from the inlet	Nombre de Reynolds {}, à {} diamètres de l'entrée
 Right reaction	Réaction de droite
 Right side	Côté droit
 Rise time	Temps de montée
@@ -1061,6 +1072,7 @@ Root chord	Corde à l'emplanture
 Rotate	Pivoter
 Round edges	Arrondir les arêtes
 Round hole	Trou rond
+Round pipe	Tube rond
 Rounded throat	Col arrondi
 Row of copies	Rangée de copies
 Rows	Lignes
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Le moteur n'a pas pu démarrer : {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	La pression de sortie est inférieure à 0,4 fois la pression ambiante (Summerfield) : l'écoulement risque de se décoller à l'intérieur de la tuyère.
 The field could not be read.	Le champ n'a pas pu être lu.
 The file could not be read.	Le fichier n'a pas pu être lu.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Les premières cellules ne sont ni dans la couche à la paroi (y+ jusqu'à 5) ni au-delà (30 ou plus) : la chaleur et le frottement peuvent être sous-estimés de 20 %.
 The flow	Écoulement
 The flow comes along x.	L'écoulement arrive selon x.
 The flow could not be computed.	L'écoulement n'a pas pu être calculé.
+The flow has not settled along the duct: make it longer to compare.	L'écoulement ne s'est pas établi le long de la conduite : allongez-la pour comparer.
 The free-stream pressure	La pression de l'écoulement libre
 The grey line is the load, as the movement it would cause if it acted slowly.	La ligne grise est la charge, sous la forme du mouvement qu'elle provoquerait si elle agissait lentement.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Le saut de nombre de Mach, de pression, de masse volumique, de température et de pression totale à travers un choc droit.
@@ -1346,6 +1360,8 @@ The position needs a number.	La position doit être un nombre.
 The provider, the permissions and access for other programs.	Le fournisseur, les autorisations et l'accès des autres programmes.
 The reference area	La surface de référence
 The reference density	La masse volumique de référence
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	La référence est un tube lisse : la corrélation de Gnielinski pour la chaleur, à environ 10 % près, et celle de Petukhov pour le frottement.
+The reference is the exact laminar solution.	La référence est la solution laminaire exacte.
 The reference length	La longueur de référence
 The reference pressure	La pression de référence
 The reference speed	La vitesse de référence
@@ -1389,6 +1405,7 @@ Thermal strain	Déformation thermique
 They appear as the solver reports each step.	Elles apparaissent à mesure que le solveur rapporte chaque pas.
 Thin airfoil (NACA four-digit camber)	Profil mince (cambrure NACA à quatre chiffres)
 Thin-walled pressure vessel	Récipient sous pression à paroi mince
+This case	Ce cas
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ceci est un projet archivé. Rouvrez le cas natif qui l'entoure pour conserver ses réglages et résultats enregistrés.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ce modèle compte {} nœuds : il est résolu lorsque vous le demandez, et non à chaque frappe.
 This patch is not in the mesh.	Cette plaque ne figure pas dans le maillage.

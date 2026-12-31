@@ -46,6 +46,7 @@ A point on each edge	Piste jokaisella reunalla
 A pressure on the top and the column's own weight, held at the foot.	Paine yläpäässä ja pilarin oma paino, kiinnitettynä jalasta.
 A report file from another run	Raporttitiedosto toisesta ajosta
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valssatun profiilin nimi (IPE300, HEA200) tai Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Pyöreä putki tai kahden leveän levyn väli, jonka seinä lämmittää tai jäähdyttää läpi virtaavaa ainetta. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta. Tulokset antavat Nusseltin luvun ja kitkan sileän putken arvojen rinnalla.
 A saved sketch	Tallennettu luonnos
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Pieni aukko seinässä, josta ilma pääsee vapaaseen ilmakehään, 5 asteen kiilana pyörähdyskappaleesta: kokoonpuristuva, k-ω SST, vakaa (rhoSimpleFoam). Harjoitustapaus suihkusta paineen suhteella 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Avaruuskehä alkaa rivillä space. Solmut ottavat x y z:n, y osoittaa ylös; sauvoja voi kiertää akselinsa ympäri. Kuormat ovat kN, kN/m ja kN·m, globaalien akselien suuntaisesti, kun kuorma sanoo global.
@@ -151,6 +152,8 @@ Bed slope	Pohjan kaltevuus
 Behaviour factor q	Käyttäytymiskerroin q
 Bending moment	Taivutusmomentti
 Bending moment (sagging +)	Taivutusmomentti (taipuma +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Reynoldsin lukujen 2300 ja 3000 välillä kanava ei ole laminaarinen eikä turbulentti: mikään korrelaatio ei päde siellä.
+Between plates	Levyjen välissä
 Blank	Tyhjä
 Blank drawing	Tyhjä piirustus
 Block	Lohko
@@ -373,6 +376,7 @@ Design	Suunnittelu
 Design a converging-diverging nozzle for Mach 2	Suunnittele kuristuva-laajeneva suutin Mach 2:lle
 Design back pressure	Suunniteltu takapaine
 Diameter	Halkaisija
+Difference	Ero
 Different section or reference definitions: compare the assumptions before interpreting a change.	Eri leikkaus- tai vertailumääritykset: vertaa oletuksia ennen muutoksen tulkitsemista.
 Dimension	Mitoitus
 Dimensions	Mitat
@@ -381,6 +385,7 @@ Discard changes	Hylkää muutokset
 Displacement	Siirtymä
 Display	Näyttö
 Distance	Etäisyys
+Distance between the plates	Levyjen välinen etäisyys
 Distance to the bottom fibre	Etäisyys alimpaan kuituun
 Distance to the far field	Etäisyys kaukokenttään
 Distance to the top fibre	Etäisyys ylimpään kuituun
@@ -407,6 +412,7 @@ Draw, mesh and solve	Piirrä, verkota ja ratkaise
 Drawn outline	Piirretty ääriviiva
 Drawn region	Piirretty alue
 Drop a case folder or a geometry file to open it	Pudota tapauskansio tai geometriatiedosto avataksesi sen
+Duct	Kanava
 Duct with heat addition (Rayleigh)	Putki lämmön syötöllä (Rayleigh)
 Duplicate case	Monista tapaus
 Duplicate the case	Monista tapaus
@@ -580,6 +586,7 @@ Half-sine pulse	Puolisiniaalto-pulssi
 Harmonic force	Harmoninen voima
 Head loss	Painekorkeuden häviö
 Heat	Lämpö
+Heat capacity per volume	Lämpökapasiteetti tilavuutta kohti
 Heat flux	Lämpövirta
 Heat flux in	Lämpövirta sisään
 Heat generated	Syntynyt lämpö
@@ -592,6 +599,8 @@ Heat soaking into a wall	Lämpö tunkeutuu seinään
 Heat source	Lämmönlähde
 Heat transfer	Lämmönsiirto
 Heat transfer coefficient	Lämmönsiirtokerroin
+Heat transfer in a pipe	Lämmönsiirto putkessa
+Heated duct	Lämmitetty kanava
 Heated enclosure	Lämmitetty tila
 Height	Korkeus
 Height z	Korkeus z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Suorakulmainen pulssi
 Rectangular section	Suorakulmainen poikkileikkaus
 Redo	Tee uudelleen
 Reduce motion	Vähennä liikettä
+Reference	Vertailuarvo
 Reference length (0: along the stream)	Vertailupituus (0: virtauksen suuntaan)
 Reference values	Vertailuarvot
 Refinements at the body	Tihennykset kappaleessa
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Käännä rullan zoomaus
 Revert	Palauta tallennettu
 Revolved (5° wedge)	Kierretty (5° kiila)
 Reynolds number	Reynoldsin luku
+Reynolds number {}, {} diameters from the inlet	Reynoldsin luku {}, {} halkaisijan päässä sisääntulosta
 Right reaction	Oikea reaktio
 Right side	Oikea puoli
 Rise time	Nousuaika
@@ -1061,6 +1072,7 @@ Root chord	Juurijänne
 Rotate	Kierrä
 Round edges	Pyöristä reunat
 Round hole	Pyöreä reikä
+Round pipe	Pyöreä putki
 Rounded throat	Pyöristetty kurkku
 Row of copies	Kopioiden rivi
 Rows	Rivit
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Kone ei voinut käynnistyä: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Ulostulon paine on alle 0,4 ympäristön paineesta (Summerfield): virtaus todennäköisesti irtoaa suuttimen sisällä.
 The field could not be read.	Kenttää ei voitu lukea.
 The file could not be read.	Tiedostoa ei voitu lukea.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Ensimmäiset solut eivät ole seinän kerroksen sisällä (y+ enintään 5) eivätkä sen ulkopuolella (30 tai enemmän): lämpö ja kitka voivat jäädä 20 % liian pieniksi.
 The flow	Virtaus
 The flow comes along x.	Virtaus tulee x-suunnassa.
 The flow could not be computed.	Virtausta ei voitu laskea.
+The flow has not settled along the duct: make it longer to compare.	Virtaus ei ole asettunut kanavan matkalla: pidennä kanavaa vertailua varten.
 The free-stream pressure	Vapaan virtauksen paine
 The grey line is the load, as the movement it would cause if it acted slowly.	Harmaa viiva on kuorma, sellaisena liikkeenä kuin se aiheuttaisi, jos se vaikuttaisi hitaasti.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Mach-luvun, paineen, tiheyden, lämpötilan ja kokonaispaineen hyppy normaalin iskuaallon yli.
@@ -1346,6 +1360,8 @@ The position needs a number.	Sijainnin täytyy olla luku.
 The provider, the permissions and access for other programs.	Palveluntarjoaja, oikeudet ja muiden ohjelmien pääsy.
 The reference area	Vertailupinta-ala
 The reference density	Vertailutiheys
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Vertailukohta on sileä putki: Gnielinskin korrelaatio lämmölle, noin 10 %:n tarkkuudella, ja Petukhovin kitkalle.
+The reference is the exact laminar solution.	Vertailuarvo on tarkka laminaarinen ratkaisu.
 The reference length	Vertailupituus
 The reference pressure	Vertailupaine
 The reference speed	Vertailunopeus
@@ -1389,6 +1405,7 @@ Thermal strain	Lämpövenymä
 They appear as the solver reports each step.	Ne ilmestyvät, kun ratkaisija raportoi jokaisen askeleen.
 Thin airfoil (NACA four-digit camber)	Ohut profiili (NACA-nelinumeroinen kaarevuus)
 Thin-walled pressure vessel	Ohutseinäinen paineastia
+This case	Tämä tapaus
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Tämä on arkistoitu projekti. Avaa ympäröivä alkuperäinen tapaus uudelleen säilyttääksesi sen tallennetut asetukset ja tulokset.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tässä mallissa on {} solmua: se ratkaistaan, kun pyydät, ei joka näppäinpainalluksella.
 This patch is not in the mesh.	Tämä laastari ei ole verkossa.

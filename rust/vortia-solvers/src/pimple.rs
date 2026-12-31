@@ -479,11 +479,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
         }
         if let Some(h) = heat.as_mut() {
-            let nu_faces = match &turbulence {
-                Some(t) => t.nu_eff(&mesh, &fv).2,
-                None => vec![nu; mesh.n_faces()],
-            };
-            solves.extend(h.solve(&mesh, &fv, &flow.phi, &nu_faces, &mut log)?);
+            solves.extend(h.solve(&mesh, &fv, &flow.phi, turbulence.as_ref(), &mut log)?);
         }
 
         let written = tick.writes;
@@ -518,7 +514,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 t.write(&mesh, &case.dir, &name)?;
             }
             if let Some(h) = &heat {
-                h.write(&mesh, &case.dir, &name)?;
+                h.write((&mesh, &fv), turbulence.as_ref(), &case.dir, &name)?;
             }
             past.write(&case.dir, &name, &mesh, &u_field, (tick.time, steps.len()))?;
         }
