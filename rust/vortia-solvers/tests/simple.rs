@@ -629,7 +629,7 @@ fn a_total_pressure_drives_the_flow_bernoulli_gives() {
     let case = Case::open(dir.path()).unwrap();
     // The residual of a uniform flow is that of its rounding, and never small: it takes them all.
     let steps = simple::run(&case, |_| {}).unwrap();
-    let time = dir.path().join(steps.last().unwrap().time.to_string());
+    let time = dir.path().join(&steps.last().unwrap().time);
     let u = VectorField::read(time.join("U")).unwrap();
     for v in u.internal.expand(40).unwrap() {
         assert!((v - Vec3::new(2.0, 0.0, 0.0)).norm() < 1.0e-3, "{v:?}");

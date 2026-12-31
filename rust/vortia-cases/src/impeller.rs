@@ -363,7 +363,7 @@ impl Impeller {
             .max(0.0)
             .sqrt()
             - half * cosine.abs();
-        let long = (end - start) / sine.min(1.0).max(0.1);
+        let long = (end - start) / sine.clamp(0.1, 1.0);
         let pieces = ((long / step).ceil() as usize).clamp(8, 4000);
         let mut angle = from;
         let mut middle = Vec::with_capacity(pieces + 1);
