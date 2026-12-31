@@ -58,7 +58,7 @@ pub fn choices(file: File, path: &[String], key: &str) -> &'static [&'static str
     match (file, path.as_slice(), key) {
         (File::Turbulence, [], "simulationType") => &["laminar", "RAS"],
         (File::Turbulence, ["RAS"], "model" | "RASModel") => {
-            &["kOmegaSST", "kEpsilon", "SpalartAllmaras"]
+            &["kOmegaSST", "kEpsilon", "realizableKE", "SpalartAllmaras"]
         }
         (File::Fluid, ["thermoType"], "energy") => &["sensibleInternalEnergy", "sensibleEnthalpy"],
         _ => &[],
@@ -70,7 +70,7 @@ pub fn choices(file: File, path: &[String], key: &str) -> &'static [&'static str
 pub fn model_fields(model: &str) -> Option<&'static str> {
     match model {
         "kOmegaSST" => Some("k, omega and nut"),
-        "kEpsilon" => Some("k, epsilon and nut"),
+        "kEpsilon" | "realizableKE" => Some("k, epsilon and nut"),
         "SpalartAllmaras" => Some("nuTilda and nut"),
         _ => None,
     }

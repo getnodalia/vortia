@@ -1118,6 +1118,7 @@ pub const ES: &[(&str, &str)] = &[
     ("Diameter of the main pipe", "Diámetro del tubo principal"),
     ("Diameter of the side pipe", "Diámetro del tubo lateral"),
     ("Radius of the bend", "Radio de la curva"),
+    ("Realizable k-ε", "k-ε realizable"),
     (
         "Straight run before the bend",
         "Tramo recto antes de la curva",

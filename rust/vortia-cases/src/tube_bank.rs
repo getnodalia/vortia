@@ -12,7 +12,7 @@
 //! staggered bank the next tube is the same upside down, and the line between the two leans so as
 //! to cross that from one tube to the other squarely.
 
-use crate::duct::{Eddies, Relaxation, settings};
+use crate::duct::{Eddies, EddyModel, Relaxation, settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::{MAX_CELLS, count, size};
@@ -364,7 +364,7 @@ impl TubeBank {
         // Nothing fixes the pressure of a flow with no way out.
         let level = "    pRefCell        0;\n    pRefValue       0;\n";
         files.extend(settings(
-            self.eddies(),
+            (self.eddies(), EddyModel::default()),
             (nu, prandtl, rho_cp),
             &relax,
             level,

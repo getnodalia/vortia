@@ -41,8 +41,10 @@ pub struct MixingElbow {
 }
 
 impl Default for MixingElbow {
-    /// The elbow of Ansys Fluent's first tutorial, in metres: pipes of 4 and 1 inches, the
-    /// proportions of its drawing.
+    /// The elbow of Ansys Fluent's first tutorial, in metres: pipes of 4 and 1 inches. The side
+    /// pipe's sides meet the outside of the bend, of 8 inches, at 39.93° and 50.07° below the
+    /// horizontal, and it begins 3 inches under the lower of the two points, as in the Gambit
+    /// guide's drawing of the same elbow; it reaches the y = -9.1346 the tutorial's grid has.
     fn default() -> Self {
         let inch = 0.0254;
         Self {
@@ -51,8 +53,8 @@ impl Default for MixingElbow {
             bend: 6.0 * inch,
             inlet: 8.0 * inch,
             outlet: 8.0 * inch,
-            side_offset: 5.5 * inch,
-            side_start: 9.0 * inch,
+            side_offset: 5.635 * inch,
+            side_start: 9.1346 * inch,
         }
     }
 }

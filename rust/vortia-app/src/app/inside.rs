@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use eframe::egui::{self, Color32, Context, DragValue, PointerButton, RichText, Sense, Ui};
 use nodalia_theme::{Palette, for_egui};
-use vortia_cases::{Geometry, Inside, Opening, Piece, Stream};
+use vortia_cases::{EddyModel, Geometry, Inside, Opening, Piece, Stream};
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::repair::Report;
 use vortia_mesh::stl::{Stl, Summary};
@@ -668,6 +668,22 @@ fn fluid_and_mesh(ui: &mut Ui, part: &mut Inside, openings: &[Opening]) {
         if part.layers > 0 && !openings.is_empty() && !part.is_laminar().unwrap_or(true) {
             row(ui, tr("First cell y+"), |ui| {
                 value(ui, &mut part.y_plus, "")
+            });
+        }
+        if !openings.is_empty() && !part.is_laminar().unwrap_or(true) {
+            row(ui, tr("Turbulence model"), |ui| {
+                ui.horizontal(|ui| {
+                    for (model, title) in [
+                        (EddyModel::KOmegaSst, "k-ω SST"),
+                        (EddyModel::RealizableKEpsilon, tr("Realizable k-ε")),
+                    ] {
+                        if ui.selectable_label(part.model == model, title).clicked()
+                            && part.model != model
+                        {
+                            part.choose_model(model);
+                        }
+                    }
+                });
             });
         }
         if part.has_heat()

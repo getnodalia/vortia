@@ -16,7 +16,7 @@ use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::stl::Stl;
 use vortia_mesh::vectors::{norm, sub};
 
-use crate::duct::{Eddies, LAMINAR, RESOLVED, Relaxation, settings};
+use crate::duct::{Eddies, EddyModel, LAMINAR, RESOLVED, Relaxation, settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::{MAX_CELLS, size};
@@ -27,6 +27,9 @@ const ACROSS: f64 = 25.0;
 pub const EDGE: f64 = 30.0;
 /// Each layer is this much thicker than the one under it.
 const GROWTH: f64 = 1.2;
+/// The `y⁺` asked for when none is given: on a wall the mesh reaches, and under wall functions.
+const DEFAULT_RESOLVED: f64 = 1.0;
+const WITH_WALL_FUNCTIONS: f64 = 40.0;
 
 /// What a piece of the surface is.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -83,6 +86,8 @@ pub struct Inside {
     pub cell: f64,
     /// The `y⁺` the first layer is sized for.
     pub y_plus: f64,
+    /// The turbulence model, where the flow is turbulent.
+    pub model: EddyModel,
     /// The most layers on the walls; 0 for none.
     pub layers: usize,
 }
@@ -140,7 +145,8 @@ impl Inside {
             prandtl: 7.0,
             rho_cp: 4.18e6,
             cell: 0.0,
-            y_plus: 1.0,
+            y_plus: DEFAULT_RESOLVED,
+            model: EddyModel::default(),
             layers: bodymesh::MAX_LAYERS,
         }
     }
@@ -205,7 +211,7 @@ impl Inside {
     }
 
     /// Sets one number by its name: `viscosity`, `prandtl`, `rho-cp`, `cell`, `y-plus`, `layers`,
-    /// or one of a piece after its name and a point: `speed`, `temperature` and `intensity` of an
+    /// `realizable-k-epsilon` (1 takes that model, 0 k-ω SST), or one of a piece after its name and a point: `speed`, `temperature` and `intensity` of an
     /// inlet, `temperature` or `heat-flux` of a wall, `levels` of any.
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         if let Some((piece, what)) = name.rsplit_once('.') {
@@ -246,10 +252,30 @@ impl Inside {
             "rho-cp" => self.rho_cp = value,
             "cell" => self.cell = value,
             "y-plus" => self.y_plus = value,
+            "realizable-k-epsilon" => self.choose_model(if value == 0.0 {
+                EddyModel::KOmegaSst
+            } else {
+                EddyModel::RealizableKEpsilon
+            }),
             "layers" => self.layers = crate::whole(name, value)?,
             _ => return Err(crate::unknown(name, "the flow inside a part")),
         }
         Ok(())
+    }
+
+    /// Takes a turbulence model, and with it the `y⁺` it starts from unless another was asked for:
+    /// the k-ε model needs wall functions.
+    pub fn choose_model(&mut self, model: EddyModel) {
+        self.model = model;
+        match model {
+            EddyModel::RealizableKEpsilon if self.y_plus <= RESOLVED => {
+                self.y_plus = WITH_WALL_FUNCTIONS;
+            }
+            EddyModel::KOmegaSst if self.y_plus == WITH_WALL_FUNCTIONS => {
+                self.y_plus = DEFAULT_RESOLVED;
+            }
+            _ => {}
+        }
     }
 
     fn is_wall(&self, part: usize) -> bool {
@@ -486,6 +512,11 @@ impl Inside {
         } else {
             Eddies::WallFunctions
         };
+        if self.model == EddyModel::RealizableKEpsilon && eddies == Eddies::Resolved {
+            return invalid(
+                "the realizable k-epsilon model needs wall functions: ask for a y-plus of 30 or more",
+            );
+        }
         let (raw, meshed) = self.mesh()?;
         let mut files = self.fields(&openings, eddies)?;
         let relax = Relaxation {
@@ -500,7 +531,12 @@ impl Inside {
         };
         // Where a side pipe meets a main one the flow may go on moving in a few cells.
         let watch = "    openingsControl { change 0.001; iterations 100; }\n";
-        files.extend(settings(eddies, (nu, prandtl, rho_cp), &relax, watch));
+        files.extend(settings(
+            (eddies, self.model),
+            (nu, prandtl, rho_cp),
+            &relax,
+            watch,
+        ));
         let set = FileSet {
             files,
             block_mesh_dict: String::new(),
@@ -641,19 +677,38 @@ impl Inside {
                 _ => format!("type            kqRWallFunction;\nvalue           uniform {k0};"),
             },
         ));
-        files.push(field(
-            "volScalarField",
-            "0/omega",
-            "[0 0 -1 0 0 0 0]",
-            &omega0.to_string(),
-            &|p, name| match p {
-                Piece::Inlet(_) => come(name, |s| s.3.to_string()),
-                Piece::Outlet => leaving(&omega0.to_string()),
-                _ => {
-                    format!("type            omegaWallFunction;\nvalue           uniform {omega0};")
-                }
-            },
-        ));
+        files.push(match self.model {
+            EddyModel::KOmegaSst => field(
+                "volScalarField",
+                "0/omega",
+                "[0 0 -1 0 0 0 0]",
+                &omega0.to_string(),
+                &|p, name| match p {
+                    Piece::Inlet(_) => come(name, |s| s.3.to_string()),
+                    Piece::Outlet => leaving(&omega0.to_string()),
+                    _ => format!(
+                        "type            omegaWallFunction;\nvalue           uniform {omega0};"
+                    ),
+                },
+            ),
+            EddyModel::RealizableKEpsilon => {
+                // ε = Cμ k ω: the same eddies, said the other way.
+                let epsilon0 = 0.09 * k0 * omega0;
+                field(
+                    "volScalarField",
+                    "0/epsilon",
+                    "[0 2 -3 0 0 0 0]",
+                    &epsilon0.to_string(),
+                    &|p, name| match p {
+                        Piece::Inlet(_) => come(name, |s| (0.09 * s.2 * s.3).to_string()),
+                        Piece::Outlet => leaving(&epsilon0.to_string()),
+                        _ => format!(
+                            "type            epsilonWallFunction;\nvalue           uniform {epsilon0};"
+                        ),
+                    },
+                )
+            }
+        });
         files.push(field(
             "volScalarField",
             "0/nut",

@@ -334,7 +334,12 @@ impl Duct {
             },
             steep_mesh: false,
         };
-        files.extend(settings(self.eddies(), (nu, prandtl, rho_cp), &relax, ""));
+        files.extend(settings(
+            (self.eddies(), EddyModel::default()),
+            (nu, prandtl, rho_cp),
+            &relax,
+            "",
+        ));
         Ok(FileSet {
             files,
             block_mesh_dict,
@@ -394,11 +399,31 @@ pub(crate) enum Eddies {
     WallFunctions,
 }
 
+/// The two-equation model that works them out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum EddyModel {
+    /// k-ω SST, with a mesh that reaches the wall or with wall functions.
+    #[default]
+    KOmegaSst,
+    /// The realizable k-ε model, only with wall functions.
+    RealizableKEpsilon,
+}
+
+impl EddyModel {
+    /// The name case files give it, and the field it solves for beside `k`.
+    pub(crate) fn words(self) -> (&'static str, &'static str) {
+        match self {
+            Self::KOmegaSst => ("kOmegaSST", "omega"),
+            Self::RealizableKEpsilon => ("realizableKE", "epsilon"),
+        }
+    }
+}
+
 /// How much of each iteration's change the unknowns take.
 pub(crate) struct Relaxation {
     pub pressure: f64,
     pub velocity: f64,
-    /// `k` and `ω`.
+    /// `k` and `ω` or `ε`.
     pub eddies: f64,
     /// For a mesh with steep and skew faces, where the bolder way goes wrong: SIMPLE and not
     /// SIMPLEC, gradients that stay within the neighbours' values, and the correction of a steep
@@ -411,13 +436,20 @@ pub(crate) struct Relaxation {
 /// The control dictionary, the schemes, the solvers and the fluid. `simple` goes into the `SIMPLE`
 /// entry as it is.
 pub(crate) fn settings(
-    kind: Eddies,
+    (kind, model): (Eddies, EddyModel),
     (nu, prandtl, rho_cp): (f64, f64, f64),
     relax: &Relaxation,
     simple: &str,
 ) -> [File; 5] {
     let laminar = kind == Eddies::None;
-    let eddies = |text: &'static str| if laminar { "" } else { text };
+    let (model, second) = model.words();
+    let eddies = |text: &str| {
+        if laminar {
+            String::new()
+        } else {
+            text.replace("omega", second)
+        }
+    };
     let velocity = relax.velocity;
     let (consistent, correctors, limited, gradients, corrected) = if relax.steep_mesh {
         (
@@ -435,7 +467,7 @@ pub(crate) fn settings(
         String::new()
     } else {
         format!(
-            "        k               {0};\n        omega           {0};\n",
+            "        k               {0};\n        {second:<16}{0};\n",
             relax.eddies
         )
     };
@@ -461,7 +493,7 @@ pub(crate) fn settings(
         File {
             path: "system/fvSolution",
             text: format!(
-                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|omega|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      {consistent};\n    nNonOrthogonalCorrectors {correctors};\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
+                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|{second}|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      {consistent};\n    nNonOrthogonalCorrectors {correctors};\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
                 header("dictionary", "system", "fvSolution"),
                 eddies("        k               1e-06;\n        omega           1e-06;\n"),
                 relax.pressure,
@@ -481,9 +513,11 @@ pub(crate) fn settings(
                 "{}simulationType {}\n",
                 header("dictionary", "constant", "turbulenceProperties"),
                 if laminar {
-                    "laminar;"
+                    "laminar;".to_string()
                 } else {
-                    "RAS;\n\nRAS\n{\n    RASModel        kOmegaSST;\n    turbulence      on;\n    printCoeffs     on;\n}"
+                    format!(
+                        "RAS;\n\nRAS\n{{\n    RASModel        {model};\n    turbulence      on;\n    printCoeffs     on;\n}}"
+                    )
                 }
             ),
         },

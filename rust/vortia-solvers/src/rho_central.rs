@@ -800,10 +800,11 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             ));
         }
         Model::SpalartAllmaras(_) | Model::KOmegaSst(_) => {}
-        Model::KEpsilon(_) => {
-            return Err(SolverError::Setup(
-                "kEpsilon is not supported in this solver; use SpalartAllmaras or kOmegaSST".into(),
-            ));
+        Model::KEpsilon(variant, _) => {
+            return Err(SolverError::Setup(format!(
+                "{} is not supported in this solver; use SpalartAllmaras or kOmegaSST",
+                variant.name()
+            )));
         }
     }
     let stepping = Stepping::read(case)?;

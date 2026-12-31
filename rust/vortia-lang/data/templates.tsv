@@ -613,3 +613,4 @@ this case has no inlets or outlets: all its patches are walls, planes or sides	e
 {} must be a scalar field	{} debe ser un campo escalar
 U must be a vector field	U debe ser un campo vectorial
 '{}' is not a setting of the piece '{}': an inlet has speed, temperature and intensity, a wall temperature or heat-flux, and any piece levels	'{}' no es un ajuste de la parte '{}': una entrada tiene speed, temperature e intensity, una pared temperature o heat-flux, y cualquier parte levels
+the realizable k-epsilon model needs wall functions: ask for a y-plus of 30 or more	el modelo k-epsilon realizable necesita funciones de pared: pide un y-plus de 30 o más

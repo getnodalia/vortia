@@ -8,6 +8,9 @@
 //! 3. the ε equation, relaxed, with those cells fixed, solved and bounded;
 //! 4. the k equation, relaxed, solved and bounded;
 //! 5. `ν_t = Cμ k²/ε`, and on the walls from the log law.
+//!
+//! The realizable model runs through the same steps, with its own `Cμ` in each cell and its own
+//! ε equation ([`crate::realizable`]). OpenFOAM calls it `realizableKE`, and so do its files.
 
 use vortia_core::Vec3;
 use vortia_foamfile::Dictionary;
@@ -25,6 +28,7 @@ use crate::rans::{
     EquationSetup, InletSource, Kind, LogLaw, ModelField, bound, correct_nut_walls,
     face_diffusivity, mixed, near_wall, pow025, rhs, solve, transport, wall_function,
 };
+use crate::realizable::{Realizable, Strain};
 
 /// `[0 2 -3 0 0 0 0]`.
 const DISSIPATION: [i32; 7] = [0, 2, -3, 0, 0, 0, 0];
@@ -40,16 +44,38 @@ struct Coeffs {
     sigma_eps: f64,
 }
 
+/// Which of the k-ε models a run has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Variant {
+    Standard,
+    Realizable,
+}
+
+impl Variant {
+    /// The name case files give it.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Standard => "kEpsilon",
+            Self::Realizable => "realizableKE",
+        }
+    }
+}
+
 impl Coeffs {
-    fn read(d: Option<&Dictionary>) -> Self {
+    fn read(d: Option<&Dictionary>, variant: Variant) -> Self {
+        // The realizable model has no use for C1 and C3; its Cμ is that of the walls and inlets.
+        let (c2, sigma_eps) = match variant {
+            Variant::Standard => (1.92, 1.3),
+            Variant::Realizable => (1.9, 1.2),
+        };
         let get = |k: &str, def: f64| d.and_then(|d| d.scalar(k)).unwrap_or(def);
         Self {
             cmu: get("Cmu", 0.09),
             c1: get("C1", 1.44),
-            c2: get("C2", 1.92),
+            c2: get("C2", c2),
             c3: get("C3", 0.0),
             sigmak: get("sigmak", 1.0),
-            sigma_eps: get("sigmaEps", 1.3),
+            sigma_eps: get("sigmaEps", sigma_eps),
         }
     }
 }
@@ -57,6 +83,8 @@ impl Coeffs {
 /// The k-ε model of a run: its fields and how it solves them.
 pub(crate) struct KEpsilon {
     coeffs: Coeffs,
+    /// The realizable model, with what the velocity gives it in each cell.
+    realizable: Option<(Realizable, Vec<Strain>)>,
     nu: f64,
     k: ModelField,
     epsilon: ModelField,
@@ -77,10 +105,10 @@ impl KEpsilon {
         mesh: &PolyMesh,
         fv: &FvGeometry,
         dir: &std::path::Path,
-        coeffs: Option<&Dictionary>,
+        (variant, coeffs): (Variant, Option<&Dictionary>),
         nu: f64,
-        relax_k: Option<f64>,
-        relax_epsilon: Option<f64>,
+        [relax_k, relax_epsilon]: [Option<f64>; 2],
+        (u_bc, u): (&VectorBoundary, &[Vec3]),
     ) -> Result<Self> {
         let k = read_k(mesh, dir)?;
         let epsilon = ModelField::read(mesh, dir, "epsilon", DISSIPATION, |pf| {
@@ -105,13 +133,20 @@ impl KEpsilon {
             }
         })?;
         let nut = read_nut(mesh, dir, &epsilon, "epsilonWallFunction")?;
+        let u_grad = case.grad_scheme("grad(U)")?;
+        let realizable = (variant == Variant::Realizable).then(|| {
+            let (grad_u, _) = grad(u_grad, mesh, fv, u_bc, u);
+            let strains = grad_u.iter().map(Strain::of).collect();
+            (Realizable::read(coeffs), strains)
+        });
         let mut model = Self {
-            coeffs: Coeffs::read(coeffs),
+            coeffs: Coeffs::read(coeffs, variant),
+            realizable,
             nu,
             k,
             epsilon,
             y: near_wall(mesh, fv, &nut)?,
-            u_grad: case.grad_scheme("grad(U)")?,
+            u_grad,
             nut,
             k_eqn: EquationSetup::read(case, "k", "DkEff", relax_k)?,
             epsilon_eqn: EquationSetup::read(case, "epsilon", "DepsilonEff", relax_epsilon)?,
@@ -165,31 +200,66 @@ impl KEpsilon {
         face_diffusivity(mesh, fv, &cells, &boundary)
     }
 
+    /// `Cμ` of cell `cell` for these k and ε.
+    fn cmu(&self, cell: usize, k: f64, e: f64) -> f64 {
+        match &self.realizable {
+            Some((model, strains)) => {
+                model.cmu(strains.get(cell).copied().unwrap_or_default(), k, e)
+            }
+            None => self.coeffs.cmu,
+        }
+    }
+
     /// `ν_t = Cμ k²/ε` in the cells and on calculated patches, and the log
     /// law on wall patches.
     fn correct_nut(&mut self, mesh: &PolyMesh) {
-        let cmu = self.coeffs.cmu;
-        let nut = |k: f64, e: f64| (cmu * (k * k)) / e;
-        for ((t, &k), &e) in self
-            .nut
-            .cells
-            .iter_mut()
-            .zip(&self.k.cells)
-            .zip(&self.epsilon.cells)
-        {
-            *t = nut(k, e);
-        }
-        calculated_faces(mesh, &mut self.nut, |b| {
-            match (
-                self.k.faces.get(b).copied().flatten(),
-                self.epsilon.faces.get(b).copied().flatten(),
-            ) {
-                (Some(k), Some(e)) => Some(nut(k, e)),
-                _ => None,
-            }
-        });
+        let nut = |cell: usize, k: f64, e: f64| (self.cmu(cell, k, e) * (k * k)) / e;
+        let cells: Vec<f64> = (self.k.cells.iter().zip(&self.epsilon.cells).enumerate())
+            .map(|(cell, (&k, &e))| nut(cell, k, e))
+            .collect();
+        // A face of a calculated patch has the strain of the cell behind it.
+        let n_internal = mesh.n_internal_faces();
+        let faces: Vec<Option<f64>> = (self.k.faces.iter().zip(&self.epsilon.faces).enumerate())
+            .map(|(b, (&k, &e))| {
+                let cell = mesh.owner().get(n_internal + b).copied()?;
+                Some(nut(cell, k?, e?))
+            })
+            .collect();
+        self.nut.cells = cells;
+        calculated_faces(mesh, &mut self.nut, |b| faces.get(b).copied().flatten());
         let nu = self.nu;
         correct_nut_walls(mesh, &mut self.nut, &self.k.cells, &self.y, |_| nu);
+    }
+
+    /// What feeds ε, what the divergence takes and what destroys it, the last two per unit of ε:
+    /// `C1 GbyNu Cμ k` and `C2 ε/k`, or `C1 S ε` and `C2 ε/(k + √(ν ε))` in the realizable model.
+    fn dissipation_sources(
+        &self,
+        g_by_nu: &[f64],
+        div_u: &[f64],
+    ) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+        let c = self.coeffs;
+        let cells = || self.k.cells.iter().zip(&self.epsilon.cells);
+        if let Some((_, strains)) = &self.realizable {
+            return (
+                (cells().zip(strains))
+                    .map(|((&k, &e), &strain)| Realizable::growth(strain, k, e) * e)
+                    .collect(),
+                vec![0.0; div_u.len()],
+                cells()
+                    .map(|(&k, &e)| (c.c2 * e) / (k + (self.nu * e).sqrt()))
+                    .collect(),
+            );
+        }
+        (
+            (g_by_nu.iter().zip(&self.k.cells))
+                .map(|(&p, &k)| ((c.c1 * p) * c.cmu) * k)
+                .collect(),
+            (div_u.iter())
+                .map(|&d| ((2.0 / 3.0) * c.c1 - c.c3) * d)
+                .collect(),
+            cells().map(|(&k, &e)| (c.c2 * e) / k).collect(),
+        )
     }
 
     /// One `turbulence->correct()`: the ε and k equations, then ν_t. Logs
@@ -215,6 +285,10 @@ impl KEpsilon {
             .map(|(&t, &p)| t * p)
             .collect();
 
+        if let Some((_, strains)) = &mut self.realizable {
+            *strains = grad_u.iter().map(Strain::of).collect();
+        }
+
         let u_b = u_bc.face_values(mesh, u);
         self.epsilon
             .update_inlets(mesh, phi, &u_b, Some(&self.k.faces), c.cmu);
@@ -231,26 +305,11 @@ impl KEpsilon {
             epsilon_wall,
         );
 
-        // ε: (div − laplacian) − (C1 GbyNu Cμ k − SuSp − Sp).
+        // ε: (div − laplacian) − (Su − SuSp − Sp).
         let gamma = self.diffusivity(mesh, fv, c.sigma_eps);
         let mut eps_eqn = transport(mesh, fv, &self.epsilon, &self.epsilon_eqn, phi, &gamma)?;
         self.epsilon_eqn.add_ddt(&mut eps_eqn, fv);
-        let su: Vec<f64> = g_by_nu
-            .iter()
-            .zip(&self.k.cells)
-            .map(|(&p, &k)| ((c.c1 * p) * c.cmu) * k)
-            .collect();
-        let susp: Vec<f64> = div_u
-            .iter()
-            .map(|&d| ((2.0 / 3.0) * c.c1 - c.c3) * d)
-            .collect();
-        let sp: Vec<f64> = self
-            .epsilon
-            .cells
-            .iter()
-            .zip(&self.k.cells)
-            .map(|(&e, &k)| (c.c2 * e) / k)
-            .collect();
+        let (su, susp, sp) = self.dissipation_sources(&g_by_nu, &div_u);
         eps_eqn.sub(&rhs(mesh, fv, &su, &susp, &sp, &self.epsilon.cells));
         let mut solves = vec![solve(
             mesh,

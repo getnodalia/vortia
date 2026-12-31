@@ -172,10 +172,11 @@ fn check_models(case: &Case) -> Result<Model> {
                 .into(),
         ));
     }
-    if matches!(model, Model::KEpsilon(_)) {
-        return Err(SolverError::Setup(
-            "rhoSimpleFoam with kEpsilon is not supported yet; use kOmegaSST or laminar".into(),
-        ));
+    if let Model::KEpsilon(variant, _) = &model {
+        return Err(SolverError::Setup(format!(
+            "rhoSimpleFoam with {} is not supported yet; use kOmegaSST or laminar",
+            variant.name()
+        )));
     }
     check_options(case, false)?;
     let pressure = case.solution.dict("SIMPLE").cloned().unwrap_or_default();

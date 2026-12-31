@@ -46,7 +46,7 @@ pub use body::{BODY_PATCH, Body, BodyModel};
 pub use cavity::Cavity;
 pub use channel::Channel;
 pub use drawn::{Drawn, Physics};
-pub use duct::{Duct, DuctSection, DuctWall};
+pub use duct::{Duct, DuctSection, DuctWall, EddyModel};
 pub use enclosure::{Enclosure, EnclosureShape};
 pub use error::{CaseError, Result};
 pub use fluent::{

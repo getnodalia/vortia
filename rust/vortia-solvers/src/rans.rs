@@ -21,7 +21,7 @@ use crate::case::{Case, check_dimensions, read_dict};
 use crate::control::{LinearSolver, solve_line};
 use crate::error::{Result, SolverError};
 use crate::ico::switch_or;
-use crate::kepsilon::KEpsilon;
+use crate::kepsilon::{KEpsilon, Variant};
 use crate::komegasst::{KOmegaSst, Medium};
 use crate::laplacian::Ddt;
 use crate::marching::{Marched, read_older, write_old};
@@ -683,7 +683,7 @@ impl EquationSetup {
 /// What `constant/turbulenceProperties` selects.
 pub(crate) enum Model {
     Laminar,
-    KEpsilon(Option<Dictionary>),
+    KEpsilon(Variant, Option<Dictionary>),
     KOmegaSst(Option<Dictionary>),
     /// `rhoCentralFoam` only; the RAS dictionary, for its coefficients.
     SpalartAllmaras(Dictionary),
@@ -713,7 +713,10 @@ impl Model {
                 let model = ras.word("RASModel").or_else(|| ras.word("model"));
                 let coeffs = |name: &str| ras.dict(&format!("{name}Coeffs")).cloned();
                 let model = match model {
-                    Some("kEpsilon") => Self::KEpsilon(coeffs("kEpsilon")),
+                    Some("kEpsilon") => Self::KEpsilon(Variant::Standard, coeffs("kEpsilon")),
+                    Some("realizableKE") => {
+                        Self::KEpsilon(Variant::Realizable, coeffs("realizableKE"))
+                    }
                     // `coeffDict()` is the model's own dictionary, or the RAS one.
                     Some("kOmegaSST") => {
                         Self::KOmegaSst(coeffs("kOmegaSST").or_else(|| Some(ras.clone())))
@@ -721,7 +724,7 @@ impl Model {
                     Some("SpalartAllmaras") => Self::SpalartAllmaras(ras.clone()),
                     other => {
                         return Err(SolverError::Setup(format!(
-                            "RAS model '{}' is not supported yet; use kEpsilon, kOmegaSST or SpalartAllmaras",
+                            "RAS model '{}' is not supported yet; use kEpsilon, realizableKE, kOmegaSST or SpalartAllmaras",
                             other.unwrap_or("")
                         )));
                     }
@@ -779,15 +782,15 @@ impl Turbulence {
                     )?,
                 )))
             }
-            Model::KEpsilon(coeffs) => Some(Self::KEpsilon(Box::new(KEpsilon::read(
+            Model::KEpsilon(variant, coeffs) => Some(Self::KEpsilon(Box::new(KEpsilon::read(
                 case,
                 mesh,
                 fv,
                 dir,
-                coeffs.as_ref(),
+                (variant, coeffs.as_ref()),
                 nu,
-                relax("k"),
-                relax("epsilon"),
+                [relax("k"), relax("epsilon")],
+                (flow.0, flow.1),
             )?))),
             Model::KOmegaSst(coeffs) => Some(Self::KOmegaSst(Box::new(KOmegaSst::read(
                 case,

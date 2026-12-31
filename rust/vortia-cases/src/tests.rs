@@ -2952,6 +2952,51 @@ fn the_inside_of_a_part_becomes_a_case_the_solver_opens() {
     assert!(read("0/omega").contains("face-5"));
 }
 
+/// The model Fluent's tutorial uses: ε in the place of ω, the same eddies, and wall functions.
+#[test]
+fn the_inside_of_a_part_runs_with_the_realizable_model() {
+    let mut duct = Inside::new(square_duct());
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    duct.set("face-5.speed", 1.0).unwrap();
+    duct.set("cell", 0.0125).unwrap();
+    assert_eq!(duct.y_plus, 1.0);
+    duct.set("realizable-k-epsilon", 1.0).unwrap();
+    assert_eq!(
+        (duct.model, duct.y_plus),
+        (EddyModel::RealizableKEpsilon, 40.0)
+    );
+    let mut fine = duct.clone();
+    fine.set("y-plus", 1.0).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let refused = create(dir.path(), &Geometry::Inside(fine)).unwrap_err();
+    assert!(refused.to_string().contains("wall functions"), "{refused}");
+
+    create(dir.path(), &Geometry::Inside(duct.clone())).unwrap();
+    let path = |name: &str| dir.path().join(name);
+    assert!(path("0/epsilon").is_file() && !path("0/omega").exists());
+    let control = std::fs::read_to_string(path("system/controlDict")).unwrap();
+    std::fs::write(
+        path("system/controlDict"),
+        control.replace("5000;", "60;").replace("1000;", "60;"),
+    )
+    .unwrap();
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    let steps = vortia_solvers::simple::run(&case, |_| {}).unwrap();
+    let first = |step: usize| {
+        steps[step]
+            .solves
+            .iter()
+            .map(|s| s.1.initial_residual)
+            .fold(0.0, f64::max)
+    };
+    assert!(first(59) < 0.1 * first(0), "{}", first(59));
+
+    // Back to k-ω SST, the mesh reaches the wall again.
+    duct.set("realizable-k-epsilon", 0.0).unwrap();
+    assert_eq!((duct.model, duct.y_plus), (EddyModel::KOmegaSst, 1.0));
+}
+
 /// The numbers Ansys gives for its first tutorial: a Reynolds number of 50 800 in the main pipe
 /// and streams that mix to 296.3 K.
 #[test]

@@ -526,6 +526,8 @@ fn note_inside(dir: &str, part: &Inside, made: &vortia_cases::Created) {
     let laminar = part.is_laminar().unwrap_or(false);
     let model = if laminar {
         "laminar"
+    } else if part.model == vortia_cases::EddyModel::RealizableKEpsilon {
+        "turbulent, realizable k-epsilon"
     } else {
         "turbulent, k-omega SST"
     };

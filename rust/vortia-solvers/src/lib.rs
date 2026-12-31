@@ -39,6 +39,7 @@ mod periodic_heat;
 pub mod pimple;
 pub mod potential;
 pub(crate) mod rans;
+pub(crate) mod realizable;
 pub mod rho_central;
 pub mod rho_simple;
 pub mod scalar_transport;

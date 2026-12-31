@@ -146,6 +146,23 @@ fn an_elbow_is_made_and_a_wrong_one_is_refused() {
         told.contains("Once mixed, the streams are at 296.3"),
         "{told}"
     );
+    assert!(told.contains("k-omega SST"), "{told}");
+    let other = dir.path().join("realizable");
+    let other_folder = other.to_string_lossy();
+    let model = [
+        "new",
+        "elbow",
+        &other_folder,
+        "cell=0.012",
+        "realizable-k-epsilon=1",
+    ];
+    let refused = vortia(&[&model[..], &["y-plus=1"]].concat());
+    assert!(!refused.status.success() && !other.exists());
+    assert!(said(&refused.stderr).contains("needs wall functions"));
+    let made = vortia(&[&model[..], &["layers=0"]].concat());
+    assert!(made.status.success(), "{}", said(&made.stderr));
+    let told = said(&made.stdout);
+    assert!(told.contains("realizable k-epsilon"), "{told}");
     // Not solved yet: there is nothing to read.
     let early = vortia(&["openings", &folder]);
     assert!(said(&early.stderr).contains("solve it first"));

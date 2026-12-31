@@ -14,7 +14,15 @@ fn the_elbow_is_closed_and_has_the_volume_of_its_pipes() {
     assert_eq!(m.degenerate, 0);
     let names: Vec<&str> = s.parts.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ELBOW_PARTS);
-    // Fluent's older tutorial prints 160.7154 cubic inches for its mesh of this elbow.
+    // Fluent's older tutorial prints the box and the volume of its mesh of this elbow, in inches.
+    let box_inches = [m.low, m.high].map(|p| p.map(|x| x / 0.0254));
+    for (ours, theirs) in box_inches
+        .iter()
+        .flatten()
+        .zip([-8.0, -9.134633, 0.0, 8.0, 8.0, 2.0])
+    {
+        assert!((ours - theirs).abs() < 1e-3, "{ours}, not {theirs}");
+    }
     let inches = m.volume.unwrap() / 0.0254f64.powi(3);
     assert!((inches / 160.7154 - 1.0).abs() < 0.004, "{inches}");
 }
