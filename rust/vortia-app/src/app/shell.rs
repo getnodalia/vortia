@@ -172,9 +172,14 @@ impl VortiaApp {
         }
     }
 
-    /// Goes to another kind of study, and keeps the one on screen as it is.
-    fn change_mode(&mut self, ctx: &Context, mode: workspace::Mode) {
-        use workspace::Mode;
+    /// Goes to Home, and keeps the study on screen for when its kind is picked again.
+    fn go_home(&mut self) {
+        self.put_away();
+        self.home = true;
+    }
+
+    /// Puts away the study of a module that is open, as it is.
+    fn put_away(&mut self) {
         let shelf = &mut self.shelf;
         fn park<T>(from: &mut Option<T>, to: &mut Option<T>) {
             if from.is_some() {
@@ -189,6 +194,13 @@ impl VortiaApp {
         self.new_case = None;
         self.stl = None;
         self.notice = None;
+    }
+
+    /// Goes to another kind of study, and keeps the one on screen as it is.
+    fn change_mode(&mut self, ctx: &Context, mode: workspace::Mode) {
+        use workspace::Mode;
+        self.put_away();
+        let shelf = &mut self.shelf;
         self.home = true;
         match mode {
             Mode::Fluids if matches!(self.screen, Screen::Case(_)) => self.home = false,
@@ -349,7 +361,7 @@ impl VortiaApp {
         let at = |x: f32| Pos2::new(x, bottom - 4.0);
         let pointer_x = ctx.pointer_interact_pos().map(|p| p.x);
         match out.action {
-            Some(TitleAction::Home) => self.home = true,
+            Some(TitleAction::Home) => self.go_home(),
             Some(TitleAction::File) => {
                 let x = pointer_x.map_or(0.0, |x| x - 20.0);
                 ctx.data_mut(|d| d.insert_temp(file_menu().with("at"), at(x)));
@@ -677,10 +689,6 @@ impl VortiaApp {
         let mut editable = None;
         let busy = matches!(&self.screen, Screen::Case(case) if case.running());
         let mut close_tools = false;
-        let mut close_structures = false;
-        let mut close_heat = false;
-        let mut close_stress = false;
-        let mut close_solids = false;
         let mut start = None;
         let mut drawing = false;
         let mut module_pick = None;
@@ -700,20 +708,21 @@ impl VortiaApp {
         let studio = new_case.as_ref().is_some_and(|form| form.in_studio());
         // A module's workspace takes the window too, with the same islands as a case.
         let mut workspace = false;
+        let mut mode: Option<workspace::Mode> = None;
         if !studio && let Some(state) = structures.as_mut().filter(|state| !state.start) {
-            close_structures = super::structures::page(ui, look, state);
+            mode = super::structures::page(ui, look, state);
             workspace = true;
         }
         if !studio && let Some(state) = heat.as_mut().filter(|state| !state.start) {
-            close_heat = super::heat::page(ui, look, state);
+            mode = super::heat::page(ui, look, state);
             workspace = true;
         }
         if !studio && let Some(state) = stress.as_mut().filter(|state| !state.start) {
-            close_stress = super::stress::page(ui, look, state);
+            mode = super::stress::page(ui, look, state);
             workspace = true;
         }
         if !studio && let Some(state) = solids.as_mut().filter(|state| !state.start) {
-            close_solids = super::solids::page(ui, look, state);
+            mode = super::solids::page(ui, look, state);
             workspace = true;
         }
         let nav_pick = if studio || workspace {
@@ -952,18 +961,8 @@ impl VortiaApp {
         if close_tools {
             self.tools = None;
         }
-        if close_structures {
-            self.structures = None;
-        }
-        if close_heat {
-            self.heat = None;
-        }
-        if close_stress {
-            self.stress = None;
-            self.solids = None;
-        }
-        if close_solids {
-            self.solids = None;
+        if let Some(mode) = mode {
+            self.perform(ctx, mode.command());
         }
         if let Some(pick) = module_pick {
             self.module_pick(ctx, pick);

@@ -63,7 +63,7 @@ fn files<'a>(recent: &'a [Recent], extensions: &[&str]) -> Vec<&'a Recent> {
 type Chosen = Option<(&'static str, Pick)>;
 
 /// The physics a drawing can be studied in.
-const PHYSICS: [(&str, &str); 4] = [
+pub(super) const PHYSICS: [(&str, &str); 4] = [
     ("fluids", "Fluids"),
     ("heat", "Heat"),
     ("stress", "Stress"),

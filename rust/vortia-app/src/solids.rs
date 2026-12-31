@@ -6,6 +6,7 @@
 use crate::drawn_plate::{self, Draft, Start};
 use crate::heat::Fineness;
 use crate::player::Player;
+use crate::stage::Stage;
 use crate::stress::MATERIALS;
 use crate::worker::Job;
 use std::collections::HashMap;
@@ -1053,6 +1054,8 @@ fn solve(setup: &Setup) -> Result<Solved, String> {
 
 /// The Solids page's state.
 pub struct Solids {
+    /// The step its window is open on.
+    pub stage: Stage,
     pub setup: Setup,
     /// The patch picked: an index into [`FACES`], or into the piece's conditions.
     pub selected: Option<usize>,
@@ -1097,6 +1100,7 @@ impl Solids {
             .find(|e| e.id == example)
             .or_else(|| EXAMPLES.first());
         let mut page = Self {
+            stage: Stage::default(),
             setup: chosen.map_or_else(Setup::default, |e| (e.setup)()),
             selected: None,
             field: Field::VonMises,

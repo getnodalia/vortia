@@ -5,7 +5,7 @@
 use super::*;
 
 /// The room of the names, so every answer starts at the same place.
-const NAMES: f32 = 116.0;
+const NAMES: f32 = 148.0;
 const HEIGHT: f32 = 32.0;
 /// The three axes, to pick one.
 pub(super) const AXES: [(usize, &str); 3] = [(0, "x"), (1, "y"), (2, "z")];
@@ -35,12 +35,10 @@ pub(super) fn row<R>(
 
 /// A field `width` wide, frame included.
 pub(super) fn field(ui: &mut egui::Ui, width: f32, text: &mut String) {
-    let frame = crate::app::field(ui);
-    let inner = (width - frame.inner_margin.sum().x).max(16.0);
     ui.add(
         egui::TextEdit::singleline(text)
-            .frame(frame)
-            .desired_width(inner),
+            .frame(crate::app::field(ui))
+            .desired_width(width),
     );
 }
 

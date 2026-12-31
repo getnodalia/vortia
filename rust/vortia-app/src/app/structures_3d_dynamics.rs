@@ -4,180 +4,134 @@
 //! shared player to run the swing and the column beside it for the numbers. The engines are
 //! `vortia_struct::space_modal` and `space_seismic`; the geometry is in `space3d`.
 
-use super::structures::{heading, nothing_to_draw, number, placeholder, short};
+use super::module_frame;
+use super::structures::{Room, SWING_FRAMES, members, notes, nothing_to_draw, short, swing};
 use super::structures_3d::{
     FILL, camera_buttons, draw_gizmo, draw_ground, draw_supports, pos, steer,
 };
 use super::structures_seismic::{self as quake, ModeRow, Totals};
-use crate::i18n::{tr, trf};
+use super::workspace::{self, figure};
+use crate::i18n::tr;
 use crate::seismic;
 use crate::space3d::{self, Camera};
 use crate::structures::{Outcome, Structures};
-use eframe::egui::{self, Pos2, RichText, Stroke, Vec2};
+use eframe::egui::{self, Pos2, Stroke};
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{Palette, for_egui, space};
-use vortia_struct::{SpaceModal, SpaceModel, SpaceSeismic};
+use nodalia_theme::for_egui;
+use vortia_struct::{SpaceModel, SpaceSeismic};
 
-/// The frames in one swing: a picture of the motion, not its pace.
-const FRAMES: usize = 60;
-/// The height of the spectrum plot under the drawing.
-const PLOT_HEIGHT: f32 = 176.0;
 /// Segments a bent member is drawn with.
 const SEGMENTS: usize = 16;
 
-/// The modes view: which mode, and the frame swinging in it.
-pub(super) fn modes(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
-    let p = &look.palette;
-    state.ensure_space_modes();
-    let mut mode = state.space_mode;
-    let mut swing = state.swing.clone();
-    match (&state.outcome, &state.space_modal) {
+/// The frame swinging in the mode picked.
+pub(super) fn modes(ui: &mut egui::Ui, look: &Look, state: &mut Structures, room: Room) {
+    let dt = ui.input(|i| i.stable_dt);
+    state.swing.tick(dt, SWING_FRAMES);
+    let found = match (&state.outcome, &state.space_modal) {
         (Outcome::Space(both), Some(Ok(found))) => {
-            ui.horizontal_wrapped(|ui| {
-                for (i, m) in found.modes.iter().enumerate() {
-                    let text = format!("{} · {} Hz", m.number, short(m.frequency));
-                    if ui.selectable_label(mode == i, text).clicked() {
-                        mode = i;
-                    }
-                }
-            });
-            ui.add_space(space::SM);
-            let dt = ui.input(|i| i.stable_dt);
-            swing.tick(dt, FRAMES);
-            let phase = (swing.frame as f64 / FRAMES as f64) * std::f64::consts::TAU;
-            if let Some(m) = found.modes.get(mode) {
-                let title = format!(
-                    "{} {} · {} Hz · {} s",
-                    tr("Mode"),
-                    m.number,
-                    short(m.frequency),
-                    short(m.period)
-                );
-                shaken(
-                    ui,
-                    p,
-                    &both.0,
-                    &m.shape,
-                    phase.sin(),
-                    &mut state.camera,
-                    height - 112.0,
-                    &title,
-                );
-            }
-            ui.add_space(space::SM);
-            let degrees = format!("{}°", swing.frame * 360 / FRAMES);
-            crate::player::bar(ui, p, &mut swing, FRAMES, &degrees);
+            found.modes.get(state.space_mode).map(|m| (&both.0, m))
         }
-        (Outcome::Space(_), Some(Err(why))) => {
-            placeholder(ui, p, crate::engine_es::message(why), height);
+        (_, Some(Err(why))) => {
+            return room.say(ui, &look.palette, crate::engine_es::message(why));
         }
-        _ => placeholder(ui, p, nothing_to_draw(state), height),
-    }
-    state.space_mode = mode;
-    state.swing = swing;
+        _ => None,
+    };
+    let Some((model, m)) = found else {
+        return room.say(ui, &look.palette, nothing_to_draw(state));
+    };
+    let title = format!(
+        "{} {} · {} Hz · {} s",
+        tr("Mode"),
+        m.number,
+        short(m.frequency),
+        short(m.period)
+    );
+    let at = swing(&state.swing);
+    shaken(
+        ui,
+        look,
+        model,
+        &m.shape,
+        at,
+        &mut state.camera,
+        room,
+        &title,
+    );
 }
 
-/// The seismic view: the frame shaken in one mode or at the combined peak, the spectrum beneath
-/// it with the modes marked on it, and the player.
-pub(super) fn quake_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
-    let p = &look.palette;
-    state.ensure_space_quake();
-    let mut mode = state.space_quake_mode;
-    let mut shake = state.shake.clone();
-    match (&state.outcome, &state.space_quake) {
-        (Outcome::Space(both), Some(Ok(found))) => {
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .selectable_label(mode.is_none(), tr("Combined"))
-                    .clicked()
-                {
-                    mode = None;
-                }
-                for (i, m) in found.modes.iter().enumerate() {
-                    // A mode that moves no mass in this direction is not worth a chip of its own.
-                    if m.mass_ratio < 0.001 && mode != Some(i) {
-                        continue;
-                    }
-                    let text = format!("{} · {} s", m.number, short(m.period));
-                    if ui.selectable_label(mode == Some(i), text).clicked() {
-                        mode = Some(i);
-                    }
-                }
-            });
-            ui.add_space(space::SM);
-            let dt = ui.input(|i| i.stable_dt);
-            shake.tick(dt, FRAMES);
-            let phase = (shake.frame as f64 / FRAMES as f64) * std::f64::consts::TAU;
-            let shape = match mode.and_then(|i| found.modes.get(i)) {
-                Some(m) => m.shape.clone(),
-                None => seismic::space_envelope_shape(found),
-            };
-            let title = match mode.and_then(|i| found.modes.get(i)) {
-                Some(m) => format!(
-                    "{} {} · {} Hz · Sa {} g · {} {} mm",
-                    tr("Mode"),
-                    m.number,
-                    short(m.frequency),
-                    short(m.acceleration / vortia_struct::spectral::G),
-                    tr("peak"),
-                    short(m.displacement * 1e3)
-                ),
-                None => format!(
-                    "{} · {} {} mm",
-                    tr("Combined peak"),
-                    tr("largest movement"),
-                    short(found.largest_displacement.1 * 1e3)
-                ),
-            };
-            let canvas = (height - PLOT_HEIGHT - 150.0).max(160.0);
-            shaken(
-                ui,
-                p,
-                &both.0,
-                &shape,
-                phase.sin(),
-                &mut state.camera,
-                canvas,
-                &title,
-            );
-            ui.add_space(space::SM);
-            let points: Vec<[f64; 2]> = found
-                .modes
-                .iter()
-                .map(|m| [m.period, m.acceleration])
-                .collect();
-            quake::spectrum_plot(ui, p, &state.quake_setup, &points, mode, PLOT_HEIGHT);
-            ui.add_space(space::SM);
-            let degrees = format!("{}°", shake.frame * 360 / FRAMES);
-            crate::player::bar(ui, p, &mut shake, FRAMES, &degrees);
-        }
-        (Outcome::Space(_), Some(Err(why))) => {
-            placeholder(ui, p, crate::engine_es::message(why), height);
-        }
-        _ => placeholder(ui, p, nothing_to_draw(state), height),
+/// The frame shaken in one mode or at the combined peak of a ground motion.
+pub(super) fn quake_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, room: Room) {
+    let dt = ui.input(|i| i.stable_dt);
+    state.shake.tick(dt, SWING_FRAMES);
+    let (Outcome::Space(both), Some(Ok(found))) = (&state.outcome, &state.space_quake) else {
+        let why = match &state.space_quake {
+            Some(Err(why)) => crate::engine_es::message(why),
+            _ => nothing_to_draw(state),
+        };
+        return room.say(ui, &look.palette, why);
+    };
+    let mode = state.space_quake_mode.and_then(|i| found.modes.get(i));
+    let shape = match mode {
+        Some(m) => m.shape.clone(),
+        None => seismic::space_envelope_shape(found),
+    };
+    let title = match mode {
+        Some(m) => format!(
+            "{} {} · {} Hz · Sa {} g · {} {} mm",
+            tr("Mode"),
+            m.number,
+            short(m.frequency),
+            short(m.acceleration / vortia_struct::spectral::G),
+            tr("peak"),
+            short(m.displacement * 1e3)
+        ),
+        None => format!(
+            "{} · {} {} mm",
+            tr("Combined peak"),
+            tr("largest movement"),
+            short(found.largest_displacement.1 * 1e3)
+        ),
+    };
+    let at = swing(&state.shake);
+    shaken(
+        ui,
+        look,
+        &both.0,
+        &shape,
+        at,
+        &mut state.camera,
+        room,
+        &title,
+    );
+}
+
+/// Where the modes are on the spectrum: period (s) and acceleration (m/s²).
+pub(super) fn spectrum_points(state: &Structures) -> Vec<[f64; 2]> {
+    match &state.space_quake {
+        Some(Ok(found)) => found
+            .modes
+            .iter()
+            .map(|m| [m.period, m.acceleration])
+            .collect(),
+        _ => Vec::new(),
     }
-    state.space_quake_mode = mode;
-    state.shake = shake;
 }
 
 /// The frame at rest, faint, with the shape swinging over it, in the orbiting view.
 #[allow(clippy::too_many_arguments)]
 fn shaken(
     ui: &mut egui::Ui,
-    p: &Palette,
+    look: &Look,
     model: &SpaceModel,
     shape: &[[f64; 6]],
     swing: f64,
     camera: &mut Camera,
-    height: f32,
+    room: Room,
     title: &str,
 ) {
-    let width = ui.available_width().max(320.0);
-    let (response, painter) =
-        ui.allocate_painter(Vec2::new(width, height), egui::Sense::click_and_drag());
-    let rect = response.rect;
-    painter.rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
-    let painter = painter.with_clip_rect(rect);
+    let p = &look.palette;
+    let (response, painter) = room.surface(ui, egui::Sense::click_and_drag());
+    let rect = room.clear;
     let fit = f64::from(rect.width().min(rect.height())) * FILL;
     let middle = [
         f64::from(rect.center().x),
@@ -203,21 +157,9 @@ fn shaken(
     }
     draw_supports(&painter, p, model, &proj);
     draw_gizmo(&painter, p, rect, &proj);
-    painter.text(
-        rect.left_top() + Vec2::new(14.0, 12.0),
-        egui::Align2::LEFT_TOP,
-        format!("{title} · {} × {}", tr("enlarged"), short(k)),
-        eng::caption(),
-        for_egui::color(p.text_secondary),
-    );
-    painter.text(
-        rect.right_bottom() - Vec2::new(14.0, 12.0),
-        egui::Align2::RIGHT_BOTTOM,
-        tr("Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset."),
-        egui::FontId::proportional(nodalia_theme::font_size::SMALL),
-        for_egui::color(p.text_tertiary),
-    );
-    camera_buttons(ui, rect, camera);
+    let words = format!("{title} · {} × {}", tr("enlarged"), short(k));
+    room.caption(&painter, p, words);
+    camera_buttons(ui, look, rect, camera);
 }
 
 fn screen(proj: &space3d::Projection, points: &[space3d::V3]) -> Vec<Pos2> {
@@ -226,103 +168,59 @@ fn screen(proj: &space3d::Projection, points: &[space3d::V3]) -> Vec<Pos2> {
 
 // --- the column beside the drawing -------------------------------------------------------------
 
-/// The frequencies and the share of the mass each mode moves.
+/// The natural modes, one of them picked, and what it is.
 pub(super) fn modes_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
-    state.ensure_space_modes();
-    let p = &look.palette;
-    let selected = state.space_mode;
-    let Some(Ok(modal)) = &state.space_modal else {
-        return;
-    };
-    super::module_bar::section(ui, look, "st-modes", tr("Natural modes"), |ui| {
-        mode_table(ui, p, modal, selected);
-    });
-    ui.add_space(space::SM);
-    ui.add(
-        egui::Label::new(
-            RichText::new(trf(
-                "Mass of the structure: {} kg. These modes move {} % of it along X, {} % along Y and {} % along Z.",
-                &[
-                    &short(modal.total_mass),
-                    &format!("{:.0}", modal.cumulative[0] * 100.0),
-                    &format!("{:.0}", modal.cumulative[1] * 100.0),
-                    &format!("{:.0}", modal.cumulative[2] * 100.0),
-                ],
-            ))
-            .color(for_egui::color(p.text_secondary)),
-        )
-        .wrap(),
-    );
-    ui.add(
-        egui::Label::new(
-            RichText::new(tr(
-                "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
-            ))
-            .size(nodalia_theme::font_size::SMALL)
-            .color(for_egui::color(p.text_tertiary)),
-        )
-        .wrap(),
-    );
-    notes_of(ui, p, &modal.notes);
+    let mut mode = state.space_mode;
+    if let Some(Ok(modal)) = &state.space_modal {
+        eng::panel_header(ui, look, tr("Natural modes"), |_| {});
+        ui.spacing_mut().item_spacing.y = 1.0;
+        for (i, m) in modal.modes.iter().enumerate() {
+            let name = format!("{} {}", tr("Mode"), m.number);
+            let value = format!("{} Hz", short(m.frequency));
+            if module_frame::pick(ui, look, &name, &value, mode == i) {
+                mode = i;
+            }
+        }
+        if let Some(m) = modal.modes.get(mode) {
+            workspace::heading(ui, look, &format!("{} {}", tr("Mode"), m.number));
+            figure(ui, look, tr("Period"), &format!("{} s", short(m.period)));
+            figure(ui, look, "ω", &format!("{} rad/s", short(m.omega)));
+            for (name, share) in [
+                "Mass moved along x",
+                "Mass moved along y",
+                "Mass moved along z",
+            ]
+            .into_iter()
+            .zip(m.mass_ratio)
+            {
+                figure(ui, look, tr(name), &format!("{:.1} %", share * 100.0));
+            }
+        }
+        workspace::heading(ui, look, tr("Structure"));
+        let mass = format!("{} kg", short(modal.total_mass));
+        figure(ui, look, tr("Mass"), &mass);
+        for (name, share) in [
+            "In these modes along x",
+            "In these modes along y",
+            "In these modes along z",
+        ]
+        .into_iter()
+        .zip(modal.cumulative)
+        {
+            figure(ui, look, tr(name), &format!("{:.0} %", share * 100.0));
+        }
+        notes(ui, look, &modal.notes);
+    }
+    state.space_mode = mode;
 }
 
-fn mode_table(ui: &mut egui::Ui, p: &Palette, modal: &SpaceModal, selected: usize) {
-    egui::ScrollArea::horizontal()
-        .id_salt("vortia_space_modes_scroll")
-        .show(ui, |ui| {
-            egui::Grid::new("vortia_space_modes")
-                .num_columns(7)
-                .spacing([22.0, 2.0])
-                .show(ui, |ui| {
-                    for head in [
-                        "Mode",
-                        "Frequency (Hz)",
-                        "Period (s)",
-                        "ω (rad/s)",
-                        "Mass x (%)",
-                        "Mass y (%)",
-                        "Mass z (%)",
-                    ] {
-                        heading(ui, p, head);
-                    }
-                    ui.end_row();
-                    for (i, m) in modal.modes.iter().enumerate() {
-                        let name = RichText::new(m.number.to_string()).font(eng::value_font());
-                        ui.label(if i == selected {
-                            name.color(for_egui::color(p.accent_default)).strong()
-                        } else {
-                            name
-                        });
-                        number(ui, format!("{:.3}", m.frequency));
-                        number(ui, format!("{:.4}", m.period));
-                        number(ui, format!("{:.2}", m.omega));
-                        for share in m.mass_ratio {
-                            number(ui, format!("{:.1}", share * 100.0));
-                        }
-                        ui.end_row();
-                    }
-                });
-        });
-}
-
-fn notes_of(ui: &mut egui::Ui, p: &Palette, notes: &[String]) {
-    quake::notes(ui, p, notes);
-}
-
-/// The ground motion's choices and what came of them.
-pub(super) fn quake_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
-    state.ensure_space_quake();
-    let p = &look.palette;
+/// The ground motion's choices.
+pub(super) fn quake_setup(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let before = (state.quake_setup.clone(), state.space_axis);
-    super::module_bar::section(ui, look, "st-quake", tr("Ground motion"), |ui| {
-        quake::controls(
-            ui,
-            look,
-            &mut state.quake_setup,
-            Some(&mut state.space_axis),
-        );
+    module_frame::panel(ui, look, tr("Ground motion"), |ui| {
+        let axis = Some(&mut state.space_axis);
+        quake::controls(ui, look, &mut state.quake_setup, axis);
     });
-    ui.add_space(space::SM);
     if (state.quake_setup.clone(), state.space_axis) != before {
         state.quake_setup.clamp();
         state.space_quake = None;
@@ -330,51 +228,60 @@ pub(super) fn quake_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures
         state.shake.playing = true;
         state.ensure_space_quake();
     }
-    let (names, nodes) = match &state.outcome {
-        Outcome::Space(both) => (
-            both.0.members.iter().map(|m| m.name.clone()).collect(),
-            both.0.nodes.iter().map(|n| n.name.clone()).collect(),
-        ),
-        _ => (Vec::new(), Vec::new()),
-    };
-    let selected = state.space_quake_mode;
-    match &state.space_quake {
-        Some(Ok(found)) => {
-            super::module_bar::section(ui, look, "st-quake-result", tr("Peak response"), |ui| {
-                quake::results(ui, look, &totals(found), &nodes);
-            });
-            ui.add_space(space::SM);
-            super::module_bar::section(ui, look, "st-quake-modes", tr("Modes"), |ui| {
-                let rows: Vec<ModeRow> = found
-                    .modes
-                    .iter()
-                    .map(|m| ModeRow {
-                        number: m.number,
-                        period: m.period,
-                        acceleration: m.acceleration,
-                        mass_ratio: m.mass_ratio,
-                        base_shear: m.base_shear,
-                    })
-                    .collect();
-                quake::mode_table(ui, p, &rows, found.mass_captured, selected);
-            });
-            ui.add_space(space::SM);
-            super::module_bar::section(ui, look, "st-quake-members", tr("Peak forces"), |ui| {
-                member_table(ui, p, found, &names);
-            });
-            notes_of(ui, p, &found.notes);
-        }
-        Some(Err(why)) => {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(why))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
-        }
-        None => {}
+}
+
+/// What came of the ground motion: the whole frame, its modes and its members.
+pub(super) fn quake_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    let mut mode = state.space_quake_mode;
+    let mut picked = state.picked;
+    if let (Outcome::Space(both), Some(Ok(found))) = (&state.outcome, &state.space_quake) {
+        let model = &both.0;
+        let nodes: Vec<&str> = model.nodes.iter().map(|n| n.name.as_str()).collect();
+        quake::results(ui, look, &totals(found), &nodes);
+        let rows: Vec<ModeRow> = found
+            .modes
+            .iter()
+            .map(|m| ModeRow {
+                number: m.number,
+                period: m.period,
+                acceleration: m.acceleration,
+                mass_ratio: m.mass_ratio,
+                base_shear: m.base_shear,
+            })
+            .collect();
+        quake::modes(ui, look, &rows, &mut mode);
+        let list: Vec<(&str, Option<f64>)> = model
+            .members
+            .iter()
+            .map(|m| (m.name.as_str(), None))
+            .collect();
+        members(ui, look, &list, &mut picked, |ui, i| {
+            let Some(m) = found.members.get(i) else {
+                return;
+            };
+            for ((name, unit), value) in [
+                ("Axial force", "kN"),
+                ("Shear Vy", "kN"),
+                ("Shear Vz", "kN"),
+                ("Torque", "kN·m"),
+                ("Moment My", "kN·m"),
+                ("Moment Mz", "kN·m"),
+            ]
+            .into_iter()
+            .zip(m.largest)
+            {
+                figure(
+                    ui,
+                    look,
+                    tr(name),
+                    &format!("{} {unit}", short(value / 1e3)),
+                );
+            }
+        });
+        notes(ui, look, &found.notes);
     }
+    state.space_quake_mode = mode;
+    state.picked = picked;
 }
 
 fn totals(found: &SpaceSeismic) -> Totals {
@@ -385,38 +292,4 @@ fn totals(found: &SpaceSeismic) -> Totals {
         captured: found.mass_captured,
         mass: found.total_mass,
     }
-}
-
-fn member_table(ui: &mut egui::Ui, p: &Palette, found: &SpaceSeismic, names: &[String]) {
-    egui::ScrollArea::horizontal()
-        .id_salt("vortia_space_quake_members_scroll")
-        .show(ui, |ui| {
-            egui::Grid::new("vortia_space_quake_members")
-                .num_columns(7)
-                .spacing([22.0, 2.0])
-                .show(ui, |ui| {
-                    for head in [
-                        "Member",
-                        "N (kN)",
-                        "Vy (kN)",
-                        "Vz (kN)",
-                        "T (kN·m)",
-                        "My (kN·m)",
-                        "Mz (kN·m)",
-                    ] {
-                        heading(ui, p, head);
-                    }
-                    ui.end_row();
-                    for (i, m) in found.members.iter().enumerate() {
-                        ui.label(
-                            RichText::new(names.get(i).map_or("?", String::as_str))
-                                .font(eng::value_font()),
-                        );
-                        for v in m.largest {
-                            number(ui, short(v / 1e3));
-                        }
-                        ui.end_row();
-                    }
-                });
-        });
 }

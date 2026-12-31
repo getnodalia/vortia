@@ -37,6 +37,7 @@ mod imported;
 mod inside;
 mod modelled;
 mod module_bar;
+mod module_frame;
 mod module_start;
 mod newcase;
 mod overview;
@@ -2065,7 +2066,13 @@ pub(crate) fn dialog_frame(ctx: &Context) -> egui::Frame {
 
 /// The frame every text field of the app wears: the engineering suite's.
 pub(crate) fn field(ui: &egui::Ui) -> egui::Frame {
-    engineering::field(&engineering::Look::new(palette(ui.ctx())))
+    // The figures of Arco Mono stand a little high in their line: this brings them to the middle.
+    engineering::field(&engineering::Look::new(palette(ui.ctx()))).inner_margin(Margin {
+        left: 8,
+        right: 8,
+        top: 8,
+        bottom: 6,
+    })
 }
 
 fn muted(p: &Palette) -> Color32 {

@@ -877,7 +877,17 @@ fn plain(v: f64) -> String {
         let s = format!("{v:.5}");
         s.trim_end_matches('0').trim_end_matches('.').to_owned()
     } else {
-        format!("{v:.4e}")
+        // The digits that are there: `8e-4`, not `8.0000e-4`.
+        let s = format!("{v:.4e}");
+        match s.split_once('e') {
+            Some((digits, power)) => {
+                format!(
+                    "{}e{power}",
+                    digits.trim_end_matches('0').trim_end_matches('.')
+                )
+            }
+            None => s,
+        }
     }
 }
 
@@ -1354,7 +1364,7 @@ mod tests {
         assert_eq!(plain(0.0), "0");
         assert_eq!(plain(2.5), "2.5");
         assert_eq!(plain(101325.0), "101325");
-        assert_eq!(plain(1.0e-7), "1.0000e-7");
+        assert_eq!(plain(1.0e-7), "1e-7");
         assert_eq!(shown(&[1.0, 2.0, 3.0]), "(1 2 3)");
     }
 

@@ -1,252 +1,476 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The Structures page of Home: a beam, frame or truss as text on the left; on the right the
-//! structure drawn with its supports and loads, the axial, shear, bending-moment or deflection
-//! diagram laid over it, and the reactions and member extremes beneath. Everything is solved
-//! again after every keystroke.
+//! The window of a study of a structure: a beam, frame or truss drawn with its supports and loads
+//! over the whole window. The Model step draws it, builds it from its dimensions or takes it as
+//! text; the Analysis step says what is found (forces, modes, buckling, the motion in time or under
+//! an earthquake); the Results step has the reactions, the members and the modes. Everything is
+//! solved again after every change.
 
+use super::Tone;
+use super::module_frame::{self, Standing};
 use super::structures_cad as cad;
+use super::workspace::{self, Mode, Plan, figure, figure_in};
 use crate::i18n::{tr, trf};
+use crate::space3d::SpaceView;
+use crate::stage::Stage;
 use crate::structures::{
-    FileError, Glyph, Outcome, Pt, Structures, View, axes, diagram_points, glyph, mode_amplitude,
-    mode_curve, probe, scale,
+    FileError, Glyph, Making, Outcome, Pt, Structures, View, axes, diagram_points, glyph,
+    mode_amplitude, mode_curve, probe, scale,
 };
 use crate::structures_edit::{Editor, Event, Selection, Tool, grid_step};
-use eframe::egui::{self, Color32, Pos2, RichText, Stroke, Vec2};
-use nodalia_theme::engineering::{self as eng, Look};
+use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
+use nodalia_theme::engineering::{self as eng, Look, steps};
 use nodalia_theme::{Palette, font_size, for_egui, space};
-use vortia_struct::{LoadKind, Modal, Model, Solution, examples};
+use vortia_struct::{LoadKind, Model, Solution, examples};
 
 /// Empty margin around the drawing, in points.
-const MARGIN: f32 = 56.0;
+const MARGIN: f32 = 44.0;
+/// The height of a plot over the player.
+pub(super) const PLOT: f32 = 164.0;
 
-/// Draws the page. Returns whether the person asked to leave it.
-///
-/// Home keeps its pages to a reading column; a drawing wants the whole window, so the page lays
-/// itself out in a child that reaches the right edge of what is visible.
-pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
-    workspace(ui, look, state)
+/// Where a drawing goes: the whole of the window under the islands, and what they leave free.
+#[derive(Clone, Copy)]
+pub(super) struct Room {
+    full: Rect,
+    pub(super) clear: Rect,
 }
 
-fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> bool {
-    let p = &look.palette;
-    let mut close = false;
-    let mut pick = None;
-    let mut new = None;
-    close |= super::module_bar::ribbon(ui, look, tr("Structures"), |ui| {
-        egui::ComboBox::from_id_salt("vortia_structure_new")
-            .selected_text(tr("New"))
-            .width(140.0)
-            .show_ui(ui, |ui| {
-                if ui.selectable_label(false, tr("Plane model")).clicked() {
-                    new = Some(false);
-                }
-                if ui.selectable_label(false, tr("Space model")).clicked() {
-                    new = Some(true);
-                }
-            });
-        egui::ComboBox::from_id_salt("vortia_structure_examples")
-            .selected_text(tr("Examples"))
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                for e in examples::ALL {
-                    if ui.selectable_label(false, tr(e.title)).clicked() {
-                        pick = Some(e.id);
-                    }
-                }
-                ui.separator();
-                ui.label(
-                    RichText::new(tr("Space frames"))
-                        .size(font_size::SMALL)
-                        .color(for_egui::color(p.text_tertiary)),
-                );
-                for e in examples::SPACE {
-                    if ui.selectable_label(false, tr(e.title)).clicked() {
-                        pick = Some(e.id);
-                    }
-                }
-            });
-    });
-    if let Some(id) = pick {
-        state.load_example(id);
+impl Room {
+    fn of(plan: &Plan) -> Self {
+        Self {
+            full: plan.full,
+            clear: plan.clear,
+        }
     }
+
+    /// The drawing's surface: it takes the pointer wherever no island is.
+    pub(super) fn surface(
+        &self,
+        ui: &mut egui::Ui,
+        sense: egui::Sense,
+    ) -> (egui::Response, egui::Painter) {
+        (ui.allocate_rect(self.full, sense), ui.painter_at(self.full))
+    }
+
+    /// What the drawing shows, in the corner of it.
+    pub(super) fn caption(&self, painter: &egui::Painter, p: &Palette, text: String) {
+        painter.text(
+            self.clear.left_top() + Vec2::new(6.0, 6.0),
+            egui::Align2::LEFT_TOP,
+            text,
+            eng::caption(),
+            for_egui::color(p.text_secondary),
+        );
+    }
+
+    /// Why there is nothing to draw, in the middle of the drawing.
+    pub(super) fn say(&self, ui: &egui::Ui, p: &Palette, text: String) {
+        let painter = ui.painter_at(self.clear);
+        let ink = for_egui::color(p.text_secondary);
+        let width = (self.clear.width() - 48.0).max(80.0);
+        let words = painter.layout(text, eng::body(), ink, width);
+        painter.galley(self.clear.center() - words.size() / 2.0, words, ink);
+    }
+}
+
+/// What moves in the drawing, and so what the island under it has.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Moving {
+    Nothing,
+    /// A mode or a buckled shape swings.
+    Swing,
+    /// The motion in time, with the history of a node.
+    Response,
+    /// The shaking of the ground, with its spectrum.
+    Quake,
+}
+
+/// Draws the window of the study. Returns the kind of study the person asked for instead.
+pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Structures) -> Option<Mode> {
+    let drawn = state.draft.is_some() || state.space_draft.is_some();
+    let editing = state.stage == Stage::Geometry && drawn;
+    if state.editor.on != editing {
+        state.editor.on = editing;
+        state.editor.from = None;
+        state.editor.dragging = None;
+        state.editor.cursor = None;
+    }
+    let moving = find(state);
+    let plot = PLOT.min(ui.available_height() * 0.26);
+    let bottom = match moving {
+        Moving::Nothing => 0.0,
+        Moving::Swing => module_frame::PLAYER,
+        Moving::Response | Moving::Quake => module_frame::PLAYER + plot,
+    };
+    let plan = module_frame::plan_over(ui, bottom);
+    let room = Room::of(&plan);
+    if state.is_space() {
+        super::structures_3d::drawing(ui, look, state, room);
+    } else {
+        drawing(ui, look, state, room);
+    }
+    let standing = standing(state);
+    let picked = module_frame::top(
+        ui,
+        look,
+        &plan,
+        Mode::Structures,
+        &standing,
+        &mut state.stage,
+    );
+    workspace::island(ui, look, "left", plan.left, |ui| {
+        ui.spacing_mut().item_spacing.y = 1.0;
+        if state.stage == Stage::Geometry {
+            tools_list(ui, look, state);
+        } else {
+            views_list(ui, look, state);
+        }
+        keep(ui, look, state);
+    });
+    workspace::island(ui, look, "right", plan.right, |ui| match state.stage {
+        Stage::Results => results_panel(ui, look, state),
+        Stage::Analysis => analysis_panel(ui, look, state),
+        _ => model_panel(ui, look, state),
+    });
+    if let Some(room) = plan.bottom {
+        workspace::full_island(ui, look, "bottom", room, |ui| {
+            player(ui, look, state, moving, plot);
+        });
+    }
+    status(ui, look, state, &plan);
+    picked
+}
+
+/// Finds what the view on show needs, and says what of it moves.
+fn find(state: &mut Structures) -> Moving {
+    if state.stage == Stage::Geometry {
+        return Moving::Nothing;
+    }
+    let when = |found: bool, moving: Moving| if found { moving } else { Moving::Nothing };
+    if state.is_space() {
+        return match state.space_view {
+            SpaceView::Modes => {
+                state.ensure_space_modes();
+                when(matches!(state.space_modal, Some(Ok(_))), Moving::Swing)
+            }
+            SpaceView::Seismic => {
+                state.ensure_space_quake();
+                when(matches!(state.space_quake, Some(Ok(_))), Moving::Quake)
+            }
+            _ => Moving::Nothing,
+        };
+    }
+    match state.view {
+        View::Modes => {
+            state.ensure_modes();
+            when(matches!(state.modal, Some(Ok(_))), Moving::Swing)
+        }
+        View::Buckling => {
+            state.ensure_buckling();
+            let found = matches!(&state.buckling, Some(Ok(b)) if !b.modes.is_empty());
+            when(found, Moving::Swing)
+        }
+        View::Response => {
+            state.ensure_response();
+            when(matches!(state.response, Some(Ok(_))), Moving::Response)
+        }
+        View::Seismic => {
+            state.ensure_quake();
+            when(matches!(state.quake, Some(Ok(_))), Moving::Quake)
+        }
+        _ => Moving::Nothing,
+    }
+}
+
+/// The name of what is found, for the step and the drawing.
+fn view_title(state: &Structures) -> &'static str {
+    tr(if state.is_space() {
+        state.space_view.title()
+    } else {
+        state.view.title()
+    })
+}
+
+/// How many nodes and members the model has.
+fn counts(state: &Structures) -> (usize, usize) {
+    match (&state.space_draft, &state.draft) {
+        (Some(m), _) => (m.nodes.len(), m.members.len()),
+        (None, Some(m)) => (m.nodes.len(), m.members.len()),
+        _ => (0, 0),
+    }
+}
+
+/// The most a member uses of its yield, from 0 to 1 and beyond.
+fn worst_use(state: &Structures) -> Option<f64> {
+    let most = |v: f64| (v > 0.0).then_some(v);
+    if let Some((_, s)) = state.solved_space() {
+        return most(s.members.iter().fold(0.0, |b, m| m.utilisation.max(b)));
+    }
+    let (_, s) = state.solved()?;
+    most(
+        s.members
+            .iter()
+            .filter_map(|m| m.utilisation)
+            .fold(0.0, f64::max),
+    )
+}
+
+/// How each step of the study stands.
+fn standing(state: &Structures) -> Vec<Standing> {
+    use steps::State::{Attention, Done, Waiting};
+    let (nodes, members) = counts(state);
+    let failed = matches!(&state.outcome, Outcome::Failed(why) if !why.is_empty());
+    let solved = state.solved().is_some() || state.solved_space().is_some();
+    let model = if nodes == 0 { Waiting } else { Done };
+    let analysis = match (solved, failed && nodes > 0) {
+        (true, _) => Done,
+        (false, true) => Attention,
+        _ => Waiting,
+    };
+    let result = match worst_use(state).filter(|_| solved) {
+        Some(most) => format!("{:.0} %", most * 100.0),
+        None if solved => tr("Solved").to_owned(),
+        None => String::new(),
+    };
+    vec![
+        Standing {
+            icon: "beam",
+            name: tr("Model"),
+            ..Standing::new(
+                Stage::Geometry,
+                model,
+                trf("{} nodes · {} members", &[&nodes, &members]),
+            )
+        },
+        Standing::new(Stage::Analysis, analysis, view_title(state).to_owned()),
+        Standing::new(Stage::Results, if solved { Done } else { Waiting }, result),
+    ]
+}
+
+/// The bar at the bottom: how the structure stands, what the tool in hand does and its numbers.
+fn status(ui: &mut egui::Ui, look: &Look, state: &Structures, plan: &Plan) {
+    let solved = state.solved().is_some() || state.solved_space().is_some();
+    let (nodes, members) = counts(state);
+    let said = match &state.outcome {
+        _ if nodes == 0 => (Tone::Warning, tr("Nothing drawn yet").to_owned()),
+        Outcome::Failed(why) if !why.is_empty() => (Tone::Danger, crate::engine_es::message(why)),
+        _ if solved => (Tone::Success, tr("Solved").to_owned()),
+        _ => (Tone::Warning, tr("Not solved yet").to_owned()),
+    };
+    let advice = if state.stage == Stage::Geometry {
+        tr(state.editor.tool.hint_for(state.is_space()))
+    } else if state.is_space() {
+        tr("Drag to turn, Shift-drag to slide, scroll to zoom, double-click to reset.")
+    } else {
+        ""
+    };
+    let mut values = Vec::new();
+    if let Some([x, y]) = state.editor.cursor.filter(|_| !state.is_space()) {
+        values.push(format!("x {x:.3}  y {y:.3} m"));
+    }
+    values.push(trf("{} nodes · {} members", &[&nodes, &members]));
+    module_frame::status(ui, look, plan, (said.0, &said.1), advice, &values);
+}
+
+// --- the island on the left ------------------------------------------------------------------
+
+/// The tools that draw the structure, and what of the drawing is on show.
+fn tools_list(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    let space = state.is_space();
+    eng::panel_header(ui, look, tr("Draw"), |_| {});
+    for tool in cad::tools(space) {
+        let on = state.editor.tool == *tool;
+        if module_frame::choice(ui, look, tool.icon(), tr(tool.title()), "", on) {
+            state.editor.tool = *tool;
+            state.editor.from = None;
+            state.editor.dragging = None;
+            state.making = Making::Drawing;
+        }
+    }
+    ui.add_enabled_ui(state.editor.can_undo(), |ui| {
+        if module_frame::choice(ui, look, "undo", tr("Undo"), "", false) {
+            state.undo();
+        }
+    });
+    workspace::heading(ui, look, tr("In the view"));
+    if !space {
+        module_frame::eye(ui, look, "grid", tr("Grid"), &mut state.editor.grid);
+        module_frame::eye(
+            ui,
+            look,
+            "snap",
+            tr("Snap to the grid"),
+            &mut state.editor.snap,
+        );
+    }
+    module_frame::eye(
+        ui,
+        look,
+        "flow-profile",
+        tr("Diagram while drawing"),
+        &mut state.live,
+    );
+}
+
+/// What can be found of the structure, one of them on show.
+fn views_list(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    eng::panel_header(ui, look, tr("Forces and shape"), |_| {});
+    if state.is_space() {
+        let still = |v: &&SpaceView| !matches!(v, SpaceView::Modes | SpaceView::Seismic);
+        for view in SpaceView::ALL.iter().filter(still) {
+            if module_frame::pick(ui, look, tr(view.title()), "", state.space_view == *view) {
+                state.space_view = *view;
+            }
+        }
+        workspace::heading(ui, look, tr("Motion"));
+        for view in [SpaceView::Modes, SpaceView::Seismic] {
+            if module_frame::pick(ui, look, tr(view.title()), "", state.space_view == view) {
+                state.space_view = view;
+            }
+        }
+        return;
+    }
+    for view in View::ALL.iter().filter(|v| v.is_still()) {
+        if module_frame::pick(ui, look, tr(view.title()), "", state.view == *view) {
+            state.view = *view;
+        }
+    }
+    workspace::heading(ui, look, tr("Stability and motion"));
+    for view in View::ALL.iter().filter(|v| !v.is_still()) {
+        if module_frame::pick(ui, look, tr(view.title()), "", state.view == *view) {
+            state.view = *view;
+        }
+    }
+}
+
+/// The rows of what is kept: the file, a new model, the studies and the examples.
+fn keep(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    use eng::menu;
+    workspace::heading(ui, look, tr("Keep"));
+    if module_frame::choice(ui, look, "save", tr("Save"), "", false) {
+        save(state);
+    }
+    let new = module_frame::choices(ui, look, "plus", tr("New"), |ui, picked| {
+        for (space, name) in [(false, "Plane model"), (true, "Space model")] {
+            if menu::item(ui, look, &menu::Item::new(tr(name))).clicked() {
+                *picked = Some(space);
+                ui.close();
+            }
+        }
+    });
+    if module_frame::choice(ui, look, "folder", tr("Studies"), "", false) {
+        state.start = true;
+    }
+    let example = module_frame::choices(ui, look, "flow-report", tr("Examples"), |ui, picked| {
+        let mut list = |ui: &mut egui::Ui, title: &str, examples: &[examples::Example]| {
+            menu::heading(ui, look, title);
+            for e in examples {
+                if menu::item(ui, look, &menu::Item::new(tr(e.title))).clicked() {
+                    *picked = Some(e.id);
+                    ui.close();
+                }
+            }
+        };
+        list(ui, tr("Plane frames"), examples::ALL);
+        list(ui, tr("Space frames"), examples::SPACE);
+    });
     if let Some(space) = new {
         state.new_blank(space);
     }
-    super::module_bar::body(
-        ui,
-        look,
-        "vortia_structures_panel",
-        state,
-        |ui, state, height| {
-            solve_prompt(ui, p, state);
-            results(ui, look, state, height);
-        },
-        |ui, state| {
-            let (width, height) = (ui.available_width(), ui.available_height());
-            side_panel(ui, look, state, width, height);
-        },
-    );
-    close
+    if let Some(id) = example {
+        state.load_example(id);
+    }
 }
 
-/// A model too big to solve on every keystroke says so beside the drawing, with the button.
-fn solve_prompt(ui: &mut egui::Ui, p: &Palette, state: &mut Structures) {
+/// Saves the model where it is, or where the person says when it has no file yet.
+fn save(state: &mut Structures) {
+    if state.file.trim().is_empty() {
+        match crate::openfile::pick_save(&format!("{}.vor", tr("Structure"))) {
+            Ok(Some(path)) => state.file = path.to_string_lossy().into_owned(),
+            Ok(None) => return,
+            Err(()) => {
+                // No dialog on this desktop: the path is typed beside the text.
+                state.stage = Stage::Geometry;
+                state.making = Making::Text;
+            }
+        }
+    }
+    state.notice = state.save_file().err().map(|e| file_message(&e));
+}
+
+// --- the island on the right -----------------------------------------------------------------
+
+/// The Model step: the three ways of making a structure.
+fn model_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    eng::panel_header(ui, look, tr("Model"), |_| {});
+    let ways = Making::ALL.map(|m| (m.id(), tr(m.title())));
+    ui.horizontal(|ui| {
+        ui.add_space(4.0);
+        let now = state.making.id();
+        if let Some(id) = eng::home::switch(ui, look, now, &ways, |_, _| {})
+            && let Some(way) = Making::ALL.into_iter().find(|m| m.id() == id)
+        {
+            state.making = way;
+        }
+    });
+    ui.add_space(space::SM);
+    match state.making {
+        Making::Drawing => {
+            let space = state.is_space();
+            if cad::has_options(state.editor.tool, space) {
+                cad::options(ui, look, state, space);
+            }
+            if !space && state.draft.is_some() {
+                cad::inspector(ui, look, state);
+            } else if !cad::has_options(state.editor.tool, space) {
+                module_frame::panel(ui, look, tr(state.editor.tool.title()), |ui| {
+                    module_frame::hint(ui, look, tr(state.editor.tool.hint_for(space)));
+                });
+            }
+        }
+        Making::Dimensions => super::structures_build::section(ui, look, state),
+        Making::Text => editor(ui, look, state),
+    }
+    trouble(ui, look, state);
+    solve_prompt(ui, look, state);
+}
+
+/// What is wrong with the model, or with the file it was read from.
+fn trouble(ui: &mut egui::Ui, look: &Look, state: &Structures) {
+    let failed = match &state.outcome {
+        Outcome::Failed(why) if !why.is_empty() && counts(state).0 > 0 => Some(why),
+        _ => None,
+    };
+    for why in state.notice.iter().chain(failed) {
+        ui.add_space(space::XS);
+        ui.horizontal(|ui| {
+            ui.add_space(4.0);
+            module_frame::trouble(ui, look, &crate::engine_es::message(why));
+        });
+    }
+}
+
+/// A model too big to solve on every keystroke says so, with the button that solves it.
+fn solve_prompt(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let nodes = match &state.outcome {
         Outcome::Waiting(m) => m.nodes.len(),
         Outcome::SpaceWaiting(m) => m.nodes.len(),
         _ => return,
     };
-    ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(trf(
-                "This model has {} nodes: it is solved when you ask, not on every keystroke.",
-                &[&nodes],
-            ))
-            .color(for_egui::color(p.text_secondary)),
+    module_frame::panel(ui, look, tr("Solve"), |ui| {
+        let words = trf(
+            "This model has {} nodes: it is solved when you ask, not on every keystroke.",
+            &[&nodes],
         );
-        if super::accent_button(ui, p, tr("Solve")).clicked() {
+        module_frame::hint(ui, look, &words);
+        ui.add_space(space::XS);
+        if super::accent_button(ui, &look.palette, tr("Solve")).clicked() {
             state.solve_now();
         }
     });
 }
 
-/// The column beside the drawing: the model as text, or what came of solving it.
-fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32, height: f32) {
-    let body = (height - 8.0).max(240.0);
-    egui::ScrollArea::vertical()
-        .id_salt("vortia_structure_panel")
-        .max_height(body)
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            if state.editor.on && !state.is_space() && state.draft.is_some() {
-                cad::inspector(ui, look, state);
-                ui.add_space(space::SM);
-            }
-            super::structures_build::section(ui, look, state);
-            ui.add_space(space::SM);
-            if state.is_space() && state.space_view == crate::space3d::SpaceView::Modes {
-                super::structures_3d_dynamics::modes_panel(ui, look, state);
-            } else if state.is_space() && state.space_view == crate::space3d::SpaceView::Seismic {
-                super::structures_3d_dynamics::quake_panel(ui, look, state);
-            } else if let Some((model, solution)) = state.solved_space() {
-                super::structures_3d::tables(ui, look, model, solution);
-            } else if state.view == View::Modes && !state.is_space() {
-                if let Some(Ok(modal)) = &state.modal {
-                    mode_tables(ui, look, modal, state.mode);
-                }
-            } else if state.view == View::Buckling && !state.is_space() {
-                buckling_tables(ui, look, state);
-            } else if state.view == View::Response && !state.is_space() {
-                super::structures_response::panel(ui, look, state);
-            } else if state.view == View::Seismic && !state.is_space() {
-                super::structures_seismic::panel(ui, look, state);
-            } else if let Some((model, solution)) = state.solved() {
-                tables(ui, look, model, solution);
-            } else {
-                ui.label(
-                    RichText::new(nothing_to_draw(state))
-                        .color(for_egui::color(look.palette.text_secondary)),
-                );
-            }
-            ui.add_space(space::MD);
-            let broken = matches!(&state.outcome, Outcome::Failed(why) if !why.is_empty());
-            super::module_bar::section_with(ui, look, "st-model", tr("Model"), broken, |ui| {
-                editor(ui, look, state, width - 36.0)
-            });
-        });
-}
-
-fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
-    let p = &look.palette;
-    // The fields of NDL are pills; a block of text wants a gentler corner and some air.
-    let edit = ui
-        .scope(|ui| {
-            let widgets = &mut ui.visuals_mut().widgets;
-            for state in [
-                &mut widgets.inactive,
-                &mut widgets.hovered,
-                &mut widgets.active,
-                &mut widgets.open,
-            ] {
-                state.corner_radius = egui::CornerRadius::same(10);
-            }
-            ui.visuals_mut().selection.stroke.width = 1.5;
-            ui.add(
-                egui::TextEdit::multiline(&mut state.text)
-                    .code_editor()
-                    .desired_rows(18)
-                    .desired_width(width)
-                    .margin(egui::Margin::same(10))
-                    .lock_focus(true),
-            )
-        })
-        .inner;
-    if edit.changed() {
-        state.notice = None;
-        state.edited();
-    }
-    ui.add_space(space::SM);
-    ui.horizontal(|ui| {
-        ui.add(
-            egui::TextEdit::singleline(&mut state.file)
-                .frame(crate::app::field(ui))
-                .hint_text(tr("A .vor, .bdf or .inp file"))
-                .desired_width((width - 150.0).max(80.0)),
-        );
-        if ui.button(tr("Open")).clicked() {
-            let path = std::path::PathBuf::from(state.file.trim());
-            state.notice = state.open_file(&path).err().map(|e| file_message(&e));
-        }
-        if ui.button(tr("Save")).clicked() {
-            state.notice = match state.save_file() {
-                Ok(()) => None,
-                Err(e) => Some(file_message(&e)),
-            };
-        }
-    });
-    if let Some(notice) = &state.notice {
-        ui.add(
-            egui::Label::new(
-                RichText::new(crate::engine_es::message(notice))
-                    .color(for_egui::color(p.status_danger_fg)),
-            )
-            .wrap(),
-        );
-    }
-    ui.add_space(space::SM);
-    match &state.outcome {
-        Outcome::Failed(message) if !message.is_empty() => {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(message))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
-        }
-        Outcome::Waiting(_) | Outcome::SpaceWaiting(_) => {
-            let nodes = match &state.outcome {
-                Outcome::Waiting(m) => m.nodes.len(),
-                Outcome::SpaceWaiting(m) => m.nodes.len(),
-                _ => 0,
-            };
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::i18n::trf(
-                        "This model has {} nodes: it is solved when you ask, not on every keystroke.",
-                        &[&nodes],
-                    ))
-                    .color(for_egui::color(p.text_secondary)),
-                )
-                .wrap(),
-            );
-            if super::accent_button(ui, p, tr("Solve")).clicked() {
-                state.solve_now();
-            }
-        }
-        _ => {}
-    }
-    ui.add_space(space::SM);
+/// The model as text, with the file it is kept in.
+fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let hint = if state.is_space() {
         tr(
             "A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.",
@@ -256,14 +480,221 @@ fn editor(ui: &mut egui::Ui, look: &Look, state: &mut Structures, width: f32) {
             "One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.",
         )
     };
-    ui.add(
-        egui::Label::new(
-            RichText::new(hint)
-                .size(font_size::SMALL)
-                .color(for_egui::color(p.text_tertiary)),
-        )
-        .wrap(),
-    );
+    ui.horizontal(|ui| {
+        ui.add_space(4.0);
+        ui.vertical(|ui| {
+            let width = ui.available_width() - 4.0;
+            ui.set_width(width);
+            // The fields of NDL are pills; a block of text wants a gentler corner and some air.
+            let edit = ui
+                .scope(|ui| {
+                    let widgets = &mut ui.visuals_mut().widgets;
+                    for state in [
+                        &mut widgets.inactive,
+                        &mut widgets.hovered,
+                        &mut widgets.active,
+                        &mut widgets.open,
+                    ] {
+                        state.corner_radius = egui::CornerRadius::same(10);
+                    }
+                    ui.visuals_mut().selection.stroke.width = 1.5;
+                    ui.add(
+                        egui::TextEdit::multiline(&mut state.text)
+                            .font(eng::value_font())
+                            .desired_rows(18)
+                            .desired_width(width)
+                            .margin(egui::Margin::same(10))
+                            .lock_focus(true),
+                    )
+                })
+                .inner;
+            if edit.changed() {
+                state.notice = None;
+                state.edited();
+            }
+            ui.add_space(space::SM);
+            ui.add(
+                egui::TextEdit::singleline(&mut state.file)
+                    .frame(crate::app::field(ui))
+                    .hint_text(tr("A .vor, .bdf or .inp file"))
+                    .desired_width(width),
+            );
+            ui.horizontal(|ui| {
+                if ui.button(tr("Open")).clicked() {
+                    let path = std::path::PathBuf::from(state.file.trim());
+                    state.notice = state.open_file(&path).err().map(|e| file_message(&e));
+                }
+                if ui.button(tr("Save")).clicked() {
+                    save(state);
+                }
+            });
+            ui.add_space(space::SM);
+            module_frame::hint(ui, look, hint);
+        });
+    });
+}
+
+/// The Analysis step: what is asked of the solver for the view on show.
+fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    let space = state.is_space();
+    if space {
+        match state.space_view {
+            SpaceView::Modes => modes_hint(ui, look),
+            SpaceView::Seismic => super::structures_3d_dynamics::quake_setup(ui, look, state),
+            _ => module_frame::panel(ui, look, view_title(state), |ui| {
+                module_frame::hint(ui, look, tr("Linear elastic, with small displacements."));
+            }),
+        }
+    } else {
+        match state.view {
+            View::Modes => modes_hint(ui, look),
+            View::Buckling => module_frame::panel(ui, look, tr("Buckling"), |ui| {
+                module_frame::hint(ui, look, tr(BUCKLING));
+            }),
+            View::Response => super::structures_response::setup(ui, look, state),
+            View::Seismic => super::structures_seismic::setup(ui, look, state),
+            _ => module_frame::panel(ui, look, view_title(state), |ui| {
+                let mut second = state.second_order;
+                eng::properties(ui, "st-second", |ui| {
+                    eng::property(ui, look, tr("Second order"), |ui| {
+                        ui.checkbox(&mut second, "");
+                    });
+                });
+                if second != state.second_order {
+                    state.set_second_order(second);
+                }
+                module_frame::hint(
+                    ui,
+                    look,
+                    tr("The equilibrium is found on the deformed shape, as slender frames need."),
+                );
+            }),
+        }
+    }
+    trouble(ui, look, state);
+    if let Some(why) = refused(state) {
+        ui.horizontal(|ui| {
+            ui.add_space(4.0);
+            module_frame::trouble(ui, look, &why);
+        });
+    }
+    solve_prompt(ui, look, state);
+}
+
+/// Why what the view on show asks for could not be found.
+fn refused(state: &Structures) -> Option<String> {
+    let why = if state.is_space() {
+        match state.space_view {
+            SpaceView::Modes => state.space_modal.as_ref()?.as_ref().err(),
+            SpaceView::Seismic => state.space_quake.as_ref()?.as_ref().err(),
+            _ => None,
+        }
+    } else {
+        match state.view {
+            View::Modes => state.modal.as_ref()?.as_ref().err(),
+            View::Buckling => match state.buckling.as_ref()? {
+                Ok(found) if found.modes.is_empty() => found.notes.first(),
+                Ok(_) => None,
+                Err(why) => Some(why),
+            },
+            View::Response => state.response.as_ref()?.as_ref().err(),
+            View::Seismic => state.quake.as_ref()?.as_ref().err(),
+            _ => None,
+        }
+    };
+    why.map(|w| crate::engine_es::message(w))
+}
+
+const BUCKLING: &str = "The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.";
+
+fn modes_hint(ui: &mut egui::Ui, look: &Look) {
+    module_frame::panel(ui, look, tr("Natural modes"), |ui| {
+        module_frame::hint(
+            ui,
+            look,
+            tr(
+                "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
+            ),
+        );
+    });
+}
+
+/// The Results step: the numbers of the view on show.
+fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
+    if state.is_space() {
+        match state.space_view {
+            SpaceView::Modes => super::structures_3d_dynamics::modes_panel(ui, look, state),
+            SpaceView::Seismic => super::structures_3d_dynamics::quake_panel(ui, look, state),
+            _ => {
+                let mut picked = state.picked;
+                if let Some((model, solution)) = state.solved_space() {
+                    super::structures_3d::tables(ui, look, model, solution, &mut picked);
+                }
+                state.picked = picked;
+            }
+        }
+    } else {
+        match state.view {
+            View::Modes => modes_panel(ui, look, state),
+            View::Buckling => buckling_panel(ui, look, state),
+            View::Response => super::structures_response::panel(ui, look, state),
+            View::Seismic => super::structures_seismic::panel(ui, look, state),
+            _ => {
+                let mut picked = state.picked;
+                if let Some((model, solution)) = state.solved() {
+                    tables(ui, look, model, solution, state.amplification, &mut picked);
+                }
+                state.picked = picked;
+            }
+        }
+    }
+    if state.solved().is_none() && state.solved_space().is_none() {
+        module_frame::panel(ui, look, tr("Results"), |ui| {
+            module_frame::hint(ui, look, &nothing_to_draw(state));
+        });
+    } else if let Some(why) = refused(state) {
+        module_frame::panel(ui, look, view_title(state), |ui| {
+            module_frame::trouble(ui, look, &why);
+        });
+    }
+    solve_prompt(ui, look, state);
+}
+
+// --- the island at the bottom ----------------------------------------------------------------
+
+fn player(ui: &mut egui::Ui, look: &Look, state: &mut Structures, moving: Moving, plot: f32) {
+    let p = &look.palette;
+    match moving {
+        Moving::Nothing => {}
+        Moving::Swing => {
+            let degrees = format!("{}°", state.swing.frame * 360 / SWING_FRAMES);
+            module_frame::player(ui, p, &mut state.swing, SWING_FRAMES, &degrees);
+        }
+        Moving::Response => super::structures_response::history_bar(ui, p, state, plot),
+        Moving::Quake => {
+            let (points, mode) = if state.is_space() {
+                (
+                    super::structures_3d_dynamics::spectrum_points(state),
+                    state.space_quake_mode,
+                )
+            } else {
+                (
+                    super::structures_seismic::spectrum_points(state),
+                    state.quake_mode,
+                )
+            };
+            super::structures_seismic::spectrum_plot(
+                ui,
+                p,
+                &state.quake_setup,
+                &points,
+                mode,
+                plot,
+            );
+            let degrees = format!("{}°", state.shake.frame * 360 / SWING_FRAMES);
+            module_frame::player(ui, p, &mut state.shake, SWING_FRAMES, &degrees);
+        }
+    }
 }
 
 /// The sentence for a file that would not open or save.
@@ -279,105 +710,48 @@ pub(crate) fn file_message(error: &FileError) -> String {
     }
 }
 
-fn results(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
+fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Structures, room: Room) {
     let p = &look.palette;
-    let top = ui.cursor().top();
-    if state.is_space() {
-        super::structures_3d::results(ui, look, state, height);
-        return;
-    }
-    let items: Vec<(View, &str)> = View::ALL.iter().map(|&v| (v, tr(v.title()))).collect();
-    super::module_bar::tabs(ui, look, &items, &mut state.view);
-    ui.horizontal_wrapped(|ui| {
-        if state.draft.is_some() {
-            cad::edit_toggle(ui, state);
-            let second = state.second_order;
-            if ui.selectable_label(second, tr("Second order")).clicked() {
-                state.set_second_order(!second);
-            }
-        }
-    });
-    let editing = state.editor.on
-        && state.draft.is_some()
-        && !matches!(
-            state.view,
-            View::Modes | View::Buckling | View::Response | View::Seismic
-        );
-    if editing {
-        if cad::has_options(state.editor.tool, false) {
-            cad::options(ui, look, state, false);
-        } else {
-            // The strip keeps its height so the drawing does not jump between tools.
-            ui.allocate_space(egui::vec2(0.0, cad::OPTIONS_HEIGHT));
+    let drawing = state.stage == Stage::Geometry;
+    if !drawing {
+        match state.view {
+            View::Modes => return modes_view(ui, p, state, room),
+            View::Buckling => return buckling_view(ui, p, state, room),
+            View::Response => return super::structures_response::show(ui, p, state, room),
+            View::Seismic => return super::structures_seismic::show(ui, p, state, room),
+            _ => {}
         }
     }
-    ui.add_space(space::SM);
-    let rest = (height - (ui.cursor().top() - top)).max(300.0);
-    let view = state.view;
-    if view == View::Modes {
-        state.ensure_modes();
-        modes_view(ui, look, state, rest);
-        return;
-    }
-    if view == View::Buckling {
-        state.ensure_buckling();
-        buckling_view(ui, look, state, rest);
-        return;
-    }
-    if view == View::Response {
-        super::structures_response::show(ui, look, state, rest);
-        return;
-    }
-    if view == View::Seismic {
-        super::structures_seismic::show(ui, look, state, rest);
-        return;
-    }
-    let drawing = if editing { rest - 36.0 } else { rest };
-    let out = ui
-        .horizontal_top(|ui| {
-            if editing {
-                cad::palette(ui, look, state, false, drawing);
-            }
-            let note = match (&state.outcome, &state.notice) {
-                (_, Some(notice)) if state.editor.on => Some(crate::engine_es::message(notice)),
-                (Outcome::Failed(why), _) if !why.is_empty() => {
-                    Some(crate::engine_es::message(why))
-                }
-                _ => None,
-            };
-            match (state.solved(), &state.draft) {
-                (Some((model, solution)), _) => Some(canvas(
-                    ui,
-                    p,
-                    model,
-                    Some(solution),
-                    view,
-                    drawing,
-                    &state.editor,
-                    note.filter(|_| state.editor.on),
-                )),
-                (None, Some(model)) => Some(canvas(
-                    ui,
-                    p,
-                    model,
-                    None,
-                    view,
-                    drawing,
-                    &state.editor,
-                    note,
-                )),
-                (None, None) => None,
-            }
-        })
-        .inner;
-    if editing {
-        cad::status(ui, look, state, false);
-    }
+    // While it is drawn only the structure and its loads are on show, unless asked otherwise.
+    let view = match state.view {
+        _ if drawing && !state.live => View::Loads,
+        view if !view.is_still() => View::Moment,
+        view => view,
+    };
+    let picked = state.picked.filter(|_| state.stage == Stage::Results);
+    let out = match (state.solved(), &state.draft) {
+        (Some((model, solution)), _) => Some(canvas(
+            ui,
+            p,
+            model,
+            Some(solution),
+            view,
+            room,
+            &state.editor,
+            picked,
+        )),
+        (None, Some(model)) => Some(canvas(ui, p, model, None, view, room, &state.editor, None)),
+        (None, None) => None,
+    };
     let Some(out) = out else {
-        placeholder(ui, p, nothing_to_draw(state), rest);
+        room.say(ui, p, nothing_to_draw(state));
         return;
     };
     state.editor.cursor = out.cursor;
+    if out.picked.is_some() {
+        state.picked = out.picked;
+        state.stage = Stage::Results;
+    }
     for event in out.events {
         state.edit_event(event, out.reach, out.step);
         match event {
@@ -399,190 +773,152 @@ pub(super) fn nothing_to_draw(state: &Structures) -> String {
     }
 }
 
-/// A sunken panel the size of the drawing with a sentence in it, for when there is nothing to draw.
-pub(super) fn placeholder(ui: &mut egui::Ui, p: &Palette, text: String, height: f32) {
-    let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width().max(320.0), height),
-        egui::Sense::hover(),
-    );
-    ui.painter()
-        .rect_filled(rect, 12.0, for_egui::color(p.surface_sunken));
-    ui.painter().text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        text,
-        egui::FontId::proportional(font_size::BODY),
-        for_egui::color(p.text_secondary),
-    );
-}
-
 // --- the modes -------------------------------------------------------------------------------
 
 /// The frames in one swing of a mode: a picture of the motion, not its pace.
-const SWING_FRAMES: usize = 60;
+pub(super) const SWING_FRAMES: usize = 60;
 /// The frame where the shape is at its largest.
 pub(crate) const SWING_PEAK: usize = SWING_FRAMES / 4;
 
-/// The modes view: which mode, and the structure swinging in it.
-fn modes_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
-    let p = &look.palette;
+/// How far a swing is from rest at the frame on show, from -1 to 1.
+pub(super) fn swing(player: &crate::player::Player) -> f64 {
+    ((player.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU).sin()
+}
+
+/// The structure swinging in the mode picked.
+fn modes_view(ui: &mut egui::Ui, p: &Palette, state: &mut Structures, room: Room) {
+    let dt = ui.input(|i| i.stable_dt);
+    state.swing.tick(dt, SWING_FRAMES);
+    let (Some((model, _)), Some(Ok(modal))) = (state.solved(), &state.modal) else {
+        return room.say(
+            ui,
+            p,
+            refused(state).unwrap_or_else(|| nothing_to_draw(state)),
+        );
+    };
+    let shown = modal.modes.get(state.mode).map(|m| {
+        let title = format!(
+            "{} {} · {} Hz · {} s",
+            tr("Mode"),
+            m.number,
+            short(m.frequency),
+            short(m.period)
+        );
+        (&m.shape[..], title)
+    });
+    canvas_shape(ui, p, model, shown, swing(&state.swing), room);
+}
+
+/// The buckled shape swinging over the structure.
+fn buckling_view(ui: &mut egui::Ui, p: &Palette, state: &mut Structures, room: Room) {
+    let dt = ui.input(|i| i.stable_dt);
+    state.swing.tick(dt, SWING_FRAMES);
+    let found = match (state.solved(), &state.buckling) {
+        (Some((model, _)), Some(Ok(found))) if !found.modes.is_empty() => Some((model, found)),
+        _ => None,
+    };
+    let Some((model, found)) = found else {
+        return room.say(
+            ui,
+            p,
+            refused(state).unwrap_or_else(|| nothing_to_draw(state)),
+        );
+    };
+    let shown = found.modes.get(state.buckling_mode).map(|m| {
+        let title = format!(
+            "{} {} · {} {}",
+            tr("Buckling mode"),
+            m.number,
+            tr("load factor"),
+            short(m.factor)
+        );
+        (&m.shape[..], title)
+    });
+    canvas_shape(ui, p, model, shown, swing(&state.swing), room);
+}
+
+/// The natural modes, one of them picked, and what it is.
+fn modes_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let mut mode = state.mode;
-    let mut swing = state.swing.clone();
-    match (state.solved(), &state.modal) {
-        (Some((model, _)), Some(Ok(modal))) => {
-            ui.horizontal_wrapped(|ui| {
-                for (i, m) in modal.modes.iter().enumerate() {
-                    let text = format!("{} · {} Hz", m.number, short(m.frequency));
-                    if ui.selectable_label(mode == i, text).clicked() {
-                        mode = i;
-                    }
-                }
-            });
-            ui.add_space(space::SM);
-            let dt = ui.input(|i| i.stable_dt);
-            swing.tick(dt, SWING_FRAMES);
-            let phase = (swing.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU;
-            let shown = modal.modes.get(mode).map(|m| {
-                let title = format!(
-                    "{} {} · {} Hz · {} s",
-                    tr("Mode"),
-                    m.number,
-                    short(m.frequency),
-                    short(m.period)
-                );
-                (&m.shape[..], title)
-            });
-            canvas_shape(ui, p, model, shown, phase.sin(), height - 112.0);
-            ui.add_space(space::SM);
-            let degrees = format!("{}°", swing.frame * 360 / SWING_FRAMES);
-            crate::player::bar(ui, p, &mut swing, SWING_FRAMES, &degrees);
+    if let Some(Ok(modal)) = &state.modal {
+        eng::panel_header(ui, look, tr("Natural modes"), |_| {});
+        ui.spacing_mut().item_spacing.y = 1.0;
+        for (i, m) in modal.modes.iter().enumerate() {
+            let name = format!("{} {}", tr("Mode"), m.number);
+            let value = format!("{} Hz", short(m.frequency));
+            if module_frame::pick(ui, look, &name, &value, mode == i) {
+                mode = i;
+            }
         }
-        (Some(_), Some(Err(why))) => {
-            placeholder(ui, p, crate::engine_es::message(why), height);
+        if let Some(m) = modal.modes.get(mode) {
+            workspace::heading(ui, look, &format!("{} {}", tr("Mode"), m.number));
+            figure(ui, look, tr("Period"), &format!("{} s", short(m.period)));
+            figure(ui, look, "ω", &format!("{} rad/s", short(m.omega)));
+            let share = |axis: usize| {
+                let v = m.mass_ratio.get(axis).copied().unwrap_or(0.0);
+                format!("{:.1} %", v * 100.0)
+            };
+            figure(ui, look, tr("Mass moved along x"), &share(0));
+            figure(ui, look, tr("Mass moved along y"), &share(1));
         }
-        _ => placeholder(ui, p, nothing_to_draw(state), height),
+        workspace::heading(ui, look, tr("Structure"));
+        let mass = format!("{} kg", short(modal.total_mass));
+        figure(ui, look, tr("Mass"), &mass);
+        let all = |axis: usize| {
+            let v = modal.cumulative.get(axis).copied().unwrap_or(0.0);
+            format!("{:.0} %", v * 100.0)
+        };
+        figure(ui, look, tr("In these modes along x"), &all(0));
+        figure(ui, look, tr("In these modes along y"), &all(1));
+        notes(ui, look, &modal.notes);
     }
     state.mode = mode;
-    state.swing = swing;
 }
 
-/// The Buckling view: the load factors as pills and the buckled shape swinging over the structure.
-fn buckling_view(ui: &mut egui::Ui, look: &Look, state: &mut Structures, height: f32) {
-    let p = &look.palette;
+/// The load factors, one of them picked, and what every member carries.
+fn buckling_panel(ui: &mut egui::Ui, look: &Look, state: &mut Structures) {
     let mut mode = state.buckling_mode;
-    let mut swing = state.swing.clone();
-    match (state.solved(), &state.buckling) {
-        (Some((model, _)), Some(Ok(found))) if !found.modes.is_empty() => {
-            ui.horizontal_wrapped(|ui| {
-                for (i, m) in found.modes.iter().enumerate() {
-                    let text = format!("{} · λ {}", m.number, short(m.factor));
-                    if ui.selectable_label(mode == i, text).clicked() {
-                        mode = i;
+    if let (Some((model, _)), Some(Ok(found))) = (state.solved(), &state.buckling)
+        && !found.modes.is_empty()
+    {
+        eng::panel_header(ui, look, tr("Buckling load factors"), |_| {});
+        ui.spacing_mut().item_spacing.y = 1.0;
+        for (i, m) in found.modes.iter().enumerate() {
+            let name = format!("{} {}", tr("Mode"), m.number);
+            let value = format!("λ {}", short(m.factor));
+            if module_frame::pick(ui, look, &name, &value, mode == i) {
+                mode = i;
+            }
+        }
+        ui.add_space(space::SM);
+        module_frame::panel(ui, look, tr("Members"), |ui| {
+            egui::Grid::new("vortia_structure_buckling_axial")
+                .num_columns(3)
+                .spacing([18.0, 4.0])
+                .show(ui, |ui| {
+                    for head in ["Member", "Axial force (kN)", "Euler load (kN)"] {
+                        heading(ui, &look.palette, head);
                     }
-                }
-            });
-            ui.add_space(space::SM);
-            let dt = ui.input(|i| i.stable_dt);
-            swing.tick(dt, SWING_FRAMES);
-            let phase = (swing.frame as f64 / SWING_FRAMES as f64) * std::f64::consts::TAU;
-            let shown = found.modes.get(mode).map(|m| {
-                let title = format!(
-                    "{} {} · {} {}",
-                    tr("Buckling mode"),
-                    m.number,
-                    tr("load factor"),
-                    short(m.factor)
-                );
-                (&m.shape[..], title)
-            });
-            canvas_shape(ui, p, model, shown, phase.sin(), height - 112.0);
-            ui.add_space(space::SM);
-            let degrees = format!("{}°", swing.frame * 360 / SWING_FRAMES);
-            crate::player::bar(ui, p, &mut swing, SWING_FRAMES, &degrees);
-        }
-        (Some(_), Some(Ok(found))) => {
-            let why = found.notes.first().cloned().unwrap_or_default();
-            placeholder(ui, p, crate::engine_es::message(&why), height);
-        }
-        (Some(_), Some(Err(why))) => {
-            placeholder(ui, p, crate::engine_es::message(why), height);
-        }
-        _ => placeholder(ui, p, nothing_to_draw(state), height),
+                    ui.end_row();
+                    for (m, r) in model.members.iter().zip(&found.members) {
+                        ui.label(&m.name);
+                        number(ui, short(r.axial / 1e3));
+                        number(ui, r.euler.map_or_else(|| "–".into(), |e| short(e / 1e3)));
+                        ui.end_row();
+                    }
+                });
+        });
+        notes(ui, look, &found.notes);
     }
     state.buckling_mode = mode;
-    state.swing = swing;
 }
 
-/// The load factors, what every member carries and what the second-order solution adds.
-fn buckling_tables(ui: &mut egui::Ui, look: &Look, state: &Structures) {
-    let p = &look.palette;
-    let (Some((model, _)), Some(Ok(found))) = (state.solved(), &state.buckling) else {
-        return;
-    };
-    super::module_bar::section(ui, look, "st-buckling", tr("Buckling load factors"), |ui| {
-        egui::Grid::new("vortia_structure_buckling")
-            .num_columns(3)
-            .spacing([28.0, 2.0])
-            .show(ui, |ui| {
-                for head in ["Mode", "Load factor", "Critical load (%)"] {
-                    heading(ui, p, head);
-                }
-                ui.end_row();
-                for (i, m) in found.modes.iter().enumerate() {
-                    let name = RichText::new(m.number.to_string()).font(eng::value_font());
-                    ui.label(if i == state.buckling_mode {
-                        name.color(for_egui::color(p.accent_default)).strong()
-                    } else {
-                        name
-                    });
-                    number(ui, format!("{:.4}", m.factor));
-                    number(ui, format!("{:.0}", 100.0 * m.factor));
-                    ui.end_row();
-                }
-            });
-    });
-    super::module_bar::section(ui, look, "st-buckling-members", tr("Members"), |ui| {
-        egui::ScrollArea::horizontal()
-            .id_salt("vortia_structure_buckling_members")
-            .show(ui, |ui| {
-                egui::Grid::new("vortia_structure_buckling_axial")
-                    .num_columns(3)
-                    .spacing([28.0, 2.0])
-                    .show(ui, |ui| {
-                        for head in ["Member", "Axial force (kN)", "Euler load (kN)"] {
-                            heading(ui, p, head);
-                        }
-                        ui.end_row();
-                        for (m, r) in model.members.iter().zip(&found.members) {
-                            number(ui, m.name.clone());
-                            number(ui, short(r.axial / 1e3));
-                            number(ui, r.euler.map_or_else(|| "-".into(), |e| short(e / 1e3)));
-                            ui.end_row();
-                        }
-                    });
-            });
-    });
-    ui.add_space(space::SM);
-    for note in &found.notes {
-        ui.add(
-            egui::Label::new(
-                RichText::new(crate::engine_es::message(note))
-                    .size(font_size::SMALL)
-                    .color(for_egui::color(p.text_secondary)),
-            )
-            .wrap(),
-        );
+/// What the engineer should know about a result, one line each.
+pub(super) fn notes(ui: &mut egui::Ui, look: &Look, notes: &[String]) {
+    for note in notes {
+        ui.add_space(space::XS);
+        workspace::note(ui, &look.palette, &crate::engine_es::message(note));
     }
-    ui.add(
-        egui::Label::new(
-            RichText::new(tr(
-                "The loads of the model times the load factor buckle the structure. A load factor under 10 means the second-order effects matter; the Second order switch shows them.",
-            ))
-            .size(font_size::SMALL)
-            .color(for_egui::color(p.text_tertiary)),
-        )
-        .wrap(),
-    );
 }
 
 /// The structure in one shape (a natural mode or a buckled one): the undeformed line faint,
@@ -593,11 +929,9 @@ fn canvas_shape(
     model: &Model,
     shape: Option<(&[[f64; 3]], String)>,
     swing: f64,
-    height: f32,
+    room: Room,
 ) {
-    let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), egui::Sense::hover());
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
+    let (_, painter) = room.surface(ui, egui::Sense::hover());
     let Some((shape, title)) = shape else {
         return;
     };
@@ -609,7 +943,7 @@ fn canvas_shape(
             cloud.extend(mode_curve(model, shape, i, amplitude * sign, 24));
         }
     }
-    let fit = Fit::new(response.rect, cloud.into_iter());
+    let fit = Fit::new(room.clear, cloud.into_iter());
     let faint = Stroke::new(1.5, for_egui::color(p.text_tertiary).gamma_multiply(0.7));
     let line = Stroke::new(3.5, for_egui::color(p.accent_default));
     for i in 0..model.members.len() {
@@ -632,88 +966,7 @@ fn canvas_shape(
         painter.circle_filled(fit.to_screen(moved), 3.5, for_egui::color(p.accent_default));
     }
     draw_supports(&painter, p, model, &fit);
-    painter.text(
-        response.rect.left_top() + Vec2::new(14.0, 12.0),
-        egui::Align2::LEFT_TOP,
-        title,
-        egui::FontId::proportional(font_size::SMALL),
-        for_egui::color(p.text_secondary),
-    );
-}
-
-/// The frequencies and the share of the mass each mode moves.
-fn mode_tables(ui: &mut egui::Ui, look: &Look, modal: &Modal, selected: usize) {
-    let p = &look.palette;
-    super::module_bar::section(ui, look, "st-modes", tr("Natural modes"), |ui| {
-        egui::ScrollArea::horizontal()
-            .id_salt("vortia_structure_modes_scroll")
-            .show(ui, |ui| {
-                egui::Grid::new("vortia_structure_modes")
-                    .num_columns(6)
-                    .spacing([28.0, 2.0])
-                    .show(ui, |ui| {
-                        for head in [
-                            "Mode",
-                            "Frequency (Hz)",
-                            "Period (s)",
-                            "ω (rad/s)",
-                            "Mass x (%)",
-                            "Mass y (%)",
-                        ] {
-                            heading(ui, p, head);
-                        }
-                        ui.end_row();
-                        for (i, m) in modal.modes.iter().enumerate() {
-                            let name = RichText::new(m.number.to_string()).font(eng::value_font());
-                            ui.label(if i == selected {
-                                name.color(for_egui::color(p.accent_default)).strong()
-                            } else {
-                                name
-                            });
-                            number(ui, format!("{:.3}", m.frequency));
-                            number(ui, format!("{:.4}", m.period));
-                            number(ui, format!("{:.2}", m.omega));
-                            number(ui, format!("{:.1}", m.mass_ratio[0] * 100.0));
-                            number(ui, format!("{:.1}", m.mass_ratio[1] * 100.0));
-                            ui.end_row();
-                        }
-                    });
-            });
-    });
-    ui.add_space(space::SM);
-    ui.add(
-        egui::Label::new(
-            RichText::new(crate::i18n::trf(
-                "Mass of the structure: {} kg. These modes move {} % of it horizontally and {} % vertically.",
-                &[
-                    &short(modal.total_mass),
-                    &format!("{:.0}", modal.cumulative[0] * 100.0),
-                    &format!("{:.0}", modal.cumulative[1] * 100.0),
-                ],
-            ))
-            .color(for_egui::color(p.text_secondary)),
-        )
-        .wrap(),
-    );
-    ui.add(
-        egui::Label::new(
-            RichText::new(tr(
-                "Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.",
-            ))
-            .size(font_size::SMALL)
-            .color(for_egui::color(p.text_tertiary)),
-        )
-        .wrap(),
-    );
-    for note in &modal.notes {
-        ui.add(
-            egui::Label::new(
-                RichText::new(crate::engine_es::message(note))
-                    .color(for_egui::color(p.status_info_fg)),
-            )
-            .wrap(),
-        );
-    }
+    room.caption(&painter, p, title);
 }
 
 // --- the drawing -----------------------------------------------------------------------------
@@ -785,6 +1038,8 @@ struct CanvasOut {
     bounds: [Pt; 2],
     /// The pointer over the drawing, snapped, in the structure's coordinates (m).
     cursor: Option<Pt>,
+    /// The member clicked while the drawing only shows.
+    picked: Option<usize>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -794,19 +1049,16 @@ fn canvas(
     model: &Model,
     solution: Option<&Solution>,
     view: View,
-    height: f32,
+    room: Room,
     editor: &Editor,
-    note: Option<String>,
+    picked: Option<usize>,
 ) -> CanvasOut {
-    let width = ui.available_width().max(320.0);
     let sense = if editor.on {
         egui::Sense::click_and_drag()
     } else {
-        egui::Sense::hover()
+        egui::Sense::click()
     };
-    let (response, painter) = ui.allocate_painter(Vec2::new(width, height), sense);
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
-    let painter = painter.with_clip_rect(response.rect);
+    let (response, painter) = room.surface(ui, sense);
 
     // Without a solution (a structure still being drawn) only the structure itself is drawn.
     let diagrams = solution.filter(|_| view != View::Loads);
@@ -839,11 +1091,14 @@ fn canvas(
         cloud.extend(frozen);
     }
     let bounds = cloud_bounds(&cloud);
-    let fit = Fit::new(response.rect, cloud.into_iter());
+    let fit = Fit::new(room.clear, cloud.into_iter());
     let step = grid_step(crate::structures::extent(model));
 
     if editor.on && editor.grid {
-        draw_grid(&painter, p, &fit, step);
+        draw_grid(&painter, p, &fit, room.full, step);
+    }
+    if let Some(i) = picked {
+        draw_halo(&painter, p, model, &fit, i, 0.35);
     }
     draw_members(&painter, p, model, &fit);
     match (diagrams, solution) {
@@ -868,16 +1123,8 @@ fn canvas(
         } else {
             tr(view.unit()).to_owned()
         };
-        painter.text(
-            response.rect.left_top() + Vec2::new(14.0, 12.0),
-            egui::Align2::LEFT_TOP,
-            format!("{} ({})", tr(view.title()), scale_text),
-            egui::FontId::proportional(font_size::SMALL),
-            for_egui::color(p.text_secondary),
-        );
-    }
-    if let Some(note) = note {
-        banner(&painter, p, response.rect, &note);
+        let title = format!("{} ({})", tr(view.title()), scale_text);
+        room.caption(&painter, p, title);
     }
 
     let mut out = CanvasOut {
@@ -886,12 +1133,16 @@ fn canvas(
         step: if editor.snap { step } else { 0.0 },
         bounds,
         cursor: None,
+        picked: None,
     };
     match (editor.on, solution) {
         (true, _) => {
             edit_overlay(ui, &response, &painter, p, model, &fit, editor, &mut out);
         }
-        (false, Some(solution)) => hover(ui, &response, &painter, p, model, solution, &fit),
+        (false, Some(solution)) => {
+            let under = hover(&response, &painter, p, model, solution, &fit);
+            out.picked = under.filter(|_| response.clicked());
+        }
         (false, None) => {}
     }
     out
@@ -906,34 +1157,34 @@ fn cloud_bounds(points: &[Pt]) -> [Pt; 2] {
     [lo, hi]
 }
 
-/// What is wrong with the structure, along the bottom of the drawing.
-pub(super) fn banner(painter: &egui::Painter, p: &Palette, rect: egui::Rect, note: &str) {
-    let galley = painter.layout(
-        note.to_owned(),
-        egui::FontId::proportional(font_size::SMALL),
-        for_egui::color(p.status_warning_fg),
-        rect.width() - 48.0,
-    );
-    let size = galley.size() + Vec2::new(20.0, 12.0);
-    let at = egui::Rect::from_min_size(
-        Pos2::new(
-            rect.center().x - size.x / 2.0,
-            rect.bottom() - size.y - 36.0,
-        ),
-        size,
-    );
-    painter.rect_filled(at, 8.0, for_egui::color(p.surface_panel));
-    painter.galley(
-        at.min + Vec2::new(10.0, 6.0),
-        galley,
-        for_egui::color(p.status_warning_fg),
-    );
+/// A member with a band of the accent behind it, faint or strong.
+fn draw_halo(
+    painter: &egui::Painter,
+    p: &Palette,
+    model: &Model,
+    fit: &Fit,
+    member: usize,
+    strength: f32,
+) {
+    let ends = model
+        .members
+        .get(member)
+        .and_then(|m| Some((model.nodes.get(m.start)?, model.nodes.get(m.end)?)));
+    if let Some((a, b)) = ends {
+        painter.line_segment(
+            [fit.to_screen([a.x, a.y]), fit.to_screen([b.x, b.y])],
+            Stroke::new(
+                9.0,
+                for_egui::color(p.accent_default).gamma_multiply(strength),
+            ),
+        );
+    }
 }
 
 /// Faint dots on the grid the nodes snap to.
-fn draw_grid(painter: &egui::Painter, p: &Palette, fit: &Fit, step: f64) {
-    let lo = fit.to_world(fit.rect.left_bottom());
-    let hi = fit.to_world(fit.rect.right_top());
+fn draw_grid(painter: &egui::Painter, p: &Palette, fit: &Fit, over: Rect, step: f64) {
+    let lo = fit.to_world(over.left_bottom());
+    let hi = fit.to_world(over.right_top());
     let (nx, ny) = (
         ((hi[0] - lo[0]) / step).ceil(),
         ((hi[1] - lo[1]) / step).ceil(),
@@ -1659,31 +1910,21 @@ pub(super) fn draw_supports(painter: &egui::Painter, p: &Palette, model: &Model,
     }
 }
 
+/// What the diagrams say under the pointer. Returns the member it is on.
 fn hover(
-    ui: &egui::Ui,
     response: &egui::Response,
     painter: &egui::Painter,
     p: &Palette,
     model: &Model,
     solution: &Solution,
     fit: &Fit,
-) {
-    let Some(pointer) = response.hover_pos() else {
-        return;
-    };
+) -> Option<usize> {
+    let pointer = response.hover_pos()?;
     let reach = 14.0 / fit.scale;
-    let Some(hit) = probe(model, solution, fit.to_world(pointer), reach) else {
-        return;
-    };
-    let (Some(m), Some(r)) = (
-        model.members.get(hit.member),
-        solution.members.get(hit.member),
-    ) else {
-        return;
-    };
-    let Some(a) = model.nodes.get(m.start) else {
-        return;
-    };
+    let hit = probe(model, solution, fit.to_world(pointer), reach)?;
+    let m = model.members.get(hit.member)?;
+    let r = solution.members.get(hit.member)?;
+    let a = model.nodes.get(m.start)?;
     let (ex, _) = axes(r.angle);
     let on = fit.to_screen([a.x + ex[0] * hit.at, a.y + ex[1] * hit.at]);
     painter.circle(
@@ -1706,139 +1947,185 @@ fn hover(
         line(ui, "Bending moment", format!("{} kN·m", short(hit.m / 1e3)));
         line(ui, "Deflection", format!("{} mm", short(hit.defl * 1e3)));
     });
-    let _ = ui;
+    Some(hit.member)
 }
 
 // --- the tables ------------------------------------------------------------------------------
 
-fn tables(ui: &mut egui::Ui, look: &Look, model: &Model, solution: &Solution) {
+/// The reactions, and the members with the one picked in full.
+fn tables(
+    ui: &mut egui::Ui,
+    look: &Look,
+    model: &Model,
+    solution: &Solution,
+    amplification: Option<f64>,
+    picked: &mut Option<usize>,
+) {
+    let rows: Vec<Reaction> = solution
+        .reactions
+        .iter()
+        .map(|r| {
+            let name = model.nodes.get(r.node).map_or("?", |n| n.name.as_str());
+            let held = |i: usize| match (r.f.get(i), r.held.get(i)) {
+                (Some(v), Some(true)) => Some(*v),
+                _ => None,
+            };
+            (name, [held(0), held(1), held(2)])
+        })
+        .collect();
+    module_frame::panel(ui, look, tr("Reactions"), |ui| {
+        let heads = ["Node", "Fx (kN)", "Fy (kN)", "Mz (kN·m)"];
+        reactions(ui, look, "plane", &heads, &rows);
+    });
+    let list: Vec<(&str, Option<f64>)> = model
+        .members
+        .iter()
+        .zip(&solution.members)
+        .map(|(m, r)| (m.name.as_str(), r.utilisation))
+        .collect();
+    members(ui, look, &list, picked, |ui, i| {
+        let Some(r) = solution.members.get(i) else {
+            return;
+        };
+        let e = &r.extremes;
+        let between = |lo: f64, hi: f64| format!("{} … {}", short(lo / 1e3), short(hi / 1e3));
+        figure(ui, look, tr("Length"), &format!("{} m", short(r.length)));
+        let axial = format!("{} kN", between(e.n_min.value, e.n_max.value));
+        figure(ui, look, tr("Axial force"), &axial);
+        let shear = e.v_max.value.abs().max(e.v_min.value.abs()) / 1e3;
+        figure(ui, look, tr("Shear force"), &format!("{} kN", short(shear)));
+        let moment = format!("{} kN·m", between(e.m_min.value, e.m_max.value));
+        figure(ui, look, tr("Bending moment"), &moment);
+        let moved = format!("{} mm", short(e.defl.value * 1e3));
+        figure(ui, look, tr("Deflection"), &moved);
+        let stress = format!("{} MPa", short(r.max_stress / 1e6));
+        figure(ui, look, tr("Stress"), &stress);
+        used(ui, look, r.utilisation);
+    });
+    if let Some(a) = amplification {
+        figure(
+            ui,
+            look,
+            tr("Second order against first"),
+            &format!("× {a:.3}"),
+        );
+    }
+    balance(
+        ui,
+        look,
+        &solution.residual,
+        solution.tolerance * solution.scale.max(1.0),
+    );
+    notes(ui, look, &solution.notes);
+}
+
+/// A support's name and what it pushes back with (N, N·m); none where it holds nothing.
+pub(super) type Reaction<'a> = (&'a str, [Option<f64>; 3]);
+
+pub(super) fn reactions(
+    ui: &mut egui::Ui,
+    look: &Look,
+    id: &str,
+    heads: &[&'static str; 4],
+    rows: &[Reaction],
+) {
     let p = &look.palette;
-    super::module_bar::section(ui, look, "st-reactions", tr("Reactions"), |ui| {
-        egui::Grid::new("vortia_structure_reactions")
-            .num_columns(4)
-            .spacing([28.0, 2.0])
-            .show(ui, |ui| {
-                for head in ["Node", "Fx (kN)", "Fy (kN)", "Mz (kN·m)"] {
-                    heading(ui, p, head);
-                }
-                ui.end_row();
-                for r in &solution.reactions {
-                    let name = model.nodes.get(r.node).map_or("?", |n| n.name.as_str());
-                    ui.label(name);
-                    for (value, held) in r.f.iter().zip(r.held) {
-                        if held {
-                            number(ui, short(value / 1e3));
-                        } else {
-                            ui.label(RichText::new("–").color(for_egui::color(p.text_tertiary)));
+    egui::Grid::new(("vortia_structure_reactions", id))
+        .num_columns(4)
+        .min_row_height(26.0)
+        .spacing([18.0, 0.0])
+        .show(ui, |ui| {
+            for head in heads {
+                heading(ui, p, head);
+            }
+            ui.end_row();
+            for (name, values) in rows {
+                ui.label(*name);
+                for value in values {
+                    match value.filter(|v| v.abs() >= 1e-6) {
+                        Some(v) => number(ui, short(v / 1e3)),
+                        None => {
+                            let nothing = if value.is_some() { "0" } else { "–" };
+                            let ink = for_egui::color(p.text_tertiary);
+                            ui.label(RichText::new(nothing).font(eng::value_font()).color(ink));
                         }
                     }
-                    ui.end_row();
                 }
-            });
-    });
-    ui.add_space(space::MD);
-    super::module_bar::section(ui, look, "st-members", tr("Members"), |ui| {
-        egui::ScrollArea::horizontal()
-            .id_salt("vortia_structure_members")
-            .show(ui, |ui| {
-                egui::Grid::new("vortia_structure_extremes")
-                    .num_columns(8)
-                    .spacing([22.0, 2.0])
-                    .show(ui, |ui| {
-                        for head in [
-                            "Member",
-                            "Length (m)",
-                            "N min…max (kN)",
-                            "V max (kN)",
-                            "M min…max (kN·m)",
-                            "Deflection (mm)",
-                            "Stress (MPa)",
-                            "Use of yield",
-                        ] {
-                            heading(ui, p, head);
-                        }
-                        ui.end_row();
-                        for (m, r) in model.members.iter().zip(&solution.members) {
-                            let e = &r.extremes;
-                            ui.label(&m.name);
-                            number(ui, short(r.length));
-                            number(
-                                ui,
-                                format!(
-                                    "{} … {}",
-                                    short(e.n_min.value / 1e3),
-                                    short(e.n_max.value / 1e3)
-                                ),
-                            );
-                            number(
-                                ui,
-                                short(e.v_max.value.abs().max(e.v_min.value.abs()) / 1e3),
-                            );
-                            number(
-                                ui,
-                                format!(
-                                    "{} … {}",
-                                    short(e.m_min.value / 1e3),
-                                    short(e.m_max.value / 1e3)
-                                ),
-                            );
-                            number(ui, short(e.defl.value * 1e3));
-                            number(ui, short(r.max_stress / 1e6));
-                            match r.utilisation {
-                                Some(u) => {
-                                    let colour = if u > 1.0 {
-                                        p.status_danger_fg
-                                    } else if u > 0.8 {
-                                        p.status_warning_fg
-                                    } else {
-                                        p.status_success_fg
-                                    };
-                                    ui.label(
-                                        RichText::new(format!("{:.0} %", u * 100.0))
-                                            .font(eng::value_font())
-                                            .color(for_egui::color(colour)),
-                                    );
-                                }
-                                None => {
-                                    ui.label(
-                                        RichText::new("–").color(for_egui::color(p.text_tertiary)),
-                                    );
-                                }
-                            }
-                            ui.end_row();
-                        }
-                    });
-            });
-    });
+                ui.end_row();
+            }
+        });
+}
+
+/// The members with how much of the yield each uses, and the figures of the one picked under it.
+/// The hardest worked is picked until the person picks another.
+pub(super) fn members(
+    ui: &mut egui::Ui,
+    look: &Look,
+    list: &[(&str, Option<f64>)],
+    picked: &mut Option<usize>,
+    details: impl Fn(&mut egui::Ui, usize),
+) {
+    let hardest = || {
+        list.iter()
+            .enumerate()
+            .max_by(|a, b| a.1.1.unwrap_or(0.0).total_cmp(&b.1.1.unwrap_or(0.0)))
+            .map(|(i, _)| i)
+    };
+    let open = picked.filter(|i| *i < list.len()).or_else(hardest);
+    eng::panel_header(ui, look, tr("Members"), |_| {});
+    let spacing = std::mem::replace(&mut ui.spacing_mut().item_spacing.y, 1.0);
+    for (i, (name, uses)) in list.iter().enumerate() {
+        let value = uses
+            .filter(|u| *u > 0.0)
+            .map_or_else(String::new, |u| format!("{:.0} %", u * 100.0));
+        if module_frame::pick(ui, look, name, &value, open == Some(i)) {
+            *picked = Some(i);
+        }
+        if open == Some(i) {
+            ui.indent(("vortia-member", i), |ui| details(ui, i));
+        }
+    }
+    ui.spacing_mut().item_spacing.y = spacing;
     ui.add_space(space::SM);
-    let worst = solution
-        .residual
-        .iter()
-        .fold(0.0_f64, |m, v| m.max(v.abs()));
-    let ok = worst <= solution.tolerance * solution.scale.max(1.0);
-    ui.label(
-        RichText::new(if ok {
-            tr("Equilibrium check passed: the loads and the reactions balance.").to_owned()
-        } else {
-            crate::i18n::trf(
-                "Equilibrium check failed: {} N out of balance.",
-                &[&short(worst)],
-            )
-        })
-        .color(for_egui::color(if ok {
-            p.status_success_fg
-        } else {
-            p.status_danger_fg
-        })),
+}
+
+/// How much of its yield a member uses, in the colour of how that is.
+pub(super) fn used(ui: &mut egui::Ui, look: &Look, utilisation: Option<f64>) {
+    let Some(u) = utilisation.filter(|u| *u > 0.0) else {
+        return;
+    };
+    let p = &look.palette;
+    let ink = for_egui::color(if u > 1.0 {
+        p.status_danger_fg
+    } else if u > 0.8 {
+        p.status_warning_fg
+    } else {
+        p.status_success_fg
+    });
+    figure_in(
+        ui,
+        look,
+        tr("Use of yield"),
+        &format!("{:.0} %", u * 100.0),
+        ink,
     );
-    for note in &solution.notes {
-        ui.add(
-            egui::Label::new(
-                RichText::new(crate::engine_es::message(note))
-                    .color(for_egui::color(p.status_info_fg)),
-            )
-            .wrap(),
-        );
+}
+
+/// Whether the loads and the reactions balance.
+pub(super) fn balance(ui: &mut egui::Ui, look: &Look, residual: &[f64], allowed: f64) {
+    let worst = residual.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+    let words = if worst <= allowed {
+        tr("Equilibrium check passed: the loads and the reactions balance.").to_owned()
+    } else {
+        trf(
+            "Equilibrium check failed: {} N out of balance.",
+            &[&short(worst)],
+        )
+    };
+    if worst <= allowed {
+        workspace::note(ui, &look.palette, &words);
+    } else {
+        module_frame::trouble(ui, look, &words);
     }
 }
 

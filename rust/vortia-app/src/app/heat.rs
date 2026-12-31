@@ -1,60 +1,112 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The Heat page of Home: a plate drawn with the temperature on it, a condition on each of its
+//! The window of a heat study: a plate drawn with the temperature on it, a condition on each of its
 //! lines, and the numbers beside it. Everything is solved again, on a worker, whenever
 //! anything changes; the hole can be dragged and the lines picked on the drawing itself.
 
 use super::drawn_view::{self, Drawn, ShapeChoice};
+use super::module_frame::{self, Asked, Keep, Standing};
 use super::plate_view::{self as pv, Geom, HOLE_LINE, Plate, View, label};
 use super::structures::short;
+use super::workspace::{self, Mode, Plan, figure};
 use crate::heat::{EXAMPLES, Heat, Kind, MATERIALS, Outcome, Setup, Solved};
-use crate::i18n::tr;
-use eframe::egui::{self, Align, Color32, Pos2, RichText, Stroke, Vec2};
+use crate::i18n::{tr, trf};
+use crate::stage::Stage;
+use eframe::egui::{self, Color32, Pos2, Stroke, Vec2};
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{Palette, font_size, for_egui, space};
+use nodalia_theme::{Palette, for_egui, space};
 use vortia_fem::Condition;
 
-/// Draws the page. Returns whether the person asked to leave it.
-pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
+/// Draws the window of the study. Returns the kind of study the person asked for instead.
+pub(super) fn page(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> Option<Mode> {
     state.tick(ui.ctx());
-    workspace(ui, look, state)
-}
-
-fn workspace(ui: &mut egui::Ui, look: &Look, state: &mut Heat) -> bool {
-    let mut close = false;
-    let mut pick = None;
-    let mut save = false;
-    let mut send = None;
-    let mut list_asked = false;
-    close |= super::module_bar::ribbon(ui, look, tr("Heat"), |ui| {
-        let list: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
-        pick = pv::examples_menu(ui, "vortia_heat_examples", state.example, &list);
-        if state.setup.drawn.is_some()
-            && let Some(to) = super::studies::study_menu(ui, "heat")
-        {
-            send = Some(to);
+    let frames = state.shown().map_or(0, |s| s.frames());
+    let plan = module_frame::plan(ui, frames > 1);
+    drawing(ui, look, state, &plan);
+    let standing = standing(state);
+    let picked = module_frame::top(ui, look, &plan, Mode::Heat, &standing, &mut state.stage);
+    let mut asked = Asked::default();
+    workspace::island(ui, look, "left", plan.left, |ui| {
+        ui.spacing_mut().item_spacing.y = 1.0;
+        if state.stage == Stage::Conditions {
+            lines_list(ui, look, state);
+            return;
         }
-        if eng::ribbon_tool(ui, look, "save", tr("Save"), false).clicked() {
-            save = true;
-        }
-        if eng::ribbon_tool(ui, look, "folder", tr("Studies"), false).clicked() {
-            list_asked = true;
-        }
+        eng::panel_header(ui, look, tr("In the view"), |_| {});
+        module_frame::eye(ui, look, "flow-mesh", tr("Mesh"), &mut state.show_mesh);
+        module_frame::eye(
+            ui,
+            look,
+            "flow-vectors",
+            tr("Heat flow"),
+            &mut state.show_flux,
+        );
+        let examples: Vec<_> = EXAMPLES.iter().map(|e| (e.id, e.title, e.detail)).collect();
+        asked = module_frame::keep(
+            ui,
+            look,
+            &Keep {
+                module: "heat",
+                examples: &examples,
+                example: state.example,
+                drawn: state.setup.drawn.is_some(),
+            },
+        );
     });
-    state.save_asked |= save;
-    state.send = send.or(state.send);
-    state.start |= list_asked;
-    if let Some(id) = pick {
+    workspace::island(ui, look, "right", plan.right, |ui| match state.stage {
+        Stage::Geometry => plate_panel(ui, look, state),
+        Stage::Material => material_panel(ui, look, state),
+        Stage::Conditions => condition_panel(ui, look, state),
+        Stage::Analysis => analysis_panel(ui, look, state),
+        Stage::Results => results_panel(ui, look, state),
+    });
+    if let Some(room) = plan.bottom {
+        workspace::full_island(ui, look, "bottom", room, |ui| time_bar(ui, look, state));
+    }
+    status(ui, look, state, &plan);
+    state.save_asked |= asked.save;
+    state.send = asked.send.or(state.send);
+    state.start |= asked.studies;
+    if let Some(id) = asked.example {
         state.load_example(id);
     }
-    super::module_bar::body(
-        ui,
-        look,
-        "vortia_heat_panel",
-        state,
-        |ui, state, height| drawing(ui, look, state, height),
-        |ui, state| side_panel(ui, look, state),
-    );
-    close
+    picked
+}
+
+/// How each step of the study stands.
+fn standing(state: &Heat) -> Vec<Standing> {
+    use nodalia_theme::engineering::steps::State::{Attention, Done, Running, Waiting};
+    let s = &state.setup;
+    let lines = s.line_count();
+    let set = (0..lines)
+        .filter_map(|i| s.condition(i))
+        .filter(|c| *c != Condition::Insulated)
+        .count();
+    let material = MATERIALS.get(s.material).map_or("Custom", |(n, _)| *n);
+    let kind = if s.transient {
+        tr("In time")
+    } else {
+        tr("Steady")
+    };
+    let (solve, found) = match (&state.outcome, state.shown()) {
+        _ if state.solving() => (Running, Waiting),
+        (Outcome::Failed(_), _) => (Attention, Waiting),
+        (_, Some(_)) => (Done, Done),
+        _ => (Waiting, Waiting),
+    };
+    let result = state
+        .shown()
+        .map_or_else(String::new, |s| format!("{} °C", short(s.range.1)));
+    vec![
+        module_frame::shape_standing(lines, s.width, s.height),
+        Standing::new(Stage::Material, Done, tr(material).to_owned()),
+        module_frame::conditions_standing(set, lines),
+        Standing::new(Stage::Analysis, solve, kind.to_owned()),
+        Standing::new(
+            Stage::Results,
+            if result.is_empty() { found } else { Done },
+            result,
+        ),
+    ]
 }
 
 // --- the drawing -----------------------------------------------------------------------------
@@ -92,24 +144,17 @@ fn condition_text(c: Condition) -> Option<String> {
     }
 }
 
-fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
+fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, plan: &Plan) {
     let p = &look.palette;
     let frames = state.shown().map_or(0, |s| s.frames());
-    let timeline = frames > 1;
-    if timeline {
+    if frames > 1 {
         let dt = ui.input(|i| i.stable_dt);
         state.player.tick(dt, frames);
     }
-    let bar = if timeline { 64.0 } else { 0.0 };
-    let width = ui.available_width().max(320.0);
-    let (response, painter) = ui.allocate_painter(
-        Vec2::new(width, (height - bar).max(300.0)),
-        egui::Sense::click_and_drag(),
-    );
-    painter.rect_filled(response.rect, 12.0, for_egui::color(p.surface_sunken));
-    let painter = painter.with_clip_rect(response.rect);
+    let response = ui.allocate_rect(plan.full, egui::Sense::click_and_drag());
+    let painter = ui.painter_at(plan.full);
     let plate = geom_of(&state.setup);
-    let view = plate.view(response.rect);
+    let view = plate.view(plan.clear);
     let hover = response.hover_pos();
     let hovered_line = pv::pointer(
         ui,
@@ -120,6 +165,9 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
         &mut state.selected,
         &mut state.setup.hole_at,
     );
+    if response.clicked() && state.selected.is_some() {
+        state.stage = Stage::Conditions;
+    }
 
     // --- the plate -------------------------------------------------------------------------
     let shown = state.shown().cloned();
@@ -156,7 +204,7 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
         let (lo, hi) = solved.range;
         pv::legend(
             &painter,
-            response.rect,
+            plan.clear,
             (&format!("{} °C", short(lo)), &format!("{} °C", short(hi))),
             p,
         );
@@ -169,10 +217,6 @@ fn drawing(ui: &mut egui::Ui, look: &Look, state: &mut Heat, height: f32) {
                 pv::probe_tag(&painter, pos, format!("{} °C", short(t)), p);
             }
         }
-    }
-    status(&painter, response.rect, state, p);
-    if timeline {
-        time_bar(ui, look, state);
     }
 }
 
@@ -222,35 +266,35 @@ fn paint_flux(painter: &egui::Painter, view: &View, solved: &Solved, frame: usiz
         pv::arrow(painter, tail, head, Stroke::new(1.4, colour));
     }
 }
-/// A word in the corner on what the solver is doing, or why it refused.
-fn status(painter: &egui::Painter, rect: egui::Rect, state: &Heat, p: &Palette) {
-    let (text, colour) = match &state.outcome {
-        Outcome::Failed(why) => (
-            crate::engine_es::message(why),
-            for_egui::color(p.status_danger_fg),
-        ),
-        Outcome::Solving | Outcome::Idle if state.solving() => {
-            (tr("Solving…").to_owned(), for_egui::color(p.text_secondary))
-        }
-        _ => {
-            let hint = if state.setup.drawn.is_none() && state.setup.has_hole() {
-                tr("Drag the hole to move it. Pick a line to give it a condition.")
-            } else {
-                tr("Pick a line to give it a condition.")
-            };
-            (hint.to_owned(), for_egui::color(p.text_tertiary))
-        }
+/// The bar at the bottom: what the solver is doing or why it refused, and the size of the mesh.
+fn status(ui: &mut egui::Ui, look: &Look, state: &Heat, plan: &Plan) {
+    let why = match &state.outcome {
+        Outcome::Failed(why) => Some(why.as_str()),
+        _ => None,
     };
-    pv::corner_note(painter, rect, text, colour);
+    let said = module_frame::said(state.solving(), why, state.shown().is_some());
+    let advice = if state.setup.drawn.is_none() && state.setup.has_hole() {
+        tr("Drag the hole to move it. Pick a line to give it a condition.")
+    } else {
+        tr("Pick a line to give it a condition.")
+    };
+    let values = state.shown().map_or_else(Vec::new, |solved| {
+        let sol = &solved.solution;
+        vec![
+            trf("{} triangles", &[&sol.triangles.len()]),
+            trf("{} iterations", &[&sol.iterations]),
+        ]
+    });
+    module_frame::status(ui, look, plan, (said.0, &said.1), advice, &values);
 }
+
 /// The shared player over the frames of a transient run, and the time on show.
 fn time_bar(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     let Some(solved) = state.shown().cloned() else {
         return;
     };
-    ui.add_space(space::SM);
     let at = state.player.frame.min(solved.frames().saturating_sub(1));
-    crate::player::bar(
+    module_frame::player(
         ui,
         &look.palette,
         &mut state.player,
@@ -273,18 +317,6 @@ fn clock(seconds: f64) -> String {
 }
 
 // --- the panels ------------------------------------------------------------------------------
-
-fn side_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    plate_panel(ui, look, state);
-    ui.add_space(space::MD);
-    material_panel(ui, look, state);
-    ui.add_space(space::MD);
-    lines_panel(ui, look, state);
-    ui.add_space(space::MD);
-    analysis_panel(ui, look, state);
-    ui.add_space(space::MD);
-    results_panel(ui, look, state);
-}
 
 use pv::number;
 
@@ -319,7 +351,7 @@ fn plate_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 
 /// The panel of a plate the person draws: its shape, its depth, and the editor of the outline.
 fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    super::module_bar::section(ui, look, "heat-plate", tr("Plate"), |ui| {
+    module_frame::panel(ui, look, tr("Plate"), |ui| {
         let choice = drawn_view::shape_choice(ui, look, "heat-plate", true);
         match choice {
             Some(ShapeChoice::Parametric) => state.use_parametric(),
@@ -348,7 +380,7 @@ fn drawn_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
 }
 
 fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    super::module_bar::section(ui, look, "heat-material", tr("Material"), |ui| {
+    module_frame::panel(ui, look, tr("Material"), |ui| {
         let s = &mut state.setup;
         let custom = s.material >= MATERIALS.len();
         eng::properties(ui, "heat-material", |ui| {
@@ -404,66 +436,47 @@ fn material_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     });
 }
 
-fn lines_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
+/// The lines of the outline, each with its condition.
+fn lines_list(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
     let p = &look.palette;
-    super::module_bar::section(ui, look, "heat-lines", tr("Boundary lines"), |ui| {
-        if state.setup.line_count() == 0 {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(tr("Close the outline to give its lines a condition."))
-                        .color(for_egui::color(p.text_secondary)),
-                )
-                .wrap(),
-            );
-            return;
+    eng::panel_header(ui, look, tr("Boundary lines"), |_| {});
+    if state.setup.line_count() == 0 {
+        let text = tr("Close the outline to give its lines a condition.");
+        workspace::note(ui, p, text);
+        return;
+    }
+    for index in 0..state.setup.line_count() {
+        let Some(condition) = state.setup.condition(index) else {
+            continue;
+        };
+        let title = state
+            .setup
+            .line_at(index)
+            .map_or_else(String::new, |n| label(&n));
+        let detail =
+            condition_text(condition).unwrap_or_else(|| tr(Kind::Insulated.title()).to_owned());
+        let on = state.selected == Some(index);
+        let colour = kind_colour(p, condition);
+        if module_frame::condition(ui, look, colour, &title, &detail, on) {
+            state.selected = Some(index);
         }
-        for index in 0..state.setup.line_count() {
-            let Some(condition) = state.setup.condition(index) else {
-                continue;
-            };
-            let title = state
-                .setup
-                .line_at(index)
-                .map_or_else(String::new, |n| label(&n));
-            let picked = state.selected == Some(index);
-            let detail =
-                condition_text(condition).unwrap_or_else(|| tr(Kind::Insulated.title()).to_owned());
-            let row = ui.horizontal(|ui| {
-                let (dot, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
-                ui.painter()
-                    .circle_filled(dot.center(), 4.5, kind_colour(p, condition));
-                let clicked = ui.selectable_label(picked, title).clicked();
-                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(
-                        RichText::new(detail)
-                            .monospace()
-                            .size(font_size::SMALL)
-                            .color(for_egui::color(p.text_secondary)),
-                    );
-                });
-                clicked
-            });
-            if row.inner {
-                state.selected = Some(index);
-            }
-        }
-        ui.add_space(space::SM);
-        match state.selected {
-            Some(index) if index < state.setup.line_count() => {
-                condition_editor(ui, look, state, index)
-            }
-            _ => {
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(tr(
-                            "Pick a line here or on the drawing to change its condition.",
-                        ))
-                        .color(for_egui::color(p.text_secondary)),
-                    )
-                    .wrap(),
-                );
-            }
-        }
+    }
+}
+
+/// The condition of the line that is picked.
+fn condition_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
+    let picked = state
+        .selected
+        .and_then(|i| Some((i, state.setup.line_at(i)?)));
+    let Some((index, name)) = picked else {
+        module_frame::panel(ui, look, tr("Condition"), |ui| {
+            let text = tr("Pick a line here or on the drawing to change its condition.");
+            module_frame::hint(ui, look, text);
+        });
+        return;
+    };
+    module_frame::panel(ui, look, &label(&name), |ui| {
+        condition_editor(ui, look, state, index);
     });
 }
 
@@ -515,7 +528,7 @@ fn condition_editor(ui: &mut egui::Ui, look: &Look, state: &mut Heat, index: usi
 }
 
 fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    super::module_bar::section(ui, look, "heat-analysis", tr("Analysis"), |ui| {
+    module_frame::panel(ui, look, tr("Analysis"), |ui| {
         let s = &mut state.setup;
         ui.horizontal(|ui| {
             if ui.selectable_label(!s.transient, tr("Steady")).clicked() {
@@ -541,76 +554,34 @@ fn analysis_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
             }
             pv::mesh_property(ui, look, "heat-analysis", &mut s.fineness);
         });
-        ui.add_space(space::XS);
-        ui.horizontal(|ui| {
-            ui.checkbox(&mut state.show_mesh, tr("Show mesh"));
-            ui.checkbox(&mut state.show_flux, tr("Show heat flow"));
-        });
     });
 }
 
 fn results_panel(ui: &mut egui::Ui, look: &Look, state: &mut Heat) {
-    let p = &look.palette;
-    super::module_bar::section(ui, look, "heat-results", tr("Results"), |ui| {
-        if let Outcome::Failed(why) = &state.outcome {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::engine_es::message(why))
-                        .color(for_egui::color(p.status_danger_fg)),
-                )
-                .wrap(),
-            );
-            if state.shown().is_none() {
-                return;
-            }
-            ui.add_space(space::SM);
+    eng::panel_header(ui, look, tr("Results"), |_| {});
+    if let Outcome::Failed(why) = &state.outcome {
+        module_frame::trouble(ui, look, &crate::engine_es::message(why));
+    }
+    let Some(solved) = state.shown().cloned() else {
+        if state.solving() {
+            workspace::note(ui, &look.palette, tr("Solving…"));
         }
-        let Some(solved) = state.shown().cloned() else {
-            ui.label(RichText::new(tr("Solving…")).color(for_egui::color(p.text_secondary)));
-            return;
-        };
-        let sol = &solved.solution;
-        eng::properties(ui, "heat-results", |ui| {
-            eng::property(ui, look, tr("Lowest"), |ui| {
-                eng::value(ui, look, &format!("{} °C", short(solved.range.0)));
-            });
-            eng::property(ui, look, tr("Highest"), |ui| {
-                eng::value(ui, look, &format!("{} °C", short(solved.range.1)));
-            });
-            eng::property(ui, look, tr("Triangles"), |ui| {
-                eng::value(ui, look, &sol.triangles.len().to_string());
-            });
-            eng::property(ui, look, tr("Iterations"), |ui| {
-                eng::value(ui, look, &sol.iterations.to_string());
-            });
-        });
-        if let Some(balance) = &sol.balance {
-            ui.add_space(space::SM);
-            ui.label(
-                RichText::new(tr("Heat into the plate"))
-                    .size(font_size::SMALL)
-                    .color(for_egui::color(p.text_tertiary)),
-            );
-            egui::Grid::new("vortia_heat_balance")
-                .num_columns(2)
-                .spacing([20.0, 2.0])
-                .show(ui, |ui| {
-                    if solved.setup.source != 0.0 {
-                        ui.label(tr("Generated"));
-                        ui.monospace(format!("{} W", short(balance.generated)));
-                        ui.end_row();
-                    }
-                    for b in &balance.boundaries {
-                        ui.label(label(&b.name));
-                        ui.monospace(format!("{} W", short(b.heat)));
-                        ui.end_row();
-                    }
-                    ui.label(
-                        RichText::new(tr("Imbalance")).color(for_egui::color(p.text_secondary)),
-                    );
-                    ui.monospace(format!("{:.1e} W", balance.imbalance));
-                    ui.end_row();
-                });
+        return;
+    };
+    let sol = &solved.solution;
+    let degrees = |t: f64| format!("{} °C", short(t));
+    figure(ui, look, tr("Lowest"), &degrees(solved.range.0));
+    figure(ui, look, tr("Highest"), &degrees(solved.range.1));
+    if let Some(balance) = &sol.balance {
+        workspace::heading(ui, look, tr("Heat into the plate"));
+        let watts = |q: f64| format!("{} W", short(q));
+        if solved.setup.source != 0.0 {
+            figure(ui, look, tr("Generated"), &watts(balance.generated));
         }
-    });
+        for b in &balance.boundaries {
+            figure(ui, look, &label(&b.name), &watts(b.heat));
+        }
+        let left = format!("{:.1e} W", balance.imbalance);
+        figure(ui, look, tr("Imbalance"), &left);
+    }
 }

@@ -4,17 +4,14 @@
 //! all of them, so a page is recognised before it is read.
 
 use crate::i18n::tr;
-use eframe::egui::{self, Align, Margin, Rect, RichText, Sense, Stroke, StrokeKind, vec2};
+use eframe::egui::{self, Align, Rect, RichText, Sense, Stroke, StrokeKind, vec2};
 use nodalia_theme::engineering::{self as eng, Look};
-use nodalia_theme::{font_size, for_egui, icons, space};
+use nodalia_theme::{font_size, for_egui, icons};
 
 /// The mark's side.
 const MARK: f32 = 40.0;
 /// The width under which a module's actions do not fit beside its title.
 const ONE_LINE: f32 = 960.0;
-/// The width under which a module's panel goes below its drawing instead of beside it.
-const SIDE_BY_SIDE: f32 = 720.0;
-
 /// Draws the bar. `actions` draws what belongs to the module (its examples, say) beside the Close
 /// button. Returns whether the person asked to leave the page.
 pub(super) fn header(
@@ -79,106 +76,6 @@ pub(super) fn header(
         ui.horizontal_wrapped(actions);
     }
     close
-}
-
-/// The ribbon of a module's workspace: the module's name as its tab, its own tools under it and
-/// the way out at the right. The same island the case and the CAD editor have at the top. Returns
-/// whether the person asked to leave.
-pub(super) fn ribbon(
-    ui: &mut egui::Ui,
-    look: &Look,
-    title: &str,
-    tools: impl FnOnce(&mut egui::Ui),
-) -> bool {
-    let mut close = false;
-    let g = gap();
-    egui::Panel::top(("module_ribbon", title))
-        .show_separator_line(false)
-        .frame(eng::island(look).outer_margin(Margin {
-            left: g,
-            right: g,
-            top: 0,
-            bottom: g,
-        }))
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                eng::ribbon_tab(ui, look, title, true);
-                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    close = eng::ribbon_tool(ui, look, "close", tr("Close"), false).clicked();
-                });
-            });
-            // As tall as a ribbon tool from the start, so a menu among the tools sits centred.
-            ui.horizontal_wrapped(|ui| {
-                ui.set_min_height(nodalia_theme::engineering::layout::TOOL.y);
-                tools(ui);
-            });
-        });
-    close
-}
-
-/// The rest of a module's workspace: the drawing fills the middle island and its properties stand
-/// at the right, as in the case view. A narrow window puts them under the drawing.
-pub(super) fn body<S>(
-    ui: &mut egui::Ui,
-    look: &Look,
-    id: &str,
-    state: &mut S,
-    drawing: impl FnOnce(&mut egui::Ui, &mut S, f32),
-    panel: impl FnOnce(&mut egui::Ui, &mut S),
-) {
-    let g = gap();
-    let island = || eng::island(look).inner_margin(Margin::same(12));
-    let narrow = ui.available_width() < SIDE_BY_SIDE;
-    let mut panel = Some(panel);
-    if !narrow {
-        let width = (ui.available_width() * 0.34).clamp(360.0, 440.0);
-        egui::Panel::right(("module_properties", id))
-            .exact_size(width)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(island().outer_margin(Margin {
-                left: g,
-                right: g,
-                top: 0,
-                bottom: g,
-            }))
-            .show(ui, |ui| {
-                if let Some(panel) = panel.take() {
-                    egui::ScrollArea::vertical()
-                        .id_salt(id)
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| panel(ui, state));
-                }
-            });
-    }
-    egui::CentralPanel::default()
-        .frame(island().outer_margin(Margin {
-            left: g,
-            right: if narrow { g } else { 0 },
-            top: 0,
-            bottom: g,
-        }))
-        .show(ui, |ui| {
-            let height = ui.available_height();
-            match panel.take() {
-                Some(panel) => {
-                    egui::ScrollArea::vertical()
-                        .id_salt((id, "narrow"))
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| {
-                            drawing(ui, state, height.max(360.0));
-                            ui.add_space(space::LG);
-                            panel(ui, state);
-                        });
-                }
-                None => drawing(ui, state, height),
-            }
-        });
-}
-
-/// The gap between two islands.
-fn gap() -> i8 {
-    nodalia_theme::engineering::layout::GAP as i8
 }
 
 /// A panel of a module's side column that folds: a header with a chevron, and under it the island
@@ -250,27 +147,6 @@ pub(super) fn section_with(
     if open {
         eng::island(look).show(ui, body);
     }
-}
-
-/// The tabs of a module page, in the ribbon's style: medium text, the accent's underline under
-/// the one chosen, no box. Returns true when the person chose another.
-pub(super) fn tabs<T: Copy + PartialEq>(
-    ui: &mut egui::Ui,
-    look: &Look,
-    items: &[(T, &str)],
-    current: &mut T,
-) -> bool {
-    let mut changed = false;
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 0.0;
-        for (value, name) in items {
-            if eng::ribbon_tab(ui, look, name, *current == *value).clicked() && *current != *value {
-                *current = *value;
-                changed = true;
-            }
-        }
-    });
-    changed
 }
 
 /// Lays a module page out over the whole window. Home keeps its pages to a reading column; a

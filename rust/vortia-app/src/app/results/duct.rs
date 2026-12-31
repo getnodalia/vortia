@@ -22,6 +22,9 @@ pub(super) fn four_digits(v: f64) -> String {
     if v == 0.0 || !v.is_finite() {
         return plain(v);
     }
+    if v.abs() < 1.0e-4 {
+        return format!("{v:.3e}");
+    }
     let decimals = (3.0 - v.abs().log10().floor()).clamp(0.0, 9.0) as usize;
     format!("{v:.decimals$}")
 }

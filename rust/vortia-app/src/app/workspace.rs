@@ -26,10 +26,12 @@ const GAP: f32 = layout::GAP;
 const LEFT: f32 = 248.0;
 const FIGURES: f32 = 300.0;
 const FORM: f32 = 430.0;
+/// The one on the right in the other kinds of study: rows of a name and a number.
+const ROWS: f32 = 332.0;
 /// The room of the mode selector in the top row.
 const MODE: f32 = 196.0;
 /// The times' row and the plots of the island at the bottom.
-const TIMES: f32 = 44.0;
+pub(super) const TIMES: f32 = 44.0;
 const PLOTS: f32 = 176.0;
 /// A window lower than this keeps the times and leaves the plots out.
 const LOW: f32 = 560.0;
@@ -263,22 +265,42 @@ impl Bench {
     }
 }
 
-/// Where everything goes in a window with `area` free under its title.
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct Plan {
-    row: Rect,
-    /// The most the islands at the sides may take.
-    left: Rect,
-    right: Rect,
-    bottom: Option<Rect>,
-    status: Rect,
-    /// Under the top row, over the status bar: what the picture fills.
-    full: Rect,
-    /// What the islands leave free, where the picture is fitted.
-    clear: Rect,
+/// What the island on the right holds, which says how wide it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Side {
+    Figures,
+    Form,
+    Rows,
 }
 
-fn plan(area: Rect, form: bool, bottom: f32) -> Plan {
+impl Side {
+    /// Its width in a window of this width.
+    fn width(self, window: f32) -> f32 {
+        let (width, share) = match self {
+            Side::Figures => (FIGURES, 0.28),
+            Side::Form => (FORM, 0.42),
+            Side::Rows => (ROWS, 0.34),
+        };
+        width.min(window * share).max(236.0)
+    }
+}
+
+/// Where everything goes in a window with `area` free under its title.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Plan {
+    pub(super) row: Rect,
+    /// The most the islands at the sides may take.
+    pub(super) left: Rect,
+    pub(super) right: Rect,
+    pub(super) bottom: Option<Rect>,
+    pub(super) status: Rect,
+    /// Under the top row, over the status bar: what the picture fills.
+    pub(super) full: Rect,
+    /// What the islands leave free, where the picture is fitted.
+    pub(super) clear: Rect,
+}
+
+pub(super) fn plan(area: Rect, side: Side, bottom: f32) -> Plan {
     let area = Rect::from_min_max(
         Pos2::new(area.left() + GAP, area.top()),
         Pos2::new(area.right() - GAP, area.bottom() - GAP),
@@ -293,9 +315,7 @@ fn plan(area: Rect, form: bool, bottom: f32) -> Plan {
         Pos2::new(area.right(), status.top() - GAP),
     );
     let left_width = LEFT.min(area.width() * 0.24).max(196.0);
-    let right_width = if form { FORM } else { FIGURES }
-        .min(area.width() * if form { 0.42 } else { 0.28 })
-        .max(236.0);
+    let right_width = side.width(area.width());
     let left = Rect::from_min_size(middle.min, vec2(left_width, middle.height()));
     let right = Rect::from_min_max(
         Pos2::new(middle.right() - right_width, middle.top()),
@@ -329,7 +349,7 @@ fn plan(area: Rect, form: bool, bottom: f32) -> Plan {
 
 /// An island in the top of `room`, as tall as what is in it and never taller than the room.
 /// Returns what it took.
-fn island<R>(
+pub(super) fn island<R>(
     ui: &mut egui::Ui,
     look: &Look,
     id: &str,
@@ -369,7 +389,7 @@ fn island<R>(
 }
 
 /// An island that takes all of `room`.
-fn full_island(
+pub(super) fn full_island(
     ui: &mut egui::Ui,
     look: &Look,
     id: &str,
@@ -408,10 +428,10 @@ pub(super) fn show(
     follow(case, ctx, &source);
 
     let step = Step::of(case.tab);
-    let form = match case.tab {
-        Tab::Results => case.bench.card.is_some(),
-        Tab::Geometry | Tab::Mesh => false,
-        _ => true,
+    let side = match case.tab {
+        Tab::Results if case.bench.card.is_none() => Side::Figures,
+        Tab::Geometry | Tab::Mesh => Side::Figures,
+        _ => Side::Form,
     };
     let low = area.height() < LOW;
     let times = if step == Step::Results && source.times.len() > 1 {
@@ -428,7 +448,7 @@ pub(super) fn show(
     };
     let bottom = times + plots;
     let bottom = if bottom > 0.0 { bottom + 12.0 } else { 0.0 };
-    let plan = plan(area, form, bottom);
+    let plan = plan(area, side, bottom);
 
     // What is calculated, under everything.
     let dress = match step {
@@ -591,7 +611,7 @@ fn no_picture(
 // --- Rows ------------------------------------------------------------------------------------
 
 /// What a row of the island on the left has at its end.
-enum End<'a> {
+pub(super) enum End<'a> {
     Nothing,
     /// An eye, open or shut.
     Eye(bool),
@@ -600,22 +620,24 @@ enum End<'a> {
 
 /// What a click on a row asked for.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Hit {
+pub(super) enum Hit {
     Nothing,
     Row,
     Eye,
 }
 
 /// How a row starts.
-enum Sign<'a> {
+pub(super) enum Sign<'a> {
     /// A drafting drawing.
     Drawing(&'a str),
     /// The colour of a patch.
     Colour(Color32),
+    /// Only the name.
+    Nothing,
 }
 
 /// A row: its sign, its name, a line under it when there is something to say, and its end.
-fn row(
+pub(super) fn row(
     ui: &mut egui::Ui,
     look: &Look,
     sign: &Sign,
@@ -624,6 +646,19 @@ fn row(
     selected: bool,
     end: &End,
 ) -> Hit {
+    full_row(ui, look, sign, name, line, selected, end).1
+}
+
+/// The same row, with its response, for one that opens a menu.
+pub(super) fn full_row(
+    ui: &mut egui::Ui,
+    look: &Look,
+    sign: &Sign,
+    name: &str,
+    line: &str,
+    selected: bool,
+    end: &End,
+) -> (egui::Response, Hit) {
     let p = &look.palette;
     let height = if line.is_empty() { 32.0 } else { 42.0 };
     let (rect, response) =
@@ -673,6 +708,7 @@ fn row(
             };
             painter.rect_filled(Rect::from_center_size(at, Vec2::splat(12.0)), 4.0, colour);
         }
+        Sign::Nothing => {}
     }
     let mut right = rect.right() - 8.0;
     match end {
@@ -719,7 +755,12 @@ fn row(
             right -= 6.0;
         }
     }
-    let left = rect.left() + 40.0;
+    let left = rect.left()
+        + if matches!(sign, Sign::Nothing) {
+            12.0
+        } else {
+            40.0
+        };
     let ink = for_egui::color(if off {
         p.text_secondary
     } else {
@@ -744,11 +785,11 @@ fn row(
         painter.galley(Pos2::new(left, top), title, ink);
         painter.galley(Pos2::new(left, middle), under, ink);
     }
-    hit
+    (response, hit)
 }
 
 /// The name over a group of rows.
-fn heading(ui: &mut egui::Ui, look: &Look, text: &str) {
+pub(super) fn heading(ui: &mut egui::Ui, look: &Look, text: &str) {
     ui.add_space(8.0);
     ui.horizontal(|ui| {
         ui.add_space(4.0);
@@ -763,6 +804,12 @@ fn heading(ui: &mut egui::Ui, look: &Look, text: &str) {
 
 /// A figure: its name at the left and its value at the right.
 pub(super) fn figure(ui: &mut egui::Ui, look: &Look, name: &str, value: &str) {
+    let ink = for_egui::color(look.palette.text_primary);
+    figure_in(ui, look, name, value, ink);
+}
+
+/// A figure whose value has a colour that says something.
+pub(super) fn figure_in(ui: &mut egui::Ui, look: &Look, name: &str, value: &str, ink: Color32) {
     let p = &look.palette;
     ui.spacing_mut().item_spacing.y = 0.0;
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
@@ -770,7 +817,6 @@ pub(super) fn figure(ui: &mut egui::Ui, look: &Look, name: &str, value: &str) {
         egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{name}: {value}"))
     });
     let painter = ui.painter();
-    let ink = for_egui::color(p.text_primary);
     let line = |text: &str, font: FontId, ink: Color32, room: f32| {
         let mut job = egui::text::LayoutJob::simple_singleline(text.to_owned(), font, ink);
         job.wrap = egui::text::TextWrapping::truncate_at_width(room.max(24.0));
@@ -785,11 +831,11 @@ pub(super) fn figure(ui: &mut egui::Ui, look: &Look, name: &str, value: &str) {
     painter.galley(Pos2::new(right, middle(&value)), value, ink);
 }
 
-fn note(ui: &mut egui::Ui, p: &Palette, text: &str) {
-    ui.horizontal_wrapped(|ui| {
-        ui.add_space(4.0);
-        ui.label(RichText::new(text).font(eng::caption()).color(muted(p)));
-    });
+pub(super) fn note(ui: &mut egui::Ui, p: &Palette, text: &str) {
+    let words = RichText::new(text).font(eng::caption()).color(muted(p));
+    egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(4, 0))
+        .show(ui, |ui| ui.add(egui::Label::new(words).wrap()));
 }
 
 // --- The island on the left ------------------------------------------------------------------
@@ -1237,6 +1283,7 @@ fn right(ui: &mut egui::Ui, ctx: &Context, look: &Look, case: &mut CaseView, roo
                     });
                     inset(ui, |ui| {
                         results::analysis(ui, &p, &case.dir, &mut case.results, card);
+                        ui.add_space(8.0);
                     });
                 });
                 if shut {
@@ -1673,10 +1720,10 @@ mod tests {
     #[test]
     fn the_islands_never_overlap_and_leave_room_for_the_picture() {
         for size in [vec2(1440.0, 860.0), vec2(1100.0, 610.0), vec2(860.0, 520.0)] {
-            for form in [false, true] {
+            for side in [Side::Figures, Side::Form, Side::Rows] {
                 for bottom in [0.0, 56.0, 232.0] {
                     let area = Rect::from_min_size(Pos2::new(0.0, 40.0), size);
-                    let plan = plan(area, form, bottom);
+                    let plan = plan(area, side, bottom);
                     let mut all = vec![plan.row, plan.left, plan.right, plan.status];
                     all.extend(plan.bottom);
                     for (i, a) in all.iter().enumerate() {
