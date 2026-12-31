@@ -2786,7 +2786,6 @@ pub const ES: &[(&str, &str)] = &[
     ("Diagram while drawing", "Diagrama al dibujar"),
     ("Drag", "Resistencia"),
     ("Elastic", "Elástico"),
-    ("Engineering", "Ingeniería"),
     ("Figures", "Cifras"),
     ("Flux", "Flujo por las caras"),
     ("Forces and shape", "Esfuerzos y deformada"),

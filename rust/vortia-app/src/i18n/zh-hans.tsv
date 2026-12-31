@@ -485,7 +485,6 @@ Elastic section modulus	弹性截面模量
 Elements	单元
 End	结束
 End time	结束时间
-Engineering	工程
 Engineering tools	工程工具
 Enter a positive 2D depth in metres.	请输入正的二维深度（米）。
 Enter a turbulence intensity above 0 and below 100 %.	请输入大于 0 且小于 100 % 的湍流强度。

@@ -485,7 +485,6 @@ Elastic section modulus	弾性断面係数
 Elements	要素
 End	終了
 End time	終了時刻
-Engineering	エンジニアリング
 Engineering tools	技術ツール
 Enter a positive 2D depth in metres.	メートル単位の正の 2D 奥行きを入力してください。
 Enter a turbulence intensity above 0 and below 100 %.	0 より大きく 100 % 未満の乱流強度を入力してください。

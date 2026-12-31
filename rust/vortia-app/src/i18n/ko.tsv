@@ -485,7 +485,6 @@ Elastic section modulus	탄성 단면 계수
 Elements	요소
 End	끝
 End time	종료 시간
-Engineering	엔지니어링
 Engineering tools	공학 도구
 Enter a positive 2D depth in metres.	양수인 2D 깊이를 미터 단위로 입력하세요.
 Enter a turbulence intensity above 0 and below 100 %.	0보다 크고 100 % 미만인 난류 강도를 입력하세요.
