@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Un bloc cu sursă volumetrică de căldură, răcit de jos și de sus.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Un corp citit dintr-un fișier, într-un tunel aerodinamic construit în jurul lui: o suprafață STL, OBJ, PLY, glTF sau STEP se rețelează în 3D prin rafinare octree (Spalart–Allmaras sau k-ω SST), iar un desen DXF, de exemplu latura unei mașini sau un profil de aripă, în 2D cu triunghiuri (laminar, incompresibil). Rezistența este forța pe petecul `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Un caz se păstrează și se afișează în metri, kilograme, secunde, kelvini și pascali
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	O cutie închisă cu aer, cu un perete cald și unul rece: fluidul se mișcă pentru că partea caldă este mai ușoară. Laminar și staționar (buoyantBoussinesqSimpleFoam), pentru diferențe de temperatură de până la circa 30 K în aer și numere Rayleigh de până la circa 10⁸. Cazul lui de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Un contur închis pe care îl cotezi într-un desen, cu un nume pe fiecare muchie: `inlet` este intrarea fluidului, `outlet` ieșirea, `symmetry` un plan de simetrie, iar orice alt nume un perete. Rețelat cu triunghiuri de Vortia și rulat ca curgere laminară, incompresibilă, staționară (simpleFoam). Desenul se păstrează în caz.
 A cold wall heated from one face for a day.	Un perete rece încălzit pe o față timp de o zi.
 A compressible-flow solver and its desktop app, written in Rust.	Un solver pentru curgere compresibilă și aplicația sa desktop, scrise în Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	Se adună fețele…
 Adding up the field…	Se adună câmpul…
 Adiabatic duct with friction (Fanno)	Conductă adiabatică cu frecare (Fanno)
 Aerodynamics	Aerodinamică
+Air moved by a hot wall	Aer mișcat de un perete cald
 Air speed	Viteza aerului
 Airfoil	Profil aerodinamic
 All ({})	Toate ({})
@@ -204,6 +206,7 @@ Cells along the plate	Celule pe placă
 Cells along the wake	Celule pe sillaj
 Cells outside the orifice	Celule în afara orificiului
 Cells to the far field	Celule până la câmpul îndepărtat
+Cells up	Celule pe înălțime
 Cells {}  ·  Faces {}  ·  Points {}	Celule {}  ·  Fețe {}  ·  Puncte {}
 Centre	Centru
 Centre of the base	Centrul bazei
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grosieră
 Coefficient h	Coeficientul h
 Coincident	Coincident
+Cold wall	Perete rece
 Coldest	Cea mai rece
 Colour by	Colorează după
 Colour scale	Scară de culori
@@ -588,6 +592,7 @@ Heat soaking into a wall	Căldură care pătrunde într-un perete
 Heat source	Sursă de căldură
 Heat transfer	Transfer termic
 Heat transfer coefficient	Coeficientul de transfer termic
+Heated enclosure	Incintă încălzită
 Height	Înălțime
 Height z	Înălțimea z
 Height, point {} to {}	Înălțimea, punctul {} până la {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Tensiune circulară
 Horizontal	Orizontal
 Hot pipe through a wall	Conductă fierbinte prin perete
+Hot wall	Perete cald
 Hottest	Cea mai fierbinte
 How a run plays over time.	Cum se redă un calcul în timp.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Cât crește o bară cu temperatura și tensiunea pe care o poartă când ambele capete sunt blocate.
@@ -975,6 +981,7 @@ Radius of the tube	Raza tubului
 Rainbow	Curcubeu
 Ramp	Rampă
 Ratio of specific heats	Raportul căldurilor specifice
+Rayleigh number	Numărul Rayleigh
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re este între 2300 și 4000: factorul de frecare este incert în acest interval.
 Reactions	Reacțiuni
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reacțiuni, moment încovoietor maxim și cea mai mare săgeată a unei grinzi pe două reazeme sub sarcină uniformă și o sarcină punctuală.

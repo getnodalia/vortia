@@ -309,6 +309,47 @@ fn it_refuses_what_it_does_not_have() {
     assert!(message.contains("Pr"), "{message}");
 }
 
+/// SIMPLEC settles on what SIMPLE does, in a fraction of the iterations, on a mesh so coarse
+/// for its Rayleigh number that without the damping of the stratified core it never settles.
+/// The flux between two cells holds a little of the relaxation of `U` (Rhie and Chow's
+/// interpolation), so the two are not the same to the last digit: what sets them apart falls
+/// faster than the square of the cell size.
+#[test]
+fn simplec_settles_on_a_coarse_mesh_and_gives_the_flow_simple_does() {
+    let iterate = |n: usize, consistent: bool| {
+        let dir = tempfile::tempdir().unwrap();
+        cavity(dir.path(), 1e6, n, 6000, COLD);
+        if consistent {
+            let path = dir.path().join("system/fvSolution");
+            let text = std::fs::read_to_string(&path)
+                .unwrap()
+                .replace("SIMPLE {", "SIMPLE { consistent yes;")
+                .replace("p_rgh 0.7;", "p_rgh 1;")
+                .replace("U 0.2; T 0.5;", "U 0.9; T 0.98;");
+            write(&path, &text);
+        }
+        let steps = buoyant::run(&Case::open(dir.path()).unwrap(), |_| {}).unwrap();
+        let end = dir.path().join(&steps.last().unwrap().time);
+        let t = ScalarField::read(end.join("T")).unwrap().internal;
+        (steps.len(), t.expand(n * n).unwrap())
+    };
+    let apart = [32, 48].map(|n| {
+        let (slow, simple) = iterate(n, false);
+        let (fast, simplec) = iterate(n, true);
+        assert!(slow < 6000, "SIMPLE did not settle");
+        assert!(
+            4 * fast < slow,
+            "SIMPLEC took {fast} iterations, SIMPLE {slow}"
+        );
+        simple
+            .iter()
+            .zip(&simplec)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max)
+    });
+    assert!(apart[0] < 0.02 && apart[1] < 0.44 * apart[0], "{apart:?}");
+}
+
 /// A wall that gives heat to the surroundings through a film coefficient:
 /// `mixed` with the value fraction `h / (h + α δ)`, `δ` the inverse of the
 /// distance from the cell centre to the wall. At Ra = 1 the cavity conducts

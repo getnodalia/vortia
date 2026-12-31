@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Een blok met een volumetrische warmtebron, van onder en boven gekoeld.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Een lichaam dat uit een bestand is ingelezen in een windtunnel die eromheen is gebouwd: een STL-, OBJ-, PLY-, glTF- of STEP-oppervlak wordt in 3D gemesht met octreeverfijning (Spalart–Allmaras of k-ω SST), een DXF-tekening, bijvoorbeeld de zijkant van een auto of een vleugelsectie, in 2D met driehoeken (laminair, onsamendrukbaar). De weerstand is de kracht op het vlak `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Een case wordt bewaard en getoond in meter, kilogram, seconde, kelvin en pascal
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Een gesloten ruimte met lucht, een warme en een koude wand: het fluïdum beweegt omdat de warme kant lichter is. Laminair en stationair (buoyantBoussinesqSimpleFoam), voor temperatuurverschillen tot ongeveer 30 K in lucht en Rayleighgetallen tot ongeveer 10⁸. Het geval van de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Een gesloten omtrek die je in een schets bemaat, met een naam op elke rand: `inlet` is waar de vloeistof binnenkomt, `outlet` waar hij weggaat, `symmetry` een symmetrievlak en elke andere naam een wand. Gemesht met driehoeken door Vortia zelf en gerekend als laminaire, onsamendrukbare, stationaire stroming (simpleFoam). De schets wordt in de case bewaard.
 A cold wall heated from one face for a day.	Een koude wand die een dag lang aan één zijde wordt verwarmd.
 A compressible-flow solver and its desktop app, written in Rust.	Een solver voor samendrukbare stroming en de bijbehorende desktop-app, geschreven in Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	De vlakken worden opgeteld…
 Adding up the field…	Het veld wordt opgeteld…
 Adiabatic duct with friction (Fanno)	Adiabatisch kanaal met wrijving (Fanno)
 Aerodynamics	Aerodynamica
+Air moved by a hot wall	Lucht bewogen door een warme wand
 Air speed	Luchtsnelheid
 Airfoil	Vleugelprofiel
 All ({})	Alle ({})
@@ -204,6 +206,7 @@ Cells along the plate	Cellen langs de plaat
 Cells along the wake	Cellen langs de zog
 Cells outside the orifice	Cellen buiten de opening
 Cells to the far field	Cellen tot het verre veld
+Cells up	Cellen in de hoogte
 Cells {}  ·  Faces {}  ·  Points {}	Cellen {}  ·  vlakken {}  ·  punten {}
 Centre	Middelpunt
 Centre of the base	Midden van de basis
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grof
 Coefficient h	Coëfficiënt h
 Coincident	Samenvallend
+Cold wall	Koude wand
 Coldest	Koudst
 Colour by	Kleuren op
 Colour scale	Kleurenschaal
@@ -588,6 +592,7 @@ Heat soaking into a wall	Warmte die in een wand dringt
 Heat source	Warmtebron
 Heat transfer	Warmteoverdracht
 Heat transfer coefficient	Warmteoverdrachtscoëfficiënt
+Heated enclosure	Verwarmde ruimte
 Height	Hoogte
 Height z	Hoogte z
 Height, point {} to {}	Hoogte, punt {} tot {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Omtrekspanning
 Horizontal	Horizontaal
 Hot pipe through a wall	Hete buis door een wand
+Hot wall	Warme wand
 Hottest	Heetst
 How a run plays over time.	Hoe een berekening in de tijd wordt afgespeeld.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Hoe ver een staaf uitzet met de temperatuur, en de spanning die hij draagt als beide uiteinden vastgehouden worden.
@@ -975,6 +981,7 @@ Radius of the tube	Straal van de buis
 Rainbow	Regenboog
 Ramp	Ramp
 Ratio of specific heats	Verhouding van soortelijke warmten
+Rayleigh number	Rayleighgetal
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re ligt tussen 2300 en 4000: de wrijvingsfactor is in dit gebied onzeker.
 Reactions	Reacties
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reacties, piekbuigmoment en grootste doorbuiging van een balk op twee steunen onder een gelijkmatig verdeelde en een puntlast.

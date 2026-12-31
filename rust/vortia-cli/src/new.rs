@@ -4,7 +4,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use vortia_cases::{Airfoil, Cavity, Channel, Geometry, Jet, Nozzle, NozzleKind, Plate};
+use vortia_cases::{Airfoil, Cavity, Channel, Enclosure, Geometry, Jet, Nozzle, NozzleKind, Plate};
 
 /// `vortia new KIND DIR [NAME=VALUE...]`.
 pub fn run(args: &[&str]) -> ExitCode {
@@ -25,7 +25,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -48,6 +48,7 @@ pub fn run(args: &[&str]) -> ExitCode {
                     made.application
                 ),
             );
+            note_convection(dir, &geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -61,6 +62,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
     let mut geometry = match kind {
         "channel" => Geometry::Channel(Channel::default()),
         "cavity" => Geometry::Cavity(Cavity::default()),
+        "enclosure" => Geometry::Enclosure(Enclosure::default()),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
@@ -69,7 +71,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
             ));
         }
     };
@@ -90,6 +92,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Airfoil(a) => a.set(name, number),
             Geometry::Body(b) => b.set(name, number),
             Geometry::Revolved(r) => r.set(name, number),
+            Geometry::Enclosure(e) => e.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -178,7 +181,7 @@ fn physics_setting(drawn: &mut vortia_cases::Drawn, setting: &str) -> Result<boo
         return Ok(false);
     };
     drawn.physics = vortia_cases::Physics::from_word(word)
-        .ok_or_else(|| format!("physics '{word}' is not one of laminar, potential, rans"))?;
+        .ok_or_else(|| format!("physics '{word}' is not one of laminar, potential, rans, or convection for `vortia new region`"))?;
     Ok(true)
 }
 
@@ -234,6 +237,15 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
             }
             return Ok(Geometry::Revolved(revolved));
         }
+        // A closed room that a hot and a cold wall set in motion.
+        if settings.contains(&"physics=convection") {
+            let mut enclosure = Enclosure::drawn(sketch);
+            for setting in rest.filter(|s| **s != "physics=convection") {
+                let (name, number) = number_setting(setting)?;
+                enclosure.set(name, number).map_err(|e| e.to_string())?;
+            }
+            return Ok(Geometry::Enclosure(enclosure));
+        }
         let mut drawn = vortia_cases::Drawn {
             sketch,
             ..Default::default()
@@ -258,6 +270,7 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
         Ok(made) => {
             let what = match geometry {
                 Geometry::Revolved(_) => "the axisymmetric region",
+                Geometry::Enclosure(_) => "the closed room",
                 _ => "the drawn region",
             };
             let _ = std::io::Write::write_fmt(
@@ -268,12 +281,40 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                 ),
             );
             note_finer_curve(&geometry);
+            note_convection(dir, &geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
             fail!("{e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// Says how strong the convection of a closed room is, where its heat is read, and when the
+/// equations or the steady solver are asked for more than they hold for.
+fn note_convection(dir: &str, geometry: &Geometry) {
+    let Geometry::Enclosure(room) = geometry else {
+        return;
+    };
+    if let Ok(rayleigh) = room.rayleigh() {
+        out!(
+            "Rayleigh number on the height: {rayleigh:.3e}. Once solved, `vortia wall {dir} hot` \
+             gives the heat the hot wall puts in"
+        );
+        if room.may_not_settle() {
+            fail!(
+                "at so high a Rayleigh number the run may not converge, and the real flow may be \
+                 neither steady nor laminar: thin cells at the walls help"
+            );
+        }
+    }
+    if room.density_change() > 0.1 {
+        fail!(
+            "the density changes by {:.0} % between the walls and the equations take it as nearly \
+             constant (Boussinesq): with more than about 10 % the result is not to be relied on",
+            100.0 * room.density_change()
+        );
     }
 }
 

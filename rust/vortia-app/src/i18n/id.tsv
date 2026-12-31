@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Blok dengan sumber panas volumetrik, didinginkan dari bawah dan atas.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Benda yang dibaca dari berkas dalam terowongan angin yang dibangun di sekelilingnya: permukaan STL, OBJ, PLY, glTF, atau STEP dibuat mesh 3D dengan penghalusan octree (Spalart–Allmaras atau k-ω SST), gambar DXF, misalnya sisi mobil atau penampang sayap, dalam 2D dengan segitiga (laminar, tak-termampatkan). Hambatan adalah gaya pada patch `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Kasus disimpan dan ditampilkan dalam meter, kilogram, detik, kelvin, dan pascal
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Kotak udara tertutup dengan satu dinding panas dan satu dinding dingin: fluida bergerak karena sisi yang hangat lebih ringan. Laminar dan tunak (buoyantBoussinesqSimpleFoam), untuk beda suhu hingga sekitar 30 K di udara dan bilangan Rayleigh hingga sekitar 10⁸. Kasus de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Garis luar tertutup yang Anda beri dimensi dalam sketsa, dengan nama pada setiap tepi: `inlet` adalah tempat fluida masuk, `outlet` tempat ia keluar, `symmetry` bidang simetri, dan nama lain adalah dinding. Dibuat mesh dengan segitiga oleh Vortia sendiri dan dijalankan sebagai aliran laminar, tak-termampatkan, tunak (simpleFoam). Sketsa disimpan di dalam kasus.
 A cold wall heated from one face for a day.	Dinding dingin yang dipanaskan dari satu sisi selama sehari.
 A compressible-flow solver and its desktop app, written in Rust.	Solver aliran termampatkan dan aplikasi desktopnya, ditulis dengan Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	Menjumlahkan muka…
 Adding up the field…	Menjumlahkan medan…
 Adiabatic duct with friction (Fanno)	Saluran adiabatik dengan gesekan (Fanno)
 Aerodynamics	Aerodinamika
+Air moved by a hot wall	Udara yang digerakkan dinding panas
 Air speed	Kecepatan udara
 Airfoil	Sayap
 All ({})	Semua ({})
@@ -204,6 +206,7 @@ Cells along the plate	Sel sepanjang pelat
 Cells along the wake	Sel sepanjang jejak
 Cells outside the orifice	Sel di luar orifis
 Cells to the far field	Sel sampai medan jauh
+Cells up	Sel pada tinggi
 Cells {}  ·  Faces {}  ·  Points {}	Sel {}  ·  Muka {}  ·  Titik {}
 Centre	Pusat
 Centre of the base	Pusat alas
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Kasar
 Coefficient h	Koefisien h
 Coincident	Berimpit
+Cold wall	Dinding dingin
 Coldest	Terdingin
 Colour by	Warnai menurut
 Colour scale	Skala warna
@@ -588,6 +592,7 @@ Heat soaking into a wall	Panas meresap ke dalam dinding
 Heat source	Sumber panas
 Heat transfer	Perpindahan panas
 Heat transfer coefficient	Koefisien perpindahan panas
+Heated enclosure	Ruang tertutup yang dipanaskan
 Height	Tinggi
 Height z	Tinggi z
 Height, point {} to {}	Tinggi, titik {} ke {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Tegangan keliling
 Horizontal	Horizontal
 Hot pipe through a wall	Pipa panas melalui dinding
+Hot wall	Dinding panas
 Hottest	Terpanas
 How a run plays over time.	Cara sebuah proses diputar seiring waktu.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Seberapa jauh batang memanjang akibat suhu, dan tegangan yang ditanggungnya saat kedua ujungnya ditahan.
@@ -975,6 +981,7 @@ Radius of the tube	Jari-jari tabung
 Rainbow	Pelangi
 Ramp	Ramp
 Ratio of specific heats	Rasio panas jenis
+Rayleigh number	Bilangan Rayleigh
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re berada di antara 2300 dan 4000: faktor gesekan tidak pasti pada rentang ini.
 Reactions	Reaksi
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reaksi, momen lentur puncak, dan lendutan terbesar balok pada dua tumpuan di bawah beban merata dan beban titik.

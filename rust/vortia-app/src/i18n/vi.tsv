@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Một khối có nguồn nhiệt thể tích, được làm nguội từ dưới và từ trên.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Một vật thể đọc từ tệp trong một đường hầm gió dựng quanh nó: mặt STL, OBJ, PLY, glTF hoặc STEP được chia lưới 3D bằng tinh chỉnh octree (Spalart–Allmaras hoặc k-ω SST); bản vẽ DXF, ví dụ mặt bên của một chiếc xe hay mặt cắt cánh, được chia lưới 2D bằng tam giác (tầng, không nén). Lực cản là lực trên mảng `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Trường hợp được lưu và hiển thị theo mét, kilôgam, giây, kelvin và pascal
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Một hộp không khí kín có một vách nóng và một vách lạnh: chất lưu chuyển động vì phía ấm nhẹ hơn. Chảy tầng và dừng (buoyantBoussinesqSimpleFoam), cho chênh lệch nhiệt độ đến khoảng 30 K trong không khí và số Rayleigh đến khoảng 10⁸. Bài toán của de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Một đường bao kín mà bạn ghi kích thước trong phác thảo, với tên trên mọi cạnh: `inlet` là nơi chất lỏng đi vào, `outlet` nơi nó đi ra, `symmetry` là mặt phẳng đối xứng và mọi tên khác là thành. Được chia lưới tam giác bởi chính Vortia và chạy như dòng tầng, không nén, ổn định (simpleFoam). Phác thảo được giữ trong trường hợp.
 A cold wall heated from one face for a day.	Một bức tường lạnh được đốt nóng từ một mặt trong một ngày.
 A compressible-flow solver and its desktop app, written in Rust.	Bộ giải dòng chảy nén được và ứng dụng máy tính để bàn của nó, viết bằng Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	Đang cộng các mặt…
 Adding up the field…	Đang cộng trường…
 Adiabatic duct with friction (Fanno)	Ống dẫn đoạn nhiệt có ma sát (Fanno)
 Aerodynamics	Khí động học
+Air moved by a hot wall	Không khí chuyển động nhờ vách nóng
 Air speed	Tốc độ không khí
 Airfoil	Cánh khí động
 All ({})	Tất cả ({})
@@ -204,6 +206,7 @@ Cells along the plate	Số ô dọc theo tấm
 Cells along the wake	Số ô dọc theo vệt
 Cells outside the orifice	Số ô ngoài lỗ phun
 Cells to the far field	Số ô tới trường xa
+Cells up	Số ô theo chiều cao
 Cells {}  ·  Faces {}  ·  Points {}	Ô {}  ·  Mặt {}  ·  Điểm {}
 Centre	Tâm
 Centre of the base	Tâm của đáy
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Thô
 Coefficient h	Hệ số h
 Coincident	Trùng nhau
+Cold wall	Vách lạnh
 Coldest	Lạnh nhất
 Colour by	Tô màu theo
 Colour scale	Thang màu
@@ -588,6 +592,7 @@ Heat soaking into a wall	Nhiệt thấm vào tường
 Heat source	Nguồn nhiệt
 Heat transfer	Truyền nhiệt
 Heat transfer coefficient	Hệ số truyền nhiệt
+Heated enclosure	Khoang kín được gia nhiệt
 Height	Chiều cao
 Height z	Chiều cao z
 Height, point {} to {}	Chiều cao, điểm {} đến {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Ứng suất vòng
 Horizontal	Ngang
 Hot pipe through a wall	Ống nóng xuyên qua tường
+Hot wall	Vách nóng
 Hottest	Nóng nhất
 How a run plays over time.	Một lần chạy phát theo thời gian ra sao.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Thanh giãn nở bao nhiêu theo nhiệt độ, và ứng suất nó chịu khi cả hai đầu bị giữ.
@@ -975,6 +981,7 @@ Radius of the tube	Bán kính ống
 Rainbow	Cầu vồng
 Ramp	Dốc
 Ratio of specific heats	Tỷ số nhiệt dung riêng
+Rayleigh number	Số Rayleigh
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re nằm trong khoảng 2300 đến 4000: hệ số ma sát không chắc chắn trong dải này.
 Reactions	Phản lực
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Phản lực, mômen uốn cực đại và độ võng lớn nhất của dầm trên hai gối dưới tải đều và tải tập trung.

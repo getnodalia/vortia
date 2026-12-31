@@ -8,7 +8,8 @@ use nodalia_theme::engineering::{self as eng, Look, layout};
 use nodalia_theme::office;
 use nodalia_theme::{Palette, for_egui, icons, space};
 use vortia_cases::{
-    Airfoil, AirfoilModel, Cavity, Channel, Drawn, Geometry, Jet, Nozzle, NozzleKind, Plate,
+    Airfoil, AirfoilModel, Cavity, Channel, Drawn, Enclosure, EnclosureShape, Geometry, Jet,
+    Nozzle, NozzleKind, Plate,
 };
 use vortia_sketch::Measure;
 
@@ -26,6 +27,7 @@ use crate::sketch_editor::{SketchEditor, Template};
 pub(super) enum Kind {
     Channel,
     Cavity,
+    Enclosure,
     Plate,
     Airfoil,
     PlanarNozzle,
@@ -39,9 +41,10 @@ pub(super) enum Kind {
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 11] = [
+    const ALL: [Kind; 12] = [
         Kind::Channel,
         Kind::Cavity,
+        Kind::Enclosure,
         Kind::Plate,
         Kind::Airfoil,
         Kind::PlanarNozzle,
@@ -57,6 +60,7 @@ impl Kind {
         match self {
             Kind::Channel => tr("Channel"),
             Kind::Cavity => tr("Cavity"),
+            Kind::Enclosure => tr("Heated enclosure"),
             Kind::Plate => tr("Flat plate"),
             Kind::Airfoil => tr("Airfoil"),
             Kind::PlanarNozzle => tr("Planar nozzle"),
@@ -74,6 +78,7 @@ impl Kind {
         match self {
             Kind::Channel => "arrows-horizontal",
             Kind::Cavity => "square",
+            Kind::Enclosure => "temperature",
             Kind::Plate => "line",
             Kind::Airfoil => "curvature",
             Kind::PlanarNozzle => "nozzle",
@@ -91,6 +96,7 @@ impl Kind {
         match self {
             Kind::Channel => tr("Laminar flow in a duct"),
             Kind::Cavity => tr("Lid-driven square box"),
+            Kind::Enclosure => tr("Air moved by a hot wall"),
             Kind::Plate => tr("Boundary layer on a plate"),
             Kind::Airfoil => tr("NACA 4-digit, any angle"),
             Kind::PlanarNozzle => tr("Compressible slot nozzle"),
@@ -116,6 +122,7 @@ impl Kind {
             &[
                 Kind::Channel,
                 Kind::Cavity,
+                Kind::Enclosure,
                 Kind::Plate,
                 Kind::Airfoil,
                 Kind::PlanarNozzle,
@@ -134,6 +141,9 @@ impl Kind {
             }
             Kind::Cavity => {
                 "A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982)."
+            }
+            Kind::Enclosure => {
+                "A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983)."
             }
             Kind::Plate => {
                 "A flat plate in a uniform stream with a slip wall ahead of it: laminar, incompressible, steady (simpleFoam). Reynolds number 10⁵ on the plate by default, the boundary layer Blasius solved."
@@ -173,6 +183,7 @@ pub(super) struct NewCase {
     folder: String,
     channel: Channel,
     cavity: Cavity,
+    enclosure: Enclosure,
     plate: Plate,
     airfoil: Airfoil,
     planar: Nozzle,
@@ -287,6 +298,7 @@ impl NewCase {
             folder: String::new(),
             channel: Channel::default(),
             cavity: Cavity::default(),
+            enclosure: Enclosure::default(),
             plate: Plate::default(),
             airfoil: Airfoil::default(),
             planar: Nozzle::new(NozzleKind::Planar),
@@ -328,6 +340,7 @@ impl NewCase {
         let stem = match self.kind {
             Kind::Channel => "channel",
             Kind::Cavity => "cavity",
+            Kind::Enclosure => "enclosure",
             Kind::Plate => "plate",
             Kind::Airfoil => "airfoil",
             Kind::PlanarNozzle => "planar-nozzle",
@@ -380,6 +393,7 @@ impl NewCase {
         let kind = match key {
             "channel" => Kind::Channel,
             "cavity" => Kind::Cavity,
+            "enclosure" => Kind::Enclosure,
             "plate" => Kind::Plate,
             "airfoil" => Kind::Airfoil,
             "planar" => Kind::PlanarNozzle,
@@ -415,6 +429,7 @@ impl NewCase {
         let geometry = match self.kind {
             Kind::Channel => Geometry::Channel(self.channel.clone()),
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
+            Kind::Enclosure => Geometry::Enclosure(self.enclosure.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
             Kind::Airfoil => Geometry::Airfoil(self.airfoil.clone()),
             Kind::PlanarNozzle => Geometry::Nozzle(self.planar.clone()),
@@ -614,6 +629,7 @@ impl NewCase {
         match self.kind {
             Kind::Channel => channel_fields(ui, &mut self.channel),
             Kind::Cavity => cavity_fields(ui, &mut self.cavity),
+            Kind::Enclosure => enclosure_fields(ui, &mut self.enclosure),
             Kind::Plate => plate_fields(ui, &mut self.plate),
             Kind::Airfoil => airfoil_fields(ui, &mut self.airfoil),
             Kind::PlanarNozzle => nozzle_fields(ui, &mut self.planar),
@@ -1699,6 +1715,37 @@ fn cavity_fields(ui: &mut Ui, c: &mut Cavity) {
         row(ui, tr("Viscosity"), |ui| {
             value(ui, &mut c.viscosity, "m²/s")
         });
+    });
+}
+
+fn enclosure_fields(ui: &mut Ui, e: &mut Enclosure) {
+    grid(ui, "new_enclosure", |ui| {
+        if let EnclosureShape::Rectangle {
+            width,
+            height,
+            cells_x,
+            cells_y,
+            ..
+        } = &mut e.shape
+        {
+            row(ui, tr("Width"), |ui| value(ui, width, "m"));
+            row(ui, tr("Height"), |ui| value(ui, height, "m"));
+            row(ui, tr("Cells across"), |ui| count(ui, cells_x));
+            row(ui, tr("Cells up"), |ui| count(ui, cells_y));
+        }
+        row(ui, tr("Hot wall"), |ui| value(ui, &mut e.hot, "K"));
+        row(ui, tr("Cold wall"), |ui| value(ui, &mut e.cold, "K"));
+        row(ui, tr("Viscosity"), |ui| {
+            value(ui, &mut e.viscosity, "m²/s")
+        });
+        row(ui, tr("Prandtl number"), |ui| value(ui, &mut e.prandtl, ""));
+        if let Ok(rayleigh) = e.rayleigh()
+            && rayleigh.is_finite()
+        {
+            row(ui, tr("Rayleigh number"), |ui| {
+                ui.label(format!("{rayleigh:.2e}"));
+            });
+        }
     });
 }
 

@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	帶體積熱源的區塊，從上下兩側冷卻。
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	從檔案讀取的物體，置於為其建造的風洞中：STL、OBJ、PLY、glTF 或 STEP 曲面以八叉樹加密進行三維劃分（Spalart–Allmaras 或 k-ω SST）；DXF 圖面（如汽車側面或機翼斷面）則以三角形進行二維劃分（層流、不可壓縮）。阻力為作用在 `body` 面片上的力。
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	算例以公尺、公斤、秒、克耳文與帕斯卡儲存與顯示
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	一個封閉的空氣腔體，一側壁面熱、一側壁面冷：熱的一側較輕，因此流體產生運動。層流、穩態（buoyantBoussinesqSimpleFoam），適用於空氣中不超過約 30 K 的溫差和不超過約 10⁸ 的瑞利數。即 de Vahl Davis（1983）的算例。
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	您在草圖中標註尺寸的封閉輪廓，每條邊都有名稱：`inlet` 為流體流入處，`outlet` 為流出處，`symmetry` 為對稱面，其他任何名稱皆為壁面。由 Vortia 自行以三角形劃分網格，並以層流、不可壓縮、穩態流（simpleFoam）運算。草圖保存在算例中。
 A cold wall heated from one face for a day.	一面受熱一天的冷牆。
 A compressible-flow solver and its desktop app, written in Rust.	以 Rust 撰寫的可壓縮流動求解器及其桌面應用程式。
@@ -70,6 +71,7 @@ Adding up the faces…	正在累加面…
 Adding up the field…	正在累加場…
 Adiabatic duct with friction (Fanno)	帶摩擦的絕熱管道（Fanno）
 Aerodynamics	空氣動力學
+Air moved by a hot wall	由熱壁驅動的空氣
 Air speed	空速
 Airfoil	翼型
 All ({})	全部（{}）
@@ -204,6 +206,7 @@ Cells along the plate	沿板的元素數
 Cells along the wake	沿尾流的元素數
 Cells outside the orifice	孔口外的元素數
 Cells to the far field	至遠場的元素數
+Cells up	高度方向單元數
 Cells {}  ·  Faces {}  ·  Points {}	元素 {}  ·  面 {}  ·  點 {}
 Centre	中心
 Centre of the base	底面中心
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	粗
 Coefficient h	係數 h
 Coincident	重合
+Cold wall	冷壁
 Coldest	最冷
 Colour by	著色依據
 Colour scale	色階
@@ -588,6 +592,7 @@ Heat soaking into a wall	熱量滲入牆體
 Heat source	熱源
 Heat transfer	熱傳
 Heat transfer coefficient	熱傳係數
+Heated enclosure	加熱的封閉腔體
 Height	高度
 Height z	高度 z
 Height, point {} to {}	高度，點 {} 至 {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	環向應力
 Horizontal	水平
 Hot pipe through a wall	穿牆的熱管
+Hot wall	熱壁
 Hottest	最熱
 How a run plays over time.	運算結果如何隨時間播放。
 How far a bar grows with temperature, and the stress it carries when both ends are held.	桿件隨溫度伸長多少，以及兩端固定時承受的應力。
@@ -975,6 +981,7 @@ Radius of the tube	管半徑
 Rainbow	彩虹
 Ramp	斜坡
 Ratio of specific heats	比熱比
+Rayleigh number	瑞利數
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re 介於 2300 與 4000 之間：此區間內的摩擦係數不確定。
 Reactions	支承反力
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	兩端簡支梁在均布荷載與集中荷載作用下的反力、最大彎矩與最大撓度。

@@ -38,16 +38,18 @@ A study is solved in the background: call study_results next and it waits. Shape
 Every line or face you do not name in "conditions" is insulated (heat) or free (stress). A stress study needs enough supports to hold the part. A concentrated reading at a fully fixed corner is a singularity of the model, not a real stress: refine once and see whether it settles.
 
 FLOW (create_flow_case, run_case, case_results)
-Kinds: channel, cavity, plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file).
+Kinds: channel, cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file).
 In a region name the edges inlet, outlet, and symmetry where it applies; any other name is a wall. An edge called axis makes it the half section of a body of revolution, solved as a compressible flow.
 Settings are numbers in SI units, except for region and around, whose lengths are in mm:
   channel: length height depth speed viscosity cells-x cells-y
   cavity: side depth lid-speed viscosity cells
+  enclosure: width height depth cells-x cells-y (even) grading hot-temperature cold-temperature (K) viscosity prandtl expansion gravity
   plate, plate-turbulent: length upstream height depth grading speed viscosity intensity length-scale cells-x cells-up cells-y
   airfoil: naca (2412) alpha chord speed reynolds far wake yplus intensity model cells-chord cells-normal cells-wake
   nozzle, nozzle-axisymmetric: inlet-diameter throat-diameter outlet-diameter converging-length diverging-length inlet-speed inlet-temperature outlet-pressure converging-segments diverging-segments cells-per-segment radial-cells radial-grading wedge-angle half cell-size thickness
   jet: orifice-radius length radius total-pressure total-temperature ambient-pressure axial-cells orifice-cells outer-cells radial-grading wedge-angle
   region, around: cell-size far-cell-size thickness speed viscosity intensity layers first-layer layer-growth; around also upstream downstream lateral; region also parabolic-inlet (1), and for a flow that changes with time duration (s) courant reference-length
+  region with physics convection (a closed drawing, no inlet or outlet: name the hot edges hot and the cold ones cold, the rest let no heat through): cell-size thickness layers first-layer layer-growth hot-temperature cold-temperature viscosity prandtl expansion gravity
   region with an axis: cell-size wedge-angle total-pressure total-temperature back-pressure back-temperature mol-weight cp iterations
   body: speed reynolds length upstream downstream lateral wake intensity layers layer-growth yplus cells levels wake-levels model by-part conductivity heat ambient prandtl rho-cp
 Viscosity is kinematic (m²/s: air 1.5e-5, water 1e-6). Laminar only holds at low Reynolds numbers: use physics rans above a few thousand. Start with a coarse mesh to see that the case is right, then refine and compare.
@@ -221,11 +223,11 @@ fn flow_case() -> ToolSpec {
          it: run_case does.",
         object(
             with_outline(json!({
-                "kind": one_of(&["channel", "cavity", "plate", "plate-turbulent", "airfoil",
+                "kind": one_of(&["channel", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
                     "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body"]),
                 "name": words("a short name for its folder"),
                 "settings": settings,
-                "physics": one_of(&["laminar", "potential", "rans"]),
+                "physics": one_of(&["laminar", "potential", "rans", "convection"]),
                 "file": words("the whole path of a DXF (region, around) or of a STEP, STL, OBJ, \
                     PLY or glTF file (body) the person gave"),
                 "scale": number("multiplies the sizes of the file, such as 0.001 for a body in mm"),

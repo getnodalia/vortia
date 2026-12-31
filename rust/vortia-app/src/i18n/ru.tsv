@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Блок с объёмным источником тепла, охлаждаемый снизу и сверху.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Тело, прочитанное из файла, в аэродинамической трубе, построенной вокруг него: поверхность STL, OBJ, PLY, glTF или STEP сеткой в 3D октодеревом с уплотнением (Spalart–Allmaras или k-ω SST), а чертёж DXF, например боковая проекция автомобиля или профиль крыла, — в 2D треугольниками (ламинарное, несжимаемое). Сопротивление — сила на участке `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Задача хранится и показывается в метрах, килограммах, секундах, кельвинах и паскалях
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Замкнутая полость с воздухом, с горячей и холодной стенкой: жидкость движется, потому что тёплая сторона легче. Ламинарное стационарное течение (buoyantBoussinesqSimpleFoam), для перепадов температуры примерно до 30 K в воздухе и чисел Рэлея примерно до 10⁸. Задача де Валь Дэвиса (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Замкнутый контур, который вы задаёте размерами в эскизе, с именем у каждого ребра: `inlet` — где входит жидкость, `outlet` — где выходит, `symmetry` — плоскость симметрии, любое другое имя — стенка. Сетка треугольниками строится самой Vortia, расчёт — ламинарное, несжимаемое, стационарное течение (simpleFoam). Эскиз хранится в задаче.
 A cold wall heated from one face for a day.	Холодная стена, нагреваемая с одной стороны в течение суток.
 A compressible-flow solver and its desktop app, written in Rust.	Решатель сжимаемого течения и его настольное приложение, написанные на Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	Сложение граней…
 Adding up the field…	Сложение поля…
 Adiabatic duct with friction (Fanno)	Адиабатный канал с трением (Фанно)
 Aerodynamics	Аэродинамика
+Air moved by a hot wall	Воздух, движимый горячей стенкой
 Air speed	Скорость воздуха
 Airfoil	Профиль крыла
 All ({})	Все ({})
@@ -204,6 +206,7 @@ Cells along the plate	Ячеек вдоль пластины
 Cells along the wake	Ячеек вдоль следа
 Cells outside the orifice	Ячеек вне отверстия
 Cells to the far field	Ячеек до дальнего поля
+Cells up	Ячейки по высоте
 Cells {}  ·  Faces {}  ·  Points {}	Ячеек {}  ·  Граней {}  ·  Точек {}
 Centre	Центр
 Centre of the base	Центр основания
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Грубая
 Coefficient h	Коэффициент h
 Coincident	Совпадает
+Cold wall	Холодная стенка
 Coldest	Самая холодная
 Colour by	Окрасить по
 Colour scale	Цветовая шкала
@@ -588,6 +592,7 @@ Heat soaking into a wall	Прогрев стены теплом
 Heat source	Источник тепла
 Heat transfer	Теплообмен
 Heat transfer coefficient	Коэффициент теплоотдачи
+Heated enclosure	Нагретая полость
 Height	Высота
 Height z	Высота z
 Height, point {} to {}	Высота, точка {} до {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Окружное напряжение
 Horizontal	Горизонтально
 Hot pipe through a wall	Горячая труба через стену
+Hot wall	Горячая стенка
 Hottest	Самая горячая
 How a run plays over time.	Как воспроизводится расчёт во времени.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Насколько растёт стержень при нагреве и какое напряжение он несёт, когда оба его конца закреплены.
@@ -975,6 +981,7 @@ Radius of the tube	Радиус трубы
 Rainbow	Радуга
 Ramp	Линейно нарастающий
 Ratio of specific heats	Отношение теплоёмкостей
+Rayleigh number	Число Рэлея
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re между 2300 и 4000: коэффициент трения в этом диапазоне неопределён.
 Reactions	Реакции
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Реакции, наибольший изгибающий момент и наибольший прогиб балки на двух опорах под равномерной и сосредоточенной нагрузкой.

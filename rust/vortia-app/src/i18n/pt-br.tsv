@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Um bloco com fonte de calor volumétrica, resfriado por baixo e por cima.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Um corpo lido de um arquivo, em um túnel de vento construído ao redor dele: uma superfície STL, OBJ, PLY, glTF ou STEP é malhada em 3D por refinamento octree (Spalart–Allmaras ou k-ω SST); um desenho DXF, por exemplo a lateral de um carro ou um perfil de asa, em 2D com triângulos (laminar, incompressível). O arrasto é a força sobre o remendo `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Um caso é mantido e exibido em metros, quilogramas, segundos, kelvins e pascals
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Uma caixa fechada de ar com uma parede quente e outra fria: o fluido se move porque o lado quente pesa menos. Laminar e estacionário (buoyantBoussinesqSimpleFoam), para diferenças de temperatura de até cerca de 30 K no ar e números de Rayleigh de até cerca de 10⁸. O caso de de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Um contorno fechado que você cota em um esboço, com um nome em cada aresta: `inlet` é onde o fluido entra, `outlet` onde sai, `symmetry` um plano de simetria e qualquer outro nome é uma parede. Malhado com triângulos pelo próprio Vortia e calculado como escoamento laminar, incompressível e permanente (simpleFoam). O esboço fica guardado no caso.
 A cold wall heated from one face for a day.	Uma parede fria aquecida por uma face durante um dia.
 A compressible-flow solver and its desktop app, written in Rust.	Um solver de escoamento compressível e seu aplicativo de desktop, escritos em Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	Somando as faces…
 Adding up the field…	Somando o campo…
 Adiabatic duct with friction (Fanno)	Duto adiabático com atrito (Fanno)
 Aerodynamics	Aerodinâmica
+Air moved by a hot wall	Ar movido por uma parede quente
 Air speed	Velocidade do ar
 Airfoil	Perfil de asa
 All ({})	Todos ({})
@@ -204,6 +206,7 @@ Cells along the plate	Células ao longo da placa
 Cells along the wake	Células ao longo da esteira
 Cells outside the orifice	Células fora do orifício
 Cells to the far field	Células até o campo distante
+Cells up	Células na altura
 Cells {}  ·  Faces {}  ·  Points {}	Células {}  ·  Faces {}  ·  Pontos {}
 Centre	Centro
 Centre of the base	Centro da base
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grossa
 Coefficient h	Coeficiente h
 Coincident	Coincidente
+Cold wall	Parede fria
 Coldest	Mais frio
 Colour by	Colorir por
 Colour scale	Escala de cores
@@ -588,6 +592,7 @@ Heat soaking into a wall	Calor penetrando em uma parede
 Heat source	Fonte de calor
 Heat transfer	Transferência de calor
 Heat transfer coefficient	Coeficiente de transferência de calor
+Heated enclosure	Recinto aquecido
 Height	Altura
 Height z	Altura z
 Height, point {} to {}	Altura, ponto {} a {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Tensão circunferencial
 Horizontal	Horizontal
 Hot pipe through a wall	Tubo quente atravessando uma parede
+Hot wall	Parede quente
 Hottest	Mais quente
 How a run plays over time.	Como uma execução é reproduzida ao longo do tempo.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Quanto uma barra cresce com a temperatura, e a tensão que ela suporta quando as duas extremidades são presas.
@@ -975,6 +981,7 @@ Radius of the tube	Raio do tubo
 Rainbow	Arco-íris
 Ramp	Rampa
 Ratio of specific heats	Razão dos calores específicos
+Rayleigh number	Número de Rayleigh
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re está entre 2300 e 4000: o fator de atrito é incerto nesta faixa.
 Reactions	Reações
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reações, momento fletor de pico e maior deflexão de uma viga sobre dois apoios sob carga uniforme e carga pontual.

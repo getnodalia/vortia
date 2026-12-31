@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Térfogati hőforrással rendelkező tömb, alulról és felülről hűtve.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Fájlból beolvasott test egy szélcsatornában, amely köré épül: az STL, OBJ, PLY, glTF vagy STEP felület oktális finomítással 3D-ben hálózódik (Spalart–Allmaras vagy k-ω SST); DXF-rajz, például egy autó oldala vagy egy szárnyszelvény 2D-ben, háromszögekkel (lamináris, összenyomhatatlan). Az ellenállás a(z) `body` felületen ható erő.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Az eset méterben, kilogrammban, másodpercben, kelvinben és pascalban tárolódik és jelenik meg
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Zárt, levegővel töltött tér egy forró és egy hideg fallal: a közeg azért mozog, mert a meleg oldal könnyebb. Lamináris és állandósult (buoyantBoussinesqSimpleFoam), levegőben legfeljebb körülbelül 30 K hőmérséklet-különbségre és legfeljebb körülbelül 10⁸ Rayleigh-számra. De Vahl Davis esete (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Zárt körvonal, amelyet vázlatban méretez, minden élének nevével: az `inlet` az a hely, ahol a folyadék belép, az `outlet` ahol távozik, a `symmetry` szimmetriasík, bármely más név pedig fal. A Vortia maga háromszögekkel hálózza, és lamináris, összenyomhatatlan, állandósult áramlásként futtatja (simpleFoam). A vázlat az esetben marad meg.
 A cold wall heated from one face for a day.	Egy hideg fal, amelyet egy napon át az egyik lapján melegítenek.
 A compressible-flow solver and its desktop app, written in Rust.	Összenyomható áramlású megoldó és asztali alkalmazása, Rustban írva.
@@ -70,6 +71,7 @@ Adding up the faces…	A felületek összegzése…
 Adding up the field…	A mező összegzése…
 Adiabatic duct with friction (Fanno)	Adiabatikus súrlódásos csatorna (Fanno)
 Aerodynamics	Aerodinamika
+Air moved by a hot wall	Forró fal által mozgatott levegő
 Air speed	Légsebesség
 Airfoil	Szárnyprofil
 All ({})	Összes ({})
@@ -204,6 +206,7 @@ Cells along the plate	Cellák a lemez mentén
 Cells along the wake	Cellák száma a nyomvonal mentén
 Cells outside the orifice	Cellák száma a nyíláson kívül
 Cells to the far field	Cellák száma a távoli térig
+Cells up	Cellák a magasságban
 Cells {}  ·  Faces {}  ·  Points {}	Cellák {}  ·  Lapok {}  ·  Pontok {}
 Centre	Középpont
 Centre of the base	Az alap középpontja
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Durva
 Coefficient h	h együttható
 Coincident	Egybeeső
+Cold wall	Hideg fal
 Coldest	Leghidegebb
 Colour by	Színezés
 Colour scale	Színskála
@@ -588,6 +592,7 @@ Heat soaking into a wall	Hő beszivárgása egy falba
 Heat source	Hőforrás
 Heat transfer	Hőátadás
 Heat transfer coefficient	Hőátadási tényező
+Heated enclosure	Fűtött zárt tér
 Height	Magasság
 Height z	Magasság z
 Height, point {} to {}	Magasság, a {} pontból a {} pontba
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Körirányú feszültség
 Horizontal	Vízszintes
 Hot pipe through a wall	Forró cső egy falon át
+Hot wall	Forró fal
 Hottest	Legmelegebb
 How a run plays over time.	Egy futás időbeli lejátszása.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Hogyan tágul egy rúd hőmérséklet hatására, és mekkora feszültséget hordoz, ha mindkét vége rögzített.
@@ -975,6 +981,7 @@ Radius of the tube	A cső sugara
 Rainbow	Szivárvány
 Ramp	Rámpa
 Ratio of specific heats	Fajhőarány
+Rayleigh number	Rayleigh-szám
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	A Re 2300 és 4000 között van: a súrlódási tényező ebben a tartományban bizonytalan.
 Reactions	Támaszerők
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Két támaszon fekvő gerenda reakciói, a legnagyobb hajlítónyomaték és legnagyobb lehajlása egyenletes és pontterhelés alatt.

@@ -226,7 +226,7 @@ impl Setting<'_> {
                 // The correction is explicit, from the pressure the matrix is
                 // assembled with; its flux goes into the face flux as well.
                 let corrected = (sn_grad == SnGrad::Corrected).then(|| {
-                    explicit::pressure_laplacian_correction((mesh, fv), self.p_bc, &flow.p, &r_au_f)
+                    explicit::laplacian_correction((mesh, fv), self.p_bc, &flow.p, &r_au_f)
                 });
                 if let Some(flux) = &corrected {
                     correction::subtract_divergence(&mut m.source, mesh, flux);

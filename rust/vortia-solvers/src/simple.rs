@@ -435,7 +435,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             // The correction is explicit, from the pressure the matrix is
             // assembled with; its flux goes into the face flux as well.
             let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected)
-                .then(|| explicit::pressure_laplacian_correction((&mesh, &fv), &p_bc, &p, &r_au_f));
+                .then(|| explicit::laplacian_correction((&mesh, &fv), &p_bc, &p, &r_au_f));
             if let Some(flux) = &corrected {
                 correction::subtract_divergence(&mut m.source, &mesh, flux);
             }

@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	Alttan ve üstten soğutulan, hacimsel ısı kaynağı olan bir blok.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Etrafında kurulmuş bir rüzgâr tünelindeki bir cisim, bir dosyadan okunur: bir STL, OBJ, PLY, glTF ya da STEP yüzeyi oktree iyileştirmesiyle 3B olarak ağlanır (Spalart–Allmaras ya da k-ω SST); bir DXF çizimi, örneğin bir otomobilin yan görünüşü ya da bir kanat kesiti, üçgenlerle 2B olarak (laminer, sıkıştırılamaz). Sürükleme, `body` yamasındaki kuvvettir.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Bir durum metre, kilogram, saniye, kelvin ve paskal cinsinden tutulur ve gösterilir
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Bir sıcak ve bir soğuk duvarı olan kapalı hava hacmi: akışkan, sıcak taraf daha hafif olduğu için hareket eder. Laminer ve kararlı (buoyantBoussinesqSimpleFoam); havada yaklaşık 30 K'ye kadar sıcaklık farkları ve yaklaşık 10⁸'e kadar Rayleigh sayıları için. De Vahl Davis'in problemi (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Bir eskizde boyutlandırdığın, her kenarında bir adı olan kapalı bir dış hat: `inlet` akışkanın girdiği yer, `outlet` çıktığı yer, `symmetry` bir simetri düzlemi ve diğer her ad bir duvar. Vortia'nın kendisi tarafından üçgenlerle ağlanır ve laminer, sıkıştırılamaz, kararlı akış (simpleFoam) olarak çözülür. Eskiz durumda saklanır.
 A cold wall heated from one face for a day.	Bir gün boyunca bir yüzünden ısıtılan soğuk bir duvar.
 A compressible-flow solver and its desktop app, written in Rust.	Sıkıştırılabilir akış çözücüsü ve Rust ile yazılmış masaüstü uygulaması.
@@ -70,6 +71,7 @@ Adding up the faces…	Yüzeyler toplanıyor…
 Adding up the field…	Alan toplanıyor…
 Adiabatic duct with friction (Fanno)	Sürtünmeli adyabatik kanal (Fanno)
 Aerodynamics	Aerodinamik
+Air moved by a hot wall	Sıcak bir duvarın hareket ettirdiği hava
 Air speed	Hava hızı
 Airfoil	Kanat profili
 All ({})	Tümü ({})
@@ -204,6 +206,7 @@ Cells along the plate	Levha boyunca hücre
 Cells along the wake	İz boyunca hücre
 Cells outside the orifice	Açıklığın dışında hücre
 Cells to the far field	Uzak alana kadar hücre
+Cells up	Yükseklikteki hücreler
 Cells {}  ·  Faces {}  ·  Points {}	Hücreler {}  ·  Yüzeyler {}  ·  Noktalar {}
 Centre	Merkez
 Centre of the base	Tabanın merkezi
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Kaba
 Coefficient h	Katsayı h
 Coincident	Çakışık
+Cold wall	Soğuk duvar
 Coldest	En soğuk
 Colour by	Renklendirme ölçütü
 Colour scale	Renk ölçeği
@@ -588,6 +592,7 @@ Heat soaking into a wall	Bir duvara nüfuz eden ısı
 Heat source	Isı kaynağı
 Heat transfer	Isı transferi
 Heat transfer coefficient	Isı transfer katsayısı
+Heated enclosure	Isıtılmış kapalı hacim
 Height	Yükseklik
 Height z	Yükseklik z
 Height, point {} to {}	Yükseklik, {} noktasından {} noktasına
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Çevresel gerilme
 Horizontal	Yatay
 Hot pipe through a wall	Bir duvardan geçen sıcak boru
+Hot wall	Sıcak duvar
 Hottest	En sıcak
 How a run plays over time.	Bir çözüm zaman içinde nasıl oynatılır.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Bir çubuğun sıcaklıkla ne kadar büyüdüğü ve iki ucu tutulduğunda taşıdığı gerilme.
@@ -975,6 +981,7 @@ Radius of the tube	Borunun yarıçapı
 Rainbow	Gökkuşağı
 Ramp	Rampa
 Ratio of specific heats	Özgül ısı oranı
+Rayleigh number	Rayleigh sayısı
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re 2300 ile 4000 arasında: bu aralıkta sürtünme katsayısı belirsizdir.
 Reactions	Tepkiler
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Düzgün yayılı yük ve nokta yük altında iki mesnetli bir kirişin tepkileri, en büyük eğilme momenti ve en büyük sehimi.

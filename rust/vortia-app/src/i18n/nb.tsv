@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	En blokk med volumetrisk varmekilde, avkjølt fra undersiden og oversiden.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Et legeme lest fra en fil i en vindtunnel bygget rundt det: en STL-, OBJ-, PLY-, glTF- eller STEP-overflate meshes i 3D med oktreforfining (Spalart–Allmaras eller k-ω SST), en DXF-tegning, for eksempel siden av en bil eller en vingeprofil, i 2D med trekanter (laminær, inkompressibel). Luftmotstanden er kraften på flaten `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Et case lagres og vises i meter, kilogram, sekunder, kelvin og pascal
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Et lukket rom med luft, en varm og en kald vegg: fluidet beveger seg fordi den varme siden er lettere. Laminær og stasjonær (buoyantBoussinesqSimpleFoam), for temperaturforskjeller opp til omtrent 30 K i luft og Rayleigh-tall opp til omtrent 10⁸. Tilfellet til de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	En lukket omriss du dimensjonerer i en skisse, med et navn på hver kant: `inlet` er der væsken kommer inn, `outlet` der den går ut, `symmetry` et symmetriplan, og ethvert annet navn en vegg. Meshet med trekanter av Vortia selv og kjørt som laminær, inkompressibel, stasjonær strømning (simpleFoam). Skissen lagres i caset.
 A cold wall heated from one face for a day.	En kald vegg varmet opp fra én flate i ett døgn.
 A compressible-flow solver and its desktop app, written in Rust.	En løser for komprimerbar strømning og dens skrivebordsapp, skrevet i Rust.
@@ -70,6 +71,7 @@ Adding up the faces…	Summerer flatene…
 Adding up the field…	Summerer feltet…
 Adiabatic duct with friction (Fanno)	Adiabatisk kanal med friksjon (Fanno)
 Aerodynamics	Aerodynamikk
+Air moved by a hot wall	Luft satt i bevegelse av en varm vegg
 Air speed	Lufthastighet
 Airfoil	Vingeprofil
 All ({})	Alle ({})
@@ -204,6 +206,7 @@ Cells along the plate	Celler langs platen
 Cells along the wake	Celler langs vaken
 Cells outside the orifice	Celler utenfor dysen
 Cells to the far field	Celler til fjernfeltet
+Cells up	Celler i høyden
 Cells {}  ·  Faces {}  ·  Points {}	Celler {}  ·  flater {}  ·  punkter {}
 Centre	Senter
 Centre of the base	Senter av bunnen
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	Grov
 Coefficient h	Koeffisient h
 Coincident	Sammenfallende
+Cold wall	Kald vegg
 Coldest	Kaldest
 Colour by	Farge etter
 Colour scale	Fargeskala
@@ -588,6 +592,7 @@ Heat soaking into a wall	Varme som trenger inn i en vegg
 Heat source	Varmekilde
 Heat transfer	Varmeoverføring
 Heat transfer coefficient	Varmeoverføringskoeffisient
+Heated enclosure	Oppvarmet rom
 Height	Høyde
 Height z	Høyde z
 Height, point {} to {}	Høyde, punkt {} til {}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	Ringspenning
 Horizontal	Horisontal
 Hot pipe through a wall	Varmt rør gjennom en vegg
+Hot wall	Varm vegg
 Hottest	Varmest
 How a run plays over time.	Hvordan en kjøring spilles av over tid.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	Hvor mye en stang vokser med temperaturen, og spenningen den bærer når begge ender er holdt fast.
@@ -975,6 +981,7 @@ Radius of the tube	Radius på røret
 Rainbow	Regnbue
 Ramp	Rampe
 Ratio of specific heats	Forholdet mellom spesifikke varmer
+Rayleigh number	Rayleigh-tall
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re er mellom 2300 og 4000: friksjonsfaktoren er usikker i dette området.
 Reactions	Reaksjoner
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	Reaksjoner, største bøyemoment og største nedbøyning for en bjelke på to opplegg under jevnt fordelt last og punktlast.

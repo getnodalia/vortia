@@ -17,10 +17,14 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - SIMPLEC en `simpleFoam` (`SIMPLE { consistent yes; }`). Necesita que la relajación de `U` sea menor que 1.
 - `vortia convergence TAMAÑO=VALOR...`: orden, valor sin error de malla e incertidumbre de cualquier resultado calculado en tres mallas (índice GCI) o en cuatro o más (ajuste de Eça y Hoekstra, que cuenta la dispersión y avisa cuando los valores no convergen de forma regular).
 - `vortia new region` y `vortia new section` avisan cuando una curva dibujada queda cortada en tramos más cortos que las celdas pedidas, y dicen hasta qué tamaño de celda se refina de verdad: por encima, cambiar el tamaño no cambia las celdas de la curva y un estudio de malla sale mal.
+- Convección natural en un recinto cerrado: `vortia new enclosure CARPETA` (un rectángulo con una pared caliente y otra fría), `vortia new region CARPETA DIBUJO physics=convection` (un dibujo cerrado con bordes `hot…` y `cold…`), la ficha «Recinto calentado» de la ventana y el asistente. Al crearlo dice el número de Rayleigh, y avisa cuando es tan alto que el cálculo puede no converger o cuando la diferencia de temperatura es demasiado grande para la aproximación de Boussinesq.
+- `buoyantBoussinesqSimpleFoam` admite mallas de triángulos y no ortogonales (`Gauss linear corrected` también en la temperatura).
+- SIMPLEC en `buoyantBoussinesqSimpleFoam` (`consistent yes`), con un amortiguado propio de la oscilación del fluido estratificado entre iteraciones, que se anula cuando el flujo se asienta.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado
 
+- La convección natural converge en muchas menos iteraciones con SIMPLEC: la cavidad de de Vahl Davis a Ra = 1e6 con 64 × 64 celdas pasa de 3398 a 151. Un caso ya creado sigue como estaba; se cambia con `consistent yes;` en `SIMPLE`, `p_rgh 1;`, `U 0.9;` y `T 0.98;` en la relajación.
 - Un cálculo usa todos los núcleos que le deje Preferencias (o `VORTIA_THREADS`) también al montar las ecuaciones, al resolver la presión y en la tobera, donde hasta ahora trabajaba casi siempre uno solo. Con 4 núcleos tarda aproximadamente la mitad, y algo menos en mallas grandes: un perfil de 160 000 celdas pasa de 18,5 a 7,8 s por cada 30 iteraciones. El resultado no depende del número de núcleos.
 - Desde 16 384 celdas, `smoothSolver` con `symGaussSeidel` reparte las celdas en rangos por sí solo, así que sus iteraciones pueden no coincidir con las de OpenFOAM. La solución es la misma; con `nBlocks 1` se recupera el barrido de OpenFOAM.
 - La tobera (`vortiaCentralFoam`) calcula cada gradiente una vez por paso en lugar de dos: alrededor de un 10 % menos de tiempo con un solo núcleo.

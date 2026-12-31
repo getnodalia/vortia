@@ -2579,3 +2579,98 @@ fn the_walls_of_a_fluent_case_are_held_at_the_temperature_that_is_asked() {
         assert_eq!(WallHeat::from_word(word), None, "{word}");
     }
 }
+
+/// The heat the hot wall of a solved room puts in, over what conduction alone would carry across a
+/// square one; the cold wall takes out the same.
+fn nusselt(room: &Enclosure) -> f64 {
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::Enclosure(room.clone())).unwrap();
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    let steps = vortia_solvers::buoyant::run(&case, |_| {}).unwrap();
+    assert!(steps.len() < 5000, "it did not settle");
+    let (mesh, _) = case.mesh().unwrap();
+    let geometry = MeshGeometry::compute(&mesh);
+    let time = dir.path().join(&steps.last().unwrap().time);
+    let t = vortia_fields::ScalarField::read(time.join("T"))
+        .unwrap()
+        .internal
+        .expand(mesh.n_cells())
+        .unwrap();
+    let heat = |patch: &str, wall: f64| -> f64 {
+        let area = &geometry.face_areas;
+        mesh.patch(patch)
+            .unwrap()
+            .faces()
+            .map(|f| {
+                let cell = mesh.owner()[f];
+                let normal = area[f] / area[f].norm();
+                let away = (geometry.face_centres[f] - geometry.cell_centres[cell]).dot(normal);
+                area[f].norm() * (wall - t[cell]) / away
+            })
+            .sum()
+    };
+    let (gained, lost) = (heat("hot", room.hot), -heat("cold", room.cold));
+    assert!(((gained - lost) / gained).abs() < 1e-3, "{gained} {lost}");
+    gained / (0.01 * (room.hot - room.cold))
+}
+
+/// The viscosity that gives a room 40 mm high its Rayleigh number.
+fn at_rayleigh(mut room: Enclosure, rayleigh: f64) -> Enclosure {
+    room.prandtl = 0.71;
+    room.viscosity *= (room.rayleigh().unwrap() / rayleigh).sqrt();
+    room
+}
+
+#[test]
+fn a_heated_enclosure_carries_the_heat_of_the_benchmark() {
+    // De Vahl Davis (1983): the mean Nusselt number at Ra = 1e4 and 1e6.
+    for (rayleigh, reference, percent) in [(1.0e4, 2.243, 0.3), (1.0e6, 8.800, 1.5)] {
+        let found = nusselt(&at_rayleigh(Enclosure::default(), rayleigh));
+        let off = 100.0 * (found / reference - 1.0);
+        assert!(off.abs() < percent, "Ra {rayleigh}: {found}, {off:.2} %");
+    }
+}
+
+/// A closed square drawing of 40 mm, its lines named in order from the floor.
+fn room(names: [&str; 4]) -> vortia_sketch::Sketch {
+    let corners = [(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (0.0, 40.0)];
+    let mut sketch = vortia_sketch::Sketch::default();
+    let points = corners.map(|(x, y)| sketch.point(x, y));
+    for (i, name) in names.iter().enumerate() {
+        let line = sketch.line(points[i], points[(i + 1) % 4]);
+        sketch.name(line, name);
+    }
+    sketch
+}
+
+#[test]
+fn a_drawn_room_is_meshed_with_triangles_and_carries_the_same_heat() {
+    let mut drawn = Enclosure::drawn(room(["floor", "cold", "ceiling", "hot"]));
+    drawn.set("cell-size", 0.8).unwrap();
+    let found = nusselt(&at_rayleigh(drawn, 1.0e5));
+    assert!((found / 4.519 - 1.0).abs() < 0.03, "{found}");
+}
+
+#[test]
+fn a_heated_enclosure_says_what_it_cannot_be() {
+    let refused = |room: &Enclosure| {
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::Enclosure(room.clone()))
+            .unwrap_err()
+            .to_string()
+    };
+    let with = |name: &str, value: f64| {
+        let mut room = Enclosure::default();
+        room.set(name, value).unwrap();
+        room
+    };
+    assert!(refused(&with("hot-temperature", 290.0)).contains("hotter"));
+    assert!(refused(&with("hot-temperature", f64::NAN)).contains("hot temperature"));
+    assert!(refused(&with("cells-x", 33.0)).contains("even"));
+    assert!(refused(&with("grading", 0.0)).contains("grading"));
+    assert!(Enclosure::default().set("cell-size", 1.0).is_err());
+    let open = Enclosure::drawn(room(["floor", "cold", "outlet", "hot"]));
+    assert!(refused(&open).contains("'outlet'"));
+    let still = Enclosure::drawn(room(["floor", "wall", "ceiling", "hot"]));
+    assert!(refused(&still).contains("'cold'"));
+}

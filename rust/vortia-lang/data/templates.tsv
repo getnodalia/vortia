@@ -163,8 +163,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, cavity, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -538,3 +538,11 @@ its columns are not those of the start before	sus columnas no son las del arranq
 the inlet '{}' has no faces	la entrada '{}' no tiene caras
 a parabolic inlet must be straight, and '{}' is not	una entrada parabólica tiene que ser recta, y '{}' no lo es
 a curve is cut into edges of {} mm, shorter than the cells: for a mesh study use cell sizes up to that, so that the curve is refined too	una curva queda cortada en tramos de {} mm, más cortos que las celdas: para un estudio de malla usa tamaños de celda de hasta ese valor, para que la curva también se refine
+physics '{}' is not one of laminar, potential, rans, or convection for `vortia new region`	la física '{}' no es laminar, potential, rans ni, en `vortia new region`, convection
+Rayleigh number on the height: {}. Once solved, `vortia wall {} hot` gives the heat the hot wall puts in	Número de Rayleigh sobre la altura: {}. Una vez resuelto, `vortia wall {} hot` da el calor que aporta la pared caliente
+at so high a Rayleigh number the run may not converge, and the real flow may be neither steady nor laminar: thin cells at the walls help	con un número de Rayleigh tan alto el cálculo puede no converger, y el flujo real puede no ser estacionario ni laminar: ayudan las celdas finas en las paredes
+the density changes by {} % between the walls and the equations take it as nearly constant (Boussinesq): with more than about 10 % the result is not to be relied on	la densidad cambia un {} % entre las paredes y las ecuaciones la toman como casi constante (Boussinesq): con más de un 10 % aproximadamente el resultado no es fiable
+the hot wall ({} K) must be hotter than the cold one ({} K)	la pared caliente ({} K) tiene que estar más caliente que la fría ({} K)
+this drawing has an edge named '{}', and natural convection is solved here in a closed room: rename the edge if it is a wall	este dibujo tiene un borde llamado '{}', y la convección natural se resuelve aquí en un recinto cerrado: cambia el nombre del borde si es una pared
+natural convection needs an edge whose name starts with 'hot' and one that starts with 'cold'	la convección natural necesita un borde cuyo nombre empiece por 'hot' y otro que empiece por 'cold'
+{} must be an even number, not {}: half go to each side	{} tiene que ser un número par, no {}: la mitad va a cada lado

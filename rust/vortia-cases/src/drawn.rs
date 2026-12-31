@@ -253,15 +253,10 @@ impl Drawn {
         out
     }
 
-    pub(crate) fn files(&self) -> Result<FileSet> {
+    /// The drawing cut into edges no longer than the cells, and the names of its edges in the
+    /// order they are met.
+    pub(crate) fn outline(&self) -> Result<(Loops, Vec<String>)> {
         let h = size("the cell size", self.cell_size, 1.0e6)?;
-        let far = match self.far_cell_size {
-            Some(f) => Some(size("the far cell size", f, 1.0e6)?),
-            None => None,
-        };
-        let depth = size("the thickness", self.thickness, 1.0e6)?;
-        let speed = size("the inlet speed", self.speed, 1.0e5)?;
-        let nu = size("the viscosity", self.viscosity, 1.0e3)?;
         let loops = self
             .sketch
             .loops_for(CURVE_STEP, h)
@@ -272,25 +267,21 @@ impl Drawn {
                 names.push(e.patch.clone());
             }
         }
-        let has = |r: Role| names.iter().any(|n| role(n) == r);
-        // A layer named "axis" says the drawing is half of a round body, which a flat region
-        // cannot stand for: solved as one, the axis would be a wall.
-        if names.iter().any(|n| n == "axis") {
-            return Err(CaseError::Invalid(
-                "this drawing has an edge named 'axis', so it is the half section of a body of \
-                 revolution and a drawn region is planar: `vortia new region DIR FILE` makes it an \
-                 axisymmetric compressible case (rename the edge if it is a wall)"
-                    .to_owned(),
-            ));
-        }
-        if !has(Role::Inlet) || !has(Role::Outlet) {
-            return Err(CaseError::Invalid(
-                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit')"
-                    .to_owned(),
-            ));
-        }
-        let inlets = Self::inlet_direction(&loops);
+        Ok((loops, names))
+    }
 
+    /// The mesh of triangles inside `loops`, in metres; `role` says what each edge is.
+    pub(crate) fn triangles(
+        &self,
+        loops: &Loops,
+        role: impl Fn(&str) -> Role,
+    ) -> Result<vortia_foamfile::RawPolyMesh> {
+        let h = size("the cell size", self.cell_size, 1.0e6)?;
+        let far = match self.far_cell_size {
+            Some(f) => Some(size("the far cell size", f, 1.0e6)?),
+            None => None,
+        };
+        let depth = size("the thickness", self.thickness, 1.0e6)?;
         let region = Region {
             loops: loops
                 .iter()
@@ -316,6 +307,33 @@ impl Drawn {
         for p in &mut raw.points {
             *p = Vec3::new(p.x * 1e-3, p.y * 1e-3, p.z * 1e-3);
         }
+        Ok(raw)
+    }
+
+    pub(crate) fn files(&self) -> Result<FileSet> {
+        let speed = size("the inlet speed", self.speed, 1.0e5)?;
+        let nu = size("the viscosity", self.viscosity, 1.0e3)?;
+        let (loops, names) = self.outline()?;
+        let has = |r: Role| names.iter().any(|n| role(n) == r);
+        // A layer named "axis" says the drawing is half of a round body, which a flat region
+        // cannot stand for: solved as one, the axis would be a wall.
+        if names.iter().any(|n| n == "axis") {
+            return Err(CaseError::Invalid(
+                "this drawing has an edge named 'axis', so it is the half section of a body of \
+                 revolution and a drawn region is planar: `vortia new region DIR FILE` makes it an \
+                 axisymmetric compressible case (rename the edge if it is a wall)"
+                    .to_owned(),
+            ));
+        }
+        if !has(Role::Inlet) || !has(Role::Outlet) {
+            return Err(CaseError::Invalid(
+                "a drawn region needs an edge named 'inlet' and one named 'outlet' (or 'exit')"
+                    .to_owned(),
+            ));
+        }
+        let inlets = Self::inlet_direction(&loops);
+
+        let raw = self.triangles(&loops, role)?;
 
         let mut u = String::new();
         let mut p = String::new();
@@ -384,7 +402,13 @@ impl Drawn {
             }
             let along = inlets.first().map_or((1.0, 0.0), |&(_, v)| unit(v));
             let turbulent = self.physics == Physics::Rans;
-            unsteady.apply(&mut files, &loops, (along, speed), (h, depth), turbulent)?;
+            unsteady.apply(
+                &mut files,
+                &loops,
+                (along, speed),
+                (self.cell_size, self.thickness),
+                turbulent,
+            )?;
         }
         files.push(File {
             path: "0/U",

@@ -20,6 +20,7 @@ A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia me
 A block with a volumetric heat source, cooled from below and above.	체적 열원이 있으며 아래와 위에서 식는 블록.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	주변에 세운 풍동에서 파일로 읽어 들인 물체: STL, OBJ, PLY, glTF 또는 STEP 표면은 옥트리 세분화로 3D 메시를 만들며(Spalart–Allmaras 또는 k-ω SST), 자동차 측면이나 날개 단면 같은 DXF 도면은 삼각형으로 2D 메시를 만듭니다(층류, 비압축성). 항력은 패치 `body`에 작용하는 힘입니다.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	사례는 미터, 킬로그램, 초, 켈빈, 파스칼 단위로 저장되고 표시됩니다
+A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	뜨거운 벽과 차가운 벽이 있는 밀폐된 공기 상자입니다. 따뜻한 쪽이 더 가벼워 유체가 움직입니다. 층류 정상 유동(buoyantBoussinesqSimpleFoam)이며, 공기에서 약 30 K까지의 온도 차와 약 10⁸까지의 레일리 수에 적용됩니다. de Vahl Davis(1983)의 문제입니다.
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	스케치에서 치수를 지정하는 닫힌 윤곽으로, 모든 모서리에 이름을 붙입니다. `inlet`은 유체가 들어오는 곳, `outlet`은 나가는 곳, `symmetry`는 대칭면, 그 밖의 이름은 벽입니다. Vortia가 직접 삼각형으로 메시를 만들고 층류, 비압축성, 정상 유동(simpleFoam)으로 풉니다. 스케치는 사례에 보관됩니다.
 A cold wall heated from one face for a day.	하루 동안 한 면에서 가열되는 차가운 벽.
 A compressible-flow solver and its desktop app, written in Rust.	Rust로 작성된 압축성 유동 솔버와 그 데스크톱 앱.
@@ -70,6 +71,7 @@ Adding up the faces…	면을 합산하는 중…
 Adding up the field…	장을 합산하는 중…
 Adiabatic duct with friction (Fanno)	마찰이 있는 단열 덕트 (파노)
 Aerodynamics	공기역학
+Air moved by a hot wall	뜨거운 벽이 움직이는 공기
 Air speed	대기 속도
 Airfoil	날개골
 All ({})	전체 ({})
@@ -204,6 +206,7 @@ Cells along the plate	판을 따른 셀 수
 Cells along the wake	후류를 따른 셀 수
 Cells outside the orifice	오리피스 바깥의 셀 수
 Cells to the far field	원방장까지의 셀 수
+Cells up	높이 방향 셀 수
 Cells {}  ·  Faces {}  ·  Points {}	셀 {} · 면 {} · 점 {}
 Centre	중심
 Centre of the base	밑면의 중심
@@ -295,6 +298,7 @@ Closed-form and small-iteration engines, written for Vortia and checked against 
 Coarse	거친 격자
 Coefficient h	계수 h
 Coincident	일치
+Cold wall	차가운 벽
 Coldest	가장 차가움
 Colour by	색 기준
 Colour scale	색 눈금
@@ -588,6 +592,7 @@ Heat soaking into a wall	벽으로 스며드는 열
 Heat source	열원
 Heat transfer	열전달
 Heat transfer coefficient	열전달 계수
+Heated enclosure	가열된 밀폐 공간
 Height	높이
 Height z	높이 z
 Height, point {} to {}	높이, 점 {}~{}
@@ -611,6 +616,7 @@ Hoop and longitudinal stress of a cylinder and the stress of a sphere under inte
 Hoop stress	원주 응력
 Horizontal	가로
 Hot pipe through a wall	벽을 관통하는 뜨거운 파이프
+Hot wall	뜨거운 벽
 Hottest	가장 뜨거움
 How a run plays over time.	실행 결과가 시간에 따라 재생되는 방법입니다.
 How far a bar grows with temperature, and the stress it carries when both ends are held.	온도에 따라 막대가 얼마나 늘어나는지, 양 끝이 고정될 때 받는 응력.
@@ -975,6 +981,7 @@ Radius of the tube	관의 반지름
 Rainbow	무지개
 Ramp	램프
 Ratio of specific heats	비열비
+Rayleigh number	레일리 수
 Re is between 2300 and 4000: the friction factor is uncertain in this range.	Re가 2300과 4000 사이에 있으며, 이 범위에서는 마찰 계수가 불확실합니다.
 Reactions	반력
 Reactions, peak bending moment and largest deflection of a beam on two supports under a uniform load and a point load.	등분포 하중과 집중 하중을 받는 단순 지지 보의 반력, 최대 굽힘 모멘트와 최대 처짐.
