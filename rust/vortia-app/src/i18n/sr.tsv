@@ -13,6 +13,7 @@
 2D depth (m)	2D дубина (m)
 3D	3D
 A .dxf drawing	DXF цртеж
+A .stl, .obj, .ply, .gltf, .glb or .step file	Датотека .stl, .obj, .ply, .gltf, .glb или .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Датотека .stl, .obj, .ply, .gltf, .glb, .step или .dxf
 A .vor, .bdf or .inp file	Датотека .vor, .bdf или .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj не садржи мрежу ни случај: они су у фасцикли „{}”, која мора бити поред њега. Копирај цео пројекат (или га архивирај из Workbench-а као .wbpz). Наводи {}.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Врућ блок који гу�
 A hot side, a cold side and a hole the heat has to go round.	Врућа страна, хладна страна и отвор око којег топлота мора да прође.
 A long body whose ends are held	Дуго тело чији су краји учвршћени
 A long body with a bore under pressure, in plane strain.	Дуго тело са отвором под притиском, у равном деформационом стању.
+A new face begins at an angle of	Нова страна почиње под углом од
 A part file (.vortia-part)	Датотека дела (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Део који моделујеш овде Nodalia-овим сопственим језгром, као делови у Torno и Forja: кутије, цилиндри, конуси, сфере, торуси, профил крила или DXF обрис истиснут дуж осе, обрис обрнут око ње, сваки додат делу, исечен из њега или пресечен с њим. Струја око њега се мрежи у 3D октодрвом са згушњавањем (Spalart–Allmaras или k-ω SST); део се може сачувати и као STL. Отпор је сила на закрпи `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Цев држана на 80 °C у бетонском зиду хлађеном спољашњим ваздухом.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Цев која скреће под правим углом, а у колену јој се придружује тања и доноси топлију струју: први водич за Ansys Fluent. Половина се мрежи у 3D, са слојевима на зидовима. Нестишљиво и стационарно (simpleFoam): ламинарно испод Рејнолдсовог броја 2300, k-ω SST изнад њега. Топлота не мења струјање. Резултати дају проток, притисак и температуру на сваком улазу и излазу.
 A plate with a round hole	Плоча са округлом рупом
 A point of the axis (along z)	Тачка осе (дуж z)
 A point on each edge	Тачка на свакој ивици
@@ -201,6 +204,7 @@ Cavity	Шупљина
 Cell edges	Ивице ћелије
 Cell size	Величина ћелије
 Cell size at the body (0: automatic)	Величина ћелије на телу (0: аутоматски)
+Cell size away from the walls (0: automatic)	Величина ћелије даље од зидова (0: аутоматски)
 Cells	Ćelije
 Cells across	Ћелије преко
 Cells across the orifice	Ћелије преко отвора
@@ -381,6 +385,8 @@ Design	Дизајн
 Design a converging-diverging nozzle for Mach 2	Пројектуј конвергентно-дивергентну млазницу за Мах 2
 Design back pressure	Пројектовани противпритисак
 Diameter	Пречник
+Diameter of the main pipe	Пречник главне цеви
+Diameter of the side pipe	Пречник бочне цеви
 Difference	Разлика
 Different section or reference definitions: compare the assumptions before interpreting a change.	Различите дефиниције пресека или референци: упореди претпоставке пре тумачења промене.
 Dimension	Димензија
@@ -513,6 +519,7 @@ Flow	Струја
 Flow across heated tubes	Струјање попреко на вруће цеви
 Flow deflection	Скретање струје
 Flow depth	Дубина струје
+Flow out	Проток напоље
 Flow turning round a convex corner through an expansion fan.	Скретање струје око конвексног угла кроз вентилатор разређења.
 Flow velocity stopped	Брзина струје заустављена
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Дубина струје, нормална и критична дубина и Фрудов број трапезног канала.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Коефицијент преноса топлоте
 Heat transfer in a pipe	Пренос топлоте у цеви
 Heated duct	Загрејан канал
 Heated enclosure	Загрејан простор
+Heated wall	Грејани зид
 Height	Висина
 Height z	Висина z
 Height, point {} to {}	Висина, тачка {} до {}
@@ -659,13 +667,16 @@ Initial altitude	Почетна надморска висина
 Initial mass	Почетна маса
 Initial orbital speed	Почетна орбитална брзина
 Initial residual	Почетни резидуум
+Inlet	Улаз
 Inlet Mach number	Мах на улазу
 Inlet diameter	Пречник улаза
 Inlet speed	Брзина на улазу
 Inlet temperature	Температура на улазу
 Inlet velocity (m/s)	Брзина на улазу (m/s)
+Inlets and outlets	Улази и излази
 Inputs	Улази
 Inside	Унутра
+Inside a CAD file	Унутар CAD датотеке
 Inside diameter	Унутрашњи пречник
 Insulated	Изолован
 Integral	Интеграл
@@ -779,6 +790,7 @@ Midpoint	Средина
 Minimize	Умањи
 Minimum	Минимум
 Mirror	Огледало
+Mixing elbow	Колено за мешање
 Mixing length	Дужина мешања
 Mode	Режим
 Model	Модел
@@ -794,6 +806,7 @@ Moment about quarter chord	Момент око четвртине тетиве
 Moment at	Момент у
 Moment {} kN·m at {} m	Момент {} kN·m на {} m
 Moments about	Моменти око
+Most layers on the walls	Највише слојева на зидовима
 Move	Премести
 Move down	Помери надоле
 Move up	Помери нагоре
@@ -858,6 +871,7 @@ Oblique shock	Коси ударни талас
 Offset	Помак
 On the labels of the colour scale: {}, {}, {}.	На ознакама скале боја: {}, {}, {}.
 Once	Једном
+One for each face	Један за сваку страну
 One number of saved reports side by side, against the baseline.	Један број сачуваних извештаја једни поред других, у односу на основу.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Један период цеви размењивача топлоте, дубоко у снопу, где сваки ред види исто струјање. Нестишљиво и стационарно (simpleFoam): ламинарно испод Рејнолдсовог броја 300, k-ω SST изнад њега. Топлота не мења струјање. Резултати дају Нуселтов број и пад притиска једног реда поред корелација.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Једна наредба по реду: чвор, штап, ослонац, оптерећење, пресек, материјал, маса. Јединице су kN, m, GPa, MPa, mm и kg. Оптерећења штапова прате штап: оптерећење надоле на греду нацртану здесна налево је негативно.
@@ -883,6 +897,7 @@ Orifice into the open air	Отвор у отворени ваздух
 Orifice radius	Полупречник отвора
 Ortho	Ортогонално
 Outer diameter	Спољни пречник
+Outlet	Излаз
 Outlet diameter	Пречник излаза
 Outlet pressure	Притисак на излазу
 Outline	Контура
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	Изабери две линије, ил
 Pick two lines.	Изабери две линије.
 Pictures of the recent cases	Слике недавних случајева
 Piece	Део
+Pieces	Делови површине
 Pin	Закачи
 Pin fin	Пин ребро
 Pipe diameter for a pressure budget	Пречник цеви за буџет притиска
 Pipe length	Дужина цеви
 Pipes and channels	Цеви и канали
+Pipes, valves, manifolds…	Цеви, вентили, разделници…
 Place the matching case '{}' beside the data file.	Постави одговарајући случај „{}” поред датотеке података.
 Planar nozzle	Раван млазница
 Planar slot	Раван прорез
@@ -997,6 +1014,7 @@ Radius at the base	Полупречник на бази
 Radius at the top	Полупречник на врху
 Radius of edge {}	Полупречник ивице {}
 Radius of gyration	Полупречник инерције
+Radius of the bend	Полупречник колена
 Radius of the ring	Полупречник прстена
 Radius of the tube	Полупречник цеви
 Rainbow	Дуга
@@ -1182,6 +1200,7 @@ Show the coefficients	Прикажи коефицијенте
 Show the grid	Прикажи мрежу
 Show the loading banner	Прикажи банер учитавања
 Side	Страна
+Side pipe, from the centre of the bend	Бочна цев, од средишта колена
 Side slope (horizontal per vertical)	Нагиб стране (водоравно према усправно)
 Sides	Странице
 Significant digits	Значајне цифре
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Проста греда на два осло
 Simulate	Симулирај
 Size	Величина
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Димензионирај челичну греду дужине 6 m која носи 12 kN/m и провери јој угиб
+Size of the part	Величина дела
 Size of the triangles	Величина троуглова
 Size {} × {} mm	Величина {} × {} mm
 Size {} × {} × {}	Величина {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Брзина испред цеви
 Speed of sound	Брзина звука
 Sphere	Сфера
 Sphere stress	Напон сфере
+Spread	Расипање
 Spring	Опруга
 Spring index	Индекс опруге
 Spring rate	Крутост опруге
@@ -1237,6 +1258,7 @@ Start	Почетак
 Start at the end of a line or an arc.	Почни од краја линије или лука.
 Start from	Почни од
 Start from a rectangle and change its sides	Почни од правоугаоника и промени му странице
+Start of the side pipe, below the centre	Почетак бочне цеви, испод средишта
 Start time	Време почетка
 Starting…	Покреће се…
 Starts over	Почиње испочетка
@@ -1262,6 +1284,8 @@ Stopping	Заустављање
 Stops at the end	Зауставља се на крају
 Storeys	Спратови
 Straight duct	Права цев
+Straight run after the bend	Раван део после колена
+Straight run before the bend	Раван део пре колена
 Stream along	Струја дуж
 Stream speed	Брзина струје
 Streamlines	Линије струје
@@ -1301,6 +1325,7 @@ Surface T / T∞	Површ T / T∞
 Surface p / p∞	Површ p / p∞
 Surfaces	Површи
 Surge pressure	Притисак удара
+Symmetry plane	Раван симетрије
 Symmetry plane on the axis	Раван симетрије на оси
 T (kN·m)	T (kN·m)
 T max (kN·m)	T макс (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	Тангентни лук
 Temperature	Температура
 Temperature change	Промена температуре
 Temperature offset from ISA	Одступање температуре од ISA
+Temperature once mixed	Температура након мешања
 Tetrahedra	Тетраедри
 Tetrahedra of 10 nodes	Тетраедри са 10 чворова
 Tetrahedra of 4 nodes	Тетраедри са 4 чвора
@@ -1426,6 +1452,7 @@ This case	Овај случај
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ово је архивиран пројекат. Поново отвори родни случај у којем се налази да сачуваш његова подешавања и резултате.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Овај модел има {} чворова: решава се кад затражиш, а не при сваком притиску тастера.
 This patch is not in the mesh.	Ова закрпа није у мрежи.
+Those of the file	Они из датотеке
 Threads for a run	Нити за прорачун
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Три ваљка замењују остатак блока: напон је свуда исти.
 Three-span continuous beam	Континуална греда на три распона
@@ -1496,6 +1523,7 @@ Turning angle	Угао скретања
 Turning speed	Брзина окретања
 Turns off the animations of the interface	Искључује анимације интерфејса
 Two burns between circular, coplanar orbits at given altitudes.	Два потиска између кружних, копланарних орбита на задатим висинама.
+Two streams that mix in a pipe	Две струје које се мешају у цеви
 Two-level space frame with floor and wind loads	Дво-нивоски просторни рам са оптерећењима од спратова и ветра
 Two-span beam with a settling support	Греда на два распона са ослонцем који слеже
 Type	Врста
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz макс (kN)
 Wahl factor	Волов фактор
 Wake length	Дужина трага
 Wall	Зид
+Wall at a temperature	Зид на задатој температури
 Wall by part	Зид по делу
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Зидне функције лоше налазе где се струјање одваја од округле цеви: топлота може испасти 40 % нижа, а пад притиска 40 % виши. Користите прву ћелију са y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Функције зида · Однос турбулентне вискозности на улазу 10
@@ -1560,6 +1589,9 @@ Web shear area	Површина смицања ребра
 Web thickness	Дебљина ребра
 Wedge angle	Угао клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Спаја углове записане двапут, уклања троуглове без површине и понављане, окреће троуглове да се слажу са суседима и попуњава мале рупе. Што не може да одлучи, остаје и броји се.
+What comes in less what goes out: {} % of the flow.	Оно што улази мање оно што излази: {} % протока.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Оно што улази имало би {} K када се измеша, а оно што излази има {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Оно што струји унутар дела учитаног из датотеке: затворена површина простора који флуид испуњава, као STL, OBJ, PLY, glTF или STEP. Наведите који су делови површине улази и излази; датотека из једног комада дели се на своје стране. Мрежи се у 3D octree профињавањем, са слојевима на зидовима. Нестишљиво и стационарно (simpleFoam): ламинарно испод Рејнолдсовог броја 2300, k-ω SST изнад њега. Топлота не мења струјање.
 What goes through a plane across the domain.	Оно што пролази кроз раван попречно на домен.
 What happened	Шта се догодило
 What opens at start and what Home remembers.	Шта се отвара при покретању и шта Почетна памти.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	кораци или s, како случај за
 the engine stopped unexpectedly; the case was left as it was	мотор се неочекивано зауставио; случај је остао онакав какав је био
 the file	датотека
 the position of the section is not a number	положај пресека није број
+turbulence	турбуленција
 vertical movement (mm)	вертикално померање (mm)
 y+ (min, mean, max)	y+ (минимум, средња, максимум)
 yields	попушта

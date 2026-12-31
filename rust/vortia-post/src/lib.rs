@@ -33,6 +33,7 @@ mod gci;
 mod history;
 mod map;
 mod nozzle;
+mod openings;
 mod refinement;
 mod report;
 mod seal;
@@ -62,6 +63,7 @@ pub use nozzle::{
     Difference, GasPoint, IdealNozzle, Line, MAX_REFERENCE_BYTES, NozzleAnalysis, NozzleOptions,
     Quantity, Reference,
 };
+pub use openings::{OpeningFlow, OpeningTemperature, OpeningsReport};
 pub use refinement::{Refinement, Trend, refinement};
 pub use report::{Metric, SECTION_SCHEMA, SectionReport};
 pub use seal::{MAX_REPORT_BYTES, Sealed, digest, seal};

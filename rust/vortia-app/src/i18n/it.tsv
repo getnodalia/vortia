@@ -13,6 +13,7 @@
 2D depth (m)	Profondità 2D (m)
 3D	3D
 A .dxf drawing	Un disegno .dxf
+A .stl, .obj, .ply, .gltf, .glb or .step file	Un file .stl, .obj, .ply, .gltf, .glb o .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Un file .stl, .obj, .ply, .gltf, .glb, .step o .dxf
 A .vor, .bdf or .inp file	Un file .vor, .bdf o .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Un .wbpj non contiene mesh o caso: si trovano nella cartella '{}', che deve essere accanto a esso. Copia l'intero progetto (o archivialo da Workbench come .wbpz). Elenca {}.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Un blocco caldo che perde calore
 A hot side, a cold side and a hole the heat has to go round.	Un lato caldo, un lato freddo e un foro attorno al quale il calore deve passare.
 A long body whose ends are held	Un corpo lungo le cui estremità sono bloccate
 A long body with a bore under pressure, in plane strain.	Un corpo lungo con un foro sotto pressione, in deformazione piana.
+A new face begins at an angle of	Una nuova faccia comincia con un angolo di
 A part file (.vortia-part)	Un file di parte (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Una parte che modelli qui con il kernel proprio di Nodalia, come quelli di Torno e Forja: scatole, cilindri, coni, sfere, tori, una sezione alare o un contorno DXF spinto lungo un asse, un contorno ruotato attorno ad esso, ciascuno aggiunto alla parte, sottratto da essa o intersecato con essa. Il flusso attorno è generato in 3D con raffinamento octree (Spalart–Allmaras o k-ω SST); la parte può anche essere salvata come STL. La resistenza è la forza sulla patch `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Un tubo mantenuto a 80 °C in una parete di calcestruzzo raffreddata dall'aria esterna.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Un tubo che gira ad angolo retto, con uno più sottile che vi si unisce nella curva e porta una corrente più calda: il primo tutorial di Ansys Fluent. Metà è discretizzata in 3D, con strati alle pareti. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso. I risultati danno la portata, la pressione e la temperatura a ogni ingresso e uscita.
 A plate with a round hole	Una piastra con un foro rotondo
 A point of the axis (along z)	Un punto dell'asse (lungo z)
 A point on each edge	Un punto su ogni spigolo
@@ -201,6 +204,7 @@ Cavity	Cavità
 Cell edges	Bordi delle celle
 Cell size	Dimensione della cella
 Cell size at the body (0: automatic)	Dimensione della cella sul corpo (0: automatica)
+Cell size away from the walls (0: automatic)	Dimensione delle celle lontano dalle pareti (0: automatica)
 Cells	Celle
 Cells across	Celle attraverso
 Cells across the orifice	Celle attraverso l'orifizio
@@ -381,6 +385,8 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Progetta un ugello convergente-divergente per Mach 2
 Design back pressure	Contropressione di progetto
 Diameter	Diametro
+Diameter of the main pipe	Diametro del tubo principale
+Diameter of the side pipe	Diametro del tubo laterale
 Difference	Differenza
 Different section or reference definitions: compare the assumptions before interpreting a change.	Definizioni di sezione o di riferimento diverse: confronta le ipotesi prima di interpretare una variazione.
 Dimension	Quota
@@ -513,6 +519,7 @@ Flow	Flusso
 Flow across heated tubes	Flusso attraverso tubi caldi
 Flow deflection	Deflessione del flusso
 Flow depth	Altezza del flusso
+Flow out	Portata in uscita
 Flow turning round a convex corner through an expansion fan.	Flusso che gira attorno a uno spigolo convesso attraverso un ventaglio di espansione.
 Flow velocity stopped	La velocità del flusso si è arrestata
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Flusso, altezza normale e critica e numero di Froude di un canale trapezio.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Coefficiente di scambio termico
 Heat transfer in a pipe	Scambio termico in un tubo
 Heated duct	Condotto riscaldato
 Heated enclosure	Cavità riscaldata
+Heated wall	Parete riscaldata
 Height	Altezza
 Height z	Altezza z
 Height, point {} to {}	Altezza, punto {} a {}
@@ -659,13 +667,16 @@ Initial altitude	Altitudine iniziale
 Initial mass	Massa iniziale
 Initial orbital speed	Velocità orbitale iniziale
 Initial residual	Residuo iniziale
+Inlet	Ingresso
 Inlet Mach number	Numero di Mach all'ingresso
 Inlet diameter	Diametro d'ingresso
 Inlet speed	Velocità d'ingresso
 Inlet temperature	Temperatura d'ingresso
 Inlet velocity (m/s)	Velocità d'ingresso (m/s)
+Inlets and outlets	Ingressi e uscite
 Inputs	Ingressi
 Inside	Interno
+Inside a CAD file	Dentro un file CAD
 Inside diameter	Diametro interno
 Insulated	Isolata
 Integral	Integrale
@@ -779,6 +790,7 @@ Midpoint	Punto medio
 Minimize	Riduci a icona
 Minimum	Minimo
 Mirror	Specchio
+Mixing elbow	Gomito miscelatore
 Mixing length	Lunghezza di miscelazione
 Mode	Modalità
 Model	Modello
@@ -794,6 +806,7 @@ Moment about quarter chord	Momento rispetto a un quarto della corda
 Moment at	Momento in
 Moment {} kN·m at {} m	Momento {} kN·m a {} m
 Moments about	Momenti rispetto a
+Most layers on the walls	Massimo di strati alle pareti
 Move	Sposta
 Move down	Sposta giù
 Move up	Sposta su
@@ -858,6 +871,7 @@ Oblique shock	Urto obliquo
 Offset	Offset
 On the labels of the colour scale: {}, {}, {}.	Sulle etichette della scala dei colori: {}, {}, {}.
 Once	Una volta
+One for each face	Una per ogni faccia
 One number of saved reports side by side, against the baseline.	Un numero di report salvati affiancati, rispetto alla baseline.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Un periodo dei tubi di uno scambiatore di calore, all'interno del banco, dove ogni fila vede lo stesso flusso. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 300, k-ω SST sopra. Il calore non cambia il flusso. I risultati danno il numero di Nusselt e la caduta di pressione di una fila accanto alle correlazioni.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Un'istruzione per riga: nodo, asta, vincolo, carico, sezione, materiale, massa. Le unità sono kN, m, GPa, MPa, mm e kg. I carichi sulle aste seguono l'asta: un carico verso il basso su una trave disegnata da sinistra a destra è negativo.
@@ -883,6 +897,7 @@ Orifice into the open air	Orifizio nell'aria aperta
 Orifice radius	Raggio dell'orifizio
 Ortho	Ortogonale
 Outer diameter	Diametro esterno
+Outlet	Uscita
 Outlet diameter	Diametro d'uscita
 Outlet pressure	Pressione d'uscita
 Outline	Contorno
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	Scegli due linee, o due archi o cerchi.
 Pick two lines.	Scegli due linee.
 Pictures of the recent cases	Immagini dei casi recenti
 Piece	Pezzo
+Pieces	Parti
 Pin	Blocca
 Pin fin	Aletta a spillo
 Pipe diameter for a pressure budget	Diametro del tubo per un budget di pressione
 Pipe length	Lunghezza del tubo
 Pipes and channels	Tubi e canali
+Pipes, valves, manifolds…	Tubi, valvole, collettori…
 Place the matching case '{}' beside the data file.	Metti il caso corrispondente '{}' accanto al file di dati.
 Planar nozzle	Ugello piano
 Planar slot	Fessura piana
@@ -997,6 +1014,7 @@ Radius at the base	Raggio alla base
 Radius at the top	Raggio in cima
 Radius of edge {}	Raggio dello spigolo {}
 Radius of gyration	Raggio d'inerzia
+Radius of the bend	Raggio della curva
 Radius of the ring	Raggio dell'anello
 Radius of the tube	Raggio del tubo
 Rainbow	Arcobaleno
@@ -1182,6 +1200,7 @@ Show the coefficients	Mostra i coefficienti
 Show the grid	Mostra la griglia
 Show the loading banner	Mostra il banner di caricamento
 Side	Lato
+Side pipe, from the centre of the bend	Tubo laterale, dal centro della curva
 Side slope (horizontal per vertical)	Pendenza laterale (orizzontale per verticale)
 Sides	Lati
 Significant digits	Cifre significative
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Trave appoggiata, carico uniforme
 Simulate	Simula
 Size	Dimensione
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimensiona una trave in acciaio di 6 m che porta 12 kN/m e verificane la freccia
+Size of the part	Dimensioni del pezzo
 Size of the triangles	Dimensione dei triangoli
 Size {} × {} mm	Dimensione {} × {} mm
 Size {} × {} × {}	Dimensione {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Velocità a monte dei tubi
 Speed of sound	Velocità del suono
 Sphere	Sfera
 Sphere stress	Sforzo sferico
+Spread	Dispersione
 Spring	Molla
 Spring index	Indice della molla
 Spring rate	Costante elastica della molla
@@ -1237,6 +1258,7 @@ Start	Inizio
 Start at the end of a line or an arc.	Inizia dalla fine di una linea o di un arco.
 Start from	Parti da
 Start from a rectangle and change its sides	Parti da un rettangolo e cambia i suoi lati
+Start of the side pipe, below the centre	Inizio del tubo laterale, sotto il centro
 Start time	Tempo di inizio
 Starting…	Avvio in corso…
 Starts over	Ricomincia
@@ -1262,6 +1284,8 @@ Stopping	Arresto in corso
 Stops at the end	Si ferma alla fine
 Storeys	Piani
 Straight duct	Condotto rettilineo
+Straight run after the bend	Tratto rettilineo dopo la curva
+Straight run before the bend	Tratto rettilineo prima della curva
 Stream along	Lungo la corrente
 Stream speed	Velocità della corrente
 Streamlines	Linee di corrente
@@ -1301,6 +1325,7 @@ Surface T / T∞	T / T∞ di superficie
 Surface p / p∞	p / p∞ di superficie
 Surfaces	Superfici
 Surge pressure	Pressione di pulsazione
+Symmetry plane	Piano di simmetria
 Symmetry plane on the axis	Piano di simmetria sull'asse
 T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	Arco tangente
 Temperature	Temperatura
 Temperature change	Variazione di temperatura
 Temperature offset from ISA	Scarto di temperatura rispetto all'ISA
+Temperature once mixed	Temperatura dopo la miscelazione
 Tetrahedra	Tetraedri
 Tetrahedra of 10 nodes	Tetraedri a 10 nodi
 Tetrahedra of 4 nodes	Tetraedri a 4 nodi
@@ -1426,6 +1452,7 @@ This case	Questo caso
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Questo è un progetto archiviato. Riapri il caso nativo salvato per mantenere le sue impostazioni e i suoi risultati.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Questo modello ha {} nodi: viene risolto quando lo chiedi, non a ogni tasto premuto.
 This patch is not in the mesh.	Questa patch non è nella mesh.
+Those of the file	Quelle del file
 Threads for a run	Thread per un'esecuzione
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Tre rulli sostituiscono il resto del blocco: lo sforzo è uguale ovunque.
 Three-span continuous beam	Trave continua a tre campate
@@ -1496,6 +1523,7 @@ Turning angle	Angolo di virata
 Turning speed	Velocità di rotazione
 Turns off the animations of the interface	Disattiva le animazioni dell'interfaccia
 Two burns between circular, coplanar orbits at given altitudes.	Due combustioni tra orbite circolari complanari a date altitudini.
+Two streams that mix in a pipe	Due correnti che si mescolano in un tubo
 Two-level space frame with floor and wind loads	Telaio spaziale a due livelli con carichi di piano e di vento
 Two-span beam with a settling support	Trave a due campate con un appoggio cedevole
 Type	Tipo
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz max (kN)
 Wahl factor	Fattore di Wahl
 Wake length	Lunghezza della scia
 Wall	Parete
+Wall at a temperature	Parete a una temperatura
 Wall by part	Parete per parte
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Le funzioni di parete non colgono bene dove il flusso si stacca da un tubo tondo: il calore può risultare più basso del 40 % e la caduta di pressione più alta del 40 %. Usa una prima cella con y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Funzioni di parete · Rapporto di viscosità turbolenta in ingresso 10
@@ -1560,6 +1589,9 @@ Web shear area	Area di taglio dell'anima
 Web thickness	Spessore dell'anima
 Wedge angle	Angolo del cuneo
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Salda gli angoli scritti due volte, elimina i triangoli senza area e quelli ripetuti, orienta i triangoli in modo concorde e chiude i piccoli fori. Ciò che non può essere deciso viene lasciato e contato.
+What comes in less what goes out: {} % of the flow.	Ciò che entra meno ciò che esce: {} % della portata.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Ciò che entra sarebbe a {} K una volta miscelato, e ciò che esce è a {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ciò che scorre dentro un pezzo letto da un file: la superficie chiusa dello spazio riempito dal fluido, in STL, OBJ, PLY, glTF o STEP. Indica quali parti sono ingressi e uscite; un file in un solo pezzo viene diviso nelle sue facce. Discretizzato in 3D con raffinamento octree e strati alle pareti. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso.
 What goes through a plane across the domain.	Ciò che attraversa un piano nel dominio.
 What happened	Cosa è successo
 What opens at start and what Home remembers.	Cosa si apre all'avvio e cosa ricorda la Home.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	passi o s, come scrive il caso
 the engine stopped unexpectedly; the case was left as it was	il motore si è fermato inaspettatamente; il caso è stato lasciato com'era
 the file	il file
 the position of the section is not a number	la posizione della sezione non è un numero
+turbulence	turbolenza
 vertical movement (mm)	spostamento verticale (mm)
 y+ (min, mean, max)	y+ (min, medio, max)
 yields	snervamento

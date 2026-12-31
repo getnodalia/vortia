@@ -92,6 +92,16 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
             };
             finish(duct(case, patch, time, csv))
         }
+        ["openings", case, rest @ ..] => {
+            let (time, csv) = match rest {
+                [] => (None, None),
+                ["-csv", file] => (None, Some(*file)),
+                [time] if *time != "-csv" => (Some(*time), None),
+                [time, "-csv", file] => (Some(*time), Some(*file)),
+                _ => return Some(usage_error("wrong number of arguments")),
+            };
+            finish(openings(case, time, csv))
+        }
         ["tube-bank", case, rest @ ..] => {
             let (time, csv) = match rest {
                 [] => (None, None),
@@ -103,8 +113,8 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
             finish(tube_bank(case, time, csv))
         }
         [
-            "duct" | "tube-bank" | "probe" | "sample" | "streamline" | "export" | "patch" | "flux"
-            | "balance" | "volume" | "wall",
+            "duct" | "openings" | "tube-bank" | "probe" | "sample" | "streamline" | "export"
+            | "patch" | "flux" | "balance" | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -519,6 +529,55 @@ fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String
     }
     if let Some(file) = csv {
         std::fs::write(file, b.csv()).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// What goes through each inlet and outlet.
+fn openings(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let report = case.openings(&time).map_err(|e| e.to_string())?;
+    let (flow, pressure) = if report.kinematic {
+        ("m3/s", "m2/s2")
+    } else {
+        ("kg/s", "Pa")
+    };
+    let mut out = format!("Time {}\n", shown(&time));
+    for o in &report.openings {
+        let way = if o.flux < 0.0 { "in" } else { "out" };
+        out.push_str(&format!(
+            "{}\n    {way}: {:.5e} {flow} at {:.4} m/s through {:.5e} m2\n    pressure {:.5e} {pressure}\n",
+            o.name,
+            o.flux.abs(),
+            o.speed.abs(),
+            o.area,
+            o.pressure
+        ));
+        if let Some(total) = o.total_pressure {
+            out.push_str(&format!("    total pressure {total:.5e} {pressure}\n"));
+        }
+        if let Some(t) = o.temperature {
+            out.push_str(&format!(
+                "    temperature {:.3} K, from {:.3} to {:.3}, spread {:.3}\n",
+                t.mean, t.min, t.max, t.spread
+            ));
+        }
+    }
+    out.push_str(&format!("In against out: {:+.4} %\n", report.imbalance));
+    if let (Some(mixed), Some(left)) = (report.mixed_inflow(), report.mean_outflow()) {
+        out.push_str(&format!(
+            "What comes in would mix to {mixed:.3} K and what leaves is at {left:.3} K\n"
+        ));
+    }
+    if let Some(file) = csv {
+        std::fs::write(file, report.csv()).map_err(|e| format!("{file}: {e}"))?;
         out.push_str(&format!("Wrote {file}\n"));
     }
     Ok(out)

@@ -97,8 +97,8 @@ pub(super) struct Octree {
 
 /// How the cells are refined.
 pub(super) struct Refinement<'a> {
-    pub surface: &'a TriGrid,
-    pub surface_level: u8,
+    /// Surfaces, each with the level its cells are refined to.
+    pub surfaces: &'a [(TriGrid, u8)],
     pub regions: &'a [Region],
     pub max_cells: usize,
 }
@@ -124,7 +124,11 @@ impl Octree {
         let mut scratch = Vec::new();
         let target = |tree: &Self, k: Key, scratch: &mut Vec<u32>| {
             let (lo, hi) = tree.lattice.cell_box(k);
-            if k.level < refine.surface_level && refine.surface.touches(lo, hi, scratch) {
+            if refine
+                .surfaces
+                .iter()
+                .any(|(s, level)| k.level < *level && s.touches(lo, hi, scratch))
+            {
                 return true;
             }
             refine.regions.iter().any(|r| {

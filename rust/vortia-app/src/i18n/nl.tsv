@@ -13,6 +13,7 @@
 2D depth (m)	2D-diepte (m)
 3D	3D
 A .dxf drawing	Een .dxf-tekening
+A .stl, .obj, .ply, .gltf, .glb or .step file	Een .stl-, .obj-, .ply-, .gltf-, .glb- of .step-bestand
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Een .stl-, .obj-, .ply-, .gltf-, .glb-, .step- of .dxf-bestand
 A .vor, .bdf or .inp file	Een .vor-, .bdf- of .inp-bestand
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Een .wbpj bevat geen mesh of case: die staan in de map '{}', die ernaast moet staan. Kopieer het hele project (of archiveer het vanuit Workbench als .wbpz). Het somt {} op.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Een warm blok dat in de tijd war
 A hot side, a cold side and a hole the heat has to go round.	Een warme zijde, een koude zijde en een gat waar de warmte omheen moet.
 A long body whose ends are held	Een lang lichaam waarvan de uiteinden zijn vastgehouden
 A long body with a bore under pressure, in plane strain.	Een lang lichaam met een boring onder druk, in vlakke rek.
+A new face begins at an angle of	Een nieuw vlak begint bij een hoek van
 A part file (.vortia-part)	Een onderdeelbestand (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Een onderdeel dat je hier modelleert met de eigen kernel van Nodalia, zoals de onderdelen van Torno en Forja: dozen, cilinders, kegels, bollen, torussen, een vleugelsectie of een DXF-omtrek langs een as geduwd, een omtrek rond een as gedraaid, elk toegevoegd aan het onderdeel, eruit gesneden of ermee doorsneden. De stroming eromheen wordt in 3D gemesht met octreeverfijning (Spalart–Allmaras of k-ω SST); het onderdeel kan ook als STL worden opgeslagen. De weerstand is de kracht op het vlak `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Een buis op 80 °C in een betonnen wand die door de buitenlucht wordt afgekoeld.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Een buis met een haakse bocht, waarop in de bocht een dunnere aansluit die een warmere stroom brengt: de eerste tutorial van Ansys Fluent. De helft wordt in 3D gemaasd, met lagen op de wanden. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het debiet, de druk en de temperatuur bij elke in- en uitlaat.
 A plate with a round hole	Een plaat met een rond gat
 A point of the axis (along z)	Een punt van de as (langs z)
 A point on each edge	Een punt op elke rand
@@ -201,6 +204,7 @@ Cavity	Holte
 Cell edges	Celranden
 Cell size	Celgrootte
 Cell size at the body (0: automatic)	Celgrootte bij het lichaam (0: automatisch)
+Cell size away from the walls (0: automatic)	Celgrootte weg van de wanden (0: automatisch)
 Cells	Cellen
 Cells across	Cellen dwars
 Cells across the orifice	Cellen dwars over de opening
@@ -381,6 +385,8 @@ Design	Ontwerp
 Design a converging-diverging nozzle for Mach 2	Ontwerp een convergerend-divergerend mondstuk voor Mach 2
 Design back pressure	Ontwerptegendruk
 Diameter	Diameter
+Diameter of the main pipe	Diameter van de hoofdbuis
+Diameter of the side pipe	Diameter van de zijbuis
 Difference	Verschil
 Different section or reference definitions: compare the assumptions before interpreting a change.	Verschillende doorsnede- of referentiedefinities: vergelijk de aannames voordat je een verandering interpreteert.
 Dimension	Maat
@@ -513,6 +519,7 @@ Flow	Stroming
 Flow across heated tubes	Stroming dwars op warme buizen
 Flow deflection	Stroomafbuiging
 Flow depth	Stroomdiepte
+Flow out	Debiet naar buiten
 Flow turning round a convex corner through an expansion fan.	Stroming die rond een convexe hoek draait via een expansieventilator.
 Flow velocity stopped	Stroomsnelheid gestopt
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Stroming, normale en kritieke diepte en Froude-getal van een trapeziumvormig kanaal.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Warmteoverdrachtscoëfficiënt
 Heat transfer in a pipe	Warmteoverdracht in een buis
 Heated duct	Verwarmd kanaal
 Heated enclosure	Verwarmde ruimte
+Heated wall	Verwarmde wand
 Height	Hoogte
 Height z	Hoogte z
 Height, point {} to {}	Hoogte, punt {} tot {}
@@ -659,13 +667,16 @@ Initial altitude	Beginhoogte
 Initial mass	Beginmassa
 Initial orbital speed	Beginbaansnelheid
 Initial residual	Beginresidu
+Inlet	Inlaat
 Inlet Mach number	Machgetal aan de ingang
 Inlet diameter	Diameter van de inlaat
 Inlet speed	Inlaatsnelheid
 Inlet temperature	Inlaattemperatuur
 Inlet velocity (m/s)	Inlaatsnelheid (m/s)
+Inlets and outlets	In- en uitlaten
 Inputs	Ingangen
 Inside	Binnen
+Inside a CAD file	In een CAD-bestand
 Inside diameter	Binnendiameter
 Insulated	Geïsoleerd
 Integral	Integraal
@@ -779,6 +790,7 @@ Midpoint	Middelpunt
 Minimize	Minimaliseren
 Minimum	Minimum
 Mirror	Spiegel
+Mixing elbow	Mengbocht
 Mixing length	Mengweglengte
 Mode	Modus
 Model	Model
@@ -794,6 +806,7 @@ Moment about quarter chord	Moment om het kwartkoorde
 Moment at	Moment bij
 Moment {} kN·m at {} m	Moment {} kN·m bij {} m
 Moments about	Momenten om
+Most layers on the walls	Hoogste aantal lagen op de wanden
 Move	Verplaatsen
 Move down	Omlaag verplaatsen
 Move up	Omhoog verplaatsen
@@ -858,6 +871,7 @@ Oblique shock	Schuine schok
 Offset	Verschuiving
 On the labels of the colour scale: {}, {}, {}.	Op de labels van de kleurenschaal: {}, {}, {}.
 Once	Eenmaal
+One for each face	Eén per vlak
 One number of saved reports side by side, against the baseline.	Eén getal van bewaarde rapporten naast elkaar, tegenover de referentie.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Eén periode van de buizen van een warmtewisselaar, diep in de bundel, waar elke rij dezelfde stroming ziet. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en het drukverlies van een rij naast de correlaties.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Eén instructie per regel: knooppunt, staaf, steun, belasting, doorsnede, materiaal, massa. De eenheden zijn kN, m, GPa, MPa, mm en kg. Staafbelastingen volgen de staaf: een neerwaartse belasting op een balk die van links naar rechts is getekend, is negatief.
@@ -883,6 +897,7 @@ Orifice into the open air	Opening naar de open lucht
 Orifice radius	Straal van de opening
 Ortho	Orthogonaal
 Outer diameter	Buitendiameter
+Outlet	Uitlaat
 Outlet diameter	Diameter van de uitlaat
 Outlet pressure	Uitlaatdruk
 Outline	Overzicht
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	Kies twee lijnen, of twee bogen of cirke
 Pick two lines.	Kies twee lijnen.
 Pictures of the recent cases	Voorbeelden van de recente cases
 Piece	Stuk
+Pieces	Delen
 Pin	Speld
 Pin fin	Pinvin
 Pipe diameter for a pressure budget	Buisdiameter voor een drukbudget
 Pipe length	Buislengte
 Pipes and channels	Buizen en kanalen
+Pipes, valves, manifolds…	Buizen, kleppen, verdeelstukken…
 Place the matching case '{}' beside the data file.	Zet de passende case '{}' naast het gegevensbestand.
 Planar nozzle	Vlak mondstuk
 Planar slot	Vlakke spleet
@@ -997,6 +1014,7 @@ Radius at the base	Straal aan de basis
 Radius at the top	Straal aan de bovenkant
 Radius of edge {}	Straal van rand {}
 Radius of gyration	Traagheidsstraal
+Radius of the bend	Straal van de bocht
 Radius of the ring	Straal van de ring
 Radius of the tube	Straal van de buis
 Rainbow	Regenboog
@@ -1182,6 +1200,7 @@ Show the coefficients	De coëfficiënten tonen
 Show the grid	Het raster tonen
 Show the loading banner	De laadbanner tonen
 Side	Zijkant
+Side pipe, from the centre of the bend	Zijbuis, vanaf het midden van de bocht
 Side slope (horizontal per vertical)	Zijhelling (horizontaal per verticaal)
 Sides	Zijden
 Significant digits	Significante cijfers
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Eenvoudig ondersteunde balk, gelijkmatige be
 Simulate	Simuleer
 Size	Grootte
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Dimensioneer een 6 m stalen balk die 12 kN/m draagt en controleer de doorbuiging
+Size of the part	Grootte van het onderdeel
 Size of the triangles	Grootte van de driehoeken
 Size {} × {} mm	Grootte {} × {} mm
 Size {} × {} × {}	Grootte {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Snelheid vóór de buizen
 Speed of sound	Geluidssnelheid
 Sphere	Bol
 Sphere stress	Bolspanning
+Spread	Spreiding
 Spring	Veer
 Spring index	Veerindex
 Spring rate	Veerconstante
@@ -1237,6 +1258,7 @@ Start	Start
 Start at the end of a line or an arc.	Begin bij het eind van een lijn of boog.
 Start from	Beginnen vanaf
 Start from a rectangle and change its sides	Begin met een rechthoek en wijzig de zijden
+Start of the side pipe, below the centre	Begin van de zijbuis, onder het midden
 Start time	Starttijd
 Starting…	Opstarten…
 Starts over	Begint opnieuw
@@ -1262,6 +1284,8 @@ Stopping	Stoppen
 Stops at the end	Stopt aan het einde
 Storeys	Verdiepingen
 Straight duct	Rechte kanaal
+Straight run after the bend	Recht stuk na de bocht
+Straight run before the bend	Recht stuk voor de bocht
 Stream along	Stroom langs
 Stream speed	Stroomsnelheid
 Streamlines	Stroomlijnen
@@ -1301,6 +1325,7 @@ Surface T / T∞	Oppervlakte T / T∞
 Surface p / p∞	Oppervlakte p / p∞
 Surfaces	Oppervlakken
 Surge pressure	Pulsdruk
+Symmetry plane	Symmetrievlak
 Symmetry plane on the axis	Symmetrievlak op de as
 T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	Raakboog
 Temperature	Temperatuur
 Temperature change	Temperatuurverandering
 Temperature offset from ISA	Temperatuurafwijking ten opzichte van ISA
+Temperature once mixed	Temperatuur na menging
 Tetrahedra	Tetraëders
 Tetrahedra of 10 nodes	Tetraëders met 10 knooppunten
 Tetrahedra of 4 nodes	Tetraëders met 4 knooppunten
@@ -1426,6 +1452,7 @@ This case	Dit geval
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dit is een gearchiveerd project. Open de bijbehorende eigen case opnieuw om de bewaarde instellingen en resultaten te behouden.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Dit model heeft {} knooppunten: het wordt opgelost wanneer je erom vraagt, niet bij elke toetsaanslag.
 This patch is not in the mesh.	Dit vlak zit niet in de mesh.
+Those of the file	Die van het bestand
 Threads for a run	Threads voor een berekening
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Drie rollen vervangen de rest van het blok: de spanning is overal gelijk.
 Three-span continuous beam	Doorlopende balk over drie overspanningen
@@ -1496,6 +1523,7 @@ Turning angle	Draaihoek
 Turning speed	Draaisnelheid
 Turns off the animations of the interface	Schakelt de animaties van de interface uit
 Two burns between circular, coplanar orbits at given altitudes.	Twee verbrandingen tussen cirkelvormige, coplanaire banen op gegeven hoogten.
+Two streams that mix in a pipe	Twee stromen die in een buis mengen
 Two-level space frame with floor and wind loads	Ruimtelijk fachwerk op twee niveaus met vloer- en windbelastingen
 Two-span beam with a settling support	Balk over twee overspanningen met een zakkende steun
 Type	Type
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz max (kN)
 Wahl factor	Wahl-factor
 Wake length	Lengte van de zog
 Wall	Wand
+Wall at a temperature	Wand op een temperatuur
 Wall by part	Wand per onderdeel
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Wandfuncties vinden slecht waar de stroming een ronde buis loslaat: de warmte kan 40 % te laag uitkomen en het drukverlies 40 % te hoog. Gebruik een eerste cel bij y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Wandfuncties · Verhouding van wervelviscositeit bij instroom 10
@@ -1560,6 +1589,9 @@ Web shear area	Lijfschuifoppervlak
 Web thickness	Lijfdikte
 Wedge angle	Wighoek
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Last de hoekpunten die twee keer zijn geschreven samen, verwijdert driehoeken zonder oppervlakte en dubbele, draait driehoeken zodat ze overeenkomen, en vult kleine gaten. Wat het niet kan beslissen, blijft staan en wordt geteld.
+What comes in less what goes out: {} % of the flow.	Wat erin gaat min wat eruit gaat: {} % van het debiet.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Wat erin gaat zou gemengd {} K zijn, en wat eruit gaat is {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Wat er stroomt in een onderdeel uit een bestand: het gesloten oppervlak van de ruimte die de vloeistof vult, als STL, OBJ, PLY, glTF of STEP. Geef aan welke delen in- en uitlaten zijn; een bestand uit één stuk wordt in zijn vlakken gesneden. In 3D gemaasd met octree-verfijning en lagen op de wanden. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet.
 What goes through a plane across the domain.	Wat door een vlak over het domein gaat.
 What happened	Wat er gebeurde
 What opens at start and what Home remembers.	Wat bij het starten opent en wat Start onthoudt.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	stappen of s, zoals de case schrijft
 the engine stopped unexpectedly; the case was left as it was	de motor is onverwacht gestopt; de case is gelaten zoals hij was
 the file	het bestand
 the position of the section is not a number	de positie van de doorsnede is geen getal
+turbulence	turbulentie
 vertical movement (mm)	verticale beweging (mm)
 y+ (min, mean, max)	y+ (min, gemiddeld, max)
 yields	bezwijkt

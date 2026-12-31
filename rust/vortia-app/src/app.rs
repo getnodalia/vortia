@@ -34,6 +34,7 @@ mod assistant;
 mod drawn_view;
 mod heat;
 mod imported;
+mod inside;
 mod modelled;
 mod module_bar;
 mod module_start;

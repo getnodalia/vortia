@@ -26,6 +26,7 @@ pub mod bodymesh;
 pub mod cff;
 pub mod cgns;
 pub mod check;
+pub mod elbow;
 pub mod error;
 pub mod fluent;
 pub mod fluent_setup;

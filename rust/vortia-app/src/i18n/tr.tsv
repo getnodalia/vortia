@@ -13,6 +13,7 @@
 2D depth (m)	2B derinlik (m)
 3D	3B
 A .dxf drawing	Bir .dxf çizimi
+A .stl, .obj, .ply, .gltf, .glb or .step file	Bir .stl, .obj, .ply, .gltf, .glb ya da .step dosyası
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Bir .stl, .obj, .ply, .gltf, .glb, .step ya da .dxf dosyası
 A .vor, .bdf or .inp file	Bir .vor, .bdf ya da .inp dosyası
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Bir .wbpj ağ ya da durum içermez: bunlar yanında olması gereken '{}' klasöründe. Tüm projeyi kopyala (ya da Workbench'ten .wbpz olarak arşivle). {} listeler.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Taşınımla ısı kaybeden sıc
 A hot side, a cold side and a hole the heat has to go round.	Sıcak bir yan, soğuk bir yan ve ısının dolaşması gereken bir delik.
 A long body whose ends are held	Uçları tutulan uzun bir gövde
 A long body with a bore under pressure, in plane strain.	Düzlem birim deformasyonda, basınç altında bir delikli uzun gövde.
+A new face begins at an angle of	Yeni bir yüz şu açıda başlar
 A part file (.vortia-part)	Bir parça dosyası (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Torno ve Forja'daki gibi Nodalia'nın kendi çekirdeğiyle burada modellediğin bir parça: kutular, silindirler, koniler, küreler, simitler, bir kanat kesiti ya da bir eksen boyunca itilen bir DXF dış hattı, etrafında döndürülen bir dış hat; her biri parçaya eklenir, parçadan çıkarılır ya da parçayla kesiştirilir. Çevresindeki akış oktree iyileştirmesiyle 3B olarak ağlanır (Spalart–Allmaras ya da k-ω SST); parça STL olarak da kaydedilebilir. Sürükleme, `body` yamasındaki kuvvettir.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Dış havayla soğutulan bir beton duvarda 80 °C'de tutulan bir boru.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Dik açıyla dönen bir boru ve dirsekte ona katılıp daha sıcak bir akım getiren daha ince bir boru: Ansys Fluent'in ilk öğreticisi. Yarısı, duvarlarda katmanlarla 3B olarak ağlanır. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar her giriş ve çıkıştaki akışı, basıncı ve sıcaklığı verir.
 A plate with a round hole	Yuvarlak delikli bir levha
 A point of the axis (along z)	Eksenin bir noktası (z boyunca)
 A point on each edge	Her kenarda bir nokta
@@ -201,6 +204,7 @@ Cavity	Boşluk
 Cell edges	Hücre kenarları
 Cell size	Hücre boyutu
 Cell size at the body (0: automatic)	Cisimdeki hücre boyutu (0: otomatik)
+Cell size away from the walls (0: automatic)	Duvarlardan uzakta hücre boyutu (0: otomatik)
 Cells	Hücreler
 Cells across	Enine hücre
 Cells across the orifice	Açıklık boyunca hücre
@@ -381,6 +385,8 @@ Design	Tasarım
 Design a converging-diverging nozzle for Mach 2	Mach 2 için yakınsak-ıraksak bir nozul tasarla
 Design back pressure	Tasarım arka basıncı
 Diameter	Çap
+Diameter of the main pipe	Ana borunun çapı
+Diameter of the side pipe	Yan borunun çapı
 Difference	Fark
 Different section or reference definitions: compare the assumptions before interpreting a change.	Farklı kesit ya da referans tanımları: bir değişikliği yorumlamadan önce varsayımları karşılaştır.
 Dimension	Boyut
@@ -513,6 +519,7 @@ Flow	Akış
 Flow across heated tubes	Sıcak borulara dik akış
 Flow deflection	Akış sapması
 Flow depth	Akış derinliği
+Flow out	Dışarı akış
 Flow turning round a convex corner through an expansion fan.	Bir genişleme fanı üzerinden dışbükey bir köşe etrafında akışın dönmesi.
 Flow velocity stopped	Akış hızı durdu
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Yamuk bir kanalın akış, normal ve kritik derinliği ve Froude sayısı.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Isı transfer katsayısı
 Heat transfer in a pipe	Boruda ısı geçişi
 Heated duct	Isıtılan kanal
 Heated enclosure	Isıtılmış kapalı hacim
+Heated wall	Isıtılan duvar
 Height	Yükseklik
 Height z	Yükseklik z
 Height, point {} to {}	Yükseklik, {} noktasından {} noktasına
@@ -659,13 +667,16 @@ Initial altitude	İlk irtifa
 Initial mass	İlk kütle
 Initial orbital speed	İlk yörünge hızı
 Initial residual	İlk artık
+Inlet	Giriş
 Inlet Mach number	Giriş Mach sayısı
 Inlet diameter	Giriş çapı
 Inlet speed	Giriş hızı
 Inlet temperature	Giriş sıcaklığı
 Inlet velocity (m/s)	Giriş hızı (m/s)
+Inlets and outlets	Girişler ve çıkışlar
 Inputs	Girişler
 Inside	İçeride
+Inside a CAD file	Bir CAD dosyasının içi
 Inside diameter	İç çap
 Insulated	Yalıtımlı
 Integral	İntegral
@@ -779,6 +790,7 @@ Midpoint	Orta nokta
 Minimize	Küçült
 Minimum	En Az
 Mirror	Ayna
+Mixing elbow	Karışım dirseği
 Mixing length	Karışım uzunluğu
 Mode	Mod
 Model	Model
@@ -794,6 +806,7 @@ Moment about quarter chord	Çeyrek veter etrafında moment
 Moment at	Moment konumu
 Moment {} kN·m at {} m	{} kN·m moment, {} m'de
 Moments about	Etrafındaki moment
+Most layers on the walls	Duvarlarda en çok katman
 Move	Taşı
 Move down	Aşağı taşı
 Move up	Yukarı taşı
@@ -858,6 +871,7 @@ Oblique shock	Eğik şok
 Offset	Kaydırma
 On the labels of the colour scale: {}, {}, {}.	Renk ölçeğinin etiketlerinde: {}, {}, {}.
 Once	Bir kez
+One for each face	Her yüz için bir tane
 One number of saved reports side by side, against the baseline.	Kaydedilmiş raporların bir sayısı yan yana, temele karşı.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Bir ısı değiştiricinin borularının, her sıranın aynı akışı gördüğü demet içindeki bir periyodu. Sıkıştırılamaz ve kararlı (simpleFoam): 300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar, Nusselt sayısını ve bir sıranın basınç düşüşünü korelasyonların yanında verir.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Satır başına bir ifade: düğüm, eleman, mesnet, yük, kesit, malzeme, kütle. Birimler kN, m, GPa, MPa, mm ve kg'dir. Eleman yükleri elemanı izler: soldan sağa çizilmiş bir kirişe aşağı yönlü yük negatiftir.
@@ -883,6 +897,7 @@ Orifice into the open air	Açık havaya açıklık
 Orifice radius	Açıklık yarıçapı
 Ortho	Dik
 Outer diameter	Dış çap
+Outlet	Çıkış
 Outlet diameter	Çıkış çapı
 Outlet pressure	Çıkış basıncı
 Outline	Anahat
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	İki çizgi ya da iki yay ya da daire se
 Pick two lines.	İki çizgi seç.
 Pictures of the recent cases	Son durumların resimleri
 Piece	Parça
+Pieces	Parçalar
 Pin	Sabitle
 Pin fin	Pim kanat
 Pipe diameter for a pressure budget	Basınç bütçesi için boru çapı
 Pipe length	Boru uzunluğu
 Pipes and channels	Borular ve kanallar
+Pipes, valves, manifolds…	Borular, vanalar, manifoldlar…
 Place the matching case '{}' beside the data file.	Eşleşen '{}' durumunu veri dosyasının yanına koy.
 Planar nozzle	Düzlemsel nozul
 Planar slot	Düzlemsel yuva
@@ -997,6 +1014,7 @@ Radius at the base	Tabandaki yarıçap
 Radius at the top	Üstteki yarıçap
 Radius of edge {}	{} kenarının yarıçapı
 Radius of gyration	Atalet yarıçapı
+Radius of the bend	Dirseğin yarıçapı
 Radius of the ring	Halkanın yarıçapı
 Radius of the tube	Borunun yarıçapı
 Rainbow	Gökkuşağı
@@ -1182,6 +1200,7 @@ Show the coefficients	Katsayıları göster
 Show the grid	Izgarayı göster
 Show the loading banner	Yükleme afişini göster
 Side	Yan
+Side pipe, from the centre of the bend	Yan boru, dirseğin merkezinden
 Side slope (horizontal per vertical)	Yan eğim (yatay / düşey)
 Sides	Kenarlar
 Significant digits	Anlamlı basamaklar
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Düzgün yüklü basit mesnetli kiriş
 Simulate	Benzetim yap
 Size	Boyut
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m yük taşıyan 6 m uzunluğunda bir çelik kirişi boyutlandır ve sehimini denetle
+Size of the part	Parçanın boyutu
 Size of the triangles	Üçgenlerin boyutu
 Size {} × {} mm	Boyut {} × {} mm
 Size {} × {} × {}	Boyut {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Boruların önündeki hız
 Speed of sound	Ses hızı
 Sphere	Küre
 Sphere stress	Küre gerilmesi
+Spread	Dağılım
 Spring	Yay
 Spring index	Yay indeksi
 Spring rate	Yay sabiti
@@ -1237,6 +1258,7 @@ Start	Başlangıç
 Start at the end of a line or an arc.	Bir çizginin ya da yayın ucundan başla.
 Start from	Başlangıç noktası
 Start from a rectangle and change its sides	Bir dikdörtgenden başla ve kenarlarını değiştir
+Start of the side pipe, below the centre	Yan borunun başlangıcı, merkezin altında
 Start time	Başlangıç zamanı
 Starting…	Başlatılıyor…
 Starts over	Baştan başlar
@@ -1262,6 +1284,8 @@ Stopping	Durduruluyor
 Stops at the end	Sonunda durur
 Storeys	Katlar
 Straight duct	Düz kanal
+Straight run after the bend	Dirsekten sonraki düz kısım
+Straight run before the bend	Dirsekten önceki düz kısım
 Stream along	Akış yönü
 Stream speed	Akış hızı
 Streamlines	Akım çizgileri
@@ -1301,6 +1325,7 @@ Surface T / T∞	Yüzey T / T∞
 Surface p / p∞	Yüzey p / p∞
 Surfaces	Yüzeyler
 Surge pressure	Şok basıncı
+Symmetry plane	Simetri düzlemi
 Symmetry plane on the axis	Eksen üzerinde simetri düzlemi
 T (kN·m)	T (kN·m)
 T max (kN·m)	T maks (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	Teğet yay
 Temperature	Sıcaklık
 Temperature change	Sıcaklık değişimi
 Temperature offset from ISA	ISA'dan sıcaklık sapması
+Temperature once mixed	Karıştıktan sonraki sıcaklık
 Tetrahedra	Dörtyüzlüler
 Tetrahedra of 10 nodes	10 düğümlü dörtyüzlüler
 Tetrahedra of 4 nodes	4 düğümlü dörtyüzlüler
@@ -1426,6 +1452,7 @@ This case	Bu durum
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Bu arşivlenmiş bir proje. Kayıtlı ayarlarını ve sonuçlarını korumak için içinde bulunduğu yerel durumu yeniden aç.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Bu modelin {} düğümü var: her tuş vuruşunda değil, istediğinde çözülür.
 This patch is not in the mesh.	Bu yama ağda yok.
+Those of the file	Dosyadakiler
 Threads for a run	Bir çözüm için iş parçacıkları
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Üç silindir bloğun geri kalanının yerini tutar: gerilme her yerde aynıdır.
 Three-span continuous beam	Üç açıklıklı sürekli kiriş
@@ -1496,6 +1523,7 @@ Turning angle	Dönme açısı
 Turning speed	Dönme hızı
 Turns off the animations of the interface	Arayüzün animasyonlarını kapatır
 Two burns between circular, coplanar orbits at given altitudes.	Verilen irtifalardaki dairesel, aynı düzlemdeki yörüngeler arasında iki yanma.
+Two streams that mix in a pipe	Bir boruda karışan iki akım
 Two-level space frame with floor and wind loads	Kat ve rüzgâr yüklü iki katlı uzay çerçeve
 Two-span beam with a settling support	Oturan mesnetli iki açıklıklı kiriş
 Type	Tür
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz maks (kN)
 Wahl factor	Wahl çarpanı
 Wake length	İz uzunluğu
 Wall	Duvar
+Wall at a temperature	Belirli sıcaklıkta duvar
 Wall by part	Parçaya göre duvar
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Duvar fonksiyonları akışın yuvarlak bir borudan nerede ayrıldığını iyi bulamaz: ısı %40 düşük, basınç düşüşü %40 yüksek çıkabilir. y+ = 1 olan bir ilk hücre kullanın.
 Wall functions · Inlet eddy viscosity ratio 10	Duvar fonksiyonları · Giriş girdap viskozite oranı 10
@@ -1560,6 +1589,9 @@ Web shear area	Gövde kayma alanı
 Web thickness	Gövde kalınlığı
 Wedge angle	Kama açısı
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	İki kez yazılmış köşeleri birleştirir, alansız ve yinelenen üçgenleri çıkarır, üçgenleri komşularıyla uyuşacak biçimde çevirir ve küçük delikleri doldurur. Karar veremediği şeyler kalır ve sayılır.
+What comes in less what goes out: {} % of the flow.	Giren eksi çıkan: akışın % {} kadarı.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Giren, karıştığında {} K olurdu; çıkan ise {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dosyadan okunan bir parçanın içinde akan: akışkanın doldurduğu boşluğun kapalı yüzeyi; STL, OBJ, PLY, glTF veya STEP olarak. Hangi parçaların giriş ve çıkış olduğunu belirtin; tek parça bir dosya yüzlerine ayrılır. Duvarlarda katmanlarla, octree inceltmesiyle 3B olarak ağlanır. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez.
 What goes through a plane across the domain.	Alanın enine bir düzlemden geçen akı.
 What happened	Ne oldu
 What opens at start and what Home remembers.	Başlangıçta ne açılır ve Başlangıç neyi hatırlar.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	durum yazdığı gibi adım ya da s
 the engine stopped unexpectedly; the case was left as it was	çekirdek beklenmedik biçimde durdu; durum olduğu gibi bırakıldı
 the file	dosya
 the position of the section is not a number	kesitin konumu bir sayı değil
+turbulence	türbülans
 vertical movement (mm)	düşey hareket (mm)
 y+ (min, mean, max)	y+ (en küçük, ortalama, en büyük)
 yields	akar

@@ -13,6 +13,7 @@
 2D depth (m)	Kedalaman 2D (m)
 3D	3D
 A .dxf drawing	Berkas gambar .dxf
+A .stl, .obj, .ply, .gltf, .glb or .step file	Berkas .stl, .obj, .ply, .gltf, .glb, atau .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Berkas .stl, .obj, .ply, .gltf, .glb, .step, atau .dxf
 A .vor, .bdf or .inp file	Berkas .vor, .bdf, atau .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Sebuah .wbpj tidak memuat mesh atau kasus: keduanya ada di folder '{}', yang harus berada di sebelahnya. Salin seluruh proyek (atau arsipkan dari Workbench sebagai .wbpz). Ada {} item yang tercantum.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Blok panas yang kehilangan panas
 A hot side, a cold side and a hole the heat has to go round.	Sisi panas, sisi dingin, dan lubang yang harus dilalui panas.
 A long body whose ends are held	Badan panjang yang ujung-ujungnya ditahan
 A long body with a bore under pressure, in plane strain.	Badan panjang dengan lubang di bawah tekanan, dalam regangan bidang.
+A new face begins at an angle of	Muka baru dimulai pada sudut
 A part file (.vortia-part)	Berkas bagian (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Bagian yang Anda modelkan di sini dengan kernel Nodalia sendiri, seperti milik Torno dan Forja: kotak, silinder, kerucut, bola, torus, penampang sayap, atau garis luar DXF yang didorong sepanjang sumbu, garis luar yang diputar mengelilinginya, masing-masing ditambahkan ke bagian, dipotong darinya, atau diiris dengannya. Aliran di sekitarnya dibuat mesh 3D dengan penghalusan octree (Spalart–Allmaras atau k-ω SST); bagian juga dapat disimpan sebagai STL. Hambatan adalah gaya pada patch `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Pipa yang dipertahankan pada 80 °C di dalam dinding beton yang didinginkan udara luar.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Pipa yang berbelok siku-siku, dengan pipa lebih tipis yang bergabung di belokan dan membawa aliran lebih panas: tutorial pertama Ansys Fluent. Separuhnya dijala dalam 3D, dengan lapisan pada dinding. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberi aliran, tekanan, dan suhu di setiap saluran masuk dan keluar.
 A plate with a round hole	Pelat dengan lubang bundar
 A point of the axis (along z)	Titik pada sumbu (sepanjang z)
 A point on each edge	Satu titik pada setiap tepi
@@ -201,6 +204,7 @@ Cavity	Rongga
 Cell edges	Tepi sel
 Cell size	Ukuran sel
 Cell size at the body (0: automatic)	Ukuran sel pada benda (0: otomatis)
+Cell size away from the walls (0: automatic)	Ukuran sel jauh dari dinding (0: otomatis)
 Cells	Sel
 Cells across	Sel melintang
 Cells across the orifice	Sel melintang orifis
@@ -381,6 +385,8 @@ Design	Desain
 Design a converging-diverging nozzle for Mach 2	Rancang nosel konvergen-divergen untuk Mach 2
 Design back pressure	Tekanan balik rancangan
 Diameter	Diameter
+Diameter of the main pipe	Diameter pipa utama
+Diameter of the side pipe	Diameter pipa samping
 Difference	Selisih
 Different section or reference definitions: compare the assumptions before interpreting a change.	Definisi penampang atau referensi berbeda: bandingkan asumsinya sebelum menafsirkan perubahan.
 Dimension	Dimensi
@@ -513,6 +519,7 @@ Flow	Aliran
 Flow across heated tubes	Aliran melintasi pipa panas
 Flow deflection	Pembelokan aliran
 Flow depth	Kedalaman aliran
+Flow out	Aliran keluar
 Flow turning round a convex corner through an expansion fan.	Aliran berbelok mengelilingi sudut cembung melalui kipas ekspansi.
 Flow velocity stopped	Kecepatan aliran berhenti
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Aliran, kedalaman normal dan kritis, serta bilangan Froude pada saluran trapesium.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Koefisien perpindahan panas
 Heat transfer in a pipe	Perpindahan panas dalam pipa
 Heated duct	Saluran yang dipanaskan
 Heated enclosure	Ruang tertutup yang dipanaskan
+Heated wall	Dinding yang dipanaskan
 Height	Tinggi
 Height z	Tinggi z
 Height, point {} to {}	Tinggi, titik {} ke {}
@@ -659,13 +667,16 @@ Initial altitude	Ketinggian awal
 Initial mass	Massa awal
 Initial orbital speed	Kecepatan orbit awal
 Initial residual	Residual awal
+Inlet	Saluran masuk
 Inlet Mach number	Bilangan Mach masuk
 Inlet diameter	Diameter masuk
 Inlet speed	Kecepatan masuk
 Inlet temperature	Suhu masuk
 Inlet velocity (m/s)	Kecepatan masuk (m/s)
+Inlets and outlets	Saluran masuk dan keluar
 Inputs	Masukan
 Inside	Dalam
+Inside a CAD file	Di dalam berkas CAD
 Inside diameter	Diameter dalam
 Insulated	Terisolasi
 Integral	Integral
@@ -779,6 +790,7 @@ Midpoint	Titik tengah
 Minimize	Perkecil
 Minimum	Minimum
 Mirror	Cermin
+Mixing elbow	Siku pencampur
 Mixing length	Panjang pencampuran
 Mode	Mode
 Model	Model
@@ -794,6 +806,7 @@ Moment about quarter chord	Momen terhadap seperempat tali busur
 Moment at	Momen pada
 Moment {} kN·m at {} m	Momen {} kN·m pada {} m
 Moments about	Momen terhadap
+Most layers on the walls	Lapisan terbanyak pada dinding
 Move	Pindahkan
 Move down	Turunkan
 Move up	Naikkan
@@ -858,6 +871,7 @@ Oblique shock	Kejut miring
 Offset	Offset
 On the labels of the colour scale: {}, {}, {}.	Pada label skala warna: {}, {}, {}.
 Once	Sekali
+One for each face	Satu untuk setiap muka
 One number of saved reports side by side, against the baseline.	Satu angka dari laporan yang disimpan berdampingan, dibandingkan dengan dasar.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Satu periode pipa penukar panas, jauh di dalam berkas, tempat setiap baris melihat aliran yang sama. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan penurunan tekanan satu baris di samping korelasi.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Satu pernyataan per baris: simpul, batang, tumpuan, beban, penampang, material, massa. Satuannya kN, m, GPa, MPa, mm, dan kg. Beban batang mengikuti batangnya: beban ke bawah pada balok yang digambar dari kiri ke kanan bernilai negatif.
@@ -883,6 +897,7 @@ Orifice into the open air	Orifis ke udara terbuka
 Orifice radius	Radius orifis
 Ortho	Ortho
 Outer diameter	Diameter luar
+Outlet	Saluran keluar
 Outlet diameter	Diameter keluaran
 Outlet pressure	Tekanan keluaran
 Outline	Garis luar
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	Pilih dua garis, atau dua busur atau lin
 Pick two lines.	Pilih dua garis.
 Pictures of the recent cases	Gambar kasus terbaru
 Piece	Potongan
+Pieces	Bagian
 Pin	Sematkan
 Pin fin	Sirip pin
 Pipe diameter for a pressure budget	Diameter pipa untuk anggaran tekanan
 Pipe length	Panjang pipa
 Pipes and channels	Pipa dan saluran
+Pipes, valves, manifolds…	Pipa, katup, manifol…
 Place the matching case '{}' beside the data file.	Letakkan kasus '{}' yang cocok di sebelah berkas data.
 Planar nozzle	Nosel datar
 Planar slot	Celah datar
@@ -997,6 +1014,7 @@ Radius at the base	Jari-jari di alas
 Radius at the top	Jari-jari di puncak
 Radius of edge {}	Jari-jari tepi {}
 Radius of gyration	Jari-jari girasi
+Radius of the bend	Jari-jari belokan
 Radius of the ring	Jari-jari cincin
 Radius of the tube	Jari-jari tabung
 Rainbow	Pelangi
@@ -1182,6 +1200,7 @@ Show the coefficients	Tampilkan koefisien
 Show the grid	Tampilkan kisi
 Show the loading banner	Tampilkan spanduk pemuatan
 Side	Samping
+Side pipe, from the centre of the bend	Pipa samping, dari pusat belokan
 Side slope (horizontal per vertical)	Kemiringan sisi (horizontal per vertikal)
 Sides	Sisi
 Significant digits	Digit signifikan
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Balok di atas dua tumpuan, beban merata
 Simulate	Simulasikan
 Size	Ukuran
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Ukur balok baja 6 m yang memikul 12 kN/m dan periksa lendutannya
+Size of the part	Ukuran komponen
 Size of the triangles	Ukuran segitiga
 Size {} × {} mm	Ukuran {} × {} mm
 Size {} × {} × {}	Ukuran {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Kecepatan di depan pipa
 Speed of sound	Kecepatan suara
 Sphere	Bola
 Sphere stress	Tegangan bola
+Spread	Sebaran
 Spring	Pegas
 Spring index	Indeks pegas
 Spring rate	Konstanta pegas
@@ -1237,6 +1258,7 @@ Start	Mulai
 Start at the end of a line or an arc.	Mulai dari ujung garis atau busur.
 Start from	Mulai dari
 Start from a rectangle and change its sides	Mulai dari persegi panjang dan ubah sisinya
+Start of the side pipe, below the centre	Awal pipa samping, di bawah pusat
 Start time	Waktu mulai
 Starting…	Memulai…
 Starts over	Mulai ulang
@@ -1262,6 +1284,8 @@ Stopping	Menghentikan
 Stops at the end	Berhenti di akhir
 Storeys	Lantai
 Straight duct	Saluran lurus
+Straight run after the bend	Bagian lurus setelah belokan
+Straight run before the bend	Bagian lurus sebelum belokan
 Stream along	Sepanjang aliran
 Stream speed	Kecepatan aliran
 Streamlines	Garis arus
@@ -1301,6 +1325,7 @@ Surface T / T∞	T / T∞ permukaan
 Surface p / p∞	p / p∞ permukaan
 Surfaces	Permukaan
 Surge pressure	Tekanan lonjakan
+Symmetry plane	Bidang simetri
 Symmetry plane on the axis	Bidang simetri pada sumbu
 T (kN·m)	T (kN·m)
 T max (kN·m)	T maks (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	Busur singgung
 Temperature	Suhu
 Temperature change	Perubahan suhu
 Temperature offset from ISA	Selisih suhu terhadap ISA
+Temperature once mixed	Suhu setelah tercampur
 Tetrahedra	Tetrahedron
 Tetrahedra of 10 nodes	Tetrahedron 10 simpul
 Tetrahedra of 4 nodes	Tetrahedron 4 simpul
@@ -1426,6 +1452,7 @@ This case	Kasus ini
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ini adalah proyek terarsip. Buka kembali kasus asli yang tersimpan untuk mempertahankan pengaturan dan hasil yang disimpan.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Model ini memiliki {} simpul: diselesaikan saat Anda memintanya, bukan pada setiap ketukan tombol.
 This patch is not in the mesh.	Patch ini tidak ada dalam mesh.
+Those of the file	Milik berkas
 Threads for a run	Utas untuk sebuah proses
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Tiga rol menggantikan sisa blok: tegangannya sama di mana-mana.
 Three-span continuous beam	Balok menerus tiga bentang
@@ -1496,6 +1523,7 @@ Turning angle	Sudut belok
 Turning speed	Kecepatan putar
 Turns off the animations of the interface	Mematikan animasi antarmuka
 Two burns between circular, coplanar orbits at given altitudes.	Dua pembakaran di antara orbit lingkaran yang sebidang pada ketinggian tertentu.
+Two streams that mix in a pipe	Dua aliran yang bercampur dalam pipa
 Two-level space frame with floor and wind loads	Rangka ruang dua tingkat dengan beban lantai dan angin
 Two-span beam with a settling support	Balok dua bentang dengan tumpuan yang menurun
 Type	Jenis
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz maks (kN)
 Wahl factor	Faktor Wahl
 Wake length	Panjang jejak
 Wall	Dinding
+Wall at a temperature	Dinding pada suatu suhu
 Wall by part	Dinding per bagian
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Fungsi dinding kurang tepat menemukan tempat aliran lepas dari pipa bundar: panas bisa terbaca 40 % terlalu rendah dan penurunan tekanan 40 % terlalu tinggi. Gunakan sel pertama pada y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Fungsi dinding · Rasio viskositas pusaran masuk 10
@@ -1560,6 +1589,9 @@ Web shear area	Luas geser badan
 Web thickness	Tebal badan
 Wedge angle	Sudut baji
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Menyambungkan sudut yang ditulis dua kali, membuang segitiga tanpa luas dan yang berulang, memutar segitiga agar sesuai, dan mengisi lubang kecil. Yang tidak dapat diputuskan dibiarkan dan dihitung.
+What comes in less what goes out: {} % of the flow.	Yang masuk dikurangi yang keluar: {} % dari aliran.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Yang masuk akan bersuhu {} K setelah tercampur, dan yang keluar bersuhu {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Yang mengalir di dalam komponen yang dibaca dari berkas: permukaan tertutup dari ruang yang diisi fluida, sebagai STL, OBJ, PLY, glTF, atau STEP. Tentukan bagian mana yang menjadi saluran masuk dan keluar; berkas yang terdiri dari satu bagian dipotong menjadi muka-mukanya. Dijala dalam 3D dengan penghalusan octree dan lapisan pada dinding. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran.
 What goes through a plane across the domain.	Apa yang melewati bidang di seluruh domain.
 What happened	Apa yang terjadi
 What opens at start and what Home remembers.	Apa yang dibuka saat mulai dan apa yang diingat Beranda.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	langkah atau s, sesuai yang ditulis kasus
 the engine stopped unexpectedly; the case was left as it was	mesin berhenti secara tak terduga; kasus dibiarkan apa adanya
 the file	berkas
 the position of the section is not a number	posisi penampang bukan angka
+turbulence	turbulensi
 vertical movement (mm)	perpindahan vertikal (mm)
 y+ (min, mean, max)	y+ (min, rata-rata, maks)
 yields	luluh

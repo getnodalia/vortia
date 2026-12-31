@@ -13,6 +13,7 @@
 2D depth (m)	二維深度（m）
 3D	3D
 A .dxf drawing	.dxf 圖面
+A .stl, .obj, .ply, .gltf, .glb or .step file	.stl、.obj、.ply、.gltf、.glb 或 .step 檔
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step 或 .dxf 檔
 A .vor, .bdf or .inp file	.vor、.bdf 或 .inp 檔
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 不含網格或算例：它們位於必須與之相鄰的資料夾「{}」中。請複製整個專案（或在 Workbench 中封存為 .wbpz）。它列出了 {}。
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	隨時間透過對流散熱的�
 A hot side, a cold side and a hole the heat has to go round.	一側熱、一側冷，中間有熱量必須繞過的孔。
 A long body whose ends are held	兩端受約束的長物體
 A long body with a bore under pressure, in plane strain.	平面應變下、孔內承壓的長物體。
+A new face begins at an angle of	新的面開始於夾角
 A part file (.vortia-part)	零件檔（.vortia-part）
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	您可在此以 Nodalia 自有核心建模的零件，與 Torno 和 Forja 的零件相同：方塊、圓柱、圓錐、球體、環面、機翼斷面，或沿軸擠出的 DXF 輪廓，繞軸旋轉的輪廓，每個都可加入零件、從中切除或與之求交。其周圍的流場以八叉樹加密進行三維劃分（Spalart–Allmaras 或 k-ω SST）；零件也可儲存為 STL。阻力為作用在 `body` 面片上的力。
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	混凝土牆中保持在 80 °C 的管道，外側被空氣冷卻。
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	一根直角轉彎的管子，較細的管子在彎曲處匯入，帶來較熱的流體：Ansys Fluent 的第一個教學。取其一半劃分三維網格，壁面帶邊界層。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。結果給出每個入口和出口的流量、壓力和溫度。
 A plate with a round hole	帶圓孔的板
 A point of the axis (along z)	軸上的一點（沿 z）
 A point on each edge	每條邊上的一個點
@@ -201,6 +204,7 @@ Cavity	空腔
 Cell edges	元素邊
 Cell size	元素尺寸
 Cell size at the body (0: automatic)	物體處的元素尺寸（0：自動）
+Cell size away from the walls (0: automatic)	遠離壁面的單元尺寸（0：自動）
 Cells	儲存格
 Cells across	橫向元素數
 Cells across the orifice	穿過孔口的元素數
@@ -381,6 +385,8 @@ Design	設計
 Design a converging-diverging nozzle for Mach 2	為馬赫數 2 設計收斂-擴張噴管
 Design back pressure	設計背壓
 Diameter	直徑
+Diameter of the main pipe	主管直徑
+Diameter of the side pipe	支管直徑
 Difference	差異
 Different section or reference definitions: compare the assumptions before interpreting a change.	斷面或參考定義不同：解釋變化前請先比較其假設。
 Dimension	標註
@@ -513,6 +519,7 @@ Flow	流動
 Flow across heated tubes	橫掠熱管的流動
 Flow deflection	流動偏轉
 Flow depth	水深
+Flow out	流出量
 Flow turning round a convex corner through an expansion fan.	流經凸角膨脹波扇的轉折。
 Flow velocity stopped	流速停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	梯形明渠的水深、正常水深、臨界水深與福祿數。
@@ -610,6 +617,7 @@ Heat transfer coefficient	熱傳係數
 Heat transfer in a pipe	管內傳熱
 Heated duct	加熱管道
 Heated enclosure	加熱的封閉腔體
+Heated wall	加熱壁面
 Height	高度
 Height z	高度 z
 Height, point {} to {}	高度，點 {} 至 {}
@@ -659,13 +667,16 @@ Initial altitude	初始高度
 Initial mass	初始質量
 Initial orbital speed	初始軌道速度
 Initial residual	初始殘差
+Inlet	入口
 Inlet Mach number	入口馬赫數
 Inlet diameter	入口直徑
 Inlet speed	入口速度
 Inlet temperature	入口溫度
 Inlet velocity (m/s)	入口速度（m/s）
+Inlets and outlets	入口和出口
 Inputs	輸入
 Inside	內部
+Inside a CAD file	CAD 檔案內部
 Inside diameter	內徑
 Insulated	絕熱
 Integral	積分
@@ -779,6 +790,7 @@ Midpoint	中點
 Minimize	最小化
 Minimum	最小值
 Mirror	鏡像
+Mixing elbow	混合彎管
 Mixing length	混合長度
 Mode	模式
 Model	模型
@@ -794,6 +806,7 @@ Moment about quarter chord	繞四分之一弦長的力矩
 Moment at	彎矩位於
 Moment {} kN·m at {} m	彎矩 {} kN·m，位於 {} m
 Moments about	力矩中心
+Most layers on the walls	壁面最多層數
 Move	移動
 Move down	下移
 Move up	上移
@@ -858,6 +871,7 @@ Oblique shock	斜激波
 Offset	偏移
 On the labels of the colour scale: {}, {}, {}.	色階的標籤：{}、{}、{}。
 Once	一次
+One for each face	每個面一個
 One number of saved reports side by side, against the baseline.	已儲存報告的數值並排顯示，與基準相比。
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	熱交換器管子的一個週期，取自管束深處，那裡每一排遇到的流動都相同。不可壓縮、穩態（simpleFoam）：雷諾數低於 300 時為層流，高於時用 k-ω SST。熱量不改變流動。結果給出紐塞數和每排的壓降，並與關聯式並列。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	每行一個陳述式：節點、桿件、支承、荷載、斷面、材料、質量。單位為 kN、m、GPa、MPa、mm 與 kg。桿件荷載隨桿件方向：從左到右畫的梁上向下的荷載為負。
@@ -883,6 +897,7 @@ Orifice into the open air	通向大氣的孔口
 Orifice radius	孔口半徑
 Ortho	正交
 Outer diameter	外徑
+Outlet	出口
 Outlet diameter	出口直徑
 Outlet pressure	出口壓力
 Outline	外框
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	請選取兩條線，或兩段圓弧或�
 Pick two lines.	請選取兩條線。
 Pictures of the recent cases	最近算例的縮圖
 Piece	零件
+Pieces	部分
 Pin	釘選
 Pin fin	針肋
 Pipe diameter for a pressure budget	滿足壓力預算的管道直徑
 Pipe length	管道長度
 Pipes and channels	管道與渠道
+Pipes, valves, manifolds…	管道、閥門、歧管…
 Place the matching case '{}' beside the data file.	請將相符的算例「{}」放在資料檔旁邊。
 Planar nozzle	平面噴嘴
 Planar slot	平面狹縫
@@ -997,6 +1014,7 @@ Radius at the base	底部半徑
 Radius at the top	頂部半徑
 Radius of edge {}	邊 {} 的半徑
 Radius of gyration	迴轉半徑
+Radius of the bend	彎曲半徑
 Radius of the ring	環半徑
 Radius of the tube	管半徑
 Rainbow	彩虹
@@ -1182,6 +1200,7 @@ Show the coefficients	顯示係數
 Show the grid	顯示格線
 Show the loading banner	顯示載入橫幅
 Side	邊
+Side pipe, from the centre of the bend	支管，距彎曲中心
 Side slope (horizontal per vertical)	邊坡（水平比垂直）
 Sides	邊數
 Significant digits	有效位數
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	簡支梁，均布荷載
 Simulate	模擬
 Size	大小
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	設計承受 12 kN/m 的 6 m 長鋼梁並檢查其撓度
+Size of the part	零件尺寸
 Size of the triangles	三角形尺寸
 Size {} × {} mm	尺寸 {} × {} mm
 Size {} × {} × {}	尺寸 {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	管前速度
 Speed of sound	音速
 Sphere	球體
 Sphere stress	球體應力
+Spread	離散
 Spring	彈簧
 Spring index	彈簧指數
 Spring rate	彈簧剛度
@@ -1237,6 +1258,7 @@ Start	開始
 Start at the end of a line or an arc.	從線或圓弧的端點開始。
 Start from	起始來源
 Start from a rectangle and change its sides	從矩形開始並變更其邊長
+Start of the side pipe, below the centre	支管起點，中心以下
 Start time	開始時間
 Starting…	正在啟動…
 Starts over	重新開始
@@ -1262,6 +1284,8 @@ Stopping	正在停止
 Stops at the end	到達結尾時停止
 Storeys	層數
 Straight duct	直管道
+Straight run after the bend	彎曲後的直段
+Straight run before the bend	彎曲前的直段
 Stream along	沿流向
 Stream speed	流速
 Streamlines	流線
@@ -1301,6 +1325,7 @@ Surface T / T∞	表面 T / T∞
 Surface p / p∞	表面 p / p∞
 Surfaces	表面
 Surge pressure	突然停止時的水錘壓力
+Symmetry plane	對稱面
 Symmetry plane on the axis	軸上的對稱面
 T (kN·m)	T（kN·m）
 T max (kN·m)	T max（kN·m）
@@ -1309,6 +1334,7 @@ Tangent arc	相切圓弧
 Temperature	溫度
 Temperature change	溫度變化
 Temperature offset from ISA	相對 ISA 的溫度偏差
+Temperature once mixed	混合後的溫度
 Tetrahedra	四面體
 Tetrahedra of 10 nodes	10 節點四面體
 Tetrahedra of 4 nodes	4 節點四面體
@@ -1426,6 +1452,7 @@ This case	本算例
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	這是一個已封存的專案。重新開啟所屬的原生算例，以保留其已儲存的設定與結果。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 個節點：僅在您要求時求解，而非每次敲鍵都求解。
 This patch is not in the mesh.	此面片不在網格中。
+Those of the file	檔案中的部分
 Threads for a run	運算用的執行緒
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	三個滾輪代表區塊其餘部分：應力處處相同。
 Three-span continuous beam	三跨連續梁
@@ -1496,6 +1523,7 @@ Turning angle	轉角
 Turning speed	旋轉速度
 Turns off the animations of the interface	關閉介面動畫
 Two burns between circular, coplanar orbits at given altitudes.	在給定高度的兩共面圓軌道之間的兩次點火。
+Two streams that mix in a pipe	在管中混合的兩股流
 Two-level space frame with floor and wind loads	雙層空間框架，承受樓板與風荷載
 Two-span beam with a settling support	帶沉陷支承的兩跨梁
 Type	類型
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz max（kN）
 Wahl factor	Wahl 係數
 Wake length	尾流長度
 Wall	壁面
+Wall at a temperature	給定溫度的壁面
 Wall by part	依零件劃分壁面
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	壁面函數不能準確找到流動離開圓管的位置：熱量可能偏低 40 %，壓降可能偏高 40 %。請將第一層單元設在 y+ = 1。
 Wall functions · Inlet eddy viscosity ratio 10	壁函數 · 入口渦黏比 10
@@ -1560,6 +1589,9 @@ Web shear area	腹板剪切面積
 Web thickness	腹板厚度
 Wedge angle	楔角
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	焊接重複寫入的角點，移除無面積與重複的三角形，統一三角形方向，並填補小孔。無法判定的部分會保留並計數。
+What comes in less what goes out: {} % of the flow.	流入減流出：流量的 {} %。
+What comes in would be at {} K once mixed, and what goes out is at {} K.	流入的流體混合後為 {} K，流出的為 {} K。
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	從檔案讀取的零件內部的流動：流體所充滿空間的封閉表面，格式為 STL、OBJ、PLY、glTF 或 STEP。請指明哪些部分是入口和出口；只有一個部分的檔案會被切分成各個面。以八叉樹加密劃分三維網格，壁面帶邊界層。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。
 What goes through a plane across the domain.	穿過計算域內某平面的量。
 What happened	發生了什麼事
 What opens at start and what Home remembers.	啟動時開啟什麼，以及首頁記住什麼。
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	步數或 s，取決於算例的寫法
 the engine stopped unexpectedly; the case was left as it was	核心意外停止；算例維持原狀
 the file	檔案
 the position of the section is not a number	斷面位置不是數字
+turbulence	紊流
 vertical movement (mm)	垂直位移（mm）
 y+ (min, mean, max)	y+（最小、平均、最大）
 yields	降伏

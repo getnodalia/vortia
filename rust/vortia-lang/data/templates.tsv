@@ -163,8 +163,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -585,3 +585,31 @@ patch '{}' is cyclic but does not name its neighbourPatch	el parche '{}' es cíc
 patch '{}' names '{}' as its other side, which is not a cyclic patch of the mesh	el parche '{}' nombra '{}' como su otro lado, que no es un parche cíclico de la malla
 the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones	los lados periódicos '{}' y '{}' tienen {} y {} caras: deben tener las mismas
 the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of {} away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a un periodo de {} en el otro lado
+{} wall faces have no thin layers, because they do not fit there: the friction and the heat on them are rough	{} caras de pared no tienen capas finas, porque ahí no caben: la fricción y el calor en ellas son aproximados
+the part has no piece '{}': it has {}	la pieza no tiene ninguna parte '{}': tiene {}
+'{}' is not what a piece can be: inlet, outlet, symmetry or wall	'{}' no es algo que pueda ser una parte: inlet, outlet, symmetry o wall
+the piece '{}' is missing	falta la parte '{}'
+the surface has no pieces to tell the inlets and outlets by	la superficie no tiene partes con las que distinguir las entradas y salidas
+the opening '{}' has to be flat	la abertura '{}' tiene que ser plana
+the opening '{}' has no wall round it	la abertura '{}' no tiene pared alrededor
+the flow inside a part needs at least one inlet and one outlet	el flujo dentro de una pieza necesita al menos una entrada y una salida
+at most {} prism layers can be grown	se pueden crear {} capas de prismas como mucho
+every size of the elbow has to be above zero	todas las medidas del codo tienen que ser mayores que cero
+the bend is so tight that the pipe would cut itself	la curva es tan cerrada que el tubo se cortaría a sí mismo
+the side pipe has to be thinner than 0.75 of the main one	el tubo lateral tiene que medir menos de 0,75 del principal
+the side pipe has to join the main one within its bend	el tubo lateral tiene que unirse al principal dentro de la curva
+the side pipe begins inside the main one: start it further down	el tubo lateral empieza dentro del principal: ponle el inicio más abajo
+{} triangles have no area	{} triángulos no tienen área
+the surface falls into {} smooth faces: give it named pieces instead	la superficie se divide en {} caras suaves: dale partes con nombre
+the surface has no named pieces to tell the inlets from the walls	la superficie no tiene partes con nombre para distinguir las entradas de las paredes
+'{}' can be refined {} times at most	'{}' se puede refinar {} veces como mucho
+the cells need a size above zero	las celdas necesitan un tamaño mayor que cero
+the surface falls into {} smooth faces: it is too rough to follow its edges	la superficie se divide en {} caras suaves: es demasiado irregular para seguir sus aristas
+the cells are over 4096 times smaller than the part	las celdas son más de 4096 veces menores que la pieza
+the box round the part alone has far more cells than the limit	solo la caja que rodea la pieza ya tiene muchas más celdas que el límite
+the mesh would have {} cells, over the limit of {}: use larger cells	la malla tendría {} celdas, por encima del límite de {}: usa celdas mayores
+'{}' got no cell faces: it is smaller than the cells there, refine it	'{}' no recibió ninguna cara de celda: es menor que las celdas que hay ahí, refínala
+this case has no inlets or outlets: all its patches are walls, planes or sides	este caso no tiene entradas ni salidas: todos sus parches son paredes, planos o lados
+{} must be a scalar field	{} debe ser un campo escalar
+U must be a vector field	U debe ser un campo vectorial
+'{}' is not a setting of the piece '{}': an inlet has speed, temperature and intensity, a wall temperature or heat-flux, and any piece levels	'{}' no es un ajuste de la parte '{}': una entrada tiene speed, temperature e intensity, una pared temperature o heat-flux, y cualquier parte levels

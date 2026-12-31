@@ -232,6 +232,11 @@ impl Heat {
         alpha
     }
 
+    /// The temperature on the boundary faces.
+    pub(crate) fn on_boundary(&self) -> &[Option<f64>] {
+        &self.t.faces
+    }
+
     /// One solve of the temperature with the flux `phi` and the turbulence of
     /// the run, `None` when it is laminar.
     pub(crate) fn solve(

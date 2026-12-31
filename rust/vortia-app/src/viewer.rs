@@ -7,6 +7,7 @@ use eframe::egui::{
 };
 
 use nodalia_theme::{Palette, for_egui, icons, slider::Capsule};
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
@@ -148,7 +149,7 @@ const PICK_REACH: f32 = 8.0;
 
 /// The camera radius is half the longest side. Fit the full diagonal for
 /// 3D surfaces so even a rotated corner remains inside the viewport.
-fn fitted_camera(surface: &Surface) -> Camera {
+pub fn fitted_camera(surface: &Surface) -> Camera {
     let mut camera = Camera::fit(surface);
     let [x, y, z] = surface.extent;
     let longest = x.max(y).max(z);
@@ -204,6 +205,72 @@ pub fn picture(
             painter.line_segment([at(a), at(b)], stroke);
         }
     }
+}
+
+/// The pieces of a closed part that faces out, each in its colour, with their borders; the one `picked` has a thicker
+/// one. Returns the piece under `pointer`.
+pub fn pieces(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    surface: &Surface,
+    camera: &Camera,
+    colors: &[Color32],
+    (picked, accent, edge): (Option<usize>, Color32, Color32),
+    pointer: Option<Pos2>,
+) -> Option<usize> {
+    let screen = [rect.width(), rect.height()];
+    let at = |[x, y]: [f32; 2]| Pos2::new(rect.min.x + x, rect.min.y + y);
+    let mut mesh = Mesh::default();
+    let mut under = None;
+    let mut seen = HashSet::new();
+    for triangle in camera.project(surface, screen, &[]) {
+        let color = colors.get(triangle.patch).copied().unwrap_or(edge);
+        let points = triangle.points.map(at);
+        // The surface faces out, so what turns its back is behind something: skipped, it cannot
+        // show through where a long triangle spoils the order.
+        let [a, b, c] = points;
+        if (b - a).x * (c - a).y - (b - a).y * (c - a).x >= 0.0 {
+            continue;
+        }
+        // The nearest comes last.
+        if pointer.is_some_and(|p| inside(p, points)) {
+            under = Some(triangle.patch);
+        }
+        let first = mesh.vertices.len() as u32;
+        for point in points {
+            mesh.colored_vertex(point, shade(color, 0.6 + 0.4 * triangle.light));
+        }
+        mesh.add_triangle(first, first + 1, first + 2);
+        let [a, b, c] = triangle.points;
+        seen.extend([edge_key(a, b), edge_key(b, c), edge_key(c, a)]);
+    }
+    painter.add(egui::Shape::mesh(mesh));
+    for ([a, b], piece) in camera.borders(surface, screen, &[]) {
+        // The borders on the far side stay hidden.
+        if !seen.contains(&edge_key(a, b)) {
+            continue;
+        }
+        let stroke = if picked == Some(piece) {
+            Stroke::new(3.0, accent)
+        } else {
+            Stroke::new(1.0, edge)
+        };
+        painter.line_segment([at(a), at(b)], stroke);
+    }
+    under
+}
+
+/// An edge on the screen, whichever end comes first.
+fn edge_key(a: [f32; 2], b: [f32; 2]) -> [[u32; 2]; 2] {
+    let (a, b) = (a.map(f32::to_bits), b.map(f32::to_bits));
+    if a <= b { [a, b] } else { [b, a] }
+}
+
+/// Whether `p` is in the triangle, whichever way it is wound.
+fn inside(p: Pos2, [a, b, c]: [Pos2; 3]) -> bool {
+    let side = |a: Pos2, b: Pos2| (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    let sides = [side(a, b), side(b, c), side(c, a)];
+    sides.iter().all(|s| *s >= 0.0) || sides.iter().all(|s| *s <= 0.0)
 }
 
 impl Viewer {

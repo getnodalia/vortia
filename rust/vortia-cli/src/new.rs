@@ -5,9 +5,10 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use vortia_cases::{
-    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Jet, Nozzle, NozzleKind,
-    Plate, TubeArrangement, TubeBank,
+    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Inside, Jet, Nozzle,
+    NozzleKind, Plate, TubeArrangement, TubeBank,
 };
+use vortia_mesh::elbow::MixingElbow;
 
 /// `vortia new KIND DIR [NAME=VALUE...]`.
 pub fn run(args: &[&str]) -> ExitCode {
@@ -23,12 +24,15 @@ pub fn run(args: &[&str]) -> ExitCode {
     if let ["body", dir, file, settings @ ..] = args {
         return from_body(dir, file, settings);
     }
+    if let ["inside", dir, file, settings @ ..] = args {
+        return from_inside(dir, file, settings);
+    }
     if let ["section", dir, file, settings @ ..] = args {
         return from_section(dir, file, settings);
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -54,6 +58,9 @@ pub fn run(args: &[&str]) -> ExitCode {
             note_convection(dir, &geometry);
             note_duct(dir, &geometry);
             note_tube_bank(dir, &geometry);
+            if let Geometry::Inside(part) = &geometry {
+                note_inside(dir, part, &made);
+            }
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -78,19 +85,31 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "nozzle-wedge" => Geometry::Nozzle(Nozzle::new(NozzleKind::Axisymmetric)),
         "jet" => Geometry::Jet(Jet::default()),
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
+        "elbow" => {
+            // Its sizes make the surface, so they come before anything is said of its pieces.
+            let mut sizes = MixingElbow::default();
+            let mut rest = Vec::new();
+            for setting in settings {
+                let (name, value) = number_setting(setting)?;
+                if !sizes.set(name, value) {
+                    rest.push(*setting);
+                }
+            }
+            let mut elbow = Inside::elbow(&sizes).map_err(|e| e.to_string())?;
+            for setting in rest {
+                let (name, value) = number_setting(setting)?;
+                elbow.set(name, value).map_err(|e| e.to_string())?;
+            }
+            return Ok(Geometry::Inside(elbow));
+        }
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
             ));
         }
     };
     for setting in settings {
-        let (name, value) = setting
-            .split_once('=')
-            .ok_or_else(|| format!("'{setting}' is not NAME=VALUE"))?;
-        let number: f64 = value
-            .parse()
-            .map_err(|_| format!("'{value}' in '{setting}' is not a number"))?;
+        let (name, number) = number_setting(setting)?;
         match &mut geometry {
             Geometry::Channel(c) => c.set(name, number),
             Geometry::Cavity(c) => c.set(name, number),
@@ -104,6 +123,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Enclosure(e) => e.set(name, number),
             Geometry::Duct(d) => d.set(name, number),
             Geometry::TubeBank(b) => b.set(name, number),
+            Geometry::Inside(i) => i.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -385,6 +405,150 @@ fn note_tube_bank(dir: &str, geometry: &Geometry) {
         fail!(
             "wall functions do not find well where the flow leaves a round tube: the heat can read \
              40 % low and the pressure drop 40 % high; use y-plus=1"
+        );
+    }
+}
+
+/// `vortia new inside DIR FILE [scale=F] [repair=1] [PIECE=inlet|outlet|symmetry|wall]...
+/// [NAME=VALUE...]`: the flow inside a closed surface with named pieces.
+fn from_inside(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
+    let build = || -> Result<Inside, String> {
+        let mut surface = vortia_cad::load(Path::new(file)).map_err(|e| e.to_string())?;
+        let mut rest = Vec::new();
+        for setting in settings {
+            let (name, value) = setting
+                .split_once('=')
+                .ok_or_else(|| format!("'{setting}' is not NAME=VALUE"))?;
+            match name {
+                // The unit of the file: 0.001 for millimetres.
+                "scale" => surface
+                    .scale(number_setting(setting)?.1)
+                    .map_err(|e| e.to_string())?,
+                "split" => surface = surface.split_at_edges(number_setting(setting)?.1),
+                "repair" => {
+                    if number_setting(setting)?.1 == 0.0 {
+                        continue;
+                    }
+                    let (mended, report) = vortia_mesh::repair::repair(
+                        &surface,
+                        vortia_mesh::repair::Options::default(),
+                    )
+                    .map_err(|e| e.to_string())?;
+                    for line in report.describe() {
+                        out!("repair: {line}");
+                    }
+                    surface = mended;
+                }
+                _ => rest.push((name, value, setting)),
+            }
+        }
+        let mut part = Inside::new(surface);
+        // `lid=wall` says what a piece is, and the rest are numbers.
+        let (pieces, numbers): (Vec<_>, Vec<_>) = rest
+            .into_iter()
+            .partition(|(name, ..)| part.surface.parts.iter().any(|p| p.name == *name));
+        for (name, what, _) in pieces {
+            part.set_piece(name, what).map_err(|e| e.to_string())?;
+        }
+        for (_, _, setting) in numbers {
+            let (name, number) = number_setting(setting)?;
+            part.set(name, number).map_err(|e| e.to_string())?;
+        }
+        if let Err(e) = part.openings() {
+            list_pieces(&part);
+            return Err(e.to_string());
+        }
+        Ok(part)
+    };
+    let part = match build() {
+        Ok(p) => p,
+        Err(message) => {
+            fail!("{message}");
+            return ExitCode::from(2);
+        }
+    };
+    match vortia_cases::create(Path::new(dir), &Geometry::Inside(part.clone())) {
+        Ok(made) => {
+            out!(
+                "Wrote the inside of the part ({} cells, {} points) to {dir}; run it with \
+                 `vortia solve {dir}` ({})",
+                made.cells,
+                made.points,
+                made.application
+            );
+            note_inside(dir, &part, &made);
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            fail!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The pieces of a part, the widest first, to tell which are the inlets and outlets.
+fn list_pieces(part: &Inside) {
+    const MOST: usize = 40;
+    let mut pieces: Vec<_> = part
+        .surface
+        .parts
+        .iter()
+        .zip(part.surface.part_places())
+        .collect();
+    pieces.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
+    out!("The pieces of the surface:");
+    for (piece, (area, [x, y, z])) in pieces.iter().take(MOST) {
+        out!(
+            "    {}: {area:.4e} m2, its middle at ({x:.4}, {y:.4}, {z:.4}) m",
+            piece.name
+        );
+    }
+    if pieces.len() > MOST {
+        out!("    and {} smaller ones", pieces.len() - MOST);
+    }
+}
+
+/// Says what goes through each opening of a part, how the flow is modelled, where its results are
+/// read and where the mesh is not what was asked for.
+fn note_inside(dir: &str, part: &Inside, made: &vortia_cases::Created) {
+    let Ok(openings) = part.openings() else {
+        return;
+    };
+    for o in &openings {
+        out!(
+            "    {}: {:.5} m wide, {:.4} m/s, Reynolds number {:.3e}",
+            o.name,
+            o.hydraulic_diameter,
+            o.speed,
+            o.reynolds
+        );
+    }
+    let laminar = part.is_laminar().unwrap_or(false);
+    let model = if laminar {
+        "laminar"
+    } else {
+        "turbulent, k-omega SST"
+    };
+    out!(
+        "The flow is taken as {model}. Once solved, `vortia openings {dir}` gives the flow, the \
+         pressure and the temperature at each opening"
+    );
+    if part.has_heat()
+        && let Ok(Some(mixed)) = part.mixed_temperature()
+    {
+        out!("Once mixed, the streams are at {mixed:.3} K");
+    }
+    if made.bare_faces > 0 {
+        fail!(
+            "{} wall faces have no thin layers, because they do not fit there: the friction and the \
+             heat on them are rough",
+            made.bare_faces
+        );
+    }
+    if !laminar && part.y_plus > 5.0 && part.y_plus < 30.0 {
+        fail!(
+            "between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer \
+             at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"
         );
     }
 }

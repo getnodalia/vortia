@@ -359,6 +359,7 @@ impl TubeBank {
             // The slower these are, the longer the swirl behind the tubes swings before it settles.
             velocity: 0.95,
             eddies: 0.9,
+            steep_mesh: false,
         };
         // Nothing fixes the pressure of a flow with no way out.
         let level = "    pRefCell        0;\n    pRefValue       0;\n";

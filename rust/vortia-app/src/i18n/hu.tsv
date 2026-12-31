@@ -13,6 +13,7 @@
 2D depth (m)	2D mélység (m)
 3D	3D
 A .dxf drawing	DXF-rajz
+A .stl, .obj, .ply, .gltf, .glb or .step file	.stl, .obj, .ply, .gltf, .glb vagy .step fájl
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step vagy .dxf fájl
 A .vor, .bdf or .inp file	.vor, .bdf vagy .inp fájl
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	A .wbpj nem tartalmaz hálót vagy esetet: ezek a(z) „{}” mappában vannak, amelynek a fájl mellett kell lennie. Másolja le a teljes projektet (vagy archiválja Workbenchből .wbpz formában). Ez {} elemet sorol fel.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Egy forró tömb, amely konvekci
 A hot side, a cold side and a hole the heat has to go round.	Egy forró oldal, egy hideg oldal és egy furat, amely körül a hőnek át kell haladnia.
 A long body whose ends are held	Hosszú test, amelynek a végei rögzítettek
 A long body with a bore under pressure, in plane strain.	Hosszú test egy furattal, nyomás alatt, síkbeli alakváltozásban.
+A new face begins at an angle of	Új lap ennél a szögnél kezdődik
 A part file (.vortia-part)	Alkatrészfájl (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Az itt, a Nodalia saját magkernelével modellezhető alkatrész, mint a Torno és a Forja alkatrészei: dobozok, hengerek, kúpok, gömbök, tóruszok, szárnyszelvény vagy tengely mentén kitolt DXF-körvonal, körvonal tengely körüli forgatással; mindegyik hozzáadható az alkatrészhez, kivágható belőle vagy metszhető vele. Körülötte az áramlást 3D-ben, oktális finomítással hálózzák (Spalart–Allmaras vagy k-ω SST); az alkatrész STL-ként is menthető. Az ellenállás a(z) `body` felületen ható erő.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Egy 80 °C-on tartott cső betonfalban, amelyet a külső levegő hűt.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Derékszögben forduló cső, amelyhez a könyökben egy vékonyabb csatlakozik és melegebb áramot hoz: az Ansys Fluent első oktatóanyaga. A fele 3D-ben hálózva, rétegekkel a falakon. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást. Az eredmények megadják az áramlást, a nyomást és a hőmérsékletet minden belépőn és kilépőn.
 A plate with a round hole	Kerek furatú lemez
 A point of the axis (along z)	A tengely egy pontja (z mentén)
 A point on each edge	Pont minden élen
@@ -201,6 +204,7 @@ Cavity	Üreg
 Cell edges	Cellaélek
 Cell size	Cellaméret
 Cell size at the body (0: automatic)	Cellaméret a testnél (0: automatikus)
+Cell size away from the walls (0: automatic)	Cellaméret a falaktól távol (0: automatikus)
 Cells	Cellák
 Cells across	Cellák keresztben
 Cells across the orifice	Cellák száma a nyílás átmérőjén át
@@ -381,6 +385,8 @@ Design	Dizájn
 Design a converging-diverging nozzle for Mach 2	Szűkülő-táguló fúvóka tervezése 2-es Mach-számhoz
 Design back pressure	Tervezési hátsó nyomás
 Diameter	Átmérő
+Diameter of the main pipe	A főcső átmérője
+Diameter of the side pipe	Az oldalcső átmérője
 Difference	Eltérés
 Different section or reference definitions: compare the assumptions before interpreting a change.	Eltérő keresztmetszet- vagy vonatkoztatási definíciók: a változás értelmezése előtt hasonlítsa össze a feltevéseket.
 Dimension	Méretezés
@@ -513,6 +519,7 @@ Flow	Áramlás
 Flow across heated tubes	Áramlás forró csövekre merőlegesen
 Flow deflection	Áramlásirány-eltérés
 Flow depth	Áramlási mélység
+Flow out	Kiáramlás
 Flow turning round a convex corner through an expansion fan.	Áramlás iránya egy domború sarok körül, expanziós ventilátoron át.
 Flow velocity stopped	Az áramlási sebesség nullára csökkent
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Áramlás, normál és kritikus mélység, valamint Froude-szám trapéz keresztmetszetű csatornában.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Hőátadási tényező
 Heat transfer in a pipe	Hőátadás csőben
 Heated duct	Fűtött csatorna
 Heated enclosure	Fűtött zárt tér
+Heated wall	Fűtött fal
 Height	Magasság
 Height z	Magasság z
 Height, point {} to {}	Magasság, a {} pontból a {} pontba
@@ -659,13 +667,16 @@ Initial altitude	Kezdeti magasság
 Initial mass	Kezdeti tömeg
 Initial orbital speed	Kezdeti keringési sebesség
 Initial residual	Kezdeti maradék
+Inlet	Belépő
 Inlet Mach number	Bemeneti Mach-szám
 Inlet diameter	Bemeneti átmérő
 Inlet speed	Bemeneti sebesség
 Inlet temperature	Bemeneti hőmérséklet
 Inlet velocity (m/s)	Bemeneti sebesség (m/s)
+Inlets and outlets	Belépők és kilépők
 Inputs	Bemenetek
 Inside	Belül
+Inside a CAD file	Egy CAD-fájl belsejében
 Inside diameter	Belső átmérő
 Insulated	Szigetelt
 Integral	Integrál
@@ -779,6 +790,7 @@ Midpoint	Felezőpont
 Minimize	Kis méret
 Minimum	Minimum
 Mirror	Tükör
+Mixing elbow	Keverőkönyök
 Mixing length	Keverési hossz
 Mode	Mód
 Model	Modell
@@ -794,6 +806,7 @@ Moment about quarter chord	Nyomaték a negyedhúrra
 Moment at	Nyomaték itt:
 Moment {} kN·m at {} m	Nyomaték {} kN·m, {} m-nél
 Moments about	Nyomatékok a pont körül
+Most layers on the walls	Legtöbb réteg a falakon
 Move	Áthelyezés
 Move down	Mozgatás lefelé
 Move up	Mozgatás felfelé
@@ -858,6 +871,7 @@ Oblique shock	Ferde lökéshullám
 Offset	Eltolás
 On the labels of the colour scale: {}, {}, {}.	A színskála feliratain: {}, {}, {}.
 Once	Egyszer
+One for each face	Laponként egy
 One number of saved reports side by side, against the baseline.	Egy mentett jelentés-típus egymás melletti összehasonlítása az alapértékkel.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Egy hőcserélő csöveinek egy periódusa a köteg belsejében, ahol minden sor ugyanazt az áramlást látja. Összenyomhatatlan és állandósult (simpleFoam): 300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást. Az eredmények a Nusselt-számot és egy sor nyomásesését adják meg a korrelációk mellett.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Soronként egy utasítás: csomópont, rúd, támasz, terhelés, keresztmetszet, anyag, tömeg. Mértékegységek: kN, m, GPa, MPa, mm és kg. A rúdterhelések a rúdhoz igazodnak: a bal-jobb irányba rajzolt gerendán a lefelé ható terhelés negatív.
@@ -883,6 +897,7 @@ Orifice into the open air	Nyílás a szabadba
 Orifice radius	Fúvóka sugara
 Ortho	Derékszögű segéd
 Outer diameter	Külső átmérő
+Outlet	Kilépő
 Outlet diameter	Kimeneti átmérő
 Outlet pressure	Kimeneti nyomás
 Outline	Vázlat
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	Válasszon két vonalat, vagy két ívet
 Pick two lines.	Válasszon két vonalat.
 Pictures of the recent cases	A legutóbbi esetek képei
 Piece	Darab
+Pieces	Részek
 Pin	Rögzítés
 Pin fin	Bordaszeg
 Pipe diameter for a pressure budget	Csőátmérő nyomásköltségvetéshez
 Pipe length	Csőhossz
 Pipes and channels	Csövek és csatornák
+Pipes, valves, manifolds…	Csövek, szelepek, elosztók…
 Place the matching case '{}' beside the data file.	Helyezze az egyező „{}” esetet az adatfájl mellé.
 Planar nozzle	Síkfúvóka
 Planar slot	Síkbeli rés
@@ -997,6 +1014,7 @@ Radius at the base	Sugár az alapnál
 Radius at the top	Sugár a tetőnél
 Radius of edge {}	A(z) {} él sugara
 Radius of gyration	Giráció
+Radius of the bend	A könyök sugara
 Radius of the ring	A gyűrű sugara
 Radius of the tube	A cső sugara
 Rainbow	Szivárvány
@@ -1182,6 +1200,7 @@ Show the coefficients	Együtthatók megjelenítése
 Show the grid	Rács megjelenítése
 Show the loading banner	Betöltési csík megjelenítése
 Side	Oldal
+Side pipe, from the centre of the bend	Oldalcső, a könyök középpontjától
 Side slope (horizontal per vertical)	Oldallejtés (vízszintes per függőleges)
 Sides	Oldalak
 Significant digits	Értékes jegyek
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Egyszerűen megtámasztott gerenda, egyenlet
 Simulate	Szimuláció
 Size	Méret
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	6 m-es, 12 kN/m terhelésű acéltartó méretezése és lehajlásának ellenőrzése
+Size of the part	Az alkatrész mérete
 Size of the triangles	A háromszögek mérete
 Size {} × {} mm	Méret {} × {} mm
 Size {} × {} × {}	Méret {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Sebesség a csövek előtt
 Speed of sound	Hangsebesség
 Sphere	Gömb
 Sphere stress	Gömbfeszültség
+Spread	Szórás
 Spring	Rugó
 Spring index	Rugóindex
 Spring rate	Rugómerevség
@@ -1237,6 +1258,7 @@ Start	Indítás
 Start at the end of a line or an arc.	Kezdje egy vonal vagy ív végén.
 Start from	Kiindulás
 Start from a rectangle and change its sides	Indulás téglalapból, és oldalainak módosítása
+Start of the side pipe, below the centre	Az oldalcső kezdete, a középpont alatt
 Start time	Kezdési idő
 Starting…	Indítás…
 Starts over	Újrakezdődik
@@ -1262,6 +1284,8 @@ Stopping	Leállítás…
 Stops at the end	A végén megáll
 Storeys	Szintek
 Straight duct	Egyenes csatorna
+Straight run after the bend	Egyenes szakasz a könyök után
+Straight run before the bend	Egyenes szakasz a könyök előtt
 Stream along	Áramlás mentén
 Stream speed	Áramlási sebesség
 Streamlines	Áramvonalak
@@ -1301,6 +1325,7 @@ Surface T / T∞	Felületi T / T∞
 Surface p / p∞	Felületi p / p∞
 Surfaces	Felületek
 Surge pressure	Lökőnyomás
+Symmetry plane	Szimmetriasík
 Symmetry plane on the axis	Szimmetriasík a tengelyen
 T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	Érintő ív
 Temperature	Hőmérséklet
 Temperature change	Hőmérséklet-változás
 Temperature offset from ISA	Hőmérséklet-eltolás az ISA-hoz képest
+Temperature once mixed	Hőmérséklet összekeveredve
 Tetrahedra	Tetraéderek
 Tetrahedra of 10 nodes	10 csomópontú tetraéderek
 Tetrahedra of 4 nodes	4 csomópontú tetraéderek
@@ -1426,6 +1452,7 @@ This case	Ez az eset
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ez egy archivált projekt. A mentett beállítások és eredmények megtartásához nyissa meg újra a natív esetet.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ez a modell {} csomópontot tartalmaz: megoldása kérésre történik, nem minden leütésnél.
 This patch is not in the mesh.	Ez a peremfelület nincs a hálóban.
+Those of the file	A fájl saját részei
 Threads for a run	Szálak egy futáshoz
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Három görgő helyettesíti a tömb többi részét: a feszültség mindenhol azonos.
 Three-span continuous beam	Háromtámaszú folytonos gerenda
@@ -1496,6 +1523,7 @@ Turning angle	Fordulási szög
 Turning speed	Forgatási sebesség
 Turns off the animations of the interface	Kikapcsolja a felület animációit
 Two burns between circular, coplanar orbits at given altitudes.	Két égetés körkörös, egysíkú pályák között adott magasságokon.
+Two streams that mix in a pipe	Két áram, amely egy csőben keveredik
 Two-level space frame with floor and wind loads	Kétszintes térbeli keret padló- és szélterhelésekkel
 Two-span beam with a settling support	Kétnyílású gerenda süllyedő támasszal
 Type	Típus
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz max (kN)
 Wahl factor	Wahl-tényező
 Wake length	Nyomvonal hossza
 Wall	Fal
+Wall at a temperature	Adott hőmérsékletű fal
 Wall by part	Fal alkatrészenként
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	A falfüggvények rosszul találják el, hol válik le az áramlás egy kerek csőről: a hő 40 %-kal alacsonyabb, a nyomásesés 40 %-kal magasabb lehet. Használj y+ = 1 értékű első cellát.
 Wall functions · Inlet eddy viscosity ratio 10	Falfüggvények · Bemeneti örvényviszkozitás-arány 10
@@ -1560,6 +1589,9 @@ Web shear area	Gyenge nyírási felület
 Web thickness	Gerincvastagság
 Wedge angle	Ékszög
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Összevonja a kétszer írt csúcsokat, eltávolítja a területtel nem rendelkező és az ismétlődő háromszögeket, a háromszögeket szomszédjaikhoz igazítja, és kitölti a kis lyukakat. Ami nem dönthető el, az megmarad és meg lesz számolva.
+What comes in less what goes out: {} % of the flow.	Ami belép, mínusz ami kilép: az áramlás {} %-a.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Ami belép, összekeveredve {} K lenne, ami kilép, {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ami egy fájlból beolvasott alkatrész belsejében áramlik: a folyadék által kitöltött tér zárt felülete STL, OBJ, PLY, glTF vagy STEP formátumban. Add meg, mely részei belépők és kilépők; az egy darabból álló fájl lapjaira bomlik. 3D-ben hálózva octree-finomítással, rétegekkel a falakon. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást.
 What goes through a plane across the domain.	Azon a síkon átmenő mennyiség, amely a tartományon áthalad.
 What happened	Mi történt
 What opens at start and what Home remembers.	Mi nyílik meg induláskor, és mit jegyez meg a Kezdőlap.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	lépések vagy s, ahogy az eset írja
 the engine stopped unexpectedly; the case was left as it was	A motor váratlanul leállt; az esetet úgy hagyta, ahogy volt
 the file	a fájl
 the position of the section is not a number	A metszet helye nem szám
+turbulence	turbulencia
 vertical movement (mm)	függőleges elmozdulás (mm)
 y+ (min, mean, max)	y+ (min, átlag, max)
 yields	folyik

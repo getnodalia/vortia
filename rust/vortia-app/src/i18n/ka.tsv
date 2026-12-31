@@ -13,6 +13,7 @@
 2D depth (m)	2D სიღრმე (m)
 3D	3D
 A .dxf drawing	.dxf ნახაზი
+A .stl, .obj, .ply, .gltf, .glb or .step file	.stl, .obj, .ply, .gltf, .glb ან .step ფაილი
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .glb, .step ან .dxf ფაილი
 A .vor, .bdf or .inp file	.vor, .bdf ან .inp ფაილი
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj არ შეიცავს ბადეს ან შემთხვევას: ისინი საქაღალდეში '{}'-ია, რომელიც მის გვერდით უნდა იყოს. დააკოპირეთ მთელი პროექტი (ან დაარქივეთ Workbench-იდან როგორც .wbpz). ის {} ჩამოთვლის.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	ცხელი ბლოკი,
 A hot side, a cold side and a hole the heat has to go round.	ცხელი მხარე, ცივი მხარე და ხვრელი, რომლის გარშემოც სითბო უნდა გაიაროს.
 A long body whose ends are held	გრძელი სხეული, რომლის ბოლოები დამაგრებულია
 A long body with a bore under pressure, in plane strain.	გრძელი სხეული ხვრელით წნევის ქვეშ, სიბრტყითი დეფორმაციით.
+A new face begins at an angle of	ახალი წახნაგი იწყება კუთხიდან
 A part file (.vortia-part)	ნაწილის ფაილი (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	აქ თქვენ მოდელირებთ ნაწილს Nodalia-ს საკუთარი ბირთვით, როგორც Torno-სა და Forja-ს ნაწილები: ყუთები, ცილინდრები, კონუსები, სფეროები, ტორუსები, ფრთის კვეთი ან DXF კონტური, გაწეული ღერძის გასწვრივ, ღერძის გარშემო შემობრუნებული კონტური, თითოეული დაემატება ნაწილს, ამოიჭრება მისგან ან გადაიკვეთება მასთან. მის გარშემო ნაკადი 3D-ში იბადება octree დაზუსტებით (Spalart–Allmaras ან k-ω SST); ნაწილი ასევე შეიძლება შეინახოთ STL-ად. წინააღმდეგობა არის ძალა `body` ზედაპირზე.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	80 °C-ზე დაჭერილი მილი ბეტონის კედელში, რომელსაც გარე ჰაერი აცივებს.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	მილი, რომელიც მართი კუთხით უხვევს და რომელსაც მუხლში უფრო წვრილი უერთდება უფრო თბილი ნაკადით: Ansys Fluent-ის პირველი გაკვეთილი. ნახევარი იყოფა 3D ბადედ, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნაკადს, წნევასა და ტემპერატურას ყოველ შესასვლელსა და გამოსასვლელში.
 A plate with a round hole	ფირფიტა მრგვალი ხვრელით
 A point of the axis (along z)	ღერძის წერტილი (z-ის გასწვრივ)
 A point on each edge	წერტილი თითოეულ კიდეზე
@@ -201,6 +204,7 @@ Cavity	ღრუ
 Cell edges	უჯრედების კიდეები
 Cell size	უჯრედის ზომა
 Cell size at the body (0: automatic)	უჯრედის ზომა სხეულზე (0: ავტომატური)
+Cell size away from the walls (0: automatic)	უჯრედის ზომა კედლებიდან მოშორებით (0: ავტომატური)
 Cells	უჯრები
 Cells across	გვერდით უჯრედები
 Cells across the orifice	უჯრედები ხვრელის გასწვრივ
@@ -381,6 +385,8 @@ Design	დიზაინი
 Design a converging-diverging nozzle for Mach 2	კონვერგენტულ-დივერგენტული საქშენის დაპროექტება მახის 2 რიცხვისთვის
 Design back pressure	საპროექტო უკანა წნევა
 Diameter	დიამეტრი
+Diameter of the main pipe	მთავარი მილის დიამეტრი
+Diameter of the side pipe	გვერდითი მილის დიამეტრი
 Difference	სხვაობა
 Different section or reference definitions: compare the assumptions before interpreting a change.	განსხვავებული კვეთის ან მითითების განსაზღვრებები: ცვლილების ინტერპრეტაციამდე შეადარეთ დაშვებები.
 Dimension	განზომილება
@@ -513,6 +519,7 @@ Flow	ნაკადი
 Flow across heated tubes	ნაკადი ცხელი მილების განივად
 Flow deflection	ნაკადის გადახრა
 Flow depth	ნაკადის სიღრმე
+Flow out	ნაკადი გარეთ
 Flow turning round a convex corner through an expansion fan.	ნაკადის შემობრუნება ამოზნექილ კუთხეზე გაფართოების ვენტილატორით.
 Flow velocity stopped	ნაკადის სიჩქარე გაჩერებულია
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	ნაკადი, ნორმალური და კრიტიკული სიღრმე და ფრუდის რიცხვი ტრაპეციული კალაპოტისთვის.
@@ -610,6 +617,7 @@ Heat transfer coefficient	სითბოგადაცემის კოე�
 Heat transfer in a pipe	სითბოგადაცემა მილში
 Heated duct	გაცხელებული არხი
 Heated enclosure	გაცხელებული დახურული სივრცე
+Heated wall	გაცხელებული კედელი
 Height	სიმაღლე
 Height z	სიმაღლე z
 Height, point {} to {}	სიმაღლე, წერტილი {}-დან {}-მდე
@@ -659,13 +667,16 @@ Initial altitude	საწყისი სიმაღლე
 Initial mass	საწყისი მასა
 Initial orbital speed	საწყისი ორბიტული სიჩქარე
 Initial residual	საწყისი ნარჩენი
+Inlet	შესასვლელი
 Inlet Mach number	შესასვლელის მახის რიცხვი
 Inlet diameter	შემავალი დიამეტრი
 Inlet speed	შემავალი სიჩქარე
 Inlet temperature	შემავალი ტემპერატურა
 Inlet velocity (m/s)	შესასვლელი სიჩქარე (m/s)
+Inlets and outlets	შესასვლელები და გამოსასვლელები
 Inputs	შეყვანები
 Inside	შიგნით
+Inside a CAD file	CAD ფაილის შიგნით
 Inside diameter	შიდა დიამეტრი
 Insulated	იზოლირებული
 Integral	ინტეგრალი
@@ -779,6 +790,7 @@ Midpoint	შუა წერტილი
 Minimize	ჩაკეცვა
 Minimum	მინიმუმი
 Mirror	სარკისებური ასახვა
+Mixing elbow	შემრევი მუხლი
 Mixing length	შერევის სიგრძე
 Mode	რეჟიმი
 Model	მოდელი
@@ -794,6 +806,7 @@ Moment about quarter chord	მომენტი მეოთხედი ქო
 Moment at	მომენტი წერტილში
 Moment {} kN·m at {} m	მომენტი {} kN·m, {} m-ზე
 Moments about	მომენტები ირგვლივ
+Most layers on the walls	ფენების უდიდესი რაოდენობა კედლებზე
 Move	გადატანა
 Move down	ქვევით ჩამოწევა
 Move up	ზევით აწევა
@@ -858,6 +871,7 @@ Oblique shock	დახრილი დარტყმა
 Offset	ოფსეტი
 On the labels of the colour scale: {}, {}, {}.	ფერთა სკალის ეტიკეტებზე: {}, {}, {}.
 Once	ერთხელ
+One for each face	თითო ყოველი წახნაგისთვის
 One number of saved reports side by side, against the baseline.	შენახული ანგარიშების ერთი რიცხვი გვერდიგვერდ, საბაზისოსთან შედარებით.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	თბოგადამცვლელის მილების ერთი პერიოდი კონის სიღრმეში, სადაც ყველა რიგი ერთსა და იმავე ნაკადს ხედავს. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ერთი რიგის წნევის ვარდნას კორელაციების გვერდით.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	ერთი მტკიცება ხაზზე: კვანძი, ელემენტი, საყრდენი, დატვირთვა, კვეთი, მასალა, მასა. ერთეულებია kN, m, GPa, MPa, mm და kg. ელემენტის დატვირთვები ელემენტს მიჰყვება: მარცხნიდან მარჯვნივ დახატულ ძელზე ქვევით მიმართული დატვირთვა უარყოფითია.
@@ -883,6 +897,7 @@ Orifice into the open air	ხვრელი ღია ჰაერში
 Orifice radius	ხვრელის რადიუსი
 Ortho	ორთო
 Outer diameter	გარე დიამეტრი
+Outlet	გამოსასვლელი
 Outlet diameter	გამოსასვლელი დიამეტრი
 Outlet pressure	გამოსასვლელი წნევა
 Outline	სტრუქტურა
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	აირჩიეთ ორი ხა�
 Pick two lines.	აირჩიეთ ორი ხაზი.
 Pictures of the recent cases	ბოლო შემთხვევების სურათები
 Piece	ნაწილი
+Pieces	ნაწილები
 Pin	დამაგრება
 Pin fin	ღერძული ნეკნი
 Pipe diameter for a pressure budget	მილის დიამეტრი წნევის ბიუჯეტისთვის
 Pipe length	მილის სიგრძე
 Pipes and channels	მილები და არხები
+Pipes, valves, manifolds…	მილები, სარქველები, კოლექტორები…
 Place the matching case '{}' beside the data file.	მოათავსეთ შესაბამისი შემთხვევა '{}' მონაცემთა ფაილის გვერდით.
 Planar nozzle	ბრტყელი საქშენი
 Planar slot	ბრტყელი ღარი
@@ -997,6 +1014,7 @@ Radius at the base	რადიუსი ფუძეზე
 Radius at the top	რადიუსი ზედაზე
 Radius of edge {}	კიდის {} რადიუსი
 Radius of gyration	ინერციის რადიუსი
+Radius of the bend	მუხლის რადიუსი
 Radius of the ring	რგოლის რადიუსი
 Radius of the tube	მილის რადიუსი
 Rainbow	რენგბოუ
@@ -1182,6 +1200,7 @@ Show the coefficients	კოეფიციენტების ჩვენე
 Show the grid	ბადის ჩვენება
 Show the loading banner	ჩატვირთვის ბანერის ჩვენება
 Side	მხარე
+Side pipe, from the centre of the bend	გვერდითი მილი, მუხლის ცენტრიდან
 Side slope (horizontal per vertical)	გვერდითი დახრილობა (ჰორიზონტალური ვერტიკალურზე)
 Sides	გვერდები
 Significant digits	მნიშვნელოვანი ციფრები
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	მარტივად დაყრდნ�
 Simulate	სიმულაცია
 Size	ზომა
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m დატვირთვის მატარებელი 6 მ ფოლადის სხივის ზომების შერჩევა და მისი ჩაღუნვის შემოწმება
+Size of the part	დეტალის ზომა
 Size of the triangles	სამკუთხედების ზომა
 Size {} × {} mm	ზომა {} × {} mm
 Size {} × {} × {}	ზომა {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	სიჩქარე მილების წინ
 Speed of sound	ხმის სიჩქარე
 Sphere	სფერო
 Sphere stress	სფეროს დაძაბულობა
+Spread	გაფანტვა
 Spring	ზამბარა
 Spring index	ზამბარის ინდექსი
 Spring rate	ზამბარის სიხისტე
@@ -1237,6 +1258,7 @@ Start	დასაწყისი
 Start at the end of a line or an arc.	დაიწყეთ ხაზის ან რკალის ბოლოდან.
 Start from	დაწყება ასეთით
 Start from a rectangle and change its sides	დაიწყეთ მართკუთხედით და შეცვალეთ მისი გვერდები
+Start of the side pipe, below the centre	გვერდითი მილის დასაწყისი, ცენტრის ქვემოთ
 Start time	დაწყების დრო
 Starting…	იწყება…
 Starts over	თავიდან იწყება
@@ -1262,6 +1284,8 @@ Stopping	ჩერდება
 Stops at the end	ბოლოზე ჩერდება
 Storeys	სართულები
 Straight duct	სწორი არხი
+Straight run after the bend	სწორი მონაკვეთი მუხლის შემდეგ
+Straight run before the bend	სწორი მონაკვეთი მუხლამდე
 Stream along	ნაკადი გასწვრივ
 Stream speed	ნაკადის სიჩქარე
 Streamlines	დინების ხაზები
@@ -1301,6 +1325,7 @@ Surface T / T∞	ზედაპირის T / T∞
 Surface p / p∞	ზედაპირის p / p∞
 Surfaces	ზედაპირები
 Surge pressure	ზედმეტი წნევა (დარტყმა)
+Symmetry plane	სიმეტრიის სიბრტყე
 Symmetry plane on the axis	სიმეტრიის სიბრტყე ღერძზე
 T (kN·m)	T (კნ·მ)
 T max (kN·m)	T მაქს (კნ·მ)
@@ -1309,6 +1334,7 @@ Tangent arc	ტანგენციალური რკალი
 Temperature	ტემპერატურა
 Temperature change	ტემპერატურის ცვლილება
 Temperature offset from ISA	ტემპერატურის გადახრა ISA-დან
+Temperature once mixed	ტემპერატურა შერევის შემდეგ
 Tetrahedra	ტეტრაედრები
 Tetrahedra of 10 nodes	ათკვანძიანი ტეტრაედრები
 Tetrahedra of 4 nodes	ოთხკვანძიანი ტეტრაედრები
@@ -1426,6 +1452,7 @@ This case	ეს შემთხვევა
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	ეს დაარქივებული პროექტია. ხელახლა გახსენით ნატიური შემთხვევა, რომ შენახული პარამეტრები და შედეგები შენარჩუნდეს.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	ამ მოდელს {} კვანძი აქვს: ის მაშინ ამოიხსნება, როცა სთხოვთ და არა ყოველ ღილაკზე.
 This patch is not in the mesh.	ეს პატჩი ბადეში არ არის.
+Those of the file	ფაილის ნაწილები
 Threads for a run	ნაკადები გაშვებისთვის
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	სამი როლიკი ცვლის ბლოკის დანარჩენ ნაწილს: დაძაბულობა ყველგან ერთნაირია.
 Three-span continuous beam	სამი ღიობის უწყვეტი ძელი
@@ -1496,6 +1523,7 @@ Turning angle	შემობრუნების კუთხე
 Turning speed	ბრუნვის სიჩქარე
 Turns off the animations of the interface	ინტერფეისის ანიმაციებს თიშავს
 Two burns between circular, coplanar orbits at given altitudes.	ორი დაწვა წრიულ, ერთ სიბრტყეში მდებარე ორბიტებს შორის მოცემულ სიმაღლეებზე.
+Two streams that mix in a pipe	ორი ნაკადი, რომლებიც მილში ერევა
 Two-level space frame with floor and wind loads	ორსართულიანი სივრცითი ჩარჩო იატაკისა და ქარის დატვირთვებით
 Two-span beam with a settling support	ორღიობიანი ძელი დაჯდომადი საყრდენით
 Type	ტიპი
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz მაქს (კნ)
 Wahl factor	ვალის კოეფიციენტი
 Wake length	კვალის სიგრძე
 Wall	კედელი
+Wall at a temperature	კედელი მოცემულ ტემპერატურაზე
 Wall by part	კედელი ნაწილების მიხედვით
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	კედლის ფუნქციები კარგად ვერ პოულობს, სად სცილდება ნაკადი მრგვალ მილს: სითბო შეიძლება 40 %-ით დაბალი გამოვიდეს, წნევის ვარდნა კი 40 %-ით მაღალი. გამოიყენეთ პირველი უჯრედი y+ = 1-ზე.
 Wall functions · Inlet eddy viscosity ratio 10	კედლის ფუნქციები · შესასვლელი მორევის სიბლანტის შეფარდება 10
@@ -1560,6 +1589,9 @@ Web shear area	ქსელის კედლის ძვრის ფარ�
 Web thickness	ქსელის სისქე
 Wedge angle	სექტორის კუთხე
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	აერთიანებს ორჯერ ჩაწერილ წვეროებს, შორდება ფართობის არმქონე და განმეორებად სამკუთხედებს, აბრუნებს სამკუთხედებს ერთმანეთის შესაბამისად და ავსებს პატარა ხვრელებს. რისი გადაწყვეტაც არ შეიძლება, რჩება და ითვლება.
+What comes in less what goes out: {} % of the flow.	რაც შედის გამოკლებული რაც გამოდის: ნაკადის {} %.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	რაც შედის, შერევის შემდეგ იქნებოდა {} K, ხოლო რაც გამოდის, არის {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	რაც მიედინება ფაილიდან წაკითხული დეტალის შიგნით: სითხით სავსე სივრცის ჩაკეტილი ზედაპირი, STL, OBJ, PLY, glTF ან STEP სახით. მიუთითეთ, რომელი ნაწილებია შესასვლელები და გამოსასვლელები; ერთნაწილიანი ფაილი წახნაგებად იჭრება. იყოფა 3D ბადედ octree დაწვრილებით, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის.
 What goes through a plane across the domain.	ის, რაც დომენში სიბრტყეს კვეთს.
 What happened	რა მოხდა
 What opens at start and what Home remembers.	რა იხსნება გაშვებისას და რას იმახსოვრებს მთავარი გვერდი.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	საფეხურები ან წმ, რ
 the engine stopped unexpectedly; the case was left as it was	ძრავა მოულოდნელად შეწყდა; შემთხვევა ისე დარჩა, როგორიც იყო
 the file	ფაილი
 the position of the section is not a number	კვეთის პოზიცია რიცხვი არ არის
+turbulence	ტურბულენტობა
 vertical movement (mm)	ვერტიკალური გადაადგილება (მმ)
 y+ (min, mean, max)	y+ (მინ, საშ, მაქს)
 yields	დენადობს

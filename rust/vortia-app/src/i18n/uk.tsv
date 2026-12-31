@@ -13,6 +13,7 @@
 2D depth (m)	2D глибина (м)
 3D	3D
 A .dxf drawing	Креслення .dxf
+A .stl, .obj, .ply, .gltf, .glb or .step file	Файл .stl, .obj, .ply, .gltf, .glb або .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Файл .stl, .obj, .ply, .gltf, .glb, .step або .dxf
 A .vor, .bdf or .inp file	Файл .vor, .bdf або .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj не містить сітки чи випадку: вони лежать у папці «{}», яка має бути поруч. Скопіюйте весь проєкт (або заархівуйте його у Workbench як .wbpz). Він перелічує {}.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	Гарячий блок, що в
 A hot side, a cold side and a hole the heat has to go round.	Гаряча сторона, холодна сторона і отвір, який теплу доводиться обминати.
 A long body whose ends are held	Довге тіло з закріпленими кінцями
 A long body with a bore under pressure, in plane strain.	Довге тіло з отвором під тиском у плоскій деформації.
+A new face begins at an angle of	Нова грань починається з кута
 A part file (.vortia-part)	Файл деталі (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	Деталь, яку ви моделюєте тут власним ядром Nodalia, як деталі Torno і Forja: коробки, циліндри, конуси, сфери, тори, профіль крила або контур DXF, видавлений уздовж осі, контур, обернений навколо неї; кожна фігура додається до деталі, вирізається з неї або перетинається з нею. Течія навколо неї сіткується в 3D октодеревом із згущенням (Spalart–Allmaras або k-ω SST); деталь також можна зберегти як STL. Опір — це сила на ділянці `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	Труба з температурою 80 °C у бетонній стіні, охолоджуваній зовнішнім повітрям.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	Труба, що повертає під прямим кутом, до якої в коліні приєднується тонша з теплішим потоком: перший навчальний приклад Ansys Fluent. Половина покривається сіткою в 3D, із шарами на стінках. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію. Результати дають витрату, тиск і температуру на кожному вході й виході.
 A plate with a round hole	Пластина з круглим отвором
 A point of the axis (along z)	Точка осі (вздовж z)
 A point on each edge	Одна точка на кожному ребрі
@@ -201,6 +204,7 @@ Cavity	Порожнина
 Cell edges	Ребра комірок
 Cell size	Розмір комірки
 Cell size at the body (0: automatic)	Розмір комірки біля тіла (0: автоматично)
+Cell size away from the walls (0: automatic)	Розмір комірки далеко від стінок (0: автоматично)
 Cells	Клітинки
 Cells across	Комірок поперек
 Cells across the orifice	Комірок поперек отвору
@@ -381,6 +385,8 @@ Design	Дизайн
 Design a converging-diverging nozzle for Mach 2	Спроєктувати звужено-розширювальне сопло для числа Маха 2
 Design back pressure	Розрахунковий протитиск
 Diameter	Діаметр
+Diameter of the main pipe	Діаметр основної труби
+Diameter of the side pipe	Діаметр бічної труби
 Difference	Різниця
 Different section or reference definitions: compare the assumptions before interpreting a change.	Різні визначення перерізу або опорних величин: порівняйте припущення, перш ніж тлумачити зміну.
 Dimension	Розмір
@@ -513,6 +519,7 @@ Flow	Потік
 Flow across heated tubes	Обтікання нагрітих труб
 Flow deflection	Відхилення потоку
 Flow depth	Глибина потоку
+Flow out	Витрата назовні
 Flow turning round a convex corner through an expansion fan.	Поворот потоку навколо опуклого кута через віяло розрідження.
 Flow velocity stopped	Швидкість потоку зупинена
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Глибина потоку, нормальна і критична глибина та число Фруда трапецієвидного каналу.
@@ -610,6 +617,7 @@ Heat transfer coefficient	Коефіцієнт тепловіддачі
 Heat transfer in a pipe	Теплообмін у трубі
 Heated duct	Нагрітий канал
 Heated enclosure	Нагріта порожнина
+Heated wall	Нагріта стінка
 Height	Висота
 Height z	Висота z
 Height, point {} to {}	Висота, точка {} до {}
@@ -659,13 +667,16 @@ Initial altitude	Початкова висота
 Initial mass	Початкова маса
 Initial orbital speed	Початкова орбітальна швидкість
 Initial residual	Початкова нев’язка
+Inlet	Вхід
 Inlet Mach number	Число Маха на вході
 Inlet diameter	Діаметр входу
 Inlet speed	Швидкість на вході
 Inlet temperature	Температура на вході
 Inlet velocity (m/s)	Швидкість на вході (м/с)
+Inlets and outlets	Входи й виходи
 Inputs	Входи
 Inside	Усередині
+Inside a CAD file	Усередині файлу CAD
 Inside diameter	Внутрішній діаметр
 Insulated	Ізольовано
 Integral	Інтеграл
@@ -779,6 +790,7 @@ Midpoint	Середина
 Minimize	Згорнути
 Minimum	Мінімум
 Mirror	Дзеркало
+Mixing elbow	Змішувальне коліно
 Mixing length	Довжина перемішування
 Mode	Режим
 Model	Модель
@@ -794,6 +806,7 @@ Moment about quarter chord	Момент відносно чверті хорди
 Moment at	Момент у точці
 Moment {} kN·m at {} m	Момент {} кН·м на {} м
 Moments about	Моменти відносно
+Most layers on the walls	Найбільше шарів на стінках
 Move	Перемістити
 Move down	Пересунути вниз
 Move up	Пересунути вгору
@@ -858,6 +871,7 @@ Oblique shock	Косий стрибок ущільнення
 Offset	Зміщення
 On the labels of the colour scale: {}, {}, {}.	На підписах шкали кольорів: {}, {}, {}.
 Once	Один раз
+One for each face	По одній на кожну грань
 One number of saved reports side by side, against the baseline.	Кількість збережених звітів поруч, відносно базового.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Один період труб теплообмінника в глибині пучка, де кожен ряд обтікається однаково. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 300, вище k-ω SST. Тепло не змінює течію. Результати дають число Нуссельта й втрату тиску на ряд поруч із кореляціями.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Одне твердження на рядок: вузол, стрижень, опора, навантаження, переріз, матеріал, маса. Одиниці: кН, м, ГПа, МПа, мм і кг. Навантаження стрижнів слідують за стрижнем: навантаження вниз на балку, намальовану зліва направо, від’ємне.
@@ -883,6 +897,7 @@ Orifice into the open air	Отвір у відкрите повітря
 Orifice radius	Радіус отвору
 Ortho	Орто
 Outer diameter	Зовнішній діаметр
+Outlet	Вихід
 Outlet diameter	Діаметр виходу
 Outlet pressure	Тиск на виході
 Outline	Контур
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	Виберіть дві лінії, аб
 Pick two lines.	Виберіть дві лінії.
 Pictures of the recent cases	Зображення недавніх випадків
 Piece	Деталь
+Pieces	Частини
 Pin	Закріпити
 Pin fin	Штифтове ребро
 Pipe diameter for a pressure budget	Діаметр труби за бюджетом тиску
 Pipe length	Довжина труби
 Pipes and channels	Труби та канали
+Pipes, valves, manifolds…	Труби, клапани, колектори…
 Place the matching case '{}' beside the data file.	Покладіть відповідний випадок «{}» поруч із файлом даних.
 Planar nozzle	Плоске сопло
 Planar slot	Плоска щілина
@@ -997,6 +1014,7 @@ Radius at the base	Радіус в основі
 Radius at the top	Радіус на вершині
 Radius of edge {}	Радіус ребра {}
 Radius of gyration	Радіус інерції
+Radius of the bend	Радіус коліна
 Radius of the ring	Радіус кільця
 Radius of the tube	Радіус труби
 Rainbow	Веселка
@@ -1182,6 +1200,7 @@ Show the coefficients	Показати коефіцієнти
 Show the grid	Показати сітку
 Show the loading banner	Показати банер завантаження
 Side	Бік
+Side pipe, from the centre of the bend	Бічна труба, від центра коліна
 Side slope (horizontal per vertical)	Бічний нахил (по горизонталі на одиницю вертикалі)
 Sides	Сторони
 Significant digits	Значущі цифри
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	Балка на двох опорах, рі�
 Simulate	Змоделювати
 Size	Розмір
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	Підібрати сталеву балку довжиною 6 м під навантаження 12 кН/м і перевірити її прогин
+Size of the part	Розмір деталі
 Size of the triangles	Розмір трикутників
 Size {} × {} mm	Розмір {} × {} мм
 Size {} × {} × {}	Розмір {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	Швидкість перед трубами
 Speed of sound	Швидкість звуку
 Sphere	Сфера
 Sphere stress	Напруження сфери
+Spread	Розкид
 Spring	Пружина
 Spring index	Індекс пружини
 Spring rate	Жорсткість пружини
@@ -1237,6 +1258,7 @@ Start	Початок
 Start at the end of a line or an arc.	Почніть з кінця лінії або дуги.
 Start from	Почати з
 Start from a rectangle and change its sides	Почати з прямокутника й змінити його сторони
+Start of the side pipe, below the centre	Початок бічної труби, нижче центра
 Start time	Час початку
 Starting…	Запускається…
 Starts over	Починається спочатку
@@ -1262,6 +1284,8 @@ Stopping	Зупиняється
 Stops at the end	Зупиняється в кінці
 Storeys	Поверхів
 Straight duct	Прямий канал
+Straight run after the bend	Пряма ділянка після коліна
+Straight run before the bend	Пряма ділянка до коліна
 Stream along	Потік уздовж
 Stream speed	Швидкість потоку
 Streamlines	Лінії току
@@ -1301,6 +1325,7 @@ Surface T / T∞	Температура поверхні T / T∞
 Surface p / p∞	Тиск поверхні p / p∞
 Surfaces	Поверхні
 Surge pressure	Тиск гідравлічного удару
+Symmetry plane	Площина симетрії
 Symmetry plane on the axis	Площина симетрії на осі
 T (kN·m)	T (кН·м)
 T max (kN·m)	T max (кН·м)
@@ -1309,6 +1334,7 @@ Tangent arc	Дотична дуга
 Temperature	Температура
 Temperature change	Зміна температури
 Temperature offset from ISA	Відхилення температури від ISA
+Temperature once mixed	Температура після змішування
 Tetrahedra	Тетраедри
 Tetrahedra of 10 nodes	Тетраедри з 10 вузлами
 Tetrahedra of 4 nodes	Тетраедри з 4 вузлами
@@ -1426,6 +1452,7 @@ This case	Цей випадок
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Це заархівований проєкт. Відкрийте знову власний випадок, у якому він лежить, щоб зберегти його налаштування та результати.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ця модель має {} вузлів: вона розв’язується на запит, а не при кожному натисканні клавіші.
 This patch is not in the mesh.	Цієї граничної ділянки немає в сітці.
+Those of the file	Ті, що у файлі
 Threads for a run	Потоки для розрахунку
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	Три ролики замінюють решту блока: напруження однакове всюди.
 Three-span continuous beam	Трипрогонна нерозрізна балка
@@ -1496,6 +1523,7 @@ Turning angle	Кут повороту
 Turning speed	Швидкість обертання
 Turns off the animations of the interface	Вимикає анімації інтерфейсу
 Two burns between circular, coplanar orbits at given altitudes.	Два вигорання між круговими компланарними орбітами на заданих висотах.
+Two streams that mix in a pipe	Два потоки, що змішуються в трубі
 Two-level space frame with floor and wind loads	Дворівнева просторова рама з навантаженням від перекриттів і вітру
 Two-span beam with a settling support	Дворпрогонна балка з осадною опорою
 Type	Тип
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz max (кН)
 Wahl factor	Коефіцієнт Вала
 Wake length	Довжина сліду
 Wall	Стінка
+Wall at a temperature	Стінка із заданою температурою
 Wall by part	Стінка за деталями
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Пристінні функції погано знаходять місце відриву течії від круглої труби: тепло може вийти на 40 % нижчим, а втрата тиску на 40 % вищою. Використовуйте першу комірку з y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Пристінні функції · Відношення турбулентної в’язкості на вході 10
@@ -1560,6 +1589,9 @@ Web shear area	Площа зрізу стінки
 Web thickness	Товщина стінки
 Wedge angle	Кут клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Зварює кути, записані двічі, видаляє трикутники без площі та повторювані, повертає трикутники, щоб вони узгоджувалися з сусідами, і заповнює малі отвори. Що не вдається вирішити, лишається й підраховується.
+What comes in less what goes out: {} % of the flow.	Те, що входить, мінус те, що виходить: {} % витрати.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	Те, що входить, після змішування мало б {} K, а те, що виходить, має {} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Те, що тече всередині деталі, прочитаної з файлу: замкнена поверхня простору, який заповнює рідина, як STL, OBJ, PLY, glTF або STEP. Укажіть, які її частини є входами й виходами; файл з одного шматка ділиться на грані. Сітка в 3D з подрібненням octree і шарами на стінках. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію.
 What goes through a plane across the domain.	Те, що проходить через площину поперек області.
 What happened	Що сталося
 What opens at start and what Home remembers.	Що відкривається під час запуску і що пам’ятає Початок.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	кроки або s, як пише випадок
 the engine stopped unexpectedly; the case was left as it was	ядро зупинилося несподівано; випадок залишено таким, яким був
 the file	файл
 the position of the section is not a number	положення перерізу не є числом
+turbulence	турбулентність
 vertical movement (mm)	вертикальне переміщення (мм)
 y+ (min, mean, max)	y+ (мін., середнє, макс.)
 yields	текучість

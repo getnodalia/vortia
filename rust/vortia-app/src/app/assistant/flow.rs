@@ -7,8 +7,10 @@ use std::path::{Component, Path, PathBuf};
 use serde_json::{Value, json};
 use vortia_cases::{
     Airfoil, Body, Cavity, Channel, Drawn, Duct, DuctSection, Enclosure, EnclosureShape, Geometry,
-    Jet, Nozzle, NozzleKind, Physics, Plate, Revolved, TubeArrangement, TubeBank,
+    Inside, Jet, Nozzle, NozzleKind, Physics, Plate, Revolved, TubeArrangement, TubeBank,
 };
+use vortia_mesh::elbow::MixingElbow;
+use vortia_mesh::stl::Stl;
 use vortia_sketch::Sketch;
 
 use super::input::{add, entries, flag, head, maybe_number, maybe_text, sketch, text};
@@ -29,6 +31,8 @@ pub(super) struct Plan {
     kind: Source,
     drawing: Option<Sketch>,
     settings: Vec<(String, f64)>,
+    /// What each piece of a part is: an inlet, an outlet…
+    pieces: Vec<(String, String)>,
     physics: Option<Physics>,
     material: Option<String>,
     repair: bool,
@@ -40,6 +44,7 @@ enum Source {
     Region,
     Around,
     Body(PathBuf),
+    Inside(PathBuf),
 }
 
 /// A folder name out of what the model called the case.
@@ -109,7 +114,7 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
     };
     let mut held = None;
     let plain = |g| Source::Plain(Box::new(g));
-    let kind = match text(input, "kind")? {
+    let mut kind = match text(input, "kind")? {
         "channel" => plain(Geometry::Channel(Channel::default())),
         "heated-pipe" => plain(Geometry::Duct(Duct::new(DuctSection::Pipe))),
         "heated-channel" => plain(Geometry::Duct(Duct::new(DuctSection::Channel))),
@@ -117,6 +122,9 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
             TubeArrangement::Staggered,
         ))),
         "tube-bank-inline" => plain(Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine))),
+        "mixing-elbow" => plain(Geometry::Inside(
+            Inside::elbow(&MixingElbow::default()).map_err(|e| e.to_string())?,
+        )),
         "cavity" => plain(Geometry::Cavity(Cavity::default())),
         "enclosure" => plain(Geometry::Enclosure(Enclosure::default())),
         "plate" => plain(Geometry::Plate(Plate::default())),
@@ -137,10 +145,11 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
             Source::Around
         }
         "body" => Source::Body(geometry_file(text(input, "file")?, &SURFACES)?),
+        "inside" => Source::Inside(geometry_file(text(input, "file")?, &SURFACES)?),
         other => {
             return Err(format!(
                 "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, \
-                 tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-axisymmetric, jet, region, around or body"
+                 tube-bank-inline, mixing-elbow, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-axisymmetric, jet, region, around, body or inside"
             ));
         }
     };
@@ -151,6 +160,21 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
             .filter(|v| v.is_finite())
             .ok_or_else(|| format!("the setting \"{name}\" must be a number"))?;
         settings.push((name.clone(), value));
+    }
+    if text(input, "kind")? == "mixing-elbow" {
+        // Its sizes make the surface, so they come before anything is said of its pieces.
+        let mut sizes = MixingElbow::default();
+        settings.retain(|(name, value)| !sizes.set(name, *value));
+        kind = plain(Geometry::Inside(
+            Inside::elbow(&sizes).map_err(|e| e.to_string())?,
+        ));
+    }
+    let mut pieces = Vec::new();
+    for (name, what) in entries(input, "pieces")? {
+        let what = what.as_str().ok_or_else(|| {
+            format!("the piece \"{name}\" is an inlet, an outlet, a symmetry or a wall")
+        })?;
+        pieces.push((name.clone(), what.to_owned()));
     }
     let physics = match maybe_text(input, "physics")? {
         None => None,
@@ -164,6 +188,7 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         kind,
         drawing: held,
         settings,
+        pieces,
         physics,
         material: maybe_text(input, "solid")?.map(str::to_owned),
         repair: flag(input, "repair", false)?,
@@ -172,8 +197,17 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
     if plan.physics.is_some() && !matches!(plan.kind, Source::Region | Source::Around) {
         return Err("\"physics\" is for the kinds region and around".to_owned());
     }
-    if (plan.material.is_some() || plan.repair) && !matches!(plan.kind, Source::Body(_)) {
-        return Err("\"solid\" and \"repair\" are for the kind body".to_owned());
+    if plan.material.is_some() && !matches!(plan.kind, Source::Body(_)) {
+        return Err("\"solid\" is for the kind body".to_owned());
+    }
+    if plan.repair && !matches!(plan.kind, Source::Body(_) | Source::Inside(_)) {
+        return Err("\"repair\" is for the kinds body and inside".to_owned());
+    }
+    if !plan.pieces.is_empty()
+        && !matches!(plan.kind, Source::Inside(_))
+        && !matches!(plain_kind(&plan.kind), Some(Geometry::Inside(_)))
+    {
+        return Err("\"pieces\" is for the kinds inside and mixing-elbow".to_owned());
     }
     Ok(plan)
 }
@@ -200,6 +234,7 @@ fn set(geometry: &mut Geometry, name: &str, value: f64) -> Result<(), String> {
         Geometry::Airfoil(a) => a.set(name, value),
         Geometry::Body(b) => b.set(name, value),
         Geometry::Revolved(r) => r.set(name, value),
+        Geometry::Inside(i) => i.set(name, value),
     }
     .map_err(|e| e.to_string())
 }
@@ -213,28 +248,31 @@ pub(super) fn make(mut plan: Plan) -> Result<Done, String> {
         Source::Region => region(plan.drawing.clone(), plan.physics)?,
         Source::Around => around(plan.drawing.clone(), plan.physics, &settings, &mut notes)?,
         Source::Body(file) => {
-            let mut surface = vortia_cad::load(&file).map_err(|e| e.to_string())?;
-            if let Some(scale) = plan.scale {
-                surface.scale(scale).map_err(|e| e.to_string())?;
-            }
-            if plan.repair {
-                let (mended, report) =
-                    vortia_mesh::repair::repair(&surface, vortia_mesh::repair::Options::default())
-                        .map_err(|e| e.to_string())?;
-                notes.extend(report.describe());
-                surface = mended;
-            }
+            let surface = surface(&file, plan.scale, plan.repair, &mut notes)?;
             let mut body = Body::new(surface);
             if let Some(name) = &plan.material {
                 body.set_material(name).map_err(|e| e.to_string())?;
             }
             Geometry::Body(body)
         }
+        Source::Inside(file) => {
+            let surface = surface(&file, plan.scale, plan.repair, &mut notes)?;
+            Geometry::Inside(Inside::new(surface))
+        }
     };
+    if let Geometry::Inside(part) = &mut geometry {
+        for (name, what) in &plan.pieces {
+            part.set_piece(name, what).map_err(|e| e.to_string())?;
+        }
+    }
     for (name, value) in &settings {
         if !(plan_tunnel(name) && matches!(geometry, Geometry::Drawn(_))) {
             set(&mut geometry, name, *value)?;
         }
+    }
+    if let Geometry::Inside(part) = &geometry {
+        part.openings()
+            .map_err(|e| format!("{e}. {}", pieces_of(part)))?;
     }
     if let Geometry::Revolved(r) = &geometry
         && r.quasi_one_d().is_ok_and(|theory| !theory.choked)
@@ -281,6 +319,53 @@ pub(super) fn make(mut plan: Plan) -> Result<Done, String> {
         folder: Some(plan.folder),
         value: out,
     })
+}
+
+/// The surface of a file, at its scale and mended if asked.
+fn surface(
+    file: &Path,
+    scale: Option<f64>,
+    repair: bool,
+    notes: &mut Vec<String>,
+) -> Result<Stl, String> {
+    let mut surface = vortia_cad::load(file).map_err(|e| e.to_string())?;
+    if let Some(scale) = scale {
+        surface.scale(scale).map_err(|e| e.to_string())?;
+    }
+    if repair {
+        let (mended, report) =
+            vortia_mesh::repair::repair(&surface, vortia_mesh::repair::Options::default())
+                .map_err(|e| e.to_string())?;
+        notes.extend(report.describe());
+        surface = mended;
+    }
+    Ok(surface)
+}
+
+/// The pieces of a part with where they are, to tell which are its inlets and outlets.
+fn pieces_of(part: &Inside) -> String {
+    let mut pieces: Vec<_> = part
+        .surface
+        .parts
+        .iter()
+        .zip(part.surface.part_places())
+        .collect();
+    pieces.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
+    let each: Vec<String> = pieces
+        .iter()
+        .take(60)
+        .map(|(piece, (area, [x, y, z]))| {
+            format!(
+                "{} ({area:.3e} m², at {x:.4}, {y:.4}, {z:.4} m)",
+                piece.name
+            )
+        })
+        .collect();
+    format!(
+        "Its {} pieces, the widest first: {}",
+        pieces.len(),
+        each.join("; ")
+    )
 }
 
 /// The settings of [`Source::Around`] that size its tunnel and not the case.

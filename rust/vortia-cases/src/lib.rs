@@ -32,6 +32,7 @@ mod files;
 mod fluent;
 mod heating;
 mod import;
+mod inside;
 mod jet;
 mod nozzle;
 mod plate;
@@ -54,6 +55,7 @@ pub use fluent::{
 };
 pub use heating::{Heating, material_names};
 pub use import::{MeshModel, create_from_mesh, create_mesh_case};
+pub use inside::{Inside, Opening, Piece, Stream};
 pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
@@ -94,6 +96,9 @@ pub enum Geometry {
     /// One period of the flow across a bank of tubes that heat or cool it: incompressible, laminar
     /// or k-ω SST, with the mean speed held and no inlet.
     TubeBank(TubeBank),
+    /// The inside of a part with named inlets, outlets and walls: incompressible, laminar or k-ω
+    /// SST, each inlet with its own speed, temperature and turbulence.
+    Inside(Inside),
 }
 
 impl Geometry {
@@ -115,6 +120,7 @@ impl Geometry {
                 DuctSection::Channel => "Heated channel",
             },
             Geometry::TubeBank(_) => "Tube bank",
+            Geometry::Inside(_) => "Flow inside a part",
         }
     }
 
@@ -142,6 +148,8 @@ pub struct Created {
     pub points: usize,
     /// The cells of the solid written beside the fluid (0 when the case has none).
     pub solid_cells: usize,
+    /// The wall faces left without thin layers, because not even thinner ones fit there.
+    pub bare_faces: usize,
     /// The solver the case's `controlDict` names.
     pub application: &'static str,
 }
@@ -154,6 +162,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
             dir.display()
         )));
     }
+    let mut bare_faces = 0;
     let set = match geometry {
         Geometry::Channel(c) => c.files()?,
         Geometry::Nozzle(n) => n.files()?,
@@ -167,6 +176,11 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Enclosure(e) => e.files()?,
         Geometry::Duct(d) => d.files()?,
         Geometry::TubeBank(b) => b.files()?,
+        Geometry::Inside(i) => {
+            let (set, meshed) = i.files()?;
+            bare_faces = meshed.layering.bare;
+            set
+        }
     };
     files::write_all(dir, &set.files)?;
     let mesh = match &set.raw_mesh {
@@ -181,6 +195,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         cells: mesh.cells,
         points: mesh.points,
         solid_cells,
+        bare_faces,
         application: set.application,
     })
 }

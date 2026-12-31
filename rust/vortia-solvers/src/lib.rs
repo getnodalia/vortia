@@ -34,6 +34,7 @@ mod lusgs;
 pub(crate) mod marching;
 mod mean_flow;
 pub(crate) mod monitors;
+mod openings;
 mod periodic_heat;
 pub mod pimple;
 pub mod potential;

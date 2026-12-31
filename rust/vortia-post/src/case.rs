@@ -251,17 +251,18 @@ impl Case {
     }
 
     pub(crate) fn patch_flux(phi: &Field<f64>, patch: &Patch) -> Result<f64> {
+        Ok(Self::patch_flux_faces(phi, patch)?.iter().sum())
+    }
+
+    /// What flows out through each face of a patch.
+    pub(crate) fn patch_flux_faces(phi: &Field<f64>, patch: &Patch) -> Result<Vec<f64>> {
         let pf = phi
             .patch_field(patch)
             .ok_or_else(|| PostError::Invalid(format!("phi has no entry for '{}'", patch.name)))?;
-        let values = pf
-            .value
+        pf.value
             .as_ref()
             .and_then(|d| d.expand(patch.size))
-            .ok_or_else(|| {
-                PostError::Invalid(format!("phi holds no values on '{}'", patch.name))
-            })?;
-        Ok(values.iter().sum())
+            .ok_or_else(|| PostError::Invalid(format!("phi holds no values on '{}'", patch.name)))
     }
 
     /// A field over the whole domain and on every patch, reading it once.
@@ -469,7 +470,7 @@ impl Case {
         }
     }
 
-    fn field_file(&self, time: &str, name: &str) -> Result<(PathBuf, String)> {
+    pub(crate) fn field_file(&self, time: &str, name: &str) -> Result<(PathBuf, String)> {
         let path = self.field_path(time, name)?;
         let file = FoamFile::open(&path)?;
         let (header, _) = file.tokens()?;

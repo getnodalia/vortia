@@ -13,6 +13,7 @@
 2D depth (m)	עומק דו-ממדי (מ')
 3D	3D
 A .dxf drawing	שרטוט .dxf
+A .stl, .obj, .ply, .gltf, .glb or .step file	קובץ .stl, .obj, .ply, .gltf, .glb או .step
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	קובץ .stl, .obj, .ply, .gltf, .glb, .step או .dxf
 A .vor, .bdf or .inp file	קובץ .vor, .bdf או .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	קובץ .wbpj אינו מכיל רשת או מקרה: הם נמצאים בתיקייה '{}', שחייבת להיות לידו. העתק את הפרויקט כולו (או ארכב אותו מ-Workbench כקובץ .wbpz). הוא מפרט {}.
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	בלוק חם שמאבד חום 
 A hot side, a cold side and a hole the heat has to go round.	צד חם, צד קר וחור שהחום צריך לעקוף.
 A long body whose ends are held	גוף ארוך שקצותיו מוחזקים
 A long body with a bore under pressure, in plane strain.	גוף ארוך עם חור לחוץ, במצב עיוות מישורי.
+A new face begins at an angle of	פאה חדשה מתחילה בזווית של
 A part file (.vortia-part)	קובץ חלק (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	חלק שאתה מדגמן כאן בליבה של Nodalia עצמה, כמו אלה של Torno ו-Forja: קופסאות, גלילים, חרוטים, כדורים, טורוסים, חתך כנף או מתאר DXF הנדחף לאורך ציר, מתאר המסתובב סביבו, שכל אחד מהם מתווסף לחלק, נחתך ממנו או נחתך איתו. הזרימה סביבו מרושתת בתלת-ממד באמצעות עידון אוקטלי (Spalart–Allmaras או k-ω SST); החלק יכול להישמר גם כ-STL. הגרר הוא הכוח על הטלאי `body`.
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	צינור המוחזק ב-80 °C בקיר בטון שהאוויר שבחוץ מקרר.
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	צינור שפונה בזווית ישרה, וצינור דק יותר שמצטרף אליו בכיפוף ומביא זרם חם יותר: המדריך הראשון של Ansys Fluent. מחציתו מחולקת לרשת תלת-ממדית, עם שכבות על הדפנות. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את הזרימה, הלחץ והטמפרטורה בכל כניסה ויציאה.
 A plate with a round hole	לוח עם חור עגול
 A point of the axis (along z)	נקודה על הציר (לאורך z)
 A point on each edge	נקודה על כל קצה
@@ -201,6 +204,7 @@ Cavity	חלל
 Cell edges	קצוות תא
 Cell size	גודל התא
 Cell size at the body (0: automatic)	גודל התא בגוף (0: אוטומטי)
+Cell size away from the walls (0: automatic)	גודל תא הרחק מהדפנות (0: אוטומטי)
 Cells	תאים
 Cells across	תאים לרוחב
 Cells across the orifice	תאים על פני הפתח
@@ -381,6 +385,8 @@ Design	עיצוב
 Design a converging-diverging nozzle for Mach 2	תכנן זרבובית מתכנסת-מתפשטת למספר מאך 2
 Design back pressure	לחץ אחורי תכנוני
 Diameter	קוטר
+Diameter of the main pipe	קוטר הצינור הראשי
+Diameter of the side pipe	קוטר הצינור הצדדי
 Difference	הפרש
 Different section or reference definitions: compare the assumptions before interpreting a change.	הגדרות חתך או התייחסות שונות: השווה את ההנחות לפני פירוש שינוי.
 Dimension	ממד
@@ -513,6 +519,7 @@ Flow	זרימה
 Flow across heated tubes	זרימה לרוחב צינורות חמים
 Flow deflection	הטיית הזרימה
 Flow depth	עומק הזרימה
+Flow out	זרימה החוצה
 Flow turning round a convex corner through an expansion fan.	הטיית זרימה סביב פינה קמורה דרך מניפת התרחבות.
 Flow velocity stopped	מהירות הזרימה נעצרה
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	זרימה, עומק נורמלי וקריטי ומספר פרוד של תעלה טרפזית.
@@ -610,6 +617,7 @@ Heat transfer coefficient	מקדם העברת חום
 Heat transfer in a pipe	מעבר חום בצינור
 Heated duct	תעלה מחוממת
 Heated enclosure	חלל סגור מחומם
+Heated wall	דופן מחוממת
 Height	גובה
 Height z	גובה z
 Height, point {} to {}	גובה, נקודה {}–{}
@@ -659,13 +667,16 @@ Initial altitude	גובה התחלתי
 Initial mass	מסה התחלתית
 Initial orbital speed	מהירות מסלול התחלתית
 Initial residual	שארית התחלתית
+Inlet	כניסה
 Inlet Mach number	מספר מאך בכניסה
 Inlet diameter	קוטר כניסה
 Inlet speed	מהירות כניסה
 Inlet temperature	טמפרטורת כניסה
 Inlet velocity (m/s)	מהירות כניסה (מ'/שנ')
+Inlets and outlets	כניסות ויציאות
 Inputs	קלטים
 Inside	בפנים
+Inside a CAD file	בתוך קובץ CAD
 Inside diameter	קוטר פנימי
 Insulated	מבודד
 Integral	אינטגרל
@@ -779,6 +790,7 @@ Midpoint	אמצע
 Minimize	מזער
 Minimum	מינימום
 Mirror	מראה
+Mixing elbow	מרפק ערבוב
 Mixing length	אורך ערבוב
 Mode	מצב
 Model	מודל
@@ -794,6 +806,7 @@ Moment about quarter chord	מומנט סביב רבע המיתר
 Moment at	מומנט ב-
 Moment {} kN·m at {} m	מומנט {} קילוניוטון-מטר ב-{} מ'
 Moments about	מומנטים סביב
+Most layers on the walls	מספר השכבות המרבי על הדפנות
 Move	העברה
 Move down	הזז למטה
 Move up	הזז למעלה
@@ -858,6 +871,7 @@ Oblique shock	גל הלם אלכסוני
 Offset	היסט
 On the labels of the colour scale: {}, {}, {}.	על התוויות של סולם הצבעים: {}, {}, {}.
 Once	פעם אחת
+One for each face	אחד לכל פאה
 One number of saved reports side by side, against the baseline.	מספר אחד של דוחות שמורים זה לצד זה, מול הבסיס.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	מחזור אחד של צינורות מחליף חום, בעומק האלומה, שם כל שורה רואה את אותה הזרימה. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת מפל הלחץ של שורה לצד המתאמים.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	הצהרה אחת בכל שורה: צומת, מוט, תומך, עומס, חתך, חומר, מסה. היחידות הן קילוניוטון, מטר, GPa, MPa, מ"מ וק"ג. עומסי מוטות עוקבים אחר המוט: עומס כלפי מטה על קורה המצוירת משמאל לימין הוא שלילי.
@@ -883,6 +897,7 @@ Orifice into the open air	פתח לאוויר הפתוח
 Orifice radius	רדיוס הפתח
 Ortho	אורתוגונלי
 Outer diameter	קוטר חיצוני
+Outlet	יציאה
 Outlet diameter	קוטר יציאה
 Outlet pressure	לחץ יציאה
 Outline	מתאר
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	בחר שני קווים, או שתי ק
 Pick two lines.	בחר שני קווים.
 Pictures of the recent cases	תמונות של המקרים האחרונים
 Piece	חלק
+Pieces	חלקי המשטח
 Pin	הצמדה
 Pin fin	סנפיר סיכה
 Pipe diameter for a pressure budget	קוטר צינור לתקציב לחץ
 Pipe length	אורך צינור
 Pipes and channels	צינורות ותעלות
+Pipes, valves, manifolds…	צינורות, שסתומים, סעפות…
 Place the matching case '{}' beside the data file.	הנח את המקרה התואם '{}' לצד קובץ הנתונים.
 Planar nozzle	זרבובית מישורית
 Planar slot	חריץ מישורי
@@ -997,6 +1014,7 @@ Radius at the base	רדיוס בבסיס
 Radius at the top	רדיוס בחלק העליון
 Radius of edge {}	רדיוס הקצה {}
 Radius of gyration	רדיוס ג'ירציה
+Radius of the bend	רדיוס הכיפוף
 Radius of the ring	רדיוס הטבעת
 Radius of the tube	רדיוס הצינור
 Rainbow	קשת בענן
@@ -1182,6 +1200,7 @@ Show the coefficients	הצג את המקדמים
 Show the grid	הצגת הרשת
 Show the loading banner	הצגת באנר הטעינה
 Side	צד
+Side pipe, from the centre of the bend	הצינור הצדדי, ממרכז הכיפוף
 Side slope (horizontal per vertical)	שיפוע צדדי (אופקי לאנכי)
 Sides	צלעות
 Significant digits	ספרות מובהקות
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	קורה על שני תמכים פשוטים
 Simulate	הרץ
 Size	גודל
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	מדוד קורת פלדה באורך 6 מ' הנושאת 12 קילוניוטון למטר ובדוק את תזוזתה
+Size of the part	גודל החלק
 Size of the triangles	גודל המשולשים
 Size {} × {} mm	גודל {} × {} מ"מ
 Size {} × {} × {}	גודל {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	מהירות לפני הצינורות
 Speed of sound	מהירות הקול
 Sphere	כדור
 Sphere stress	מאמץ כדורי
+Spread	פיזור
 Spring	קפיץ
 Spring index	אינדקס הקפיץ
 Spring rate	קשיחות הקפיץ
@@ -1237,6 +1258,7 @@ Start	התחלה
 Start at the end of a line or an arc.	התחל מקצה של קו או קשת.
 Start from	התחל מ-
 Start from a rectangle and change its sides	התחל ממלבן ושנה את צלעותיו
+Start of the side pipe, below the centre	תחילת הצינור הצדדי, מתחת למרכז
 Start time	זמן התחלה
 Starting…	מתחיל…
 Starts over	מתחיל מחדש
@@ -1262,6 +1284,8 @@ Stopping	עוצר
 Stops at the end	נעצר בסוף
 Storeys	קומות
 Straight duct	צינור ישר
+Straight run after the bend	קטע ישר אחרי הכיפוף
+Straight run before the bend	קטע ישר לפני הכיפוף
 Stream along	זרימה לאורך
 Stream speed	מהירות הזרם
 Streamlines	קווי זרם
@@ -1301,6 +1325,7 @@ Surface T / T∞	T / T∞ על המשטח
 Surface p / p∞	p / p∞ על המשטח
 Surfaces	משטחים
 Surge pressure	לחץ גאות
+Symmetry plane	מישור סימטריה
 Symmetry plane on the axis	מישור סימטריה על הציר
 T (kN·m)	T (קילוניוטון-מטר)
 T max (kN·m)	T מקס' (קילוניוטון-מטר)
@@ -1309,6 +1334,7 @@ Tangent arc	קשת משיקה
 Temperature	טמפרטורה
 Temperature change	שינוי טמפרטורה
 Temperature offset from ISA	סטיית טמפרטורה מ-ISA
+Temperature once mixed	טמפרטורה לאחר ערבוב
 Tetrahedra	טטרהדרות
 Tetrahedra of 10 nodes	טטרהדרות בעלות 10 צמתים
 Tetrahedra of 4 nodes	טטרהדרות בעלות 4 צמתים
@@ -1426,6 +1452,7 @@ This case	מקרה זה
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	זהו פרויקט מאורכב. פתח מחדש את המקרה המקורי שמכיל אותו כדי לשמור את ההגדרות והתוצאות השמורות.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	למודל זה {} צמתים: הוא נפתר כשאתה מבקש, לא בכל הקשה.
 This patch is not in the mesh.	הטלאי הזה אינו ברשת.
+Those of the file	אלה של הקובץ
 Threads for a run	חוטים לחישובים
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	שלוש גלגלות מחליפות את שאר הבלוק: המאמץ זהה בכל מקום.
 Three-span continuous beam	קורה רציפה בשלושה מפתחים
@@ -1496,6 +1523,7 @@ Turning angle	זווית הסיבוב
 Turning speed	מהירות סיבוב
 Turns off the animations of the interface	כבה את האנימציות של הממשק
 Two burns between circular, coplanar orbits at given altitudes.	שתי שריפות בין מסלולים מעגליים ומישוריים בגבהים נתונים.
+Two streams that mix in a pipe	שני זרמים שמתערבבים בצינור
 Two-level space frame with floor and wind loads	מסגרת מרחבית דו-קומתית עם עומסי קומות ורוח
 Two-span beam with a settling support	קורה בשני מפתחים עם תמך שוקע
 Type	סוג
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz מקס' (קילוניוטון)
 Wahl factor	מקדם Wahl
 Wake length	אורך השביל
 Wall	קיר
+Wall at a temperature	דופן בטמפרטורה נתונה
 Wall by part	קיר לפי חלק
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	פונקציות דופן אינן מוצאות היטב היכן הזרימה ניתקת מצינור עגול: החום עלול לצאת נמוך ב־40 % ומפל הלחץ גבוה ב־40 %. השתמשו בתא ראשון ב־y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	פונקציות קיר · יחס צמיגות מערבולתית בכניסה 10
@@ -1560,6 +1589,9 @@ Web shear area	שטח גזירה של הניב
 Web thickness	עובי הניב
 Wedge angle	זווית הטריז
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	מלחים פינות שנכתבו פעמיים, מסירים משולשים ללא שטח ומשולשים חוזרים, הופכים משולשים כך שיתאימו לשכניהם וממלאים חורים קטנים. מה שאינו ניתן להכרעה נשאר וייספר.
+What comes in less what goes out: {} % of the flow.	מה שנכנס פחות מה שיוצא: {} % מהזרימה.
+What comes in would be at {} K once mixed, and what goes out is at {} K.	מה שנכנס היה ב-{} K לאחר ערבוב, ומה שיוצא הוא ב-{} K.
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	מה שזורם בתוך חלק שנקרא מקובץ: המשטח הסגור של החלל שהנוזל ממלא, כ-STL, OBJ, PLY, glTF או STEP. ציינו אילו מחלקיו הם כניסות ויציאות; קובץ מחלק אחד נחתך לפאותיו. רשת תלת-ממדית בעידון octree עם שכבות על הדפנות. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה.
 What goes through a plane across the domain.	מה שעובר דרך מישור חותך את התחום.
 What happened	מה קרה
 What opens at start and what Home remembers.	מה נפתח בהפעלה ומה דף הבית זוכר.
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	צעדים או s, כפי שהמקרה כותב
 the engine stopped unexpectedly; the case was left as it was	המנוע נעצר באופן בלתי צפוי; המקרה נשאר כפי שהיה
 the file	הקובץ
 the position of the section is not a number	מיקום החתך אינו מספר
+turbulence	טורבולנציה
 vertical movement (mm)	תנועה אנכית (מ"מ)
 y+ (min, mean, max)	y+ (מינ', ממוצע, מקס')
 yields	מגיע לכניעה

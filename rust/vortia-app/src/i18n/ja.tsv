@@ -13,6 +13,7 @@
 2D depth (m)	2D 奥行き (m)
 3D	3D
 A .dxf drawing	.dxf 図面
+A .stl, .obj, .ply, .gltf, .glb or .step file	.stl、.obj、.ply、.gltf、.glb、または .step ファイル
 A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf、.glb、.step、または .dxf ファイル
 A .vor, .bdf or .inp file	.vor、.bdf、.inp ファイル
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj にはメッシュもケースも含まれていません。それらはフォルダー '{}' にあり、プロジェクトの隣になければなりません。プロジェクト全体をコピーするか (Workbench から .wbpz としてアーカイブ)、してください。{} 件が列挙されています。
@@ -37,9 +38,11 @@ A hot block losing heat by convection, in time.	対流により時間ととも�
 A hot side, a cold side and a hole the heat has to go round.	高温側、低温側、そして熱が回り込まなければならない穴。
 A long body whose ends are held	両端が固定された長い物体
 A long body with a bore under pressure, in plane strain.	内圧を受ける穴のある長い物体 (平面ひずみ)。
+A new face begins at an angle of	新しい面とみなす角度
 A part file (.vortia-part)	部品ファイル (.vortia-part)
 A part you model here with Nodalia's own kernel, like the ones of Torno and Forja: boxes, cylinders, cones, spheres, tori, a wing section or a DXF outline pushed along an axis, an outline turned about it, each added to the part, cut out of it or intersected with it. The flow around it is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST); the part can also be saved as an STL. The drag is the force on the patch `body`.	ここで Nodalia 独自のカーネルでモデル化する部品です。Torno や Forja のものと同様に、箱、円柱、円錐、球、トーラス、翼型断面、または軸に沿って押し出した DXF 輪郭、軸の周りに回転させた輪郭などを作成でき、それぞれ部品に追加、切り取り、または交差させられます。周囲の流れは octree 細分化による 3D メッシュで生成されます (Spalart–Allmaras または k-ω SST)。部品は STL として保存することもできます。抗力は境界 `body` に作用する力です。
 A pipe held at 80 °C in a concrete wall cooled by the air outside.	外気で冷却されるコンクリート壁の中で 80 °C に保たれた管。
+A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet.	直角に曲がる管に、曲がりの部分で細い管が合流し、温かい流れを運びます。Ansys Fluent の最初のチュートリアルです。その半分を、壁に層を付けて 3D でメッシュ化します。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果は各流入口と流出口の流量、圧力、温度を示します。
 A plate with a round hole	丸い穴のある板
 A point of the axis (along z)	軸上の点 (z 方向)
 A point on each edge	各辺上の点
@@ -201,6 +204,7 @@ Cavity	空洞
 Cell edges	セルの辺
 Cell size	セルサイズ
 Cell size at the body (0: automatic)	物体でのセルサイズ (0: 自動)
+Cell size away from the walls (0: automatic)	壁から離れたセルの寸法（0：自動）
 Cells	セル
 Cells across	横方向のセル数
 Cells across the orifice	オリフィスを横切るセル数
@@ -381,6 +385,8 @@ Design	デザイン
 Design a converging-diverging nozzle for Mach 2	マッハ 2 用の末広ノズルを設計する
 Design back pressure	設計背圧
 Diameter	直径
+Diameter of the main pipe	主管の直径
+Diameter of the side pipe	枝管の直径
 Difference	差
 Different section or reference definitions: compare the assumptions before interpreting a change.	セクションまたは基準の定義が異なります: 変化を解釈する前に前提を比較してください。
 Dimension	寸法
@@ -513,6 +519,7 @@ Flow	流れ
 Flow across heated tubes	加熱した管を横切る流れ
 Flow deflection	流れの偏向
 Flow depth	流れの深さ
+Flow out	流出量
 Flow turning round a convex corner through an expansion fan.	凸の角を膨張扇を通って回る流れ。
 Flow velocity stopped	流速が停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	台形水路の流れ、等流水深、限界水深、フルード数。
@@ -610,6 +617,7 @@ Heat transfer coefficient	熱伝達係数
 Heat transfer in a pipe	管内の熱伝達
 Heated duct	加熱ダクト
 Heated enclosure	加熱された密閉空間
+Heated wall	加熱壁
 Height	高さ
 Height z	高さ z
 Height, point {} to {}	高さ、点 {} から {}
@@ -659,13 +667,16 @@ Initial altitude	初期高度
 Initial mass	初期質量
 Initial orbital speed	初期軌道速度
 Initial residual	初期残差
+Inlet	流入口
 Inlet Mach number	入口マッハ数
 Inlet diameter	入口の直径
 Inlet speed	入口の速度
 Inlet temperature	入口の温度
 Inlet velocity (m/s)	入口速度 (m/s)
+Inlets and outlets	流入口と流出口
 Inputs	入力
 Inside	内側
+Inside a CAD file	CAD ファイルの内部
 Inside diameter	内径
 Insulated	断熱
 Integral	積分
@@ -779,6 +790,7 @@ Midpoint	中点
 Minimize	最小化
 Minimum	最小
 Mirror	ミラー
+Mixing elbow	混合エルボ
 Mixing length	混合長
 Mode	モード
 Model	モデル
@@ -794,6 +806,7 @@ Moment about quarter chord	1/4 弦まわりのモーメント
 Moment at	位置のモーメント
 Moment {} kN·m at {} m	モーメント {} kN·m、位置 {} m
 Moments about	周りのモーメント
+Most layers on the walls	壁の層数の上限
 Move	移動
 Move down	下へ移動
 Move up	上へ移動
@@ -858,6 +871,7 @@ Oblique shock	斜め衝撃波
 Offset	オフセット
 On the labels of the colour scale: {}, {}, {}.	カラースケールのラベル: {}、{}、{}。
 Once	1 回
+One for each face	面ごとに 1 つ
 One number of saved reports side by side, against the baseline.	基準に対する保存済みレポートを並べて比較する 1 つの数値。
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	熱交換器の管の1周期分です。どの列も同じ流れを受ける、管群の奥を解きます。非圧縮・定常（simpleFoam）で、レイノルズ数300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果には、ヌセルト数と1列あたりの圧力損失が相関式と並んで示されます。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	1 行に 1 つの文: 節点、部材、支点、荷重、断面、材料、質量。単位は kN、m、GPa、MPa、mm、kg。部材荷重は部材に従います。左から右へ描いた梁の下向きの荷重は負です。
@@ -883,6 +897,7 @@ Orifice into the open air	大気への噴出オリフィス
 Orifice radius	オリフィス半径
 Ortho	直交
 Outer diameter	外径
+Outlet	流出口
 Outlet diameter	出口の直径
 Outlet pressure	出口の圧力
 Outline	アウトライン
@@ -926,11 +941,13 @@ Pick two lines, or two arcs or circles.	2 本の線、または 2 つの円弧�
 Pick two lines.	2 本の線を選んでください。
 Pictures of the recent cases	最近のケースのプレビュー画像
 Piece	部品
+Pieces	部分
 Pin	ピン
 Pin fin	ピンフィン
 Pipe diameter for a pressure budget	圧力損失の予算に基づく管径
 Pipe length	管長
 Pipes and channels	管路と水路
+Pipes, valves, manifolds…	管、弁、マニホールド…
 Place the matching case '{}' beside the data file.	一致するケース '{}' をデータファイルの隣に配置してください。
 Planar nozzle	平面ノズル
 Planar slot	平面の隙間
@@ -997,6 +1014,7 @@ Radius at the base	底面の半径
 Radius at the top	上面の半径
 Radius of edge {}	辺 {} の半径
 Radius of gyration	断面二次半径
+Radius of the bend	曲がりの半径
 Radius of the ring	リングの半径
 Radius of the tube	チューブの半径
 Rainbow	レインボー
@@ -1182,6 +1200,7 @@ Show the coefficients	係数を表示
 Show the grid	グリッドを表示
 Show the loading banner	読み込みバナーを表示
 Side	側
+Side pipe, from the centre of the bend	枝管、曲がりの中心から
 Side slope (horizontal per vertical)	側面勾配 (水平/鉛直)
 Sides	辺の数
 Significant digits	有効数字
@@ -1190,6 +1209,7 @@ Simply supported beam, uniform load	等分布荷重を受ける単純支持梁
 Simulate	シミュレート
 Size	サイズ
 Size a 6 m steel beam that carries 12 kN/m and check its deflection	12 kN/m を受ける長さ 6 m の鋼製梁を寸法決めし、たわみを確認する
+Size of the part	部品の寸法
 Size of the triangles	三角形のサイズ
 Size {} × {} mm	サイズ {} × {} mm
 Size {} × {} × {}	大きさ {} × {} × {}
@@ -1225,6 +1245,7 @@ Speed ahead of the tubes	管の手前の速度
 Speed of sound	音速
 Sphere	球
 Sphere stress	球の応力
+Spread	ばらつき
 Spring	スプリング
 Spring index	ばね指数
 Spring rate	ばね定数
@@ -1237,6 +1258,7 @@ Start	開始
 Start at the end of a line or an arc.	線または円弧の端から始めます。
 Start from	開始元
 Start from a rectangle and change its sides	長方形から始めて辺を変更する
+Start of the side pipe, below the centre	枝管の始点、中心より下
 Start time	開始時間
 Starting…	起動中…
 Starts over	最初に戻る
@@ -1262,6 +1284,8 @@ Stopping	停止中
 Stops at the end	終端で停止
 Storeys	階数
 Straight duct	直線ダクト
+Straight run after the bend	曲がりの後の直線部
+Straight run before the bend	曲がりの前の直線部
 Stream along	流れに沿って
 Stream speed	流速
 Streamlines	流線
@@ -1301,6 +1325,7 @@ Surface T / T∞	表面 T / T∞
 Surface p / p∞	表面 p / p∞
 Surfaces	面
 Surge pressure	サージ圧力
+Symmetry plane	対称面
 Symmetry plane on the axis	軸上の対称面
 T (kN·m)	T (kN·m)
 T max (kN·m)	T 最大 (kN·m)
@@ -1309,6 +1334,7 @@ Tangent arc	接線円弧
 Temperature	温度
 Temperature change	温度変化
 Temperature offset from ISA	ISA からの温度オフセット
+Temperature once mixed	混合後の温度
 Tetrahedra	四面体
 Tetrahedra of 10 nodes	10 節点の四面体
 Tetrahedra of 4 nodes	4 節点の四面体
@@ -1426,6 +1452,7 @@ This case	このケース
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	これはアーカイブされたプロジェクトです。保存された設定と結果を保つには、ネイティブのケースを開き直してください。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	このモデルには {} 個の節点があります: キーを押すたびではなく、要求されたときに解きます。
 This patch is not in the mesh.	このパッチはメッシュにありません。
+Those of the file	ファイルの部分
 Threads for a run	計算に使うスレッド
 Three rollers stand in for the rest of the block: the stress is the same everywhere.	3 つのローラーがブロックの残りを代用します: 応力はどこでも同じです。
 Three-span continuous beam	3 径間連続梁
@@ -1496,6 +1523,7 @@ Turning angle	旋回角
 Turning speed	回転速度
 Turns off the animations of the interface	インターフェースのアニメーションを無効にします
 Two burns between circular, coplanar orbits at given altitudes.	指定の高度にある同一平面の円軌道間の 2 回の燃焼。
+Two streams that mix in a pipe	管の中で混ざる 2 つの流れ
 Two-level space frame with floor and wind loads	床荷重と風荷重を受ける 2 層の空間フレーム
 Two-span beam with a settling support	沈下する支点を持つ 2 径間梁
 Type	種類
@@ -1544,6 +1572,7 @@ Vz max (kN)	Vz 最大 (kN)
 Wahl factor	Wahl 係数
 Wake length	後流の長さ
 Wall	壁
+Wall at a temperature	温度を指定した壁
 Wall by part	部品ごとの壁
 Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	壁関数は、流れが円管からはがれる位置をうまくとらえません。熱は40 %低く、圧力損失は40 %高く出ることがあります。最初のセルをy+ = 1にしてください。
 Wall functions · Inlet eddy viscosity ratio 10	壁関数 · 入口の渦粘性比 10
@@ -1560,6 +1589,9 @@ Web shear area	ウェブのせん断面積
 Web thickness	ウェブ厚
 Wedge angle	くさびの角度
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	二度書かれた角を溶接し、面積のない三角形と重複したものを取り除き、三角形の向きをそろえ、小さな穴を埋めます。決定できないものは残され、数えられます。
+What comes in less what goes out: {} % of the flow.	流入から流出を引いた差：流量の {} %。
+What comes in would be at {} K once mixed, and what goes out is at {} K.	流入が混ざりきると {} K、流出は {} K です。
+What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ファイルから読み込んだ部品の内部の流れです。流体が満たす空間の閉じた表面を STL、OBJ、PLY、glTF、STEP で渡します。どの部分が流入口と流出口かを指定してください。1 つの部分だけのファイルは面に分割します。壁に層を付け、八分木の細分化で 3D メッシュを作ります。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。
 What goes through a plane across the domain.	領域内の断面を通過するもの。
 What happened	発生したこと
 What opens at start and what Home remembers.	起動時に開くものと、ホームが記憶するものです。
@@ -1611,6 +1643,7 @@ steps or s, as the case writes	ケースが書き出すステップ数または 
 the engine stopped unexpectedly; the case was left as it was	エンジンが予期せず停止しました。ケースはそのままにされました。
 the file	ファイル
 the position of the section is not a number	断面の位置が数値ではありません
+turbulence	乱れ
 vertical movement (mm)	鉛直変位 (mm)
 y+ (min, mean, max)	y+ (最小、平均、最大)
 yields	降伏

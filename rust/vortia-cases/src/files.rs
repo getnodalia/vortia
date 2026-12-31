@@ -69,7 +69,12 @@ pub(crate) fn mesh(dir: &Path, text: &str) -> Result<MeshSize> {
     raw.write_case(dir)
         .map_err(|e| CaseError::Io(e.to_string()))?;
     Ok(MeshSize {
-        cells: raw.owner.iter().max().map_or(0, |m| m + 1),
+        cells: raw
+            .owner
+            .iter()
+            .chain(&raw.neighbour)
+            .max()
+            .map_or(0, |m| m + 1),
         points: raw.points.len(),
     })
 }
@@ -79,7 +84,12 @@ pub(crate) fn write_solid(dir: &Path, raw: &vortia_foamfile::RawPolyMesh) -> Res
     raw.write_dir(dir.join("constant").join("solid").join("polyMesh"))
         .map_err(|e| CaseError::Io(e.to_string()))?;
     Ok(MeshSize {
-        cells: raw.owner.iter().max().map_or(0, |m| m + 1),
+        cells: raw
+            .owner
+            .iter()
+            .chain(&raw.neighbour)
+            .max()
+            .map_or(0, |m| m + 1),
         points: raw.points.len(),
     })
 }
@@ -89,7 +99,12 @@ pub(crate) fn write_raw(dir: &Path, raw: &vortia_foamfile::RawPolyMesh) -> Resul
     raw.write_case(dir)
         .map_err(|e| CaseError::Io(e.to_string()))?;
     Ok(MeshSize {
-        cells: raw.owner.iter().max().map_or(0, |m| m + 1),
+        cells: raw
+            .owner
+            .iter()
+            .chain(&raw.neighbour)
+            .max()
+            .map_or(0, |m| m + 1),
         points: raw.points.len(),
     })
 }

@@ -354,7 +354,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             t_laplacian.without_correction(),
         )?;
         if t_laplacian == SnGrad::Corrected {
-            let flux = explicit::laplacian_correction((&mesh, &fv), &t_bc, &t, &alpha_faces);
+            let flux = explicit::laplacian_correction((&mesh, &fv), &t_bc, &t, &alpha_faces, None);
             vortia_fv::correction::subtract_divergence(&mut conduction.ldu.source, &mesh, &flux);
         }
         t_eqn.sub(&conduction);
@@ -431,8 +431,15 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             )?;
             // The correction is explicit, from the pressure the matrix is
             // assembled with; its flux goes into the face flux as well.
-            let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected)
-                .then(|| explicit::laplacian_correction((&mesh, &fv), &p_bc, &p_rgh, &r_au_f));
+            let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected).then(|| {
+                explicit::laplacian_correction(
+                    (&mesh, &fv),
+                    &p_bc,
+                    &p_rgh,
+                    &r_au_f,
+                    schemes.pressure_limit,
+                )
+            });
             if let Some(flux) = &corrected {
                 vortia_fv::correction::subtract_divergence(&mut m.source, &mesh, flux);
             }

@@ -17,6 +17,7 @@ mod dimensions;
 mod studio;
 
 use super::imported::{Imported, Recipe};
+use super::inside::InsideForm;
 use super::modelled::Modelled;
 use super::results::{Slot, spawn};
 use crate::region_editor::{self, Canvas, RegionEditor, Role, Tool};
@@ -28,6 +29,7 @@ pub(super) enum Kind {
     Channel,
     Duct,
     TubeBank,
+    Elbow,
     Cavity,
     Enclosure,
     Plate,
@@ -38,15 +40,17 @@ pub(super) enum Kind {
     Sketch,
     Region,
     Imported,
+    Inside,
     Modelled,
 }
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 14] = [
+    const ALL: [Kind; 16] = [
         Kind::Channel,
         Kind::Duct,
         Kind::TubeBank,
+        Kind::Elbow,
         Kind::Cavity,
         Kind::Enclosure,
         Kind::Plate,
@@ -57,6 +61,7 @@ impl Kind {
         Kind::Sketch,
         Kind::Region,
         Kind::Imported,
+        Kind::Inside,
         Kind::Modelled,
     ];
 
@@ -65,6 +70,7 @@ impl Kind {
             Kind::Channel => tr("Channel"),
             Kind::Duct => tr("Heated duct"),
             Kind::TubeBank => tr("Tube bank"),
+            Kind::Elbow => tr("Mixing elbow"),
             Kind::Cavity => tr("Cavity"),
             Kind::Enclosure => tr("Heated enclosure"),
             Kind::Plate => tr("Flat plate"),
@@ -75,6 +81,7 @@ impl Kind {
             Kind::Sketch => tr("From sketch"),
             Kind::Region => tr("Drawn region"),
             Kind::Imported => tr("Around a CAD file"),
+            Kind::Inside => tr("Inside a CAD file"),
             Kind::Modelled => tr("Model a part"),
         }
     }
@@ -85,6 +92,7 @@ impl Kind {
             Kind::Channel => "arrows-horizontal",
             Kind::Duct => "cylinder",
             Kind::TubeBank => "pattern",
+            Kind::Elbow => "connector-elbow",
             Kind::Cavity => "square",
             Kind::Enclosure => "temperature",
             Kind::Plate => "line",
@@ -95,6 +103,7 @@ impl Kind {
             Kind::Sketch => "sketch",
             Kind::Region => "region",
             Kind::Imported => "import",
+            Kind::Inside => "hole",
             Kind::Modelled => "cube",
         }
     }
@@ -105,6 +114,7 @@ impl Kind {
             Kind::Channel => tr("Laminar flow in a duct"),
             Kind::Duct => tr("Heat transfer in a pipe"),
             Kind::TubeBank => tr("Flow across heated tubes"),
+            Kind::Elbow => tr("Two streams that mix in a pipe"),
             Kind::Cavity => tr("Lid-driven square box"),
             Kind::Enclosure => tr("Air moved by a hot wall"),
             Kind::Plate => tr("Boundary layer on a plate"),
@@ -115,6 +125,7 @@ impl Kind {
             Kind::Sketch => tr("A duct wall you dimension"),
             Kind::Region => tr("Outline with named edges"),
             Kind::Imported => tr("STL, OBJ, STEP, DXF…"),
+            Kind::Inside => tr("Pipes, valves, manifolds…"),
             Kind::Modelled => tr("With Nodalia's own kernel"),
         }
     }
@@ -133,6 +144,7 @@ impl Kind {
                 Kind::Channel,
                 Kind::Duct,
                 Kind::TubeBank,
+                Kind::Elbow,
                 Kind::Cavity,
                 Kind::Enclosure,
                 Kind::Plate,
@@ -143,7 +155,10 @@ impl Kind {
             ],
         ),
         ("Draw the region", &[Kind::Sketch, Kind::Region]),
-        ("Bring or model a part", &[Kind::Imported, Kind::Modelled]),
+        (
+            "Bring or model a part",
+            &[Kind::Imported, Kind::Inside, Kind::Modelled],
+        ),
     ];
 
     fn about(self) -> &'static str {
@@ -156,6 +171,12 @@ impl Kind {
             }
             Kind::TubeBank => {
                 "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
+            }
+            Kind::Elbow => {
+                "A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet."
+            }
+            Kind::Inside => {
+                "What flows inside a part read from a file: the closed surface of the space the fluid fills, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow."
             }
             Kind::Cavity => {
                 "A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982)."
@@ -230,6 +251,9 @@ pub(super) struct NewCase {
     drawn: Drawn,
     /// The body or drawing read from a file.
     imported: Imported,
+    /// The mixing elbow, and the part read from a file to study what flows inside.
+    elbow: InsideForm,
+    inside: InsideForm,
     /// The part modelled here.
     modelled: Modelled,
     /// The case being written, on its thread.
@@ -339,6 +363,8 @@ impl NewCase {
             region_file: String::new(),
             drawn: Drawn::default(),
             imported: Imported::default(),
+            elbow: InsideForm::elbow(),
+            inside: InsideForm::file(),
             modelled: Modelled::default(),
             making: Slot::Idle,
             chosen: false,
@@ -363,6 +389,7 @@ impl NewCase {
             Kind::Channel => "channel",
             Kind::Duct => "heated-duct",
             Kind::TubeBank => "tube-bank",
+            Kind::Elbow => "mixing-elbow",
             Kind::Cavity => "cavity",
             Kind::Enclosure => "enclosure",
             Kind::Plate => "plate",
@@ -373,6 +400,7 @@ impl NewCase {
             Kind::Sketch => "sketch",
             Kind::Region => "region",
             Kind::Imported | Kind::Modelled => "body",
+            Kind::Inside => "part",
         };
         let free = (1..1000)
             .map(|n| {
@@ -418,6 +446,7 @@ impl NewCase {
             "channel" => Kind::Channel,
             "duct" => Kind::Duct,
             "tube-bank" => Kind::TubeBank,
+            "elbow" => Kind::Elbow,
             "cavity" => Kind::Cavity,
             "enclosure" => Kind::Enclosure,
             "plate" => Kind::Plate,
@@ -428,6 +457,7 @@ impl NewCase {
             "sketch" => Kind::Sketch,
             "region" => Kind::Region,
             "body" => Kind::Imported,
+            "inside" => Kind::Inside,
             "model" => Kind::Modelled,
             _ => return false,
         };
@@ -466,6 +496,8 @@ impl NewCase {
             Kind::Sketch => Geometry::Nozzle(self.sketched_nozzle()?),
             Kind::Region => Geometry::Drawn(self.drawn_region()?),
             Kind::Imported => return self.imported.recipe(),
+            Kind::Elbow => return self.elbow.recipe(),
+            Kind::Inside => return self.inside.recipe(),
             Kind::Modelled => self.modelled.geometry()?,
         };
         Ok(Box::new(move || Ok(geometry)))
@@ -525,7 +557,11 @@ impl NewCase {
             return false;
         }
         // Nothing to make while the file is read or its surface repaired.
-        let ready = self.kind != Kind::Imported || !self.imported.is_busy();
+        let ready = match self.kind {
+            Kind::Imported => !self.imported.is_busy(),
+            Kind::Inside => !self.inside.is_busy(),
+            _ => true,
+        };
         ui.add_enabled_ui(ready, |ui| {
             super::accent_button(ui, p, tr("Create case")).clicked()
         })
@@ -668,6 +704,8 @@ impl NewCase {
             Kind::Sketch => {}
             Kind::Region => self.region_fields(ui),
             Kind::Imported => self.imported.ui(ui),
+            Kind::Elbow => self.elbow.ui(ui, p),
+            Kind::Inside => self.inside.ui(ui, p),
             Kind::Modelled => self.modelled.ui(ui, p),
         }
     }
@@ -1823,7 +1861,7 @@ fn duct_fields(ui: &mut Ui, d: &mut Duct) {
 }
 
 /// Three digits, written out up to a million: `99.7`, `23000`.
-fn rounded(v: f64) -> String {
+pub(super) fn rounded(v: f64) -> String {
     if !(1.0..1.0e6).contains(&v) {
         return format!("{v:.2e}");
     }
@@ -2175,6 +2213,10 @@ mod tests {
             if kind == Kind::Modelled {
                 // A part built, and a mesh as coarse as the form allows.
                 form.modelled.prepare_for_test();
+                form.propose(base.path());
+            }
+            if kind == Kind::Inside {
+                form.inside.prepare_for_test(base.path());
                 form.propose(base.path());
             }
             let dir = form.create_now().unwrap();

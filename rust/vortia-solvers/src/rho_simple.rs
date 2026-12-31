@@ -342,7 +342,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             explicit::subtract_vector_laplacian_correction(
                 &mut u_lap.source,
                 (&mesh, &fv),
-                schemes.velocity_grad,
+                (schemes.velocity_grad, None),
                 &velocity,
                 &rho_nu_f,
             );
@@ -554,7 +554,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             // The correction is explicit, from the pressure of the matrix's
             // assembly; its flux goes into the face flux as well.
             let corrected = (schemes.pressure_sn_grad == SnGrad::Corrected).then(|| {
-                explicit::laplacian_correction((&mesh, &fv), &p.bc, &p.cells, &rho_r_atu_f)
+                explicit::laplacian_correction((&mesh, &fv), &p.bc, &p.cells, &rho_r_atu_f, None)
             });
             if let Some(flux) = &corrected {
                 correction::subtract_divergence(&mut m.source, &mesh, flux);

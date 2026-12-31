@@ -16,14 +16,15 @@ use nodalia_theme::{Palette, component, font_size, for_egui, space};
 use vortia_core::{Aabb, Vec3};
 use vortia_mesh::PatchKind;
 use vortia_post::{
-    Case, DuctReport, FieldReport, FieldValues, ForceReport, Sample, SectionReport, SurfaceReport,
-    TubeBankReport, WallReport,
+    Case, DuctReport, FieldReport, FieldValues, ForceReport, OpeningsReport, Sample, SectionReport,
+    SurfaceReport, TubeBankReport, WallReport,
 };
 
 mod analysis;
 mod compare;
 mod duct;
 mod forces;
+mod openings;
 mod summary;
 mod surface;
 mod tube_bank;
@@ -287,6 +288,7 @@ pub struct Results {
     duct: Slot<Option<DuctReport>>,
     /// The case read as a bank of tubes, when it is one, and what is drawn around a tube.
     tube_bank: Slot<Option<TubeBankReport>>,
+    openings: Slot<Option<OpeningsReport>>,
     around: tube_bank::Around,
     line: LineForm,
     profile: Slot<Profile>,
@@ -343,6 +345,7 @@ impl Results {
         self.walls.poll();
         self.duct.poll();
         self.tube_bank.poll();
+        self.openings.poll();
         if self.forces_form.is_empty()
             && let Slot::Done(Ok(walls)) = &self.walls
         {
@@ -404,6 +407,12 @@ impl Results {
             let case = Arc::clone(&case);
             self.tube_bank = spawn(ctx, move || Ok(tube_bank::of(&case, &time)));
         }
+        if self.openings.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.openings = spawn(ctx, move || Ok(openings::of(&case, &time)));
+        }
         if self.report.is_idle()
             && let (Some(time), Some(field)) = (self.time.clone(), self.field.clone())
         {
@@ -437,6 +446,7 @@ impl Results {
         self.walls = Slot::Idle;
         self.duct = Slot::Idle;
         self.tube_bank = Slot::Idle;
+        self.openings = Slot::Idle;
         self.profile = Slot::Idle;
         self.probe = Slot::Idle;
         self.section = Slot::Idle;
@@ -531,6 +541,7 @@ pub(super) fn results_tab(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: &
             ui.add_space(space::MD);
             duct::duct_card(ui, p, &results.duct);
             tube_bank::tube_bank_card(ui, p, &results.tube_bank, &mut results.around);
+            openings::openings_card(ui, p, &results.openings);
             results.scroll_to(ui, Card::Probe);
             probe_card(ui, p, &case, results);
             ui.add_space(space::MD);
@@ -577,6 +588,9 @@ fn report_row(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
             }
             if let Slot::Done(Ok(Some(bank))) = &results.tube_bank {
                 body.push_str(&tube_bank::markdown(bank));
+            }
+            if let Slot::Done(Ok(Some(openings))) = &results.openings {
+                body.push_str(&openings::markdown(openings));
             }
             let field: String = report
                 .field

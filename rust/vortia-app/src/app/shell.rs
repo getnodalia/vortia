@@ -2919,6 +2919,7 @@ mod tests {
                 "channel",
                 "duct",
                 "tube-bank",
+                "elbow",
                 "cavity",
                 "enclosure",
                 "plate",
@@ -2929,6 +2930,7 @@ mod tests {
                 "sketch",
                 "region",
                 "body",
+                "inside",
                 "model",
             ] {
                 app.show_new(key);

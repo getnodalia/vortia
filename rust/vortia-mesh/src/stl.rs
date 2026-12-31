@@ -196,6 +196,175 @@ impl Stl {
             .unwrap_or_default()
     }
 
+    /// The area of each part and the middle of it.
+    pub fn part_places(&self) -> Vec<(f64, [f64; 3])> {
+        let corner = |v: u32| self.vertices.get(v as usize).copied().unwrap_or_default();
+        self.parts
+            .iter()
+            .map(|part| {
+                let (mut area, mut middle) = (0.0, [0.0; 3]);
+                for t in self.triangles.get(part.start..part.end).unwrap_or(&[]) {
+                    let [a, b, c] = t.map(corner);
+                    let size = 0.5 * norm(cross(sub(b, a), sub(c, a)));
+                    area += size;
+                    for (m, ((a, b), c)) in middle.iter_mut().zip(a.iter().zip(b).zip(c)) {
+                        *m += size * (a + b + c) / 3.0;
+                    }
+                }
+                (area, middle.map(|m| if area > 0.0 { m / area } else { m }))
+            })
+            .collect()
+    }
+
+    /// The triangles on each edge, by its two vertices with the lower first.
+    fn triangles_of_edges(&self) -> HashMap<(u32, u32), Vec<usize>> {
+        let mut of_edge: HashMap<(u32, u32), Vec<usize>> = HashMap::new();
+        for (t, &[a, b, c]) in self.triangles.iter().enumerate() {
+            for (from, to) in [(a, b), (b, c), (c, a)] {
+                of_edge
+                    .entry((from.min(to), from.max(to)))
+                    .or_default()
+                    .push(t);
+            }
+        }
+        of_edge
+    }
+
+    /// The surface with a part for each of its faces, `face-1` the widest: two triangles are on
+    /// the same face when the angle they turn at their edge is at most `degrees`. The surface
+    /// faces out, and its triangles are put in the order of the parts.
+    pub fn split_at_edges(&self, degrees: f64) -> Self {
+        let mut out = self.facing_out();
+        let of_edge = out.triangles_of_edges();
+        let corner = |v: u32| out.vertices.get(v as usize).copied().unwrap_or_default();
+        // Twice the area of each triangle, square to it.
+        let normals: Vec<[f64; 3]> = out
+            .triangles
+            .iter()
+            .map(|&[a, b, c]| cross(sub(corner(b), corner(a)), sub(corner(c), corner(a))))
+            .collect();
+        let normal = |t: usize| normals.get(t).copied().unwrap_or_default();
+        let limit = degrees.to_radians().cos();
+        let smooth = |s: usize, t: usize| {
+            let (a, b) = (normal(s), normal(t));
+            // A triangle with no area turns nowhere.
+            let size = norm(a) * norm(b);
+            size <= 0.0 || dot(a, b) >= limit * size
+        };
+        let mut done = vec![false; out.triangles.len()];
+        let mut faces: Vec<(f64, Vec<usize>)> = Vec::new();
+        for start in 0..out.triangles.len() {
+            match done.get_mut(start) {
+                Some(d) if !*d => *d = true,
+                _ => continue,
+            }
+            let mut face = vec![start];
+            let mut next = 0;
+            while let Some(&t) = face.get(next) {
+                next += 1;
+                let Some(&[a, b, c]) = out.triangles.get(t) else {
+                    continue;
+                };
+                for (from, to) in [(a, b), (b, c), (c, a)] {
+                    let edge = (from.min(to), from.max(to));
+                    let Some([s, u]) = of_edge.get(&edge).map(Vec::as_slice) else {
+                        continue;
+                    };
+                    let other = if *s == t { *u } else { *s };
+                    if let Some(d) = done.get_mut(other)
+                        && !*d
+                        && smooth(t, other)
+                    {
+                        *d = true;
+                        face.push(other);
+                    }
+                }
+            }
+            let area = face.iter().map(|&t| 0.5 * norm(normal(t))).sum();
+            face.sort_unstable();
+            faces.push((area, face));
+        }
+        faces.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut triangles = Vec::with_capacity(out.triangles.len());
+        let mut parts = Vec::with_capacity(faces.len());
+        for (n, (_, face)) in faces.iter().enumerate() {
+            let start = triangles.len();
+            triangles.extend(face.iter().filter_map(|&t| out.triangles.get(t)));
+            parts.push(SurfacePart {
+                name: format!("face-{}", n + 1),
+                start,
+                end: triangles.len(),
+            });
+        }
+        out.triangles = triangles;
+        out.parts = parts;
+        out
+    }
+
+    /// The surface with every triangle wound the way its neighbours are and facing out. The
+    /// triangles keep their places; a surface that is not closed is only made consistent as far
+    /// as its edges join it.
+    pub fn facing_out(&self) -> Self {
+        let of_edge = self.triangles_of_edges();
+        // Whether a triangle runs the edge from the lower vertex to the higher.
+        let up = |t: &[u32; 3], edge: (u32, u32)| {
+            let [a, b, c] = *t;
+            [(a, b), (b, c), (c, a)].contains(&edge)
+        };
+        let mut out = self.clone();
+        let mut done = vec![false; self.triangles.len()];
+        for start in 0..self.triangles.len() {
+            if done.get(start).copied().unwrap_or(true) {
+                continue;
+            }
+            // One piece of surface at a time, each turned out as a whole.
+            let mut piece = vec![start];
+            if let Some(d) = done.get_mut(start) {
+                *d = true;
+            }
+            let mut next = 0;
+            while let Some(&t) = piece.get(next) {
+                next += 1;
+                let Some(&[a, b, c]) = out.triangles.get(t) else {
+                    continue;
+                };
+                for (from, to) in [(a, b), (b, c), (c, a)] {
+                    let edge = (from.min(to), from.max(to));
+                    let Some([s, u]) = of_edge.get(&edge).map(Vec::as_slice) else {
+                        continue;
+                    };
+                    let other = if *s == t { *u } else { *s };
+                    if done.get(other).copied().unwrap_or(true) {
+                        continue;
+                    }
+                    if let Some(d) = done.get_mut(other) {
+                        *d = true;
+                    }
+                    let same = up(&[a, b, c], edge);
+                    if let Some(n) = out.triangles.get_mut(other)
+                        && up(n, edge) == same
+                    {
+                        n.swap(1, 2);
+                    }
+                    piece.push(other);
+                }
+            }
+            let volume: f64 = piece
+                .iter()
+                .filter_map(|&t| out.triangles.get(t))
+                .map(|&[a, b, c]| dot(out.corner(a), cross(out.corner(b), out.corner(c))))
+                .sum();
+            if volume < 0.0 {
+                for &t in &piece {
+                    if let Some(n) = out.triangles.get_mut(t) {
+                        n.swap(1, 2);
+                    }
+                }
+            }
+        }
+        out
+    }
+
     /// Measures the surface.
     pub fn summary(&self) -> Summary {
         let mut low = [f64::INFINITY; 3];
@@ -256,6 +425,10 @@ fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
         a[2] * b[0] - a[0] * b[2],
         a[0] * b[1] - a[1] * b[0],
     ]
+}
+
+fn norm(a: [f64; 3]) -> f64 {
+    dot(a, a).sqrt()
 }
 
 fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
@@ -458,6 +631,29 @@ fn parse_ascii(text: &str) -> Result<Stl> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_surface_with_no_parts_is_split_at_its_edges() {
+        let mut builder = Builder::default();
+        // A box 1 x 2 x 3, some triangles wound the wrong way.
+        for (n, t) in cube().into_iter().enumerate() {
+            let [a, b, c] = t.map(|[x, y, z]| [x, 2.0 * y, 3.0 * z]);
+            builder
+                .triangle(if n % 3 == 0 { [a, c, b] } else { [a, b, c] })
+                .unwrap();
+        }
+        let faces = builder.finish().split_at_edges(30.0);
+        assert_eq!(faces.parts.len(), 6);
+        assert_eq!(faces.part_of_each().unwrap().len(), 12);
+        let places = faces.part_places();
+        let areas: Vec<f64> = places.iter().map(|p| p.0).collect();
+        assert_eq!(areas, [6.0, 6.0, 3.0, 3.0, 2.0, 2.0]);
+        assert_eq!(faces.parts[0].name, "face-1");
+        // The widest face is the one at x = 0 or at x = 1.
+        assert!((places[0].1[0] - 0.5).abs() > 0.49, "{:?}", places[0].1);
+        // At more than a right angle nothing is an edge.
+        assert_eq!(faces.split_at_edges(91.0).parts.len(), 1);
+    }
 
     /// A unit cube, 12 triangles, outward normals, as ASCII.
     fn cube() -> Vec<[[f64; 3]; 3]> {

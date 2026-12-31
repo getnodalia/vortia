@@ -239,6 +239,11 @@ impl Case {
         }
     }
 
+    /// Whether the flow is incompressible, its pressure over the density.
+    pub(crate) fn is_kinematic(&self) -> Result<bool> {
+        Ok(matches!(self.fluid()?, Fluid::Kinematic { .. }))
+    }
+
     /// The kinematic viscosity of an incompressible flow.
     pub(crate) fn kinematic_viscosity(&self) -> Result<f64> {
         match self.fluid()? {

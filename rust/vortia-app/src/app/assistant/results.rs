@@ -126,6 +126,7 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
     walls(&case, &time, input, &mut out)?;
     duct(&case, &time, &mut out);
     tube_bank(&case, &time, &mut out);
+    openings(&case, &time, &mut out);
     forces(&case, &time, input, &mut out)?;
     points(&case, &time, input, &mut out)?;
     Ok(Done {
@@ -255,6 +256,37 @@ fn tube_bank(case: &Case, time: &str, out: &mut Value) {
                 "pressure_drop_gaddis_gnielinski": known.pressure},
             "note": if b.staggered { "The references scatter by 15 to 25 %." } else {
                 "The references scatter by 15 to 25 %. In line, a steady flow reads low, down to half of them." }}),
+    );
+}
+
+/// What goes through each inlet and outlet.
+fn openings(case: &Case, time: &str, out: &mut Value) {
+    if time == "0" {
+        return;
+    }
+    let Ok(r) = case.openings(time) else {
+        return;
+    };
+    if r.openings.len() < 2 {
+        return;
+    }
+    let each: Vec<Value> = r
+        .openings
+        .iter()
+        .take(40)
+        .map(|o| {
+            json!({"name": o.name, "area": o.area, "flow_out": o.flux, "speed_out": o.speed,
+                "pressure": o.pressure, "total_pressure": o.total_pressure,
+                "temperature": o.temperature.map(|t| json!({"mean": t.mean, "min": t.min,
+                    "max": t.max, "standard_deviation": t.spread}))})
+        })
+        .collect();
+    add(
+        out,
+        "openings",
+        json!({"each": each, "flow_in": if r.kinematic { "m³/s" } else { "kg/s" },
+            "imbalance_percent": r.imbalance, "inflow_once_mixed": r.mixed_inflow(),
+            "outflow_mean_temperature": r.mean_outflow()}),
     );
 }
 

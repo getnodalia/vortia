@@ -38,12 +38,14 @@ A study is solved in the background: call study_results next and it waits. Shape
 Every line or face you do not name in "conditions" is insulated (heat) or free (stress). A stress study needs enough supports to hold the part. A concentrated reading at a fully fixed corner is a singularity of the model, not a real stress: refine once and see whether it settles.
 
 FLOW (create_flow_case, run_case, case_results)
-Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), tube-bank and tube-bank-inline (one period of the tubes of a heat exchanger, staggered or in line: heat and pressure drop), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file).
+Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), tube-bank and tube-bank-inline (one period of the tubes of a heat exchanger, staggered or in line: heat and pressure drop), mixing-elbow (a pipe with a bend and a thinner one that joins it, two streams that mix, in 3D: Fluent's first tutorial), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file), inside (flow inside one: the closed surface of the space the fluid fills).
 In a region name the edges inlet, outlet, and symmetry where it applies; any other name is a wall. An edge called axis makes it the half section of a body of revolution, solved as a compressible flow.
+For inside, "pieces" says which pieces of the surface are inlet, outlet, symmetry or wall; one in a single solid is cut into faces called face-1, face-2… If you leave "pieces" out, the answer lists them with their area and place: ask the person if it is not clear which are the openings.
 Settings are numbers in SI units, except for region and around, whose lengths are in mm:
   channel: length height depth speed viscosity cells-x cells-y
   heated-pipe, heated-channel: diameter (pipe) or height (channel) length speed viscosity prandtl rho-cp (J/(m³ K)) inlet-temperature wall-temperature (K) or heat-flux (W/m², negative cools) y-plus (1, or 30 or more) cells-x; water at 1 m/s by default, turbulence follows from the Reynolds number
   tube-bank, tube-bank-inline: diameter transverse-pitch longitudinal-pitch (m) speed (ahead of the tubes) viscosity prandtl rho-cp bulk-temperature wall-temperature (K) or heat-flux (W/m²) y-plus cells-around; water at a Reynolds number of 100 by default, laminar below 300
+  mixing-elbow, inside: viscosity prandtl rho-cp cell (0: automatic) y-plus layers, and of each piece PIECE.speed PIECE.temperature PIECE.intensity (inlets; intensity 0.05 is 5 %), PIECE.temperature or PIECE.heat-flux (walls), PIECE.levels (times its cells are halved); the pieces of mixing-elbow are cold-inlet hot-inlet outlet symmetry wall wall-side, and it also takes the sizes diameter side-diameter bend inlet-length outlet-length side-offset side-start
   cavity: side depth lid-speed viscosity cells
   enclosure: width height depth cells-x cells-y (even) grading hot-temperature cold-temperature (K) viscosity prandtl expansion gravity
   plate, plate-turbulent: length upstream height depth grading speed viscosity intensity length-scale cells-x cells-up cells-y
@@ -225,16 +227,19 @@ fn flow_case() -> ToolSpec {
          it: run_case does.",
         object(
             with_outline(json!({
-                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "tube-bank", "tube-bank-inline", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
-                    "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body"]),
+                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "tube-bank", "tube-bank-inline", "mixing-elbow", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
+                    "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body", "inside"]),
                 "name": words("a short name for its folder"),
                 "settings": settings,
                 "physics": one_of(&["laminar", "potential", "rans", "convection"]),
                 "file": words("the whole path of a DXF (region, around) or of a STEP, STL, OBJ, \
-                    PLY or glTF file (body) the person gave"),
-                "scale": number("multiplies the sizes of the file, such as 0.001 for a body in mm"),
+                    PLY or glTF file (body, inside) the person gave"),
+                "scale": number("multiplies the sizes of the file, such as 0.001 for one in mm"),
                 "solid": words("body: a material to solve the heat inside it too"),
-                "repair": {"type": "boolean", "description": "body: mend holes in its surface"},
+                "repair": {"type": "boolean", "description": "body, inside: mend holes in its surface"},
+                "pieces": {"type": "object",
+                    "additionalProperties": one_of(&["inlet", "outlet", "symmetry", "wall"]),
+                    "description": "inside: what each piece of the surface is, by its name"},
             })),
             &["kind", "name"],
         ),
@@ -246,7 +251,7 @@ fn case_results() -> ToolSpec {
     tool(
         "case_results",
         "Waits for the run to end, or a minute and a half, and reads the case: how it converged, averages and extremes of \
-         each field per patch, mass balance, lift and drag of an airfoil; and the walls, forces, \
+         each field per patch, mass balance, flow, pressure and temperature at each inlet and outlet, lift and drag of an airfoil; and the walls, forces, \
          points or line asked for.",
         object(
             json!({

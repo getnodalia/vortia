@@ -43,6 +43,19 @@ pub(super) struct Tri {
     pub c: [f64; 3],
 }
 
+impl Tri {
+    /// The unit normal by the winding (zero for a triangle without area).
+    fn normal(&self) -> [f64; 3] {
+        let n = cross(sub(self.b, self.a), sub(self.c, self.a));
+        let length = dot(n, n).sqrt();
+        if length > 0.0 {
+            n.map(|c| c / length)
+        } else {
+            [0.0; 3]
+        }
+    }
+}
+
 pub(super) struct TriGrid {
     tris: Vec<Tri>,
     lo: [f64; 3],
@@ -255,6 +268,18 @@ impl TriGrid {
         reach: f64,
         scratch: &mut Vec<u32>,
     ) -> Option<(usize, [f64; 3])> {
+        self.nearest_where(p, reach, scratch, |_, _| true)
+    }
+
+    /// As [`Self::nearest_triangle`], among the triangles `keep` takes (their index and unit
+    /// normal by the winding).
+    pub(super) fn nearest_where(
+        &self,
+        p: [f64; 3],
+        reach: f64,
+        scratch: &mut Vec<u32>,
+        keep: impl Fn(usize, [f64; 3]) -> bool,
+    ) -> Option<(usize, [f64; 3])> {
         // Look in growing boxes: the nearest point found in a box of half-width r is the true
         // one once it lies within r of `p`.
         let mut r = reach / 8.0;
@@ -270,6 +295,9 @@ impl TriGrid {
                 let Some(tri) = self.tris.get(t as usize) else {
                     continue;
                 };
+                if !keep(t as usize, tri.normal()) {
+                    continue;
+                }
                 let q = closest_on_triangle(tri, p);
                 let d = sub(q, p);
                 let d2 = dot(d, d);

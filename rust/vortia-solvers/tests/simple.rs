@@ -365,8 +365,33 @@ fn end_fields(setup: &Setup) -> (Vec<vortia_core::Vec3>, Vec<f64>, usize) {
 
 /// The same with other tolerances for the pressure.
 fn end_fields_with(setup: &Setup, p_solver: &str) -> (Vec<vortia_core::Vec3>, Vec<f64>, usize) {
+    leaning_end_fields(setup, p_solver, 0.0)
+}
+
+/// The same with the cavity leaning: every point moved along x by `lean` times its height.
+fn leaning_end_fields(
+    setup: &Setup,
+    p_solver: &str,
+    lean: f64,
+) -> (Vec<vortia_core::Vec3>, Vec<f64>, usize) {
     let dir = tempfile::tempdir().unwrap();
     cavity(dir.path(), setup);
+    if lean != 0.0 {
+        let path = dir.path().join("constant/polyMesh/points");
+        let leaning = |line: &str| -> Option<String> {
+            let point = line.trim().strip_prefix('(')?.strip_suffix(')')?;
+            let at: Vec<f64> = point.split(' ').filter_map(|w| w.parse().ok()).collect();
+            let [x, y, z] = at.try_into().ok()?;
+            Some(format!("({} {y} {z})", x + lean * y))
+        };
+        let text = std::fs::read_to_string(&path).unwrap();
+        let moved: Vec<String> = text
+            .lines()
+            .map(|l| leaning(l).unwrap_or_else(|| l.to_owned()))
+            .collect();
+        assert!(moved.join("\n") != text.trim_end());
+        std::fs::write(&path, moved.join("\n")).unwrap();
+    }
     let path = dir.path().join("system/fvSolution");
     let text = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
@@ -408,6 +433,36 @@ fn corrected_laplacians_on_an_orthogonal_mesh_change_nothing() {
     for (a, b) in p0.iter().zip(&p1) {
         assert!((a - b).abs() < 1e-11, "{a} {b}");
     }
+}
+
+/// `limited k` keeps the non-orthogonal correction under a share of the gradient it corrects: none
+/// of it with 0, all of it with 1, and with 0.5 no more than the gradient itself, which still
+/// settles on faces that lean by 76 degrees.
+#[test]
+fn a_limited_laplacian_takes_a_share_of_the_correction() {
+    let run = |laplacian: &'static str, lean: f64| {
+        let setup = Setup {
+            laplacian,
+            ..STEADY
+        };
+        leaning_end_fields(&setup, "tolerance 1e-06; relTol 0.05;", lean)
+    };
+    let apart = |a: &[vortia_core::Vec3], b: &[vortia_core::Vec3]| {
+        let far = |(a, b): (&vortia_core::Vec3, &vortia_core::Vec3)| (*a - *b).norm();
+        a.iter().zip(b).map(far).fold(0.0, f64::max)
+    };
+    let (none, _, _) = run("Gauss linear uncorrected", 0.7);
+    let (all, _, _) = run("Gauss linear corrected", 0.7);
+    let (zero, _, _) = run("Gauss linear limited corrected 0", 0.7);
+    let (one, _, _) = run("Gauss linear limited 1", 0.7);
+    assert!(apart(&none, &all) > 1e-3, "{}", apart(&none, &all));
+    assert!(apart(&none, &zero) < 1e-12, "{}", apart(&none, &zero));
+    assert!(apart(&all, &one) < 1e-6, "{}", apart(&all, &one));
+
+    let (u, p, steps) = run("Gauss linear limited corrected 0.5", 4.0);
+    assert!(steps < 2000, "it did not settle");
+    assert!(u.iter().all(|v| v.norm() < 1.0), "no faster than the lid");
+    assert!(p.iter().all(|v| v.is_finite()));
 }
 
 /// `linearUpwind grad(U)` for the momentum: taken, and a different scheme

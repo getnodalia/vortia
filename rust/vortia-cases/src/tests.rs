@@ -2838,3 +2838,170 @@ fn a_bank_of_tubes_leaves_the_room_and_the_first_cell_it_should() {
         }
     }
 }
+
+/// The surface of a duct along x, 0.4 m long and 0.05 m on each side, with no parts.
+fn square_duct() -> vortia_mesh::stl::Stl {
+    let corner = |i: u32| {
+        let at = |bit: u32, far: f64| if i & bit == 0 { 0.0 } else { far };
+        [at(1, 0.4), at(2, 0.05), at(4, 0.05)]
+    };
+    let sides = [
+        [0, 4, 6, 2],
+        [1, 3, 7, 5],
+        [0, 1, 5, 4],
+        [2, 6, 7, 3],
+        [0, 2, 3, 1],
+        [4, 5, 7, 6],
+    ];
+    vortia_mesh::stl::Stl {
+        vertices: (0..8).map(corner).collect(),
+        triangles: sides
+            .iter()
+            .flat_map(|[a, b, c, d]| [[*a, *b, *c], [*a, *c, *d]])
+            .collect(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_part_with_no_names_is_cut_into_faces_that_can_be_inlets_and_outlets() {
+    let mut duct = Inside::new(square_duct());
+    assert_eq!(duct.surface.parts.len(), 6);
+    assert!(duct.pieces.iter().all(|p| *p == Piece::Wall));
+    let told = duct.openings().unwrap_err().to_string();
+    assert!(told.contains("at least one inlet and one outlet"), "{told}");
+
+    // The widest faces come first, so the ends are the last two.
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    duct.set("face-5.speed", 0.02).unwrap();
+    let openings = duct.openings().unwrap();
+    assert_eq!(openings.len(), 2);
+    for o in &openings {
+        assert!((o.area - 2.5e-3).abs() < 1.0e-12, "{o:?}");
+        assert!((o.hydraulic_diameter - 0.05).abs() < 1.0e-12, "{o:?}");
+        assert!((o.reynolds - 1000.0).abs() < 1.0e-6, "{o:?}");
+        assert!(o.normal[0].abs() > 0.999, "{o:?}");
+    }
+    assert!(openings[0].normal[0] * openings[1].normal[0] < 0.0);
+    assert!(duct.is_laminar().unwrap() && !duct.has_heat());
+
+    // A wall that heats, and settings that are not there.
+    duct.set("face-1.heat-flux", 500.0).unwrap();
+    assert!(duct.has_heat());
+    assert_eq!(duct.mixed_temperature().unwrap(), None);
+    for (name, value) in [
+        ("face-9.speed", 1.0),
+        ("face-6.speed", 1.0),
+        ("face-1.speed", 1.0),
+        ("face-5.heat-flux", 1.0),
+        ("colour", 1.0),
+    ] {
+        assert!(duct.set(name, value).is_err(), "{name}");
+    }
+    assert!(duct.set_piece("face-1", "door").is_err());
+    for wrong in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut duct = duct.clone();
+        duct.set("face-5.speed", wrong).unwrap();
+        assert!(duct.openings().is_err(), "{wrong}");
+    }
+}
+
+#[test]
+fn the_inside_of_a_part_becomes_a_case_the_solver_opens() {
+    let mut duct = Inside::new(square_duct());
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    duct.set_piece("face-4", "symmetry").unwrap();
+    duct.set("face-5.speed", 0.5).unwrap();
+    duct.set("face-1.temperature", 320.0).unwrap();
+    duct.set("cell", 0.005).unwrap();
+    assert!(!duct.is_laminar().unwrap());
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::Inside(duct)).unwrap();
+    let mesh = vortia_solvers::Case::open(dir.path())
+        .unwrap()
+        .mesh()
+        .unwrap()
+        .0;
+    let geometry = MeshGeometry::compute(&mesh);
+    assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0));
+    let volume: f64 = geometry.cell_volumes.iter().sum();
+    assert!((volume / 1.0e-3 - 1.0).abs() < 1.0e-6, "{volume}");
+    let area = |name: &str| -> f64 {
+        let patch = mesh.patch(name).unwrap();
+        (patch.start..patch.start + patch.size)
+            .map(|f| geometry.face_areas[f].norm())
+            .sum()
+    };
+    assert!((area("face-5") - 2.5e-3).abs() < 1.0e-9);
+    assert!((area("face-1") - 0.02).abs() < 1.0e-9);
+    // The cells at the walls are thin, and the ones at the openings follow them.
+    let wall = mesh.patch("face-1").unwrap();
+    let thin = (wall.start..wall.start + wall.size)
+        .map(|f| {
+            (geometry.face_centres[f] - geometry.cell_centres[mesh.owner()[f]])
+                .dot(geometry.face_areas[f])
+                / geometry.face_areas[f].norm()
+        })
+        .fold(0.0, f64::max);
+    assert!(thin < 1.0e-4, "{thin}");
+    let read = |name: &str| std::fs::read_to_string(dir.path().join(name)).unwrap();
+    assert!(read("0/U").contains("symmetryPlane"));
+    assert!(read("0/T").contains("320"));
+    assert!(read("0/omega").contains("face-5"));
+}
+
+/// The numbers Ansys gives for its first tutorial: a Reynolds number of 50 800 in the main pipe
+/// and streams that mix to 296.3 K.
+#[test]
+fn the_mixing_elbow_is_the_one_of_the_tutorial() {
+    let elbow = Inside::elbow(&vortia_mesh::elbow::MixingElbow::default()).unwrap();
+    let openings = elbow.openings().unwrap();
+    let of = |name: &str| openings.iter().find(|o| o.name == name).unwrap();
+    assert!((of("cold-inlet").reynolds / 50_800.0 - 1.0).abs() < 0.01);
+    assert!((of("hot-inlet").reynolds / 38_100.0 - 1.0).abs() < 0.01);
+    // One part of the flow in four comes from the pipe a quarter as wide, three times as fast.
+    assert!((of("outlet").speed / 0.475 - 1.0).abs() < 0.01);
+    let mixed = elbow.mixed_temperature().unwrap().unwrap();
+    assert!((mixed - 296.31).abs() < 0.02, "{mixed}");
+    assert!(elbow.has_heat() && !elbow.is_laminar().unwrap());
+}
+
+#[test]
+fn a_flow_that_no_longer_moves_at_its_openings_ends_its_run() {
+    let dir = tempfile::tempdir().unwrap();
+    let case = dir.path().join("duct");
+    let mut duct = Inside::new(square_duct());
+    duct.set_piece("face-5", "inlet").unwrap();
+    duct.set_piece("face-6", "outlet").unwrap();
+    for (name, value) in [("face-5.speed", 0.02), ("cell", 0.0125), ("layers", 0.0)] {
+        duct.set(name, value).unwrap();
+    }
+    crate::create(&case, &Geometry::Inside(duct)).unwrap();
+    let file = case.join("system/fvSolution");
+    let asked = std::fs::read_to_string(&file).unwrap();
+    // No residual is ever that small: only the openings can end it.
+    for tolerance in ["1e-05;", "1e-06;"] {
+        assert!(asked.contains(tolerance));
+    }
+    let never = asked
+        .replace("1e-05;", "1e-30;")
+        .replace("1e-06;", "1e-30;");
+    std::fs::write(&file, &never).unwrap();
+    let run = |case: &std::path::Path| {
+        let mut said = String::new();
+        let case = vortia_solvers::Case::open(case).unwrap();
+        let steps = vortia_solvers::simple::run(&case, |line| said.push_str(line)).unwrap();
+        (steps.len(), said)
+    };
+    let (steps, said) = run(&case);
+    assert!(said.contains(&format!("solution settled in {steps} iterations")));
+    assert!((200..2000).contains(&steps), "{steps}");
+    assert!(case.join(steps.to_string()).join("U").is_file());
+
+    std::fs::write(&file, never.replace("change 0.001", "change 2")).unwrap();
+    let case = vortia_solvers::Case::open(&case).unwrap();
+    let refused = vortia_solvers::simple::run(&case, |_| {}).unwrap_err();
+    assert!(refused.to_string().contains("'change'"), "{refused}");
+}

@@ -135,6 +135,7 @@ pub fn create_mesh_case(
     files::write_raw(dir, &mesh)?;
     files::write_all(dir, &settings)?;
     Ok(Created {
+        bare_faces: 0,
         cells,
         points: mesh.points.len(),
         solid_cells: 0,

@@ -282,16 +282,16 @@ impl Imported {
                 body,
                 summary,
                 repaired,
-            } => repair_ui(ui, body, summary, repaired, &mut self.repairing),
+            } => repair_ui(ui, &body.surface, summary, repaired, &mut self.repairing),
         }
     }
 }
 
 /// The "Repair the surface" button, shown while the surface is not closed (or once it was
 /// repaired, to say what was done), and what the repair found.
-fn repair_ui(
+pub(super) fn repair_ui(
     ui: &mut Ui,
-    body: &Body,
+    surface: &Stl,
     summary: &Summary,
     repaired: &[String],
     repairing: &mut Slot<(Stl, Report)>,
@@ -307,7 +307,7 @@ fn repair_ui(
         "Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.",
     )).clicked()
     {
-        let surface = body.surface.clone();
+        let surface = surface.clone();
         *repairing = spawn(ui.ctx(), move || {
             repair::repair(&surface, repair::Options::default()).map_err(|e| e.to_string())
         });
@@ -318,7 +318,7 @@ fn repair_ui(
 }
 
 /// What a repair found and did, in the app's words.
-fn repair_lines(report: &Report) -> Vec<String> {
+pub(super) fn repair_lines(report: &Report) -> Vec<String> {
     let mut lines = Vec::new();
     let mut done = |n: usize, template: &'static str| {
         if n > 0 {

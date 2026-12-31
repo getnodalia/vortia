@@ -12,9 +12,9 @@ use crate::files::{File, FileSet, header};
 use crate::{MAX_CELLS, count, size};
 
 /// The Reynolds number, on the hydraulic diameter, up to which a duct is taken as laminar.
-const LAMINAR: f64 = 2300.0;
+pub(crate) const LAMINAR: f64 = 2300.0;
 /// Up to this `y⁺` the mesh resolves the wall; above it wall functions stand for the layer.
-const RESOLVED: f64 = 5.0;
+pub(crate) const RESOLVED: f64 = 5.0;
 /// The opening of the pipe's wedge, in degrees.
 const WEDGE: f64 = 5.0;
 
@@ -332,6 +332,7 @@ impl Duct {
             } else {
                 0.8
             },
+            steep_mesh: false,
         };
         files.extend(settings(self.eddies(), (nu, prandtl, rho_cp), &relax, ""));
         Ok(FileSet {
@@ -399,6 +400,12 @@ pub(crate) struct Relaxation {
     pub velocity: f64,
     /// `k` and `ω`.
     pub eddies: f64,
+    /// For a mesh with steep and skew faces, where the bolder way goes wrong: SIMPLE and not
+    /// SIMPLEC, gradients that stay within the neighbours' values, and the correction of a steep
+    /// face kept under the gradient it corrects: whole, it grows by itself where a face is some 80°
+    /// off. The pressure is solved once an iteration, so its relaxation damps that correction too:
+    /// solved twice, it settles swinging between the two solutions.
+    pub steep_mesh: bool,
 }
 
 /// The control dictionary, the schemes, the solvers and the fluid. `simple` goes into the `SIMPLE`
@@ -412,6 +419,18 @@ pub(crate) fn settings(
     let laminar = kind == Eddies::None;
     let eddies = |text: &'static str| if laminar { "" } else { text };
     let velocity = relax.velocity;
+    let (consistent, correctors, limited, gradients, corrected) = if relax.steep_mesh {
+        (
+            "no",
+            0,
+            "    limited         cellLimited Gauss linear 1;\n",
+            ["limited", "limited"],
+            "limited corrected 0.5",
+        )
+    } else {
+        ("yes", 0, "", ["grad(U)", "grad(T)"], "corrected")
+    };
+    let [of_velocity, of_heat] = gradients;
     let relaxation = if laminar {
         String::new()
     } else {
@@ -431,7 +450,7 @@ pub(crate) fn settings(
         File {
             path: "system/fvSchemes",
             text: format!(
-                "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(phi,U)      bounded Gauss linearUpwind grad(U);\n    div(phi,T)      bounded Gauss linearUpwind grad(T);\n{}    div((nuEff*dev2(T(grad(U))))) Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear corrected;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n}}\n\nsnGradSchemes\n{{\n    default         corrected;\n}}\n{}",
+                "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n{limited}}}\n\ndivSchemes\n{{\n    default         none;\n    div(phi,U)      bounded Gauss linearUpwind {of_velocity};\n    div(phi,T)      bounded Gauss linearUpwind {of_heat};\n{}    div((nuEff*dev2(T(grad(U))))) Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear {corrected};\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n}}\n\nsnGradSchemes\n{{\n    default         {corrected};\n}}\n{}",
                 header("dictionary", "system", "fvSchemes"),
                 eddies(
                     "    div(phi,k)      bounded Gauss upwind;\n    div(phi,omega)  bounded Gauss upwind;\n"
@@ -442,7 +461,7 @@ pub(crate) fn settings(
         File {
             path: "system/fvSolution",
             text: format!(
-                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|omega|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 0;\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
+                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|omega|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      {consistent};\n    nNonOrthogonalCorrectors {correctors};\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
                 header("dictionary", "system", "fvSolution"),
                 eddies("        k               1e-06;\n        omega           1e-06;\n"),
                 relax.pressure,
