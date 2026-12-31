@@ -110,6 +110,8 @@ Area	Fläche
 Area {}	Fläche {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Fläche, Flächenmomente, Widerstandsmomente und Trägheitsradius eines massiven Rechtecks.
 Around a CAD file	Um eine CAD-Datei
+Around a tube	Um ein Rohr
+Arrangement	Anordnung
 Array	Anordnung
 Arrows	Pfeile
 Aspect ratio	Streckung
@@ -154,6 +156,8 @@ Bending moment	Biegemoment
 Bending moment (sagging +)	Biegemoment (durchbiegend +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Zwischen Reynolds-Zahlen von 2300 und 3000 ist ein Kanal weder laminar noch turbulent: Dort gilt keine Korrelation.
 Between plates	Zwischen Platten
+Between rows	Zwischen den Reihen
+Between tubes of a row	Zwischen Rohren einer Reihe
 Blank	Leer
 Blank drawing	Leere Zeichnung
 Block	Block
@@ -207,6 +211,7 @@ Cells along each surface	Zellen entlang jeder Oberfläche
 Cells along the axis	Zellen entlang der Achse
 Cells along the plate	Zellen entlang der Platte
 Cells along the wake	Zellen entlang des Nachlaufs
+Cells around half a tube	Zellen um ein halbes Rohr
 Cells outside the orifice	Zellen außerhalb der Öffnung
 Cells to the far field	Zellen bis zum Fernfeld
 Cells up	Zellen in der Höhe
@@ -505,6 +510,7 @@ Flange thickness	Flanschdicke
 Flange width	Flanschbreite
 Flat plate	Ebene Platte
 Flow	Durchfluss
+Flow across heated tubes	Strömung quer zu beheizten Rohren
 Flow deflection	Strömungsumlenkung
 Flow depth	Strömungstiefe
 Flow turning round a convex corner through an expansion fan.	Strömungsumlenkung um eine konvexe Kante durch einen Expansionsfächer.
@@ -512,6 +518,7 @@ Flow velocity stopped	Strömungsgeschwindigkeit zum Stillstand gekommen
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Strömungs-, Normal- und kritische Tiefe sowie Froude-Zahl eines Trapezgerinnes.
 Fluent results	Fluent-Ergebnisse
 Fluid	Fluid
+Fluid temperature	Fluidtemperatur
 Fluids	Fluide
 Flux out	Abfluss
 Flux out of all patches	Abfluss über alle Randflächen
@@ -541,6 +548,7 @@ Free-stream pressure	Druck der freien Strömung
 Frequency	Frequenz
 Frequency (Hz)	Frequenz (Hz)
 Friction along the stream	Reibung entlang der Strömung
+Friction coefficient	Reibungskoeffizient
 Friction drop	Reibungsverlust
 Friction factor f	Reibungsbeiwert f
 Friction parameter 4 f L / D	Reibungsparameter 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I- oder H-Profil
 If it was moved or deleted, Home shows instead	Wenn er verschoben oder gelöscht wurde, zeigt Start stattdessen etwas an
 Imbalance	Ungleichgewicht
 Impact pressure	Staudruck
+In line	Fluchtend
 In time	Zeitabhängig
 Include a verified copy of the Workbench project and its entire _files folder	Eine geprüfte Kopie des Workbench-Projekts und seines ganzen _files-Ordners einschließen
 Induced drag coefficient	Koeffizient des induzierten Widerstands
@@ -850,6 +859,7 @@ Offset	Versatz
 On the labels of the colour scale: {}, {}, {}.	An den Beschriftungen der Farbskala: {}, {}, {}.
 Once	Einmal
 One number of saved reports side by side, against the baseline.	Eine Zahl gespeicherter Berichte nebeneinander, gegenüber der Grundlinie.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Eine Periode der Rohre eines Wärmeübertragers, tief im Bündel, wo jede Reihe dieselbe Strömung sieht. Inkompressibel und stationär (simpleFoam): laminar unter einer Reynolds-Zahl von 300, darüber k-ω SST. Die Wärme ändert die Strömung nicht. Die Ergebnisse geben die Nusselt-Zahl und den Druckverlust einer Reihe neben den Korrelationen an.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Eine Anweisung pro Zeile: Knoten, Stab, Auflager, Last, Querschnitt, Werkstoff, Masse. Die Einheiten sind kN, m, GPa, MPa, mm und kg. Stablasten folgen dem Stab: eine nach unten gerichtete Last auf einem von links nach rechts gezeichneten Balken ist negativ.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Nur die Form einer Eigenform und ihre Frequenz sind aussagekräftig: die Form ist vergrößert dargestellt, und ihr Schwingen ist ein Bild der Bewegung, keine Geschwindigkeit.
 Open	Öffnen
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl-Meyer-Expansion
 Preferences	Einstellungen
 Pressure	Druck
 Pressure and friction on the surface	Druck und Reibung auf der Oberfläche
+Pressure coefficient	Druckbeiwert
 Pressure coefficient (suction up)	Druckbeiwert (Sog nach oben)
 Pressure drop in a water pipe	Druckabfall in einer Wasserleitung
+Pressure drop of a row, over ρU²/2	Druckverlust einer Reihe, bezogen auf ρU²/2
 Pressure outlet	Auslass mit Druck
 Pressures on faces	Drücke auf Flächen
 Pressurised hole in a plate	Unter Druck stehendes Loch in einer Platte
@@ -1209,6 +1221,7 @@ Specific heat	Spezifische Wärmekapazität
 Specific impulse	Spezifischer Impuls
 Spectrum	Spektrum
 Speed	Geschwindigkeit
+Speed ahead of the tubes	Geschwindigkeit vor den Rohren
 Speed of sound	Schallgeschwindigkeit
 Sphere	Kugel
 Sphere stress	Spannung der Kugel
@@ -1217,6 +1230,8 @@ Spring index	Federindex
 Spring rate	Federrate
 Square hole	Quadratisches Loch
 Square hole in a plate in shear	Quadratisches Loch in einer Platte unter Schub
+Staggered	Versetzt
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Versetzte Rohre, {} × {} Durchmesser Abstand, Reynolds-Zahl {}
 Standard atmosphere	Normatmosphäre
 Start	Start
 Start at the end of a line or an arc.	Am Ende einer Linie oder eines Bogens beginnen.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Das Bild konnte nicht aufgenommen werden.
 The picture that covers the window while Vortia gets ready	Das Bild, das das Fenster verdeckt, während Vortia sich vorbereitet
 The position	Die Position
 The position needs a number.	Die Position braucht eine Zahl.
+The pressure is p/ρ	Der Druck ist p/ρ
 The provider, the permissions and access for other programs.	Der Anbieter, die Berechtigungen und der Zugriff für andere Programme.
 The reference area	Die Bezugsfläche
 The reference density	Die Bezugsdichte
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Die Einstellungen können nicht 
 The smallest inside diameter that carries a flow within a pressure drop.	Der kleinste Innendurchmesser, der eine Strömung innerhalb eines Druckabfalls führt.
 The solution left its physical range	Die Lösung hat ihren physikalischen Bereich verlassen
 The solver's output appears here.	Die Ausgabe des Lösers erscheint hier.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Die Geschwindigkeit ist die mittlere an der engsten Stelle zwischen den Rohren. Die Referenzen sind Anpassungen an Messungen, die um 15 bis 25 % streuen.
 The speed the runs opened from now on start playing at	Die Geschwindigkeit, mit der ab jetzt geöffnete Läufe abgespielt werden
 The stream and the lift cannot be along the same axis.	Strömung und Auftrieb dürfen nicht auf derselben Achse liegen.
 The stress grows towards the top, where the bar is held.	Die Spannung wächst nach oben, wo der Stab gehalten wird.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Wahre, kalibrierte und äquivalente Flu
 Truss	Fachwerk
 Truss bar	Fachwerkstab
 Truss span	Spannweite des Fachwerks
+Tube bank	Rohrbündel
+Tube diameter	Rohrdurchmesser
+Tubes	Rohre
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Fluchtende Rohre, {} × {} Durchmesser Abstand, Reynolds-Zahl {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Fluchtende Rohre: Eine stationäre Strömung läuft gerade zwischen ihnen hindurch und lässt hinter jedem ruhendes Fluid. In einem echten Bündel pendelt und mischt sie sich, daher können Wärme und Druckverlust nur halb so groß wie gemessen herauskommen.
 Tunnel ahead of the body	Tunnel vor dem Körper
 Tunnel at each side	Tunnel auf jeder Seite
 Tunnel behind the body	Tunnel hinter dem Körper
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl-Faktor
 Wake length	Nachlauflänge
 Wall	Wand
 Wall by part	Wand für jedes Bauteil
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Wandfunktionen treffen schlecht, wo sich die Strömung von einem runden Rohr löst: Die Wärme kann 40 % zu niedrig und der Druckverlust 40 % zu hoch herauskommen. Verwende eine erste Zelle bei y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Wandfunktionen · Verhältnis der turbulenten Viskosität am Einlass 10
 Wall thickness	Wanddicke
 Walls	Wände
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Elastizitätsmodul der Wand
 Your own agents over MCP	Ihre eigenen Agenten über MCP
 Zero-lift angle	Auftriebsfreier Anstellwinkel
 axis {} is not x, y or z	Achse {} ist nicht x, y oder z
+constant	konstant
 deformation	Verformung
+distance {}	Abstand {}
 enlarged	vergrößert
 from rho	aus rho
 from the {} folder	aus dem Ordner {}
@@ -1637,4 +1662,5 @@ yields	fließt
 {} triangles, {} × {} × {} m	{} Dreiecke, {} × {} × {} m
 {} — replaced on save	{} — wird beim Speichern ersetzt
 {}: '{}' cannot be part of a scheme.	{}: '{}' kann kein Teil eines Schemas sein.
+{}° from where the flow meets it	{}° ab dem Staupunkt
 ω (rad/s)	ω (rad/s)

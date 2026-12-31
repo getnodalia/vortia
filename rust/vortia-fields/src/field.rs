@@ -272,7 +272,10 @@ impl<T: FieldValue> Field<T> {
     /// instead of the cells'.
     pub fn drop_zero_gradient_values(&mut self) {
         for pf in &mut self.boundary {
-            if matches!(pf.kind.as_str(), "zeroGradient" | "fixedGradient") {
+            if matches!(
+                pf.kind.as_str(),
+                "zeroGradient" | "fixedGradient" | "cyclic"
+            ) {
                 pf.value = None;
             }
         }
@@ -353,7 +356,8 @@ impl<T: FieldValue> Field<T> {
         if let Some(len) = self.internal.count().filter(|&len| len != n) {
             return Err(mismatch(format!("{len} internal values for {n}")));
         }
-        for patch in mesh.patches() {
+        // A mesh whose periodic sides were made one has no faces on them; the file still may.
+        for patch in mesh.file_mesh().patches() {
             let pf = self
                 .patch_field(patch)
                 .ok_or_else(|| mismatch(format!("no condition for patch '{}'", patch.name)))?;

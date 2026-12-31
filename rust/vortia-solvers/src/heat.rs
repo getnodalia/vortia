@@ -19,6 +19,9 @@
 //!
 //! A wall whose `T` condition is `conjugate` is the face of a solid in `constant/solid`; the
 //! solid's temperature is solved with the fluid's and written beside it ([`crate::conjugate`]).
+//!
+//! In a periodic flow `constant/periodicHeat` says that the temperature goes on changing from one
+//! period to the next ([`crate::periodic_heat`]).
 
 use vortia_fields::{Data, PatchField};
 use vortia_foamfile::Dictionary;
@@ -29,6 +32,7 @@ use crate::case::{Case, read_dict};
 use crate::conjugate::{Conjugate, has_solid};
 use crate::error::{Result, SolverError};
 use crate::marching::write_old;
+use crate::periodic_heat::PeriodicHeat;
 use crate::rans::{EquationSetup, InletSource, Kind, ModelField, Turbulence, solve, transport};
 
 /// `[0 0 0 1 0 0 0]`.
@@ -47,6 +51,8 @@ pub(crate) struct Heat {
     prt: f64,
     /// The solid this temperature is tied to, when a wall is `conjugate`.
     solid: Option<Conjugate>,
+    /// How it goes from one period to the next, when the flow is periodic and heated.
+    periodic: Option<PeriodicHeat>,
 }
 
 /// A number of `transportProperties`, with or without its dimensions.
@@ -135,7 +141,8 @@ impl Heat {
                 )));
             }
         }
-        let setup = EquationSetup::read(case, "T", "alphaEff", relax("T"))?;
+        let mut setup = EquationSetup::read(case, "T", "alphaEff", relax("T"))?;
+        let periodic = PeriodicHeat::read(case, mesh, start, &t, &mut setup)?;
         let coupled: Vec<usize> = t
             .kinds
             .iter()
@@ -172,6 +179,7 @@ impl Heat {
             pr,
             prt,
             solid,
+            periodic,
         }))
     }
 
@@ -185,6 +193,11 @@ impl Heat {
         if self.solid.is_some() {
             return Err(SolverError::Setup(
                 "a transient run does not couple a solid yet; remove the conjugate walls".into(),
+            ));
+        }
+        if self.periodic.is_some() {
+            return Err(SolverError::Setup(
+                "constant/periodicHeat is for steady runs only".into(),
             ));
         }
         self.setup.make_transient(case, "T", start, n_cells)
@@ -248,6 +261,16 @@ impl Heat {
                     .collect();
             }
         }
+        if let Some(periodic) = &mut self.periodic {
+            let flow = (phi, &gamma[..]);
+            let Some(eqn) = periodic.equation((mesh, fv), &self.t, &self.setup, flow)? else {
+                return Ok(Vec::new());
+            };
+            let perf = solve(mesh, eqn, &mut self.t, &self.setup, &[], "T", log)?;
+            self.t.follow_heat_flux(mesh, delta);
+            periodic.settle((mesh, fv), &mut self.t, (phi, &gamma, delta), log)?;
+            return Ok(vec![perf]);
+        }
         let mut eqn = transport(mesh, fv, &self.t, &self.setup, phi, &gamma)?;
         self.setup.add_ddt(&mut eqn, fv);
         let mut solves = vec![solve(mesh, eqn, &mut self.t, &self.setup, &[], "T", log)?];
@@ -287,6 +310,9 @@ impl Heat {
         out.write(dir, time)?;
         if let Some(solid) = &self.solid {
             solid.write(dir, time)?;
+        }
+        if let Some(periodic) = &self.periodic {
+            periodic.write(dir, time)?;
         }
         Ok(())
     }

@@ -143,7 +143,7 @@ fn flux_patches(field: &ScalarField, mesh: &PolyMesh) -> Vec<usize> {
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.mesh()?;
-    check_models(case)?;
+    check_models(case, false)?;
     if !matches!(Model::read(case)?, Model::Laminar) {
         return Err(SolverError::Setup(
             "buoyantBoussinesqSimpleFoam runs laminar only for now: \

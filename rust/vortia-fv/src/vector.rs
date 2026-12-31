@@ -177,6 +177,11 @@ impl VectorBoundary {
                     pf.kind
                 )));
             }
+            if crate::bc::is_periodic(patch, &pf.kind)? {
+                assignable.push(false);
+                conditions.push(VectorBc::ZeroGradient);
+                continue;
+            }
             let bc = match pf.kind.as_str() {
                 "fixedValue" => VectorBc::FixedValue(given()?),
                 "noSlip" => VectorBc::FixedValue(vec![Vec3::default(); patch.size]),

@@ -36,6 +36,7 @@ use crate::ico::{
     laminar, switch, write_flow,
 };
 use crate::laplacian::{Ddt, transport_property};
+use crate::mean_flow::{MeanFlow, active_options, is_mean_flow};
 use crate::monitors::{Monitors, Snapshot};
 use crate::rans::{Model, Turbulence};
 
@@ -163,10 +164,11 @@ pub(crate) fn residual_control(case: &Case) -> Vec<(String, f64)> {
 }
 
 /// Refuses a turbulence or transport model the engine does not have: it
-/// has laminar flow, k-ε and k-ω SST, of a Newtonian fluid.
-pub(crate) fn check_models(case: &Case) -> Result<()> {
+/// has laminar flow, k-ε and k-ω SST, of a Newtonian fluid. `mean_flow` as in
+/// [`check_options`].
+pub(crate) fn check_models(case: &Case, mean_flow: bool) -> Result<()> {
     Model::read(case)?;
-    check_options(case)?;
+    check_options(case, mean_flow)?;
     let transport = read_dict(&case.constant_file("transportProperties"))?;
     if let Some(model) = transport.word("viscosityModel")
         && model != "constant"
@@ -183,28 +185,30 @@ pub(crate) fn check_models(case: &Case) -> Result<()> {
     }
 }
 
-/// Refuses active `MRFProperties` and `fvOptions`, which the engine does
-/// not have.
-pub(crate) fn check_options(case: &Case) -> Result<()> {
-    for (dir, name) in [
-        ("constant", "MRFProperties"),
-        ("constant", "fvOptions"),
-        ("system", "fvOptions"),
-    ] {
-        let path = case.dir.join(dir).join(name);
-        if (path.is_file() || path.with_extension("gz").is_file())
-            && has_active_entry(&read_dict(&path)?)
-        {
-            return Err(SolverError::Setup(format!(
-                "{dir}/{name} is not supported yet; remove it or set its entries inactive"
-            )));
-        }
+/// Refuses active `MRFProperties` and `fvOptions`, which the engine does not have, but for the
+/// force that keeps a periodic flow going ([`crate::mean_flow`]) where `mean_flow` says that the
+/// solver takes it.
+pub(crate) fn check_options(case: &Case, mean_flow: bool) -> Result<()> {
+    let refused = |what: &str| {
+        Err(SolverError::Setup(format!(
+            "{what} is not supported yet; remove it or set its entries inactive"
+        )))
+    };
+    let path = case.dir.join("constant").join("MRFProperties");
+    if (path.is_file() || path.with_extension("gz").is_file())
+        && has_active_entry(&read_dict(&path)?)
+    {
+        return refused("constant/MRFProperties");
     }
-    Ok(())
+    let taken = |d: &Dictionary| mean_flow && is_mean_flow(d);
+    match active_options(case)?.iter().find(|(_, _, d)| !taken(d)) {
+        Some((file, ..)) => refused(file),
+        None => Ok(()),
+    }
 }
 
 /// Whether `d` holds a sub-dictionary that is not `active false`, which is
-/// how `MRFProperties` and `fvOptions` switch their entries on and off.
+/// how `MRFProperties` switches its entries on and off.
 fn has_active_entry(d: &Dictionary) -> bool {
     d.entries().any(|(_, e)| match e {
         Entry::Dict(sub) => switch(sub, "active") != Some(false),
@@ -291,8 +295,8 @@ pub(crate) fn momentum_equation(
 /// Runs the case and returns what each iteration did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
-    let (mesh, fv) = case.mesh()?;
-    check_models(case)?;
+    let (mesh, fv) = case.periodic_mesh()?;
+    check_models(case, true)?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
     let mut schemes = Schemes::read(case, "p")?;
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
@@ -331,6 +335,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             relaxation.equation(name)
         })?;
     let mut heat = Heat::read(case, &mesh, &start, nu, |name| relaxation.equation(name))?;
+    let mut mean_flow = MeanFlow::read(case, &start)?;
     let valid = solution_directions(&mesh, &fv);
     let names = ["Ux", "Uy", "Uz"];
     let alpha_u = relaxation.equation("U");
@@ -353,7 +358,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 vec![nu; mesh.n_faces()],
             ),
         };
-        let u_eqn = momentum_equation(
+        let mut u_eqn = momentum_equation(
             (&mesh, &fv),
             (&u_bc, &u, &phi),
             &Viscosity {
@@ -364,6 +369,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             &schemes,
             alpha_u,
         )?;
+        if let Some(force) = &mean_flow {
+            force.push(&mut u_eqn, &fv);
+        }
         if simple.momentum_predictor {
             let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
             let extra: Vec<Vec3> = grad_p
@@ -476,6 +484,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         for (((uc, &hb), &r), &g) in u.iter_mut().zip(&hbya).zip(&r_au).zip(&grad_p) {
             *uc = hb - g * r;
         }
+        if let Some(force) = mean_flow.as_mut() {
+            force.correct(&fv, &mut u, &r_au, &mut log);
+        }
         if let Some(t) = turbulence.as_mut() {
             solves.extend(t.correct(&mesh, &fv, &u, &u_bc, &phi, &mut log)?);
         }
@@ -484,9 +495,10 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         }
 
         let converged = !residuals.is_empty()
+            && mean_flow.as_ref().is_none_or(MeanFlow::settled)
             && converged(
                 &residuals,
-                &without_rounding(&solves, &u),
+                &without_rounding(&solves, &u, &p),
                 &["U", "p", "epsilon", "omega", "k", "nuTilda", "T", "Tsolid"],
             );
         let written = run.writes(step) || converged;
@@ -512,6 +524,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         if written {
             write_flow(&case.dir, &name, (&mut u_field, &u), (&mut p_field, &p))?;
             flux_field(&mesh, &phi).write(&case.dir, &name)?;
+            if let Some(force) = &mean_flow {
+                force.write(&case.dir, &name)?;
+            }
             if let Some(t) = turbulence.as_mut() {
                 t.write(&mesh, &case.dir, &name)?;
             }
@@ -536,20 +551,30 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     Ok(steps)
 }
 
-/// The solves without those of a velocity component that is only rounding: the one across a wedge
-/// when the flow does not turn. Its equation has nothing to solve, and its residual, relative to
-/// itself, never falls: with it no axisymmetric run would ever be converged.
-fn without_rounding(solves: &[(String, Performance)], u: &[Vec3]) -> Vec<(String, Performance)> {
+/// The solves without those of a field that is only rounding: the velocity across a wedge when the
+/// flow does not turn, or the pressure of a periodic flow between plane walls, whose losses the
+/// force makes up for. Its equation has nothing to solve, and its residual, relative to itself,
+/// never falls: with it no such run would ever be converged.
+fn without_rounding(
+    solves: &[(String, Performance)],
+    u: &[Vec3],
+    p: &[f64],
+) -> Vec<(String, Performance)> {
     const ROUNDING: f64 = 1.0e-12;
     let largest = u.iter().fold(Vec3::default(), |m, v| {
         Vec3::new(m.x.max(v.x.abs()), m.y.max(v.y.abs()), m.z.max(v.z.abs()))
     });
-    let limit = ROUNDING * largest.x.max(largest.y).max(largest.z);
+    let speed = largest.x.max(largest.y).max(largest.z);
+    let limit = ROUNDING * speed;
+    let (low, high) = p
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(l, h), &p| (l.min(p), h.max(p)));
     let still = |name: &str| match name {
         _ if limit == 0.0 => false,
         "Ux" => largest.x <= limit,
         "Uy" => largest.y <= limit,
         "Uz" => largest.z <= limit,
+        "p" => high - low <= limit * speed,
         _ => false,
     };
     let kept = solves.iter().filter(|(name, _)| !still(name));

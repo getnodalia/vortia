@@ -110,6 +110,8 @@ Area	Площ
 Area {}	Площ {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Площ, втори моменти, модули на сечението и радиус на инерцията на плътен правоъгълник.
 Around a CAD file	Около CAD файл
+Around a tube	Около тръба
+Arrangement	Разположение
 Array	Масив
 Arrows	Стрелки
 Aspect ratio	Удължение на крилото
@@ -154,6 +156,8 @@ Bending moment	Огъващ момент
 Bending moment (sagging +)	Огъващ момент (провисване +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Между числа на Рейнолдс 2300 и 3000 каналът не е нито ламинарен, нито турбулентен: там не важи никаква корелация.
 Between plates	Между плочи
+Between rows	Между редовете
+Between tubes of a row	Между тръбите в ред
 Blank	Празен
 Blank drawing	Празен чертеж
 Block	Блок
@@ -207,6 +211,7 @@ Cells along each surface	Клетки по всяка повърхност
 Cells along the axis	Клетки по оста
 Cells along the plate	Клетки по плочата
 Cells along the wake	Клетки по следата
+Cells around half a tube	Клетки около половин тръба
 Cells outside the orifice	Клетки извън отвора
 Cells to the far field	Клетки до далечното поле
 Cells up	Клетки по височина
@@ -505,6 +510,7 @@ Flange thickness	Дебелина на пояса
 Flange width	Ширина на пояса
 Flat plate	Плоска плоча
 Flow	Поток
+Flow across heated tubes	Течение напречно на горещи тръби
 Flow deflection	Отклонение на потока
 Flow depth	Дълбочина на потока
 Flow turning round a convex corner through an expansion fan.	Завъртане на потока около изпъкнал ъгъл през вентилатор на разширение.
@@ -512,6 +518,7 @@ Flow velocity stopped	Скоростта на потока спря
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Поток, нормална и критична дълбочина и число на Froude на трапецовиден канал.
 Fluent results	Резултати от Fluent
 Fluid	Флуид
+Fluid temperature	Температура на флуида
 Fluids	Флуиди
 Flux out	Изходящ поток
 Flux out of all patches	Поток навън през всички кръпки
@@ -541,6 +548,7 @@ Free-stream pressure	Налягане на свободния поток
 Frequency	Честота
 Frequency (Hz)	Честота (Hz)
 Friction along the stream	Триене по потока
+Friction coefficient	Коефициент на триене
 Friction drop	Спад от триене
 Friction factor f	Коефициент на триене f
 Friction parameter 4 f L / D	Параметър на триене 4 f L / D
@@ -642,6 +650,7 @@ I or H section	Сечение I или H
 If it was moved or deleted, Home shows instead	Ако е преместен или изтрит, вместо него се показва Начало
 Imbalance	Дисбаланс
 Impact pressure	Налягане на удар
+In line	Коридорно
 In time	Във времето
 Include a verified copy of the Workbench project and its entire _files folder	Включи проверено копие на проекта на Workbench и цялата му папка _files
 Induced drag coefficient	Коефициент на индуцирано съпротивление
@@ -850,6 +859,7 @@ Offset	Отместване
 On the labels of the colour scale: {}, {}, {}.	На етикетите на цветовата скала: {}, {}, {}.
 Once	Веднъж
 One number of saved reports side by side, against the baseline.	Един показател на запазени отчети един до друг, спрямо базовата линия.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Един период от тръбите на топлообменник, навътре в снопа, където всеки ред вижда едно и също течение. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 300 и k-ω SST над него. Топлината не променя течението. Резултатите дават числото на Nusselt и пада на налягането за един ред до корелациите.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Едно твърдение на ред: възел, елемент, опора, товар, сечение, материал, маса. Единиците са kN, m, GPa, MPa, mm и kg. Товарите върху елементите следват елемента: надолу действащ товар върху греда, начертана отляво надясно, е отрицателен.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Само формата на мода и честотата му имат смисъл: формата е изобразена увеличена, а нейното люлеене е картина на движението, а не скорост.
 Open	Отвори
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Разширение на Prandtl–Meyer
 Preferences	Предпочитания
 Pressure	Налягане
 Pressure and friction on the surface	Налягане и триене по повърхността
+Pressure coefficient	Коефициент на налягането
 Pressure coefficient (suction up)	Коефициент на налягане (засмукване нагоре)
 Pressure drop in a water pipe	Спад на налягането във водна тръба
+Pressure drop of a row, over ρU²/2	Пад на налягането за един ред, спрямо ρU²/2
 Pressure outlet	Изход с налягане
 Pressures on faces	Налягания по страни
 Pressurised hole in a plate	Наляган отвор в плоча
@@ -1209,6 +1221,7 @@ Specific heat	Специфичен топлинен капацитет
 Specific impulse	Специфичен импулс
 Spectrum	Спектър
 Speed	Скорост
+Speed ahead of the tubes	Скорост пред тръбите
 Speed of sound	Скорост на звука
 Sphere	Сфера
 Sphere stress	Напрежение в сфера
@@ -1217,6 +1230,8 @@ Spring index	Индекс на пружината
 Spring rate	Константа на пружината
 Square hole	Квадратен отвор
 Square hole in a plate in shear	Квадратен отвор в плоча под срязване
+Staggered	Шахматно
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Шахматни тръби на {} × {} диаметъра, число на Рейнолдс {}
 Standard atmosphere	Стандартна атмосфера
 Start	Начало
 Start at the end of a line or an arc.	Започни от края на линия или дъга.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Изображението не можа да б
 The picture that covers the window while Vortia gets ready	Картината, която покрива прозореца, докато Vortia се подготвя
 The position	Позицията
 The position needs a number.	Позицията трябва да е число.
+The pressure is p/ρ	Налягането е p/ρ
 The provider, the permissions and access for other programs.	Доставчикът, разрешенията и достъпът за други програми.
 The reference area	Референтната площ
 The reference density	Референтната плътност
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Настройките не мо
 The smallest inside diameter that carries a flow within a pressure drop.	Най-малкият вътрешен диаметър, който пренася поток в рамките на даден спад на налягането.
 The solution left its physical range	Решението излезе извън физическия си диапазон
 The solver's output appears here.	Тук се появява изходът на решателя.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Скоростта е средната там, където тръбите оставят най-малко място. Референциите са напаснати към измервания, които се разсейват с 15 до 25 %.
 The speed the runs opened from now on start playing at	Скоростта, с която започват да се възпроизвеждат новоотворените изпълнения
 The stream and the lift cannot be along the same axis.	Потокът и подемната сила не могат да са по една и съща ос.
 The stress grows towards the top, where the bar is held.	Напрежението расте към горе, където прътът е закрепен.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Истинска, калибриран�
 Truss	Решетка
 Truss bar	Прът на решетка
 Truss span	Отвор на решетката
+Tube bank	Тръбен сноп
+Tube diameter	Диаметър на тръбите
+Tubes	Тръби
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Коридорни тръби на {} × {} диаметъра, число на Рейнолдс {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Коридорно разположение: стационарното течение минава право между тръбите и оставя неподвижен флуид зад всяка. В истински сноп то се люлее и се смесва, затова топлината и падът на налягането може да излязат наполовина от измереното.
 Tunnel ahead of the body	Тунел пред тялото
 Tunnel at each side	Тунел от всяка страна
 Tunnel behind the body	Тунел зад тялото
@@ -1523,6 +1545,7 @@ Wahl factor	Коефициент на Wahl
 Wake length	Дължина на следата
 Wall	Стена
 Wall by part	Стена за всяка част
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Стенните функции не намират добре къде течението се откъсва от кръгла тръба: топлината може да излезе с 40 % по-ниска, а падът на налягането с 40 % по-висок. Използвайте първа клетка при y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Стенни функции · Отношение на турбулентната вискозитет на входа 10
 Wall thickness	Дебелина на стената
 Walls	Стени
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Модул на Юнг на стената
 Your own agents over MCP	Вашите собствени агенти през MCP
 Zero-lift angle	Ъгъл на нулево повдигане
 axis {} is not x, y or z	оста {} не е x, y или z
+constant	постоянна
 deformation	деформация
+distance {}	разстояние {}
 enlarged	увеличено
 from rho	от rho
 from the {} folder	от папката {}
@@ -1637,4 +1662,5 @@ yields	преминава в течене
 {} triangles, {} × {} × {} m	{} триъгълника, {} × {} × {} m
 {} — replaced on save	{} — заменя се при запис
 {}: '{}' cannot be part of a scheme.	{}: '{}' не може да е част от схема.
+{}° from where the flow meets it	{}° от мястото, където течението среща тръбата
 ω (rad/s)	ω (rad/s)

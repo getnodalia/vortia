@@ -110,6 +110,8 @@ Area	영역
 Area {}	면적 {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	속이 찬 직사각형의 면적, 단면 2차 모멘트, 단면 계수와 회전 반경.
 Around a CAD file	CAD 파일 주변
+Around a tube	관 둘레
+Arrangement	배열
 Array	배열
 Arrows	화살표
 Aspect ratio	종횡비
@@ -154,6 +156,8 @@ Bending moment	굽힘 모멘트
 Bending moment (sagging +)	굽힘 모멘트 (처짐 +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	레이놀즈 수 2300과 3000 사이에서 덕트는 층류도 난류도 아니므로 성립하는 상관식이 없습니다.
 Between plates	판 사이
+Between rows	열 사이
+Between tubes of a row	한 열의 관 사이
 Blank	빈 문서
 Blank drawing	빈 도면
 Block	블록
@@ -207,6 +211,7 @@ Cells along each surface	각 표면을 따른 셀 수
 Cells along the axis	축을 따른 셀 수
 Cells along the plate	판을 따른 셀 수
 Cells along the wake	후류를 따른 셀 수
+Cells around half a tube	반쪽 관 둘레의 셀
 Cells outside the orifice	오리피스 바깥의 셀 수
 Cells to the far field	원방장까지의 셀 수
 Cells up	높이 방향 셀 수
@@ -505,6 +510,7 @@ Flange thickness	플랜지 두께
 Flange width	플랜지 폭
 Flat plate	평판
 Flow	유량
+Flow across heated tubes	가열된 관을 가로지르는 유동
 Flow deflection	흐름 편향
 Flow depth	흐름 깊이
 Flow turning round a convex corner through an expansion fan.	팽창 팬을 통해 볼록한 모서리를 도는 흐름 선회.
@@ -512,6 +518,7 @@ Flow velocity stopped	흐름 속도 정지
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	사다리꼴 수로의 흐름, 정상 수심과 임계 수심, 프루드 수.
 Fluent results	Fluent 결과
 Fluid	유체
+Fluid temperature	유체 온도
 Fluids	유체
 Flux out	유출 플럭스
 Flux out of all patches	모든 패치에서 나가는 플럭스
@@ -541,6 +548,7 @@ Free-stream pressure	자유 흐름 압력
 Frequency	주파수
 Frequency (Hz)	진동수 (Hz)
 Friction along the stream	흐름 방향 마찰
+Friction coefficient	마찰 계수(표면)
 Friction drop	마찰 손실
 Friction factor f	마찰 계수 f
 Friction parameter 4 f L / D	마찰 매개변수 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I형 또는 H형 단면
 If it was moved or deleted, Home shows instead	옮기거나 지웠다면 대신 홈이 표시됩니다
 Imbalance	불균형
 Impact pressure	충격 압력
+In line	일렬
 In time	시간에 따라
 Include a verified copy of the Workbench project and its entire _files folder	검증된 Workbench 프로젝트 사본과 전체 _files 폴더 포함
 Induced drag coefficient	유도 항력 계수
@@ -850,6 +859,7 @@ Offset	오프셋
 On the labels of the colour scale: {}, {}, {}.	색 눈금 표시: {}, {}, {}.
 Once	한 번
 One number of saved reports side by side, against the baseline.	저장된 보고서의 한 숫자를 기준선과 나란히 비교합니다.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	열교환기 관의 한 주기입니다. 모든 열이 같은 유동을 받는 관군 깊숙한 곳을 풉니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 한 열의 압력 강하가 상관식과 나란히 표시됩니다.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	한 줄에 한 문장: 절점, 부재, 지지, 하중, 단면, 재료, 질량. 단위는 kN, m, GPa, MPa, mm, kg입니다. 부재 하중은 부재를 따릅니다. 왼쪽에서 오른쪽으로 그린 보에 가하는 아래 방향 하중은 음수입니다.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	모드의 모양과 진동수만 의미가 있습니다. 모양은 확대해 그린 것이며, 흔들림은 속도가 아니라 운동의 그림입니다.
 Open	열기
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	프란틀–마이어 팽창
 Preferences	환경설정
 Pressure	압력
 Pressure and friction on the surface	표면의 압력과 마찰
+Pressure coefficient	압력 계수
 Pressure coefficient (suction up)	압력 계수 (흡입이 위로)
 Pressure drop in a water pipe	물 파이프의 압력 강하
+Pressure drop of a row, over ρU²/2	한 열의 압력 강하(ρU²/2 기준)
 Pressure outlet	압력 출구
 Pressures on faces	면의 압력
 Pressurised hole in a plate	판의 가압된 구멍
@@ -1209,6 +1221,7 @@ Specific heat	비열
 Specific impulse	비추력
 Spectrum	스펙트럼
 Speed	속도
+Speed ahead of the tubes	관 앞의 속도
 Speed of sound	음속
 Sphere	구
 Sphere stress	구의 응력
@@ -1217,6 +1230,8 @@ Spring index	스프링 지수
 Spring rate	스프링 강성
 Square hole	사각 구멍
 Square hole in a plate in shear	전단을 받는 판의 사각 구멍
+Staggered	엇갈림
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	엇갈린 관, 간격은 지름의 {} × {}배, 레이놀즈 수 {}
 Standard atmosphere	표준 대기
 Start	시작
 Start at the end of a line or an arc.	선이나 호의 끝에서 시작하세요.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	그림을 저장할 수 없습니다.
 The picture that covers the window while Vortia gets ready	Vortia가 준비하는 동안 창을 덮는 그림
 The position	위치
 The position needs a number.	위치에는 숫자가 필요합니다.
+The pressure is p/ρ	압력은 p/ρ
 The provider, the permissions and access for other programs.	제공자, 권한, 다른 프로그램의 접근 설정입니다.
 The reference area	기준 면적
 The reference density	기준 밀도
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	사례가 실행되는 동안에
 The smallest inside diameter that carries a flow within a pressure drop.	주어진 압력 강하 안에서 흐름을 통과시킬 수 있는 가장 작은 내경.
 The solution left its physical range	해가 물리적 범위를 벗어났습니다
 The solver's output appears here.	솔버의 출력이 여기에 나타납니다.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	속도는 관 사이가 가장 좁은 곳의 평균입니다. 기준값은 측정값에 맞춘 것이며, 측정값은 15~25 % 흩어져 있습니다.
 The speed the runs opened from now on start playing at	이제부터 열리는 실행이 재생될 속도
 The stream and the lift cannot be along the same axis.	흐름과 양력은 같은 축을 따를 수 없습니다.
 The stress grows towards the top, where the bar is held.	응력은 봉이 고정된 위쪽으로 갈수록 커집니다.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	진, 교정, 등가 대기 속도
 Truss	트러스
 Truss bar	트러스 봉
 Truss span	트러스 경간
+Tube bank	관군
+Tube diameter	관 지름
+Tubes	관
+Tubes in line, {} × {} diameters apart, Reynolds number {}	일렬 관, 간격은 지름의 {} × {}배, 레이놀즈 수 {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	일렬 배열: 정상 유동은 관 사이를 곧게 지나가며 관마다 뒤에 정체된 유체를 남깁니다. 실제 관군에서는 흔들리고 섞이므로 열과 압력 강하가 측정값의 절반으로 나올 수 있습니다.
 Tunnel ahead of the body	물체 앞쪽의 터널
 Tunnel at each side	각 측면의 터널
 Tunnel behind the body	물체 뒤쪽의 터널
@@ -1523,6 +1545,7 @@ Wahl factor	왈 계수
 Wake length	후류 길이
 Wall	벽
 Wall by part	부품별 벽
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	벽 함수는 유동이 둥근 관에서 떨어지는 위치를 잘 찾지 못합니다. 열은 40 % 낮게, 압력 강하는 40 % 높게 나올 수 있습니다. 첫 셀을 y+ = 1로 하십시오.
 Wall functions · Inlet eddy viscosity ratio 10	벽 함수 · 입구 와동 점성비 10
 Wall thickness	벽 두께
 Walls	벽
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	벽의 영률
 Your own agents over MCP	MCP로 연결하는 나만의 에이전트
 Zero-lift angle	무양력 각
 axis {} is not x, y or z	축 {}은(는) x, y, z가 아닙니다
+constant	일정
 deformation	변형
+distance {}	거리 {}
 enlarged	확대됨
 from rho	rho로부터
 from the {} folder	{} 폴더에서
@@ -1637,4 +1662,5 @@ yields	항복
 {} triangles, {} × {} × {} m	삼각형 {}개, {} × {} × {} m
 {} — replaced on save	{} — 저장할 때 바뀝니다
 {}: '{}' cannot be part of a scheme.	{}: '{}'은(는) 스킴의 일부가 될 수 없습니다.
+{}° from where the flow meets it	유동이 만나는 곳에서 {}°
 ω (rad/s)	ω (rad/s)

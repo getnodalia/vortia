@@ -38,11 +38,12 @@ A study is solved in the background: call study_results next and it waits. Shape
 Every line or face you do not name in "conditions" is insulated (heat) or free (stress). A stress study needs enough supports to hold the part. A concentrated reading at a fully fixed corner is a singularity of the model, not a real stress: refine once and see whether it settles.
 
 FLOW (create_flow_case, run_case, case_results)
-Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file).
+Kinds: channel, heated-pipe and heated-channel (heat between a wall and what flows along it: the Nusselt number), tube-bank and tube-bank-inline (one period of the tubes of a heat exchanger, staggered or in line: heat and pressure drop), cavity, enclosure (a closed box of air with a hot wall and a cold one), plate and plate-turbulent (boundary layer), airfoil (NACA four digits), nozzle and nozzle-axisymmetric (converging-diverging), jet (a jet out of an orifice), region (flow inside an outline you draw), around (flow around an outline), body (flow around a STEP, STL, OBJ, PLY or glTF file).
 In a region name the edges inlet, outlet, and symmetry where it applies; any other name is a wall. An edge called axis makes it the half section of a body of revolution, solved as a compressible flow.
 Settings are numbers in SI units, except for region and around, whose lengths are in mm:
   channel: length height depth speed viscosity cells-x cells-y
   heated-pipe, heated-channel: diameter (pipe) or height (channel) length speed viscosity prandtl rho-cp (J/(m³ K)) inlet-temperature wall-temperature (K) or heat-flux (W/m², negative cools) y-plus (1, or 30 or more) cells-x; water at 1 m/s by default, turbulence follows from the Reynolds number
+  tube-bank, tube-bank-inline: diameter transverse-pitch longitudinal-pitch (m) speed (ahead of the tubes) viscosity prandtl rho-cp bulk-temperature wall-temperature (K) or heat-flux (W/m²) y-plus cells-around; water at a Reynolds number of 100 by default, laminar below 300
   cavity: side depth lid-speed viscosity cells
   enclosure: width height depth cells-x cells-y (even) grading hot-temperature cold-temperature (K) viscosity prandtl expansion gravity
   plate, plate-turbulent: length upstream height depth grading speed viscosity intensity length-scale cells-x cells-up cells-y
@@ -224,7 +225,7 @@ fn flow_case() -> ToolSpec {
          it: run_case does.",
         object(
             with_outline(json!({
-                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
+                "kind": one_of(&["channel", "heated-pipe", "heated-channel", "tube-bank", "tube-bank-inline", "cavity", "enclosure", "plate", "plate-turbulent", "airfoil",
                     "nozzle", "nozzle-axisymmetric", "jet", "region", "around", "body"]),
                 "name": words("a short name for its folder"),
                 "settings": settings,

@@ -42,6 +42,7 @@ mod slice;
 mod stats;
 mod streamline;
 mod surfacecoef;
+mod tube_bank;
 mod wall;
 
 pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, SurfacePoint};
@@ -70,6 +71,7 @@ pub use slice::SlicePolygon;
 pub use stats::{PatchStats, VolumeStats};
 pub use streamline::{MAX_STREAMLINE_POINTS, Streamline, StreamlineEnd};
 pub use surfacecoef::{MAX_SURFACE_FACES, SurfaceFace, SurfaceReport};
+pub use tube_bank::{TubeBankHeat, TubeBankReport, TubePoint};
 pub use wall::WallReport;
 
 #[cfg(test)]

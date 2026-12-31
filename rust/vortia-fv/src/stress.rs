@@ -301,15 +301,11 @@ pub fn linear_upwind_correction(
     g: &[Tensor],
 ) -> Vec<Vec3> {
     let centres = &fv.geo.cell_centres;
-    let cf = &fv.geo.face_centres;
     par::inner(mesh, |f, o, n| {
-        let up = if phi.get(f).copied().unwrap_or(0.0) > 0.0 {
-            o
-        } else {
-            n
-        };
-        match (centres.get(up), cf.get(f), g.get(up)) {
-            (Some(&c), Some(&face), Some(t)) => dot(face - c, t),
+        let owner = phi.get(f).copied().unwrap_or(0.0) > 0.0;
+        let up = if owner { o } else { n };
+        match (centres.get(up), fv.face_centre_from(f, !owner), g.get(up)) {
+            (Some(&c), Some(face), Some(t)) => dot(face - c, t),
             _ => Vec3::default(),
         }
     })

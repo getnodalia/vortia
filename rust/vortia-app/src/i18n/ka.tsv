@@ -110,6 +110,8 @@ Area	ფართობი
 Area {}	ფართობი {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	მართკუთხა მყარი კვეთის ფართობი, ინერციის მეორე მომენტები, კვეთის მოდულები და ინერციის რადიუსი.
 Around a CAD file	CAD ფაილის გარშემო
+Around a tube	მილის გარშემო
+Arrangement	განლაგება
 Array	მასივი
 Arrows	ისრები
 Aspect ratio	წაგრძელების კოეფიციენტი
@@ -154,6 +156,8 @@ Bending moment	მოსახვევი მომენტი
 Bending moment (sagging +)	მოსახვევი მომენტი (ჩაღუნვა +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	რეინოლდსის 2300-სა და 3000 რიცხვს შორის არხი არც ლამინარულია და არც ტურბულენტური: იქ არცერთი კორელაცია არ მოქმედებს.
 Between plates	ფირფიტებს შორის
+Between rows	რიგებს შორის
+Between tubes of a row	რიგის მილებს შორის
 Blank	ცარიელი
 Blank drawing	ცარიელი ნახაზი
 Block	ბლოკი
@@ -207,6 +211,7 @@ Cells along each surface	უჯრედები თითოეული ზ�
 Cells along the axis	უჯრედები ღერძის გასწვრივ
 Cells along the plate	ფირფიტის გასწვრივ უჯრედები
 Cells along the wake	უჯრედები კვალის გასწვრივ
+Cells around half a tube	უჯრედები ნახევარი მილის გარშემო
 Cells outside the orifice	უჯრედები ხვრელის გარეთ
 Cells to the far field	უჯრედები შორეულ ველამდე
 Cells up	უჯრედები სიმაღლეზე
@@ -505,6 +510,7 @@ Flange thickness	ფლანცის სისქე
 Flange width	ფლანცის სიგანე
 Flat plate	ბრტყელი ფირფიტა
 Flow	ნაკადი
+Flow across heated tubes	ნაკადი ცხელი მილების განივად
 Flow deflection	ნაკადის გადახრა
 Flow depth	ნაკადის სიღრმე
 Flow turning round a convex corner through an expansion fan.	ნაკადის შემობრუნება ამოზნექილ კუთხეზე გაფართოების ვენტილატორით.
@@ -512,6 +518,7 @@ Flow velocity stopped	ნაკადის სიჩქარე გაჩე�
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	ნაკადი, ნორმალური და კრიტიკული სიღრმე და ფრუდის რიცხვი ტრაპეციული კალაპოტისთვის.
 Fluent results	Fluent-ის შედეგები
 Fluid	სითხე
+Fluid temperature	სითხის ტემპერატურა
 Fluids	სითხეები
 Flux out	გამავალი ნაკადი
 Flux out of all patches	ყველა პატჩიდან გასული ნაკადი
@@ -541,6 +548,7 @@ Free-stream pressure	თავისუფალი ნაკადის წნ
 Frequency	სიხშირე
 Frequency (Hz)	სიხშირე (Hz)
 Friction along the stream	ხახუნი ნაკადის გასწვრივ
+Friction coefficient	ხახუნის კოეფიციენტი
 Friction drop	ხახუნის დანაკარგი
 Friction factor f	ხახუნის კოეფიციენტი f
 Friction parameter 4 f L / D	ხახუნის პარამეტრი 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I ან H კვეთი
 If it was moved or deleted, Home shows instead	თუ გადატანილი ან წაშლილია, მის მაგივრად მთავარი გვერდი გამოჩნდება
 Imbalance	დისბალანსი
 Impact pressure	დარტყმის წნევა
+In line	ხაზობრივი
 In time	დროში
 Include a verified copy of the Workbench project and its entire _files folder	Workbench პროექტის შემოწმებული ასლისა და მისი მთელი _files საქაღალდის ჩართვა
 Induced drag coefficient	ინდუცირებული წინააღმდეგობის კოეფიციენტი
@@ -850,6 +859,7 @@ Offset	ოფსეტი
 On the labels of the colour scale: {}, {}, {}.	ფერთა სკალის ეტიკეტებზე: {}, {}, {}.
 Once	ერთხელ
 One number of saved reports side by side, against the baseline.	შენახული ანგარიშების ერთი რიცხვი გვერდიგვერდ, საბაზისოსთან შედარებით.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	თბოგადამცვლელის მილების ერთი პერიოდი კონის სიღრმეში, სადაც ყველა რიგი ერთსა და იმავე ნაკადს ხედავს. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ერთი რიგის წნევის ვარდნას კორელაციების გვერდით.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	ერთი მტკიცება ხაზზე: კვანძი, ელემენტი, საყრდენი, დატვირთვა, კვეთი, მასალა, მასა. ერთეულებია kN, m, GPa, MPa, mm და kg. ელემენტის დატვირთვები ელემენტს მიჰყვება: მარცხნიდან მარჯვნივ დახატულ ძელზე ქვევით მიმართული დატვირთვა უარყოფითია.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	მნიშვნელობა აქვს მხოლოდ რეჟიმის ფორმას და მის სიხშირეს: ფორმა გადიდებულად იხატება, ხოლო მისი რხევა მოძრაობის სურათია და არა მისი სიჩქარე.
 Open	ღია
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	პრანდტლ-მეიერის გაფ�
 Preferences	პარამეტრები
 Pressure	წნევა
 Pressure and friction on the surface	წნევა და ხახუნი ზედაპირზე
+Pressure coefficient	წნევის კოეფიციენტი
 Pressure coefficient (suction up)	წნევის კოეფიციენტი (ამოწევა ზევით)
 Pressure drop in a water pipe	წნევის დანაკარგი წყლის მილში
+Pressure drop of a row, over ρU²/2	ერთი რიგის წნევის ვარდნა, ρU²/2-თან შეფარდებით
 Pressure outlet	გამოსასვლელი წნევა
 Pressures on faces	წახნაგებზე წნევები
 Pressurised hole in a plate	ხვრელი ფირფიტაში წნევის ქვეშ
@@ -1209,6 +1221,7 @@ Specific heat	კუთრი სითბოტევადობა
 Specific impulse	კუთრი იმპულსი
 Spectrum	სპექტრი
 Speed	სიჩქარე
+Speed ahead of the tubes	სიჩქარე მილების წინ
 Speed of sound	ხმის სიჩქარე
 Sphere	სფერო
 Sphere stress	სფეროს დაძაბულობა
@@ -1217,6 +1230,8 @@ Spring index	ზამბარის ინდექსი
 Spring rate	ზამბარის სიხისტე
 Square hole	კვადრატული ხვრელი
 Square hole in a plate in shear	კვადრატული ხვრელი ძვრაზე მომუშავე ფირფიტაში
+Staggered	ჭადრაკული
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	ჭადრაკული მილები, დაშორება {} × {} დიამეტრი, რეინოლდსის რიცხვი {}
 Standard atmosphere	სტანდარტული ატმოსფერო
 Start	დასაწყისი
 Start at the end of a line or an arc.	დაიწყეთ ხაზის ან რკალის ბოლოდან.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	სურათის გადაღება �
 The picture that covers the window while Vortia gets ready	სურათი, რომელიც ფანჯარას ფარავს, სანამ Vortia ემზადება
 The position	პოზიცია
 The position needs a number.	პოზიციას რიცხვი სჭირდება.
+The pressure is p/ρ	წნევა არის p/ρ
 The provider, the permissions and access for other programs.	პროვაიდერი, უფლებები და წვდომა სხვა პროგრამებისთვის.
 The reference area	საცნობარო ფართობი
 The reference density	საცნობარო სიმკვრივე
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	პარამეტრებ�
 The smallest inside diameter that carries a flow within a pressure drop.	ყველაზე მცირე შიდა დიამეტრი, რომელიც ნაკადს გაატარებს მოცემული წნევის დანაკარგის ფარგლებში.
 The solution left its physical range	ამონახსნი ფიზიკური დიაპაზონიდან გავიდა
 The solver's output appears here.	ამომხსნელის გამოტანა აქ ჩნდება.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	სიჩქარე არის საშუალო იქ, სადაც მილები ყველაზე ნაკლებ ადგილს ტოვებენ. საცნობარო მნიშვნელობები მორგებულია გაზომვებზე, რომელთა გაბნევა 15-დან 25 %-მდეა.
 The speed the runs opened from now on start playing at	სიჩქარე, რომლითაც ამის შემდეგ გახსნილი გაშვებები დაიწყებს დაკვრას
 The stream and the lift cannot be along the same axis.	ნაკადი და ამწევი ძალა ერთ ღერძზე ვერ იქნება.
 The stress grows towards the top, where the bar is held.	დაძაბულობა იზრდება ზემოთისკენ, სადაც ღერო დამაგრებულია.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	ჭეშმარიტი, კალ�
 Truss	ფერმა
 Truss bar	ფერმის ღერო
 Truss span	ფერმის მალი
+Tube bank	მილების კონა
+Tube diameter	მილების დიამეტრი
+Tubes	მილები
+Tubes in line, {} × {} diameters apart, Reynolds number {}	ხაზობრივი მილები, დაშორება {} × {} დიამეტრი, რეინოლდსის რიცხვი {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	ხაზობრივი მილები: სტაციონარული ნაკადი მათ შორის სწორად გადის და თითოეულის უკან უძრავ სითხეს ტოვებს. რეალურ კონაში ის ირხევა და ირევა, ამიტომ სითბო და წნევის ვარდნა შეიძლება გაზომილის ნახევარი გამოვიდეს.
 Tunnel ahead of the body	გვირაბი სხეულის წინ
 Tunnel at each side	გვირაბი ორივე მხარეს
 Tunnel behind the body	გვირაბი სხეულის უკან
@@ -1523,6 +1545,7 @@ Wahl factor	ვალის კოეფიციენტი
 Wake length	კვალის სიგრძე
 Wall	კედელი
 Wall by part	კედელი ნაწილების მიხედვით
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	კედლის ფუნქციები კარგად ვერ პოულობს, სად სცილდება ნაკადი მრგვალ მილს: სითბო შეიძლება 40 %-ით დაბალი გამოვიდეს, წნევის ვარდნა კი 40 %-ით მაღალი. გამოიყენეთ პირველი უჯრედი y+ = 1-ზე.
 Wall functions · Inlet eddy viscosity ratio 10	კედლის ფუნქციები · შესასვლელი მორევის სიბლანტის შეფარდება 10
 Wall thickness	კედლის სისქე
 Walls	კედლები
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	კედლის იუნგის მოდუ�
 Your own agents over MCP	თქვენი საკუთარი აგენტები MCP-ით
 Zero-lift angle	ნულოვანი ამწევი ძალის კუთხე
 axis {} is not x, y or z	ღერძი {} არ არის x, y ან z
+constant	მუდმივი
 deformation	დეფორმაცია
+distance {}	მანძილი {}
 enlarged	გადიდებული
 from rho	rho-დან
 from the {} folder	{} საქაღალდიდან
@@ -1637,4 +1662,5 @@ yields	დენადობს
 {} triangles, {} × {} × {} m	{} სამკუთხედი, {} × {} × {} m
 {} — replaced on save	{} — შენახვისას შეიცვლება
 {}: '{}' cannot be part of a scheme.	{}: '{}' სქემის ნაწილი ვერ იქნება.
+{}° from where the flow meets it	{}° ნაკადის შეხვედრის ადგილიდან
 ω (rad/s)	ω (რად/წმ)

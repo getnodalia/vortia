@@ -152,7 +152,7 @@ pub(super) fn section_card(
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr("Density")).color(muted(p)));
             ui.selectable_value(&mut form.from_field, true, tr("from rho"));
-            ui.selectable_value(&mut form.from_field, false, "constant");
+            ui.selectable_value(&mut form.from_field, false, tr("constant"));
             if !form.from_field {
                 ui.add(
                     egui::TextEdit::singleline(&mut form.density)
@@ -165,7 +165,7 @@ pub(super) fn section_card(
                         .color(muted(p)),
                 );
             }
-            ui.checkbox(&mut form.kinematic, "pressure is p/ρ");
+            ui.checkbox(&mut form.kinematic, tr("The pressure is p/ρ"));
         });
         egui::CollapsingHeader::new(RichText::new(tr("Reference values")).color(muted(p)))
             .id_salt("section-reference")

@@ -41,6 +41,7 @@ pub mod pipeflow;
 pub mod propulsion;
 pub mod solve;
 pub mod thermal;
+pub mod tube_bank;
 
 /// What can go wrong in a calculation: an input outside what the relation is defined for, or
 /// an iteration that did not settle.

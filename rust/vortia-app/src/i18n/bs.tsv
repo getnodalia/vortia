@@ -110,6 +110,8 @@ Area	Područje
 Area {}	Površina {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Površina, drugi momenti, moduli presjeka i poluprečnik inercije punog pravougaonika.
 Around a CAD file	Oko CAD datoteke
+Around a tube	Oko cijevi
+Arrangement	Raspored
 Array	Niz
 Arrows	Strelice
 Aspect ratio	Vitkost krila
@@ -154,6 +156,8 @@ Bending moment	Moment savijanja
 Bending moment (sagging +)	Moment savijanja (progibanje +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Između Rejnoldsovih brojeva 2300 i 3000 kanal nije ni laminaran ni turbulentan: tu ne važi nijedna korelacija.
 Between plates	Između ploča
+Between rows	Između redova
+Between tubes of a row	Između cijevi u redu
 Blank	Prazno
 Blank drawing	Prazan crtež
 Block	Blok
@@ -207,6 +211,7 @@ Cells along each surface	Ćelije duž svake površine
 Cells along the axis	Ćelije duž ose
 Cells along the plate	Ćelije duž ploče
 Cells along the wake	Ćelije duž traga
+Cells around half a tube	Ćelije oko pola cijevi
 Cells outside the orifice	Ćelije van otvora
 Cells to the far field	Ćelije do dalekog polja
 Cells up	Ćelije po visini
@@ -505,6 +510,7 @@ Flange thickness	Debljina pojasa
 Flange width	Širina pojasa
 Flat plate	Ravna ploča
 Flow	Protok
+Flow across heated tubes	Strujanje poprijeko na vruće cijevi
 Flow deflection	Skretanje strujanja
 Flow depth	Dubina strujanja
 Flow turning round a convex corner through an expansion fan.	Skretanje strujanja oko konveksnog ugla kroz ekspanzioni ventilator.
@@ -512,6 +518,7 @@ Flow velocity stopped	Brzina strujanja se zaustavila
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Dubina toka, normalna i kritična dubina i Frudov broj trapezoidnog kanala.
 Fluent results	Fluent rezultati
 Fluid	Fluid
+Fluid temperature	Temperatura fluida
 Fluids	Fluidi
 Flux out	Izlazni tok
 Flux out of all patches	Izlazni protok kroz sve zakrpe
@@ -541,6 +548,7 @@ Free-stream pressure	Pritisak slobodne struje
 Frequency	Frekvencija
 Frequency (Hz)	Frekvencija (Hz)
 Friction along the stream	Trenje duž struje
+Friction coefficient	Koeficijent trenja
 Friction drop	Pad usljed trenja
 Friction factor f	Koeficijent trenja f
 Friction parameter 4 f L / D	Parametar trenja 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I ili H presjek
 If it was moved or deleted, Home shows instead	Ako je premješten ili obrisan, umjesto njega se prikazuje Početna
 Imbalance	Neravnoteža
 Impact pressure	Udarni pritisak
+In line	U liniji
 In time	U vremenu
 Include a verified copy of the Workbench project and its entire _files folder	Uključi provjerenu kopiju Workbench projekta i cijeli njegov folder _files
 Induced drag coefficient	Koeficijent indukovanog otpora
@@ -850,6 +859,7 @@ Offset	Pomak
 On the labels of the colour scale: {}, {}, {}.	Na oznakama skale boja: {}, {}, {}.
 Once	Jednom
 One number of saved reports side by side, against the baseline.	Jedan broj sačuvanih izvještaja jedan pored drugog, u odnosu na osnovu.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedan period cijevi izmjenjivača toplote, duboko u snopu, gdje svaki red vidi isto strujanje. Nestišljivo i stacionarno (simpleFoam): laminarno ispod Rejnoldsovog broja 300, k-ω SST iznad njega. Toplota ne mijenja strujanje. Rezultati daju Nuselov broj i pad pritiska jednog reda uz korelacije.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna izjava po redu: čvor, element, oslonac, opterećenje, presjek, materijal, masa. Jedinice su kN, m, GPa, MPa, mm i kg. Opterećenja štapova prate štap: opterećenje nadolje na gredi nacrtanoj s lijeva na desno je negativno.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Samo oblik moda i njegova frekvencija imaju smisla: oblik je prikazan uvećano, a njegovo ljuljanje je slika kretanja, a ne brzina.
 Open	Otvori
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyerovo širenje
 Preferences	Postavke
 Pressure	Pritisak
 Pressure and friction on the surface	Pritisak i trenje na površini
+Pressure coefficient	Koeficijent pritiska
 Pressure coefficient (suction up)	Koeficijent pritiska (sisanje gore)
 Pressure drop in a water pipe	Pad pritiska u vodovodnoj cijevi
+Pressure drop of a row, over ρU²/2	Pad pritiska jednog reda, prema ρU²/2
 Pressure outlet	Izlaz pritiskom
 Pressures on faces	Pritisci na stranicama
 Pressurised hole in a plate	Rupa pod pritiskom u ploči
@@ -1209,6 +1221,7 @@ Specific heat	Specifična toplota
 Specific impulse	Specifični impuls
 Spectrum	Spektar
 Speed	Brzina
+Speed ahead of the tubes	Brzina ispred cijevi
 Speed of sound	Brzina zvuka
 Sphere	Sfera
 Sphere stress	Naprezanje sfere
@@ -1217,6 +1230,8 @@ Spring index	Indeks opruge
 Spring rate	Krutost opruge
 Square hole	Kvadratna rupa
 Square hole in a plate in shear	Kvadratna rupa u ploči pod smicanjem
+Staggered	Naizmjenično
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Naizmjenične cijevi, razmak {} × {} prečnika, Rejnoldsov broj {}
 Standard atmosphere	Standardna atmosfera
 Start	Početak
 Start at the end of a line or an arc.	Počni od kraja linije ili luka.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Slika nije mogla biti snimljena.
 The picture that covers the window while Vortia gets ready	Slika koja prekriva prozor dok se Vortia priprema
 The position	Položaj
 The position needs a number.	Položaj mora biti broj.
+The pressure is p/ρ	Pritisak je p/ρ
 The provider, the permissions and access for other programs.	Pružalac usluge, dozvole i pristup za druge programe.
 The reference area	Referentna površina
 The reference density	Referentna gustina
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Postavke se ne mogu mijenjati do
 The smallest inside diameter that carries a flow within a pressure drop.	Najmanji unutrašnji prečnik koji nosi protok unutar datog pada pritiska.
 The solution left its physical range	Rješenje je izašlo iz svog fizičkog opsega
 The solver's output appears here.	Ovdje se pojavljuje izlaz rješavača.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Brzina je srednja tamo gdje cijevi ostavljaju najmanje mjesta. Reference su prilagođene mjerenjima, koja se rasipaju od 15 do 25 %.
 The speed the runs opened from now on start playing at	Brzina kojom se pokretanja otvorena od sada počinju reproducirati
 The stream and the lift cannot be along the same axis.	Strujanje i uzgon ne mogu biti duž iste ose.
 The stress grows towards the top, where the bar is held.	Naprezanje raste prema vrhu, gdje je štap učvršćen.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Prava, kalibrisana i ekvivalentna brzin
 Truss	Rešetka
 Truss bar	Štap rešetke
 Truss span	Raspon rešetke
+Tube bank	Snop cijevi
+Tube diameter	Prečnik cijevi
+Tubes	Cijevi
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Cijevi u liniji, razmak {} × {} prečnika, Rejnoldsov broj {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Cijevi u liniji: stacionarno strujanje prolazi pravo između njih i ostavlja mirnu tečnost iza svake. U stvarnom snopu ono oscilira i miješa se, pa toplota i pad pritiska mogu ispasti upola manji od izmjerenih.
 Tunnel ahead of the body	Tunel ispred tijela
 Tunnel at each side	Tunel sa svake strane
 Tunnel behind the body	Tunel iza tijela
@@ -1523,6 +1545,7 @@ Wahl factor	Valov faktor
 Wake length	Dužina traga
 Wall	Zid
 Wall by part	Zid za svaki dio
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Zidne funkcije loše nalaze gdje se strujanje odvaja od okrugle cijevi: toplota može ispasti 40 % niža, a pad pritiska 40 % viši. Koristite prvu ćeliju sa y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Funkcije zida · Odnos turbulentne viskoznosti na ulazu 10
 Wall thickness	Debljina zida
 Walls	Zidovi
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Jungov modul zida
 Your own agents over MCP	Vaši vlastiti agenti preko MCP-a
 Zero-lift angle	Ugao nultog uzgona
 axis {} is not x, y or z	osa {} nije x, y ili z
+constant	konstantna
 deformation	deformacija
+distance {}	udaljenost {}
 enlarged	uvećano
 from rho	iz rho
 from the {} folder	iz foldera {}
@@ -1637,4 +1662,5 @@ yields	popušta
 {} triangles, {} × {} × {} m	{} trouglova, {} × {} × {} m
 {} — replaced on save	{} — zamjenjuje se pri čuvanju
 {}: '{}' cannot be part of a scheme.	{}: '{}' ne može biti dio šeme.
+{}° from where the flow meets it	{}° od mjesta gdje struja nailazi
 ω (rad/s)	ω (rad/s)

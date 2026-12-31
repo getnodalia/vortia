@@ -110,6 +110,8 @@ Area	面
 Area {}	面積 {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	中実長方形の面積、断面二次モーメント、断面係数、断面二次半径。
 Around a CAD file	CAD ファイルの周囲
+Around a tube	管のまわり
+Arrangement	配置
 Array	配列
 Arrows	矢印
 Aspect ratio	アスペクト比
@@ -154,6 +156,8 @@ Bending moment	曲げモーメント
 Bending moment (sagging +)	曲げモーメント (下に凸 +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	レイノルズ数2300から3000の間では、ダクトは層流でも乱流でもなく、成り立つ相関式はありません。
 Between plates	平板の間
+Between rows	列の間隔
+Between tubes of a row	列内の管の間隔
 Blank	空白
 Blank drawing	空の図面
 Block	ブロック
@@ -207,6 +211,7 @@ Cells along each surface	各表面に沿ったセル数
 Cells along the axis	軸に沿ったセル数
 Cells along the plate	板に沿ったセル数
 Cells along the wake	後流に沿ったセル数
+Cells around half a tube	半管まわりのセル数
 Cells outside the orifice	オリフィスの外側のセル数
 Cells to the far field	遠方場までのセル数
 Cells up	高さ方向のセル数
@@ -505,6 +510,7 @@ Flange thickness	フランジ厚
 Flange width	フランジ幅
 Flat plate	平板
 Flow	流れ
+Flow across heated tubes	加熱した管を横切る流れ
 Flow deflection	流れの偏向
 Flow depth	流れの深さ
 Flow turning round a convex corner through an expansion fan.	凸の角を膨張扇を通って回る流れ。
@@ -512,6 +518,7 @@ Flow velocity stopped	流速が停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	台形水路の流れ、等流水深、限界水深、フルード数。
 Fluent results	Fluent の結果
 Fluid	流体
+Fluid temperature	流体の温度
 Fluids	流体
 Flux out	流出
 Flux out of all patches	すべてのパッチからの流出
@@ -541,6 +548,7 @@ Free-stream pressure	自由流の圧力
 Frequency	周波数
 Frequency (Hz)	振動数 (Hz)
 Friction along the stream	流れに沿った摩擦
+Friction coefficient	摩擦係数
 Friction drop	摩擦による損失
 Friction factor f	摩擦係数 f
 Friction parameter 4 f L / D	摩擦パラメータ 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I 形または H 形断面
 If it was moved or deleted, Home shows instead	移動または削除された場合は、代わりにホームを表示します
 Imbalance	不均衡
 Impact pressure	衝撃圧
+In line	碁盤目
 In time	時間変化
 Include a verified copy of the Workbench project and its entire _files folder	Workbench プロジェクトの検証済みコピーと、その _files フォルダー全体を含める
 Induced drag coefficient	誘導抗力係数
@@ -850,6 +859,7 @@ Offset	オフセット
 On the labels of the colour scale: {}, {}, {}.	カラースケールのラベル: {}、{}、{}。
 Once	1 回
 One number of saved reports side by side, against the baseline.	基準に対する保存済みレポートを並べて比較する 1 つの数値。
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	熱交換器の管の1周期分です。どの列も同じ流れを受ける、管群の奥を解きます。非圧縮・定常（simpleFoam）で、レイノルズ数300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果には、ヌセルト数と1列あたりの圧力損失が相関式と並んで示されます。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	1 行に 1 つの文: 節点、部材、支点、荷重、断面、材料、質量。単位は kN、m、GPa、MPa、mm、kg。部材荷重は部材に従います。左から右へ描いた梁の下向きの荷重は負です。
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	意味を持つのはモードの形状と固有振動数だけです: 形状は拡大して描かれ、その揺れは運動の図であって、速さではありません。
 Open	開く
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer 膨張
 Preferences	環境設定
 Pressure	圧力
 Pressure and friction on the surface	表面の圧力と摩擦
+Pressure coefficient	圧力係数
 Pressure coefficient (suction up)	圧力係数 (負圧は上向き)
 Pressure drop in a water pipe	水道管の圧力損失
+Pressure drop of a row, over ρU²/2	1列の圧力損失（ρU²/2比）
 Pressure outlet	圧力出口
 Pressures on faces	面に作用する圧力
 Pressurised hole in a plate	板の中の加圧された穴
@@ -1209,6 +1221,7 @@ Specific heat	比熱
 Specific impulse	比推力
 Spectrum	スペクトル
 Speed	速度
+Speed ahead of the tubes	管の手前の速度
 Speed of sound	音速
 Sphere	球
 Sphere stress	球の応力
@@ -1217,6 +1230,8 @@ Spring index	ばね指数
 Spring rate	ばね定数
 Square hole	角い穴
 Square hole in a plate in shear	せん断を受ける板の角い穴
+Staggered	千鳥
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	千鳥配置、間隔は直径の{} × {}倍、レイノルズ数 {}
 Standard atmosphere	標準大気
 Start	開始
 Start at the end of a line or an arc.	線または円弧の端から始めます。
@@ -1357,6 +1372,7 @@ The picture could not be taken.	画像を取得できませんでした。
 The picture that covers the window while Vortia gets ready	Vortia の準備中にウィンドウを覆う画像
 The position	位置
 The position needs a number.	位置には数値が必要です。
+The pressure is p/ρ	圧力はp/ρ
 The provider, the permissions and access for other programs.	プロバイダー、権限、他のプログラムからのアクセスです。
 The reference area	基準面積
 The reference density	基準密度
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	ケースの実行中は設定�
 The smallest inside diameter that carries a flow within a pressure drop.	圧力損失の範囲内で流れを通す最小の内径。
 The solution left its physical range	解が物理的な範囲から外れました
 The solver's output appears here.	ソルバーの出力はここに表示されます。
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	速度は管の間が最も狭いところの平均です。基準は測定値への近似式で、測定値には15～25 %のばらつきがあります。
 The speed the runs opened from now on start playing at	今後開く計算の再生速度
 The stream and the lift cannot be along the same axis.	流れと揚力を同じ軸上に置くことはできません。
 The stress grows towards the top, where the bar is held.	応力は棒が保持されている上部に向かって増大します。
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	真対気速度、修正対気速度、
 Truss	トラス
 Truss bar	トラス棒
 Truss span	トラスのスパン
+Tube bank	管群
+Tube diameter	管の直径
+Tubes	管
+Tubes in line, {} × {} diameters apart, Reynolds number {}	碁盤目配置、間隔は直径の{} × {}倍、レイノルズ数 {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	碁盤目配置：定常流は管の間をまっすぐ抜け、各管の後ろによどみを残します。実際の管群では流れが揺れて混ざるため、熱と圧力損失は測定値の半分になることがあります。
 Tunnel ahead of the body	物体の前方のトンネル
 Tunnel at each side	両側のトンネル
 Tunnel behind the body	物体の後方のトンネル
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl 係数
 Wake length	後流の長さ
 Wall	壁
 Wall by part	部品ごとの壁
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	壁関数は、流れが円管からはがれる位置をうまくとらえません。熱は40 %低く、圧力損失は40 %高く出ることがあります。最初のセルをy+ = 1にしてください。
 Wall functions · Inlet eddy viscosity ratio 10	壁関数 · 入口の渦粘性比 10
 Wall thickness	壁厚
 Walls	壁
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	壁のヤング率
 Your own agents over MCP	MCP で接続する独自のエージェント
 Zero-lift angle	零揚力角
 axis {} is not x, y or z	軸 {} は x、y、z のいずれでもありません
+constant	一定
 deformation	変形
+distance {}	距離 {}
 enlarged	拡大
 from rho	rho から
 from the {} folder	{} フォルダーから
@@ -1637,4 +1662,5 @@ yields	降伏
 {} triangles, {} × {} × {} m	三角形 {}、{} × {} × {} m
 {} — replaced on save	{} — 保存時に置き換えられます
 {}: '{}' cannot be part of a scheme.	{}: '{}' はスキームの一部にできません。
+{}° from where the flow meets it	流れが当たる点から{}°
 ω (rad/s)	ω (rad/s)

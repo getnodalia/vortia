@@ -9,7 +9,7 @@ use nodalia_theme::office;
 use nodalia_theme::{Palette, for_egui, icons, space};
 use vortia_cases::{
     Airfoil, AirfoilModel, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure,
-    EnclosureShape, Geometry, Jet, Nozzle, NozzleKind, Plate,
+    EnclosureShape, Geometry, Jet, Nozzle, NozzleKind, Plate, TubeArrangement, TubeBank, TubeWall,
 };
 use vortia_sketch::Measure;
 
@@ -27,6 +27,7 @@ use crate::sketch_editor::{SketchEditor, Template};
 pub(super) enum Kind {
     Channel,
     Duct,
+    TubeBank,
     Cavity,
     Enclosure,
     Plate,
@@ -42,9 +43,10 @@ pub(super) enum Kind {
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 13] = [
+    const ALL: [Kind; 14] = [
         Kind::Channel,
         Kind::Duct,
+        Kind::TubeBank,
         Kind::Cavity,
         Kind::Enclosure,
         Kind::Plate,
@@ -62,6 +64,7 @@ impl Kind {
         match self {
             Kind::Channel => tr("Channel"),
             Kind::Duct => tr("Heated duct"),
+            Kind::TubeBank => tr("Tube bank"),
             Kind::Cavity => tr("Cavity"),
             Kind::Enclosure => tr("Heated enclosure"),
             Kind::Plate => tr("Flat plate"),
@@ -81,6 +84,7 @@ impl Kind {
         match self {
             Kind::Channel => "arrows-horizontal",
             Kind::Duct => "cylinder",
+            Kind::TubeBank => "pattern",
             Kind::Cavity => "square",
             Kind::Enclosure => "temperature",
             Kind::Plate => "line",
@@ -100,6 +104,7 @@ impl Kind {
         match self {
             Kind::Channel => tr("Laminar flow in a duct"),
             Kind::Duct => tr("Heat transfer in a pipe"),
+            Kind::TubeBank => tr("Flow across heated tubes"),
             Kind::Cavity => tr("Lid-driven square box"),
             Kind::Enclosure => tr("Air moved by a hot wall"),
             Kind::Plate => tr("Boundary layer on a plate"),
@@ -127,6 +132,7 @@ impl Kind {
             &[
                 Kind::Channel,
                 Kind::Duct,
+                Kind::TubeBank,
                 Kind::Cavity,
                 Kind::Enclosure,
                 Kind::Plate,
@@ -147,6 +153,9 @@ impl Kind {
             }
             Kind::Duct => {
                 "A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe."
+            }
+            Kind::TubeBank => {
+                "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
             }
             Kind::Cavity => {
                 "A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982)."
@@ -192,6 +201,7 @@ pub(super) struct NewCase {
     folder: String,
     channel: Channel,
     duct: Duct,
+    tube_bank: TubeBank,
     cavity: Cavity,
     enclosure: Enclosure,
     plate: Plate,
@@ -308,6 +318,7 @@ impl NewCase {
             folder: String::new(),
             channel: Channel::default(),
             duct: Duct::new(DuctSection::Pipe),
+            tube_bank: TubeBank::new(TubeArrangement::Staggered),
             cavity: Cavity::default(),
             enclosure: Enclosure::default(),
             plate: Plate::default(),
@@ -351,6 +362,7 @@ impl NewCase {
         let stem = match self.kind {
             Kind::Channel => "channel",
             Kind::Duct => "heated-duct",
+            Kind::TubeBank => "tube-bank",
             Kind::Cavity => "cavity",
             Kind::Enclosure => "enclosure",
             Kind::Plate => "plate",
@@ -405,6 +417,7 @@ impl NewCase {
         let kind = match key {
             "channel" => Kind::Channel,
             "duct" => Kind::Duct,
+            "tube-bank" => Kind::TubeBank,
             "cavity" => Kind::Cavity,
             "enclosure" => Kind::Enclosure,
             "plate" => Kind::Plate,
@@ -442,6 +455,7 @@ impl NewCase {
         let geometry = match self.kind {
             Kind::Channel => Geometry::Channel(self.channel.clone()),
             Kind::Duct => Geometry::Duct(self.duct.clone()),
+            Kind::TubeBank => Geometry::TubeBank(self.tube_bank.clone()),
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
             Kind::Enclosure => Geometry::Enclosure(self.enclosure.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
@@ -643,6 +657,7 @@ impl NewCase {
         match self.kind {
             Kind::Channel => channel_fields(ui, &mut self.channel),
             Kind::Duct => duct_fields(ui, &mut self.duct),
+            Kind::TubeBank => tube_bank_fields(ui, &mut self.tube_bank),
             Kind::Cavity => cavity_fields(ui, &mut self.cavity),
             Kind::Enclosure => enclosure_fields(ui, &mut self.enclosure),
             Kind::Plate => plate_fields(ui, &mut self.plate),
@@ -1801,7 +1816,77 @@ fn duct_fields(ui: &mut Ui, d: &mut Duct) {
         let reynolds = d.reynolds();
         if reynolds.is_finite() {
             row(ui, tr("Reynolds number"), |ui| {
-                ui.label(format!("{reynolds:.3e}"));
+                ui.label(rounded(reynolds));
+            });
+        }
+    });
+}
+
+/// Three digits, written out up to a million: `99.7`, `23000`.
+fn rounded(v: f64) -> String {
+    if !(1.0..1.0e6).contains(&v) {
+        return format!("{v:.2e}");
+    }
+    let digit = 10.0_f64.powf(v.log10().floor() - 2.0);
+    let places = usize::from(v < 100.0) + usize::from(v < 10.0);
+    format!("{:.places$}", (v / digit).round() * digit)
+}
+
+fn tube_bank_fields(ui: &mut Ui, b: &mut TubeBank) {
+    grid(ui, "new_tube_bank", |ui| {
+        row(ui, tr("Arrangement"), |ui| {
+            for (arrangement, title) in [
+                (TubeArrangement::Staggered, tr("Staggered")),
+                (TubeArrangement::InLine, tr("In line")),
+            ] {
+                ui.selectable_value(&mut b.arrangement, arrangement, title);
+            }
+        });
+        row(ui, tr("Tube diameter"), |ui| {
+            value(ui, &mut b.diameter, "m")
+        });
+        row(ui, tr("Between tubes of a row"), |ui| {
+            value(ui, &mut b.transverse_pitch, "m")
+        });
+        row(ui, tr("Between rows"), |ui| {
+            value(ui, &mut b.longitudinal_pitch, "m")
+        });
+        row(ui, tr("Speed ahead of the tubes"), |ui| {
+            value(ui, &mut b.speed, "m/s")
+        });
+        row(ui, tr("Fluid temperature"), |ui| {
+            value(ui, &mut b.bulk_temperature, "K")
+        });
+        row(ui, tr("Tubes"), |ui| {
+            let held = matches!(b.wall, TubeWall::Temperature(_));
+            if ui.selectable_label(held, tr("Fixed temperature")).clicked() && !held {
+                b.wall = TubeWall::Temperature(b.bulk_temperature + 100.0);
+            }
+            if ui.selectable_label(!held, tr("Heat flux")).clicked() && held {
+                b.wall = TubeWall::HeatFlux(10_000.0);
+            }
+        });
+        match &mut b.wall {
+            TubeWall::Temperature(t) => row(ui, tr("Temperature"), |ui| value(ui, t, "K")),
+            TubeWall::HeatFlux(q) => row(ui, tr("Heat flux"), |ui| value(ui, q, "W/m²")),
+        }
+        row(ui, tr("Viscosity"), |ui| {
+            value(ui, &mut b.viscosity, "m²/s")
+        });
+        row(ui, tr("Prandtl number"), |ui| value(ui, &mut b.prandtl, ""));
+        row(ui, tr("Heat capacity per volume"), |ui| {
+            value(ui, &mut b.rho_cp, "J/(m³·K)")
+        });
+        row(ui, tr("Cells around half a tube"), |ui| {
+            count(ui, &mut b.cells_around)
+        });
+        if !b.is_laminar() {
+            row(ui, tr("First cell y+"), |ui| value(ui, &mut b.y_plus, ""));
+        }
+        let reynolds = b.reynolds();
+        if reynolds.is_finite() {
+            row(ui, tr("Reynolds number"), |ui| {
+                ui.label(rounded(reynolds));
             });
         }
     });
@@ -2253,6 +2338,20 @@ mod tests {
             // The mesh came from the unstructured mesher, not from a blockMeshDict.
             assert!(!dir.join("system/blockMeshDict").exists(), "{kind:?}");
             assert!(dir.join("constant/polyMesh/points").exists(), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_reynolds_number_is_written_out_with_three_digits() {
+        for (v, text) in [
+            (99.704, "99.7"),
+            (7.0, "7.00"),
+            (299.4, "299"),
+            (23_004.0, "23000"),
+            (0.5, "5.00e-1"),
+            (2.0e6, "2.00e6"),
+        ] {
+            assert_eq!(rounded(v), text);
         }
     }
 }

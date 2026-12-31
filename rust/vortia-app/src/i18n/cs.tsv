@@ -110,6 +110,8 @@ Area	Plošný
 Area {}	Plocha {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Plocha, druhé momenty, průřezové moduly a poloměr setrvačnosti plného obdélníku.
 Around a CAD file	Kolem souboru CAD
+Around a tube	Kolem trubky
+Arrangement	Uspořádání
 Array	Pole
 Arrows	Šipky
 Aspect ratio	Štíhlost křídla
@@ -154,6 +156,8 @@ Bending moment	Ohybový moment
 Bending moment (sagging +)	Ohybový moment (průhyb +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Mezi Reynoldsovými čísly 2300 a 3000 není kanál ani laminární, ani turbulentní: neplatí tam žádná korelace.
 Between plates	Mezi deskami
+Between rows	Mezi řadami
+Between tubes of a row	Mezi trubkami řady
 Blank	Prázdné
 Blank drawing	Prázdný výkres
 Block	Blok
@@ -207,6 +211,7 @@ Cells along each surface	Buňky podél každého povrchu
 Cells along the axis	Buňky podél osy
 Cells along the plate	Buňky podél desky
 Cells along the wake	Buňky podél úplavu
+Cells around half a tube	Buňky kolem poloviny trubky
 Cells outside the orifice	Buňky mimo otvor
 Cells to the far field	Buňky k vnějšímu poli
 Cells up	Buňky na výšku
@@ -505,6 +510,7 @@ Flange thickness	Tloušťka pásnice
 Flange width	Šířka pásnice
 Flat plate	Rovná deska
 Flow	Průtok
+Flow across heated tubes	Proudění napříč horkými trubkami
 Flow deflection	Odklonění proudu
 Flow depth	Hloubka proudu
 Flow turning round a convex corner through an expansion fan.	Zatáčení proudu kolem konvexního rohu expanzním vějířem.
@@ -512,6 +518,7 @@ Flow velocity stopped	Rychlost proudu se zastavila
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Hloubka proudění, normální a kritická hloubka a Froudovo číslo lichoběžníkového koryta.
 Fluent results	Výsledky Fluentu
 Fluid	Tekutina
+Fluid temperature	Teplota tekutiny
 Fluids	Tekutiny
 Flux out	Výtok toku
 Flux out of all patches	Tok ven přes všechny záplaty
@@ -541,6 +548,7 @@ Free-stream pressure	Tlak volného proudu
 Frequency	Frekvence
 Frequency (Hz)	Frekvence (Hz)
 Friction along the stream	Tření podél proudu
+Friction coefficient	Součinitel tření
 Friction drop	Ztráta třením
 Friction factor f	Součinitel tření f
 Friction parameter 4 f L / D	Parametr tření 4 f L / D
@@ -642,6 +650,7 @@ I or H section	Profil I nebo H
 If it was moved or deleted, Home shows instead	Pokud byl přesunut nebo smazán, místo něj se zobrazí Domů
 Imbalance	Nerovnováha
 Impact pressure	Rázový tlak
+In line	V zákrytu
 In time	V čase
 Include a verified copy of the Workbench project and its entire _files folder	Přiložit ověřenou kopii projektu Workbench a celou jeho složku _files
 Induced drag coefficient	Součinitel indukovaného odporu
@@ -850,6 +859,7 @@ Offset	Odsazení
 On the labels of the colour scale: {}, {}, {}.	Na popiscích barevné škály: {}, {}, {}.
 Once	Jednou
 One number of saved reports side by side, against the baseline.	Jedno číslo uložených reportů vedle sebe proti základní linii.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedna perioda trubek výměníku tepla, hluboko ve svazku, kde každá řada vidí stejné proudění. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tlakovou ztrátu jedné řady vedle korelací.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jeden výrok na řádek: uzel, prut, podpora, zatížení, průřez, materiál, hmotnost. Jednotky jsou kN, m, GPa, MPa, mm a kg. Zatížení prutů následuje prut: svislé zatížení směrem dolů na nosníku nakresleném zleva doprava je záporné.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Smysl má jen tvar kmitu a jeho frekvence: tvar je zobrazen zvětšeně a jeho kmitání je obrázek pohybu, ne rychlost.
 Open	Otevřít
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyerova expanze
 Preferences	Předvolby
 Pressure	Tlak
 Pressure and friction on the surface	Tlak a tření na povrchu
+Pressure coefficient	Součinitel tlaku
 Pressure coefficient (suction up)	Součinitel tlaku (sání nahoru)
 Pressure drop in a water pipe	Tlakový spád ve vodovodním potrubí
+Pressure drop of a row, over ρU²/2	Tlaková ztráta řady, vztažená k ρU²/2
 Pressure outlet	Výstup tlakem
 Pressures on faces	Tlaky na stěnách
 Pressurised hole in a plate	Otvor pod tlakem v desce
@@ -1209,6 +1221,7 @@ Specific heat	Měrné teplo
 Specific impulse	Měrný impuls
 Spectrum	Spektrum
 Speed	Rychlost
+Speed ahead of the tubes	Rychlost před trubkami
 Speed of sound	Rychlost zvuku
 Sphere	Koule
 Sphere stress	Napětí koule
@@ -1217,6 +1230,8 @@ Spring index	Index pružiny
 Spring rate	Tuhost pružiny
 Square hole	Čtvercový otvor
 Square hole in a plate in shear	Čtvercový otvor v desce ve smyku
+Staggered	Vystřídané
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Vystřídané trubky, rozteče {} × {} průměrů, Reynoldsovo číslo {}
 Standard atmosphere	Standardní atmosféra
 Start	Začátek
 Start at the end of a line or an arc.	Začni na konci čáry nebo oblouku.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Obrázek nelze pořídit.
 The picture that covers the window while Vortia gets ready	Obrázek, který zakryje okno, zatímco se Vortia připravuje
 The position	Poloha
 The position needs a number.	Poloha musí být číslo.
+The pressure is p/ρ	Tlak je p/ρ
 The provider, the permissions and access for other programs.	Poskytovatel, oprávnění a přístup pro jiné programy.
 The reference area	Referenční plocha
 The reference density	Referenční hustota
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Nastavení nelze změnit, dokud 
 The smallest inside diameter that carries a flow within a pressure drop.	Nejmenší vnitřní průměr, který přenese průtok v rámci daného tlakového spádu.
 The solution left its physical range	Řešení opustilo svůj fyzikální rozsah
 The solver's output appears here.	Zde se zobrazuje výstup řešiče.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Rychlost je střední tam, kde trubky nechávají nejméně místa. Referenční hodnoty jsou proloženy měřeními, která mají rozptyl 15 až 25 %.
 The speed the runs opened from now on start playing at	Rychlost, kterou se od této chvíle otevřené běhy spouštějí
 The stream and the lift cannot be along the same axis.	Proud a vztlak nemohou být na stejné ose.
 The stress grows towards the top, where the bar is held.	Napětí roste směrem nahoru, kde je tyč upevněna.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Pravá, kalibrovaná a ekvivalentní vz
 Truss	Příhradová konstrukce
 Truss bar	Prut příhrady
 Truss span	Rozpětí příhrady
+Tube bank	Svazek trubek
+Tube diameter	Průměr trubek
+Tubes	Trubky
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Trubky v zákrytu, rozteče {} × {} průměrů, Reynoldsovo číslo {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Trubky v zákrytu: ustálené proudění běží rovně mezi nimi a za každou nechává stojící tekutinu. Ve skutečném svazku kmitá a mísí se, takže teplo a tlaková ztráta mohou vyjít poloviční proti měření.
 Tunnel ahead of the body	Tunel před tělesem
 Tunnel at each side	Tunel z každé strany
 Tunnel behind the body	Tunel za tělesem
@@ -1523,6 +1545,7 @@ Wahl factor	Wahlův součinitel
 Wake length	Délka úplavu
 Wall	Stěna
 Wall by part	Stěna pro každý díl
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Stěnové funkce špatně určují, kde se proudění odtrhne od kruhové trubky: teplo může vyjít o 40 % nižší a tlaková ztráta o 40 % vyšší. Použijte první buňku s y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Stěnové funkce · Poměr vstupní turbulentní viskozity 10
 Wall thickness	Tloušťka stěny
 Walls	Stěny
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Youngův modul stěny
 Your own agents over MCP	Vaši vlastní agenti přes MCP
 Zero-lift angle	Úhel nulového vztlaku
 axis {} is not x, y or z	osa {} není x, y nebo z
+constant	konstantní
 deformation	deformace
+distance {}	vzdálenost {}
 enlarged	zvětšeno
 from rho	z rho
 from the {} folder	ze složky {}
@@ -1637,4 +1662,5 @@ yields	plasticita
 {} triangles, {} × {} × {} m	{} trojúhelníků, {} × {} × {} m
 {} — replaced on save	{} — nahradí se při uložení
 {}: '{}' cannot be part of a scheme.	{}: '{}' nemůže být součástí schématu.
+{}° from where the flow meets it	{}° od místa náběhu
 ω (rad/s)	ω (rad/s)

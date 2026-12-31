@@ -110,6 +110,8 @@ Area	Terület
 Area {}	Felület {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Terület, másodrendű nyomatékok, keresztmetszeti tényezők és giráció egy tömör téglalapra.
 Around a CAD file	CAD-fájl körül
+Around a tube	Egy cső körül
+Arrangement	Elrendezés
 Array	Sorozat
 Arrows	Nyilak
 Aspect ratio	Méretarány
@@ -154,6 +156,8 @@ Bending moment	Hajlítónyomaték
 Bending moment (sagging +)	Hajlítónyomaték (hajlás +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	2300 és 3000 közötti Reynolds-számnál a csatorna se nem lamináris, se nem turbulens: ott egyetlen összefüggés sem érvényes.
 Between plates	Lemezek között
+Between rows	A sorok között
+Between tubes of a row	Egy sor csövei között
 Blank	Üres
 Blank drawing	Üres rajz
 Block	Tömb
@@ -207,6 +211,7 @@ Cells along each surface	Cellák száma az egyes felületek mentén
 Cells along the axis	Cellák száma a tengely mentén
 Cells along the plate	Cellák a lemez mentén
 Cells along the wake	Cellák száma a nyomvonal mentén
+Cells around half a tube	Cellák egy fél cső körül
 Cells outside the orifice	Cellák száma a nyíláson kívül
 Cells to the far field	Cellák száma a távoli térig
 Cells up	Cellák a magasságban
@@ -505,6 +510,7 @@ Flange thickness	Övvastagság
 Flange width	Övszélesség
 Flat plate	Lapos lemez
 Flow	Áramlás
+Flow across heated tubes	Áramlás forró csövekre merőlegesen
 Flow deflection	Áramlásirány-eltérés
 Flow depth	Áramlási mélység
 Flow turning round a convex corner through an expansion fan.	Áramlás iránya egy domború sarok körül, expanziós ventilátoron át.
@@ -512,6 +518,7 @@ Flow velocity stopped	Az áramlási sebesség nullára csökkent
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Áramlás, normál és kritikus mélység, valamint Froude-szám trapéz keresztmetszetű csatornában.
 Fluent results	Fluent-eredmények
 Fluid	Folyadék
+Fluid temperature	A közeg hőmérséklete
 Fluids	Folyadékok
 Flux out	Kiáramló fluxus
 Flux out of all patches	Össze az összes peremfelület kiáramlása
@@ -541,6 +548,7 @@ Free-stream pressure	Szabad áramlás nyomása
 Frequency	Frekvencia
 Frequency (Hz)	Frekvencia (Hz)
 Friction along the stream	Súrlódás az áramlás mentén
+Friction coefficient	Súrlódási együttható
 Friction drop	Súrlódási veszteség
 Friction factor f	Súrlódási tényező f
 Friction parameter 4 f L / D	Súrlódási paraméter 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I- vagy H-keresztmetszet
 If it was moved or deleted, Home shows instead	Ha át lett helyezve vagy törölve, helyette a Kezdőlap jelenik meg
 Imbalance	Egyensúlyhiány
 Impact pressure	Torlónyomás
+In line	Soros
 In time	Időfüggő
 Include a verified copy of the Workbench project and its entire _files folder	Tartalmazza a Workbench-projekt egy ellenőrzött másolatát és teljes _files mappáját
 Induced drag coefficient	Indukált ellenállási tényező
@@ -850,6 +859,7 @@ Offset	Eltolás
 On the labels of the colour scale: {}, {}, {}.	A színskála feliratain: {}, {}, {}.
 Once	Egyszer
 One number of saved reports side by side, against the baseline.	Egy mentett jelentés-típus egymás melletti összehasonlítása az alapértékkel.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Egy hőcserélő csöveinek egy periódusa a köteg belsejében, ahol minden sor ugyanazt az áramlást látja. Összenyomhatatlan és állandósult (simpleFoam): 300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást. Az eredmények a Nusselt-számot és egy sor nyomásesését adják meg a korrelációk mellett.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Soronként egy utasítás: csomópont, rúd, támasz, terhelés, keresztmetszet, anyag, tömeg. Mértékegységek: kN, m, GPa, MPa, mm és kg. A rúdterhelések a rúdhoz igazodnak: a bal-jobb irányba rajzolt gerendán a lefelé ható terhelés negatív.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Csak a módus alakja és frekvenciája érvényes: az alak nagyítva látható, a kitérése a mozgás képe, nem a sebessége.
 Open	Megnyitás
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer-expanzió
 Preferences	Beállítások
 Pressure	Nyomás
 Pressure and friction on the surface	Nyomás és súrlódás a felületen
+Pressure coefficient	Nyomási együttható
 Pressure coefficient (suction up)	Nyomástényező (szívás felfelé)
 Pressure drop in a water pipe	Nyomásesés vízvezetékben
+Pressure drop of a row, over ρU²/2	Egy sor nyomásesése, ρU²/2-re vonatkoztatva
 Pressure outlet	Nyomáskimenet
 Pressures on faces	Felületekre ható nyomások
 Pressurised hole in a plate	Nyomás alatt álló furat lemezben
@@ -1209,6 +1221,7 @@ Specific heat	Fajhő
 Specific impulse	Fajlagos impulzus
 Spectrum	Spektrum
 Speed	Sebesség
+Speed ahead of the tubes	Sebesség a csövek előtt
 Speed of sound	Hangsebesség
 Sphere	Gömb
 Sphere stress	Gömbfeszültség
@@ -1217,6 +1230,8 @@ Spring index	Rugóindex
 Spring rate	Rugómerevség
 Square hole	Négyzet alakú furat
 Square hole in a plate in shear	Négyzet alakú furat nyírt lemezben
+Staggered	Eltolt
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Eltolt csövek, {} × {} átmérő osztással, Reynolds-szám {}
 Standard atmosphere	Standard légkör
 Start	Indítás
 Start at the end of a line or an arc.	Kezdje egy vonal vagy ív végén.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	A képet nem sikerült elkészíteni.
 The picture that covers the window while Vortia gets ready	A kép, amely a Vortia betöltése közben fedi az ablakot
 The position	A pozíció
 The position needs a number.	A pozícióhoz szám kell.
+The pressure is p/ρ	A nyomás p/ρ
 The provider, the permissions and access for other programs.	A szolgáltató, az engedélyek és más programok hozzáférése.
 The reference area	A referenciafelület
 The reference density	A referenciasűrűség
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	A beállítások nem változhatn
 The smallest inside diameter that carries a flow within a pressure drop.	A legkisebb belső átmérő, amely egy nyomásesésen belül átengedi az áramlást.
 The solution left its physical range	A megoldás kilépett a fizikai tartományából
 The solver's output appears here.	A megoldó kimenete itt jelenik meg.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	A sebesség az átlagos ott, ahol a csövek a legkevesebb helyet hagyják. A referenciák mérésekre illesztettek, amelyek 15–25 %-ot szórnak.
 The speed the runs opened from now on start playing at	Az ezentúl megnyitott futások lejátszási sebessége
 The stream and the lift cannot be along the same axis.	Az áramlás és a felhajtóerő nem lehet ugyanazon a tengelyen.
 The stress grows towards the top, where the bar is held.	A feszültség a tető felé nő, ahol a rúd meg van fogva.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Valódi, kalibrált és ekvivalens lég
 Truss	Rácsos tartó
 Truss bar	Rácsrúd
 Truss span	Rácsos tartó fesztávja
+Tube bank	Csőköteg
+Tube diameter	Csőátmérő
+Tubes	Csövek
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Soros csövek, {} × {} átmérő osztással, Reynolds-szám {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Soros csövek: az állandósult áramlás egyenesen halad közöttük, és mindegyik mögött álló közeget hagy. Valódi kötegben leng és keveredik, ezért a hő és a nyomásesés a mért érték fele is lehet.
 Tunnel ahead of the body	Alagút a test előtt
 Tunnel at each side	Alagút mindkét oldalon
 Tunnel behind the body	Alagút a test mögött
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl-tényező
 Wake length	Nyomvonal hossza
 Wall	Fal
 Wall by part	Fal alkatrészenként
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	A falfüggvények rosszul találják el, hol válik le az áramlás egy kerek csőről: a hő 40 %-kal alacsonyabb, a nyomásesés 40 %-kal magasabb lehet. Használj y+ = 1 értékű első cellát.
 Wall functions · Inlet eddy viscosity ratio 10	Falfüggvények · Bemeneti örvényviszkozitás-arány 10
 Wall thickness	Falvastagság
 Walls	Falak
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	A fal Young-modulusa
 Your own agents over MCP	Saját ügynökei MCP-n keresztül
 Zero-lift angle	Nulla emelőerőhöz tartozó szög
 axis {} is not x, y or z	Az {} tengely nem x, y vagy z
+constant	állandó
 deformation	alakváltozás
+distance {}	távolság {}
 enlarged	nagyítva
 from rho	a rho-ból
 from the {} folder	a(z) {} mappából
@@ -1637,4 +1662,5 @@ yields	folyik
 {} triangles, {} × {} × {} m	{} háromszög, {} × {} × {} m
 {} — replaced on save	{} — mentéskor felülíródik
 {}: '{}' cannot be part of a scheme.	{}: a(z) „{}” nem lehet része sémának.
+{}° from where the flow meets it	{}° az áramlás érkezési pontjától
 ω (rad/s)	ω (rad/s)

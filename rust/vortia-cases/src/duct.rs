@@ -322,7 +322,18 @@ impl Duct {
                 ),
             ]);
         }
-        files.extend(settings(self.eddies(), (nu, prandtl, rho_cp)));
+        let relax = Relaxation {
+            pressure: 1.0,
+            velocity: 0.9,
+            // With 0.8 the cells next to wall functions swing between two states at the inlet and
+            // never settle.
+            eddies: if self.eddies() == Eddies::WallFunctions {
+                0.6
+            } else {
+                0.8
+            },
+        };
+        files.extend(settings(self.eddies(), (nu, prandtl, rho_cp), &relax, ""));
         Ok(FileSet {
             files,
             block_mesh_dict,
@@ -376,21 +387,38 @@ impl Duct {
 
 /// How the turbulence of the duct is worked out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Eddies {
+pub(crate) enum Eddies {
     None,
     Resolved,
     WallFunctions,
 }
 
-/// The control dictionary, the schemes, the solvers and the fluid.
-fn settings(kind: Eddies, (nu, prandtl, rho_cp): (f64, f64, f64)) -> [File; 5] {
+/// How much of each iteration's change the unknowns take.
+pub(crate) struct Relaxation {
+    pub pressure: f64,
+    pub velocity: f64,
+    /// `k` and `ω`.
+    pub eddies: f64,
+}
+
+/// The control dictionary, the schemes, the solvers and the fluid. `simple` goes into the `SIMPLE`
+/// entry as it is.
+pub(crate) fn settings(
+    kind: Eddies,
+    (nu, prandtl, rho_cp): (f64, f64, f64),
+    relax: &Relaxation,
+    simple: &str,
+) -> [File; 5] {
     let laminar = kind == Eddies::None;
     let eddies = |text: &'static str| if laminar { "" } else { text };
-    let relaxation = match kind {
-        Eddies::None => "",
-        Eddies::Resolved => "        k               0.8;\n        omega           0.8;\n",
-        // With 0.8 the wall cells at the inlet swing between two states and never settle.
-        Eddies::WallFunctions => "        k               0.6;\n        omega           0.6;\n",
+    let velocity = relax.velocity;
+    let relaxation = if laminar {
+        String::new()
+    } else {
+        format!(
+            "        k               {0};\n        omega           {0};\n",
+            relax.eddies
+        )
     };
     [
         File {
@@ -414,9 +442,10 @@ fn settings(kind: Eddies, (nu, prandtl, rho_cp): (f64, f64, f64)) -> [File; 5] {
         File {
             path: "system/fvSolution",
             text: format!(
-                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|omega|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 0;\n    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               1;\n    }}\n    equations\n    {{\n        U               0.9;\n        T               0.95;\n{}    }}\n}}\n",
+                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|omega|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      yes;\n    nNonOrthogonalCorrectors 0;\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
                 header("dictionary", "system", "fvSolution"),
                 eddies("        k               1e-06;\n        omega           1e-06;\n"),
+                relax.pressure,
                 relaxation,
             ),
         },

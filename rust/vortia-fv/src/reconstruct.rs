@@ -169,12 +169,8 @@ impl Reconstruction {
         limiter: Limiter,
         r: impl Fn(usize, usize, Vec3) -> f64 + Sync + Send,
     ) -> Vec<f64> {
-        let centres = &fv.geo.cell_centres;
         par::inner(mesh, |f, o, n| {
-            let d = match (centres.get(o), centres.get(n)) {
-                (Some(&co), Some(&cn)) => cn - co,
-                _ => Vec3::default(),
-            };
+            let d = fv.delta(f, o, n);
             let l = limiter.value(r(o, n, d));
             let w = fv.weights.get(f).copied().unwrap_or(0.5);
             l * w + (1.0 - l) * pos0(direction)

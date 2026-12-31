@@ -178,6 +178,10 @@ impl ModelField {
             let pf = file.patch_field(patch).ok_or_else(|| {
                 SolverError::Setup(format!("{name}: no condition for patch '{}'", patch.name))
             })?;
+            if vortia_fv::bc::is_periodic(patch, &pf.kind)? {
+                kinds.push(Kind::ZeroGradient);
+                continue;
+            }
             let mut kind = if pf.kind == "empty" {
                 Kind::Empty
             } else if pf.kind == "wedge" || crate::thermo::is_symmetry_condition(&pf.kind) {
@@ -543,7 +547,9 @@ impl ModelField {
                 let mut pf = self.file.patch_field(patch)?.clone();
                 pf.key = patch.name.clone();
                 pf.value = match kind {
-                    Kind::ZeroGradient if pf.kind == "zeroGradient" => None,
+                    Kind::ZeroGradient if matches!(pf.kind.as_str(), "zeroGradient" | "cyclic") => {
+                        None
+                    }
                     Kind::Empty | Kind::Fixed(_) => pf.value,
                     _ => Some(Data::NonUniform(
                         patch
@@ -567,15 +573,15 @@ impl ModelField {
 
 /// How one of the model's equations is discretised and solved.
 pub(crate) struct EquationSetup {
-    convection: Convection,
-    sn_grad: SnGrad,
+    pub(crate) convection: Convection,
+    pub(crate) sn_grad: SnGrad,
     /// `grad(<field>)`, the gradient the non-orthogonal correction takes.
-    grad: GradScheme,
+    pub(crate) grad: GradScheme,
     /// The coefficient of a `limited` Laplacian.
-    limit: Option<f64>,
+    pub(crate) limit: Option<f64>,
     solver: LinearSolver,
     controls: vortia_fv::Controls,
-    relax: Option<f64>,
+    pub(crate) relax: Option<f64>,
     /// The field's past, in a transient run.
     past: Option<Marched<f64>>,
 }
@@ -883,8 +889,10 @@ impl Turbulence {
         out.name = "alphat".into();
         out.internal = Data::NonUniform(nut.cells.iter().map(|&t| t / prt).collect());
         for (patch, pf) in mesh.patches().iter().zip(&mut out.boundary) {
-            if matches!(patch.kind, PatchKind::Empty | PatchKind::Wedge)
-                || crate::thermo::is_symmetry_condition(&pf.kind)
+            if matches!(
+                patch.kind,
+                PatchKind::Empty | PatchKind::Wedge | PatchKind::Cyclic
+            ) || crate::thermo::is_symmetry_condition(&pf.kind)
             {
                 continue;
             }

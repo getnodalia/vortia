@@ -110,6 +110,8 @@ Area	Warstwowy
 Area {}	Pole powierzchni {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Pole, drugie momenty, wskaźniki przekroju i promień bezwładności pełnego prostokąta.
 Around a CAD file	Wokół pliku CAD
+Around a tube	Wokół rury
+Arrangement	Układ
 Array	Szyk
 Arrows	Strzałki
 Aspect ratio	Smukłość
@@ -154,6 +156,8 @@ Bending moment	Moment zginający
 Bending moment (sagging +)	Moment zginający (uginający +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Między liczbami Reynoldsa 2300 i 3000 kanał nie jest ani laminarny, ani turbulentny: nie obowiązuje tam żadna korelacja.
 Between plates	Między płytami
+Between rows	Między rzędami
+Between tubes of a row	Między rurami rzędu
 Blank	Pusty
 Blank drawing	Pusty rysunek
 Block	Blok
@@ -207,6 +211,7 @@ Cells along each surface	Komórki wzdłuż każdej powierzchni
 Cells along the axis	Komórki wzdłuż osi
 Cells along the plate	Komórki wzdłuż płyty
 Cells along the wake	Komórki wzdłuż śladu
+Cells around half a tube	Komórki wokół połowy rury
 Cells outside the orifice	Komórki poza otworem
 Cells to the far field	Komórki do dalekiego pola
 Cells up	Komórki na wysokości
@@ -505,6 +510,7 @@ Flange thickness	Grubość półki
 Flange width	Szerokość półki
 Flat plate	Płaska płyta
 Flow	Przepływ
+Flow across heated tubes	Przepływ w poprzek gorących rur
 Flow deflection	Odchylenie strumienia
 Flow depth	Głębokość przepływu
 Flow turning round a convex corner through an expansion fan.	Strumień skręcający wokół wypukłego narożnika przez wachlarz rozprężny.
@@ -512,6 +518,7 @@ Flow velocity stopped	Prędkość przepływu zatrzymana
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Przepływ, głębokość normalna i krytyczna oraz liczba Froude'a dla kanału trapezowego.
 Fluent results	Wyniki Fluent
 Fluid	Płyn
+Fluid temperature	Temperatura płynu
 Fluids	Płyny
 Flux out	Strumień wyjściowy
 Flux out of all patches	Strumień wychodzący ze wszystkich łat
@@ -541,6 +548,7 @@ Free-stream pressure	Ciśnienie swobodnego strumienia
 Frequency	Częstotliwość
 Frequency (Hz)	Częstotliwość (Hz)
 Friction along the stream	Tarcie wzdłuż strumienia
+Friction coefficient	Współczynnik tarcia
 Friction drop	Strata tarcia
 Friction factor f	Współczynnik tarcia f
 Friction parameter 4 f L / D	Parametr tarcia 4 f L / D
@@ -642,6 +650,7 @@ I or H section	Profil I lub H
 If it was moved or deleted, Home shows instead	Jeśli został przeniesiony lub usunięty, zamiast niego pokazywany jest Start
 Imbalance	Niezrównoważenie
 Impact pressure	Ciśnienie dynamiczne
+In line	W linii
 In time	W czasie
 Include a verified copy of the Workbench project and its entire _files folder	Dołącz sprawdzoną kopię projektu Workbench i cały jego folder _files
 Induced drag coefficient	Współczynnik oporu indukowanego
@@ -850,6 +859,7 @@ Offset	Odsunięcie
 On the labels of the colour scale: {}, {}, {}.	Na etykietach skali kolorów: {}, {}, {}.
 Once	Jednorazowo
 One number of saved reports side by side, against the baseline.	Jedna liczba zapisanych raportów obok siebie, w porównaniu z wzorcem.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jeden okres rur wymiennika ciepła, w głębi pęku, gdzie każdy rząd widzi ten sam przepływ. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 300, powyżej k-ω SST. Ciepło nie zmienia przepływu. Wyniki podają liczbę Nusselta i spadek ciśnienia rzędu obok korelacji.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna instrukcja w wierszu: węzeł, pręt, podpora, obciążenie, przekrój, materiał, masa. Jednostki to kN, m, GPa, MPa, mm i kg. Obciążenia prętów podążają za prętem: obciążenie skierowane w dół na belce rysowanej od lewej do prawej jest ujemne.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Znaczenie ma tylko kształt postaci i jej częstotliwość: kształt jest rysowany powiększony, a jego wychylenie jest obrazem ruchu, a nie jego prędkością.
 Open	Otwórz
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Rozprężenie Prandtla–Meyera
 Preferences	Preferencje
 Pressure	Ciśnienie
 Pressure and friction on the surface	Ciśnienie i tarcie na powierzchni
+Pressure coefficient	Współczynnik ciśnienia
 Pressure coefficient (suction up)	Współczynnik ciśnienia (ssanie w górę)
 Pressure drop in a water pipe	Spadek ciśnienia w rurociągu wodnym
+Pressure drop of a row, over ρU²/2	Spadek ciśnienia rzędu, względem ρU²/2
 Pressure outlet	Wylot ciśnienia
 Pressures on faces	Ciśnienia na ścianach
 Pressurised hole in a plate	Ciśnieniowy otwór w płycie
@@ -1209,6 +1221,7 @@ Specific heat	Ciepło właściwe
 Specific impulse	Impuls właściwy
 Spectrum	Widmo
 Speed	Szybkość
+Speed ahead of the tubes	Prędkość przed rurami
 Speed of sound	Prędkość dźwięku
 Sphere	Kula
 Sphere stress	Naprężenie w kuli
@@ -1217,6 +1230,8 @@ Spring index	Wskaźnik sprężyny
 Spring rate	Sztywność sprężyny
 Square hole	Kwadratowy otwór
 Square hole in a plate in shear	Kwadratowy otwór w płycie przy ścinaniu
+Staggered	Przestawiony
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Rury w układzie przestawionym, co {} × {} średnic, liczba Reynoldsa {}
 Standard atmosphere	Atmosfera standardowa
 Start	Start
 Start at the end of a line or an arc.	Zacznij od końca linii lub łuku.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Nie udało się wykonać zrzutu obrazu.
 The picture that covers the window while Vortia gets ready	Obraz, który zakrywa okno, gdy Vortia się przygotowuje
 The position	Położenie
 The position needs a number.	Położenie wymaga liczby.
+The pressure is p/ρ	Ciśnienie to p/ρ
 The provider, the permissions and access for other programs.	Dostawca, uprawnienia i dostęp dla innych programów.
 The reference area	Pole przekroju
 The reference density	Gęstość odniesienia
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Ustawienia nie mogą się zmieni
 The smallest inside diameter that carries a flow within a pressure drop.	Najmniejsza średnica wewnętrzna, która przenosi przepływ w ramach spadku ciśnienia.
 The solution left its physical range	Rozwiązanie wyszło poza swój zakres fizyczny
 The solver's output appears here.	Wyjście solwera pojawi się tutaj.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Prędkość jest średnią tam, gdzie rury zostawiają najmniej miejsca. Wartości odniesienia są dopasowane do pomiarów, których rozrzut wynosi od 15 do 25 %.
 The speed the runs opened from now on start playing at	Prędkość, z jaką zaczynają się odtwarzać od teraz otwierane obliczenia
 The stream and the lift cannot be along the same axis.	Strumień i siła nośna nie mogą leżeć na tej samej osi.
 The stress grows towards the top, where the bar is held.	Naprężenie rośnie ku górze, gdzie pręt jest utrzymywany.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Prawdziwa, kalibrowana i równoważna p
 Truss	Kratownica
 Truss bar	Pręt kratownicy
 Truss span	Rozpiętość kratownicy
+Tube bank	Pęk rur
+Tube diameter	Średnica rur
+Tubes	Rury
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Rury w linii, co {} × {} średnic, liczba Reynoldsa {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Rury w linii: ustalony przepływ biegnie prosto między nimi i zostawia nieruchomy płyn za każdą. W prawdziwym pęku kołysze się i miesza, więc ciepło i spadek ciśnienia mogą wyjść o połowę mniejsze od zmierzonych.
 Tunnel ahead of the body	Tunel przed bryłą
 Tunnel at each side	Tunel po każdej stronie
 Tunnel behind the body	Tunel za bryłą
@@ -1523,6 +1545,7 @@ Wahl factor	Współczynnik Wahla
 Wake length	Długość śladu
 Wall	Ściana
 Wall by part	Ściana według części
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Funkcje ścienne źle wyznaczają miejsce, w którym przepływ odrywa się od okrągłej rury: ciepło może wyjść o 40 % za małe, a spadek ciśnienia o 40 % za duży. Użyj pierwszej komórki przy y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Funkcje ścienne · Stosunek lepkości wirowej na wlocie 10
 Wall thickness	Grubość ścianki
 Walls	Ściany
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Moduł sprężystości ścianki
 Your own agents over MCP	Własne agenty przez MCP
 Zero-lift angle	Kąt zerowej siły nośnej
 axis {} is not x, y or z	oś {} nie jest x, y ani z
+constant	stała
 deformation	odkształcenie
+distance {}	odległość {}
 enlarged	powiększone
 from rho	z rho
 from the {} folder	z folderu {}
@@ -1637,4 +1662,5 @@ yields	ulega uplastycznieniu
 {} triangles, {} × {} × {} m	{} trójkątów, {} × {} × {} m
 {} — replaced on save	{} — zastąpione przy zapisie
 {}: '{}' cannot be part of a scheme.	{}: „{}” nie może być częścią schematu.
+{}° from where the flow meets it	{}° od miejsca napływu
 ω (rad/s)	ω (rad/s)

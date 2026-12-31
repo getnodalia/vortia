@@ -177,7 +177,7 @@ fn check_models(case: &Case) -> Result<Model> {
             "rhoSimpleFoam with kEpsilon is not supported yet; use kOmegaSST or laminar".into(),
         ));
     }
-    check_options(case)?;
+    check_options(case, false)?;
     let pressure = case.solution.dict("SIMPLE").cloned().unwrap_or_default();
     if switch(&pressure, "transonic") == Some(true) {
         return Err(SolverError::Setup(

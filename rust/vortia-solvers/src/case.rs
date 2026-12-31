@@ -7,7 +7,7 @@ use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{Convection, SnGrad};
 use vortia_fv::vector::FaceScheme;
 use vortia_fv::{Controls, FvError, FvGeometry};
-use vortia_mesh::PolyMesh;
+use vortia_mesh::{PatchKind, PolyMesh};
 
 use crate::error::{Result, SolverError};
 
@@ -266,6 +266,17 @@ impl Case {
                 problems.join(", ")
             )));
         }
+        Ok((mesh, fv))
+    }
+
+    /// [`mesh`](Self::mesh) with its periodic sides made one, for the solvers that take them.
+    pub fn periodic_mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
+        let (mesh, fv) = self.mesh()?;
+        if mesh.patches().iter().all(|p| p.kind != PatchKind::Cyclic) {
+            return Ok((mesh, fv));
+        }
+        let mesh = mesh.join_periodic()?;
+        let fv = FvGeometry::new(&mesh);
         Ok((mesh, fv))
     }
 

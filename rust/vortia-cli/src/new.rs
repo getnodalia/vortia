@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use vortia_cases::{
     Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Jet, Nozzle, NozzleKind,
-    Plate,
+    Plate, TubeArrangement, TubeBank,
 };
 
 /// `vortia new KIND DIR [NAME=VALUE...]`.
@@ -28,7 +28,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -53,6 +53,7 @@ pub fn run(args: &[&str]) -> ExitCode {
             );
             note_convection(dir, &geometry);
             note_duct(dir, &geometry);
+            note_tube_bank(dir, &geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -69,6 +70,8 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "enclosure" => Geometry::Enclosure(Enclosure::default()),
         "heated-pipe" => Geometry::Duct(Duct::new(DuctSection::Pipe)),
         "heated-channel" => Geometry::Duct(Duct::new(DuctSection::Channel)),
+        "tube-bank" => Geometry::TubeBank(TubeBank::new(TubeArrangement::Staggered)),
+        "tube-bank-inline" => Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine)),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
@@ -77,7 +80,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "airfoil" => Geometry::Airfoil(Airfoil::default()),
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet"
             ));
         }
     };
@@ -100,6 +103,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Revolved(r) => r.set(name, number),
             Geometry::Enclosure(e) => e.set(name, number),
             Geometry::Duct(d) => d.set(name, number),
+            Geometry::TubeBank(b) => b.set(name, number),
         }
         .map_err(|e| e.to_string())?;
     }
@@ -351,6 +355,36 @@ fn note_duct(dir: &str, geometry: &Geometry) {
         fail!(
             "between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer \
              at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"
+        );
+    }
+}
+
+/// Says how a bank of tubes is modelled, where its heat transfer is read, and when its results
+/// are known to be off.
+fn note_tube_bank(dir: &str, geometry: &Geometry) {
+    let Geometry::TubeBank(bank) = geometry else {
+        return;
+    };
+    let reynolds = bank.reynolds();
+    let model = if bank.is_laminar() {
+        "laminar"
+    } else {
+        "turbulent, k-omega SST"
+    };
+    out!(
+        "Reynolds number between the tubes: {reynolds:.3e} ({model}). Once solved, \
+         `vortia tube-bank {dir}` gives the Nusselt number and the pressure drop of a row"
+    );
+    if bank.arrangement == TubeArrangement::InLine {
+        fail!(
+            "a steady flow runs straight between tubes in line: the heat and the pressure drop can \
+             read half of what is measured"
+        );
+    }
+    if !bank.is_laminar() && bank.y_plus > 5.0 {
+        fail!(
+            "wall functions do not find well where the flow leaves a round tube: the heat can read \
+             40 % low and the pressure drop 40 % high; use y-plus=1"
         );
     }
 }

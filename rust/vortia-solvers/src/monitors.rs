@@ -870,11 +870,15 @@ fn calculated<T: FieldValue>(
         .patches()
         .iter()
         .map(|patch| {
-            let empty = patch.kind == PatchKind::Empty;
+            let kind = match patch.kind {
+                PatchKind::Empty => "empty",
+                PatchKind::Cyclic => "cyclic",
+                _ => "calculated",
+            };
             PatchField {
                 key: patch.name.clone(),
-                kind: if empty { "empty" } else { "calculated" }.to_owned(),
-                value: (!empty).then(|| {
+                kind: kind.to_owned(),
+                value: (kind == "calculated").then(|| {
                     Data::NonUniform(
                         patch
                             .faces()

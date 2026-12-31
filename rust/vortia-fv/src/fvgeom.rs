@@ -29,6 +29,10 @@ pub struct FvGeometry {
     /// centre of the face, per internal face: zero where linear
     /// interpolation gives the value at the centre.
     pub skew_vecs: Vec<Vec3>,
+    /// The internal faces across a period, ascending, and what to add to the
+    /// face's centre to see it from its neighbour. Empty but for a mesh with
+    /// periodic sides.
+    across: Vec<(usize, Vec3)>,
 }
 
 impl FvGeometry {
@@ -57,7 +61,7 @@ impl FvGeometry {
 
             let delta = match nei.get(f) {
                 Some(&n) => {
-                    let c_nei = centre(n);
+                    let c_nei = centre(n) + mesh.neighbour_shift(f);
                     let sfd_own = sf.dot(cf - c_own).abs();
                     let sfd_nei = sf.dot(c_nei - cf).abs();
                     let sum = sfd_own + sfd_nei;
@@ -79,14 +83,49 @@ impl FvGeometry {
             }
         }
 
+        let across = mesh
+            .joined_faces()
+            .map(|(f, shift)| (f, shift * -1.0))
+            .collect();
         Self {
             geo,
+            across,
             mag_sf,
             weights,
             non_orth_delta_coeffs,
             delta_coeffs,
             corr_vecs,
             skew_vecs,
+        }
+    }
+
+    /// Where the owner, or the neighbour, of internal face `f` has the face's
+    /// centre: a period apart across a periodic side.
+    pub fn face_centre_from(&self, f: usize, neighbour: bool) -> Option<Vec3> {
+        let centre = self.geo.face_centres.get(f).copied()?;
+        if !neighbour || self.across.is_empty() {
+            return Some(centre);
+        }
+        let across = self.across.binary_search_by_key(&f, |a| a.0).ok();
+        Some(match across.and_then(|i| self.across.get(i)) {
+            Some(&(_, by)) => centre + by,
+            None => centre,
+        })
+    }
+
+    /// From the centre of the owner of internal face `f` to that of its
+    /// neighbour.
+    pub fn delta(&self, f: usize, owner: usize, neighbour: usize) -> Vec3 {
+        let centres = &self.geo.cell_centres;
+        let (Some(&o), Some(&n)) = (centres.get(owner), centres.get(neighbour)) else {
+            return Vec3::default();
+        };
+        if self.across.is_empty() {
+            return n - o;
+        }
+        match self.across.binary_search_by_key(&f, |a| a.0) {
+            Ok(i) => n - o - self.across.get(i).map_or_else(Vec3::default, |a| a.1),
+            Err(_) => n - o,
         }
     }
 

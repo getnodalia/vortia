@@ -110,6 +110,8 @@ Area	שטח
 Area {}	שטח {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	שטח, מומנטים שניים, מודולי חתך ורדיוס ג'ירציה של מלבן מלא.
 Around a CAD file	סביב קובץ CAD
+Around a tube	סביב צינור
+Arrangement	סידור
 Array	מערך
 Arrows	חצים
 Aspect ratio	התארכות
@@ -154,6 +156,8 @@ Bending moment	מומנט כפיפה
 Bending moment (sagging +)	מומנט כפיפה (כיפוף כלפי מטה +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	בין מספרי ריינולדס 2300 ו-3000 תעלה אינה למינרית ואינה טורבולנטית: שום מתאם אינו תקף שם.
 Between plates	בין לוחות
+Between rows	בין השורות
+Between tubes of a row	בין צינורות בשורה
 Blank	ריק
 Blank drawing	שרטוט ריק
 Block	בלוק
@@ -207,6 +211,7 @@ Cells along each surface	תאים לאורך כל משטח
 Cells along the axis	תאים לאורך הציר
 Cells along the plate	תאים לאורך הלוח
 Cells along the wake	תאים לאורך השביל
+Cells around half a tube	תאים סביב חצי צינור
 Cells outside the orifice	תאים מחוץ לפתח
 Cells to the far field	תאים עד השדה הרחוק
 Cells up	תאים לגובה
@@ -505,6 +510,7 @@ Flange thickness	עובי כנף
 Flange width	רוחב כנף
 Flat plate	לוח שטוח
 Flow	זרימה
+Flow across heated tubes	זרימה לרוחב צינורות חמים
 Flow deflection	הטיית הזרימה
 Flow depth	עומק הזרימה
 Flow turning round a convex corner through an expansion fan.	הטיית זרימה סביב פינה קמורה דרך מניפת התרחבות.
@@ -512,6 +518,7 @@ Flow velocity stopped	מהירות הזרימה נעצרה
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	זרימה, עומק נורמלי וקריטי ומספר פרוד של תעלה טרפזית.
 Fluent results	תוצאות Fluent
 Fluid	נוזל
+Fluid temperature	טמפרטורת הזורם
 Fluids	נוזלים
 Flux out	זרם יוצא
 Flux out of all patches	זרם יוצא מכל הטלאים
@@ -541,6 +548,7 @@ Free-stream pressure	לחץ הזרם החופשי
 Frequency	תדר
 Frequency (Hz)	תדר (הרץ)
 Friction along the stream	חיכוך לאורך הזרם
+Friction coefficient	מקדם חיכוך
 Friction drop	אובדן חיכוך
 Friction factor f	מקדם חיכוך f
 Friction parameter 4 f L / D	פרמטר חיכוך 4 f L / D
@@ -642,6 +650,7 @@ I or H section	חתך I או H
 If it was moved or deleted, Home shows instead	אם הוא הוזז או נמחק, דף הבית מציג משהו אחר במקומו
 Imbalance	חוסר איזון
 Impact pressure	לחץ פגיעה
+In line	בקו ישר
 In time	לאורך זמן
 Include a verified copy of the Workbench project and its entire _files folder	כלול עותק מאומת של פרויקט Workbench ואת כל תיקיית _files שלו
 Induced drag coefficient	מקדם גרר מושרה
@@ -850,6 +859,7 @@ Offset	היסט
 On the labels of the colour scale: {}, {}, {}.	על התוויות של סולם הצבעים: {}, {}, {}.
 Once	פעם אחת
 One number of saved reports side by side, against the baseline.	מספר אחד של דוחות שמורים זה לצד זה, מול הבסיס.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	מחזור אחד של צינורות מחליף חום, בעומק האלומה, שם כל שורה רואה את אותה הזרימה. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת מפל הלחץ של שורה לצד המתאמים.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	הצהרה אחת בכל שורה: צומת, מוט, תומך, עומס, חתך, חומר, מסה. היחידות הן קילוניוטון, מטר, GPa, MPa, מ"מ וק"ג. עומסי מוטות עוקבים אחר המוט: עומס כלפי מטה על קורה המצוירת משמאל לימין הוא שלילי.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	רק הצורה של צורת תנודה והתדר שלה משמעותיים: הצורה מצוירת מוגדלת, והנדנוד שלה הוא תמונה של התנועה, לא של המהירות.
 Open	פתח
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	התרחבות Prandtl–Meyer
 Preferences	העדפות
 Pressure	לחץ
 Pressure and friction on the surface	לחץ וחיכוך על המשטח
+Pressure coefficient	מקדם לחץ
 Pressure coefficient (suction up)	מקדם לחץ (שאיבה כלפי מעלה)
 Pressure drop in a water pipe	ירידת לחץ בצינור מים
+Pressure drop of a row, over ρU²/2	מפל הלחץ של שורה, ביחס ל־ρU²/2
 Pressure outlet	יציאה בלחץ
 Pressures on faces	לחצים על פנים
 Pressurised hole in a plate	חור בלחץ בלוח
@@ -1209,6 +1221,7 @@ Specific heat	חום סגולי
 Specific impulse	דחף סגולי
 Spectrum	ספקטרום
 Speed	מהירות
+Speed ahead of the tubes	מהירות לפני הצינורות
 Speed of sound	מהירות הקול
 Sphere	כדור
 Sphere stress	מאמץ כדורי
@@ -1217,6 +1230,8 @@ Spring index	אינדקס הקפיץ
 Spring rate	קשיחות הקפיץ
 Square hole	חור מרובע
 Square hole in a plate in shear	חור מרובע בלוח בגזירה
+Staggered	מדורג
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	צינורות מדורגים, במרווח {} × {} קטרים, מספר ריינולדס {}
 Standard atmosphere	אטמוספרה תקנית
 Start	התחלה
 Start at the end of a line or an arc.	התחל מקצה של קו או קשת.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	לא ניתן היה לצלם את התמונה.
 The picture that covers the window while Vortia gets ready	התמונה שמכסה את החלון בזמן ש-Vortia מתכוננת
 The position	המיקום
 The position needs a number.	המיקום חייב להיות מספר.
+The pressure is p/ρ	הלחץ הוא p/ρ
 The provider, the permissions and access for other programs.	הספק, ההרשאות והגישה לתוכניות אחרות.
 The reference area	שטח הייחוס
 The reference density	צפיפות הייחוס
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	ההגדרות אינן יכול
 The smallest inside diameter that carries a flow within a pressure drop.	הקוטר הפנימי הקטן ביותר שמוביל זרימה בתוך ירידת לחץ נתונה.
 The solution left its physical range	הפתרון יצא מטווח הפיזיקלי שלו
 The solver's output appears here.	הפלט של הפותר מופיע כאן.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	המהירות היא הממוצעת במקום שבו הצינורות משאירים הכי מעט מקום. ערכי הייחוס מותאמים למדידות, שפיזורן 15 עד 25 %.
 The speed the runs opened from now on start playing at	המהירות שבה חישובים שייפתחו מעתה יתחילו להתנגן
 The stream and the lift cannot be along the same axis.	הגרר והעילוי אינם יכולים להיות על אותו ציר.
 The stress grows towards the top, where the bar is held.	המאמץ גדל כלפי מעלה, לשם שבו המוט מוחזק.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	מהירות אוויר אמיתית, �
 Truss	מסבך
 Truss bar	מוט מסבך
 Truss span	מפתח המסבך
+Tube bank	אלומת צינורות
+Tube diameter	קוטר הצינורות
+Tubes	צינורות
+Tubes in line, {} × {} diameters apart, Reynolds number {}	צינורות בקו ישר, במרווח {} × {} קטרים, מספר ריינולדס {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	צינורות בקו ישר: זרימה עמידה עוברת ביניהם ישר ומשאירה זורם עומד מאחורי כל אחד. באלומה אמיתית היא מתנודדת ומתערבבת, ולכן החום ומפל הלחץ עלולים לצאת מחצית ממה שנמדד.
 Tunnel ahead of the body	מנהרה לפני הגוף
 Tunnel at each side	מנהרה בכל צד
 Tunnel behind the body	מנהרה אחרי הגוף
@@ -1523,6 +1545,7 @@ Wahl factor	מקדם Wahl
 Wake length	אורך השביל
 Wall	קיר
 Wall by part	קיר לפי חלק
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	פונקציות דופן אינן מוצאות היטב היכן הזרימה ניתקת מצינור עגול: החום עלול לצאת נמוך ב־40 % ומפל הלחץ גבוה ב־40 %. השתמשו בתא ראשון ב־y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	פונקציות קיר · יחס צמיגות מערבולתית בכניסה 10
 Wall thickness	עובי קיר
 Walls	קירות
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	מודול יאנג של הקיר
 Your own agents over MCP	הסוכנים שלכם דרך MCP
 Zero-lift angle	זווית עילוי אפס
 axis {} is not x, y or z	הציר {} אינו x, y או z
+constant	קבועה
 deformation	עיוות
+distance {}	מרחק {}
 enlarged	מוגדל
 from rho	מ-rho
 from the {} folder	מהתיקייה {}
@@ -1637,4 +1662,5 @@ yields	מגיע לכניעה
 {} triangles, {} × {} × {} m	{} משולשים, {} × {} × {} מ'
 {} — replaced on save	{} — מוחלף בשמירה
 {}: '{}' cannot be part of a scheme.	{}: '{}' לא יכול להיות חלק מסכמה.
+{}° from where the flow meets it	{}° מהמקום שבו הזרימה פוגשת אותו
 ω (rad/s)	ω (רד/שנ')

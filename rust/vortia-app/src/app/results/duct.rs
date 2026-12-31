@@ -18,7 +18,7 @@ pub(super) fn of(case: &Case, time: &str) -> Option<DuctReport> {
 }
 
 /// Four digits: more than the correlations are good for, and enough to see two meshes differ.
-fn four_digits(v: f64) -> String {
+pub(super) fn four_digits(v: f64) -> String {
     if v == 0.0 || !v.is_finite() {
         return plain(v);
     }

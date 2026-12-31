@@ -110,6 +110,8 @@ Area	Yta
 Area {}	Area {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Area, andra momenten, böjmotstånd och tröghetsradie för en solid rektangel.
 Around a CAD file	Runt en CAD-fil
+Around a tube	Runt ett rör
+Arrangement	Placering
 Array	Matris
 Arrows	Pilar
 Aspect ratio	Slankhet
@@ -154,6 +156,8 @@ Bending moment	Böjmoment
 Bending moment (sagging +)	Böjmoment (hogg +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Mellan Reynolds-tal på 2300 och 3000 är en kanal varken laminär eller turbulent: ingen korrelation gäller där.
 Between plates	Mellan plattor
+Between rows	Mellan rader
+Between tubes of a row	Mellan rör i en rad
 Blank	Tom
 Blank drawing	Tom ritning
 Block	Block
@@ -207,6 +211,7 @@ Cells along each surface	Celler längs varje yta
 Cells along the axis	Celler längs axeln
 Cells along the plate	Celler längs plattan
 Cells along the wake	Celler längs vaken
+Cells around half a tube	Celler runt ett halvt rör
 Cells outside the orifice	Celler utanför öppningen
 Cells to the far field	Celler till fjärrfältet
 Cells up	Celler på höjden
@@ -505,6 +510,7 @@ Flange thickness	Flänstjocklek
 Flange width	Flänsbredd
 Flat plate	Plan platta
 Flow	Strömning
+Flow across heated tubes	Strömning tvärs varma rör
 Flow deflection	Strömavböjning
 Flow depth	Strömdjup
 Flow turning round a convex corner through an expansion fan.	Strömavböjning runt ett konvext hörn genom en expansionsvifta.
@@ -512,6 +518,7 @@ Flow velocity stopped	Strömningshastighet stoppad
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Strömdjup, normaldjup och kritiskt djup samt Froudetal för en trapetsformad kanal.
 Fluent results	Fluent-resultat
 Fluid	Fluid
+Fluid temperature	Vätskans temperatur
 Fluids	Fluider
 Flux out	Flöde ut
 Flux out of all patches	Flöde ut genom alla randytor
@@ -541,6 +548,7 @@ Free-stream pressure	Trycket i den ostörda strömmen
 Frequency	Frekvens
 Frequency (Hz)	Frekvens (Hz)
 Friction along the stream	Friktion längs strömmen
+Friction coefficient	Friktionskoefficient
 Friction drop	Friktionsförlust
 Friction factor f	Friktionsfaktor f
 Friction parameter 4 f L / D	Friktionsparameter 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I- eller H-profil
 If it was moved or deleted, Home shows instead	Om det flyttats eller tagits bort visas Start i stället
 Imbalance	Obalans
 Impact pressure	Stötryck
+In line	I linje
 In time	I tiden
 Include a verified copy of the Workbench project and its entire _files folder	Ta med en verifierad kopia av Workbench-projektet och hela dess _files-mapp
 Induced drag coefficient	Inducerad motståndskoefficient
@@ -850,6 +859,7 @@ Offset	Förskjutning
 On the labels of the colour scale: {}, {}, {}.	På etiketterna på färgskalan: {}, {}, {}.
 Once	En gång
 One number of saved reports side by side, against the baseline.	Ett antal sparade rapporter sida vid sida, mot baslinjen.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	En period av rören i en värmeväxlare, djupt inne i knippet, där varje rad ser samma strömning. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och en rads tryckfall bredvid korrelationerna.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	En sats per rad: nod, stav, stöd, last, tvärsnitt, material, massa. Enheterna är kN, m, GPa, MPa, mm och kg. Stavlaster följer staven: en nedåtriktad last på en balk ritad från vänster till höger är negativ.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Bara egenformens form och dess frekvens betyder något: formen ritas förstorad, och dess svängning är en bild av rörelsen, inte dess hastighet.
 Open	Öppna
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer-expansion
 Preferences	Inställningar
 Pressure	Tryck
 Pressure and friction on the surface	Tryck och friktion på ytan
+Pressure coefficient	Tryckkoefficient
 Pressure coefficient (suction up)	Tryckkoefficient (sug uppåt)
 Pressure drop in a water pipe	Tryckfall i ett vattenrör
+Pressure drop of a row, over ρU²/2	Tryckfall för en rad, över ρU²/2
 Pressure outlet	Tryckutlopp
 Pressures on faces	Tryck på ytor
 Pressurised hole in a plate	Tryckbelastat hål i en platta
@@ -1209,6 +1221,7 @@ Specific heat	Specifik värmekapacitet
 Specific impulse	Specifik impuls
 Spectrum	Spektrum
 Speed	Hastighet
+Speed ahead of the tubes	Hastighet framför rören
 Speed of sound	Ljudhastighet
 Sphere	Sfär
 Sphere stress	Sfärspänning
@@ -1217,6 +1230,8 @@ Spring index	Fjäderindex
 Spring rate	Fjäderkonstant
 Square hole	Fyrkantigt hål
 Square hole in a plate in shear	Kvadratiskt hål i en platta under skjuvning
+Staggered	Förskjutna
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Förskjutna rör, {} × {} diametrar isär, Reynolds-tal {}
 Standard atmosphere	Standardatmosfär
 Start	Start
 Start at the end of a line or an arc.	Börja vid slutet av en linje eller båge.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Bilden kunde inte tas.
 The picture that covers the window while Vortia gets ready	Bilden som täcker fönstret medan Vortia förbereder sig
 The position	Positionen
 The position needs a number.	Positionen måste vara ett tal.
+The pressure is p/ρ	Trycket är p/ρ
 The provider, the permissions and access for other programs.	Leverantören, behörigheterna och åtkomsten för andra program.
 The reference area	Referensarean
 The reference density	Referensdensiteten
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Inställningarna kan inte ändra
 The smallest inside diameter that carries a flow within a pressure drop.	Den minsta innerdiameter som bär ett flöde inom ett tryckfall.
 The solution left its physical range	Lösningen lämnade sitt fysikaliska intervall
 The solver's output appears here.	Lösarens utdata visas här.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Hastigheten är medelvärdet där rören lämnar minst plats. Referenserna är anpassade till mätningar, som sprider sig med 15 till 25 %.
 The speed the runs opened from now on start playing at	Hastigheten som körningar öppnade från och med nu startar med
 The stream and the lift cannot be along the same axis.	Strömmen och lyftet kan inte ligga längs samma axel.
 The stress grows towards the top, where the bar is held.	Spänningen ökar mot toppen, där stången är fast inspänd.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Verklig, kalibrerad och ekvivalent luft
 Truss	Fackverk
 Truss bar	Fackverksstav
 Truss span	Fackverkets spann
+Tube bank	Rörknippe
+Tube diameter	Rördiameter
+Tubes	Rör
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Rör i linje, {} × {} diametrar isär, Reynolds-tal {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Rör i linje: en stationär strömning går rakt mellan dem och lämnar stillastående vätska bakom varje. I ett verkligt knippe pendlar och blandas den, så värmen och tryckfallet kan bli hälften av det som mäts.
 Tunnel ahead of the body	Tunnel framför kroppen
 Tunnel at each side	Tunnel på vardera sidan
 Tunnel behind the body	Tunnel bakom kroppen
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl-faktor
 Wake length	Vakens längd
 Wall	Vägg
 Wall by part	Vägg per del
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Väggfunktioner hittar dåligt var strömningen släpper ett runt rör: värmen kan bli 40 % för låg och tryckfallet 40 % för högt. Använd en första cell vid y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Väggfunktioner · Inloppets förhållande för virvelviskositet 10
 Wall thickness	Väggtjocklek
 Walls	Väggar
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Väggens elasticitetsmodul
 Your own agents over MCP	Egna agenter via MCP
 Zero-lift angle	Nollyftvinkel
 axis {} is not x, y or z	axeln {} är inte x, y eller z
+constant	konstant
 deformation	deformation
+distance {}	avstånd {}
 enlarged	förstorad
 from rho	från rho
 from the {} folder	från mappen {}
@@ -1637,4 +1662,5 @@ yields	flyter
 {} triangles, {} × {} × {} m	{} trianglar, {} × {} × {} m
 {} — replaced on save	{} — ersätts vid sparning
 {}: '{}' cannot be part of a scheme.	{}: ”{}” kan inte ingå i ett schema.
+{}° from where the flow meets it	{}° från där strömningen träffar
 ω (rad/s)	ω (rad/s)

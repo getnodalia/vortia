@@ -110,6 +110,8 @@ Area	المساحة
 Area {}	المساحة {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	المساحة وعزوم القصور الثانوية ومعاملات المقطع ونصف قطر الدوران لمستطيل صلب.
 Around a CAD file	حول ملف CAD
+Around a tube	حول أنبوب
+Arrangement	الترتيب
 Array	مصفوفة
 Arrows	أسهم
 Aspect ratio	نسبة الاستطالة
@@ -154,6 +156,8 @@ Bending moment	عزم الانحناء
 Bending moment (sagging +)	عزم الانحناء (الترهّل موجب)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	بين عددي رينولدز 2300 و3000 لا يكون المجرى صفائحيًا ولا مضطربًا: لا تصح أي علاقة هناك.
 Between plates	بين لوحين
+Between rows	بين الصفوف
+Between tubes of a row	بين أنابيب الصف
 Blank	فارغ
 Blank drawing	رسم فارغ
 Block	كتلة
@@ -207,6 +211,7 @@ Cells along each surface	خلايا على طول كل سطح
 Cells along the axis	خلايا على طول المحور
 Cells along the plate	خلايا على طول الصفيحة
 Cells along the wake	خلايا على طول الأثر
+Cells around half a tube	الخلايا حول نصف أنبوب
 Cells outside the orifice	خلايا خارج الفوهة
 Cells to the far field	خلايا حتى المجال البعيد
 Cells up	الخلايا على الارتفاع
@@ -505,6 +510,7 @@ Flange thickness	سماكة الشفة
 Flange width	عرض الشفة
 Flat plate	صفيحة مسطحة
 Flow	التدفق
+Flow across heated tubes	جريان عبر أنابيب ساخنة
 Flow deflection	انحراف التدفق
 Flow depth	عمق التدفق
 Flow turning round a convex corner through an expansion fan.	دوران التدفق حول ركن محدّب عبر مروحة تمدد.
@@ -512,6 +518,7 @@ Flow velocity stopped	توقفت سرعة التدفق
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	التدفق والعمق العادي والحرج وعدد فرود لقناة شبه منحرفة.
 Fluent results	نتائج Fluent
 Fluid	المائع
+Fluid temperature	درجة حرارة المائع
 Fluids	الموائع
 Flux out	التدفق الخارج
 Flux out of all patches	التدفق الخارج من كل الرقع
@@ -541,6 +548,7 @@ Free-stream pressure	ضغط التيار الحر
 Frequency	التردد
 Frequency (Hz)	التردد (Hz)
 Friction along the stream	الاحتكاك على طول التيار
+Friction coefficient	معامل الاحتكاك
 Friction drop	انخفاض الاحتكاك
 Friction factor f	معامل الاحتكاك f
 Friction parameter 4 f L / D	معامل الاحتكاك 4 f L / D
@@ -642,6 +650,7 @@ I or H section	مقطع I أو H
 If it was moved or deleted, Home shows instead	إن نُقل الملف أو حُذف، تظهر الصفحة الرئيسية بدلاً منه
 Imbalance	اختلال التوازن
 Impact pressure	ضغط الصدمة
+In line	متحاذٍ
 In time	مع الزمن
 Include a verified copy of the Workbench project and its entire _files folder	ضمّ نسخة متحقَّقاً منها من مشروع Workbench ومجلد _files كاملاً
 Induced drag coefficient	معامل السحب المستحث
@@ -850,6 +859,7 @@ Offset	إزاحة
 On the labels of the colour scale: {}, {}, {}.	على تسميات مقياس الألوان: {}، {}، {}.
 Once	مرة واحدة
 One number of saved reports side by side, against the baseline.	عدد من التقارير المحفوظة جنباً إلى جنب، مقابل خط الأساس.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	دورة واحدة من أنابيب مبادل حراري في عمق الحزمة، حيث يرى كل صف الجريان نفسه. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt وهبوط الضغط لصف واحد إلى جانب العلاقات التجريبية.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	عبارة واحدة في كل سطر: عقدة، أو عنصر، أو دعامة، أو حمل، أو مقطع، أو مادة، أو كتلة. الوحدات kN وm وGPa وMPa وmm وkg. أحمال العناصر تتبع العنصر: الحمل الهابط على عارضة مرسومة من اليسار إلى اليمين يكون سالباً.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	شكل النمط وتردّده فقط لهما معنى: الشكل مرسوم مكبَّراً، وتأرجحه صورة للحركة وليس سرعتها.
 Open	فتح
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	تمدد Prandtl–Meyer
 Preferences	التفضيلات
 Pressure	الضغط
 Pressure and friction on the surface	الضغط والاحتكاك على السطح
+Pressure coefficient	معامل الضغط
 Pressure coefficient (suction up)	معامل الضغط Cp (الشفط إلى الأعلى)
 Pressure drop in a water pipe	انخفاض الضغط في أنبوب ماء
+Pressure drop of a row, over ρU²/2	هبوط الضغط لصف، نسبةً إلى ρU²/2
 Pressure outlet	مخرج بضغط
 Pressures on faces	الضغوط على الأوجه
 Pressurised hole in a plate	ثقب مضغوط في صفيحة
@@ -1209,6 +1221,7 @@ Specific heat	الحرارة النوعية
 Specific impulse	الدفع النوعي
 Spectrum	الطيف
 Speed	السرعة
+Speed ahead of the tubes	السرعة أمام الأنابيب
 Speed of sound	سرعة الصوت
 Sphere	كرة
 Sphere stress	إجهاد الكرة
@@ -1217,6 +1230,8 @@ Spring index	مؤشر الزنبرك
 Spring rate	معدل الزنبرك
 Square hole	ثقب مربع
 Square hole in a plate in shear	ثقب مربع في صفيحة تحت القص
+Staggered	متخالف
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	أنابيب متخالفة، تباعدها {} × {} قطر، عدد رينولدز {}
 Standard atmosphere	الغلاف الجوي القياسي
 Start	البداية
 Start at the end of a line or an arc.	ابدأ من نهاية خط أو قوس.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	تعذّر التقاط الصورة.
 The picture that covers the window while Vortia gets ready	الصورة التي تغطي النافذة بينما يستعد Vortia
 The position	الموضع
 The position needs a number.	الموضع يحتاج إلى رقم.
+The pressure is p/ρ	الضغط هو p/ρ
 The provider, the permissions and access for other programs.	المزوّد والأذونات والوصول للبرامج الأخرى.
 The reference area	المساحة المرجعية
 The reference density	الكثافة المرجعية
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	لا يمكن تغيير الإ�
 The smallest inside diameter that carries a flow within a pressure drop.	أصغر قطر داخلي يحمل تدفقاً ضمن انخفاض ضغط معيّن.
 The solution left its physical range	خرج الحل عن نطاقه الفيزيائي
 The solver's output appears here.	يظهر هنا خرج الحلّال.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	السرعة هي المتوسطة حيث تترك الأنابيب أضيق حيز. المراجع موفَّقة على قياسات تتشتت بين 15 و25 %.
 The speed the runs opened from now on start playing at	السرعة التي تبدأ بها التشغيلات المفتوحة من الآن
 The stream and the lift cannot be along the same axis.	لا يمكن أن يكون التيار والرفع على المحور نفسه.
 The stress grows towards the top, where the bar is held.	يتزايد الإجهاد نحو الأعلى، حيث يُثبَّت القضيب.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	السرعة الحقيقية والم�
 Truss	جمالون
 Truss bar	قضيب الجمالون
 Truss span	بحر الجمالون
+Tube bank	حزمة أنابيب
+Tube diameter	قطر الأنابيب
+Tubes	الأنابيب
+Tubes in line, {} × {} diameters apart, Reynolds number {}	أنابيب متحاذية، تباعدها {} × {} قطر، عدد رينولدز {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	أنابيب متحاذية: يمر الجريان المستقر بينها في خط مستقيم ويترك مائعًا ساكنًا خلف كل منها. في الحزمة الحقيقية يتأرجح ويختلط، لذا قد تخرج الحرارة وهبوط الضغط نصف ما يُقاس.
 Tunnel ahead of the body	نفق أمام الجسم
 Tunnel at each side	نفق على كل جانب
 Tunnel behind the body	نفق خلف الجسم
@@ -1523,6 +1545,7 @@ Wahl factor	معامل Wahl
 Wake length	طول الأثر
 Wall	الجدار
 Wall by part	جدار لكل جزء
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	لا تحدد دوال الجدار جيدًا أين ينفصل الجريان عن أنبوب دائري: قد تخرج الحرارة أقل بنسبة 40 % وهبوط الضغط أعلى بنسبة 40 %. استخدم خلية أولى عند y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	دوال الجدار · نسبة اللزوجة الدوامية عند الدخول 10
 Wall thickness	سماكة الجدار
 Walls	الجدران
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	معامل يونغ لجدار الأنبوب
 Your own agents over MCP	وكلاؤك الخاصون عبر MCP
 Zero-lift angle	زاوية انعدام الرفع
 axis {} is not x, y or z	المحور {} ليس x أو y أو z
+constant	ثابتة
 deformation	التشوه
+distance {}	المسافة {}
 enlarged	مكبَّر
 from rho	من rho
 from the {} folder	من مجلد {}
@@ -1637,4 +1662,5 @@ yields	يخضع
 {} triangles, {} × {} × {} m	{} مثلثات، {} × {} × {} m
 {} — replaced on save	{} — يُستبدل عند الحفظ
 {}: '{}' cannot be part of a scheme.	{}: لا يمكن أن يكون '{}' جزءاً من مخطط.
+{}° from where the flow meets it	{}° من حيث يلتقي الجريان بالأنبوب
 ω (rad/s)	ω (rad/s)

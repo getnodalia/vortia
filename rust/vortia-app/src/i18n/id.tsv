@@ -110,6 +110,8 @@ Area	Area
 Area {}	Luas {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Luas, momen kedua, modulus penampang, dan jari-jari girasi persegi panjang pejal.
 Around a CAD file	Di sekitar berkas CAD
+Around a tube	Di sekeliling pipa
+Arrangement	Susunan
 Array	Larik
 Arrows	Panah
 Aspect ratio	Rasio aspek
@@ -154,6 +156,8 @@ Bending moment	Momen lentur
 Bending moment (sagging +)	Momen lentur (melengkung ke bawah +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Di antara bilangan Reynolds 2300 dan 3000 saluran tidak laminar maupun turbulen: tidak ada korelasi yang berlaku di sana.
 Between plates	Di antara pelat
+Between rows	Antarbaris
+Between tubes of a row	Antara pipa dalam satu baris
 Blank	Kosong
 Blank drawing	Gambar kosong
 Block	Blok
@@ -207,6 +211,7 @@ Cells along each surface	Sel sepanjang setiap permukaan
 Cells along the axis	Sel sepanjang sumbu
 Cells along the plate	Sel sepanjang pelat
 Cells along the wake	Sel sepanjang jejak
+Cells around half a tube	Sel di sekeliling setengah pipa
 Cells outside the orifice	Sel di luar orifis
 Cells to the far field	Sel sampai medan jauh
 Cells up	Sel pada tinggi
@@ -505,6 +510,7 @@ Flange thickness	Tebal sayap
 Flange width	Lebar sayap
 Flat plate	Pelat datar
 Flow	Aliran
+Flow across heated tubes	Aliran melintasi pipa panas
 Flow deflection	Pembelokan aliran
 Flow depth	Kedalaman aliran
 Flow turning round a convex corner through an expansion fan.	Aliran berbelok mengelilingi sudut cembung melalui kipas ekspansi.
@@ -512,6 +518,7 @@ Flow velocity stopped	Kecepatan aliran berhenti
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Aliran, kedalaman normal dan kritis, serta bilangan Froude pada saluran trapesium.
 Fluent results	Hasil Fluent
 Fluid	Fluida
+Fluid temperature	Suhu fluida
 Fluids	Fluida
 Flux out	Fluks keluar
 Flux out of all patches	Fluks keluar dari semua patch
@@ -541,6 +548,7 @@ Free-stream pressure	Tekanan aliran bebas
 Frequency	Frekuensi
 Frequency (Hz)	Frekuensi (Hz)
 Friction along the stream	Gesekan sepanjang aliran
+Friction coefficient	Koefisien gesekan
 Friction drop	Penurunan gesekan
 Friction factor f	Faktor gesekan f
 Friction parameter 4 f L / D	Parameter gesekan 4 f L / D
@@ -642,6 +650,7 @@ I or H section	Penampang I atau H
 If it was moved or deleted, Home shows instead	Jika dipindahkan atau dihapus, Beranda akan menampilkan ini sebagai gantinya
 Imbalance	Ketidakseimbangan
 Impact pressure	Tekanan impak
+In line	Sejajar
 In time	Dalam waktu
 Include a verified copy of the Workbench project and its entire _files folder	Sertakan salinan proyek Workbench yang terverifikasi beserta seluruh folder _files-nya
 Induced drag coefficient	Koefisien hambatan terinduksi
@@ -850,6 +859,7 @@ Offset	Offset
 On the labels of the colour scale: {}, {}, {}.	Pada label skala warna: {}, {}, {}.
 Once	Sekali
 One number of saved reports side by side, against the baseline.	Satu angka dari laporan yang disimpan berdampingan, dibandingkan dengan dasar.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Satu periode pipa penukar panas, jauh di dalam berkas, tempat setiap baris melihat aliran yang sama. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan penurunan tekanan satu baris di samping korelasi.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Satu pernyataan per baris: simpul, batang, tumpuan, beban, penampang, material, massa. Satuannya kN, m, GPa, MPa, mm, dan kg. Beban batang mengikuti batangnya: beban ke bawah pada balok yang digambar dari kiri ke kanan bernilai negatif.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Hanya bentuk moda dan frekuensinya yang bermakna: bentuknya digambar membesar, dan ayunannya adalah gambaran gerakan, bukan kecepatannya.
 Open	Buka
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Ekspansi Prandtl–Meyer
 Preferences	Preferensi
 Pressure	Tekanan
 Pressure and friction on the surface	Tekanan dan gesekan pada permukaan
+Pressure coefficient	Koefisien tekanan
 Pressure coefficient (suction up)	Koefisien tekanan (hisap ke atas)
 Pressure drop in a water pipe	Penurunan tekanan pada pipa air
+Pressure drop of a row, over ρU²/2	Penurunan tekanan satu baris, dibagi ρU²/2
 Pressure outlet	Keluaran tekanan
 Pressures on faces	Tekanan pada permukaan
 Pressurised hole in a plate	Lubang bertekanan dalam pelat
@@ -1209,6 +1221,7 @@ Specific heat	Kalor jenis
 Specific impulse	Impuls spesifik
 Spectrum	Spektrum
 Speed	Kecepatan
+Speed ahead of the tubes	Kecepatan di depan pipa
 Speed of sound	Kecepatan suara
 Sphere	Bola
 Sphere stress	Tegangan bola
@@ -1217,6 +1230,8 @@ Spring index	Indeks pegas
 Spring rate	Konstanta pegas
 Square hole	Lubang persegi
 Square hole in a plate in shear	Lubang persegi dalam pelat yang mengalami geser
+Staggered	Selang-seling
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Pipa selang-seling, berjarak {} × {} diameter, bilangan Reynolds {}
 Standard atmosphere	Atmosfer standar
 Start	Mulai
 Start at the end of a line or an arc.	Mulai dari ujung garis atau busur.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Gambar tidak dapat diambil.
 The picture that covers the window while Vortia gets ready	Gambar yang menutupi jendela saat Vortia bersiap
 The position	Posisi
 The position needs a number.	Posisi memerlukan angka.
+The pressure is p/ρ	Tekanannya p/ρ
 The provider, the permissions and access for other programs.	Penyedia, izin, dan akses untuk program lain.
 The reference area	Luas acuan
 The reference density	Kerapatan acuan
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Pengaturan tidak dapat berubah s
 The smallest inside diameter that carries a flow within a pressure drop.	Diameter dalam terkecil yang dapat mengalirkan aliran dalam batas penurunan tekanan.
 The solution left its physical range	Solusi keluar dari rentang fisiknya
 The solver's output appears here.	Keluaran solver muncul di sini.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Kecepatannya adalah rata-rata di tempat pipa menyisakan ruang paling sempit. Rujukan dicocokkan dengan pengukuran yang tersebar 15 sampai 25 %.
 The speed the runs opened from now on start playing at	Kecepatan pemutaran proses yang dibuka mulai sekarang
 The stream and the lift cannot be along the same axis.	Aliran dan gaya angkat tidak boleh berada pada sumbu yang sama.
 The stress grows towards the top, where the bar is held.	Tegangan membesar ke arah atas, tempat batang ditahan.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Kecepatan udara sebenarnya, terkalibras
 Truss	Rangka batang
 Truss bar	Batang rangka
 Truss span	Bentang rangka batang
+Tube bank	Berkas pipa
+Tube diameter	Diameter pipa
+Tubes	Pipa
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Pipa sejajar, berjarak {} × {} diameter, bilangan Reynolds {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Pipa sejajar: aliran tunak lewat lurus di antaranya dan meninggalkan fluida diam di belakang tiap pipa. Dalam berkas nyata aliran berayun dan bercampur, jadi panas dan penurunan tekanan bisa terbaca setengah dari yang terukur.
 Tunnel ahead of the body	Terowongan di depan benda
 Tunnel at each side	Terowongan di setiap sisi
 Tunnel behind the body	Terowongan di belakang benda
@@ -1523,6 +1545,7 @@ Wahl factor	Faktor Wahl
 Wake length	Panjang jejak
 Wall	Dinding
 Wall by part	Dinding per bagian
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Fungsi dinding kurang tepat menemukan tempat aliran lepas dari pipa bundar: panas bisa terbaca 40 % terlalu rendah dan penurunan tekanan 40 % terlalu tinggi. Gunakan sel pertama pada y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Fungsi dinding · Rasio viskositas pusaran masuk 10
 Wall thickness	Tebal dinding
 Walls	Dinding
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Modulus Young dinding
 Your own agents over MCP	Agen Anda sendiri melalui MCP
 Zero-lift angle	Sudut angkat nol
 axis {} is not x, y or z	sumbu {} bukan x, y, atau z
+constant	konstan
 deformation	deformasi
+distance {}	jarak {}
 enlarged	diperbesar
 from rho	dari rho
 from the {} folder	dari folder {}
@@ -1637,4 +1662,5 @@ yields	luluh
 {} triangles, {} × {} × {} m	{} segitiga, {} × {} × {} m
 {} — replaced on save	{} — diganti saat disimpan
 {}: '{}' cannot be part of a scheme.	{}: '{}' tidak dapat menjadi bagian dari skema.
+{}° from where the flow meets it	{}° dari tempat aliran datang
 ω (rad/s)	ω (rad/s)

@@ -122,6 +122,8 @@ pub(crate) fn face_values(mesh: &PolyMesh, phi: &ScalarField) -> Result<Vec<f64>
 /// The face values of a flux field whose dimensions must be `dims`: a volume
 /// flux for the incompressible solvers, a mass flux for the compressible.
 pub(crate) fn flux_values(mesh: &PolyMesh, phi: &ScalarField, dims: [i32; 7]) -> Result<Vec<f64>> {
+    let joined = mesh;
+    let mesh = joined.file_mesh();
     phi.check_against(mesh)?;
     check_dimensions("phi", &phi.dimensions, dims)?;
     let mut out = phi
@@ -142,7 +144,7 @@ pub(crate) fn flux_values(mesh: &PolyMesh, phi: &ScalarField, dims: [i32; 7]) ->
             })?;
         out.extend(values);
     }
-    Ok(out)
+    Ok(joined.from_file_faces(out))
 }
 
 /// `linearInterpolate(U) & Sf`, with each patch's own velocity.

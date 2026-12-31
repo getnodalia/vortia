@@ -36,6 +36,7 @@ mod jet;
 mod nozzle;
 mod plate;
 mod revolved;
+mod tube_bank;
 
 use std::path::Path;
 
@@ -57,6 +58,7 @@ pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
 pub use revolved::{QuasiOneD, Revolved};
+pub use tube_bank::{TubeArrangement, TubeBank, TubeWall};
 pub use unsteady::{FORCE_RECORD, Unsteady};
 
 /// The most cells a new case may have: the same ceiling the Qt application
@@ -89,6 +91,9 @@ pub enum Geometry {
     Enclosure(Enclosure),
     /// A pipe or a channel whose wall heats or cools the flow: incompressible, laminar or k-ω SST.
     Duct(Duct),
+    /// One period of the flow across a bank of tubes that heat or cool it: incompressible, laminar
+    /// or k-ω SST, with the mean speed held and no inlet.
+    TubeBank(TubeBank),
 }
 
 impl Geometry {
@@ -109,6 +114,7 @@ impl Geometry {
                 DuctSection::Pipe => "Heated pipe",
                 DuctSection::Channel => "Heated channel",
             },
+            Geometry::TubeBank(_) => "Tube bank",
         }
     }
 
@@ -160,6 +166,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Revolved(r) => r.files()?,
         Geometry::Enclosure(e) => e.files()?,
         Geometry::Duct(d) => d.files()?,
+        Geometry::TubeBank(b) => b.files()?,
     };
     files::write_all(dir, &set.files)?;
     let mesh = match &set.raw_mesh {

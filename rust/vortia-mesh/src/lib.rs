@@ -34,6 +34,7 @@ pub mod geometry;
 pub mod gltf;
 pub mod gmsh;
 pub mod obj;
+pub mod periodic;
 pub mod ply;
 pub mod polymesh;
 pub mod repair;

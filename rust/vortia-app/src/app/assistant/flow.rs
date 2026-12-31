@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use serde_json::{Value, json};
 use vortia_cases::{
     Airfoil, Body, Cavity, Channel, Drawn, Duct, DuctSection, Enclosure, EnclosureShape, Geometry,
-    Jet, Nozzle, NozzleKind, Physics, Plate, Revolved,
+    Jet, Nozzle, NozzleKind, Physics, Plate, Revolved, TubeArrangement, TubeBank,
 };
 use vortia_sketch::Sketch;
 
@@ -113,6 +113,10 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         "channel" => plain(Geometry::Channel(Channel::default())),
         "heated-pipe" => plain(Geometry::Duct(Duct::new(DuctSection::Pipe))),
         "heated-channel" => plain(Geometry::Duct(Duct::new(DuctSection::Channel))),
+        "tube-bank" => plain(Geometry::TubeBank(TubeBank::new(
+            TubeArrangement::Staggered,
+        ))),
+        "tube-bank-inline" => plain(Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine))),
         "cavity" => plain(Geometry::Cavity(Cavity::default())),
         "enclosure" => plain(Geometry::Enclosure(Enclosure::default())),
         "plate" => plain(Geometry::Plate(Plate::default())),
@@ -135,8 +139,8 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         "body" => Source::Body(geometry_file(text(input, "file")?, &SURFACES)?),
         other => {
             return Err(format!(
-                "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, cavity, \
-                 enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-axisymmetric, jet, region, around or body"
+                "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, \
+                 tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-axisymmetric, jet, region, around or body"
             ));
         }
     };
@@ -186,6 +190,7 @@ fn set(geometry: &mut Geometry, name: &str, value: f64) -> Result<(), String> {
     match geometry {
         Geometry::Channel(c) => c.set(name, value),
         Geometry::Duct(d) => d.set(name, value),
+        Geometry::TubeBank(b) => b.set(name, value),
         Geometry::Cavity(c) => c.set(name, value),
         Geometry::Enclosure(e) => e.set(name, value),
         Geometry::Plate(p) => p.set(name, value),

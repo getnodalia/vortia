@@ -92,9 +92,19 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
             };
             finish(duct(case, patch, time, csv))
         }
+        ["tube-bank", case, rest @ ..] => {
+            let (time, csv) = match rest {
+                [] => (None, None),
+                ["-csv", file] => (None, Some(*file)),
+                [time] if *time != "-csv" => (Some(*time), None),
+                [time, "-csv", file] => (Some(*time), Some(*file)),
+                _ => return Some(usage_error("wrong number of arguments")),
+            };
+            finish(tube_bank(case, time, csv))
+        }
         [
-            "duct" | "probe" | "sample" | "streamline" | "export" | "patch" | "flux" | "balance"
-            | "volume" | "wall",
+            "duct" | "tube-bank" | "probe" | "sample" | "streamline" | "export" | "patch" | "flux"
+            | "balance" | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -445,6 +455,80 @@ fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Resul
     }
     Ok(out)
 }
+
+/// The heat transfer and the pressure drop of a bank of tubes, and beside them what the
+/// correlations give.
+fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let tubes = case.tube_bank_wall().ok_or_else(|| {
+        "this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides \
+         and two symmetry planes"
+            .to_owned()
+    })?;
+    let b = case.tube_bank(&time, tubes).map_err(|e| e.to_string())?;
+    let (across, along) = b.pitch_ratios();
+    let arrangement = if b.staggered { "staggered" } else { "in line" };
+    let mut out = format!(
+        "Time {}  {arrangement}, pitches {across:.3} x {along:.3} diameters of {:.6} m, rows in the period: {}\n    speed {:.5e} m/s, between the tubes {:.5e} m/s, Reynolds number {:.4e}, y+ up to {:.3}\n",
+        shown(&time),
+        b.diameter,
+        b.rows,
+        b.speeds.0,
+        b.speeds.1,
+        b.reynolds,
+        b.y_plus,
+    );
+    let prandtl = b.heat.map_or(f64::NAN, |h| h.prandtl);
+    let known = vortia_eng::tube_bank::tube_bank(b.reynolds, prandtl, (across, along), b.staggered);
+    let off = |found: f64, value: f64| 100.0 * (found / value - 1.0);
+    if let Some(h) = b.heat {
+        out.push_str(&format!(
+            "    fluid {:.3} K in, {:.3} K out, tubes {:.3} K, Prandtl number {}\nNu {:.3}\n",
+            h.bulk.0, h.bulk.1, h.wall_temperature, h.prandtl, h.nusselt
+        ));
+        for (name, value) in [("Zukauskas", known.zukauskas), ("ESDU 73031", known.esdu)] {
+            if let Some(nu) = value {
+                out.push_str(&format!(
+                    "    {name}: {nu:.3} ({:+.1} %)\n",
+                    off(h.nusselt, nu)
+                ));
+            }
+        }
+    }
+    out.push_str(&format!(
+        "Pressure drop of a row: {:.4} of rho U^2/2\n",
+        b.pressure_drop
+    ));
+    if let Some(drop) = known.pressure {
+        out.push_str(&format!(
+            "    Gaddis and Gnielinski: {drop:.4} ({:+.1} %)\n",
+            off(b.pressure_drop, drop)
+        ));
+    }
+    if !b.staggered {
+        out.push_str(IN_LINE);
+    }
+    if b.y_plus > 5.0 {
+        out.push_str(WALL_FUNCTIONS);
+    }
+    if let Some(file) = csv {
+        std::fs::write(file, b.csv()).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// Why the results of tubes with wall functions are off.
+const WALL_FUNCTIONS: &str = "Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use y-plus=1\n";
+
+/// Why the results of tubes in line read low.
+const IN_LINE: &str = "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured\n";
 
 /// The settled duct `d` is compared with, and whose numbers they are.
 fn reference(d: &vortia_post::DuctReport) -> Option<(vortia_eng::thermal::DuctReference, &str)> {

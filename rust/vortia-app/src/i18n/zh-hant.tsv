@@ -110,6 +110,8 @@ Area	面積
 Area {}	面積 {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	實心矩形的面積、二次矩、斷面模數與迴轉半徑。
 Around a CAD file	圍繞 CAD 檔
+Around a tube	繞管一周
+Arrangement	排列方式
 Array	陣列
 Arrows	箭頭
 Aspect ratio	展弦比
@@ -154,6 +156,8 @@ Bending moment	彎矩
 Bending moment (sagging +)	彎矩（下垂為正）
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	雷諾數在 2300 與 3000 之間時，管道流動既非層流也非紊流：沒有適用的關聯式。
 Between plates	平板之間
+Between rows	排間距
+Between tubes of a row	同排管間距
 Blank	空白
 Blank drawing	空白圖面
 Block	區塊
@@ -207,6 +211,7 @@ Cells along each surface	每個表面的元素數
 Cells along the axis	沿軸的元素數
 Cells along the plate	沿板的元素數
 Cells along the wake	沿尾流的元素數
+Cells around half a tube	半根管周圍的單元數
 Cells outside the orifice	孔口外的元素數
 Cells to the far field	至遠場的元素數
 Cells up	高度方向單元數
@@ -505,6 +510,7 @@ Flange thickness	翼緣厚度
 Flange width	翼緣寬度
 Flat plate	平板
 Flow	流動
+Flow across heated tubes	橫掠熱管的流動
 Flow deflection	流動偏轉
 Flow depth	水深
 Flow turning round a convex corner through an expansion fan.	流經凸角膨脹波扇的轉折。
@@ -512,6 +518,7 @@ Flow velocity stopped	流速停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	梯形明渠的水深、正常水深、臨界水深與福祿數。
 Fluent results	Fluent 結果
 Fluid	流體
+Fluid temperature	流體溫度
 Fluids	流體
 Flux out	流出通量
 Flux out of all patches	所有面片的流出通量
@@ -541,6 +548,7 @@ Free-stream pressure	自由流壓力
 Frequency	頻率
 Frequency (Hz)	頻率（Hz）
 Friction along the stream	沿流向的摩擦
+Friction coefficient	表面摩擦係數
 Friction drop	摩擦壓降
 Friction factor f	摩擦係數 f
 Friction parameter 4 f L / D	摩擦參數 4 f L / D
@@ -642,6 +650,7 @@ I or H section	工字形或 H 形斷面
 If it was moved or deleted, Home shows instead	若算例已被移動或刪除，則改為顯示首頁
 Imbalance	不平衡
 Impact pressure	衝擊壓力
+In line	順排
 In time	隨時間
 Include a verified copy of the Workbench project and its entire _files folder	包含 Workbench 專案經驗證的副本及其整個 _files 資料夾
 Induced drag coefficient	誘導阻力係數
@@ -850,6 +859,7 @@ Offset	偏移
 On the labels of the colour scale: {}, {}, {}.	色階的標籤：{}、{}、{}。
 Once	一次
 One number of saved reports side by side, against the baseline.	已儲存報告的數值並排顯示，與基準相比。
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	熱交換器管子的一個週期，取自管束深處，那裡每一排遇到的流動都相同。不可壓縮、穩態（simpleFoam）：雷諾數低於 300 時為層流，高於時用 k-ω SST。熱量不改變流動。結果給出紐塞數和每排的壓降，並與關聯式並列。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	每行一個陳述式：節點、桿件、支承、荷載、斷面、材料、質量。單位為 kN、m、GPa、MPa、mm 與 kg。桿件荷載隨桿件方向：從左到右畫的梁上向下的荷載為負。
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	只有振態的形狀與頻率有意義：形狀為放大繪製，其擺動只是運動的示意，並非速度。
 Open	開啟
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer 膨脹
 Preferences	偏好設定
 Pressure	壓力
 Pressure and friction on the surface	表面壓力與摩擦
+Pressure coefficient	壓力係數
 Pressure coefficient (suction up)	壓力係數（吸力向上）
 Pressure drop in a water pipe	水管中的壓降
+Pressure drop of a row, over ρU²/2	每排壓降，相對於 ρU²/2
 Pressure outlet	壓力出口
 Pressures on faces	面上的壓力
 Pressurised hole in a plate	板中受壓的孔
@@ -1209,6 +1221,7 @@ Specific heat	比熱
 Specific impulse	比衝
 Spectrum	譜
 Speed	速度
+Speed ahead of the tubes	管前速度
 Speed of sound	音速
 Sphere	球體
 Sphere stress	球體應力
@@ -1217,6 +1230,8 @@ Spring index	彈簧指數
 Spring rate	彈簧剛度
 Square hole	方孔
 Square hole in a plate in shear	受剪的板中方孔
+Staggered	叉排
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	叉排管，間距為 {} × {} 倍管徑，雷諾數 {}
 Standard atmosphere	標準大氣
 Start	開始
 Start at the end of a line or an arc.	從線或圓弧的端點開始。
@@ -1357,6 +1372,7 @@ The picture could not be taken.	無法擷取圖片。
 The picture that covers the window while Vortia gets ready	Vortia 準備期間覆蓋視窗的圖片
 The position	位置
 The position needs a number.	位置需要一個數字。
+The pressure is p/ρ	壓力為 p/ρ
 The provider, the permissions and access for other programs.	提供者、權限與其他程式的存取。
 The reference area	參考面積
 The reference density	參考密度
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	算例運算時不能變更設�
 The smallest inside diameter that carries a flow within a pressure drop.	在壓降範圍內能通過給定流量的最小內徑。
 The solution left its physical range	解已超出其物理範圍
 The solver's output appears here.	求解器的輸出顯示在此處。
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	速度取管間最窄處的平均值。參考值由量測資料擬合而來，量測值的離散為 15 % 到 25 %。
 The speed the runs opened from now on start playing at	之後開啟的運算結果開始播放的速度
 The stream and the lift cannot be along the same axis.	流向與升力不能位於同一軸上。
 The stress grows towards the top, where the bar is held.	應力向上增大，直至桿件被固定處。
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	真空速、校正空速與當量空速
 Truss	桁架
 Truss bar	桁架桿
 Truss span	桁架跨度
+Tube bank	管束
+Tube diameter	管徑
+Tubes	管子
+Tubes in line, {} × {} diameters apart, Reynolds number {}	順排管，間距為 {} × {} 倍管徑，雷諾數 {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	順排管：穩態流動從管間直穿而過，在每根管後留下靜止的流體。真實管束中的流動會擺動並混合，因此熱量和壓降可能只有量測值的一半。
 Tunnel ahead of the body	物體前方的風洞段
 Tunnel at each side	物體兩側的風洞段
 Tunnel behind the body	物體後方的風洞段
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl 係數
 Wake length	尾流長度
 Wall	壁面
 Wall by part	依零件劃分壁面
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	壁面函數不能準確找到流動離開圓管的位置：熱量可能偏低 40 %，壓降可能偏高 40 %。請將第一層單元設在 y+ = 1。
 Wall functions · Inlet eddy viscosity ratio 10	壁函數 · 入口渦黏比 10
 Wall thickness	壁厚
 Walls	壁面
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	管壁楊氏模數
 Your own agents over MCP	透過 MCP 使用你自己的代理程式
 Zero-lift angle	零升力角
 axis {} is not x, y or z	軸 {} 不是 x、y 或 z
+constant	恆定
 deformation	變形
+distance {}	距離 {}
 enlarged	已放大
 from rho	來自 rho
 from the {} folder	來自 {} 資料夾
@@ -1637,4 +1662,5 @@ yields	降伏
 {} triangles, {} × {} × {} m	{} 個三角形，{} × {} × {} m
 {} — replaced on save	{} — 儲存時取代
 {}: '{}' cannot be part of a scheme.	{}：「{}」不能作為格式方案的一部分。
+{}° from where the flow meets it	距來流相遇點 {}°
 ω (rad/s)	ω（rad/s）

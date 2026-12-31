@@ -110,6 +110,8 @@ Area	Alan
 Area {}	Alan {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Dikdörtgen bir katının alanı, ikinci momentleri, kesit modülleri ve atalet yarıçapı.
 Around a CAD file	Bir CAD dosyasının etrafında
+Around a tube	Bir borunun çevresinde
+Arrangement	Dizilim
 Array	Dizi
 Arrows	Oklar
 Aspect ratio	En-boy oranı
@@ -154,6 +156,8 @@ Bending moment	Eğilme momenti
 Bending moment (sagging +)	Eğilme momenti (sarkma +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	2300 ile 3000 Reynolds sayıları arasında bir kanal ne laminer ne türbülanslıdır: orada hiçbir bağıntı geçerli değildir.
 Between plates	Levhalar arasında
+Between rows	Sıralar arası
+Between tubes of a row	Bir sıranın boruları arası
 Blank	Boş
 Blank drawing	Boş çizim
 Block	Blok
@@ -207,6 +211,7 @@ Cells along each surface	Her yüzey boyunca hücre
 Cells along the axis	Eksen boyunca hücre
 Cells along the plate	Levha boyunca hücre
 Cells along the wake	İz boyunca hücre
+Cells around half a tube	Yarım boru çevresindeki hücreler
 Cells outside the orifice	Açıklığın dışında hücre
 Cells to the far field	Uzak alana kadar hücre
 Cells up	Yükseklikteki hücreler
@@ -505,6 +510,7 @@ Flange thickness	Flanş kalınlığı
 Flange width	Flanş genişliği
 Flat plate	Düz plaka
 Flow	Akış
+Flow across heated tubes	Sıcak borulara dik akış
 Flow deflection	Akış sapması
 Flow depth	Akış derinliği
 Flow turning round a convex corner through an expansion fan.	Bir genişleme fanı üzerinden dışbükey bir köşe etrafında akışın dönmesi.
@@ -512,6 +518,7 @@ Flow velocity stopped	Akış hızı durdu
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Yamuk bir kanalın akış, normal ve kritik derinliği ve Froude sayısı.
 Fluent results	Fluent sonuçları
 Fluid	Akışkan
+Fluid temperature	Akışkan sıcaklığı
 Fluids	Akışkanlar
 Flux out	Çıkan akı
 Flux out of all patches	Tüm yamalardan çıkan akı
@@ -541,6 +548,7 @@ Free-stream pressure	Serbest akış basıncı
 Frequency	Frekans
 Frequency (Hz)	Frekans (Hz)
 Friction along the stream	Akış boyunca sürtünme
+Friction coefficient	Sürtünme katsayısı
 Friction drop	Sürtünme düşüşü
 Friction factor f	Sürtünme katsayısı f
 Friction parameter 4 f L / D	Sürtünme parametresi 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I ya da H kesiti
 If it was moved or deleted, Home shows instead	Taşındıysa ya da silindiyse bunun yerine Başlangıç gösterilir
 Imbalance	Dengesizlik
 Impact pressure	Darbe basıncı
+In line	Düz sıralı
 In time	Zamana bağlı
 Include a verified copy of the Workbench project and its entire _files folder	Workbench projesinin doğrulanmış bir kopyasını ve _files klasörünün tamamını dahil et
 Induced drag coefficient	İndüklenmiş sürükleme katsayısı
@@ -850,6 +859,7 @@ Offset	Kaydırma
 On the labels of the colour scale: {}, {}, {}.	Renk ölçeğinin etiketlerinde: {}, {}, {}.
 Once	Bir kez
 One number of saved reports side by side, against the baseline.	Kaydedilmiş raporların bir sayısı yan yana, temele karşı.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Bir ısı değiştiricinin borularının, her sıranın aynı akışı gördüğü demet içindeki bir periyodu. Sıkıştırılamaz ve kararlı (simpleFoam): 300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar, Nusselt sayısını ve bir sıranın basınç düşüşünü korelasyonların yanında verir.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Satır başına bir ifade: düğüm, eleman, mesnet, yük, kesit, malzeme, kütle. Birimler kN, m, GPa, MPa, mm ve kg'dir. Eleman yükleri elemanı izler: soldan sağa çizilmiş bir kirişe aşağı yönlü yük negatiftir.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Yalnızca bir modun biçimi ve frekansı bir anlam taşır: biçim büyütülmüş çizilir, salınımı ise hareketin bir resmidir, hızının değil.
 Open	Aç
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer genişlemesi
 Preferences	Tercihler
 Pressure	Basınç
 Pressure and friction on the surface	Yüzeydeki basınç ve sürtünme
+Pressure coefficient	Basınç katsayısı
 Pressure coefficient (suction up)	Basınç katsayısı (emme yukarı)
 Pressure drop in a water pipe	Bir su borusunda basınç düşüşü
+Pressure drop of a row, over ρU²/2	Bir sıranın basınç düşüşü, ρU²/2'ye oranla
 Pressure outlet	Basınç çıkışı
 Pressures on faces	Yüzeylerdeki basınçlar
 Pressurised hole in a plate	Bir levhada basınçlı delik
@@ -1209,6 +1221,7 @@ Specific heat	Özgül ısı
 Specific impulse	Özgül itki
 Spectrum	Spektrum
 Speed	Hız
+Speed ahead of the tubes	Boruların önündeki hız
 Speed of sound	Ses hızı
 Sphere	Küre
 Sphere stress	Küre gerilmesi
@@ -1217,6 +1230,8 @@ Spring index	Yay indeksi
 Spring rate	Yay sabiti
 Square hole	Kare delik
 Square hole in a plate in shear	Kayma altında bir levhada kare delik
+Staggered	Şaşırtmalı
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Şaşırtmalı borular, {} × {} çap aralıklı, Reynolds sayısı {}
 Standard atmosphere	Standart atmosfer
 Start	Başlangıç
 Start at the end of a line or an arc.	Bir çizginin ya da yayın ucundan başla.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Resim çekilemedi.
 The picture that covers the window while Vortia gets ready	Vortia hazırlanırken pencereyi kaplayan resim
 The position	Konum
 The position needs a number.	Konum bir sayı olmalı.
+The pressure is p/ρ	Basınç p/ρ'dur
 The provider, the permissions and access for other programs.	Sağlayıcı, izinler ve diğer programlar için erişim.
 The reference area	Referans alan
 The reference density	Referans yoğunluk
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Durum çalışırken ayarlar de�
 The smallest inside diameter that carries a flow within a pressure drop.	Bir basınç düşüşü içinde bir akışı taşıyan en küçük iç çap.
 The solution left its physical range	Çözüm fiziksel aralığından çıktı
 The solver's output appears here.	Çözücünün çıktısı burada görünür.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Hız, boruların en az yer bıraktığı kesitteki ortalamadır. Referanslar, %15 ila %25 saçılan ölçümlere uydurulmuştur.
 The speed the runs opened from now on start playing at	Bundan sonra açılan çözümlerin oynatılmaya başladığı hız
 The stream and the lift cannot be along the same axis.	Akış ve kaldırma aynı eksende olamaz.
 The stress grows towards the top, where the bar is held.	Gerilme, çubuğun tutulduğu üste doğru artar.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Gerçek, kalibre ve eşdeğer hava hız
 Truss	Kafes sistem
 Truss bar	Kafes çubuğu
 Truss span	Kafes açıklığı
+Tube bank	Boru demeti
+Tube diameter	Boru çapı
+Tubes	Borular
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Düz sıralı borular, {} × {} çap aralıklı, Reynolds sayısı {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Düz sıralı borular: kararlı bir akış aralarından dümdüz geçer ve her birinin arkasında durgun akışkan bırakır. Gerçek bir demette salınır ve karışır; bu yüzden ısı ve basınç düşüşü ölçülenin yarısı çıkabilir.
 Tunnel ahead of the body	Cismin önündeki tünel
 Tunnel at each side	Her iki yandaki tünel
 Tunnel behind the body	Cismin arkasındaki tünel
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl çarpanı
 Wake length	İz uzunluğu
 Wall	Duvar
 Wall by part	Parçaya göre duvar
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Duvar fonksiyonları akışın yuvarlak bir borudan nerede ayrıldığını iyi bulamaz: ısı %40 düşük, basınç düşüşü %40 yüksek çıkabilir. y+ = 1 olan bir ilk hücre kullanın.
 Wall functions · Inlet eddy viscosity ratio 10	Duvar fonksiyonları · Giriş girdap viskozite oranı 10
 Wall thickness	Duvar kalınlığı
 Walls	Duvarlar
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Duvarın Young modülü
 Your own agents over MCP	MCP üzerinden kendi ajanların
 Zero-lift angle	Sıfır kaldırma açısı
 axis {} is not x, y or z	{} ekseni x, y ya da z değil
+constant	sabit
 deformation	deformasyon
+distance {}	uzaklık {}
 enlarged	büyütülmüş
 from rho	rho'dan
 from the {} folder	{} klasöründen
@@ -1637,4 +1662,5 @@ yields	akar
 {} triangles, {} × {} × {} m	{} üçgen, {} × {} × {} m
 {} — replaced on save	{} — kaydederken değiştirilir
 {}: '{}' cannot be part of a scheme.	{}: '{}' bir şemanın parçası olamaz.
+{}° from where the flow meets it	Akışın çarptığı yerden {}°
 ω (rad/s)	ω (rad/s)

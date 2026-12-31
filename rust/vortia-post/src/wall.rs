@@ -239,6 +239,16 @@ impl Case {
         }
     }
 
+    /// The kinematic viscosity of an incompressible flow.
+    pub(crate) fn kinematic_viscosity(&self) -> Result<f64> {
+        match self.fluid()? {
+            Fluid::Kinematic { nu, .. } if nu > 0.0 => Ok(nu),
+            _ => Err(PostError::Invalid(
+                "this needs an incompressible flow with a nu in transportProperties".into(),
+            )),
+        }
+    }
+
     /// The viscosity the case's solver uses, from `constant`.
     fn fluid(&self) -> Result<Fluid> {
         let constant = self.path().join("constant");

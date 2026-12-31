@@ -2918,6 +2918,7 @@ mod tests {
             for key in [
                 "channel",
                 "duct",
+                "tube-bank",
                 "cavity",
                 "enclosure",
                 "plate",

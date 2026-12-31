@@ -2739,3 +2739,102 @@ fn the_first_cell_of_a_duct_is_where_its_y_plus_asks() {
         assert!((found / y_plus - 1.0).abs() < 0.1, "{found} for {y_plus}");
     }
 }
+
+#[test]
+fn a_bank_of_tubes_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut bank = TubeBank::new(TubeArrangement::Staggered);
+        for &(name, value) in settings {
+            bank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::TubeBank(bank))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "diameter",
+        "transverse-pitch",
+        "longitudinal-pitch",
+        "speed",
+        "viscosity",
+        "prandtl",
+        "rho-cp",
+        "bulk-temperature",
+        "wall-temperature",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    // Tubes that touch, in a row and from one row to the next.
+    assert!(refused(&[("transverse-pitch", 0.0105)]).contains("transverse pitch"));
+    assert!(
+        refused(&[("transverse-pitch", 0.012), ("longitudinal-pitch", 0.008)]).contains("next row")
+    );
+    assert!(refused(&[("wall-temperature", 300.0)]).contains("no heat"));
+    assert!(refused(&[("heat-flux", f64::NAN)]).contains("heat flux"));
+    assert!(refused(&[("cells-around", 4.0)]).contains("cells"));
+    assert!(refused(&[("speed", 0.5), ("y-plus", 0.0)]).contains("y-plus"));
+    assert!(refused(&[("speed", 0.5), ("y-plus", 900.0)]).contains("y-plus=1"));
+    let mut bank = TubeBank::new(TubeArrangement::InLine);
+    assert!(bank.set("height", 1.0).is_err());
+    assert!(bank.set("cells-around", 20.5).is_err());
+}
+
+#[test]
+fn a_bank_of_tubes_leaves_the_room_and_the_first_cell_it_should() {
+    let square = 1.25 * 2.0_f64.sqrt();
+    for (arrangement, pitches, speed) in [
+        (TubeArrangement::Staggered, (2.0, 2.0), 0.005),
+        (TubeArrangement::Staggered, (2.0, 2.0), 0.5),
+        // Rows that reach into each other: a square bank turned by 45° and triangles.
+        (TubeArrangement::Staggered, (square, 0.5 * square), 0.005),
+        (TubeArrangement::Staggered, (1.25, 1.0825), 0.005),
+        (TubeArrangement::Staggered, (2.17, 0.625), 0.005),
+        (TubeArrangement::Staggered, (1.5, 4.0), 0.005),
+        (TubeArrangement::InLine, (1.25, 1.25), 0.005),
+        (TubeArrangement::InLine, (3.0, 1.5), 0.5),
+    ] {
+        let mut bank = TubeBank::new(arrangement);
+        let d = bank.diameter;
+        bank.transverse_pitch = pitches.0 * d;
+        bank.longitudinal_pitch = pitches.1 * d;
+        bank.speed = speed;
+        bank.cells_around = 64;
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::TubeBank(bank.clone())).unwrap();
+        let mesh = vortia_solvers::Case::open(dir.path())
+            .unwrap()
+            .mesh()
+            .unwrap()
+            .0;
+        let geometry = MeshGeometry::compute(&mesh);
+        assert!(
+            geometry.cell_volumes.iter().all(|&v| v > 0.0),
+            "{pitches:?}"
+        );
+        let rows = if arrangement == TubeArrangement::Staggered {
+            2.0
+        } else {
+            1.0
+        };
+        let height = 0.5 * bank.transverse_pitch;
+        let room = rows * (bank.longitudinal_pitch * height - std::f64::consts::PI * d * d / 8.0);
+        let volume: f64 = geometry.cell_volumes.iter().sum();
+        assert!(
+            (volume / (room * height) - 1.0).abs() < 3.0e-3,
+            "{pitches:?}: {volume}"
+        );
+        if !bank.is_laminar() {
+            let patch = mesh.patch("tubes").unwrap();
+            let u_tau = bank.greatest_speed() * (2.5 / bank.reynolds().sqrt()).sqrt();
+            for face in patch.start..patch.start + patch.size {
+                let cell = mesh.owner()[face];
+                let y = (geometry.face_centres[face] - geometry.cell_centres[cell]).norm();
+                let y_plus = y * u_tau / bank.viscosity;
+                assert!((0.8..5.0).contains(&y_plus), "{pitches:?}: {y_plus}");
+            }
+        }
+    }
+}

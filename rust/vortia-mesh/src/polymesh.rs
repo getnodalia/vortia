@@ -74,6 +74,8 @@ pub struct Patch {
     pub start: usize,
     pub size: usize,
     pub groups: Vec<String>,
+    /// The patch a period away from this one, for a cyclic one.
+    pub neighbour_patch: Option<String>,
 }
 
 impl Patch {
@@ -84,13 +86,15 @@ impl Patch {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PolyMesh {
-    points: Vec<Vec3>,
-    faces: FaceList,
-    owner: Vec<usize>,
-    neighbour: Vec<usize>,
-    patches: Vec<Patch>,
-    n_cells: usize,
-    addressing: crate::addressing::Lazy,
+    pub(crate) points: Vec<Vec3>,
+    pub(crate) faces: FaceList,
+    pub(crate) owner: Vec<usize>,
+    pub(crate) neighbour: Vec<usize>,
+    pub(crate) patches: Vec<Patch>,
+    pub(crate) n_cells: usize,
+    pub(crate) addressing: crate::addressing::Lazy,
+    /// What the mesh was before its periodic sides were made one.
+    pub(crate) periodic: Option<std::sync::Arc<crate::periodic::Periodic>>,
 }
 
 impl PolyMesh {
@@ -195,6 +199,7 @@ impl PolyMesh {
                 start: p.start_face,
                 size: p.n_faces,
                 groups: p.groups,
+                neighbour_patch: p.dict.word("neighbourPatch").map(str::to_owned),
             });
         }
         if next != n_faces {
@@ -209,6 +214,7 @@ impl PolyMesh {
             patches: out,
             n_cells,
             addressing: Default::default(),
+            periodic: None,
         })
     }
 

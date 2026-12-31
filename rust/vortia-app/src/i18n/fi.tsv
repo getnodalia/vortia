@@ -110,6 +110,8 @@ Area	Pinta-ala
 Area {}	Pinta-ala {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Pinta-ala, toiset momentit, vastusmomentit ja kiertosäde täydelle suorakulmiolle.
 Around a CAD file	CAD-tiedoston ympärillä
+Around a tube	Putken ympäri
+Arrangement	Sijoittelu
 Array	Taulukko
 Arrows	Nuolet
 Aspect ratio	Venymä
@@ -154,6 +156,8 @@ Bending moment	Taivutusmomentti
 Bending moment (sagging +)	Taivutusmomentti (taipuma +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Reynoldsin lukujen 2300 ja 3000 välillä kanava ei ole laminaarinen eikä turbulentti: mikään korrelaatio ei päde siellä.
 Between plates	Levyjen välissä
+Between rows	Rivien väli
+Between tubes of a row	Rivin putkien väli
 Blank	Tyhjä
 Blank drawing	Tyhjä piirustus
 Block	Lohko
@@ -207,6 +211,7 @@ Cells along each surface	Solut pinnan suuntaisesti
 Cells along the axis	Solut akselia pitkin
 Cells along the plate	Solut levyä pitkin
 Cells along the wake	Solut jäljen suuntaisesti
+Cells around half a tube	Solut puolikkaan putken ympärillä
 Cells outside the orifice	Solut aukon ulkopuolella
 Cells to the far field	Solut kaukokenttään
 Cells up	Soluja korkeussuunnassa
@@ -505,6 +510,7 @@ Flange thickness	Laipan paksuus
 Flange width	Laipan leveys
 Flat plate	Tasainen levy
 Flow	Virtaus
+Flow across heated tubes	Virtaus kuumien putkien poikki
 Flow deflection	Virtauksen kääntyminen
 Flow depth	Virtaussyvyys
 Flow turning round a convex corner through an expansion fan.	Virtauksen kääntyminen kuperan kulman ympäri laajennusviuhkan kautta.
@@ -512,6 +518,7 @@ Flow velocity stopped	Virtausnopeus pysähtyi
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Virtaus, normaali- ja kriittinen syvyys sekä Froude-luku puolisuunnikkaan muotoisessa uomassa.
 Fluent results	Fluent-tulokset
 Fluid	Neste
+Fluid temperature	Nesteen lämpötila
 Fluids	Nesteet
 Flux out	Ulosvirtaus
 Flux out of all patches	Ulosvirtaus kaikista laastareista
@@ -541,6 +548,7 @@ Free-stream pressure	Vapaan virtauksen paine
 Frequency	Taajuus
 Frequency (Hz)	Taajuus (Hz)
 Friction along the stream	Kitka virtauksen suuntaan
+Friction coefficient	Kitkakerroin
 Friction drop	Kitkahäviö
 Friction factor f	Kitkakerroin f
 Friction parameter 4 f L / D	Kitkaparametri 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I- tai H-profiili
 If it was moved or deleted, Home shows instead	Jos se on siirretty tai poistettu, Aloitus näyttää tilalla jotain muuta
 Imbalance	Epätasapaino
 Impact pressure	Iskupaine
+In line	Suorassa
 In time	Ajassa
 Include a verified copy of the Workbench project and its entire _files folder	Sisällytä varmennettu kopio Workbench-projektista ja koko sen _files-kansio
 Induced drag coefficient	Indusoidun vastuksen kerroin
@@ -850,6 +859,7 @@ Offset	Siirto
 On the labels of the colour scale: {}, {}, {}.	Värialueen merkinnöissä: {}, {}, {}.
 Once	Kerran
 One number of saved reports side by side, against the baseline.	Yksi luku tallennetuista raporteista rinnakkain perusviivaa vastaan.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Yksi jakso lämmönvaihtimen putkia syvällä putkistossa, jossa jokainen rivi näkee saman virtauksen. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 300, sen yli k-ω SST. Lämpö ei muuta virtausta. Tulokset antavat Nusseltin luvun ja yhden rivin painehäviön korrelaatioiden rinnalla.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Yksi lause riviä kohti: solmu, sauva, tuki, kuorma, poikkileikkaus, materiaali, massa. Yksiköt ovat kN, m, GPa, MPa, mm ja kg. Sauvakuormat seuraavat sauvaa: alaspäin suuntautuva kuorma palkilla, joka piirretään vasemmalta oikealle, on negatiivinen.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Vain värähtelymuodon muoto ja sen taajuus merkitsevät jotain: muoto piirretään suurennettuna, ja sen heilahdus on kuva liikkeestä, ei nopeudesta.
 Open	Avaa
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer-laajeneminen
 Preferences	Asetukset
 Pressure	Paine
 Pressure and friction on the surface	Paine ja kitka pinnalla
+Pressure coefficient	Painekerroin
 Pressure coefficient (suction up)	Painekerroin (imu ylös)
 Pressure drop in a water pipe	Painehäviö vesiputkessa
+Pressure drop of a row, over ρU²/2	Yhden rivin painehäviö, jaettuna ρU²/2:lla
 Pressure outlet	Ulosto paineella
 Pressures on faces	Paineet pinnoilla
 Pressurised hole in a plate	Paineistettu reikä levyssä
@@ -1209,6 +1221,7 @@ Specific heat	Ominaislämpö
 Specific impulse	Ominaisimpulssi
 Spectrum	Spektri
 Speed	Nopeus
+Speed ahead of the tubes	Nopeus ennen putkia
 Speed of sound	Äänen nopeus
 Sphere	Pallo
 Sphere stress	Pallon jännitys
@@ -1217,6 +1230,8 @@ Spring index	Jousen indeksi
 Spring rate	Jousivakio
 Square hole	Neliönmuotoinen reikä
 Square hole in a plate in shear	Neliön muotoinen reikä levyssä leikkauksessa
+Staggered	Limitetty
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Limitetyt putket, väli {} × {} halkaisijaa, Reynoldsin luku {}
 Standard atmosphere	Normaali-ilmakehä
 Start	Alku
 Start at the end of a line or an arc.	Aloita viivan tai kaaren päästä.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Kuvaa ei voitu ottaa.
 The picture that covers the window while Vortia gets ready	Kuva, joka peittää ikkunan Vortian valmistautuessa
 The position	Sijainti
 The position needs a number.	Sijainnin täytyy olla luku.
+The pressure is p/ρ	Paine on p/ρ
 The provider, the permissions and access for other programs.	Palveluntarjoaja, oikeudet ja muiden ohjelmien pääsy.
 The reference area	Vertailupinta-ala
 The reference density	Vertailutiheys
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Asetukset eivät voi muuttua, ku
 The smallest inside diameter that carries a flow within a pressure drop.	Pienin sisähalkaisija, joka kuljettaa virtauksen annetun painehäviön sisällä.
 The solution left its physical range	Ratkaisu poistui fysikaaliselta alueeltaan
 The solver's output appears here.	Ratkaisijan tuloste ilmestyy tähän.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	Nopeus on keskiarvo kohdassa, jossa putkien välissä on vähiten tilaa. Vertailuarvot on sovitettu mittauksiin, joiden hajonta on 15–25 %.
 The speed the runs opened from now on start playing at	Nopeus, jolla tästä eteenpäin avattavat ajot toistuvat
 The stream and the lift cannot be along the same axis.	Virtaus ja nosto eivät voi olla samalla akselilla.
 The stress grows towards the top, where the bar is held.	Jännitys kasvaa ylöspäin, sinne missä sauva on kiinnitetty.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Todellinen, kalibroitu ja ekvivalentti 
 Truss	Ristikko
 Truss bar	Ristikon sauva
 Truss span	Ristikon jänne
+Tube bank	Putkisto
+Tube diameter	Putken halkaisija
+Tubes	Putket
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Putket suorassa, väli {} × {} halkaisijaa, Reynoldsin luku {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Putket suorassa: tasainen virtaus kulkee suoraan niiden välistä ja jättää jokaisen taakse seisovaa nestettä. Todellisessa putkistossa se heiluu ja sekoittuu, joten lämpö ja painehäviö voivat olla puolet mitatusta.
 Tunnel ahead of the body	Tunneli kappaleen edessä
 Tunnel at each side	Tunneli kummallakin puolella
 Tunnel behind the body	Tunneli kappaleen takana
@@ -1523,6 +1545,7 @@ Wahl factor	Wahlin kerroin
 Wake length	Jäljen pituus
 Wall	Seinä
 Wall by part	Seinä osittain
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Seinäfunktiot löytävät huonosti kohdan, jossa virtaus irtoaa pyöreästä putkesta: lämpö voi jäädä 40 % liian pieneksi ja painehäviö tulla 40 % liian suureksi. Käytä ensimmäistä solua, jonka y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Seinäfunktiot · Tulon pyörteisen viskositeetin suhde 10
 Wall thickness	Seinän paksuus
 Walls	Seinät
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Seinän Youngin moduuli
 Your own agents over MCP	Omat agenttisi MCP:n kautta
 Zero-lift angle	Nollanostokulma
 axis {} is not x, y or z	akseli {} ei ole x, y tai z
+constant	vakio
 deformation	muodonmuutos
+distance {}	etäisyys {}
 enlarged	suurennettu
 from rho	rho:sta
 from the {} folder	kansiosta {}
@@ -1637,4 +1662,5 @@ yields	myötää
 {} triangles, {} × {} × {} m	{} kolmiota, {} × {} × {} m
 {} — replaced on save	{} — korvataan tallennuksessa
 {}: '{}' cannot be part of a scheme.	{}: '{}' ei voi olla osa skeemaa.
+{}° from where the flow meets it	{}° virtauksen osumakohdasta
 ω (rad/s)	ω (rad/s)

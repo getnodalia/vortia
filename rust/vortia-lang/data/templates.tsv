@@ -163,8 +163,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -565,3 +565,23 @@ T: patch '{}' needs a 'q' of {} items	T: el parche '{}' necesita un 'q' de {} el
 {q} must be a positive number up to {}, not {}	{q}: hace falta un número positivo de hasta {}, no {}
 {q} must be between {} and {}, not {}	{q}: hace falta un valor entre {} y {}, no {}
 '{}' is not a setting of {q}	'{}' no es un ajuste de {q}
+a steady flow runs straight between tubes in line: the heat and the pressure drop can read half of what is measured	un flujo estacionario pasa recto entre los tubos en línea: el calor y la caída de presión pueden salir la mitad de lo que se mide
+wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high; use y-plus=1	las funciones de pared no aciertan bien dónde se separa el flujo de un tubo redondo: el calor puede salir un 40 % bajo y la caída de presión un 40 % alta; usa y-plus=1
+Reynolds number between the tubes: {} (laminar). Once solved, `vortia tube-bank {}` gives the Nusselt number and the pressure drop of a row	Número de Reynolds entre los tubos: {} (laminar). Una vez resuelto, `vortia tube-bank {}` da el número de Nusselt y la caída de presión de una fila
+Reynolds number between the tubes: {} (turbulent, k-omega SST). Once solved, `vortia tube-bank {}` gives the Nusselt number and the pressure drop of a row	Número de Reynolds entre los tubos: {} (turbulento, k-omega SST). Una vez resuelto, `vortia tube-bank {}` da el número de Nusselt y la caída de presión de una fila
+this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides and two symmetry planes	este caso no es un periodo de un banco de tubos: necesita una pared redonda, dos lados cíclicos y dos planos de simetría
+the cells at the tubes are too thin for this bank: raise y-plus	las celdas junto a los tubos son demasiado finas para este banco: sube y-plus
+{q} must be between {} and 50 diameters, not {}	{q}: hace falta un valor entre {} y 50 diámetros, no {}
+the tubes are at the temperature of the fluid: there is no heat to work out	los tubos están a la temperatura del fluido: no hay calor que calcular
+the rows are too close to each other for how far apart their tubes are: raise the longitudinal pitch	las filas están demasiado juntas para lo separados que están sus tubos: sube el paso longitudinal
+this is not one period of a bank of tubes: its walls are not half circles of one size with their centres on the symmetry planes	esto no es un periodo de un banco de tubos: sus paredes no son medios círculos del mismo tamaño con el centro en los planos de simetría
+this is not one period of a bank of tubes: it has no walls	esto no es un periodo de un banco de tubos: no tiene paredes
+this is not one period of a bank of tubes: it needs two periodic sides across x	esto no es un periodo de un banco de tubos: necesita dos lados periódicos perpendiculares a x
+this is not one period of a bank of tubes: its rows are neither one behind the other nor staggered	esto no es un periodo de un banco de tubos: sus filas no están ni una detrás de otra ni al tresbolillo
+nothing flows along x through this bank	por este banco no circula nada a lo largo de x
+a bank of tubes is measured in an incompressible flow only	un banco de tubos solo se mide en un flujo incompresible
+{}/uniform holds no pressure gradient: the flow must be driven by a meanVelocityForce	{}/uniform no tiene gradiente de presión: el flujo debe moverlo un meanVelocityForce
+patch '{}' is cyclic but does not name its neighbourPatch	el parche '{}' es cíclico pero no nombra su neighbourPatch
+patch '{}' names '{}' as its other side, which is not a cyclic patch of the mesh	el parche '{}' nombra '{}' como su otro lado, que no es un parche cíclico de la malla
+the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones	los lados periódicos '{}' y '{}' tienen {} y {} caras: deben tener las mismas
+the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of {} away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a un periodo de {} en el otro lado

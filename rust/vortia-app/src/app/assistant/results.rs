@@ -125,6 +125,7 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
     }
     walls(&case, &time, input, &mut out)?;
     duct(&case, &time, &mut out);
+    tube_bank(&case, &time, &mut out);
     forces(&case, &time, input, &mut out)?;
     points(&case, &time, input, &mut out)?;
     Ok(Done {
@@ -220,6 +221,40 @@ fn duct(case: &Case, time: &str, out: &mut Value) {
             "x": end.x, "nusselt": end.nusselt, "darcy_friction": end.friction,
             "bulk_temperature": end.bulk_temperature, "wall_temperature": end.wall_temperature,
             "reference": reference}),
+    );
+}
+
+/// The heat transfer and the pressure drop of a case that is a bank of tubes, beside the
+/// correlations.
+fn tube_bank(case: &Case, time: &str, out: &mut Value) {
+    if time == "0" {
+        return;
+    }
+    let Some(b) = case
+        .tube_bank_wall()
+        .and_then(|w| case.tube_bank(time, w).ok())
+    else {
+        return;
+    };
+    let prandtl = b.heat.map(|h| h.prandtl);
+    let known = vortia_eng::tube_bank::tube_bank(
+        b.reynolds,
+        prandtl.unwrap_or(f64::NAN),
+        b.pitch_ratios(),
+        b.staggered,
+    );
+    add(
+        out,
+        "tube_bank",
+        json!({"staggered": b.staggered, "pitches_over_diameter": [b.pitch_ratios().0, b.pitch_ratios().1],
+            "reynolds": b.reynolds, "speed_between_tubes": b.speeds.1, "y_plus_max": b.y_plus,
+            "pressure_drop_per_row_over_dynamic": b.pressure_drop,
+            "heat": b.heat.map(|h| json!({"nusselt": h.nusselt, "prandtl": h.prandtl,
+                "bulk_in": h.bulk.0, "bulk_out": h.bulk.1, "tubes": h.wall_temperature})),
+            "reference": {"nusselt_zukauskas": known.zukauskas, "nusselt_esdu": known.esdu,
+                "pressure_drop_gaddis_gnielinski": known.pressure},
+            "note": if b.staggered { "The references scatter by 15 to 25 %." } else {
+                "The references scatter by 15 to 25 %. In line, a steady flow reads low, down to half of them." }}),
     );
 }
 

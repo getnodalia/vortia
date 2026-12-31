@@ -110,6 +110,8 @@ Area	Area
 Area {}	Area {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Area, momenti d'inerzia secondi, moduli di resistenza e raggio di girazione di un rettangolo pieno.
 Around a CAD file	Attorno a un file CAD
+Around a tube	Attorno a un tubo
+Arrangement	Disposizione
 Array	Matrice
 Arrows	Frecce
 Aspect ratio	Allungamento alare
@@ -154,6 +156,8 @@ Bending moment	Momento flettente
 Bending moment (sagging +)	Momento flettente (flessione positiva verso il basso +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Tra numeri di Reynolds di 2300 e 3000 un condotto non è né laminare né turbolento: lì non vale nessuna correlazione.
 Between plates	Tra piastre
+Between rows	Tra le file
+Between tubes of a row	Tra i tubi di una fila
 Blank	Vuoto
 Blank drawing	Disegno vuoto
 Block	Blocco
@@ -207,6 +211,7 @@ Cells along each surface	Celle lungo ogni superficie
 Cells along the axis	Celle lungo l'asse
 Cells along the plate	Celle lungo la piastra
 Cells along the wake	Celle lungo la scia
+Cells around half a tube	Celle attorno a mezzo tubo
 Cells outside the orifice	Celle fuori dall'orifizio
 Cells to the far field	Celle fino al campo lontano
 Cells up	Celle in altezza
@@ -505,6 +510,7 @@ Flange thickness	Spessore dell'ala
 Flange width	Larghezza dell'ala
 Flat plate	Piastra piana
 Flow	Flusso
+Flow across heated tubes	Flusso attraverso tubi caldi
 Flow deflection	Deflessione del flusso
 Flow depth	Altezza del flusso
 Flow turning round a convex corner through an expansion fan.	Flusso che gira attorno a uno spigolo convesso attraverso un ventaglio di espansione.
@@ -512,6 +518,7 @@ Flow velocity stopped	La velocità del flusso si è arrestata
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Flusso, altezza normale e critica e numero di Froude di un canale trapezio.
 Fluent results	Risultati Fluent
 Fluid	Fluido
+Fluid temperature	Temperatura del fluido
 Fluids	Fluidi
 Flux out	Flusso in uscita
 Flux out of all patches	Flusso in uscita da tutte le patch
@@ -541,6 +548,7 @@ Free-stream pressure	Pressione della corrente libera
 Frequency	Frequenza
 Frequency (Hz)	Frequenza (Hz)
 Friction along the stream	Attrito lungo la corrente
+Friction coefficient	Coefficiente d'attrito
 Friction drop	Caduta per attrito
 Friction factor f	Fattore d'attrito f
 Friction parameter 4 f L / D	Parametro d'attrito 4 f L / D
@@ -642,6 +650,7 @@ I or H section	Sezione a I o a H
 If it was moved or deleted, Home shows instead	Se è stato spostato o eliminato, viene mostrata la Home
 Imbalance	Squilibrio
 Impact pressure	Pressione d'impatto
+In line	In linea
 In time	Nel tempo
 Include a verified copy of the Workbench project and its entire _files folder	Includi una copia verificata del progetto Workbench e l'intera cartella _files
 Induced drag coefficient	Coefficiente di resistenza indotta
@@ -850,6 +859,7 @@ Offset	Offset
 On the labels of the colour scale: {}, {}, {}.	Sulle etichette della scala dei colori: {}, {}, {}.
 Once	Una volta
 One number of saved reports side by side, against the baseline.	Un numero di report salvati affiancati, rispetto alla baseline.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Un periodo dei tubi di uno scambiatore di calore, all'interno del banco, dove ogni fila vede lo stesso flusso. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 300, k-ω SST sopra. Il calore non cambia il flusso. I risultati danno il numero di Nusselt e la caduta di pressione di una fila accanto alle correlazioni.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Un'istruzione per riga: nodo, asta, vincolo, carico, sezione, materiale, massa. Le unità sono kN, m, GPa, MPa, mm e kg. I carichi sulle aste seguono l'asta: un carico verso il basso su una trave disegnata da sinistra a destra è negativo.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Hanno significato solo la forma di un modo e la sua frequenza: la forma è disegnata ingrandita, e la sua oscillazione è un'immagine del moto, non della sua velocità.
 Open	Apri
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Espansione di Prandtl–Meyer
 Preferences	Preferenze
 Pressure	Pressione
 Pressure and friction on the surface	Pressione e attrito sulla superficie
+Pressure coefficient	Coefficiente di pressione
 Pressure coefficient (suction up)	Coefficiente di pressione (depressione verso l'alto)
 Pressure drop in a water pipe	Caduta di pressione in un tubo d'acqua
+Pressure drop of a row, over ρU²/2	Caduta di pressione di una fila, su ρU²/2
 Pressure outlet	Uscita di pressione
 Pressures on faces	Pressioni sulle facce
 Pressurised hole in a plate	Foro pressurizzato in una piastra
@@ -1209,6 +1221,7 @@ Specific heat	Calore specifico
 Specific impulse	Impulso specifico
 Spectrum	Spettro
 Speed	Velocità
+Speed ahead of the tubes	Velocità a monte dei tubi
 Speed of sound	Velocità del suono
 Sphere	Sfera
 Sphere stress	Sforzo sferico
@@ -1217,6 +1230,8 @@ Spring index	Indice della molla
 Spring rate	Costante elastica della molla
 Square hole	Foro quadrato
 Square hole in a plate in shear	Foro quadrato in una piastra a taglio
+Staggered	Sfalsati
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Tubi sfalsati, distanti {} × {} diametri, numero di Reynolds {}
 Standard atmosphere	Atmosfera standard
 Start	Inizio
 Start at the end of a line or an arc.	Inizia dalla fine di una linea o di un arco.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	Non è stato possibile acquisire l'immagine.
 The picture that covers the window while Vortia gets ready	L'immagine che copre la finestra mentre Vortia si prepara
 The position	La posizione
 The position needs a number.	La posizione richiede un numero.
+The pressure is p/ρ	La pressione è p/ρ
 The provider, the permissions and access for other programs.	Il fornitore, i permessi e l'accesso per altri programmi.
 The reference area	L'area di riferimento
 The reference density	La densità di riferimento
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	Le impostazioni non possono camb
 The smallest inside diameter that carries a flow within a pressure drop.	Il diametro interno più piccolo che porta un flusso entro una caduta di pressione.
 The solution left its physical range	La soluzione è uscita dal suo intervallo fisico
 The solver's output appears here.	L'output del solutore compare qui.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	La velocità è quella media dove i tubi lasciano meno spazio. I riferimenti sono adattati a misure, che si disperdono dal 15 al 25 %.
 The speed the runs opened from now on start playing at	La velocità con cui partono le esecuzioni aperte da ora in poi
 The stream and the lift cannot be along the same axis.	La corrente e la portanza non possono essere sullo stesso asse.
 The stress grows towards the top, where the bar is held.	Lo sforzo cresce verso l'alto, dove la barra è bloccata.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Velocità aerodinamica vera, calibrata 
 Truss	Reticolo
 Truss bar	Asta di reticolo
 Truss span	Luce del reticolo
+Tube bank	Banco di tubi
+Tube diameter	Diametro dei tubi
+Tubes	Tubi
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Tubi in linea, distanti {} × {} diametri, numero di Reynolds {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Tubi in linea: un flusso stazionario passa dritto tra di essi e lascia fluido fermo dietro ciascuno. In un banco reale oscilla e si mescola, perciò il calore e la caduta di pressione possono risultare la metà di quanto si misura.
 Tunnel ahead of the body	Galleria davanti al corpo
 Tunnel at each side	Galleria su ciascun lato
 Tunnel behind the body	Galleria dietro al corpo
@@ -1523,6 +1545,7 @@ Wahl factor	Fattore di Wahl
 Wake length	Lunghezza della scia
 Wall	Parete
 Wall by part	Parete per parte
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Le funzioni di parete non colgono bene dove il flusso si stacca da un tubo tondo: il calore può risultare più basso del 40 % e la caduta di pressione più alta del 40 %. Usa una prima cella con y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Funzioni di parete · Rapporto di viscosità turbolenta in ingresso 10
 Wall thickness	Spessore della parete
 Walls	Pareti
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Modulo di Young della parete
 Your own agents over MCP	I tuoi agenti tramite MCP
 Zero-lift angle	Angolo di portanza nulla
 axis {} is not x, y or z	l'asse {} non è x, y o z
+constant	costante
 deformation	deformazione
+distance {}	distanza {}
 enlarged	ingrandito
 from rho	da rho
 from the {} folder	dalla cartella {}
@@ -1637,4 +1662,5 @@ yields	snervamento
 {} triangles, {} × {} × {} m	{} triangoli, {} × {} × {} m
 {} — replaced on save	{} — sostituito al salvataggio
 {}: '{}' cannot be part of a scheme.	{}: '{}' non può far parte di uno schema.
+{}° from where the flow meets it	{}° da dove arriva il flusso
 ω (rad/s)	ω (rad/s)

@@ -110,6 +110,8 @@ Area	Vlak
 Area {}	Oppervlakte {}
 Area, second moments, section moduli and radius of gyration of a solid rectangle.	Oppervlak, tweede momenten, doorsnedemodules en traagheidsstraal van een massieve rechthoek.
 Around a CAD file	Rond een CAD-bestand
+Around a tube	Rond een buis
+Arrangement	Opstelling
 Array	Patroon
 Arrows	Pijlen
 Aspect ratio	Slankheidsverhouding
@@ -154,6 +156,8 @@ Bending moment	Buigmoment
 Bending moment (sagging +)	Buigmoment (doorzakkend +)
 Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Tussen Reynoldsgetallen van 2300 en 3000 is een kanaal noch laminair noch turbulent: daar geldt geen enkele correlatie.
 Between plates	Tussen platen
+Between rows	Tussen rijen
+Between tubes of a row	Tussen buizen van een rij
 Blank	Leeg
 Blank drawing	Lege tekening
 Block	Blok
@@ -207,6 +211,7 @@ Cells along each surface	Cellen langs elk oppervlak
 Cells along the axis	Cellen langs de as
 Cells along the plate	Cellen langs de plaat
 Cells along the wake	Cellen langs de zog
+Cells around half a tube	Cellen rond een halve buis
 Cells outside the orifice	Cellen buiten de opening
 Cells to the far field	Cellen tot het verre veld
 Cells up	Cellen in de hoogte
@@ -505,6 +510,7 @@ Flange thickness	Flensdikte
 Flange width	Flensbreedte
 Flat plate	Vlakke plaat
 Flow	Stroming
+Flow across heated tubes	Stroming dwars op warme buizen
 Flow deflection	Stroomafbuiging
 Flow depth	Stroomdiepte
 Flow turning round a convex corner through an expansion fan.	Stroming die rond een convexe hoek draait via een expansieventilator.
@@ -512,6 +518,7 @@ Flow velocity stopped	Stroomsnelheid gestopt
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Stroming, normale en kritieke diepte en Froude-getal van een trapeziumvormig kanaal.
 Fluent results	Fluent-resultaten
 Fluid	Vloeistof
+Fluid temperature	Vloeistoftemperatuur
 Fluids	Vloeistoffen
 Flux out	Uitstroom
 Flux out of all patches	Flux uit alle randvlakken
@@ -541,6 +548,7 @@ Free-stream pressure	Druk van de vrije stroom
 Frequency	Frequentie
 Frequency (Hz)	Frequentie (Hz)
 Friction along the stream	Wrijving langs de stroom
+Friction coefficient	Wrijvingscoëfficiënt
 Friction drop	Wrijvingsverlies
 Friction factor f	Wrijvingsfactor f
 Friction parameter 4 f L / D	Wrijvingsparameter 4 f L / D
@@ -642,6 +650,7 @@ I or H section	I- of H-profiel
 If it was moved or deleted, Home shows instead	Als hij is verplaatst of verwijderd, toont Start in plaats daarvan
 Imbalance	Onbalans
 Impact pressure	Staudruk
+In line	In lijn
 In time	In de tijd
 Include a verified copy of the Workbench project and its entire _files folder	Een geverifieerde kopie van het Workbench-project en de volledige _files-map meenemen
 Induced drag coefficient	Geïnduceerde weerstandscoëfficiënt
@@ -850,6 +859,7 @@ Offset	Verschuiving
 On the labels of the colour scale: {}, {}, {}.	Op de labels van de kleurenschaal: {}, {}, {}.
 Once	Eenmaal
 One number of saved reports side by side, against the baseline.	Eén getal van bewaarde rapporten naast elkaar, tegenover de referentie.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Eén periode van de buizen van een warmtewisselaar, diep in de bundel, waar elke rij dezelfde stroming ziet. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en het drukverlies van een rij naast de correlaties.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Eén instructie per regel: knooppunt, staaf, steun, belasting, doorsnede, materiaal, massa. De eenheden zijn kN, m, GPa, MPa, mm en kg. Staafbelastingen volgen de staaf: een neerwaartse belasting op een balk die van links naar rechts is getekend, is negatief.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Alleen de vorm van een modus en de frequentie betekenen iets: de vorm wordt vergroot getekend, en de schommeling is een beeld van de beweging, niet van de snelheid.
 Open	Openen
@@ -957,8 +967,10 @@ Prandtl–Meyer expansion	Prandtl–Meyer-expansie
 Preferences	Voorkeuren
 Pressure	Druk
 Pressure and friction on the surface	Druk en wrijving op het oppervlak
+Pressure coefficient	Drukcoëfficiënt
 Pressure coefficient (suction up)	Drukcoëfficiënt (zuiging omhoog)
 Pressure drop in a water pipe	Drukval in een waterleiding
+Pressure drop of a row, over ρU²/2	Drukverlies van een rij, gedeeld door ρU²/2
 Pressure outlet	Drukuitlaat
 Pressures on faces	Drukken op vlakken
 Pressurised hole in a plate	Plaat met een gat onder druk
@@ -1209,6 +1221,7 @@ Specific heat	Soortelijke warmte
 Specific impulse	Specifieke impuls
 Spectrum	Spectrum
 Speed	Snelheid
+Speed ahead of the tubes	Snelheid vóór de buizen
 Speed of sound	Geluidssnelheid
 Sphere	Bol
 Sphere stress	Bolspanning
@@ -1217,6 +1230,8 @@ Spring index	Veerindex
 Spring rate	Veerconstante
 Square hole	Vierkant gat
 Square hole in a plate in shear	Vierkant gat in een plaat onder schuifspanning
+Staggered	Versprongen
+Staggered tubes, {} × {} diameters apart, Reynolds number {}	Versprongen buizen, {} × {} diameters uit elkaar, Reynoldsgetal {}
 Standard atmosphere	Standaardatmosfeer
 Start	Start
 Start at the end of a line or an arc.	Begin bij het eind van een lijn of boog.
@@ -1357,6 +1372,7 @@ The picture could not be taken.	De afbeelding kon niet worden gemaakt.
 The picture that covers the window while Vortia gets ready	Het beeld dat het venster bedekt terwijl Vortia zich voorbereidt
 The position	De positie
 The position needs a number.	De positie heeft een getal nodig.
+The pressure is p/ρ	De druk is p/ρ
 The provider, the permissions and access for other programs.	De aanbieder, de rechten en de toegang voor andere programma's.
 The reference area	Het referentieoppervlak
 The reference density	De referentiedichtheid
@@ -1376,6 +1392,7 @@ The settings cannot change while the case runs.	De instellingen kunnen niet vera
 The smallest inside diameter that carries a flow within a pressure drop.	De kleinste binnendiameter die een stroming draagt binnen een drukval.
 The solution left its physical range	De oplossing verliet haar fysieke bereik
 The solver's output appears here.	De uitvoer van de solver verschijnt hier.
+The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.	De snelheid is de gemiddelde waar de buizen de minste ruimte laten. De referenties zijn aangepast aan metingen, die 15 tot 25 % spreiden.
 The speed the runs opened from now on start playing at	De snelheid waarmee de berekeningen die vanaf nu worden geopend, beginnen af te spelen
 The stream and the lift cannot be along the same axis.	De stroom en de lift kunnen niet langs dezelfde as liggen.
 The stress grows towards the top, where the bar is held.	De spanning neemt toe richting de bovenkant, waar de staaf wordt vastgehouden.
@@ -1459,6 +1476,11 @@ True, calibrated and equivalent airspeed	Ware, gekalibreerde en equivalente luch
 Truss	Vakwerk
 Truss bar	Fachwerkstaaf
 Truss span	Vakwerkoverspanning
+Tube bank	Buizenbundel
+Tube diameter	Buisdiameter
+Tubes	Buizen
+Tubes in line, {} × {} diameters apart, Reynolds number {}	Buizen in lijn, {} × {} diameters uit elkaar, Reynoldsgetal {}
+Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Buizen in lijn: een stationaire stroming gaat er recht tussendoor en laat achter elke buis stilstaande vloeistof. In een echte bundel slingert en mengt ze, dus de warmte en het drukverlies kunnen de helft zijn van wat gemeten wordt.
 Tunnel ahead of the body	Tunnel voor het lichaam
 Tunnel at each side	Tunnel aan elke kant
 Tunnel behind the body	Tunnel achter het lichaam
@@ -1523,6 +1545,7 @@ Wahl factor	Wahl-factor
 Wake length	Lengte van de zog
 Wall	Wand
 Wall by part	Wand per onderdeel
+Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.	Wandfuncties vinden slecht waar de stroming een ronde buis loslaat: de warmte kan 40 % te laag uitkomen en het drukverlies 40 % te hoog. Gebruik een eerste cel bij y+ = 1.
 Wall functions · Inlet eddy viscosity ratio 10	Wandfuncties · Verhouding van wervelviscositeit bij instroom 10
 Wall thickness	Wanddikte
 Walls	Wanden
@@ -1563,7 +1586,9 @@ Young's modulus of the wall	Elasticiteitsmodulus van de wand
 Your own agents over MCP	Je eigen agenten via MCP
 Zero-lift angle	Nullifthoek
 axis {} is not x, y or z	as {} is niet x, y of z
+constant	constant
 deformation	vervorming
+distance {}	afstand {}
 enlarged	vergroot
 from rho	vanuit rho
 from the {} folder	uit de map {}
@@ -1637,4 +1662,5 @@ yields	bezwijkt
 {} triangles, {} × {} × {} m	{} driehoeken, {} × {} × {} m
 {} — replaced on save	{} — wordt bij opslaan vervangen
 {}: '{}' cannot be part of a scheme.	{}: '{}' kan geen deel van een schema zijn.
+{}° from where the flow meets it	{}° vanaf waar de stroming aankomt
 ω (rad/s)	ω (rad/s)

@@ -17,7 +17,7 @@ use vortia_core::{Aabb, Vec3};
 use vortia_mesh::PatchKind;
 use vortia_post::{
     Case, DuctReport, FieldReport, FieldValues, ForceReport, Sample, SectionReport, SurfaceReport,
-    WallReport,
+    TubeBankReport, WallReport,
 };
 
 mod analysis;
@@ -26,6 +26,7 @@ mod duct;
 mod forces;
 mod summary;
 mod surface;
+mod tube_bank;
 
 use super::{accent_button, corner, muted};
 use analysis::{SectionForm, section_card};
@@ -284,6 +285,9 @@ pub struct Results {
     walls: Slot<Vec<WallReport>>,
     /// The case read as a heated duct, when it is one.
     duct: Slot<Option<DuctReport>>,
+    /// The case read as a bank of tubes, when it is one, and what is drawn around a tube.
+    tube_bank: Slot<Option<TubeBankReport>>,
+    around: tube_bank::Around,
     line: LineForm,
     profile: Slot<Profile>,
     choice: usize,
@@ -338,6 +342,7 @@ impl Results {
         self.report.poll();
         self.walls.poll();
         self.duct.poll();
+        self.tube_bank.poll();
         if self.forces_form.is_empty()
             && let Slot::Done(Ok(walls)) = &self.walls
         {
@@ -393,6 +398,12 @@ impl Results {
             let case = Arc::clone(&case);
             self.duct = spawn(ctx, move || Ok(duct::of(&case, &time)));
         }
+        if self.tube_bank.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.tube_bank = spawn(ctx, move || Ok(tube_bank::of(&case, &time)));
+        }
         if self.report.is_idle()
             && let (Some(time), Some(field)) = (self.time.clone(), self.field.clone())
         {
@@ -425,6 +436,7 @@ impl Results {
         self.report = Slot::Idle;
         self.walls = Slot::Idle;
         self.duct = Slot::Idle;
+        self.tube_bank = Slot::Idle;
         self.profile = Slot::Idle;
         self.probe = Slot::Idle;
         self.section = Slot::Idle;
@@ -518,6 +530,7 @@ pub(super) fn results_tab(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: &
             walls_card(ui, p, &results.walls);
             ui.add_space(space::MD);
             duct::duct_card(ui, p, &results.duct);
+            tube_bank::tube_bank_card(ui, p, &results.tube_bank, &mut results.around);
             results.scroll_to(ui, Card::Probe);
             probe_card(ui, p, &case, results);
             ui.add_space(space::MD);
@@ -561,6 +574,9 @@ fn report_row(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
             let mut body = summary::markdown(&name, report, walls, forces);
             if let Slot::Done(Ok(Some(duct))) = &results.duct {
                 body.push_str(&duct::markdown(duct));
+            }
+            if let Slot::Done(Ok(Some(bank))) = &results.tube_bank {
+                body.push_str(&tube_bank::markdown(bank));
             }
             let field: String = report
                 .field
@@ -897,7 +913,9 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
                     });
                 }
                 let choice = results.choice.min(choices.len().saturating_sub(1));
-                plot(ui, p, &profile.runs(choice));
+                plot(ui, p, &profile.runs(choice), &|x| {
+                    trf("distance {}", &[&plain(x)])
+                });
                 ui.horizontal(|ui| {
                     save = ui.button(tr("Save CSV")).clicked();
                     if let Some((ok, message)) = &results.saved {
@@ -946,9 +964,9 @@ fn save_csv(dir: &Path, profile: &Profile) -> (bool, String) {
     }
 }
 
-/// The values against the distance along the line, with the range at the corners and the
+/// The values against where they are, said by `along`, with the range at the corners and the
 /// reading under the pointer.
-fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>]) {
+fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>], along: &dyn Fn(f64) -> String) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), PLOT_HEIGHT), Sense::hover());
     let painter = ui.painter_at(rect);
@@ -1023,7 +1041,7 @@ fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>]) {
     painter.text(
         Pos2::new(inner.right(), rect.bottom() - 4.0),
         Align2::RIGHT_BOTTOM,
-        format!("distance {}", plain(x1)),
+        along(x1),
         small.clone(),
         muted(p),
     );
@@ -1049,7 +1067,7 @@ fn plot(ui: &mut egui::Ui, p: &Palette, runs: &[Vec<(f64, f64)>]) {
     {
         let spot = to_screen((x, y));
         painter.circle_filled(spot, 4.0, ink);
-        let text = format!("{}  at {}", plain(y), plain(x));
+        let text = trf("{} at {}", &[&plain(y), &plain(x)]);
         let anchor = if spot.x > rect.center().x {
             Align2::RIGHT_BOTTOM
         } else {
