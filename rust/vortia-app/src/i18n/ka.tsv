@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	ფერთა სკალი�
 Once	ერთხელ
 One for each face	თითო ყოველი წახნაგისთვის
 One number of saved reports side by side, against the baseline.	შენახული ანგარიშების ერთი რიცხვი გვერდიგვერდ, საბაზისოსთან შედარებით.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	იხსნება {}-დან ერთი ნაწილი და რაც მისი ერთი მხრიდან გადის, მეორიდან შემოდის: მაჩვენებლები ყველა ნაწილს ერთად ეკუთვნის.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	თბოგადამცვლელის მილების ერთი პერიოდი კონის სიღრმეში, სადაც ყველა რიგი ერთსა და იმავე ნაკადს ხედავს. უკუმშვადი და სტაციონარული (simpleFoam) ან დროში მიდევნებული (pimpleFoam): ლამინარული რეინოლდსის 300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ერთი რიგის წნევის ვარდნას კორელაციების გვერდით.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	ერთი მტკიცება ხაზზე: კვანძი, ელემენტი, საყრდენი, დატვირთვა, კვეთი, მასალა, მასა. ერთეულებია kN, m, GPa, MPa, mm და kg. ელემენტის დატვირთვები ელემენტს მიჰყვება: მარცხნიდან მარჯვნივ დახატულ ძელზე ქვევით მიმართული დატვირთვა უარყოფითია.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	მნიშვნელობა აქვს მხოლოდ რეჟიმის ფორმას და მის სიხშირეს: ფორმა გადიდებულად იხატება, ხოლო მისი რხევა მოძრაობის სურათია და არა მისი სიჩქარე.
+Only the part that repeats	მხოლოდ განმეორებადი ნაწილი
 Open	ღია
 Open a case	შემთხვევის გახსნა
 Open a case first.	ჯერ გახსენით შემთხვევა.

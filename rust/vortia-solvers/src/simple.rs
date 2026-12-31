@@ -324,7 +324,7 @@ pub(crate) fn momentum_equation(
 /// Runs the case and returns what each iteration did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
-    let (mesh, fv) = case.periodic_mesh()?;
+    let (mesh, fv) = case.turning_mesh()?;
     let takes = Takes {
         mean_flow: true,
         frames: true,
@@ -382,6 +382,11 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         })?;
     let mut heat = Heat::read(case, &mesh, &start, nu, |name| relaxation.equation(name))?;
     let mut mean_flow = MeanFlow::read(case, &start)?;
+    if mean_flow.is_some() && fv.turns() {
+        return Err(SolverError::Setup(
+            "periodic sides that turn into each other cannot be used with a meanVelocityForce, whose push would have to turn with them".into(),
+        ));
+    }
     let valid = solution_directions(&mesh, &fv);
     let names = ["Ux", "Uy", "Uz"];
     let alpha_u = relaxation.equation("U");

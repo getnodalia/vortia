@@ -6,7 +6,9 @@
 //! Foundation and OpenCFD Ltd., GPL-3.0-or-later).
 
 use vortia_core::Vec3;
-use vortia_mesh::{MeshGeometry, Patch, PolyMesh};
+use vortia_mesh::{Across, MeshGeometry, Patch, PolyMesh};
+
+use crate::stress::Tensor;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FvGeometry {
@@ -29,10 +31,53 @@ pub struct FvGeometry {
     /// centre of the face, per internal face: zero where linear
     /// interpolation gives the value at the centre.
     pub skew_vecs: Vec<Vec3>,
-    /// The internal faces across a period, ascending, and what to add to the
-    /// face's centre to see it from its neighbour. Empty but for a mesh with
+    /// The internal faces across a period, ascending, and what takes the
+    /// neighbour to where the owner sees it. Empty but for a mesh with
     /// periodic sides.
-    across: Vec<(usize, Vec3)>,
+    across: Vec<(usize, Across)>,
+    /// For each internal face, one more than its place in `across`, or zero.
+    /// Empty but for a mesh with sides that turn into each other.
+    turned: Vec<u32>,
+}
+
+/// What the cells hold, turned with the side of a mesh it is on: a number stays, and a vector or
+/// a tensor turns.
+pub trait Turns: Copy {
+    /// By the turn `t`.
+    fn turned(self, t: &Tensor) -> Self;
+    /// `self + (by − less) times`.
+    fn plus(self, by: Self, less: Self, times: f64) -> Self;
+}
+
+impl Turns for f64 {
+    fn turned(self, _: &Tensor) -> Self {
+        self
+    }
+    fn plus(self, by: Self, less: Self, times: f64) -> Self {
+        self + (by - less) * times
+    }
+}
+
+impl Turns for Vec3 {
+    fn turned(self, t: &Tensor) -> Self {
+        transform(t, self)
+    }
+    fn plus(self, by: Self, less: Self, times: f64) -> Self {
+        self + (by - less) * times
+    }
+}
+
+impl Turns for Tensor {
+    fn turned(self, t: &Tensor) -> Self {
+        mat_mul(&mat_mul(t, &self), &transpose(t))
+    }
+    fn plus(mut self, by: Self, less: Self, times: f64) -> Self {
+        let given = by.iter().flatten().zip(less.iter().flatten());
+        for (x, (b, l)) in self.iter_mut().flatten().zip(given) {
+            *x += (b - l) * times;
+        }
+        self
+    }
 }
 
 impl FvGeometry {
@@ -61,7 +106,7 @@ impl FvGeometry {
 
             let delta = match nei.get(f) {
                 Some(&n) => {
-                    let c_nei = centre(n) + mesh.neighbour_shift(f);
+                    let c_nei = mesh.across(f).map_or(centre(n), |a| a.seen(centre(n)));
                     let sfd_own = sf.dot(cf - c_own).abs();
                     let sfd_nei = sf.dot(c_nei - cf).abs();
                     let sum = sfd_own + sfd_nei;
@@ -83,13 +128,20 @@ impl FvGeometry {
             }
         }
 
-        let across = mesh
-            .joined_faces()
-            .map(|(f, shift)| (f, shift * -1.0))
-            .collect();
+        let across: Vec<(usize, Across)> = mesh.joined_faces().collect();
+        let mut turned = Vec::new();
+        if across.iter().any(|(_, a)| a.turn.is_some()) {
+            turned = vec![0; n_internal];
+            for (k, (f, a)) in (1..).zip(&across) {
+                if let Some(slot) = turned.get_mut(*f).filter(|_| a.turn.is_some()) {
+                    *slot = k;
+                }
+            }
+        }
         Self {
             geo,
             across,
+            turned,
             mag_sf,
             weights,
             non_orth_delta_coeffs,
@@ -108,7 +160,7 @@ impl FvGeometry {
         }
         let across = self.across.binary_search_by_key(&f, |a| a.0).ok();
         Some(match across.and_then(|i| self.across.get(i)) {
-            Some(&(_, by)) => centre + by,
+            Some((_, a)) => a.back(centre),
             None => centre,
         })
     }
@@ -124,9 +176,63 @@ impl FvGeometry {
             return n - o;
         }
         match self.across.binary_search_by_key(&f, |a| a.0) {
-            Ok(i) => n - o - self.across.get(i).map_or_else(Vec3::default, |a| a.1),
+            Ok(i) => self.across.get(i).map_or(n, |a| a.1.seen(n)) - o,
             Err(_) => n - o,
         }
+    }
+
+    /// Whether some of the mesh's sides turn into each other.
+    pub fn turns(&self) -> bool {
+        !self.turned.is_empty()
+    }
+
+    /// The turn that takes the neighbour of face `f` to where the owner sees it.
+    fn turn(&self, f: usize) -> Option<&Tensor> {
+        let k = self.turned.get(f).filter(|&&k| k > 0)?;
+        self.across.get(*k as usize - 1)?.1.turn.as_ref()
+    }
+
+    /// What the neighbour of internal face `f` holds, as its owner sees it.
+    pub fn seen<T: Turns>(&self, f: usize, held: T) -> T {
+        self.turn(f).map_or(held, |t| held.turned(t))
+    }
+
+    /// What the owner of internal face `f` holds, as its neighbour sees it.
+    pub fn back<T: Turns>(&self, f: usize, held: T) -> T {
+        match self.turn(f) {
+            Some(t) => held.turned(&transpose(t)),
+            None => held,
+        }
+    }
+
+    /// Mends a sum over the faces into the cells that added `share(neighbour)` times `gave(face)`
+    /// to the neighbour of every face as the owner sees it, across the faces that turn.
+    pub fn mend<T>(
+        &self,
+        mesh: &PolyMesh,
+        out: &mut [T],
+        gave: impl Fn(usize) -> T,
+        share: impl Fn(usize) -> f64,
+    ) where
+        T: Turns,
+    {
+        if self.turned.is_empty() {
+            return;
+        }
+        for &(f, _) in &self.across {
+            if let Some(&n) = mesh.neighbour().get(f)
+                && let Some(x) = out.get_mut(n)
+            {
+                let given = gave(f);
+                *x = x.plus(self.back(f, given), given, share(n));
+            }
+        }
+    }
+
+    /// The volume of cell `c`, one where there is none.
+    pub(crate) fn volume(&self, c: usize) -> f64 {
+        let v = self.volumes().get(c).copied().unwrap_or(1.0);
+        if v > 0.0 { v } else { 1.0 }
     }
 
     pub fn volumes(&self) -> &[f64] {

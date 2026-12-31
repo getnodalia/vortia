@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	Pe etichetele scării de culori: 
 Once	O dată
 One for each face	Una pentru fiecare față
 One number of saved reports side by side, against the baseline.	Un număr de rapoarte salvate, unul lângă altul, față de referință.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Se rezolvă o parte din {}, iar ce iese printr-o latură a ei intră prin cealaltă: cifrele sunt ale tuturor părților la un loc.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	O perioadă a țevilor unui schimbător de căldură, în interiorul fasciculului, unde fiecare rând vede aceeași curgere. Incompresibil și staționar (simpleFoam) sau urmărit în timp (pimpleFoam): laminar sub un număr Reynolds de 300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și căderea de presiune a unui rând alături de corelații.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Câte o instrucțiune pe linie: nod, bară, reazem, sarcină, secțiune, material, masă. Unitățile sunt kN, m, GPa, MPa, mm și kg. Sarcinile pe bare urmează bara: o sarcină în jos pe o grindă desenată de la stânga la dreapta este negativă.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Doar forma unui mod și frecvența lui au sens: forma se desenează mărită, iar balansarea ei este o imagine a mișcării, nu viteza ei.
+Only the part that repeats	Doar partea care se repetă
 Open	Deschide
 Open a case	Deschide un caz
 Open a case first.	Deschide mai întâi un caz.

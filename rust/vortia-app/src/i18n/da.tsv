@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	På tallene på farveskalaen: {},
 Once	Én gang
 One for each face	Én for hver flade
 One number of saved reports side by side, against the baseline.	Et tal for gemte rapporter side om side mod udgangspunktet.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Én del af {} løses, og det, der forlader den ene side, kommer ind ad den anden: tallene gælder for alle delene tilsammen.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Én periode af rørene i en varmeveksler, dybt inde i bundtet, hvor hver række ser den samme strømning. Inkompressibel og stationær (simpleFoam) eller fulgt i tid (pimpleFoam): laminar under et Reynolds-tal på 300, k-ω SST derover. Varmen ændrer ikke strømningen. Resultaterne giver Nusselts tal og en rækkes tryktab ved siden af korrelationerne.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Én sætning pr. linje: knude, stav, understøtning, last, tværsnit, materiale, masse. Enhederne er kN, m, GPa, MPa, mm og kg. Stavlaster følger staven: en nedadrettet last på en bjælke tegnet fra venstre mod højre er negativ.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Kun svingningsformens form og dens frekvens betyder noget: formen tegnes forstørret, og dens udsving er et billede af bevægelsen, ikke dens hastighed.
+Only the part that repeats	Kun den del, der gentages
 Open	Åbn
 Open a case	Åbn en case
 Open a case first.	Åbn en case først.

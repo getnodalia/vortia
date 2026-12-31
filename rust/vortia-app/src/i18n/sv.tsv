@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	På etiketterna på färgskalan: 
 Once	En gång
 One for each face	En för varje sida
 One number of saved reports side by side, against the baseline.	Ett antal sparade rapporter sida vid sida, mot baslinjen.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	En del av {} löses, och det som lämnar den ena sidan kommer in genom den andra: siffrorna gäller alla delar tillsammans.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	En period av rören i en värmeväxlare, djupt inne i knippet, där varje rad ser samma strömning. Inkompressibel och stationär (simpleFoam) eller följd i tid (pimpleFoam): laminär under ett Reynolds-tal på 300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och en rads tryckfall bredvid korrelationerna.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	En sats per rad: nod, stav, stöd, last, tvärsnitt, material, massa. Enheterna är kN, m, GPa, MPa, mm och kg. Stavlaster följer staven: en nedåtriktad last på en balk ritad från vänster till höger är negativ.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Bara egenformens form och dess frekvens betyder något: formen ritas förstorad, och dess svängning är en bild av rörelsen, inte dess hastighet.
+Only the part that repeats	Bara den del som upprepas
 Open	Öppna
 Open a case	Öppna ett fall
 Open a case first.	Öppna ett fall först.

@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	На подписях цвето�
 Once	Один раз
 One for each face	По одной на каждую грань
 One number of saved reports side by side, against the baseline.	Одно число сохранённых отчётов рядом друг с другом, относительно базового.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Решается одна часть из {}, и то, что выходит через одну её сторону, входит через другую: значения относятся ко всем частям вместе.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Один период труб теплообменника в глубине пучка, где каждый ряд обтекается одинаково. Несжимаемое и стационарное (simpleFoam) или прослеженное во времени (pimpleFoam): ламинарное при числе Рейнольдса ниже 300, выше k-ω SST. Тепло не меняет течение. Результаты дают число Нуссельта и потерю давления на ряд рядом с корреляциями.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Одна инструкция в строке: узел, стержень, опора, нагрузка, сечение, материал, масса. Единицы: кН, м, ГПа, МПа, мм и кг. Нагрузки на стержни следуют за стержнем: нагрузка вниз на балку, нарисованную слева направо, отрицательна.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Имеют значение только форма формы колебаний и её частота: форма рисуется увеличенной, а её размах — лишь картинка движения, а не его скорость.
+Only the part that repeats	Только повторяющаяся часть
 Open	Открыть
 Open a case	Открыть задачу
 Open a case first.	Сначала откройте задачу.

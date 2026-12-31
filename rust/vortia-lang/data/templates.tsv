@@ -588,6 +588,19 @@ a bank of tubes is measured in an incompressible flow only	un banco de tubos sol
 patch '{}' is cyclic but does not name its neighbourPatch	el parche '{}' es cíclico pero no nombra su neighbourPatch
 patch '{}' names '{}' as its other side, which is not a cyclic patch of the mesh	el parche '{}' nombra '{}' como su otro lado, que no es un parche cíclico de la malla
 the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones	los lados periódicos '{}' y '{}' tienen {} y {} caras: deben tener las mismas
+the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of 1/{} of a turn away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a 1/{} de vuelta en el otro lado
+the periodic sides '{}' and '{}' must turn about the same axis, or neither turn	los lados periódicos '{}' y '{}' deben girar alrededor del mismo eje, o no girar ninguno
+the periodic sides '{}' and '{}' are {} degrees apart about their axis, which does not go a whole number of times into the circle	los lados periódicos '{}' y '{}' están a {} grados alrededor de su eje, que no caben un número entero de veces en la circunferencia
+the periodic patch '{}' has the transform '{}', which is not known	el contorno periódico '{}' tiene la transformación '{}', que no se conoce
+the periodic patch '{}' turns, but does not say about what: it needs a rotationAxis and a rotationCentre	el contorno periódico '{}' gira, pero no dice alrededor de qué: necesita rotationAxis y rotationCentre
+periodic sides that turn into each other are only solved by simpleFoam	los lados periódicos que giran uno hasta el otro solo los resuelve simpleFoam
+the periodic sides turn into each other: only sides moved along a line can repeat a rise in temperature	los lados periódicos giran uno hasta el otro: solo los desplazados en línea recta pueden repetir una subida de temperatura
+periodic sides that turn into each other cannot be used with a meanVelocityForce, whose push would have to turn with them	los lados periódicos que giran uno hasta el otro no se pueden usar con meanVelocityForce, cuyo empuje tendría que girar con ellos
+a curve inside the region that is not closed must start and end at corners of its boundary	una curva dentro de la región que no sea cerrada debe empezar y acabar en esquinas de su contorno
+the sides '{}' and '{}' are not the same line, one turned from the other	los lados '{}' y '{}' no son la misma línea, una girada respecto de la otra
+in a casing no two passages have the same flow: solve the whole wheel, or take the casing away	dentro de una carcasa no hay dos canales con el mismo flujo: resuelve el rodete entero o quita la carcasa
+without blades nor baffles no part of the tank repeats: solve all of it	sin palas ni deflectores no hay ninguna parte del depósito que se repita: resuélvelo entero
+{} blades and {} baffles do not repeat in a turn: solve the whole tank, or change one of them	{} palas y {} deflectores no se repiten en una vuelta: resuelve el depósito entero o cambia uno de los dos números
 the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of {} away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a un periodo de {} en el otro lado
 {} wall faces have no thin layers, because they do not fit there: the friction and the heat on them are rough	{} caras de pared no tienen capas finas, porque ahí no caben: la fricción y el calor en ellas son aproximados
 the part has no piece '{}': it has {}	la pieza no tiene ninguna parte '{}': tiene {}

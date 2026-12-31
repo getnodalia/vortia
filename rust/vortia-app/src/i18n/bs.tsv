@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	Na oznakama skale boja: {}, {}, {
 Once	Jednom
 One for each face	Jedan za svaku stranu
 One number of saved reports side by side, against the baseline.	Jedan broj sačuvanih izvještaja jedan pored drugog, u odnosu na osnovu.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Rješava se jedan dio od {}, a ono što izađe kroz jednu njegovu stranu ulazi kroz drugu: brojke vrijede za sve dijelove zajedno.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedan period cijevi izmjenjivača toplote, duboko u snopu, gdje svaki red vidi isto strujanje. Nestišljivo i stacionarno (simpleFoam) ili praćeno u vremenu (pimpleFoam): laminarno ispod Rejnoldsovog broja 300, k-ω SST iznad njega. Toplota ne mijenja strujanje. Rezultati daju Nuselov broj i pad pritiska jednog reda uz korelacije.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna izjava po redu: čvor, element, oslonac, opterećenje, presjek, materijal, masa. Jedinice su kN, m, GPa, MPa, mm i kg. Opterećenja štapova prate štap: opterećenje nadolje na gredi nacrtanoj s lijeva na desno je negativno.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Samo oblik moda i njegova frekvencija imaju smisla: oblik je prikazan uvećano, a njegovo ljuljanje je slika kretanja, a ne brzina.
+Only the part that repeats	Samo dio koji se ponavlja
 Open	Otvori
 Open a case	Otvori slučaj
 Open a case first.	Prvo otvori slučaj.

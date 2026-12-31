@@ -587,6 +587,12 @@ fn rotor(
         if let Some(reynolds) = r.reynolds() {
             out.push_str(&format!(", Reynolds number {reynolds:.4e}"));
         }
+        if r.passages > 1 {
+            out.push_str(&format!(
+                "\n    one part of {} is solved, and it repeats round the axis: the figures are those of all of them",
+                r.passages
+            ));
+        }
         let (torque, power) = match (r.per_unit_density, r.is_two_dimensional()) {
             (false, false) => ("N m", "W"),
             (false, true) => ("N m per metre", "W per metre"),

@@ -185,6 +185,14 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_period_that_turns_is_said_as_a_part_of_a_turn() {
+        let said = es(
+            "the periodic sides 'a' and 'b' do not match: the face at (1.0 -0.5 0.0) has none a period of 1/6 of a turn away on the other side",
+        );
+        assert!(said.contains("no tiene otra a 1/6 de vuelta"), "{said}");
+    }
+
     fn env(pairs: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> Option<String> {
         move |name| {
             pairs

@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	Trên nhãn của thang màu: {},
 Once	Một lần
 One for each face	Mỗi mặt một phần
 One number of saved reports side by side, against the baseline.	Một số báo cáo đã lưu đặt cạnh nhau, so với mốc chuẩn.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Chỉ giải một phần trong {}, và dòng đi ra ở một bên sẽ đi vào ở bên kia: các con số là của tất cả các phần gộp lại.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Một chu kỳ của các ống trong thiết bị trao đổi nhiệt, sâu bên trong chùm, nơi mọi hàng đều gặp cùng một dòng chảy. Không nén được và dừng (simpleFoam) hoặc được theo dõi theo thời gian (pimpleFoam): chảy tầng dưới số Reynolds 300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và độ sụt áp của một hàng bên cạnh các tương quan.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Mỗi dòng một lệnh: nút, thanh, gối, tải, tiết diện, vật liệu, khối lượng. Đơn vị là kN, m, GPa, MPa, mm và kg. Tải trên thanh đi theo thanh: tải hướng xuống trên dầm vẽ từ trái sang phải là âm.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Chỉ hình dạng của một dạng dao động và tần số của nó có ý nghĩa: hình được vẽ phóng to, và độ lắc của nó chỉ là hình ảnh của chuyển động, không phải tốc độ của nó.
+Only the part that repeats	Chỉ phần lặp lại
 Open	Mở
 Open a case	Mở trường hợp
 Open a case first.	Hãy mở một trường hợp trước.

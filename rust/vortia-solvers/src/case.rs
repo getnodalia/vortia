@@ -271,8 +271,21 @@ impl Case {
         Ok((mesh, fv))
     }
 
-    /// [`mesh`](Self::mesh) with its periodic sides made one, for the solvers that take them.
+    /// [`turning_mesh`](Self::turning_mesh), for the solvers that only take periodic sides moved
+    /// along a line.
     pub fn periodic_mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
+        let (mesh, fv) = self.turning_mesh()?;
+        if fv.turns() {
+            return Err(SolverError::Setup(
+                "periodic sides that turn into each other are only solved by simpleFoam".into(),
+            ));
+        }
+        Ok((mesh, fv))
+    }
+
+    /// [`mesh`](Self::mesh) with its periodic sides made one, for the solvers that take them,
+    /// those that turn into each other too.
+    pub fn turning_mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
         let (mesh, fv) = self.mesh()?;
         if mesh.patches().iter().all(|p| p.kind != PatchKind::Cyclic) {
             return Ok((mesh, fv));

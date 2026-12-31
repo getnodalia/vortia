@@ -85,6 +85,22 @@ fn a_wheel_lifts_the_fluid_by_what_its_shaft_gives() {
     assert!((ratio - 1.0).abs() < 0.01, "{ratio}");
 }
 
+/// What leaves by one side of a passage comes in by the other, turned.
+#[test]
+fn one_passage_says_what_the_whole_wheel_does() {
+    let all = solve(&pump());
+    let one = solve(&Impeller {
+        passage: true,
+        ..pump()
+    });
+    assert_eq!((all.passages, one.passages), (1, pump().blades));
+    let near = |a: f64, b: f64, most: f64| assert!((a / b - 1.0).abs() < most, "{a} {b}");
+    near(one.torque(), all.torque(), 0.01);
+    let [one, all] = [one, all].map(|r| r.through.expect("the fluid goes through it"));
+    near(one.flow, all.flow, 1.0e-3);
+    near(one.head(), all.head(), 0.01);
+}
+
 /// The flow a pressure drives through a wheel is the one that needs that pressure.
 #[test]
 fn a_wheel_finds_the_flow_of_the_pressure_it_is_given() {
@@ -140,6 +156,7 @@ fn a_wheel_made_and_read_in_the_terminal() {
         made && said.contains("5.97 m/s") && said.contains("whole=1"),
         "{said}"
     );
+    assert!(said.contains("5 times in a turn"), "{said}");
     assert!(vortia(&["solve", &fan]).0);
     let (read, said) = vortia(&["rotor", &fan]);
     assert!(read, "{said}");
@@ -148,4 +165,10 @@ fn a_wheel_made_and_read_in_the_terminal() {
     }
     let (made, said) = vortia(&["new", "impeller", &path("no"), "casing-end=1"]);
     assert!(!made && said.contains("casing-end"), "{said}");
+    let one = path("one");
+    let (made, said) = vortia(&["new", "impeller", &one, "cells=40", "passage=1"]);
+    assert!(made && said.contains("One part of 6"), "{said}");
+    assert!(vortia(&["solve", &one]).0);
+    let (read, said) = vortia(&["rotor", &one]);
+    assert!(read && said.contains("one part of 6 is solved"), "{said}");
 }

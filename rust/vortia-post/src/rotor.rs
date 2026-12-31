@@ -83,6 +83,9 @@ pub struct RotorReport {
     pub viscosity: Option<f64>,
     /// Whether torque and power are still to be multiplied by the density.
     pub per_unit_density: bool,
+    /// How many times the mesh goes into the circle, when it is one passage of the wheel. All the
+    /// figures are those of the whole wheel.
+    pub passages: usize,
     /// What the fluid does to the walls that turn, and to those that do not.
     pub turning: Vec<WallTorque>,
     pub still: Vec<WallTorque>,
@@ -285,6 +288,13 @@ impl Case {
                 wall.friction /= long;
             }
         }
+        // A passage stands for all of them.
+        let passages =
+            (mesh.passages(self.geometry())).map_err(|e| PostError::Invalid(e.to_string()))?;
+        for wall in turning.iter_mut().chain(&mut still) {
+            wall.pressure *= passages as f64;
+            wall.friction *= passages as f64;
+        }
         let closed = !mesh
             .patches()
             .iter()
@@ -313,6 +323,7 @@ impl Case {
             density,
             viscosity,
             per_unit_density: fluid.is_some() && density.is_none(),
+            passages,
             turning,
             still,
             closed,
@@ -322,14 +333,14 @@ impl Case {
         };
         let turning = zones.iter().filter(|z| z.omega.norm() > 0.0).count();
         if !closed && turning == 1 {
-            report.through = self.through(time, if flat { long } else { 1.0 });
+            report.through = self.through(time, passages as f64 / if flat { long } else { 1.0 });
         }
         report.swinging = self.swinging(time, zone, axis, &report);
         Ok(report)
     }
 
-    /// What goes through the case, over `long`, and how much its total pressure rises.
-    fn through(&self, time: &str, long: f64) -> Option<Through> {
+    /// What goes through the case, times `scale`, and how much its total pressure rises.
+    fn through(&self, time: &str, scale: f64) -> Option<Through> {
         let openings = self.openings(time).ok()?.openings;
         let side = |inwards: bool| {
             let (mut flow, mut carried) = (0.0, 0.0);
@@ -341,7 +352,7 @@ impl Case {
         };
         let ((flow, before), (_, after)) = (side(true)?, side(false)?);
         let through = Through {
-            flow: flow / long,
+            flow: flow * scale,
             rise: after - before,
         };
         (through.flow.is_finite() && through.rise.is_finite()).then_some(through)
@@ -436,6 +447,7 @@ mod tests {
             density,
             viscosity: None,
             per_unit_density,
+            passages: 1,
             // What the fluid does to the walls: against the turn when they push it.
             turning: vec![WallTorque {
                 patch: "rotor".to_owned(),

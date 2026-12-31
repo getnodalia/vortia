@@ -56,6 +56,20 @@ fn a_smooth_rotor_takes_the_exact_torque_of_two_cylinders() {
     assert!((rotor.reynolds().expect("it has a viscosity") / 20.0 - 1.0).abs() < 1.0e-6);
 }
 
+/// Six blades and four baffles are twice the same half.
+#[test]
+fn half_a_tank_says_what_the_whole_one_does() {
+    let mut tank = at(80.0);
+    let all = solve(&tank);
+    tank.passage = true;
+    let half = solve(&tank);
+    assert_eq!((all.passages, half.passages), (1, 2));
+    let ratio = half.torque() / all.torque();
+    assert!((ratio - 1.0).abs() < 0.01, "{ratio}");
+    let off = half.imbalance().expect("the tank is closed");
+    assert!(off.abs() < 0.08, "{off}");
+}
+
 #[test]
 fn blades_and_baffles_balance_and_do_not_mind_which_way_they_turn() {
     let mut tank = at(80.0);

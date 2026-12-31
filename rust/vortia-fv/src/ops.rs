@@ -175,7 +175,7 @@ pub fn diffusion(
                 else {
                     return 0.0;
                 };
-                let gf = gl * w + gu * (1.0 - w);
+                let gf = gl * w + fv.seen(f, gu) * (1.0 - w);
                 gamma * fv.mag_sf.get(f).copied().unwrap_or(0.0) * cv.dot(gf)
             },
             // −∇·(correction flux) moved to the right-hand side.

@@ -76,6 +76,8 @@ pub struct Patch {
     pub groups: Vec<String>,
     /// The patch a period away from this one, for a cyclic one.
     pub neighbour_patch: Option<String>,
+    /// The axis it turns about to become that one, when it does.
+    pub axis: Option<crate::periodic::Axis>,
 }
 
 impl Patch {
@@ -193,7 +195,12 @@ impl PolyMesh {
             if out.iter().any(|q: &Patch| q.name == p.name) {
                 return invalid(format!("two patches are named '{}'", p.name));
             }
+            let axis = match PatchKind::from_name(&p.kind) {
+                PatchKind::Cyclic => crate::periodic::Axis::read(&p.name, &p.dict)?,
+                _ => None,
+            };
             out.push(Patch {
+                axis,
                 kind: PatchKind::from_name(&p.kind),
                 name: p.name,
                 start: p.start_face,

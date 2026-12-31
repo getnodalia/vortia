@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	Sulle etichette della scala dei c
 Once	Una volta
 One for each face	Una per ogni faccia
 One number of saved reports side by side, against the baseline.	Un numero di report salvati affiancati, rispetto alla baseline.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Si risolve una parte su {}, e ciò che esce da uno dei suoi lati entra dall’altro: i valori sono quelli di tutte le parti insieme.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Un periodo dei tubi di uno scambiatore di calore, all'interno del banco, dove ogni fila vede lo stesso flusso. Incomprimibile e stazionario (simpleFoam) o seguito nel tempo (pimpleFoam): laminare sotto un numero di Reynolds di 300, k-ω SST sopra. Il calore non cambia il flusso. I risultati danno il numero di Nusselt e la caduta di pressione di una fila accanto alle correlazioni.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Un'istruzione per riga: nodo, asta, vincolo, carico, sezione, materiale, massa. Le unità sono kN, m, GPa, MPa, mm e kg. I carichi sulle aste seguono l'asta: un carico verso il basso su una trave disegnata da sinistra a destra è negativo.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Hanno significato solo la forma di un modo e la sua frequenza: la forma è disegnata ingrandita, e la sua oscillazione è un'immagine del moto, non della sua velocità.
+Only the part that repeats	Solo la parte che si ripete
 Open	Apri
 Open a case	Apri un caso
 Open a case first.	Apri prima un caso.

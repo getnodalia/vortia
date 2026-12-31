@@ -17,6 +17,9 @@
 //! The mesh is made of rings about the shaft, all cut at the same angles: at the sides of the
 //! blades and of the baffles. The blocks inside a blade, a baffle, the disc or the shaft are left
 //! out. The rings of a whole tank start at the axis, where the cells are prisms.
+//!
+//! With six blades and four baffles the second half of the tank is the first one turned: the part
+//! that repeats is enough, with sides that turn into each other (`cyclic`, `transform rotational`).
 
 use std::f64::consts::PI;
 
@@ -52,6 +55,17 @@ pub const BAFFLES: &str = "baffles";
 /// The two sides of a section, and the surface of a whole tank.
 const SECTION: &str = "frontAndBack";
 const SURFACE: &str = "surface";
+/// The two sides of the part that repeats.
+const SIDES: [(&str, &str); 2] = [
+    (
+        "side1",
+        "cyclic;\n        neighbourPatch side2;\n        transform rotational;\n        rotationAxis (0 0 1);\n        rotationCentre (0 0 0)",
+    ),
+    (
+        "side2",
+        "cyclic;\n        neighbourPatch side1;\n        transform rotational;\n        rotationAxis (0 0 1);\n        rotationCentre (0 0 0)",
+    ),
+];
 /// The record of the forces on the walls that stand still.
 const STILL_RECORD: &str = "forcesStill";
 /// The zone of the cells that turn.
@@ -90,6 +104,8 @@ pub struct StirredTank {
     pub model: EddyModel,
     /// Cells across the tank, away from the walls.
     pub cells: usize,
+    /// Solves only the part of the turn that repeats, when blades and baffles have one.
+    pub passage: bool,
     /// The rest of the tank, to solve it whole in 3D. `None` is the section.
     pub whole: Option<Whole>,
 }
@@ -180,6 +196,7 @@ impl Default for StirredTank {
             y_plus: 30.0,
             model: EddyModel::RealizableKEpsilon,
             cells: SECTION_CELLS,
+            passage: false,
             whole: None,
         }
     }
@@ -203,6 +220,8 @@ struct Blocks<'a> {
     /// What is under the first layer and over the last.
     below: &'static str,
     above: &'static str,
+    /// What the sectors add up to, in radians, when that is not a whole turn.
+    part: Option<f64>,
 }
 
 impl Blocks<'_> {
@@ -213,16 +232,26 @@ impl Blocks<'_> {
         // The vertices some block has, numbered as they are met.
         let mut numbers = std::collections::HashMap::new();
         let mut points = String::new();
+        // After the last sector comes the first, a turn away or what they add up to.
+        let angle = |k: usize, r: f64| {
+            let past = if k < n_cuts {
+                0.0
+            } else {
+                self.part.unwrap_or(2.0 * PI)
+            };
+            (self.angle)(k % n_cuts, r) + past
+        };
         let mut at = |k: usize, i: usize, j: usize| {
             let r = self.radii.get(i).copied().unwrap_or(0.0);
-            // The cuts all meet at the axis.
-            let k = if r > 0.0 { k % n_cuts } else { 0 };
+            // The cuts all meet at the axis, and the last with the first after a whole turn.
+            let k = match self.part {
+                _ if r <= 0.0 => 0,
+                None => k % n_cuts,
+                Some(_) => k,
+            };
             let next = numbers.len();
             *numbers.entry((k, i, j)).or_insert_with(|| {
-                let (a, z) = (
-                    (self.angle)(k, r),
-                    self.levels.get(j).copied().unwrap_or(0.0),
-                );
+                let (a, z) = (angle(k, r), self.levels.get(j).copied().unwrap_or(0.0));
                 points.push_str(&format!("    ({} {} {z})\n", r * a.cos(), r * a.sin()));
                 next
             })
@@ -249,6 +278,7 @@ impl Blocks<'_> {
                         sector.grading,
                         layer.grading
                     ));
+                    let [before, after] = SIDES.map(|s| self.part.map(|_| s.0));
                     // The four sides, from the one towards the axis on, each with what is past it.
                     let past = [
                         if i > 0 {
@@ -256,13 +286,13 @@ impl Blocks<'_> {
                         } else {
                             self.inside
                         },
-                        what(k + n_cuts - 1, i, j),
+                        what(k + n_cuts - 1, i, j).or(before.filter(|_| k == 0)),
                         if i + 1 < n_rings {
                             what(k, i + 1, j)
                         } else {
                             Some(TANK)
                         },
-                        what(k + 1, i, j),
+                        what(k + 1, i, j).or(after.filter(|_| k + 1 == n_cuts)),
                     ];
                     corners.rotate_right(1);
                     let mut walls = Vec::new();
@@ -298,11 +328,7 @@ impl Blocks<'_> {
         let mut arcs = String::new();
         for k in 0..n_cuts {
             for (i, &r) in self.radii.iter().enumerate().filter(|(_, r)| **r > 0.0) {
-                let (from, mut to) = ((self.angle)(k, r), (self.angle)((k + 1) % n_cuts, r));
-                if to <= from {
-                    to += 2.0 * PI;
-                }
-                let middle = 0.5 * (from + to);
+                let middle = 0.5 * (angle(k, r) + angle(k + 1, r));
                 for (j, &z) in self.levels.iter().enumerate() {
                     let fluid = [(i.checked_sub(1), j), (Some(i), j)]
                         .into_iter()
@@ -369,7 +395,7 @@ impl StirredTank {
     /// Sets one number by its name: `tank-diameter`, `rotor-diameter`, `shaft-diameter`, `blades`,
     /// `blade-thickness`, `baffles`, `baffle-width`, `baffle-thickness`, `blade-angle`, `rpm`,
     /// `viscosity`, `density`, `y-plus`, `realizable-k-epsilon` (1 takes that model, 0 k-ω SST),
-    /// `cells`; `whole` (1 solves the whole tank, with a turbine of the usual proportions) and after
+    /// `cells`, `passage` (1 solves the part of the turn that repeats); `whole` (1 solves the whole tank, with a turbine of the usual proportions) and after
     /// it `liquid-height`, `clearance`, `disc-diameter`, `disc-thickness`, `blade-height`,
     /// `blade-length`.
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
@@ -396,6 +422,7 @@ impl StirredTank {
                 }
             }
             "cells" => self.cells = crate::whole(name, value)?,
+            "passage" => self.passage = value != 0.0,
             "whole" => self.set_whole(value != 0.0),
             _ => {
                 let Some(whole) = &mut self.whole else {
@@ -498,13 +525,27 @@ impl StirredTank {
             // The blades and the baffles are apart by whole steps of a turn over the least common
             // multiple of how many there are, so half a step is the middle.
             None if self.blades > 0 && self.baffles > 0 => {
-                let (mut a, mut b) = (self.blades, self.baffles);
-                while b > 0 {
-                    (a, b) = (b, a % b);
-                }
-                PI / (self.blades / a * self.baffles) as f64
+                PI / (self.blades / self.repeats() * self.baffles) as f64
             }
             None => 0.0,
+        }
+    }
+
+    /// How many times the same blades and baffles come in a turn: 0 when it has neither.
+    pub fn repeats(&self) -> usize {
+        let (mut a, mut b) = (self.blades, self.baffles);
+        while b > 0 {
+            (a, b) = (b, a % b);
+        }
+        a
+    }
+
+    /// How many times what is solved goes into the tank.
+    pub fn times(&self) -> usize {
+        if self.passage {
+            self.repeats().max(1)
+        } else {
+            1
         }
     }
 
@@ -518,7 +559,7 @@ impl StirredTank {
         }
     }
 
-    /// The angles the rings are cut at, in order around the turn from the first.
+    /// The angles the rings are cut at, in order around what is solved of the turn.
     fn cuts(&self, [tip, inner]: [f64; 2]) -> Result<Vec<Cut>> {
         let turn = 2.0 * PI;
         let mut parts: Vec<(f64, f64, f64, Part)> = Vec::new();
@@ -552,7 +593,8 @@ impl StirredTank {
         }
         parts.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut cuts = Vec::new();
-        for (i, &(middle, half, wide, of)) in parts.iter().enumerate() {
+        let solved = parts.len() / self.times();
+        for (i, &(middle, half, wide, of)) in parts.iter().enumerate().take(solved) {
             if of == Part::Fluid {
                 cuts.push(Cut {
                     middle,
@@ -606,6 +648,16 @@ impl StirredTank {
             return Err(CaseError::Invalid(
                 "there may be no blades or two at least, and the same goes for the baffles".into(),
             ));
+        }
+        if self.passage && self.repeats() < 2 {
+            return Err(CaseError::Invalid(if self.repeats() == 0 {
+                "without blades nor baffles no part of the tank repeats: solve all of it".into()
+            } else {
+                format!(
+                    "{} blades and {} baffles do not repeat in a turn: solve the whole tank, or change one of them",
+                    self.blades, self.baffles
+                )
+            }));
         }
         if self.blade_angle.is_some_and(|a| !a.is_finite()) {
             return Err(CaseError::Invalid(
@@ -673,6 +725,13 @@ impl StirredTank {
                     text.push_str(&format!("        {line}\n"));
                 }
                 text.push_str("    }\n");
+            }
+            if self.passage {
+                for (side, _) in SIDES {
+                    text.push_str(&format!(
+                        "    {side}\n    {{\n        type            cyclic;\n    }}\n"
+                    ));
+                }
             }
             let (rest, kind) = match self.whole {
                 None => (SECTION, "empty"),
@@ -937,13 +996,14 @@ impl StirredTank {
         };
         // The cells of a whole tank are as wide as they may be by its wall.
         let wide = if self.whole.is_some() { inner } else { edge };
+        let period = 2.0 * PI / self.times() as f64;
         let sectors: Vec<(Spread, Part)> = cuts
             .iter()
             .zip(cuts.iter().cycle().skip(1))
             .map(|(a, b)| {
                 let mut turn = angle(b, edge) - angle(a, edge);
                 if turn <= 0.0 {
-                    turn += 2.0 * PI;
+                    turn += period;
                 }
                 // The size a cell has at the wall it is by, seen from the shaft.
                 let wall = |cut: &Cut| match cut.of {
@@ -1026,13 +1086,17 @@ impl StirredTank {
             inside: (!whole).then_some(ROTOR),
             below: if whole { TANK } else { SECTION },
             above: if whole { SURFACE } else { SECTION },
+            part: self.passage.then_some(period),
         };
+        let [first, second] = SIDES;
         Ok(blocks.dict(&[
             (ROTOR, "wall"),
             (TANK, "wall"),
             (BAFFLES, "wall"),
             (SECTION, "empty"),
             (SURFACE, "symmetryPlane"),
+            first,
+            second,
         ]))
     }
 }

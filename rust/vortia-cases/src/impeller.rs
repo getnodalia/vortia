@@ -7,6 +7,10 @@
 //! every passage has the same flow and that is what happens. In a casing the blades stay where they
 //! are drawn, so the answer is that of this position of them before the tongue.
 //!
+//! Since every passage of a wheel alone has the same flow, one is enough: from half way to the blade
+//! before to half way to the one after, with sides that turn into each other (`cyclic`, `transform
+//! rotational`).
+//!
 //! The floor of the space between the discs is flat and the roof comes down from the height of the
 //! entry to that of the exit. A section is one cell high, and what flows slides along both. Whole,
 //! there are cells from one to the other, and both turn with the blades and hold the fluid. The
@@ -16,8 +20,8 @@
 use std::f64::consts::PI;
 
 use vortia_core::Vec3;
-use vortia_foamfile::{RawCellZone, RawPolyMesh};
-use vortia_mesh::tri2d::{self, Extrusion, INNER, Layers, Options, Region, Segment, Stack};
+use vortia_foamfile::{Entry, RawCellZone, RawPolyMesh, Value};
+use vortia_mesh::tri2d::{self, Extrusion, INNER, Layers, Options, Region, Segment, Stack, Turned};
 
 use crate::duct::{Eddies, EddyModel, Relaxation, settings, without_heat};
 use crate::error::{CaseError, Result};
@@ -49,6 +53,8 @@ const OUTLET: &str = "outlet";
 /// The two sides of a flat section, and the floor and the roof the fluid slides along.
 const SECTION: &str = "frontAndBack";
 const AROUND: &str = "around";
+/// The two sides of a passage: the second is ahead when the wheel turns to the left.
+const SIDES: [&str; 2] = ["side1", "side2"];
 /// The zone of the cells that turn.
 const ZONE: &str = "turning";
 
@@ -88,6 +94,8 @@ pub struct Impeller {
     pub cells: usize,
     /// Solves the space between the discs from one to the other, and not a section.
     pub whole: bool,
+    /// Solves one of the passages between the blades, which all have the same flow. Not in a casing.
+    pub passage: bool,
     /// `None` lets the fluid leave all around.
     pub casing: Option<Casing>,
 }
@@ -127,6 +135,7 @@ impl Default for Impeller {
             model: EddyModel::KOmegaSst,
             cells: 100,
             whole: false,
+            passage: false,
             casing: None,
         }
     }
@@ -147,7 +156,8 @@ impl Impeller {
     /// `outlet-height`, `blades`, `inlet-angle`, `outlet-angle`, `blade-thickness`, `rpm`, `flow`,
     /// `inlet-pressure` (its total, over the pressure of the exit; the flow follows from it),
     /// `viscosity`, `density`, `y-plus`, `realizable-k-epsilon` (1 takes that model, 0 k-ω SST),
-    /// `cells`, `whole` (1 solves the space between the discs); `casing` (1 puts one that fits
+    /// `cells`, `whole` (1 solves the space between the discs), `passage` (1 solves one of those
+    /// between the blades); `casing` (1 puts one that fits
     /// the flow) and after it `casing-start`, `casing-end`, `casing-height`, `duct-length`.
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         let before = self.clone();
@@ -175,6 +185,7 @@ impl Impeller {
             }
             "cells" => self.cells = crate::whole(name, value)?,
             "whole" => self.whole = value != 0.0,
+            "passage" => self.passage = value != 0.0,
             "casing" => self.set_casing(value != 0.0),
             _ => match (&mut self.casing, name) {
                 (Some(casing), "casing-start") => casing.start = value,
@@ -307,6 +318,11 @@ impl Impeller {
         }
         let thickness = size("the blades' thickness", self.blade_thickness, 1.0e3)?;
         count("the blades", self.blades, 2, 100)?;
+        if self.passage && self.casing.is_some() {
+            return invalid(
+                "in a casing no two passages have the same flow: solve the whole wheel, or take the casing away",
+            );
+        }
         let taken = |r: f64| {
             let sine = (1.0 - self.cosine(r).powi(2)).max(0.0).sqrt();
             thickness * self.blades as f64 / (sine * 2.0 * PI * r)
@@ -351,6 +367,16 @@ impl Impeller {
         })
     }
 
+    /// How far a blade leans back, in radians, over the last `dr` before a radius: the integral of
+    /// `cot β / r`, by Simpson's rule.
+    fn lean(&self, r: f64, dr: f64) -> f64 {
+        let [a, m, b] = [r - dr, r - 0.5 * dr, r].map(|r| {
+            let c = self.cosine(r);
+            c / (1.0 - c * c).max(1.0e-4).sqrt() / r
+        });
+        dr * (a + 4.0 * m + b) / 6.0
+    }
+
     /// The outline of the blade whose inner end is at the angle `from`, cut every `step`: its nose
     /// is round and its tail is cut square.
     fn blade(&self, radii: &Radii, from: f64, step: f64) -> Vec<[f64; 2]> {
@@ -367,17 +393,11 @@ impl Impeller {
         let pieces = ((long / step).ceil() as usize).clamp(8, 4000);
         let mut angle = from;
         let mut middle = Vec::with_capacity(pieces + 1);
-        let cot = |r: f64| {
-            let c = self.cosine(r);
-            c / (1.0 - c * c).max(1.0e-4).sqrt()
-        };
         let dr = (end - start) / pieces as f64;
         for i in 0..=pieces {
             let r = start + dr * i as f64;
             if i > 0 {
-                // Simpson's rule over the piece: the angle goes with the integral of cot β / r.
-                let [a, m, b] = [r - dr, r - 0.5 * dr, r].map(|r| cot(r) / r);
-                angle -= dr * (a + 4.0 * m + b) / 6.0;
+                angle -= self.lean(r, dr);
             }
             // The direction of the blade at this radius, outwards.
             let c = self.cosine(r);
@@ -403,8 +423,64 @@ impl Impeller {
         outline
     }
 
+    /// One passage: the space around the first blade, half a turn between two of them to each side.
+    /// Its sides go along with the blades, and straight out before and past them.
+    fn one_passage(&self, radii: &Radii, step: f64) -> Region {
+        let half = PI / self.blades as f64;
+        let at = |r: f64, angle: f64| {
+            let (s, c) = angle.sin_cos();
+            [r * c, r * s]
+        };
+        let pieces = (((radii.outer - radii.inner) / (0.5 * step)).ceil() as usize).clamp(16, 4000);
+        let dr = (radii.outer - radii.inner) / pieces as f64;
+        let mut line = vec![(radii.entry, 0.0)];
+        let mut angle = 0.0;
+        for i in 0..=pieces {
+            let r = radii.inner + dr * i as f64;
+            if i > 0 {
+                angle -= self.lean(r, dr);
+            }
+            line.push((r, angle));
+        }
+        line.extend([(radii.edge, angle), (radii.exit, angle)]);
+        let side =
+            |by: f64| -> Vec<[f64; 2]> { line.iter().map(|&(r, a)| at(r, a + by)).collect() };
+        let arc = |r: f64, middle: f64| -> Vec<[f64; 2]> {
+            let n = ((2.0 * half * r / step).ceil() as usize).max(48_usize.div_ceil(self.blades));
+            let part = |i: usize| 2.0 * i as f64 / n as f64 - 1.0;
+            (0..=n).map(|i| at(r, middle + half * part(i))).collect()
+        };
+        let back = |mut points: Vec<[f64; 2]>| {
+            points.reverse();
+            points
+        };
+        let [first, second] = SIDES;
+        let mut blade = self.blade(radii, 0.0, step);
+        blade.extend(blade.first().copied());
+        Region {
+            loops: vec![
+                vec![
+                    segment(side(-half), first, "cyclic"),
+                    segment(arc(radii.exit, angle), OUTLET, "patch"),
+                    segment(back(side(half)), second, "cyclic"),
+                    segment(back(arc(radii.entry, 0.0)), INLET, "patch"),
+                ],
+                vec![segment(arc(radii.edge, angle), ZONE, INNER)],
+                vec![segment(blade, WHEEL, "wall")],
+            ],
+        }
+    }
+
+    /// How many times what is solved goes into the wheel.
+    pub fn times(&self) -> usize {
+        if self.passage { self.blades } else { 1 }
+    }
+
     /// The region between the entry and the exit, the wheel turning to the left.
     fn region(&self, radii: &Radii, step: f64) -> Region {
+        if self.passage {
+            return self.one_passage(radii, step);
+        }
         let circle = |r: f64, name: &str, kind: &str| {
             let n = ((2.0 * PI * r / step).ceil() as usize).max(48);
             let at = |i: usize| {
@@ -493,6 +569,10 @@ impl Impeller {
             growth: GROWTH,
             count: layers,
         });
+        options.turned = self.passage.then(|| Turned {
+            patches: SIDES.map(str::to_owned),
+            angle: 2.0 * PI / self.blades as f64,
+        });
         let mesh_error = |e: vortia_mesh::MeshError| CaseError::Mesh(e.to_string());
         let region = self.region(radii, step);
         let mut raw = if self.is_flat() {
@@ -528,6 +608,23 @@ impl Impeller {
                 {
                     face.reverse();
                 }
+            }
+        }
+        let [first, second] = SIDES;
+        for patch in &mut raw.patches {
+            let other = match patch.name.as_str() {
+                name if name == first => second,
+                name if name == second => first,
+                _ => continue,
+            };
+            let vector = |v: [i64; 3]| Value::List(v.map(Value::Label).to_vec());
+            for (key, value) in [
+                ("neighbourPatch", Value::Word(other.to_owned())),
+                ("transform", Value::Word("rotational".to_owned())),
+                ("rotationAxis", vector([0, 0, 1])),
+                ("rotationCentre", vector([0, 0, 0])),
+            ] {
+                patch.dict.set(key, Entry::Values(vec![value]));
             }
         }
         raw.cell_zones = vec![RawCellZone {
@@ -588,7 +685,7 @@ impl Impeller {
         } else {
             wall("kqRWallFunction", k)
         };
-        let coming_in = towards_the_axis(&raw, flow)?;
+        let coming_in = towards_the_axis(&raw, flow / self.times() as f64)?;
         let (inlet_u, inlet_p) = match self.inlet_pressure {
             None => (given(&coming_in), zero.clone()),
             Some(p) => (
@@ -698,6 +795,9 @@ impl Impeller {
             "volScalarField"
         };
         let mut patches = vec![(INLET, inlet), (OUTLET, outlet), (WHEEL, wall)];
+        if self.passage {
+            patches.extend(SIDES.map(|side| (side, "type            cyclic;")));
+        }
         if self.casing.is_some() {
             patches.push((CASING, wall));
         }

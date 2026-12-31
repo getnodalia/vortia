@@ -6,18 +6,20 @@
 //! a face between two cells like any other. [`PolyMesh::join_periodic`] makes it one: the two
 //! faces become a single internal face, whose neighbour stands a period away from where the mesh
 //! has it. Everything that works face by face is then implicit across the period and needs no
-//! condition of its own; only what measures from the neighbour's centre has to add
-//! [`PolyMesh::neighbour_shift`]. The patches stay, with no faces, and the cells keep their
+//! condition of its own; only what measures from the neighbour's centre has to put it where the
+//! owner sees it ([`PolyMesh::across`]). The patches stay, with no faces, and the cells keep their
 //! numbers. The files of a case keep the mesh as it was: [`PolyMesh::to_file_faces`] and
 //! [`PolyMesh::from_file_faces`] carry a field on the faces between the two.
 //!
-//! The pair is a translation. Its two sides must have the same faces, in any order; sides that
-//! turn into each other, or whose faces do not match, are refused.
+//! The pair is a translation, or, when both patches say `transform rotational` with a
+//! `rotationAxis` and a `rotationCentre`, a turn about that axis, as the two sides of one passage
+//! of a wheel: then the neighbour's vectors turn too. The turn must go a whole number of times
+//! into the circle. The two sides must have the same faces, in any order.
 
 use std::sync::Arc;
 
 use vortia_core::Vec3;
-use vortia_foamfile::FaceList;
+use vortia_foamfile::{Dictionary, FaceList};
 
 use crate::error::{MeshError, Result};
 use crate::geometry::MeshGeometry;
@@ -33,6 +35,106 @@ pub struct Pair {
     pub patches: [usize; 2],
     /// From the first patch to the second.
     pub shift: Vec3,
+    /// How many times the pair goes into the circle, for one that turns.
+    pub turns: Option<usize>,
+}
+
+/// The axis a pair of patches turns about.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Axis {
+    /// Of length one.
+    pub along: Vec3,
+    pub centre: Vec3,
+}
+
+impl Axis {
+    /// The one the entry of a patch gives, if it says `transform rotational`.
+    pub(crate) fn read(patch: &str, dict: &Dictionary) -> Result<Option<Self>> {
+        let invalid = |what: String| {
+            Err(MeshError::Invalid(format!(
+                "the periodic patch '{patch}' {what}"
+            )))
+        };
+        match dict.word("transform") {
+            None | Some("unknown" | "translational" | "noOrdering" | "none") => return Ok(None),
+            Some("rotational") => {}
+            Some(other) => {
+                return invalid(format!("has the transform '{other}', which is not known"));
+            }
+        }
+        let vector = |key: &str| {
+            let [x, y, z] = dict.value(key)?.as_list()? else {
+                return None;
+            };
+            let v = Vec3::new(x.as_scalar()?, y.as_scalar()?, z.as_scalar()?);
+            v.norm().is_finite().then_some(v)
+        };
+        let along = vector("rotationAxis").filter(|v| v.norm() > 0.0);
+        let (Some(along), Some(centre)) = (along, vector("rotationCentre")) else {
+            return invalid(
+                "turns, but does not say about what: it needs a rotationAxis and a rotationCentre"
+                    .into(),
+            );
+        };
+        Ok(Some(Self {
+            along: along / along.norm(),
+            centre,
+        }))
+    }
+
+    /// The turn by `angle` radians.
+    fn turn(&self, angle: f64) -> [[f64; 3]; 3] {
+        let (n, (s, c)) = (self.along, angle.sin_cos());
+        let t = 1.0 - c;
+        [
+            [
+                c + t * n.x * n.x,
+                t * n.x * n.y - s * n.z,
+                t * n.x * n.z + s * n.y,
+            ],
+            [
+                t * n.y * n.x + s * n.z,
+                c + t * n.y * n.y,
+                t * n.y * n.z - s * n.x,
+            ],
+            [
+                t * n.z * n.x - s * n.y,
+                t * n.z * n.y + s * n.x,
+                c + t * n.z * n.z,
+            ],
+        ]
+    }
+}
+
+/// What takes the neighbour of a joined face to where its owner sees it: a turn, if the pair
+/// turns, and then a shift.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Across {
+    pub turn: Option<[[f64; 3]; 3]>,
+    pub shift: Vec3,
+}
+
+fn times(t: &[[f64; 3]; 3], v: Vec3) -> Vec3 {
+    let [a, b, c] = t.map(|[x, y, z]| Vec3::new(x, y, z).dot(v));
+    Vec3::new(a, b, c)
+}
+
+fn times_transposed(t: &[[f64; 3]; 3], v: Vec3) -> Vec3 {
+    let [a, b, c] = t.map(|[x, y, z]| Vec3::new(x, y, z));
+    a * v.x + b * v.y + c * v.z
+}
+
+impl Across {
+    /// A point of the neighbour's side, where the owner sees it.
+    pub fn seen(&self, at: Vec3) -> Vec3 {
+        self.turn.map_or(at, |t| times(&t, at)) + self.shift
+    }
+
+    /// A point of the owner's side, where the neighbour sees it.
+    pub fn back(&self, at: Vec3) -> Vec3 {
+        let at = at - self.shift;
+        self.turn.map_or(at, |t| times_transposed(&t, at))
+    }
 }
 
 /// What a joined mesh keeps of the one it was made from.
@@ -45,8 +147,8 @@ pub struct Periodic {
     /// The face of the original each face is, or the one on its owner's side.
     face: Vec<usize>,
     /// For each internal face that was a pair, ascending: the face, the original face on its
-    /// neighbour's side, and what to add to the neighbour's position to see it from the owner.
-    joined: Vec<(usize, usize, Vec3)>,
+    /// neighbour's side, and what takes the neighbour to where the owner sees it.
+    joined: Vec<(usize, usize, Across)>,
 }
 
 impl PolyMesh {
@@ -63,7 +165,7 @@ impl PolyMesh {
         struct Face {
             cells: (usize, usize),
             face: usize,
-            twin: Option<(usize, Vec3)>,
+            twin: Option<(usize, Across)>,
         }
         let cell = |f: usize| self.owner().get(f).copied().unwrap_or(0);
         let centre = |f: usize| geometry.face_centres.get(f).copied().unwrap_or_default();
@@ -78,7 +180,7 @@ impl PolyMesh {
                 twin: None,
             })
             .collect();
-        for (pair, twins) in &pairs {
+        for (pair, turn, twins) in &pairs {
             for &(a, b) in twins {
                 if cell(a) == cell(b) {
                     return Err(MeshError::Invalid(format!(
@@ -87,11 +189,21 @@ impl PolyMesh {
                         names(&self, pair)
                     )));
                 }
-                let (a, b) = if cell(a) < cell(b) { (a, b) } else { (b, a) };
+                let first = cell(a) < cell(b);
+                let (a, b) = if first { (a, b) } else { (b, a) };
+                // `turn` takes the first side to the second, and this one the other way.
+                let turn = turn.map(|t| if first { transposed(&t) } else { t });
+                let there = turn.map_or(centre(b), |t| times(&t, centre(b)));
                 inner.push(Face {
                     cells: (cell(a), cell(b)),
                     face: a,
-                    twin: Some((b, centre(a) - centre(b))),
+                    twin: Some((
+                        b,
+                        Across {
+                            turn,
+                            shift: centre(a) - there,
+                        },
+                    )),
                 });
             }
         }
@@ -108,8 +220,8 @@ impl PolyMesh {
             owner.push(f.cells.0);
             neighbour.push(f.cells.1);
             face.push(f.face);
-            if let Some((twin, shift)) = f.twin {
-                joined.push((i, twin, shift));
+            if let Some((twin, across)) = f.twin {
+                joined.push((i, twin, across));
             }
         }
         let mut patches = Vec::with_capacity(self.patches().len());
@@ -140,7 +252,7 @@ impl PolyMesh {
             n_cells: self.n_cells(),
             addressing: Default::default(),
             periodic: Some(Arc::new(Periodic {
-                pairs: pairs.into_iter().map(|(p, _)| p).collect(),
+                pairs: pairs.into_iter().map(|(p, ..)| p).collect(),
                 original: self,
                 geometry,
                 face,
@@ -155,24 +267,28 @@ impl PolyMesh {
         self.periodic.as_ref().map_or(&[], |p| &p.pairs)
     }
 
-    /// The internal faces that were a periodic pair, ascending, each with what to add to its
-    /// neighbour's position to see it from its owner.
-    pub fn joined_faces(&self) -> impl Iterator<Item = (usize, Vec3)> + '_ {
-        let joined = self.periodic.as_ref().map_or(&[][..], |p| &p.joined);
-        joined.iter().map(|&(f, _, shift)| (f, shift))
+    /// How many times the mesh goes into the circle, when its periodic sides turn into each other:
+    /// one passage of a wheel stands for that many. 1 for any other mesh.
+    pub fn passages(&self, geometry: &MeshGeometry) -> Result<usize> {
+        if self.patches().iter().all(|p| p.axis.is_none()) {
+            return Ok(1);
+        }
+        let turns = pairs(self, geometry)?.into_iter().filter_map(|p| p.0.turns);
+        Ok(turns.max().unwrap_or(1))
     }
 
-    /// What to add to the position of the neighbour of face `f` to see it from the owner: zero
-    /// but across a period.
-    pub fn neighbour_shift(&self, f: usize) -> Vec3 {
-        let Some(p) = &self.periodic else {
-            return Vec3::default();
-        };
-        p.joined
-            .binary_search_by_key(&f, |j| j.0)
-            .ok()
-            .and_then(|i| p.joined.get(i))
-            .map_or_else(Vec3::default, |j| j.2)
+    /// The internal faces that were a periodic pair, ascending, each with what takes its
+    /// neighbour to where its owner sees it.
+    pub fn joined_faces(&self) -> impl Iterator<Item = (usize, Across)> + '_ {
+        let joined = self.periodic.as_ref().map_or(&[][..], |p| &p.joined);
+        joined.iter().map(|&(f, _, across)| (f, across))
+    }
+
+    /// What takes the neighbour of face `f` to where the owner sees it; none but across a period.
+    pub fn across(&self, f: usize) -> Option<&Across> {
+        let p = self.periodic.as_ref()?;
+        let i = p.joined.binary_search_by_key(&f, |j| j.0).ok()?;
+        p.joined.get(i).map(|j| &j.2)
     }
 
     /// The mesh the case's files describe: this one, or the one it was joined from.
@@ -237,11 +353,19 @@ fn names(mesh: &PolyMesh, pair: &Pair) -> String {
     format!("'{}' and '{}'", name(a), name(b))
 }
 
+fn transposed(t: &[[f64; 3]; 3]) -> [[f64; 3]; 3] {
+    let [[xx, xy, xz], [yx, yy, yz], [zx, zy, zz]] = *t;
+    [[xx, yx, zx], [xy, yy, zy], [xz, yz, zz]]
+}
+
 /// The faces of a pair, two by two.
 type Twins = Vec<(usize, usize)>;
 
+/// A pair, the turn that takes its first side to its second, and which face goes with which.
+type Matched = (Pair, Option<[[f64; 3]; 3]>, Twins);
+
 /// Every periodic pair of the mesh, and which face goes with which.
-fn pairs(mesh: &PolyMesh, geo: &MeshGeometry) -> Result<Vec<(Pair, Twins)>> {
+fn pairs(mesh: &PolyMesh, geo: &MeshGeometry) -> Result<Vec<Matched>> {
     let invalid = |m: String| Err(MeshError::Invalid(m));
     let mut out = Vec::new();
     for (i, a) in mesh.patches().iter().enumerate() {
@@ -272,6 +396,12 @@ fn pairs(mesh: &PolyMesh, geo: &MeshGeometry) -> Result<Vec<(Pair, Twins)>> {
         if i > j {
             continue;
         }
+        if a.axis != b.axis {
+            return invalid(format!(
+                "the periodic sides '{}' and '{}' must turn about the same axis, or neither turn",
+                a.name, b.name
+            ));
+        }
         if a.size != b.size || a.size == 0 {
             return invalid(format!(
                 "the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones",
@@ -288,7 +418,7 @@ fn matched(
     geo: &MeshGeometry,
     (i, a): (usize, &Patch),
     (j, b): (usize, &Patch),
-) -> Result<(Pair, Twins)> {
+) -> Result<Matched> {
     let area = |f: usize| geo.face_areas.get(f).copied().unwrap_or_default();
     let centre = |f: usize| geo.face_centres.get(f).copied().unwrap_or_default();
     let middle = |p: &Patch| {
@@ -298,21 +428,28 @@ fn matched(
         });
         sum / weight.max(f64::MIN_POSITIVE)
     };
-    let shift = middle(b) - middle(a);
-    let distance = shift.norm();
+    let mut shift = middle(b) - middle(a);
+    let (turn, turns) = match a.axis {
+        None => (None, None),
+        Some(axis) => {
+            let (turn, turns) = turning(axis, (a, middle(a)), (b, middle(b)))?;
+            shift = axis.centre - times(&turn, axis.centre);
+            (Some(turn), Some(turns))
+        }
+    };
+    // Where a point of the first side is on the second.
+    let there = |v: Vec3| turn.map_or(v, |t| times(&t, v)) + shift;
     // Along the period the two sides are the same, so faces are told apart by where they are
     // across it: sorted by a direction that is not special to any mesh, the two of a pair are
     // close in the list.
     let along = Vec3::new(0.734_521, 0.481_393, 0.478_637);
-    let sorted = |p: &Patch, back: Vec3| {
-        let mut v: Vec<(f64, usize)> = p
-            .faces()
-            .map(|f| ((centre(f) - back).dot(along), f))
-            .collect();
+    let sorted = |p: &Patch, at: &dyn Fn(usize) -> Vec3| {
+        let mut v: Vec<(f64, usize)> = p.faces().map(|f| (at(f).dot(along), f)).collect();
         v.sort_by(|x, y| x.0.total_cmp(&y.0));
         v
     };
-    let (first, second) = (sorted(a, Vec3::default()), sorted(b, shift));
+    let first = sorted(a, &|f| there(centre(f)));
+    let second = sorted(b, &centre);
     let mut taken = vec![false; second.len()];
     let mut twins = Vec::with_capacity(a.size);
     let mut from = 0;
@@ -328,15 +465,20 @@ fn matched(
             .take_while(|(_, s)| s.0 <= key + reach);
         let twin = near
             .filter(|(k, _)| !taken.get(*k).copied().unwrap_or(true))
-            .map(|(k, s)| (k, s.1, (centre(s.1) - shift - centre(f)).norm()))
+            .map(|(k, s)| (k, s.1, (centre(s.1) - there(centre(f))).norm()))
             .filter(|&(_, g, gap)| {
-                gap <= reach && (area(f) + area(g)).norm() <= TOLERANCE.sqrt() * area(f).norm()
+                let turned = turn.map_or(area(f), |t| times(&t, area(f)));
+                gap <= reach && (turned + area(g)).norm() <= TOLERANCE.sqrt() * area(f).norm()
             })
             .min_by(|x, y| x.2.total_cmp(&y.2));
         let Some((k, g, _)) = twin else {
             let at = centre(f);
+            let away = match turns {
+                Some(n) => format!("1/{n} of a turn"),
+                None => format!("{:.6}", shift.norm()),
+            };
             return Err(MeshError::Invalid(format!(
-                "the periodic sides '{}' and '{}' do not match: the face at ({:.6} {:.6} {:.6}) has none a period of {distance:.6} away on the other side",
+                "the periodic sides '{}' and '{}' do not match: the face at ({:.6} {:.6} {:.6}) has none a period of {away} away on the other side",
                 a.name, b.name, at.x, at.y, at.z
             )));
         };
@@ -347,9 +489,37 @@ fn matched(
     }
     let pair = Pair {
         patches: [i, j],
-        shift,
+        shift: middle(b) - middle(a),
+        turns,
     };
-    Ok((pair, twins))
+    Ok((pair, turn, twins))
+}
+
+/// The turn about `axis` that takes one side to the other, by where their middles are, and how
+/// many times it goes into the circle.
+fn turning(
+    axis: Axis,
+    (a, from): (&Patch, Vec3),
+    (b, to): (&Patch, Vec3),
+) -> Result<([[f64; 3]; 3], usize)> {
+    let across = |v: Vec3| {
+        let v = v - axis.centre;
+        v - axis.along * v.dot(axis.along)
+    };
+    let (p, q) = (across(from), across(to));
+    let angle = axis.along.dot(p.cross(q)).atan2(p.dot(q));
+    let turns = std::f64::consts::TAU / angle.abs();
+    let whole = turns.round();
+    if !(p.norm() > 0.0 && turns.is_finite() && (turns - whole).abs() <= TOLERANCE * whole) {
+        return Err(MeshError::Invalid(format!(
+            "the periodic sides '{}' and '{}' are {:.3} degrees apart about their axis, which does not go a whole number of times into the circle",
+            a.name,
+            b.name,
+            angle.abs().to_degrees()
+        )));
+    }
+    let exact = (std::f64::consts::TAU / whole).copysign(angle);
+    Ok((axis.turn(exact), whole as usize))
 }
 
 #[cfg(test)]
@@ -400,17 +570,17 @@ mod tests {
             }
         }
         assert!(sum.iter().all(|s| s.norm() < 1e-14));
-        for (f, shift) in joined.joined_faces() {
+        for (f, across) in joined.joined_faces() {
             let (o, n) = (joined.owner()[f], joined.neighbour()[f]);
-            let d = geo.cell_centres[n] + shift - geo.cell_centres[o];
+            let d = across.seen(geo.cell_centres[n]) - geo.cell_centres[o];
             assert!((d.norm() - 0.25).abs() < 1e-14, "{d:?}");
             assert!(d.dot(geo.face_areas[f]) > 0.0);
-            assert_eq!(joined.neighbour_shift(f), shift);
+            assert_eq!(joined.across(f), Some(&across));
         }
         let plain = (0..joined.n_internal_faces())
             .find(|f| joined.joined_faces().all(|(j, _)| j != *f))
             .unwrap();
-        assert_eq!(joined.neighbour_shift(plain), Vec3::default());
+        assert_eq!(joined.across(plain), None);
     }
 
     #[test]
@@ -450,9 +620,9 @@ mod tests {
         raw.owner = owner;
         let joined = PolyMesh::from_raw(raw).unwrap().join_periodic().unwrap();
         let geo = MeshGeometry::compute(&joined);
-        for (f, shift) in joined.joined_faces() {
+        for (f, across) in joined.joined_faces() {
             let (o, n) = (joined.owner()[f], joined.neighbour()[f]);
-            let d = geo.cell_centres[n] + shift - geo.cell_centres[o];
+            let d = across.seen(geo.cell_centres[n]) - geo.cell_centres[o];
             assert!((d.norm() - 1.0 / 3.0).abs() < 1e-14, "{d:?}");
         }
     }

@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	Na popiscích barevné škály: {
 Once	Jednou
 One for each face	Jedna pro každou plochu
 One number of saved reports side by side, against the baseline.	Jedno číslo uložených reportů vedle sebe proti základní linii.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Řeší se jedna část z {} a co jednou její stranou odejde, druhou vstoupí: údaje platí pro všechny části dohromady.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedna perioda trubek výměníku tepla, hluboko ve svazku, kde každá řada vidí stejné proudění. Nestlačitelné a ustálené (simpleFoam) nebo sledované v čase (pimpleFoam): laminární pod Reynoldsovým číslem 300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tlakovou ztrátu jedné řady vedle korelací.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jeden výrok na řádek: uzel, prut, podpora, zatížení, průřez, materiál, hmotnost. Jednotky jsou kN, m, GPa, MPa, mm a kg. Zatížení prutů následuje prut: svislé zatížení směrem dolů na nosníku nakresleném zleva doprava je záporné.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Smysl má jen tvar kmitu a jeho frekvence: tvar je zobrazen zvětšeně a jeho kmitání je obrázek pohybu, ne rychlost.
+Only the part that repeats	Jen opakující se část
 Open	Otevřít
 Open a case	Otevřít případ
 Open a case first.	Nejdřív otevři případ.

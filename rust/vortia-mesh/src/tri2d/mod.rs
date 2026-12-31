@@ -28,6 +28,7 @@ pub const MAX_BOUNDARY_POINTS: usize = 20_000;
 
 /// The kind of a segment that is not a boundary: a loop of these is a curve inside the region that
 /// the cells do not cross, such as the edge of the part that turns. It has no patch in the mesh.
+/// It may also go from one corner of the outer boundary to another and not come back.
 pub const INNER: &str = "inner";
 
 /// One piece of a loop: a polyline (an arc is a polyline of chords) and what it is.
@@ -65,6 +66,17 @@ pub struct Options {
     pub extrusion: Extrusion,
     /// Prism layers on the walls, if asked for.
     pub layers: Option<Layers>,
+    /// Sides of the region that are the same line turned about the origin, whose cells are to meet.
+    pub turned: Option<Turned>,
+}
+
+/// Two patches of a region, the second the first one turned about the origin: they get the same
+/// points, so one can be joined to the other.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Turned {
+    pub patches: [String; 2],
+    /// From the first to the second, in radians to the left.
+    pub angle: f64,
 }
 
 impl Options {
@@ -77,6 +89,7 @@ impl Options {
             max_cells: 2_000_000,
             extrusion,
             layers: None,
+            turned: None,
         }
     }
 }
@@ -120,6 +133,7 @@ fn cut(region: &Region, options: &Options) -> Result<Boundary> {
             return Err(invalid("a loop of the region has no segments"));
         }
         let first = points.len();
+        let open = open_curve(segments, options.size);
         let mut loop_sizes = Vec::new();
         let mut patch_of = Vec::new();
         for (i, seg) in segments.iter().enumerate() {
@@ -139,7 +153,7 @@ fn cut(region: &Region, options: &Options) -> Result<Boundary> {
             let before = segments
                 .get(if i == 0 { segments.len() - 1 } else { i - 1 })
                 .and_then(|s| s.points.last());
-            if let (Some(a), Some(b)) = (before, seg.points.first()) {
+            if let (Some(a), Some(b)) = (before.filter(|_| i > 0 || !open), seg.points.first()) {
                 let gap = ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt();
                 if gap > 1e-9 * options.size.max(1e-300) + 1e-9 * h {
                     return Err(invalid(format!(
@@ -156,12 +170,17 @@ fn cut(region: &Region, options: &Options) -> Result<Boundary> {
                     patches.len() - 1
                 }
             };
+            // Lines that are to have the same points must not differ in the last digit.
+            let slack = match &options.turned {
+                Some(turned) if turned.patches.contains(&seg.patch) => 1.0e-9,
+                _ => 0.0,
+            };
             for pair in seg.points.windows(2) {
                 let (Some(&a), Some(&b)) = (pair.first(), pair.get(1)) else {
                     continue;
                 };
                 let length = ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt();
-                let n = (length / h).ceil().max(1.0);
+                let n = (length / h - slack).ceil().max(1.0);
                 if n > MAX_BOUNDARY_POINTS as f64 {
                     return Err(invalid("the cell size is too small for the boundary"));
                 }
@@ -177,6 +196,32 @@ fn cut(region: &Region, options: &Options) -> Result<Boundary> {
             }
         }
         let count = points.len() - first;
+        if open {
+            let ends = [
+                points.get(first),
+                segments.last().and_then(|s| s.points.last()),
+            ];
+            let near = |p: &P| {
+                (points.iter().take(first))
+                    .position(|q| (q[0] - p[0]).hypot(q[1] - p[1]) <= 1e-9 * options.size)
+            };
+            let [Some(start), Some(end)] = ends.map(|p| p.and_then(near)) else {
+                return Err(invalid(
+                    "a curve inside the region that is not closed must start and end at corners of its boundary",
+                ));
+            };
+            // Its first point is that corner, and the others move up one place.
+            points.remove(first);
+            loop_sizes.remove(0);
+            let mut at = start;
+            for (k, &h) in loop_sizes.iter().enumerate() {
+                edges.push((at, first + k, patch_of.get(k).copied().unwrap_or(0)));
+                sizes.push(h);
+                at = first + k;
+            }
+            edges.push((at, end, patch_of.last().copied().unwrap_or(0)));
+            continue;
+        }
         if count < 3 {
             return Err(invalid("a loop of the region needs at least three points"));
         }
@@ -202,6 +247,51 @@ fn cut(region: &Region, options: &Options) -> Result<Boundary> {
         patches,
         kinds,
     })
+}
+
+/// Whether a loop is a curve inside the region that does not end where it starts.
+fn open_curve(segments: &[Segment], size: f64) -> bool {
+    let first = segments.first().and_then(|s| s.points.first());
+    let last = segments.last().and_then(|s| s.points.last());
+    segments.iter().all(|s| s.kind == INNER)
+        && matches!((first, last), (Some(a), Some(b)) if (a[0] - b[0]).hypot(a[1] - b[1]) > 1e-9 * size)
+}
+
+/// The points of the two sides that are the same line turned, each with its other.
+fn twins(b: &Boundary, turned: &Turned) -> Result<Vec<(usize, usize)>> {
+    let [from, to] = [0, 1].map(|i| {
+        let name = turned.patches.get(i);
+        let patch = b.patches.iter().position(|p| Some(p) == name);
+        let mut of: Vec<usize> = (b.edges.iter())
+            .filter(|e| Some(e.2) == patch)
+            .flat_map(|e| [e.0, e.1])
+            .collect();
+        of.sort_unstable();
+        of.dedup();
+        of
+    });
+    let at = |i: usize| b.points.get(i).copied().unwrap_or_default();
+    let (sin, cos) = turned.angle.sin_cos();
+    let mut out = Vec::with_capacity(from.len());
+    for &i in &from {
+        let [x, y] = at(i);
+        let there = [cos * x - sin * y, sin * x + cos * y];
+        let near = |&&j: &&usize| {
+            let q = at(j);
+            (q[0] - there[0]).hypot(q[1] - there[1])
+                <= 1e-6 * b.sizes.get(j).copied().unwrap_or(0.0)
+        };
+        if let Some(&j) = to.iter().find(near) {
+            out.push((i, j));
+        }
+    }
+    if out.len() != to.len() || out.len() != from.len() || out.is_empty() {
+        let [a, b] = &turned.patches;
+        return Err(invalid(format!(
+            "the sides '{a}' and '{b}' are not the same line, one turned from the other"
+        )));
+    }
+    Ok(out)
 }
 
 /// Whether two boundary edges that share no end cross each other.
@@ -318,7 +408,18 @@ fn build(region: &Region, options: &Options) -> Result<Built> {
         .filter(|(_, kind)| *kind == INNER)
         .map(|(patch, _)| patch)
         .collect();
-    dt.build(&unit, &boundary.edges, limit)?;
+    let same = match &options.turned {
+        Some(turned) => {
+            let place = |name: &String| boundary.patches.iter().position(|p| p == name);
+            let same = twins(&boundary, turned)?;
+            if let [Some(a), Some(b)] = turned.patches.each_ref().map(place) {
+                dt.turned = Some((a, b));
+            }
+            same
+        }
+        None => Vec::new(),
+    };
+    dt.build(&unit, &boundary.edges, &same, limit)?;
     let ratio = 1.0 / (2.0 * options.min_angle.to_radians().sin());
     dt.refine(&sizer, ratio, limit)?;
     Ok(Built {

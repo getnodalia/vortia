@@ -3755,3 +3755,120 @@ fn a_wheel_says_what_it_cannot_be() {
     assert!(wheel.set("blades", 2.5).is_err());
     assert!(wheel.set("baffles", 4.0).is_err());
 }
+
+/// The case that solves one part of the turn: its sides must meet, one turned from the other, and
+/// that part must be the whole one over the times it goes into it.
+fn repeats(part: &Geometry, whole: &Geometry, times: usize, what: &str) {
+    let made = |geometry: &Geometry| {
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), geometry).unwrap_or_else(|e| panic!("{what}: {e}"));
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let sizes = MeshGeometry::compute(&mesh);
+        assert!(sizes.cell_volumes.iter().all(|&v| v > 0.0), "{what}");
+        let bad = check(&mesh, &sizes).unsolvable();
+        assert!(bad.is_empty(), "{what}: {bad:?}");
+        let turning = turning_cells(dir.path());
+        assert!(!turning.is_empty() && turning.len() < mesh.n_cells());
+        (dir, mesh, sizes)
+    };
+    let (dir, mesh, sizes) = made(part);
+    for side in ["side1", "side2"] {
+        let patch = mesh.patch(side).unwrap();
+        assert_eq!(patch.kind, vortia_mesh::PatchKind::Cyclic, "{what}");
+        assert!(patch.size > 0, "{what}");
+    }
+    assert_eq!(mesh.passages(&sizes).unwrap(), times, "{what}");
+    let (_dir, all, all_sizes) = made(whole);
+    assert_eq!(all.passages(&all_sizes).unwrap(), 1, "{what}");
+    let ratio = times as f64 * sizes.total_volume() / all_sizes.total_volume();
+    assert!((ratio - 1.0).abs() < 2.0e-3, "{what}: {ratio}");
+    // Opening it joins the sides, which refuses them if their faces do not match.
+    end_at(dir.path(), 3);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("{what}: {e}"));
+}
+
+#[test]
+fn one_passage_of_a_wheel_stands_for_all_of_them() {
+    for (what, settings) in [
+        ("a section", vec![]),
+        ("to the right", vec![("rpm", -725.0), ("blades", 5.0)]),
+        (
+            "straight blades",
+            vec![("inlet-angle", 90.0), ("outlet-angle", 90.0)],
+        ),
+        (
+            "a blower",
+            vec![
+                ("inlet-diameter", 0.113),
+                ("outlet-diameter", 0.14),
+                ("inlet-height", 0.05),
+                ("outlet-height", 0.05),
+                ("blades", 32.0),
+                ("blade-thickness", 0.001),
+                ("inlet-angle", 60.0),
+                ("outlet-angle", 120.0),
+            ],
+        ),
+        ("two blades", vec![("blades", 2.0)]),
+        (
+            "whole",
+            vec![("whole", 1.0), ("cells", 40.0), ("y-plus", 100.0)],
+        ),
+    ] {
+        let mut wheel = Impeller {
+            cells: 60,
+            ..Impeller::default()
+        };
+        for (name, value) in settings {
+            wheel.set(name, value).unwrap();
+        }
+        let all = Geometry::Impeller(wheel.clone());
+        wheel.set("passage", 1.0).unwrap();
+        repeats(&Geometry::Impeller(wheel.clone()), &all, wheel.blades, what);
+    }
+    let mut housed = Impeller::default();
+    housed.set("passage", 1.0).unwrap();
+    housed.set("casing", 1.0).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let said = create(dir.path(), &Geometry::Impeller(housed)).unwrap_err();
+    assert!(said.to_string().contains("no two passages"), "{said}");
+}
+
+#[test]
+fn the_part_of_a_tank_that_repeats_stands_for_all_of_it() {
+    for (what, blades, baffles, times, whole) in [
+        ("the usual one", 6, 4, 2, false),
+        ("as many of each", 3, 3, 3, false),
+        ("no baffles", 4, 0, 4, false),
+        ("no blades", 0, 4, 4, false),
+        ("in 3D", 6, 4, 2, true),
+    ] {
+        let mut tank = StirredTank {
+            blades,
+            baffles,
+            cells: 60,
+            viscosity: 1.0e-3,
+            ..StirredTank::default()
+        };
+        if whole {
+            tank.set("whole", 1.0).unwrap();
+            tank.set("cells", 24.0).unwrap();
+        }
+        let all = Geometry::StirredTank(tank.clone());
+        tank.set("passage", 1.0).unwrap();
+        assert_eq!(tank.times(), times);
+        repeats(&Geometry::StirredTank(tank), &all, times, what);
+    }
+    for (blades, baffles, told) in [(0, 0, "no part"), (5, 4, "do not repeat")] {
+        let tank = StirredTank {
+            blades,
+            baffles,
+            passage: true,
+            ..StirredTank::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let said = create(dir.path(), &Geometry::StirredTank(tank)).unwrap_err();
+        assert!(said.to_string().contains(told), "{said}");
+    }
+}

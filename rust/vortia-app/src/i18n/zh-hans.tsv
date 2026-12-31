@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	颜色标尺的标签：{}、{}�
 Once	一次
 One for each face	每个面一个
 One number of saved reports side by side, against the baseline.	已保存报告的若干数值并排显示，与基准对比。
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	只求解 {} 个部分中的一个，从一侧流出的流体会从另一侧流入：数值为所有部分的总和。
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	换热器管子的一个周期，取自管束深处，那里每一排遇到的流动都相同。不可压缩、稳态（simpleFoam），或随时间跟踪（pimpleFoam）：雷诺数低于 300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和每排的压降，并与关联式并列。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	每行一条语句：节点、杆件、支座、荷载、截面、材料、质量。单位为 kN、m、GPa、MPa、mm 和 kg。杆件荷载随杆件方向：从左到右画的梁上向下的荷载为负。
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	只有振型的形状和频率有意义：形状被放大绘制，其摆动只是运动的示意，并非速度。
+Only the part that repeats	仅求解重复的部分
 Open	打开
 Open a case	打开算例
 Open a case first.	请先打开一个算例。

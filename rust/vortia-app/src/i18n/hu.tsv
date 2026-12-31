@@ -960,9 +960,11 @@ On the labels of the colour scale: {}, {}, {}.	A színskála feliratain: {}, {},
 Once	Egyszer
 One for each face	Laponként egy
 One number of saved reports side by side, against the baseline.	Egy mentett jelentés-típus egymás melletti összehasonlítása az alapértékkel.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	{} részből egyet számol ki, és ami az egyik oldalán kilép, a másikon belép: az értékek az összes részre együtt vonatkoznak.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Egy hőcserélő csöveinek egy periódusa a köteg belsejében, ahol minden sor ugyanazt az áramlást látja. Összenyomhatatlan és állandósult (simpleFoam) vagy időben követett (pimpleFoam): 300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást. Az eredmények a Nusselt-számot és egy sor nyomásesését adják meg a korrelációk mellett.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Soronként egy utasítás: csomópont, rúd, támasz, terhelés, keresztmetszet, anyag, tömeg. Mértékegységek: kN, m, GPa, MPa, mm és kg. A rúdterhelések a rúdhoz igazodnak: a bal-jobb irányba rajzolt gerendán a lefelé ható terhelés negatív.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Csak a módus alakja és frekvenciája érvényes: az alak nagyítva látható, a kitérése a mozgás képe, nem a sebessége.
+Only the part that repeats	Csak az ismétlődő rész
 Open	Megnyitás
 Open a case	Eset megnyitása
 Open a case first.	Előbb nyisson meg egy esetet.

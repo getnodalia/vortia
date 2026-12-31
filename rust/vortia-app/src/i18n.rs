@@ -1308,6 +1308,11 @@ pub const ES: &[(&str, &str)] = &[
         "This is a section: its flow, torque and power are those of each metre along the axis.",
         "Esto es una sección: su caudal, su par y su potencia son los de cada metro a lo largo del eje.",
     ),
+    ("Only the part that repeats", "Solo la parte que se repite"),
+    (
+        "One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.",
+        "Se resuelve una parte de {}, y lo que sale por uno de sus lados entra por el otro: las cifras son las de todas juntas.",
+    ),
     ("Stirred tank", "Depósito agitado"),
     (
         "Blades that turn in a tank",

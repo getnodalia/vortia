@@ -400,6 +400,17 @@ fn note_duct(dir: &str, geometry: &Geometry) {
     }
 }
 
+/// Says which part of a turn is solved, or that one would do for all of them.
+fn note_part(times: usize, parts: usize) {
+    if times > 1 {
+        out!("One part of {times} is solved: the flow repeats in the others");
+    } else if parts > 1 {
+        out!(
+            "The flow repeats {parts} times in a turn: passage=1 solves one of them, in less time"
+        );
+    }
+}
+
 /// The model of a stirred tank, and what a section leaves out.
 fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     let Geometry::StirredTank(tank) = geometry else {
@@ -410,6 +421,7 @@ fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     } else {
         "turbulent"
     };
+    note_part(tank.times(), tank.repeats());
     if tank.whole.is_some() {
         out!(
             "Reynolds number of the rotor: {:.3e} ({model}). Once solved, which takes some minutes, \
@@ -431,11 +443,17 @@ fn note_impeller(dir: &str, geometry: &Geometry) {
     let Geometry::Impeller(wheel) = geometry else {
         return;
     };
-    let time = if wheel.whole {
+    let time = if wheel.whole && !wheel.passage {
         ", which takes some minutes"
     } else {
         ""
     };
+    let parts = if wheel.casing.is_some() {
+        1
+    } else {
+        wheel.blades
+    };
+    note_part(wheel.times(), parts);
     out!(
         "The edge of the wheel goes at {:.2} m/s. Once solved{time}, `vortia rotor {dir}` gives its \
          torque, its head and its efficiency, without what leaks back past the wheel or rubs on \

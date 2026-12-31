@@ -20,13 +20,24 @@ use vortia_mesh::{MeshGeometry, Patch, PatchKind, PolyMesh};
 
 use crate::bc::check_solvable;
 use crate::error::{FvError, Result};
-use crate::fvgeom::{FvGeometry, mat_mul, transform, wedge_face_rotation};
+use crate::fvgeom::{FvGeometry, mat_mul, transform, transpose, wedge_face_rotation};
 use crate::ldu::LduMatrix;
 use crate::ops::{Interpolation, SnGrad, couple};
 use crate::par::{self, Side, leave, no_edges};
 use crate::reconstruct::gauss_grad_vector;
 use crate::solve::Performance;
-use crate::stress::{correct_skewness, skew_correction};
+use crate::stress::{Tensor, correct_skewness, skew_correction};
+
+/// The most times the components are solved in turn where some of the mesh's sides turn into each
+/// other, and the part of the first residual that ends it.
+const TURNED_SWEEPS: usize = 5;
+const TURNED_LEFT: f64 = 0.1;
+
+/// The internal faces across which vectors turn, each with the turn that takes the neighbour's
+/// to the owner's.
+fn turned_faces(mesh: &PolyMesh) -> impl Iterator<Item = (usize, Tensor)> + '_ {
+    mesh.joined_faces().filter_map(|(f, a)| Some((f, a.turn?)))
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum VectorBc {
@@ -632,7 +643,7 @@ impl VectorMatrix {
                 else {
                     return (Vec3::default(), Vec3::default());
                 };
-                (pu * up, pl * lo)
+                (fv.seen(f, pu) * up, fv.back(f, pl) * lo)
             },
             |x, &(up, lo), side| match side {
                 Side::Owner => *x = *x - up,
@@ -668,9 +679,28 @@ impl VectorMatrix {
         psi: &mut [Vec3],
         extra: Option<&[Vec3]>,
         valid: [bool; 3],
-        solve: impl FnMut(&LduMatrix, &mut [f64], usize) -> std::result::Result<Performance, E>,
+        mut solve: impl FnMut(&LduMatrix, &mut [f64], usize) -> std::result::Result<Performance, E>,
     ) -> std::result::Result<Vec<(usize, Performance)>, E> {
-        self.each_component(mesh, psi, extra, valid, solve)
+        let mut done = self.each_component(mesh, psi, extra, valid, &mut solve)?;
+        if turned_faces(mesh).next().is_none() {
+            return Ok(done);
+        }
+        // Across sides that turn into each other a component depends on the others, which are
+        // held as they were: solved again until what that left is small.
+        for _ in 1..TURNED_SWEEPS {
+            let again = self.each_component(mesh, psi, extra, valid, &mut solve)?;
+            let mut settled = true;
+            for ((_, first), (_, next)) in done.iter_mut().zip(&again) {
+                settled &= next.initial_residual <= TURNED_LEFT * first.initial_residual;
+                first.final_residual = next.final_residual;
+                first.iterations += next.iterations;
+                first.converged = next.converged;
+            }
+            if settled {
+                break;
+            }
+        }
+        Ok(done)
     }
 
     /// What `psi` leaves of each cell's equation, `source − A ψ` with the boundaries counted;
@@ -713,6 +743,15 @@ impl VectorMatrix {
         par::scatter_edges(cells, &mut source, |x, k| *x = *x + self.boundary(k));
         let mut out = Vec::new();
         let mut m = self.ldu.clone();
+        // What is across a turn goes to the source, as it stands.
+        let turned: Vec<_> = turned_faces(mesh).collect();
+        for &(f, _) in &turned {
+            for v in [&mut m.upper, &mut m.lower] {
+                if let Some(x) = v.get_mut(f) {
+                    *x = 0.0;
+                }
+            }
+        }
         for (cmpt, ok) in valid.iter().enumerate() {
             if !ok {
                 continue;
@@ -722,6 +761,21 @@ impl VectorMatrix {
             par::each(&mut m.source, |c, s| {
                 *s = source.get(c).map_or(0.0, |s| s[cmpt]);
             });
+            for (f, turn) in &turned {
+                let (Some(&o), Some(&n)) = (mesh.owner().get(*f), mesh.neighbour().get(*f)) else {
+                    continue;
+                };
+                let held = |c: usize| psi.get(c).copied().unwrap_or_default();
+                let of = |v: &[f64]| v.get(*f).copied().unwrap_or(0.0);
+                let seen = transform(turn, held(n));
+                let back = transform(&transpose(turn), held(o));
+                if let Some(s) = m.source.get_mut(o) {
+                    *s -= of(&self.ldu.upper) * seen[cmpt];
+                }
+                if let Some(s) = m.source.get_mut(n) {
+                    *s -= of(&self.ldu.lower) * back[cmpt];
+                }
+            }
             let mut x = par::map(psi.len(), |c| psi.get(c).map_or(0.0, |p| p[cmpt]));
             let result = each(&m, &mut x, cmpt)?;
             par::each(psi, |c, p| p[cmpt] = x.get(c).copied().unwrap_or(0.0));
@@ -749,6 +803,7 @@ pub fn dot_interpolate(
             let (Some(&o), Some(&n)) = (cells.get(o), cells.get(n)) else {
                 return 0.0;
             };
+            let n = fv.seen(f, n);
             area(f).dot((o - n) * w + n)
         },
         |e| match boundary.get(e.face - n_internal) {

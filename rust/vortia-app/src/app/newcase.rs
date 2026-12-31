@@ -1981,6 +1981,17 @@ fn tube_bank_fields(ui: &mut Ui, b: &mut TubeBank) {
     });
 }
 
+/// Whether to solve one of the `parts` a turn is made of, which all have the same flow.
+fn only_a_part(ui: &mut Ui, only: &mut bool, parts: usize) {
+    if parts < 2 {
+        *only = false;
+        return;
+    }
+    row(ui, tr("Only the part that repeats"), |ui| {
+        ui.checkbox(only, format!("1/{parts}"));
+    });
+}
+
 fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
     // None is a number of blades too: a cylinder that turns.
     let some = |ui: &mut Ui, v: &mut usize| {
@@ -1999,6 +2010,8 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
             ui.selectable_value(&mut whole, true, tr("The whole tank, in 3D"));
             t.set_whole(whole);
         });
+        let parts = t.repeats();
+        only_a_part(ui, &mut t.passage, parts);
         row(ui, tr("Tank diameter"), |ui| {
             value(ui, &mut t.tank_diameter, "m")
         });
@@ -2085,6 +2098,9 @@ fn impeller_fields(ui: &mut Ui, w: &mut Impeller) {
             ui.selectable_value(&mut w.whole, false, tr("A section, one cell high"));
             ui.selectable_value(&mut w.whole, true, tr("The whole wheel, in 3D"));
         });
+        // In a casing no two passages have the same flow.
+        let parts = if w.casing.is_some() { 1 } else { w.blades };
+        only_a_part(ui, &mut w.passage, parts);
         row(ui, tr("Inlet diameter"), |ui| {
             value(ui, &mut w.inlet_diameter, "m")
         });
@@ -2162,7 +2178,7 @@ fn impeller_fields(ui: &mut Ui, w: &mut Impeller) {
     ui.label(note(tr(
         "A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.",
     )));
-    if w.whole {
+    if w.whole && !w.passage {
         ui.label(note(tr("Solving the whole wheel takes some minutes.")));
     }
 }

@@ -92,6 +92,14 @@ fn gauss(mesh: &PolyMesh, fv: &FvGeometry, u: &[Vec3], boundary: &[Option<Vec3>]
     let n_internal = mesh.n_internal_faces();
     let volumes = fv.volumes();
     let cell = |c: usize| u.get(c).copied().unwrap_or_default();
+    // `w·P + (1 − w)·N`, as for the scalar gradient.
+    let face = |w: f64, p: Vec3, q: Vec3| {
+        Vec3::new(
+            w * p.x + (1.0 - w) * q.x,
+            w * p.y + (1.0 - w) * q.y,
+            w * p.z + (1.0 - w) * q.z,
+        )
+    };
     par::scatter(
         mesh.addressing(),
         &mut g,
@@ -100,14 +108,7 @@ fn gauss(mesh: &PolyMesh, fv: &FvGeometry, u: &[Vec3], boundary: &[Option<Vec3>]
             let (Some(&w), Some(&s)) = (fv.weights.get(f), sf.get(f)) else {
                 return Tensor::default();
             };
-            let (p, q) = (cell(o), cell(n));
-            // `w·P + (1 − w)·N`, as for the scalar gradient.
-            let face = Vec3::new(
-                w * p.x + (1.0 - w) * q.x,
-                w * p.y + (1.0 - w) * q.y,
-                w * p.z + (1.0 - w) * q.z,
-            );
-            outer(s, face)
+            outer(s, face(w, cell(o), fv.seen(f, cell(n))))
         },
         |g, t, side| match side {
             Side::Owner => *g = zip_with(g, t, |a, b| a + b),
@@ -125,6 +126,16 @@ fn gauss(mesh: &PolyMesh, fv: &FvGeometry, u: &[Vec3], boundary: &[Option<Vec3>]
             }
         },
     );
+    let of = |c: Option<&usize>| c.map_or_else(Vec3::default, |&c| cell(c));
+    let given = |f: usize| {
+        let (p, q) = (of(mesh.owner().get(f)), of(mesh.neighbour().get(f)));
+        let w = fv.weights.get(f).copied().unwrap_or(0.5);
+        outer(
+            sf.get(f).copied().unwrap_or_default(),
+            face(w, p, fv.seen(f, q)),
+        )
+    };
+    fv.mend(mesh, &mut g, given, |c| -1.0 / fv.volume(c));
     g
 }
 
@@ -238,6 +249,11 @@ pub(crate) fn correct_skewness(mesh: &PolyMesh, fv: &FvGeometry, g: &mut Vec<Ten
             no_edges(),
             leave,
         );
+        let given = |f: usize| {
+            let s = fv.geo.face_areas.get(f).copied().unwrap_or_default();
+            outer(s, moved.get(f).copied().unwrap_or_default())
+        };
+        fv.mend(mesh, &mut next, given, |c| -1.0 / fv.volume(c));
         *g = next;
     }
 }
@@ -247,7 +263,7 @@ pub(crate) fn correct_skewness(mesh: &PolyMesh, fv: &FvGeometry, g: &mut Vec<Ten
 pub(crate) fn skew_correction(mesh: &PolyMesh, fv: &FvGeometry, g: &[Tensor]) -> Vec<Vec3> {
     par::inner(mesh, |f, o, n| {
         match (fv.skew_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
-            (Some(&k), Some(&w), Some(p), Some(q)) => dot(k, &between(p, q, w)),
+            (Some(&k), Some(&w), Some(p), Some(&q)) => dot(k, &between(p, &fv.seen(f, q), w)),
             _ => Vec3::default(),
         }
     })
@@ -280,7 +296,9 @@ pub(crate) fn limit_cells(
             )
         };
         let grad = par::map(g.len(), |c| g.get(c).map(column).unwrap_or_default());
-        let limiter = limited::cell_limiter(mesh, fv, &cells, &edge, &grad, k);
+        let held = |c: usize| u.get(c).copied().unwrap_or_default();
+        let beside = |f, o, n| (pick(fv.back(f, held(o))), pick(fv.seen(f, held(n))));
+        let limiter = limited::cell_limiter_beside(mesh, fv, &cells, &edge, &grad, k, beside);
         par::each(g, |c, t| {
             let l = limiter.get(c).copied().unwrap_or(1.0);
             for row in t.iter_mut() {
@@ -305,7 +323,8 @@ pub fn linear_upwind_correction(
         let owner = phi.get(f).copied().unwrap_or(0.0) > 0.0;
         let up = if owner { o } else { n };
         match (centres.get(up), fv.face_centre_from(f, !owner), g.get(up)) {
-            (Some(&c), Some(face), Some(t)) => dot(face - c, t),
+            (Some(&c), Some(face), Some(t)) if owner => dot(face - c, t),
+            (Some(&c), Some(face), Some(t)) => fv.seen(f, dot(face - c, t)),
             _ => Vec3::default(),
         }
     })
@@ -394,7 +413,7 @@ pub fn dot_interpolate_tensor(
     par::live_faces(
         mesh,
         |f, o, n| match (fv.weights.get(f), sf.get(f), cells.get(o), cells.get(n)) {
-            (Some(&w), Some(&s), Some(p), Some(q)) => dot(s, &between(p, q, w)),
+            (Some(&w), Some(&s), Some(p), Some(&q)) => dot(s, &between(p, &fv.seen(f, q), w)),
             _ => Vec3::default(),
         },
         |e| match (boundary.get(e.face - n_internal), sf.get(e.face)) {
@@ -452,6 +471,7 @@ pub fn div_dev2_grad_t(
             *d = Vec3::new(d.x / vol, d.y / vol, d.z / vol);
         },
     );
+    fv.mend(mesh, &mut div, through, |c| -1.0 / fv.volume(c));
     div
 }
 

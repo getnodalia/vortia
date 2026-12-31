@@ -81,6 +81,11 @@ pub(super) fn figures(r: &RotorReport) -> KeyFigures {
     if let Some(number) = r.power_number().filter(|_| !r.is_two_dimensional()) {
         rows.push((trf("Power over {}", &[&"ρN³D⁵"]), four_digits(number)));
     }
+    // The picture shows less than the figures tell.
+    if r.passages > 1 {
+        let part = format!("1/{}", r.passages);
+        rows.push((tr("Only the part that repeats").to_owned(), part));
+    }
     KeyFigures {
         title: tr("Torque to turn it"),
         value: said(r.torque()),
@@ -152,6 +157,12 @@ fn told(r: &RotorReport) -> Told {
         notes.push(trf(
             "The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.",
             &[&s.iterations, &four_digits(s.least), &four_digits(s.most)],
+        ));
+    }
+    if r.passages > 1 {
+        notes.push(trf(
+            "One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.",
+            &[&r.passages],
         ));
     }
     if let Some(off) = r.imbalance() {
@@ -294,6 +305,7 @@ mod tests {
             density: Some(998.0),
             viscosity: Some(1.0e-6),
             per_unit_density: false,
+            passages: 1,
             turning: vec![wall("rotor", -0.05)],
             still: vec![wall("tank", 0.049)],
             closed: true,
@@ -305,7 +317,13 @@ mod tests {
         for word in ["120 rpm", "20000", "0.05 N·m/m", "| tank | 0.049", "2 %"] {
             assert!(text.contains(word), "{word}: {text}");
         }
-        assert!(!text.contains("swings"));
+        assert!(!text.contains("swings") && !text.contains("One part of"));
+        rotor.passages = 6;
+        let text = markdown(std::slice::from_ref(&rotor));
+        assert!(text.contains("One part of 6 is solved"), "{text}");
+        let (_, part) = figures(&rotor).rows.pop().unwrap();
+        assert_eq!(part, "1/6");
+        rotor.passages = 1;
         let panel = figures(&rotor);
         assert_eq!(
             (panel.value.as_str(), panel.unit.as_str()),

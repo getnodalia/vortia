@@ -564,3 +564,112 @@ fn layers_are_stacked_under_a_roof_that_rises() {
     assert!(flat_levels(&[0.0, 1.0]).is_ok());
     assert!(flat_levels(&[0.0]).is_err() && flat_levels(&[0.0, 0.5, 0.4, 1.0]).is_err());
 }
+
+/// A sixth of a ring between two lines that bend and end straight outwards, with a round body nearer to one of them.
+fn passage(angle: f64) -> (Region, Options) {
+    let at = |r: f64, a: f64| [r * a.cos(), r * a.sin()];
+    let side = |from: f64| -> Vec<[f64; 2]> {
+        let bend = |i: usize| {
+            (
+                1.0 + 0.05 * i as f64,
+                0.02 * (i.min(16) * i.min(16)) as f64 / 6.4,
+            )
+        };
+        (0..=20).map(|i| at(bend(i).0, from - bend(i).1)).collect()
+    };
+    let arc = |r: f64, from: f64, to: f64| -> Vec<[f64; 2]> {
+        let a = |i: usize| from + (to - from) * i as f64 / 24.0;
+        (0..=24).map(|i| at(r, a(i))).collect()
+    };
+    let back = |mut line: Vec<[f64; 2]>| {
+        line.reverse();
+        line
+    };
+    let (low, high) = (0.3, 0.3 + angle);
+    let edge = side(0.0)[18];
+    let (r, turned) = (edge[0].hypot(edge[1]), edge[1].atan2(edge[0]));
+    let out = 0.02 * 256.0 / 6.4;
+    let centre = at(1.35, 0.31);
+    let body: Vec<[f64; 2]> = (0..=30)
+        .map(|i| at(0.08, -std::f64::consts::TAU * i as f64 / 30.0))
+        .map(|p| [centre[0] + p[0], centre[1] + p[1]])
+        .collect();
+    let mut region = Region {
+        loops: vec![
+            vec![
+                seg(&side(low), "low"),
+                seg(&arc(2.0, low - out, high - out), "outlet"),
+                seg(&back(side(high)), "high"),
+                seg(&back(arc(1.0, low, high)), "inlet"),
+            ],
+            vec![seg(&body, "body")],
+            vec![seg(&arc(r, low + turned, high + turned), "zone")],
+        ],
+    };
+    for side in [0, 2] {
+        region.loops[0][side].size = Some(0.1);
+    }
+    region.loops[1][0].kind = "wall".into();
+    region.loops[1][0].points[30] = region.loops[1][0].points[0];
+    region.loops[2][0].kind = INNER.into();
+    let mut options = layered(0.03, 0.002, 4);
+    options.max_size = 0.15;
+    options.max_cells = 20_000;
+    options.turned = Some(Turned {
+        patches: ["low".into(), "high".into()],
+        angle,
+    });
+    (region, options)
+}
+
+/// The two sides of a passage get the same faces, one turned from the other, also where only one
+/// of them has something near that asks for finer ones.
+#[test]
+fn the_sides_of_a_passage_meet() {
+    let (region, options) = passage(std::f64::consts::PI / 3.0);
+    let levels = Stack {
+        levels: &[0.0, 0.4, 1.0],
+        height: &|p| 0.3 - 0.1 * p[0].hypot(p[1]),
+        patches: &[("floor", "wall")],
+        of: &|_| 0,
+    };
+    for raw in [
+        mesh(&region, &options).unwrap(),
+        stack(&region, &options, &levels).unwrap(),
+    ] {
+        let (own, geo) = built(raw);
+        assert!(own.patch("zone").is_none());
+        let mut faces = ["low", "high"].map(|name| -> Vec<_> {
+            let faces = own.patch(name).unwrap().faces();
+            faces.map(|f| geo.face_centres[f]).collect()
+        });
+        assert!(faces[0].len() > 10 && faces[0].len() == faces[1].len());
+        let (s, c) = std::f64::consts::FRAC_PI_3.sin_cos();
+        for p in &mut faces[0] {
+            (p.x, p.y) = (c * p.x - s * p.y, s * p.x + c * p.y);
+        }
+        for p in &faces[0] {
+            let near = |q: &vortia_core::Vec3| (*q - *p).norm() < 1.0e-9;
+            assert_eq!(faces[1].iter().filter(|q| near(q)).count(), 1, "{p:?}");
+        }
+    }
+    // Without being told, they do not.
+    let (region, mut options) = passage(std::f64::consts::PI / 3.0);
+    options.turned = None;
+    let (own, _) = built(mesh(&region, &options).unwrap());
+    let count = |name: &str| own.patch(name).unwrap().size;
+    assert_ne!(count("low"), count("high"));
+}
+
+#[test]
+fn sides_that_are_not_the_same_line_are_refused() {
+    let (region, mut options) = passage(std::f64::consts::PI / 3.0);
+    options.turned.as_mut().unwrap().angle = 1.0;
+    let said = mesh(&region, &options).unwrap_err().to_string();
+    assert!(said.contains("'low' and 'high'"), "{said}");
+    // An inner curve that ends in the middle of nowhere.
+    let (mut region, options) = passage(std::f64::consts::PI / 3.0);
+    region.loops[2][0].points.pop();
+    let said = mesh(&region, &options).unwrap_err().to_string();
+    assert!(said.contains("not closed"), "{said}");
+}
