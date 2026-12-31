@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	2 つの壁の間の末広ノズル状の隙間: 圧縮性空気、k-ω SST、定常 (rhoSimpleFoam)。
 A corner piece	角の部品
 A deep beam held at one end and loaded along its top.	一端で固定され、上面に沿って荷重を受ける深い梁。
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	上から入る軸の下に付いた、標準的な比率のディスクタービンです。解くのに数分かかります。
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	摩擦パラメータ 4fL/D のダクト: 出口マッハ数と、ダクトが閉塞するかどうか。
 A duct wall you dimension	寸法を指定したダクト壁
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	スケッチで壁の寸法を指定するダクト: 長さ・高さ・半径で拘束された線と円弧で、Vortia 自身がメッシュを作成し、ノズルとして解きます (rhoSimpleFoam)。スケッチはケースに保存されます。
@@ -54,6 +55,7 @@ A report file from another run	別の計算のレポートファイル
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	規格名 (IPE300、HEA200) または 名前 rect b=200 h=400 (mm)。
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	壁が中を流れる流体を加熱または冷却する円管、または広い2枚の平板の間の空間です。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果には、ヌセルト数と摩擦が滑らかな管の値と並んで示されます。
 A saved sketch	保存されたスケッチ
+A section, in 2D	断面（2D）
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	外気へ空気を排出する壁の小さなオリフィスを、回転体の 5° 扇形として表したもの: 圧縮性、k-ω SST、定常 (rhoSimpleFoam)。圧力比 1.18 の噴流の実習事例です。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空間フレームは space 行で始まります。節点は y を上向きとする x y z を取ります。部材は軸の周りに回転できます。荷重は kN、kN/m、kN·m で、荷重に global と指定されている場合は全体座標軸に沿います。
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四方が閉じ、上壁が滑る正方形の箱: 層流・非圧縮性・定常 (simpleFoam)。既定のレイノルズ数は 100 で、Ghia ら (1982) の事例です。
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	平板の間
 Between rows	列の間隔
 Between tubes of a row	列内の管の間隔
+Blade height	羽根の高さ
+Blade length	羽根の長さ
 Blade thickness	羽根の厚さ
 Blades	羽根
 Blades that turn in a tank	槽の中で回る羽根
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	寸法
 Dimensions	寸法
 Direction	方向
+Disc diameter	ディスクの直径
+Disc thickness	ディスクの厚さ
 Discard changes	変更を破棄
 Displacement	変位
 Display	表示
@@ -785,6 +791,7 @@ Light	ライト
 Light, dark or the desktop's own	ライト、ダーク、またはデスクトップの設定
 Line	線
 Linear elastic, with small displacements.	線形弾性、微小変位。
+Liquid depth	液の深さ
 List	リスト
 Load	荷重
 Load factor	荷重係数
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	タイムステップは 0 より大�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速は 3 m/s を超えています。通常、水配管の騒音と侵食の限界です。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	超音速流中でくさびが作る弱い (または強い) 衝撃波。θ–β–M の関係から求めます。
 The wedge angle	くさびの角度
+The whole tank, in 3D	槽全体（3D）
 The write interval has to be greater than zero.	書き込み間隔は 0 より大きくなければなりません。
 The {} folder holds no fields.	{} フォルダーにはフィールドがありません。
 The {} needs three numbers.	{} には 3 つの数値が必要です。
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	物体の前方のトンネル
 Tunnel at each side	両側のトンネル
 Tunnel behind the body	物体の後方のトンネル
+Turbine above the bottom	底からタービンまでの高さ
 Turbulence	乱流
 Turbulence intensity	乱流強度
 Turbulence model	乱流モデル
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	流入�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ファイルから読み込んだ部品の内部の流れです。流体が満たす空間の閉じた表面、またはそれを囲む中実の部品を STL、OBJ、PLY、glTF、STEP で渡します。どの部分が流入口と流出口かを指定してください。1 つの部分だけのファイルは面に分割します。壁に層を付け、八分木の細分化で 3D メッシュを作ります。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。
 What goes through a plane across the domain.	領域内の断面を通過するもの。
 What happened	発生したこと
+What is solved	解く範囲
 What opens at start and what Home remembers.	起動時に開くものと、ホームが記憶するものです。
 What the indicator reads, the true speed and the Mach number for one flight condition.	計器の指示値、真の速度、ある飛行状態のマッハ数。
 Wheel zoom speed	ホイールズームの速度

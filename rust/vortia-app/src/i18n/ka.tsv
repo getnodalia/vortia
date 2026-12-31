@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	კონვერგენტულ-დივერგენტული ნახვრეტი ორ კედელს შორის: შეკუმშადი ჰაერი, k-ω SST, სტაციონარული (rhoSimpleFoam).
 A corner piece	კუთხის ნაწილი
 A deep beam held at one end and loaded along its top.	ღრმა ძელი, დამაგრებული ერთ ბოლოზე და დატვირთული ზედა მხარეს.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	დისკური ტურბინა ზემოდან შემომავალი ლილვის ქვეშ, ჩვეული პროპორციებით. ამოხსნას რამდენიმე წუთი სჭირდება.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	ხახუნის პარამეტრის 4fL/D მქონე არხი: გასასვლელი მახის რიცხვი და არხი ჩაიხშობა თუ არა.
 A duct wall you dimension	არხის კედელი, რომელსაც განზომილებებს მიანიჭებთ
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	ჰაერსადენი, რომლის კედელსაც ესკიზში განსაზღვრავთ: ხაზებითა და რკალებით, რომელთაც სიგრძეები, სიმაღლეები და რადიუსები აკავებს, ბადეს თვითონ Vortia ქმნის და საქშენად უშვებს (rhoSimpleFoam). ესკიზი შემთხვევაში ინახება.
@@ -54,6 +55,7 @@ A report file from another run	სხვა გაშვების ანგ�
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	ნაგლინი სახელი (IPE300, HEA200) ან სახელი rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	მრგვალი მილი ან ორ ფართო ფირფიტას შორის სივრცე, რომლის კედელი აცხელებს ან აციებს მასში გამავალ სითხეს. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ხახუნს გლუვი მილის მნიშვნელობების გვერდით.
 A saved sketch	შენახული ესკიზი
+A section, in 2D	კვეთა, 2D-ში
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	პატარა ხვრელი კედელში, რომელიც ჰაერს ღია ატმოსფეროში უშვებს, როგორც ბრუნვის სხეულის 5°-იანი სექტორი: შეკუმშადი, k-ω SST, სტაციონარული (rhoSimpleFoam). ჭავლის პრაქტიკული შემთხვევა წნევის 1,18 შეფარდებით.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	სივრცითი ჩარჩო იწყება space ხაზით. კვანძები იღებენ x y z-ს, სადაც y ზევითაა; ელემენტები შეიძლება მობრუნდეს თავის ღერძის გარშემო. დატვირთვები კN, kN/m და kN·m-შია და გლობალურ ღერძებს მიჰყვება, როცა დატვირთვაში მითითებულია global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	ყუთი კვადრატული ფორმით, ყველა მხრიდან დახურული, რომლის ზედა კედელი სრიალებს: ლამინარული, შეუკუმშავი, სტაციონარული (simpleFoam). ნაგულისხმევი Reynolds-ის რიცხვი 100, Ghia და სხვები (1982) შემთხვევა.
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	ფირფიტებს შორის
 Between rows	რიგებს შორის
 Between tubes of a row	რიგის მილებს შორის
+Blade height	ფრთების სიმაღლე
+Blade length	ფრთების სიგრძე
 Blade thickness	ფრთების სისქე
 Blades	ფრთები
 Blades that turn in a tank	ავზში მბრუნავი ფრთები
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	განზომილება
 Dimensions	განზომილებები
 Direction	მიმართულება
+Disc diameter	დისკის დიამეტრი
+Disc thickness	დისკის სისქე
 Discard changes	ცვლილებების გაუქმება
 Displacement	გადაადგილება
 Display	ეკრანი
@@ -785,6 +791,7 @@ Light	ნათელი
 Light, dark or the desktop's own	ნათელი, მუქი ან სისტემის საკუთარი
 Line	ხაზი
 Linear elastic, with small displacements.	წრფივად დრეკადი, მცირე გადაადგილებებით.
+Liquid depth	სითხის სიღრმე
 List	სია
 Load	ჩატვირთვა
 Load factor	დატვირთვის კოეფიციენტი
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	დროის ბიჯი ნუ�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	სიჩქარე 3 მ/წმ-ზე მეტია, ჩვეულებრივ წყლის ხაზებში ხმაურისა და ეროზიის ზღვარი.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	სუსტი (ან ძლიერი) დარტყმა, რომელსაც სექტორი ქმნის ზებგერით ნაკადში, θ–β–M დამოკიდებულებიდან.
 The wedge angle	სექტორის კუთხე
+The whole tank, in 3D	მთელი ავზი, 3D-ში
 The write interval has to be greater than zero.	ჩაწერის ინტერვალი ნულზე მეტი უნდა იყოს.
 The {} folder holds no fields.	{} საქაღალდე ველებს არ შეიცავს.
 The {} needs three numbers.	{}-ს სამი რიცხვი სჭირდება.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	გვირაბი სხეულის წინ
 Tunnel at each side	გვირაბი ორივე მხარეს
 Tunnel behind the body	გვირაბი სხეულის უკან
+Turbine above the bottom	ტურბინა ფსკერის ზემოთ
 Turbulence	ტურბულენტობა
 Turbulence intensity	ტურბულენტობის ინტენსივობა
 Turbulence model	turbulentობის მოდელი
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	რა�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	რაც მიედინება ფაილიდან წაკითხული დეტალის შიგნით: სითხით სავსე სივრცის ჩაკეტილი ზედაპირი, ან მის გარშემო მთლიანი დეტალი, STL, OBJ, PLY, glTF ან STEP სახით. მიუთითეთ, რომელი ნაწილებია შესასვლელები და გამოსასვლელები; ერთნაწილიანი ფაილი წახნაგებად იჭრება. იყოფა 3D ბადედ octree დაწვრილებით, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის.
 What goes through a plane across the domain.	ის, რაც დომენში სიბრტყეს კვეთს.
 What happened	რა მოხდა
+What is solved	რა იხსნება
 What opens at start and what Home remembers.	რა იხსნება გაშვებისას და რას იმახსოვრებს მთავარი გვერდი.
 What the indicator reads, the true speed and the Mach number for one flight condition.	რას აჩვენებს მაჩვენებელი, ჭეშმარიტი სიჩქარე და მახის რიცხვი ერთი ფრენის პირობისთვის.
 Wheel zoom speed	ბორბლით გაზუსტების სიჩქარე

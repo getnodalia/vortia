@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	두 벽 사이의 수축-확대 슬롯: 압축성 공기, k-ω SST, 정상 상태(rhoSimpleFoam).
 A corner piece	모서리 부품
 A deep beam held at one end and loaded along its top.	한쪽 끝이 고정되고 윗면을 따라 하중을 받는 깊은 보.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	위에서 들어오는 축 아래에 달린 일반적인 비율의 디스크 터빈입니다. 푸는 데 몇 분이 걸립니다.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	마찰 매개변수 4fL/D를 갖는 덕트: 출구 마하 수와 덕트가 초크되는지 여부.
 A duct wall you dimension	치수를 지정하는 덕트 벽
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	스케치로 벽을 치수 지정하는 덕트: 길이, 높이, 반지름으로 고정한 선과 호를 Vortia가 직접 메시하고 노즐로 해석합니다(rhoSimpleFoam). 스케치는 사례에 보관됩니다.
@@ -54,6 +55,7 @@ A report file from another run	다른 실행의 보고서 파일
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	압연 규격 이름(IPE300, HEA200) 또는 이름 rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	벽이 그 안을 흐르는 유체를 가열하거나 냉각하는 원형 관 또는 넓은 두 판 사이의 공간입니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 마찰이 매끄러운 관의 값과 나란히 표시됩니다.
 A saved sketch	저장된 스케치
+A section, in 2D	단면, 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	대기 중으로 공기를 내보내는 벽의 작은 오리피스를 회전체 몸체의 5° 쐐기로 나타낸 경우: 압축성, k-ω SST, 정상 상태(rhoSimpleFoam). 압력비 1.18의 제트를 다루는 실습 사례입니다.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	공간 프레임은 '공간' 선으로 시작합니다. 절점은 y축이 위인 x y z 좌표를 받으며, 부재는 축을 중심으로 회전할 수 있습니다. 하중은 kN, kN/m, kN·m 단위이며, 하중이 '전역'이라고 하면 전역 축을 따릅니다.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	윗면 벽이 미끄러지는, 모든 면이 막힌 정사각형 상자: 층류, 비압축성, 정상 상태(simpleFoam). 기본 레이놀즈 수는 100이며, Ghia 등(1982)의 사례입니다.
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	판 사이
 Between rows	열 사이
 Between tubes of a row	한 열의 관 사이
+Blade height	날개 높이
+Blade length	날개 길이
 Blade thickness	날개 두께
 Blades	날개
 Blades that turn in a tank	탱크 안에서 도는 날개
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	치수
 Dimensions	치수
 Direction	방향
+Disc diameter	디스크 지름
+Disc thickness	디스크 두께
 Discard changes	변경 취소
 Displacement	변위
 Display	표시
@@ -785,6 +791,7 @@ Light	라이트
 Light, dark or the desktop's own	밝음, 어두움 또는 데스크톱 설정
 Line	선
 Linear elastic, with small displacements.	선형 탄성, 작은 변위.
+Liquid depth	액체 깊이
 List	목록
 Load	하중
 Load factor	하중 계수
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	시간 간격은 0보다 커야 합�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	속도가 3 m/s를 넘습니다. 보통 수도관에서 소음과 침식의 한계입니다.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	쐐기가 초음속 흐름에 만드는 약한(또는 강한) 충격파, θ–β–M 관계에서.
 The wedge angle	쐐기 각도
+The whole tank, in 3D	탱크 전체, 3D
 The write interval has to be greater than zero.	쓰기 간격은 0보다 커야 합니다.
 The {} folder holds no fields.	{} 폴더에는 장이 없습니다.
 The {} needs three numbers.	{}에는 숫자 세 개가 필요합니다.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	물체 앞쪽의 터널
 Tunnel at each side	각 측면의 터널
 Tunnel behind the body	물체 뒤쪽의 터널
+Turbine above the bottom	바닥에서 터빈까지의 높이
 Turbulence	난류
 Turbulence intensity	난류 강도
 Turbulence model	난류 모델
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	들어�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	파일에서 읽은 부품 내부의 흐름입니다. 유체가 채우는 공간의 닫힌 표면이나 그것을 둘러싼 속이 찬 부품을 STL, OBJ, PLY, glTF 또는 STEP으로 줍니다. 어느 부분이 입구와 출구인지 지정하세요. 한 덩어리인 파일은 면으로 나눕니다. 벽에 층을 두고 옥트리 세분화로 3D 메시를 만듭니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다.
 What goes through a plane across the domain.	영역을 가로지르는 평면을 통과하는 것.
 What happened	무슨 일이 있었나요
+What is solved	푸는 범위
 What opens at start and what Home remembers.	시작할 때 열리는 것과 홈이 기억하는 것입니다.
 What the indicator reads, the true speed and the Mach number for one flight condition.	지시계가 읽는 값, 진속도, 한 비행 조건의 마하 수.
 Wheel zoom speed	휠 확대 속도

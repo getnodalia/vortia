@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Een convergerende-divergerende spleet tussen twee wanden: samendrukbare lucht, k-ω SST, stationair (rhoSimpleFoam).
 A corner piece	Een hoekstuk
 A deep beam held at one end and loaded along its top.	Een diepe balk die aan één uiteinde vastgehouden wordt en langs de bovenkant wordt belast.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Een schijfturbine onder een as die van boven komt, met de gebruikelijke verhoudingen. Het oplossen duurt enkele minuten.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Een kanaal met wrijvingsparameter 4fL/D: het Machgetal aan de uitgang, en of het kanaal verstikt.
 A duct wall you dimension	Een kanaalwand die je bemaat
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Een kanaal waarvan je de wand in een schets bemaat: lijnen en bogen vastgelegd met lengtes, hoogtes en stralen, door Vortia zelf gemesht en als mondstuk gerekend (rhoSimpleFoam). De schets wordt in de case bewaard.
@@ -54,6 +55,7 @@ A report file from another run	Een rapportbestand van een andere run
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Een gewalste naam (IPE300, HEA200) of Naam rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Een ronde buis, of de ruimte tussen twee brede platen, waarvan de wand verwarmt of koelt wat erdoor stroomt. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en de wrijving naast die van een gladde buis.
 A saved sketch	Een bewaarde schets
+A section, in 2D	Een doorsnede, in 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Een kleine opening in een wand die lucht de open atmosfeer in laat, als een wig van 5° van het omwentelingslichaam: samendrukbaar, k-ω SST, stationair (rhoSimpleFoam). Het oefengeval van een straal bij een drukverhouding van 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Een ruimtelijk raamwerk begint met de regel ruimte. Knooppunten nemen x y z met y omhoog; staven kunnen om hun as worden gedraaid. Belastingen zijn in kN, kN/m en kN·m, langs de globale assen wanneer een belasting globaal zegt.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Een vierkante doos die aan alle kanten gesloten is en waarvan de bovenwand schuift: laminair, onsamendrukbaar, stationair (simpleFoam). Reynoldsgetal standaard 100, het geval van Ghia et al. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Tussen platen
 Between rows	Tussen rijen
 Between tubes of a row	Tussen buizen van een rij
+Blade height	Bladhoogte
+Blade length	Bladlengte
 Blade thickness	Dikte van de bladen
 Blades	Bladen
 Blades that turn in a tank	Bladen die in een tank draaien
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Maat
 Dimensions	Maten
 Direction	Richting
+Disc diameter	Schijfdiameter
+Disc thickness	Schijfdikte
 Discard changes	Wijzigingen weggooien
 Displacement	Verplaatsing
 Display	Weergave
@@ -785,6 +791,7 @@ Light	Licht
 Light, dark or the desktop's own	Licht, donker of de eigen instelling van het bureaublad
 Line	Lijn
 Linear elastic, with small displacements.	Lineair elastisch, met kleine verplaatsingen.
+Liquid depth	Vloeistofdiepte
 List	Lijst
 Load	Belasting
 Load factor	Belastingsfactor
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	De tijdstap moet groter zijn dan nul.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	De snelheid is hoger dan 3 m/s, meestal de grens voor geluid en erosie in waterleidingen.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	De zwakke (of sterke) schok die een wig maakt in een supersonische stroming, uit de θ–β–M-relatie.
 The wedge angle	De wighoek
+The whole tank, in 3D	De hele tank, in 3D
 The write interval has to be greater than zero.	Het schrijfinterval moet groter zijn dan nul.
 The {} folder holds no fields.	De map {} bevat geen velden.
 The {} needs three numbers.	De {} heeft drie getallen nodig.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel voor het lichaam
 Tunnel at each side	Tunnel aan elke kant
 Tunnel behind the body	Tunnel achter het lichaam
+Turbine above the bottom	Turbine boven de bodem
 Turbulence	Turbulentie
 Turbulence intensity	Turbulentie-intensiteit
 Turbulence model	Turbulentiemodel
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Wat eri
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Wat er stroomt in een onderdeel uit een bestand: het gesloten oppervlak van de ruimte die de vloeistof vult, of het massieve onderdeel eromheen, als STL, OBJ, PLY, glTF of STEP. Geef aan welke delen in- en uitlaten zijn; een bestand uit één stuk wordt in zijn vlakken gesneden. In 3D gemaasd met octree-verfijning en lagen op de wanden. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet.
 What goes through a plane across the domain.	Wat door een vlak over het domein gaat.
 What happened	Wat er gebeurde
+What is solved	Wat wordt opgelost
 What opens at start and what Home remembers.	Wat bij het starten opent en wat Start onthoudt.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Wat de indicator aangeeft, de ware snelheid en het Machgetal voor één vluchtconditie.
 Wheel zoom speed	Zoomsnelheid van het wiel

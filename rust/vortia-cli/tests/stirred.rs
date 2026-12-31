@@ -97,6 +97,20 @@ fn a_turbulent_tank_ends_when_the_mean_of_its_torque_is_steady() {
     assert!(rotor.imbalance().expect("the tank is closed").abs() < 0.1);
 }
 
+/// A turbine of its usual proportions takes between 4.2 and 6 on a fine mesh; this one is coarse,
+/// and reads less. The section of the same tank takes less than 1.
+#[test]
+fn a_whole_tank_takes_the_power_of_a_turbine_and_its_walls_hold_it() {
+    let mut tank = StirredTank::default();
+    tank.set_whole(true);
+    (tank.cells, tank.y_plus) = (24, 100.0);
+    let rotor = solve(&tank);
+    let number = rotor.power_number().expect("it turns in a known fluid");
+    assert!((3.2..5.5).contains(&number), "{number}");
+    let off = rotor.imbalance().expect("the tank is closed");
+    assert!(off.abs() < 0.1, "{off}");
+}
+
 #[test]
 fn a_tank_made_and_read_in_the_terminal() {
     let vortia = |args: &[&str]| {

@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	兩壁之間的收斂-擴張狹縫：可壓縮空氣、k-ω SST、穩態（rhoSimpleFoam）。
 A corner piece	角件
 A deep beam held at one end and loaded along its top.	一端固定、頂面受荷的深梁。
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	從上方伸入的軸下方的圓盤渦輪，採用常用比例。求解需要幾分鐘。
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	摩擦參數為 4fL/D 的管道：出口馬赫數，以及管道是否阻塞。
 A duct wall you dimension	由您標註尺寸的管道壁面
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	壁面尺寸由草圖決定的管道：線與圓弧由長度、高度與半徑約束，由 Vortia 自行劃分網格並作為噴嘴計算（rhoSimpleFoam）。草圖保存在算例中。
@@ -54,6 +55,7 @@ A report file from another run	來自其他運算的報告檔
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	型鋼名稱（IPE300、HEA200）或 Name rect b=200 h=400（mm）。
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	圓管或兩塊寬平板之間的空間，其壁面加熱或冷卻流經的流體。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。結果給出紐塞數和摩擦，並與光滑管的數值並列。
 A saved sketch	已儲存的草圖
+A section, in 2D	截面（二維）
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	壁面上的小孔，空氣由此排入開放大氣，取旋轉體的 5° 楔形：可壓縮、k-ω SST、穩態（rhoSimpleFoam）。壓力比為 1.18 的射流實作算例。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空間框架以 space 行開始。節點輸入 x y z，y 軸向上；桿件可繞其軸線旋轉。荷載單位為 kN、kN/m 與 kN·m，荷載標註 global 時沿整體座標軸。
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四面封閉、頂壁滑動的方形腔體：層流、不可壓縮、穩態（simpleFoam）。預設雷諾數 100，即 Ghia 等人（1982）的算例。
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	平板之間
 Between rows	排間距
 Between tubes of a row	同排管間距
+Blade height	葉片高度
+Blade length	葉片長度
 Blade thickness	葉片厚度
 Blades	葉片
 Blades that turn in a tank	在槽中旋轉的葉片
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	標註
 Dimensions	尺寸
 Direction	方向
+Disc diameter	圓盤直徑
+Disc thickness	圓盤厚度
 Discard changes	捨棄變更
 Displacement	位移
 Display	顯示
@@ -785,6 +791,7 @@ Light	淺色
 Light, dark or the desktop's own	淺色、深色或跟隨桌面
 Line	直線
 Linear elastic, with small displacements.	線彈性，小位移。
+Liquid depth	液體深度
 List	清單
 Load	載入
 Load factor	荷載係數
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	時間步長必須大於零。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速高於 3 m/s，通常是水管中噪音與侵蝕的界限。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	楔形在超音速氣流中產生的弱激波（或強激波），由 θ–β–M 關係給出。
 The wedge angle	楔角
+The whole tank, in 3D	整個攪拌槽（三維）
 The write interval has to be greater than zero.	寫入間隔必須大於零。
 The {} folder holds no fields.	{} 資料夾中沒有場。
 The {} needs three numbers.	{} 需要三個數字。
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	物體前方的風洞段
 Tunnel at each side	物體兩側的風洞段
 Tunnel behind the body	物體後方的風洞段
+Turbine above the bottom	渦輪距底部高度
 Turbulence	紊流
 Turbulence intensity	紊流強度
 Turbulence model	湍流模型
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	流入�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	從檔案讀取的零件內部的流動：流體所充滿空間的封閉表面或包圍它的實心零件，格式為 STL、OBJ、PLY、glTF 或 STEP。請指明哪些部分是入口和出口；只有一個部分的檔案會被切分成各個面。以八叉樹加密劃分三維網格，壁面帶邊界層。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。
 What goes through a plane across the domain.	穿過計算域內某平面的量。
 What happened	發生了什麼事
+What is solved	求解範圍
 What opens at start and what Home remembers.	啟動時開啟什麼，以及首頁記住什麼。
 What the indicator reads, the true speed and the Mach number for one flight condition.	指示空速、真空速與某一飛行條件下的馬赫數。
 Wheel zoom speed	滾輪縮放速度

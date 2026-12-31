@@ -45,6 +45,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `simpleFoam` puede parar cuando las fuerzas dejan de moverse: `forcesControl { change 0.001; iterations 300; }` en `SIMPLE`, con un `forceCoeffs` entre las `functions`.
 - Piezas que giran en `simpleFoam`: `constant/MRFProperties`, como en OpenFOAM, resuelve una zona de celdas en un marco que gira. Las paredes de la zona giran con ella, salvo las de `nonRotatingPatches`. Admite varias zonas que no se toquen; el borde de cada una tiene que ser redondo alrededor de su eje. `pimpleFoam`, `rhoSimpleFoam` y el solver de convección natural lo rechazan con un mensaje.
 - Depósito agitado en 2D: `vortia new stirred-tank CARPETA`, con palas, deflectores, medidas, velocidad y fluido como ajustes, la ficha «Depósito agitado» de la ventana y el asistente. Laminar por debajo de un número de Reynolds de 300, y k-ε realizable o k-ω SST por encima.
+- Depósito agitado entero, en 3D: `vortia new stirred-tank CARPETA whole=1`, y «Qué se calcula» en la ventana y en el asistente. Turbina Rushton (disco, palas y eje), deflectores y superficie plana, con las proporciones habituales y todas las medidas como ajustes. El número de potencia de una turbina publicada sale entre un 3 y un 6 % por debajo de las dos medidas que hay de ella.
 - `vortia rotor CASO [TIEMPO] [-density RHO] [-csv ARCHIVO]`: par, potencia y número de potencia de lo que gira, el par de cada pared y cuánto se llevan los dos en un recipiente cerrado. La pestaña Resultados, su informe y el asistente muestran lo mismo.
 - `forcesControl { swinging yes; }`: para un flujo que oscila sin cambiar de media, `simpleFoam` acaba cuando lo que está quieto es la media. Si algo gira, mira todos los `forceCoeffs`.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
@@ -60,6 +61,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Corregido
 
+- `blockMeshDict`: los bloques que se juntan en un eje con la cara recogida se unen alrededor de él, y no dejan un parche vacío.
 - El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
 - Un cálculo incompresible o de convección natural que se dispara para y lo dice. Antes podía llegar hasta la última iteración con velocidades sin sentido y darse por terminado.
 - `yplus` en los perfiles y en los cuerpos 3D es el del centro de la primera celda, que es donde trabaja la función de pared. Antes era su altura, y el centro quedaba a la mitad. Los casos nuevos tienen la primera celda el doble de alta; los ya creados no cambian.

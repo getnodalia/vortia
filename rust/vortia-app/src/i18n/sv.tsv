@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	En konvergent-divergent spalt mellan två väggar: kompressibel luft, k-ω SST, stationär (rhoSimpleFoam).
 A corner piece	En hörndetalj
 A deep beam held at one end and loaded along its top.	En djup balk fast inspänd i ena änden och belastad längs sin överkant.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	En skivturbin under en axel som kommer in uppifrån, med de vanliga proportionerna. Det tar några minuter att lösa.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Ett rör med friktionsparametern 4fL/D: utloppets Machtal och om röret stryper.
 A duct wall you dimension	En kanalvägg som du dimensionerar
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	En kanal vars vägg du dimensionerar i en skiss: linjer och bågar hållna av längder, höjder och radier, nätad av Vortia själv och körd som munstycke (rhoSimpleFoam). Skissen sparas i fallet.
@@ -54,6 +55,7 @@ A report file from another run	En rapportfil från en annan körning
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ett valsat namn (IPE300, HEA200) eller Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Ett runt rör, eller utrymmet mellan två breda plattor, vars vägg värmer eller kyler det som strömmar igenom. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och friktionen bredvid dem för ett slätt rör.
 A saved sketch	En sparad skiss
+A section, in 2D	Ett snitt, i 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	En liten öppning i en vägg som låter luft strömma ut i det fria, som en 5° kil av rotationskroppen: kompressibel, k-ω SST, stationär (rhoSimpleFoam). Praktikfallet för en stråle vid ett tryckförhållande på 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	En rumslig ram börjar med raden space. Noder tar x y z med y uppåt; stavar kan vridas kring sin axel. Laster anges i kN, kN/m och kN·m, längs de globala axlarna när en last säger global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	En kvadratisk låda, stängd på alla sidor, vars övre vägg glider: laminär, inkompressibel, stationär (simpleFoam). Reynolds-talet är som standard 100, fallet från Ghia m.fl. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mellan plattor
 Between rows	Mellan rader
 Between tubes of a row	Mellan rör i en rad
+Blade height	Bladhöjd
+Blade length	Bladlängd
 Blade thickness	Bladens tjocklek
 Blades	Blad
 Blades that turn in a tank	Blad som snurrar i en tank
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Dimension
 Dimensions	Dimensioner
 Direction	Riktning
+Disc diameter	Skivans diameter
+Disc thickness	Skivans tjocklek
 Discard changes	Kassera ändringar
 Displacement	Förflyttning
 Display	Visning
@@ -785,6 +791,7 @@ Light	Ljus
 Light, dark or the desktop's own	Ljust, mörkt eller skrivbordets eget
 Line	Linje
 Linear elastic, with small displacements.	Linjärt elastisk, med små förskjutningar.
+Liquid depth	Vätskedjup
 List	Lista
 Load	Läs in
 Load factor	Lastfaktor
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	Tidssteget måste vara större än no
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Hastigheten är över 3 m/s, vanligtvis gränsen för buller och erosion i vattenledningar.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Den svaga (eller starka) stöt som en kil gör i en överljudsström, ur θ–β–M-sambandet.
 The wedge angle	Kilens vinkel
+The whole tank, in 3D	Hela tanken, i 3D
 The write interval has to be greater than zero.	Skrivintervallet måste vara större än noll.
 The {} folder holds no fields.	Mappen {} innehåller inga fält.
 The {} needs three numbers.	{} behöver tre tal.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel framför kroppen
 Tunnel at each side	Tunnel på vardera sidan
 Tunnel behind the body	Tunnel bakom kroppen
+Turbine above the bottom	Turbin ovanför botten
 Turbulence	Turbulens
 Turbulence intensity	Turbulensintensitet
 Turbulence model	Turbulensmodell
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Det som
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Det som strömmar inuti en del som lästs från en fil: den slutna ytan av rummet som fluiden fyller, eller den solida delen runt det, som STL, OBJ, PLY, glTF eller STEP. Ange vilka av ytorna som är inlopp och utlopp; en fil i ett stycke delas upp i sina sidor. Nätindelas i 3D med octree-förfining och lager på väggarna. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen.
 What goes through a plane across the domain.	Det som passerar genom ett plan tvärs över domänen.
 What happened	Vad som hände
+What is solved	Vad som löses
 What opens at start and what Home remembers.	Vad som öppnas vid start och vad Start minns.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Vad instrumentet visar, den verkliga hastigheten och Machtalet för ett flygtillstånd.
 Wheel zoom speed	Zoomhastighet med hjulet

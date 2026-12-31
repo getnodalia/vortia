@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	חריץ מתכנס-מתפשט בין שני קירות: אוויר דחיס, k-ω SST, יציב (rhoSimpleFoam).
 A corner piece	חלק פינה
 A deep beam held at one end and loaded along its top.	קורה עמוקה מוחזקת בקצה אחד ונטענת לאורך הצד העליון שלה.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	טורבינת דיסק מתחת לציר שנכנס מלמעלה, בפרופורציות המקובלות. הפתרון אורך כמה דקות.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	צינור עם פרמטר חיכוך 4fL/D: מספר מאך ביציאה, והאם הצינור נחנק.
 A duct wall you dimension	קיר של צינור שאתה ממדד
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	תעלה שאת הקיר שלה אתה ממדד בסקיצה: קווים וקשתות הקשורים באורכים, בגבהים וברדיוסים, מרושתים על ידי Vortia בעצמה ומחושבים כזרבובית (rhoSimpleFoam). הסקיצה נשמרת במקרה.
@@ -54,6 +55,7 @@ A report file from another run	קובץ דוח מהרצה אחרת
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	שם של פרופיל מגולגל (IPE300, HEA200) או Name rect b=200 h=400 (מ"מ).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	צינור עגול, או המרווח בין שני לוחות רחבים, שדופנו מחממת או מקררת את מה שזורם בו. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת החיכוך לצד אלה של צינור חלק.
 A saved sketch	סקיצה שמורה
+A section, in 2D	חתך, בדו־ממד
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	פתח קטן בקיר שמוציא אוויר לאטמוספרה הפתוחה, כטריז של 5° מגוף הסיבוב: דחיס, k-ω SST, יציב (rhoSimpleFoam). מקרה תרגול של סילון ביחס לחצים של 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	מסגרת מרחבית מתחילה בשורה space. צמתים לוקחים x y z כש-y מצביע למעלה; מוטות יכולים להסתובב סביב הציר שלהם. עומסים הם בקילוניוטון, קילוניוטון למטר וקילוניוטון-מטר, לאורך הצירים הגלובליים כשעומס אומר global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	קופסה מרובעת סגורה מכל צד שהקיר העליון שלה מחליק: למינרי, בלתי דחיס, יציב (simpleFoam). מספר ריינולדס 100 כברירת מחדל, המקרה של Ghia וחב' (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	בין לוחות
 Between rows	בין השורות
 Between tubes of a row	בין צינורות בשורה
+Blade height	גובה הלהבים
+Blade length	אורך הלהבים
 Blade thickness	עובי הלהבים
 Blades	להבים
 Blades that turn in a tank	להבים שמסתובבים במכל
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	ממד
 Dimensions	מידות
 Direction	כיוון
+Disc diameter	קוטר הדיסק
+Disc thickness	עובי הדיסק
 Discard changes	בטל שינויים
 Displacement	הזזה
 Display	תצוגה
@@ -785,6 +791,7 @@ Light	בהיר
 Light, dark or the desktop's own	בהיר, כהה או כמו שולחן העבודה
 Line	קו
 Linear elastic, with small displacements.	אלסטי ליניארי, עם הזזות קטנות.
+Liquid depth	עומק הנוזל
 List	רשימה
 Load	טען
 Load factor	מקדם עומס
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	צעד הזמן חייב להיות �
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	המהירות מעל 3 מ'/שנ', בדרך כלל הגבול לרעש ולשחיקה בקווי מים.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	גל ההלם החלש (או החזק) שהטריז יוצר בזרם על-קולי, מתוך הקשר θ–β–M.
 The wedge angle	זווית הטריז
+The whole tank, in 3D	המכל כולו, בתלת־ממד
 The write interval has to be greater than zero.	מרווח הכתיבה חייב להיות גדול מאפס.
 The {} folder holds no fields.	התיקייה {} אינה מכילה שדות.
 The {} needs three numbers.	{} דורש שלושה מספרים.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	מנהרה לפני הגוף
 Tunnel at each side	מנהרה בכל צד
 Tunnel behind the body	מנהרה אחרי הגוף
+Turbine above the bottom	הטורבינה מעל הקרקעית
 Turbulence	טורבולנציה
 Turbulence intensity	עוצמת טורבולנציה
 Turbulence model	מודל טורבולנציה
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	מה ש
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	מה שזורם בתוך חלק שנקרא מקובץ: המשטח הסגור של החלל שהנוזל ממלא, או החלק המוצק שסביבו, כ-STL, OBJ, PLY, glTF או STEP. ציינו אילו מחלקיו הם כניסות ויציאות; קובץ מחלק אחד נחתך לפאותיו. רשת תלת-ממדית בעידון octree עם שכבות על הדפנות. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה.
 What goes through a plane across the domain.	מה שעובר דרך מישור חותך את התחום.
 What happened	מה קרה
+What is solved	מה נפתר
 What opens at start and what Home remembers.	מה נפתח בהפעלה ומה דף הבית זוכר.
 What the indicator reads, the true speed and the Mach number for one flight condition.	מה שהמד מראה, המהירות האמיתית ומספר המאך למצב טיסה אחד.
 Wheel zoom speed	מהירות זום בגלגלת

@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	İki duvar arasında yakınsak-ıraksak bir yarık: sıkıştırılabilir hava, k-ω SST, kararlı (rhoSimpleFoam).
 A corner piece	Köşe parçası
 A deep beam held at one end and loaded along its top.	Bir ucundan tutulan ve üst kenarından yüklenen derin bir kiriş.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Yukarıdan giren bir milin altında, alışılmış oranlarda bir disk türbini. Çözümü birkaç dakika sürer.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	4fL/D sürtünme parametresine sahip bir kanal: çıkış Mach sayısı ve kanalın tıkanıp tıkanmadığı.
 A duct wall you dimension	Boyutlandırdığın bir kanal duvarı
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Duvarını bir eskizde boyutlandırdığın bir kanal: uzunluklar, yükseklikler ve yarıçaplarla tutulan çizgiler ve yaylar; Vortia'nın kendisi tarafından ağlanır ve nozul olarak çözülür (rhoSimpleFoam). Eskiz durumda saklanır.
@@ -54,6 +55,7 @@ A report file from another run	Başka bir çalışmadan bir rapor dosyası
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Haddelenmiş bir ad (IPE300, HEA200) ya da Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Duvarı içinden akanı ısıtan veya soğutan yuvarlak bir boru ya da iki geniş levha arasındaki boşluk. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar, Nusselt sayısını ve sürtünmeyi pürüzsüz bir borununkilerin yanında verir.
 A saved sketch	Kaydedilmiş bir eskiz
+A section, in 2D	Bir kesit, 2B
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Açık atmosfere hava çıkaran bir duvardaki küçük bir açıklık, dönme cisminin 5° bir kaması olarak: sıkıştırılabilir, k-ω SST, kararlı (rhoSimpleFoam). Basınç oranı 1,18 olan bir jetin uygulama durumu.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Bir uzay çerçeve space satırıyla başlar. Düğümler y yukarı olacak şekilde x y z alır; elemanlar eksenleri etrafında döndürülebilir. Yükler kN, kN/m ve kN·m cinsindendir; bir yük global diyorsa genel eksenlerde uygulanır.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Her yanı kapalı, üst duvarı kayan kare bir kutu: laminer, sıkıştırılamaz, kararlı (simpleFoam). Varsayılan Reynolds sayısı 100, Ghia ve arkadaşlarının (1982) durumu.
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Levhalar arasında
 Between rows	Sıralar arası
 Between tubes of a row	Bir sıranın boruları arası
+Blade height	Kanat yüksekliği
+Blade length	Kanat uzunluğu
 Blade thickness	Kanat kalınlığı
 Blades	Kanatlar
 Blades that turn in a tank	Tankta dönen kanatlar
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Boyut
 Dimensions	Boyutlar
 Direction	Yön
+Disc diameter	Disk çapı
+Disc thickness	Disk kalınlığı
 Discard changes	Değişiklikleri at
 Displacement	Yer değiştirme
 Display	Ekran
@@ -785,6 +791,7 @@ Light	Açık
 Light, dark or the desktop's own	Açık, koyu ya da masaüstünün kendi teması
 Line	Çizgi
 Linear elastic, with small displacements.	Doğrusal elastik, küçük yer değiştirmelerle.
+Liquid depth	Sıvı derinliği
 List	Liste
 Load	Yük
 Load factor	Yük katsayısı
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	Zaman adımı sıfırdan büyük olma
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Hız 3 m/s'nin üzerinde; genellikle su hatlarında gürültü ve aşınma için sınır.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Bir kamanın üstsonik bir akımda yaptığı zayıf (ya da kuvvetli) şok, θ–β–M ilişkisinden.
 The wedge angle	Kama açısı
+The whole tank, in 3D	Tankın tamamı, 3B
 The write interval has to be greater than zero.	Yazma aralığı sıfırdan büyük olmalı.
 The {} folder holds no fields.	{} klasöründe alan yok.
 The {} needs three numbers.	{} üç sayı gerektirir.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Cismin önündeki tünel
 Tunnel at each side	Her iki yandaki tünel
 Tunnel behind the body	Cismin arkasındaki tünel
+Turbine above the bottom	Tabandan türbine yükseklik
 Turbulence	Türbülans
 Turbulence intensity	Türbülans yoğunluğu
 Turbulence model	Türbülans modeli
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Giren, 
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dosyadan okunan bir parçanın içinde akan: akışkanın doldurduğu boşluğun kapalı yüzeyi veya onu çevreleyen dolu parça; STL, OBJ, PLY, glTF veya STEP olarak. Hangi parçaların giriş ve çıkış olduğunu belirtin; tek parça bir dosya yüzlerine ayrılır. Duvarlarda katmanlarla, octree inceltmesiyle 3B olarak ağlanır. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez.
 What goes through a plane across the domain.	Alanın enine bir düzlemden geçen akı.
 What happened	Ne oldu
+What is solved	Ne çözülüyor
 What opens at start and what Home remembers.	Başlangıçta ne açılır ve Başlangıç neyi hatırlar.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Göstergenin okuduğu, gerçek hız ve bir uçuş koşulu için Mach sayısı.
 Wheel zoom speed	Tekerlekle yakınlaştırma hızı

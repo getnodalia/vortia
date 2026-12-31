@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Celah konvergen-divergen di antara dua dinding: udara termampatkan, k-ω SST, tunak (rhoSimpleFoam).
 A corner piece	Potongan sudut
 A deep beam held at one end and loaded along its top.	Balok tinggi yang ditahan di satu ujung dan dibebani di sepanjang bagian atasnya.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Turbin cakram di bawah poros yang masuk dari atas, dengan proporsi yang lazim. Penyelesaiannya memakan beberapa menit.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Saluran dengan parameter gesekan 4fL/D: bilangan Mach keluar, dan apakah saluran tersumbat.
 A duct wall you dimension	Dinding saluran yang Anda beri dimensi
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Saluran yang dinding-nya Anda ukur pada sketsa: garis dan busur yang ditahan panjang, tinggi, dan jari-jari, dibuat meshnya oleh Vortia sendiri dan dijalankan sebagai nosel (rhoSimpleFoam). Sketsa disimpan di dalam kasus.
@@ -54,6 +55,7 @@ A report file from another run	Berkas laporan dari proses lain
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Nama baku (IPE300, HEA200) atau Nama rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Pipa bundar, atau ruang di antara dua pelat lebar, yang dindingnya memanaskan atau mendinginkan apa yang mengalir di dalamnya. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan gesekan di samping nilai pipa halus.
 A saved sketch	Sketsa tersimpan
+A section, in 2D	Penampang, dalam 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Orifis kecil pada dinding yang mengeluarkan udara ke atmosfer terbuka, sebagai irisan 5° dari benda putar: termampatkan, k-ω SST, tunak (rhoSimpleFoam). Kasus praktik semburan dengan rasio tekanan 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Rangka ruang dimulai dengan baris space. Simpul menerima x y z dengan y ke atas; batang boleh diputar pada sumbunya. Beban dalam kN, kN/m, dan kN·m, sepanjang sumbu global bila beban menyatakan global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kotak persegi yang tertutup di setiap sisi dengan dinding atas yang bergeser: laminar, tak-termampatkan, tunak (simpleFoam). Bilangan Reynolds bawaan 100, kasus Ghia dkk. (1982).
@@ -173,6 +175,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Di antara pelat
 Between rows	Antarbaris
 Between tubes of a row	Antara pipa dalam satu baris
+Blade height	Tinggi bilah
+Blade length	Panjang bilah
 Blade thickness	Tebal bilah
 Blades	Bilah
 Blades that turn in a tank	Bilah yang berputar di dalam tangki
@@ -415,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Dimensi
 Dimensions	Dimensi
 Direction	Arah
+Disc diameter	Diameter cakram
+Disc thickness	Tebal cakram
 Discard changes	Buang perubahan
 Displacement	Perpindahan
 Display	Tampilan
@@ -785,6 +791,7 @@ Light	Terang
 Light, dark or the desktop's own	Terang, gelap, atau milik desktop
 Line	Garis
 Linear elastic, with small displacements.	Elastis linear, dengan perpindahan kecil.
+Liquid depth	Kedalaman cairan
 List	Daftar
 Load	Muat
 Load factor	Faktor beban
@@ -1521,6 +1528,7 @@ The time step has to be greater than zero.	Langkah waktu harus lebih besar dari 
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Kecepatan di atas 3 m/s, biasanya batas kebisingan dan erosi pada saluran air.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Kejut lemah (atau kuat) yang dibentuk baji dalam aliran supersonik, dari hubungan θ–β–M.
 The wedge angle	Sudut baji
+The whole tank, in 3D	Seluruh tangki, dalam 3D
 The write interval has to be greater than zero.	Interval penulisan harus lebih besar dari nol.
 The {} folder holds no fields.	Folder {} tidak berisi medan.
 The {} needs three numbers.	{} memerlukan tiga angka.
@@ -1606,6 +1614,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Terowongan di depan benda
 Tunnel at each side	Terowongan di setiap sisi
 Tunnel behind the body	Terowongan di belakang benda
+Turbine above the bottom	Turbin di atas dasar
 Turbulence	Turbulensi
 Turbulence intensity	Intensitas turbulensi
 Turbulence model	Model turbulensi
@@ -1697,6 +1706,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Yang ma
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Yang mengalir di dalam komponen yang dibaca dari berkas: permukaan tertutup dari ruang yang diisi fluida, atau bagian padat di sekelilingnya, sebagai STL, OBJ, PLY, glTF, atau STEP. Tentukan bagian mana yang menjadi saluran masuk dan keluar; berkas yang terdiri dari satu bagian dipotong menjadi muka-mukanya. Dijala dalam 3D dengan penghalusan octree dan lapisan pada dinding. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran.
 What goes through a plane across the domain.	Apa yang melewati bidang di seluruh domain.
 What happened	Apa yang terjadi
+What is solved	Yang diselesaikan
 What opens at start and what Home remembers.	Apa yang dibuka saat mulai dan apa yang diingat Beranda.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Yang ditunjukkan indikator, kecepatan sebenarnya, dan bilangan Mach untuk satu kondisi penerbangan.
 Wheel zoom speed	Kecepatan zoom roda

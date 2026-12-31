@@ -60,15 +60,20 @@ fn head(r: &RotorReport) -> String {
 /// The figures a rotor is judged by, for the panel beside the picture.
 pub(super) fn figures(r: &RotorReport) -> KeyFigures {
     let (torque, power) = units(r);
+    let mut rows = vec![(
+        tr("Power").to_owned(),
+        format!("{} {power}", said(r.power())),
+    )];
+    // Of a whole turbine, what its catalogue and the papers give.
+    if let Some(number) = r.power_number().filter(|_| !r.is_two_dimensional()) {
+        rows.push((trf("Power over {}", &[&"ρN³D⁵"]), four_digits(number)));
+    }
     KeyFigures {
         title: tr("Torque to turn it"),
         value: said(r.torque()),
         unit: torque.to_owned(),
         line: head(r),
-        rows: vec![(
-            tr("Power").to_owned(),
-            format!("{} {power}", said(r.power())),
-        )],
+        rows,
     }
 }
 
@@ -268,6 +273,11 @@ mod tests {
             (panel.value.as_str(), panel.unit.as_str()),
             ("0.05000", "N·m/m")
         );
+        assert_eq!(
+            panel.rows.len(),
+            1,
+            "a section has no power number to compare"
+        );
 
         (rotor.per_unit_density, rotor.height) = (true, Some(0.02));
         rotor.swinging = Some(Swinging {
@@ -276,6 +286,7 @@ mod tests {
             most: 0.06,
             iterations: 500,
         });
+        assert_eq!(figures(&rotor).rows.len(), 2);
         let text = markdown(&[rotor]);
         for word in ["0.04 m⁵/s²", "ρN³D⁵", "last 500", "divided by it"] {
             assert!(text.contains(word), "{word}: {text}");

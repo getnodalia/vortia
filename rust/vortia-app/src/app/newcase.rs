@@ -1977,13 +1977,42 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
             *v = if before > 1 { 0 } else { 2 };
         }
     };
+    let before = t.clone();
     grid(ui, "new_stirred_tank", |ui| {
+        row(ui, tr("What is solved"), |ui| {
+            let mut whole = t.whole.is_some();
+            ui.selectable_value(&mut whole, false, tr("A section, in 2D"));
+            ui.selectable_value(&mut whole, true, tr("The whole tank, in 3D"));
+            t.set_whole(whole);
+        });
         row(ui, tr("Tank diameter"), |ui| {
             value(ui, &mut t.tank_diameter, "m")
         });
         row(ui, tr("Rotor diameter"), |ui| {
             value(ui, &mut t.rotor_diameter, "m")
         });
+        if let Some(whole) = &mut t.whole {
+            // A turbine is nothing without its blades.
+            t.blades = t.blades.max(2);
+            row(ui, tr("Liquid depth"), |ui| {
+                value(ui, &mut whole.liquid_height, "m")
+            });
+            row(ui, tr("Turbine above the bottom"), |ui| {
+                value(ui, &mut whole.clearance, "m")
+            });
+            row(ui, tr("Disc diameter"), |ui| {
+                value(ui, &mut whole.disc_diameter, "m")
+            });
+            row(ui, tr("Disc thickness"), |ui| {
+                value(ui, &mut whole.disc_thickness, "m")
+            });
+            row(ui, tr("Blade height"), |ui| {
+                value(ui, &mut whole.blade_height, "m")
+            });
+            row(ui, tr("Blade length"), |ui| {
+                value(ui, &mut whole.blade_length, "m")
+            });
+        }
         row(ui, tr("Blades"), |ui| some(ui, &mut t.blades));
         if t.blades > 0 {
             row(ui, tr("Blade thickness"), |ui| {
@@ -2026,6 +2055,13 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
             });
         }
     });
+    t.keep_proportions(&before);
+    if t.whole.is_some() {
+        ui.add_space(space::SM);
+        ui.label(RichText::new(tr(
+            "A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.",
+        )).weak());
+    }
 }
 
 fn enclosure_fields(ui: &mut Ui, e: &mut Enclosure) {
