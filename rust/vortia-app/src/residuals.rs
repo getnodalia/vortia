@@ -158,6 +158,41 @@ impl Residuals {
         text
     }
 
+    /// Reads the table [`Self::csv`] writes, for a run of another day. What is not a number is
+    /// left out.
+    pub fn from_csv(text: &str) -> Self {
+        let mut lines = text.lines();
+        let mut series: Vec<Series> = lines
+            .next()
+            .unwrap_or_default()
+            .split(',')
+            .skip(1)
+            .take(MAX_FIELDS)
+            .map(|name| Series {
+                field: name.trim().to_owned(),
+                points: Vec::new(),
+            })
+            .collect();
+        for line in lines.take(MAX_POINTS) {
+            let mut cells = line.split(',');
+            let Some(step) = number(cells.next()) else {
+                continue;
+            };
+            for (s, cell) in series.iter_mut().zip(cells) {
+                if let Some(residual) = number(Some(cell)).filter(|r| *r > 0.0)
+                    && s.points.last().is_none_or(|(t, _)| *t < step)
+                {
+                    s.points.push((step, residual));
+                }
+            }
+        }
+        series.retain(|s| !s.field.is_empty() && !s.points.is_empty());
+        Self {
+            series,
+            ..Self::default()
+        }
+    }
+
     /// The step range and the residual range of everything kept.
     pub fn bounds(&self) -> Option<([f64; 2], [f64; 2])> {
         let mut points = self.series.iter().flat_map(|s| s.points.iter());
@@ -169,6 +204,10 @@ impl Residuals {
         }
         Some(b)
     }
+}
+
+fn number(cell: Option<&str>) -> Option<f64> {
+    cell?.trim().parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
 /// `"smoothSolver:  Solving for Ux, Initial residual = 1e0, Final residual = ..."` gives
@@ -192,6 +231,21 @@ mod tests {
             r.push(l);
         }
         r
+    }
+
+    #[test]
+    fn a_table_written_is_read_back_the_same() {
+        let r = feed(&[
+            "Time = 1",
+            "smoothSolver:  Solving for Ux, Initial residual = 0.5, Final residual = 1e-3",
+            "Time = 2",
+            "smoothSolver:  Solving for Ux, Initial residual = 0.25, Final residual = 1e-3",
+            "GAMG:  Solving for p, Initial residual = 1e-3, Final residual = 1e-5",
+        ]);
+        assert_eq!(Residuals::from_csv(&r.csv()).series, r.series);
+        for broken in ["", "step", "step,p\n1", "step,p\nx,y\n2,-1\n3,nan\n"] {
+            assert!(Residuals::from_csv(broken).is_empty(), "{broken:?}");
+        }
     }
 
     #[test]

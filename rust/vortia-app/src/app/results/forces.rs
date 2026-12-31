@@ -10,7 +10,8 @@ use nodalia_theme::{Palette, font_size, for_egui, space};
 use vortia_core::Vec3;
 use vortia_post::{Case, ForceReference, ForceReport, WallReport};
 
-use super::analysis::{field, write_report};
+use super::analysis::write_report;
+use super::form;
 use super::{Results, Slot, card, plain, spawn, wait};
 use crate::app::{accent_button, muted};
 
@@ -123,8 +124,7 @@ impl ForcesForm {
 
 pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Results) {
     let (mut ask, mut save) = (false, None::<&'static str>);
-    card(ui, p, |ui| {
-        ui.label(RichText::new(tr("Forces")).strong());
+    card(ui, |ui| {
         ui.label(
             RichText::new(tr(tr(
                 "Force and moment on the walls, with their coefficients.",
@@ -138,29 +138,21 @@ pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, resu
             ui.label(RichText::new(tr("The case has no wall with results.")).color(muted(p)));
             return;
         }
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Walls")).color(muted(p)));
-            for (name, on) in &mut form.walls {
-                ui.checkbox(on, name.as_str());
-            }
+        form::row(ui, p, tr("Walls"), |ui| {
+            ui.vertical(|ui| {
+                for (name, on) in &mut form.walls {
+                    ui.checkbox(on, name.as_str());
+                }
+            });
         });
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Stream along")).color(muted(p)));
-            for (i, name) in ["x", "y", "z"].iter().enumerate() {
-                ui.selectable_value(&mut form.drag, i, *name);
-            }
-            ui.add_space(space::MD);
-            ui.label(RichText::new(tr("lift along")).color(muted(p)));
-            for (i, name) in ["x", "y", "z"].iter().enumerate() {
-                ui.selectable_value(&mut form.lift, i, *name);
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            field(ui, p, tr("Speed"), "m/s", &mut form.speed);
-            field(ui, p, tr("Area"), "m²", &mut form.area);
-            field(ui, p, tr("Length"), "m", &mut form.length);
-        });
-        ui.horizontal_wrapped(|ui| {
+        form::pick(ui, p, tr("Stream along"), &mut form.drag, &form::AXES);
+        form::pick(ui, p, tr("lift along"), &mut form.lift, &form::AXES);
+        form::amount(ui, p, tr("Speed"), "m/s", &mut form.speed);
+        form::amount(ui, p, tr("Area"), "m²", &mut form.area);
+        form::amount(ui, p, tr("Length"), "m", &mut form.length);
+        form::point(ui, p, tr("Moments about"), &mut form.centre);
+        ui.horizontal(|ui| {
+            ui.set_min_height(32.0);
             ui.checkbox(&mut form.give_density, tr("Density"));
             if form.give_density {
                 ui.add(
@@ -172,15 +164,6 @@ pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, resu
                     RichText::new("kg/m³")
                         .size(font_size::SMALL)
                         .color(muted(p)),
-                );
-            }
-            ui.add_space(space::MD);
-            ui.label(RichText::new(tr("Moments about")).color(muted(p)));
-            for c in &mut form.centre {
-                ui.add(
-                    egui::TextEdit::singleline(c)
-                        .frame(crate::app::field(ui))
-                        .desired_width(50.0),
                 );
             }
         });
@@ -213,15 +196,8 @@ pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, resu
                             save = Some(format);
                         }
                     }
-                    if let Some((ok, message)) = &results.saved_forces {
-                        let tone = if *ok {
-                            p.status_success_fg
-                        } else {
-                            p.status_danger_fg
-                        };
-                        ui.colored_label(for_egui::color(tone), message.as_str());
-                    }
                 });
+                form::said(ui, p, results.saved_forces.as_ref());
                 if report.per_unit_density {
                     ui.label(
                         RichText::new(

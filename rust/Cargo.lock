@@ -1876,12 +1876,12 @@ dependencies = [
 [[package]]
 name = "nodalia-arco"
 version = "1.320.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
 
 [[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
 dependencies = [
  "egui",
  "getrandom 0.4.3",
@@ -1932,7 +1932,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
 dependencies = [
  "security-framework",
 ]
@@ -1948,9 +1948,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-suite"
+version = "0.1.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9ef68de8c89485cd22163e1f4195f606b4a3ed9e#9ef68de8c89485cd22163e1f4195f606b4a3ed9e"
 dependencies = [
  "egui",
  "nodalia-arco",
@@ -3629,6 +3638,7 @@ dependencies = [
  "nodalia-caption",
  "nodalia-open",
  "nodalia-splash",
+ "nodalia-suite",
  "nodalia-theme",
  "nodalia-update",
  "objc2 0.6.5",
