@@ -47,9 +47,8 @@
           <Extension Id="vor" ContentType="application/x-vortia-structure">
             <Verb Id="open" Command="Open" TargetFile="VortiaExe" Argument="&quot;%1&quot;" />
           </Extension>
-          <Extension Id="vstruct" ContentType="application/x-vortia-structure">
-            <Verb Id="open" Command="Open" TargetFile="VortiaExe" Argument="&quot;%1&quot;" />
-          </Extension>
+          <!-- No Verb of its own: it is written under the ProgId, which both share, and twice is an error (WIX0091). -->
+          <Extension Id="vstruct" ContentType="application/x-vortia-structure" />
         </ProgId>
 
         <!-- "Open with" app list and the Run dialog (Win+R "vortia-app"). -->

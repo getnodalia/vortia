@@ -16,6 +16,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `benchmarks/cylinder-wake-re100`: la estela de un cilindro a Re = 100 frente a los valores publicados.
 - SIMPLEC en `simpleFoam` (`SIMPLE { consistent yes; }`). Necesita que la relajación de `U` sea menor que 1.
 - `vortia convergence TAMAÑO=VALOR...`: orden, valor sin error de malla e incertidumbre de cualquier resultado calculado en tres mallas (índice GCI) o en cuatro o más (ajuste de Eça y Hoekstra, que cuenta la dispersión y avisa cuando los valores no convergen de forma regular).
+- `vortia new region` y `vortia new section` avisan cuando una curva dibujada queda cortada en tramos más cortos que las celdas pedidas, y dicen hasta qué tamaño de celda se refina de verdad: por encima, cambiar el tamaño no cambia las celdas de la curva y un estudio de malla sale mal.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado

@@ -17,6 +17,26 @@ use crate::files::{File, FileSet, header};
 use crate::unsteady::{self, Unsteady};
 use crate::{MAX_CELLS, size};
 
+/// A curve is cut every so many degrees at the most, however large the cells.
+pub(crate) const CURVE_STEP: f64 = 5.0;
+
+/// The length of the edges of the finest curve that [`CURVE_STEP`] cuts
+/// shorter than the cells of size `h`, mm: below that size the cells on it
+/// are as small as asked for, above it they stay as they are.
+pub(crate) fn finer_curve(sketch: &Sketch, h: f64) -> Option<f64> {
+    let loops = sketch.loops_for(CURVE_STEP, h).ok()?;
+    loops
+        .iter()
+        .flatten()
+        .filter(|e| e.points.len() > 2)
+        .filter_map(|e| {
+            let (a, b) = (e.points.first()?, e.points.get(1)?);
+            Some((b.0 - a.0).hypot(b.1 - a.1))
+        })
+        .filter(|chord| *chord < 0.95 * h)
+        .reduce(f64::min)
+}
+
 /// The physics a drawn region is solved with. The label each one carries is what a result is
 /// reported under: a potential-flow solution is never presented as a viscous one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -244,7 +264,7 @@ impl Drawn {
         let nu = size("the viscosity", self.viscosity, 1.0e3)?;
         let loops = self
             .sketch
-            .loops_for(5.0, h)
+            .loops_for(CURVE_STEP, h)
             .map_err(|e| CaseError::Invalid(e.to_string()))?;
         let mut names: Vec<String> = Vec::new();
         for e in loops.iter().flatten() {

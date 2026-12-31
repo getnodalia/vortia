@@ -330,7 +330,7 @@ impl Revolved {
         let h = size("the cell size", self.cell_size, 1.0e6)?;
         let loops = self
             .sketch
-            .loops_for(5.0, h)
+            .loops_for(crate::drawn::CURVE_STEP, h)
             .map_err(|e| CaseError::Invalid(e.to_string()))?;
         let [outline] = loops.as_slice() else {
             return Err(invalid(

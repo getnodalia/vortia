@@ -537,3 +537,4 @@ the record ends at {}, before {}	el registro termina en {}, antes de {}
 its columns are not those of the start before	sus columnas no son las del arranque anterior
 the inlet '{}' has no faces	la entrada '{}' no tiene caras
 a parabolic inlet must be straight, and '{}' is not	una entrada parabólica tiene que ser recta, y '{}' no lo es
+a curve is cut into edges of {} mm, shorter than the cells: for a mesh study use cell sizes up to that, so that the curve is refined too	una curva queda cortada en tramos de {} mm, más cortos que las celdas: para un estudio de malla usa tamaños de celda de hasta ese valor, para que la curva también se refine

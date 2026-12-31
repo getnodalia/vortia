@@ -98,6 +98,18 @@ impl Geometry {
             Geometry::Revolved(_) => "Axisymmetric compressible region",
         }
     }
+
+    /// The length, mm, of the edges a drawn curve is cut into when they are
+    /// shorter than the cells asked for. Cells above that size do not make
+    /// the curve coarser, so meshes above it are not one series: their error
+    /// does not fall as a mesh study takes it to.
+    pub fn finer_curve(&self) -> Option<f64> {
+        match self {
+            Geometry::Drawn(d) => drawn::finer_curve(&d.sketch, d.cell_size),
+            Geometry::Revolved(r) => drawn::finer_curve(&r.sketch, r.cell_size),
+            _ => None,
+        }
+    }
 }
 
 /// What [`create`] made.

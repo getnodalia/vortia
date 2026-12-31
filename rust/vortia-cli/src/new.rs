@@ -267,12 +267,24 @@ fn from_region(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                     made.cells, made.points, made.application
                 ),
             );
+            note_finer_curve(&geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {
             fail!("{e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// Says when a curve keeps its cells smaller than asked for: in a mesh study such meshes look
+/// like a series and are not one.
+fn note_finer_curve(geometry: &Geometry) {
+    if let Some(chord) = geometry.finer_curve() {
+        fail!(
+            "a curve is cut into edges of {chord:.3} mm, shorter than the cells: \
+             for a mesh study use cell sizes up to that, so that the curve is refined too"
+        );
     }
 }
 
@@ -332,7 +344,8 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
     } else {
         format!("forces {dir} {}", vortia_cad::dxf::BODY_PATCH)
     };
-    match vortia_cases::create(Path::new(dir), &Geometry::Drawn(drawn)) {
+    let geometry = Geometry::Drawn(drawn);
+    match vortia_cases::create(Path::new(dir), &geometry) {
         Ok(made) => {
             let _ = std::io::Write::write_fmt(
                 &mut std::io::stdout(),
@@ -341,6 +354,7 @@ fn from_section(dir: &str, file: &str, settings: &[&str]) -> ExitCode {
                     made.cells, made.points, made.application
                 ),
             );
+            note_finer_curve(&geometry);
             ExitCode::SUCCESS
         }
         Err(e) => {

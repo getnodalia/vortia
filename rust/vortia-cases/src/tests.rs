@@ -849,6 +849,39 @@ fn a_drawn_circle_is_as_round_as_the_cells_on_it() {
     }
 }
 
+/// Six meshes of a cylinder once passed for a series with the same 72 edges on it in four of them.
+#[test]
+fn a_curve_cut_finer_than_the_cells_is_told() {
+    let mut sketch = drawn_duct(false);
+    let circle = sketch
+        .draw_circle((130.0, 25.0), (145.0, 25.0), 0.1)
+        .unwrap();
+    sketch.name(circle, "cylinder");
+    let of = |cell_size| {
+        let drawn = Drawn {
+            sketch: sketch.clone(),
+            cell_size,
+            ..Drawn::default()
+        };
+        Geometry::Drawn(drawn).finer_curve()
+    };
+    // 72 edges on a radius of 15 mm.
+    let edge = 30.0 * 2.5_f64.to_radians().sin();
+    for coarse in [2.0, 4.0] {
+        let told = of(coarse).unwrap();
+        assert!((told - edge).abs() < 1e-9, "{told} against {edge}");
+    }
+    assert_eq!(of(1.3), None);
+    assert_eq!(of(0.5), None);
+    // Straight edges are cut by the mesher, at any size.
+    let straight = Drawn {
+        sketch: drawn_duct(false),
+        cell_size: 20.0,
+        ..Drawn::default()
+    };
+    assert_eq!(Geometry::Drawn(straight).finer_curve(), None);
+}
+
 #[test]
 fn a_drawn_region_followed_in_time_records_the_forces_on_its_body() {
     for physics in [Physics::Laminar, Physics::Rans] {
