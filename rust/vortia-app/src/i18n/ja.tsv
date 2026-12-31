@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	力で選んだ壁の面�
 Cp, lowest and highest	Cp の最小値と最大値
 Create case	ケースを作成
 Create editable case	編集可能なケースを作成
+Create the case in time instead of steady to follow how it swings.	揺れの様子を追うには、定常ではなく時間変化でケースを作成します。
 Create the flow case {}	流れケース {} を作成
 Critical closure time	臨界閉鎖時間
 Critical depth	限界水深
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	カラースケールのラベル
 Once	1 回
 One for each face	面ごとに 1 つ
 One number of saved reports side by side, against the baseline.	基準に対する保存済みレポートを並べて比較する 1 つの数値。
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	熱交換器の管の1周期分です。どの列も同じ流れを受ける、管群の奥を解きます。非圧縮・定常（simpleFoam）で、レイノルズ数300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果には、ヌセルト数と1列あたりの圧力損失が相関式と並んで示されます。
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	熱交換器の管の1周期分です。どの列も同じ流れを受ける、管群の奥を解きます。非圧縮・定常（simpleFoam）、または時間を追う計算（pimpleFoam）で、レイノルズ数300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。結果には、ヌセルト数と1列あたりの圧力損失が相関式と並んで示されます。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	1 行に 1 つの文: 節点、部材、支点、荷重、断面、材料、質量。単位は kN、m、GPa、MPa、mm、kg。部材荷重は部材に従います。左から右へ描いた梁の下向きの荷重は負です。
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	意味を持つのはモードの形状と固有振動数だけです: 形状は拡大して描かれ、その揺れは運動の図であって、速さではありません。
 Open	開く
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	このケースのコピーが多すぎ�
 There are too many reports in the list.	一覧にレポートが多すぎます。
 Thermal expansion and restrained stress	熱膨張と拘束された応力
 Thermal strain	熱ひずみ
+These are means over {} s of a flow followed in time.	時間を追って計算した流れの {} 秒間の平均です。
 They appear as the solver reports each step.	ソルバーが各ステップを報告すると表示されます。
 Thin airfoil (NACA four-digit camber)	薄翼型 (NACA 4 桁キャンバー)
 Thin-walled pressure vessel	薄肉圧力容器
 This case	このケース
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	これはアーカイブされたプロジェクトです。保存された設定と結果を保つには、ネイティブのケースを開き直してください。
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	これは時間変化する流れの一瞬であり、平均ではありません。平均が取られるまで、より長く計算してください。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	このモデルには {} 個の節点があります: キーを押すたびではなく、要求されたときに解きます。
 This patch is not in the mesh.	このパッチはメッシュにありません。
 Those of the file	ファイルの部分
@@ -1513,6 +1516,7 @@ Truss span	トラスのスパン
 Tube bank	管群
 Tube diameter	管の直径
 Tubes	管
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	直列管でレイノルズ数がおよそ 50 000 を超える場合：時間を追って計算しても、熱は測定値より 3 分の 1 低く、圧力損失は半分になることがあります。
 Tubes in line, {} × {} diameters apart, Reynolds number {}	碁盤目配置、間隔は直径の{} × {}倍、レイノルズ数 {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	碁盤目配置：定常流は管の間をまっすぐ抜け、各管の後ろによどみを残します。実際の管群では流れが揺れて混ざるため、熱と圧力損失は測定値の半分になることがあります。
 Tunnel ahead of the body	物体の前方のトンネル

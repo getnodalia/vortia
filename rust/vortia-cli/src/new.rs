@@ -395,10 +395,25 @@ fn note_tube_bank(dir: &str, geometry: &Geometry) {
         "Reynolds number between the tubes: {reynolds:.3e} ({model}). Once solved, \
          `vortia tube-bank {dir}` gives the Nusselt number and the pressure drop of a row"
     );
-    if bank.arrangement == TubeArrangement::InLine {
+    if let Some(duration) = bank.duration() {
+        out!(
+            "It follows {duration:.4} s of the flow and averages what comes after the first \
+             {:.4} s, which can take many minutes",
+            vortia_cases::TUBE_BANK_START * duration
+        );
+    } else if bank.arrangement == TubeArrangement::InLine {
         fail!(
             "a steady flow runs straight between tubes in line: the heat and the pressure drop can \
-             read half of what is measured"
+             read half of what is measured; unsteady=1 follows the flow in time instead"
+        );
+    }
+    if bank.duration().is_some()
+        && bank.arrangement == TubeArrangement::InLine
+        && reynolds > vortia_post::IN_LINE_IN_TIME
+    {
+        fail!(
+            "tubes in line above a Reynolds number of about 50 000: even followed in time, the heat \
+             can read a third low and the pressure drop half of what is measured"
         );
     }
     if !bank.is_laminar() && bank.y_plus > 5.0 {

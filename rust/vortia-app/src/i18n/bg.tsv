@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp и Cf по страни
 Cp, lowest and highest	Cp, най-ниско и най-високо
 Create case	Създай случай
 Create editable case	Създай редактируем случай
+Create the case in time instead of steady to follow how it swings.	Създайте случая във времето вместо стационарен, за да проследите как се люлее.
 Create the flow case {}	Създай случай на поток {}
 Critical closure time	Критично време за затваряне
 Critical depth	Критична дълбочина
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	На етикетите на цв
 Once	Веднъж
 One for each face	По една за всяка страна
 One number of saved reports side by side, against the baseline.	Един показател на запазени отчети един до друг, спрямо базовата линия.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Един период от тръбите на топлообменник, навътре в снопа, където всеки ред вижда едно и също течение. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 300 и k-ω SST над него. Топлината не променя течението. Резултатите дават числото на Nusselt и пада на налягането за един ред до корелациите.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Един период от тръбите на топлообменник, навътре в снопа, където всеки ред вижда едно и също течение. Несвиваемо и стационарно (simpleFoam) или проследено във времето (pimpleFoam): ламинарно под число на Рейнолдс 300 и k-ω SST над него. Топлината не променя течението. Резултатите дават числото на Nusselt и пада на налягането за един ред до корелациите.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Едно твърдение на ред: възел, елемент, опора, товар, сечение, материал, маса. Единиците са kN, m, GPa, MPa, mm и kg. Товарите върху елементите следват елемента: надолу действащ товар върху греда, начертана отляво надясно, е отрицателен.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Само формата на мода и честотата му имат смисъл: формата е изобразена увеличена, а нейното люлеене е картина на движението, а не скорост.
 Open	Отвори
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Има твърде много копи�
 There are too many reports in the list.	Има твърде много отчети в списъка.
 Thermal expansion and restrained stress	Топлинно разширение и възпрепятствано напрежение
 Thermal strain	Топлинна деформация
+These are means over {} s of a flow followed in time.	Това са средни стойности за {} s от течение, проследено във времето.
 They appear as the solver reports each step.	Появяват се, докато решателят докладва всяка стъпка.
 Thin airfoil (NACA four-digit camber)	Тънък профил (четирицифрено извиване NACA)
 Thin-walled pressure vessel	Тънкостенен съд под налягане
 This case	Този случай
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Това е архивиран проект. Отвори отново обхващащия го роден случай, за да запазиш записаните му настройки и резултати.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Това е един момент от течение, което се променя с времето, а не средната му стойност. Решете го за по-дълго, докато започне осредняването.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Този модел има {} възела: решава се, когато поискаш, а не при всеки натиснат клавиш.
 This patch is not in the mesh.	Тази кръпка я няма в мрежата.
 Those of the file	Тези от файла
@@ -1513,6 +1516,7 @@ Truss span	Отвор на решетката
 Tube bank	Тръбен сноп
 Tube diameter	Диаметър на тръбите
 Tubes	Тръби
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Тръби в редица при число на Рейнолдс над около 50 000: дори при проследяване във времето топлината може да излезе с една трета по-ниска, а падът на налягането – наполовина от измереното.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Коридорни тръби на {} × {} диаметъра, число на Рейнолдс {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Коридорно разположение: стационарното течение минава право между тръбите и оставя неподвижен флуид зад всяка. В истински сноп то се люлее и се смесва, затова топлината и падът на налягането може да излязат наполовина от измереното.
 Tunnel ahead of the body	Тунел пред тялото

@@ -73,7 +73,7 @@ pub use slice::SlicePolygon;
 pub use stats::{PatchStats, VolumeStats};
 pub use streamline::{MAX_STREAMLINE_POINTS, Streamline, StreamlineEnd};
 pub use surfacecoef::{MAX_SURFACE_FACES, SurfaceFace, SurfaceReport};
-pub use tube_bank::{TubeBankHeat, TubeBankReport, TubePoint};
+pub use tube_bank::{IN_LINE_IN_TIME, TubeBankHeat, TubeBankRead, TubeBankReport, TubePoint};
 pub use wall::WallReport;
 
 #[cfg(test)]

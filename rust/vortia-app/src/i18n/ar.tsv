@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp وCf على أوجه ا
 Cp, lowest and highest	Cp، الأدنى والأعلى
 Create case	أنشئ الحالة
 Create editable case	أنشئ حالة قابلة للتحرير
+Create the case in time instead of steady to follow how it swings.	أنشئ الحالة مع الزمن بدلًا من المستقرة لتتبع كيف يتأرجح.
 Create the flow case {}	أنشئ حالة التدفق {}
 Critical closure time	زمن الإغلاق الحرج
 Critical depth	العمق الحرج
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	على تسميات مقياس ا
 Once	مرة واحدة
 One for each face	جزء لكل وجه
 One number of saved reports side by side, against the baseline.	عدد من التقارير المحفوظة جنباً إلى جنب، مقابل خط الأساس.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	دورة واحدة من أنابيب مبادل حراري في عمق الحزمة، حيث يرى كل صف الجريان نفسه. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt وهبوط الضغط لصف واحد إلى جانب العلاقات التجريبية.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	دورة واحدة من أنابيب مبادل حراري في عمق الحزمة، حيث يرى كل صف الجريان نفسه. غير قابل للانضغاط ومستقر (simpleFoam) أو متابَع مع الزمن (pimpleFoam): صفائحي تحت عدد رينولدز 300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt وهبوط الضغط لصف واحد إلى جانب العلاقات التجريبية.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	عبارة واحدة في كل سطر: عقدة، أو عنصر، أو دعامة، أو حمل، أو مقطع، أو مادة، أو كتلة. الوحدات kN وm وGPa وMPa وmm وkg. أحمال العناصر تتبع العنصر: الحمل الهابط على عارضة مرسومة من اليسار إلى اليمين يكون سالباً.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	شكل النمط وتردّده فقط لهما معنى: الشكل مرسوم مكبَّراً، وتأرجحه صورة للحركة وليس سرعتها.
 Open	فتح
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	توجد نسخ كثيرة جداً من
 There are too many reports in the list.	توجد تقارير كثيرة جداً في القائمة.
 Thermal expansion and restrained stress	التمدد الحراري والإجهاد المقيَّد
 Thermal strain	الانفعال الحراري
+These are means over {} s of a flow followed in time.	هذه متوسطات على مدى {} ثانية لجريان متابَع مع الزمن.
 They appear as the solver reports each step.	تظهر مع إبلاغ الحلّال عن كل خطوة.
 Thin airfoil (NACA four-digit camber)	جنيح رقيق (تقوّس NACA رباعي الأرقام)
 Thin-walled pressure vessel	وعاء ضغط بجدار رقيق
 This case	هذه الحالة
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	هذا مشروع مؤرشف. أعد فتح الحالة الأصلية المحيطة به للاحتفاظ بإعداداته ونتائجه المحفوظة.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	هذه لحظة واحدة من جريان يتغير مع الزمن، وليست متوسطه. احسبه لمدة أطول حتى يُؤخذ المتوسط.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	يحتوي هذا النموذج على {} عقدة: يُحلّ عندما تطلب ذلك، لا عند كل ضغطة مفتاح.
 This patch is not in the mesh.	هذه الرقعة ليست في الشبكة.
 Those of the file	أجزاء الملف
@@ -1513,6 +1516,7 @@ Truss span	بحر الجمالون
 Tube bank	حزمة أنابيب
 Tube diameter	قطر الأنابيب
 Tubes	الأنابيب
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	أنابيب متراصة فوق عدد رينولدز يقارب 50 000: حتى مع تتبع الجريان زمنيًا قد تقل الحرارة بمقدار الثلث وينخفض هبوط الضغط إلى نصف القيم المقيسة.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	أنابيب متحاذية، تباعدها {} × {} قطر، عدد رينولدز {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	أنابيب متحاذية: يمر الجريان المستقر بينها في خط مستقيم ويترك مائعًا ساكنًا خلف كل منها. في الحزمة الحقيقية يتأرجح ويختلط، لذا قد تخرج الحرارة وهبوط الضغط نصف ما يُقاس.
 Tunnel ahead of the body	نفق أمام الجسم

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use vortia_core::Vec3;
-use vortia_post::{Case, FieldValues, ForceReference};
+use vortia_post::{Case, FieldValues, ForceReference, TubeBankRead};
 
 use super::Done;
 use super::input::{add, list, maybe_number, maybe_numbers, maybe_text, numbers, text};
@@ -254,8 +254,12 @@ fn tube_bank(case: &Case, time: &str, out: &mut Value) {
                 "bulk_in": h.bulk.0, "bulk_out": h.bulk.1, "tubes": h.wall_temperature})),
             "reference": {"nusselt_zukauskas": known.zukauskas, "nusselt_esdu": known.esdu,
                 "pressure_drop_gaddis_gnielinski": known.pressure},
-            "note": if b.staggered { "The references scatter by 15 to 25 %." } else {
-                "The references scatter by 15 to 25 %. In line, a steady flow reads low, down to half of them." }}),
+            "mean_over_seconds": match b.read { TubeBankRead::Mean(t) => Some(t), _ => None },
+            "note": match b.read {
+                TubeBankRead::Moment => "One moment of a flow that changes with time, not its mean: solve it for longer.",
+                TubeBankRead::Steady if !b.staggered => "The references scatter by 15 to 25 %. In line, a steady flow reads low, down to half of them: unsteady 1 follows it in time.",
+                _ if b.is_beyond_what_time_mends() => "The references scatter by 15 to 25 %. In line above a Reynolds number of about 50 000 the heat reads up to a third low and the pressure drop half, even followed in time.",
+                _ => "The references scatter by 15 to 25 %." }}),
     );
 }
 

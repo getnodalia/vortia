@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp và Cf trên các mặt
 Cp, lowest and highest	Cp, thấp nhất và cao nhất
 Create case	Tạo trường hợp
 Create editable case	Tạo trường hợp có thể sửa
+Create the case in time instead of steady to follow how it swings.	Tạo trường hợp theo thời gian thay vì ổn định để theo dõi dòng chảy dao động ra sao.
 Create the flow case {}	Tạo trường hợp dòng chảy {}
 Critical closure time	Thời gian đóng tới hạn
 Critical depth	Độ sâu tới hạn
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Trên nhãn của thang màu: {},
 Once	Một lần
 One for each face	Mỗi mặt một phần
 One number of saved reports side by side, against the baseline.	Một số báo cáo đã lưu đặt cạnh nhau, so với mốc chuẩn.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Một chu kỳ của các ống trong thiết bị trao đổi nhiệt, sâu bên trong chùm, nơi mọi hàng đều gặp cùng một dòng chảy. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và độ sụt áp của một hàng bên cạnh các tương quan.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Một chu kỳ của các ống trong thiết bị trao đổi nhiệt, sâu bên trong chùm, nơi mọi hàng đều gặp cùng một dòng chảy. Không nén được và dừng (simpleFoam) hoặc được theo dõi theo thời gian (pimpleFoam): chảy tầng dưới số Reynolds 300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy. Kết quả cho số Nusselt và độ sụt áp của một hàng bên cạnh các tương quan.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Mỗi dòng một lệnh: nút, thanh, gối, tải, tiết diện, vật liệu, khối lượng. Đơn vị là kN, m, GPa, MPa, mm và kg. Tải trên thanh đi theo thanh: tải hướng xuống trên dầm vẽ từ trái sang phải là âm.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Chỉ hình dạng của một dạng dao động và tần số của nó có ý nghĩa: hình được vẽ phóng to, và độ lắc của nó chỉ là hình ảnh của chuyển động, không phải tốc độ của nó.
 Open	Mở
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Trường hợp này đã có quá nhi�
 There are too many reports in the list.	Danh sách có quá nhiều báo cáo.
 Thermal expansion and restrained stress	Giãn nở nhiệt và ứng suất khi bị cản
 Thermal strain	Biến dạng nhiệt
+These are means over {} s of a flow followed in time.	Đây là các giá trị trung bình trong {} s của dòng chảy được theo dõi theo thời gian.
 They appear as the solver reports each step.	Chúng xuất hiện khi bộ giải báo cáo từng bước.
 Thin airfoil (NACA four-digit camber)	Cánh mỏng (độ cong NACA bốn chữ số)
 Thin-walled pressure vessel	Bình áp thành mỏng
 This case	Trường hợp này
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Đây là một dự án đã lưu trữ. Mở lại trường hợp gốc để giữ cài đặt và kết quả đã lưu.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Đây là một thời điểm của dòng chảy thay đổi theo thời gian, không phải giá trị trung bình. Hãy giải lâu hơn, cho đến khi được lấy trung bình.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Mô hình này có {} nút: nó được giải khi bạn yêu cầu, không phải sau mỗi lần gõ phím.
 This patch is not in the mesh.	Mảng này không có trong lưới.
 Those of the file	Các phần của tệp
@@ -1513,6 +1516,7 @@ Truss span	Nhịp giàn
 Tube bank	Chùm ống
 Tube diameter	Đường kính ống
 Tubes	Các ống
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Ống thẳng hàng khi số Reynolds trên khoảng 50 000: ngay cả khi theo dõi theo thời gian, nhiệt có thể thấp hơn một phần ba và độ sụt áp chỉ bằng một nửa giá trị đo.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Ống thẳng hàng, cách nhau {} × {} đường kính, số Reynolds {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Ống thẳng hàng: dòng dừng chảy thẳng giữa các ống và để lại chất lưu đứng yên sau mỗi ống. Trong chùm thật, dòng dao động và hòa trộn, nên nhiệt và độ sụt áp có thể chỉ bằng một nửa giá trị đo được.
 Tunnel ahead of the body	Đường hầm phía trước vật thể

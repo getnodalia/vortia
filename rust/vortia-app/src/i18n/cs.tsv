@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp a Cf na stranách stěn
 Cp, lowest and highest	Cp, nejnižší a nejvyšší
 Create case	Vytvořit případ
 Create editable case	Vytvořit upravitelný případ
+Create the case in time instead of steady to follow how it swings.	Vytvořte případ v čase místo ustáleného a sledujte, jak proudění kmitá.
 Create the flow case {}	Vytvoř případ proudění {}
 Critical closure time	Kritický čas uzavření
 Critical depth	Kritická hloubka
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Na popiscích barevné škály: {
 Once	Jednou
 One for each face	Jedna pro každou plochu
 One number of saved reports side by side, against the baseline.	Jedno číslo uložených reportů vedle sebe proti základní linii.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedna perioda trubek výměníku tepla, hluboko ve svazku, kde každá řada vidí stejné proudění. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tlakovou ztrátu jedné řady vedle korelací.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedna perioda trubek výměníku tepla, hluboko ve svazku, kde každá řada vidí stejné proudění. Nestlačitelné a ustálené (simpleFoam) nebo sledované v čase (pimpleFoam): laminární pod Reynoldsovým číslem 300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tlakovou ztrátu jedné řady vedle korelací.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jeden výrok na řádek: uzel, prut, podpora, zatížení, průřez, materiál, hmotnost. Jednotky jsou kN, m, GPa, MPa, mm a kg. Zatížení prutů následuje prut: svislé zatížení směrem dolů na nosníku nakresleném zleva doprava je záporné.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Smysl má jen tvar kmitu a jeho frekvence: tvar je zobrazen zvětšeně a jeho kmitání je obrázek pohybu, ne rychlost.
 Open	Otevřít
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Existuje příliš mnoho kopií tohoto p
 There are too many reports in the list.	V seznamu je příliš mnoho reportů.
 Thermal expansion and restrained stress	Tepelná roztažnost a omezené napětí
 Thermal strain	Tepelná deformace
+These are means over {} s of a flow followed in time.	Jsou to průměry za {} s proudění sledovaného v čase.
 They appear as the solver reports each step.	Objeví se, jak řešič hlásí jednotlivé kroky.
 Thin airfoil (NACA four-digit camber)	Tenký profil (čtyřmístné prohnutí NACA)
 Thin-walled pressure vessel	Tenkostěnná tlaková nádoba
 This case	Tento případ
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Toto je archivovaný projekt. Znovu otevři obklopující nativní případ, aby sis zachoval uložená nastavení a výsledky.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Toto je jeden okamžik proudění, které se mění v čase, ne jeho průměr. Počítejte je déle, dokud se nezačne průměrovat.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tento model má {} uzlů: počítá se, až to vyžádáš, ne při každém stisku klávesy.
 This patch is not in the mesh.	Tato záplata není v síti.
 Those of the file	Ty ze souboru
@@ -1513,6 +1516,7 @@ Truss span	Rozpětí příhrady
 Tube bank	Svazek trubek
 Tube diameter	Průměr trubek
 Tubes	Trubky
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Trubky v zákrytu nad Reynoldsovým číslem asi 50 000: i při sledování v čase může teplo vyjít o třetinu nižší a tlaková ztráta poloviční oproti měření.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Trubky v zákrytu, rozteče {} × {} průměrů, Reynoldsovo číslo {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Trubky v zákrytu: ustálené proudění běží rovně mezi nimi a za každou nechává stojící tekutinu. Ve skutečném svazku kmitá a mísí se, takže teplo a tlaková ztráta mohou vyjít poloviční proti měření.
 Tunnel ahead of the body	Tunel před tělesem

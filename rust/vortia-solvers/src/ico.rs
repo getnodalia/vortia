@@ -402,6 +402,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 u_bc: &u_bc,
                 p_bc: &p_bc,
                 nu_boundary: &nu_boundary,
+                t: None,
+                numbers: &[],
             };
             monitors.record(&flow, tick.time, delta_t)?;
             if written {
@@ -553,6 +555,11 @@ impl Past {
     /// The length of the step before the one under way.
     pub(crate) fn before(&self) -> Option<f64> {
         self.before
+    }
+
+    /// What `∂U/∂t` takes of the velocity being worked out, in 1/s.
+    pub(crate) fn rate(&self) -> f64 {
+        self.u.coeffs().new
     }
 
     /// `∂U/∂t`.

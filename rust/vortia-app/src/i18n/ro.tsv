@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp și Cf pe fețele pere�
 Cp, lowest and highest	Cp, cel mai mic și cel mai mare
 Create case	Creează cazul
 Create editable case	Creează caz editabil
+Create the case in time instead of steady to follow how it swings.	Creați cazul în timp în loc de staționar pentru a urmări cum oscilează.
 Create the flow case {}	Creează cazul de curgere {}
 Critical closure time	Timpul critic de închidere
 Critical depth	Adâncime critică
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Pe etichetele scării de culori: 
 Once	O dată
 One for each face	Una pentru fiecare față
 One number of saved reports side by side, against the baseline.	Un număr de rapoarte salvate, unul lângă altul, față de referință.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	O perioadă a țevilor unui schimbător de căldură, în interiorul fasciculului, unde fiecare rând vede aceeași curgere. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și căderea de presiune a unui rând alături de corelații.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	O perioadă a țevilor unui schimbător de căldură, în interiorul fasciculului, unde fiecare rând vede aceeași curgere. Incompresibil și staționar (simpleFoam) sau urmărit în timp (pimpleFoam): laminar sub un număr Reynolds de 300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și căderea de presiune a unui rând alături de corelații.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Câte o instrucțiune pe linie: nod, bară, reazem, sarcină, secțiune, material, masă. Unitățile sunt kN, m, GPa, MPa, mm și kg. Sarcinile pe bare urmează bara: o sarcină în jos pe o grindă desenată de la stânga la dreapta este negativă.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Doar forma unui mod și frecvența lui au sens: forma se desenează mărită, iar balansarea ei este o imagine a mișcării, nu viteza ei.
 Open	Deschide
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Există prea multe copii ale acestui caz
 There are too many reports in the list.	Sunt prea multe rapoarte în listă.
 Thermal expansion and restrained stress	Dilatare termică și tensiune împiedicată
 Thermal strain	Deformație termică
+These are means over {} s of a flow followed in time.	Sunt medii pe {} s ale unei curgeri urmărite în timp.
 They appear as the solver reports each step.	Apar pe măsură ce solverul raportează fiecare pas.
 Thin airfoil (NACA four-digit camber)	Profil subțire (cambrare NACA cu patru cifre)
 Thin-walled pressure vessel	Recipient sub presiune cu pereți subțiri
 This case	Acest caz
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Acesta este un proiect arhivat. Redeschide cazul nativ care îl conține ca să păstrezi setările și rezultatele salvate.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Acesta este un moment al unei curgeri care se schimbă în timp, nu media ei. Rezolvați-o mai mult timp, până când se mediază.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Acest model are {} noduri: se rezolvă când ceri, nu la fiecare apăsare de tastă.
 This patch is not in the mesh.	Acest petec nu se află în rețea.
 Those of the file	Cele din fișier
@@ -1513,6 +1516,7 @@ Truss span	Deschiderea fermei
 Tube bank	Fascicul de țevi
 Tube diameter	Diametrul țevilor
 Tubes	Țevi
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Tuburi în linie peste un număr Reynolds de aproximativ 50 000: chiar urmărită în timp, căldura poate ieși cu o treime mai mică, iar căderea de presiune jumătate din cea măsurată.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Țevi aliniate, la distanțe de {} × {} diametre, număr Reynolds {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Țevi aliniate: o curgere staționară trece drept printre ele și lasă fluid nemișcat în spatele fiecăreia. Într-un fascicul real oscilează și se amestecă, așa că căldura și căderea de presiune pot ieși jumătate din ce se măsoară.
 Tunnel ahead of the body	Tunel în fața corpului

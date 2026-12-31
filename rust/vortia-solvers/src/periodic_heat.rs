@@ -19,11 +19,20 @@
 //! file a periodic `T` is one that repeats as it is.
 //!
 //! The number that takes one period into the next is kept in `<time>/uniform/periodicHeat`.
+//!
+//! A flow that changes in time is taken to do the same in every period at once, as its velocity
+//! already is, and the number that takes one period into the next is still one for the whole run:
+//! with a known heat flux it is the same as ever, and with walls at one temperature it is the one
+//! that keeps the heat in the period from growing or dying away in the long run, from means over
+//! time of the heat that leaves it and of what the walls take. A shift of the temperature in the
+//! first case, or a factor on `T − T_w` in the second, changes nothing in the equation when it is
+//! put on the past as well; that is what brings the bulk temperature to the one asked for, over
+//! the time the flow takes to cross the period. What it is at one instant goes up and down.
 
 use std::path::Path;
 
 use vortia_core::Vec3;
-use vortia_foamfile::FoamFile;
+use vortia_foamfile::{Dictionary, FoamFile};
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::{FvGeometry, ScalarMatrix, correction};
 use vortia_mesh::PolyMesh;
@@ -117,6 +126,54 @@ pub(crate) struct PeriodicHeat {
     law: Law,
     steps: Steps,
     across: Vec<Across>,
+    /// The relaxation the case asks for, which a run in time keeps.
+    relax: Option<f64>,
+    /// The bulk temperature on the way in, as the last solve left it.
+    now: f64,
+    /// A run in time's means.
+    means: Option<Means>,
+}
+
+/// Heat through the period, over the temperature of the walls, averaged over time.
+#[derive(Debug, Clone, Copy, Default)]
+struct Means {
+    leaves: f64,
+    taken: f64,
+    /// How much time they have seen.
+    time: f64,
+}
+
+impl Means {
+    /// Takes in a step of `dt`. `crossing` is the time the flow takes to cross the period; the
+    /// means go back over that and half of the time so far, so that the start is forgotten.
+    fn take(&mut self, (leaves, taken): (f64, f64), dt: f64, crossing: f64) {
+        self.time += dt;
+        let new = if self.time > dt {
+            (dt / (crossing + 0.5 * self.time)).min(1.0)
+        } else {
+            1.0
+        };
+        self.leaves += new * (leaves - self.leaves);
+        self.taken += new * (taken - self.taken);
+    }
+
+    /// The ratio with which as much heat enters as leaves and is taken.
+    fn ratio(&self) -> f64 {
+        self.leaves / (self.leaves + self.taken)
+    }
+}
+
+/// `a T + b` for every temperature of a run in time, its past included.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Moved {
+    a: f64,
+    b: f64,
+}
+
+impl Moved {
+    pub(crate) fn on(self, t: f64) -> f64 {
+        self.a * t + self.b
+    }
 }
 
 /// Which way the flow goes from one period to the next, and how much of it there is.
@@ -137,6 +194,12 @@ struct Across {
     lower: f64,
     upper: f64,
     explicit: f64,
+}
+
+/// What `start` keeps of a run before.
+fn kept(start: &Path) -> Option<Dictionary> {
+    let file = FoamFile::open(start.join("uniform").join(FILE)).ok()?;
+    file.dictionary().ok().map(|(_, d)| d)
 }
 
 fn setup(what: impl std::fmt::Display) -> SolverError {
@@ -201,10 +264,7 @@ impl PeriodicHeat {
                 }
             }
         }
-        let kept = FoamFile::open(start.join("uniform").join(FILE))
-            .ok()
-            .and_then(|f| f.dictionary().ok())
-            .map(|(_, d)| d);
+        let kept = kept(start);
         let kept = |key: &str| {
             let d = kept.as_ref()?;
             d.scalar(key).filter(|v| v.is_finite())
@@ -224,13 +284,43 @@ impl PeriodicHeat {
             },
             None => Law::Rise(kept("rise").unwrap_or(0.0)),
         };
-        equation.relax = Some(equation.relax.unwrap_or(1.0).min(MOST_RELAXED));
+        let relax = equation.relax;
+        equation.relax = Some(relax.unwrap_or(1.0).min(MOST_RELAXED));
         Ok(Some(Self {
             bulk,
             law,
             steps: Steps::NEW,
             across: Vec::new(),
+            relax,
+            now: bulk,
+            means: None,
         }))
+    }
+
+    /// Prepares a run in time, going on from the means kept in `start`.
+    pub(crate) fn make_transient(&mut self, start: &Path, equation: &mut EquationSetup) {
+        // The time term is enough to hold the temperature.
+        equation.relax = self.relax;
+        let kept = kept(start);
+        let number = |key: &str| {
+            let d = kept.as_ref()?;
+            d.scalar(key).filter(|v| v.is_finite())
+        };
+        self.means = Some(
+            match (number("leaves"), number("taken"), number("averaged")) {
+                (Some(leaves), Some(taken), Some(time)) if time > 0.0 => Means {
+                    leaves,
+                    taken,
+                    time,
+                },
+                _ => Means::default(),
+            },
+        );
+    }
+
+    /// The bulk temperature on the way in, as the last solve left it.
+    pub(crate) fn bulk_now(&self) -> f64 {
+        self.now
     }
 
     /// The pair of sides the flow goes through. `None` while there is no flow.
@@ -294,6 +384,7 @@ impl PeriodicHeat {
         }
         let sn_grad = setup.sn_grad.without_correction();
         m.sub(&ScalarMatrix::laplacian(mesh, fv, &bc, gamma, sn_grad)?);
+        setup.add_ddt(&mut m, fv);
 
         let length = through.period.dot(through.period);
         self.across.clear();
@@ -420,16 +511,18 @@ impl PeriodicHeat {
     }
 
     /// Puts the temperature where the case has it on the way in, and finds the ratio that goes
-    /// with it.
+    /// with it. After a step of `dt` in time it goes part of the way, and gives what has to be
+    /// done to the past.
     pub(crate) fn settle(
         &mut self,
         (mesh, fv): (&PolyMesh, &FvGeometry),
         t: &mut ModelField,
         (phi, gamma, delta): (&[f64], &[f64], &[f64]),
+        dt: f64,
         log: &mut dyn FnMut(&str),
-    ) -> Result<()> {
+    ) -> Result<Option<Moved>> {
         let Some(through) = Self::through(mesh, phi)? else {
-            return Ok(());
+            return Ok(None);
         };
         // The temperature the flow carries into the period, and the heat that leaves it, conduction
         // included, over the temperature of the walls. The heat that enters would do as well, but
@@ -458,34 +551,59 @@ impl PeriodicHeat {
             leaves += heat * x.periods;
         }
         let bulk = carried / through.flow;
-        let bulk_out = match &mut self.law {
-            Law::Rise(rise) => {
-                let up = self.bulk - bulk;
-                for v in t.cells.iter_mut().chain(t.faces.iter_mut().flatten()) {
-                    *v += up;
-                }
-                self.bulk + *rise
-            }
+        // How far to go to the bulk temperature asked for: all the way but in time.
+        let crossing = fv.volumes().iter().sum::<f64>() / through.flow;
+        let share = match self.means {
+            Some(_) => (dt / crossing).min(1.0),
+            None => 1.0,
+        };
+        let moved = match &mut self.law {
+            Law::Rise(_) => Moved {
+                a: 1.0,
+                b: share * (self.bulk - bulk),
+            },
             Law::Ratio { wall, ratio } => {
-                let scale = (self.bulk - *wall) / (bulk - *wall);
-                let next = leaves / (leaves + taken(mesh, fv, t, gamma, delta));
-                if !(scale.is_finite() && next.is_finite()) {
+                let taken = taken(mesh, fv, t, gamma, delta);
+                let scale = ((self.bulk - *wall) / (bulk - *wall)).powf(share);
+                let asked = match &mut self.means {
+                    Some(means) => {
+                        means.take((leaves, taken), dt, crossing);
+                        let asked = means.ratio();
+                        // They are of the temperature as it will be.
+                        means.leaves *= scale;
+                        means.taken *= scale;
+                        asked
+                    }
+                    None => leaves / (leaves + taken),
+                };
+                if !(scale.is_finite() && asked.is_finite()) {
                     return Err(SolverError::Setup(
                         "the periodic temperature went to that of the walls".into(),
                     ));
                 }
-                *ratio = self.steps.next(*ratio, next);
-                for v in t.cells.iter_mut().chain(t.faces.iter_mut().flatten()) {
-                    *v = *wall + (*v - *wall) * scale;
+                *ratio = match self.means {
+                    Some(_) => asked.clamp(0.5 * *ratio, 2.0 * *ratio),
+                    None => self.steps.next(*ratio, asked),
+                };
+                Moved {
+                    a: scale,
+                    b: *wall * (1.0 - scale),
                 }
-                *wall + (self.bulk - *wall) * *ratio
             }
         };
+        for v in t.cells.iter_mut().chain(t.faces.iter_mut().flatten()) {
+            *v = moved.on(*v);
+        }
+        self.now = moved.on(bulk);
+        let next = match self.law {
+            Law::Rise(rise) => self.now + rise,
+            Law::Ratio { wall, ratio } => wall + (self.now - wall) * ratio,
+        };
         log(&format!(
-            "Periodic heat: bulk temperature {:.6} in, {bulk_out:.6} out\n",
-            self.bulk
+            "Periodic heat: bulk temperature {:.6} in, {next:.6} out\n",
+            self.now
         ));
-        Ok(())
+        Ok(Some(moved))
     }
 
     pub(crate) fn write(&self, case: &Path, name: &str) -> Result<()> {
@@ -493,9 +611,16 @@ impl PeriodicHeat {
             Law::Rise(rise) => ("rise", rise),
             Law::Ratio { ratio, .. } => ("ratio", ratio),
         };
+        let means = match (self.law, self.means) {
+            (Law::Ratio { .. }, Some(m)) => format!(
+                "leaves {:e};\ntaken {:e};\naveraged {:e};\n",
+                m.leaves, m.taken, m.time
+            ),
+            _ => String::new(),
+        };
         let text = format!(
             "FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class dictionary;\n    \
-             location \"{name}/uniform\";\n    object {FILE};\n}}\n\n{key} {value:e};\n"
+             location \"{name}/uniform\";\n    object {FILE};\n}}\n\n{key} {value:e};\n{means}"
         );
         write_state(&case.join(name).join("uniform").join(FILE), &text)
     }

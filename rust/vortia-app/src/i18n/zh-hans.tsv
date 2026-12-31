@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	“力”中所选壁面�
 Cp, lowest and highest	Cp，最低与最高
 Create case	创建算例
 Create editable case	创建可编辑算例
+Create the case in time instead of steady to follow how it swings.	请以随时间变化而非稳态的方式创建算例，以跟踪流动如何摆动。
 Create the flow case {}	创建流动算例 {}
 Critical closure time	临界关闭时间
 Critical depth	临界水深
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	颜色标尺的标签：{}、{}�
 Once	一次
 One for each face	每个面一个
 One number of saved reports side by side, against the baseline.	已保存报告的若干数值并排显示，与基准对比。
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	换热器管子的一个周期，取自管束深处，那里每一排遇到的流动都相同。不可压缩、稳态（simpleFoam）：雷诺数低于 300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和每排的压降，并与关联式并列。
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	换热器管子的一个周期，取自管束深处，那里每一排遇到的流动都相同。不可压缩、稳态（simpleFoam），或随时间跟踪（pimpleFoam）：雷诺数低于 300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和每排的压降，并与关联式并列。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	每行一条语句：节点、杆件、支座、荷载、截面、材料、质量。单位为 kN、m、GPa、MPa、mm 和 kg。杆件荷载随杆件方向：从左到右画的梁上向下的荷载为负。
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	只有振型的形状和频率有意义：形状被放大绘制，其摆动只是运动的示意，并非速度。
 Open	打开
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	此算例的副本太多。
 There are too many reports in the list.	列表中的报告太多。
 Thermal expansion and restrained stress	热膨胀与受约束时的应力
 Thermal strain	热应变
+These are means over {} s of a flow followed in time.	这些是随时间跟踪的流动在 {} 秒内的平均值。
 They appear as the solver reports each step.	求解器报告每一步时它们会出现。
 Thin airfoil (NACA four-digit camber)	薄翼型（NACA 四位数弯度）
 Thin-walled pressure vessel	薄壁压力容器
 This case	本算例
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	这是一个已归档的项目。重新打开所属的原生算例，以保留其已保存的设置和结果。
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	这是随时间变化的流动的一个瞬间，而不是其平均值。请计算更长时间，直到开始取平均。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 个节点：仅在您请求时求解，而非每次击键都求解。
 This patch is not in the mesh.	该面片不在网格中。
 Those of the file	文件中的部分
@@ -1513,6 +1516,7 @@ Truss span	桁架跨度
 Tube bank	管束
 Tube diameter	管径
 Tubes	管子
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	顺排管且雷诺数高于约 50 000 时：即使随时间跟踪，热量也可能偏低三分之一，压降可能只有测量值的一半。
 Tubes in line, {} × {} diameters apart, Reynolds number {}	顺排管，间距为 {} × {} 倍管径，雷诺数 {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	顺排管：稳态流动从管间直穿而过，在每根管后留下静止的流体。真实管束中的流动会摆动并混合，因此热量和压降可能只有测量值的一半。
 Tunnel ahead of the body	物体前方的风洞段

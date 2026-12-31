@@ -39,7 +39,7 @@ use crate::ico::{
 };
 use crate::laplacian::{Ddt, transport_property};
 use crate::mean_flow::{MeanFlow, active_options, is_mean_flow};
-use crate::monitors::{Monitors, Snapshot};
+use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::openings::{self, Crossing, Openings};
 use crate::rans::{Model, Turbulence};
 
@@ -506,7 +506,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             *uc = hb - g * r;
         }
         if let Some(force) = mean_flow.as_mut() {
-            force.correct(&fv, &mut u, &r_au, &mut log);
+            force.correct(&fv, &mut u, &r_au, None, &mut log);
         }
         if let Some(t) = turbulence.as_mut() {
             solves.extend(t.correct(&mesh, &fv, &u, &u_bc, &phi, &mut log)?);
@@ -548,6 +548,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 u_bc: &u_bc,
                 p_bc: &p_bc,
                 nu_boundary: &nu_boundary,
+                t: heat.as_ref().map(Heat::everywhere),
+                numbers: &periodic_numbers(mean_flow.as_ref(), heat.as_ref()),
             };
             monitors.record(&flow, run.time(step), run.delta_t)?;
             if written {

@@ -1205,8 +1205,8 @@ pub const ES: &[(&str, &str)] = &[
         "Flujo a través de tubos calientes",
     ),
     (
-        "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.",
-        "Un periodo de los tubos de un intercambiador de calor, en el interior del banco, donde todas las filas ven el mismo flujo. Incompresible y estacionario (simpleFoam): laminar por debajo de un número de Reynolds de 300 y k-ω SST por encima. El calor no cambia el flujo. Los resultados dan el número de Nusselt y la caída de presión de una fila junto a las correlaciones.",
+        "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.",
+        "Un periodo de los tubos de un intercambiador de calor, en el interior del banco, donde todas las filas ven el mismo flujo. Incompresible y estacionario (simpleFoam), o seguido en el tiempo (pimpleFoam): laminar por debajo de un número de Reynolds de 300 y k-ω SST por encima. El calor no cambia el flujo. Los resultados dan el número de Nusselt y la caída de presión de una fila junto a las correlaciones.",
     ),
     ("Staggered", "Al tresbolillo"),
     ("In line", "En línea"),
@@ -1226,8 +1226,24 @@ pub const ES: &[(&str, &str)] = &[
         "La velocidad es la media donde los tubos dejan menos sitio. Las referencias son ajustes a medidas, que se dispersan entre un 15 y un 25 %.",
     ),
     (
+        "Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.",
+        "Tubos en línea por encima de un número de Reynolds de unos 50 000: incluso siguiendo el flujo en el tiempo, el calor puede salir un tercio bajo y la caída de presión, la mitad de lo medido.",
+    ),
+    (
         "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.",
         "Tubos en línea: un flujo estacionario pasa recto entre ellos y deja fluido quieto detrás de cada uno. En un banco real oscila y se mezcla, así que el calor y la caída de presión pueden salir la mitad de lo que se mide.",
+    ),
+    (
+        "These are means over {} s of a flow followed in time.",
+        "Son medias sobre {} s de un flujo seguido en el tiempo.",
+    ),
+    (
+        "This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.",
+        "Es un instante de un flujo que cambia con el tiempo, no su media. Resuélvelo durante más tiempo, hasta que promedie.",
+    ),
+    (
+        "Create the case in time instead of steady to follow how it swings.",
+        "Crea el caso en el tiempo en vez de estacionario para seguir cómo oscila.",
     ),
     (
         "Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.",

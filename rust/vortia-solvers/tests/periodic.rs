@@ -584,3 +584,251 @@ fn what_is_not_understood_is_refused() {
     });
     assert!(text.contains("left") && text.contains("cyclic"), "{text}");
 }
+
+/// Runs `dir` with `simpleFoam` changed for `pimpleFoam`, to `end` in steps of `step`.
+fn in_time(dir: &Path, end: f64, step: f64, writes: usize) {
+    let file = dir.join("system/controlDict");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let (head, _) = text.split_once("endTime ").unwrap();
+    let head = head.replace("simpleFoam", "pimpleFoam");
+    std::fs::write(
+        &file,
+        format!(
+            "{head}endTime {end}; deltaT {step}; writeInterval {writes}; writeControl timeStep; \
+             writeFormat ascii; writePrecision 17; timePrecision 8;"
+        ),
+    )
+    .unwrap();
+    let file = dir.join("system/fvSchemes");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let text = text
+        .replace("default steadyState", "default backward")
+        .replace("bounded Gauss", "Gauss");
+    std::fs::write(&file, text).unwrap();
+    let file = dir.join("system/fvSolution");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let (solvers, _) = text.split_once("SIMPLE").unwrap();
+    std::fs::write(
+        &file,
+        format!(
+            "{solvers} PIMPLE {{ nCorrectors 2; nNonOrthogonalCorrectors 1; pRefCell 0; \
+             pRefValue 0; }}"
+        ),
+    )
+    .unwrap();
+}
+
+fn run_in_time(dir: &Path) {
+    pimple::run(&Case::open(dir).unwrap(), |_| {}).unwrap();
+}
+
+fn cells(dir: &Path, time: &str, name: &str, n: usize) -> Vec<f64> {
+    let field = ScalarField::read(dir.join(time).join(name)).unwrap();
+    field.internal.expand(n).unwrap()
+}
+
+/// A flow that does not change, solved in time, ends where the steady solver goes: the number that
+/// takes one period into the next, and every temperature.
+#[test]
+fn a_heated_channel_solved_in_time_ends_where_the_steady_one_does() {
+    for (wall, key) in [(HOT, "ratio"), (FLUX, "rise")] {
+        let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
+        let [steady, timed] = [dirs[0].path(), dirs[1].path()];
+        for dir in [steady, timed] {
+            channel(dir);
+            heated(dir, wall);
+        }
+        let file = steady.join("system/fvSolution");
+        let text = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(&file, text.replace("U 1e-9;", "U 1e-10; T 1e-10;")).unwrap();
+        let steps = simple::run(&Case::open(steady).unwrap(), |_| {}).unwrap();
+        let last = &steps.last().unwrap().time;
+        in_time(timed, 200.0, 0.05, 4000);
+        run_in_time(timed);
+        let (a, b) = (kept(steady, last, key), kept(timed, "200", key));
+        assert!((a / b - 1.0).abs() < 3e-5, "{key}: {a} steady, {b} in time");
+        let of = |dir, time| cells(dir, time, "T", 2 * ROWS);
+        let worst = of(steady, last)
+            .iter()
+            .zip(of(timed, "200"))
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(worst < 3e-3, "{key}: T differs by {worst:e} K");
+    }
+}
+
+/// A flow with vortices between two heated walls, which changes all the time. The walls give a known
+/// heat, so the temperature takes one more kelvin every period.
+fn unsteady(dir: &Path, cut: usize) {
+    stream(dir, cut, "1");
+    write(
+        &dir.join("constant/turbulenceProperties"),
+        &format!("{HEADER}simulationType laminar;"),
+    );
+    let u = by_cell(
+        cut,
+        |x, y| {
+            let (s, c) = (0.5 * y).sin_cos();
+            format!(
+                "({:e} {:e} 0)",
+                1.0 + x.sin() * s * c,
+                0.8 * x.cos() * s * s
+            )
+        },
+        "vector",
+    );
+    let file = dir.join("0/U");
+    let text = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, text.replace("uniform (1 0 0)", &u)).unwrap();
+    heated(dir, FLUX);
+    // The same temperature wherever it is cut: the columns keep counting past the period.
+    let h = SIDE / N as f64;
+    let mut t = format!("nonuniform List<scalar> {}\n(\n", N * N);
+    for c in 0..N * N {
+        let (x, y) = (((c % N) + cut) as f64 + 0.5, (c / N) as f64 + 0.5);
+        writeln!(
+            t,
+            "{:e}",
+            300.0 + x / N as f64 + (x * h).sin() * (y * h).cos()
+        )
+        .unwrap();
+    }
+    t.push(')');
+    // And on the walls, whose temperature is not known before the first step.
+    let on_walls: Vec<String> = (0..N)
+        .map(|i| format!("{:e}", 300.0 + ((i + cut) as f64 + 0.5) / N as f64))
+        .collect();
+    let on_walls = format!("value nonuniform List<scalar> {N} ({})", on_walls.join(" "));
+    let file = dir.join("0/T");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let text = text.replace("internalField uniform 300", &format!("internalField {t}"));
+    std::fs::write(&file, text.replace("value uniform 300", &on_walls)).unwrap();
+}
+
+/// At every instant of a flow that changes, where it is cut moves the temperature by one number
+/// everywhere, and by a period more in the cells that are now a period on.
+#[test]
+fn where_a_heated_flow_is_cut_does_not_matter_while_it_changes() {
+    const CUT: usize = 5;
+    let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
+    for (dir, cut) in dirs.iter().zip([0, CUT]) {
+        unsteady(dir.path(), cut);
+        in_time(dir.path(), 2.0, 0.05, 10);
+        run_in_time(dir.path());
+    }
+    for time in ["0.5", "1", "2"] {
+        let [a, b] = [0, 1].map(|i: usize| cells(dirs[i].path(), time, "T", N * N));
+        let rise = kept(dirs[0].path(), time, "rise");
+        assert!((rise - 1.0).abs() < 2e-3, "rise {rise}");
+        let step = |c: usize| {
+            let there = c / N * N + (c % N + CUT) % N;
+            b[c] - a[there] - if c % N + CUT >= N { rise } else { 0.0 }
+        };
+        let worst = (0..N * N)
+            .map(|c| (step(c) - step(0)).abs())
+            .fold(0.0, f64::max);
+        // On cells this coarse the flow through the cut changes by a thousandth as it goes, and the
+        // period of the temperature with it.
+        assert!(worst < 2e-3, "{time}: {worst:e}");
+    }
+    // It does change.
+    let [a, b] = ["1", "2"].map(|t| cells(dirs[0].path(), t, "T", N * N));
+    let moved = a
+        .iter()
+        .zip(&b)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f64::max);
+    assert!(moved > 0.05, "{moved}");
+}
+
+/// A run in time that stops and goes on gives what one that does not stop gives.
+#[test]
+fn a_heated_flow_goes_on_from_where_it_stopped() {
+    for wall in [HOT, FLUX] {
+        let dirs = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
+        for (dir, ends) in dirs.iter().zip([&[1.0][..], &[0.5, 1.0]]) {
+            let dir = dir.path();
+            unsteady(dir, 0);
+            if wall == HOT {
+                heated(dir, HOT);
+            }
+            in_time(dir, 1.0, 0.05, 10);
+            let file = dir.join("system/controlDict");
+            let text = std::fs::read_to_string(&file).unwrap();
+            for end in ends {
+                std::fs::write(
+                    &file,
+                    text.replace("endTime 1;", &format!("endTime {end};")),
+                )
+                .unwrap();
+                run_in_time(dir);
+            }
+        }
+        let [a, b] = [0, 1].map(|i: usize| cells(dirs[i].path(), "1", "T", N * N));
+        let worst = a
+            .iter()
+            .zip(&b)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(worst < 1e-7, "{wall}: {worst:e}");
+    }
+}
+
+/// The means of a run hold the temperature of every step after their start and the force that
+/// drove it, also across a stop.
+#[test]
+fn the_means_of_a_heated_flow_are_those_of_its_steps() {
+    let folder = tempfile::tempdir().unwrap();
+    let dir = folder.path();
+    unsteady(dir, 0);
+    in_time(dir, 1.0, 0.05, 1);
+    let file = dir.join("system/controlDict");
+    let text = std::fs::read_to_string(&file).unwrap()
+        + " functions { means { type fieldAverage; timeStart 0.525; fields (U p T); } }";
+    for end in [0.8, 1.0] {
+        std::fs::write(
+            &file,
+            text.replace("endTime 1;", &format!("endTime {end};")),
+        )
+        .unwrap();
+        run_in_time(dir);
+    }
+    let steps = [
+        "0.55", "0.6", "0.65", "0.7", "0.75", "0.8", "0.85", "0.9", "0.95", "1",
+    ];
+    let n = steps.len() as f64;
+    let mut expected = vec![0.0; N * N];
+    for step in steps {
+        for (sum, t) in expected.iter_mut().zip(cells(dir, step, "T", N * N)) {
+            *sum += t / n;
+        }
+    }
+    let found = cells(dir, "1", "TMean", N * N);
+    let worst = found
+        .iter()
+        .zip(&expected)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f64::max);
+    assert!(worst < 1e-9, "{worst:e}");
+    let number = |file: &str, key: &str, inside: Option<&str>| {
+        let (_, dict) = vortia_foamfile::FoamFile::open(dir.join(file))
+            .and_then(|f| f.dictionary())
+            .unwrap();
+        let dict = inside.map_or(Some(&dict), |name| dict.dict(name));
+        dict.and_then(|d| d.scalar(key)).unwrap()
+    };
+    let force = std::fs::read_dir(dir.join("1/uniform"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .find(|name| name.ends_with("Properties"))
+        .unwrap();
+    let mean = steps
+        .iter()
+        .map(|t| number(&format!("{t}/uniform/{force}"), "gradient", None) / n)
+        .sum::<f64>();
+    let averaged = number("1/uniform/fieldAverage", "gradient", Some("means"));
+    assert!(
+        (averaged - mean).abs() < 1e-9 * mean.abs().max(1e-3),
+        "{averaged} {mean}"
+    );
+}

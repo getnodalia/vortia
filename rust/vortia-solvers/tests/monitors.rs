@@ -323,7 +323,7 @@ fn settings_that_cannot_be_recorded_are_refused_by_name() {
             "f { type probes; fields (T); probeLocations ((0.05 0.05 0.005)); }",
             "'T'",
         ),
-        ("f { type fieldAverage; fields (T); }", "'T'"),
+        ("f { type fieldAverage; fields (k); }", "'k'"),
         (
             "f { type forces; patches (movingWall); writeInterval 0; }",
             "one step or more",

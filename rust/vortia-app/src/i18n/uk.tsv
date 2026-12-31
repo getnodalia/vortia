@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp і Cf на гранях
 Cp, lowest and highest	Cp, найнижчий і найвищий
 Create case	Створити випадок
 Create editable case	Створити редагований випадок
+Create the case in time instead of steady to follow how it swings.	Створіть випадок у часі замість стаціонарного, щоб простежити, як вона коливається.
 Create the flow case {}	Створити випадок течії {}
 Critical closure time	Критичний час закриття
 Critical depth	Критична глибина
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	На підписах шкали 
 Once	Один раз
 One for each face	По одній на кожну грань
 One number of saved reports side by side, against the baseline.	Кількість збережених звітів поруч, відносно базового.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Один період труб теплообмінника в глибині пучка, де кожен ряд обтікається однаково. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 300, вище k-ω SST. Тепло не змінює течію. Результати дають число Нуссельта й втрату тиску на ряд поруч із кореляціями.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Один період труб теплообмінника в глибині пучка, де кожен ряд обтікається однаково. Нестисливий і стаціонарний (simpleFoam) або простежений у часі (pimpleFoam): ламінарний нижче числа Рейнольдса 300, вище k-ω SST. Тепло не змінює течію. Результати дають число Нуссельта й втрату тиску на ряд поруч із кореляціями.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Одне твердження на рядок: вузол, стрижень, опора, навантаження, переріз, матеріал, маса. Одиниці: кН, м, ГПа, МПа, мм і кг. Навантаження стрижнів слідують за стрижнем: навантаження вниз на балку, намальовану зліва направо, від’ємне.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Значення мають лише форма моди та її частота: форма показується збільшеною, а її коливання — це малюнок руху, а не його швидкість.
 Open	Відкрити
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Забагато копій цього �
 There are too many reports in the list.	У списку забагато звітів.
 Thermal expansion and restrained stress	Теплове розширення і напруження за обмеження
 Thermal strain	Теплова деформація
+These are means over {} s of a flow followed in time.	Це середні за {} с течії, простеженої в часі.
 They appear as the solver reports each step.	Вони з’являються, коли розв’язувач повідомляє про кожен крок.
 Thin airfoil (NACA four-digit camber)	Тонкий профіль (вигин NACA з 4 цифрами)
 Thin-walled pressure vessel	Тонкостінна посудина під тиском
 This case	Цей випадок
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Це заархівований проєкт. Відкрийте знову власний випадок, у якому він лежить, щоб зберегти його налаштування та результати.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Це одна мить течії, що змінюється з часом, а не її середнє. Рахуйте довше, доки не почнеться усереднення.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ця модель має {} вузлів: вона розв’язується на запит, а не при кожному натисканні клавіші.
 This patch is not in the mesh.	Цієї граничної ділянки немає в сітці.
 Those of the file	Ті, що у файлі
@@ -1513,6 +1516,7 @@ Truss span	Проліт ферми
 Tube bank	Пучок труб
 Tube diameter	Діаметр труб
 Tubes	Труби
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Коридорні труби за числа Рейнольдса понад приблизно 50 000: навіть із простеженням у часі теплота може вийти на третину нижчою, а перепад тиску — удвічі меншим за виміряний.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Коридорний пучок, кроки {} × {} діаметрів, число Рейнольдса {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Коридорне розташування: стаціонарна течія йде між трубами прямо й лишає за кожною нерухому рідину. У справжньому пучку вона коливається й перемішується, тому тепло і втрата тиску можуть вийти вдвічі меншими за виміряні.
 Tunnel ahead of the body	Тунель перед тілом

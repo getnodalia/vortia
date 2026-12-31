@@ -60,7 +60,7 @@ pub use jet::Jet;
 pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
 pub use revolved::{QuasiOneD, Revolved};
-pub use tube_bank::{TubeArrangement, TubeBank, TubeWall};
+pub use tube_bank::{InTime, TUBE_BANK_START, TubeArrangement, TubeBank, TubeWall};
 pub use unsteady::{FORCE_RECORD, Unsteady};
 
 /// The most cells a new case may have: the same ceiling the Qt application

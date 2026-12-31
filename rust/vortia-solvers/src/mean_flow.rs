@@ -138,12 +138,17 @@ impl MeanFlow {
     }
 
     /// Moves `u` to the mean asked for, and the force by what that took: `r_a` is what a unit of
-    /// force moves each cell's velocity by.
+    /// force moves each cell's velocity by. In time, `rate` is what the time term takes of the
+    /// velocity (one over the step, or near it): a push that lasts a step moves all the fluid
+    /// alike, whatever the friction between its cells, so the force grows by that times what is
+    /// missing. By `r_a`, which counts that friction as if the cells around stood still, it would
+    /// grow too much where the cells are thin for the step, and swing further every time.
     pub(crate) fn correct(
         &mut self,
         fv: &FvGeometry,
         u: &mut [Vec3],
         r_a: &[f64],
+        rate: Option<f64>,
         log: &mut dyn FnMut(&str),
     ) {
         let (mut volume, mut mean, mut moved) = (0.0, 0.0, 0.0);
@@ -161,11 +166,16 @@ impl MeanFlow {
         for (u, &r) in u.iter_mut().zip(r_a) {
             *u = *u + self.along * (r * more);
         }
-        self.force += more;
+        self.force += rate.map_or(more, |rate| more * moved * rate);
         log(&format!(
             "Pressure gradient source: uncorrected Ubar = {mean:.6e}, pressure gradient = {:.6e}\n",
             self.force
         ));
+    }
+
+    /// `G`, in m/s².
+    pub(crate) fn force(&self) -> f64 {
+        self.force
     }
 
     /// Whether the flow keeps its mean without being moved.

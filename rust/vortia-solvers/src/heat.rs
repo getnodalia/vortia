@@ -53,6 +53,8 @@ pub(crate) struct Heat {
     solid: Option<Conjugate>,
     /// How it goes from one period to the next, when the flow is periodic and heated.
     periodic: Option<PeriodicHeat>,
+    /// The time step under way, 0 in a steady run.
+    step: f64,
 }
 
 /// A number of `transportProperties`, with or without its dimensions.
@@ -180,6 +182,7 @@ impl Heat {
             prt,
             solid,
             periodic,
+            step: 0.0,
         }))
     }
 
@@ -195,16 +198,15 @@ impl Heat {
                 "a transient run does not couple a solid yet; remove the conjugate walls".into(),
             ));
         }
-        if self.periodic.is_some() {
-            return Err(SolverError::Setup(
-                "constant/periodicHeat is for steady runs only".into(),
-            ));
+        if let Some(periodic) = &mut self.periodic {
+            periodic.make_transient(start, &mut self.setup);
         }
         self.setup.make_transient(case, "T", start, n_cells)
     }
 
     /// Starts a time step of `dt` after one of `before`.
     pub(crate) fn begin_step(&mut self, dt: f64, before: Option<f64>) -> Result<()> {
+        self.step = dt;
         self.setup.begin_step(&self.t.cells, dt, before)
     }
 
@@ -230,6 +232,16 @@ impl Heat {
             }
         }
         alpha
+    }
+
+    /// The temperature in the cells and on the boundary faces.
+    pub(crate) fn everywhere(&self) -> (&[f64], &[Option<f64>]) {
+        (&self.t.cells, &self.t.faces)
+    }
+
+    /// The bulk temperature where the flow enters the period, when it is periodic and heated.
+    pub(crate) fn bulk(&self) -> Option<f64> {
+        self.periodic.as_ref().map(PeriodicHeat::bulk_now)
     }
 
     /// The temperature on the boundary faces.
@@ -273,7 +285,10 @@ impl Heat {
             };
             let perf = solve(mesh, eqn, &mut self.t, &self.setup, &[], "T", log)?;
             self.t.follow_heat_flux(mesh, delta);
-            periodic.settle((mesh, fv), &mut self.t, (phi, &gamma, delta), log)?;
+            let flow = (phi, &gamma[..], delta);
+            if let Some(moved) = periodic.settle((mesh, fv), &mut self.t, flow, self.step, log)? {
+                self.setup.change_past(|t| moved.on(t));
+            }
             return Ok(vec![perf]);
         }
         let mut eqn = transport(mesh, fv, &self.t, &self.setup, phi, &gamma)?;

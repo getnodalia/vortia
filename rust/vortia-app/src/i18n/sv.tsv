@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp och Cf på ytorna för 
 Cp, lowest and highest	Cp, lägsta och högsta
 Create case	Skapa fall
 Create editable case	Skapa redigerbart fall
+Create the case in time instead of steady to follow how it swings.	Skapa fallet i tid i stället för stationärt för att följa hur det svänger.
 Create the flow case {}	Skapa strömningsfallet {}
 Critical closure time	Kritisk stängningstid
 Critical depth	Kritiskt djup
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	På etiketterna på färgskalan: 
 Once	En gång
 One for each face	En för varje sida
 One number of saved reports side by side, against the baseline.	Ett antal sparade rapporter sida vid sida, mot baslinjen.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	En period av rören i en värmeväxlare, djupt inne i knippet, där varje rad ser samma strömning. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och en rads tryckfall bredvid korrelationerna.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	En period av rören i en värmeväxlare, djupt inne i knippet, där varje rad ser samma strömning. Inkompressibel och stationär (simpleFoam) eller följd i tid (pimpleFoam): laminär under ett Reynolds-tal på 300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och en rads tryckfall bredvid korrelationerna.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	En sats per rad: nod, stav, stöd, last, tvärsnitt, material, massa. Enheterna är kN, m, GPa, MPa, mm och kg. Stavlaster följer staven: en nedåtriktad last på en balk ritad från vänster till höger är negativ.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Bara egenformens form och dess frekvens betyder något: formen ritas förstorad, och dess svängning är en bild av rörelsen, inte dess hastighet.
 Open	Öppna
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Det finns för många kopior av det här
 There are too many reports in the list.	Det finns för många rapporter i listan.
 Thermal expansion and restrained stress	Termisk expansion och hindrad spänning
 Thermal strain	Termisk töjning
+These are means over {} s of a flow followed in time.	Det är medelvärden över {} s av en strömning som följts i tid.
 They appear as the solver reports each step.	De visas när lösaren rapporterar varje steg.
 Thin airfoil (NACA four-digit camber)	Tunn profil (NACA-kamber med fyra siffror)
 Thin-walled pressure vessel	Tunnväggigt tryckkärl
 This case	Detta fall
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Det här är ett arkiverat projekt. Öppna den omgivande ursprungliga fallet igen för att behålla dess sparade inställningar och resultat.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Detta är ett ögonblick av en strömning som ändras med tiden, inte dess medelvärde. Lös den längre, tills den medelvärdesbildas.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Den här modellen har {} noder: den löses när du begär det, inte vid varje tangenttryckning.
 This patch is not in the mesh.	Den här randytan finns inte i nätet.
 Those of the file	Filens egna
@@ -1513,6 +1516,7 @@ Truss span	Fackverkets spann
 Tube bank	Rörknippe
 Tube diameter	Rördiameter
 Tubes	Rör
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Rör i linje över ett Reynoldstal på omkring 50 000: även följt i tid kan värmen bli en tredjedel för låg och tryckfallet hälften av det uppmätta.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Rör i linje, {} × {} diametrar isär, Reynolds-tal {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Rör i linje: en stationär strömning går rakt mellan dem och lämnar stillastående vätska bakom varje. I ett verkligt knippe pendlar och blandas den, så värmen och tryckfallet kan bli hälften av det som mäts.
 Tunnel ahead of the body	Tunnel framför kroppen

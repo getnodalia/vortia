@@ -86,16 +86,24 @@ impl WallReport {
 impl Case {
     /// Shear stress, `y+`, forces and heat flux on a patch at `time`.
     pub fn wall(&self, time: &str, patch_name: &str) -> Result<WallReport> {
+        self.wall_of(time, patch_name, "")
+    }
+
+    /// [`Self::wall`] from the fields whose names end in `kind`, such as the `Mean` ones a run
+    /// averages: those of `U`, `p` and `T`.
+    pub(crate) fn wall_of(&self, time: &str, patch_name: &str, kind: &str) -> Result<WallReport> {
         let patch = self
             .mesh()
             .patch(patch_name)
             .ok_or_else(|| PostError::Invalid(format!("no patch '{patch_name}'")))?
             .clone();
         let fluid = self.fluid()?;
-        let FieldValues::Vector(u_cells) = self.field(time, "U")? else {
+        let FieldValues::Vector(u_cells) = self.field(time, &format!("U{kind}"))? else {
             return Err(PostError::Invalid("U is not a vector field".into()));
         };
-        let FieldValues::Vector(u_wall) = self.patch_field(time, "U", patch_name)? else {
+        let FieldValues::Vector(u_wall) =
+            self.patch_field(time, &format!("U{kind}"), patch_name)?
+        else {
             return Err(PostError::Invalid("U is not a vector field".into()));
         };
         let scalar = |name: &str| -> Result<Option<(Vec<f64>, Vec<f64>)>> {
@@ -112,14 +120,14 @@ impl Case {
         };
         let nut = scalar("nut")?;
         let alphat = scalar("alphat")?;
-        let temperature = scalar("T")?;
+        let temperature = scalar(&format!("T{kind}"))?;
         let rho = scalar("rho")?;
         if matches!(fluid, Fluid::Gas { .. }) && rho.is_none() {
             return Err(PostError::Invalid(
                 "a gas needs its density: the time has no 'rho'".into(),
             ));
         }
-        let pressure = scalar("p")?;
+        let pressure = scalar(&format!("p{kind}"))?;
 
         let n = patch.size;
         let (mut shear, mut y_plus) = (Vec::with_capacity(n), Vec::with_capacity(n));

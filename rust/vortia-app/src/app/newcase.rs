@@ -9,7 +9,8 @@ use nodalia_theme::office;
 use nodalia_theme::{Palette, for_egui, icons, space};
 use vortia_cases::{
     Airfoil, AirfoilModel, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, Enclosure,
-    EnclosureShape, Geometry, Jet, Nozzle, NozzleKind, Plate, TubeArrangement, TubeBank, TubeWall,
+    EnclosureShape, Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, TubeArrangement, TubeBank,
+    TubeWall,
 };
 use vortia_sketch::Measure;
 
@@ -170,7 +171,7 @@ impl Kind {
                 "A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe."
             }
             Kind::TubeBank => {
-                "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
+                "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
             }
             Kind::Elbow => {
                 "A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet."
@@ -1880,6 +1881,26 @@ fn tube_bank_fields(ui: &mut Ui, b: &mut TubeBank) {
                 ui.selectable_value(&mut b.arrangement, arrangement, title);
             }
         });
+        row(ui, tr("Time"), |ui| {
+            let steady = b.in_time.is_none();
+            if ui.selectable_label(steady, tr("Steady")).clicked() {
+                b.in_time = None;
+            }
+            if ui.selectable_label(!steady, tr("In time")).clicked() && steady {
+                b.in_time = Some(InTime::default());
+            }
+        });
+        if let Some(mut duration) = b.duration() {
+            row(ui, tr("Duration"), |ui| {
+                let before = duration;
+                value(ui, &mut duration, "s");
+                if duration != before
+                    && let Some(time) = &mut b.in_time
+                {
+                    time.duration = Some(duration);
+                }
+            });
+        }
         row(ui, tr("Tube diameter"), |ui| {
             value(ui, &mut b.diameter, "m")
         });

@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp og Cf på flatene til v
 Cp, lowest and highest	Cp, lavest og høyest
 Create case	Opprett case
 Create editable case	Opprett redigerbart case
+Create the case in time instead of steady to follow how it swings.	Opprett saken i tid i stedet for stasjonær for å følge hvordan den svinger.
 Create the flow case {}	Opprett strømningscaset {}
 Critical closure time	Kritisk stengetid
 Critical depth	Kritisk dybde
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	På fargeskalaens etiketter: {}, 
 Once	Én gang
 One for each face	Én for hver side
 One number of saved reports side by side, against the baseline.	Ett tall fra lagrede rapporter side om side, mot grunnlinjen.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Én periode av rørene i en varmeveksler, dypt inne i bunten, der hver rad ser den samme strømningen. Inkompressibel og stasjonær (simpleFoam): laminær under et Reynolds-tall på 300, k-ω SST over. Varmen endrer ikke strømningen. Resultatene gir Nusselt-tallet og trykkfallet til en rad ved siden av korrelasjonene.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Én periode av rørene i en varmeveksler, dypt inne i bunten, der hver rad ser den samme strømningen. Inkompressibel og stasjonær (simpleFoam) eller fulgt i tid (pimpleFoam): laminær under et Reynolds-tall på 300, k-ω SST over. Varmen endrer ikke strømningen. Resultatene gir Nusselt-tallet og trykkfallet til en rad ved siden av korrelasjonene.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Én setning per linje: node, element, opplegg, last, tverrsnitt, materiale, masse. Enhetene er kN, m, GPa, MPa, mm og kg. Elementlaster følger elementet: en nedadrettet last på en bjelke tegnet fra venstre til høyre er negativ.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Bare formen på en modus og frekvensen betyr noe: formen tegnes forstørret, og svingningen er et bilde av bevegelsen, ikke fartet.
 Open	Åpne
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Det finnes for mange kopier av dette cas
 There are too many reports in the list.	Det er for mange rapporter i listen.
 Thermal expansion and restrained stress	Termisk ekspansjon og tilbakeholdt spenning
 Thermal strain	Termisk tøyning
+These are means over {} s of a flow followed in time.	Dette er middelverdier over {} s av en strømning fulgt i tid.
 They appear as the solver reports each step.	De vises etter hvert som løseren rapporterer hvert steg.
 Thin airfoil (NACA four-digit camber)	Tynn vingeprofil (NACA firesifret krumning)
 Thin-walled pressure vessel	Tynnveggete trykkbeholder
 This case	Dette tilfellet
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dette er et arkivert prosjekt. Åpne det innebygde caset på nytt for å beholde de lagrede innstillingene og resultatene.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Dette er ett øyeblikk av en strømning som endrer seg med tiden, ikke middelverdien. Løs den lenger, til den midles.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Denne modellen har {} noder: den løses når du ber om det, ikke ved hvert tastetrykk.
 This patch is not in the mesh.	Denne flaten finnes ikke i meshet.
 Those of the file	Filens egne
@@ -1513,6 +1516,7 @@ Truss span	Fagverksspenn
 Tube bank	Rørbunt
 Tube diameter	Rørdiameter
 Tubes	Rør
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Rør på linje over et Reynoldstall på omtrent 50 000: selv fulgt i tid kan varmen bli en tredjedel for lav og trykkfallet halvparten av det målte.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Rør på linje, {} × {} diametre fra hverandre, Reynolds-tall {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Rør på linje: en stasjonær strømning går rett mellom dem og etterlater stillestående væske bak hvert. I en virkelig bunt svinger og blandes den, så varmen og trykkfallet kan bli halvparten av det som måles.
 Tunnel ahead of the body	Tunnel foran legemet

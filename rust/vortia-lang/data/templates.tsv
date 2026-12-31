@@ -565,11 +565,13 @@ T: patch '{}' needs a 'q' of {} items	T: el parche '{}' necesita un 'q' de {} el
 {q} must be a positive number up to {}, not {}	{q}: hace falta un número positivo de hasta {}, no {}
 {q} must be between {} and {}, not {}	{q}: hace falta un valor entre {} y {}, no {}
 '{}' is not a setting of {q}	'{}' no es un ajuste de {q}
-a steady flow runs straight between tubes in line: the heat and the pressure drop can read half of what is measured	un flujo estacionario pasa recto entre los tubos en línea: el calor y la caída de presión pueden salir la mitad de lo que se mide
+a steady flow runs straight between tubes in line: the heat and the pressure drop can read half of what is measured; unsteady=1 follows the flow in time instead	un flujo estacionario pasa recto entre los tubos en línea: el calor y la caída de presión pueden salir la mitad de lo que se mide; unsteady=1 sigue el flujo en el tiempo
+tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured	los tubos en línea por encima de un número de Reynolds de unos 50 000, incluso siguiendo el flujo en el tiempo, pueden dar un calor un tercio bajo y la mitad de la caída de presión medida
+unsteady must be 0 or 1	unsteady tiene que ser 0 o 1
 wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high; use y-plus=1	las funciones de pared no aciertan bien dónde se separa el flujo de un tubo redondo: el calor puede salir un 40 % bajo y la caída de presión un 40 % alta; usa y-plus=1
 Reynolds number between the tubes: {} (laminar). Once solved, `vortia tube-bank {}` gives the Nusselt number and the pressure drop of a row	Número de Reynolds entre los tubos: {} (laminar). Una vez resuelto, `vortia tube-bank {}` da el número de Nusselt y la caída de presión de una fila
 Reynolds number between the tubes: {} (turbulent, k-omega SST). Once solved, `vortia tube-bank {}` gives the Nusselt number and the pressure drop of a row	Número de Reynolds entre los tubos: {} (turbulento, k-omega SST). Una vez resuelto, `vortia tube-bank {}` da el número de Nusselt y la caída de presión de una fila
-this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides and two symmetry planes	este caso no es un periodo de un banco de tubos: necesita una pared redonda, dos lados cíclicos y dos planos de simetría
+this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides and two more that are cyclic or symmetry planes	este caso no es un periodo de un banco de tubos: necesita una pared redonda, dos lados cíclicos y otros dos que sean cíclicos o planos de simetría
 the cells at the tubes are too thin for this bank: raise y-plus	las celdas junto a los tubos son demasiado finas para este banco: sube y-plus
 {q} must be between {} and 50 diameters, not {}	{q}: hace falta un valor entre {} y 50 diámetros, no {}
 the tubes are at the temperature of the fluid: there is no heat to work out	los tubos están a la temperatura del fluido: no hay calor que calcular

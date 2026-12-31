@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp ו-Cf על הפנים �
 Cp, lowest and highest	Cp, הנמוך והגבוה
 Create case	צור מקרה
 Create editable case	צור מקרה הניתן לעריכה
+Create the case in time instead of steady to follow how it swings.	יש ליצור את המקרה בזמן במקום במצב יציב כדי לעקוב אחר התנודות.
 Create the flow case {}	צור מקרה זרימה {}
 Critical closure time	זמן סגירה קריטי
 Critical depth	עומק קריטי
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	על התוויות של סולם
 Once	פעם אחת
 One for each face	אחד לכל פאה
 One number of saved reports side by side, against the baseline.	מספר אחד של דוחות שמורים זה לצד זה, מול הבסיס.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	מחזור אחד של צינורות מחליף חום, בעומק האלומה, שם כל שורה רואה את אותה הזרימה. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת מפל הלחץ של שורה לצד המתאמים.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	מחזור אחד של צינורות מחליף חום, בעומק האלומה, שם כל שורה רואה את אותה הזרימה. בלתי דחיס ועמיד (simpleFoam) או במעקב לאורך זמן (pimpleFoam): למינרי מתחת למספר ריינולדס 300, ומעליו k-ω SST. החום אינו משנה את הזרימה. התוצאות נותנות את מספר נוסלט ואת מפל הלחץ של שורה לצד המתאמים.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	הצהרה אחת בכל שורה: צומת, מוט, תומך, עומס, חתך, חומר, מסה. היחידות הן קילוניוטון, מטר, GPa, MPa, מ"מ וק"ג. עומסי מוטות עוקבים אחר המוט: עומס כלפי מטה על קורה המצוירת משמאל לימין הוא שלילי.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	רק הצורה של צורת תנודה והתדר שלה משמעותיים: הצורה מצוירת מוגדלת, והנדנוד שלה הוא תמונה של התנועה, לא של המהירות.
 Open	פתח
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	יש יותר מדי עותקים של �
 There are too many reports in the list.	יש יותר מדי דוחות ברשימה.
 Thermal expansion and restrained stress	התפשטות תרמית ומאמץ מעוכב
 Thermal strain	עיוות תרמי
+These are means over {} s of a flow followed in time.	אלה ממוצעים על פני {} שניות של זרימה שנעקבה בזמן.
 They appear as the solver reports each step.	הם מופיעים כשהפותר מדווח על כל צעד.
 Thin airfoil (NACA four-digit camber)	כנף דקה (קמור NACA בעל ארבע ספרות)
 Thin-walled pressure vessel	כלי לחץ בעל קיר דק
 This case	מקרה זה
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	זהו פרויקט מאורכב. פתח מחדש את המקרה המקורי שמכיל אותו כדי לשמור את ההגדרות והתוצאות השמורות.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	זהו רגע אחד של זרימה המשתנה עם הזמן, לא הממוצע שלה. יש לפתור אותה למשך זמן ארוך יותר, עד שיחושב ממוצע.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	למודל זה {} צמתים: הוא נפתר כשאתה מבקש, לא בכל הקשה.
 This patch is not in the mesh.	הטלאי הזה אינו ברשת.
 Those of the file	אלה של הקובץ
@@ -1513,6 +1516,7 @@ Truss span	מפתח המסבך
 Tube bank	אלומת צינורות
 Tube diameter	קוטר הצינורות
 Tubes	צינורות
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	צינורות בשורה מעל מספר ריינולדס של כ-50 000: גם במעקב לאורך זמן החום עלול לצאת נמוך בשליש ומפל הלחץ מחצית מהנמדד.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	צינורות בקו ישר, במרווח {} × {} קטרים, מספר ריינולדס {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	צינורות בקו ישר: זרימה עמידה עוברת ביניהם ישר ומשאירה זורם עומד מאחורי כל אחד. באלומה אמיתית היא מתנודדת ומתערבבת, ולכן החום ומפל הלחץ עלולים לצאת מחצית ממה שנמדד.
 Tunnel ahead of the body	מנהרה לפני הגוף

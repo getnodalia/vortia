@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp და Cf არჩე�
 Cp, lowest and highest	Cp, უმცირესი და უდიდესი
 Create case	შემთხვევის შექმნა
 Create editable case	რედაქტირებადი შემთხვევის შექმნა
+Create the case in time instead of steady to follow how it swings.	შექმენით შემთხვევა დროში სტაციონარულის ნაცვლად, რომ მიჰყვეთ მის რხევას.
 Create the flow case {}	ნაკადის შემთხვევის შექმნა {}
 Critical closure time	კრიტიკული ჩაკეტვის დრო
 Critical depth	კრიტიკული სიღრმე
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	ფერთა სკალი�
 Once	ერთხელ
 One for each face	თითო ყოველი წახნაგისთვის
 One number of saved reports side by side, against the baseline.	შენახული ანგარიშების ერთი რიცხვი გვერდიგვერდ, საბაზისოსთან შედარებით.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	თბოგადამცვლელის მილების ერთი პერიოდი კონის სიღრმეში, სადაც ყველა რიგი ერთსა და იმავე ნაკადს ხედავს. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ერთი რიგის წნევის ვარდნას კორელაციების გვერდით.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	თბოგადამცვლელის მილების ერთი პერიოდი კონის სიღრმეში, სადაც ყველა რიგი ერთსა და იმავე ნაკადს ხედავს. უკუმშვადი და სტაციონარული (simpleFoam) ან დროში მიდევნებული (pimpleFoam): ლამინარული რეინოლდსის 300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ერთი რიგის წნევის ვარდნას კორელაციების გვერდით.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	ერთი მტკიცება ხაზზე: კვანძი, ელემენტი, საყრდენი, დატვირთვა, კვეთი, მასალა, მასა. ერთეულებია kN, m, GPa, MPa, mm და kg. ელემენტის დატვირთვები ელემენტს მიჰყვება: მარცხნიდან მარჯვნივ დახატულ ძელზე ქვევით მიმართული დატვირთვა უარყოფითია.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	მნიშვნელობა აქვს მხოლოდ რეჟიმის ფორმას და მის სიხშირეს: ფორმა გადიდებულად იხატება, ხოლო მისი რხევა მოძრაობის სურათია და არა მისი სიჩქარე.
 Open	ღია
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	ამ შემთხვევის �
 There are too many reports in the list.	სიაში ანგარიშები ძალიან ბევრია.
 Thermal expansion and restrained stress	თერმული გაფართოება და შეკავებული დაძაბულობა
 Thermal strain	თერმული დეფორმაცია
+These are means over {} s of a flow followed in time.	ეს არის დროში მიდევნებული დინების საშუალოები {} წმ-ის განმავლობაში.
 They appear as the solver reports each step.	ჩნდება ამომხსნელის ყოველი ბიჯის შემდეგ.
 Thin airfoil (NACA four-digit camber)	თხელი ფრთა (NACA ოთხციფრიანი ამოზნექილობა)
 Thin-walled pressure vessel	თხელკედლიანი წნევის ჭურჭელი
 This case	ეს შემთხვევა
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	ეს დაარქივებული პროექტია. ხელახლა გახსენით ნატიური შემთხვევა, რომ შენახული პარამეტრები და შედეგები შენარჩუნდეს.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	ეს დროში ცვალებადი დინების ერთი მომენტია და არა მისი საშუალო. ამოხსენით უფრო დიდხანს, სანამ გასაშუალოვდება.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	ამ მოდელს {} კვანძი აქვს: ის მაშინ ამოიხსნება, როცა სთხოვთ და არა ყოველ ღილაკზე.
 This patch is not in the mesh.	ეს პატჩი ბადეში არ არის.
 Those of the file	ფაილის ნაწილები
@@ -1513,6 +1516,7 @@ Truss span	ფერმის მალი
 Tube bank	მილების კონა
 Tube diameter	მილების დიამეტრი
 Tubes	მილები
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	ერთ ხაზზე განლაგებული მილები დაახლოებით 50 000-ზე მეტი რეინოლდსის რიცხვისას: დროში მიდევნებისასაც სითბო შეიძლება მესამედით ნაკლები გამოვიდეს, წნევის ვარდნა კი გაზომილის ნახევარი.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	ხაზობრივი მილები, დაშორება {} × {} დიამეტრი, რეინოლდსის რიცხვი {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	ხაზობრივი მილები: სტაციონარული ნაკადი მათ შორის სწორად გადის და თითოეულის უკან უძრავ სითხეს ტოვებს. რეალურ კონაში ის ირხევა და ირევა, ამიტომ სითბო და წნევის ვარდნა შეიძლება გაზომილის ნახევარი გამოვიდეს.
 Tunnel ahead of the body	გვირაბი სხეულის წინ

@@ -7,14 +7,20 @@
 //! `meanVelocityForce`, and the pressure gradient that takes is a result. The temperature repeats
 //! in shape but goes on rising, which `constant/periodicHeat` accounts for.
 //!
-//! By symmetry it is enough to solve from the middle of a tube to half a pitch above. Around each
-//! half tube there are three blocks, one towards each of the sides of its share of the space. In a
-//! staggered bank the next tube is the same upside down, and the line between the two leans so as
-//! to cross that from one tube to the other squarely.
+//! A flow that is followed in time ([`TubeBank::in_time`]) sheds eddies that swing from side to side,
+//! so there is no plane of symmetry in it: the period then has the whole of the space between two
+//! tubes of a row, which repeats itself upwards too, and two rows, because with one every tube
+//! would have to do the same at once and none does. What is read are means over time.
+//!
+//! In a steady one, by symmetry, it is enough to solve from the middle of a tube to half a pitch
+//! above. Around each half tube there are three blocks, one towards each of the sides of its share
+//! of the space. In a staggered bank the next tube is the same upside down, and the line between
+//! the two leans so as to cross that from one tube to the other squarely.
 
 use crate::duct::{Eddies, EddyModel, Relaxation, settings};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
+use crate::unsteady::{control, force_record, schemes, solution};
 use crate::{MAX_CELLS, count, size};
 
 /// The Reynolds number, on the speed between the tubes and their diameter, up to which the flow is
@@ -26,6 +32,41 @@ const RESOLVED: f64 = 5.0;
 const CLOSEST: f64 = 1.1;
 /// The least a tube may have between it and the edge of its share of the space, in diameters.
 const LEAST_GAP: f64 = 0.02;
+
+/// How long a bank is followed unless it is told, in times that the flow between the tubes takes
+/// to go one diameter.
+const DURATION: f64 = 100.0;
+/// The share of the run that is left out of the means, for the swinging to grow.
+pub const TUBE_BANK_START: f64 = 0.4;
+/// How fast the flow starts across the bank, to one side in one row and to the other in the next, in
+/// mean speeds. One that starts the same on both sides of the tubes takes most of the run to swing.
+const ASIDE: f64 = 0.3;
+/// How many times the fields of a run in time are written.
+const WRITES: f64 = 40.0;
+/// How many times each step finds the pressure. The lines of the mesh cross the slanted ones between
+/// two tubes far from squarely, and with two of them a flow that is steady swung by itself.
+const CORRECTIONS: usize = 4;
+/// The name of the record that averages the flow.
+const AVERAGES: &str = "averages";
+
+/// How a bank is followed in time.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct InTime {
+    /// How much time is simulated, in seconds; `None` takes 100 times what the flow between the
+    /// tubes takes to go one diameter.
+    pub duration: Option<f64>,
+    /// The Courant number the time step keeps to.
+    pub courant: f64,
+}
+
+impl Default for InTime {
+    fn default() -> Self {
+        Self {
+            duration: None,
+            courant: 2.0,
+        }
+    }
+}
 
 /// How the rows of tubes follow each other.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,6 +110,8 @@ pub struct TubeBank {
     pub y_plus: f64,
     /// Cells around half a tube.
     pub cells_around: usize,
+    /// Followed in time, with the results averaged; `None` looks for a steady flow.
+    pub in_time: Option<InTime>,
 }
 
 impl TubeBank {
@@ -92,12 +135,14 @@ impl TubeBank {
             wall: TubeWall::Temperature(400.0),
             y_plus: 1.0,
             cells_around: 144,
+            in_time: None,
         }
     }
 
     /// Sets one number by its name: `diameter`, `transverse-pitch`, `longitudinal-pitch`, `speed`,
     /// `viscosity`, `prandtl`, `rho-cp`, `bulk-temperature`, `wall-temperature` or `heat-flux`,
-    /// `y-plus`, `cells-around`.
+    /// `y-plus`, `cells-around`. `unsteady=1` follows the flow in time, and so do `duration`, in
+    /// seconds, and `courant`.
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         match name {
             "diameter" => self.diameter = value,
@@ -112,6 +157,17 @@ impl TubeBank {
             "heat-flux" => self.wall = TubeWall::HeatFlux(value),
             "y-plus" => self.y_plus = value,
             "cells-around" => self.cells_around = crate::whole(name, value)?,
+            "unsteady" => {
+                self.in_time = match crate::whole(name, value)? {
+                    0 => None,
+                    1 => Some(self.in_time.unwrap_or_default()),
+                    _ => return Err(CaseError::Invalid("unsteady must be 0 or 1".into())),
+                }
+            }
+            "duration" => {
+                self.in_time.get_or_insert_with(InTime::default).duration = Some(value);
+            }
+            "courant" => self.in_time.get_or_insert_with(InTime::default).courant = value,
             _ => return Err(crate::unknown(name, "a bank of tubes")),
         }
         Ok(())
@@ -139,6 +195,13 @@ impl TubeBank {
 
     pub fn is_laminar(&self) -> bool {
         self.reynolds() < LAMINAR
+    }
+
+    /// How much time a run in time follows, in seconds.
+    pub fn duration(&self) -> Option<f64> {
+        let time = self.in_time?;
+        let once = self.diameter / self.greatest_speed();
+        Some(time.duration.unwrap_or(DURATION * once))
     }
 
     fn eddies(&self) -> Eddies {
@@ -249,6 +312,11 @@ impl TubeBank {
             }
         };
 
+        let sides = if self.in_time.is_some() {
+            "cyclic"
+        } else {
+            "symmetryPlane"
+        };
         let field = |class: &str, path: &'static str, dims: &str, internal: &str, wall: &str| {
             let mut text = format!(
                 "{}dimensions      {dims};\n\ninternalField   uniform {internal};\n\nboundaryField\n{{\n    tubes\n    {{\n",
@@ -261,8 +329,8 @@ impl TubeBank {
             for (patch, kind) in [
                 ("upstream", "cyclic"),
                 ("downstream", "cyclic"),
-                ("bottom", "symmetryPlane"),
-                ("top", "symmetryPlane"),
+                ("bottom", sides),
+                ("top", sides),
                 ("frontAndBack", "empty"),
             ] {
                 text.push_str(&format!(
@@ -369,13 +437,74 @@ impl TubeBank {
             &relax,
             level,
         ));
+        if let Some(time) = &self.in_time {
+            self.follow(time, &mut files, level, &mesh, mean)?;
+        }
         Ok(FileSet {
             files,
             block_mesh_dict: mesh.dict,
             raw_mesh: None,
             solid_mesh: None,
-            application: "simpleFoam",
+            application: if self.in_time.is_some() {
+                "pimpleFoam"
+            } else {
+                "simpleFoam"
+            },
         })
+    }
+
+    /// Turns the files of a steady bank into those of one followed in time, which records the
+    /// forces on the tubes and averages the flow once it swings. `mean` is the speed over the fluid.
+    fn follow(
+        &self,
+        time: &InTime,
+        files: &mut [File],
+        level: &str,
+        mesh: &Mesh,
+        mean: f64,
+    ) -> Result<()> {
+        let duration = size("the duration", self.duration().unwrap_or(0.0), 1.0e9)?;
+        let courant = size("the Courant number", time.courant, 100.0)?;
+        let fast = self.greatest_speed();
+        // The first steps start from a flow that knows nothing of the tubes.
+        let first = (0.1 * courant * mesh.around / fast).min(duration / WRITES);
+        let depth = 0.5 * self.transverse_pitch;
+        let forces = force_record(
+            &["tubes".to_owned()],
+            ((1.0, 0.0), fast),
+            self.diameter,
+            // The coefficients are those of one tube.
+            2.0 * self.diameter * depth,
+        );
+        let functions = format!(
+            "\nfunctions\n{{\n{forces}    // What `vortia tube-bank` reads.\n    {AVERAGES}\n    {{\n        type            fieldAverage;\n        timeStart       {};\n        fields          ( U {{ mean on; base time; }} p {{ mean on; base time; }} T {{ mean on; base time; }} );\n    }}\n}}\n",
+            TUBE_BANK_START * duration
+        );
+        let carried = if self.eddies() == Eddies::None {
+            "T"
+        } else {
+            "k|omega|T"
+        };
+        // The cells are numbered block by block, so those of the first row come first.
+        let mut start = format!("nonuniform List<vector>\n{}\n(\n", mesh.cells);
+        for aside in [ASIDE * mean, -ASIDE * mean] {
+            for _ in 0..mesh.cells / 2 {
+                start.push_str(&format!("({mean} {aside} 0)\n"));
+            }
+        }
+        start.push(')');
+        for f in files {
+            match f.path {
+                "0/U" => f.text = f.text.replace(&format!("uniform ({mean} 0 0)"), &start),
+                "system/controlDict" => {
+                    f.text = control(duration, (first, courant), WRITES, &functions);
+                }
+                "system/fvSchemes" => f.text = schemes(&f.text),
+                "system/fvSolution" => f.text = solution(carried, CORRECTIONS, level),
+                _ => {}
+            }
+        }
+        Ok(())
     }
 
     /// The blocks around one tube, or around two in a staggered bank.
@@ -412,10 +541,26 @@ impl TubeBank {
         let largest = (slant / side as f64).min((length - 2.0 * lean) / over as f64);
         let (layers, grading) = self.layers(gap, largest)?;
 
-        let turned: &[bool] = match self.arrangement {
-            TubeArrangement::Staggered => &[false, true],
-            TubeArrangement::InLine => &[false],
+        // The copies of the blocks around half a tube that make the period: how many rows along,
+        // whether the tube is at the far side, and whether all of it is seen in a mirror at the
+        // near one.
+        let copies: &[(usize, bool, bool)] = match (self.arrangement, self.in_time) {
+            (TubeArrangement::Staggered, None) => &[(0, false, false), (1, true, false)],
+            (TubeArrangement::InLine, None) => &[(0, false, false)],
+            (TubeArrangement::Staggered, Some(_)) => &[
+                (0, false, false),
+                (0, false, true),
+                (1, true, false),
+                (1, true, true),
+            ],
+            (TubeArrangement::InLine, Some(_)) => &[
+                (0, false, false),
+                (0, false, true),
+                (1, false, false),
+                (1, false, true),
+            ],
         };
+        let rows = copies.iter().map(|c| c.0 + 1).max().unwrap_or(1);
         let mut vertices: Vec<(f64, f64)> = Vec::new();
         let mut vertex = |x: f64, y: f64| {
             let near = |a: f64, b: f64| (a - b).abs() <= 1.0e-9 * (length + height);
@@ -433,10 +578,14 @@ impl TubeBank {
         let (mut blocks, mut edges) = (String::new(), String::new());
         let (mut tubes, mut bottom, mut top) = (Vec::new(), Vec::new(), Vec::new());
         let mut flat = Vec::new();
-        let (mut upstream, mut downstream) = (String::new(), String::new());
-        for (n, &upside_down) in turned.iter().enumerate() {
+        let (mut upstream, mut downstream) = (Vec::new(), Vec::new());
+        for &(n, far_side, mirrored) in copies {
             let start = n as f64 * length;
-            let place = |x: f64, y: f64| (start + x, if upside_down { height - y } else { y });
+            let place = |x: f64, y: f64| {
+                let y = if far_side { height - y } else { y };
+                (start + x, if mirrored { -y } else { y })
+            };
+            let upside_down = far_side != mirrored;
             let on_tube = |angle: f64| place(middle + r * angle.cos(), r * angle.sin());
             let inner = angles.map(|a| {
                 let (x, y) = on_tube(a);
@@ -485,17 +634,29 @@ impl TubeBank {
             }
             let [back, .., front] = inner;
             let [right, right_far, left_far, left] = outer;
-            let (feet, far) = if upside_down {
-                (&mut top, &mut bottom)
+            // The side with half the tube, and the one across the space. Two copies that mirror each
+            // other meet at the near side, which is then no side of the period.
+            let feet = [face(back, right), face(left, front)];
+            let across = face(right_far, left_far);
+            let (near, away) = if far_side {
+                (vec![across], feet.to_vec())
             } else {
-                (&mut bottom, &mut top)
+                (feet.to_vec(), vec![across])
             };
-            feet.extend([face(back, right), face(left, front)]);
-            far.push(face(right_far, left_far));
-            if n == 0 {
-                upstream = face(left_far, left);
+            if mirrored {
+                bottom.extend(away);
+            } else {
+                top.extend(away);
+                if self.in_time.is_none() {
+                    bottom.extend(near);
+                }
             }
-            downstream = face(right, right_far);
+            if n == 0 {
+                upstream.push(face(left_far, left));
+            }
+            if n + 1 == rows {
+                downstream.push(face(right, right_far));
+            }
         }
 
         let mut dict = format!("{}vertices\n(\n", header("dictionary", "", "blockMeshDict"));
@@ -513,16 +674,23 @@ impl TubeBank {
         patch(
             "upstream",
             "cyclic;\n        neighbourPatch downstream",
-            &upstream,
+            &upstream.join(" "),
         );
         patch(
             "downstream",
             "cyclic;\n        neighbourPatch upstream",
-            &downstream,
+            &downstream.join(" "),
         );
         patch("tubes", "wall", &tubes.join(" "));
-        patch("bottom", "symmetryPlane", &bottom.join(" "));
-        patch("top", "symmetryPlane", &top.join(" "));
+        let sides = match self.in_time {
+            Some(_) => [
+                "cyclic;\n        neighbourPatch top",
+                "cyclic;\n        neighbourPatch bottom",
+            ],
+            None => ["symmetryPlane"; 2],
+        };
+        patch("bottom", sides[0], &bottom.join(" "));
+        patch("top", sides[1], &top.join(" "));
         patch("frontAndBack", "empty", &flat.join(" "));
         dict.push_str(");\n");
 
@@ -532,9 +700,10 @@ impl TubeBank {
         let whole = length * height;
         Ok(Mesh {
             dict,
-            cells: (turned.len() * layers) as u64 * (2 * side + over) as u64,
+            cells: (copies.len() * layers) as u64 * (2 * side + over) as u64,
             whole,
             fluid: whole - solid,
+            around: half_turn * r / around as f64,
         })
     }
 }
@@ -545,4 +714,6 @@ struct Mesh {
     cells: u64,
     whole: f64,
     fluid: f64,
+    /// The size of the cells around the tube, where they touch it.
+    around: f64,
 }

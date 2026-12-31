@@ -5,8 +5,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use vortia_cases::{Geometry, TubeArrangement, TubeBank, TubeWall};
-use vortia_post::{Case, FieldValues, TubeBankReport, TubePoint};
+use vortia_cases::{Geometry, InTime, TubeArrangement, TubeBank, TubeWall};
+use vortia_post::{Case, FieldValues, TubeBankRead, TubeBankReport, TubePoint};
 
 /// Runs the case and reads it; it must settle on its own.
 fn solve_in(dir: &Path, bank: &TubeBank) -> TubeBankReport {
@@ -15,7 +15,7 @@ fn solve_in(dir: &Path, bank: &TubeBank) -> TubeBankReport {
     let mut settled = false;
     vortia_solvers::run(&case, |line| settled |= line.contains("solution converged"))
         .expect("the run finishes");
-    assert!(settled, "it did not settle");
+    assert!(settled || bank.in_time.is_some(), "it did not settle");
     let case = Case::open(dir).expect("the results open");
     let time = case.latest_time().expect("a time was written");
     let tubes = case.tube_bank_wall().expect("it is a bank of tubes");
@@ -157,6 +157,66 @@ fn a_turbulent_bank_follows_the_correlations_and_can_be_read_back() {
 }
 
 #[test]
+fn a_flow_that_does_not_swing_gives_the_same_in_time() {
+    // At this Reynolds number the flow is steady, and whole tubes, two rows of them, the forces
+    // and the heat of each step and the means over time have to end at the same numbers.
+    for (arrangement, wall) in [
+        (TubeArrangement::InLine, TubeWall::Temperature(400.0)),
+        (TubeArrangement::Staggered, TubeWall::HeatFlux(500.0)),
+    ] {
+        let mut bank = at(arrangement, 30.0, (1.5, 1.5));
+        bank.prandtl = 1.0;
+        bank.cells_around = 32;
+        bank.wall = wall;
+        let steady = solve(&bank);
+        assert_eq!(steady.read, TubeBankRead::Steady);
+        bank.in_time = Some(InTime {
+            duration: Some(150.0 * bank.diameter / bank.greatest_speed()),
+            ..InTime::default()
+        });
+        let averaged = solve(&bank);
+        let TubeBankRead::Mean(time) = averaged.read else {
+            panic!("{:?}", averaged.read);
+        };
+        near("the time", time, 0.6 * bank.duration().unwrap(), 1.0);
+        assert_eq!((averaged.rows, averaged.staggered), (2, steady.staggered));
+        near("Re", averaged.reynolds, steady.reynolds, 0.1);
+        near(
+            "the drop",
+            averaged.pressure_drop,
+            steady.pressure_drop,
+            0.5,
+        );
+        let heat = |r: &TubeBankReport| r.heat.expect("it carries heat");
+        near("Nu", heat(&averaged).nusselt, heat(&steady).nusselt, 0.5);
+        // What the fluid of a row takes, as a share of what it could when the tubes are held.
+        let taken = |r: &TubeBankReport| {
+            let (h, rows) = (heat(r), r.rows as f64);
+            if h.isothermal {
+                let left = (h.wall_temperature - h.bulk.1) / (h.wall_temperature - h.bulk.0);
+                left.powf(1.0 / rows)
+            } else {
+                (h.bulk.1 - h.bulk.0) / rows
+            }
+        };
+        // The heat is the last to settle.
+        near("the heat taken", taken(&averaged), taken(&steady), 1.0);
+        // Both halves of a tube are one line.
+        for row in 0..2 {
+            let angles = |r: &TubeBankReport, row| {
+                let points = r.points.iter().filter(move |p| p.row == row);
+                points.map(|p| p.angle).collect::<Vec<_>>()
+            };
+            let (found, expected) = (angles(&averaged, row), angles(&steady, 0));
+            assert_eq!(found.len(), expected.len());
+            for (a, b) in found.iter().zip(&expected) {
+                assert!((a - b).abs() < 1.0e-6, "{a} {b}");
+            }
+        }
+    }
+}
+
+#[test]
 fn the_command_says_what_a_bank_gives_and_refuses_what_is_not_one() {
     let vortia = |args: &[&str]| {
         let done = Command::new(env!("CARGO_BIN_EXE_vortia"))
@@ -185,6 +245,23 @@ fn the_command_says_what_a_bank_gives_and_refuses_what_is_not_one() {
         assert!(said.contains(word), "{word}: {said}");
     }
     assert!(Path::new(&table).is_file());
+
+    // One followed in time says so, and that it has no means yet.
+    let swinging = path("swinging");
+    let short = ["unsteady=1", "duration=0.5", "cells-around=32"];
+    let (made, said) = vortia(&[&["new", "tube-bank-inline", &swinging], &short[..]].concat());
+    assert!(made && said.contains("follows 0.5"), "{said}");
+    assert!(!said.contains("half of what is measured"), "{said}");
+    assert!(vortia(&["solve", &swinging]).0);
+    let (read, said) = vortia(&["tube-bank", &swinging]);
+    assert!(read && said.contains("Mean over 0.3"), "{said}");
+    let (read, said) = vortia(&["tube-bank", &swinging, "0.0125"]);
+    assert!(read && said.contains("one moment"), "{said}");
+
+    // Fast enough, time does not mend it either.
+    let fast = ["unsteady=1", "speed=5", "cells-around=32"];
+    let (made, said) = vortia(&[&["new", "tube-bank-inline", &path("fast")], &fast[..]].concat());
+    assert!(made && said.contains("a third low"), "{said}");
 
     let cavity = path("cavity");
     assert!(vortia(&["new", "cavity", &cavity, "cells=8"]).0);

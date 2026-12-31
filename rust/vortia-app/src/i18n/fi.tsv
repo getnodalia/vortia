@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp ja Cf Forces-näkymäss
 Cp, lowest and highest	Cp, matalin ja korkein
 Create case	Luo tapaus
 Create editable case	Luo muokattava tapaus
+Create the case in time instead of steady to follow how it swings.	Luo tapaus ajassa etenevänä vakiotilan sijaan, niin näet, miten virtaus heilahtelee.
 Create the flow case {}	Luo virtaustapaus {}
 Critical closure time	Kriittinen sulkeutumisaika
 Critical depth	Kriittinen syvyys
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Värialueen merkinnöissä: {}, {
 Once	Kerran
 One for each face	Yksi kutakin tahkoa kohti
 One number of saved reports side by side, against the baseline.	Yksi luku tallennetuista raporteista rinnakkain perusviivaa vastaan.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Yksi jakso lämmönvaihtimen putkia syvällä putkistossa, jossa jokainen rivi näkee saman virtauksen. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 300, sen yli k-ω SST. Lämpö ei muuta virtausta. Tulokset antavat Nusseltin luvun ja yhden rivin painehäviön korrelaatioiden rinnalla.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Yksi jakso lämmönvaihtimen putkia syvällä putkistossa, jossa jokainen rivi näkee saman virtauksen. Kokoonpuristumaton ja tasainen (simpleFoam) tai ajassa seurattu (pimpleFoam): laminaarinen alle Reynoldsin luvun 300, sen yli k-ω SST. Lämpö ei muuta virtausta. Tulokset antavat Nusseltin luvun ja yhden rivin painehäviön korrelaatioiden rinnalla.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Yksi lause riviä kohti: solmu, sauva, tuki, kuorma, poikkileikkaus, materiaali, massa. Yksiköt ovat kN, m, GPa, MPa, mm ja kg. Sauvakuormat seuraavat sauvaa: alaspäin suuntautuva kuorma palkilla, joka piirretään vasemmalta oikealle, on negatiivinen.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Vain värähtelymuodon muoto ja sen taajuus merkitsevät jotain: muoto piirretään suurennettuna, ja sen heilahdus on kuva liikkeestä, ei nopeudesta.
 Open	Avaa
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Tästä tapauksesta on liian monta kopio
 There are too many reports in the list.	Luettelossa on liian monta raporttia.
 Thermal expansion and restrained stress	Lämpölaajeneminen ja estetty jännitys
 Thermal strain	Lämpövenymä
+These are means over {} s of a flow followed in time.	Nämä ovat keskiarvoja {} s:n ajalta ajassa seuratusta virtauksesta.
 They appear as the solver reports each step.	Ne ilmestyvät, kun ratkaisija raportoi jokaisen askeleen.
 Thin airfoil (NACA four-digit camber)	Ohut profiili (NACA-nelinumeroinen kaarevuus)
 Thin-walled pressure vessel	Ohutseinäinen paineastia
 This case	Tämä tapaus
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Tämä on arkistoitu projekti. Avaa ympäröivä alkuperäinen tapaus uudelleen säilyttääksesi sen tallennetut asetukset ja tulokset.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Tämä on yksi hetki ajassa muuttuvasta virtauksesta, ei sen keskiarvo. Laske pidempään, kunnes keskiarvo muodostuu.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tässä mallissa on {} solmua: se ratkaistaan, kun pyydät, ei joka näppäinpainalluksella.
 This patch is not in the mesh.	Tämä laastari ei ole verkossa.
 Those of the file	Tiedoston omat
@@ -1513,6 +1516,7 @@ Truss span	Ristikon jänne
 Tube bank	Putkisto
 Tube diameter	Putken halkaisija
 Tubes	Putket
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Peräkkäiset putket, kun Reynoldsin luku on yli noin 50 000: ajassa seurattunakin lämpö voi jäädä kolmanneksen liian pieneksi ja painehäviö puoleen mitatusta.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Putket suorassa, väli {} × {} halkaisijaa, Reynoldsin luku {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Putket suorassa: tasainen virtaus kulkee suoraan niiden välistä ja jättää jokaisen taakse seisovaa nestettä. Todellisessa putkistossa se heiluu ja sekoittuu, joten lämpö ja painehäviö voivat olla puolet mitatusta.
 Tunnel ahead of the body	Tunneli kappaleen edessä

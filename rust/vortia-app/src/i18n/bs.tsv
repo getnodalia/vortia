@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp i Cf na stranama zidova
 Cp, lowest and highest	Cp, najniži i najviši
 Create case	Kreiraj slučaj
 Create editable case	Kreiraj slučaj za uređivanje
+Create the case in time instead of steady to follow how it swings.	Napravi slučaj u vremenu umjesto stacionarnog da pratiš kako se njiše.
 Create the flow case {}	Kreiraj slučaj strujanja {}
 Critical closure time	Kritično vrijeme zatvaranja
 Critical depth	Kritična dubina
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Na oznakama skale boja: {}, {}, {
 Once	Jednom
 One for each face	Jedan za svaku stranu
 One number of saved reports side by side, against the baseline.	Jedan broj sačuvanih izvještaja jedan pored drugog, u odnosu na osnovu.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedan period cijevi izmjenjivača toplote, duboko u snopu, gdje svaki red vidi isto strujanje. Nestišljivo i stacionarno (simpleFoam): laminarno ispod Rejnoldsovog broja 300, k-ω SST iznad njega. Toplota ne mijenja strujanje. Rezultati daju Nuselov broj i pad pritiska jednog reda uz korelacije.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedan period cijevi izmjenjivača toplote, duboko u snopu, gdje svaki red vidi isto strujanje. Nestišljivo i stacionarno (simpleFoam) ili praćeno u vremenu (pimpleFoam): laminarno ispod Rejnoldsovog broja 300, k-ω SST iznad njega. Toplota ne mijenja strujanje. Rezultati daju Nuselov broj i pad pritiska jednog reda uz korelacije.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna izjava po redu: čvor, element, oslonac, opterećenje, presjek, materijal, masa. Jedinice su kN, m, GPa, MPa, mm i kg. Opterećenja štapova prate štap: opterećenje nadolje na gredi nacrtanoj s lijeva na desno je negativno.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Samo oblik moda i njegova frekvencija imaju smisla: oblik je prikazan uvećano, a njegovo ljuljanje je slika kretanja, a ne brzina.
 Open	Otvori
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Ima previše kopija ovog slučaja.
 There are too many reports in the list.	Na listi je previše izvještaja.
 Thermal expansion and restrained stress	Toplotno širenje i sprečeno naprezanje
 Thermal strain	Toplotna deformacija
+These are means over {} s of a flow followed in time.	Ovo su srednje vrijednosti tokom {} s strujanja praćenog u vremenu.
 They appear as the solver reports each step.	Pojavljuju se kako rješavač prijavljuje svaki korak.
 Thin airfoil (NACA four-digit camber)	Tanki aeroprofil (četvorocifreno izvijanje NACA)
 Thin-walled pressure vessel	Posuda pod pritiskom s tankim zidom
 This case	Ovaj slučaj
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ovo je arhivirani projekat. Ponovo otvori okolni izvorni slučaj da zadržiš njegove sačuvane postavke i rezultate.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ovo je jedan trenutak strujanja koje se mijenja s vremenom, a ne njegova srednja vrijednost. Rješavajte ga duže, dok ne počne usrednjavanje.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ovaj model ima {} čvorova: rješava se kad ga zatražiš, a ne pri svakom pritisku tipke.
 This patch is not in the mesh.	Ova zakrpa nije u mreži.
 Those of the file	Oni iz datoteke
@@ -1513,6 +1516,7 @@ Truss span	Raspon rešetke
 Tube bank	Snop cijevi
 Tube diameter	Prečnik cijevi
 Tubes	Cijevi
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Cijevi u liniji iznad Reynoldsovog broja od oko 50 000: čak i kad se prati u vremenu, toplota može ispasti za trećinu niža, a pad pritiska upola manji od izmjerenog.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Cijevi u liniji, razmak {} × {} prečnika, Rejnoldsov broj {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Cijevi u liniji: stacionarno strujanje prolazi pravo između njih i ostavlja mirnu tečnost iza svake. U stvarnom snopu ono oscilira i miješa se, pa toplota i pad pritiska mogu ispasti upola manji od izmjerenih.
 Tunnel ahead of the body	Tunel ispred tijela

@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 
 use vortia_core::Vec3;
-use vortia_post::{Case, PatchStats, VolumeStats};
+use vortia_post::{Case, PatchStats, TubeBankRead, VolumeStats};
 
 use crate::{shown, usage_error};
 
@@ -478,7 +478,7 @@ fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String
     }
     let tubes = case.tube_bank_wall().ok_or_else(|| {
         "this case is not one period of a bank of tubes: it needs a round wall, two cyclic sides \
-         and two symmetry planes"
+         and two more that are cyclic or symmetry planes"
             .to_owned()
     })?;
     let b = case.tube_bank(&time, tubes).map_err(|e| e.to_string())?;
@@ -521,8 +521,16 @@ fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String
             off(b.pressure_drop, drop)
         ));
     }
-    if !b.staggered {
-        out.push_str(IN_LINE);
+    match b.read {
+        TubeBankRead::Mean(time) => {
+            out.push_str(&format!("Mean over {time:.4} s of the flow\n"));
+        }
+        TubeBankRead::Moment => out.push_str(MOMENT),
+        TubeBankRead::Steady if !b.staggered => out.push_str(IN_LINE),
+        TubeBankRead::Steady => {}
+    }
+    if b.is_beyond_what_time_mends() {
+        out.push_str("Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured\n");
     }
     if b.y_plus > 5.0 {
         out.push_str(WALL_FUNCTIONS);
@@ -587,7 +595,10 @@ fn openings(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String,
 const WALL_FUNCTIONS: &str = "Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use y-plus=1\n";
 
 /// Why the results of tubes in line read low.
-const IN_LINE: &str = "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured\n";
+const IN_LINE: &str = "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured. `unsteady=1` follows the flow in time\n";
+
+/// Why one moment of a flow in time is no result.
+const MOMENT: &str = "This is one moment of a flow that changes with time, not its mean: solve it for longer, until it averages\n";
 
 /// The settled duct `d` is compared with, and whose numbers they are.
 fn reference(d: &vortia_post::DuctReport) -> Option<(vortia_eng::thermal::DuctReference, &str)> {

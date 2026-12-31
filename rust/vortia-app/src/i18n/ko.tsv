@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	힘에서 고른 벽 면�
 Cp, lowest and highest	Cp, 최저와 최고
 Create case	사례 만들기
 Create editable case	편집 가능한 사례 만들기
+Create the case in time instead of steady to follow how it swings.	어떻게 흔들리는지 보려면 정상 상태 대신 시간에 따른 케이스를 만드세요.
 Create the flow case {}	유동 사례 {} 만들기
 Critical closure time	임계 폐쇄 시간
 Critical depth	임계 수심
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	색 눈금 표시: {}, {}, {}.
 Once	한 번
 One for each face	면마다 하나
 One number of saved reports side by side, against the baseline.	저장된 보고서의 한 숫자를 기준선과 나란히 비교합니다.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	열교환기 관의 한 주기입니다. 모든 열이 같은 유동을 받는 관군 깊숙한 곳을 풉니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 한 열의 압력 강하가 상관식과 나란히 표시됩니다.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	열교환기 관의 한 주기입니다. 모든 열이 같은 유동을 받는 관군 깊숙한 곳을 풉니다. 비압축성 정상 유동(simpleFoam) 또는 시간에 따라 추적하는 유동(pimpleFoam)이며, 레이놀즈 수 300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 한 열의 압력 강하가 상관식과 나란히 표시됩니다.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	한 줄에 한 문장: 절점, 부재, 지지, 하중, 단면, 재료, 질량. 단위는 kN, m, GPa, MPa, mm, kg입니다. 부재 하중은 부재를 따릅니다. 왼쪽에서 오른쪽으로 그린 보에 가하는 아래 방향 하중은 음수입니다.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	모드의 모양과 진동수만 의미가 있습니다. 모양은 확대해 그린 것이며, 흔들림은 속도가 아니라 운동의 그림입니다.
 Open	열기
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	이 사례의 복사본이 너무 많습
 There are too many reports in the list.	목록에 보고서가 너무 많습니다.
 Thermal expansion and restrained stress	열팽창과 구속된 응력
 Thermal strain	열 변형률
+These are means over {} s of a flow followed in time.	시간에 따라 추적한 유동의 {}초 동안의 평균입니다.
 They appear as the solver reports each step.	솔버가 각 단계를 보고할 때마다 나타납니다.
 Thin airfoil (NACA four-digit camber)	얇은 날개골 (NACA 4자리 캠버)
 Thin-walled pressure vessel	얇은 벽 압력 용기
 This case	이 케이스
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	보관된 프로젝트입니다. 저장된 설정과 결과를 유지하려면 원래 네이티브 사례를 다시 여세요.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	시간에 따라 변하는 유동의 한 순간이며 평균이 아닙니다. 평균이 구해질 때까지 더 오래 계산하세요.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	이 모델은 절점이 {}개 있으므로, 키를 누를 때마다가 아니라 요청할 때 풉니다.
 This patch is not in the mesh.	이 패치는 메시에 없습니다.
 Those of the file	파일의 부분
@@ -1513,6 +1516,7 @@ Truss span	트러스 경간
 Tube bank	관군
 Tube diameter	관 지름
 Tubes	관
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	레이놀즈 수가 약 50 000을 넘는 직렬 배열 관: 시간에 따라 추적해도 열은 측정값보다 3분의 1 낮고 압력 강하는 절반으로 나올 수 있습니다.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	일렬 관, 간격은 지름의 {} × {}배, 레이놀즈 수 {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	일렬 배열: 정상 유동은 관 사이를 곧게 지나가며 관마다 뒤에 정체된 유체를 남깁니다. 실제 관군에서는 흔들리고 섞이므로 열과 압력 강하가 측정값의 절반으로 나올 수 있습니다.
 Tunnel ahead of the body	물체 앞쪽의 터널

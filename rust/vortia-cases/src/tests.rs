@@ -2778,7 +2778,10 @@ fn a_bank_of_tubes_says_what_it_cannot_be() {
     assert!(refused(&[("cells-around", 4.0)]).contains("cells"));
     assert!(refused(&[("speed", 0.5), ("y-plus", 0.0)]).contains("y-plus"));
     assert!(refused(&[("speed", 0.5), ("y-plus", 900.0)]).contains("y-plus=1"));
+    assert!(refused(&[("unsteady", 1.0), ("duration", 0.0)]).contains("duration"));
+    assert!(refused(&[("courant", -1.0)]).contains("Courant"));
     let mut bank = TubeBank::new(TubeArrangement::InLine);
+    assert!(bank.set("unsteady", 2.0).is_err());
     assert!(bank.set("height", 1.0).is_err());
     assert!(bank.set("cells-around", 20.5).is_err());
 }
@@ -2836,6 +2839,70 @@ fn a_bank_of_tubes_leaves_the_room_and_the_first_cell_it_should() {
                 let y_plus = y * u_tau / bank.viscosity;
                 assert!((0.8..5.0).contains(&y_plus), "{pitches:?}: {y_plus}");
             }
+        }
+    }
+}
+
+#[test]
+fn a_bank_followed_in_time_has_whole_tubes_and_no_plane_of_symmetry() {
+    for (arrangement, pitches) in [
+        (TubeArrangement::InLine, (2.0, 2.0)),
+        (TubeArrangement::Staggered, (2.0, 2.0)),
+        (TubeArrangement::Staggered, (2.17, 0.625)),
+    ] {
+        let mut bank = TubeBank::new(arrangement);
+        let d = bank.diameter;
+        bank.transverse_pitch = pitches.0 * d;
+        bank.longitudinal_pitch = pitches.1 * d;
+        bank.cells_around = 64;
+        assert_eq!(bank.duration(), None);
+        bank.set("unsteady", 1.0).unwrap();
+        // 100 times what the flow takes to go by a tube.
+        let duration = bank.duration().unwrap();
+        assert!((duration * bank.greatest_speed() / d / 100.0 - 1.0).abs() < 1.0e-12);
+        let dir = tempfile::tempdir().unwrap();
+        let made = create(dir.path(), &Geometry::TubeBank(bank.clone())).unwrap();
+        assert_eq!(made.application, "pimpleFoam");
+        // Opening it joins the periodic sides, which refuses them if their faces do not match.
+        let mesh = vortia_solvers::Case::open(dir.path())
+            .unwrap()
+            .mesh()
+            .unwrap()
+            .0;
+        let geometry = MeshGeometry::compute(&mesh);
+        assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0));
+        let row =
+            bank.longitudinal_pitch * bank.transverse_pitch - std::f64::consts::PI * d * d / 4.0;
+        let volume: f64 = geometry.cell_volumes.iter().sum();
+        let depth = 0.5 * bank.transverse_pitch;
+        assert!(
+            (volume / (2.0 * row * depth) - 1.0).abs() < 3.0e-3,
+            "{pitches:?}: {volume}"
+        );
+        for name in ["top", "bottom", "upstream", "downstream"] {
+            assert_eq!(
+                mesh.patch(name).unwrap().kind,
+                vortia_mesh::PatchKind::Cyclic,
+                "{name}"
+            );
+        }
+        // It starts across the bank one way in a row and the other in the next.
+        let start = vortia_fields::VectorField::read(dir.path().join("0/U")).unwrap();
+        let start = start.internal.expand(mesh.n_cells()).unwrap();
+        for (u, centre) in start.iter().zip(&geometry.cell_centres) {
+            // The line between two staggered rows leans.
+            let from = (centre.x / bank.longitudinal_pitch - 1.0).abs();
+            if arrangement == TubeArrangement::InLine && from > 1.0e-6 {
+                assert_eq!(u.y > 0.0, centre.x < bank.longitudinal_pitch, "{centre:?}");
+            }
+        }
+        let across: f64 = start.iter().map(|u| u.y).sum();
+        assert!(across.abs() < 1.0e-9 && start.iter().any(|u| u.y > 0.0));
+        let around = mesh.patch("tubes").unwrap();
+        assert!(around.size >= 4 * 64, "{}", around.size);
+        let control = std::fs::read_to_string(dir.path().join("system/controlDict")).unwrap();
+        for word in ["fieldAverage", "forceCoeffs", "adjustTimeStep"] {
+            assert!(control.contains(word), "{word}: {control}");
         }
     }
 }

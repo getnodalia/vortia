@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Kuvvetler bölümünde se�
 Cp, lowest and highest	Cp, en düşük ve en yüksek
 Create case	Durum oluştur
 Create editable case	Düzenlenebilir durum oluştur
+Create the case in time instead of steady to follow how it swings.	Nasıl salındığını izlemek için durumu kararlı yerine zamana bağlı oluşturun.
 Create the flow case {}	{} akış durumunu oluştur
 Critical closure time	Kritik kapanma süresi
 Critical depth	Kritik derinlik
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Renk ölçeğinin etiketlerinde: 
 Once	Bir kez
 One for each face	Her yüz için bir tane
 One number of saved reports side by side, against the baseline.	Kaydedilmiş raporların bir sayısı yan yana, temele karşı.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Bir ısı değiştiricinin borularının, her sıranın aynı akışı gördüğü demet içindeki bir periyodu. Sıkıştırılamaz ve kararlı (simpleFoam): 300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar, Nusselt sayısını ve bir sıranın basınç düşüşünü korelasyonların yanında verir.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Bir ısı değiştiricinin borularının, her sıranın aynı akışı gördüğü demet içindeki bir periyodu. Sıkıştırılamaz ve kararlı (simpleFoam) veya zaman içinde izlenen (pimpleFoam): 300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar, Nusselt sayısını ve bir sıranın basınç düşüşünü korelasyonların yanında verir.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Satır başına bir ifade: düğüm, eleman, mesnet, yük, kesit, malzeme, kütle. Birimler kN, m, GPa, MPa, mm ve kg'dir. Eleman yükleri elemanı izler: soldan sağa çizilmiş bir kirişe aşağı yönlü yük negatiftir.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Yalnızca bir modun biçimi ve frekansı bir anlam taşır: biçim büyütülmüş çizilir, salınımı ise hareketin bir resmidir, hızının değil.
 Open	Aç
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Bu durumun çok fazla kopyası var.
 There are too many reports in the list.	Listede çok fazla rapor var.
 Thermal expansion and restrained stress	Termal genleşme ve kısıtlanmış gerilme
 Thermal strain	Termal birim şekil değiştirme
+These are means over {} s of a flow followed in time.	Bunlar, zaman içinde izlenen bir akışın {} s boyunca ortalamalarıdır.
 They appear as the solver reports each step.	Çözücü her adımı bildirdikçe görünürler.
 Thin airfoil (NACA four-digit camber)	İnce kanat profili (dört basamaklı NACA kamburluğu)
 Thin-walled pressure vessel	İnce cidarlı basınç kabı
 This case	Bu durum
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Bu arşivlenmiş bir proje. Kayıtlı ayarlarını ve sonuçlarını korumak için içinde bulunduğu yerel durumu yeniden aç.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Bu, zamanla değişen bir akışın tek bir anıdır, ortalaması değil. Ortalama alınana kadar daha uzun süre çözün.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Bu modelin {} düğümü var: her tuş vuruşunda değil, istediğinde çözülür.
 This patch is not in the mesh.	Bu yama ağda yok.
 Those of the file	Dosyadakiler
@@ -1513,6 +1516,7 @@ Truss span	Kafes açıklığı
 Tube bank	Boru demeti
 Tube diameter	Boru çapı
 Tubes	Borular
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Reynolds sayısı yaklaşık 50 000’in üzerindeyken sıralı borular: zaman içinde izlense bile ısı üçte bir düşük, basınç düşüşü ise ölçülenin yarısı çıkabilir.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Düz sıralı borular, {} × {} çap aralıklı, Reynolds sayısı {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Düz sıralı borular: kararlı bir akış aralarından dümdüz geçer ve her birinin arkasında durgun akışkan bırakır. Gerçek bir demette salınır ve karışır; bu yüzden ısı ve basınç düşüşü ölçülenin yarısı çıkabilir.
 Tunnel ahead of the body	Cismin önündeki tünel

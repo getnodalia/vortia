@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp dan Cf pada muka dindin
 Cp, lowest and highest	Cp, terendah dan tertinggi
 Create case	Buat kasus
 Create editable case	Buat kasus yang dapat diedit
+Create the case in time instead of steady to follow how it swings.	Buat kasus terhadap waktu, bukan tunak, untuk mengikuti ayunannya.
 Create the flow case {}	Buat kasus aliran {}
 Critical closure time	Waktu penutupan kritis
 Critical depth	Kedalaman kritis
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Pada label skala warna: {}, {}, {
 Once	Sekali
 One for each face	Satu untuk setiap muka
 One number of saved reports side by side, against the baseline.	Satu angka dari laporan yang disimpan berdampingan, dibandingkan dengan dasar.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Satu periode pipa penukar panas, jauh di dalam berkas, tempat setiap baris melihat aliran yang sama. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan penurunan tekanan satu baris di samping korelasi.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Satu periode pipa penukar panas, jauh di dalam berkas, tempat setiap baris melihat aliran yang sama. Tak termampatkan dan tunak (simpleFoam) atau diikuti terhadap waktu (pimpleFoam): laminar di bawah bilangan Reynolds 300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan penurunan tekanan satu baris di samping korelasi.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Satu pernyataan per baris: simpul, batang, tumpuan, beban, penampang, material, massa. Satuannya kN, m, GPa, MPa, mm, dan kg. Beban batang mengikuti batangnya: beban ke bawah pada balok yang digambar dari kiri ke kanan bernilai negatif.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Hanya bentuk moda dan frekuensinya yang bermakna: bentuknya digambar membesar, dan ayunannya adalah gambaran gerakan, bukan kecepatannya.
 Open	Buka
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Terlalu banyak salinan kasus ini.
 There are too many reports in the list.	Terlalu banyak laporan dalam daftar.
 Thermal expansion and restrained stress	Pemuaian termal dan tegangan terkekang
 Thermal strain	Regangan termal
+These are means over {} s of a flow followed in time.	Ini adalah rata-rata selama {} s dari aliran yang diikuti terhadap waktu.
 They appear as the solver reports each step.	Muncul saat solver melaporkan setiap langkah.
 Thin airfoil (NACA four-digit camber)	Profil sayap tipis (lengkungan NACA empat digit)
 Thin-walled pressure vessel	Bejana tekan berdinding tipis
 This case	Kasus ini
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ini adalah proyek terarsip. Buka kembali kasus asli yang tersimpan untuk mempertahankan pengaturan dan hasil yang disimpan.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ini satu saat dari aliran yang berubah terhadap waktu, bukan rata-ratanya. Selesaikan lebih lama, sampai dirata-ratakan.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Model ini memiliki {} simpul: diselesaikan saat Anda memintanya, bukan pada setiap ketukan tombol.
 This patch is not in the mesh.	Patch ini tidak ada dalam mesh.
 Those of the file	Milik berkas
@@ -1513,6 +1516,7 @@ Truss span	Bentang rangka batang
 Tube bank	Berkas pipa
 Tube diameter	Diameter pipa
 Tubes	Pipa
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Tabung sejajar di atas bilangan Reynolds sekitar 50 000: walau diikuti terhadap waktu, panas bisa terbaca sepertiga lebih rendah dan penurunan tekanan setengah dari hasil ukur.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Pipa sejajar, berjarak {} × {} diameter, bilangan Reynolds {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Pipa sejajar: aliran tunak lewat lurus di antaranya dan meninggalkan fluida diam di belakang tiap pipa. Dalam berkas nyata aliran berayun dan bercampur, jadi panas dan penurunan tekanan bisa terbaca setengah dari yang terukur.
 Tunnel ahead of the body	Terowongan di depan benda

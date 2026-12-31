@@ -622,6 +622,13 @@ impl EquationSetup {
         }
     }
 
+    /// Changes the values of the steps before.
+    pub(crate) fn change_past(&mut self, change: impl Fn(f64) -> f64) {
+        if let Some(past) = &mut self.past {
+            past.change(change);
+        }
+    }
+
     /// Adds the time derivative to `eqn`; nothing in a steady run.
     pub(crate) fn add_ddt(&self, eqn: &mut ScalarMatrix, fv: &FvGeometry) {
         if let Some(past) = &self.past {

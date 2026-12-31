@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp e Cf nas faces das pare
 Cp, lowest and highest	Cp, mínimo e máximo
 Create case	Criar caso
 Create editable case	Criar caso editável
+Create the case in time instead of steady to follow how it swings.	Crie o caso no tempo em vez de estacionário para acompanhar como ele oscila.
 Create the flow case {}	Criar o caso de escoamento {}
 Critical closure time	Tempo crítico de fechamento
 Critical depth	Profundidade crítica
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Nos rótulos da escala de cores: 
 Once	Uma vez
 One for each face	Uma para cada face
 One number of saved reports side by side, against the baseline.	Um número dos relatórios salvos lado a lado, em comparação com a referência.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Um período dos tubos de um trocador de calor, no interior do banco, onde todas as fileiras veem o mesmo escoamento. Incompressível e estacionário (simpleFoam): laminar abaixo de um número de Reynolds de 300, k-ω SST acima. O calor não altera o escoamento. Os resultados dão o número de Nusselt e a perda de carga de uma fileira ao lado das correlações.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Um período dos tubos de um trocador de calor, no interior do banco, onde todas as fileiras veem o mesmo escoamento. Incompressível e estacionário (simpleFoam) ou acompanhado no tempo (pimpleFoam): laminar abaixo de um número de Reynolds de 300, k-ω SST acima. O calor não altera o escoamento. Os resultados dão o número de Nusselt e a perda de carga de uma fileira ao lado das correlações.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Uma instrução por linha: nó, barra, apoio, carga, seção, material, massa. As unidades são kN, m, GPa, MPa, mm e kg. As cargas nas barras seguem a barra: uma carga para baixo em uma viga desenhada da esquerda para a direita é negativa.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Só a forma de um modo e sua frequência têm significado: a forma é desenhada ampliada, e sua oscilação é uma representação do movimento, não da velocidade.
 Open	Abrir
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Há cópias demais deste caso.
 There are too many reports in the list.	Há relatórios demais na lista.
 Thermal expansion and restrained stress	Dilatação térmica e tensão restringida
 Thermal strain	Deformação térmica
+These are means over {} s of a flow followed in time.	São médias sobre {} s de um escoamento acompanhado no tempo.
 They appear as the solver reports each step.	Eles aparecem conforme o solver informa cada passo.
 Thin airfoil (NACA four-digit camber)	Perfil fino (curvatura NACA de quatro dígitos)
 Thin-walled pressure vessel	Vaso de pressão de parede fina
 This case	Este caso
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Este é um projeto arquivado. Reabra o caso nativo de origem para manter as configurações e os resultados salvos.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Este é um instante de um escoamento que muda com o tempo, não a sua média. Resolva por mais tempo, até que haja média.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Este modelo tem {} nós: ele é resolvido quando você pede, não a cada tecla.
 This patch is not in the mesh.	Esta lâmina não está na malha.
 Those of the file	As do arquivo
@@ -1513,6 +1516,7 @@ Truss span	Vão da treliça
 Tube bank	Banco de tubos
 Tube diameter	Diâmetro dos tubos
 Tubes	Tubos
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Tubos em linha acima de um número de Reynolds de cerca de 50 000: mesmo acompanhado no tempo, o calor pode sair um terço abaixo e a queda de pressão, metade do medido.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Tubos alinhados, afastados {} × {} diâmetros, número de Reynolds {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Tubos alinhados: um escoamento estacionário passa reto entre eles e deixa fluido parado atrás de cada um. Em um banco real ele oscila e se mistura, então o calor e a perda de carga podem sair a metade do que se mede.
 Tunnel ahead of the body	Túnel à frente do corpo

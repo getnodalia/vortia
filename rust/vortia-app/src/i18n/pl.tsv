@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp i Cf na ścianach wybra
 Cp, lowest and highest	Cp, najniższy i najwyższy
 Create case	Utwórz przypadek
 Create editable case	Utwórz edytowalny przypadek
+Create the case in time instead of steady to follow how it swings.	Utwórz przypadek w czasie zamiast ustalonego, aby śledzić, jak się kołysze.
 Create the flow case {}	Utwórz przypadek przepływu {}
 Critical closure time	Czas krytycznego zamknięcia
 Critical depth	Głębokość krytyczna
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Na etykietach skali kolorów: {},
 Once	Jednorazowo
 One for each face	Po jednym na każdą ściankę
 One number of saved reports side by side, against the baseline.	Jedna liczba zapisanych raportów obok siebie, w porównaniu z wzorcem.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jeden okres rur wymiennika ciepła, w głębi pęku, gdzie każdy rząd widzi ten sam przepływ. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 300, powyżej k-ω SST. Ciepło nie zmienia przepływu. Wyniki podają liczbę Nusselta i spadek ciśnienia rzędu obok korelacji.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jeden okres rur wymiennika ciepła, w głębi pęku, gdzie każdy rząd widzi ten sam przepływ. Nieściśliwy i ustalony (simpleFoam) albo śledzony w czasie (pimpleFoam): laminarny poniżej liczby Reynoldsa 300, powyżej k-ω SST. Ciepło nie zmienia przepływu. Wyniki podają liczbę Nusselta i spadek ciśnienia rzędu obok korelacji.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna instrukcja w wierszu: węzeł, pręt, podpora, obciążenie, przekrój, materiał, masa. Jednostki to kN, m, GPa, MPa, mm i kg. Obciążenia prętów podążają za prętem: obciążenie skierowane w dół na belce rysowanej od lewej do prawej jest ujemne.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Znaczenie ma tylko kształt postaci i jej częstotliwość: kształt jest rysowany powiększony, a jego wychylenie jest obrazem ruchu, a nie jego prędkością.
 Open	Otwórz
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Istnieje zbyt wiele kopii tego przypadku
 There are too many reports in the list.	Na liście jest zbyt wiele raportów.
 Thermal expansion and restrained stress	Rozszerzalność cieplna i naprężenie przy ograniczeniu
 Thermal strain	Odkształcenie termiczne
+These are means over {} s of a flow followed in time.	To średnie z {} s przepływu śledzonego w czasie.
 They appear as the solver reports each step.	Pojawiają się, gdy solwer zgłasza każdy krok.
 Thin airfoil (NACA four-digit camber)	Cienki profil (NACA czterocyfrowe wygięcie)
 Thin-walled pressure vessel	Cienkościenny zbiornik ciśnieniowy
 This case	Ten przypadek
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	To jest zarchiwizowany projekt. Otwórz ponownie natywny przypadek, aby zachować jego zapisane ustawienia i wyniki.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	To jedna chwila przepływu zmiennego w czasie, a nie jego średnia. Licz dłużej, aż zacznie się uśrednianie.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ten model ma {} węzłów: jest rozwiązywany na żądanie, a nie przy każdym naciśnięciu klawisza.
 This patch is not in the mesh.	Ta łata nie jest w siatce.
 Those of the file	Te z pliku
@@ -1513,6 +1516,7 @@ Truss span	Rozpiętość kratownicy
 Tube bank	Pęk rur
 Tube diameter	Średnica rur
 Tubes	Rury
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Rury w szeregu powyżej liczby Reynoldsa około 50 000: nawet przy śledzeniu w czasie ciepło może wyjść o jedną trzecią za małe, a spadek ciśnienia o połowę mniejszy od zmierzonego.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Rury w linii, co {} × {} średnic, liczba Reynoldsa {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Rury w linii: ustalony przepływ biegnie prosto między nimi i zostawia nieruchomy płyn za każdą. W prawdziwym pęku kołysze się i miesza, więc ciepło i spadek ciśnienia mogą wyjść o połowę mniejsze od zmierzonych.
 Tunnel ahead of the body	Tunel przed bryłą

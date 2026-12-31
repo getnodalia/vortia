@@ -93,6 +93,13 @@ where
         self.older.as_deref().filter(|_| self.coeffs.older != 0.0)
     }
 
+    /// Changes every value of the past.
+    pub(crate) fn change(&mut self, change: impl Fn(T) -> T) {
+        for v in self.old.iter_mut().chain(self.older.iter_mut().flatten()) {
+            *v = change(*v);
+        }
+    }
+
     /// The known part of the derivative in every place.
     pub(crate) fn known(&self) -> Vec<T> {
         match self.older() {

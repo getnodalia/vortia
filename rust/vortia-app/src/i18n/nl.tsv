@@ -356,6 +356,7 @@ Cp and Cf on the faces of the walls chosen in Forces.	Cp en Cf op de vlakken van
 Cp, lowest and highest	Cp, laagste en hoogste
 Create case	Case maken
 Create editable case	Bewerkbare case maken
+Create the case in time instead of steady to follow how it swings.	Maak de casus in de tijd in plaats van stationair om te volgen hoe ze slingert.
 Create the flow case {}	Maak de stromingscase {} aan
 Critical closure time	Kritische sluitingstijd
 Critical depth	Kritieke diepte
@@ -874,7 +875,7 @@ On the labels of the colour scale: {}, {}, {}.	Op de labels van de kleurenschaal
 Once	Eenmaal
 One for each face	Eén per vlak
 One number of saved reports side by side, against the baseline.	Eén getal van bewaarde rapporten naast elkaar, tegenover de referentie.
-One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Eén periode van de buizen van een warmtewisselaar, diep in de bundel, waar elke rij dezelfde stroming ziet. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en het drukverlies van een rij naast de correlaties.
+One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Eén periode van de buizen van een warmtewisselaar, diep in de bundel, waar elke rij dezelfde stroming ziet. Onsamendrukbaar en stationair (simpleFoam) of in de tijd gevolgd (pimpleFoam): laminair onder een Reynoldsgetal van 300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en het drukverlies van een rij naast de correlaties.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Eén instructie per regel: knooppunt, staaf, steun, belasting, doorsnede, materiaal, massa. De eenheden zijn kN, m, GPa, MPa, mm en kg. Staafbelastingen volgen de staaf: een neerwaartse belasting op een balk die van links naar rechts is getekend, is negatief.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Alleen de vorm van een modus en de frequentie betekenen iets: de vorm wordt vergroot getekend, en de schommeling is een beeld van de beweging, niet van de snelheid.
 Open	Openen
@@ -1452,11 +1453,13 @@ There are too many copies of this case.	Er zijn te veel kopieën van deze case.
 There are too many reports in the list.	Er staan te veel rapporten in de lijst.
 Thermal expansion and restrained stress	Thermische uitzetting en belemmerde spanning
 Thermal strain	Thermische rek
+These are means over {} s of a flow followed in time.	Dit zijn gemiddelden over {} s van een stroming die in de tijd is gevolgd.
 They appear as the solver reports each step.	Ze verschijnen terwijl de solver elke stap meldt.
 Thin airfoil (NACA four-digit camber)	Dunne vleugel (NACA vier-cijferige welving)
 Thin-walled pressure vessel	Dunwandig drukvat
 This case	Dit geval
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dit is een gearchiveerd project. Open de bijbehorende eigen case opnieuw om de bewaarde instellingen en resultaten te behouden.
+This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Dit is één moment van een stroming die in de tijd verandert, niet het gemiddelde. Los haar langer op, tot er wordt gemiddeld.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Dit model heeft {} knooppunten: het wordt opgelost wanneer je erom vraagt, niet bij elke toetsaanslag.
 This patch is not in the mesh.	Dit vlak zit niet in de mesh.
 Those of the file	Die van het bestand
@@ -1513,6 +1516,7 @@ Truss span	Vakwerkoverspanning
 Tube bank	Buizenbundel
 Tube diameter	Buisdiameter
 Tubes	Buizen
+Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.	Buizen in lijn boven een Reynoldsgetal van ongeveer 50 000: zelfs in de tijd gevolgd kan de warmte een derde te laag uitkomen en de drukval de helft van de gemeten waarde.
 Tubes in line, {} × {} diameters apart, Reynolds number {}	Buizen in lijn, {} × {} diameters uit elkaar, Reynoldsgetal {}
 Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.	Buizen in lijn: een stationaire stroming gaat er recht tussendoor en laat achter elke buis stilstaande vloeistof. In een echte bundel slingert en mengt ze, dus de warmte en het drukverlies kunnen de helft zijn van wat gemeten wordt.
 Tunnel ahead of the body	Tunnel voor het lichaam

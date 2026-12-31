@@ -4,7 +4,7 @@
 use eframe::egui::{self, RichText};
 use nodalia_theme::{Palette, font_size, space};
 use vortia_eng::tube_bank::tube_bank;
-use vortia_post::{Case, TubeBankReport, TubePoint};
+use vortia_post::{Case, TubeBankRead, TubeBankReport, TubePoint};
 
 use super::duct::four_digits;
 use super::{Slot, card, muted, plain, plot};
@@ -22,7 +22,7 @@ pub(super) fn of(case: &Case, time: &str) -> Option<TubeBankReport> {
 struct Told {
     head: String,
     rows: Vec<[String; 4]>,
-    notes: Vec<&'static str>,
+    notes: Vec<String>,
 }
 
 fn told(b: &TubeBankReport) -> Told {
@@ -59,16 +59,32 @@ fn told(b: &TubeBankReport) -> Told {
     ));
     let mut notes = vec![tr(
         "The speed is the mean one where the tubes leave the least room. The references are fits to measurements, which scatter by 15 to 25 %.",
-    )];
-    if !b.staggered {
+    ).to_owned()];
+    match b.read {
+        TubeBankRead::Mean(time) => notes.push(trf(
+            "These are means over {} s of a flow followed in time.",
+            &[&four_digits(time)],
+        )),
+        TubeBankRead::Moment => notes.push(tr(
+            "This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.",
+        ).to_owned()),
+        TubeBankRead::Steady if !b.staggered => notes.extend([
+            tr(
+                "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.",
+            ).to_owned(),
+            tr("Create the case in time instead of steady to follow how it swings.").to_owned(),
+        ]),
+        TubeBankRead::Steady => {}
+    }
+    if b.is_beyond_what_time_mends() {
         notes.push(tr(
-            "Tubes in line: a steady flow runs straight between them and leaves still fluid behind each. In a real bank it swings and mixes, so the heat and the pressure drop can read half of what is measured.",
-        ));
+            "Tubes in line above a Reynolds number of about 50 000: even followed in time, the heat can read a third low and the pressure drop half of what is measured.",
+        ).to_owned());
     }
     if b.y_plus > 5.0 {
         notes.push(tr(
             "Wall functions do not find well where the flow leaves a round tube: the heat can read 40 % low and the pressure drop 40 % high. Use a first cell at y+ = 1.",
-        ));
+        ).to_owned());
     }
     let (across, along) = (two_decimals(across), two_decimals(along));
     let reynolds = plain(b.reynolds.round());
@@ -237,6 +253,7 @@ mod tests {
                 nusselt: 10.56,
             }),
             y_plus,
+            read: TubeBankRead::Steady,
             points: vec![point(0, 1.0), point(0, 179.0), point(1, 1.0)],
         }
     }
@@ -253,7 +270,24 @@ mod tests {
         assert_eq!(seen.rows[0][1], "10.56");
         assert!(seen.rows[0][3].starts_with("-20"), "{:?}", seen.rows[0]);
         assert_eq!(seen.notes.len(), 1);
-        assert_eq!(told(&bank(false, 0.2)).notes.len(), 2);
+        assert_eq!(told(&bank(false, 0.2)).notes.len(), 3);
+        let read = |read| {
+            let mut b = bank(false, 0.2);
+            b.read = read;
+            told(&b).notes[1..].join(" ")
+        };
+        assert_eq!(
+            read(TubeBankRead::Mean(1.2)),
+            "These are means over 1.200 s of a flow followed in time."
+        );
+        assert!(read(TubeBankRead::Moment).contains("one moment"));
+        // Fast tubes in line are not mended by time; staggered ones need no mending.
+        let fast = |staggered| {
+            let mut b = bank(staggered, 0.2);
+            (b.read, b.reynolds) = (TubeBankRead::Mean(1.2), 1.0e5);
+            told(&b).notes.join(" ").contains("a third low")
+        };
+        assert!(fast(false) && !fast(true));
         assert_eq!(told(&bank(true, 30.0)).notes.len(), 2);
         assert_eq!(around(&b, Around::Heat), [(1.0, 12.0), (179.0, 12.0)]);
 
