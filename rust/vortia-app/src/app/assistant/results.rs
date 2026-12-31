@@ -126,6 +126,7 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
     walls(&case, &time, input, &mut out)?;
     duct(&case, &time, &mut out);
     tube_bank(&case, &time, &mut out);
+    rotors(&case, &time, &mut out);
     openings(&case, &time, &mut out);
     forces(&case, &time, input, &mut out)?;
     points(&case, &time, input, &mut out)?;
@@ -261,6 +262,42 @@ fn tube_bank(case: &Case, time: &str, out: &mut Value) {
                 _ if b.is_beyond_what_time_mends() => "The references scatter by 15 to 25 %. In line above a Reynolds number of about 50 000 the heat reads up to a third low and the pressure drop half, even followed in time.",
                 _ => "The references scatter by 15 to 25 %." }}),
     );
+}
+
+/// The torque and the power of what turns.
+fn rotors(case: &Case, time: &str, out: &mut Value) {
+    if time == "0" {
+        return;
+    }
+    let Ok(rotors) = case.rotors(time, None) else {
+        return;
+    };
+    if rotors.is_empty() {
+        return;
+    }
+    let walls = |walls: &[vortia_post::WallTorque]| -> Vec<Value> {
+        let one = |w: &vortia_post::WallTorque| json!({"wall": w.patch, "pressure": w.pressure, "friction": w.friction});
+        walls.iter().map(one).collect()
+    };
+    let told: Vec<Value> = rotors
+        .iter()
+        .map(|r| {
+            json!({"zone": r.zone, "rad_per_s": r.speed, "diameter": r.diameter, "reynolds": r.reynolds(),
+                "torque": r.torque(), "power": r.power(), "power_number": r.power_number(),
+                "units": match (r.per_unit_density, r.is_two_dimensional()) {
+                    (false, false) => "N m and W",
+                    (false, true) => "N m and W for each metre along the axis",
+                    (true, false) => "divided by the density, which the case does not say",
+                    (true, true) => "for each metre along the axis, divided by the density, which the case does not say",
+                },
+                "torque_on_turning_walls": walls(&r.turning), "torque_on_still_walls": walls(&r.still),
+                "exact_torque_between_cylinders": r.exact,
+                "still_walls_take_more_than_the_rotor_gives_by": r.imbalance(),
+                "torque_swings": r.swinging.map(|s| json!({"mean_of_iterations": s.iterations, "from": s.least, "to": s.most})),
+                "note": "The blades stay where they are drawn (frozen rotor). A 2D section leaves out what a real impeller draws in from above and below, so its power is not that of the whole one."})
+        })
+        .collect();
+    add(out, "rotors", json!(told));
 }
 
 /// What goes through each inlet and outlet.

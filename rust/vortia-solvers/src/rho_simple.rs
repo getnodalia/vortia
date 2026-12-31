@@ -37,7 +37,7 @@ use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, switch};
 use crate::komegasst::Medium;
 use crate::laplacian::Ddt;
 use crate::rans::{Model, face_diffusivity};
-use crate::simple::{Relaxation, check_options, residual_control};
+use crate::simple::{Relaxation, Takes, check_options, residual_control};
 use crate::thermo::{DENSITY, Flow, Gas, PRESSURE, Thermo};
 
 /// The schemes `rhoSimpleFoam` asks for, checked against what the engine
@@ -178,7 +178,7 @@ fn check_models(case: &Case) -> Result<Model> {
             variant.name()
         )));
     }
-    check_options(case, false)?;
+    check_options(case, Takes::default())?;
     let pressure = case.solution.dict("SIMPLE").cloned().unwrap_or_default();
     if switch(&pressure, "transonic") == Some(true) {
         return Err(SolverError::Setup(

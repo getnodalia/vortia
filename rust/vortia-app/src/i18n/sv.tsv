@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	En konvergent-divergent spalt mellan två väggar: kompressibel luft, k-ω SST, stationär (rhoSimpleFoam).
 A corner piece	En hörndetalj
 A deep beam held at one end and loaded along its top.	En djup balk fast inspänd i ena änden och belastad längs sin överkant.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	En skivturbin under en axel som kommer in uppifrån, med de vanliga proportionerna. Det tar några minuter att lösa.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Ett rör med friktionsparametern 4fL/D: utloppets Machtal och om röret stryper.
 A duct wall you dimension	En kanalvägg som du dimensionerar
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	En kanal vars vägg du dimensionerar i en skiss: linjer och bågar hållna av längder, höjder och radier, nätad av Vortia själv och körd som munstycke (rhoSimpleFoam). Skissen sparas i fallet.
@@ -54,11 +55,13 @@ A report file from another run	En rapportfil från en annan körning
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ett valsat namn (IPE300, HEA200) eller Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Ett runt rör, eller utrymmet mellan två breda plattor, vars vägg värmer eller kyler det som strömmar igenom. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen. Resultaten ger Nusseltalet och friktionen bredvid dem för ett slätt rör.
 A saved sketch	En sparad skiss
+A section, in 2D	Ett snitt, i 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	En liten öppning i en vägg som låter luft strömma ut i det fria, som en 5° kil av rotationskroppen: kompressibel, k-ω SST, stationär (rhoSimpleFoam). Praktikfallet för en stråle vid ett tryckförhållande på 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	En rumslig ram börjar med raden space. Noder tar x y z med y uppåt; stavar kan vridas kring sin axel. Laster anges i kN, kN/m och kN·m, längs de globala axlarna när en last säger global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	En kvadratisk låda, stängd på alla sidor, vars övre vägg glider: laminär, inkompressibel, stationär (simpleFoam). Reynolds-talet är som standard 100, fallet från Ghia m.fl. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	En stålplatta dragen från ena änden: spänningen samlas vid hålet.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	En rak 2D-kanal med fluiden inkommande till vänster: laminär, inkompressibel, stationär (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	En tank med en rotor i mitten, sedd uppifrån, med eller utan bafflar på väggen. Inkompressibel och stationär (simpleFoam), där vätskan runt bladen löses i ett system som snurrar med dem: laminär under ett Reynoldstal på 300, turbulent över. Resultaten ger vridmoment och effekt för varje meter blad. Utan blad och bafflar är det strömningen mellan två cylindrar, vars laminära vridmoment är exakt känt.
 A thin plate loaded in its own plane	En tunn platta belastad i sitt eget plan
 A wall for each of the {} parts, to read their forces apart	En vägg för var och en av de {} delarna, för att läsa deras krafter var för sig
 A wing	En vinge
@@ -147,6 +150,9 @@ Back (ambient) pressure	Mottryck (omgivning)
 Back to the block	Tillbaka till blocket
 Back to the case	Tillbaka till fallet
 Back to the field	Tillbaka till fältet
+Baffle thickness	Bafflarnas tjocklek
+Baffle width	Bafflarnas bredd
+Baffles	Bafflar
 Bands	Band
 Bar	Lodstreck
 Base cells along the length	Basceller längs längden
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mellan plattor
 Between rows	Mellan rader
 Between tubes of a row	Mellan rör i en rad
+Blade height	Bladhöjd
+Blade length	Bladlängd
+Blade thickness	Bladens tjocklek
+Blades	Blad
+Blades that turn in a tank	Blad som snurrar i en tank
 Blank	Tom
 Blank drawing	Tom ritning
 Block	Block
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Dimension
 Dimensions	Dimensioner
 Direction	Riktning
+Disc diameter	Skivans diameter
+Disc thickness	Skivans tjocklek
 Discard changes	Kassera ändringar
 Displacement	Förflyttning
 Display	Visning
@@ -463,7 +476,6 @@ Elastic section modulus	Elastiskt böjmotstånd
 Elements	Element
 End	Slut
 End time	Sluttid
-Engineering	Ingenjörsarbete
 Engineering tools	Tekniska verktyg
 Enter a positive 2D depth in metres.	Ange ett positivt 2D-djup i meter.
 Enter a turbulence intensity above 0 and below 100 %.	Ange en turbulensintensitet över 0 och under 100 %.
@@ -477,6 +489,7 @@ Erase	Radera
 Euler load (kN)	Eulerlast (kN)
 Event	Händelse
 Every setting has to be a number.	Varje inställning måste vara ett tal.
+Exact torque between two cylinders	Exakt vridmoment mellan två cylindrar
 Examples	Exempel
 Exhaust velocity	Utströmningshastighet
 Exit Mach	Machtal vid utloppet
@@ -579,6 +592,7 @@ Free-stream Mach number	Machtal i den ostörda strömmen
 Free-stream pressure	Trycket i den ostörda strömmen
 Frequency	Frekvens
 Frequency (Hz)	Frekvens (Hz)
+Friction	Friktion
 Friction along the stream	Friktion längs strömmen
 Friction coefficient	Friktionskoefficient
 Friction drop	Friktionsförlust
@@ -692,6 +706,7 @@ I or H section	I- eller H-profil
 If it was moved or deleted, Home shows instead	Om det flyttats eller tagits bort visas Start i stället
 Imbalance	Obalans
 Impact pressure	Stötryck
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	I en sluten tank tar de stillastående väggarna upp vridmomentet som rotorn ger. Här skiljer de sig {} %.
 In line	I linje
 In the view	I vyn
 In these modes along x	I dessa moder längs x
@@ -775,6 +790,7 @@ Light	Ljus
 Light, dark or the desktop's own	Ljust, mörkt eller skrivbordets eget
 Line	Linje
 Linear elastic, with small displacements.	Linjärt elastisk, med små förskjutningar.
+Liquid depth	Vätskedjup
 List	Lista
 Load	Läs in
 Load factor	Lastfaktor
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	Portalram med vind- och takbelastning
 Position of maximum camber	Läge för största kamber
 Potential flow	Potentialströmning
 Power	Effekt
+Power over {}	Effekt genom {}
 Prandtl number	Prandtltal
 Prandtl–Meyer expansion	Prandtl–Meyer-expansion
 Preferences	Inställningar
@@ -1160,6 +1177,8 @@ Roller V	Rulle V
 Rolling the wheel forward moves away instead of closer	Att rulla hjulet framåt zoomar bort i stället för in
 Root chord	Rotkorda
 Rotate	Rotera
+Rotor	Rotor
+Rotor diameter	Rotorns diameter
 Round edges	Runda kanter
 Round hole	Runt hål
 Round pipe	Runt rör
@@ -1235,6 +1254,7 @@ Settlement y	Sättning y
 Settlement θ	Sättning θ
 Settling	Inlöpning
 Setup	Inställning
+Shaft diameter	Axelns diameter
 Shaft in torsion	Axel i vridning
 Shape	Form
 Share of the area with reversed flow	Andel av ytan med omvänd strömning
@@ -1336,6 +1356,7 @@ Steps	Steg
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Styvhet, nedböjning och Wahl-korrigerad skjuvspänning för en spiralfjäder av rund tråd.
 Still	Stilla
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Fortfarande inte sluten: {} öppna kanter, {} delade av fler än två trianglar, {} kanter lindade mot sin granne.
+Stirred tank	Omrörd tank
 Stop	Stoppa
 Stop the current run	Stoppa den pågående körningen
 Stop the current run and wait for it to finish before opening another case.	Stoppa den pågående körningen och vänta tills den är klar innan du öppnar ett annat fall.
@@ -1388,6 +1409,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangent
 Tangent arc	Tangentbåge
+Tank diameter	Tankens diameter
 Temperature	Temperatur
 Temperature change	Temperaturförändring
 Temperature offset from ISA	Temperaturavvikelse från ISA
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektet ”{}” har inget Fluent-fall eller nät.
 The air stays slower than sound all along the profile.	Luften förblir långsammare än ljudet längs hela profilen.
 The assistant is not available here.	Assistenten är inte tillgänglig här.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Bladen stannar där de är ritade medan vätskan snurrar runt dem. Finns något fast i närheten ger ett annat läge ett något annat vridmoment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocket för {} är inte skrivet på ett sätt som redigeraren läser; redigera det i filen.
 The body	Kroppen
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Gränsskiktet blir turbulent en bit längs plattan; den blandade korrelationen används.
 The calculation stopped unexpectedly.	Beräkningen stoppade oväntat.
 The case could not be copied: {}	Fallet kunde inte kopieras: {}
 The case could not be read.	Fallet kunde inte läsas.
+The case does not say the density of its fluid: torque and power are divided by it.	Fallet anger inte vätskans densitet: vridmoment och effekt är delade med den.
 The case has no folder name.	Fallet har inget mappnamn.
 The case has no mesh yet.	Fallet har inget nät ännu.
 The case has no results yet. Run it first.	Fallet har inga resultat ännu. Kör det först.
@@ -1438,6 +1462,7 @@ The file could not be read.	Filen kunde inte läsas.
 The file is	Filen är
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De första cellerna ligger varken i skiktet vid väggen (y+ upp till 5) eller utanför det (30 eller mer): värmen och friktionen kan bli 20 % för låga.
 The flow	Flödet
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Strömningen bakom bladen svänger: vridmomentet är medelvärdet av de sista {} iterationerna, där det gick från {} till {}. Tabellen är från den sista.
 The flow comes along x.	Flödet kommer längs x.
 The flow could not be computed.	Strömningen kunde inte beräknas.
 The flow has not settled along the duct: make it longer to compare.	Strömningen har inte stabiliserats längs kanalen: gör den längre för att jämföra.
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	Tidssteget måste vara större än no
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Hastigheten är över 3 m/s, vanligtvis gränsen för buller och erosion i vattenledningar.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Den svaga (eller starka) stöt som en kil gör i en överljudsström, ur θ–β–M-sambandet.
 The wedge angle	Kilens vinkel
+The whole tank, in 3D	Hela tanken, i 3D
 The write interval has to be greater than zero.	Skrivintervallet måste vara större än noll.
 The {} folder holds no fields.	Mappen {} innehåller inga fält.
 The {} needs three numbers.	{} behöver tre tal.
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	Tunn profil (NACA-kamber med fyra siffror)
 Thin-walled pressure vessel	Tunnväggigt tryckkärl
 This case	Detta fall
 This flow has no openings to compare.	Detta flöde har inga öppningar att jämföra.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Detta är ett snitt, för varje meter blad: inget kommer in uppifrån eller nerifrån som i en verklig tank, så effekten är inte ett helt impellers.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Det här är ett arkiverat projekt. Öppna den omgivande ursprungliga fallet igen för att behålla dess sparade inställningar och resultat.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Detta är ett ögonblick av en strömning som ändras med tiden, inte dess medelvärde. Lös den längre, tills den medelvärdesbildas.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Den här modellen har {} noder: den löses när du begär det, inte vid varje tangenttryckning.
@@ -1556,6 +1583,8 @@ Top end (z = depth)	Övre änden (z = djup)
 Top side	Övre sidan
 Torque	Vridmoment
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Vridmoment ur effekt och varvtal, ytskjuvspänning och vridningsvinkel för en massiv eller ihålig axel.
+Torque on each wall	Vridmoment på varje vägg
+Torque to turn it	Vridmoment för att snurra den
 Torus	Torus
 Total	Totalt
 Total drop	Total förlust
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel framför kroppen
 Tunnel at each side	Tunnel på vardera sidan
 Tunnel behind the body	Tunnel bakom kroppen
+Turbine above the bottom	Turbin ovanför botten
 Turbulence	Turbulens
 Turbulence intensity	Turbulensintensitet
 Turbulence model	Turbulensmodell
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Det som
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Det som strömmar inuti en del som lästs från en fil: den slutna ytan av rummet som fluiden fyller, eller den solida delen runt det, som STL, OBJ, PLY, glTF eller STEP. Ange vilka av ytorna som är inlopp och utlopp; en fil i ett stycke delas upp i sina sidor. Nätindelas i 3D med octree-förfining och lager på väggarna. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen.
 What goes through a plane across the domain.	Det som passerar genom ett plan tvärs över domänen.
 What happened	Vad som hände
+What is solved	Vad som löses
 What opens at start and what Home remembers.	Vad som öppnas vid start och vad Start minns.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Vad instrumentet visar, den verkliga hastigheten och Machtalet för ett flygtillstånd.
 Wheel zoom speed	Zoomhastighet med hjulet
@@ -1780,6 +1811,7 @@ yields	flyter
 {} patches	{} ränder
 {} points	{} punkter
 {} repeated triangles removed	{} upprepade trianglar borttagna
+{} rpm, {} m across, Reynolds number {}	{} varv/min, diameter {} m, Reynoldstal {}
 {} time steps	{} tidpunkter
 {} to {} s	{} till {} s
 {} triangles	{} trianglar

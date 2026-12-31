@@ -50,7 +50,7 @@ use crate::mean_flow::MeanFlow;
 use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::rans::Turbulence;
 use crate::runaway;
-use crate::simple::{Relaxation, Schemes, Viscosity, check_models, momentum_equation};
+use crate::simple::{Relaxation, Schemes, Takes, Viscosity, check_models, momentum_equation};
 
 /// The most passes one time step may take.
 const MAX_OUTER: i64 = 1000;
@@ -310,7 +310,13 @@ fn extrapolate(flow: &mut Flow, past: &Past, dt: f64) {
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.periodic_mesh()?;
-    check_models(case, true)?;
+    check_models(
+        case,
+        Takes {
+            mean_flow: true,
+            frames: false,
+        },
+    )?;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
     let schemes = Schemes::read_for(case, "p", false)?;
     let pimple = Algorithm::read(case, "PIMPLE", mesh.n_cells())?;
@@ -519,6 +525,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 compressible: false,
                 nu_boundary: &nu_boundary,
                 t: heat.as_ref().map(Heat::everywhere),
+                frames: None,
                 numbers: &periodic_numbers(mean_flow.as_ref(), heat.as_ref()),
             };
             monitors.record(&flow, tick.time, delta_t)?;

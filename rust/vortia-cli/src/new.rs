@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use vortia_cases::{
     Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Inside, Jet, Nozzle,
-    NozzleKind, Plate, Profile, TransonicAirfoil, TubeArrangement, TubeBank,
+    NozzleKind, Plate, Profile, StirredTank, TransonicAirfoil, TubeArrangement, TubeBank,
 };
 use vortia_mesh::elbow::MixingElbow;
 
@@ -32,7 +32,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -58,6 +58,7 @@ pub fn run(args: &[&str]) -> ExitCode {
             note_convection(dir, &geometry);
             note_duct(dir, &geometry);
             note_tube_bank(dir, &geometry);
+            note_stirred_tank(dir, &geometry);
             if let Geometry::Inside(part) = &geometry {
                 note_inside(dir, part, &made);
             }
@@ -79,6 +80,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "heated-channel" => Geometry::Duct(Duct::new(DuctSection::Channel)),
         "tube-bank" => Geometry::TubeBank(TubeBank::new(TubeArrangement::Staggered)),
         "tube-bank-inline" => Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine)),
+        "stirred-tank" => Geometry::StirredTank(StirredTank::default()),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
@@ -105,7 +107,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         }
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet"
             ));
         }
     };
@@ -138,6 +140,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Enclosure(e) => e.set(name, number),
             Geometry::Duct(d) => d.set(name, number),
             Geometry::TubeBank(b) => b.set(name, number),
+            Geometry::StirredTank(t) => t.set(name, number),
             Geometry::Inside(i) => i.set(name, number),
         }
         .map_err(|e| e.to_string())?;
@@ -392,6 +395,32 @@ fn note_duct(dir: &str, geometry: &Geometry) {
              at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more"
         );
     }
+}
+
+/// The model of a stirred tank, and what a section leaves out.
+fn note_stirred_tank(dir: &str, geometry: &Geometry) {
+    let Geometry::StirredTank(tank) = geometry else {
+        return;
+    };
+    let model = if tank.is_laminar() {
+        "laminar"
+    } else {
+        "turbulent"
+    };
+    if tank.whole.is_some() {
+        out!(
+            "Reynolds number of the rotor: {:.3e} ({model}). Once solved, which takes some minutes, \
+             `vortia rotor {dir}` gives its torque, its power and its power number",
+            tank.reynolds()
+        );
+        return;
+    }
+    out!(
+        "Reynolds number of the rotor: {:.3e} ({model}). Once solved, `vortia rotor {dir}` gives \
+         its torque and its power for each metre of blade. A section leaves out what a real \
+         impeller draws in from above and below, so its power is not that of a whole one",
+        tank.reynolds()
+    );
 }
 
 /// Says how a bank of tubes is modelled, where its heat transfer is read, and when its results

@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	شقّ متقارب-متباعد بين جدارين: هواء قابل للانضغاط، k-ω SST، مستقر (rhoSimpleFoam).
 A corner piece	قطعة بزاوية
 A deep beam held at one end and loaded along its top.	عارضة عميقة مثبتة من طرف واحد ومحمّلة على طولها العلوي.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	توربين بقرص تحت عمود يدخل من الأعلى، بنسبه المعتادة. يستغرق حله بضع دقائق.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	مجرى بمعامل احتكاك 4fL/D: عدد ماخ عند المخرج، وهل يحدث اختناق في المجرى.
 A duct wall you dimension	جدار مجرى تحدد أبعاده
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	قناة يُحدَّد جدارها في رسم: خطوط وأقواس مثبتة بأطوال وارتفاعات ونصف أقطار، تُشبَّك بواسطة Vortia نفسه وتُحسب كفوهة (rhoSimpleFoam). يُحفظ الرسم داخل الحالة.
@@ -54,11 +55,13 @@ A report file from another run	ملف تقرير من تشغيل آخر
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	اسم مدرفل (IPE300، HEA200) أو Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	أنبوب دائري، أو الحيز بين لوحين عريضين، يسخّن جداره ما يجري فيه أو يبرّده. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt والاحتكاك إلى جانب قيم الأنبوب الأملس.
 A saved sketch	مخطط محفوظ
+A section, in 2D	مقطع ثنائي الأبعاد
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	فتحة صغيرة في جدار تخرج منها الهواء إلى الغلاف الجوي المفتوح، كقطاع بزاوية 5° من الجسم الدوراني: قابل للانضغاط، k-ω SST، مستقر (rhoSimpleFoam). حالة تطبيقية لنفاثة بنسبة ضغط 1.18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	يبدأ الهيكل الفضائي بالسطر space. تأخذ العقد الإحداثيات x y z مع توجيه y إلى الأعلى؛ ويمكن تدوير العناصر حول محورها. الأحمال بوحدات kN وkN/m وkN·m، وعلى المحاور العامة عندما يُذكر global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	صندوق مربع مغلق من كل جهة وجداره العلوي ينزلق: صفائحي، غير قابل للانضغاط، مستقر (simpleFoam). عدد رينولدز الافتراضي 100، وهي حالة Ghia وآخرين (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	صفيحة فولاذية تُشدّ من طرف واحد: يتراكم الإجهاد عند الثقب.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	قناة مستقيمة ثنائية الأبعاد يدخل إليها المائع من اليسار: صفائحي، غير قابل للانضغاط، مستقر (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	خزان في وسطه دوّار، كما يُرى من الأعلى، مع عوارض على جداره أو من دونها. لا انضغاطي ومستقر (simpleFoam)، ويُحل المائع المحيط بالشفرات في إطار يدور معها: صفحي تحت عدد رينولدز 300 ومضطرب فوقه. تعطي النتائج العزم والقدرة لكل متر من الشفرة. من دون شفرات أو عوارض يكون الجريان بين أسطوانتين، وعزمه الصفحي معروف بدقة.
 A thin plate loaded in its own plane	صفيحة رقيقة محمّلة في مستواها
 A wall for each of the {} parts, to read their forces apart	جدار لكل جزء من الأجزاء الـ {} لقراءة قواها كلاً على حدة
 A wing	جناح
@@ -147,6 +150,9 @@ Back (ambient) pressure	ضغط الخلف (المحيط)
 Back to the block	العودة إلى الكتلة
 Back to the case	العودة إلى الحالة
 Back to the field	العودة إلى الحقل
+Baffle thickness	سُمك العارضة
+Baffle width	عرض العارضة
+Baffles	العوارض
 Bands	نطاقات
 Bar	شريط
 Base cells along the length	خلايا أساسية على طول الطول
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	بين لوحين
 Between rows	بين الصفوف
 Between tubes of a row	بين أنابيب الصف
+Blade height	ارتفاع الشفرة
+Blade length	طول الشفرة
+Blade thickness	سُمك الشفرة
+Blades	الشفرات
+Blades that turn in a tank	شفرات تدور داخل خزان
 Blank	فارغ
 Blank drawing	رسم فارغ
 Block	كتلة
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	البُعد
 Dimensions	الأبعاد
 Direction	الاتجاه
+Disc diameter	قطر القرص
+Disc thickness	سُمك القرص
 Discard changes	تجاهل التغييرات
 Displacement	الإزاحة
 Display	العرض
@@ -463,7 +476,6 @@ Elastic section modulus	معامل المقطع المرن
 Elements	العناصر
 End	النهاية
 End time	زمن النهاية
-Engineering	الهندسة
 Engineering tools	الأدوات الهندسية
 Enter a positive 2D depth in metres.	أدخل عمقاً ثنائي الأبعاد موجباً بالمتر.
 Enter a turbulence intensity above 0 and below 100 %.	أدخل شدة اضطراب أكبر من 0 وأقل من 100 %.
@@ -477,6 +489,7 @@ Erase	محو
 Euler load (kN)	حمل Euler (kN)
 Event	حدث
 Every setting has to be a number.	يجب أن يكون كل إعداد رقماً.
+Exact torque between two cylinders	العزم الدقيق بين أسطوانتين
 Examples	أمثلة
 Exhaust velocity	سرعة العادم
 Exit Mach	عدد ماخ عند المخرج
@@ -579,6 +592,7 @@ Free-stream Mach number	عدد ماخ للتيار الحر
 Free-stream pressure	ضغط التيار الحر
 Frequency	التردد
 Frequency (Hz)	التردد (Hz)
+Friction	الاحتكاك
 Friction along the stream	الاحتكاك على طول التيار
 Friction coefficient	معامل الاحتكاك
 Friction drop	انخفاض الاحتكاك
@@ -692,6 +706,7 @@ I or H section	مقطع I أو H
 If it was moved or deleted, Home shows instead	إن نُقل الملف أو حُذف، تظهر الصفحة الرئيسية بدلاً منه
 Imbalance	اختلال التوازن
 Impact pressure	ضغط الصدمة
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	في خزان مغلق تتلقى الجدران الساكنة العزم الذي يعطيه الدوّار. هنا يختلفان بمقدار {} %.
 In line	متحاذٍ
 In the view	في العرض
 In these modes along x	في هذه الأنماط على طول x
@@ -775,6 +790,7 @@ Light	فاتح
 Light, dark or the desktop's own	فاتح أو داكن أو مظهر سطح المكتب
 Line	خط
 Linear elastic, with small displacements.	مرن خطي، بإزاحات صغيرة.
+Liquid depth	عمق السائل
 List	قائمة
 Load	تحميل
 Load factor	معامل الحمل
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	إطار بوابة بحمل رياح وس�
 Position of maximum camber	موضع أقصى تقوّس
 Potential flow	التدفق الكامن
 Power	القدرة
+Power over {}	القدرة على {}
 Prandtl number	عدد Prandtl
 Prandtl–Meyer expansion	تمدد Prandtl–Meyer
 Preferences	التفضيلات
@@ -1160,6 +1177,8 @@ Roller V	بكرة رأسية
 Rolling the wheel forward moves away instead of closer	دفع العجلة للأمام يُبعد بدلاً من أن يقرّب
 Root chord	وتر الجذر
 Rotate	تدوير
+Rotor	الدوّار
+Rotor diameter	قطر الدوّار
 Round edges	تقريب الحواف
 Round hole	ثقب دائري
 Round pipe	أنبوب دائري
@@ -1235,6 +1254,7 @@ Settlement y	هبوط y
 Settlement θ	هبوط θ
 Settling	الاستقرار
 Setup	الإعداد
+Shaft diameter	قطر العمود
 Shaft in torsion	عمود تحت الالتواء
 Shape	الشكل
 Share of the area with reversed flow	حصة المساحة ذات التدفق المعكوس
@@ -1336,6 +1356,7 @@ Steps	الخطوات
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	الصلابة والانحراف وإجهاد القص المصحَّح بمعامل Wahl لزنبرك لفائف من سلك دائري.
 Still	ثابت
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	ما زال غير مغلق: {} حواف مفتوحة، {} مشتركة بين أكثر من مثلثين، {} حواف عكس اتجاه جارتها.
+Stirred tank	خزان مع خلّاط
 Stop	إيقاف
 Stop the current run	أوقف التشغيل الحالي
 Stop the current run and wait for it to finish before opening another case.	أوقف التشغيل الحالي وانتظر انتهاءه قبل فتح حالة أخرى.
@@ -1388,6 +1409,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	مماس
 Tangent arc	قوس مماس
+Tank diameter	قطر الخزان
 Temperature	الحرارة
 Temperature change	تغيّر درجة الحرارة
 Temperature offset from ISA	إزاحة الحرارة عن ISA
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	مشروع Workbench '{}' لا يحتوي على حالة أو شبكة Fluent.
 The air stays slower than sound all along the profile.	يبقى الهواء أبطأ من الصوت على طول المقطع كله.
 The assistant is not available here.	المساعد غير متاح هنا.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	تبقى الشفرات حيث رُسمت بينما يدور المائع حولها. إذا كان شيء ثابت قريبًا، فإن موضعًا آخر يعطي عزمًا مختلفًا بعض الشيء.
 The block of {} is not written the way the editor reads; edit it in the file.	كتلة {} غير مكتوبة بالطريقة التي يقرؤها المحرر؛ عدّلها في الملف.
 The body	الجسم
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	تصبح الطبقة الحدّية مضطربة في جزء من الصفيحة؛ يُستخدم الارتباط المختلط.
 The calculation stopped unexpectedly.	توقف الحساب بشكل غير متوقع.
 The case could not be copied: {}	تعذّر نسخ الحالة: {}
 The case could not be read.	تعذّرت قراءة الحالة.
+The case does not say the density of its fluid: torque and power are divided by it.	لا تذكر الحالة كثافة المائع: العزم والقدرة مقسومان عليها.
 The case has no folder name.	ليس للحالة اسم مجلد.
 The case has no mesh yet.	ليس للحالة شبكة بعد.
 The case has no results yet. Run it first.	ليس للحالة نتائج بعد. شغّلها أولاً.
@@ -1438,6 +1462,7 @@ The file could not be read.	تعذّرت قراءة الملف.
 The file is	الملف هو
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	الخلايا الأولى ليست داخل الطبقة عند الجدار (y+ حتى 5) ولا بعدها (30 أو أكثر): قد تظهر الحرارة والاحتكاك أقل بنسبة 20 %.
 The flow	التدفق
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	يتأرجح الجريان خلف الشفرات: العزم هو متوسط آخر {} تكرار، وقد تراوح فيها من {} إلى {}. الجدول للتكرار الأخير.
 The flow comes along x.	يأتي التدفق على طول المحور x.
 The flow could not be computed.	تعذّر حساب التدفق.
 The flow has not settled along the duct: make it longer to compare.	لم يستقر الجريان على طول المجرى: اجعله أطول للمقارنة.
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	يجب أن تكون خطوة الز�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	السرعة فوق 3 m/s، وهو عادةً الحد لأجل الضوضاء والتآكل في خطوط المياه.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	الصدمة الضعيفة (أو القوية) التي يحدثها إسفين في تيار فوق صوتي، من علاقة θ–β–M.
 The wedge angle	زاوية الإسفين
+The whole tank, in 3D	الخزان كله ثلاثي الأبعاد
 The write interval has to be greater than zero.	يجب أن تكون فترة الكتابة أكبر من الصفر.
 The {} folder holds no fields.	مجلد {} لا يحتوي على حقول.
 The {} needs three numbers.	يحتاج {} إلى ثلاثة أرقام.
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	جنيح رقيق (تقوّس NACA ربا�
 Thin-walled pressure vessel	وعاء ضغط بجدار رقيق
 This case	هذه الحالة
 This flow has no openings to compare.	لا توجد فتحات للمقارنة في هذا الجريان.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	هذا مقطع، لكل متر من الشفرة: لا يدخل شيء من الأعلى أو الأسفل كما في الخزان الحقيقي، لذلك فقدرته ليست قدرة دافعة كاملة.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	هذا مشروع مؤرشف. أعد فتح الحالة الأصلية المحيطة به للاحتفاظ بإعداداته ونتائجه المحفوظة.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	هذه لحظة واحدة من جريان يتغير مع الزمن، وليست متوسطه. احسبه لمدة أطول حتى يُؤخذ المتوسط.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	يحتوي هذا النموذج على {} عقدة: يُحلّ عندما تطلب ذلك، لا عند كل ضغطة مفتاح.
@@ -1556,6 +1583,8 @@ Top end (z = depth)	الطرف العلوي (z = العمق)
 Top side	الضلع العلوي
 Torque	العزم
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	العزم من القدرة والسرعة، وإجهاد القص السطحي وزاوية الالتواء لعمود مصمت أو مجوف.
+Torque on each wall	العزم على كل جدار
+Torque to turn it	العزم اللازم لتدويره
 Torus	حلقة
 Total	الإجمالي
 Total drop	إجمالي الانخفاض
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	نفق أمام الجسم
 Tunnel at each side	نفق على كل جانب
 Tunnel behind the body	نفق خلف الجسم
+Turbine above the bottom	ارتفاع التوربين فوق القاع
 Turbulence	الاضطراب
 Turbulence intensity	شدة الاضطراب
 Turbulence model	نموذج الاضطراب
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	ما ي
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ما يجري داخل قطعة مقروءة من ملف: السطح المغلق للحيز الذي يملؤه المائع، أو القطعة المصمتة المحيطة به، بصيغة STL أو OBJ أو PLY أو glTF أو STEP. حدد أي أجزائه مداخل وأيها مخارج؛ الملف المكوّن من جزء واحد يُقطع إلى أوجهه. شبكة ثلاثية الأبعاد بتنعيم octree مع طبقات على الجدران. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان.
 What goes through a plane across the domain.	ما يمر عبر مستوى يقطع النطاق.
 What happened	ما الذي حدث
+What is solved	ما الذي يُحل
 What opens at start and what Home remembers.	ما يُفتح عند البدء وما تتذكره الصفحة الرئيسية.
 What the indicator reads, the true speed and the Mach number for one flight condition.	ما يقرؤه المؤشر، والسرعة الحقيقية، وعدد ماخ لحالة طيران واحدة.
 Wheel zoom speed	سرعة تكبير العجلة
@@ -1780,6 +1811,7 @@ yields	يخضع
 {} patches	{} حدود
 {} points	{} نقاط
 {} repeated triangles removed	أُزيلت {} مثلثات مكررة
+{} rpm, {} m across, Reynolds number {}	{} دورة/دقيقة، القطر {} م، عدد رينولدز {}
 {} time steps	اللحظات: {}
 {} to {} s	من {} إلى {} s
 {} triangles	{} مثلثات

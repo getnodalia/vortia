@@ -9,7 +9,7 @@
 //! is negative for flow in the positive direction, as OpenFOAM reports it.
 
 use vortia_core::Vec3;
-use vortia_foamfile::{FoamFile, Value};
+use vortia_foamfile::{Dictionary, FoamFile, Value};
 
 use crate::case::{Case, FieldValues};
 use crate::error::{PostError, Result};
@@ -109,6 +109,14 @@ impl WallReport {
     }
 }
 
+/// A number that is not negative, with or without its dimensions before it.
+fn number(d: &Dictionary, key: &str) -> Option<f64> {
+    d.values(key)
+        .and_then(|v| v.last())
+        .and_then(Value::as_scalar)
+        .filter(|v| v.is_finite() && *v >= 0.0)
+}
+
 impl Case {
     /// Shear stress, `y+`, forces and heat flux on a patch at `time`.
     pub fn wall(&self, time: &str, patch_name: &str) -> Result<WallReport> {
@@ -160,6 +168,13 @@ impl Case {
         let mut areas = Vec::with_capacity(n);
         let mut heat = Vec::with_capacity(n);
         let (mut area, mut viscous, mut pressure_force) = (0.0, Vec3::default(), Vec3::default());
+        let turning = self.turning()?;
+        let turns = |cell: usize| {
+            let zone = turning
+                .iter()
+                .find(|z| z.cells.binary_search(&cell).is_ok());
+            zone.filter(|z| z.turns(&patch))
+        };
         for (k, face) in patch.faces().enumerate() {
             let get = |v: &[Vec3]| v.get(k).copied();
             let (Some(&sf), Some(&fc), Some(&cell)) = (
@@ -215,7 +230,9 @@ impl Case {
                 heat.push(0.0);
                 continue;
             }
-            let jump = uw - uc;
+            // A wall that turns carries what is by it along without friction: what counts is how
+            // much faster the fluid goes than the wall would there.
+            let jump = turns(cell).map_or(uw, |z| z.velocity(cc)) - uc;
             let tangential = jump - normal * jump.dot(normal);
             let nu_eff = nu_lam + nut_w;
             let tau = tangential * (nu_eff / d);
@@ -292,32 +309,36 @@ impl Case {
         }
     }
 
+    /// One of the files of `constant`.
+    fn properties(&self, name: &str) -> Option<Dictionary> {
+        let file = FoamFile::open(self.path().join("constant").join(name)).ok()?;
+        file.dictionary().ok().map(|(_, d)| d)
+    }
+
+    /// The properties of an incompressible fluid, with its viscosity.
+    fn transport(&self) -> Option<(Dictionary, f64)> {
+        // OpenFOAM 13 calls the first file by the second name.
+        ["transportProperties", "physicalProperties"]
+            .iter()
+            .filter_map(|name| self.properties(name))
+            .find_map(|d| number(&d, "nu").map(|nu| (d, nu)))
+    }
+
+    /// The viscosity of an incompressible fluid, and its density when the case says it: no solver
+    /// needs it.
+    pub(crate) fn incompressible(&self) -> Option<(f64, Option<f64>)> {
+        let (d, nu) = self.transport()?;
+        Some((nu, number(&d, "rho").filter(|rho| *rho > 0.0)))
+    }
+
     /// The viscosity the case's solver uses, from `constant`.
     fn fluid(&self) -> Result<Fluid> {
-        let constant = self.path().join("constant");
-        let read = |name: &str| -> Option<vortia_foamfile::Dictionary> {
-            FoamFile::open(constant.join(name))
-                .ok()
-                .and_then(|f| f.dictionary().ok())
-                .map(|(_, d)| d)
-        };
-        let number = |d: &vortia_foamfile::Dictionary, key: &str| {
-            d.values(key)
-                .and_then(|v| v.last())
-                .and_then(Value::as_scalar)
-                .filter(|v| v.is_finite() && *v >= 0.0)
-        };
-        // OpenFOAM 13 calls the first file by the second name.
-        if let Some((d, nu)) = ["transportProperties", "physicalProperties"]
-            .iter()
-            .filter_map(|name| read(name))
-            .find_map(|d| number(&d, "nu").map(|nu| (d, nu)))
-        {
+        if let Some((d, nu)) = self.transport() {
             let pr = number(&d, "Pr").filter(|p| *p > 0.0);
             let prt = number(&d, "Prt").filter(|p| *p > 0.0).unwrap_or(0.85);
             return Ok(Fluid::Kinematic { nu, pr, prt });
         }
-        if let Some(d) = read("thermophysicalProperties")
+        if let Some(d) = self.properties("thermophysicalProperties")
             && let Some(m) = d.dict("mixture")
         {
             let transport = |key: &str| m.dict("transport").and_then(|t| number(t, key));

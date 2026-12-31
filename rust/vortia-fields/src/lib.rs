@@ -21,12 +21,14 @@ pub mod data;
 pub mod error;
 pub mod field;
 pub mod time;
+pub mod turning;
 pub mod value;
 
 pub use data::Data;
 pub use error::{FieldError, Result};
 pub use field::{Field, Location, PatchField};
 pub use time::{Time, latest, times};
+pub use turning::TurningZone;
 pub use value::FieldValue;
 
 /// A field of numbers: pressure, temperature, a flux.

@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	კონვერგენტულ-დივერგენტული ნახვრეტი ორ კედელს შორის: შეკუმშადი ჰაერი, k-ω SST, სტაციონარული (rhoSimpleFoam).
 A corner piece	კუთხის ნაწილი
 A deep beam held at one end and loaded along its top.	ღრმა ძელი, დამაგრებული ერთ ბოლოზე და დატვირთული ზედა მხარეს.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	დისკური ტურბინა ზემოდან შემომავალი ლილვის ქვეშ, ჩვეული პროპორციებით. ამოხსნას რამდენიმე წუთი სჭირდება.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	ხახუნის პარამეტრის 4fL/D მქონე არხი: გასასვლელი მახის რიცხვი და არხი ჩაიხშობა თუ არა.
 A duct wall you dimension	არხის კედელი, რომელსაც განზომილებებს მიანიჭებთ
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	ჰაერსადენი, რომლის კედელსაც ესკიზში განსაზღვრავთ: ხაზებითა და რკალებით, რომელთაც სიგრძეები, სიმაღლეები და რადიუსები აკავებს, ბადეს თვითონ Vortia ქმნის და საქშენად უშვებს (rhoSimpleFoam). ესკიზი შემთხვევაში ინახება.
@@ -54,11 +55,13 @@ A report file from another run	სხვა გაშვების ანგ�
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	ნაგლინი სახელი (IPE300, HEA200) ან სახელი rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	მრგვალი მილი ან ორ ფართო ფირფიტას შორის სივრცე, რომლის კედელი აცხელებს ან აციებს მასში გამავალ სითხეს. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ხახუნს გლუვი მილის მნიშვნელობების გვერდით.
 A saved sketch	შენახული ესკიზი
+A section, in 2D	კვეთა, 2D-ში
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	პატარა ხვრელი კედელში, რომელიც ჰაერს ღია ატმოსფეროში უშვებს, როგორც ბრუნვის სხეულის 5°-იანი სექტორი: შეკუმშადი, k-ω SST, სტაციონარული (rhoSimpleFoam). ჭავლის პრაქტიკული შემთხვევა წნევის 1,18 შეფარდებით.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	სივრცითი ჩარჩო იწყება space ხაზით. კვანძები იღებენ x y z-ს, სადაც y ზევითაა; ელემენტები შეიძლება მობრუნდეს თავის ღერძის გარშემო. დატვირთვები კN, kN/m და kN·m-შია და გლობალურ ღერძებს მიჰყვება, როცა დატვირთვაში მითითებულია global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	ყუთი კვადრატული ფორმით, ყველა მხრიდან დახურული, რომლის ზედა კედელი სრიალებს: ლამინარული, შეუკუმშავი, სტაციონარული (simpleFoam). ნაგულისხმევი Reynolds-ის რიცხვი 100, Ghia და სხვები (1982) შემთხვევა.
 A steel plate pulled from one end: the stress piles up at the hole.	ფოლადის ფირფიტა, რომელიც ერთი ბოლოდან იჭიმება: დაძაბულობა ხვრელთან გროვდება.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	სწორი 2D არხი, რომელშიც სითხე მარცხნიდან შემოდის: ლამინარული, შეუკუმშავი, სტაციონარული (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	ავზი, რომლის შუაში როტორია, ზემოდან დანახული, კედელზე ტიხრებით ან მათ გარეშე. უკუმშვადი და სტაციონარული (simpleFoam), ფრთების გარშემო სითხე კი მათთან ერთად მბრუნავ სისტემაში იხსნება: ლამინარულია რეინოლდსის რიცხვზე 300-მდე და ტურბულენტური მის ზემოთ. შედეგები იძლევა მომენტსა და სიმძლავრეს ფრთის ყოველ მეტრზე. ფრთებისა და ტიხრების გარეშე ეს არის დინება ორ ცილინდრს შორის, რომლის ლამინარული მომენტი ზუსტად არის ცნობილი.
 A thin plate loaded in its own plane	თხელი ფირფიტა, რომელიც საკუთარ სიბრტყეში იტვირთება
 A wall for each of the {} parts, to read their forces apart	კედელი თითოეული {} ნაწილისთვის, რათა მათი ძალები ცალკე წაიკითხოთ
 A wing	ფრთა
@@ -147,6 +150,9 @@ Back (ambient) pressure	უკანა (გარემოს) წნევა
 Back to the block	ბლოკში დაბრუნება
 Back to the case	შემთხვევაში დაბრუნება
 Back to the field	ველში დაბრუნება
+Baffle thickness	ტიხრების სისქე
+Baffle width	ტიხრების სიგანე
+Baffles	ტიხრები
 Bands	ზოლები
 Bar	ზოლი
 Base cells along the length	საბაზო უჯრედები სიგრძის გასწვრივ
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	ფირფიტებს შორის
 Between rows	რიგებს შორის
 Between tubes of a row	რიგის მილებს შორის
+Blade height	ფრთების სიმაღლე
+Blade length	ფრთების სიგრძე
+Blade thickness	ფრთების სისქე
+Blades	ფრთები
+Blades that turn in a tank	ავზში მბრუნავი ფრთები
 Blank	ცარიელი
 Blank drawing	ცარიელი ნახაზი
 Block	ბლოკი
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	განზომილება
 Dimensions	განზომილებები
 Direction	მიმართულება
+Disc diameter	დისკის დიამეტრი
+Disc thickness	დისკის სისქე
 Discard changes	ცვლილებების გაუქმება
 Displacement	გადაადგილება
 Display	ეკრანი
@@ -463,7 +476,6 @@ Elastic section modulus	დრეკადი კვეთის მოდულ
 Elements	ელემენტები
 End	დასასრული
 End time	დასრულების დრო
-Engineering	ინჟინერია
 Engineering tools	საინჟინრო ხელსაწყოები
 Enter a positive 2D depth in metres.	შეიყვანეთ დადებითი 2D სიღრმე მეტრებში.
 Enter a turbulence intensity above 0 and below 100 %.	შეიყვანეთ ტურბულენტობის ინტენსივობა 0-ზე მეტი და 100 %-ზე ნაკლები.
@@ -477,6 +489,7 @@ Erase	წაშლა
 Euler load (kN)	ეილერის დატვირთვა (კნ)
 Event	ღონისძიება
 Every setting has to be a number.	ყველა პარამეტრი რიცხვი უნდა იყოს.
+Exact torque between two cylinders	ზუსტი მომენტი ორ ცილინდრს შორის
 Examples	მაგალითები
 Exhaust velocity	გამონაბოლქვის სიჩქარე
 Exit Mach	გასასვლელი მახი
@@ -579,6 +592,7 @@ Free-stream Mach number	თავისუფალი ნაკადის მ
 Free-stream pressure	თავისუფალი ნაკადის წნევა
 Frequency	სიხშირე
 Frequency (Hz)	სიხშირე (Hz)
+Friction	ხახუნი
 Friction along the stream	ხახუნი ნაკადის გასწვრივ
 Friction coefficient	ხახუნის კოეფიციენტი
 Friction drop	ხახუნის დანაკარგი
@@ -692,6 +706,7 @@ I or H section	I ან H კვეთი
 If it was moved or deleted, Home shows instead	თუ გადატანილი ან წაშლილია, მის მაგივრად მთავარი გვერდი გამოჩნდება
 Imbalance	დისბალანსი
 Impact pressure	დარტყმის წნევა
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	დახურულ ავზში უძრავი კედლები იღებს როტორის მომენტს. აქ ისინი {} %-ით განსხვავდება.
 In line	ხაზობრივი
 In the view	ხედში
 In these modes along x	ამ ფორმებში x-ის გასწვრივ
@@ -775,6 +790,7 @@ Light	ნათელი
 Light, dark or the desktop's own	ნათელი, მუქი ან სისტემის საკუთარი
 Line	ხაზი
 Linear elastic, with small displacements.	წრფივად დრეკადი, მცირე გადაადგილებებით.
+Liquid depth	სითხის სიღრმე
 List	სია
 Load	ჩატვირთვა
 Load factor	დატვირთვის კოეფიციენტი
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	პორტალური ჩარჩო
 Position of maximum camber	მაქსიმალური ამოზნექილობის პოზიცია
 Potential flow	პოტენციური ნაკადი
 Power	კვება
+Power over {}	სიმძლავრე გაყოფილი {}-ზე
 Prandtl number	პრანდტლის რიცხვი
 Prandtl–Meyer expansion	პრანდტლ-მეიერის გაფართოება
 Preferences	პარამეტრები
@@ -1160,6 +1177,8 @@ Roller V	როლიკი V
 Rolling the wheel forward moves away instead of closer	ბორბლის წინ გადაგორება შორდება და არა ახლოვდება
 Root chord	ფუძის ქორდა
 Rotate	შემობრუნება
+Rotor	როტორი
+Rotor diameter	როტორის დიამეტრი
 Round edges	წიბოების მომრგვალება
 Round hole	მრგვალი ხვრელი
 Round pipe	მრგვალი მილი
@@ -1235,6 +1254,7 @@ Settlement y	დაჯდომა y
 Settlement θ	დაჯდომა θ
 Settling	დალექვა
 Setup	დაყენება
+Shaft diameter	ლილვის დიამეტრი
 Shaft in torsion	ბრუნვაზე მომუშავე ლილვი
 Shape	ფიგურა
 Share of the area with reversed flow	საპირისპირო ნაკადის მქონე ფართობის წილი
@@ -1336,6 +1356,7 @@ Steps	ნაბიჯები
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	სიხისტე, ჩაღუნვა და ვალის შესწორებული ძვრის დაძაბულობა მრგვალი მავთულის ხვიიანი ზამბარისთვის.
 Still	უძრავი
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	ჯერ კიდევ არ არის დახურული: {} ღია კიდე, {} სამზე მეტი სამკუთხედით გაზიარებული, {} კიდე მეზობლის საწინააღმდეგოდ შემობრუნებული.
+Stirred tank	ავზი სარეველათი
 Stop	შეწყვეტა
 Stop the current run	მიმდინარე გაშვების შეჩერება
 Stop the current run and wait for it to finish before opening another case.	შეაჩერეთ მიმდინარე გაშვება და დაელოდეთ მის დასრულებას, სანამ სხვა შემთხვევას გახსნით.
@@ -1388,6 +1409,7 @@ T (kN·m)	T (კნ·მ)
 T max (kN·m)	T მაქს (კნ·მ)
 Tangent	ტანგენსი
 Tangent arc	ტანგენციალური რკალი
+Tank diameter	ავზის დიამეტრი
 Temperature	ტემპერატურა
 Temperature change	ტემპერატურის ცვლილება
 Temperature offset from ISA	ტემპერატურის გადახრა ISA-დან
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench პროექტ '{}'-ში Fluent შემთხვევა ან ბადე არ არის.
 The air stays slower than sound all along the profile.	ჰაერი მთელ პროფილზე ბგერაზე ნელია.
 The assistant is not available here.	ასისტენტი აქ მიუწვდომელია.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	ფრთები რჩება იქ, სადაც დახატულია, სითხე კი მათ გარშემო ბრუნავს. თუ ახლოს რაიმე უძრავია, სხვა მდებარეობა ოდნავ განსხვავებულ მომენტს იძლევა.
 The block of {} is not written the way the editor reads; edit it in the file.	{}-ის ბლოკი ისე არ არის ჩაწერილი, როგორც რედაქტორი კითხულობს; შეცვალეთ ფაილში.
 The body	სხეული
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	სასაზღვრო ფენა ფირფიტის გასწვრივ ნაწილობრივ ტურბულენტური ხდება; გამოიყენება შერეული კორელაცია.
 The calculation stopped unexpectedly.	გამოთვლა მოულოდნელად შეწყდა.
 The case could not be copied: {}	შემთხვევის კოპირება ვერ მოხერხდა: {}
 The case could not be read.	შემთხვევის წაკითხვა ვერ მოხერხდა.
+The case does not say the density of its fluid: torque and power are divided by it.	შემთხვევა არ მიუთითებს სითხის სიმკვრივეს: მომენტი და სიმძლავრე მასზეა გაყოფილი.
 The case has no folder name.	შემთხვევას საქაღალდის სახელი არ აქვს.
 The case has no mesh yet.	შემთხვევას ჯერ ბადე არ აქვს.
 The case has no results yet. Run it first.	შემთხვევას ჯერ შედეგები არ აქვს. ჯერ გაუშვით.
@@ -1438,6 +1462,7 @@ The file could not be read.	ფაილის წაკითხვა ვე�
 The file is	ფაილი არის
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	პირველი უჯრედები არც კედლის ფენის შიგნითაა (y+ 5-მდე) და არც მის გარეთ (30 ან მეტი): სითბო და ხახუნი შეიძლება 20 %-ით დაბალი გამოვიდეს.
 The flow	ნაკადი
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	ფრთების უკან დინება ირხევა: მომენტი ბოლო {} იტერაციის საშუალოა, რომლებშიც ის {}-დან {}-მდე იცვლებოდა. ცხრილი ბოლო იტერაციისაა.
 The flow comes along x.	ნაკადი x-ის გასწვრივ მოდის.
 The flow could not be computed.	ნაკადის გამოთვლა ვერ მოხერხდა.
 The flow has not settled along the duct: make it longer to compare.	ნაკადი არხის გასწვრივ არ დამყარებულა: შესადარებლად დააგრძელეთ.
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	დროის ბიჯი ნუ�
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	სიჩქარე 3 მ/წმ-ზე მეტია, ჩვეულებრივ წყლის ხაზებში ხმაურისა და ეროზიის ზღვარი.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	სუსტი (ან ძლიერი) დარტყმა, რომელსაც სექტორი ქმნის ზებგერით ნაკადში, θ–β–M დამოკიდებულებიდან.
 The wedge angle	სექტორის კუთხე
+The whole tank, in 3D	მთელი ავზი, 3D-ში
 The write interval has to be greater than zero.	ჩაწერის ინტერვალი ნულზე მეტი უნდა იყოს.
 The {} folder holds no fields.	{} საქაღალდე ველებს არ შეიცავს.
 The {} needs three numbers.	{}-ს სამი რიცხვი სჭირდება.
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	თხელი ფრთა (NACA ოთ�
 Thin-walled pressure vessel	თხელკედლიანი წნევის ჭურჭელი
 This case	ეს შემთხვევა
 This flow has no openings to compare.	ამ დინებას შესადარებელი ღიობები არ აქვს.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	ეს არის კვეთა, ფრთის ყოველ მეტრზე: ზემოდან და ქვემოდან არაფერი შემოდის, როგორც ნამდვილ ავზში, ამიტომ მისი სიმძლავრე მთელი სარეველასი არ არის.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	ეს დაარქივებული პროექტია. ხელახლა გახსენით ნატიური შემთხვევა, რომ შენახული პარამეტრები და შედეგები შენარჩუნდეს.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	ეს დროში ცვალებადი დინების ერთი მომენტია და არა მისი საშუალო. ამოხსენით უფრო დიდხანს, სანამ გასაშუალოვდება.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	ამ მოდელს {} კვანძი აქვს: ის მაშინ ამოიხსნება, როცა სთხოვთ და არა ყოველ ღილაკზე.
@@ -1556,6 +1583,8 @@ Top end (z = depth)	ზედა ბოლო (z = სიღრმე)
 Top side	ზედა გვერდი
 Torque	ბრუნვის მომენტი
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	ბრუნვის მომენტი სიმძლავრისა და სიჩქარიდან, ზედაპირის ძვრის დაძაბულობა და ბრუნვის კუთხე მყარი ან ღრუ ლილვისთვის.
+Torque on each wall	მომენტი თითოეულ კედელზე
+Torque to turn it	მომენტი მის დასაბრუნებლად
 Torus	ტორუსი
 Total	სულ
 Total drop	ჯამური დანაკარგი
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	გვირაბი სხეულის წინ
 Tunnel at each side	გვირაბი ორივე მხარეს
 Tunnel behind the body	გვირაბი სხეულის უკან
+Turbine above the bottom	ტურბინა ფსკერის ზემოთ
 Turbulence	ტურბულენტობა
 Turbulence intensity	ტურბულენტობის ინტენსივობა
 Turbulence model	turbulentობის მოდელი
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	რა�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	რაც მიედინება ფაილიდან წაკითხული დეტალის შიგნით: სითხით სავსე სივრცის ჩაკეტილი ზედაპირი, ან მის გარშემო მთლიანი დეტალი, STL, OBJ, PLY, glTF ან STEP სახით. მიუთითეთ, რომელი ნაწილებია შესასვლელები და გამოსასვლელები; ერთნაწილიანი ფაილი წახნაგებად იჭრება. იყოფა 3D ბადედ octree დაწვრილებით, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის.
 What goes through a plane across the domain.	ის, რაც დომენში სიბრტყეს კვეთს.
 What happened	რა მოხდა
+What is solved	რა იხსნება
 What opens at start and what Home remembers.	რა იხსნება გაშვებისას და რას იმახსოვრებს მთავარი გვერდი.
 What the indicator reads, the true speed and the Mach number for one flight condition.	რას აჩვენებს მაჩვენებელი, ჭეშმარიტი სიჩქარე და მახის რიცხვი ერთი ფრენის პირობისთვის.
 Wheel zoom speed	ბორბლით გაზუსტების სიჩქარე
@@ -1780,6 +1811,7 @@ yields	დენადობს
 {} patches	{} საზღვარი
 {} points	{} წერტილი
 {} repeated triangles removed	{} განმეორებადი სამკუთხედი წაიშალა
+{} rpm, {} m across, Reynolds number {}	{} ბრ/წთ, დიამეტრი {} მ, რეინოლდსის რიცხვი {}
 {} time steps	დროის {} მომენტი
 {} to {} s	{}-დან {} წმ-მდე
 {} triangles	{} სამკუთხედი

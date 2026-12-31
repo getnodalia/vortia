@@ -433,6 +433,9 @@ pub(crate) struct Relaxation {
     pub steep_mesh: bool,
 }
 
+/// The velocity's relaxation above which its equation needs more than sweeps.
+pub(crate) const BARELY_RELAXED: f64 = 0.95;
+
 /// The control dictionary, the schemes, the solvers and the fluid. `simple` goes into the `SIMPLE`
 /// entry as it is.
 pub(crate) fn settings(
@@ -463,6 +466,12 @@ pub(crate) fn settings(
         ("yes", 0, "", ["grad(U)", "grad(T)"], "corrected")
     };
     let [of_velocity, of_heat] = gradients;
+    // Barely relaxed, the equations have little diagonal to spare and sweeps stop short.
+    let solver = if velocity > BARELY_RELAXED {
+        "solver          PBiCGStab;\n        preconditioner  DILU;\n        tolerance       1e-10;\n        relTol          0.01;"
+    } else {
+        "solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;"
+    };
     let relaxation = if laminar {
         String::new()
     } else {
@@ -493,7 +502,7 @@ pub(crate) fn settings(
         File {
             path: "system/fvSolution",
             text: format!(
-                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|{second}|T)\"\n    {{\n        solver          smoothSolver;\n        smoother        symGaussSeidel;\n        tolerance       1e-10;\n        relTol          0.05;\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      {consistent};\n    nNonOrthogonalCorrectors {correctors};\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
+                "{}solvers\n{{\n    p\n    {{\n        solver          GAMG;\n        smoother        GaussSeidel;\n        tolerance       1e-08;\n        relTol          0.01;\n    }}\n\n    \"(U|k|{second}|T)\"\n    {{\n        {solver}\n    }}\n}}\n\nSIMPLE\n{{\n    consistent      {consistent};\n    nNonOrthogonalCorrectors {correctors};\n{simple}    residualControl\n    {{\n        p               1e-05;\n        U               1e-06;\n        T               1e-06;\n{}    }}\n}}\n\nrelaxationFactors\n{{\n    fields\n    {{\n        p               {};\n    }}\n    equations\n    {{\n        U               {velocity};\n        T               0.95;\n{}    }}\n}}\n",
                 header("dictionary", "system", "fvSolution"),
                 eddies("        k               1e-06;\n        omega           1e-06;\n"),
                 relax.pressure,

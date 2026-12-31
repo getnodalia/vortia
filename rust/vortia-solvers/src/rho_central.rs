@@ -1590,6 +1590,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
             compressible: true,
             nu_boundary: &mu_boundary,
             t: Some((&thermo.t, &thermo.t_b)),
+            frames: None,
             numbers: &[],
         };
         if !records.is_empty() {

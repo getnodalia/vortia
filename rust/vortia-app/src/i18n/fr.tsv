@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Une fente convergente-divergente entre deux parois : air compressible, k-ω SST, permanent (rhoSimpleFoam).
 A corner piece	Une pièce d'angle
 A deep beam held at one end and loaded along its top.	Une poutre haute encastrée à une extrémité et chargée sur son dessus.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Une turbine à disque sous un arbre qui entre par le haut, aux proportions habituelles. Sa résolution prend quelques minutes.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Un conduit de paramètre de frottement 4fL/D : le nombre de Mach de sortie, et si le conduit se bloque.
 A duct wall you dimension	Une paroi de conduit que vous cotez
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Un conduit dont vous dimensionnez la paroi dans une esquisse : lignes et arcs contraints par des longueurs, des hauteurs et des rayons, maillés par Vortia elle-même et calculés comme une tuyère (rhoSimpleFoam). L'esquisse est conservée dans le cas.
@@ -54,11 +55,13 @@ A report file from another run	Un fichier de rapport d'un autre calcul
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nom de profilé laminé (IPE300, HEA200) ou Name rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Un tube rond, ou l'espace entre deux plaques larges, dont la paroi chauffe ou refroidit ce qui y circule. Incompressible et stationnaire (simpleFoam) : laminaire sous un nombre de Reynolds de 2300, k-ω SST au-dessus. La chaleur ne modifie pas l'écoulement. Les résultats donnent le nombre de Nusselt et le frottement à côté de ceux d'un tube lisse.
 A saved sketch	Esquisse enregistrée
+A section, in 2D	Une coupe, en 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un petit orifice dans une paroi qui laisse l'air sortir dans l'atmosphère libre, en secteur de 5° du corps de révolution : compressible, k-ω SST, permanent (rhoSimpleFoam). Le cas d'exercice d'un jet à un rapport de pression de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un portique spatial commence par la ligne space. Les nœuds prennent x y z avec y vers le haut ; les barres peuvent tourner autour de leur axe. Les charges sont en kN, kN/m et kN·m, selon les axes globaux lorsqu'une charge indique global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Une boîte carrée fermée de tous côtés dont la paroi supérieure glisse : laminaire, incompressible, permanent (simpleFoam). Nombre de Reynolds 100 par défaut, le cas de Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Une plaque d'acier tirée par une extrémité : la contrainte se concentre au trou.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Un canal 2D droit où le fluide arrive par la gauche : laminaire, incompressible, permanent (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Une cuve avec un rotor au centre, vue de dessus, avec ou sans contre-pales sur sa paroi. Incompressible et stationnaire (simpleFoam), le fluide autour des pales étant résolu dans un repère qui tourne avec elles : laminaire sous un nombre de Reynolds de 300, turbulent au-dessus. Les résultats donnent le couple et la puissance par mètre de pale. Sans pales ni contre-pales, c'est l'écoulement entre deux cylindres, dont le couple laminaire est connu exactement.
 A thin plate loaded in its own plane	Une plaque mince chargée dans son plan
 A wall for each of the {} parts, to read their forces apart	Une paroi pour chacune des {} pièces, afin de lire leurs efforts séparément
 A wing	Une aile
@@ -147,6 +150,9 @@ Back (ambient) pressure	Contre-pression (ambiante)
 Back to the block	Retour au bloc
 Back to the case	Retour au cas
 Back to the field	Retour au champ
+Baffle thickness	Épaisseur des contre-pales
+Baffle width	Largeur des contre-pales
+Baffles	Contre-pales
 Bands	Bandes
 Bar	Barre
 Base cells along the length	Cellules de base le long de la longueur
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Entre plaques
 Between rows	Entre rangées
 Between tubes of a row	Entre tubes d'une rangée
+Blade height	Hauteur des pales
+Blade length	Longueur des pales
+Blade thickness	Épaisseur des pales
+Blades	Pales
+Blades that turn in a tank	Des pales qui tournent dans une cuve
 Blank	Vide
 Blank drawing	Dessin vierge
 Block	Bloc
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Cote
 Dimensions	Cotes
 Direction	Direction
+Disc diameter	Diamètre du disque
+Disc thickness	Épaisseur du disque
 Discard changes	Abandonner les modifications
 Displacement	Déplacement
 Display	Affichage
@@ -463,7 +476,6 @@ Elastic section modulus	Module de section élastique
 Elements	Éléments
 End	Fin
 End time	Temps de fin
-Engineering	Ingénierie
 Engineering tools	Outils d'ingénierie
 Enter a positive 2D depth in metres.	Saisissez une profondeur 2D positive en mètres.
 Enter a turbulence intensity above 0 and below 100 %.	Saisissez une intensité de turbulence supérieure à 0 et inférieure à 100 %.
@@ -477,6 +489,7 @@ Erase	Effacer
 Euler load (kN)	Charge d'Euler (kN)
 Event	Événement
 Every setting has to be a number.	Chaque réglage doit être un nombre.
+Exact torque between two cylinders	Couple exact entre deux cylindres
 Examples	Exemples
 Exhaust velocity	Vitesse d'éjection
 Exit Mach	Mach de sortie
@@ -579,6 +592,7 @@ Free-stream Mach number	Nombre de Mach de l'écoulement libre
 Free-stream pressure	Pression de l'écoulement libre
 Frequency	Fréquence
 Frequency (Hz)	Fréquence (Hz)
+Friction	Frottement
 Friction along the stream	Frottement le long de l'écoulement
 Friction coefficient	Coefficient de frottement
 Friction drop	Perte par frottement
@@ -692,6 +706,7 @@ I or H section	Profil I ou H
 If it was moved or deleted, Home shows instead	Si l'élément a été déplacé ou supprimé, l'Accueil affiche autre chose
 Imbalance	Déséquilibre
 Impact pressure	Pression d'impact
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Dans une cuve fermée, les parois immobiles reçoivent le couple que donne le rotor. Ici, ils diffèrent de {} %.
 In line	En ligne
 In the view	Dans la vue
 In these modes along x	Dans ces modes selon x
@@ -775,6 +790,7 @@ Light	Clair
 Light, dark or the desktop's own	Clair, sombre ou celui du bureau
 Line	Ligne
 Linear elastic, with small displacements.	Élastique linéaire, en petits déplacements.
+Liquid depth	Profondeur du liquide
 List	Liste
 Load	Charge
 Load factor	Coefficient de charge
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	Portique avec charge de vent et de toiture
 Position of maximum camber	Position de la cambrure maximale
 Potential flow	Écoulement potentiel
 Power	Puissance
+Power over {}	Puissance sur {}
 Prandtl number	Nombre de Prandtl
 Prandtl–Meyer expansion	Détente de Prandtl–Meyer
 Preferences	Préférences
@@ -1160,6 +1177,8 @@ Roller V	Appui à rouleau V
 Rolling the wheel forward moves away instead of closer	Faire défiler la molette vers l'avant éloigne au lieu de rapprocher
 Root chord	Corde à l'emplanture
 Rotate	Pivoter
+Rotor	Rotor
+Rotor diameter	Diamètre du rotor
 Round edges	Arrondir les arêtes
 Round hole	Trou rond
 Round pipe	Tube rond
@@ -1235,6 +1254,7 @@ Settlement y	Tassement y
 Settlement θ	Tassement θ
 Settling	Décantation
 Setup	Réglages
+Shaft diameter	Diamètre de l'arbre
 Shaft in torsion	Arbre en torsion
 Shape	Forme
 Share of the area with reversed flow	Part de la surface en écoulement inversé
@@ -1336,6 +1356,7 @@ Steps	Étapes
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Raideur, flèche et contrainte de cisaillement corrigée de Wahl d'un ressort hélicoïdal en fil rond.
 Still	Fixe
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Toujours non fermée : {} arêtes ouvertes, {} partagées par plus de deux triangles, {} arêtes orientées à l'inverse de leur voisine.
+Stirred tank	Cuve agitée
 Stop	Arrêter
 Stop the current run	Arrêter le calcul en cours
 Stop the current run and wait for it to finish before opening another case.	Arrêtez le calcul en cours et attendez qu'il se termine avant d'ouvrir un autre cas.
@@ -1388,6 +1409,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Tangente
 Tangent arc	Arc tangent
+Tank diameter	Diamètre de la cuve
 Temperature	Température
 Temperature change	Variation de température
 Temperature offset from ISA	Écart de température par rapport à l'ISA
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Le projet Workbench « {} » n'a ni cas ni maillage Fluent.
 The air stays slower than sound all along the profile.	L’air reste plus lent que le son sur tout le profil.
 The assistant is not available here.	L'assistant n'est pas disponible ici.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Les pales restent où elles sont dessinées pendant que le fluide tourne autour d'elles. Si quelque chose de fixe est proche, une autre position donne un couple un peu différent.
 The block of {} is not written the way the editor reads; edit it in the file.	Le bloc de {} n'est pas écrit de la façon que lit l'éditeur ; modifiez-le dans le fichier.
 The body	Le corps
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	La couche limite devient turbulente en partie le long de la plaque ; la corrélation mixte est utilisée.
 The calculation stopped unexpectedly.	Le calcul s'est arrêté de façon inattendue.
 The case could not be copied: {}	Le cas n'a pas pu être copié : {}
 The case could not be read.	Le cas n'a pas pu être lu.
+The case does not say the density of its fluid: torque and power are divided by it.	Le cas ne dit pas la masse volumique de son fluide : le couple et la puissance sont divisés par elle.
 The case has no folder name.	Le cas n'a pas de nom de dossier.
 The case has no mesh yet.	Le cas n'a pas encore de maillage.
 The case has no results yet. Run it first.	Le cas n'a pas encore de résultats. Lancez-le d'abord.
@@ -1438,6 +1462,7 @@ The file could not be read.	Le fichier n'a pas pu être lu.
 The file is	Le fichier est
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Les premières cellules ne sont ni dans la couche à la paroi (y+ jusqu'à 5) ni au-delà (30 ou plus) : la chaleur et le frottement peuvent être sous-estimés de 20 %.
 The flow	Écoulement
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	L'écoulement derrière les pales oscille : le couple est la moyenne des {} dernières itérations, où il est allé de {} à {}. Le tableau est celui de la dernière.
 The flow comes along x.	L'écoulement arrive selon x.
 The flow could not be computed.	L'écoulement n'a pas pu être calculé.
 The flow has not settled along the duct: make it longer to compare.	L'écoulement ne s'est pas établi le long de la conduite : allongez-la pour comparer.
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	Le pas de temps doit être supérieur
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	La vitesse dépasse 3 m/s, généralement la limite pour le bruit et l'érosion dans les canalisations d'eau.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Le choc faible (ou fort) qu'un coin produit dans un écoulement supersonique, d'après la relation θ–β–M.
 The wedge angle	L'angle du coin
+The whole tank, in 3D	La cuve entière, en 3D
 The write interval has to be greater than zero.	L'intervalle d'écriture doit être supérieur à zéro.
 The {} folder holds no fields.	Le dossier {} ne contient aucun champ.
 The {} needs three numbers.	{} exige trois nombres.
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	Profil mince (cambrure NACA à quatre chif
 Thin-walled pressure vessel	Récipient sous pression à paroi mince
 This case	Ce cas
 This flow has no openings to compare.	Cet écoulement n’a pas d’ouvertures à comparer.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	C'est une section, par mètre de pale : rien n'arrive par le haut ni par le bas, comme dans une vraie cuve, donc sa puissance n'est pas celle d'un mobile complet.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ceci est un projet archivé. Rouvrez le cas natif qui l'entoure pour conserver ses réglages et résultats enregistrés.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	C’est un instant d’un écoulement qui change avec le temps, pas sa moyenne. Résolvez-le plus longtemps, jusqu’à ce qu’il soit moyenné.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ce modèle compte {} nœuds : il est résolu lorsque vous le demandez, et non à chaque frappe.
@@ -1556,6 +1583,8 @@ Top end (z = depth)	Extrémité supérieure (z = profondeur)
 Top side	Côté supérieur
 Torque	Couple de torsion
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Couple à partir de la puissance et de la vitesse, contrainte de cisaillement superficielle et angle de torsion d'un arbre plein ou creux.
+Torque on each wall	Couple sur chaque paroi
+Torque to turn it	Couple pour le faire tourner
 Torus	Tore
 Total	Total
 Total drop	Perte totale
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel devant le corps
 Tunnel at each side	Tunnel de chaque côté
 Tunnel behind the body	Tunnel derrière le corps
+Turbine above the bottom	Turbine au-dessus du fond
 Turbulence	Turbulence
 Turbulence intensity	Intensité de turbulence
 Turbulence model	Modèle de turbulence
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Ce qui 
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce qui s'écoule dans une pièce lue d'un fichier : la surface fermée de l'espace que remplit le fluide, ou la pièce pleine qui l’entoure, en STL, OBJ, PLY, glTF ou STEP. Indiquez lesquelles de ses parties sont des entrées et des sorties ; un fichier d'un seul tenant est découpé en ses faces. Maillée en 3D par raffinement octree, avec des couches aux parois. Incompressible et stationnaire (simpleFoam) : laminaire sous un nombre de Reynolds de 2300, k-ω SST au-dessus. La chaleur ne modifie pas l'écoulement.
 What goes through a plane across the domain.	Ce qui traverse un plan coupant le domaine.
 What happened	Ce qui s'est passé
+What is solved	Ce qui est résolu
 What opens at start and what Home remembers.	Ce qui s'ouvre au démarrage et ce que l'Accueil retient.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Ce qu'indique l'anémomètre, la vitesse vraie et le nombre de Mach pour un seul état de vol.
 Wheel zoom speed	Vitesse de zoom à la molette
@@ -1780,6 +1811,7 @@ yields	plastifie
 {} patches	{} frontières
 {} points	{} points
 {} repeated triangles removed	{} triangles répétés supprimés
+{} rpm, {} m across, Reynolds number {}	{} tr/min, {} m de diamètre, nombre de Reynolds {}
 {} time steps	{} instants
 {} to {} s	{} à {} s
 {} triangles	{} triangles

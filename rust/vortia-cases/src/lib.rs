@@ -38,6 +38,7 @@ mod nozzle;
 mod plate;
 mod profile;
 mod revolved;
+mod stirred;
 mod transonic;
 mod tube_bank;
 
@@ -63,6 +64,7 @@ pub use nozzle::{Nozzle, NozzleKind};
 pub use plate::Plate;
 pub use profile::Profile;
 pub use revolved::{QuasiOneD, Revolved};
+pub use stirred::{BAFFLES, ROTOR, StirredTank, TANK, Whole};
 pub use transonic::{FreeStream, GasModel, TransonicAirfoil};
 pub use tube_bank::{InTime, TUBE_BANK_START, TubeArrangement, TubeBank, TubeWall};
 pub use unsteady::{FORCE_RECORD, Unsteady};
@@ -103,6 +105,9 @@ pub enum Geometry {
     /// One period of the flow across a bank of tubes that heat or cool it: incompressible, laminar
     /// or k-ω SST, with the mean speed held and no inlet.
     TubeBank(TubeBank),
+    /// A tank stirred by blades that turn, seen from above: incompressible and steady, laminar or
+    /// k-ω SST, in a frame that turns with them.
+    StirredTank(StirredTank),
     /// The inside of a part with named inlets, outlets and walls: incompressible, laminar or k-ω
     /// SST, each inlet with its own speed, temperature and turbulence.
     Inside(Inside),
@@ -128,6 +133,7 @@ impl Geometry {
                 DuctSection::Channel => "Heated channel",
             },
             Geometry::TubeBank(_) => "Tube bank",
+            Geometry::StirredTank(_) => "Stirred tank",
             Geometry::Inside(_) => "Flow inside a part",
         }
     }
@@ -185,6 +191,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Enclosure(e) => e.files()?,
         Geometry::Duct(d) => d.files()?,
         Geometry::TubeBank(b) => b.files()?,
+        Geometry::StirredTank(t) => t.files()?,
         Geometry::Inside(i) => {
             let (set, meshed) = i.files()?;
             bare_faces = meshed.layering.bare;

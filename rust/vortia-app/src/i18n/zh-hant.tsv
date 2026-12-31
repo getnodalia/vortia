@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	兩壁之間的收斂-擴張狹縫：可壓縮空氣、k-ω SST、穩態（rhoSimpleFoam）。
 A corner piece	角件
 A deep beam held at one end and loaded along its top.	一端固定、頂面受荷的深梁。
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	從上方伸入的軸下方的圓盤渦輪，採用常用比例。求解需要幾分鐘。
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	摩擦參數為 4fL/D 的管道：出口馬赫數，以及管道是否阻塞。
 A duct wall you dimension	由您標註尺寸的管道壁面
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	壁面尺寸由草圖決定的管道：線與圓弧由長度、高度與半徑約束，由 Vortia 自行劃分網格並作為噴嘴計算（rhoSimpleFoam）。草圖保存在算例中。
@@ -54,11 +55,13 @@ A report file from another run	來自其他運算的報告檔
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	型鋼名稱（IPE300、HEA200）或 Name rect b=200 h=400（mm）。
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	圓管或兩塊寬平板之間的空間，其壁面加熱或冷卻流經的流體。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。結果給出紐塞數和摩擦，並與光滑管的數值並列。
 A saved sketch	已儲存的草圖
+A section, in 2D	截面（二維）
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	壁面上的小孔，空氣由此排入開放大氣，取旋轉體的 5° 楔形：可壓縮、k-ω SST、穩態（rhoSimpleFoam）。壓力比為 1.18 的射流實作算例。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空間框架以 space 行開始。節點輸入 x y z，y 軸向上；桿件可繞其軸線旋轉。荷載單位為 kN、kN/m 與 kN·m，荷載標註 global 時沿整體座標軸。
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四面封閉、頂壁滑動的方形腔體：層流、不可壓縮、穩態（simpleFoam）。預設雷諾數 100，即 Ghia 等人（1982）的算例。
 A steel plate pulled from one end: the stress piles up at the hole.	一端受拉的鋼板：應力在孔處集中。
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左側流入流體的直二維通道：層流、不可壓縮、穩態（simpleFoam）。
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	中央有轉子的槽的俯視圖，槽壁上可有擋板，也可沒有。不可壓縮定常流動（simpleFoam），葉片周圍的流體在隨葉片旋轉的座標系中求解：雷諾數低於 300 時為層流，高於 300 時為紊流。結果給出每公尺葉片的扭矩和功率。沒有葉片和擋板時，就是兩個圓柱之間的流動，其層流扭矩有精確解。
 A thin plate loaded in its own plane	在其自身平面內受載的薄板
 A wall for each of the {} parts, to read their forces apart	為 {} 個零件各設一面壁，以分別讀取其受力
 A wing	機翼
@@ -147,6 +150,9 @@ Back (ambient) pressure	背壓（環境壓力）
 Back to the block	返回區塊
 Back to the case	返回算例
 Back to the field	返回場
+Baffle thickness	擋板厚度
+Baffle width	擋板寬度
+Baffles	擋板
 Bands	色帶
 Bar	豎線
 Base cells along the length	沿長度方向的基礎元素數
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	平板之間
 Between rows	排間距
 Between tubes of a row	同排管間距
+Blade height	葉片高度
+Blade length	葉片長度
+Blade thickness	葉片厚度
+Blades	葉片
+Blades that turn in a tank	在槽中旋轉的葉片
 Blank	空白
 Blank drawing	空白圖面
 Block	區塊
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	標註
 Dimensions	尺寸
 Direction	方向
+Disc diameter	圓盤直徑
+Disc thickness	圓盤厚度
 Discard changes	捨棄變更
 Displacement	位移
 Display	顯示
@@ -463,7 +476,6 @@ Elastic section modulus	彈性斷面模數
 Elements	項目
 End	結束
 End time	結束時間
-Engineering	工程
 Engineering tools	工程工具
 Enter a positive 2D depth in metres.	請輸入正的二維深度（公尺）。
 Enter a turbulence intensity above 0 and below 100 %.	請輸入大於 0 且小於 100 % 的紊流強度。
@@ -477,6 +489,7 @@ Erase	擦除
 Euler load (kN)	Euler 荷載（kN）
 Event	事件
 Every setting has to be a number.	每項設定都必須是數字。
+Exact torque between two cylinders	兩圓柱間的精確扭矩
 Examples	範例
 Exhaust velocity	排氣速度
 Exit Mach	出口馬赫數
@@ -579,6 +592,7 @@ Free-stream Mach number	自由流馬赫數
 Free-stream pressure	自由流壓力
 Frequency	頻率
 Frequency (Hz)	頻率（Hz）
+Friction	摩擦
 Friction along the stream	沿流向的摩擦
 Friction coefficient	表面摩擦係數
 Friction drop	摩擦壓降
@@ -692,6 +706,7 @@ I or H section	工字形或 H 形斷面
 If it was moved or deleted, Home shows instead	若算例已被移動或刪除，則改為顯示首頁
 Imbalance	不平衡
 Impact pressure	衝擊壓力
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	在封閉的槽中，靜止的壁面承受轉子給出的扭矩。此處兩者相差 {} %。
 In line	順排
 In the view	檢視中
 In these modes along x	這些模態沿 x 方向
@@ -775,6 +790,7 @@ Light	淺色
 Light, dark or the desktop's own	淺色、深色或跟隨桌面
 Line	直線
 Linear elastic, with small displacements.	線彈性，小位移。
+Liquid depth	液體深度
 List	清單
 Load	載入
 Load factor	荷載係數
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	門式剛架，承受風荷載與屋面荷�
 Position of maximum camber	最大彎度位置
 Potential flow	勢流
 Power	電源
+Power over {}	功率除以 {}
 Prandtl number	普朗特數
 Prandtl–Meyer expansion	Prandtl–Meyer 膨脹
 Preferences	偏好設定
@@ -1160,6 +1177,8 @@ Roller V	滾動支承 V
 Rolling the wheel forward moves away instead of closer	向前滾動滾輪是遠離而非靠近
 Root chord	根弦
 Rotate	旋轉
+Rotor	轉子
+Rotor diameter	轉子直徑
 Round edges	圓角邊
 Round hole	圓孔
 Round pipe	圓管
@@ -1235,6 +1254,7 @@ Settlement y	沉陷 y
 Settlement θ	沉陷 θ
 Settling	收斂
 Setup	設定
+Shaft diameter	軸直徑
 Shaft in torsion	扭轉的軸
 Shape	形狀
 Share of the area with reversed flow	逆流面積佔比
@@ -1336,6 +1356,7 @@ Steps	步驟
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	圓斷面鋼線螺旋彈簧的剛度、撓度與經 Wahl 修正的剪應力。
 Still	靜止
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	仍未封閉：{} 條開放邊，{} 條被超過兩個三角形共用，{} 條邊與相鄰邊方向相反。
+Stirred tank	攪拌槽
 Stop	停止
 Stop the current run	停止目前的運算
 Stop the current run and wait for it to finish before opening another case.	停止目前的運算，並等待其結束後再開啟其他算例。
@@ -1388,6 +1409,7 @@ T (kN·m)	T（kN·m）
 T max (kN·m)	T max（kN·m）
 Tangent	相切
 Tangent arc	相切圓弧
+Tank diameter	槽直徑
 Temperature	溫度
 Temperature change	溫度變化
 Temperature offset from ISA	相對 ISA 的溫度偏差
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 專案「{}」沒有 Fluent 算例或網格。
 The air stays slower than sound all along the profile.	空氣在整個翼型上都慢於聲速。
 The assistant is not available here.	此處無法使用 AI 助理。
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	葉片停在繪製的位置，流體繞其旋轉。如果附近有固定物，換一個位置得到的扭矩會略有不同。
 The block of {} is not written the way the editor reads; edit it in the file.	{} 的區塊未以編輯器可讀的方式寫入；請在檔案中修改。
 The body	物體
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	邊界層在平板中途轉為紊流；採用混合相關式。
 The calculation stopped unexpectedly.	計算意外停止。
 The case could not be copied: {}	無法複製算例：{}
 The case could not be read.	無法讀取算例。
+The case does not say the density of its fluid: torque and power are divided by it.	此案例沒有給出流體密度：扭矩和功率已除以密度。
 The case has no folder name.	算例沒有資料夾名稱。
 The case has no mesh yet.	算例尚無網格。
 The case has no results yet. Run it first.	算例尚無結果。請先運算。
@@ -1438,6 +1462,7 @@ The file could not be read.	無法讀取此檔案。
 The file is	檔案內容
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	第一層網格既不在壁面層之內（y+ 不超過 5），也不在其外（30 或以上）：熱量和摩擦可能偏低 20 %。
 The flow	流動
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	葉片後方的流動在擺動：扭矩是最後 {} 次疊代的平均值，其間從 {} 變化到 {}。表格取自最後一次疊代。
 The flow comes along x.	流動沿 x 方向進行。
 The flow could not be computed.	無法計算流動。
 The flow has not settled along the duct: make it longer to compare.	流動沿管道尚未穩定：請加長管道再比較。
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	時間步長必須大於零。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速高於 3 m/s，通常是水管中噪音與侵蝕的界限。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	楔形在超音速氣流中產生的弱激波（或強激波），由 θ–β–M 關係給出。
 The wedge angle	楔角
+The whole tank, in 3D	整個攪拌槽（三維）
 The write interval has to be greater than zero.	寫入間隔必須大於零。
 The {} folder holds no fields.	{} 資料夾中沒有場。
 The {} needs three numbers.	{} 需要三個數字。
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	薄翼型（NACA 四位數彎度）
 Thin-walled pressure vessel	薄壁壓力容器
 This case	本算例
 This flow has no openings to compare.	此流動沒有可比較的開口。
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	這是每公尺葉片的一個截面：不像真實的槽那樣有流體從上方或下方進入，因此其功率不是整個葉輪的功率。
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	這是一個已封存的專案。重新開啟所屬的原生算例，以保留其已儲存的設定與結果。
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	這是隨時間變化的流動的一個瞬間，而不是其平均值。請計算更長時間，直到開始取平均。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 個節點：僅在您要求時求解，而非每次敲鍵都求解。
@@ -1556,6 +1583,8 @@ Top end (z = depth)	頂端（z = 深度）
 Top side	上邊
 Torque	扭矩
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	由功率與轉速求得的扭矩，實心或中空軸的表面剪應力與扭轉角。
+Torque on each wall	各壁面的扭矩
+Torque to turn it	轉動所需扭矩
 Torus	環面
 Total	總計
 Total drop	總壓降
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	物體前方的風洞段
 Tunnel at each side	物體兩側的風洞段
 Tunnel behind the body	物體後方的風洞段
+Turbine above the bottom	渦輪距底部高度
 Turbulence	紊流
 Turbulence intensity	紊流強度
 Turbulence model	湍流模型
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	流入�
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	從檔案讀取的零件內部的流動：流體所充滿空間的封閉表面或包圍它的實心零件，格式為 STL、OBJ、PLY、glTF 或 STEP。請指明哪些部分是入口和出口；只有一個部分的檔案會被切分成各個面。以八叉樹加密劃分三維網格，壁面帶邊界層。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。
 What goes through a plane across the domain.	穿過計算域內某平面的量。
 What happened	發生了什麼事
+What is solved	求解範圍
 What opens at start and what Home remembers.	啟動時開啟什麼，以及首頁記住什麼。
 What the indicator reads, the true speed and the Mach number for one flight condition.	指示空速、真空速與某一飛行條件下的馬赫數。
 Wheel zoom speed	滾輪縮放速度
@@ -1780,6 +1811,7 @@ yields	降伏
 {} patches	{} 個邊界
 {} points	{} 個點
 {} repeated triangles removed	已移除 {} 個重複三角形
+{} rpm, {} m across, Reynolds number {}	{} rpm，直徑 {} m，雷諾數 {}
 {} time steps	{} 個時刻
 {} to {} s	{} 至 {} s
 {} triangles	{} 個三角形

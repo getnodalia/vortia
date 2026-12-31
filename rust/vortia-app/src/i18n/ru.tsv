@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Сужающе-расширяющаяся щель между двумя стенками: сжимаемый воздух, k-ω SST, стационарное (rhoSimpleFoam).
 A corner piece	Угловая деталь
 A deep beam held at one end and loaded along its top.	Глубокая балка, закреплённая с одного конца и нагруженная по верху.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Дисковая турбина под валом, входящим сверху, обычных пропорций. Решение занимает несколько минут.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Канал с параметром трения 4fL/D: число Маха на выходе и то, перекрывается ли канал.
 A duct wall you dimension	Стенка канала, которую вы задаёте размерами
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Канал, стенку которого вы задаёте размерами в эскизе: линии и дуги, зафиксированные длинами, высотами и радиусами, сетка строится самой Vortia и расчёт идёт как сопло (rhoSimpleFoam). Эскиз хранится в задаче.
@@ -54,11 +55,13 @@ A report file from another run	Файл отчёта из другого рас�
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Прокатное имя (IPE300, HEA200) или Name rect b=200 h=400 (мм).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Круглая труба или пространство между двумя широкими пластинами, стенка которых нагревает или охлаждает то, что течёт внутри. Несжимаемое и стационарное (simpleFoam): ламинарное при числе Рейнольдса ниже 2300, выше k-ω SST. Тепло не меняет течение. Результаты дают число Нуссельта и трение рядом со значениями гладкой трубы.
 A saved sketch	Сохранённый эскиз
+A section, in 2D	Сечение, в 2D
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Малое отверстие в стенке, через которое воздух выходит в открытую атмосферу, как клин 5° от тела вращения: сжимаемое, k-ω SST, стационарное (rhoSimpleFoam). Практический случай струи при отношении давлений 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Пространственная рама начинается с линии space. Узлы задаются x y z с осью y вверх; стержни можно поворачивать вокруг их оси. Нагрузки указаны в кН, кН/м и кН·м, вдоль глобальных осей, если нагрузка задана как global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Квадратная коробка, закрытая со всех сторон, у которой скользит верхняя стенка: ламинарное, несжимаемое, стационарное (simpleFoam). Число Рейнольдса по умолчанию 100, случай Гиа и др. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Стальная пластина, растянутая с одного конца: напряжение концентрируется у отверстия.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Прямой 2D-канал с потоком, входящим слева: ламинарное, несжимаемое, стационарное (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Бак с ротором в центре, вид сверху, с перегородками на стенке или без них. Несжимаемое стационарное течение (simpleFoam); жидкость вокруг лопастей рассчитывается в системе, которая вращается вместе с ними: ламинарная при числе Рейнольдса ниже 300, турбулентная выше. Результаты дают момент и мощность на метр лопасти. Без лопастей и перегородок это течение между двумя цилиндрами, ламинарный момент которого известен точно.
 A thin plate loaded in its own plane	Тонкая пластина, нагруженная в своей плоскости
 A wall for each of the {} parts, to read their forces apart	Стенка для каждой из {} деталей, чтобы читать их силы раздельно
 A wing	Крыло
@@ -147,6 +150,9 @@ Back (ambient) pressure	Противодавление (окружающее)
 Back to the block	Назад к блоку
 Back to the case	Назад к задаче
 Back to the field	Назад к полю
+Baffle thickness	Толщина перегородок
+Baffle width	Ширина перегородок
+Baffles	Перегородки
 Bands	Полосы
 Bar	Стержень
 Base cells along the length	Базовых ячеек по длине
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Между пластинами
 Between rows	Между рядами
 Between tubes of a row	Между трубами ряда
+Blade height	Высота лопастей
+Blade length	Длина лопастей
+Blade thickness	Толщина лопастей
+Blades	Лопасти
+Blades that turn in a tank	Лопасти, вращающиеся в баке
 Blank	Пустой
 Blank drawing	Пустой чертёж
 Block	Блок
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Размер
 Dimensions	Размеры
 Direction	Направление
+Disc diameter	Диаметр диска
+Disc thickness	Толщина диска
 Discard changes	Отменить изменения
 Displacement	Перемещение
 Display	Отображение
@@ -463,7 +476,6 @@ Elastic section modulus	Упругий момент сопротивления
 Elements	Элементы
 End	Конец
 End time	Конечное время
-Engineering	Инженерия
 Engineering tools	Инженерные инструменты
 Enter a positive 2D depth in metres.	Введите положительную глубину 2D в метрах.
 Enter a turbulence intensity above 0 and below 100 %.	Введите интенсивность турбулентности больше 0 и меньше 100 %.
@@ -477,6 +489,7 @@ Erase	Стереть
 Euler load (kN)	Нагрузка Эйлера (кН)
 Event	Событие
 Every setting has to be a number.	Каждая настройка должна быть числом.
+Exact torque between two cylinders	Точный момент между двумя цилиндрами
 Examples	Примеры
 Exhaust velocity	Скорость истечения
 Exit Mach	Число Маха на выходе
@@ -579,6 +592,7 @@ Free-stream Mach number	Число Маха невозмущённого пот�
 Free-stream pressure	Давление невозмущённого потока
 Frequency	Частота
 Frequency (Hz)	Частота (Гц)
+Friction	Трение
 Friction along the stream	Трение вдоль потока
 Friction coefficient	Коэффициент трения
 Friction drop	Потеря на трение
@@ -692,6 +706,7 @@ I or H section	Двутавровое или H-сечение
 If it was moved or deleted, Home shows instead	Если её переместили или удалили, вместо неё откроется «Главная»
 Imbalance	Дисбаланс
 Impact pressure	Динамическое давление
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	В закрытом баке неподвижные стенки воспринимают момент, который даёт ротор. Здесь они расходятся на {} %.
 In line	Коридорное
 In the view	На виде
 In these modes along x	В этих формах вдоль x
@@ -775,6 +790,7 @@ Light	Светлая
 Light, dark or the desktop's own	Светлая, тёмная или как в системе
 Line	Линия
 Linear elastic, with small displacements.	Линейно-упругий, с малыми перемещениями.
+Liquid depth	Глубина жидкости
 List	Список
 Load	Нагрузка
 Load factor	Коэффициент нагрузки
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	Портальная рама с ветро
 Position of maximum camber	Положение максимальной кривизны
 Potential flow	Потенциальное течение
 Power	Питание
+Power over {}	Мощность, делённая на {}
 Prandtl number	Число Прандтля
 Prandtl–Meyer expansion	Расширение Прандтля–Мейера
 Preferences	Настройки
@@ -1160,6 +1177,8 @@ Roller V	Каток V
 Rolling the wheel forward moves away instead of closer	Прокрутка колеса от себя отдаляет, а не приближает
 Root chord	Корневая хорда
 Rotate	Повернуть
+Rotor	Ротор
+Rotor diameter	Диаметр ротора
 Round edges	Скруглить рёбра
 Round hole	Круглое отверстие
 Round pipe	Круглая труба
@@ -1235,6 +1254,7 @@ Settlement y	Осадка y
 Settlement θ	Осадка θ
 Settling	Установление
 Setup	Настройка
+Shaft diameter	Диаметр вала
 Shaft in torsion	Вал при кручении
 Shape	Фигура
 Share of the area with reversed flow	Доля площади с обратным течением
@@ -1336,6 +1356,7 @@ Steps	Шаги
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Жёсткость, прогиб и касательное напряжение с поправкой Валя для цилиндрической пружины из круглой проволоки.
 Still	Спокойный
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Всё ещё не замкнуто: {} открытых рёбер, {} общих для более чем двух треугольников, {} рёбер с ориентацией против соседа.
+Stirred tank	Бак с мешалкой
 Stop	Остановить
 Stop the current run	Остановить текущий расчёт
 Stop the current run and wait for it to finish before opening another case.	Остановить текущий расчёт и дождаться его завершения, прежде чем открывать другую задачу.
@@ -1388,6 +1409,7 @@ T (kN·m)	T (кН·м)
 T max (kN·m)	T макс (кН·м)
 Tangent	Касательно
 Tangent arc	Касательная дуга
+Tank diameter	Диаметр бака
 Temperature	Температура
 Temperature change	Изменение температуры
 Temperature offset from ISA	Отклонение температуры от МСА
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	В проекте Workbench «{}» нет случая или сетки Fluent.
 The air stays slower than sound all along the profile.	Вдоль всего профиля воздух медленнее звука.
 The assistant is not available here.	Помощник здесь недоступен.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопасти остаются там, где нарисованы, а жидкость вращается вокруг них. Если рядом есть что-то неподвижное, другое положение даст немного другой момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блок {} записан не в том виде, который понимает редактор; измените его в файле.
 The body	Тело
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	Пограничный слой становится турбулентным на части пластины; используется смешанная корреляция.
 The calculation stopped unexpectedly.	Расчёт неожиданно остановился.
 The case could not be copied: {}	Не удалось скопировать задачу: {}
 The case could not be read.	Задачу не удалось прочитать.
+The case does not say the density of its fluid: torque and power are divided by it.	В случае не указана плотность жидкости: момент и мощность разделены на неё.
 The case has no folder name.	У задачи нет имени папки.
 The case has no mesh yet.	У задачи ещё нет сетки.
 The case has no results yet. Run it first.	У задачи ещё нет результатов. Сначала запустите её.
@@ -1438,6 +1462,7 @@ The file could not be read.	Не удалось прочитать файл.
 The file is	Файл — это
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Первые ячейки не лежат ни внутри слоя у стенки (y+ до 5), ни за его пределами (30 и больше): тепло и трение могут получиться на 20 % ниже.
 The flow	Течение
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	Течение за лопастями колеблется: момент — это среднее за последние {} итераций, в которых он менялся от {} до {}. Таблица относится к последней.
 The flow comes along x.	Поток идёт вдоль x.
 The flow could not be computed.	Течение не удалось рассчитать.
 The flow has not settled along the duct: make it longer to compare.	Течение не установилось по длине канала: удлините его для сравнения.
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	Шаг по времени долже
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Скорость выше 3 м/с — обычно предел для шума и эрозии в водопроводах.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слабый (или сильный) скачок, который клин создаёт в сверхзвуковом потоке, по соотношению θ–β–M.
 The wedge angle	Угол клина
+The whole tank, in 3D	Весь бак, в 3D
 The write interval has to be greater than zero.	Интервал записи должен быть больше нуля.
 The {} folder holds no fields.	В папке {} нет полей.
 The {} needs three numbers.	Для {} нужны три числа.
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	Тонкий профиль (искрив�
 Thin-walled pressure vessel	Тонкостенный сосуд под давлением
 This case	Этот случай
 This flow has no openings to compare.	В этом течении нет отверстий для сравнения.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Это сечение, на метр лопасти: сверху и снизу ничего не поступает, как в настоящем баке, поэтому мощность не равна мощности целой мешалки.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Это архивный проект. Откройте заново родную задачу, в которой он лежит, чтобы сохранить её настройки и результаты.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Это один момент течения, меняющегося со временем, а не его среднее. Считайте дольше, пока не начнётся осреднение.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	В этой модели {} узлов: она решается по запросу, а не при каждом нажатии клавиши.
@@ -1556,6 +1583,8 @@ Top end (z = depth)	Верхний торец (z = глубина)
 Top side	Верхняя сторона
 Torque	Крутящий момент
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Крутящий момент по мощности и частоте вращения, касательное напряжение на поверхности и угол закручивания сплошного или полого вала.
+Torque on each wall	Момент на каждой стенке
+Torque to turn it	Момент для вращения
 Torus	Тор
 Total	Итого
 Total drop	Общий перепад
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Труба перед телом
 Tunnel at each side	Труба с каждой стороны
 Tunnel behind the body	Труба за телом
+Turbine above the bottom	Турбина над дном
 Turbulence	Турбулентность
 Turbulence intensity	Интенсивность турбулентности
 Turbulence model	Модель турбулентности
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	То, �
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Что течёт внутри детали, прочитанной из файла: замкнутая поверхность пространства, заполненного жидкостью, или сплошная деталь вокруг него, в виде STL, OBJ, PLY, glTF или STEP. Укажите, какие её части являются входами и выходами; файл из одного куска делится на грани. Сетка в 3D с измельчением octree и слоями у стенок. Несжимаемое и стационарное (simpleFoam): ламинарное при числе Рейнольдса ниже 2300, выше k-ω SST. Тепло не меняет течение.
 What goes through a plane across the domain.	Что проходит через плоскость поперёк расчётной области.
 What happened	Что произошло
+What is solved	Что решается
 What opens at start and what Home remembers.	Что открывается при запуске и что помнит «Главная».
 What the indicator reads, the true speed and the Mach number for one flight condition.	Что показывает указатель, истинная скорость и число Маха для одного режима полёта.
 Wheel zoom speed	Скорость масштабирования колесом
@@ -1780,6 +1811,7 @@ yields	текучесть
 {} patches	Границ: {}
 {} points	Точек: {}
 {} repeated triangles removed	{} повторяющихся треугольников удалено
+{} rpm, {} m across, Reynolds number {}	{} об/мин, диаметр {} м, число Рейнольдса {}
 {} time steps	Моментов времени: {}
 {} to {} s	с {} по {} с
 {} triangles	Треугольников: {}

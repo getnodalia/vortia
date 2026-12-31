@@ -112,9 +112,25 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
             };
             finish(tube_bank(case, time, csv))
         }
+        ["rotor", case, rest @ ..] => {
+            let mut wants = (None, None, None);
+            let mut rest = rest.iter();
+            while let Some(word) = rest.next() {
+                match *word {
+                    "-csv" => wants.1 = rest.next().copied(),
+                    "-density" => match rest.next().and_then(|v| v.parse().ok()) {
+                        Some(rho) => wants.2 = Some(rho),
+                        None => return Some(usage_error("-density needs a number, in kg/m3")),
+                    },
+                    time if wants.0.is_none() && !time.starts_with('-') => wants.0 = Some(time),
+                    _ => return Some(usage_error("wrong number of arguments")),
+                }
+            }
+            finish(rotor(case, wants))
+        }
         [
-            "duct" | "openings" | "tube-bank" | "probe" | "sample" | "streamline" | "export"
-            | "patch" | "flux" | "balance" | "volume" | "wall",
+            "duct" | "openings" | "tube-bank" | "rotor" | "probe" | "sample" | "streamline"
+            | "export" | "patch" | "flux" | "balance" | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -537,6 +553,101 @@ fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String
     }
     if let Some(file) = csv {
         std::fs::write(file, b.csv()).map_err(|e| format!("{file}: {e}"))?;
+        out.push_str(&format!("Wrote {file}\n"));
+    }
+    Ok(out)
+}
+
+/// The torque and the power of what turns.
+fn rotor(
+    case: &str,
+    (time, csv, density): (Option<&str>, Option<&str>, Option<f64>),
+) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    if time == "0" {
+        return Err(format!(
+            "{} holds only its starting fields: solve it first",
+            case.path().display()
+        ));
+    }
+    let rotors = case.rotors(&time, density).map_err(|e| e.to_string())?;
+    if rotors.is_empty() {
+        return Err(
+            "nothing turns in this case: it has no zone switched on in constant/MRFProperties"
+                .into(),
+        );
+    }
+    let mut out = format!("Time {}\n", shown(&time));
+    for r in &rotors {
+        let turns = r.speed * 30.0 / std::f64::consts::PI;
+        out.push_str(&format!(
+            "{}  {turns:.6} rpm, diameter {:.6} m",
+            r.zone, r.diameter
+        ));
+        if let Some(reynolds) = r.reynolds() {
+            out.push_str(&format!(", Reynolds number {reynolds:.4e}"));
+        }
+        let (torque, power) = match (r.per_unit_density, r.is_two_dimensional()) {
+            (false, false) => ("N m", "W"),
+            (false, true) => ("N m per metre", "W per metre"),
+            (true, false) => ("m5/s2 (over the density)", "m5/s3 (over the density)"),
+            (true, true) => (
+                "m4/s2 (a metre, over the density)",
+                "m4/s3 (a metre, over the density)",
+            ),
+        };
+        out.push_str(&format!(
+            "\n    torque to turn it {:.6e} {torque}\n    power {:.6e} {power}\n",
+            r.torque(),
+            r.power()
+        ));
+        if let Some(s) = r.swinging {
+            out.push_str(&format!(
+                "    a mean of the last {} iterations, in which the torque went from {:.4e} to {:.4e}\n",
+                s.iterations, s.least, s.most
+            ));
+        }
+        if let Some(number) = r.power_number() {
+            let over = if r.is_two_dimensional() {
+                "rho N^3 D^4"
+            } else {
+                "rho N^3 D^5"
+            };
+            out.push_str(&format!("    power number {number:.5} (over {over})\n"));
+        }
+        for (walls, does) in [(&r.turning, "turns"), (&r.still, "stands still")] {
+            for w in walls {
+                out.push_str(&format!(
+                    "    {} {does}: pressure {:.5e}, friction {:.5e}\n",
+                    w.patch, w.pressure, w.friction
+                ));
+            }
+        }
+        if let Some(exact) = r.exact {
+            out.push_str(&format!(
+                "    exact between two cylinders: {exact:.6e} ({:+.1} %)\n",
+                100.0 * (r.torque() / exact - 1.0)
+            ));
+        }
+        if let Some(off) = r.imbalance() {
+            out.push_str(&format!(
+                "    what stands still takes {:.2} % {} than what the rotor gives\n",
+                100.0 * off.abs(),
+                if off < 0.0 { "less" } else { "more" }
+            ));
+        }
+    }
+    if let Some(file) = csv {
+        let table: String = rotors
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                let csv = r.csv();
+                let head = csv.find('\n').filter(|_| i > 0).map_or(0, |n| n + 1);
+                csv.get(head..).unwrap_or_default().to_owned()
+            })
+            .collect();
+        std::fs::write(file, table).map_err(|e| format!("{file}: {e}"))?;
         out.push_str(&format!("Wrote {file}\n"));
     }
     Ok(out)

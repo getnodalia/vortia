@@ -42,7 +42,8 @@ use crate::laplacian::transport_property;
 use crate::rans::Model;
 use crate::runaway;
 use crate::simple::{
-    Relaxation, Schemes, Viscosity, check_models, converged, momentum_equation, residual_control,
+    Relaxation, Schemes, Takes, Viscosity, check_models, converged, momentum_equation,
+    residual_control,
 };
 
 const TEMPERATURE: [i32; 7] = [0, 0, 0, 1, 0, 0, 0];
@@ -144,7 +145,7 @@ fn flux_patches(field: &ScalarField, mesh: &PolyMesh) -> Vec<usize> {
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let (mesh, fv) = case.mesh()?;
-    check_models(case, false)?;
+    check_models(case, Takes::default())?;
     if !matches!(Model::read(case)?, Model::Laminar) {
         return Err(SolverError::Setup(
             "buoyantBoussinesqSimpleFoam runs laminar only for now: \

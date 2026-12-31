@@ -470,6 +470,7 @@ impl TubeBank {
         let first = (0.1 * courant * mesh.around / fast).min(duration / WRITES);
         let depth = 0.5 * self.transverse_pitch;
         let forces = force_record(
+            crate::FORCE_RECORD,
             &["tubes".to_owned()],
             ((1.0, 0.0), fast),
             self.diameter,

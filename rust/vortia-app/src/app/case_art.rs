@@ -198,6 +198,18 @@ impl Pen<'_> {
                 }
                 self.along(-WIDE, WIDE, |x| -10.5 * ((x - 4.0) / 36.0 * TAU).cos());
             }
+            Kind::StirredTank => {
+                self.circle(0.0, 0.0, 21.0, self.body, self.ink);
+                for turn in 0..4 {
+                    let (s, c) = (TAU * turn as f32 / 4.0).sin_cos();
+                    self.wall(&[(21.0 * c, 21.0 * s), (16.0 * c, 16.0 * s)]);
+                    let (s, c) = (TAU * (turn as f32 + 0.5) / 4.0).sin_cos();
+                    self.wall(&[(0.0, 0.0), (9.0 * c, 9.0 * s)]);
+                }
+                self.circle(0.0, 0.0, 2.6, self.ink, self.ink);
+                self.stream(&self.arc((0.0, 0.0), 13.0, 0.03, 0.37));
+                self.stream(&self.arc((0.0, 0.0), 13.0, 0.53, 0.87));
+            }
             Kind::Elbow => {
                 self.wall(&[(-32.0, 1.0), (-2.0, 1.0), (2.0, -3.0), (2.0, -21.0)]);
                 self.wall(&[(-32.0, 17.0), (8.0, 17.0)]);

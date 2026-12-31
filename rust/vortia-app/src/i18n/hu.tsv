@@ -33,6 +33,7 @@ A converging-diverging nozzle as a 5° wedge of its body of revolution: compress
 A converging-diverging slot between two walls: compressible air, k-ω SST, steady (rhoSimpleFoam).	Szűkülő-táguló rés két fal között: összenyomható levegő, k-ω SST, állandósult (rhoSimpleFoam).
 A corner piece	Sarokelem
 A deep beam held at one end and loaded along its top.	Mély gerenda, amelyet az egyik végén befogtak, a felső élén terhelve.
+A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.	Tárcsás turbina egy felülről belépő tengely alatt, a szokásos arányokkal. A megoldás néhány percig tart.
 A duct of friction parameter 4fL/D: the exit Mach number, and whether the duct chokes.	Csősúrlódási paraméterű (4fL/D) csatorna: a kilépési Mach-szám és az, hogy a csatorna eldugul-e.
 A duct wall you dimension	Méretezett csatornafal
 A duct whose wall you dimension in a sketch: lines and arcs held by lengths, heights and radii, meshed by Vortia itself and run as a nozzle (rhoSimpleFoam). The sketch is kept in the case.	Olyan csatorna, amelynek falát vázlatban méretezi: egyenesek és ívek hosszakkal, magasságokkal és sugarakkal rögzítve, a Vortia maga hálózza és fúvókaként futtatja (rhoSimpleFoam). A vázlat az esetben marad meg.
@@ -54,11 +55,13 @@ A report file from another run	Másik futásból származó jelentésfájl
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Szabványos név (IPE300, HEA200) vagy Név rect b=200 h=400 (mm).
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Kerek cső vagy két széles lemez közötti tér, amelynek fala fűti vagy hűti a benne áramló közeget. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást. Az eredmények a Nusselt-számot és a súrlódást adják meg a sima cső értékei mellett.
 A saved sketch	Mentett vázlat
+A section, in 2D	Egy metszet, 2D-ben
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Kis nyílás a falban, amely a levegőt a szabadba engedi, a forgástest 5°-os ékeként: összenyomható, k-ω SST, állandósult (rhoSimpleFoam). Az 1,18-as nyomásaránnyal kiáramló sugár gyakorlati esete.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	A térbeli keret a space sorral kezdődik. A csomópontok x y z koordinátát kapnak, y felfelé mutat; a rudak a tengelyük körül elforgathatók. A terhelések kN, kN/m és kN·m egységűek, és globális tengelyek mentén hatnak, ha a terhelés globálisnak van jelölve.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Minden oldalán zárt négyzetes doboz, amelynek felső fala csúszik: lamináris, összenyomhatatlan, állandósult (simpleFoam). Alapértelmezett Reynolds-szám 100, Ghia és munkatársai (1982) esete.
 A steel plate pulled from one end: the stress piles up at the hole.	Acéllemez, amelyet az egyik végén húznak: a feszültség a furatnál torlódik.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Egyenes 2D-s csatorna, bal oldalról érkező folyadékkal: lamináris, összenyomhatatlan, állandósult (simpleFoam).
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Tartály közepén rotorral, felülről nézve, a falán terelőlapokkal vagy anélkül. Összenyomhatatlan és állandósult (simpleFoam), a lapátok körüli folyadékot velük együtt forgó rendszerben oldja meg: 300-as Reynolds-szám alatt lamináris, felette turbulens. Az eredmények a nyomatékot és a teljesítményt adják a lapát minden méterére. Lapátok és terelőlapok nélkül ez a két henger közötti áramlás, amelynek lamináris nyomatéka pontosan ismert.
 A thin plate loaded in its own plane	Vékony lemez, amelyet a saját síkjában terhelnek
 A wall for each of the {} parts, to read their forces apart	Külön fal minden {} alkatrészhez, hogy az erőik külön olvashatók legyenek
 A wing	Szárny
@@ -147,6 +150,9 @@ Back (ambient) pressure	Hátsó (környezeti) nyomás
 Back to the block	Vissza a blokkhoz
 Back to the case	Vissza az esethez
 Back to the field	Vissza a mezőhöz
+Baffle thickness	Terelőlapok vastagsága
+Baffle width	Terelőlapok szélessége
+Baffles	Terelőlapok
 Bands	Sávok
 Bar	Vonal
 Base cells along the length	Alaphálózat cellái a hossz mentén
@@ -169,6 +175,11 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Lemezek között
 Between rows	A sorok között
 Between tubes of a row	Egy sor csövei között
+Blade height	Lapátmagasság
+Blade length	Lapáthossz
+Blade thickness	Lapátok vastagsága
+Blades	Lapátok
+Blades that turn in a tank	Tartályban forgó lapátok
 Blank	Üres
 Blank drawing	Üres rajz
 Block	Tömb
@@ -408,6 +419,8 @@ Different section or reference definitions: compare the assumptions before inter
 Dimension	Méretezés
 Dimensions	Méretek
 Direction	Irány
+Disc diameter	A tárcsa átmérője
+Disc thickness	A tárcsa vastagsága
 Discard changes	Módosítások elvetése
 Displacement	Elmozdulás
 Display	Megjelenítés
@@ -463,7 +476,6 @@ Elastic section modulus	Rugalmas keresztmetszeti tényező
 Elements	Elemek
 End	Vége
 End time	Befejezési idő
-Engineering	Mérnöki
 Engineering tools	Mérnöki eszközök
 Enter a positive 2D depth in metres.	Adjon meg pozitív 2D mélységet méterben.
 Enter a turbulence intensity above 0 and below 100 %.	Adjon meg 0 és 100 % közötti turbulenciaintenzitást.
@@ -477,6 +489,7 @@ Erase	Radír
 Euler load (kN)	Euler-terhelés (kN)
 Event	Esemény
 Every setting has to be a number.	Minden beállításnak számnak kell lennie.
+Exact torque between two cylinders	Pontos nyomaték két henger között
 Examples	Példák
 Exhaust velocity	Kipufogósebesség
 Exit Mach	Kilépési Mach-szám
@@ -579,6 +592,7 @@ Free-stream Mach number	Szabad áramlású Mach-szám
 Free-stream pressure	Szabad áramlás nyomása
 Frequency	Frekvencia
 Frequency (Hz)	Frekvencia (Hz)
+Friction	Súrlódás
 Friction along the stream	Súrlódás az áramlás mentén
 Friction coefficient	Súrlódási együttható
 Friction drop	Súrlódási veszteség
@@ -692,6 +706,7 @@ I or H section	I- vagy H-keresztmetszet
 If it was moved or deleted, Home shows instead	Ha át lett helyezve vagy törölve, helyette a Kezdőlap jelenik meg
 Imbalance	Egyensúlyhiány
 Impact pressure	Torlónyomás
+In a closed tank the walls that stand still take the torque the rotor gives. Here they differ by {} %.	Zárt tartályban az álló falak veszik fel a rotor nyomatékát. Itt {} % az eltérés.
 In line	Soros
 In the view	A nézetben
 In these modes along x	Ezekben a módusokban x mentén
@@ -775,6 +790,7 @@ Light	Világos
 Light, dark or the desktop's own	Világos, sötét vagy az asztali környezet saját
 Line	Vonal
 Linear elastic, with small displacements.	Lineárisan rugalmas, kis elmozdulásokkal.
+Liquid depth	Folyadékmélység
 List	Lista
 Load	Töltet
 Load factor	Terhelési tényező
@@ -1036,6 +1052,7 @@ Portal frame with wind and roof load	Portál-keret szél- és tetőterheléssel
 Position of maximum camber	A maximális homorúság helye
 Potential flow	Potenciálos áramlás
 Power	Teljesítmény
+Power over {}	Teljesítmény osztva: {}
 Prandtl number	Prandtl-szám
 Prandtl–Meyer expansion	Prandtl–Meyer-expanzió
 Preferences	Beállítások
@@ -1160,6 +1177,8 @@ Roller V	Görgő H
 Rolling the wheel forward moves away instead of closer	A görgő előre tekerése távolít, a közelítés helyett
 Root chord	Gyökérhúr
 Rotate	Forgatás
+Rotor	Rotor
+Rotor diameter	Rotor átmérője
 Round edges	Élek lekerekítése
 Round hole	Kör alakú furat
 Round pipe	Kerek cső
@@ -1235,6 +1254,7 @@ Settlement y	Süllyedés y
 Settlement θ	Süllyedés θ
 Settling	Ülepedés
 Setup	Beállítás
+Shaft diameter	Tengely átmérője
 Shaft in torsion	Tengely csavarásban
 Shape	Alakzat
 Share of the area with reversed flow	Visszafelé áramló terület aránya
@@ -1336,6 +1356,7 @@ Steps	Lépések
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Merevség, lehajlás és Wahl-korrigált nyírófeszültség egy kör keresztmetszetű tekercsrugónál.
 Still	Mozdulatlan
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Még mindig nem zárt: {} nyitott él, {} több mint két háromszögben osztozik, {} él a szomszédjával ellentétes irányba tekert.
+Stirred tank	Kevert tartály
 Stop	Leállítás
 Stop the current run	Az aktuális futás leállítása
 Stop the current run and wait for it to finish before opening another case.	Állítsa le az aktuális futást, és várja meg a befejezését, mielőtt másik esetet nyit meg.
@@ -1388,6 +1409,7 @@ T (kN·m)	T (kN·m)
 T max (kN·m)	T max (kN·m)
 Tangent	Érintő
 Tangent arc	Érintő ív
+Tank diameter	Tartály átmérője
 Temperature	Hőmérséklet
 Temperature change	Hőmérséklet-változás
 Temperature offset from ISA	Hőmérséklet-eltolás az ISA-hoz képest
@@ -1404,12 +1426,14 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	A(z) „{}” Workbench-projektben nincs Fluent-eset vagy háló.
 The air stays slower than sound all along the profile.	A levegő a teljes profil mentén lassabb a hangnál.
 The assistant is not available here.	Az asszisztens itt nem érhető el.
+The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	A lapátok ott maradnak, ahol meg vannak rajzolva, miközben a folyadék forog körülöttük. Ha valami rögzített van a közelben, egy másik helyzet kissé eltérő nyomatékot ad.
 The block of {} is not written the way the editor reads; edit it in the file.	A(z) {} blokkja nem a szerkesztő által olvasható formában van; szerkessze a fájlban.
 The body	A test
 The boundary layer turns turbulent part-way along the plate; the mixed correlation is used.	A határréteg útközben turbulenssé válik; a vegyes korrelációt használjuk.
 The calculation stopped unexpectedly.	A számítás váratlanul leállt.
 The case could not be copied: {}	Az esetet nem lehetett lemásolni: {}
 The case could not be read.	Az esetet nem lehetett beolvasni.
+The case does not say the density of its fluid: torque and power are divided by it.	Az eset nem adja meg a folyadék sűrűségét: a nyomaték és a teljesítmény el van osztva vele.
 The case has no folder name.	Az esetnek nincs mappaneve.
 The case has no mesh yet.	Az esetnek még nincs hálója.
 The case has no results yet. Run it first.	Az esetnek még nincs eredménye. Előbb futtassa.
@@ -1438,6 +1462,7 @@ The file could not be read.	A fájlt nem lehetett beolvasni.
 The file is	A fájl tartalma
 The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Az első cellák se a fal menti rétegen belül (y+ legfeljebb 5), se azon túl (30 vagy több) nincsenek: a hő és a súrlódás 20 %-kal alacsonyabb lehet.
 The flow	Az áramlás
+The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.	A lapátok mögötti áramlás ingadozik: a nyomaték az utolsó {} iteráció átlaga, amelyekben {} és {} között mozgott. A táblázat az utolsóé.
 The flow comes along x.	A áramlás x irányban halad.
 The flow could not be computed.	Az áramlást nem lehetett kiszámítani.
 The flow has not settled along the duct: make it longer to compare.	Az áramlás nem állandósult a csatorna mentén: az összehasonlításhoz hosszabbítsa meg.
@@ -1502,6 +1527,7 @@ The time step has to be greater than zero.	Az időlépésnek nullánál nagyobbn
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	A sebesség 3 m/s felett van, ami vízvezetékekben általában a zaj- és kopáshatár.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	A gyenge (vagy erős) lökéshullám, amelyet egy ék hoz létre szuperszonikus áramban, a θ–β–M összefüggésből.
 The wedge angle	A ék szöge
+The whole tank, in 3D	Az egész tartály, 3D-ben
 The write interval has to be greater than zero.	Az írási időköznek nullánál nagyobbnak kell lennie.
 The {} folder holds no fields.	A(z) {} mappa nem tartalmaz mezőket.
 The {} needs three numbers.	A(z) {} három számot igényel.
@@ -1518,6 +1544,7 @@ Thin airfoil (NACA four-digit camber)	Vékony szárnyprofil (NACA négyjegyű ho
 Thin-walled pressure vessel	Vékonyfalú nyomástartó edény
 This case	Ez az eset
 This flow has no openings to compare.	Ennek az áramlásnak nincsenek összehasonlítható nyílásai.
+This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ez egy metszet, a lapát minden méterére: felülről és alulról nem érkezik semmi, mint egy valódi tartályban, ezért a teljesítménye nem egy egész keverőé.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ez egy archivált projekt. A mentett beállítások és eredmények megtartásához nyissa meg újra a natív esetet.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ez egy időben változó áramlás egyetlen pillanata, nem az átlaga. Számítsa tovább, amíg az átlagolás el nem kezdődik.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ez a modell {} csomópontot tartalmaz: megoldása kérésre történik, nem minden leütésnél.
@@ -1556,6 +1583,8 @@ Top end (z = depth)	Felső vég (z = mélység)
 Top side	Felső oldal
 Torque	Nyomaték
 Torque from power and speed, the surface shear stress and the angle of twist of a solid or hollow shaft.	Csavarónyomaték teljesítményből és fordulatszámból, tömör vagy üreges tengely felületi nyírófeszültsége és csavarodási szöge.
+Torque on each wall	Nyomaték az egyes falakon
+Torque to turn it	A forgatásához szükséges nyomaték
 Torus	Tórusz
 Total	Összesen
 Total drop	Teljes esés
@@ -1584,6 +1613,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Alagút a test előtt
 Tunnel at each side	Alagút mindkét oldalon
 Tunnel behind the body	Alagút a test mögött
+Turbine above the bottom	Turbina a fenék felett
 Turbulence	Turbulencia
 Turbulence intensity	Turbulenciaintenzitás
 Turbulence model	Turbulenciamodell
@@ -1675,6 +1705,7 @@ What comes in would be at {} K once mixed, and what goes out is at {} K.	Ami bel
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ami egy fájlból beolvasott alkatrész belsejében áramlik: a folyadék által kitöltött tér zárt felülete vagy az azt körülvevő tömör alkatrész STL, OBJ, PLY, glTF vagy STEP formátumban. Add meg, mely részei belépők és kilépők; az egy darabból álló fájl lapjaira bomlik. 3D-ben hálózva octree-finomítással, rétegekkel a falakon. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást.
 What goes through a plane across the domain.	Azon a síkon átmenő mennyiség, amely a tartományon áthalad.
 What happened	Mi történt
+What is solved	Mit old meg
 What opens at start and what Home remembers.	Mi nyílik meg induláskor, és mit jegyez meg a Kezdőlap.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Amit a műszer mutat, a valódi sebesség és a Mach-szám egy repülési állapotra.
 Wheel zoom speed	Görgős nagyítás sebessége
@@ -1780,6 +1811,7 @@ yields	folyik
 {} patches	{} perem
 {} points	{} pont
 {} repeated triangles removed	{} ismétlődő háromszög eltávolítva
+{} rpm, {} m across, Reynolds number {}	{} ford./perc, átmérő: {} m, Reynolds-szám: {}
 {} time steps	{} időpont
 {} to {} s	{} – {} s
 {} triangles	{} háromszög

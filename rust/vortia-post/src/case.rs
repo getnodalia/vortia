@@ -124,6 +124,17 @@ impl Case {
         Ok(Self::with_mesh(path, mesh, Some(region.to_owned())))
     }
 
+    /// The zones of the mesh that turn with a rotor.
+    pub fn turning(&self) -> Result<Vec<vortia_fields::TurningZone>> {
+        // The zones are those of the mesh of the fluid, not those of a second region.
+        if self.region.is_some() {
+            return Ok(Vec::new());
+        }
+        Ok(vortia_fields::TurningZone::read_all(
+            &self.path, &self.mesh,
+        )?)
+    }
+
     fn with_mesh(path: PathBuf, mesh: PolyMesh, region: Option<String>) -> Self {
         let geometry = MeshGeometry::compute(&mesh);
         let mut cell_faces = vec![Vec::new(); mesh.n_cells()];

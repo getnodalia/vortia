@@ -394,6 +394,35 @@ fn collapsed(tag: &str, labels: &str, cells: &str) -> RawPolyMesh {
     mesh_of_text(tag, &text).unwrap()
 }
 
+/// Four blocks around an axis, each with a side that closes on it and its own number of cells
+/// around: those sides join none of them, and leave no patch.
+#[test]
+fn blocks_that_meet_at_an_axis_are_joined_around_it() {
+    let text = "vertices ((0 0 0) (1 0 0) (0 1 0) (-1 0 0) (0 -1 0)
+                          (0 0 1) (1 0 1) (0 1 1) (-1 0 1) (0 -1 1));
+        blocks (
+            hex (0 1 2 0 5 6 7 5) (3 2 2) simpleGrading (1 1 1)
+            hex (0 2 3 0 5 7 8 5) (3 4 2) simpleGrading (1 1 1)
+            hex (0 3 4 0 5 8 9 5) (3 2 2) simpleGrading (1 1 1)
+            hex (0 4 1 0 5 9 6 5) (3 5 2) simpleGrading (1 1 1)
+        );
+        boundary (
+            side { type wall; faces ((1 2 7 6) (2 3 8 7) (3 4 9 8) (4 1 6 9)); }
+            ends { type wall; faces ((0 1 2 0) (0 2 3 0) (0 3 4 0) (0 4 1 0)
+                                     (5 6 7 5) (5 7 8 5) (5 8 9 5) (5 9 6 5)); }
+        );";
+    let mesh = mesh_of_text("axis", text).unwrap();
+    let around = 2 + 4 + 2 + 5;
+    assert_eq!(mesh.points.len(), 3 * (1 + 3 * around));
+    assert_eq!(mesh.owner.iter().max(), Some(&(3 * 2 * around - 1)));
+    let patches: Vec<(&str, usize)> = mesh
+        .patches
+        .iter()
+        .map(|p| (p.name.as_str(), p.n_faces))
+        .collect();
+    assert_eq!(patches, [("side", 2 * around), ("ends", 2 * 3 * around)]);
+}
+
 /// A block whose vertices are repeated has cells of the shape the repeats
 /// leave: a tetrahedron, a pyramid, a wedge, a prism or a tetWedge. One cell
 /// of each, against the mesh OpenFOAM v1912 wrote.
