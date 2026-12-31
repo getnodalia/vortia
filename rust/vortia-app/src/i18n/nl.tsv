@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Een .stl-, .obj-, .ply-, .gl
 A .vor, .bdf or .inp file	Een .vor-, .bdf- of .inp-bestand
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Een .wbpj bevat geen mesh of case: die staan in de map '{}', die ernaast moet staan. Kopieer het hele project (of archiveer het vanuit Workbench als .wbpz). Het somt {} op.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Een NACA-vleugelprofiel met 4 cijfers in een stroming onder elke aanvalshoek, op een C-rooster dat Vortia zelf meshed: turbulent, onsamendrukbaar, stationair (simpleFoam) met Spalart–Allmaras of k-ω SST. Lift-, weerstands- en momentcoëfficiënten en de Cp-curve komen uit `vortia airfoil`. Standaard de NACA 0012 bij Reynoldsgetal 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	De hoek van een blad is die met de cirkel die het kruist: onder 90° helt het achterover, boven 90° voorover. Het huis past bij het debiet zolang u de maten niet wijzigt.
 A block with a volumetric heat source, cooled from below and above.	Een blok met een volumetrische warmtebron, van onder en boven gekoeld.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Een lichaam dat uit een bestand is ingelezen in een windtunnel die eromheen is gebouwd: een STL-, OBJ-, PLY-, glTF- of STEP-oppervlak wordt in 3D gemesht met octreeverfijning (Spalart–Allmaras of k-ω SST), een DXF-tekening, bijvoorbeeld de zijkant van een auto of een vleugelsectie, in 2D met driehoeken (laminair, onsamendrukbaar). De weerstand is de kracht op het vlak `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Een case wordt bewaard en getoond in meter, kilogram, seconde, kelvin en pascal
+A centrifugal wheel, with or without casing	Een centrifugaalwaaier, met of zonder huis
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Een gesloten ruimte met lucht, een warme en een koude wand: het fluïdum beweegt omdat de warme kant lichter is. Laminair en stationair (buoyantBoussinesqSimpleFoam), voor temperatuurverschillen tot ongeveer 30 K in lucht en Rayleighgetallen tot ongeveer 10⁸. Het geval van de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Een gesloten omtrek die je in een schets bemaat, met een naam op elke rand: `inlet` is waar de vloeistof binnenkomt, `outlet` waar hij weggaat, `symmetry` een symmetrievlak en elke andere naam een wand. Gemesht met driehoeken door Vortia zelf en gerekend als laminaire, onsamendrukbare, stationaire stroming (simpleFoam). De schets wordt in de case bewaard.
 A cold wall heated from one face for a day.	Een koude wand die een dag lang aan één zijde wordt verwarmd.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Een gewalste naam 
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Een ronde buis, of de ruimte tussen twee brede platen, waarvan de wand verwarmt of koelt wat erdoor stroomt. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en de wrijving naast die van een gladde buis.
 A saved sketch	Een bewaarde schets
 A section, in 2D	Een doorsnede, in 2D
+A section, one cell high	Een doorsnede, één cel hoog
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Een kleine opening in een wand die lucht de open atmosfeer in laat, als een wig van 5° van het omwentelingslichaam: samendrukbaar, k-ω SST, stationair (rhoSimpleFoam). Het oefengeval van een straal bij een drukverhouding van 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Een ruimtelijk raamwerk begint met de regel ruimte. Knooppunten nemen x y z met y omhoog; staven kunnen om hun as worden gedraaid. Belastingen zijn in kN, kN/m en kN·m, langs de globale assen wanneer een belasting globaal zegt.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Een vierkante doos die aan alle kanten gesloten is en waarvan de bovenwand schuift: laminair, onsamendrukbaar, stationair (simpleFoam). Reynoldsgetal standaard 100, het geval van Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Een stalen plaat die aan één uiteinde wordt getrokken: de spanning hoopt zich op bij het gat.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Een rechte 2D-kanaal met vloeistof die van links binnenkomt: laminair, onsamendrukbaar, stationair (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Een tank met een rotor in het midden, van boven gezien, met of zonder keerschotten aan de wand. Onsamendrukbaar en stationair (simpleFoam), waarbij de vloeistof rond de bladen wordt opgelost in een stelsel dat meedraait: laminair onder een Reynoldsgetal van 300, turbulent erboven. De resultaten geven het koppel en het vermogen per meter blad. Zonder bladen en keerschotten is het de stroming tussen twee cilinders, waarvan het laminaire koppel exact bekend is.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Een tank met een rotor in het midden, van boven gezien, met of zonder keerschotten aan de wand. Onsamendrukbaar en stationair (simpleFoam), waarbij de vloeistof rond de bladen wordt opgelost in een stelsel dat meedraait: laminair onder een Reynoldsgetal van 300, turbulent erboven. De resultaten geven het koppel en het vermogen per meter blad. Zonder bladen en keerschotten is het de stroming tussen twee cilinders, waarvan het laminaire koppel exact bekend is. De hele tank kan ook in 3D worden opgelost, met een Rushton-turbine.
 A thin plate loaded in its own plane	Een dunne plaat belast in zijn eigen vlak
 A wall for each of the {} parts, to read their forces apart	Een wand voor elk van de {} onderdelen, om hun krachten apart af te lezen
 A wing	Een vleugel
@@ -175,6 +178,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Tussen platen
 Between rows	Tussen rijen
 Between tubes of a row	Tussen buizen van een rij
+Blade angle at the inlet	Bladhoek bij de inlaat
+Blade angle at the outlet	Bladhoek bij de uitlaat
 Blade height	Bladhoogte
 Blade length	Bladlengte
 Blade thickness	Dikte van de bladen
@@ -220,6 +225,9 @@ Cantilever with a tip load	Uitkragende balk met een belasting aan het uiteinde
 Case	Hoofdletters
 Case report	Caserapport
 Cases	Cases
+Casing height at its end	Hoogte van het huis aan het eind
+Casing radius at its end	Straal van het huis aan het eind
+Casing radius at the tongue	Straal van het huis bij de tong
 Cavity	Holte
 Cell edges	Celranden
 Cell size	Celgrootte
@@ -455,6 +463,7 @@ Drawn region	Getekend gebied
 Drawn upside down, as is usual: the suction that lifts is up.	Ondersteboven getekend, zoals gebruikelijk: de zuiging die optilt staat boven.
 Drop a case folder or a geometry file to open it	Zet een casemap of een geometriebestand neer om het te openen
 Duct	Kanaal
+Duct length	Lengte van het kanaal
 Duct with heat addition (Rayleigh)	Kanaal met warmtetoevoer (Rayleigh)
 Duplicate case	Case dupliceren
 Duplicate the case	De case dupliceren
@@ -499,6 +508,7 @@ Exit pressure	Uitgangsdruk
 Exit temperature	Uitgangstemperatuur
 Exit velocity	Uitgangssnelheid
 Expansion coefficient	Uitzettingscoëfficiënt
+Expected flow	Verwacht debiet
 Extend	Verlengen
 Extruded outline	Geëxtrudeerde omtrek
 Face +x	Vlak +x
@@ -509,6 +519,7 @@ Face −y	Vlak −y
 Face −z (bottom)	Vlak −z (onder)
 Faces	Vlakken
 Failed	Mislukt
+Fan or pump	Ventilator of pomp
 Features	Kenmerken
 Field	Veld
 Field change	Veldwijziging
@@ -621,6 +632,7 @@ Geometry	Geometrie
 Gerber beam (beam with hinges)	Gerberbalk (balk met scharnieren)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Geef de afmetingen en belastingen; het model wordt geschreven zodat je het kunt blijven bewerken.
+Given at the inlet	Gegeven bij de inlaat
 Glass	Glas
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauerts draagelementoplossing voor een taps toelopende vleugel: lift, geïnduceerde weerstand en spanwijdte-efficiëntie.
 Go to the boundary conditions	Naar de randvoorwaarden gaan
@@ -648,6 +660,7 @@ Half section	Halve doorsnede
 Half side	Halve zijde
 Half-sine pulse	Halve-sinuspuls
 Harmonic force	Harmonische kracht
+Head	Opvoerhoogte
 Head loss	Drukhoogteverlies
 Heat	Warmte
 Heat capacity per volume	Warmtecapaciteit per volume
@@ -669,6 +682,8 @@ Heated duct	Verwarmd kanaal
 Heated enclosure	Verwarmde ruimte
 Heated wall	Verwarmde wand
 Height	Hoogte
+Height at the inlet	Hoogte bij de inlaat
+Height at the outlet	Hoogte bij de uitlaat
 Height z	Hoogte z
 Height, point {} to {}	Hoogte, punt {} tot {}
 Held displacements	Vastgehouden verplaatsingen
@@ -703,6 +718,7 @@ How numbers are written.	Hoe getallen worden geschreven.
 How the mouse and the trackpad move a view.	Hoe de muis en het touchpad een weergave verplaatsen.
 How the window looks and how big it is.	Hoe het venster eruitziet en hoe groot het is.
 How you hear about new versions.	Hoe je hoort over nieuwe versies.
+Hydraulic efficiency	Hydraulisch rendement
 I or H section	I- of H-profiel
 If it was moved or deleted, Home shows instead	Als hij is verplaatst of verwijderd, toont Start in plaats daarvan
 Imbalance	Onbalans
@@ -1170,6 +1186,7 @@ Reynolds number	Reynoldsgetal
 Reynolds number {}, {} diameters from the inlet	Reynoldsgetal {}, {} diameters vanaf de inlaat
 Right reaction	Rechter reactie
 Right side	Rechter zijde
+Rise of the total pressure	Stijging van de totale druk
 Rise time	Stijgtijd
 Rocket equation	Raketvergelijking
 Roller	Rol
@@ -1306,6 +1323,7 @@ Solve	Oplossen
 Solved	Opgelost
 Solver	Solver
 Solver numbers	Solvergetallen
+Solving the whole wheel takes some minutes.	De hele waaier oplossen duurt enkele minuten.
 Solving…	Bezig met oplossen…
 Some data files could not be indexed.	Sommige gegevensbestanden konden niet worden geïndexeerd.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Sommige gaten komen uit in een vlak dat niet vlak is en hun doorgangen zijn weggelaten: laat ze in het CAD-programma in een vlak vlak eindigen.
@@ -1325,6 +1343,7 @@ Speed of sound	Geluidssnelheid
 Speed out	Uitstroomsnelheid
 Sphere	Bol
 Sphere stress	Bolspanning
+Spiral casing	Slakkenhuis
 Spread	Spreiding
 Spring	Veer
 Spring index	Veerindex
@@ -1453,6 +1472,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	De stippen zijn de eigenmodi van de constructie.
 The drawing	De tekening
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	De rand die het dichtst bij elk punt ligt, binnen een millimeter, wordt afgerond: typ een punt erop, zoals het midden van de rand.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Het rendement laat weg wat langs de waaier terugstroomt en wat aan de buitenkant van de schijven wrijft: een echte machine haalt minder.
 The end time has to be after the start time.	De eindtijd moet na de starttijd liggen.
 The engine checks these entries when a run starts.	De solver controleert deze items wanneer een berekening start.
 The engine could not start: {}	De motor kon niet starten: {}
@@ -1528,7 +1548,9 @@ The time step has to be greater than zero.	De tijdstap moet groter zijn dan nul.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	De snelheid is hoger dan 3 m/s, meestal de grens voor geluid en erosie in waterleidingen.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	De zwakke (of sterke) schok die een wig maakt in een supersonische stroming, uit de θ–β–M-relatie.
 The wedge angle	De wighoek
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	De waaier van een centrifugaalventilator of -pomp: gebogen bladen tussen twee schijven, alleen of in een slakkenhuis. Onsamendrukbaar, turbulent en stationair (simpleFoam), waarbij de vloeistof rond de bladen wordt opgelost in een stelsel dat meedraait, in een doorsnede van één cel tussen de schijven of in 3D. De resultaten geven het koppel, het vermogen, de opvoerhoogte en het rendement. Standaard de pompwaaier die Pedersen, Larsen en Jacobsen in 2003 hebben gemeten.
 The whole tank, in 3D	De hele tank, in 3D
+The whole wheel, in 3D	De hele waaier, in 3D
 The write interval has to be greater than zero.	Het schrijfinterval moet groter zijn dan nul.
 The {} folder holds no fields.	De map {} bevat geen velden.
 The {} needs three numbers.	De {} heeft drie getallen nodig.
@@ -1546,6 +1568,7 @@ Thin-walled pressure vessel	Dunwandig drukvat
 This case	Dit geval
 This flow has no openings to compare.	Deze stroming heeft geen openingen om te vergelijken.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Dit is een doorsnede, per meter blad: van boven en onder komt niets binnen zoals in een echte tank, dus het vermogen is niet dat van een hele roerder.
+This is a section: its flow, torque and power are those of each metre along the axis.	Dit is een doorsnede: debiet, koppel en vermogen gelden per meter langs de as.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dit is een gearchiveerd project. Open de bijbehorende eigen case opnieuw om de bewaarde instellingen en resultaten te behouden.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Dit is één moment van een stroming die in de tijd verandert, niet het gemiddelde. Los haar langer op, tot er wordt gemiddeld.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Dit model heeft {} knooppunten: het wordt opgelost wanneer je erom vraagt, niet bij elke toetsaanslag.
@@ -1709,6 +1732,7 @@ What happened	Wat er gebeurde
 What is solved	Wat wordt opgelost
 What opens at start and what Home remembers.	Wat bij het starten opent en wat Start onthoudt.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Wat de indicator aangeeft, de ware snelheid en het Machgetal voor één vluchtconditie.
+Wheel diameter	Diameter van de waaier
 Wheel zoom speed	Zoomsnelheid van het wiel
 Where it is saved	Waar hij wordt opgeslagen
 Where the pressure coefficient is below {} the air goes faster than sound.	Waar de drukcoëfficiënt onder {} ligt, gaat de lucht sneller dan het geluid.

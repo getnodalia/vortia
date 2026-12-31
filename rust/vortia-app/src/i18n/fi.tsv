@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl-, .obj-, .ply-, .gltf-,
 A .vor, .bdf or .inp file	.vor-, .bdf- tai .inp-tiedosto
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj-tiedosto ei sisällä verkkoa eikä tapausta: ne ovat kansiossa '{}', jonka täytyy olla sen vieressä. Kopioi koko projekti (tai arkistoi se Workbenchistä .wbpz-tiedostona). Se luettelee {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	NACA-nelinumeroinen profiili virtauksessa mielivaltaisessa hyökkäyskulmassa C-verkossa, jonka Vortia luo itse: turbulentti, kokoonpuristumaton, vakaa (simpleFoam) Spalart–Allmaras- tai k-ω SST -mallilla. Nosto-, vastus- ja momenttikertoimet sekä Cp-käyrä saadaan komennolla `vortia airfoil`. Oletuksena NACA 0012 Reynoldsin luvulla 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	Siiven kulma on se, jonka se muodostaa leikkaamansa ympyrän kanssa: alle 90° se kallistuu taaksepäin, yli 90° eteenpäin. Pesä sovitetaan virtaamaan, kunnes muutat sen mittoja.
 A block with a volumetric heat source, cooled from below and above.	Lohko, jossa on tilavuuslämmönlähde, jäähdytettynä alta ja päältä.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Tiedostosta luettu kappale tuulitunnelissa, joka rakennetaan sen ympärille: STL-, OBJ-, PLY-, glTF- tai STEP-pinta verkotetaan 3D:nä oktaalipuun tihennyksellä (Spalart–Allmaras tai k-ω SST), DXF-piirustus, esimerkiksi auton sivu tai siipiprofiili, 2D:nä kolmioilla (laminaarinen, kokoonpuristumaton). Vastus on voima laastarilla `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Tapaus tallennetaan ja näytetään metreinä, kilogrammoina, sekunteina, kelvineinä ja pascaleina
+A centrifugal wheel, with or without casing	Keskipakopyörä, pesän kanssa tai ilman
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Suljettu ilmatila, jossa on kuuma ja kylmä seinä: fluidi liikkuu, koska lämmin puoli on kevyempi. Laminaarinen ja stationaarinen (buoyantBoussinesqSimpleFoam), ilmassa enintään noin 30 K:n lämpötilaeroille ja enintään noin 10⁸:n Rayleighin luvuille. De Vahl Davisin tapaus (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Suljettu ääriviiva, jonka mitoitat luonnoksessa ja jonka jokaisella reunalla on nimi: `inlet` on kohta, josta neste tulee sisään, `outlet` kohta, josta se poistuu, `symmetry` on symmetriataso ja mikä tahansa muu nimi on seinä. Vortia itse verkottaa sen kolmioilla ja ajaa sen laminaarisena, kokoonpuristumattomana, vakaana virtauksena (simpleFoam). Luonnos säilytetään tapauksessa.
 A cold wall heated from one face for a day.	Kylmä seinä, jota lämmitetään yhdeltä pinnalta päivän ajan.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valssatun profiili
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Pyöreä putki tai kahden leveän levyn väli, jonka seinä lämmittää tai jäähdyttää läpi virtaavaa ainetta. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta. Tulokset antavat Nusseltin luvun ja kitkan sileän putken arvojen rinnalla.
 A saved sketch	Tallennettu luonnos
 A section, in 2D	Leikkaus, 2D
+A section, one cell high	Leikkaus, yhden solun korkuinen
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Pieni aukko seinässä, josta ilma pääsee vapaaseen ilmakehään, 5 asteen kiilana pyörähdyskappaleesta: kokoonpuristuva, k-ω SST, vakaa (rhoSimpleFoam). Harjoitustapaus suihkusta paineen suhteella 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Avaruuskehä alkaa rivillä space. Solmut ottavat x y z:n, y osoittaa ylös; sauvoja voi kiertää akselinsa ympäri. Kuormat ovat kN, kN/m ja kN·m, globaalien akselien suuntaisesti, kun kuorma sanoo global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Neliön muotoinen laatikko, suljettu joka puolelta ja jonka yläseinä liukuu: laminaarinen, kokoonpuristumaton, vakaa (simpleFoam). Reynoldsin luku oletuksena 100, Ghian ym. (1982) tapaus.
 A steel plate pulled from one end: the stress piles up at the hole.	Teräslevy vedetään toisesta päästä: jännitys kasautuu reiän kohdalle.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Suora 2D-kanava, johon neste tulee vasemmalta: laminaarinen, kokoonpuristumaton, vakaa (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Säiliö, jonka keskellä on roottori, ylhäältä katsottuna, seinällä virtaushaittoja tai ilman niitä. Kokoonpuristumaton ja ajasta riippumaton (simpleFoam), ja siipien ympärillä oleva neste ratkaistaan niiden mukana pyörivässä koordinaatistossa: laminaarinen alle Reynoldsin luvun 300, turbulenttinen sen yli. Tulokset antavat vääntömomentin ja tehon siiven metriä kohti. Ilman siipiä ja virtaushaittoja se on kahden sylinterin välinen virtaus, jonka laminaarinen momentti tunnetaan tarkasti.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Säiliö, jonka keskellä on roottori, ylhäältä katsottuna, seinällä virtaushaittoja tai ilman niitä. Kokoonpuristumaton ja ajasta riippumaton (simpleFoam), ja siipien ympärillä oleva neste ratkaistaan niiden mukana pyörivässä koordinaatistossa: laminaarinen alle Reynoldsin luvun 300, turbulenttinen sen yli. Tulokset antavat vääntömomentin ja tehon siiven metriä kohti. Ilman siipiä ja virtaushaittoja se on kahden sylinterin välinen virtaus, jonka laminaarinen momentti tunnetaan tarkasti. Koko säiliön voi ratkaista myös 3D:nä Rushton-turbiinin kanssa.
 A thin plate loaded in its own plane	Ohut levy kuormitettuna omassa tasossaan
 A wall for each of the {} parts, to read their forces apart	Seinä jokaiselle {} osalle, jotta niiden voimat luetaan erikseen
 A wing	Siipi
@@ -175,6 +178,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Levyjen välissä
 Between rows	Rivien väli
 Between tubes of a row	Rivin putkien väli
+Blade angle at the inlet	Siiven kulma tulossa
+Blade angle at the outlet	Siiven kulma lähdössä
 Blade height	Lapojen korkeus
 Blade length	Lapojen pituus
 Blade thickness	Siipien paksuus
@@ -220,6 +225,9 @@ Cantilever with a tip load	Ulokepalkki kärkikuormalla
 Case	Kirjainkoko
 Case report	Tapausraportti
 Cases	Tapaukset
+Casing height at its end	Pesän korkeus lopussa
+Casing radius at its end	Pesän säde lopussa
+Casing radius at the tongue	Pesän säde kielen kohdalla
 Cavity	Ontelo
 Cell edges	Solun reunat
 Cell size	Solun koko
@@ -455,6 +463,7 @@ Drawn region	Piirretty alue
 Drawn upside down, as is usual: the suction that lifts is up.	Piirretty ylösalaisin tavan mukaan: nostava imu on ylhäällä.
 Drop a case folder or a geometry file to open it	Pudota tapauskansio tai geometriatiedosto avataksesi sen
 Duct	Kanava
+Duct length	Kanavan pituus
 Duct with heat addition (Rayleigh)	Putki lämmön syötöllä (Rayleigh)
 Duplicate case	Monista tapaus
 Duplicate the case	Monista tapaus
@@ -499,6 +508,7 @@ Exit pressure	Ulostulon paine
 Exit temperature	Ulostulon lämpötila
 Exit velocity	Ulostulon nopeus
 Expansion coefficient	Lämpölaajenemiskerroin
+Expected flow	Odotettu virtaama
 Extend	Pidennä
 Extruded outline	Suulakepuristettu ääriviiva
 Face +x	Pinta +x
@@ -509,6 +519,7 @@ Face −y	Pinta −y
 Face −z (bottom)	Pinta −z (alapuoli)
 Faces	Pinnat
 Failed	Epäonnistui
+Fan or pump	Puhallin tai pumppu
 Features	Ominaisuudet
 Field	Kenttä
 Field change	Kentän muutos
@@ -621,6 +632,7 @@ Geometry	Geometria
 Gerber beam (beam with hinges)	Gerber-palkki (palkki nivelillä)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Anna sen mitat ja kuormat; malli kirjoitetaan, jotta voit jatkaa sen muokkaamista.
+Given at the inlet	Annettu tulossa
 Glass	Lasi
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauertin kantoviivaratkaisu kapenevalle siivelle: nosto, indusoitu vastus ja jänteen tehokkuus.
 Go to the boundary conditions	Siirry reunaehtoihin
@@ -648,6 +660,7 @@ Half section	Puolileikkaus
 Half side	Puolisivu
 Half-sine pulse	Puolisiniaalto-pulssi
 Harmonic force	Harmoninen voima
+Head	Nostokorkeus
 Head loss	Painekorkeuden häviö
 Heat	Lämpö
 Heat capacity per volume	Lämpökapasiteetti tilavuutta kohti
@@ -669,6 +682,8 @@ Heated duct	Lämmitetty kanava
 Heated enclosure	Lämmitetty tila
 Heated wall	Lämmitetty seinä
 Height	Korkeus
+Height at the inlet	Korkeus tulossa
+Height at the outlet	Korkeus lähdössä
 Height z	Korkeus z
 Height, point {} to {}	Korkeus, piste {}–{}
 Held displacements	Pidetyt siirtymät
@@ -703,6 +718,7 @@ How numbers are written.	Miten luvut kirjoitetaan.
 How the mouse and the trackpad move a view.	Miten hiiri ja kosketuslevy liikuttavat näkymää.
 How the window looks and how big it is.	Miltä ikkuna näyttää ja kuinka suuri se on.
 How you hear about new versions.	Miten kuulet uusista versioista.
+Hydraulic efficiency	Hydraulinen hyötysuhde
 I or H section	I- tai H-profiili
 If it was moved or deleted, Home shows instead	Jos se on siirretty tai poistettu, Aloitus näyttää tilalla jotain muuta
 Imbalance	Epätasapaino
@@ -1170,6 +1186,7 @@ Reynolds number	Reynoldsin luku
 Reynolds number {}, {} diameters from the inlet	Reynoldsin luku {}, {} halkaisijan päässä sisääntulosta
 Right reaction	Oikea reaktio
 Right side	Oikea puoli
+Rise of the total pressure	Kokonaispaineen nousu
 Rise time	Nousuaika
 Rocket equation	Rakettiyhtälö
 Roller	Rulla
@@ -1306,6 +1323,7 @@ Solve	Ratkaise
 Solved	Ratkaistu
 Solver	Ratkaisija
 Solver numbers	Ratkaisijan numerot
+Solving the whole wheel takes some minutes.	Koko pyörän ratkaiseminen kestää joitakin minuutteja.
 Solving…	Ratkaistaan…
 Some data files could not be indexed.	Joitakin datatiedostoja ei voitu indeksoida.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Jotkin reiät tulevat ulos pinnasta, joka ei ole tasainen, ja niiden kanavat on jätetty pois: päätä ne tasaiseen pintaan CAD-ohjelmassa.
@@ -1325,6 +1343,7 @@ Speed of sound	Äänen nopeus
 Speed out	Ulostulonopeus
 Sphere	Pallo
 Sphere stress	Pallon jännitys
+Spiral casing	Kierukkapesä
 Spread	Hajonta
 Spring	Jousi
 Spring index	Jousen indeksi
@@ -1453,6 +1472,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	Pisteet ovat rakenteen värähtelymuotoja.
 The drawing	Piirustus
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Lähin reuna kullekin pisteelle millimetrin sisällä pyöristetään: kirjoita sille piste, esimerkiksi reunan keskikohta.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Hyötysuhde ei sisällä pyörän ohi takaisin vuotavaa virtausta eikä kitkaa levyjen ulkopinnoilla: todellisella koneella se on pienempi.
 The end time has to be after the start time.	Loppuajan täytyy olla alkuajan jälkeen.
 The engine checks these entries when a run starts.	Kone tarkistaa nämä kohdat ajon alkaessa.
 The engine could not start: {}	Kone ei voinut käynnistyä: {}
@@ -1528,7 +1548,9 @@ The time step has to be greater than zero.	Aikavaiheen täytyy olla suurempi kui
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Nopeus on yli 3 m/s, tyypillisesti vesijohtojen melun ja eroosion raja.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Heikko (tai vahva) iskuaalto, jonka kiila muodostaa ylisonisessa virtauksessa θ–β–M-suhteesta.
 The wedge angle	Kiilan kulma
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	Keskipakopuhaltimen tai -pumpun pyörä: kaarevat siivet kahden levyn välissä, yksin tai kierukkapesässä. Kokoonpuristumaton, turbulenttinen ja ajasta riippumaton (simpleFoam); siipien ympärillä oleva neste ratkaistaan niiden mukana pyörivässä koordinaatistossa, yhden solun korkuisessa leikkauksessa levyjen välissä tai 3D:nä. Tulokset antavat momentin, tehon, nostokorkeuden ja hyötysuhteen. Oletuksena on pumpun pyörä, jonka Pedersen, Larsen ja Jacobsen mittasivat vuonna 2003.
 The whole tank, in 3D	Koko säiliö, 3D
+The whole wheel, in 3D	Koko pyörä, 3D:nä
 The write interval has to be greater than zero.	Kirjoitusvälin täytyy olla suurempi kuin nolla.
 The {} folder holds no fields.	Kansio {} ei sisällä kenttiä.
 The {} needs three numbers.	{} tarvitsee kolme lukua.
@@ -1546,6 +1568,7 @@ Thin-walled pressure vessel	Ohutseinäinen paineastia
 This case	Tämä tapaus
 This flow has no openings to compare.	Tässä virtauksessa ei ole vertailtavia aukkoja.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Tämä on leikkaus siiven metriä kohti: ylhäältä tai alhaalta ei tule mitään kuten oikeassa säiliössä, joten teho ei ole kokonaisen sekoittimen teho.
+This is a section: its flow, torque and power are those of each metre along the axis.	Tämä on leikkaus: virtaama, momentti ja teho ovat akselin suuntaista metriä kohti.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Tämä on arkistoitu projekti. Avaa ympäröivä alkuperäinen tapaus uudelleen säilyttääksesi sen tallennetut asetukset ja tulokset.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Tämä on yksi hetki ajassa muuttuvasta virtauksesta, ei sen keskiarvo. Laske pidempään, kunnes keskiarvo muodostuu.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tässä mallissa on {} solmua: se ratkaistaan, kun pyydät, ei joka näppäinpainalluksella.
@@ -1709,6 +1732,7 @@ What happened	Mitä tapahtui
 What is solved	Mitä ratkaistaan
 What opens at start and what Home remembers.	Mikä avautuu käynnistyksessä ja mitä Aloitus muistaa.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Mitä mittari näyttää, todellinen nopeus ja Mach-luku yhdelle lentotilalle.
+Wheel diameter	Pyörän halkaisija
 Wheel zoom speed	Rullan zoomausnopeus
 Where it is saved	Mihin se on tallennettu
 Where the pressure coefficient is below {} the air goes faster than sound.	Kun painekerroin on alle {}, ilma kulkee ääntä nopeammin.

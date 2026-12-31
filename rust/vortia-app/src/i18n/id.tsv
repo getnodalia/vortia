@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Berkas .stl, .obj, .ply, .gl
 A .vor, .bdf or .inp file	Berkas .vor, .bdf, atau .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Sebuah .wbpj tidak memuat mesh atau kasus: keduanya ada di folder '{}', yang harus berada di sebelahnya. Salin seluruh proyek (atau arsipkan dari Workbench sebagai .wbpz). Ada {} item yang tercantum.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Profil sayap NACA 4 digit dalam aliran pada sudut serang berapa pun, pada C-grid yang dibuat sendiri oleh Vortia: turbulen, tak-termampatkan, tunak (simpleFoam) dengan Spalart–Allmaras atau k-ω SST. Koefisien gaya angkat, hambat, dan momen serta kurva Cp dihasilkan oleh `vortia airfoil`. Bawaannya NACA 0012 pada Reynolds 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	Sudut bilah adalah sudut yang dibentuknya dengan lingkaran yang dilintasinya: di bawah 90° condong ke belakang, di atas 90° ke depan. Rumah disesuaikan dengan debit selama ukurannya tidak Anda ubah.
 A block with a volumetric heat source, cooled from below and above.	Blok dengan sumber panas volumetrik, didinginkan dari bawah dan atas.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Benda yang dibaca dari berkas dalam terowongan angin yang dibangun di sekelilingnya: permukaan STL, OBJ, PLY, glTF, atau STEP dibuat mesh 3D dengan penghalusan octree (Spalart–Allmaras atau k-ω SST), gambar DXF, misalnya sisi mobil atau penampang sayap, dalam 2D dengan segitiga (laminar, tak-termampatkan). Hambatan adalah gaya pada patch `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Kasus disimpan dan ditampilkan dalam meter, kilogram, detik, kelvin, dan pascal
+A centrifugal wheel, with or without casing	Roda sentrifugal, dengan atau tanpa rumah
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Kotak udara tertutup dengan satu dinding panas dan satu dinding dingin: fluida bergerak karena sisi yang hangat lebih ringan. Laminar dan tunak (buoyantBoussinesqSimpleFoam), untuk beda suhu hingga sekitar 30 K di udara dan bilangan Rayleigh hingga sekitar 10⁸. Kasus de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Garis luar tertutup yang Anda beri dimensi dalam sketsa, dengan nama pada setiap tepi: `inlet` adalah tempat fluida masuk, `outlet` tempat ia keluar, `symmetry` bidang simetri, dan nama lain adalah dinding. Dibuat mesh dengan segitiga oleh Vortia sendiri dan dijalankan sebagai aliran laminar, tak-termampatkan, tunak (simpleFoam). Sketsa disimpan di dalam kasus.
 A cold wall heated from one face for a day.	Dinding dingin yang dipanaskan dari satu sisi selama sehari.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Nama baku (IPE300,
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Pipa bundar, atau ruang di antara dua pelat lebar, yang dindingnya memanaskan atau mendinginkan apa yang mengalir di dalamnya. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan gesekan di samping nilai pipa halus.
 A saved sketch	Sketsa tersimpan
 A section, in 2D	Penampang, dalam 2D
+A section, one cell high	Penampang setinggi satu sel
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Orifis kecil pada dinding yang mengeluarkan udara ke atmosfer terbuka, sebagai irisan 5° dari benda putar: termampatkan, k-ω SST, tunak (rhoSimpleFoam). Kasus praktik semburan dengan rasio tekanan 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Rangka ruang dimulai dengan baris space. Simpul menerima x y z dengan y ke atas; batang boleh diputar pada sumbunya. Beban dalam kN, kN/m, dan kN·m, sepanjang sumbu global bila beban menyatakan global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kotak persegi yang tertutup di setiap sisi dengan dinding atas yang bergeser: laminar, tak-termampatkan, tunak (simpleFoam). Bilangan Reynolds bawaan 100, kasus Ghia dkk. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Pelat baja yang ditarik dari satu ujung: tegangan menumpuk di lubang.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Saluran 2D lurus dengan fluida masuk dari kiri: laminar, tak-termampatkan, tunak (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Tangki dengan rotor di tengah, dilihat dari atas, dengan atau tanpa sekat pada dindingnya. Tak termampatkan dan tunak (simpleFoam), dengan fluida di sekitar bilah diselesaikan dalam kerangka yang berputar bersamanya: laminar di bawah bilangan Reynolds 300, turbulen di atasnya. Hasilnya memberi torsi dan daya untuk setiap meter bilah. Tanpa bilah atau sekat, ini adalah aliran di antara dua silinder, yang torsi laminarnya diketahui secara eksak.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Tangki dengan rotor di tengah, dilihat dari atas, dengan atau tanpa sekat pada dindingnya. Tak termampatkan dan tunak (simpleFoam), dengan fluida di sekitar bilah diselesaikan dalam kerangka yang berputar bersamanya: laminar di bawah bilangan Reynolds 300, turbulen di atasnya. Hasilnya memberi torsi dan daya untuk setiap meter bilah. Tanpa bilah atau sekat, ini adalah aliran di antara dua silinder, yang torsi laminarnya diketahui secara eksak. Seluruh tangki juga dapat diselesaikan dalam 3D, dengan turbin Rushton.
 A thin plate loaded in its own plane	Pelat tipis yang dibebani pada bidangnya sendiri
 A wall for each of the {} parts, to read their forces apart	Satu dinding untuk setiap {} bagian, agar gayanya bisa dibaca terpisah
 A wing	Sayap
@@ -175,6 +178,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Di antara pelat
 Between rows	Antarbaris
 Between tubes of a row	Antara pipa dalam satu baris
+Blade angle at the inlet	Sudut bilah di saluran masuk
+Blade angle at the outlet	Sudut bilah di saluran keluar
 Blade height	Tinggi bilah
 Blade length	Panjang bilah
 Blade thickness	Tebal bilah
@@ -220,6 +225,9 @@ Cantilever with a tip load	Kantilever dengan beban ujung
 Case	Huruf
 Case report	Laporan kasus
 Cases	Kasus
+Casing height at its end	Tinggi rumah di ujungnya
+Casing radius at its end	Radius rumah di ujungnya
+Casing radius at the tongue	Radius rumah di lidah
 Cavity	Rongga
 Cell edges	Tepi sel
 Cell size	Ukuran sel
@@ -455,6 +463,7 @@ Drawn region	Area yang digambar
 Drawn upside down, as is usual: the suction that lifts is up.	Digambar terbalik seperti lazimnya: isapan yang mengangkat ada di atas.
 Drop a case folder or a geometry file to open it	Seret folder kasus atau berkas geometri ke sini untuk membukanya
 Duct	Saluran
+Duct length	Panjang saluran
 Duct with heat addition (Rayleigh)	Saluran dengan penambahan panas (Rayleigh)
 Duplicate case	Duplikasi kasus
 Duplicate the case	Duplikat kasus
@@ -499,6 +508,7 @@ Exit pressure	Tekanan keluar
 Exit temperature	Suhu keluar
 Exit velocity	Kecepatan keluar
 Expansion coefficient	Koefisien pemuaian
+Expected flow	Debit yang diperkirakan
 Extend	Perpanjang
 Extruded outline	Garis luar yang diekstrusi
 Face +x	Muka +x
@@ -509,6 +519,7 @@ Face −y	Muka −y
 Face −z (bottom)	Muka −z (bawah)
 Faces	Muka
 Failed	Gagal
+Fan or pump	Kipas atau pompa
 Features	Fitur
 Field	Medan
 Field change	Perubahan medan
@@ -621,6 +632,7 @@ Geometry	Geometri
 Gerber beam (beam with hinges)	Balok Gerber (balok dengan engsel)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Berikan dimensi dan bebannya; model ditulis agar Anda dapat terus mengeditnya.
+Given at the inlet	Diketahui di saluran masuk
 Glass	Kaca
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Solusi garis angkat Glauert untuk sayap tirus: gaya angkat, hambatan terinduksi, dan efisiensi bentang.
 Go to the boundary conditions	Ke kondisi batas
@@ -648,6 +660,7 @@ Half section	Setengah penampang
 Half side	Setengah sisi
 Half-sine pulse	Pulsa setengah sinus
 Harmonic force	Gaya harmonik
+Head	Tinggi tekan
 Head loss	Kehilangan tinggi
 Heat	Panas
 Heat capacity per volume	Kapasitas panas per volume
@@ -669,6 +682,8 @@ Heated duct	Saluran yang dipanaskan
 Heated enclosure	Ruang tertutup yang dipanaskan
 Heated wall	Dinding yang dipanaskan
 Height	Tinggi
+Height at the inlet	Tinggi di saluran masuk
+Height at the outlet	Tinggi di saluran keluar
 Height z	Tinggi z
 Height, point {} to {}	Tinggi, titik {} ke {}
 Held displacements	Perpindahan tertahan
@@ -703,6 +718,7 @@ How numbers are written.	Cara angka ditulis.
 How the mouse and the trackpad move a view.	Cara mouse dan trackpad menggerakkan tampilan.
 How the window looks and how big it is.	Tampilan dan ukuran jendela.
 How you hear about new versions.	Cara Anda mengetahui versi baru.
+Hydraulic efficiency	Efisiensi hidraulik
 I or H section	Penampang I atau H
 If it was moved or deleted, Home shows instead	Jika dipindahkan atau dihapus, Beranda akan menampilkan ini sebagai gantinya
 Imbalance	Ketidakseimbangan
@@ -1170,6 +1186,7 @@ Reynolds number	Bilangan Reynolds
 Reynolds number {}, {} diameters from the inlet	Bilangan Reynolds {}, {} diameter dari saluran masuk
 Right reaction	Reaksi kanan
 Right side	Sisi kanan
+Rise of the total pressure	Kenaikan tekanan total
 Rise time	Waktu naik
 Rocket equation	Persamaan roket
 Roller	Rol
@@ -1306,6 +1323,7 @@ Solve	Selesaikan
 Solved	Selesai
 Solver	Solver
 Solver numbers	Angka solver
+Solving the whole wheel takes some minutes.	Menyelesaikan seluruh roda memerlukan beberapa menit.
 Solving…	Menyelesaikan…
 Some data files could not be indexed.	Beberapa berkas data tidak dapat diindeks.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Beberapa lubang keluar melalui muka yang tidak datar, dan salurannya tidak disertakan: akhiri lubang itu pada muka datar di program CAD.
@@ -1325,6 +1343,7 @@ Speed of sound	Kecepatan suara
 Speed out	Kecepatan keluar
 Sphere	Bola
 Sphere stress	Tegangan bola
+Spiral casing	Rumah spiral
 Spread	Sebaran
 Spring	Pegas
 Spring index	Indeks pegas
@@ -1453,6 +1472,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	Titik-titik adalah moda struktur.
 The drawing	Gambar
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Tepi terdekat dari setiap titik, dalam satu milimeter, dibulatkan: ketik titik di atasnya, seperti titik tengah tepi.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Efisiensi ini tidak menghitung kebocoran balik di sekitar roda maupun gesekan di sisi luar cakramnya: mesin nyata lebih rendah.
 The end time has to be after the start time.	Waktu akhir harus setelah waktu mulai.
 The engine checks these entries when a run starts.	Mesin memeriksa entri ini saat proses dimulai.
 The engine could not start: {}	Mesin tidak dapat dimulai: {}
@@ -1528,7 +1548,9 @@ The time step has to be greater than zero.	Langkah waktu harus lebih besar dari 
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Kecepatan di atas 3 m/s, biasanya batas kebisingan dan erosi pada saluran air.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Kejut lemah (atau kuat) yang dibentuk baji dalam aliran supersonik, dari hubungan θ–β–M.
 The wedge angle	Sudut baji
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	Roda kipas atau pompa sentrifugal: bilah melengkung di antara dua cakram, sendiri atau di dalam rumah spiral. Tak termampatkan, turbulen, dan tunak (simpleFoam), dengan fluida di sekitar bilah diselesaikan dalam kerangka yang berputar bersamanya, pada penampang satu sel di antara cakram atau dalam 3D. Hasilnya memberikan torsi, daya, tinggi tekan, dan efisiensi. Bawaannya adalah roda pompa yang diukur Pedersen, Larsen, dan Jacobsen pada 2003.
 The whole tank, in 3D	Seluruh tangki, dalam 3D
+The whole wheel, in 3D	Seluruh roda, dalam 3D
 The write interval has to be greater than zero.	Interval penulisan harus lebih besar dari nol.
 The {} folder holds no fields.	Folder {} tidak berisi medan.
 The {} needs three numbers.	{} memerlukan tiga angka.
@@ -1546,6 +1568,7 @@ Thin-walled pressure vessel	Bejana tekan berdinding tipis
 This case	Kasus ini
 This flow has no openings to compare.	Aliran ini tidak punya bukaan untuk dibandingkan.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ini adalah penampang, untuk setiap meter bilah: tidak ada yang masuk dari atas atau bawah seperti dalam tangki nyata, jadi dayanya bukan daya pengaduk utuh.
+This is a section: its flow, torque and power are those of each metre along the axis.	Ini sebuah penampang: debit, torsi, dan dayanya berlaku untuk setiap meter sepanjang sumbu.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ini adalah proyek terarsip. Buka kembali kasus asli yang tersimpan untuk mempertahankan pengaturan dan hasil yang disimpan.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ini satu saat dari aliran yang berubah terhadap waktu, bukan rata-ratanya. Selesaikan lebih lama, sampai dirata-ratakan.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Model ini memiliki {} simpul: diselesaikan saat Anda memintanya, bukan pada setiap ketukan tombol.
@@ -1709,6 +1732,7 @@ What happened	Apa yang terjadi
 What is solved	Yang diselesaikan
 What opens at start and what Home remembers.	Apa yang dibuka saat mulai dan apa yang diingat Beranda.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Yang ditunjukkan indikator, kecepatan sebenarnya, dan bilangan Mach untuk satu kondisi penerbangan.
+Wheel diameter	Diameter roda
 Wheel zoom speed	Kecepatan zoom roda
 Where it is saved	Tempat disimpan
 Where the pressure coefficient is below {} the air goes faster than sound.	Di tempat koefisien tekanan di bawah {}, udara lebih cepat dari suara.

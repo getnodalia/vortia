@@ -13,6 +13,7 @@ use vortia_foamfile::Dictionary;
 use vortia_fv::{Boundary, FvGeometry, ScalarBc, VectorBc, VectorBoundary};
 use vortia_mesh::{Patch, PolyMesh};
 
+use crate::case::{KINEMATIC_PRESSURE, check_dimensions};
 use crate::error::{Result, SolverError};
 
 /// The pressure conditions this module sets.
@@ -74,11 +75,11 @@ impl TotalPressure {
                 continue;
             }
             let what = format!("p: totalPressure on '{}'", patch.name);
-            default_names(
-                &pf.settings,
-                &what,
-                &[("U", "U"), ("phi", "phi"), ("rho", "rho")],
-            )?;
+            default_names(&pf.settings, &what, &[("U", "U"), ("phi", "phi")])?;
+            // A pressure over the density has no use for one.
+            if check_dimensions("p", &file.dimensions, KINEMATIC_PRESSURE).is_err() {
+                default_names(&pf.settings, &what, &[("rho", "rho")])?;
+            }
             let gamma = match pf.settings.word("psi") {
                 None | Some("none") => None,
                 Some("thermo:psi") => Some(pf.settings.scalar("gamma").ok_or_else(|| {
@@ -161,6 +162,75 @@ impl TotalPressure {
                 }
             }
         }
+    }
+}
+
+/// Both in an incompressible solver, whose pressure is over the density.
+pub(crate) struct Incompressible {
+    total: TotalPressure,
+    velocity: PressureVelocity,
+    ones: Vec<Option<f64>>,
+}
+
+impl Incompressible {
+    /// `None` when no patch is driven.
+    pub(crate) fn read(
+        (p, u): (&ScalarField, &VectorField),
+        mesh: &PolyMesh,
+        fv: &FvGeometry,
+    ) -> Result<Option<Self>> {
+        let total = TotalPressure::read(p, mesh)?;
+        if total.uses_psi() {
+            return Err(SolverError::Setup(
+                "p: totalPressure with psi is for a gas that is compressed, not for this solver"
+                    .into(),
+            ));
+        }
+        let velocity = PressureVelocity::read(u, mesh, fv)?;
+        let any =
+            !(total.patches.is_empty() && velocity.inlet.is_empty() && velocity.outlet.is_empty());
+        Ok(any.then(|| Self {
+            total,
+            velocity,
+            ones: vec![Some(1.0); mesh.n_faces() - mesh.n_internal_faces()],
+        }))
+    }
+
+    /// The velocity where the pressure drives it, from the flux.
+    pub(crate) fn velocity(
+        &self,
+        mesh: &PolyMesh,
+        fv: &FvGeometry,
+        bc: &mut VectorBoundary,
+        phi: &[f64],
+    ) {
+        self.velocity.update(mesh, fv, bc, &self.ones, phi);
+    }
+
+    /// The pressure where its total is given, from the flux and the velocity on the boundary.
+    pub(crate) fn pressure(
+        &self,
+        mesh: &PolyMesh,
+        bc: &mut Boundary,
+        u_b: &[Option<Vec3>],
+        phi: &[f64],
+    ) {
+        self.total.update(mesh, bc, (&self.ones, &[]), u_b, phi);
+    }
+
+    pub(crate) fn relax(&self, bc: &mut Boundary, before: &Boundary, alpha: f64) {
+        self.total.relax(bc, before, alpha);
+    }
+
+    /// Puts the values of these patches in the fields about to be written.
+    pub(crate) fn store(
+        &self,
+        mesh: &PolyMesh,
+        (p, p_b): (&mut ScalarField, &[Option<f64>]),
+        (u, u_b): (&mut VectorField, &[Option<Vec3>]),
+    ) {
+        p.store_patch_values(mesh, PRESSURE_KINDS, p_b);
+        u.store_patch_values(mesh, VELOCITY_KINDS, u_b);
     }
 }
 

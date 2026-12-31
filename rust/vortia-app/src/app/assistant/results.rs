@@ -292,6 +292,7 @@ fn rotors(case: &Case, time: &str, out: &mut Value) {
                 },
                 "torque_on_turning_walls": walls(&r.turning), "torque_on_still_walls": walls(&r.still),
                 "exact_torque_between_cylinders": r.exact,
+                "through": r.through.map(|t| json!({"flow_m3_per_s": t.flow, "total_pressure_rise_over_density": t.rise, "head_m": t.head(), "hydraulic_efficiency": r.efficiency()})),
                 "still_walls_take_more_than_the_rotor_gives_by": r.imbalance(),
                 "torque_swings": r.swinging.map(|s| json!({"mean_of_iterations": s.iterations, "from": s.least, "to": s.most})),
                 "note": "The blades stay where they are drawn (frozen rotor). A 2D section leaves out what a real impeller draws in from above and below, so its power is not that of the whole one."})

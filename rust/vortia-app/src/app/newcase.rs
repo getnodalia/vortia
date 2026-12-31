@@ -9,7 +9,7 @@ use nodalia_theme::engineering::{self as eng, Look, layout};
 use nodalia_theme::{Palette, for_egui, space};
 use vortia_cases::{
     Airfoil, Cavity, Channel, Drawn, Duct, DuctSection, DuctWall, EddyModel, Enclosure,
-    EnclosureShape, Geometry, InTime, Jet, Nozzle, NozzleKind, Plate, StirredTank,
+    EnclosureShape, Geometry, Impeller, InTime, Jet, Nozzle, NozzleKind, Plate, StirredTank,
     TransonicAirfoil, TubeArrangement, TubeBank, TubeWall,
 };
 use vortia_sketch::Measure;
@@ -36,6 +36,7 @@ pub(super) enum Kind {
     Duct,
     TubeBank,
     StirredTank,
+    Impeller,
     Elbow,
     Cavity,
     Enclosure,
@@ -54,11 +55,12 @@ pub(super) enum Kind {
 
 impl Kind {
     #[cfg(test)]
-    const ALL: [Kind; 18] = [
+    const ALL: [Kind; 19] = [
         Kind::Channel,
         Kind::Duct,
         Kind::TubeBank,
         Kind::StirredTank,
+        Kind::Impeller,
         Kind::Elbow,
         Kind::Cavity,
         Kind::Enclosure,
@@ -81,6 +83,7 @@ impl Kind {
             Kind::Duct => tr("Heated duct"),
             Kind::TubeBank => tr("Tube bank"),
             Kind::StirredTank => tr("Stirred tank"),
+            Kind::Impeller => tr("Fan or pump"),
             Kind::Elbow => tr("Mixing elbow"),
             Kind::Cavity => tr("Cavity"),
             Kind::Enclosure => tr("Heated enclosure"),
@@ -105,6 +108,7 @@ impl Kind {
             Kind::Duct => tr("Heat transfer in a pipe"),
             Kind::TubeBank => tr("Flow across heated tubes"),
             Kind::StirredTank => tr("Blades that turn in a tank"),
+            Kind::Impeller => tr("A centrifugal wheel, with or without casing"),
             Kind::Elbow => tr("Two streams that mix in a pipe"),
             Kind::Cavity => tr("Lid-driven square box"),
             Kind::Enclosure => tr("Air moved by a hot wall"),
@@ -147,6 +151,7 @@ impl Kind {
                 Kind::Duct,
                 Kind::TubeBank,
                 Kind::StirredTank,
+                Kind::Impeller,
                 Kind::Elbow,
                 Kind::Cavity,
                 Kind::Enclosure,
@@ -172,7 +177,10 @@ impl Kind {
                 "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
             }
             Kind::StirredTank => {
-                "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly."
+                "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine."
+            }
+            Kind::Impeller => {
+                "The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003."
             }
             Kind::Elbow => {
                 "A pipe that turns a right angle, with a thinner one that joins it in the bend and brings a warmer stream: the first tutorial of Ansys Fluent. Half of it is meshed in 3D, with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the flow, the pressure and the temperature at each inlet and outlet."
@@ -229,6 +237,7 @@ pub(super) struct NewCase {
     duct: Duct,
     tube_bank: TubeBank,
     stirred_tank: StirredTank,
+    impeller: Impeller,
     cavity: Cavity,
     enclosure: Enclosure,
     plate: Plate,
@@ -354,6 +363,7 @@ impl NewCase {
             duct: Duct::new(DuctSection::Pipe),
             tube_bank: TubeBank::new(TubeArrangement::Staggered),
             stirred_tank: StirredTank::default(),
+            impeller: Impeller::default(),
             cavity: Cavity::default(),
             enclosure: Enclosure::default(),
             plate: Plate::default(),
@@ -404,6 +414,7 @@ impl NewCase {
             Kind::Duct => "heated-duct",
             Kind::TubeBank => "tube-bank",
             Kind::StirredTank => "stirred-tank",
+            Kind::Impeller => "impeller",
             Kind::Elbow => "mixing-elbow",
             Kind::Cavity => "cavity",
             Kind::Enclosure => "enclosure",
@@ -463,6 +474,7 @@ impl NewCase {
             "duct" => Kind::Duct,
             "tube-bank" => Kind::TubeBank,
             "stirred-tank" => Kind::StirredTank,
+            "impeller" => Kind::Impeller,
             "elbow" => Kind::Elbow,
             "cavity" => Kind::Cavity,
             "enclosure" => Kind::Enclosure,
@@ -505,6 +517,7 @@ impl NewCase {
             Kind::Duct => Geometry::Duct(self.duct.clone()),
             Kind::TubeBank => Geometry::TubeBank(self.tube_bank.clone()),
             Kind::StirredTank => Geometry::StirredTank(self.stirred_tank.clone()),
+            Kind::Impeller => Geometry::Impeller(self.impeller.clone()),
             Kind::Cavity => Geometry::Cavity(self.cavity.clone()),
             Kind::Enclosure => Geometry::Enclosure(self.enclosure.clone()),
             Kind::Plate => Geometry::Plate(self.plate.clone()),
@@ -709,6 +722,7 @@ impl NewCase {
             Kind::Duct => duct_fields(ui, &mut self.duct),
             Kind::TubeBank => tube_bank_fields(ui, &mut self.tube_bank),
             Kind::StirredTank => stirred_tank_fields(ui, &mut self.stirred_tank),
+            Kind::Impeller => impeller_fields(ui, &mut self.impeller),
             Kind::Cavity => cavity_fields(ui, &mut self.cavity),
             Kind::Enclosure => enclosure_fields(ui, &mut self.enclosure),
             Kind::Plate => plate_fields(ui, &mut self.plate),
@@ -2061,6 +2075,95 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
         ui.label(RichText::new(tr(
             "A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.",
         )).weak());
+    }
+}
+
+fn impeller_fields(ui: &mut Ui, w: &mut Impeller) {
+    let before = w.clone();
+    grid(ui, "new_impeller", |ui| {
+        row(ui, tr("What is solved"), |ui| {
+            ui.selectable_value(&mut w.whole, false, tr("A section, one cell high"));
+            ui.selectable_value(&mut w.whole, true, tr("The whole wheel, in 3D"));
+        });
+        row(ui, tr("Inlet diameter"), |ui| {
+            value(ui, &mut w.inlet_diameter, "m")
+        });
+        row(ui, tr("Wheel diameter"), |ui| {
+            value(ui, &mut w.outlet_diameter, "m")
+        });
+        row(ui, tr("Height at the inlet"), |ui| {
+            value(ui, &mut w.inlet_height, "m")
+        });
+        row(ui, tr("Height at the outlet"), |ui| {
+            value(ui, &mut w.outlet_height, "m")
+        });
+        row(ui, tr("Blades"), |ui| {
+            ui.add(DragValue::new(&mut w.blades).speed(0.1).range(2..=100));
+        });
+        row(ui, tr("Blade thickness"), |ui| {
+            value(ui, &mut w.blade_thickness, "m")
+        });
+        row(ui, tr("Blade angle at the inlet"), |ui| {
+            value(ui, &mut w.inlet_angle, "°")
+        });
+        row(ui, tr("Blade angle at the outlet"), |ui| {
+            value(ui, &mut w.outlet_angle, "°")
+        });
+        row(ui, tr("Speed"), |ui| value(ui, &mut w.rpm, "rpm"));
+        row(ui, tr("Given at the inlet"), |ui| {
+            let mut pressure = w.inlet_pressure.is_some();
+            ui.selectable_value(&mut pressure, false, tr("Volume flow"));
+            ui.selectable_value(&mut pressure, true, tr("Total pressure"));
+            if pressure != w.inlet_pressure.is_some() {
+                w.inlet_pressure = pressure.then_some(0.0);
+            }
+        });
+        if let Some(pressure) = &mut w.inlet_pressure {
+            row(ui, tr("Total pressure"), |ui| value(ui, pressure, "Pa"));
+            row(ui, tr("Expected flow"), |ui| value(ui, &mut w.flow, "m³/s"));
+        } else {
+            row(ui, tr("Volume flow"), |ui| value(ui, &mut w.flow, "m³/s"));
+        }
+        row(ui, tr("Spiral casing"), |ui| {
+            let mut casing = w.casing.is_some();
+            ui.checkbox(&mut casing, "");
+            w.set_casing(casing);
+        });
+        if let Some(casing) = &mut w.casing {
+            row(ui, tr("Casing radius at the tongue"), |ui| {
+                value(ui, &mut casing.start, "m")
+            });
+            row(ui, tr("Casing radius at its end"), |ui| {
+                value(ui, &mut casing.end, "m")
+            });
+            row(ui, tr("Casing height at its end"), |ui| {
+                value(ui, &mut casing.height, "m")
+            });
+            row(ui, tr("Duct length"), |ui| value(ui, &mut casing.duct, "m"));
+        }
+        row(ui, tr("Density"), |ui| value(ui, &mut w.density, "kg/m³"));
+        row(ui, tr("Viscosity"), |ui| {
+            value(ui, &mut w.viscosity, "m²/s")
+        });
+        row(ui, tr("Cells across"), |ui| count(ui, &mut w.cells));
+        row(ui, tr("Turbulence model"), |ui| {
+            for (model, title) in [
+                (EddyModel::KOmegaSst, "k-ω SST"),
+                (EddyModel::RealizableKEpsilon, tr("Realizable k-ε")),
+            ] {
+                ui.selectable_value(&mut w.model, model, title);
+            }
+        });
+        row(ui, tr("First cell y+"), |ui| value(ui, &mut w.y_plus, ""));
+    });
+    w.keep_fitting(&before);
+    ui.add_space(space::SM);
+    let note = |text| RichText::new(text).weak();
+    ui.label(note(tr(
+        "A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.",
+    )));
+    if w.whole {
+        ui.label(note(tr("Solving the whole wheel takes some minutes.")));
     }
 }
 

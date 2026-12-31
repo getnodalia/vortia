@@ -57,6 +57,10 @@ fn head(r: &RotorReport) -> String {
     )
 }
 
+fn percent(part: f64) -> String {
+    format!("{:.1} %", 100.0 * part)
+}
+
 /// The figures a rotor is judged by, for the panel beside the picture.
 pub(super) fn figures(r: &RotorReport) -> KeyFigures {
     let (torque, power) = units(r);
@@ -64,6 +68,15 @@ pub(super) fn figures(r: &RotorReport) -> KeyFigures {
         tr("Power").to_owned(),
         format!("{} {power}", said(r.power())),
     )];
+    if let Some(t) = r.through {
+        rows.push((
+            tr("Head").to_owned(),
+            format!("{} m", four_digits(t.head())),
+        ));
+    }
+    if let Some(part) = r.efficiency() {
+        rows.push((tr("Hydraulic efficiency").to_owned(), percent(part)));
+    }
     // Of a whole turbine, what its catalogue and the papers give.
     if let Some(number) = r.power_number().filter(|_| !r.is_two_dimensional()) {
         rows.push((trf("Power over {}", &[&"ρN³D⁵"]), four_digits(number)));
@@ -95,6 +108,22 @@ fn told(r: &RotorReport) -> Told {
         [tr("Torque to turn it").to_owned(), with(r.torque(), torque)],
         [tr("Power").to_owned(), with(r.power(), power)],
     ];
+    if let Some(t) = r.through {
+        let flow = if flat { "m³/s/m" } else { "m³/s" };
+        values.push([tr("Volume flow").to_owned(), with(t.flow, flow)]);
+        let (rise, unit) = match r.density.filter(|_| !r.per_unit_density) {
+            Some(density) => (t.rise * density, "Pa"),
+            None => (t.rise, "m²/s²"),
+        };
+        values.push([
+            tr("Rise of the total pressure").to_owned(),
+            with(rise, unit),
+        ]);
+        values.push([tr("Head").to_owned(), with(t.head(), "m")]);
+    }
+    if let Some(part) = r.efficiency() {
+        values.push([tr("Hydraulic efficiency").to_owned(), percent(part)]);
+    }
     if let Some(number) = r.power_number() {
         let over = if flat { "ρN³D⁴" } else { "ρN³D⁵" };
         values.push([trf("Power over {}", &[&over]), four_digits(number)]);
@@ -139,7 +168,15 @@ fn told(r: &RotorReport) -> Told {
     }
     // Two smooth cylinders have no blades: neither of these is about them.
     let bladed = r.exact.is_none();
-    if flat && bladed {
+    if r.efficiency().is_some() {
+        notes.push(tr(
+            "The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.",
+        ).to_owned());
+    }
+    if flat && !r.closed {
+        notes.push(tr("This is a section: its flow, torque and power are those of each metre along the axis.").to_owned());
+    }
+    if flat && bladed && r.closed {
         notes.push(tr(
             "This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.",
         ).to_owned());
@@ -262,6 +299,7 @@ mod tests {
             closed: true,
             exact: None,
             swinging: None,
+            through: None,
         };
         let text = markdown(std::slice::from_ref(&rotor));
         for word in ["120 rpm", "20000", "0.05 N·m/m", "| tank | 0.049", "2 %"] {
@@ -287,10 +325,24 @@ mod tests {
             iterations: 500,
         });
         assert_eq!(figures(&rotor).rows.len(), 2);
-        let text = markdown(&[rotor]);
+        let text = markdown(std::slice::from_ref(&rotor));
         for word in ["0.04 m⁵/s²", "ρN³D⁵", "last 500", "divided by it"] {
             assert!(text.contains(word), "{word}: {text}");
         }
         assert!(!text.contains("whole impeller"));
+
+        // A pump: 3 l/s that gain 24 m2/s2 for 1000 kg/m3 and 80 W.
+        (rotor.per_unit_density, rotor.density) = (false, Some(1000.0));
+        (rotor.closed, rotor.swinging) = (false, None);
+        rotor.speed = 80.0 / 0.05;
+        rotor.through = Some(vortia_post::Through {
+            flow: 3.0e-3,
+            rise: 24.0,
+        });
+        let text = markdown(std::slice::from_ref(&rotor));
+        for word in ["0.003 m³/s", "24000 Pa", "2.447 m", "90.0 %", "leaks back"] {
+            assert!(text.contains(word), "{word}: {text}");
+        }
+        assert_eq!(figures(&rotor).rows.len(), 4);
     }
 }

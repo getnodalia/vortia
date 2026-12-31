@@ -165,8 +165,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -682,3 +682,11 @@ the disc must end between the two ends of the blades, which stand on it	el disco
 the blades do not fit around the shaft: use fewer or thinner ones, or a wider shaft	las palas no caben alrededor del eje: usa menos o más finas, o un eje más ancho
 the rotor must leave some room to the baffles, or to the tank's wall: a twentieth of its radius at least	el rotor debe dejar algo de sitio hasta los deflectores, o hasta la pared del depósito: una vigésima parte de su radio como mínimo
 the cells at the walls are too thin for this tank: raise y-plus	las celdas de las paredes son demasiado finas para este depósito: sube y-plus
+the blades must start inside nine tenths and a half of the wheel	las palas deben empezar dentro del 95 % del radio del rodete
+{} must be between 8 and 172 degrees, not {}	{} debe estar entre 8 y 172 grados, no {}
+the blades leave too little room for the fluid: use fewer or thinner ones	las palas dejan muy poco sitio al fluido: usa menos o más finas
+the casing must leave some room around the wheel: a thirtieth of its radius at least	la carcasa debe dejar algo de sitio alrededor del rodete: una trigésima parte de su radio como mínimo
+the casing must end farther out than it starts: between 1.15 and 4 times as far	la carcasa debe acabar más lejos de lo que empieza: entre 1.15 y 4 veces más
+the casing must be at least as high as the exit of the wheel, and rise less than it grows	la carcasa debe ser al menos tan alta como la salida del rodete, y subir menos de lo que crece
+the total pressure at the inlet must be a number of pascals under 1e9, not {}	la presión total en la entrada debe ser un número de pascales menor que 1e9, no {}
+p: totalPressure with psi is for a gas that is compressed, not for this solver	p: totalPressure con psi es para un gas que se comprime, no para este solver

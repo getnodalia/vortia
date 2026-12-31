@@ -69,6 +69,9 @@ fn within(x: f64, lo: f64, hi: f64) -> bool {
 }
 
 impl Settling {
+    /// The moment is what is asked of a rotor whose flow swings. What pushes it aside is noise about
+    /// nothing there, and may move by so many times as much.
+    const ASIDE: f64 = 10.0;
     const DEFAULT_ITERATIONS: i64 = 500;
 
     fn valid(&self) -> bool {
@@ -102,8 +105,13 @@ impl Settling {
         };
         // Compared so that a number that is not one is not steady.
         let of_drag = if self.turning { largest } else { drag.abs() };
-        moved(|v| v[0]) <= self.change * of_drag
-            && moved(|v| v[1]) <= self.change * largest
+        let aside = if self.turning && self.swinging {
+            Self::ASIDE * self.change
+        } else {
+            self.change
+        };
+        moved(|v| v[0]) <= aside * of_drag
+            && moved(|v| v[1]) <= aside * largest
             && moved(|v| v[2]) <= self.change * largest
     }
 }
@@ -241,6 +249,12 @@ impl Watched {
         if self.seen.back() != Some(&coefficients) {
             self.take(coefficients);
         }
+    }
+
+    /// The residual above which the flow is not found yet, however still the forces are. That of a
+    /// flow that swings never gets as low as that of one that stands still.
+    pub(crate) fn lost(&self) -> f64 {
+        crate::openings::LOST * if self.settling.swinging { 5.0 } else { 1.0 }
     }
 
     pub(crate) fn steady(&self) -> bool {
@@ -834,5 +848,25 @@ mod tests {
         // One that still falls.
         let falls = |i: f64| [0.0, 0.0, -0.04 * (1.0 + swing(i) - 0.001 * i)];
         assert!(!steady(true, true, &falls));
+        // What pushes the rotor aside may move by more, but not by anything.
+        let aside = |by: f64| move |i: f64| [0.04 * by * i / 100.0, 0.0, -0.04];
+        assert!(steady(true, true, &aside(0.1)));
+        assert!(!steady(true, false, &aside(0.1)));
+        assert!(!steady(true, true, &aside(0.5)));
+    }
+
+    #[test]
+    fn a_flow_that_swings_is_found_with_higher_residuals() {
+        let lost = |swinging| {
+            Watched::new(Settling {
+                change: 0.01,
+                iterations: 100,
+                turning: true,
+                swinging,
+            })
+            .lost()
+        };
+        assert_eq!(lost(false), crate::openings::LOST);
+        assert!(lost(true) > lost(false) && lost(true) < 0.1);
     }
 }

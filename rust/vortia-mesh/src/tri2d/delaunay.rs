@@ -181,6 +181,8 @@ pub(super) struct Dt {
     vert_tri: Vec<usize>,
     /// The protected boundary edges and the patch each belongs to.
     pub segs: HashMap<(usize, usize), usize>,
+    /// The patches whose segments have the region on both sides ([`super::INNER`]).
+    pub inner: Vec<usize>,
     /// Vertices that could not be inserted (a degenerate cavity), counted for the report.
     pub skipped: usize,
 }
@@ -214,6 +216,7 @@ impl Dt {
             },
             vert_tri: vec![0, 0, 0],
             segs: HashMap::new(),
+            inner: Vec::new(),
             skipped: 0,
         }
     }
@@ -540,8 +543,14 @@ impl Dt {
         Ok(())
     }
 
+    /// The patch of the edge between two vertices, if it is on the boundary of the region.
+    pub fn boundary(&self, a: usize, b: usize) -> Option<usize> {
+        let patch = self.segs.get(&key(a, b)).copied()?;
+        (!self.inner.contains(&patch)).then_some(patch)
+    }
+
     /// Marks the triangles inside the region: the outside is reached from the super-triangle,
-    /// and every protected segment crossed turns the inside to the outside and back.
+    /// and every segment of the boundary crossed turns the inside to the outside and back.
     pub fn label(&mut self) {
         let mut label: Vec<Option<bool>> = vec![None; self.tris.len()];
         // A triangle with a corner of the super-triangle is always outside.
@@ -568,7 +577,7 @@ impl Dt {
                     continue;
                 }
                 let (a, b) = tri.edge(i);
-                let crossing = self.segs.contains_key(&key(a, b));
+                let crossing = self.boundary(a, b).is_some();
                 if let Some(l) = label.get_mut(nb) {
                     *l = Some(here ^ crossing);
                 }

@@ -460,3 +460,107 @@ fn a_region_without_walls_has_nothing_to_put_layers_on() {
         .to_string();
     assert!(err.contains("no wall"), "{err}");
 }
+
+/// A plate with a hole whose wall may have layers, and a circle around it that no cell crosses.
+#[test]
+fn a_curve_inside_the_region_is_kept_and_has_no_patch() {
+    let circle = |r: f64, name: &str, kind: &str| {
+        let n = 48;
+        let at = |k: usize| {
+            let a = std::f64::consts::TAU * (k % n) as f64 / n as f64;
+            [2.0 + r * a.cos(), 2.0 + r * a.sin()]
+        };
+        vec![Segment {
+            points: (0..=n).map(at).collect(),
+            patch: name.to_owned(),
+            kind: kind.to_owned(),
+            size: None,
+        }]
+    };
+    let mut region = rectangle(4.0, 4.0);
+    region.loops.push(circle(0.5, "hole", "wall"));
+    region.loops.push(circle(1.2, "edge", INNER));
+    for layers in [None, Some((0.02, 1.2, 4))] {
+        let mut options = planar(0.2);
+        options.layers = layers.map(|(first, growth, count)| Layers {
+            first,
+            growth,
+            count,
+        });
+        let (mesh, geo) = built(mesh(&region, &options).unwrap());
+        assert!(mesh.patch("edge").is_none());
+        assert!(mesh.patch("hole").is_some());
+        let volume: f64 = geo.cell_volumes.iter().sum();
+        let hole = 24.0 * 0.25 * (std::f64::consts::TAU / 48.0).sin();
+        assert!((volume - (16.0 - hole)).abs() < 1.0e-9, "{volume}");
+        let (mut within, mut without) = (0, 0);
+        for face in mesh.patch("frontAndBack").unwrap().faces() {
+            let radii: Vec<f64> = (mesh.face(face).iter())
+                .map(|&i| mesh.points()[i])
+                .map(|p| (p.x - 2.0).hypot(p.y - 2.0))
+                .collect();
+            // The points on the curve are between the arc and its chords.
+            if radii.iter().all(|&r| r < 1.2 + 1.0e-9) {
+                within += 1;
+            } else {
+                assert!(radii.iter().all(|&r| r > 1.197), "{radii:?}");
+                without += 1;
+            }
+        }
+        assert!(within > 100 && without > 100, "{within} {without}");
+    }
+}
+
+/// Three layers between a floor and a roof that rises along x, with the floor and the roof of the
+/// second half in the patch of the outlet's side.
+#[test]
+fn layers_are_stacked_under_a_roof_that_rises() {
+    let made = stack(
+        &rectangle(2.0, 1.0),
+        &planar(0.2),
+        &Stack {
+            levels: &[0.0, 0.2, 0.6, 1.0],
+            height: &|p| 1.0 + 0.5 * p[0],
+            patches: &[("floor", "wall"), ("top", "patch")],
+            of: &|p| usize::from(p[0] > 1.0),
+        },
+    )
+    .unwrap();
+    let flat = mesh(&rectangle(2.0, 1.0), &planar(0.2)).unwrap();
+    let cells = flat.owner.iter().max().unwrap() + 1;
+    let (mesh, geo) = built(made);
+    assert_eq!(mesh.n_cells(), 3 * cells);
+    let report = check(&mesh, &geo);
+    assert!(report.is_ok(), "{:?}", report.failed_checks());
+    let volume: f64 = geo.cell_volumes.iter().sum();
+    assert!((volume - 3.0).abs() < 1.0e-9, "{volume}");
+    let area = |name: &str| -> [f64; 3] {
+        let faces = mesh.patch(name).unwrap().faces();
+        faces.fold([0.0; 3], |a, f| {
+            let n = geo.face_areas[f];
+            [a[0] + n.x, a[1] + n.y, a[2] + n.z]
+        })
+    };
+    // The inlet is a metre high and the outlet two.
+    assert!((area("inlet")[0] + 1.0).abs() < 1.0e-9);
+    assert!((area("outlet")[0] - 2.0).abs() < 1.0e-9);
+    // Together the floor, the roof and the side they share a name with close the rest.
+    let (floor, top, bottom) = (area("floor"), area("top"), area("bottom"));
+    assert!(
+        (floor[0] + top[0] + 1.0).abs() < 1.0e-9,
+        "{floor:?} {top:?}"
+    );
+    assert!((top[1] + bottom[1]).abs() < 1.0e-9 && bottom[1] < -2.9);
+    assert!((floor[2] + top[2]).abs() < 1.0e-9);
+    let flat_levels = |levels: &[f64]| {
+        let layers = Stack {
+            levels,
+            height: &|_| 1.0,
+            patches: &[("floor", "wall")],
+            of: &|_| 0,
+        };
+        stack(&rectangle(2.0, 1.0), &planar(0.2), &layers)
+    };
+    assert!(flat_levels(&[0.0, 1.0]).is_ok());
+    assert!(flat_levels(&[0.0]).is_err() && flat_levels(&[0.0, 0.5, 0.4, 1.0]).is_err());
+}

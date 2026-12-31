@@ -42,6 +42,24 @@ pub struct Swinging {
     pub iterations: usize,
 }
 
+/// What the fluid that goes through a rotor takes from it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Through {
+    /// In m³/s; for a metre along the axis in a 2D case.
+    pub flow: f64,
+    /// The total pressure it leaves with over the one it came in with, both means over what goes
+    /// through and divided by the density, in m²/s².
+    pub rise: f64,
+}
+
+impl Through {
+    /// The height it could climb with that, in metres.
+    pub fn head(&self) -> f64 {
+        self.rise / GRAVITY
+    }
+}
+
+const GRAVITY: f64 = 9.806_65;
 /// How many iterations a mean is taken over, and how few there may be.
 const LAST: usize = 500;
 const FEWEST: usize = 100;
@@ -74,9 +92,33 @@ pub struct RotorReport {
     pub exact: Option<f64>,
     /// When the torque still swung at the end of the run: the walls above are of one moment of it.
     pub swinging: Option<Swinging>,
+    /// Of the only rotor of an incompressible flow that comes in and goes out.
+    pub through: Option<Through>,
 }
 
 impl RotorReport {
+    /// The power the fluid takes: negative when it gives it.
+    pub fn taken(&self) -> Option<f64> {
+        let density = match self.density {
+            _ if self.per_unit_density => 1.0,
+            density => density?,
+        };
+        self.through.map(|t| density * t.flow * t.rise)
+    }
+
+    /// The part of the power of the shaft the fluid leaves with, or in a turbine the part of what
+    /// the fluid loses that gets to the shaft. `None` when both lose.
+    pub fn efficiency(&self) -> Option<f64> {
+        let (taken, power) = (self.taken()?, self.power());
+        if taken > 0.0 && power > 0.0 {
+            Some(taken / power)
+        } else if taken < 0.0 && power < 0.0 {
+            Some(power / taken)
+        } else {
+            None
+        }
+    }
+
     /// What the shaft must give to keep it turning: negative when the flow drives the rotor. The
     /// mean of it when it swings.
     pub fn torque(&self) -> f64 {
@@ -276,9 +318,33 @@ impl Case {
             closed,
             exact,
             swinging: None,
+            through: None,
         };
+        let turning = zones.iter().filter(|z| z.omega.norm() > 0.0).count();
+        if !closed && turning == 1 {
+            report.through = self.through(time, if flat { long } else { 1.0 });
+        }
         report.swinging = self.swinging(time, zone, axis, &report);
         Ok(report)
+    }
+
+    /// What goes through the case, over `long`, and how much its total pressure rises.
+    fn through(&self, time: &str, long: f64) -> Option<Through> {
+        let openings = self.openings(time).ok()?.openings;
+        let side = |inwards: bool| {
+            let (mut flow, mut carried) = (0.0, 0.0);
+            for o in openings.iter().filter(|o| (o.flux < 0.0) == inwards) {
+                flow += o.flux.abs();
+                carried += o.flux.abs() * o.total_pressure?;
+            }
+            (flow > 0.0).then_some((flow, carried / flow))
+        };
+        let ((flow, before), (_, after)) = (side(true)?, side(false)?);
+        let through = Through {
+            flow: flow / long,
+            rise: after - before,
+        };
+        (through.flow.is_finite() && through.rise.is_finite()).then_some(through)
     }
 
     /// The last iterations of the torque, when a `forceCoeffs` recorded that of the same walls up
@@ -353,5 +419,48 @@ impl Case {
             most,
             iterations: n,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rotor_and_its_fluid_share_what_the_shaft_gives() {
+        let rotor = |moment: f64, rise: f64, density, per_unit_density| RotorReport {
+            zone: "wheel".to_owned(),
+            speed: 10.0,
+            diameter: 0.2,
+            height: Some(0.01),
+            density,
+            viscosity: None,
+            per_unit_density,
+            // What the fluid does to the walls: against the turn when they push it.
+            turning: vec![WallTorque {
+                patch: "rotor".to_owned(),
+                pressure: -moment,
+                friction: 0.0,
+            }],
+            still: vec![],
+            closed: false,
+            exact: None,
+            swinging: None,
+            through: Some(Through { flow: 0.01, rise }),
+        };
+        let part = |r: RotorReport| r.efficiency();
+        let near = |a: Option<f64>, b: f64| (a.unwrap() - b).abs() < 1.0e-12;
+        // A pump: 100 W at the shaft, 80 to the fluid.
+        let pump = rotor(10.0, 8.0, Some(1000.0), false);
+        assert!((pump.taken().unwrap() - 80.0).abs() < 1.0e-9);
+        assert!((pump.through.unwrap().head() - 8.0 / GRAVITY).abs() < 1.0e-12);
+        assert!(near(part(pump), 0.8));
+        // The same over the density, and one whose density nobody knows.
+        assert!(near(part(rotor(0.01, 8.0, None, true)), 0.8));
+        assert_eq!(part(rotor(10.0, 8.0, None, false)), None);
+        // A turbine: the fluid gives 100 W, 90 get to the shaft.
+        assert!(near(part(rotor(-9.0, -10.0, Some(1000.0), false)), 0.9));
+        // A brake, that the shaft turns and the fluid loses too.
+        assert_eq!(part(rotor(10.0, -8.0, Some(1000.0), false)), None);
     }
 }

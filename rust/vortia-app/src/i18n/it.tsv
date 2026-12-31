@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Un file .stl, .obj, .ply, .g
 A .vor, .bdf or .inp file	Un file .vor, .bdf o .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Un .wbpj non contiene mesh o caso: si trovano nella cartella '{}', che deve essere accanto a esso. Copia l'intero progetto (o archivialo da Workbench come .wbpz). Elenca {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Un profilo NACA a 4 cifre in una corrente con qualsiasi angolo d'attacco, su una griglia a C che Vortia genera da sé: turbolento, incomprimibile, stazionario (simpleFoam) con Spalart–Allmaras o k-ω SST. I coefficienti di portanza, resistenza e momento e la curva Cp escono da `vortia airfoil`. Il NACA 0012 con Reynolds 6·10⁶ per impostazione predefinita.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	L'angolo di una pala è quello che forma con il cerchio che attraversa: sotto i 90° si inclina all'indietro, sopra i 90° in avanti. La voluta si adatta alla portata finché non ne cambi le misure.
 A block with a volumetric heat source, cooled from below and above.	Un blocco con una sorgente di calore volumetrica, raffreddato dal basso e dall'alto.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Un corpo letto da un file in una galleria del vento costruita attorno a esso: una superficie STL, OBJ, PLY, glTF o STEP viene generata in 3D con raffinamento octree (Spalart–Allmaras o k-ω SST), un disegno DXF, per esempio il fianco di un'auto o una sezione alare, in 2D con triangoli (laminare, incomprimibile). La resistenza è la forza sulla patch `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Un caso è conservato e mostrato in metri, chilogrammi, secondi, kelvin e pascal
+A centrifugal wheel, with or without casing	Una girante centrifuga, con o senza voluta
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Una scatola chiusa d'aria con una parete calda e una fredda: il fluido si muove perché il lato caldo pesa meno. Laminare e stazionario (buoyantBoussinesqSimpleFoam), per differenze di temperatura fino a circa 30 K in aria e numeri di Rayleigh fino a circa 10⁸. Il caso di de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Un contorno chiuso che quoti in uno schizzo, con un nome su ogni spigolo: `inlet` è dove entra il fluido, `outlet` dove esce, `symmetry` un piano di simmetria e ogni altro nome una parete. Generato con triangoli da Vortia stessa ed eseguito come flusso laminare, incomprimibile, stazionario (simpleFoam). Lo schizzo è conservato nel caso.
 A cold wall heated from one face for a day.	Una parete fredda riscaldata su una faccia per un giorno.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nome laminato (
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Un tubo tondo, o lo spazio tra due piastre larghe, la cui parete riscalda o raffredda ciò che vi scorre. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso. I risultati danno il numero di Nusselt e l'attrito accanto a quelli di un tubo liscio.
 A saved sketch	Uno schizzo salvato
 A section, in 2D	Una sezione, in 2D
+A section, one cell high	Una sezione, alta una cella
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un piccolo orifizio in una parete che lascia uscire l'aria nell'atmosfera aperta, come spicchio di 5° del corpo di rivoluzione: comprimibile, k-ω SST, stazionario (rhoSimpleFoam). Il caso pratico di un getto con rapporto di pressione 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un telaio spaziale inizia con la riga space. I nodi prendono x y z con y verso l'alto; le aste possono essere ruotate attorno al proprio asse. I carichi sono in kN, kN/m e kN·m, lungo gli assi globali quando un carico dice global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Una scatola quadrata chiusa su ogni lato, con la parete superiore che scorre: laminare, incomprimibile, stazionario (simpleFoam). Numero di Reynolds 100 per impostazione predefinita, il caso di Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Una piastra d'acciaio tirata da un'estremità: lo sforzo si accumula al foro.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Un canale 2D rettilineo con il fluido in ingresso da sinistra: laminare, incomprimibile, stazionario (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Un serbatoio con un rotore al centro, visto dall'alto, con o senza frangiflutti sulla parete. Incomprimibile e stazionario (simpleFoam), con il fluido intorno alle pale risolto in un sistema che gira con loro: laminare sotto un numero di Reynolds di 300, turbolento sopra. I risultati danno la coppia e la potenza per ogni metro di pala. Senza pale né frangiflutti è il flusso tra due cilindri, la cui coppia laminare è nota esattamente.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Un serbatoio con un rotore al centro, visto dall'alto, con o senza frangiflutti sulla parete. Incomprimibile e stazionario (simpleFoam), con il fluido intorno alle pale risolto in un sistema che gira con loro: laminare sotto un numero di Reynolds di 300, turbolento sopra. I risultati danno la coppia e la potenza per ogni metro di pala. Senza pale né frangiflutti è il flusso tra due cilindri, la cui coppia laminare è nota esattamente. Si può risolvere anche il serbatoio intero in 3D, con una turbina Rushton.
 A thin plate loaded in its own plane	Una piastra sottile caricata nel proprio piano
 A wall for each of the {} parts, to read their forces apart	Una parete per ciascuna delle {} parti, per leggerne separatamente le forze
 A wing	Un'ala
@@ -175,6 +178,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Tra piastre
 Between rows	Tra le file
 Between tubes of a row	Tra i tubi di una fila
+Blade angle at the inlet	Angolo della pala all'ingresso
+Blade angle at the outlet	Angolo della pala all'uscita
 Blade height	Altezza delle pale
 Blade length	Lunghezza delle pale
 Blade thickness	Spessore delle pale
@@ -220,6 +225,9 @@ Cantilever with a tip load	Mensola con carico in punta
 Case	Caso
 Case report	Report del caso
 Cases	Casi
+Casing height at its end	Altezza della voluta alla fine
+Casing radius at its end	Raggio della voluta alla fine
+Casing radius at the tongue	Raggio della voluta alla lingua
 Cavity	Cavità
 Cell edges	Bordi delle celle
 Cell size	Dimensione della cella
@@ -455,6 +463,7 @@ Drawn region	Regione disegnata
 Drawn upside down, as is usual: the suction that lifts is up.	Disegnato capovolto, come d’uso: la depressione che sostiene è in alto.
 Drop a case folder or a geometry file to open it	Trascina una cartella di caso o un file di geometria qui per aprirlo
 Duct	Condotto
+Duct length	Lunghezza del condotto
 Duct with heat addition (Rayleigh)	Condotto con apporto di calore (Rayleigh)
 Duplicate case	Duplica caso
 Duplicate the case	Duplica il caso
@@ -499,6 +508,7 @@ Exit pressure	Pressione di uscita
 Exit temperature	Temperatura di uscita
 Exit velocity	Velocità di uscita
 Expansion coefficient	Coefficiente di dilatazione
+Expected flow	Portata prevista
 Extend	Estendi
 Extruded outline	Contorno estruso
 Face +x	Faccia +x
@@ -509,6 +519,7 @@ Face −y	Faccia −y
 Face −z (bottom)	Faccia −z (inferiore)
 Faces	Facce
 Failed	Non riuscito
+Fan or pump	Ventilatore o pompa
 Features	Funzioni
 Field	Campo
 Field change	Variazione del campo
@@ -621,6 +632,7 @@ Geometry	Geometria
 Gerber beam (beam with hinges)	Trave Gerber (trave con cerniere)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Dai dimensioni e carichi; il modello viene scritto perché tu possa continuare a modificarlo.
+Given at the inlet	Dato all'ingresso
 Glass	Vetro
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Soluzione di Glauert a linea portante per un'ala rastremata: portanza, resistenza indotta ed efficienza d'apertura.
 Go to the boundary conditions	Vai alle condizioni al contorno
@@ -648,6 +660,7 @@ Half section	Mezza sezione
 Half side	Mezzo lato
 Half-sine pulse	Impulso a mezza sinusoide
 Harmonic force	Forza armonica
+Head	Prevalenza
 Head loss	Perdita di carico
 Heat	Calore
 Heat capacity per volume	Capacità termica per volume
@@ -669,6 +682,8 @@ Heated duct	Condotto riscaldato
 Heated enclosure	Cavità riscaldata
 Heated wall	Parete riscaldata
 Height	Altezza
+Height at the inlet	Altezza all'ingresso
+Height at the outlet	Altezza all'uscita
 Height z	Altezza z
 Height, point {} to {}	Altezza, punto {} a {}
 Held displacements	Spostamenti imposti
@@ -703,6 +718,7 @@ How numbers are written.	Come vengono scritti i numeri.
 How the mouse and the trackpad move a view.	Come il mouse e il trackpad muovono una vista.
 How the window looks and how big it is.	Aspetto della finestra e sue dimensioni.
 How you hear about new versions.	Come vieni a sapere delle nuove versioni.
+Hydraulic efficiency	Rendimento idraulico
 I or H section	Sezione a I o a H
 If it was moved or deleted, Home shows instead	Se è stato spostato o eliminato, viene mostrata la Home
 Imbalance	Squilibrio
@@ -1170,6 +1186,7 @@ Reynolds number	Numero di Reynolds
 Reynolds number {}, {} diameters from the inlet	Numero di Reynolds {}, a {} diametri dall'ingresso
 Right reaction	Reazione destra
 Right side	Lato destro
+Rise of the total pressure	Aumento della pressione totale
 Rise time	Tempo di salita
 Rocket equation	Equazione del razzo
 Roller	Rullo
@@ -1306,6 +1323,7 @@ Solve	Risolvi
 Solved	Risolto
 Solver	Solutore
 Solver numbers	Numeri del solutore
+Solving the whole wheel takes some minutes.	Risolvere la girante intera richiede alcuni minuti.
 Solving…	Risoluzione in corso…
 Some data files could not be indexed.	Alcuni file di dati non è stato possibile indicizzarli.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Alcuni fori escono da una faccia che non è piana e i loro passaggi sono esclusi: falli terminare su una faccia piana nel programma CAD.
@@ -1325,6 +1343,7 @@ Speed of sound	Velocità del suono
 Speed out	Velocità in uscita
 Sphere	Sfera
 Sphere stress	Sforzo sferico
+Spiral casing	Voluta
 Spread	Dispersione
 Spring	Molla
 Spring index	Indice della molla
@@ -1453,6 +1472,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	I punti sono i modi della struttura.
 The drawing	Il disegno
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Lo spigolo più vicino a ogni punto, entro un millimetro, viene arrotondato: digita un punto su di esso, come il centro dello spigolo.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Il rendimento non conta ciò che torna indietro per le perdite attorno alla girante né l'attrito all'esterno dei suoi dischi: quello di una macchina reale è minore.
 The end time has to be after the start time.	Il tempo finale deve essere successivo al tempo iniziale.
 The engine checks these entries when a run starts.	Il motore verifica queste voci all'avvio di un'esecuzione.
 The engine could not start: {}	Impossibile avviare il motore: {}
@@ -1528,7 +1548,9 @@ The time step has to be greater than zero.	Il passo temporale deve essere maggio
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	La velocità è sopra 3 m/s, di solito il limite per rumore ed erosione nelle tubazioni dell'acqua.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	L'urto debole (o forte) che un cuneo genera in una corrente supersonica, dalla relazione θ–β–M.
 The wedge angle	L'angolo del cuneo
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	La girante di un ventilatore o di una pompa centrifuga: pale curve tra due dischi, da sola o in una voluta. Incomprimibile, turbolento e stazionario (simpleFoam), con il fluido attorno alle pale risolto in un sistema che gira con esse, in una sezione di una cella tra i dischi o in 3D. I risultati danno la coppia, la potenza, la prevalenza e il rendimento. In partenza, la girante di pompa misurata da Pedersen, Larsen e Jacobsen nel 2003.
 The whole tank, in 3D	Tutto il serbatoio, in 3D
+The whole wheel, in 3D	La girante intera, in 3D
 The write interval has to be greater than zero.	L'intervallo di scrittura deve essere maggiore di zero.
 The {} folder holds no fields.	La cartella {} non contiene campi.
 The {} needs three numbers.	{} richiede tre numeri.
@@ -1546,6 +1568,7 @@ Thin-walled pressure vessel	Recipiente in pressione a parete sottile
 This case	Questo caso
 This flow has no openings to compare.	Questo flusso non ha aperture da confrontare.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	È una sezione, per ogni metro di pala: dall'alto e dal basso non entra nulla come in un serbatoio reale, quindi la sua potenza non è quella di una girante intera.
+This is a section: its flow, torque and power are those of each metre along the axis.	Questa è una sezione: portata, coppia e potenza sono quelle di ogni metro lungo l'asse.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Questo è un progetto archiviato. Riapri il caso nativo salvato per mantenere le sue impostazioni e i suoi risultati.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Questo è un istante di un flusso che cambia nel tempo, non la sua media. Risolvilo più a lungo, finché non viene mediato.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Questo modello ha {} nodi: viene risolto quando lo chiedi, non a ogni tasto premuto.
@@ -1709,6 +1732,7 @@ What happened	Cosa è successo
 What is solved	Che cosa si risolve
 What opens at start and what Home remembers.	Cosa si apre all'avvio e cosa ricorda la Home.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Quello che legge lo strumento, la velocità vera e il numero di Mach per una condizione di volo.
+Wheel diameter	Diametro della girante
 Wheel zoom speed	Velocità di zoom con la rotella
 Where it is saved	Dove è salvato
 Where the pressure coefficient is below {} the air goes faster than sound.	Dove il coefficiente di pressione è sotto {} l’aria va più veloce del suono.

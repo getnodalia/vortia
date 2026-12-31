@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Datoteka .stl, .obj, .ply, .
 A .vor, .bdf or .inp file	Datoteka .vor, .bdf ili .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj ne sadrži mrežu ili slučaj: oni su u folderu '{}', koji mora biti pored njega. Kopiraj cijeli projekat (ili ga arhiviraj iz Workbencha kao .wbpz). Navodi {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Četvorocifreni NACA aeroprofil u struji pod bilo kojim uglom napada, na C-mreži koju Vortia sam generiše: turbulentno, nestišljivo, ustaljeno (simpleFoam) sa Spalart–Allmaras ili k-ω SST. Koeficijenti uzgona, otpora i momenta te kriva Cp dobijaju se naredbom `vortia airfoil`. Podrazumijevano NACA 0012 pri Rejnoldsovom broju 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	Ugao lopatice je onaj koji ona čini s kružnicom koju siječe: ispod 90° nagnuta je unazad, iznad 90° unaprijed. Kućište se prilagođava protoku dok mu ne promijenite mjere.
 A block with a volumetric heat source, cooled from below and above.	Blok sa zapreminskim izvorom toplote, hlađen odozdo i odozgo.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Tijelo učitano iz datoteke u aerotunelu izgrađenom oko njega: površina u STL, OBJ, PLY, glTF ili STEP formatu mreži se u 3D oktalnim zgušnjavanjem (Spalart–Allmaras ili k-ω SST), a crtež DXF, na primjer bočna strana automobila ili presjek krila, u 2D trouglovima (laminaran, nestišljiv). Otpor je sila na zakrpi `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Slučaj se čuva i prikazuje u metrima, kilogramima, sekundama, kelvinima i paskalima
+A centrifugal wheel, with or without casing	Centrifugalno kolo, s kućištem ili bez njega
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Zatvoren prostor sa zrakom, s vrućim i hladnim zidom: fluid se kreće jer je topla strana lakša. Laminarno i stacionarno (buoyantBoussinesqSimpleFoam), za temperaturne razlike do oko 30 K u zraku i Rayleighjeve brojeve do oko 10⁸. Slučaj de Vahla Davisa (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Zatvoreni obris koji dimenzioniš u skici, sa imenom na svakoj ivici: `inlet` je mjesto gdje fluid ulazi, `outlet` gdje izlazi, `symmetry` je ravan simetrije, a svako drugo ime je zid. Mreži ga trouglovima sam Vortia i pokreće kao laminarno, nestišljivo, ustaljeno strujanje (simpleFoam). Skica se čuva u slučaju.
 A cold wall heated from one face for a day.	Hladni zid zagrijavan s jedne strane tokom dana.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valjani naziv (IPE
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Okrugla cijev ili prostor između dvije široke ploče čiji zid zagrijava ili hladi ono što kroz njega teče. Nestišljivo i stacionarno (simpleFoam): laminarno ispod Rejnoldsovog broja 2300, k-ω SST iznad njega. Toplota ne mijenja strujanje. Rezultati daju Nuselov broj i trenje uz vrijednosti glatke cijevi.
 A saved sketch	Sačuvana skica
 A section, in 2D	Presjek, u 2D
+A section, one cell high	Presjek visine jedne ćelije
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Mali otvor u zidu kroz koji vazduh izlazi u otvorenu atmosferu, kao klin od 5° tijela obrtanja: stišljiv, k-ω SST, ustaljen (rhoSimpleFoam). Praktični slučaj mlaza pri odnosu pritisaka 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorni okvir počinje redom space. Čvorovi uzimaju x y z s y prema gore; štapovi se mogu zakretati oko svoje ose. Opterećenja su u kN, kN/m i kN·m, duž globalnih osa kada opterećenje kaže global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kvadratna kutija zatvorena sa svih strana čiji se gornji zid kliže: laminaran, nestišljiv, ustaljen (simpleFoam). Rejnoldsov broj 100 podrazumijevano, slučaj Ghia i dr. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Čelična ploča zategnuta s jednog kraja: naprezanje se gomila kod rupe.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Prav 2D kanal kroz koji fluid ulazi s lijeve strane: laminaran, nestišljiv, ustaljen (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Posuda s rotorom u sredini, gledana odozgo, sa pregradama na zidu ili bez njih. Nestišljivo i stacionarno (simpleFoam), a fluid oko lopatica rješava se u sistemu koji se okreće s njima: laminarno ispod Reynoldsovog broja 300, turbulentno iznad njega. Rezultati daju moment i snagu po metru lopatice. Bez lopatica i pregrada to je strujanje između dva cilindra, čiji je laminarni moment tačno poznat.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Posuda s rotorom u sredini, gledana odozgo, sa pregradama na zidu ili bez njih. Nestišljivo i stacionarno (simpleFoam), a fluid oko lopatica rješava se u sistemu koji se okreće s njima: laminarno ispod Reynoldsovog broja 300, turbulentno iznad njega. Rezultati daju moment i snagu po metru lopatice. Bez lopatica i pregrada to je strujanje između dva cilindra, čiji je laminarni moment tačno poznat. Cijela posuda može se riješiti i u 3D, s Rushtonovom turbinom.
 A thin plate loaded in its own plane	Tanka ploča opterećena u svojoj ravni
 A wall for each of the {} parts, to read their forces apart	Zid za svaki od {} dijelova, da se njihove sile čitaju odvojeno
 A wing	Krilo
@@ -175,6 +178,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Između ploča
 Between rows	Između redova
 Between tubes of a row	Između cijevi u redu
+Blade angle at the inlet	Ugao lopatice na ulazu
+Blade angle at the outlet	Ugao lopatice na izlazu
 Blade height	Visina lopatica
 Blade length	Dužina lopatica
 Blade thickness	Debljina lopatica
@@ -220,6 +225,9 @@ Cantilever with a tip load	Konzola s opterećenjem na vrhu
 Case	Velika/mala slova
 Case report	Izvještaj o slučaju
 Cases	Slučajevi
+Casing height at its end	Visina kućišta na kraju
+Casing radius at its end	Poluprečnik kućišta na kraju
+Casing radius at the tongue	Poluprečnik kućišta kod jezička
 Cavity	Šupljina
 Cell edges	Ivice ćelije
 Cell size	Veličina ćelije
@@ -455,6 +463,7 @@ Drawn region	Nacrtana oblast
 Drawn upside down, as is usual: the suction that lifts is up.	Nacrtano naopako, kao što je uobičajeno: usis koji diže je gore.
 Drop a case folder or a geometry file to open it	Prevuci folder slučaja ili datoteku geometrije da je otvoriš
 Duct	Kanal
+Duct length	Dužina kanala
 Duct with heat addition (Rayleigh)	Cijev s dovođenjem toplote (Rayleigh)
 Duplicate case	Dupliraj slučaj
 Duplicate the case	Dupliraj slučaj
@@ -499,6 +508,7 @@ Exit pressure	Pritisak na izlazu
 Exit temperature	Temperatura na izlazu
 Exit velocity	Brzina na izlazu
 Expansion coefficient	Koeficijent širenja
+Expected flow	Očekivani protok
 Extend	Produži
 Extruded outline	Izvučeni obris
 Face +x	Strana +x
@@ -509,6 +519,7 @@ Face −y	Strana −y
 Face −z (bottom)	Strana −z (donja)
 Faces	Strane
 Failed	Nije uspjelo
+Fan or pump	Ventilator ili pumpa
 Features	Karakteristike
 Field	Polje
 Field change	Promjena polja
@@ -621,6 +632,7 @@ Geometry	Geometrija
 Gerber beam (beam with hinges)	Gerberova greda (greda sa zglobovima)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Zadaj dimenzije i opterećenja; model se piše da ga nastaviš uređivati.
+Given at the inlet	Zadano na ulazu
 Glass	Staklo
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauertovo rješenje linije uzgona za suženo krilo: uzgon, indukovani otpor i efikasnost raspona.
 Go to the boundary conditions	Idi na granične uslove
@@ -648,6 +660,7 @@ Half section	Polovina presjeka
 Half side	Polovina stranice
 Half-sine pulse	Polusinusni impuls
 Harmonic force	Harmonijsko opterećenje
+Head	Napor
 Head loss	Gubitak visine
 Heat	Toplota
 Heat capacity per volume	Toplotni kapacitet po zapremini
@@ -669,6 +682,8 @@ Heated duct	Zagrijani kanal
 Heated enclosure	Zagrijani prostor
 Heated wall	Grijani zid
 Height	Visina
+Height at the inlet	Visina na ulazu
+Height at the outlet	Visina na izlazu
 Height z	Visina z
 Height, point {} to {}	Visina, tačka {} do {}
 Held displacements	Zadani pomaci
@@ -703,6 +718,7 @@ How numbers are written.	Kako se pišu brojevi.
 How the mouse and the trackpad move a view.	Kako miš i touchpad pomjeraju prikaz.
 How the window looks and how big it is.	Kako prozor izgleda i kako je velik.
 How you hear about new versions.	Kako saznaješ za nove verzije.
+Hydraulic efficiency	Hidraulički stepen iskorištenja
 I or H section	I ili H presjek
 If it was moved or deleted, Home shows instead	Ako je premješten ili obrisan, umjesto njega se prikazuje Početna
 Imbalance	Neravnoteža
@@ -1170,6 +1186,7 @@ Reynolds number	Rejnoldsov broj
 Reynolds number {}, {} diameters from the inlet	Rejnoldsov broj {}, {} prečnika od ulaza
 Right reaction	Desna reakcija
 Right side	Desna strana
+Rise of the total pressure	Porast ukupnog pritiska
 Rise time	Vrijeme porasta
 Rocket equation	Raketna jednačina
 Roller	Valjak
@@ -1306,6 +1323,7 @@ Solve	Riješi
 Solved	Riješeno
 Solver	Solver
 Solver numbers	Brojevi rješavača
+Solving the whole wheel takes some minutes.	Rješavanje cijelog kola traje nekoliko minuta.
 Solving…	Rješava se…
 Some data files could not be indexed.	Neke datoteke podataka nije bilo moguće indeksirati.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Neke rupe izlaze kroz površinu koja nije ravna i njihovi prolazi su izostavljeni: završi ih na ravnoj površini u CAD programu.
@@ -1325,6 +1343,7 @@ Speed of sound	Brzina zvuka
 Speed out	Izlazna brzina
 Sphere	Sfera
 Sphere stress	Naprezanje sfere
+Spiral casing	Spiralno kućište
 Spread	Rasipanje
 Spring	Opruga
 Spring index	Indeks opruge
@@ -1453,6 +1472,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	Tačke su modovi konstrukcije.
 The drawing	Crtež
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Ivica najbliža svakoj tački, unutar milimetra, se zaobljuje: upiši tačku na njoj, na primjer sredinu ivice.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Stepen iskorištenja ne uključuje ono što curi nazad oko kola ni trenje po vanjskoj strani diskova: kod stvarne mašine je manji.
 The end time has to be after the start time.	Vrijeme završetka mora biti nakon vremena početka.
 The engine checks these entries when a run starts.	Mašina provjerava ove unose pri pokretanju.
 The engine could not start: {}	Mašina nije mogla da se pokrene: {}
@@ -1528,7 +1548,9 @@ The time step has to be greater than zero.	Vremenski korak mora biti veći od nu
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Brzina je iznad 3 m/s, obično granica za buku i eroziju u vodovodnim cijevima.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Slabi (ili jaki) udarni talas koji klin stvara u nadzvučnoj struji, iz θ–β–M odnosa.
 The wedge angle	Ugao klina
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	Kolo centrifugalnog ventilatora ili pumpe: zakrivljene lopatice između dva diska, samo ili u spiralnom kućištu. Nestišljivo, turbulentno i stacionarno (simpleFoam), a fluid oko lopatica rješava se u sistemu koji se okreće s njima, u presjeku od jedne ćelije između diskova ili u 3D. Rezultati daju moment, snagu, napor i stepen iskorištenja. Početne vrijednosti su za kolo pumpe koje su Pedersen, Larsen i Jacobsen izmjerili 2003.
 The whole tank, in 3D	Cijeli spremnik, u 3D
+The whole wheel, in 3D	Cijelo kolo, u 3D
 The write interval has to be greater than zero.	Interval zapisivanja mora biti veći od nule.
 The {} folder holds no fields.	Folder {} ne sadrži polja.
 The {} needs three numbers.	{} traži tri broja.
@@ -1546,6 +1568,7 @@ Thin-walled pressure vessel	Posuda pod pritiskom s tankim zidom
 This case	Ovaj slučaj
 This flow has no openings to compare.	Ovo strujanje nema otvora za poređenje.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Ovo je presjek, po metru lopatice: ništa ne ulazi odozgo ni odozdo, kao u stvarnoj posudi, pa snaga nije snaga cijele miješalice.
+This is a section: its flow, torque and power are those of each metre along the axis.	Ovo je presjek: protok, moment i snaga vrijede za svaki metar duž ose.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ovo je arhivirani projekat. Ponovo otvori okolni izvorni slučaj da zadržiš njegove sačuvane postavke i rezultate.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Ovo je jedan trenutak strujanja koje se mijenja s vremenom, a ne njegova srednja vrijednost. Rješavajte ga duže, dok ne počne usrednjavanje.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ovaj model ima {} čvorova: rješava se kad ga zatražiš, a ne pri svakom pritisku tipke.
@@ -1709,6 +1732,7 @@ What happened	Šta se desilo
 What is solved	Šta se rješava
 What opens at start and what Home remembers.	Šta se otvara pri pokretanju i šta Početna pamti.
 What the indicator reads, the true speed and the Mach number for one flight condition.	Šta pokazuje indikator, prava brzina i Mahov broj za jedan uslov leta.
+Wheel diameter	Prečnik kola
 Wheel zoom speed	Brzina zumiranja točkićem
 Where it is saved	Gdje je sačuvan
 Where the pressure coefficient is below {} the air goes faster than sound.	Gdje je koeficijent pritiska ispod {}, zrak je brži od zvuka.

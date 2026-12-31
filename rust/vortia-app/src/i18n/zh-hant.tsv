@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf�
 A .vor, .bdf or .inp file	.vor、.bdf 或 .inp 檔
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 不含網格或算例：它們位於必須與之相鄰的資料夾「{}」中。請複製整個專案（或在 Workbench 中封存為 .wbpz）。它列出了 {}。
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	任意攻角下氣流中的 NACA 四位數翼型，位於 Vortia 自行劃分的 C 型網格上：紊流、不可壓縮、穩態（simpleFoam），採用 Spalart–Allmaras 或 k-ω SST 模型。升力、阻力與力矩係數以及 Cp 曲線由 `vortia airfoil` 提供。預設為 NACA 0012，雷諾數 6·10⁶。
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	葉片角是葉片與其所穿過的圓之間的夾角：小於 90° 時後傾，大於 90° 時前傾。只要不更改尺寸，蝸殼會隨流量調整。
 A block with a volumetric heat source, cooled from below and above.	帶體積熱源的區塊，從上下兩側冷卻。
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	從檔案讀取的物體，置於為其建造的風洞中：STL、OBJ、PLY、glTF 或 STEP 曲面以八叉樹加密進行三維劃分（Spalart–Allmaras 或 k-ω SST）；DXF 圖面（如汽車側面或機翼斷面）則以三角形進行二維劃分（層流、不可壓縮）。阻力為作用在 `body` 面片上的力。
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	算例以公尺、公斤、秒、克耳文與帕斯卡儲存與顯示
+A centrifugal wheel, with or without casing	離心葉輪，可帶或不帶蝸殼
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	一個封閉的空氣腔體，一側壁面熱、一側壁面冷：熱的一側較輕，因此流體產生運動。層流、穩態（buoyantBoussinesqSimpleFoam），適用於空氣中不超過約 30 K 的溫差和不超過約 10⁸ 的瑞利數。即 de Vahl Davis（1983）的算例。
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	您在草圖中標註尺寸的封閉輪廓，每條邊都有名稱：`inlet` 為流體流入處，`outlet` 為流出處，`symmetry` 為對稱面，其他任何名稱皆為壁面。由 Vortia 自行以三角形劃分網格，並以層流、不可壓縮、穩態流（simpleFoam）運算。草圖保存在算例中。
 A cold wall heated from one face for a day.	一面受熱一天的冷牆。
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	型鋼名稱（IPE
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	圓管或兩塊寬平板之間的空間，其壁面加熱或冷卻流經的流體。不可壓縮、穩態（simpleFoam）：雷諾數低於 2300 時為層流，高於時用 k-ω SST。熱量不改變流動。結果給出紐塞數和摩擦，並與光滑管的數值並列。
 A saved sketch	已儲存的草圖
 A section, in 2D	截面（二維）
+A section, one cell high	截面，一個單元高
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	壁面上的小孔，空氣由此排入開放大氣，取旋轉體的 5° 楔形：可壓縮、k-ω SST、穩態（rhoSimpleFoam）。壓力比為 1.18 的射流實作算例。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空間框架以 space 行開始。節點輸入 x y z，y 軸向上；桿件可繞其軸線旋轉。荷載單位為 kN、kN/m 與 kN·m，荷載標註 global 時沿整體座標軸。
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四面封閉、頂壁滑動的方形腔體：層流、不可壓縮、穩態（simpleFoam）。預設雷諾數 100，即 Ghia 等人（1982）的算例。
 A steel plate pulled from one end: the stress piles up at the hole.	一端受拉的鋼板：應力在孔處集中。
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左側流入流體的直二維通道：層流、不可壓縮、穩態（simpleFoam）。
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	中央有轉子的槽的俯視圖，槽壁上可有擋板，也可沒有。不可壓縮定常流動（simpleFoam），葉片周圍的流體在隨葉片旋轉的座標系中求解：雷諾數低於 300 時為層流，高於 300 時為紊流。結果給出每公尺葉片的扭矩和功率。沒有葉片和擋板時，就是兩個圓柱之間的流動，其層流扭矩有精確解。
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	中央有轉子的槽的俯視圖，槽壁上可有擋板，也可沒有。不可壓縮定常流動（simpleFoam），葉片周圍的流體在隨葉片旋轉的座標系中求解：雷諾數低於 300 時為層流，高於 300 時為紊流。結果給出每公尺葉片的扭矩和功率。沒有葉片和擋板時，就是兩個圓柱之間的流動，其層流扭矩有精確解。也可以用拉什頓渦輪對整個槽進行三維求解。
 A thin plate loaded in its own plane	在其自身平面內受載的薄板
 A wall for each of the {} parts, to read their forces apart	為 {} 個零件各設一面壁，以分別讀取其受力
 A wing	機翼
@@ -175,6 +178,8 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	平板之間
 Between rows	排間距
 Between tubes of a row	同排管間距
+Blade angle at the inlet	入口葉片角
+Blade angle at the outlet	出口葉片角
 Blade height	葉片高度
 Blade length	葉片長度
 Blade thickness	葉片厚度
@@ -220,6 +225,9 @@ Cantilever with a tip load	懸臂梁，端部荷載
 Case	算例
 Case report	算例報告
 Cases	算例
+Casing height at its end	末端蝸殼高度
+Casing radius at its end	末端蝸殼半徑
+Casing radius at the tongue	隔舌處蝸殼半徑
 Cavity	空腔
 Cell edges	元素邊
 Cell size	元素尺寸
@@ -455,6 +463,7 @@ Drawn region	繪製的區域
 Drawn upside down, as is usual: the suction that lifts is up.	依慣例上下顛倒繪製：產生升力的吸力在上方。
 Drop a case folder or a geometry file to open it	拖入算例資料夾或幾何檔即可開啟
 Duct	管道
+Duct length	管道長度
 Duct with heat addition (Rayleigh)	加熱管道（Rayleigh）
 Duplicate case	複製算例
 Duplicate the case	複製算例
@@ -499,6 +508,7 @@ Exit pressure	出口壓力
 Exit temperature	出口溫度
 Exit velocity	出口速度
 Expansion coefficient	膨脹係數
+Expected flow	預計流量
 Extend	延伸
 Extruded outline	擠出輪廓
 Face +x	+x 面
@@ -509,6 +519,7 @@ Face −y	−y 面
 Face −z (bottom)	−z 面（底）
 Faces	面
 Failed	失敗
+Fan or pump	風機或泵
 Features	功能
 Field	場
 Field change	場的變更
@@ -621,6 +632,7 @@ Geometry	幾何
 Gerber beam (beam with hinges)	Gerber 梁（帶鉸的梁）
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	給定尺寸與荷載；模型會被寫出，供您繼續編輯。
+Given at the inlet	入口給定量
 Glass	玻璃
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	錐形機翼的 Glauert 升力線解：升力、誘導阻力與展向效率。
 Go to the boundary conditions	前往邊界條件
@@ -648,6 +660,7 @@ Half section	半剖面
 Half side	半邊長
 Half-sine pulse	半正弦脈衝
 Harmonic force	簡諧力
+Head	揚程
 Head loss	水頭損失
 Heat	熱
 Heat capacity per volume	單位體積熱容
@@ -669,6 +682,8 @@ Heated duct	加熱管道
 Heated enclosure	加熱的封閉腔體
 Heated wall	加熱壁面
 Height	高度
+Height at the inlet	入口高度
+Height at the outlet	出口高度
 Height z	高度 z
 Height, point {} to {}	高度，點 {} 至 {}
 Held displacements	已約束的位移
@@ -703,6 +718,7 @@ How numbers are written.	數字的寫法。
 How the mouse and the trackpad move a view.	滑鼠與觸控板如何移動檢視。
 How the window looks and how big it is.	視窗的外觀與大小。
 How you hear about new versions.	如何得知新版本。
+Hydraulic efficiency	水力效率
 I or H section	工字形或 H 形斷面
 If it was moved or deleted, Home shows instead	若算例已被移動或刪除，則改為顯示首頁
 Imbalance	不平衡
@@ -1170,6 +1186,7 @@ Reynolds number	雷諾數
 Reynolds number {}, {} diameters from the inlet	雷諾數 {}，距入口 {} 倍直徑
 Right reaction	右反力
 Right side	右邊
+Rise of the total pressure	總壓升高
 Rise time	上升時間
 Rocket equation	火箭方程式
 Roller	滾輪
@@ -1306,6 +1323,7 @@ Solve	求解
 Solved	已求解
 Solver	規劃求解
 Solver numbers	求解器數值
+Solving the whole wheel takes some minutes.	求解整個葉輪需要幾分鐘。
 Solving…	求解中…
 Some data files could not be indexed.	部分資料檔無法建立索引。
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	有些孔從非平面的面穿出，其通道已被忽略：請在 CAD 程式中讓它們終止於平面。
@@ -1325,6 +1343,7 @@ Speed of sound	音速
 Speed out	出口速度
 Sphere	球體
 Sphere stress	球體應力
+Spiral casing	蝸殼
 Spread	離散
 Spring	彈簧
 Spring index	彈簧指數
@@ -1453,6 +1472,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	圓點為結構的振型。
 The drawing	圖面
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	距每個點最近的邊（一公釐以內）會被倒圓：請輸入該邊上的一點，例如邊的中點。
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	該效率不計葉輪旁的回流洩漏和圓盤外側的摩擦：實際機器的效率更低。
 The end time has to be after the start time.	結束時間必須晚於開始時間。
 The engine checks these entries when a run starts.	求解器會在運算開始時檢查這些項目。
 The engine could not start: {}	無法啟動核心：{}
@@ -1528,7 +1548,9 @@ The time step has to be greater than zero.	時間步長必須大於零。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速高於 3 m/s，通常是水管中噪音與侵蝕的界限。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	楔形在超音速氣流中產生的弱激波（或強激波），由 θ–β–M 關係給出。
 The wedge angle	楔角
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	離心風機或離心泵的葉輪：兩個圓盤之間的彎曲葉片，可單獨計算，也可置於蝸殼中。不可壓縮、紊流、穩態 (simpleFoam)，葉片周圍的流體在隨葉片旋轉的座標系中求解，可用圓盤之間一個單元高的截面或三維計算。結果給出扭矩、功率、揚程和效率。預設為 Pedersen、Larsen 和 Jacobsen 於 2003 年量測的泵葉輪。
 The whole tank, in 3D	整個攪拌槽（三維）
+The whole wheel, in 3D	整個葉輪，三維
 The write interval has to be greater than zero.	寫入間隔必須大於零。
 The {} folder holds no fields.	{} 資料夾中沒有場。
 The {} needs three numbers.	{} 需要三個數字。
@@ -1546,6 +1568,7 @@ Thin-walled pressure vessel	薄壁壓力容器
 This case	本算例
 This flow has no openings to compare.	此流動沒有可比較的開口。
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	這是每公尺葉片的一個截面：不像真實的槽那樣有流體從上方或下方進入，因此其功率不是整個葉輪的功率。
+This is a section: its flow, torque and power are those of each metre along the axis.	這是一個截面：流量、扭矩和功率均為沿軸向每公尺的數值。
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	這是一個已封存的專案。重新開啟所屬的原生算例，以保留其已儲存的設定與結果。
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	這是隨時間變化的流動的一個瞬間，而不是其平均值。請計算更長時間，直到開始取平均。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 個節點：僅在您要求時求解，而非每次敲鍵都求解。
@@ -1709,6 +1732,7 @@ What happened	發生了什麼事
 What is solved	求解範圍
 What opens at start and what Home remembers.	啟動時開啟什麼，以及首頁記住什麼。
 What the indicator reads, the true speed and the Mach number for one flight condition.	指示空速、真空速與某一飛行條件下的馬赫數。
+Wheel diameter	葉輪直徑
 Wheel zoom speed	滾輪縮放速度
 Where it is saved	儲存位置
 Where the pressure coefficient is below {} the air goes faster than sound.	壓力係數低於 {} 處，空氣快於聲速。

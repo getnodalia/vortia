@@ -210,6 +210,31 @@ impl Pen<'_> {
                 self.stream(&self.arc((0.0, 0.0), 13.0, 0.03, 0.37));
                 self.stream(&self.arc((0.0, 0.0), 13.0, 0.53, 0.87));
             }
+            Kind::Impeller => {
+                let spiral: Vec<(f32, f32)> = (0..=60)
+                    .map(|i| {
+                        let turn = 0.06 + 0.94 * i as f32 / 60.0;
+                        let (s, c) = (TAU * turn).sin_cos();
+                        let r = 14.5 + 8.5 * turn;
+                        (r * c - 2.0, 2.0 - r * s)
+                    })
+                    .collect();
+                self.wall(&spiral);
+                self.wall(&[(21.0, 2.0), (21.0, -22.0)]);
+                self.wall(&[(12.0, -4.0), (12.0, -22.0)]);
+                for blade in 0..8 {
+                    let curve: Vec<(f32, f32)> = (0..=8)
+                        .map(|i| {
+                            let part = i as f32 / 8.0;
+                            let (s, c) = (TAU * blade as f32 / 8.0 - 0.9 * part).sin_cos();
+                            let r = 5.0 + 6.5 * part;
+                            (r * c - 2.0, 2.0 - r * s)
+                        })
+                        .collect();
+                    self.line(&curve, 1.8, self.ink);
+                }
+                self.stream(&[(16.5, -2.0), (16.5, -20.0)]);
+            }
             Kind::Elbow => {
                 self.wall(&[(-32.0, 1.0), (-2.0, 1.0), (2.0, -3.0), (2.0, -21.0)]);
                 self.wall(&[(-32.0, 17.0), (8.0, 17.0)]);

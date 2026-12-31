@@ -193,11 +193,23 @@ impl FlowFields {
         p_name: &str,
         driven: &[&str],
     ) -> Result<Self> {
+        Self::read_driven(start, mesh, fv, p_name, (driven, &[]))
+    }
+
+    /// As [`read_pressure`](Self::read_pressure), with the conditions of the velocity the solver
+    /// sets after those of the pressure.
+    pub(crate) fn read_driven(
+        start: &std::path::Path,
+        mesh: &PolyMesh,
+        fv: &FvGeometry,
+        p_name: &str,
+        (driven, u_driven): (&[&str], &[&str]),
+    ) -> Result<Self> {
         let u_field = VectorField::read(start.join("U"))?;
         let p_field = ScalarField::read(start.join(p_name))?;
         check_dimensions("U", &u_field.dimensions, VELOCITY)?;
         check_dimensions(p_name, &p_field.dimensions, KINEMATIC_PRESSURE)?;
-        let u_bc = VectorBoundary::from_field(&u_field, mesh)?;
+        let u_bc = VectorBoundary::from_field_with(&u_field, mesh, u_driven)?;
         let p_bc = Boundary::from_field_with(&p_field, mesh, driven)?;
         let u = u_field
             .internal

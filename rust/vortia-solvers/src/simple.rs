@@ -31,6 +31,7 @@ use vortia_mesh::PolyMesh;
 use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches, read_dict};
 use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::convergence::Watched;
+use crate::driven::{Incompressible, PRESSURE_KINDS, VELOCITY_KINDS};
 use crate::error::{Result, SolverError};
 use crate::explicit;
 use crate::frames::Frames;
@@ -365,7 +366,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         mut p,
         mut phi,
         need_reference,
-    } = FlowFields::read(&start, &mesh, &fv)?;
+    } = FlowFields::read_driven(&start, &mesh, &fv, "p", (PRESSURE_KINDS, VELOCITY_KINDS))?;
+    let driven = Incompressible::read((&p_field, &u_field), &mesh, &fv)?;
     let frames = Frames::read(case, &mesh, &fv)?;
     if let Some(frames) = &frames {
         frames.turn_walls(&mesh, &mut u_bc)?;
@@ -396,6 +398,10 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let name = run.name(step);
         log(&format!("Time = {name}\n\n"));
         let p_prev = p.clone();
+        let p_bc_prev = driven.as_ref().map(|_| p_bc.clone());
+        if let Some(d) = &driven {
+            d.velocity(&mesh, &fv, &mut u_bc, &phi);
+        }
         let mut solves: Vec<(String, Performance)> = Vec::new();
 
         let (nu_cells, nu_boundary, nu_faces) = match &turbulence {
@@ -484,6 +490,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let r_au_f = schemes
             .pressure_mean
             .apply(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
+        if let Some(d) = &driven {
+            d.pressure(&mesh, &mut p_bc, &u_bc.face_values(&mesh, &u), &phi);
+        }
 
         for non_orth in 0..=simple.n_non_orth {
             let mut m = LduMatrix::new(&mesh);
@@ -541,12 +550,18 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             for (pc, &prev) in p.iter_mut().zip(&p_prev) {
                 *pc = prev + alpha * (*pc - prev);
             }
+            if let (Some(d), Some(before)) = (&driven, &p_bc_prev) {
+                d.relax(&mut p_bc, before, alpha);
+            }
         }
         let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
         for (((uc, &hb), &r), &g) in u.iter_mut().zip(&hbya).zip(&r_au).zip(&grad_p) {
             *uc = hb - g * r;
         }
         runaway::check(&name, &u)?;
+        if let Some(d) = &driven {
+            d.velocity(&mesh, &fv, &mut u_bc, &phi);
+        }
         if let Some(force) = mean_flow.as_mut() {
             force.correct(&fv, &mut u, &r_au, None, &mut log);
         }
@@ -601,8 +616,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 }
             }
             steady = !converged
-                && worst.0 <= openings::LOST
                 && !forces.is_empty()
+                && forces.iter().all(|f| worst.0 <= f.lost())
                 && forces.iter().all(Watched::steady);
             written |= steady;
             if written {
@@ -613,6 +628,11 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             u_field.store_patch_values(&mesh, &["fixedValue"], &u_bc.face_values(&mesh, &u));
             let p_b = p_bc.face_values(&mesh, &p, &fv.delta_coeffs);
             p_field.store_patch_values(&mesh, &["fixedValue"], &p_b);
+        }
+        if let Some(d) = driven.as_ref().filter(|_| written) {
+            let p_b = p_bc.face_values(&mesh, &p, &fv.delta_coeffs);
+            let u_b = u_bc.face_values(&mesh, &u);
+            d.store(&mesh, (&mut p_field, &p_b), (&mut u_field, &u_b));
         }
         if let Some(frames) = frames.as_ref().filter(|_| written) {
             frames.store(&mesh, &mut u_field, &u_bc.face_values(&mesh, &u));

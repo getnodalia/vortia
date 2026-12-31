@@ -615,6 +615,33 @@ fn rotor(
             };
             out.push_str(&format!("    power number {number:.5} (over {over})\n"));
         }
+        if let Some(t) = r.through {
+            let (flow, rise, gain) = (
+                if r.is_two_dimensional() {
+                    "m2/s (a metre)"
+                } else {
+                    "m3/s"
+                },
+                r.density.filter(|_| !r.per_unit_density),
+                if t.rise < 0.0 { "falls" } else { "rises" },
+            );
+            let (rise, unit) = match rise {
+                Some(density) => (t.rise * density, "Pa"),
+                None => (t.rise, "m2/s2"),
+            };
+            out.push_str(&format!(
+                "    {:.5e} {flow} go through and their total pressure {gain} {:.5e} {unit}, a head of {:.4} m\n",
+                t.flow,
+                rise.abs(),
+                t.head().abs()
+            ));
+            if let Some(part) = r.efficiency() {
+                out.push_str(&format!(
+                    "    hydraulic efficiency {:.1} %, without what leaks or rubs outside the case\n",
+                    100.0 * part
+                ));
+            }
+        }
         for (walls, does) in [(&r.turning, "turns"), (&r.still, "stands still")] {
             for w in walls {
                 out.push_str(&format!(

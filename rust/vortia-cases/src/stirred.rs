@@ -20,7 +20,7 @@
 
 use std::f64::consts::PI;
 
-use crate::duct::{BARELY_RELAXED, Eddies, EddyModel, Relaxation, settings};
+use crate::duct::{BARELY_RELAXED, Eddies, EddyModel, Relaxation, settings, without_heat};
 use crate::error::{CaseError, Result};
 use crate::files::{File, FileSet, header};
 use crate::{MAX_CELLS, count, size};
@@ -778,7 +778,7 @@ impl StirredTank {
             "    pRefCell        0;\n    pRefValue       0;\n    // Ends when the torque no longer moves by more than this part.\n    forcesControl\n    {{\n        {ends}\n        iterations      {settled};\n    }}\n"
         );
         let fluid = settings((self.eddies(), self.model), (nu, 1.0, 1.0), &relax, &level);
-        files.extend(fluid.into_iter().map(|f| self.without_heat(f, density)));
+        files.extend(fluid.into_iter().map(|f| without_heat(f, density)));
         // Their moment coefficients follow the torque of the rotor, and what the rest takes of it.
         let still: Vec<String> = self
             .walls()
@@ -817,24 +817,6 @@ impl StirredTank {
             walls.push(BAFFLES);
         }
         walls
-    }
-
-    /// One of the files of a flow with heat, without it, and with the density in its place.
-    fn without_heat(&self, file: File, density: f64) -> File {
-        let mut text = String::new();
-        for line in file.text.lines() {
-            match line.split_whitespace().next() {
-                Some("div(phi,T)" | "T" | "Pr" | "Prt") => {}
-                Some("rhoCp") => {
-                    text.push_str(&format!("rho             {density};\n"));
-                }
-                _ => {
-                    text.push_str(line);
-                    text.push('\n');
-                }
-            }
-        }
-        File { text, ..file }
     }
 
     /// The least size of a cell at the walls: what `y⁺` asks for, or what a laminar layer does.

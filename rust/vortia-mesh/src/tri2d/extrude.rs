@@ -2,7 +2,7 @@
 //! of a given thickness (a planar case, the two ends `empty`) or a thin wedge of a body of
 //! revolution about the `x` axis (the two ends `wedge`, the axis collapsed).
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 use vortia_core::Vec3;
 use vortia_foamfile::{Dictionary, FaceList, RawPatch, RawPolyMesh};
@@ -115,7 +115,10 @@ impl Flat {
         Self {
             pts: dt.pts.clone(),
             tris,
-            segs: dt.segs.clone(),
+            segs: (dt.segs.iter())
+                .filter(|(_, patch)| !dt.inner.contains(patch))
+                .map(|(&edge, &patch)| (edge, patch))
+                .collect(),
         }
     }
 
@@ -219,7 +222,7 @@ pub(super) fn prisms_flat(
         )));
     }
 
-    // Number the cells breadth first from the left, so neighbours get near numbers.
+    // Number the cells from left to right, so neighbours get near numbers.
     let centroid_x = |t: usize| {
         let tri = tri_of(dt, t);
         (0..tri.k)
@@ -227,37 +230,12 @@ pub(super) fn prisms_flat(
             .sum::<f64>()
             / tri.k.max(1) as f64
     };
-    let mut seeds = inside.clone();
-    seeds.sort_by(|&a, &b| centroid_x(a).total_cmp(&centroid_x(b)));
+    let mut order = inside;
+    order.sort_by(|&a, &b| centroid_x(a).total_cmp(&centroid_x(b)));
     let mut cell_of = vec![NONE; dt.tris.len()];
-    let mut queued = vec![false; dt.tris.len()];
-    let mut order: Vec<usize> = Vec::with_capacity(inside.len());
-    for seed in seeds {
-        if queued.get(seed).copied() != Some(false) {
-            continue;
-        }
-        if let Some(q) = queued.get_mut(seed) {
-            *q = true;
-        }
-        let mut queue = VecDeque::from([seed]);
-        while let Some(t) = queue.pop_front() {
-            if let Some(c) = cell_of.get_mut(t) {
-                *c = order.len();
-            }
-            order.push(t);
-            let tri = tri_of(dt, t);
-            for i in 0..tri.k {
-                let nb = tri.neighbour(i);
-                if nb == NONE || !false {
-                    continue;
-                }
-                if queued.get(nb).copied() == Some(false) {
-                    if let Some(q) = queued.get_mut(nb) {
-                        *q = true;
-                    }
-                    queue.push_back(nb);
-                }
-            }
+    for (c, &t) in order.iter().enumerate() {
+        if let Some(slot) = cell_of.get_mut(t) {
+            *slot = c;
         }
     }
 

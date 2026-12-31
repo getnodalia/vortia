@@ -12,6 +12,7 @@
 mod delaunay;
 mod extrude;
 mod layers;
+mod stack;
 
 use delaunay::{Dt, P, Sizer};
 use vortia_foamfile::RawPolyMesh;
@@ -20,9 +21,14 @@ use crate::error::{MeshError, Result};
 
 pub use extrude::Extrusion;
 pub use layers::Layers;
+pub use stack::{Stack, stack};
 
 /// The most boundary points a region may have after its segments are cut into cells.
 pub const MAX_BOUNDARY_POINTS: usize = 20_000;
+
+/// The kind of a segment that is not a boundary: a loop of these is a curve inside the region that
+/// the cells do not cross, such as the edge of the part that turns. It has no patch in the mesh.
+pub const INNER: &str = "inner";
 
 /// One piece of a loop: a polyline (an arc is a polyline of chords) and what it is.
 #[derive(Clone, Debug, PartialEq)]
@@ -31,13 +37,14 @@ pub struct Segment {
     pub points: Vec<[f64; 2]>,
     /// The patch the faces on this segment belong to.
     pub patch: String,
-    /// What the patch is: `patch`, `wall`, `symmetryPlane`, …
+    /// What the patch is: `patch`, `wall`, `symmetryPlane`, … or [`INNER`].
     pub kind: String,
     /// The size of the cells along this segment, if not the region's.
     pub size: Option<f64>,
 }
 
-/// A region of the plane: closed loops of segments, the first the outer boundary.
+/// A region of the plane: closed loops of segments, the first the outer boundary, the rest holes
+/// or curves inside it ([`INNER`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Region {
     pub loops: Vec<Vec<Segment>>,
@@ -307,6 +314,10 @@ fn build(region: &Region, options: &Options) -> Result<Built> {
     let smallest = boundary.sizes.iter().copied().fold(f64::MAX, f64::min) / scale;
     let mut dt = Dt::new(smallest.max(options.size / scale / 4.0));
     let limit = options.max_cells / 2 + boundary.points.len();
+    dt.inner = (boundary.kinds.iter().enumerate())
+        .filter(|(_, kind)| *kind == INNER)
+        .map(|(patch, _)| patch)
+        .collect();
     dt.build(&unit, &boundary.edges, limit)?;
     let ratio = 1.0 / (2.0 * options.min_angle.to_radians().sin());
     dt.refine(&sizer, ratio, limit)?;
@@ -391,8 +402,7 @@ pub fn triangulate(region: &Region, options: &Options) -> Result<Triangulation> 
         triangles.push(corner);
         for i in 0..3 {
             let (a, b) = tri.edge(i);
-            let k = if a < b { (a, b) } else { (b, a) };
-            if let Some(&patch) = dt.segs.get(&k) {
+            if let Some(patch) = dt.boundary(a, b) {
                 let (ia, ib) = (
                     index.get(a).copied().unwrap_or(0),
                     index.get(b).copied().unwrap_or(0),

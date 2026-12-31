@@ -436,6 +436,24 @@ pub(crate) struct Relaxation {
 /// The velocity's relaxation above which its equation needs more than sweeps.
 pub(crate) const BARELY_RELAXED: f64 = 0.95;
 
+/// One of the files of a flow with heat, without it, and with the density in its place.
+pub(crate) fn without_heat(file: File, density: f64) -> File {
+    let mut text = String::new();
+    for line in file.text.lines() {
+        match line.split_whitespace().next() {
+            Some("div(phi,T)" | "T" | "Pr" | "Prt") => {}
+            Some("rhoCp") => {
+                text.push_str(&format!("rho             {density};\n"));
+            }
+            _ => {
+                text.push_str(line);
+                text.push('\n');
+            }
+        }
+    }
+    File { text, ..file }
+}
+
 /// The control dictionary, the schemes, the solvers and the fluid. `simple` goes into the `SIMPLE`
 /// entry as it is.
 pub(crate) fn settings(

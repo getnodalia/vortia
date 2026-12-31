@@ -31,6 +31,7 @@ mod error;
 mod files;
 mod fluent;
 mod heating;
+mod impeller;
 mod import;
 mod inside;
 mod jet;
@@ -57,6 +58,7 @@ pub use fluent::{
     create_from_fluent,
 };
 pub use heating::{Heating, material_names};
+pub use impeller::{CASING, Casing, Impeller, WHEEL};
 pub use import::{MeshModel, create_from_mesh, create_mesh_case};
 pub use inside::{EDGE as PIECE_EDGE, Inside, Opening, Passages, Piece, Stream};
 pub use jet::Jet;
@@ -108,6 +110,9 @@ pub enum Geometry {
     /// A tank stirred by blades that turn, seen from above: incompressible and steady, laminar or
     /// k-ω SST, in a frame that turns with them.
     StirredTank(StirredTank),
+    /// The wheel of a centrifugal fan or pump, alone or in its casing: incompressible and steady, in
+    /// a frame that turns with it.
+    Impeller(Impeller),
     /// The inside of a part with named inlets, outlets and walls: incompressible, laminar or k-ω
     /// SST, each inlet with its own speed, temperature and turbulence.
     Inside(Inside),
@@ -134,6 +139,7 @@ impl Geometry {
             },
             Geometry::TubeBank(_) => "Tube bank",
             Geometry::StirredTank(_) => "Stirred tank",
+            Geometry::Impeller(_) => "Centrifugal fan or pump",
             Geometry::Inside(_) => "Flow inside a part",
         }
     }
@@ -192,6 +198,7 @@ pub fn create(dir: &Path, geometry: &Geometry) -> Result<Created> {
         Geometry::Duct(d) => d.files()?,
         Geometry::TubeBank(b) => b.files()?,
         Geometry::StirredTank(t) => t.files()?,
+        Geometry::Impeller(i) => i.files()?,
         Geometry::Inside(i) => {
             let (set, meshed) = i.files()?;
             bare_faces = meshed.layering.bare;

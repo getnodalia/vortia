@@ -7,8 +7,8 @@ use std::path::{Component, Path, PathBuf};
 use serde_json::{Value, json};
 use vortia_cases::{
     Airfoil, Body, Cavity, Channel, Drawn, Duct, DuctSection, Enclosure, EnclosureShape, Geometry,
-    Inside, Jet, Nozzle, NozzleKind, PIECE_EDGE, Physics, Plate, Profile, Revolved, StirredTank,
-    TransonicAirfoil, TubeArrangement, TubeBank,
+    Impeller, Inside, Jet, Nozzle, NozzleKind, PIECE_EDGE, Physics, Plate, Profile, Revolved,
+    StirredTank, TransonicAirfoil, TubeArrangement, TubeBank,
 };
 use vortia_mesh::elbow::MixingElbow;
 use vortia_mesh::stl::Stl;
@@ -128,6 +128,7 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         ))),
         "tube-bank-inline" => plain(Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine))),
         "stirred-tank" => plain(Geometry::StirredTank(StirredTank::default())),
+        "impeller" => plain(Geometry::Impeller(Impeller::default())),
         "mixing-elbow" => plain(Geometry::Inside(
             Inside::elbow(&MixingElbow::default()).map_err(|e| e.to_string())?,
         )),
@@ -165,7 +166,7 @@ pub(super) fn plan(app: &VortiaApp, input: &Value) -> Result<Plan, String> {
         other => {
             return Err(format!(
                 "\"{other}\" is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, \
-                 tube-bank-inline, stirred-tank, mixing-elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-axisymmetric, jet, region, around, body or inside"
+                 tube-bank-inline, stirred-tank, impeller, mixing-elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-axisymmetric, jet, region, around, body or inside"
             ));
         }
     };
@@ -259,6 +260,7 @@ fn set(geometry: &mut Geometry, name: &str, value: f64) -> Result<(), String> {
         Geometry::Duct(d) => d.set(name, value),
         Geometry::TubeBank(b) => b.set(name, value),
         Geometry::StirredTank(t) => t.set(name, value),
+        Geometry::Impeller(w) => w.set(name, value),
         Geometry::Cavity(c) => c.set(name, value),
         Geometry::Enclosure(e) => e.set(name, value),
         Geometry::Plate(p) => p.set(name, value),
