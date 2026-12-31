@@ -80,10 +80,20 @@ impl Default for Airfoil {
 
 /// The depth of the one cell the 2D flow is solved in, as a fraction of the chord.
 pub(crate) const DEPTH: f64 = 0.1;
-/// The furthest far field of an incompressible airfoil, in chords. Past some 60 the columns of
-/// cells above the profile are thousands of times taller than wide at the outer edge, and
-/// `simpleFoam` blows up there; `vortiaCentralFoam` does not.
-const FURTHEST: f64 = 50.0;
+/// The furthest far field whose pressure equation takes `1/A` to the faces with `linear`, in
+/// chords. Above and below mid chord a wide cell of the far field meets a thin one, by a ratio that
+/// grows with the distance; `linear` barely ties their pressures, and past some 60 chords the run
+/// blows up. `reverseLinear` holds at any distance (tried up to 200) but adds drag: 1.7 % on the default
+/// mesh and 8 % on one with 48 cells along each side.
+const LINEAR_UP_TO: f64 = 50.0;
+/// The schemes a further far field takes, in `laplacianSchemes` and in `interpolationSchemes`.
+const FAR_SCHEMES: [&str; 2] = [
+    "    // Above and below mid chord a wide cell of the far field meets a thin one. With linear\n    \
+     // the pressure barely ties the two and the run blows up.\n    \
+     laplacian((1|A(U)),p) Gauss reverseLinear corrected;\n    \
+     laplacian((1|((1|(1|A(U)))-H(1))),p) Gauss reverseLinear corrected;\n",
+    "    interpolate(((1|((1|(1|A(U)))-H(1)))-(1|A(U)))) reverseLinear;\n",
+];
 /// Points sampled on each surface for the spline the block edge follows.
 pub(crate) const SURFACE_POINTS: usize = 160;
 /// Points on the quarter circle of the far field.
@@ -526,12 +536,6 @@ impl Airfoil {
         let angle = self.angle()?;
         let nu = speed * chord / reynolds;
         let depth = DEPTH * chord;
-        if self.far > FURTHEST {
-            return Err(CaseError::Invalid(format!(
-                "an incompressible airfoil takes a far field at up to {FURTHEST} chords, not {}",
-                self.far
-            )));
-        }
         let block_mesh_dict = self.c_grid(first_height(yplus, reynolds, chord))?;
 
         let (sin_a, cos_a) = angle.sin_cos();
@@ -574,6 +578,11 @@ impl Airfoil {
 
     /// The fields, schemes and settings of the run.
     fn flow_files(&self, (ux, uy): (f64, f64), nu: f64, speed: f64, intensity: f64) -> Vec<File> {
+        let [pressure, simplec] = if self.far > LINEAR_UP_TO {
+            FAR_SCHEMES
+        } else {
+            [""; 2]
+        };
         let spalart = self.model == AirfoilModel::SpalartAllmaras;
         let fixed = |v: &str| format!("type            fixedValue;\nvalue           uniform {v};");
         let calculated = "type            calculated;\nvalue           uniform 0;";
@@ -700,7 +709,7 @@ impl Airfoil {
             File {
                 path: "system/fvSchemes",
                 text: format!(
-                    "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n    limited         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(phi,U)      bounded Gauss linearUpwind limited;\n{schemes}    div((nuEff*dev2(T(grad(U))))) Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear corrected;\n}}\n\ninterpolationSchemes\n{{\n    default         linear;\n}}\n\nsnGradSchemes\n{{\n    default         corrected;\n}}\n\nwallDist\n{{\n    method          meshWave;\n}}\n",
+                    "{}ddtSchemes\n{{\n    default         steadyState;\n}}\n\ngradSchemes\n{{\n    default         Gauss linear;\n    limited         cellLimited Gauss linear 1;\n}}\n\ndivSchemes\n{{\n    default         none;\n    div(phi,U)      bounded Gauss linearUpwind limited;\n{schemes}    div((nuEff*dev2(T(grad(U))))) Gauss linear;\n}}\n\nlaplacianSchemes\n{{\n    default         Gauss linear corrected;\n{pressure}}}\n\ninterpolationSchemes\n{{\n    default         linear;\n{simplec}}}\n\nsnGradSchemes\n{{\n    default         corrected;\n}}\n\nwallDist\n{{\n    method          meshWave;\n}}\n",
                     header("dictionary", "system", "fvSchemes")
                 ),
             },

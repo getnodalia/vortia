@@ -439,6 +439,39 @@ pub fn interpolate_linear(
     )
 }
 
+/// How a scalar of the cells, such as `1/A`, is taken to the faces between them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FaceMean {
+    /// The nearer cell weighs more: OpenFOAM's `linear`.
+    #[default]
+    Linear,
+    /// The further, and so the larger, cell weighs more: OpenFOAM's `reverseLinear`. As `1/A`
+    /// grows with the cell, it keeps the pressures of a wide cell and a thin one beside it tied
+    /// together, where `linear` lets go of them.
+    ReverseLinear,
+}
+
+impl FaceMean {
+    /// The value on every face, with the boundary's as in [`interpolate_linear`].
+    pub fn apply(
+        self,
+        mesh: &PolyMesh,
+        fv: &FvGeometry,
+        cells: &[f64],
+        boundary: &[Option<f64>],
+    ) -> Vec<f64> {
+        let mut faces = interpolate_linear(mesh, fv, cells, boundary);
+        if self == Self::ReverseLinear {
+            let cell = |c: usize| cells.get(c).copied().unwrap_or(0.0);
+            let sides = mesh.owner().iter().zip(mesh.neighbour());
+            for (x, (&o, &n)) in faces.iter_mut().zip(sides) {
+                *x = cell(o) + cell(n) - *x;
+            }
+        }
+        faces
+    }
+}
+
 /// `∇·φ` of a face flux given on every face: the net outflow of each cell
 /// over its volume (OpenFOAM's `surfaceIntegrate`). Empty faces carry none.
 pub fn surface_integrate(mesh: &PolyMesh, fv: &FvGeometry, phi: &[f64]) -> Vec<f64> {
@@ -597,5 +630,28 @@ mod tests {
             Some(GradScheme::CellLimited(1.0))
         );
         assert_eq!(Interpolation::Upwind.grad_scheme(), None);
+    }
+
+    /// Between a cell 3 wide and one 1 wide the near one weighs 3/4 with `linear` and 1/4 the
+    /// other way round.
+    #[test]
+    fn reverse_linear_gives_the_wide_cell_the_weight() {
+        let bounds = vortia_core::Aabb {
+            min: Vec3::default(),
+            max: Vec3::new(4.0, 1.0, 1.0),
+        };
+        let mut raw = vortia_mesh::blocks::structured_box_raw(bounds, [2, 1, 1]).unwrap();
+        for p in raw.points.iter_mut().filter(|p| p.x == 2.0) {
+            p.x = 3.0;
+        }
+        let mesh = PolyMesh::from_raw(raw).unwrap();
+        let fv = FvGeometry::new(&mesh);
+        let mut boundary = vec![None; mesh.n_faces() - mesh.n_internal_faces()];
+        boundary[0] = Some(7.0);
+        let mean = |m: FaceMean| m.apply(&mesh, &fv, &[8.0, 4.0], &boundary);
+        let (near, far) = (mean(FaceMean::Linear), mean(FaceMean::ReverseLinear));
+        assert!((near[0] - 5.0).abs() < 1e-12, "{near:?}");
+        assert!((far[0] - 7.0).abs() < 1e-12, "{far:?}");
+        assert_eq!(near[1..], far[1..], "the boundary is as given");
     }
 }

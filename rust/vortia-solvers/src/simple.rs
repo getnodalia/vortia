@@ -21,7 +21,7 @@ use vortia_core::Vec3;
 use vortia_foamfile::{Dictionary, Entry};
 use vortia_fv::correction;
 use vortia_fv::limited::GradScheme;
-use vortia_fv::ops::{self, Convection, SnGrad};
+use vortia_fv::ops::{self, Convection, FaceMean, SnGrad};
 use vortia_fv::stress::div_dev2_grad_t;
 use vortia_fv::surface::sn_grad;
 use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, solution_directions};
@@ -56,6 +56,8 @@ pub(crate) struct Schemes {
     /// `limited` Laplacian.
     pub(crate) momentum_limit: Option<f64>,
     pub(crate) pressure_limit: Option<f64>,
+    /// How `1/A` goes to the faces of the pressure equation.
+    pub(crate) pressure_mean: FaceMean,
     /// `grad(U)`, which the viscous stress and the corrected Laplacian read.
     pub(crate) velocity_grad: GradScheme,
     /// How the velocity is taken to the faces for its flux.
@@ -93,8 +95,8 @@ impl Schemes {
         case.require_gauss_linear_grad(p)?;
         let (momentum_sn_grad, momentum_limit) =
             case.limited_laplacian_sn_grad("laplacian(nuEff,U)")?;
-        let (pressure_sn_grad, pressure_limit) =
-            case.limited_laplacian_sn_grad(&format!("laplacian((1|A(U)),{p})"))?;
+        let (pressure_sn_grad, pressure_limit, pressure_mean) =
+            case.pressure_laplacian(&format!("laplacian((1|A(U)),{p})"))?;
         Ok(Self {
             ddt,
             convection,
@@ -102,6 +104,7 @@ impl Schemes {
             pressure_sn_grad,
             momentum_limit,
             pressure_limit,
+            pressure_mean,
             velocity_grad: case.velocity_grad()?,
             flux: case.flux_scheme()?,
         })
@@ -323,11 +326,14 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         .dict("SIMPLE")
         .and_then(|d| switch(d, "consistent"))
         .unwrap_or(false)
-        .then(|| case.face_sn_grad("snGrad(p)"))
+        .then(|| Ok::<_, SolverError>((case.face_sn_grad("snGrad(p)")?, case.simplec_mean()?)))
         .transpose()?;
     if consistent.is_some() {
-        (schemes.pressure_sn_grad, schemes.pressure_limit) =
-            case.limited_laplacian_sn_grad("laplacian((1|((1|(1|A(U)))-H(1))),p)")?;
+        (
+            schemes.pressure_sn_grad,
+            schemes.pressure_limit,
+            schemes.pressure_mean,
+        ) = case.pressure_laplacian("laplacian((1|((1|(1|A(U)))-H(1))),p)")?;
     }
     let relaxation = Relaxation::read(case);
     let residuals = residual_control(case);
@@ -421,7 +427,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         // the cell's own. Once settled the two give the same flow.
         let r_au = match consistent {
             None => r_au,
-            Some(scheme) => {
+            Some((scheme, mean)) => {
                 let r_atu: Vec<f64> = r_au
                     .iter()
                     .zip(&u_eqn.h1(&fv))
@@ -434,8 +440,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                     ));
                 }
                 let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
-                let more_f =
-                    ops::interpolate_linear(&mesh, &fv, &more, &extrapolated(&mesh, &more));
+                let more_f = mean.apply(&mesh, &fv, &more, &extrapolated(&mesh, &more));
                 let sn = sn_grad(&mesh, &fv, &p_bc, &p, scheme);
                 for (((x, &m), &g), &a) in phi_hbya.iter_mut().zip(&more_f).zip(&sn).zip(&fv.mag_sf)
                 {
@@ -448,7 +453,9 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 r_atu
             }
         };
-        let r_au_f = ops::interpolate_linear(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
+        let r_au_f = schemes
+            .pressure_mean
+            .apply(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
 
         for non_orth in 0..=simple.n_non_orth {
             let mut m = LduMatrix::new(&mesh);

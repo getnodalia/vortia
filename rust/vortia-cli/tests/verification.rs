@@ -893,22 +893,29 @@ fn lift_and_drag(far: f64, (cells_normal, cells_wake): (usize, usize), vortex: b
 }
 
 /// With the vortex of its lift on the far field, an airfoil has the same drag with the edge of
-/// the mesh at 8 chords as at 40; without it, the near edge adds some 7 %.
+/// the mesh at 8 chords as at 40; without it, the near edge adds some 7 %. At 150 chords, where the
+/// run used to blow up, `reverseLinear` holds it: that scheme alone, at 40 chords too, adds 8 % of
+/// drag on a mesh this coarse (1.7 % on the default one).
 #[test]
 fn an_airfoil_does_not_feel_how_far_its_far_field_is() {
-    let [far, near, plain] = std::thread::scope(|s| {
+    let [far, near, plain, distant] = std::thread::scope(|s| {
         [
             s.spawn(|| lift_and_drag(40.0, (36, 20), true)),
             s.spawn(|| lift_and_drag(8.0, (32, 16), true)),
             s.spawn(|| lift_and_drag(8.0, (32, 16), false)),
+            s.spawn(|| lift_and_drag(150.0, (40, 22), true)),
         ]
         .map(|run| run.join().expect("it runs"))
     });
-    eprintln!("far {far:?}, near {near:?}, near and without the vortex {plain:?}");
+    eprintln!(
+        "far {far:?}, near {near:?}, near and without the vortex {plain:?}, distant {distant:?}"
+    );
     for (a, b) in far.iter().zip(near) {
         assert!((b / a - 1.0).abs() < 0.01, "{near:?} against {far:?}");
     }
     assert!(plain[1] > 1.05 * far[1], "{plain:?} against {far:?}");
+    assert!((distant[0] / far[0] - 1.0).abs() < 0.02, "{distant:?}");
+    assert!((distant[1] / far[1] - 1.0).abs() < 0.1, "{distant:?}");
 }
 
 /// The same turbulent plate with the Spalart–Allmaras model (wall function of Spalding,

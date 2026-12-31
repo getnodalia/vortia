@@ -74,6 +74,13 @@ At 10°, with the vortex of the lift on the far field (`constant/farFieldVortex`
 
 The test `an_airfoil_does_not_feel_how_far_its_far_field_is` keeps the last two rows.
 
+Past 50 chords the cases use `reverseLinear` for the pressure equation's coefficient, because with
+`linear` the run blew up from some 60 chords on: above mid chord a wide cell of the far field meets
+one over a hundred times thinner, and `linear` barely ties their pressures. At 10° on the default
+mesh with 112 cells across, 150 chords give C_L 1.0659 and C_D 0.01346. The scheme itself adds
+drag, not the distance: 1.7 % at 20 chords on the default mesh (0.01342), and on the 48 × 36 one
+8 % at 40 chords (0.02467) and the same at 150 (0.02468). So 20 chords stay the default.
+
 ### Before
 
 Until 2026-12-31 the cases held the plain stream on the far field, used wall functions by default

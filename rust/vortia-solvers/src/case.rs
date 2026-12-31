@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use vortia_foamfile::{Dictionary, Entry, FoamFile, Value};
 use vortia_fv::limited::GradScheme;
-use vortia_fv::ops::{Convection, SnGrad};
+use vortia_fv::ops::{Convection, FaceMean, SnGrad};
 use vortia_fv::vector::FaceScheme;
 use vortia_fv::{Controls, FvError, FvGeometry};
 use vortia_mesh::{PatchKind, PolyMesh};
@@ -82,6 +82,8 @@ fn plain_file_name(name: &str) -> bool {
 
 /// SI exponents: kg, m, s, K, mol, A, cd.
 pub type Dims = [i32; 7];
+/// The name OpenFOAM gives the interpolation of `1/(A − H1) − 1/A`, which SIMPLEC adds.
+pub const SIMPLEC_PART: &str = "interpolate(((1|((1|(1|A(U)))-H(1)))-(1|A(U))))";
 pub const KINEMATIC_DIFFUSIVITY: Dims = [0, 2, -1, 0, 0, 0, 0];
 pub const VELOCITY: Dims = [0, 1, -1, 0, 0, 0, 0];
 pub const VOLUME_FLUX: Dims = [0, 3, -1, 0, 0, 0, 0];
@@ -434,6 +436,49 @@ impl Case {
         }
     }
 
+    /// As [`limited_laplacian_sn_grad`](Self::limited_laplacian_sn_grad) for the pressure
+    /// equation, whose `1/A` can go to the faces with `Gauss reverseLinear` too.
+    pub fn pressure_laplacian(&self, key: &str) -> Result<(SnGrad, Option<f64>, FaceMean)> {
+        let w = self.scheme("laplacianSchemes", key)?;
+        match words(&w).as_slice() {
+            ["Gauss", "reverseLinear", "limited", rest @ ..] => Ok((
+                SnGrad::Corrected,
+                limit(rest, key)?,
+                FaceMean::ReverseLinear,
+            )),
+            ["Gauss", "reverseLinear", rest @ ..] => {
+                let plain: Vec<&str> = ["Gauss", "linear"].iter().chain(rest).copied().collect();
+                Ok((SnGrad::from_scheme(&plain)?, None, FaceMean::ReverseLinear))
+            }
+            _ => {
+                let (sn_grad, limit) = self.limited_laplacian_sn_grad(key)?;
+                Ok((sn_grad, limit, FaceMean::Linear))
+            }
+        }
+    }
+
+    /// How SIMPLEC's part of the pressure's coefficient goes to the faces, the entry
+    /// [`SIMPLEC_PART`] of `interpolationSchemes`: `linear` or `reverseLinear`.
+    pub fn simplec_mean(&self) -> Result<FaceMean> {
+        let own = self
+            .schemes
+            .dict("interpolationSchemes")
+            .is_some_and(|d| d.get(SIMPLEC_PART).is_some());
+        if !own {
+            return Ok(FaceMean::Linear);
+        }
+        let w = self.scheme("interpolationSchemes", SIMPLEC_PART)?;
+        match words(&w).as_slice() {
+            ["linear"] => Ok(FaceMean::Linear),
+            ["reverseLinear"] => Ok(FaceMean::ReverseLinear),
+            other => Err(SolverError::Setup(format!(
+                "interpolation scheme '{}' for {SIMPLEC_PART} is not supported yet; use linear or \
+                 reverseLinear",
+                other.join(" ")
+            ))),
+        }
+    }
+
     /// As [`face_sn_grad`](Self::face_sn_grad), also taking `limited k` and
     /// `limited corrected k`.
     pub fn limited_face_sn_grad(&self, key: &str) -> Result<(SnGrad, Option<f64>)> {
@@ -502,7 +547,8 @@ impl Case {
 
     /// How the velocity is taken to the faces for the flux the pressure
     /// equation corrects, `flux(HbyA)` of `interpolationSchemes`: `linear` or
-    /// `skewCorrected linear`. Every other entry has to be `linear`.
+    /// `skewCorrected linear`. Every other entry has to be `linear`, but for the one
+    /// [`simplec_mean`](Self::simplec_mean) reads.
     pub fn flux_scheme(&self) -> Result<FaceScheme> {
         const KEY: &str = "flux(HbyA)";
         let skewed = self
@@ -511,10 +557,10 @@ impl Case {
             .is_some_and(|d| d.get(KEY).is_some())
             && self.scheme("interpolationSchemes", KEY)? == ["skewCorrected", "linear"];
         if !skewed {
-            self.require_linear_interpolation()?;
+            self.require_linear_interpolation_but(&[SIMPLEC_PART])?;
             return Ok(FaceScheme::Linear);
         }
-        self.require_linear_interpolation_but(KEY)?;
+        self.require_linear_interpolation_but(&[KEY, SIMPLEC_PART])?;
         Ok(FaceScheme::SkewCorrected)
     }
 
@@ -536,14 +582,14 @@ impl Case {
     /// read their own keys there, so every entry is checked, not only
     /// `default`.
     pub fn require_linear_interpolation(&self) -> Result<()> {
-        self.require_linear_interpolation_but("")
+        self.require_linear_interpolation_but(&[])
     }
 
-    fn require_linear_interpolation_but(&self, except: &str) -> Result<()> {
+    fn require_linear_interpolation_but(&self, except: &[&str]) -> Result<()> {
         let Some(d) = self.schemes.dict("interpolationSchemes") else {
             return Ok(());
         };
-        for (key, entry) in d.entries().filter(|(key, _)| *key != except) {
+        for (key, entry) in d.entries().filter(|(key, _)| !except.contains(key)) {
             // Every value has to be a word: `linear (upwind)` is not linear.
             let words: Vec<&str> = match entry {
                 vortia_foamfile::Entry::Values(v) => {
