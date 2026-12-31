@@ -46,6 +46,7 @@ A point on each edge	각 모서리의 한 점
 A pressure on the top and the column's own weight, held at the foot.	위에 작용하는 압력과 기둥 자체의 무게, 바닥에서 고정.
 A report file from another run	다른 실행의 보고서 파일
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	압연 규격 이름(IPE300, HEA200) 또는 이름 rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	벽이 그 안을 흐르는 유체를 가열하거나 냉각하는 원형 관 또는 넓은 두 판 사이의 공간입니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 마찰이 매끄러운 관의 값과 나란히 표시됩니다.
 A saved sketch	저장된 스케치
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	대기 중으로 공기를 내보내는 벽의 작은 오리피스를 회전체 몸체의 5° 쐐기로 나타낸 경우: 압축성, k-ω SST, 정상 상태(rhoSimpleFoam). 압력비 1.18의 제트를 다루는 실습 사례입니다.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	공간 프레임은 '공간' 선으로 시작합니다. 절점은 y축이 위인 x y z 좌표를 받으며, 부재는 축을 중심으로 회전할 수 있습니다. 하중은 kN, kN/m, kN·m 단위이며, 하중이 '전역'이라고 하면 전역 축을 따릅니다.
@@ -151,6 +152,8 @@ Bed slope	바닥 경사
 Behaviour factor q	거동 계수 q
 Bending moment	굽힘 모멘트
 Bending moment (sagging +)	굽힘 모멘트 (처짐 +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	레이놀즈 수 2300과 3000 사이에서 덕트는 층류도 난류도 아니므로 성립하는 상관식이 없습니다.
+Between plates	판 사이
 Blank	빈 문서
 Blank drawing	빈 도면
 Block	블록
@@ -373,6 +376,7 @@ Design	디자인
 Design a converging-diverging nozzle for Mach 2	마하 2용 수축-확대 노즐 설계
 Design back pressure	설계 배압
 Diameter	지름
+Difference	차이
 Different section or reference definitions: compare the assumptions before interpreting a change.	단면 또는 기준 정의가 다릅니다: 변화를 해석하기 전에 가정을 비교하세요.
 Dimension	치수
 Dimensions	치수
@@ -381,6 +385,7 @@ Discard changes	변경 취소
 Displacement	변위
 Display	표시
 Distance	거리
+Distance between the plates	판 사이의 거리
 Distance to the bottom fibre	아래 섬유까지의 거리
 Distance to the far field	원방장까지의 거리
 Distance to the top fibre	위 섬유까지의 거리
@@ -407,6 +412,7 @@ Draw, mesh and solve	그리기, 메시 만들기, 풀기
 Drawn outline	그린 윤곽
 Drawn region	그려진 영역
 Drop a case folder or a geometry file to open it	사례 폴더나 기하 파일을 끌어다 놓아 열기
+Duct	덕트
 Duct with heat addition (Rayleigh)	열 공급이 있는 덕트 (레일리)
 Duplicate case	사례 복제
 Duplicate the case	사례 복제
@@ -580,6 +586,7 @@ Half-sine pulse	반사인파 펄스
 Harmonic force	조화 힘
 Head loss	수두 손실
 Heat	열
+Heat capacity per volume	부피당 열용량
 Heat flux	열유속
 Heat flux in	유입 열유속
 Heat generated	발생 열
@@ -592,6 +599,8 @@ Heat soaking into a wall	벽으로 스며드는 열
 Heat source	열원
 Heat transfer	열전달
 Heat transfer coefficient	열전달 계수
+Heat transfer in a pipe	관 내 열전달
+Heated duct	가열 덕트
 Heated enclosure	가열된 밀폐 공간
 Height	높이
 Height z	높이 z
@@ -1011,6 +1020,7 @@ Rectangular pulse	사각 펄스
 Rectangular section	직사각형 단면
 Redo	다시 실행
 Reduce motion	움직임 줄이기
+Reference	기준
 Reference length (0: along the stream)	기준 길이 (0: 흐름 방향)
 Reference values	기준 값
 Refinements at the body	물체의 세분화
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	휠 확대 방향 뒤집기
 Revert	되돌리기
 Revolved (5° wedge)	회전체 (5° 쐐기)
 Reynolds number	레이놀즈 수
+Reynolds number {}, {} diameters from the inlet	레이놀즈 수 {}, 입구에서 지름의 {}배
 Right reaction	오른쪽 반력
 Right side	오른쪽 변
 Rise time	상승 시간
@@ -1061,6 +1072,7 @@ Root chord	뿌리 시위
 Rotate	회전
 Round edges	모서리 둥글리기
 Round hole	원형 구멍
+Round pipe	원형 관
 Rounded throat	둥근 목
 Row of copies	복사본 줄
 Rows	행
@@ -1320,9 +1332,11 @@ The engine could not start: {}	엔진을 시작할 수 없습니다: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	출구 압력이 주변 압력의 0.4 미만입니다 (서머필드): 노즐 내부에서 흐름이 떨어질 가능성이 큽니다.
 The field could not be read.	장을 읽을 수 없습니다.
 The file could not be read.	파일을 읽을 수 없습니다.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	첫 셀이 벽의 층 안(y+ 5 이하)에도 그 밖(30 이상)에도 있지 않습니다. 열과 마찰이 20 % 낮게 나올 수 있습니다.
 The flow	흐름
 The flow comes along x.	흐름은 x 방향으로 들어옵니다.
 The flow could not be computed.	흐름을 계산할 수 없습니다.
+The flow has not settled along the duct: make it longer to compare.	유동이 덕트를 따라 안정되지 않았습니다. 비교하려면 덕트를 더 길게 하세요.
 The free-stream pressure	자유 흐름 압력
 The grey line is the load, as the movement it would cause if it acted slowly.	회색 선은 하중으로, 천천히 작용했을 때 일으킬 이동을 나타냅니다.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	수직 충격파를 지나며 마하 수, 압력, 밀도, 온도, 전압이 도약하는 양.
@@ -1346,6 +1360,8 @@ The position needs a number.	위치에는 숫자가 필요합니다.
 The provider, the permissions and access for other programs.	제공자, 권한, 다른 프로그램의 접근 설정입니다.
 The reference area	기준 면적
 The reference density	기준 밀도
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	기준은 매끄러운 관입니다. 열은 Gnielinski 상관식(약 10 % 이내), 마찰은 Petukhov 식입니다.
+The reference is the exact laminar solution.	기준은 층류의 엄밀해입니다.
 The reference length	기준 길이
 The reference pressure	기준 압력
 The reference speed	기준 속도
@@ -1389,6 +1405,7 @@ Thermal strain	열 변형률
 They appear as the solver reports each step.	솔버가 각 단계를 보고할 때마다 나타납니다.
 Thin airfoil (NACA four-digit camber)	얇은 날개골 (NACA 4자리 캠버)
 Thin-walled pressure vessel	얇은 벽 압력 용기
+This case	이 케이스
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	보관된 프로젝트입니다. 저장된 설정과 결과를 유지하려면 원래 네이티브 사례를 다시 여세요.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	이 모델은 절점이 {}개 있으므로, 키를 누를 때마다가 아니라 요청할 때 풉니다.
 This patch is not in the mesh.	이 패치는 메시에 없습니다.

@@ -46,6 +46,7 @@ A point on each edge	Tačka na svakoj ivici
 A pressure on the top and the column's own weight, held at the foot.	Pritisak na vrhu i sopstvena težina stuba, učvršćen u podnožju.
 A report file from another run	Datoteka izvještaja iz drugog pokretanja
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Valjani naziv (IPE300, HEA200) ili Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Okrugla cijev ili prostor između dvije široke ploče čiji zid zagrijava ili hladi ono što kroz njega teče. Nestišljivo i stacionarno (simpleFoam): laminarno ispod Rejnoldsovog broja 2300, k-ω SST iznad njega. Toplota ne mijenja strujanje. Rezultati daju Nuselov broj i trenje uz vrijednosti glatke cijevi.
 A saved sketch	Sačuvana skica
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Mali otvor u zidu kroz koji vazduh izlazi u otvorenu atmosferu, kao klin od 5° tijela obrtanja: stišljiv, k-ω SST, ustaljen (rhoSimpleFoam). Praktični slučaj mlaza pri odnosu pritisaka 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorni okvir počinje redom space. Čvorovi uzimaju x y z s y prema gore; štapovi se mogu zakretati oko svoje ose. Opterećenja su u kN, kN/m i kN·m, duž globalnih osa kada opterećenje kaže global.
@@ -151,6 +152,8 @@ Bed slope	Nagib dna
 Behaviour factor q	Faktor ponašanja q
 Bending moment	Moment savijanja
 Bending moment (sagging +)	Moment savijanja (progibanje +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Između Rejnoldsovih brojeva 2300 i 3000 kanal nije ni laminaran ni turbulentan: tu ne važi nijedna korelacija.
+Between plates	Između ploča
 Blank	Prazno
 Blank drawing	Prazan crtež
 Block	Blok
@@ -373,6 +376,7 @@ Design	Dizajn
 Design a converging-diverging nozzle for Mach 2	Projektuj konvergentno-divergentnu mlaznicu za Mach 2
 Design back pressure	Projektni protupritisak
 Diameter	Prečnik
+Difference	Razlika
 Different section or reference definitions: compare the assumptions before interpreting a change.	Različite definicije presjeka ili reference: uporedi pretpostavke prije tumačenja promjene.
 Dimension	Dimenzija
 Dimensions	Dimenzije
@@ -381,6 +385,7 @@ Discard changes	Odbaci promjene
 Displacement	Pomjeranje
 Display	Prikaz
 Distance	Udaljenost
+Distance between the plates	Razmak između ploča
 Distance to the bottom fibre	Udaljenost do donjeg vlakna
 Distance to the far field	Udaljenost do dalekog polja
 Distance to the top fibre	Udaljenost do gornjeg vlakna
@@ -407,6 +412,7 @@ Draw, mesh and solve	Crtaj, mreži i rješavaj
 Drawn outline	Nacrtani obris
 Drawn region	Nacrtana oblast
 Drop a case folder or a geometry file to open it	Prevuci folder slučaja ili datoteku geometrije da je otvoriš
+Duct	Kanal
 Duct with heat addition (Rayleigh)	Cijev s dovođenjem toplote (Rayleigh)
 Duplicate case	Dupliraj slučaj
 Duplicate the case	Dupliraj slučaj
@@ -580,6 +586,7 @@ Half-sine pulse	Polusinusni impuls
 Harmonic force	Harmonijsko opterećenje
 Head loss	Gubitak visine
 Heat	Toplota
+Heat capacity per volume	Toplotni kapacitet po zapremini
 Heat flux	Toplotni fluks
 Heat flux in	Ulazni toplotni fluks
 Heat generated	Generisana toplota
@@ -592,6 +599,8 @@ Heat soaking into a wall	Toplota koja prodire u zid
 Heat source	Izvor toplote
 Heat transfer	Prenos toplote
 Heat transfer coefficient	Koeficijent prenosa toplote
+Heat transfer in a pipe	Prijenos toplote u cijevi
+Heated duct	Zagrijani kanal
 Heated enclosure	Zagrijani prostor
 Height	Visina
 Height z	Visina z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Pravougaoni impuls
 Rectangular section	Pravougaoni presjek
 Redo	Ponovi
 Reduce motion	Smanji pokret
+Reference	Referenca
 Reference length (0: along the stream)	Referentna dužina (0: duž struje)
 Reference values	Referentne vrijednosti
 Refinements at the body	Zgušnjavanja na tijelu
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Obrni zum točkićem
 Revert	Vrati na prethodno
 Revolved (5° wedge)	Obrnuto (klin 5°)
 Reynolds number	Rejnoldsov broj
+Reynolds number {}, {} diameters from the inlet	Rejnoldsov broj {}, {} prečnika od ulaza
 Right reaction	Desna reakcija
 Right side	Desna strana
 Rise time	Vrijeme porasta
@@ -1061,6 +1072,7 @@ Root chord	Korijenska tetiva
 Rotate	Rotiraj
 Round edges	Zaobli ivice
 Round hole	Okrugla rupa
+Round pipe	Okrugla cijev
 Rounded throat	Zaobljeno grlo
 Row of copies	Red kopija
 Rows	Redovi
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Mašina nije mogla da se pokrene: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Izlazni pritisak je ispod 0,4 okoline (Summerfield): strujanje vjerovatno odvaja unutar mlaznice.
 The field could not be read.	Polje nije moglo biti pročitano.
 The file could not be read.	Datoteka nije mogla biti pročitana.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Prve ćelije nisu ni unutar sloja uz zid (y+ do 5) ni izvan njega (30 ili više): toplota i trenje mogu biti 20 % preniski.
 The flow	Strujanje
 The flow comes along x.	Strujanje dolazi duž x.
 The flow could not be computed.	Strujanje nije moglo biti izračunato.
+The flow has not settled along the duct: make it longer to compare.	Strujanje se nije ustalilo duž kanala: produžite ga za poređenje.
 The free-stream pressure	Pritisak slobodne struje
 The grey line is the load, as the movement it would cause if it acted slowly.	Siva linija je opterećenje, kao pomjeranje koje bi izazvalo kad bi djelovalo polako.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Skok Mahovog broja, pritiska, gustine, temperature i ukupnog pritiska kroz normalni udarni talas.
@@ -1346,6 +1360,8 @@ The position needs a number.	Položaj mora biti broj.
 The provider, the permissions and access for other programs.	Pružalac usluge, dozvole i pristup za druge programe.
 The reference area	Referentna površina
 The reference density	Referentna gustina
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referenca je glatka cijev: Gnielinskijeva korelacija za toplotu, unutar oko 10 %, i Petukhovljeva za trenje.
+The reference is the exact laminar solution.	Referenca je tačno laminarno rješenje.
 The reference length	Referentna dužina
 The reference pressure	Referentni pritisak
 The reference speed	Referentna brzina
@@ -1389,6 +1405,7 @@ Thermal strain	Toplotna deformacija
 They appear as the solver reports each step.	Pojavljuju se kako rješavač prijavljuje svaki korak.
 Thin airfoil (NACA four-digit camber)	Tanki aeroprofil (četvorocifreno izvijanje NACA)
 Thin-walled pressure vessel	Posuda pod pritiskom s tankim zidom
+This case	Ovaj slučaj
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ovo je arhivirani projekat. Ponovo otvori okolni izvorni slučaj da zadržiš njegove sačuvane postavke i rezultate.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ovaj model ima {} čvorova: rješava se kad ga zatražiš, a ne pri svakom pritisku tipke.
 This patch is not in the mesh.	Ova zakrpa nije u mreži.

@@ -46,6 +46,7 @@ A point on each edge	Een punt op elke rand
 A pressure on the top and the column's own weight, held at the foot.	Een druk op de bovenkant en het eigen gewicht van de kolom, vastgehouden aan de voet.
 A report file from another run	Een rapportbestand van een andere run
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Een gewalste naam (IPE300, HEA200) of Naam rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Een ronde buis, of de ruimte tussen twee brede platen, waarvan de wand verwarmt of koelt wat erdoor stroomt. Onsamendrukbaar en stationair (simpleFoam): laminair onder een Reynoldsgetal van 2300, daarboven k-ω SST. De warmte verandert de stroming niet. De resultaten geven het Nusselt-getal en de wrijving naast die van een gladde buis.
 A saved sketch	Een bewaarde schets
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Een kleine opening in een wand die lucht de open atmosfeer in laat, als een wig van 5° van het omwentelingslichaam: samendrukbaar, k-ω SST, stationair (rhoSimpleFoam). Het oefengeval van een straal bij een drukverhouding van 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Een ruimtelijk raamwerk begint met de regel ruimte. Knooppunten nemen x y z met y omhoog; staven kunnen om hun as worden gedraaid. Belastingen zijn in kN, kN/m en kN·m, langs de globale assen wanneer een belasting globaal zegt.
@@ -151,6 +152,8 @@ Bed slope	Bodemhelling
 Behaviour factor q	Gedragsfactor q
 Bending moment	Buigmoment
 Bending moment (sagging +)	Buigmoment (doorzakkend +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Tussen Reynoldsgetallen van 2300 en 3000 is een kanaal noch laminair noch turbulent: daar geldt geen enkele correlatie.
+Between plates	Tussen platen
 Blank	Leeg
 Blank drawing	Lege tekening
 Block	Blok
@@ -373,6 +376,7 @@ Design	Ontwerp
 Design a converging-diverging nozzle for Mach 2	Ontwerp een convergerend-divergerend mondstuk voor Mach 2
 Design back pressure	Ontwerptegendruk
 Diameter	Diameter
+Difference	Verschil
 Different section or reference definitions: compare the assumptions before interpreting a change.	Verschillende doorsnede- of referentiedefinities: vergelijk de aannames voordat je een verandering interpreteert.
 Dimension	Maat
 Dimensions	Maten
@@ -381,6 +385,7 @@ Discard changes	Wijzigingen weggooien
 Displacement	Verplaatsing
 Display	Weergave
 Distance	Afstand
+Distance between the plates	Afstand tussen de platen
 Distance to the bottom fibre	Afstand tot de onderste vezel
 Distance to the far field	Afstand tot het verre veld
 Distance to the top fibre	Afstand tot de bovenste vezel
@@ -407,6 +412,7 @@ Draw, mesh and solve	Tekenen, meshen en oplossen
 Drawn outline	Getekende omtrek
 Drawn region	Getekend gebied
 Drop a case folder or a geometry file to open it	Zet een casemap of een geometriebestand neer om het te openen
+Duct	Kanaal
 Duct with heat addition (Rayleigh)	Kanaal met warmtetoevoer (Rayleigh)
 Duplicate case	Case dupliceren
 Duplicate the case	De case dupliceren
@@ -580,6 +586,7 @@ Half-sine pulse	Halve-sinuspuls
 Harmonic force	Harmonische kracht
 Head loss	Drukhoogteverlies
 Heat	Warmte
+Heat capacity per volume	Warmtecapaciteit per volume
 Heat flux	Warmteflux
 Heat flux in	Warmteflux in
 Heat generated	Opgewekte warmte
@@ -592,6 +599,8 @@ Heat soaking into a wall	Warmte die in een wand dringt
 Heat source	Warmtebron
 Heat transfer	Warmteoverdracht
 Heat transfer coefficient	Warmteoverdrachtscoëfficiënt
+Heat transfer in a pipe	Warmteoverdracht in een buis
+Heated duct	Verwarmd kanaal
 Heated enclosure	Verwarmde ruimte
 Height	Hoogte
 Height z	Hoogte z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Rechthoekige puls
 Rectangular section	Rechthoekige doorsnede
 Redo	Opnieuw uitvoeren
 Reduce motion	Beweging verminderen
+Reference	Referentie
 Reference length (0: along the stream)	Referentielengte (0: langs de stroom)
 Reference values	Referentiewaarden
 Refinements at the body	Verfijningen bij het lichaam
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Zoom met het wiel omkeren
 Revert	Terugzetten
 Revolved (5° wedge)	Gedraaid (5°-wig)
 Reynolds number	Reynoldsgetal
+Reynolds number {}, {} diameters from the inlet	Reynoldsgetal {}, {} diameters vanaf de inlaat
 Right reaction	Rechter reactie
 Right side	Rechter zijde
 Rise time	Stijgtijd
@@ -1061,6 +1072,7 @@ Root chord	Wortelkoorde
 Rotate	Draaien
 Round edges	Randen afronden
 Round hole	Rond gat
+Round pipe	Ronde buis
 Rounded throat	Afgeronde keel
 Row of copies	Rij kopieën
 Rows	Rijen
@@ -1320,9 +1332,11 @@ The engine could not start: {}	De motor kon niet starten: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	De uitlaatdruk ligt onder 0,4 van de omgevingsdruk (Summerfield): de stroming zal waarschijnlijk loslaten binnen het mondstuk.
 The field could not be read.	Het veld kon niet worden gelezen.
 The file could not be read.	Het bestand kon niet worden gelezen.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	De eerste cellen liggen noch in de laag aan de wand (y+ tot 5) noch erbuiten (30 of meer): warmte en wrijving kunnen 20 % te laag uitvallen.
 The flow	De stroming
 The flow comes along x.	De stroming komt langs x.
 The flow could not be computed.	De stroming kon niet worden berekend.
+The flow has not settled along the duct: make it longer to compare.	De stroming is langs het kanaal niet tot rust gekomen: maak het langer om te vergelijken.
 The free-stream pressure	De druk van de vrije stroom
 The grey line is the load, as the movement it would cause if it acted slowly.	De grijze lijn is de belasting, als de beweging die zij zou veroorzaken als zij langzaam werkte.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	De sprong in Machgetal, druk, dichtheid, temperatuur en totale druk over een normale schok.
@@ -1346,6 +1360,8 @@ The position needs a number.	De positie heeft een getal nodig.
 The provider, the permissions and access for other programs.	De aanbieder, de rechten en de toegang voor andere programma's.
 The reference area	Het referentieoppervlak
 The reference density	De referentiedichtheid
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	De referentie is een gladde buis: de correlatie van Gnielinski voor de warmte, tot op ongeveer 10 %, en die van Petukhov voor de wrijving.
+The reference is the exact laminar solution.	De referentie is de exacte laminaire oplossing.
 The reference length	De referentielengte
 The reference pressure	De referentiedruk
 The reference speed	De referentiesnelheid
@@ -1389,6 +1405,7 @@ Thermal strain	Thermische rek
 They appear as the solver reports each step.	Ze verschijnen terwijl de solver elke stap meldt.
 Thin airfoil (NACA four-digit camber)	Dunne vleugel (NACA vier-cijferige welving)
 Thin-walled pressure vessel	Dunwandig drukvat
+This case	Dit geval
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Dit is een gearchiveerd project. Open de bijbehorende eigen case opnieuw om de bewaarde instellingen en resultaten te behouden.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Dit model heeft {} knooppunten: het wordt opgelost wanneer je erom vraagt, niet bij elke toetsaanslag.
 This patch is not in the mesh.	Dit vlak zit niet in de mesh.

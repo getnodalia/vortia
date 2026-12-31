@@ -46,6 +46,7 @@ A point on each edge	Her kenarda bir nokta
 A pressure on the top and the column's own weight, held at the foot.	Üstteki bir basınç ve kolonun kendi ağırlığı, tabanda tutulmuş.
 A report file from another run	Başka bir çalışmadan bir rapor dosyası
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Haddelenmiş bir ad (IPE300, HEA200) ya da Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Duvarı içinden akanı ısıtan veya soğutan yuvarlak bir boru ya da iki geniş levha arasındaki boşluk. Sıkıştırılamaz ve kararlı (simpleFoam): 2300 Reynolds sayısının altında laminer, üstünde k-ω SST. Isı akışı değiştirmez. Sonuçlar, Nusselt sayısını ve sürtünmeyi pürüzsüz bir borununkilerin yanında verir.
 A saved sketch	Kaydedilmiş bir eskiz
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Açık atmosfere hava çıkaran bir duvardaki küçük bir açıklık, dönme cisminin 5° bir kaması olarak: sıkıştırılabilir, k-ω SST, kararlı (rhoSimpleFoam). Basınç oranı 1,18 olan bir jetin uygulama durumu.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Bir uzay çerçeve space satırıyla başlar. Düğümler y yukarı olacak şekilde x y z alır; elemanlar eksenleri etrafında döndürülebilir. Yükler kN, kN/m ve kN·m cinsindendir; bir yük global diyorsa genel eksenlerde uygulanır.
@@ -151,6 +152,8 @@ Bed slope	Yatak eğimi
 Behaviour factor q	Davranış faktörü q
 Bending moment	Eğilme momenti
 Bending moment (sagging +)	Eğilme momenti (sarkma +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	2300 ile 3000 Reynolds sayıları arasında bir kanal ne laminer ne türbülanslıdır: orada hiçbir bağıntı geçerli değildir.
+Between plates	Levhalar arasında
 Blank	Boş
 Blank drawing	Boş çizim
 Block	Blok
@@ -373,6 +376,7 @@ Design	Tasarım
 Design a converging-diverging nozzle for Mach 2	Mach 2 için yakınsak-ıraksak bir nozul tasarla
 Design back pressure	Tasarım arka basıncı
 Diameter	Çap
+Difference	Fark
 Different section or reference definitions: compare the assumptions before interpreting a change.	Farklı kesit ya da referans tanımları: bir değişikliği yorumlamadan önce varsayımları karşılaştır.
 Dimension	Boyut
 Dimensions	Boyutlar
@@ -381,6 +385,7 @@ Discard changes	Değişiklikleri at
 Displacement	Yer değiştirme
 Display	Ekran
 Distance	Uzaklık
+Distance between the plates	Levhalar arası mesafe
 Distance to the bottom fibre	Alt liflere uzaklık
 Distance to the far field	Uzak alana uzaklık
 Distance to the top fibre	Üst liflere uzaklık
@@ -407,6 +412,7 @@ Draw, mesh and solve	Çiz, ağla ve çöz
 Drawn outline	Çizilen dış hat
 Drawn region	Çizilen bölge
 Drop a case folder or a geometry file to open it	Açmak için bir durum klasörü ya da bir geometri dosyası bırak
+Duct	Kanal
 Duct with heat addition (Rayleigh)	Isı katılan kanal (Rayleigh)
 Duplicate case	Durumu çoğalt
 Duplicate the case	Durumu çoğalt
@@ -580,6 +586,7 @@ Half-sine pulse	Yarım sinüs darbesi
 Harmonic force	Harmonik kuvvet
 Head loss	Yük kaybı
 Heat	Isı
+Heat capacity per volume	Hacim başına ısı kapasitesi
 Heat flux	Isı akısı
 Heat flux in	Giren ısı akısı
 Heat generated	Üretilen ısı
@@ -592,6 +599,8 @@ Heat soaking into a wall	Bir duvara nüfuz eden ısı
 Heat source	Isı kaynağı
 Heat transfer	Isı transferi
 Heat transfer coefficient	Isı transfer katsayısı
+Heat transfer in a pipe	Boruda ısı geçişi
+Heated duct	Isıtılan kanal
 Heated enclosure	Isıtılmış kapalı hacim
 Height	Yükseklik
 Height z	Yükseklik z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Dikdörtgen darbe
 Rectangular section	Dikdörtgen kesit
 Redo	Yinele
 Reduce motion	Hareketi azalt
+Reference	Referans
 Reference length (0: along the stream)	Referans uzunluk (0: akış boyunca)
 Reference values	Referans değerleri
 Refinements at the body	Cisimdeki iyileştirmeler
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Tekerlekle yakınlaştırmayı ters çevir
 Revert	Geri dön
 Revolved (5° wedge)	Döndürülmüş (5° kama)
 Reynolds number	Reynolds sayısı
+Reynolds number {}, {} diameters from the inlet	Reynolds sayısı {}, girişten {} çap uzakta
 Right reaction	Sağ tepki
 Right side	Sağ kenar
 Rise time	Yükselme süresi
@@ -1061,6 +1072,7 @@ Root chord	Kök veter
 Rotate	Döndür
 Round edges	Kenarları yuvarla
 Round hole	Yuvarlak delik
+Round pipe	Yuvarlak boru
 Rounded throat	Yuvarlatılmış boğaz
 Row of copies	Kopya sırası
 Rows	Satırlar
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Çekirdek başlatılamadı: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Çıkış basıncı ortamın 0,4'ünün altında (Summerfield): akış nozulun içinde ayrılma olasılığı yüksek.
 The field could not be read.	Alan okunamadı.
 The file could not be read.	Dosya okunamadı.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	İlk hücreler ne duvardaki tabakanın içinde (y+ en fazla 5) ne de ötesinde (30 veya üstü): ısı ve sürtünme %20 düşük çıkabilir.
 The flow	Akış
 The flow comes along x.	Akış x boyunca gelir.
 The flow could not be computed.	Akış hesaplanamadı.
+The flow has not settled along the duct: make it longer to compare.	Akış kanal boyunca oturmadı: karşılaştırmak için kanalı uzatın.
 The free-stream pressure	Serbest akış basıncı
 The grey line is the load, as the movement it would cause if it acted slowly.	Gri çizgi yüktür; yavaşça etkisi olsaydı yapacağı hareket olarak.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Normal bir şok boyunca Mach sayısı, basınç, yoğunluk, sıcaklık ve toplam basınçtaki sıçrama.
@@ -1346,6 +1360,8 @@ The position needs a number.	Konum bir sayı olmalı.
 The provider, the permissions and access for other programs.	Sağlayıcı, izinler ve diğer programlar için erişim.
 The reference area	Referans alan
 The reference density	Referans yoğunluk
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referans pürüzsüz bir borudur: ısı için yaklaşık %10 doğrulukla Gnielinski bağıntısı, sürtünme için Petukhov bağıntısı.
+The reference is the exact laminar solution.	Referans, kesin laminer çözümdür.
 The reference length	Referans uzunluk
 The reference pressure	Referans basınç
 The reference speed	Referans hız
@@ -1389,6 +1405,7 @@ Thermal strain	Termal birim şekil değiştirme
 They appear as the solver reports each step.	Çözücü her adımı bildirdikçe görünürler.
 Thin airfoil (NACA four-digit camber)	İnce kanat profili (dört basamaklı NACA kamburluğu)
 Thin-walled pressure vessel	İnce cidarlı basınç kabı
+This case	Bu durum
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Bu arşivlenmiş bir proje. Kayıtlı ayarlarını ve sonuçlarını korumak için içinde bulunduğu yerel durumu yeniden aç.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Bu modelin {} düğümü var: her tuş vuruşunda değil, istediğinde çözülür.
 This patch is not in the mesh.	Bu yama ağda yok.

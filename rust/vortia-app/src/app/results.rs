@@ -16,11 +16,13 @@ use nodalia_theme::{Palette, component, font_size, for_egui, space};
 use vortia_core::{Aabb, Vec3};
 use vortia_mesh::PatchKind;
 use vortia_post::{
-    Case, FieldReport, FieldValues, ForceReport, Sample, SectionReport, SurfaceReport, WallReport,
+    Case, DuctReport, FieldReport, FieldValues, ForceReport, Sample, SectionReport, SurfaceReport,
+    WallReport,
 };
 
 mod analysis;
 mod compare;
+mod duct;
 mod forces;
 mod summary;
 mod surface;
@@ -280,6 +282,8 @@ pub struct Results {
     field: Option<String>,
     report: Slot<FieldReport>,
     walls: Slot<Vec<WallReport>>,
+    /// The case read as a heated duct, when it is one.
+    duct: Slot<Option<DuctReport>>,
     line: LineForm,
     profile: Slot<Profile>,
     choice: usize,
@@ -333,6 +337,7 @@ impl Results {
         self.case.poll();
         self.report.poll();
         self.walls.poll();
+        self.duct.poll();
         if self.forces_form.is_empty()
             && let Slot::Done(Ok(walls)) = &self.walls
         {
@@ -382,6 +387,12 @@ impl Results {
             let case = Arc::clone(&case);
             self.walls = spawn(ctx, move || walls_of(&case, &time));
         }
+        if self.duct.is_idle()
+            && let Some(time) = self.time.clone()
+        {
+            let case = Arc::clone(&case);
+            self.duct = spawn(ctx, move || Ok(duct::of(&case, &time)));
+        }
         if self.report.is_idle()
             && let (Some(time), Some(field)) = (self.time.clone(), self.field.clone())
         {
@@ -413,6 +424,7 @@ impl Results {
     fn forget(&mut self) {
         self.report = Slot::Idle;
         self.walls = Slot::Idle;
+        self.duct = Slot::Idle;
         self.profile = Slot::Idle;
         self.probe = Slot::Idle;
         self.section = Slot::Idle;
@@ -505,6 +517,7 @@ pub(super) fn results_tab(ui: &mut egui::Ui, p: &Palette, dir: &Path, results: &
             results.scroll_to(ui, Card::Walls);
             walls_card(ui, p, &results.walls);
             ui.add_space(space::MD);
+            duct::duct_card(ui, p, &results.duct);
             results.scroll_to(ui, Card::Probe);
             probe_card(ui, p, &case, results);
             ui.add_space(space::MD);
@@ -545,7 +558,10 @@ fn report_row(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default();
-            let body = summary::markdown(&name, report, walls, forces);
+            let mut body = summary::markdown(&name, report, walls, forces);
+            if let Slot::Done(Ok(Some(duct))) = &results.duct {
+                body.push_str(&duct::markdown(duct));
+            }
             let field: String = report
                 .field
                 .chars()
@@ -647,7 +663,7 @@ fn overview(ui: &mut egui::Ui, p: &Palette, results: &Results) {
             ui.colored_label(for_egui::color(p.status_danger_fg), message.as_str());
         }
         Slot::Done(Ok(report)) => {
-            ui.label(RichText::new(format!("{} at {}", report.field, report.time)).strong());
+            ui.label(RichText::new(trf("{} at {}", &[&report.field, &report.time])).strong());
             ui.add_space(space::SM);
             let v = &report.volume;
             ui.horizontal_wrapped(|ui| {
@@ -853,7 +869,7 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
         ui.horizontal(|ui| {
             point_row(ui, tr("To"), p, &mut results.line.end);
             ui.label(
-                RichText::new("points")
+                RichText::new(tr("Points"))
                     .size(font_size::SMALL)
                     .color(muted(p)),
             );

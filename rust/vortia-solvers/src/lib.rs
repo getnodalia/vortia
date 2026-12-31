@@ -44,6 +44,7 @@ pub mod simple;
 pub mod solid;
 pub(crate) mod spalart;
 pub(crate) mod thermo;
+mod wall_heat;
 
 pub use case::Case;
 pub use error::{Result, SolverError};

@@ -563,6 +563,10 @@ impl Incompressible {
         ("nuTilda", &mut self.sa.eqn, &self.sa.nu_tilda)
     }
 
+    pub(crate) fn nut(&self) -> &ModelField {
+        &self.sa.nut
+    }
+
     /// `ν + ν_t` in the cells and on the boundary faces.
     pub(crate) fn nu_eff(&self) -> (Vec<f64>, Vec<Option<f64>>) {
         self.sa.mu_eff(&self.gas())

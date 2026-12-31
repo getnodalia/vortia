@@ -163,8 +163,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, cavity, enclosure, plate, plate-turbulent, airfoil, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -546,3 +546,22 @@ the hot wall ({} K) must be hotter than the cold one ({} K)	la pared caliente ({
 this drawing has an edge named '{}', and natural convection is solved here in a closed room: rename the edge if it is a wall	este dibujo tiene un borde llamado '{}', y la convección natural se resuelve aquí en un recinto cerrado: cambia el nombre del borde si es una pared
 natural convection needs an edge whose name starts with 'hot' and one that starts with 'cold'	la convección natural necesita un borde cuyo nombre empiece por 'hot' y otro que empiece por 'cold'
 {} must be an even number, not {}: half go to each side	{} tiene que ser un número par, no {}: la mitad va a cada lado
+Reynolds number: {} (laminar). Once solved, `vortia duct {} wall` gives the Nusselt number and the friction along it	Número de Reynolds: {} (laminar). Una vez resuelto, `vortia duct {} wall` da el número de Nusselt y la fricción a lo largo del conducto
+Reynolds number: {} (turbulent, k-omega SST). Once solved, `vortia duct {} wall` gives the Nusselt number and the friction along it	Número de Reynolds: {} (turbulento, k-omega SST). Una vez resuelto, `vortia duct {} wall` da el número de Nusselt y la fricción a lo largo del conducto
+below a Reynolds number of about 10000 a duct is not fully turbulent: expect a larger error in its heat transfer	por debajo de un número de Reynolds de unos 10000 un conducto no es del todo turbulento: cuenta con un error mayor en el calor
+between y-plus=5 and y-plus=30 neither the mesh nor the wall functions follow the layer at the wall: the heat and the friction can read 20 % low; use y-plus=1, or 30 or more	entre y-plus=5 e y-plus=30 ni la malla ni las funciones de pared siguen la capa de la pared: el calor y la fricción pueden salir un 20 % bajos; usa y-plus=1, o 30 o más
+with y-plus={} there is room for fewer than 6 cells between the wall and the middle: use y-plus=1, which needs no wall functions	con y-plus={} caben menos de 6 celdas entre la pared y el centro: usa y-plus=1, que no necesita funciones de pared
+the cells at the wall are too thin for this duct: raise y-plus	las celdas de la pared son demasiado finas para este conducto: sube y-plus
+the heat flux must be a number	el flujo de calor debe ser un número
+{} holds only its starting fields: solve it first	{} solo tiene los campos de partida: resuélvelo antes
+the flow carries no temperature: it needs a T and a Pr in transportProperties	el flujo no lleva temperatura: necesita un T y un Pr en transportProperties
+U must be a vector field and T a scalar one	U debe ser un campo vectorial y T uno escalar
+the wall '{}' has fewer than 3 rows of faces along x: the duct must run along x	la pared '{}' tiene menos de 3 filas de caras a lo largo de x: el conducto debe ir a lo largo de x
+the cell at x = {} has no wall face at the same x: the mesh must be made of slices across the duct	la celda en x = {} no tiene una cara de pared en la misma x: la malla debe estar hecha de rodajas a través del conducto
+nothing flows along x in this duct	por este conducto no circula nada a lo largo de x
+this needs an incompressible flow with a nu and a Pr in transportProperties	esto necesita un flujo incompresible con nu y Pr en transportProperties
+transportProperties needs rhoCp (the fluid's density times its specific heat, in J/m3K) for a wall with a heat flux	transportProperties necesita rhoCp (la densidad del fluido por su calor específico, en J/m3K) para una pared con flujo de calor
+T: patch '{}' needs a 'q' of {} items	T: el parche '{}' necesita un 'q' de {} elementos
+{q} must be a positive number up to {}, not {}	{q}: hace falta un número positivo de hasta {}, no {}
+{q} must be between {} and {}, not {}	{q}: hace falta un valor entre {} y {}, no {}
+'{}' is not a setting of {q}	'{}' no es un ajuste de {q}

@@ -480,17 +480,13 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             solves.extend(t.correct(&mesh, &fv, &u, &u_bc, &phi, &mut log)?);
         }
         if let Some(h) = heat.as_mut() {
-            let faces = match &turbulence {
-                Some(t) => t.nu_eff(&mesh, &fv).2,
-                None => vec![nu; mesh.n_faces()],
-            };
-            solves.extend(h.solve(&mesh, &fv, &phi, &faces, &mut log)?);
+            solves.extend(h.solve(&mesh, &fv, &phi, turbulence.as_ref(), &mut log)?);
         }
 
         let converged = !residuals.is_empty()
             && converged(
                 &residuals,
-                &solves,
+                &without_rounding(&solves, &u),
                 &["U", "p", "epsilon", "omega", "k", "nuTilda", "T", "Tsolid"],
             );
         let written = run.writes(step) || converged;
@@ -520,7 +516,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 t.write(&mesh, &case.dir, &name)?;
             }
             if let Some(h) = &heat {
-                h.write(&mesh, &case.dir, &name)?;
+                h.write((&mesh, &fv), turbulence.as_ref(), &case.dir, &name)?;
             }
         }
         steps.push(Step {
@@ -538,6 +534,26 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     monitors.flush()?;
     log("End\n");
     Ok(steps)
+}
+
+/// The solves without those of a velocity component that is only rounding: the one across a wedge
+/// when the flow does not turn. Its equation has nothing to solve, and its residual, relative to
+/// itself, never falls: with it no axisymmetric run would ever be converged.
+fn without_rounding(solves: &[(String, Performance)], u: &[Vec3]) -> Vec<(String, Performance)> {
+    const ROUNDING: f64 = 1.0e-12;
+    let largest = u.iter().fold(Vec3::default(), |m, v| {
+        Vec3::new(m.x.max(v.x.abs()), m.y.max(v.y.abs()), m.z.max(v.z.abs()))
+    });
+    let limit = ROUNDING * largest.x.max(largest.y).max(largest.z);
+    let still = |name: &str| match name {
+        _ if limit == 0.0 => false,
+        "Ux" => largest.x <= limit,
+        "Uy" => largest.y <= limit,
+        "Uz" => largest.z <= limit,
+        _ => false,
+    };
+    let kept = solves.iter().filter(|(name, _)| !still(name));
+    kept.cloned().collect()
 }
 
 /// Whether every one of `fields` that `residualControl` names began this

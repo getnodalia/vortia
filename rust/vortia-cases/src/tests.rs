@@ -2674,3 +2674,68 @@ fn a_heated_enclosure_says_what_it_cannot_be() {
     let still = Enclosure::drawn(room(["floor", "wall", "ceiling", "hot"]));
     assert!(refused(&still).contains("'cold'"));
 }
+
+#[test]
+fn a_duct_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut duct = Duct::new(DuctSection::Pipe);
+        for &(name, value) in settings {
+            duct.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::Duct(duct))
+            .unwrap_err()
+            .to_string()
+    };
+    for name in [
+        "diameter",
+        "length",
+        "speed",
+        "viscosity",
+        "prandtl",
+        "rho-cp",
+        "inlet-temperature",
+        "wall-temperature",
+        "y-plus",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+        }
+    }
+    assert!(refused(&[("heat-flux", f64::NAN)]).contains("heat flux"));
+    assert!(refused(&[("cells-x", 0.0)]).contains("cells"));
+    assert!(refused(&[("y-plus", 1000.0)]).contains("y-plus=1"));
+    assert!(Duct::new(DuctSection::Pipe).set("height", 1.0).is_err());
+    assert!(
+        Duct::new(DuctSection::Channel)
+            .set("diameter", 1.0)
+            .is_err()
+    );
+    assert!(Duct::new(DuctSection::Pipe).set("cells-x", 1.5).is_err());
+}
+
+#[test]
+fn the_first_cell_of_a_duct_is_where_its_y_plus_asks() {
+    for (section, y_plus) in [(DuctSection::Pipe, 1.0), (DuctSection::Channel, 40.0)] {
+        let mut duct = Duct::new(section);
+        duct.speed = 5.0;
+        duct.y_plus = y_plus;
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::Duct(duct.clone())).unwrap();
+        let mesh = vortia_solvers::Case::open(dir.path())
+            .unwrap()
+            .mesh()
+            .unwrap()
+            .0;
+        let geometry = MeshGeometry::compute(&mesh);
+        let face = mesh.patch("wall").unwrap().start;
+        let cell = mesh.owner()[face];
+        let y = (geometry.face_centres[face] - geometry.cell_centres[cell])
+            .y
+            .abs();
+        // Blasius: u_tau = U sqrt(0.316 Re^-1/4 / 8), within 5 % of Petukhov's here.
+        let u_tau = duct.speed * (0.316 * duct.reynolds().powf(-0.25) / 8.0).sqrt();
+        let found = y * u_tau / duct.viscosity;
+        assert!((found / y_plus - 1.0).abs() < 0.1, "{found} for {y_plus}");
+    }
+}

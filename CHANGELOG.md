@@ -20,6 +20,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - Convección natural en un recinto cerrado: `vortia new enclosure CARPETA` (un rectángulo con una pared caliente y otra fría), `vortia new region CARPETA DIBUJO physics=convection` (un dibujo cerrado con bordes `hot…` y `cold…`), la ficha «Recinto calentado» de la ventana y el asistente. Al crearlo dice el número de Rayleigh, y avisa cuando es tan alto que el cálculo puede no converger o cuando la diferencia de temperatura es demasiado grande para la aproximación de Boussinesq.
 - `buoyantBoussinesqSimpleFoam` admite mallas de triángulos y no ortogonales (`Gauss linear corrected` también en la temperatura).
 - SIMPLEC en `buoyantBoussinesqSimpleFoam` (`consistent yes`), con un amortiguado propio de la oscilación del fluido estratificado entre iteraciones, que se anula cuando el flujo se asienta.
+- Calor en conductos: `vortia new heated-pipe CARPETA` y `heated-channel` (temperatura o flujo de calor fijos en la pared, laminar o k-ω SST, con la primera celda donde pida `y-plus`), la ficha «Conducto calentado» de la ventana y el asistente. `vortia duct CASO PARED [TIEMPO] [-csv ARCHIVO]` da el Nusselt y la fricción a lo largo del conducto junto a los valores exactos o a los de un tubo liso, y dice cuándo el flujo no se ha asentado o las celdas de la pared no valen; la pestaña Resultados y su informe muestran lo mismo.
+- Pared con flujo de calor en los solvers incompresibles: `turbulentHeatFluxTemperature` con `heatSource flux;`. Necesita `rhoCp` en `transportProperties`.
+- `linearUpwind` para la temperatura y la turbulencia; k-ε admite `inletOutlet`, `turbulentIntensityKineticEnergyInlet` y `turbulentMixingLengthDissipationRateInlet`.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
 ### Cambiado
@@ -32,6 +35,9 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Corregido
 
+- El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
+- Un caso de cuña podía no darse nunca por convergido por el residuo de `Uz`, que solo tenía ruido de redondeo.
+- En los formularios de caso nuevo, un número muy pequeño, como la viscosidad del agua, se veía como 0 y se perdía al arrastrarlo. Ahora se escribe con exponente.
 - Un espacio alrededor de la barra de una unidad (`[m^2 / s]`) cambiaba el signo de los exponentes que siguen.
 - Un informe sellado podía no reconocerse al volver a leerlo si uno de sus números perdía el último dígito.
 - Un círculo o un arco dibujado se cortaba siempre cada 5 grados, así que con celdas más finas que eso el cálculo convergía al flujo alrededor de un polígono. Ahora se corta al tamaño de las celdas de la pared. En un cilindro con celdas 25 veces menores que el diámetro, la resistencia sube un 0,15 %. Los arcos que vienen de un DXF siguen cortados cada 3 grados; los círculos completos, no.

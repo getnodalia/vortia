@@ -46,6 +46,7 @@ A point on each edge	Bod na každé hraně
 A pressure on the top and the column's own weight, held at the foot.	Tlak na vrchu a vlastní váha sloupu, upevněného v patě.
 A report file from another run	Soubor reportu z jiného běhu
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Válcovaný název (IPE300, HEA200) nebo Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Kruhová trubka nebo prostor mezi dvěma širokými deskami, jejichž stěna ohřívá nebo ochlazuje to, co jimi proudí. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tření vedle hodnot hladké trubky.
 A saved sketch	Uložená skica
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Malý otvor ve stěně, kterým vzduch vytéká do volné atmosféry, jako klín 5° rotačního tělesa: stlačitelný, k-ω SST, ustálený (rhoSimpleFoam). Praktický případ výtoku při tlakovém poměru 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorový rám začíná řádkem space. Uzly berou x y z s y nahoru; pruty lze natočit kolem své osy. Zatížení je v kN, kN/m a kN·m, podél globálních os, když zatížení říká global.
@@ -151,6 +152,8 @@ Bed slope	Sklon dna
 Behaviour factor q	Součinitel chování q
 Bending moment	Ohybový moment
 Bending moment (sagging +)	Ohybový moment (průhyb +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Mezi Reynoldsovými čísly 2300 a 3000 není kanál ani laminární, ani turbulentní: neplatí tam žádná korelace.
+Between plates	Mezi deskami
 Blank	Prázdné
 Blank drawing	Prázdný výkres
 Block	Blok
@@ -373,6 +376,7 @@ Design	Návrh
 Design a converging-diverging nozzle for Mach 2	Navrhni konvergentně-divergentní trysku pro Mach 2
 Design back pressure	Návrhový zpětný tlak
 Diameter	Průměr
+Difference	Rozdíl
 Different section or reference definitions: compare the assumptions before interpreting a change.	Různé definice řezu nebo reference: porovnej předpoklady, než interpretuješ změnu.
 Dimension	Kóta
 Dimensions	Kóty
@@ -381,6 +385,7 @@ Discard changes	Zahodit změny
 Displacement	Posunutí
 Display	Zobrazení
 Distance	Vzdálenost
+Distance between the plates	Vzdálenost mezi deskami
 Distance to the bottom fibre	Vzdálenost ke spodnímu vláknu
 Distance to the far field	Vzdálenost k vnějšímu poli
 Distance to the top fibre	Vzdálenost k hornímu vláknu
@@ -407,6 +412,7 @@ Draw, mesh and solve	Kresli, sítuj a řeš
 Drawn outline	Nakreslený obrys
 Drawn region	Nakreslená oblast
 Drop a case folder or a geometry file to open it	Přetáhni složku případu nebo soubor geometrie, aby se otevřel
+Duct	Kanál
 Duct with heat addition (Rayleigh)	Potrubí s přívodem tepla (Rayleigh)
 Duplicate case	Duplikovat případ
 Duplicate the case	Duplikovat případ
@@ -580,6 +586,7 @@ Half-sine pulse	Půlsinusový impulz
 Harmonic force	Harmonická síla
 Head loss	Ztrátová výška
 Heat	Teplo
+Heat capacity per volume	Tepelná kapacita na objem
 Heat flux	Tepelný tok
 Heat flux in	Vstupní tepelný tok
 Heat generated	Generované teplo
@@ -592,6 +599,8 @@ Heat soaking into a wall	Teplo pronikající do stěny
 Heat source	Zdroj tepla
 Heat transfer	Přenos tepla
 Heat transfer coefficient	Součinitel přestupu tepla
+Heat transfer in a pipe	Přenos tepla v trubce
+Heated duct	Vyhřívaný kanál
 Heated enclosure	Vyhřívaný prostor
 Height	Výška
 Height z	Výška z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Obdélníkový impulz
 Rectangular section	Obdélníkový průřez
 Redo	Znovu
 Reduce motion	Omezit pohyb
+Reference	Reference
 Reference length (0: along the stream)	Referenční délka (0: podél proudu)
 Reference values	Referenční hodnoty
 Refinements at the body	Zjemnění u tělesa
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Obrátit přiblížení kolečkem
 Revert	Vrátit
 Revolved (5° wedge)	Rotační (klín 5°)
 Reynolds number	Reynoldsovo číslo
+Reynolds number {}, {} diameters from the inlet	Reynoldsovo číslo {}, {} průměrů od vstupu
 Right reaction	Pravá reakce
 Right side	Pravá strana
 Rise time	Doba nárůstu
@@ -1061,6 +1072,7 @@ Root chord	Kořenová tětiva
 Rotate	Otočit
 Round edges	Zaoblit hrany
 Round hole	Kulatý otvor
+Round pipe	Kruhová trubka
 Rounded throat	Zaoblené hrdlo
 Row of copies	Řada kopií
 Rows	Řádky
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Stroj nelze spustit: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Výstupní tlak je pod 0,4 okolního (Summerfield): proudění se pravděpodobně odtrhne uvnitř trysky.
 The field could not be read.	Pole nelze přečíst.
 The file could not be read.	Soubor nelze přečíst.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	První buňky nejsou ani uvnitř vrstvy u stěny (y+ do 5), ani za ní (30 a více): teplo a tření mohou vyjít o 20 % nižší.
 The flow	Proudění
 The flow comes along x.	Proud přichází podél x.
 The flow could not be computed.	Proudění nelze vypočítat.
+The flow has not settled along the duct: make it longer to compare.	Proudění se podél kanálu neustálilo: pro porovnání ho prodlužte.
 The free-stream pressure	Tlak volného proudu
 The grey line is the load, as the movement it would cause if it acted slowly.	Šedá čára je zatížení, jako posun, který by způsobilo, kdyby působilo pomalu.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Skok Machova čísla, tlaku, hustoty, teploty a celkového tlaku přes kolmou rázovou vlnu.
@@ -1346,6 +1360,8 @@ The position needs a number.	Poloha musí být číslo.
 The provider, the permissions and access for other programs.	Poskytovatel, oprávnění a přístup pro jiné programy.
 The reference area	Referenční plocha
 The reference density	Referenční hustota
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referencí je hladká trubka: Gnielinského korelace pro teplo, s přesností asi 10 %, a Petukhovova pro tření.
+The reference is the exact laminar solution.	Referencí je přesné laminární řešení.
 The reference length	Referenční délka
 The reference pressure	Referenční tlak
 The reference speed	Referenční rychlost
@@ -1389,6 +1405,7 @@ Thermal strain	Tepelná deformace
 They appear as the solver reports each step.	Objeví se, jak řešič hlásí jednotlivé kroky.
 Thin airfoil (NACA four-digit camber)	Tenký profil (čtyřmístné prohnutí NACA)
 Thin-walled pressure vessel	Tenkostěnná tlaková nádoba
+This case	Tento případ
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Toto je archivovaný projekt. Znovu otevři obklopující nativní případ, aby sis zachoval uložená nastavení a výsledky.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tento model má {} uzlů: počítá se, až to vyžádáš, ne při každém stisku klávesy.
 This patch is not in the mesh.	Tato záplata není v síti.

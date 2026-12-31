@@ -46,6 +46,7 @@ A point on each edge	წერტილი თითოეულ კიდეზ
 A pressure on the top and the column's own weight, held at the foot.	წნევა ზემოდან და სვეტის საკუთარი წონა, დამაგრებული ძირში.
 A report file from another run	სხვა გაშვების ანგარიშის ფაილი
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	ნაგლინი სახელი (IPE300, HEA200) ან სახელი rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	მრგვალი მილი ან ორ ფართო ფირფიტას შორის სივრცე, რომლის კედელი აცხელებს ან აციებს მასში გამავალ სითხეს. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის. შედეგები იძლევა ნუსელტის რიცხვსა და ხახუნს გლუვი მილის მნიშვნელობების გვერდით.
 A saved sketch	შენახული ესკიზი
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	პატარა ხვრელი კედელში, რომელიც ჰაერს ღია ატმოსფეროში უშვებს, როგორც ბრუნვის სხეულის 5°-იანი სექტორი: შეკუმშადი, k-ω SST, სტაციონარული (rhoSimpleFoam). ჭავლის პრაქტიკული შემთხვევა წნევის 1,18 შეფარდებით.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	სივრცითი ჩარჩო იწყება space ხაზით. კვანძები იღებენ x y z-ს, სადაც y ზევითაა; ელემენტები შეიძლება მობრუნდეს თავის ღერძის გარშემო. დატვირთვები კN, kN/m და kN·m-შია და გლობალურ ღერძებს მიჰყვება, როცა დატვირთვაში მითითებულია global.
@@ -151,6 +152,8 @@ Bed slope	კალაპოტის დახრილობა
 Behaviour factor q	ქცევის კოეფიციენტი q
 Bending moment	მოსახვევი მომენტი
 Bending moment (sagging +)	მოსახვევი მომენტი (ჩაღუნვა +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	რეინოლდსის 2300-სა და 3000 რიცხვს შორის არხი არც ლამინარულია და არც ტურბულენტური: იქ არცერთი კორელაცია არ მოქმედებს.
+Between plates	ფირფიტებს შორის
 Blank	ცარიელი
 Blank drawing	ცარიელი ნახაზი
 Block	ბლოკი
@@ -373,6 +376,7 @@ Design	დიზაინი
 Design a converging-diverging nozzle for Mach 2	კონვერგენტულ-დივერგენტული საქშენის დაპროექტება მახის 2 რიცხვისთვის
 Design back pressure	საპროექტო უკანა წნევა
 Diameter	დიამეტრი
+Difference	სხვაობა
 Different section or reference definitions: compare the assumptions before interpreting a change.	განსხვავებული კვეთის ან მითითების განსაზღვრებები: ცვლილების ინტერპრეტაციამდე შეადარეთ დაშვებები.
 Dimension	განზომილება
 Dimensions	განზომილებები
@@ -381,6 +385,7 @@ Discard changes	ცვლილებების გაუქმება
 Displacement	გადაადგილება
 Display	ეკრანი
 Distance	მანძილი
+Distance between the plates	ფირფიტებს შორის მანძილი
 Distance to the bottom fibre	მანძილი ქვედა ბოჭკომდე
 Distance to the far field	მანძილი შორეულ ველამდე
 Distance to the top fibre	მანძილი ზედა ბოჭკომდე
@@ -407,6 +412,7 @@ Draw, mesh and solve	ხატვა, ბადის გაკეთება �
 Drawn outline	დახატული კონტური
 Drawn region	დახატული არე
 Drop a case folder or a geometry file to open it	ჩააგდეთ შემთხვევის საქაღალდე ან გეომეტრიის ფაილი გასახსნელად
+Duct	არხი
 Duct with heat addition (Rayleigh)	არხი სითბოს დამატებით (რეილი)
 Duplicate case	შემთხვევის დუბლირება
 Duplicate the case	შემთხვევის დუბლირება
@@ -580,6 +586,7 @@ Half-sine pulse	ნახევარსინუსოიდური იმპ
 Harmonic force	ჰარმონიული ძალა
 Head loss	წნევის დანაკარგი
 Heat	სითბო
+Heat capacity per volume	თბოტევადობა მოცულობაზე
 Heat flux	სითბოს ნაკადი
 Heat flux in	შემავალი თბური ნაკადი
 Heat generated	წარმოქმნილი სითბო
@@ -592,6 +599,8 @@ Heat soaking into a wall	სითბოს შეღწევა კედე�
 Heat source	სითბოს წყარო
 Heat transfer	სითბოგადაცემა
 Heat transfer coefficient	სითბოგადაცემის კოეფიციენტი
+Heat transfer in a pipe	სითბოგადაცემა მილში
+Heated duct	გაცხელებული არხი
 Heated enclosure	გაცხელებული დახურული სივრცე
 Height	სიმაღლე
 Height z	სიმაღლე z
@@ -1011,6 +1020,7 @@ Rectangular pulse	მართკუთხა იმპულსი
 Rectangular section	მართკუთხა კვეთი
 Redo	ხელახლა შესრულება
 Reduce motion	მოძრაობის შემცირება
+Reference	საცნობარო
 Reference length (0: along the stream)	საცნობარო სიგრძე (0: ნაკადის გასწვრივ)
 Reference values	საცნობარო მნიშვნელობები
 Refinements at the body	დაზუსტება სხეულზე
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	ბორბლით გაზუსტების შ�
 Revert	წინა ვერსიაზე დაბრუნება
 Revolved (5° wedge)	ტრიალი (5°-იანი სექტორი)
 Reynolds number	რეინოლდსის რიცხვი
+Reynolds number {}, {} diameters from the inlet	რეინოლდსის რიცხვი {}, შესასვლელიდან {} დიამეტრზე
 Right reaction	მარჯვენა რეაქცია
 Right side	მარჯვენა გვერდი
 Rise time	ამაღლების დრო
@@ -1061,6 +1072,7 @@ Root chord	ფუძის ქორდა
 Rotate	შემობრუნება
 Round edges	წიბოების მომრგვალება
 Round hole	მრგვალი ხვრელი
+Round pipe	მრგვალი მილი
 Rounded throat	მომრგვალებული ყელი
 Row of copies	ასლების რიგი
 Rows	სტრიქონები
@@ -1320,9 +1332,11 @@ The engine could not start: {}	ძრავის გაშვება ვე�
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	გასასვლელის წნევა გარემოს 0.4-ზე დაბალია (სამერფილდი): ნაკადი სავარაუდოდ მოწყდება საქშენის შიგნით.
 The field could not be read.	ველის წაკითხვა ვერ მოხერხდა.
 The file could not be read.	ფაილის წაკითხვა ვერ მოხერხდა.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	პირველი უჯრედები არც კედლის ფენის შიგნითაა (y+ 5-მდე) და არც მის გარეთ (30 ან მეტი): სითბო და ხახუნი შეიძლება 20 %-ით დაბალი გამოვიდეს.
 The flow	ნაკადი
 The flow comes along x.	ნაკადი x-ის გასწვრივ მოდის.
 The flow could not be computed.	ნაკადის გამოთვლა ვერ მოხერხდა.
+The flow has not settled along the duct: make it longer to compare.	ნაკადი არხის გასწვრივ არ დამყარებულა: შესადარებლად დააგრძელეთ.
 The free-stream pressure	თავისუფალი ნაკადის წნევა
 The grey line is the load, as the movement it would cause if it acted slowly.	ნაცრისფერი ხაზი არის დატვირთვა, როგორც გადაადგილება, რომელსაც ის ნელა მოქმედებისას გამოიწვევდა.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	მახის რიცხვის, წნევის, სიმკვრივის, ტემპერატურისა და ჯამური წნევის ნახტომი ნორმალური დარტყმის გავლით.
@@ -1346,6 +1360,8 @@ The position needs a number.	პოზიციას რიცხვი სჭ�
 The provider, the permissions and access for other programs.	პროვაიდერი, უფლებები და წვდომა სხვა პროგრამებისთვის.
 The reference area	საცნობარო ფართობი
 The reference density	საცნობარო სიმკვრივე
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	საცნობარო არის გლუვი მილი: Gnielinski-ის კორელაცია სითბოსთვის, დაახლოებით 10 %-ის სიზუსტით, და Petukhov-ის ხახუნისთვის.
+The reference is the exact laminar solution.	საცნობარო არის ზუსტი ლამინარული ამონახსნი.
 The reference length	საცნობარო სიგრძე
 The reference pressure	საცნობარო წნევა
 The reference speed	საცნობარო სიჩქარე
@@ -1389,6 +1405,7 @@ Thermal strain	თერმული დეფორმაცია
 They appear as the solver reports each step.	ჩნდება ამომხსნელის ყოველი ბიჯის შემდეგ.
 Thin airfoil (NACA four-digit camber)	თხელი ფრთა (NACA ოთხციფრიანი ამოზნექილობა)
 Thin-walled pressure vessel	თხელკედლიანი წნევის ჭურჭელი
+This case	ეს შემთხვევა
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	ეს დაარქივებული პროექტია. ხელახლა გახსენით ნატიური შემთხვევა, რომ შენახული პარამეტრები და შედეგები შენარჩუნდეს.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	ამ მოდელს {} კვანძი აქვს: ის მაშინ ამოიხსნება, როცა სთხოვთ და არა ყოველ ღილაკზე.
 This patch is not in the mesh.	ეს პატჩი ბადეში არ არის.

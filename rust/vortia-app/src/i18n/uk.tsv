@@ -46,6 +46,7 @@ A point on each edge	Одна точка на кожному ребрі
 A pressure on the top and the column's own weight, held at the foot.	Тиск згори і власна вага колони, закріпленої в основі.
 A report file from another run	Файл звіту з іншого розрахунку
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Прокатна назва (IPE300, HEA200) або Name rect b=200 h=400 (мм).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Кругла труба або простір між двома широкими пластинами, стінка яких нагріває чи охолоджує те, що тече всередині. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію. Результати дають число Нуссельта й тертя поруч зі значеннями гладкої труби.
 A saved sketch	Збережений ескіз
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Малий отвір у стінці, крізь який повітря виходить у відкриту атмосферу, як клин 5° тіла обертання: стисливе, k-ω SST, стаціонарне (rhoSimpleFoam). Практичний випадок струменя за відношення тисків 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Просторова рама починається з рядка space. Вузли задаються x y z, вісь y спрямована вгору; стрижні можна повертати навколо їхньої осі. Навантаження — у кН, кН/м і кН·м, уздовж глобальних осей, коли навантаження каже global.
@@ -151,6 +152,8 @@ Bed slope	Ухил дна
 Behaviour factor q	Коефіцієнт поведінки q
 Bending moment	Згинальний момент
 Bending moment (sagging +)	Згинальний момент (прогин +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	За чисел Рейнольдса від 2300 до 3000 течія в каналі ні ламінарна, ні турбулентна: жодна кореляція там не діє.
+Between plates	Між пластинами
 Blank	Порожній
 Blank drawing	Порожнє креслення
 Block	Блок
@@ -373,6 +376,7 @@ Design	Дизайн
 Design a converging-diverging nozzle for Mach 2	Спроєктувати звужено-розширювальне сопло для числа Маха 2
 Design back pressure	Розрахунковий протитиск
 Diameter	Діаметр
+Difference	Різниця
 Different section or reference definitions: compare the assumptions before interpreting a change.	Різні визначення перерізу або опорних величин: порівняйте припущення, перш ніж тлумачити зміну.
 Dimension	Розмір
 Dimensions	Розміри
@@ -381,6 +385,7 @@ Discard changes	Відкинути зміни
 Displacement	Переміщення
 Display	Відображення
 Distance	Відстань
+Distance between the plates	Відстань між пластинами
 Distance to the bottom fibre	Відстань до нижнього волокна
 Distance to the far field	Відстань до далекого поля
 Distance to the top fibre	Відстань до верхнього волокна
@@ -407,6 +412,7 @@ Draw, mesh and solve	Малювати, сіткувати й розв’язув
 Drawn outline	Намальований контур
 Drawn region	Намальована область
 Drop a case folder or a geometry file to open it	Перетягніть папку випадку або файл геометрії, щоб відкрити
+Duct	Канал
 Duct with heat addition (Rayleigh)	Канал із підведенням тепла (Релей)
 Duplicate case	Дублювати випадок
 Duplicate the case	Дублювати випадок
@@ -580,6 +586,7 @@ Half-sine pulse	Імпульс половинної синусоїди
 Harmonic force	Гармонічна сила
 Head loss	Втрата напору
 Heat	Тепло
+Heat capacity per volume	Теплоємність на об'єм
 Heat flux	Тепловий потік
 Heat flux in	Тепловий потік всередину
 Heat generated	Виділене тепло
@@ -592,6 +599,8 @@ Heat soaking into a wall	Прогрівання тепла крізь стінк
 Heat source	Джерело тепла
 Heat transfer	Теплопередача
 Heat transfer coefficient	Коефіцієнт тепловіддачі
+Heat transfer in a pipe	Теплообмін у трубі
+Heated duct	Нагрітий канал
 Heated enclosure	Нагріта порожнина
 Height	Висота
 Height z	Висота z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Прямокутний імпульс
 Rectangular section	Прямокутний переріз
 Redo	Повторити
 Reduce motion	Зменшити рух
+Reference	Еталон
 Reference length (0: along the stream)	Опорна довжина (0: уздовж потоку)
 Reference values	Опорні значення
 Refinements at the body	Згущення біля тіла
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Обернути масштабування колесо�
 Revert	Повернути
 Revolved (5° wedge)	Обертове (клин 5°)
 Reynolds number	Число Рейнольдса
+Reynolds number {}, {} diameters from the inlet	Число Рейнольдса {}, {} діаметрів від входу
 Right reaction	Права реакція
 Right side	Права сторона
 Rise time	Час наростання
@@ -1061,6 +1072,7 @@ Root chord	Коренева хорда
 Rotate	Повернути
 Round edges	Заокруглити ребра
 Round hole	Круглий отвір
+Round pipe	Кругла труба
 Rounded throat	Заокруглене горло
 Row of copies	Ряд копій
 Rows	Рядки
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Ядро не вдалося запустити: 
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Тиск на виході менший за 0,4 від атмосферного (Саммерфілд): течія, ймовірно, відривається всередині сопла.
 The field could not be read.	Поле не вдалося прочитати.
 The file could not be read.	Файл не вдалося прочитати.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Перші комірки не лежать ні всередині шару біля стінки (y+ до 5), ні поза ним (30 і більше): тепло й тертя можуть вийти на 20 % нижчими.
 The flow	Течія
 The flow comes along x.	Потік іде вздовж x.
 The flow could not be computed.	Течію не вдалося обчислити.
+The flow has not settled along the duct: make it longer to compare.	Течія не усталилася вздовж каналу: подовжте його, щоб порівняти.
 The free-stream pressure	Тиск вільного потоку
 The grey line is the load, as the movement it would cause if it acted slowly.	Сіра лінія — це навантаження, показане як переміщення, яке воно викликало б за повільної дії.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Стрибок числа Маха, тиску, густини, температури й повного тиску через прямий стрибок ущільнення.
@@ -1346,6 +1360,8 @@ The position needs a number.	Положення має бути числом.
 The provider, the permissions and access for other programs.	Постачальник, дозволи й доступ для інших програм.
 The reference area	Опорна площа
 The reference density	Опорна густина
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Еталон — гладка труба: кореляція Гнелінського для тепла, з точністю близько 10 %, і Петухова для тертя.
+The reference is the exact laminar solution.	Еталон — точний ламінарний розв'язок.
 The reference length	Опорна довжина
 The reference pressure	Опорний тиск
 The reference speed	Опорна швидкість
@@ -1389,6 +1405,7 @@ Thermal strain	Теплова деформація
 They appear as the solver reports each step.	Вони з’являються, коли розв’язувач повідомляє про кожен крок.
 Thin airfoil (NACA four-digit camber)	Тонкий профіль (вигин NACA з 4 цифрами)
 Thin-walled pressure vessel	Тонкостінна посудина під тиском
+This case	Цей випадок
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Це заархівований проєкт. Відкрийте знову власний випадок, у якому він лежить, щоб зберегти його налаштування та результати.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ця модель має {} вузлів: вона розв’язується на запит, а не при кожному натисканні клавіші.
 This patch is not in the mesh.	Цієї граничної ділянки немає в сітці.

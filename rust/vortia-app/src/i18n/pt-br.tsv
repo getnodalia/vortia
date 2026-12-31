@@ -46,6 +46,7 @@ A point on each edge	Um ponto em cada aresta
 A pressure on the top and the column's own weight, held at the foot.	Uma pressão no topo e o peso próprio da coluna, presa na base.
 A report file from another run	Um arquivo de relatório de outra execução
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Um nome laminado (IPE300, HEA200) ou Nome retângulo b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Um tubo redondo, ou o espaço entre duas placas largas, cuja parede aquece ou resfria o que passa por ele. Incompressível e estacionário (simpleFoam): laminar abaixo de um número de Reynolds de 2300, k-ω SST acima. O calor não altera o escoamento. Os resultados dão o número de Nusselt e o atrito ao lado dos de um tubo liso.
 A saved sketch	Um esboço salvo
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Um pequeno orifício em uma parede que deixa o ar sair para a atmosfera aberta, como uma cunha de 5° do corpo de revolução: compressível, k-ω SST, permanente (rhoSimpleFoam). O caso prático de um jato com razão de pressões de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Um pórtico espacial começa com a linha space. Os nós recebem x y z com y para cima; as barras podem ser giradas em torno do seu eixo. As cargas estão em kN, kN/m e kN·m, ao longo dos eixos globais quando a carga disser global.
@@ -151,6 +152,8 @@ Bed slope	Declividade do fundo
 Behaviour factor q	Fator de comportamento q
 Bending moment	Momento fletor
 Bending moment (sagging +)	Momento fletor (flecha +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Entre números de Reynolds de 2300 e 3000 um duto não é nem laminar nem turbulento: nenhuma correlação vale ali.
+Between plates	Entre placas
 Blank	Em branco
 Blank drawing	Desenho em branco
 Block	Bloco
@@ -373,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Projetar um bocal convergente-divergente para Mach 2
 Design back pressure	Contrapressão de projeto
 Diameter	Diâmetro
+Difference	Diferença
 Different section or reference definitions: compare the assumptions before interpreting a change.	Definições de seção ou de referência diferentes: compare as premissas antes de interpretar uma mudança.
 Dimension	Cota
 Dimensions	Cotas
@@ -381,6 +385,7 @@ Discard changes	Descartar alterações
 Displacement	Deslocamento
 Display	Exibir
 Distance	Distância
+Distance between the plates	Distância entre as placas
 Distance to the bottom fibre	Distância até a fibra inferior
 Distance to the far field	Distância até o campo distante
 Distance to the top fibre	Distância até a fibra superior
@@ -407,6 +412,7 @@ Draw, mesh and solve	Desenhar, malhar e resolver
 Drawn outline	Contorno desenhado
 Drawn region	Região desenhada
 Drop a case folder or a geometry file to open it	Solte uma pasta de caso ou um arquivo de geometria para abri-lo
+Duct	Duto
 Duct with heat addition (Rayleigh)	Duto com adição de calor (Rayleigh)
 Duplicate case	Duplicar caso
 Duplicate the case	Duplicar o caso
@@ -580,6 +586,7 @@ Half-sine pulse	Pulso de meia senoide
 Harmonic force	Força harmônica
 Head loss	Perda de carga
 Heat	Calor
+Heat capacity per volume	Capacidade térmica por volume
 Heat flux	Fluxo de calor
 Heat flux in	Fluxo de calor de entrada
 Heat generated	Calor gerado
@@ -592,6 +599,8 @@ Heat soaking into a wall	Calor penetrando em uma parede
 Heat source	Fonte de calor
 Heat transfer	Transferência de calor
 Heat transfer coefficient	Coeficiente de transferência de calor
+Heat transfer in a pipe	Transferência de calor em um tubo
+Heated duct	Duto aquecido
 Heated enclosure	Recinto aquecido
 Height	Altura
 Height z	Altura z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Pulso retangular
 Rectangular section	Seção retangular
 Redo	Refazer
 Reduce motion	Reduzir movimento
+Reference	Referência
 Reference length (0: along the stream)	Comprimento de referência (0: ao longo da corrente)
 Reference values	Valores de referência
 Refinements at the body	Refinamentos no corpo
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Inverter o zoom da roda
 Revert	Reverter
 Revolved (5° wedge)	Revolucionado (cunha de 5°)
 Reynolds number	Número de Reynolds
+Reynolds number {}, {} diameters from the inlet	Número de Reynolds {}, a {} diâmetros da entrada
 Right reaction	Reação à direita
 Right side	Lado direito
 Rise time	Tempo de subida
@@ -1061,6 +1072,7 @@ Root chord	Corda da raiz
 Rotate	Girar
 Round edges	Arredondar arestas
 Round hole	Furo redondo
+Round pipe	Tubo redondo
 Rounded throat	Garganta arredondada
 Row of copies	Linha de cópias
 Rows	Linhas
@@ -1320,9 +1332,11 @@ The engine could not start: {}	O motor não pôde iniciar: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	A pressão de saída está abaixo de 0,4 da ambiente (Summerfield): o escoamento provavelmente se descolará dentro do bocal.
 The field could not be read.	Não foi possível ler o campo.
 The file could not be read.	Não foi possível ler o arquivo.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	As primeiras células não estão nem dentro da camada na parede (y+ até 5) nem além dela (30 ou mais): o calor e o atrito podem sair 20 % baixos.
 The flow	O escoamento
 The flow comes along x.	O escoamento segue ao longo de x.
 The flow could not be computed.	Não foi possível calcular o escoamento.
+The flow has not settled along the duct: make it longer to compare.	O escoamento não se estabilizou ao longo do duto: aumente o comprimento para comparar.
 The free-stream pressure	A pressão da corrente livre
 The grey line is the load, as the movement it would cause if it acted slowly.	A linha cinza é a carga, como o movimento que ela causaria se atuasse lentamente.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	O salto de número de Mach, pressão, massa específica, temperatura e pressão total através de um choque normal.
@@ -1346,6 +1360,8 @@ The position needs a number.	A posição precisa de um número.
 The provider, the permissions and access for other programs.	O provedor, as permissões e o acesso para outros programas.
 The reference area	A área de referência
 The reference density	A massa específica de referência
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	A referência é um tubo liso: a correlação de Gnielinski para o calor, com margem de cerca de 10 %, e a de Petukhov para o atrito.
+The reference is the exact laminar solution.	A referência é a solução laminar exata.
 The reference length	O comprimento de referência
 The reference pressure	A pressão de referência
 The reference speed	A velocidade de referência
@@ -1389,6 +1405,7 @@ Thermal strain	Deformação térmica
 They appear as the solver reports each step.	Eles aparecem conforme o solver informa cada passo.
 Thin airfoil (NACA four-digit camber)	Perfil fino (curvatura NACA de quatro dígitos)
 Thin-walled pressure vessel	Vaso de pressão de parede fina
+This case	Este caso
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Este é um projeto arquivado. Reabra o caso nativo de origem para manter as configurações e os resultados salvos.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Este modelo tem {} nós: ele é resolvido quando você pede, não a cada tecla.
 This patch is not in the mesh.	Esta lâmina não está na malha.

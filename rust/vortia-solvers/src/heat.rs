@@ -8,18 +8,19 @@
 //! without the buoyancy: the temperature does not act on the flow. It is on
 //! when the start time has a `T` and `constant/transportProperties` gives the
 //! laminar Prandtl number `Pr` (the turbulent one, `Prt`, is 0.85 unless it
-//! says otherwise). On a wall with a ν_t wall function the face value of
-//! `ν_t` is the one the momentum equation uses, so the heat flux through the
-//! wall follows the same law as the stress: `α_eff` there is
-//! `ν/Pr + ν_t,w/Prt`.
+//! says otherwise). On a wall with a ν_t wall function the heat has a law of
+//! its own, because the layer it crosses by conduction depends on the fluid:
+//! see [`crate::wall_heat`].
+//!
+//! A wall whose `T` condition is `turbulentHeatFluxTemperature` with `heatSource flux` takes the
+//! heat flux `q` (W/m², into the fluid); `transportProperties` then gives the fluid's `rhoCp`.
+//! A turbulent run writes `alphat` with the temperature, so that the heat through its walls can be
+//! read back.
 //!
 //! A wall whose `T` condition is `conjugate` is the face of a solid in `constant/solid`; the
 //! solid's temperature is solved with the fluid's and written beside it ([`crate::conjugate`]).
-//!
-//! This is the constant-`Prt` law without a thermal sublayer correction, so
-//! it is as good as `Prt` is for the fluid: close for gases and for a
-//! boundary layer in water only to the extent that `Pr` is near one.
 
+use vortia_fields::{Data, PatchField};
 use vortia_foamfile::Dictionary;
 use vortia_fv::{FvGeometry, Performance};
 use vortia_mesh::PolyMesh;
@@ -28,7 +29,7 @@ use crate::case::{Case, read_dict};
 use crate::conjugate::{Conjugate, has_solid};
 use crate::error::{Result, SolverError};
 use crate::marching::write_old;
-use crate::rans::{EquationSetup, InletSource, Kind, ModelField, solve, transport};
+use crate::rans::{EquationSetup, InletSource, Kind, ModelField, Turbulence, solve, transport};
 
 /// `[0 0 0 1 0 0 0]`.
 const TEMPERATURE: [i32; 7] = [0, 0, 0, 1, 0, 0, 0];
@@ -54,6 +55,25 @@ fn number(props: &Dictionary, key: &str) -> Option<f64> {
         .values(key)
         .and_then(|v| v.last())
         .and_then(vortia_foamfile::Value::as_scalar)
+}
+
+/// A wall with a given heat flux: `heatSource flux` and `q`, in W/m². The flux is per area only,
+/// not a power over the patch. `None`, unsupported, for anything else.
+fn heat_flux(pf: &PatchField<f64>, rho_cp: f64) -> Option<Kind> {
+    if pf.settings.word("heatSource") != Some("flux") {
+        return None;
+    }
+    let q = Data::<f64>::parse(pf.settings.values("q")?, "q").ok()?;
+    let flux = match q {
+        Data::Uniform(v) => vec![v / rho_cp],
+        Data::NonUniform(v) => v.iter().map(|v| v / rho_cp).collect(),
+    };
+    flux.iter()
+        .all(|v| v.is_finite())
+        .then_some(Kind::HeatFlux {
+            flux,
+            gradient: Vec::new(),
+        })
 }
 
 impl Heat {
@@ -82,6 +102,7 @@ impl Heat {
                 )));
             }
         }
+        let rho_cp = number(&props, "rhoCp").filter(|r| r.is_finite() && *r > 0.0);
         let t = ModelField::read(mesh, start, "T", TEMPERATURE, |pf| match pf.kind.as_str() {
             "fixedValue" => Some(Kind::Fixed(Vec::new())),
             "zeroGradient" => Some(Kind::ZeroGradient),
@@ -90,12 +111,30 @@ impl Heat {
                 ref_value: Vec::new(),
                 fraction: Vec::new(),
             }),
+            "turbulentHeatFluxTemperature" => heat_flux(pf, rho_cp.unwrap_or(1.0)),
             "conjugate" => Some(Kind::Coupled {
                 ref_value: Vec::new(),
                 fraction: Vec::new(),
             }),
             _ => None,
         })?;
+        for (patch, kind) in mesh.patches().iter().zip(&t.kinds) {
+            let Kind::HeatFlux { flux, .. } = kind else {
+                continue;
+            };
+            if rho_cp.is_none() {
+                return Err(SolverError::Setup(
+                    "transportProperties needs rhoCp (the fluid's density times its specific heat, in J/m3K) for a wall with a heat flux"
+                        .into(),
+                ));
+            }
+            if flux.len() != 1 && flux.len() != patch.size {
+                return Err(SolverError::Setup(format!(
+                    "T: patch '{}' needs a 'q' of {} items",
+                    patch.name, patch.size
+                )));
+            }
+        }
         let setup = EquationSetup::read(case, "T", "alphaEff", relax("T"))?;
         let coupled: Vec<usize> = t
             .kinds
@@ -156,32 +195,63 @@ impl Heat {
         self.setup.begin_step(&self.t.cells, dt, before)
     }
 
-    /// `α_eff` on every face from `ν + ν_t` there.
-    fn alpha_eff(&self, nu_eff_faces: &[f64]) -> Vec<f64> {
-        nu_eff_faces
-            .iter()
-            .map(|&n| (n - self.nu).max(0.0) / self.prt + self.nu / self.pr)
-            .collect()
+    /// `α_eff` on every face: from `ν + ν_t` there, and from the wall's own law on the walls
+    /// that have one.
+    fn alpha_eff(
+        &self,
+        mesh: &PolyMesh,
+        fv: &FvGeometry,
+        turbulence: Option<&Turbulence>,
+    ) -> Vec<f64> {
+        let Some(turbulence) = turbulence else {
+            return vec![self.nu / self.pr; mesh.n_faces()];
+        };
+        let mut alpha = turbulence.nu_eff(mesh, fv).2;
+        for a in &mut alpha {
+            *a = (*a - self.nu).max(0.0) / self.prt + self.nu / self.pr;
+        }
+        let walls = turbulence.wall_heat(mesh, self.nu, (self.pr, self.prt));
+        for (a, wall) in alpha.iter_mut().skip(mesh.n_internal_faces()).zip(walls) {
+            if let Some(ratio) = wall {
+                *a = self.nu * ratio;
+            }
+        }
+        alpha
     }
 
-    /// One solve of the temperature with the flux `phi` and the effective
-    /// viscosity of the faces `nu_eff_faces` (`ν` alone when laminar).
+    /// One solve of the temperature with the flux `phi` and the turbulence of
+    /// the run, `None` when it is laminar.
     pub(crate) fn solve(
         &mut self,
         mesh: &PolyMesh,
         fv: &FvGeometry,
         phi: &[f64],
-        nu_eff_faces: &[f64],
+        turbulence: Option<&Turbulence>,
         log: &mut dyn FnMut(&str),
     ) -> Result<Vec<(String, Performance)>> {
-        let gamma = self.alpha_eff(nu_eff_faces);
+        let gamma = self.alpha_eff(mesh, fv, turbulence);
         let delta = self.setup.wall_delta(fv);
         if let Some(solid) = &self.solid {
             solid.apply_to_fluid(mesh, &mut self.t, &gamma, delta);
         }
+        for (patch, kind) in mesh.patches().iter().zip(&mut self.t.kinds) {
+            if let Kind::HeatFlux { flux, gradient } = kind {
+                *gradient = patch
+                    .faces()
+                    .enumerate()
+                    .map(|(i, f)| {
+                        // One value for the whole patch, or one per face.
+                        let q = flux.get(i).or(flux.first()).copied().unwrap_or(0.0);
+                        let alpha = gamma.get(f).copied().unwrap_or(0.0);
+                        if alpha > 0.0 { q / alpha } else { 0.0 }
+                    })
+                    .collect();
+            }
+        }
         let mut eqn = transport(mesh, fv, &self.t, &self.setup, phi, &gamma)?;
         self.setup.add_ddt(&mut eqn, fv);
         let mut solves = vec![solve(mesh, eqn, &mut self.t, &self.setup, &[], "T", log)?];
+        self.t.follow_heat_flux(mesh, delta);
         if let Some(solid) = self.solid.as_mut() {
             let perf = solid.solve_solid(mesh, &self.t, &gamma, delta)?;
             log(&Conjugate::log_line(&perf));
@@ -195,8 +265,20 @@ impl Heat {
         Ok(solves)
     }
 
-    /// Writes `T` into `dir/time`.
-    pub(crate) fn write(&self, mesh: &PolyMesh, dir: &std::path::Path, time: &str) -> Result<()> {
+    /// Writes `T` into `dir/time`, and `alphat` when the flow is turbulent.
+    pub(crate) fn write(
+        &self,
+        (mesh, fv): (&PolyMesh, &FvGeometry),
+        turbulence: Option<&Turbulence>,
+        dir: &std::path::Path,
+        time: &str,
+    ) -> Result<()> {
+        if let Some(turbulence) = turbulence {
+            let alpha = self.alpha_eff(mesh, fv, Some(turbulence));
+            turbulence
+                .alphat(mesh, self.prt, self.nu / self.pr, &alpha)
+                .write(dir, time)?;
+        }
         let mut out = self.t.to_write(mesh);
         if let Some(old) = self.setup.to_keep() {
             write_old(dir, time, &out, old)?;

@@ -46,6 +46,7 @@ A point on each edge	Тачка на свакој ивици
 A pressure on the top and the column's own weight, held at the foot.	Притисак на врху и сопствена тежина стуба, укљештеног у подножју.
 A report file from another run	Датотека извештаја из другог прорачуна
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Ваљани назив (IPE300, HEA200) или Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Округла цев или простор између две широке плоче чији зид загрева или хлади оно што кроз њу тече. Нестишљиво и стационарно (simpleFoam): ламинарно испод Рејнолдсовог броја 2300, k-ω SST изнад њега. Топлота не мења струјање. Резултати дају Нуселтов број и трење поред вредности глатке цеви.
 A saved sketch	Сачуван скица
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Мали отвор у зиду кроз који ваздух излази у отворену атмосферу, као клин од 5° тела обртања: стишљиво, k-ω SST, стационарно (rhoSimpleFoam). Практичан случај млаза при односу притисака 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Просторни рам почиње линијом space. Чворови примају x y z са y усмереним нагоре; штапови се могу окретати око своје осе. Оптерећења су у kN, kN/m и kN·m, дуж глобалних оса кад оптерећење каже global.
@@ -151,6 +152,8 @@ Bed slope	Нагиб корита
 Behaviour factor q	Фактор понашања q
 Bending moment	Савојни момент
 Bending moment (sagging +)	Савојни момент (прегибање +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Између Рејнолдсових бројева 2300 и 3000 канал није ни ламинаран ни турбулентан: тамо не важи ниједна корелација.
+Between plates	Између плоча
 Blank	Празно
 Blank drawing	Празан цртеж
 Block	Блок
@@ -373,6 +376,7 @@ Design	Дизајн
 Design a converging-diverging nozzle for Mach 2	Пројектуј конвергентно-дивергентну млазницу за Мах 2
 Design back pressure	Пројектовани противпритисак
 Diameter	Пречник
+Difference	Разлика
 Different section or reference definitions: compare the assumptions before interpreting a change.	Различите дефиниције пресека или референци: упореди претпоставке пре тумачења промене.
 Dimension	Димензија
 Dimensions	Димензије
@@ -381,6 +385,7 @@ Discard changes	Одбаци измене
 Displacement	Померање
 Display	Приказ
 Distance	Растојање
+Distance between the plates	Растојање између плоча
 Distance to the bottom fibre	Растојање до доњег влакна
 Distance to the far field	Растојање до далековог поља
 Distance to the top fibre	Растојање до горњег влакна
@@ -407,6 +412,7 @@ Draw, mesh and solve	Црта, мрежи и решава
 Drawn outline	Нацртан обрис
 Drawn region	Нацртана област
 Drop a case folder or a geometry file to open it	Превуци фасциклу случаја или датотеку геометрије да је отвориш
+Duct	Канал
 Duct with heat addition (Rayleigh)	Цев са доводом топлоте (Рејли)
 Duplicate case	Дуплирај случај
 Duplicate the case	Дуплирај случај
@@ -580,6 +586,7 @@ Half-sine pulse	Полусинусни импулс
 Harmonic force	Хармонијска сила
 Head loss	Губитак висине
 Heat	Топлота
+Heat capacity per volume	Топлотни капацитет по запремини
 Heat flux	Топлотни ток
 Heat flux in	Улазни топлотни ток
 Heat generated	Генерисана топлота
@@ -592,6 +599,8 @@ Heat soaking into a wall	Топлота која продире у зид
 Heat source	Извор топлоте
 Heat transfer	Пренос топлоте
 Heat transfer coefficient	Коефицијент преноса топлоте
+Heat transfer in a pipe	Пренос топлоте у цеви
+Heated duct	Загрејан канал
 Heated enclosure	Загрејан простор
 Height	Висина
 Height z	Висина z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Правоугаони импулс
 Rectangular section	Правоугаони пресек
 Redo	Понови
 Reduce motion	Смањи покрете
+Reference	Референца
 Reference length (0: along the stream)	Референтна дужина (0: дуж струје)
 Reference values	Референтне вредности
 Refinements at the body	Згушњавања на телу
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Обрни увећање точкићем
 Revert	Врати
 Revolved (5° wedge)	Ротирано (клин 5°)
 Reynolds number	Рејнолдсов број
+Reynolds number {}, {} diameters from the inlet	Рејнолдсов број {}, {} пречника од улаза
 Right reaction	Десна реакција
 Right side	Десна страна
 Rise time	Време успона
@@ -1061,6 +1072,7 @@ Root chord	Тетива на корену
 Rotate	Ротирај
 Round edges	Заобљене ивице
 Round hole	Округли отвор
+Round pipe	Округла цев
 Rounded throat	Заобљено грло
 Row of copies	Низ копија
 Rows	Редови
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Мотор није могао да се покр
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Излазни притисак је испод 0,4 околног (Самерфилд): струјање се вероватно одваја у млазници.
 The field could not be read.	Поље није могло да се прочита.
 The file could not be read.	Датотека није могла да се прочита.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Прве ћелије нису ни унутар слоја уз зид (y+ до 5) ни изван њега (30 или више): топлота и трење могу бити 20 % прениски.
 The flow	Струја
 The flow comes along x.	Струја иде дуж x.
 The flow could not be computed.	Струја није могла да се израчуна.
+The flow has not settled along the duct: make it longer to compare.	Струјање се није усталило дуж канала: продужите га ради поређења.
 The free-stream pressure	Притисак слободне струје
 The grey line is the load, as the movement it would cause if it acted slowly.	Сива линија је оптерећење, као померање које би изазвало кад би деловало споро.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Скок Маховог броја, притиска, густине, температуре и укупног притиска преко нормалног удара.
@@ -1346,6 +1360,8 @@ The position needs a number.	Положај мора бити број.
 The provider, the permissions and access for other programs.	Добављач, дозволе и приступ за друге програме.
 The reference area	Референтна површина
 The reference density	Референтна густина
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Референца је глатка цев: корелација Gnielinski за топлоту, унутар око 10 %, и Petukhov за трење.
+The reference is the exact laminar solution.	Референца је тачно ламинарно решење.
 The reference length	Референтна дужина
 The reference pressure	Референтни притисак
 The reference speed	Референтна брзина
@@ -1389,6 +1405,7 @@ Thermal strain	Топлотна деформација
 They appear as the solver reports each step.	Појављују се како решавач јавља сваки корак.
 Thin airfoil (NACA four-digit camber)	Танак профил (закривљеност NACA од четири цифре)
 Thin-walled pressure vessel	Танкозидни суд под притиском
+This case	Овај случај
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ово је архивиран пројекат. Поново отвори родни случај у којем се налази да сачуваш његова подешавања и резултате.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Овај модел има {} чворова: решава се кад затражиш, а не при сваком притиску тастера.
 This patch is not in the mesh.	Ова закрпа није у мрежи.

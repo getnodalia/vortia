@@ -46,6 +46,7 @@ A point on each edge	Un punct pe fiecare muchie
 A pressure on the top and the column's own weight, held at the foot.	O presiune pe partea de sus și greutatea proprie a coloanei, blocată la bază.
 A report file from another run	Un fișier de raport dintr-un alt calcul
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nume laminat (IPE300, HEA200) sau Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	O țeavă rotundă sau spațiul dintre două plăci late, al cărei perete încălzește sau răcește ceea ce curge prin ea. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și frecarea alături de cele ale unei țevi netede.
 A saved sketch	Un desen salvat
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un orificiu mic într-un perete care lasă aerul să iasă în atmosfera liberă, ca pană de 5° din corpul de rotație: compresibil, k-ω SST, staționar (rhoSimpleFoam). Cazul practic al unui jet la un raport de presiuni de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un cadru spațial începe cu linia space. Nodurile primesc x y z cu y în sus; barele pot fi rotite în jurul axei lor. Sarcinile sunt în kN, kN/m și kN·m, pe axele globale când o sarcină spune global.
@@ -151,6 +152,8 @@ Bed slope	Panta albiei
 Behaviour factor q	Factorul de comportare q
 Bending moment	Moment încovoietor
 Bending moment (sagging +)	Moment încovoietor (de încovoiere +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Între numerele Reynolds 2300 și 3000 o conductă nu este nici laminară, nici turbulentă: acolo nu este valabilă nicio corelație.
+Between plates	Între plăci
 Blank	Gol
 Blank drawing	Desen gol
 Block	Bloc
@@ -373,6 +376,7 @@ Design	Design
 Design a converging-diverging nozzle for Mach 2	Proiectează o duză convergent-divergentă pentru Mach 2
 Design back pressure	Presiunea din spate de proiectare
 Diameter	Diametru
+Difference	Diferență
 Different section or reference definitions: compare the assumptions before interpreting a change.	Definiții diferite pentru secțiune sau referință: compară ipotezele înainte de a interpreta o schimbare.
 Dimension	Cotă
 Dimensions	Cote
@@ -381,6 +385,7 @@ Discard changes	Renunță la modificări
 Displacement	Deplasare
 Display	Afișare
 Distance	Distanță
+Distance between the plates	Distanța dintre plăci
 Distance to the bottom fibre	Distanța până la fibra de jos
 Distance to the far field	Distanța până la câmpul îndepărtat
 Distance to the top fibre	Distanța până la fibra de sus
@@ -407,6 +412,7 @@ Draw, mesh and solve	Desenează, rețelează și rezolvă
 Drawn outline	Contur desenat
 Drawn region	Regiune desenată
 Drop a case folder or a geometry file to open it	Trage un dosar de caz sau un fișier de geometrie ca să-l deschizi
+Duct	Conductă
 Duct with heat addition (Rayleigh)	Conductă cu adaos de căldură (Rayleigh)
 Duplicate case	Dublează cazul
 Duplicate the case	Dublează cazul
@@ -580,6 +586,7 @@ Half-sine pulse	Impuls semisinusoidal
 Harmonic force	Forță armonică
 Head loss	Pierdere de sarcină
 Heat	Căldură
+Heat capacity per volume	Capacitate termică pe volum
 Heat flux	Flux de căldură
 Heat flux in	Flux de căldură intrat
 Heat generated	Căldură generată
@@ -592,6 +599,8 @@ Heat soaking into a wall	Căldură care pătrunde într-un perete
 Heat source	Sursă de căldură
 Heat transfer	Transfer termic
 Heat transfer coefficient	Coeficientul de transfer termic
+Heat transfer in a pipe	Transfer de căldură într-o țeavă
+Heated duct	Conductă încălzită
 Heated enclosure	Incintă încălzită
 Height	Înălțime
 Height z	Înălțimea z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Impuls dreptunghiular
 Rectangular section	Secțiune dreptunghiulară
 Redo	Refă
 Reduce motion	Reduce animațiile
+Reference	Referință
 Reference length (0: along the stream)	Lungime de referință (0: pe direcția curgerii)
 Reference values	Valori de referință
 Refinements at the body	Rafinări la corp
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Inversează zoomul cu rotița
 Revert	Revino la versiunea salvată
 Revolved (5° wedge)	Rotit (pană de 5°)
 Reynolds number	Numărul Reynolds
+Reynolds number {}, {} diameters from the inlet	Numărul Reynolds {}, la {} diametre de intrare
 Right reaction	Reacțiunea din dreapta
 Right side	Latura din dreapta
 Rise time	Timp de creștere
@@ -1061,6 +1072,7 @@ Root chord	Coarda la rădăcină
 Rotate	Rotire
 Round edges	Rotunjește muchiile
 Round hole	Gaură rotundă
+Round pipe	Țeavă rotundă
 Rounded throat	Gâtuire rotunjită
 Row of copies	Rând de copii
 Rows	Rânduri
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Motorul nu a putut porni: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Presiunea de ieșire este sub 0,4 din cea ambiantă (Summerfield): curgerea probabil se desprinde în interiorul duzei.
 The field could not be read.	Câmpul nu a putut fi citit.
 The file could not be read.	Fișierul nu a putut fi citit.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Primele celule nu sunt nici în stratul de la perete (y+ până la 5), nici dincolo de el (30 sau mai mult): căldura și frecarea pot ieși cu 20 % prea mici.
 The flow	Curgerea
 The flow comes along x.	Curgerea vine pe x.
 The flow could not be computed.	Curgerea nu a putut fi calculată.
+The flow has not settled along the duct: make it longer to compare.	Curgerea nu s-a stabilizat de-a lungul conductei: prelungiți-o pentru a compara.
 The free-stream pressure	Presiunea curentului liber
 The grey line is the load, as the movement it would cause if it acted slowly.	Linia gri este sarcina, ca deplasarea pe care ar produce-o dacă ar acționa lent.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Saltul numărului Mach, al presiunii, densității, temperaturii și presiunii totale peste un șoc normal.
@@ -1346,6 +1360,8 @@ The position needs a number.	Poziția trebuie să fie un număr.
 The provider, the permissions and access for other programs.	Furnizorul, permisiunile și accesul pentru alte programe.
 The reference area	Aria de referință
 The reference density	Densitatea de referință
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Referința este o țeavă netedă: corelația lui Gnielinski pentru căldură, cu o marjă de circa 10 %, și cea a lui Petukhov pentru frecare.
+The reference is the exact laminar solution.	Referința este soluția laminară exactă.
 The reference length	Lungimea de referință
 The reference pressure	Presiunea de referință
 The reference speed	Viteza de referință
@@ -1389,6 +1405,7 @@ Thermal strain	Deformație termică
 They appear as the solver reports each step.	Apar pe măsură ce solverul raportează fiecare pas.
 Thin airfoil (NACA four-digit camber)	Profil subțire (cambrare NACA cu patru cifre)
 Thin-walled pressure vessel	Recipient sub presiune cu pereți subțiri
+This case	Acest caz
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Acesta este un proiect arhivat. Redeschide cazul nativ care îl conține ca să păstrezi setările și rezultatele salvate.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Acest model are {} noduri: se rezolvă când ceri, nu la fiecare apăsare de tastă.
 This patch is not in the mesh.	Acest petec nu se află în rețea.

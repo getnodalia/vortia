@@ -29,7 +29,7 @@ use crate::ico::switch_or;
 use crate::kepsilon::{calculated_faces, read_k, read_nut};
 use crate::rans::{
     EquationSetup, InletSource, Kind, LogLaw, ModelField, WallFace, bound, correct_nut_walls,
-    face_diffusivity, near_wall, pow025, rhs, solve, transport, wall_function,
+    face_diffusivity, mixed, near_wall, pow025, rhs, solve, transport, wall_function,
 };
 
 /// `[0 0 -1 0 0 0 0]`.
@@ -81,15 +81,6 @@ impl Coeffs {
             f3: flag("F3")?,
             compressibility: Compressibility::read(d)?,
         })
-    }
-}
-
-/// An `inletOutlet`-style condition, filled in as the field is read.
-fn mixed(source: InletSource) -> Kind {
-    Kind::Mixed {
-        source,
-        ref_value: Vec::new(),
-        fraction: Vec::new(),
     }
 }
 
@@ -248,7 +239,7 @@ impl KOmegaSst {
         (u_bc, u, unevaluated): (&VectorBoundary, &[Vec3], &[usize]),
     ) -> Result<Self> {
         check_wall_dist(case)?;
-        let k = read_k(mesh, dir, true)?;
+        let k = read_k(mesh, dir)?;
         let omega = ModelField::read(mesh, dir, "omega", FREQUENCY, |pf| match pf.kind.as_str() {
             "fixedValue" => Some(Kind::Fixed(Vec::new())),
             "zeroGradient" => Some(Kind::ZeroGradient),
@@ -312,6 +303,11 @@ impl KOmegaSst {
 
     pub(crate) fn nut(&self) -> &ModelField {
         &self.nut
+    }
+
+    /// k, and the distances to the wall that the wall functions use.
+    pub(crate) fn near_walls(&self) -> (&[f64], &[Vec<f64>]) {
+        (&self.k.cells, &self.y_wall)
     }
 
     /// The medium the model runs in, as of this iteration: `ν` is `μ/ρ`

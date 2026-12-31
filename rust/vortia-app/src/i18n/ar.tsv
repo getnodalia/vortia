@@ -46,6 +46,7 @@ A point on each edge	نقطة على كل حافة
 A pressure on the top and the column's own weight, held at the foot.	ضغط على الأعلى ووزن العمود نفسه، مثبت عند القاعدة.
 A report file from another run	ملف تقرير من تشغيل آخر
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	اسم مدرفل (IPE300، HEA200) أو Name rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	أنبوب دائري، أو الحيز بين لوحين عريضين، يسخّن جداره ما يجري فيه أو يبرّده. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان. تعطي النتائج عدد Nusselt والاحتكاك إلى جانب قيم الأنبوب الأملس.
 A saved sketch	مخطط محفوظ
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	فتحة صغيرة في جدار تخرج منها الهواء إلى الغلاف الجوي المفتوح، كقطاع بزاوية 5° من الجسم الدوراني: قابل للانضغاط، k-ω SST، مستقر (rhoSimpleFoam). حالة تطبيقية لنفاثة بنسبة ضغط 1.18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	يبدأ الهيكل الفضائي بالسطر space. تأخذ العقد الإحداثيات x y z مع توجيه y إلى الأعلى؛ ويمكن تدوير العناصر حول محورها. الأحمال بوحدات kN وkN/m وkN·m، وعلى المحاور العامة عندما يُذكر global.
@@ -151,6 +152,8 @@ Bed slope	ميل القاع
 Behaviour factor q	معامل السلوك q
 Bending moment	عزم الانحناء
 Bending moment (sagging +)	عزم الانحناء (الترهّل موجب)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	بين عددي رينولدز 2300 و3000 لا يكون المجرى صفائحيًا ولا مضطربًا: لا تصح أي علاقة هناك.
+Between plates	بين لوحين
 Blank	فارغ
 Blank drawing	رسم فارغ
 Block	كتلة
@@ -373,6 +376,7 @@ Design	التصميم
 Design a converging-diverging nozzle for Mach 2	صمّم فوهة متقاربة-متباعدة عند ماخ 2
 Design back pressure	ضغط الخلف التصميمي
 Diameter	القطر
+Difference	الفرق
 Different section or reference definitions: compare the assumptions before interpreting a change.	تعريفات مقطع أو مرجع مختلفة: قارن الافتراضات قبل تفسير أي تغيير.
 Dimension	البُعد
 Dimensions	الأبعاد
@@ -381,6 +385,7 @@ Discard changes	تجاهل التغييرات
 Displacement	الإزاحة
 Display	العرض
 Distance	المسافة
+Distance between the plates	المسافة بين اللوحين
 Distance to the bottom fibre	المسافة إلى الليف السفلي
 Distance to the far field	المسافة إلى المجال البعيد
 Distance to the top fibre	المسافة إلى الليف العلوي
@@ -407,6 +412,7 @@ Draw, mesh and solve	ارسم وشبّك واحسب
 Drawn outline	مخطط مرسوم
 Drawn region	منطقة مرسومة
 Drop a case folder or a geometry file to open it	أسقط مجلد حالة أو ملف هندسة لفتحه
+Duct	مجرى
 Duct with heat addition (Rayleigh)	مجرى بإضافة حرارة (Rayleigh)
 Duplicate case	نسخ الحالة
 Duplicate the case	انسخ الحالة
@@ -580,6 +586,7 @@ Half-sine pulse	نبضة نصف جيبية
 Harmonic force	قوة توافقية
 Head loss	فقد الضغط (الارتفاع)
 Heat	حرارة
+Heat capacity per volume	السعة الحرارية لكل حجم
 Heat flux	تدفق حراري
 Heat flux in	تدفّق الحرارة الداخل
 Heat generated	الحرارة المتولّدة
@@ -592,6 +599,8 @@ Heat soaking into a wall	حرارة تتسرب إلى جدار
 Heat source	مصدر الحرارة
 Heat transfer	انتقال الحرارة
 Heat transfer coefficient	معامل انتقال الحرارة
+Heat transfer in a pipe	انتقال الحرارة في أنبوب
+Heated duct	مجرى مُسخَّن
 Heated enclosure	حيّز مغلق مُسخَّن
 Height	الارتفاع
 Height z	الارتفاع z
@@ -1011,6 +1020,7 @@ Rectangular pulse	نبضة مستطيلة
 Rectangular section	مقطع مستطيل
 Redo	إعادة
 Reduce motion	تقليل الحركة
+Reference	المرجع
 Reference length (0: along the stream)	الطول المرجعي (0: على طول التيار)
 Reference values	القيم المرجعية
 Refinements at the body	تحسينات عند الجسم
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	اعكس تكبير العجلة
 Revert	استرجاع
 Revolved (5° wedge)	مدوَّر (قطاع بزاوية 5°)
 Reynolds number	عدد رينولدز
+Reynolds number {}, {} diameters from the inlet	عدد رينولدز {}، على بُعد {} قطر من المدخل
 Right reaction	رد الفعل الأيمن
 Right side	الضلع الأيمن
 Rise time	زمن الصعود
@@ -1061,6 +1072,7 @@ Root chord	وتر الجذر
 Rotate	تدوير
 Round edges	تقريب الحواف
 Round hole	ثقب دائري
+Round pipe	أنبوب دائري
 Rounded throat	حلق مقوّس
 Row of copies	صف من النسخ
 Rows	الصفوف
@@ -1320,9 +1332,11 @@ The engine could not start: {}	تعذّر بدء المحرك: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	ضغط المخرج أقل من 0.4 من المحيط (Summerfield): من المرجح أن ينفصل التدفق داخل الفوهة.
 The field could not be read.	تعذّرت قراءة الحقل.
 The file could not be read.	تعذّرت قراءة الملف.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	الخلايا الأولى ليست داخل الطبقة عند الجدار (y+ حتى 5) ولا بعدها (30 أو أكثر): قد تظهر الحرارة والاحتكاك أقل بنسبة 20 %.
 The flow	التدفق
 The flow comes along x.	يأتي التدفق على طول المحور x.
 The flow could not be computed.	تعذّر حساب التدفق.
+The flow has not settled along the duct: make it longer to compare.	لم يستقر الجريان على طول المجرى: اجعله أطول للمقارنة.
 The free-stream pressure	ضغط التيار الحر
 The grey line is the load, as the movement it would cause if it acted slowly.	الخط الرمادي هو الحمل، كما تُظهره الحركة التي يُحدثها لو أثّر ببطء.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	القفزة في عدد ماخ والضغط والكثافة ودرجة الحرارة والضغط الكلي عبر صدمة عادية.
@@ -1346,6 +1360,8 @@ The position needs a number.	الموضع يحتاج إلى رقم.
 The provider, the permissions and access for other programs.	المزوّد والأذونات والوصول للبرامج الأخرى.
 The reference area	المساحة المرجعية
 The reference density	الكثافة المرجعية
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	المرجع أنبوب أملس: علاقة Gnielinski للحرارة، بدقة نحو 10 %، وعلاقة Petukhov للاحتكاك.
+The reference is the exact laminar solution.	المرجع هو الحل الصفائحي الدقيق.
 The reference length	الطول المرجعي
 The reference pressure	الضغط المرجعي
 The reference speed	السرعة المرجعية
@@ -1389,6 +1405,7 @@ Thermal strain	الانفعال الحراري
 They appear as the solver reports each step.	تظهر مع إبلاغ الحلّال عن كل خطوة.
 Thin airfoil (NACA four-digit camber)	جنيح رقيق (تقوّس NACA رباعي الأرقام)
 Thin-walled pressure vessel	وعاء ضغط بجدار رقيق
+This case	هذه الحالة
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	هذا مشروع مؤرشف. أعد فتح الحالة الأصلية المحيطة به للاحتفاظ بإعداداته ونتائجه المحفوظة.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	يحتوي هذا النموذج على {} عقدة: يُحلّ عندما تطلب ذلك، لا عند كل ضغطة مفتاح.
 This patch is not in the mesh.	هذه الرقعة ليست في الشبكة.

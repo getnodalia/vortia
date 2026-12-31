@@ -610,9 +610,33 @@ fn unsupported_turbulence_settings_are_refused() {
     refuse(
         "0/k",
         "inlet { type fixedValue;",
-        "inlet { type turbulentIntensityKineticEnergyInlet; intensity 0.05;",
+        "inlet { type turbulentIntensityKineticEnergyInlet; intensity 0.05; phi other;",
         "turbulentIntensityKineticEnergyInlet",
     );
+    refuse(
+        "0/epsilon",
+        "inlet { type fixedValue;",
+        "inlet { type turbulentMixingLengthDissipationRateInlet; mixingLength 0;",
+        "turbulentMixingLengthDissipationRateInlet",
+    );
+    // With settings that make sense both are taken.
+    for (file, inlet) in [
+        (
+            "0/k",
+            "turbulentIntensityKineticEnergyInlet; intensity 0.05;",
+        ),
+        (
+            "0/epsilon",
+            "turbulentMixingLengthDissipationRateInlet; mixingLength 0.01;",
+        ),
+    ] {
+        let taken = run(
+            file,
+            "inlet { type fixedValue;",
+            &format!("inlet {{ type {inlet}"),
+        );
+        assert!(taken.is_ok(), "{file}");
+    }
     refuse(
         "0/nut",
         "walls { type nutkWallFunction;",

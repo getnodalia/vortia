@@ -46,6 +46,7 @@ A point on each edge	Satu titik pada setiap tepi
 A pressure on the top and the column's own weight, held at the foot.	Tekanan pada bagian atas dan berat kolom sendiri, ditahan di kakinya.
 A report file from another run	Berkas laporan dari proses lain
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Nama baku (IPE300, HEA200) atau Nama rect b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Pipa bundar, atau ruang di antara dua pelat lebar, yang dindingnya memanaskan atau mendinginkan apa yang mengalir di dalamnya. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran. Hasilnya memberikan bilangan Nusselt dan gesekan di samping nilai pipa halus.
 A saved sketch	Sketsa tersimpan
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Orifis kecil pada dinding yang mengeluarkan udara ke atmosfer terbuka, sebagai irisan 5° dari benda putar: termampatkan, k-ω SST, tunak (rhoSimpleFoam). Kasus praktik semburan dengan rasio tekanan 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Rangka ruang dimulai dengan baris space. Simpul menerima x y z dengan y ke atas; batang boleh diputar pada sumbunya. Beban dalam kN, kN/m, dan kN·m, sepanjang sumbu global bila beban menyatakan global.
@@ -151,6 +152,8 @@ Bed slope	Kemiringan dasar
 Behaviour factor q	Faktor perilaku q
 Bending moment	Momen lentur
 Bending moment (sagging +)	Momen lentur (melengkung ke bawah +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Di antara bilangan Reynolds 2300 dan 3000 saluran tidak laminar maupun turbulen: tidak ada korelasi yang berlaku di sana.
+Between plates	Di antara pelat
 Blank	Kosong
 Blank drawing	Gambar kosong
 Block	Blok
@@ -373,6 +376,7 @@ Design	Desain
 Design a converging-diverging nozzle for Mach 2	Rancang nosel konvergen-divergen untuk Mach 2
 Design back pressure	Tekanan balik rancangan
 Diameter	Diameter
+Difference	Selisih
 Different section or reference definitions: compare the assumptions before interpreting a change.	Definisi penampang atau referensi berbeda: bandingkan asumsinya sebelum menafsirkan perubahan.
 Dimension	Dimensi
 Dimensions	Dimensi
@@ -381,6 +385,7 @@ Discard changes	Buang perubahan
 Displacement	Perpindahan
 Display	Tampilan
 Distance	Jarak
+Distance between the plates	Jarak antar pelat
 Distance to the bottom fibre	Jarak ke serat bawah
 Distance to the far field	Jarak ke medan jauh
 Distance to the top fibre	Jarak ke serat atas
@@ -407,6 +412,7 @@ Draw, mesh and solve	Gambar, buat mesh, dan selesaikan
 Drawn outline	Garis luar yang digambar
 Drawn region	Area yang digambar
 Drop a case folder or a geometry file to open it	Seret folder kasus atau berkas geometri ke sini untuk membukanya
+Duct	Saluran
 Duct with heat addition (Rayleigh)	Saluran dengan penambahan panas (Rayleigh)
 Duplicate case	Duplikasi kasus
 Duplicate the case	Duplikat kasus
@@ -580,6 +586,7 @@ Half-sine pulse	Pulsa setengah sinus
 Harmonic force	Gaya harmonik
 Head loss	Kehilangan tinggi
 Heat	Panas
+Heat capacity per volume	Kapasitas panas per volume
 Heat flux	Fluks panas
 Heat flux in	Fluks panas masuk
 Heat generated	Panas yang dihasilkan
@@ -592,6 +599,8 @@ Heat soaking into a wall	Panas meresap ke dalam dinding
 Heat source	Sumber panas
 Heat transfer	Perpindahan panas
 Heat transfer coefficient	Koefisien perpindahan panas
+Heat transfer in a pipe	Perpindahan panas dalam pipa
+Heated duct	Saluran yang dipanaskan
 Heated enclosure	Ruang tertutup yang dipanaskan
 Height	Tinggi
 Height z	Tinggi z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Pulsa persegi
 Rectangular section	Penampang persegi panjang
 Redo	Ulangi
 Reduce motion	Kurangi animasi
+Reference	Acuan
 Reference length (0: along the stream)	Panjang acuan (0: sepanjang aliran)
 Reference values	Nilai acuan
 Refinements at the body	Penghalusan pada benda
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Balik zoom roda
 Revert	Kembalikan
 Revolved (5° wedge)	Diputar (irisan 5°)
 Reynolds number	Bilangan Reynolds
+Reynolds number {}, {} diameters from the inlet	Bilangan Reynolds {}, {} diameter dari saluran masuk
 Right reaction	Reaksi kanan
 Right side	Sisi kanan
 Rise time	Waktu naik
@@ -1061,6 +1072,7 @@ Root chord	Tali busur pangkal
 Rotate	Putar
 Round edges	Bulatkan tepi
 Round hole	Lubang bundar
+Round pipe	Pipa bundar
 Rounded throat	Tenggorokan dibulatkan
 Row of copies	Larik salinan
 Rows	Baris
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Mesin tidak dapat dimulai: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Tekanan keluar di bawah 0,4 kali ambien (Summerfield): aliran kemungkinan terpisah di dalam nosel.
 The field could not be read.	Medan tidak dapat dibaca.
 The file could not be read.	Berkas tidak dapat dibaca.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Sel-sel pertama tidak berada di dalam lapisan pada dinding (y+ hingga 5) maupun di luarnya (30 atau lebih): panas dan gesekan bisa terbaca 20 % terlalu rendah.
 The flow	Aliran
 The flow comes along x.	Aliran datang sepanjang x.
 The flow could not be computed.	Aliran tidak dapat dihitung.
+The flow has not settled along the duct: make it longer to compare.	Aliran belum mapan di sepanjang saluran: perpanjang untuk membandingkan.
 The free-stream pressure	Tekanan aliran bebas
 The grey line is the load, as the movement it would cause if it acted slowly.	Garis abu-abu adalah beban, sebagai perpindahan yang akan ditimbulkannya jika bekerja perlahan.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Lompatan bilangan Mach, tekanan, kerapatan, suhu, dan tekanan total melintasi kejut normal.
@@ -1346,6 +1360,8 @@ The position needs a number.	Posisi memerlukan angka.
 The provider, the permissions and access for other programs.	Penyedia, izin, dan akses untuk program lain.
 The reference area	Luas acuan
 The reference density	Kerapatan acuan
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Acuannya adalah pipa halus: korelasi Gnielinski untuk panas, dalam sekitar 10 %, dan korelasi Petukhov untuk gesekan.
+The reference is the exact laminar solution.	Acuannya adalah solusi laminar eksak.
 The reference length	Panjang acuan
 The reference pressure	Tekanan acuan
 The reference speed	Kecepatan acuan
@@ -1389,6 +1405,7 @@ Thermal strain	Regangan termal
 They appear as the solver reports each step.	Muncul saat solver melaporkan setiap langkah.
 Thin airfoil (NACA four-digit camber)	Profil sayap tipis (lengkungan NACA empat digit)
 Thin-walled pressure vessel	Bejana tekan berdinding tipis
+This case	Kasus ini
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Ini adalah proyek terarsip. Buka kembali kasus asli yang tersimpan untuk mempertahankan pengaturan dan hasil yang disimpan.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Model ini memiliki {} simpul: diselesaikan saat Anda memintanya, bukan pada setiap ketukan tombol.
 This patch is not in the mesh.	Patch ini tidak ada dalam mesh.

@@ -25,6 +25,7 @@ mod case;
 mod compare;
 mod csv;
 mod curves;
+mod duct;
 mod error;
 mod export;
 mod forces;
@@ -49,6 +50,7 @@ pub use case::{Case, FieldReport, FieldValues, MAX_LINE_POINTS, PatchReport, Sam
 pub use compare::{DEFINITIONS_DIFFER, Row, compare, comparison_csv};
 pub use csv::line_csv;
 pub use curves::{Curve, CurveChart, Stroke};
+pub use duct::{DuctReport, DuctStation};
 pub use error::{PostError, Result};
 pub use export::MAX_EXPORT_CELLS;
 pub use forces::{FORCE_SCHEMA, ForceReference, ForceReport};

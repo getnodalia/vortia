@@ -2917,6 +2917,7 @@ mod tests {
             frame(&mut app, &ctx);
             for key in [
                 "channel",
+                "duct",
                 "cavity",
                 "enclosure",
                 "plate",

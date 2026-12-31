@@ -46,6 +46,7 @@ A point on each edge	Punkt na każdej krawędzi
 A pressure on the top and the column's own weight, held at the foot.	Ciśnienie na górze i ciężar własny słupa, utrzymywany u podstawy.
 A report file from another run	Plik raportu z innego obliczenia
 A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Nazwa walcowana (IPE300, HEA200) albo Nazwa prostokąt b=200 h=400 (mm).
+A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Okrągła rura lub przestrzeń między dwiema szerokimi płytami, której ściana ogrzewa lub chłodzi to, co przez nią płynie. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 2300, powyżej k-ω SST. Ciepło nie zmienia przepływu. Wyniki podają liczbę Nusselta i tarcie obok wartości dla gładkiej rury.
 A saved sketch	Zapisany szkic
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Mały otwór w ścianie, przez który powietrze wypływa do otwartej atmosfery, jako klin 5° bryły obrotowej: ściśliwy, k-ω SST, ustalony (rhoSimpleFoam). Przypadek praktyczny strumienia przy stosunku ciśnień 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Rama przestrzenna zaczyna się od linii space. Węzły przyjmują x y z z osią y skierowaną w górę; pręty mogą być obrócone wokół swojej osi. Obciążenia są w kN, kN/m i kN·m, wzdłuż osi globalnych, gdy obciążenie mówi global.
@@ -151,6 +152,8 @@ Bed slope	Nachylenie dna
 Behaviour factor q	Współczynnik zachowania q
 Bending moment	Moment zginający
 Bending moment (sagging +)	Moment zginający (uginający +)
+Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulent: no correlation holds there.	Między liczbami Reynoldsa 2300 i 3000 kanał nie jest ani laminarny, ani turbulentny: nie obowiązuje tam żadna korelacja.
+Between plates	Między płytami
 Blank	Pusty
 Blank drawing	Pusty rysunek
 Block	Blok
@@ -373,6 +376,7 @@ Design	Projekt
 Design a converging-diverging nozzle for Mach 2	Zaprojektuj dyszę zbieżno-rozbieżną dla liczby Macha 2
 Design back pressure	Projektowe ciśnienie przeciwne
 Diameter	Średnica
+Difference	Różnica
 Different section or reference definitions: compare the assumptions before interpreting a change.	Różne definicje przekroju lub odniesienia: porównaj założenia przed interpretacją zmiany.
 Dimension	Wymiar
 Dimensions	Wymiary
@@ -381,6 +385,7 @@ Discard changes	Odrzuć zmiany
 Displacement	Przemieszczenie
 Display	Wyświetlanie
 Distance	Odległość
+Distance between the plates	Odległość między płytami
 Distance to the bottom fibre	Odległość do dolnego włókna
 Distance to the far field	Odległość do dalekiego pola
 Distance to the top fibre	Odległość do górnego włókna
@@ -407,6 +412,7 @@ Draw, mesh and solve	Rysuj, siatkuj i rozwiązuj
 Drawn outline	Narysowany obrys
 Drawn region	Narysowany obszar
 Drop a case folder or a geometry file to open it	Upuść folder przypadku lub plik geometrii, aby go otworzyć
+Duct	Kanał
 Duct with heat addition (Rayleigh)	Kanał z doprowadzeniem ciepła (Rayleigh)
 Duplicate case	Duplikuj przypadek
 Duplicate the case	Duplikuj przypadek
@@ -580,6 +586,7 @@ Half-sine pulse	Impuls półsinusoidalny
 Harmonic force	Siła harmoniczna
 Head loss	Strata ciśnienia (wysokość słupa)
 Heat	Ciepło
+Heat capacity per volume	Pojemność cieplna na objętość
 Heat flux	Strumień ciepła
 Heat flux in	Strumień ciepła wejściowy
 Heat generated	Wytworzone ciepło
@@ -592,6 +599,8 @@ Heat soaking into a wall	Ciepło wnikające w ścianę
 Heat source	Źródło ciepła
 Heat transfer	Przenikanie ciepła
 Heat transfer coefficient	Współczynnik przenikania ciepła
+Heat transfer in a pipe	Wymiana ciepła w rurze
+Heated duct	Ogrzewany kanał
 Heated enclosure	Ogrzewana komora
 Height	Wysokość
 Height z	Wysokość z
@@ -1011,6 +1020,7 @@ Rectangular pulse	Impuls prostokątny
 Rectangular section	Przekrój prostokątny
 Redo	Ponów
 Reduce motion	Ogranicz animacje
+Reference	Odniesienie
 Reference length (0: along the stream)	Długość odniesienia (0: wzdłuż strumienia)
 Reference values	Wartości odniesienia
 Refinements at the body	Zagęszczenia przy bryle
@@ -1049,6 +1059,7 @@ Reverse the wheel zoom	Odwróć powiększanie kółkiem
 Revert	Przywróć
 Revolved (5° wedge)	Obrotowy (klin 5°)
 Reynolds number	Liczba Reynoldsa
+Reynolds number {}, {} diameters from the inlet	Liczba Reynoldsa {}, {} średnic od wlotu
 Right reaction	Reakcja prawa
 Right side	Prawy bok
 Rise time	Czas narastania
@@ -1061,6 +1072,7 @@ Root chord	Cięciwa nasady
 Rotate	Obróć
 Round edges	Zaokrąglij krawędzie
 Round hole	Okrągły otwór
+Round pipe	Okrągła rura
 Rounded throat	Zaokrąglone gardziel
 Row of copies	Rząd kopii
 Rows	Wiersze
@@ -1320,9 +1332,11 @@ The engine could not start: {}	Silnik nie mógł się uruchomić: {}
 The exit pressure is below 0.4 of ambient (Summerfield): the flow is likely to separate inside the nozzle.	Ciśnienie na wylocie jest poniżej 0,4 ciśnienia otoczenia (Summerfield): przepływ prawdopodobnie oderwie się wewnątrz dyszy.
 The field could not be read.	Nie udało się odczytać pola.
 The file could not be read.	Nie udało się odczytać pliku.
+The first cells are neither inside the layer at the wall (y+ up to 5) nor beyond it (30 or more): the heat and the friction can read 20 % low.	Pierwsze komórki nie leżą ani wewnątrz warstwy przy ścianie (y+ do 5), ani poza nią (30 lub więcej): ciepło i tarcie mogą wyjść o 20 % za niskie.
 The flow	Przepływ
 The flow comes along x.	Przepływ biegnie wzdłuż x.
 The flow could not be computed.	Przepływu nie udało się obliczyć.
+The flow has not settled along the duct: make it longer to compare.	Przepływ nie ustalił się wzdłuż kanału: wydłuż go, aby porównać.
 The free-stream pressure	Ciśnienie swobodnego strumienia
 The grey line is the load, as the movement it would cause if it acted slowly.	Szara linia to obciążenie, jako ruch, jaki spowodowałoby ono, gdyby działało powoli.
 The jump in Mach number, pressure, density, temperature and total pressure across a normal shock.	Skok liczby Macha, ciśnienia, gęstości, temperatury i ciśnienia całkowitego na prostej fali uderzeniowej.
@@ -1346,6 +1360,8 @@ The position needs a number.	Położenie wymaga liczby.
 The provider, the permissions and access for other programs.	Dostawca, uprawnienia i dostęp dla innych programów.
 The reference area	Pole przekroju
 The reference density	Gęstość odniesienia
+The reference is a smooth pipe: Gnielinski's correlation for the heat, within about 10 %, and Petukhov's for the friction.	Odniesieniem jest gładka rura: korelacja Gnielinskiego dla ciepła, z dokładnością około 10 %, i Petukhova dla tarcia.
+The reference is the exact laminar solution.	Odniesieniem jest dokładne rozwiązanie laminarne.
 The reference length	Długość odniesienia
 The reference pressure	Ciśnienie odniesienia
 The reference speed	Prędkość odniesienia
@@ -1389,6 +1405,7 @@ Thermal strain	Odkształcenie termiczne
 They appear as the solver reports each step.	Pojawiają się, gdy solwer zgłasza każdy krok.
 Thin airfoil (NACA four-digit camber)	Cienki profil (NACA czterocyfrowe wygięcie)
 Thin-walled pressure vessel	Cienkościenny zbiornik ciśnieniowy
+This case	Ten przypadek
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	To jest zarchiwizowany projekt. Otwórz ponownie natywny przypadek, aby zachować jego zapisane ustawienia i wyniki.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ten model ma {} węzłów: jest rozwiązywany na żądanie, a nie przy każdym naciśnięciu klawisza.
 This patch is not in the mesh.	Ta łata nie jest w siatce.
