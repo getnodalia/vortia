@@ -10,11 +10,59 @@ use vortia_core::{Aabb, Vec3};
 use vortia_foamfile::RawPatch;
 use vortia_mesh::blocks::structured_box_raw;
 
+pub mod rings;
+
 pub const HEADER: &str = "FoamFile { version 2.0; format ascii; class dictionary; object x; }\n";
 
 pub fn write(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
+}
+
+/// Changes `file` of the case, each of the first texts for its second.
+pub fn edit(dir: &Path, file: &str, swaps: &[(&str, &str)]) {
+    let mut text = std::fs::read_to_string(dir.join(file)).unwrap();
+    for (from, to) in swaps {
+        assert!(text.contains(from), "{file} has no {from}");
+        text = text.replacen(from, to, 1);
+    }
+    write(&dir.join(file), &text);
+}
+
+/// Makes a case written for `simpleFoam` one of `pimpleFoam`, second order in time, in `steps`
+/// steps up to `end`, the only time it writes. Without a corrector for them, cells that lean make it
+/// blow up.
+pub fn march(dir: &Path, end: f64, steps: usize) {
+    let dt = format!("deltaT {}", end / steps as f64);
+    edit(
+        dir,
+        "system/controlDict",
+        &[
+            ("simpleFoam", "pimpleFoam"),
+            ("endTime 2000", &format!("endTime {end}")),
+            ("deltaT 1", &dt),
+            ("writeInterval 2000", &format!("writeInterval {steps}")),
+        ],
+    );
+    edit(
+        dir,
+        "system/fvSchemes",
+        &[("steadyState", "backward"), ("bounded Gauss", "Gauss")],
+    );
+    edit(
+        dir,
+        "system/fvSolution",
+        &[
+            (
+                "SIMPLE { consistent yes; pRefCell 0; pRefValue 0; \
+                 residualControl { p 1e-7; U 1e-8; } } relaxationFactors { equations { U 0.9; } }",
+                "PIMPLE { nOuterCorrectors 2; nCorrectors 2; nNonOrthogonalCorrectors 1; \
+                 ddtCoupling full; pRefCell 0; pRefValue 0; }",
+            ),
+            ("p { solver", "\"(p|pFinal)\" { solver"),
+            ("U { solver", "\"(U|UFinal)\" { solver"),
+        ],
+    );
 }
 
 /// The classic cavity's mesh and initial fields: 0.1 m square, one cell

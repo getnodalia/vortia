@@ -1182,6 +1182,7 @@ Resume	Hervatten
 Reverse the colour scale	Kleurenschaal omkeren
 Reverse the wheel zoom	Zoom met het wiel omkeren
 Revert	Terugzetten
+Revolutions	Omwentelingen
 Revolved (5° wedge)	Gedraaid (5°-wig)
 Reynolds number	Reynoldsgetal
 Reynolds number {}, {} diameters from the inlet	Reynoldsgetal {}, {} diameters vanaf de inlaat
@@ -1377,6 +1378,7 @@ Steps	Stappen
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Stijfheid, doorbuiging en de met Wahl gecorrigeerde schuifspanning van een ronddraadveer.
 Still	Stil
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Nog steeds niet gesloten: {} open randen, {} gedeeld door meer dan twee driehoeken, {} randen gewikkeld tegen hun buur.
+Still, in one position	Stil, in één stand
 Stirred tank	Geroerde tank
 Stop	Stoppen
 Stop the current run	De lopende berekening stoppen
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Het Workbench-project '{}' heeft geen Fluent-case of mesh.
 The air stays slower than sound all along the profile.	De lucht blijft langs het hele profiel langzamer dan het geluid.
 The assistant is not available here.	De assistent is hier niet beschikbaar.
+The blades	De schoepen
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	De schoepen gaan stap voor stap langs de keerschotten. Dat duurt enkele minuten in een doorsnede en enkele per omwenteling in 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	De bladen blijven waar ze getekend zijn terwijl de vloeistof eromheen draait. Staat er iets vasts dichtbij, dan geeft een andere stand een iets ander koppel.
 The block of {} is not written the way the editor reads; edit it in the file.	Het blok van {} is niet geschreven zoals de editor het leest; bewerk het in het bestand.
 The body	Het lichaam
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	De drie punten liggen op één lijn.
 The time is not a folder name.	De tijd is geen mapnaam.
 The time step has to be greater than zero.	De tijdstap moet groter zijn dan nul.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Het koppel is het gemiddelde van de laatste omwenteling, waarin het van {} tot {} ging. De tabel is van het laatste moment.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	De snelheid is hoger dan 3 m/s, meestal de grens voor geluid en erosie in waterleidingen.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	De zwakke (of sterke) schok die een wig maakt in een supersonische stroming, uit de θ–β–M-relatie.
 The wedge angle	De wighoek
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Turbulente viscositeit ten opzichte van die v
 Turned outline	Gedraaide omtrek
 Turned through	Gedraaid over
 Turning angle	Draaihoek
+Turning in time	Draaiend in de tijd
 Turning speed	Draaisnelheid
 Turns off the animations of the interface	Schakelt de animaties van de interface uit
 Two burns between circular, coplanar orbits at given altitudes.	Twee verbrandingen tussen cirkelvormige, coplanaire banen op gegeven hoogten.

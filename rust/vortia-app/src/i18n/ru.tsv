@@ -1182,6 +1182,7 @@ Resume	Продолжить
 Reverse the colour scale	Инвертировать цветовую шкалу
 Reverse the wheel zoom	Инвертировать масштабирование колесом
 Revert	Вернуть
+Revolutions	Обороты
 Revolved (5° wedge)	Вращение (клин 5°)
 Reynolds number	Число Рейнольдса
 Reynolds number {}, {} diameters from the inlet	Число Рейнольдса {}, {} диаметров от входа
@@ -1377,6 +1378,7 @@ Steps	Шаги
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Жёсткость, прогиб и касательное напряжение с поправкой Валя для цилиндрической пружины из круглой проволоки.
 Still	Спокойный
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Всё ещё не замкнуто: {} открытых рёбер, {} общих для более чем двух треугольников, {} рёбер с ориентацией против соседа.
+Still, in one position	Неподвижны, в одном положении
 Stirred tank	Бак с мешалкой
 Stop	Остановить
 Stop the current run	Остановить текущий расчёт
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	В проекте Workbench «{}» нет случая или сетки Fluent.
 The air stays slower than sound all along the profile.	Вдоль всего профиля воздух медленнее звука.
 The assistant is not available here.	Помощник здесь недоступен.
+The blades	Лопасти
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Лопасти проходят мимо перегородок шаг за шагом. В сечении это занимает несколько минут, а в 3D — несколько на каждый оборот.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопасти остаются там, где нарисованы, а жидкость вращается вокруг них. Если рядом есть что-то неподвижное, другое положение даст немного другой момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блок {} записан не в том виде, который понимает редактор; измените его в файле.
 The body	Тело
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Три точки лежат на одной прямой.
 The time is not a folder name.	Время не является именем папки.
 The time step has to be greater than zero.	Шаг по времени должен быть больше нуля.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Момент — среднее за последний оборот, за который он менялся от {} до {}. Таблица относится к его последнему мгновению.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Скорость выше 3 м/с — обычно предел для шума и эрозии в водопроводах.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слабый (или сильный) скачок, который клин создаёт в сверхзвуковом потоке, по соотношению θ–β–M.
 The wedge angle	Угол клина
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Турбулентная вязкость к 
 Turned outline	Контур вращения
 Turned through	Поворот на
 Turning angle	Угол поворота
+Turning in time	Вращаются во времени
 Turning speed	Скорость поворота
 Turns off the animations of the interface	Отключает анимации интерфейса
 Two burns between circular, coplanar orbits at given altitudes.	Два включения двигателя между круговыми компланарными орбитами на заданных высотах.

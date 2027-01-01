@@ -397,7 +397,7 @@ impl Results {
             && let Some(time) = self.time.clone()
         {
             let case = Arc::clone(&case);
-            self.walls = spawn(ctx, move || walls_of(&case, &time));
+            self.walls = spawn(ctx, move || walls_of(&*placed(case, &time)?, &time));
         }
         if self.duct.is_idle()
             && let Some(time) = self.time.clone()
@@ -415,7 +415,7 @@ impl Results {
             && let Some(time) = self.time.clone()
         {
             let case = Arc::clone(&case);
-            self.rotors = spawn(ctx, move || Ok(rotor::of(&case, &time)));
+            self.rotors = spawn(ctx, move || Ok(rotor::of(&*placed(case, &time)?, &time)));
         }
         if self.airfoil.is_idle()
             && let Some(time) = self.time.clone()
@@ -1070,6 +1070,11 @@ fn walls_card(ui: &mut egui::Ui, p: &Palette, walls: &Slot<Vec<WallReport>>) {
     });
 }
 
+/// The case with its mesh where it is at `time`, to measure on it.
+fn placed(case: Arc<Case>, time: &str) -> Result<Arc<Case>, String> {
+    case.at_time(time).map_err(|e| e.to_string())
+}
+
 fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Results) {
     let mut ask = false;
     card(ui, |ui| {
@@ -1103,7 +1108,9 @@ fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
             Err(message) => Slot::Done(Err(message)),
             Ok(at) => {
                 let case = Arc::clone(case);
-                spawn(ui.ctx(), move || Probe::read(&case, &time, &field, at))
+                spawn(ui.ctx(), move || {
+                    Probe::read(&*placed(case, &time)?, &time, &field, at)
+                })
             }
         };
     }
@@ -1162,7 +1169,7 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
             Ok((start, end, points)) => {
                 let case = Arc::clone(case);
                 spawn(ui.ctx(), move || {
-                    Profile::take(&case, &time, &field, (start, end), points)
+                    Profile::take(&*placed(case, &time)?, &time, &field, (start, end), points)
                 })
             }
         };

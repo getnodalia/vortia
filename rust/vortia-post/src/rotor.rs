@@ -9,7 +9,7 @@
 use std::f64::consts::PI;
 
 use vortia_core::Vec3;
-use vortia_fields::TurningZone;
+use vortia_fields::Turn;
 use vortia_foamfile::{Dictionary, Entry, FoamFile, Value};
 use vortia_mesh::PatchKind;
 
@@ -33,13 +33,21 @@ impl WallTorque {
     }
 }
 
-/// The torque of the rotor over the last iterations of a run that recorded it.
+/// What the mean of a torque is over.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Over {
+    Iterations(usize),
+    /// A whole turn of the rotor, of a run that is followed in time.
+    Turn,
+}
+
+/// The torque of the rotor over the last part of a run that recorded it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Swinging {
     pub mean: f64,
     pub least: f64,
     pub most: f64,
-    pub iterations: usize,
+    pub over: Over,
 }
 
 /// What the fluid that goes through a rotor takes from it.
@@ -66,7 +74,25 @@ const FEWEST: usize = 100;
 /// A torque that moves by less than this part stands still.
 const STILL: f64 = 2.0e-3;
 
-/// A zone that turns, and the torques about its axis.
+/// Whether what a solver writes one after the other are moments, not iterations.
+fn in_time(application: Option<&str>) -> bool {
+    matches!(application, Some("pimpleFoam" | "icoFoam"))
+}
+
+/// The walls that turn as one: those of a zone, or those with a turn of their own.
+struct Rotor {
+    name: String,
+    turn: Turn,
+    walls: Vec<String>,
+}
+
+impl Rotor {
+    fn has(&self, wall: &str) -> bool {
+        self.walls.iter().any(|w| w == wall)
+    }
+}
+
+/// A rotor, and the torques about its axis.
 ///
 /// In a 2D case torque and power are those of a metre along the axis. In an incompressible case
 /// without a density they are divided by it.
@@ -194,7 +220,8 @@ impl RotorReport {
 }
 
 impl Case {
-    /// The rotors of the case at `time`, one for each zone that turns; none if it has none. The
+    /// The rotors of the case at `time`, one for each zone that turns and one for the walls that
+    /// share a turn of their own; none if it has none. The
     /// density is the one given, or `rho` in the properties of an incompressible fluid.
     pub fn rotors(&self, time: &str, density: Option<f64>) -> Result<Vec<RotorReport>> {
         if density.is_some_and(|rho| !(rho.is_finite() && rho > 0.0)) {
@@ -202,40 +229,63 @@ impl Case {
                 "the density must be a positive number".into(),
             ));
         }
-        let zones = self.turning()?;
-        zones
+        let rotors = self.turning_walls(time)?;
+        rotors
             .iter()
-            .filter(|z| z.omega.norm() > 0.0)
-            .map(|z| self.rotor(time, z, &zones, density))
+            .map(|r| self.rotor(time, r, &rotors, density))
             .collect()
+    }
+
+    fn turning_walls(&self, time: &str) -> Result<Vec<Rotor>> {
+        let mesh = self.mesh();
+        let mut rotors: Vec<Rotor> = Vec::new();
+        for zone in self.turning(time)? {
+            let inside = |f: usize| {
+                let cell = mesh.owner().get(f);
+                cell.is_some_and(|c| zone.cells.binary_search(c).is_ok())
+            };
+            let moves = (mesh.patches().iter()).filter(|p| zone.turns(p) && p.faces().any(inside));
+            rotors.push(Rotor {
+                walls: moves.map(|p| p.name.clone()).collect(),
+                name: zone.name,
+                turn: zone.turn,
+            });
+        }
+        for (patch, turn) in self.walls_that_turn(time)? {
+            if rotors.iter().any(|r| r.has(&patch.name)) {
+                continue;
+            }
+            match rotors.iter_mut().find(|r| r.turn == turn) {
+                Some(rotor) => rotor.walls.push(patch.name.clone()),
+                None => rotors.push(Rotor {
+                    name: patch.name.clone(),
+                    turn,
+                    walls: vec![patch.name.clone()],
+                }),
+            }
+        }
+        rotors.retain(|r| r.turn.omega.norm() > 0.0);
+        Ok(rotors)
     }
 
     fn rotor(
         &self,
         time: &str,
-        zone: &TurningZone,
-        zones: &[TurningZone],
+        rotor: &Rotor,
+        rotors: &[Rotor],
         density: Option<f64>,
     ) -> Result<RotorReport> {
-        let speed = zone.omega.norm();
-        let axis = zone.omega * (1.0 / speed);
+        let Turn { origin, omega } = rotor.turn;
+        let speed = omega.norm();
+        let axis = omega * (1.0 / speed);
         let mesh = self.mesh();
-        let moves = |name: &str, zone: &TurningZone| {
-            mesh.patch(name).is_some_and(|patch| {
-                let inside = |f: usize| {
-                    let cell = mesh.owner().get(f);
-                    cell.is_some_and(|c| zone.cells.binary_search(c).is_ok())
-                };
-                zone.turns(patch) && patch.faces().any(inside)
-            })
-        };
         let fluid = self.incompressible();
         let density = density.or(fluid.and_then(|f| f.1));
         let viscosity = fluid.map(|f| f.0);
         let reference = ForceReference {
             // What the coefficients of a gas ask for and nothing here uses.
             density: Some(density.unwrap_or(1.0)),
-            centre: zone.origin,
+            centre: origin,
             ..ForceReference::default()
         };
         let (mut turning, mut still) = (Vec::new(), Vec::new());
@@ -246,9 +296,9 @@ impl Case {
             if patch.kind != PatchKind::Wall || patch.size == 0 {
                 continue;
             }
-            let turns = moves(&patch.name, zone);
-            // The rotor of another zone takes its own.
-            if !turns && zones.iter().any(|z| moves(&patch.name, z)) {
+            let turns = rotor.has(&patch.name);
+            // Another rotor takes its own.
+            if !turns && rotors.iter().any(|r| r.has(&patch.name)) {
                 continue;
             }
             let of: ForceReport =
@@ -260,7 +310,7 @@ impl Case {
                 friction: of.viscous_moment.dot(axis),
             });
             for at in patch.faces().flat_map(|f| mesh.face_points(f)) {
-                let arm: Vec3 = at - zone.origin;
+                let arm: Vec3 = at - origin;
                 let along = arm.dot(axis);
                 let away = (arm - axis * along).norm();
                 let k = usize::from(!turns);
@@ -277,7 +327,7 @@ impl Case {
         if turning.is_empty() {
             return Err(PostError::Invalid(format!(
                 "no wall turns with the zone '{}'",
-                zone.name
+                rotor.name
             )));
         }
         let long = high - low;
@@ -316,7 +366,7 @@ impl Case {
             _ => None,
         };
         let mut report = RotorReport {
-            zone: zone.name.clone(),
+            zone: rotor.name.clone(),
             speed,
             diameter: 2.0 * far.first().copied().unwrap_or(0.0),
             height: (!flat).then_some(long),
@@ -331,11 +381,10 @@ impl Case {
             swinging: None,
             through: None,
         };
-        let turning = zones.iter().filter(|z| z.omega.norm() > 0.0).count();
-        if !closed && turning == 1 {
+        if !closed && rotors.len() == 1 {
             report.through = self.through(time, passages as f64 / if flat { long } else { 1.0 });
         }
-        report.swinging = self.swinging(time, zone, axis, &report);
+        report.swinging = self.swinging(time, (origin, axis), &report);
         Ok(report)
     }
 
@@ -363,8 +412,7 @@ impl Case {
     fn swinging(
         &self,
         time: &str,
-        zone: &TurningZone,
-        axis: Vec3,
+        (origin, axis): (Vec3, Vec3),
         report: &RotorReport,
     ) -> Option<Swinging> {
         let control = FoamFile::open(self.path().join("system/controlDict")).ok()?;
@@ -383,7 +431,7 @@ impl Case {
                 .filter_map(Value::as_word)
                 .collect();
             patches.sort_unstable();
-            let about = d.value("CofR").and_then(triple)? - zone.origin;
+            let about = d.value("CofR").and_then(triple)? - origin;
             let pitch = d.value("pitchAxis").and_then(triple)?;
             let away = (about - axis * about.dot(axis)).norm();
             let along = pitch.dot(axis).abs() / pitch.norm().max(f64::MIN_POSITIVE);
@@ -410,8 +458,20 @@ impl Case {
             return None;
         }
         // The first half of a short run is still finding its way.
-        let n = LAST.min(seen.len() / 2);
-        let window = seen.get(seen.len() - n..).filter(|_| n >= FEWEST)?;
+        let (n, over) = if in_time(control.word("application")) {
+            let since = ends - 2.0 * PI / report.speed;
+            // The first turn of all is still finding its way.
+            let early = record.times.partition_point(|t| *t <= since * (1.0 + 1e-9));
+            (
+                seen.len().checked_sub(early).filter(|_| since > 0.0)?,
+                Over::Turn,
+            )
+        } else {
+            let n = LAST.min(seen.len() / 2);
+            (n, Over::Iterations(n))
+        };
+        let least = if over == Over::Turn { 1 } else { FEWEST };
+        let window = seen.get(seen.len() - n..).filter(|_| n >= least)?;
         // The torque goes with the coefficient, whatever that is over.
         let scale = report.moment() / last;
         let (mut least, mut most, mut sum) = (f64::MAX, f64::MIN, 0.0);
@@ -428,7 +488,7 @@ impl Case {
             mean,
             least,
             most,
-            iterations: n,
+            over,
         })
     }
 }

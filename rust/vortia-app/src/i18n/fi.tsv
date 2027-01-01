@@ -1182,6 +1182,7 @@ Resume	Jatka
 Reverse the colour scale	Käännä väriasteikko
 Reverse the wheel zoom	Käännä rullan zoomaus
 Revert	Palauta tallennettu
+Revolutions	Kierrokset
 Revolved (5° wedge)	Kierretty (5° kiila)
 Reynolds number	Reynoldsin luku
 Reynolds number {}, {} diameters from the inlet	Reynoldsin luku {}, {} halkaisijan päässä sisääntulosta
@@ -1377,6 +1378,7 @@ Steps	Vaiheet
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Pyöreästä langasta tehdyn kierrejousen jäykkyys, taipuma ja Wahl-korjattu leikkausjännitys.
 Still	Paikallaan
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Yhä ei suljettu: {} avointa reunaa, {} jakaa yli kaksi kolmiota, {} reunaa suuntautuu naapuriaan vastaan.
+Still, in one position	Paikallaan, yhdessä asennossa
 Stirred tank	Sekoitussäiliö
 Stop	Pysäytä
 Stop the current run	Pysäytä käynnissä oleva ajo
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektissa '{}' ei ole Fluent-tapausta eikä verkkoa.
 The air stays slower than sound all along the profile.	Ilma pysyy ääntä hitaampana koko profiililla.
 The assistant is not available here.	Avustaja ei ole käytettävissä täällä.
+The blades	Siivet
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Siivet ohittavat virtaushaitat askel askeleelta. Leikkauksessa se vie joitakin minuutteja ja 3D:ssä muutaman kierrosta kohti.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Siivet pysyvät piirretyillä paikoillaan, kun neste pyörii niiden ympärillä. Jos lähellä on jotain kiinteää, toinen asento antaa hieman eri momentin.
 The block of {} is not written the way the editor reads; edit it in the file.	Kohteen {} lohko ei ole kirjoitettu tavalla, jonka editori lukee; muokkaa sitä tiedostossa.
 The body	Kappale
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Kolme pistettä ovat samalla suoralla.
 The time is not a folder name.	Aika ei ole kansion nimi.
 The time step has to be greater than zero.	Aikavaiheen täytyy olla suurempi kuin nolla.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Vääntömomentti on viimeisen kierroksen keskiarvo, ja se vaihteli välillä {}–{}. Taulukko on sen viimeiseltä hetkeltä.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Nopeus on yli 3 m/s, tyypillisesti vesijohtojen melun ja eroosion raja.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Heikko (tai vahva) iskuaalto, jonka kiila muodostaa ylisonisessa virtauksessa θ–β–M-suhteesta.
 The wedge angle	Kiilan kulma
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Turbulentti viskositeetti ilman viskositeetti
 Turned outline	Pyörähdysääriviiva
 Turned through	Kierretty kulmaan
 Turning angle	Käännöskulma
+Turning in time	Pyörivät ajassa
 Turning speed	Kiertonopeus
 Turns off the animations of the interface	Sammuttaa käyttöliittymän animaatiot
 Two burns between circular, coplanar orbits at given altitudes.	Kaksi palamista ympyrämäisten, samassa tasossa olevien ratojen välillä annetuilla korkeuksilla.

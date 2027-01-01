@@ -2935,6 +2935,72 @@ fn a_stirred_tank_is_all_its_room_and_its_middle_turns() {
     assert!(!dir.path().join("0/k").exists());
 }
 
+/// The part with the blades meets the other face to face all around, and each step turns it some
+/// whole faces; the solver refuses it otherwise.
+#[test]
+fn a_stirred_tank_followed_in_time_slides_along_its_seam() {
+    for (blades, baffles, whole, faces) in [
+        (6, 4, false, 1),
+        (3, 2, false, 4),
+        (0, 3, false, 1),
+        (4, 3, true, 2),
+    ] {
+        let what = format!("{blades} blades, {baffles} baffles, whole {whole}");
+        let mut tank = StirredTank {
+            blades,
+            baffles,
+            cells: 24,
+            ..StirredTank::default()
+        };
+        tank.set_whole(whole);
+        tank.cells = 24;
+        for (name, value) in [("revolutions", 2.0), ("faces-per-step", faces as f64)] {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let geometry = MeshGeometry::compute(&mesh);
+        let bad = check(&mesh, &geometry).unsolvable();
+        assert!(bad.is_empty(), "{what}: {bad:?}");
+        let [turning, stays] = ["rotorSide", "tankSide"].map(|p| mesh.patch(p).unwrap().size);
+        assert_eq!(turning, stays, "{what}");
+        assert!(!dir.path().join("constant/MRFProperties").exists());
+
+        let control = read(dir.path(), "system/controlDict");
+        let entry = |name: &str| -> f64 {
+            let line = control.lines().find(|l| l.starts_with(name)).unwrap();
+            let value = line.split_whitespace().nth(1).unwrap();
+            value.trim_end_matches(';').parse().unwrap()
+        };
+        // Both turns, in a number of pictures that is neither a few nor too many.
+        let turn = 60.0 / tank.rpm;
+        assert!(entry("endTime") > 1.999 * turn, "{what}: {control}");
+        let pictures = entry("endTime") / entry("deltaT") / entry("writeInterval");
+        let most = if whole { 24.0 } else { 60.0 };
+        assert!(
+            pictures > 7.9 && pictures < most + 1.0,
+            "{what}: {pictures}"
+        );
+
+        let (end, step) = (entry("endTime"), entry("deltaT"));
+        let ends = |at: f64| format!("endTime         {at};");
+        let two = control.replace(&ends(end), &ends(2.0 * step));
+        assert_ne!(two, control);
+        std::fs::write(dir.path().join("system/controlDict"), two).unwrap();
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap();
+    }
+
+    let mut tank = StirredTank::default();
+    for (name, value) in [("moving", 1.0), ("passage", 1.0)] {
+        tank.set(name, value).unwrap();
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let said = create(dir.path(), &Geometry::StirredTank(tank)).unwrap_err();
+    assert!(said.to_string().contains("the whole turn"), "{said}");
+}
+
 #[test]
 fn a_whole_stirred_tank_is_all_its_liquid_and_turns_with_its_shaft() {
     let mut tank = StirredTank::default();

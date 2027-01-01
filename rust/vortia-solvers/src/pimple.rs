@@ -20,13 +20,25 @@
 //! down where flux and velocity disagree, which leaves the answer with an
 //! error that shorter steps make larger. The default is OpenFOAM's.
 //!
+//! Where a step is long for the smallest cells (the viscosity carries momentum across them many
+//! times in a step), `1 / A` is a small part of how the velocity answers the pressure, the
+//! correction overshoots and the steps amplify it until the run blows up. `consistent yes` uses
+//! `1 / (A − H1)` instead, as SIMPLEC does, and holds. OpenFOAM's keeps it under ten times
+//! `1 / A`, which still blows up where the part is smaller; here the time derivative is its only
+//! limit.
+//!
 //! It reads `U`, `p` (and `phi` when present), `nu` from
 //! `constant/transportProperties` or OpenFOAM 13's `physicalProperties`, the
 //! model's fields, and `T` when there is a `Pr` (see [`crate::heat`]). It
 //! writes them back with `phi`, and with `backward` what a continued run needs
 //! of the step before (`U_0`, `phi_0`, `uniform/time`).
+//!
+//! With `constant/dynamicMeshDict` a part of the mesh turns in time ([`crate::sliding`]). The flux a
+//! step starts from is then made to conserve mass where the cells along the seam meet others
+//! (OpenFOAM's `correctPhi`).
 
 use vortia_core::Vec3;
+use vortia_fields::VectorField;
 use vortia_foamfile::Dictionary;
 use vortia_fv::correction;
 use vortia_fv::ops;
@@ -39,6 +51,7 @@ use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches};
 use crate::control::{Clock, LinearSolver, RunControl, solve_line};
 use crate::error::{Result, SolverError};
 use crate::explicit;
+use crate::frames::Frames;
 use crate::heat::Heat;
 use crate::ico::{
     Algorithm, FlowFields, Past, Step, adjust_phi, constrained_boundary, courant_rate,
@@ -50,7 +63,10 @@ use crate::mean_flow::MeanFlow;
 use crate::monitors::{Monitors, Snapshot, periodic_numbers};
 use crate::rans::Turbulence;
 use crate::runaway;
-use crate::simple::{Relaxation, Schemes, Takes, Viscosity, check_models, momentum_equation};
+use crate::simple::{
+    Relaxation, Schemes, Share, Simplec, Takes, Viscosity, check_models, momentum_equation,
+};
+use crate::sliding::{Place, Sliding};
 
 /// The most passes one time step may take.
 const MAX_OUTER: i64 = 1000;
@@ -173,10 +189,12 @@ struct Setting<'a> {
     schemes: &'a Schemes,
     algorithm: &'a Algorithm,
     need_reference: bool,
+    frames: Option<&'a Frames>,
     valid: [bool; 3],
     /// The pressure's solver, and the one of the last solve of a step.
     solver: (LinearSolver, vortia_fv::Controls),
     last_solver: (LinearSolver, vortia_fv::Controls),
+    consistent: Option<Simplec>,
 }
 
 /// The flow a pass works on.
@@ -187,14 +205,39 @@ struct Flow {
 }
 
 impl Setting<'_> {
+    /// Changes `phi` the least it takes for no cell to gain or lose mass. `still` are the
+    /// pressure's conditions for a change of it.
+    fn conserve(&self, phi: &mut [f64], still: &Boundary) -> Result<Performance> {
+        let (mesh, fv) = (self.mesh, self.fv);
+        let sn_grad = self.schemes.pressure_sn_grad.without_correction();
+        let one = vec![1.0; mesh.n_faces()];
+        let mut m = LduMatrix::new(mesh);
+        ops::laplacian(&mut m, mesh, fv, still, &one, sn_grad)?;
+        let div = ops::surface_integrate(mesh, fv, phi);
+        for ((s, &d), &v) in m.source.iter_mut().zip(&div).zip(fv.volumes()) {
+            *s += v * d;
+        }
+        if self.need_reference {
+            ops::set_reference(&mut m, self.algorithm.ref_cell, 0.0);
+        }
+        let (solver, controls) = &self.last_solver;
+        let mut change = vec![0.0; mesh.n_cells()];
+        let perf = solver.solve(&m, &mut change, controls)?;
+        let flux = ops::laplacian_flux(mesh, fv, still, &one, sn_grad, &change);
+        for (phi, f) in phi.iter_mut().zip(flux) {
+            *phi -= f;
+        }
+        Ok(perf)
+    }
+
     /// The `nCorrectors` pressure corrections of a pass. `relax` is the
     /// pressure's under-relaxation; the flux takes the whole pressure, so mass
-    /// is conserved in every pass.
+    /// is conserved in every pass. `rate` is what `∂U/∂t` takes of the velocity.
     fn correct_pressure(
         &self,
         flow: &mut Flow,
         u_eqn: &VectorMatrix,
-        ddt_corr: &[f64],
+        (rate, ddt_corr): (f64, &[f64]),
         (last_pass, relax): (bool, Option<f64>),
         mut record: impl FnMut(&str, Performance),
     ) -> Result<()> {
@@ -205,16 +248,37 @@ impl Setting<'_> {
             .schemes
             .pressure_mean
             .apply(mesh, fv, &r_au, &extrapolated(mesh, &r_au));
+        // What `A` has beside the neighbours' coefficients is the time derivative's, and no less.
+        let share = self.consistent.map(|simplec| {
+            let cells = r_au
+                .iter()
+                .zip(&u_eqn.h1(fv))
+                .map(|(&r, &h1)| 1.0 / (1.0 / r - h1).max(rate) - r)
+                .collect();
+            Share::new((mesh, fv), simplec, cells)
+        });
+        let plus = |own: &[f64], more: Option<&Vec<f64>>| match more {
+            Some(more) => own.iter().zip(more).map(|(a, b)| a + b).collect(),
+            None => own.to_vec(),
+        };
+        let r_atu = plus(&r_au, share.as_ref().map(|s| &s.cells));
+        let r_atu_f = plus(&r_au_f, share.as_ref().map(|s| &s.faces));
         for corr in 1..=self.algorithm.n_correctors {
             let h = u_eqn.h(mesh, fv, &flow.u, self.valid);
-            let hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
+            let mut hbya: Vec<Vec3> = h.iter().zip(&r_au).map(|(&h, &r)| h * r).collect();
             let hbya_b = constrained_boundary(mesh, self.u_bc, &flow.u, &hbya);
             let mut phi_hbya = dot_interpolate_with(self.schemes.flux, mesh, fv, &hbya, &hbya_b);
             for ((f, &r), &c) in phi_hbya.iter_mut().zip(&r_au_f).zip(ddt_corr) {
                 *f += r * c;
             }
+            if let Some(frames) = self.frames {
+                frames.make_relative(&mut phi_hbya);
+            }
             if self.need_reference {
                 adjust_phi(mesh, self.u_bc, &mut phi_hbya)?;
+            }
+            if let Some(share) = &share {
+                share.add((mesh, fv), (self.p_bc, &flow.p), (&mut phi_hbya, &mut hbya));
             }
             let p_before = relax.map(|_| flow.p.clone());
 
@@ -225,7 +289,7 @@ impl Setting<'_> {
                     mesh,
                     fv,
                     self.p_bc,
-                    &r_au_f,
+                    &r_atu_f,
                     sn_grad.without_correction(),
                 )?;
                 // The correction is explicit, from the pressure the matrix is
@@ -235,7 +299,7 @@ impl Setting<'_> {
                         (mesh, fv),
                         self.p_bc,
                         &flow.p,
-                        &r_au_f,
+                        &r_atu_f,
                         self.schemes.pressure_limit,
                     )
                 });
@@ -263,7 +327,7 @@ impl Setting<'_> {
                         mesh,
                         fv,
                         self.p_bc,
-                        &r_au_f,
+                        &r_atu_f,
                         sn_grad.without_correction(),
                         &flow.p,
                     );
@@ -282,7 +346,7 @@ impl Setting<'_> {
                 }
             }
             let grad_p = ops::grad(mesh, fv, self.p_bc, &flow.p);
-            for (((uc, &hb), &r), &g) in flow.u.iter_mut().zip(&hbya).zip(&r_au).zip(&grad_p) {
+            for (((uc, &hb), &r), &g) in flow.u.iter_mut().zip(&hbya).zip(&r_atu).zip(&grad_p) {
                 *uc = hb - g * r;
             }
         }
@@ -309,16 +373,32 @@ fn extrapolate(flow: &mut Flow, past: &Past, dt: f64) {
 /// Runs the case and returns what each time step did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
-    let (mesh, fv) = case.periodic_mesh()?;
     check_models(
         case,
         Takes {
             mean_flow: true,
-            frames: false,
+            frames: true,
         },
     )?;
+    let run = RunControl::read_adjustable(case)?;
+    let start = case.dir.join(&run.start_name);
+    let sliding = Sliding::read(case, &run)?;
+    let mut place = match &sliding {
+        Some(sliding) => {
+            // What the mesh is refused for does not change as it turns.
+            case.mesh_at_rest()?;
+            sliding.at(run.start_time, &VectorField::read(start.join("U"))?)?
+        }
+        None => {
+            let (mesh, fv) = case.turning_mesh()?;
+            let frames = Frames::read(case, &mesh, &fv)?;
+            Place { mesh, fv, frames }
+        }
+    };
+    let Place { mesh, fv, frames } = &place;
     let nu = transport_property(case, "nu", KINEMATIC_DIFFUSIVITY)?;
     let schemes = Schemes::read_for(case, "p", false)?;
+    let consistent = Simplec::read(case, "PIMPLE")?;
     let pimple = Algorithm::read(case, "PIMPLE", mesh.n_cells())?;
     let passes = Passes::read(case, schemes.ddt)?;
     let relaxation = Relaxation::read(case);
@@ -340,53 +420,55 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     } else {
         u_final
     };
-    let run = RunControl::read_adjustable(case)?;
 
-    let start = case.dir.join(&run.start_name);
     let FlowFields {
         mut u_field,
         mut p_field,
-        u_bc,
+        mut u_bc,
         p_bc,
         u,
         p,
-        phi,
+        mut phi,
         need_reference,
-    } = FlowFields::read(&start, &mesh, &fv)?;
+    } = FlowFields::read(&start, mesh, fv)?;
+    if let Some(frames) = frames {
+        frames.start(mesh, &start, &mut u_bc, &mut phi)?;
+    }
     let model_factor = |name: &str| equation_factor(name, true);
     let mut turbulence =
-        Turbulence::read(case, &mesh, &fv, &start, nu, (&u_bc, &u, &[]), model_factor)?;
+        Turbulence::read(case, mesh, fv, &start, nu, (&u_bc, &u, &[]), model_factor)?;
     if let Some(t) = turbulence.as_mut() {
         t.make_transient(case, &start, mesh.n_cells())?;
     }
-    let mut heat = Heat::read(case, &mesh, &start, nu, model_factor)?;
+    let mut heat = Heat::read(case, mesh, &start, nu, model_factor)?;
     if let Some(h) = heat.as_mut() {
         h.make_transient(case, &start, mesh.n_cells())?;
     }
-    let mut mean_flow = MeanFlow::read(case, &start)?;
-    let setting = Setting {
-        mesh: &mesh,
-        fv: &fv,
-        u_bc: &u_bc,
-        p_bc: &p_bc,
-        schemes: &schemes,
-        algorithm: &pimple,
-        need_reference,
-        valid: solution_directions(&mesh, &fv),
-        solver: LinearSolver::read(case, "p")?,
-        last_solver: LinearSolver::read(case, "pFinal")?,
-    };
+    let mut mean_flow = MeanFlow::read(case, &start, fv)?;
+    let solver = LinearSolver::read(case, "p")?;
+    let last_solver = LinearSolver::read(case, "pFinal")?;
+    let still = p_bc.homogeneous();
     let names = ["Ux", "Uy", "Uz"];
     let mut flow = Flow { u, p, phi };
 
-    let mut monitors = Monitors::read(case, (&mesh, &fv), &run.start_name, &mut log)?;
-    let mut past = Past::read(schemes.ddt, &start, &mesh)?;
+    let mut monitors = Monitors::read(case, (mesh, fv), &run.start_name, &mut log)?;
+    let mut past = Past::read(schemes.ddt, &start, mesh)?;
+    if let (Some(sliding), Some(dt)) = (&sliding, past.goes_on_from()) {
+        let then = sliding.at(run.start_time - dt, &u_field)?;
+        past.start_from(
+            |phi| then.mesh.from_moved_faces(&mesh.to_file_faces(phi)),
+            (
+                (&then.mesh, &then.fv),
+                (&u_bc, then.frames.as_ref()),
+                schemes.flux,
+            ),
+        );
+    }
     let mut steps = Vec::new();
     let mut clock = Clock::new(&run);
-    let volumes = fv.volumes().to_vec();
     loop {
         crate::cancel::check()?;
-        let rate = courant_rate(&mesh, &volumes, &flow.phi);
+        let rate = courant_rate(&place.mesh, place.fv.volumes(), &flow.phi);
         let previous = clock.delta_t();
         let Some(tick) = clock.advance(rate)? else {
             break;
@@ -405,8 +487,42 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         if let Some(h) = heat.as_mut() {
             h.begin_step(delta_t, past.before())?;
         }
-        let ddt = past.ddt(&mesh, &fv);
-        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, (pimple.coupling, schemes.flux));
+        if let Some(sliding) = &sliding {
+            let next = sliding.at(tick.time, &u_field)?;
+            let now = (
+                (&place.mesh, &place.fv),
+                (&u_bc, place.frames.as_ref()),
+                schemes.flux,
+            );
+            past.moved(now, &next.mesh);
+            flow.phi = (next.mesh).from_moved_faces(&place.mesh.to_file_faces(&flow.phi));
+            place = next;
+            if let Some(frames) = &place.frames {
+                frames.turn_walls(&place.mesh, &mut u_bc)?;
+            }
+            if let Some(t) = turbulence.as_mut() {
+                t.moved(&place.mesh, &place.fv)?;
+            }
+            monitors.moved(&place.mesh, &place.fv);
+        }
+        let Place { mesh, fv, frames } = &place;
+        let frames = frames.as_ref();
+        let setting = Setting {
+            mesh,
+            fv,
+            u_bc: &u_bc,
+            p_bc: &p_bc,
+            schemes: &schemes,
+            algorithm: &pimple,
+            need_reference,
+            frames,
+            valid: solution_directions(mesh, fv),
+            solver,
+            last_solver,
+            consistent,
+        };
+        let ddt = past.ddt(mesh, fv);
+        let ddt_corr = past.ddt_corr(((mesh, fv), (&u_bc, frames), schemes.flux), pimple.coupling);
         if passes.extrapolate {
             extrapolate(&mut flow, &past, delta_t);
         }
@@ -414,6 +530,10 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let mut solves: Vec<(String, Performance)> = Vec::new();
         let mut first = Vec::new();
         let mut converged = false;
+        if sliding.is_some() {
+            let perf = setting.conserve(&mut flow.phi, &still)?;
+            log(&solve_line("pcorr", &perf));
+        }
         for pass in 1..=passes.n {
             crate::cancel::check()?;
             // A converged step still takes one last pass, with the `Final`
@@ -424,15 +544,15 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
             let from = solves.len();
             let (nu_cells, nu_boundary, nu_faces) = match &turbulence {
-                Some(t) => t.nu_eff(&mesh, &fv),
+                Some(t) => t.nu_eff(mesh, fv),
                 None => (
                     vec![nu; mesh.n_cells()],
-                    laminar(&mesh, nu),
+                    laminar(mesh, nu),
                     vec![nu; mesh.n_faces()],
                 ),
             };
             let mut u_eqn = momentum_equation(
-                (&mesh, &fv),
+                (mesh, fv),
                 (&u_bc, &flow.u, &flow.phi),
                 &Viscosity {
                     cells: &nu_cells,
@@ -444,14 +564,17 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             )?;
             u_eqn.add(&ddt);
             if let Some(alpha) = equation_factor("U", last) {
-                u_eqn.relax(&mesh, &flow.u, alpha);
+                u_eqn.relax(mesh, &flow.u, alpha);
             }
             if let Some(force) = &mean_flow {
-                force.push(&mut u_eqn, &fv);
+                force.push(&mut u_eqn, fv);
+            }
+            if let Some(frames) = frames {
+                frames.push(&mut u_eqn, fv, &flow.u);
             }
 
             if pimple.momentum_predictor {
-                let grad_p = ops::grad(&mesh, &fv, &p_bc, &flow.p);
+                let grad_p = ops::grad(mesh, fv, &p_bc, &flow.p);
                 let extra: Vec<Vec3> = grad_p
                     .iter()
                     .zip(fv.volumes())
@@ -459,7 +582,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                     .collect();
                 let (solver, controls) = if last { &u_final } else { &u_first };
                 let perfs = u_eqn.solve_segregated(
-                    &mesh,
+                    mesh,
                     &mut flow.u,
                     Some(&extra),
                     setting.valid,
@@ -475,7 +598,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             setting.correct_pressure(
                 &mut flow,
                 &u_eqn,
-                &ddt_corr,
+                (past.rate(), &ddt_corr),
                 (last, field_factor("p", last)),
                 |field, perf| {
                     log(&solve_line(field, &perf));
@@ -484,8 +607,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             )?;
 
             if let Some(force) = mean_flow.as_mut() {
-                let r_a: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
-                force.correct(&fv, &mut flow.u, &r_a, Some(past.rate()), &mut log);
+                let r_a: Vec<f64> = u_eqn.a(mesh, fv).iter().map(|&a| 1.0 / a).collect();
+                force.correct(fv, &mut flow.u, &r_a, Some(past.rate()), &mut log);
             }
 
             runaway::check(&name, &flow.u)?;
@@ -493,7 +616,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 .as_mut()
                 .filter(|_| last || !passes.model_in_last_only)
             {
-                solves.extend(t.correct(&mesh, &fv, &flow.u, &u_bc, &flow.phi, &mut log)?);
+                solves.extend(t.correct(mesh, fv, &flow.u, &u_bc, &flow.phi, &mut log)?);
             }
             if last {
                 break;
@@ -506,18 +629,18 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
         }
         if let Some(h) = heat.as_mut() {
-            solves.extend(h.solve(&mesh, &fv, &flow.phi, turbulence.as_ref(), &mut log)?);
+            solves.extend(h.solve(mesh, fv, &flow.phi, turbulence.as_ref(), &mut log)?);
         }
 
         let written = tick.writes;
         if !monitors.is_empty() {
             let nu_boundary = match &turbulence {
-                Some(t) => t.nu_eff(&mesh, &fv).1,
-                None => laminar(&mesh, nu),
+                Some(t) => t.nu_eff(mesh, fv).1,
+                None => laminar(mesh, nu),
             };
             let flow = Snapshot {
-                mesh: &mesh,
-                fv: &fv,
+                mesh,
+                fv,
                 u: &flow.u,
                 p: &flow.p,
                 u_bc: &u_bc,
@@ -525,7 +648,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 compressible: false,
                 nu_boundary: &nu_boundary,
                 t: heat.as_ref().map(Heat::everywhere),
-                frames: None,
+                frames,
                 numbers: &periodic_numbers(mean_flow.as_ref(), heat.as_ref()),
             };
             monitors.record(&flow, tick.time, delta_t)?;
@@ -534,23 +657,29 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
         }
         if written {
+            if let Some(frames) = frames {
+                frames.store(mesh, &mut u_field, &u_bc.face_values(mesh, &flow.u));
+            }
             write_flow(
                 &case.dir,
                 &name,
                 (&mut u_field, &flow.u),
                 (&mut p_field, &flow.p),
             )?;
-            flux_field(&mesh, &flow.phi).write(&case.dir, &name)?;
+            flux_field(mesh, &flow.phi).write(&case.dir, &name)?;
             if let Some(force) = &mean_flow {
                 force.write(&case.dir, &name)?;
             }
             if let Some(t) = turbulence.as_mut() {
-                t.write(&mesh, &case.dir, &name)?;
+                t.write(mesh, &case.dir, &name)?;
             }
             if let Some(h) = &heat {
-                h.write((&mesh, &fv), turbulence.as_ref(), &case.dir, &name)?;
+                h.write((mesh, fv), turbulence.as_ref(), &case.dir, &name)?;
             }
-            past.write(&case.dir, &name, &mesh, &u_field, (tick.time, steps.len()))?;
+            past.write(&case.dir, &name, mesh, &u_field, (tick.time, steps.len()))?;
+            if let Some(sliding) = &sliding {
+                sliding.write(&place, case, &name)?;
+            }
         }
         steps.push(Step {
             time: name,

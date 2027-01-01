@@ -10,9 +10,12 @@
 //! answer is that of this position of it, the usual approximation of a "frozen rotor".
 //!
 //! `constant/MRFProperties` gives the zones ([`TurningZone`]).
+//!
+//! A zone whose cells really move ([`crate::sliding`]) has the same relative flux and the same
+//! walls, and no further acceleration: what its cells see change is already the change in time.
 
 use vortia_core::Vec3;
-use vortia_fields::{TurningZone, VectorField};
+use vortia_fields::{MOVING_WALL, TurningZone, VectorField};
 use vortia_fv::{FvGeometry, VectorBc, VectorBoundary, VectorMatrix};
 use vortia_mesh::{PatchKind, PolyMesh};
 
@@ -20,6 +23,7 @@ use crate::case::Case;
 use crate::error::{Result, SolverError};
 
 const FILE: &str = "constant/MRFProperties";
+pub(crate) const MOVING_FILE: &str = "constant/dynamicMeshDict";
 
 /// How much of the speed of the frame may cross the edge of its zone, or a wall in it that stands
 /// still, on average over its faces. Nothing does when they are round about the axis.
@@ -29,8 +33,16 @@ fn setup(what: impl std::fmt::Display) -> SolverError {
     SolverError::Setup(format!("{FILE}: {what}"))
 }
 
+/// Whether the zones stay where they were drawn, or their cells move.
+#[derive(Clone, Copy, PartialEq)]
+enum Kind {
+    Frozen,
+    Moving,
+}
+
 /// The turning zones of a case.
 pub(crate) struct Frames {
+    kind: Kind,
     /// `Ω` in each cell that is in a zone.
     cells: Vec<(usize, Vec3)>,
     /// What the frame's own movement carries through each face, for the faces of a zone.
@@ -55,6 +67,22 @@ impl Frames {
         if zones.is_empty() {
             return Ok(None);
         }
+        Self::of(&zones, Kind::Frozen, mesh, fv).map(Some)
+    }
+
+    /// That of a zone whose cells move, where they are now. Its walls that move with it are those
+    /// `u` says do.
+    pub(crate) fn moving(
+        zone: &TurningZone,
+        u: &VectorField,
+        mesh: &PolyMesh,
+        fv: &FvGeometry,
+    ) -> Result<Self> {
+        let zone = zone.clone().with_walls_of(u, mesh);
+        Self::of(&[zone], Kind::Moving, mesh, fv)
+    }
+
+    fn of(zones: &[TurningZone], kind: Kind, mesh: &PolyMesh, fv: &FvGeometry) -> Result<Self> {
         let mut of_cell: Vec<Option<usize>> = vec![None; mesh.n_cells()];
         for (i, zone) in zones.iter().enumerate() {
             for &c in &zone.cells {
@@ -65,9 +93,11 @@ impl Frames {
         }
         let zone_of = |c: Option<&usize>| c.and_then(|&c| of_cell.get(c).copied().flatten());
         let cells = (of_cell.iter().enumerate())
-            .filter_map(|(c, z)| Some((c, zones.get((*z)?)?.omega)))
+            .filter(|_| kind == Kind::Frozen)
+            .filter_map(|(c, z)| Some((c, zones.get((*z)?)?.turn.omega)))
             .collect();
         let mut out = Self {
+            kind,
             cells,
             carried: Vec::new(),
             turning: Vec::new(),
@@ -141,6 +171,14 @@ impl Frames {
         }
         for (zone, (crossed, most)) in zones.iter().zip(edges) {
             if crossed > NOT_ROUND * most {
+                if kind == Kind::Moving {
+                    return Err(SolverError::Setup(format!(
+                        "{MOVING_FILE}: {}: the edge of the part that turns, or a wall in it that stands \
+                         still, is not round about its axis; the U of a wall that turns must be \
+                         {MOVING_WALL}",
+                        zone.name
+                    )));
+                }
                 return Err(setup(format!(
                     "{}: the edge of the zone, or a wall in it that stands still, is not round \
                      about its axis; list a wall in nonRotatingPatches only if it is",
@@ -148,7 +186,23 @@ impl Frames {
                 )));
             }
         }
-        Ok(Some(out))
+        Ok(out)
+    }
+
+    /// Sets the walls that turn going and makes the first flux the relative one, which that of a
+    /// run resumed from `start` is already.
+    pub(crate) fn start(
+        &self,
+        mesh: &PolyMesh,
+        start: &std::path::Path,
+        u: &mut VectorBoundary,
+        phi: &mut [f64],
+    ) -> Result<()> {
+        self.turn_walls(mesh, u)?;
+        if !(start.join("phi").is_file() || start.join("phi.gz").is_file()) {
+            self.make_relative(phi);
+        }
+        Ok(())
     }
 
     /// Gives the walls that turn their velocity.
@@ -213,6 +267,11 @@ impl Frames {
 
     /// Writes the velocity of the walls that turn in the field, for who reads it later.
     pub(crate) fn store(&self, mesh: &PolyMesh, field: &mut VectorField, values: &[Option<Vec3>]) {
+        // One that moves goes on saying that it does.
+        field.store_patch_values(mesh, &[MOVING_WALL], values);
+        if self.kind == Kind::Moving {
+            return;
+        }
         for patch in self.patches.iter().filter_map(|&p| mesh.patches().get(p)) {
             field.hold_patch_values(mesh, patch, values);
         }

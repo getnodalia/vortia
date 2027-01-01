@@ -2,10 +2,11 @@
 //! What a flow case gave: how its run went, and the numbers of its last time.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 use vortia_core::Vec3;
-use vortia_post::{Case, FieldValues, ForceReference, TubeBankRead};
+use vortia_post::{Case, FieldValues, ForceReference, Over, TubeBankRead};
 
 use super::Done;
 use super::input::{add, list, maybe_number, maybe_numbers, maybe_text, numbers, text};
@@ -91,6 +92,7 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
         Some(t) => t.to_owned(),
         None => case.latest_time().map_err(said)?,
     };
+    let case = Arc::new(case).at_time(&time).map_err(said)?;
     add(&mut out, "time", json!(time));
     fields(&case, &time, input, &mut out)?;
     if let Ok(b) = case.mass_balance(&time) {
@@ -294,7 +296,10 @@ fn rotors(case: &Case, time: &str, out: &mut Value) {
                 "exact_torque_between_cylinders": r.exact, "passages_the_mesh_stands_for": r.passages,
                 "through": r.through.map(|t| json!({"flow_m3_per_s": t.flow, "total_pressure_rise_over_density": t.rise, "head_m": t.head(), "hydraulic_efficiency": r.efficiency()})),
                 "still_walls_take_more_than_the_rotor_gives_by": r.imbalance(),
-                "torque_swings": r.swinging.map(|s| json!({"mean_of_iterations": s.iterations, "from": s.least, "to": s.most})),
+                "torque_swings": r.swinging.map(|s| json!({"mean_of": match s.over {
+                    Over::Iterations(n) => format!("the last {n} iterations"),
+                    Over::Turn => "the last turn".to_owned(),
+                }, "from": s.least, "to": s.most})),
                 "note": "The blades stay where they are drawn (frozen rotor). A 2D section leaves out what a real impeller draws in from above and below, so its power is not that of the whole one."})
         })
         .collect();

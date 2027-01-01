@@ -28,7 +28,7 @@ pub use data::Data;
 pub use error::{FieldError, Result};
 pub use field::{Field, Location, PatchField};
 pub use time::{Time, latest, times};
-pub use turning::TurningZone;
+pub use turning::{MOVING_WALL, TURNING_WALL, Turn, TurningZone, mesh_moves};
 pub use value::FieldValue;
 
 /// A field of numbers: pressure, temperature, a flux.

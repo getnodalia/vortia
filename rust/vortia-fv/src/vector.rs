@@ -15,7 +15,7 @@
 //! Laplacian has a negative diagonal and enters an equation subtracted.
 
 use vortia_core::Vec3;
-use vortia_fields::{Data, VectorField};
+use vortia_fields::{Data, MOVING_WALL, TURNING_WALL, Turn, VectorField};
 use vortia_mesh::{MeshGeometry, Patch, PatchKind, PolyMesh};
 
 use crate::bc::check_solvable;
@@ -145,6 +145,8 @@ pub struct VectorBoundary {
     /// correction of the velocity may still move it (OpenFOAM's
     /// `assignable`, as `pressureInletVelocity` answers it).
     pub assignable: Vec<bool>,
+    /// The patches whose wall turns by itself, and how.
+    pub turning: Vec<(usize, Turn)>,
 }
 
 impl VectorBoundary {
@@ -161,8 +163,9 @@ impl VectorBoundary {
         field.check_against(mesh)?;
         let mut conditions = Vec::with_capacity(mesh.patches().len());
         let mut assignable = Vec::with_capacity(mesh.patches().len());
+        let mut turning = Vec::new();
         let mut areas: Option<Vec<Vec3>> = None;
-        for patch in mesh.patches() {
+        for (i, patch) in mesh.patches().iter().enumerate() {
             let pf = field.patch_field(patch).ok_or_else(|| {
                 FvError::Condition(format!("no condition for patch '{}'", patch.name))
             })?;
@@ -195,7 +198,22 @@ impl VectorBoundary {
             }
             let bc = match pf.kind.as_str() {
                 "fixedValue" => VectorBc::FixedValue(given()?),
-                "noSlip" => VectorBc::FixedValue(vec![Vec3::default(); patch.size]),
+                // The solver that moves the mesh says how fast.
+                "noSlip" | MOVING_WALL => VectorBc::FixedValue(vec![Vec3::default(); patch.size]),
+                TURNING_WALL => {
+                    let Some(turn) = Turn::of_wall(pf)?.filter(|_| patch.kind == PatchKind::Wall)
+                    else {
+                        return Err(FvError::Condition(format!(
+                            "patch '{}': only a wall can have a {TURNING_WALL}",
+                            patch.name
+                        )));
+                    };
+                    let geo = MeshGeometry::compute(mesh);
+                    turning.push((i, turn));
+                    let faces = geo.face_centres.iter().zip(&geo.face_areas);
+                    let faces = faces.skip(patch.start).take(patch.size);
+                    VectorBc::FixedValue(faces.map(|(&c, &a)| turn.along(c, a)).collect())
+                }
                 "zeroGradient" => VectorBc::ZeroGradient,
                 "empty" => VectorBc::Empty,
                 "wedge" => {
@@ -270,7 +288,13 @@ impl VectorBoundary {
         Ok(Self {
             conditions,
             assignable,
+            turning,
         })
+    }
+
+    /// How the wall of patch `i` turns, when it does by itself.
+    pub fn turn(&self, i: usize) -> Option<Turn> {
+        self.turning.iter().find(|(p, _)| *p == i).map(|(_, t)| *t)
     }
 
     /// Whether the condition on patch `i` sets the value (OpenFOAM's
@@ -896,6 +920,7 @@ mod tests {
             VectorBoundary {
                 conditions,
                 assignable,
+                turning: Vec::new(),
             },
         )
     }

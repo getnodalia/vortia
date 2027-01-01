@@ -10,7 +10,7 @@
 //! writes `U`, `p` and `phi`.
 
 use vortia_core::Vec3;
-use vortia_fields::{Data, Location, PatchField, ScalarField, VectorField};
+use vortia_fields::{Data, Location, PatchField, ScalarField, TURNING_WALL, VectorField};
 use vortia_foamfile::{Dictionary, Value};
 use vortia_fv::ops::{self, Convection, SnGrad};
 use vortia_fv::vector::{FaceScheme, dot_interpolate, dot_interpolate_with, solution_directions};
@@ -25,6 +25,7 @@ use crate::case::{
 };
 use crate::control::{Clock, LinearSolver, RunControl, solve_line};
 use crate::error::{Result, SolverError};
+use crate::frames::Frames;
 use crate::laplacian::{Ddt, transport_property};
 use crate::marching::{
     Marched, old_name, read_last_step, read_older_flux, read_older_vec, write_last_step,
@@ -205,11 +206,12 @@ impl FlowFields {
         p_name: &str,
         (driven, u_driven): (&[&str], &[&str]),
     ) -> Result<Self> {
-        let u_field = VectorField::read(start.join("U"))?;
+        let mut u_field = VectorField::read(start.join("U"))?;
         let p_field = ScalarField::read(start.join(p_name))?;
         check_dimensions("U", &u_field.dimensions, VELOCITY)?;
         check_dimensions(p_name, &p_field.dimensions, KINEMATIC_PRESSURE)?;
         let u_bc = VectorBoundary::from_field_with(&u_field, mesh, u_driven)?;
+        hold_turning_walls(&mut u_field, mesh, &u_bc);
         let p_bc = Boundary::from_field_with(&p_field, mesh, driven)?;
         let u = u_field
             .internal
@@ -255,6 +257,14 @@ pub(crate) fn write_flow(
     p_field.drop_zero_gradient_values();
     p_field.write(dir, name)?;
     Ok(())
+}
+
+/// Puts in the field the velocity of the walls that turn by themselves, for who reads it later.
+pub(crate) fn hold_turning_walls(field: &mut VectorField, mesh: &PolyMesh, bc: &VectorBoundary) {
+    if !bc.turning.is_empty() {
+        let values = bc.face_values(mesh, &[]);
+        field.store_patch_values(mesh, &[TURNING_WALL], &values);
+    }
 }
 
 /// One viscosity on every boundary face.
@@ -351,7 +361,10 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             }
         }
 
-        let ddt_corr = past.ddt_corr((&mesh, &fv), &u_bc, (piso.coupling, FaceScheme::Linear));
+        let ddt_corr = past.ddt_corr(
+            ((&mesh, &fv), (&u_bc, None), FaceScheme::Linear),
+            piso.coupling,
+        );
         for corr in 1..=piso.n_correctors {
             let r_au: Vec<f64> = u_eqn.a(&mesh, &fv).iter().map(|&a| 1.0 / a).collect();
             let h = u_eqn.h(&mesh, &fv, &u, valid);
@@ -539,6 +552,27 @@ pub(crate) struct Past {
     /// The step before the one under way, and the one under way.
     before: Option<f64>,
     delta_t: Option<f64>,
+    /// How far the flux was from that of the velocity one and two steps back, in a mesh that
+    /// moves, where it can no longer be worked out from the two.
+    gaps: Option<(Vec<f64>, Option<Vec<f64>>)>,
+}
+
+/// The mesh of a step, the velocity on its boundary, its parts that turn, and how a flux is taken
+/// from the velocity.
+type Where<'a> = (
+    (&'a PolyMesh, &'a FvGeometry),
+    (&'a VectorBoundary, Option<&'a Frames>),
+    FaceScheme,
+);
+
+/// How far the flux is from that of the velocity.
+fn gap(phi: &[f64], u: &[Vec3], ((mesh, fv), (bc, frames), flux): Where) -> Vec<f64> {
+    let mut interpolated = dot_interpolate_with(flux, mesh, fv, u, &bc.face_values(mesh, u));
+    // The flux of a zone that turns is the one relative to it.
+    if let Some(frames) = frames {
+        frames.make_relative(&mut interpolated);
+    }
+    phi.iter().zip(&interpolated).map(|(p, i)| p - i).collect()
 }
 
 impl Past {
@@ -558,6 +592,7 @@ impl Past {
             phi: Marched::new(ddt, phi),
             before: None,
             delta_t: read_last_step(start),
+            gaps: None,
         })
     }
 
@@ -566,6 +601,33 @@ impl Past {
         self.before = self.delta_t.replace(dt);
         self.u.begin(u, dt, self.before)?;
         self.phi.begin(phi, dt, self.before)
+    }
+
+    /// Where a run that goes on was a step before its start, if it needs to know: how long that
+    /// step was.
+    pub(crate) fn goes_on_from(&self) -> Option<f64> {
+        self.delta_t.filter(|_| self.phi.before_start().is_some())
+    }
+
+    /// Takes the gap a step before the start, in the mesh as it was then: `carry` takes a flux on
+    /// the faces of the mesh of the start to that one's.
+    pub(crate) fn start_from(&mut self, carry: impl Fn(&[f64]) -> Vec<f64>, then: Where) {
+        if let (Some(phi), Some(u)) = (self.phi.before_start(), self.u.before_start()) {
+            let gap = gap(&carry(phi), u, then);
+            self.gaps = Some((then.0.0.to_file_faces(&gap), None));
+        }
+    }
+
+    /// Follows a mesh that moves from where the step [begins](Self::begin) to where it ends:
+    /// `carry` takes a flux on the faces of the mesh of the files to those of the new one, and
+    /// `now` is the old one.
+    pub(crate) fn moved(&mut self, now: Where, next: &PolyMesh) {
+        let mesh = now.0.0;
+        let old = mesh.to_file_faces(&gap(self.phi.old(), self.u.old(), now));
+        self.phi
+            .change_all(|phi| next.from_moved_faces(&mesh.to_file_faces(phi)));
+        let older = self.gaps.take().map(|(old, _)| old);
+        self.gaps = Some((old, older));
     }
 
     /// The length of the step before the one under way.
@@ -587,22 +649,28 @@ impl Past {
     /// from the flux of their velocity, per unit time, zero on patches that
     /// fix the velocity and scaled down where the two disagree strongly
     /// unless the coupling is full.
-    pub(crate) fn ddt_corr(
-        &self,
-        (mesh, fv): (&PolyMesh, &FvGeometry),
-        bc: &VectorBoundary,
-        (coupling, flux): (Coupling, FaceScheme),
-    ) -> Vec<f64> {
-        let gap = |phi: &[f64], u: &[Vec3]| -> Vec<f64> {
-            let interpolated = dot_interpolate_with(flux, mesh, fv, u, &bc.face_values(mesh, u));
-            phi.iter().zip(&interpolated).map(|(p, i)| p - i).collect()
+    pub(crate) fn ddt_corr(&self, now: Where, coupling: Coupling) -> Vec<f64> {
+        let ((mesh, _), (bc, _), _) = now;
+        let (old, older) = match &self.gaps {
+            Some((old, older)) => {
+                // The faces of the seam met others then.
+                let here = |gap: &Vec<f64>| {
+                    let mut gap = mesh.from_file_faces(gap.clone());
+                    for (f, _) in mesh.joined_faces() {
+                        if let Some(gap) = gap.get_mut(f) {
+                            *gap = 0.0;
+                        }
+                    }
+                    gap
+                };
+                let older = older.as_ref().filter(|_| self.phi.older().is_some());
+                (here(old), older.map(here))
+            }
+            None => (
+                gap(self.phi.old(), self.u.old(), now),
+                (self.phi.older().zip(self.u.older())).map(|(phi, u)| gap(phi, u, now)),
+            ),
         };
-        let old = gap(self.phi.old(), self.u.old());
-        let older = self
-            .phi
-            .older()
-            .zip(self.u.older())
-            .map(|(phi, u)| gap(phi, u));
         ddt_corr(
             mesh,
             bc,
@@ -738,8 +806,7 @@ pub(crate) fn flux_field(mesh: &PolyMesh, phi: &[f64]) -> ScalarField {
         .map(|patch| {
             let empty = patch.kind == PatchKind::Empty;
             let kind = match patch.kind {
-                PatchKind::Empty => "empty",
-                PatchKind::Cyclic => "cyclic",
+                PatchKind::Empty | PatchKind::Cyclic | PatchKind::Sliding => patch.kind.name(),
                 _ => "calculated",
             };
             PatchField {

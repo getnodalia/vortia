@@ -1182,6 +1182,7 @@ Resume	Folytatás
 Reverse the colour scale	Színskála megfordítása
 Reverse the wheel zoom	Görgős nagyítás megfordítása
 Revert	Visszaállítás
+Revolutions	Fordulatok
 Revolved (5° wedge)	Forgatva (5°-os ék)
 Reynolds number	Reynolds-szám
 Reynolds number {}, {} diameters from the inlet	Reynolds-szám {}, {} átmérőre a belépéstől
@@ -1377,6 +1378,7 @@ Steps	Lépések
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Merevség, lehajlás és Wahl-korrigált nyírófeszültség egy kör keresztmetszetű tekercsrugónál.
 Still	Mozdulatlan
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Még mindig nem zárt: {} nyitott él, {} több mint két háromszögben osztozik, {} él a szomszédjával ellentétes irányba tekert.
+Still, in one position	Állnak, egy helyzetben
 Stirred tank	Kevert tartály
 Stop	Leállítás
 Stop the current run	Az aktuális futás leállítása
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	A(z) „{}” Workbench-projektben nincs Fluent-eset vagy háló.
 The air stays slower than sound all along the profile.	A levegő a teljes profil mentén lassabb a hangnál.
 The assistant is not available here.	Az asszisztens itt nem érhető el.
+The blades	A lapátok
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	A lapátok lépésről lépésre haladnak el a terelőlemezek előtt. Metszetben néhány percig tart, 3D-ben fordulatonként néhány percig.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	A lapátok ott maradnak, ahol meg vannak rajzolva, miközben a folyadék forog körülöttük. Ha valami rögzített van a közelben, egy másik helyzet kissé eltérő nyomatékot ad.
 The block of {} is not written the way the editor reads; edit it in the file.	A(z) {} blokkja nem a szerkesztő által olvasható formában van; szerkessze a fájlban.
 The body	A test
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	A három pont egy egyenesen van.
 The time is not a folder name.	Az idő nem mappanév.
 The time step has to be greater than zero.	Az időlépésnek nullánál nagyobbnak kell lennie.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	A nyomaték az utolsó fordulat átlaga, amelyben {} és {} között változott. A táblázat annak utolsó pillanatára vonatkozik.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	A sebesség 3 m/s felett van, ami vízvezetékekben általában a zaj- és kopáshatár.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	A gyenge (vagy erős) lökéshullám, amelyet egy ék hoz létre szuperszonikus áramban, a θ–β–M összefüggésből.
 The wedge angle	A ék szöge
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Turbulens viszkozitás a levegőéhez képest
 Turned outline	Forgatott körvonal
 Turned through	Elforgatva
 Turning angle	Fordulási szög
+Turning in time	Időben forognak
 Turning speed	Forgatási sebesség
 Turns off the animations of the interface	Kikapcsolja a felület animációit
 Two burns between circular, coplanar orbits at given altitudes.	Két égetés körkörös, egysíkú pályák között adott magasságokon.

@@ -15,6 +15,11 @@
 //! `rotationAxis` and a `rotationCentre`, a turn about that axis, as the two sides of one passage
 //! of a wheel: then the neighbour's vectors turn too. The turn must go a whole number of times
 //! into the circle. The two sides must have the same faces, in any order.
+//!
+//! The seam between a part that turns and the rest of the mesh (`cyclicAMI`) is joined the same
+//! way: its two sides are in the same place, and [`PolyMesh::turned`] moves one of them along the
+//! other. Their faces must meet one to one, which they do wherever the part has turned a whole
+//! number of them.
 
 use std::sync::Arc;
 
@@ -152,10 +157,10 @@ pub struct Periodic {
 }
 
 impl PolyMesh {
-    /// The same mesh with the two faces of every periodic pair made one. A mesh with no periodic
-    /// patches comes back as it is.
+    /// The same mesh with the two faces of every periodic pair, and of every seam, made one. A
+    /// mesh with neither comes back as it is.
     pub fn join_periodic(self) -> Result<Self> {
-        if self.periodic.is_some() || self.patches().iter().all(|p| p.kind != PatchKind::Cyclic) {
+        if self.periodic.is_some() || !self.patches().iter().any(|p| p.kind.is_joined()) {
             return Ok(self);
         }
         let geometry = MeshGeometry::compute(&self);
@@ -227,7 +232,7 @@ impl PolyMesh {
         let mut patches = Vec::with_capacity(self.patches().len());
         for p in self.patches() {
             let start = owner.len();
-            let size = if p.kind == PatchKind::Cyclic {
+            let size = if p.kind.is_joined() {
                 0
             } else {
                 for f in p.faces() {
@@ -252,13 +257,86 @@ impl PolyMesh {
             n_cells: self.n_cells(),
             addressing: Default::default(),
             periodic: Some(Arc::new(Periodic {
-                pairs: pairs.into_iter().map(|(p, ..)| p).collect(),
+                pairs: (pairs.into_iter().map(|(p, ..)| p))
+                    .filter(|p| {
+                        let first = self.patches().get(p.patches[0]);
+                        first.is_some_and(|p| p.kind == PatchKind::Cyclic)
+                    })
+                    .collect(),
                 original: self,
                 geometry,
                 face,
                 joined,
             })),
         })
+    }
+
+    /// The points of `cells`, for [`turned`](Self::turned). Refused if another cell has one of
+    /// them: the part could not move without tearing the mesh.
+    pub fn points_of(&self, cells: &[usize]) -> Result<Vec<usize>> {
+        let mut inside = vec![false; self.n_cells()];
+        for &c in cells {
+            if let Some(slot) = inside.get_mut(c) {
+                *slot = true;
+            }
+        }
+        let is_in = |c: Option<&usize>| c.and_then(|&c| inside.get(c).copied());
+        // Whether each point is one of the cells', and whether it is one of the others'.
+        let mut whose = vec![(false, false); self.n_points()];
+        for (f, owner) in self.owner().iter().enumerate() {
+            for cell in [is_in(Some(owner)), is_in(self.neighbour().get(f))] {
+                let Some(cell) = cell else { continue };
+                for &p in self.face(f) {
+                    if let Some((of_cells, of_others)) = whose.get_mut(p) {
+                        *(if cell { of_cells } else { of_others }) = true;
+                    }
+                }
+            }
+        }
+        if whose.contains(&(true, true)) {
+            return Err(MeshError::Invalid(
+                "the part that turns shares points with the rest of the mesh: it must end in a pair of cyclicAMI patches".into(),
+            ));
+        }
+        let mine = whose.iter().enumerate().filter(|(_, w)| w.0);
+        Ok(mine.map(|(p, _)| p).collect())
+    }
+
+    /// The same mesh with these points turned by `angle` radians about `axis`. Not for one that
+    /// is already joined.
+    pub fn turned(&self, points: &[usize], axis: Axis, angle: f64) -> Self {
+        let turn = axis.turn(angle);
+        let mut out = self.clone();
+        out.addressing = Default::default();
+        for &p in points {
+            if let Some(at) = out.points.get_mut(p) {
+                *at = axis.centre + times(&turn, *at - axis.centre);
+            }
+        }
+        out
+    }
+
+    /// How many faces go once around `axis` in the seams of the mesh: what a part of it turns by
+    /// is a whole number of them. None if it has no seam.
+    pub fn faces_around(&self, axis: Axis, geometry: &MeshGeometry) -> Option<usize> {
+        let at = |f: usize| -> Option<(f64, f64, f64)> {
+            let from = *geometry.face_centres.get(f)? - axis.centre;
+            let height = from.dot(axis.along);
+            let size = geometry.face_areas.get(f)?.norm().sqrt();
+            Some(((from - axis.along * height).norm(), height, size))
+        };
+        let seams = self
+            .patches()
+            .iter()
+            .filter(|p| p.kind == PatchKind::Sliding);
+        let counts = seams.filter_map(|p| {
+            let (radius, height, size) = at(p.start)?;
+            let beside = |f: &usize| {
+                at(*f).is_some_and(|(r, h, _)| (r - radius).hypot(h - height) <= TOLERANCE * size)
+            };
+            Some(p.faces().filter(beside).count())
+        });
+        counts.max()
     }
 
     /// The periodic pairs that were made one; none unless the mesh came from
@@ -345,6 +423,18 @@ impl PolyMesh {
         let at = |f: &usize| flux.get(*f).copied().unwrap_or(0.0);
         p.face.iter().map(at).collect()
     }
+
+    /// As [`from_file_faces`](Self::from_file_faces) for a flux of the moment before, when the
+    /// faces of a seam met others: each takes the mean of what its two sides had.
+    pub fn from_moved_faces(&self, flux: &[f64]) -> Vec<f64> {
+        let mut out = self.from_file_faces(flux.to_vec());
+        for &(f, twin, _) in self.periodic.iter().flat_map(|p| &p.joined) {
+            if let (Some(own), Some(other)) = (out.get_mut(f), flux.get(twin)) {
+                *own = 0.5 * (*own - other);
+            }
+        }
+        out
+    }
 }
 
 fn names(mesh: &PolyMesh, pair: &Pair) -> String {
@@ -369,21 +459,21 @@ fn pairs(mesh: &PolyMesh, geo: &MeshGeometry) -> Result<Vec<Matched>> {
     let invalid = |m: String| Err(MeshError::Invalid(m));
     let mut out = Vec::new();
     for (i, a) in mesh.patches().iter().enumerate() {
-        if a.kind != PatchKind::Cyclic {
+        if !a.kind.is_joined() {
             continue;
         }
+        let kind = a.kind.name();
         let Some(other) = &a.neighbour_patch else {
             return invalid(format!(
-                "patch '{}' is cyclic but does not name its neighbourPatch",
+                "patch '{}' is {kind} but does not name its neighbourPatch",
                 a.name
             ));
         };
         let mut found = mesh.patches().iter().enumerate();
-        let Some((j, b)) =
-            found.find(|(j, b)| *j != i && b.name == *other && b.kind == PatchKind::Cyclic)
+        let Some((j, b)) = found.find(|(j, b)| *j != i && b.name == *other && b.kind == a.kind)
         else {
             return invalid(format!(
-                "patch '{}' names '{other}' as its other side, which is not a cyclic patch of the mesh",
+                "patch '{}' names '{other}' as its other side, which is not a {kind} patch of the mesh",
                 a.name
             ));
         };
@@ -404,7 +494,7 @@ fn pairs(mesh: &PolyMesh, geo: &MeshGeometry) -> Result<Vec<Matched>> {
         }
         if a.size != b.size || a.size == 0 {
             return invalid(format!(
-                "the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones",
+                "the joined sides '{}' and '{}' have {} and {} faces: they must have the same ones",
                 a.name, b.name, a.size, b.size
             ));
         }
@@ -428,7 +518,12 @@ fn matched(
         });
         sum / weight.max(f64::MIN_POSITIVE)
     };
-    let mut shift = middle(b) - middle(a);
+    let slides = a.kind == PatchKind::Sliding;
+    let mut shift = if slides {
+        Vec3::default()
+    } else {
+        middle(b) - middle(a)
+    };
     let (turn, turns) = match a.axis {
         None => (None, None),
         Some(axis) => {
@@ -473,6 +568,12 @@ fn matched(
             .min_by(|x, y| x.2.total_cmp(&y.2));
         let Some((k, g, _)) = twin else {
             let at = centre(f);
+            if slides {
+                return Err(MeshError::Invalid(format!(
+                    "the sliding sides '{}' and '{}' do not meet face to face: the one at ({:.6} {:.6} {:.6}) has none in front",
+                    a.name, b.name, at.x, at.y, at.z
+                )));
+            }
             let away = match turns {
                 Some(n) => format!("1/{n} of a turn"),
                 None => format!("{:.6}", shift.norm()),

@@ -135,6 +135,7 @@ fn boundary(mesh: &PolyMesh) -> VectorBoundary {
     VectorBoundary {
         conditions: conditions.collect(),
         assignable: vec![false; mesh.patches().len()],
+        turning: Vec::new(),
     }
 }
 

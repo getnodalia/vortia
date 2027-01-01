@@ -1182,6 +1182,7 @@ Resume	계속
 Reverse the colour scale	색 눈금 뒤집기
 Reverse the wheel zoom	휠 확대 방향 뒤집기
 Revert	되돌리기
+Revolutions	회전 수
 Revolved (5° wedge)	회전체 (5° 쐐기)
 Reynolds number	레이놀즈 수
 Reynolds number {}, {} diameters from the inlet	레이놀즈 수 {}, 입구에서 지름의 {}배
@@ -1377,6 +1378,7 @@ Steps	단계
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	원형 선재 코일 스프링의 강성, 처짐과 왈 보정 전단 응력.
 Still	정지
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	아직 닫히지 않음: 열린 모서리 {}개, 삼각형 두 개 넘게 공유하는 모서리 {}개, 이웃과 반대 방향인 모서리 {}개.
+Still, in one position	한 위치에 정지
 Stirred tank	교반조
 Stop	정지
 Stop the current run	현재 실행 중지
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 프로젝트 '{}'에는 Fluent 사례나 메시가 없습니다.
 The air stays slower than sound all along the profile.	익형 전체에서 공기가 음속보다 느립니다.
 The assistant is not available here.	여기서는 어시스턴트를 사용할 수 없습니다.
+The blades	날개
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	날개가 방해판 앞을 한 단계씩 지나갑니다. 단면에서는 몇 분, 3D에서는 한 바퀴마다 몇 분이 걸립니다.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	날개는 그려진 자리에 있고 유체가 그 주위를 돕니다. 가까이에 고정된 것이 있으면 다른 위치에서는 토크가 조금 다릅니다.
 The block of {} is not written the way the editor reads; edit it in the file.	{}의 블록은 편집기가 읽는 방식으로 적혀 있지 않습니다. 파일에서 직접 고치세요.
 The body	물체
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	세 점이 일직선 위에 있습니다.
 The time is not a folder name.	시간은 폴더 이름이 아닙니다.
 The time step has to be greater than zero.	시간 간격은 0보다 커야 합니다.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	토크는 마지막 한 바퀴의 평균이며, 그동안 {}에서 {}까지 변했습니다. 표는 그 마지막 순간의 값입니다.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	속도가 3 m/s를 넘습니다. 보통 수도관에서 소음과 침식의 한계입니다.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	쐐기가 초음속 흐름에 만드는 약한(또는 강한) 충격파, θ–β–M 관계에서.
 The wedge angle	쐐기 각도
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	공기 점성에 대한 난류 점성
 Turned outline	회전된 윤곽
 Turned through	회전 각도
 Turning angle	선회각
+Turning in time	시간에 따라 회전
 Turning speed	회전 속도
 Turns off the animations of the interface	인터페이스의 애니메이션을 끕니다
 Two burns between circular, coplanar orbits at given altitudes.	주어진 고도의 원형 동일 평면 궤도 사이 두 번의 연소.

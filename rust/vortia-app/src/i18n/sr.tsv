@@ -1182,6 +1182,7 @@ Resume	Настави
 Reverse the colour scale	Обрни скалу боја
 Reverse the wheel zoom	Обрни увећање точкићем
 Revert	Врати
+Revolutions	Обртаји
 Revolved (5° wedge)	Ротирано (клин 5°)
 Reynolds number	Рејнолдсов број
 Reynolds number {}, {} diameters from the inlet	Рејнолдсов број {}, {} пречника од улаза
@@ -1377,6 +1378,7 @@ Steps	Koraci
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Крутост, угиб и смичући напон са Воловом поправком завојне опруге од округле жице.
 Still	Мирно
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Још није затворено: {} отворених ивица, {} дељених са више од два троугла, {} ивица намотаних супротно од суседа.
+Still, in one position	Мирне, у једном положају
 Stirred tank	Суд са мешалицом
 Stop	Заустави
 Stop the current run	Заустави тренутни прорачун
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench пројекат „{}” нема Fluent случај ни мрежу.
 The air stays slower than sound all along the profile.	Ваздух остаје спорији од звука дуж целог профила.
 The assistant is not available here.	Асистент овде није доступан.
+The blades	Лопатице
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Лопатице пролазе поред преграда корак по корак. Траје неколико минута у пресеку и неколико за сваки обртај у 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопатице остају где су нацртане док се флуид окреће око њих. Ако је близу нешто непомично, други положај даје нешто другачији момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блок за {} није записан на начин који уређивач чита; измени га у датотеци.
 The body	Тело
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Три тачке су на једној прави.
 The time is not a folder name.	Време није назив фасцикле.
 The time step has to be greater than zero.	Временски корак мора бити већи од нуле.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Момент је средња вредност последњег обртаја, у којем је ишао од {} до {}. Табела је за његов последњи тренутак.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Брзина је већа од 3 m/s, обично граница за буку и ерозију у водоводима.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слаби (или јаки) удар који клин ствара у надзвучној струји, из односа θ–β–M.
 The wedge angle	Угао клина
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Турбулентна вискозност �
 Turned outline	Обрис обртања
 Turned through	Окретање за
 Turning angle	Угао скретања
+Turning in time	Окрећу се у времену
 Turning speed	Брзина окретања
 Turns off the animations of the interface	Искључује анимације интерфејса
 Two burns between circular, coplanar orbits at given altitudes.	Два потиска између кружних, копланарних орбита на задатим висинама.

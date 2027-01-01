@@ -10,6 +10,7 @@ use std::sync::mpsc::{Receiver, channel};
 
 use vortia_core::Vec3;
 use vortia_fields::{Field, Location};
+use vortia_foamfile::RawPolyMesh;
 
 /// A field as one number per cell.
 #[derive(Clone, Debug, PartialEq)]
@@ -21,6 +22,8 @@ pub struct CellValues {
     pub values: Vec<f32>,
     /// The smallest and largest of the finite values; `None` when there are none.
     pub range: Option<(f32, f32)>,
+    /// Where the points of the mesh are at that time, when it is one that moves.
+    pub points: Option<Vec<[f32; 3]>>,
 }
 
 impl CellValues {
@@ -38,6 +41,7 @@ impl CellValues {
             kind,
             values,
             range,
+            points: None,
         }
     }
 
@@ -70,8 +74,25 @@ pub fn read(case: &Path, time: &str, name: &str, cells: usize) -> Result<CellVal
     read_in(case, None, time, name, cells)
 }
 
-/// [`read`] for a region of the case (`<case>/<time>/<region>/<name>`), the main one when `None`.
+/// [`read`] for a region of the case (`<case>/<time>/<region>/<name>`), the main one when `None`,
+/// whose points come too when they move.
 pub fn read_in(
+    case: &Path,
+    region: Option<&str>,
+    time: &str,
+    name: &str,
+    cells: usize,
+) -> Result<CellValues, String> {
+    let mut values = read_values(case, region, time, name, cells)?;
+    if region.is_none() && vortia_fields::mesh_moves(case).unwrap_or(false) {
+        let points = RawPolyMesh::read_points_at(case, time).map_err(|e| e.to_string())?;
+        let single = |p: &Vec3| [p.x as f32, p.y as f32, p.z as f32];
+        values.points = Some(points.iter().map(single).collect());
+    }
+    Ok(values)
+}
+
+fn read_values(
     case: &Path,
     region: Option<&str>,
     time: &str,
@@ -366,6 +387,32 @@ mod tests {
         assert_eq!(field.fraction(1), Some(1.0));
         assert_eq!(field.fraction(2), Some(0.5));
         assert_eq!(field.fraction(9), None);
+    }
+
+    #[test]
+    fn a_mesh_that_moves_comes_with_its_points_at_that_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let ask = || {
+            let case = dir.path().to_owned();
+            spawn(case, "0.5".into(), "p".into(), 1, || {})
+                .recv()
+                .unwrap()
+                .unwrap()
+        };
+        write(dir.path(), "0.5", "p", "volScalarField", "uniform 1");
+        let points = |time: &str, x: f32| {
+            let path = dir.path().join(time).join("polyMesh/points");
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let head = "FoamFile { version 2.0; format ascii; class vectorField; object points; }";
+            std::fs::write(path, format!("{head}\n1(({x} 0 0))\n")).unwrap();
+        };
+        points("constant", 1.0);
+        points("0.5", 2.0);
+        assert_eq!(ask().points, None);
+        let motion = "FoamFile { version 2.0; format ascii; class dictionary; object dynamicMeshDict; }\n\
+                      dynamicFvMesh dynamicMotionSolverFvMesh;\nmotionSolver solidBody;\n";
+        std::fs::write(dir.path().join("constant/dynamicMeshDict"), motion).unwrap();
+        assert_eq!(ask().points, Some(vec![[2.0, 0.0, 0.0]]));
     }
 
     #[test]

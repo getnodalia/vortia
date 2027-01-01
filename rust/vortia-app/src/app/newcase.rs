@@ -2010,8 +2010,22 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
             ui.selectable_value(&mut whole, true, tr("The whole tank, in 3D"));
             t.set_whole(whole);
         });
-        let parts = t.repeats();
-        only_a_part(ui, &mut t.passage, parts);
+        row(ui, tr("The blades"), |ui| {
+            let mut moving = t.moving.is_some();
+            ui.selectable_value(&mut moving, false, tr("Still, in one position"));
+            ui.selectable_value(&mut moving, true, tr("Turning in time"));
+            t.moving = moving.then(|| t.moving.unwrap_or_default());
+        });
+        if let Some(moving) = &mut t.moving {
+            // Blades that go past the baffles need all of them.
+            t.passage = false;
+            row(ui, tr("Revolutions"), |ui| {
+                value(ui, &mut moving.revolutions, "")
+            });
+        } else {
+            let parts = t.repeats();
+            only_a_part(ui, &mut t.passage, parts);
+        }
         row(ui, tr("Tank diameter"), |ui| {
             value(ui, &mut t.tank_diameter, "m")
         });
@@ -2087,6 +2101,12 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
         ui.add_space(space::SM);
         ui.label(RichText::new(tr(
             "A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.",
+        )).weak());
+    }
+    if t.moving.is_some() {
+        ui.add_space(space::SM);
+        ui.label(RichText::new(tr(
+            "The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.",
         )).weak());
     }
 }

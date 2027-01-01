@@ -3,9 +3,10 @@
 //! gives for the same files.
 
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use vortia_core::Vec3;
-use vortia_post::{Case, PatchStats, TubeBankRead, VolumeStats};
+use vortia_post::{Case, Over, PatchStats, TubeBankRead, VolumeStats};
 
 use crate::{shown, usage_error};
 
@@ -161,12 +162,13 @@ fn finish(result: Result<String, String>) -> ExitCode {
     }
 }
 
-fn open(case: &str, time: Option<&str>) -> Result<(Case, String), String> {
+fn open(case: &str, time: Option<&str>) -> Result<(Arc<Case>, String), String> {
     let case = Case::open(case).map_err(|e| e.to_string())?;
     let time = match time {
         Some(t) => t.to_owned(),
         None => case.latest_time().map_err(|e| e.to_string())?,
     };
+    let case = Arc::new(case).at_time(&time).map_err(|e| e.to_string())?;
     Ok((case, time))
 }
 
@@ -407,7 +409,7 @@ fn wall(case: &str, patch: &str, time: Option<&str>) -> Result<String, String> {
 fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
     const ROWS: usize = 10;
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()
@@ -486,7 +488,7 @@ fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Resul
 /// correlations give.
 fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()
@@ -564,7 +566,7 @@ fn rotor(
     (time, csv, density): (Option<&str>, Option<&str>, Option<f64>),
 ) -> Result<String, String> {
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()
@@ -573,8 +575,7 @@ fn rotor(
     let rotors = case.rotors(&time, density).map_err(|e| e.to_string())?;
     if rotors.is_empty() {
         return Err(
-            "nothing turns in this case: it has no zone switched on in constant/MRFProperties"
-                .into(),
+            "nothing turns in this case: no zone of cells does, nor any wall by itself".into(),
         );
     }
     let mut out = format!("Time {}\n", shown(&time));
@@ -608,9 +609,13 @@ fn rotor(
             r.power()
         ));
         if let Some(s) = r.swinging {
+            let over = match s.over {
+                Over::Iterations(n) => format!("{n} iterations"),
+                Over::Turn => "turn".to_owned(),
+            };
             out.push_str(&format!(
-                "    a mean of the last {} iterations, in which the torque went from {:.4e} to {:.4e}\n",
-                s.iterations, s.least, s.most
+                "    a mean of the last {over}, in which the torque went from {:.4e} to {:.4e}\n",
+                s.least, s.most
             ));
         }
         if let Some(number) = r.power_number() {
@@ -689,7 +694,7 @@ fn rotor(
 /// What goes through each inlet and outlet.
 fn openings(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()

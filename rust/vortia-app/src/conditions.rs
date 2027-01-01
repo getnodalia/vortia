@@ -6,6 +6,7 @@ use crate::i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 
+use vortia_fields::TURNING_WALL;
 use vortia_foamfile::dict::{Entry, Value};
 use vortia_foamfile::file::FoamFile;
 use vortia_foamfile::write;
@@ -86,12 +87,12 @@ fn render(values: &[Value]) -> (String, bool) {
         }
     }
     let number = is_number;
+    let one = |v: &Value| {
+        number(v) || matches!(v, Value::List(items) if items.len() == 3 && items.iter().all(number))
+    };
     let editable = match values {
-        [v] => number(v),
-        [Value::Word(w), v] if w == "uniform" => {
-            number(v)
-                || matches!(v, Value::List(items) if items.len() == 3 && items.iter().all(number))
-        }
+        [v] => one(v),
+        [Value::Word(w), v] => w == "uniform" && one(v),
         _ => false,
     };
     (text, editable)
@@ -391,6 +392,9 @@ pub fn patch_types(field: &FieldConditions, application: Option<&str>) -> Vec<&'
         if matches!(application, Some("icoFoam" | "simpleFoam")) {
             types.extend(["slip", "symmetry"]);
         }
+        if matches!(application, Some("icoFoam" | "pimpleFoam" | "simpleFoam")) {
+            types.push(TURNING_WALL);
+        }
         types
     } else {
         vec!["fixedValue", "zeroGradient", "fixedGradient"]
@@ -416,6 +420,11 @@ fn block_for(field: &FieldConditions, kind: &str) -> Result<Vec<(&'static str, S
         "fixedValue" => lines.push(("value", start)),
         "zeroGradient" => {}
         "noSlip" | "slip" | "symmetry" if vector => {}
+        TURNING_WALL if vector => {
+            for (key, value) in [("origin", "(0 0 0)"), ("axis", "(0 0 1)"), ("omega", "10")] {
+                lines.push((key, value.to_owned()));
+            }
+        }
         "fixedGradient" if !vector => {
             lines.push(("gradient", "uniform 0".to_owned()));
             lines.push(("value", start));
@@ -752,6 +761,30 @@ boundaryField
         assert!(text.contains("internalField   uniform (1 0 0);"));
         // Nothing of the old blocks is left behind.
         assert!(!text.contains("noSlip"));
+    }
+
+    #[test]
+    fn a_wall_is_made_to_turn_and_its_turn_is_edited() {
+        let case = case_with_field("U", U);
+        let mut wall = read(case.path(), "0", "U").unwrap();
+        assert!(patch_types(&wall, Some("pimpleFoam")).contains(&TURNING_WALL));
+        assert!(!patch_types(&wall, Some("rhoSimpleFoam")).contains(&TURNING_WALL));
+        let mut set = |key: &str, value: &str| {
+            let patch = wall.patches.iter_mut().find(|p| p.patch == "wall").unwrap();
+            let item = patch.items.iter_mut().find(|i| i.key == key).unwrap();
+            assert!(key == "type" || item.editable, "{key}");
+            item.text = value.into();
+            save(case.path(), "0", &wall).unwrap();
+            wall = read(case.path(), "0", "U").unwrap();
+        };
+        set("type", TURNING_WALL);
+        set("origin", "(0.1 0 0)");
+        set("omega", "-25");
+        let field = vortia_fields::VectorField::read(case.path().join("0/U")).unwrap();
+        let turn = field.boundary.iter().find(|p| p.key == "wall").unwrap();
+        let turn = vortia_fields::Turn::of_wall(turn).unwrap().unwrap();
+        assert_eq!(turn.origin, vortia_core::Vec3::new(0.1, 0.0, 0.0));
+        assert_eq!(turn.omega, vortia_core::Vec3::new(0.0, 0.0, -25.0));
     }
 
     #[test]

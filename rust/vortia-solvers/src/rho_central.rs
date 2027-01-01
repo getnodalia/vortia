@@ -40,7 +40,7 @@ use crate::driven::{
 use crate::error::{Result, SolverError};
 use crate::far_field::FreeStream;
 use crate::gas_turbulence::{GasSst, Turbulence};
-use crate::ico::{Step, switch};
+use crate::ico::{Step, hold_turning_walls, switch};
 use crate::lusgs;
 use crate::monitors::{Monitors, Snapshot};
 use crate::rans::{Model, face_diffusivity};
@@ -860,6 +860,7 @@ fn run_as(case: &Case, mut log: impl FnMut(&str), vortia: bool) -> Result<Vec<St
     let mut u_field = VectorField::read(start.join("U"))?;
     check_dimensions("U", &u_field.dimensions, VELOCITY)?;
     let mut u_bc = VectorBoundary::from_field_with(&u_field, &mesh, CENTRAL_VELOCITY_KINDS)?;
+    hold_turning_walls(&mut u_field, &mesh, &u_bc);
     let u_driven = PressureVelocity::read(&u_field, &mesh, &fv)?;
     let programmed = Programmed::read(&p.file, &u_field, &mesh)?;
     let stream = FreeStream::read(&p.file, &u_field, &mesh)?;

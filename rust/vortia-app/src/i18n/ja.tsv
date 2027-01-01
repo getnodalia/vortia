@@ -1182,6 +1182,7 @@ Resume	再開
 Reverse the colour scale	カラースケールを反転
 Reverse the wheel zoom	ホイールズームを反転
 Revert	元に戻す
+Revolutions	回転数
 Revolved (5° wedge)	回転 (5° 扇形)
 Reynolds number	レイノルズ数
 Reynolds number {}, {} diameters from the inlet	レイノルズ数 {}、入口から直径の {} 倍
@@ -1377,6 +1378,7 @@ Steps	手順
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	丸線コイルばねの剛性、たわみ、Wahl 補正のせん断応力。
 Still	静止
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	まだ閉じていません: 開いた辺 {}、3 つ以上の三角形が共有する辺 {}、隣と逆向きの辺 {}。
+Still, in one position	一つの位置で静止
 Stirred tank	撹拌槽
 Stop	停止
 Stop the current run	現在の実行を停止
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench プロジェクト '{}' に Fluent のケースもメッシュもありません。
 The air stays slower than sound all along the profile.	翼型全体で空気は音速より遅いままです。
 The assistant is not available here.	ここではアシスタントを利用できません。
+The blades	羽根
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	羽根が邪魔板の前を一歩ずつ通過します。断面では数分、3D では 1 回転ごとに数分かかります。
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	羽根は描かれた位置にとどまり、流体がその周りを回ります。近くに固定されたものがあると、別の位置ではトルクが多少変わります。
 The block of {} is not written the way the editor reads; edit it in the file.	{} のブロックはエディターが読める形式で書かれていません。ファイルで編集してください。
 The body	物体
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	3 点が一直線上にあります。
 The time is not a folder name.	時刻はフォルダー名ではありません。
 The time step has to be greater than zero.	タイムステップは 0 より大きくなければなりません。
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	トルクは最後の 1 回転の平均で、その間に {} から {} まで変化しました。表は最後の瞬間のものです。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速は 3 m/s を超えています。通常、水配管の騒音と侵食の限界です。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	超音速流中でくさびが作る弱い (または強い) 衝撃波。θ–β–M の関係から求めます。
 The wedge angle	くさびの角度
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	空気の粘性に対する乱流粘性
 Turned outline	回転させた輪郭
 Turned through	回転角
 Turning angle	旋回角
+Turning in time	時間とともに回転
 Turning speed	回転速度
 Turns off the animations of the interface	インターフェースのアニメーションを無効にします
 Two burns between circular, coplanar orbits at given altitudes.	指定の高度にある同一平面の円軌道間の 2 回の燃焼。

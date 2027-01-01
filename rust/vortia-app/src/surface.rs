@@ -31,6 +31,8 @@ pub struct PatchSurface {
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Surface {
     positions: Vec<[f32; 3]>,
+    /// The point of the mesh each of those is.
+    position_source: Vec<u32>,
     triangles: Vec<[u32; 3]>,
     /// The cell each triangle's face belongs to.
     triangle_cells: Vec<u32>,
@@ -201,6 +203,7 @@ impl Surface {
     fn fit(&mut self, points: Vec<[f32; 3]>) {
         let mut renumber = vec![u32::MAX; points.len()];
         let mut kept = Vec::new();
+        let mut source = Vec::new();
         let mut take = |i: u32| -> u32 {
             let slot = renumber.get_mut(i as usize);
             match slot {
@@ -208,6 +211,7 @@ impl Surface {
                 Some(slot) => {
                     let new = kept.len() as u32;
                     *slot = new;
+                    source.push(i);
                     kept.push(points.get(i as usize).copied().unwrap_or_default());
                     new
                 }
@@ -223,6 +227,7 @@ impl Surface {
             *i = take(*i);
         }
         self.positions = kept;
+        self.position_source = source;
         self.find_borders();
 
         let mut low = [f32::INFINITY; 3];
@@ -256,6 +261,16 @@ impl Surface {
         }
         let longest = self.extent.iter().copied().fold(0.0_f32, f32::max);
         self.radius = if longest > 0.0 { longest / 2.0 } else { 1.0 };
+    }
+
+    /// Puts the surface where the points of its mesh are now, when it is one that moves. What
+    /// the camera fits stays as it was.
+    pub fn place(&mut self, points: &[[f32; 3]]) {
+        for (position, &source) in self.positions.iter_mut().zip(&self.position_source) {
+            if let Some(now) = points.get(source as usize) {
+                *position = *now;
+            }
+        }
     }
 
     /// The border of each patch: the edges that belong to one of its faces only.
@@ -725,6 +740,23 @@ mod tests {
         assert_eq!(surface.extent, [1.0; 3]);
         assert_eq!(surface.radius, 0.5);
         assert!(!surface.truncated);
+    }
+
+    #[test]
+    fn a_surface_goes_where_the_points_of_its_mesh_go() {
+        let (still, mut moved) = (read_cube(), read_cube());
+        let at = |s: &Surface| Camera::default().outlines(s, [100.0, 100.0], &[]);
+        // The points of the cube one unit along x, in the order of the mesh.
+        let mut points = vec![[0.0; 3]; still.positions.len()];
+        for (p, &i) in still.positions.iter().zip(&still.position_source) {
+            points[i as usize] = [p[0] + 1.0, p[1], p[2]];
+        }
+        moved.place(&points);
+        for (now, then) in moved.positions.iter().zip(&still.positions) {
+            assert_eq!(*now, [then[0] + 1.0, then[1], then[2]]);
+        }
+        assert_eq!((moved.centre, moved.radius), (still.centre, still.radius));
+        assert_ne!(at(&moved), at(&still));
     }
 
     #[test]

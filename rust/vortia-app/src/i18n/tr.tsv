@@ -1182,6 +1182,7 @@ Resume	Devam Et
 Reverse the colour scale	Renk ölçeğini ters çevir
 Reverse the wheel zoom	Tekerlekle yakınlaştırmayı ters çevir
 Revert	Geri dön
+Revolutions	Devir sayısı
 Revolved (5° wedge)	Döndürülmüş (5° kama)
 Reynolds number	Reynolds sayısı
 Reynolds number {}, {} diameters from the inlet	Reynolds sayısı {}, girişten {} çap uzakta
@@ -1377,6 +1378,7 @@ Steps	Adımlar
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Yuvarlak telden bir sarmal yayın rijitliği, sehimi ve Wahl düzeltmeli kayma gerilmesi.
 Still	Sakin
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Hâlâ kapalı değil: {} açık kenar, üçten fazla üçgenle paylaşılan {}, komşusuna ters sarılmış {} kenar.
+Still, in one position	Durgun, tek konumda
 Stirred tank	Karıştırmalı tank
 Stop	Durdur
 Stop the current run	Geçerli çözümü durdur
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	'{}' Workbench projesinde bir Fluent durumu ya da ağı yok.
 The air stays slower than sound all along the profile.	Hava tüm profil boyunca sesten yavaş kalır.
 The assistant is not available here.	Yapay zekâ asistanı burada kullanılamıyor.
+The blades	Kanatlar
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Kanatlar engel levhalarının önünden adım adım geçer. Kesitte birkaç dakika, 3B’de her devir için birkaç dakika sürer.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Kanatlar çizildikleri yerde kalır, akışkan çevrelerinde döner. Yakında sabit bir şey varsa başka bir konum biraz farklı bir tork verir.
 The block of {} is not written the way the editor reads; edit it in the file.	{} bloğu düzenleyicinin okuduğu biçimde yazılmamış; dosyada düzenle.
 The body	Gövde
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Üç nokta bir doğru üzerinde.
 The time is not a folder name.	Zaman bir klasör adı değil.
 The time step has to be greater than zero.	Zaman adımı sıfırdan büyük olmalı.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Tork, son devrin ortalamasıdır; bu devirde {} ile {} arasında değişti. Tablo son anına aittir.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Hız 3 m/s'nin üzerinde; genellikle su hatlarında gürültü ve aşınma için sınır.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Bir kamanın üstsonik bir akımda yaptığı zayıf (ya da kuvvetli) şok, θ–β–M ilişkisinden.
 The wedge angle	Kama açısı
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Türbülans viskozitesinin havanınkine oran�
 Turned outline	Döndürülmüş dış hat
 Turned through	Döndürülen açı
 Turning angle	Dönme açısı
+Turning in time	Zamanla dönen
 Turning speed	Dönme hızı
 Turns off the animations of the interface	Arayüzün animasyonlarını kapatır
 Two burns between circular, coplanar orbits at given altitudes.	Verilen irtifalardaki dairesel, aynı düzlemdeki yörüngeler arasında iki yanma.

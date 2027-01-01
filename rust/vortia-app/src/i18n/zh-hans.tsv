@@ -1182,6 +1182,7 @@ Resume	继续
 Reverse the colour scale	反转颜色标尺
 Reverse the wheel zoom	反转滚轮缩放
 Revert	还原
+Revolutions	转数
 Revolved (5° wedge)	旋转（5° 楔形）
 Reynolds number	雷诺数
 Reynolds number {}, {} diameters from the inlet	雷诺数 {}，距入口 {} 倍直径
@@ -1377,6 +1378,7 @@ Steps	步骤
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	圆截面钢丝螺旋弹簧的刚度、挠度与经 Wahl 修正的剪应力。
 Still	静止
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	仍未闭合：{} 条开放边，{} 条被超过两个三角形共用，{} 条边与相邻边朝向相反。
+Still, in one position	静止在一个位置
 Stirred tank	搅拌槽
 Stop	停止
 Stop the current run	停止当前运行
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 项目“{}”中没有 Fluent 算例或网格。
 The air stays slower than sound all along the profile.	空气在整个翼型上都慢于声速。
 The assistant is not available here.	此处无法使用助手。
+The blades	叶片
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	叶片逐步经过挡板。截面计算需要几分钟，3D 中每转一圈需要几分钟。
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	叶片停在绘制的位置，流体绕其旋转。如果附近有固定物，换一个位置得到的扭矩会略有不同。
 The block of {} is not written the way the editor reads; edit it in the file.	{} 的块未按编辑器可读的方式写入；请在文件中修改。
 The body	物体
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	三点共线。
 The time is not a folder name.	该时间不是文件夹名称。
 The time step has to be greater than zero.	时间步长必须大于零。
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	扭矩为最后一圈的平均值，其间从 {} 变化到 {}。表格为其最后时刻的数值。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速高于 3 m/s，通常是水管中噪声与侵蚀的界限。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	楔形在超声速气流中产生的弱激波（或强激波），由 θ–β–M 关系给出。
 The wedge angle	楔角
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	湍流黏度与空气黏度之比
 Turned outline	旋转轮廓
 Turned through	旋转角度
 Turning angle	转角
+Turning in time	随时间旋转
 Turning speed	旋转速度
 Turns off the animations of the interface	关闭界面动画
 Two burns between circular, coplanar orbits at given altitudes.	在给定高度的两共面圆轨道之间的两次点火。

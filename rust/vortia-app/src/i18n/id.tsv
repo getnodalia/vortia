@@ -1182,6 +1182,7 @@ Resume	Lanjutkan
 Reverse the colour scale	Balik skala warna
 Reverse the wheel zoom	Balik zoom roda
 Revert	Kembalikan
+Revolutions	Putaran
 Revolved (5° wedge)	Diputar (irisan 5°)
 Reynolds number	Bilangan Reynolds
 Reynolds number {}, {} diameters from the inlet	Bilangan Reynolds {}, {} diameter dari saluran masuk
@@ -1377,6 +1378,7 @@ Steps	Langkah
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Kekakuan, lendutan, dan tegangan geser terkoreksi Wahl pada pegas lilitan kawat bulat.
 Still	Diam
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Masih belum tertutup: {} tepi terbuka, {} dimiliki bersama oleh lebih dari dua segitiga, {} tepi berlawanan dengan tetangganya.
+Still, in one position	Diam, pada satu posisi
 Stirred tank	Tangki berpengaduk
 Stop	Berhenti
 Stop the current run	Hentikan proses yang sedang berjalan
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Proyek Workbench '{}' tidak memiliki kasus atau mesh Fluent.
 The air stays slower than sound all along the profile.	Udara tetap lebih lambat dari suara di sepanjang profil.
 The assistant is not available here.	Asisten tidak tersedia di sini.
+The blades	Bilah
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Bilah melewati sekat langkah demi langkah. Perlu beberapa menit untuk penampang, dan beberapa menit untuk tiap putaran dalam 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Bilah tetap di tempat digambar sementara fluida berputar di sekitarnya. Jika ada benda diam di dekatnya, posisi lain memberi torsi yang agak berbeda.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} tidak ditulis dengan cara yang dibaca editor; edit di berkas.
 The body	Benda
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Ketiga titik berada dalam satu garis.
 The time is not a folder name.	Waktu bukan nama folder.
 The time step has to be greater than zero.	Langkah waktu harus lebih besar dari nol.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Torsi adalah rata-rata putaran terakhir, yang berkisar dari {} hingga {}. Tabelnya untuk saat terakhirnya.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Kecepatan di atas 3 m/s, biasanya batas kebisingan dan erosi pada saluran air.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Kejut lemah (atau kuat) yang dibentuk baji dalam aliran supersonik, dari hubungan θ–β–M.
 The wedge angle	Sudut baji
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Viskositas turbulen terhadap viskositas udara
 Turned outline	Garis luar yang diputar
 Turned through	Diputar sejauh
 Turning angle	Sudut belok
+Turning in time	Berputar terhadap waktu
 Turning speed	Kecepatan putar
 Turns off the animations of the interface	Mematikan animasi antarmuka
 Two burns between circular, coplanar orbits at given altitudes.	Dua pembakaran di antara orbit lingkaran yang sebidang pada ketinggian tertentu.

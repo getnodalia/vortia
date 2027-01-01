@@ -274,7 +274,7 @@ impl<T: FieldValue> Field<T> {
         for pf in &mut self.boundary {
             if matches!(
                 pf.kind.as_str(),
-                "zeroGradient" | "fixedGradient" | "cyclic"
+                "zeroGradient" | "fixedGradient" | "cyclic" | "cyclicAMI"
             ) {
                 pf.value = None;
             }

@@ -1182,6 +1182,7 @@ Resume	გაგრძელება
 Reverse the colour scale	ფერთა სკალის შებრუნება
 Reverse the wheel zoom	ბორბლით გაზუსტების შებრუნება
 Revert	წინა ვერსიაზე დაბრუნება
+Revolutions	ბრუნები
 Revolved (5° wedge)	ტრიალი (5°-იანი სექტორი)
 Reynolds number	რეინოლდსის რიცხვი
 Reynolds number {}, {} diameters from the inlet	რეინოლდსის რიცხვი {}, შესასვლელიდან {} დიამეტრზე
@@ -1377,6 +1378,7 @@ Steps	ნაბიჯები
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	სიხისტე, ჩაღუნვა და ვალის შესწორებული ძვრის დაძაბულობა მრგვალი მავთულის ხვიიანი ზამბარისთვის.
 Still	უძრავი
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	ჯერ კიდევ არ არის დახურული: {} ღია კიდე, {} სამზე მეტი სამკუთხედით გაზიარებული, {} კიდე მეზობლის საწინააღმდეგოდ შემობრუნებული.
+Still, in one position	უძრავი, ერთ მდებარეობაში
 Stirred tank	ავზი სარეველათი
 Stop	შეწყვეტა
 Stop the current run	მიმდინარე გაშვების შეჩერება
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench პროექტ '{}'-ში Fluent შემთხვევა ან ბადე არ არის.
 The air stays slower than sound all along the profile.	ჰაერი მთელ პროფილზე ბგერაზე ნელია.
 The assistant is not available here.	ასისტენტი აქ მიუწვდომელია.
+The blades	ფრთები
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	ფრთები ტიხრებს ნაბიჯ-ნაბიჯ ჩაუვლის. ჭრილში რამდენიმე წუთი სჭირდება, 3D-ში კი რამდენიმე წუთი თითო ბრუნზე.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	ფრთები რჩება იქ, სადაც დახატულია, სითხე კი მათ გარშემო ბრუნავს. თუ ახლოს რაიმე უძრავია, სხვა მდებარეობა ოდნავ განსხვავებულ მომენტს იძლევა.
 The block of {} is not written the way the editor reads; edit it in the file.	{}-ის ბლოკი ისე არ არის ჩაწერილი, როგორც რედაქტორი კითხულობს; შეცვალეთ ფაილში.
 The body	სხეული
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	სამი წერტილი ერთ ხაზზეა.
 The time is not a folder name.	დრო საქაღალდის სახელი არ არის.
 The time step has to be greater than zero.	დროის ბიჯი ნულზე მეტი უნდა იყოს.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	მომენტი ბოლო ბრუნის საშუალოა, რომელშიც ის {}-დან {}-მდე იცვლებოდა. ცხრილი მის ბოლო მომენტს ეკუთვნის.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	სიჩქარე 3 მ/წმ-ზე მეტია, ჩვეულებრივ წყლის ხაზებში ხმაურისა და ეროზიის ზღვარი.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	სუსტი (ან ძლიერი) დარტყმა, რომელსაც სექტორი ქმნის ზებგერით ნაკადში, θ–β–M დამოკიდებულებიდან.
 The wedge angle	სექტორის კუთხე
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	ტურბულენტური სი�
 Turned outline	მობრუნებული კონტური
 Turned through	მობრუნებულია
 Turning angle	შემობრუნების კუთხე
+Turning in time	დროში მბრუნავი
 Turning speed	ბრუნვის სიჩქარე
 Turns off the animations of the interface	ინტერფეისის ანიმაციებს თიშავს
 Two burns between circular, coplanar orbits at given altitudes.	ორი დაწვა წრიულ, ერთ სიბრტყეში მდებარე ორბიტებს შორის მოცემულ სიმაღლეებზე.

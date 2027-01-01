@@ -3,6 +3,7 @@
 
 use std::io::Write as _;
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use vortia_core::Vec3;
 use vortia_post::{
@@ -94,6 +95,7 @@ fn make_forces(args: &[&str]) -> Result<String, Failure> {
         Some(t) => t,
         None => opened.latest_time().map_err(|e| failed(e.to_string()))?,
     };
+    let opened = (Arc::new(opened).at_time(&time)).map_err(|e| failed(e.to_string()))?;
     let mut result = opened
         .forces(&time, &patches, &reference)
         .map_err(|e| failed(e.to_string()))?;

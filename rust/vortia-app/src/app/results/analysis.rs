@@ -217,6 +217,7 @@ pub(super) fn section_card(
                     ],
                 );
                 spawn(ui.ctx(), move || {
+                    let case = super::placed(case, &time)?;
                     let analysis = case.section(&time, &options).map_err(|e| e.to_string())?;
                     let name = case
                         .path()

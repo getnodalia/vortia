@@ -2,9 +2,12 @@
 //! fields of any of its times.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use vortia_core::{Aabb, Vec3};
-use vortia_fields::{Field, FieldValue, Location, Time};
+use vortia_fields::{
+    Field, FieldValue, Location, MOVING_WALL, TURNING_WALL, Time, Turn, TurningZone,
+};
 use vortia_foamfile::FoamFile;
 use vortia_mesh::{MeshGeometry, Patch, PatchKind, PolyMesh};
 
@@ -111,6 +114,28 @@ impl Case {
         Ok(Self::with_mesh(path, mesh, None))
     }
 
+    /// The case with its mesh where it was at `time`, for a mesh that moves; the same as
+    /// [`Self::open`] in any other.
+    pub fn open_at(path: impl AsRef<Path>, time: &str) -> Result<Self> {
+        let path = path.as_ref().to_owned();
+        let mesh = PolyMesh::read_case_at(&path, time)?;
+        Ok(Self::with_mesh(path, mesh, None))
+    }
+
+    /// Whether the mesh moves in time, so that each time is to be [opened](Self::open_at) by
+    /// itself.
+    pub fn moves(&self) -> Result<bool> {
+        Ok(vortia_fields::mesh_moves(&self.path)?)
+    }
+
+    /// The case with its mesh where it is at `time`: itself, unless the mesh moves.
+    pub fn at_time(self: Arc<Self>, time: &str) -> Result<Arc<Self>> {
+        if self.region.is_some() || !self.moves()? {
+            return Ok(self);
+        }
+        Self::open_at(&self.path, time).map(Arc::new)
+    }
+
     /// Reads a second region of the case, such as the `solid` of a conjugate
     /// heat transfer: its mesh from `constant/<region>/polyMesh` and its
     /// fields from `<time>/<region>/`.
@@ -124,15 +149,39 @@ impl Case {
         Ok(Self::with_mesh(path, mesh, Some(region.to_owned())))
     }
 
-    /// The zones of the mesh that turn with a rotor.
-    pub fn turning(&self) -> Result<Vec<vortia_fields::TurningZone>> {
+    /// The zones of the mesh that turn with a rotor, and which of their walls do at `time`.
+    pub fn turning(&self, time: &str) -> Result<Vec<TurningZone>> {
         // The zones are those of the mesh of the fluid, not those of a second region.
         if self.region.is_some() {
             return Ok(Vec::new());
         }
-        Ok(vortia_fields::TurningZone::read_all(
-            &self.path, &self.mesh,
-        )?)
+        let mut zones = TurningZone::read_all(&self.path, &self.mesh)?;
+        if let Some(zone) = TurningZone::read_moving(&self.path, &self.mesh)? {
+            zones.push(match self.field_path(time, "U") {
+                Ok(path) => zone.with_walls_of(&Field::read(path)?, &self.mesh),
+                Err(_) => zone,
+            });
+        }
+        Ok(zones)
+    }
+
+    /// The walls that turn by themselves at `time`, and how.
+    pub(crate) fn walls_that_turn(&self, time: &str) -> Result<Vec<(&Patch, Turn)>> {
+        let Ok(path) = self.field_path(time, "U") else {
+            return Ok(Vec::new());
+        };
+        if !FoamFile::open(&path)?.mentions(TURNING_WALL) {
+            return Ok(Vec::new());
+        }
+        let field = Field::<Vec3>::read(path)?;
+        let mut out = Vec::new();
+        for patch in self.mesh.patches() {
+            let entry = field.patch_field(patch).filter(|_| patch.size > 0);
+            if let Some(turn) = entry.map(Turn::of_wall).transpose()?.flatten() {
+                out.push((patch, turn));
+            }
+        }
+        Ok(out)
     }
 
     fn with_mesh(path: PathBuf, mesh: PolyMesh, region: Option<String>) -> Self {
@@ -405,7 +454,7 @@ impl Case {
     }
 
     /// Whether `point` is on the inner side of every face of `cell`.
-    fn contains(&self, cell: usize, point: Vec3) -> bool {
+    pub(crate) fn contains(&self, cell: usize, point: Vec3) -> bool {
         let Some(faces) = self.cell_faces.get(cell) else {
             return false;
         };
@@ -498,7 +547,7 @@ impl Case {
         self.face_values(&field, &cells, patch)
     }
 
-    fn read_field<T: FieldValue>(&self, path: &Path) -> Result<(Field<T>, Vec<T>)> {
+    pub(crate) fn read_field<T: FieldValue>(&self, path: &Path) -> Result<(Field<T>, Vec<T>)> {
         let field = Field::<T>::read(path)?;
         field.check_against(&self.mesh)?;
         let cells = field
@@ -539,6 +588,20 @@ impl Case {
             .and_then(|d| d.expand(patch.size))
         {
             return Ok(values);
+        }
+        let mut turn = entry.map(Turn::of_wall).transpose()?.flatten();
+        // A case that has not run yet does not say how fast.
+        if entry.is_some_and(|pf| pf.kind == MOVING_WALL) {
+            let zone = TurningZone::read_moving(&self.path, &self.mesh)?;
+            turn = zone.map(|z| z.turn);
+        }
+        if let Some(turn) = turn {
+            let faces = (self.geometry.face_centres.iter()).zip(&self.geometry.face_areas);
+            let values = faces.skip(patch.start).take(patch.size);
+            return values
+                .map(|(&c, &a)| T::from_value(&turn.along(c, a).to_value()))
+                .collect::<Option<_>>()
+                .ok_or_else(|| PostError::Invalid("only a velocity turns with a wall".into()));
         }
         // `noSlip` writes no value: the fluid at the wall does not move.
         if entry.is_some_and(|pf| pf.kind == "noSlip") {

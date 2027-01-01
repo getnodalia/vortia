@@ -1182,6 +1182,7 @@ Resume	استئناف
 Reverse the colour scale	اعكس مقياس الألوان
 Reverse the wheel zoom	اعكس تكبير العجلة
 Revert	استرجاع
+Revolutions	الدورات
 Revolved (5° wedge)	مدوَّر (قطاع بزاوية 5°)
 Reynolds number	عدد رينولدز
 Reynolds number {}, {} diameters from the inlet	عدد رينولدز {}، على بُعد {} قطر من المدخل
@@ -1377,6 +1378,7 @@ Steps	الخطوات
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	الصلابة والانحراف وإجهاد القص المصحَّح بمعامل Wahl لزنبرك لفائف من سلك دائري.
 Still	ثابت
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	ما زال غير مغلق: {} حواف مفتوحة، {} مشتركة بين أكثر من مثلثين، {} حواف عكس اتجاه جارتها.
+Still, in one position	ثابتة في موضع واحد
 Stirred tank	خزان مع خلّاط
 Stop	إيقاف
 Stop the current run	أوقف التشغيل الحالي
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	مشروع Workbench '{}' لا يحتوي على حالة أو شبكة Fluent.
 The air stays slower than sound all along the profile.	يبقى الهواء أبطأ من الصوت على طول المقطع كله.
 The assistant is not available here.	المساعد غير متاح هنا.
+The blades	الريش
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	تمر الريش أمام الحواجز خطوة بخطوة. يستغرق ذلك بضع دقائق في المقطع، وبضع دقائق لكل دورة في الوضع ثلاثي الأبعاد.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	تبقى الشفرات حيث رُسمت بينما يدور المائع حولها. إذا كان شيء ثابت قريبًا، فإن موضعًا آخر يعطي عزمًا مختلفًا بعض الشيء.
 The block of {} is not written the way the editor reads; edit it in the file.	كتلة {} غير مكتوبة بالطريقة التي يقرؤها المحرر؛ عدّلها في الملف.
 The body	الجسم
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	النقاط الثلاث على استقامة واحدة.
 The time is not a folder name.	الزمن ليس اسم مجلد.
 The time step has to be greater than zero.	يجب أن تكون خطوة الزمن أكبر من الصفر.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	العزم هو متوسط الدورة الأخيرة، وقد تراوح فيها من {} إلى {}. الجدول للحظتها الأخيرة.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	السرعة فوق 3 m/s، وهو عادةً الحد لأجل الضوضاء والتآكل في خطوط المياه.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	الصدمة الضعيفة (أو القوية) التي يحدثها إسفين في تيار فوق صوتي، من علاقة θ–β–M.
 The wedge angle	زاوية الإسفين
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	اللزوجة المضطربة إلى لزو
 Turned outline	مخطط مدوَّر
 Turned through	مدوَّر بزاوية
 Turning angle	زاوية الانعطاف
+Turning in time	تدور مع الزمن
 Turning speed	سرعة الدوران
 Turns off the animations of the interface	يوقف الرسوم المتحركة في الواجهة
 Two burns between circular, coplanar orbits at given altitudes.	احتراقان بين مدارين دائريين متحدي المستوى عند ارتفاعين معطيين.

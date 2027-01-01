@@ -535,6 +535,7 @@ mod tests {
                 })
                 .collect();
             let bc = VectorBoundary {
+                turning: Vec::new(),
                 assignable: vec![false; conditions.len()],
                 conditions,
             };
@@ -588,6 +589,7 @@ mod tests {
             })
             .collect();
         let bc = VectorBoundary {
+            turning: Vec::new(),
             assignable: vec![false; conditions.len()],
             conditions,
         };
@@ -622,6 +624,7 @@ mod tests {
             })
             .collect();
         let bc = VectorBoundary {
+            turning: Vec::new(),
             assignable: vec![false; conditions.len()],
             conditions,
         };

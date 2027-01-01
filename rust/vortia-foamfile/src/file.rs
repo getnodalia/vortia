@@ -85,6 +85,12 @@ impl FoamFile {
         }
     }
 
+    /// Whether `word` is anywhere in the text, which is much quicker to say than to read it.
+    pub fn mentions(&self, word: &str) -> bool {
+        let word = word.as_bytes();
+        !word.is_empty() && self.bytes.windows(word.len()).any(|w| w == word)
+    }
+
     /// The header, if there is one, and a tokenizer positioned after it.
     pub fn tokens(&self) -> Result<(Option<Header>, Tokenizer<'_>)> {
         let mut tok = Tokenizer::new(&self.bytes);

@@ -6,8 +6,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use vortia_cases::{Geometry, StirredTank};
-use vortia_post::{Case, RotorReport};
+use vortia_cases::{Geometry, Moving, StirredTank};
+use vortia_post::{Case, Over, RotorReport};
 
 /// Runs the case, which must end on its own, and reads its rotor.
 fn solve(tank: &StirredTank) -> RotorReport {
@@ -125,6 +125,62 @@ fn a_whole_tank_takes_the_power_of_a_turbine_and_its_walls_hold_it() {
     assert!(off.abs() < 0.1, "{off}");
 }
 
+/// The blades go past the baffles in time, starting from the steady flow of the same tank: where
+/// inertia counts for little, the mean of a turn is what the blades take standing still.
+#[test]
+fn blades_that_go_past_the_baffles_take_what_they_do_standing_still() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let [still, moving] = ["still", "moving"].map(|name| folder.path().join(name));
+    let mut tank = at(40.0);
+    let run = |dir: &Path, tank: &StirredTank| {
+        let case = vortia_solvers::Case::open(dir).expect("the solver opens it");
+        vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+        let case = Case::open(dir).expect("the results open");
+        let time = case.latest_time().expect("a time was written");
+        let case = Case::open_at(dir, &time).expect("the mesh is where it was left");
+        let rotor = case.rotors(&time, None).expect("the rotor is read");
+        assert_eq!(rotor.len(), 1, "{tank:?}");
+        (rotor.into_iter().next().expect("one"), case, time)
+    };
+    let create = |dir: &Path, tank: &StirredTank| {
+        vortia_cases::create(dir, &Geometry::StirredTank(tank.clone())).expect("it is written");
+    };
+    create(&still, &tank);
+    let (steady, ..) = run(&still, &tank);
+
+    tank.moving = Some(Moving {
+        revolutions: 1.25,
+        faces: 2,
+    });
+    create(&moving, &tank);
+    let done = vortia_post::carry(&still, None, &moving).expect("it starts from the other");
+    assert_eq!(done.fields, ["U", "p"]);
+    assert!(done.outside * 50 < done.cells, "{done:?}");
+    let (turned, case, time) = run(&moving, &tank);
+    let swing = turned.swinging.expect("its forces were recorded");
+    assert_eq!(swing.over, Over::Turn);
+    let ratio = turned.torque() / steady.torque();
+    assert!((ratio - 1.0).abs() < 0.015, "{ratio}");
+    assert!((turned.speed / steady.speed - 1.0).abs() < 1.0e-9);
+
+    let tip = |case: &Case| {
+        let patch = case.mesh().patch("rotor").expect("it has blades");
+        (patch.start..patch.start + patch.size)
+            .map(|f| case.geometry().face_centres[f])
+            .max_by(|a, b| a.x.hypot(a.y).total_cmp(&b.x.hypot(b.y)))
+            .map(|p| p.y.atan2(p.x))
+            .expect("it has faces")
+    };
+    let apart = (tip(&case) - tip(&Case::open(&moving).expect("it opens"))).to_degrees();
+    // 120 rpm are 720 degrees a second, and six blades look the same every 60.
+    let gone = 720.0 * time.parse::<f64>().expect("a time");
+    let off = (apart - gone).rem_euclid(60.0);
+    assert!(off.min(60.0 - off) < 0.1, "{apart} {gone}");
+
+    let again = vortia_post::carry(&still, None, &moving).expect_err("it is solved");
+    assert!(again.to_string().contains("already solved"), "{again}");
+}
+
 #[test]
 fn a_tank_made_and_read_in_the_terminal() {
     let vortia = |args: &[&str]| {
@@ -167,6 +223,29 @@ fn a_tank_made_and_read_in_the_terminal() {
     let (read, said) = vortia(&["rotor", &tank, "-density", "0"]);
     assert!(!read && said.contains("positive"), "{said}");
     assert!(!vortia(&["rotor", &tank, "-density", "water"]).0);
+
+    let moving = path("moving");
+    let (made, said) = vortia(&[
+        "new",
+        "stirred-tank",
+        &moving,
+        "cells=40",
+        "viscosity=2e-4",
+        "blades=4",
+        "baffles=3",
+        "revolutions=0.05",
+    ]);
+    assert!(made && said.contains("mapfields"), "{said}");
+    let (carried, said) = vortia(&["mapfields", &tank, &moving]);
+    assert!(
+        carried && said.contains("U, p in") && said.ends_with('\n'),
+        "{said}"
+    );
+    assert!(vortia(&["solve", &moving]).0);
+    let (read, said) = vortia(&["rotor", &moving]);
+    assert!(read && said.contains("torque"), "{said}");
+    let (carried, said) = vortia(&["mapfields", &tank, &moving]);
+    assert!(!carried && said.contains("already solved"), "{said}");
 
     let still = path("cavity");
     assert!(vortia(&["new", "cavity", &still, "cells=8"]).0);

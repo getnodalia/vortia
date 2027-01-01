@@ -4,7 +4,7 @@
 
 use eframe::egui::{self, RichText};
 use nodalia_theme::{Palette, font_size, space};
-use vortia_post::{Case, RotorReport};
+use vortia_post::{Case, Over, RotorReport};
 
 use super::duct;
 use super::{KeyFigures, Slot, card, muted, plain, said};
@@ -154,10 +154,17 @@ fn told(r: &RotorReport) -> Told {
     });
     let mut notes = Vec::new();
     if let Some(s) = r.swinging {
-        notes.push(trf(
-            "The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.",
-            &[&s.iterations, &four_digits(s.least), &four_digits(s.most)],
-        ));
+        let (least, most) = (four_digits(s.least), four_digits(s.most));
+        notes.push(match s.over {
+            Over::Iterations(n) => trf(
+                "The flow behind the blades swings: the torque is the mean of the last {} iterations, in which it went from {} to {}. The table is of the last one.",
+                &[&n, &least, &most],
+            ),
+            Over::Turn => trf(
+                "The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.",
+                &[&least, &most],
+            ),
+        });
     }
     if r.passages > 1 {
         notes.push(trf(
@@ -340,7 +347,7 @@ mod tests {
             mean: 0.04,
             least: 0.03,
             most: 0.06,
-            iterations: 500,
+            over: vortia_post::Over::Iterations(500),
         });
         assert_eq!(figures(&rotor).rows.len(), 2);
         let text = markdown(std::slice::from_ref(&rotor));

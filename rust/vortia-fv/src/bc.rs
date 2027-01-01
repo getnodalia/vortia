@@ -41,26 +41,51 @@ pub enum ScalarBc {
 /// condition has nothing left to do; a mesh whose sides were not joined is one the solver does
 /// not take.
 pub fn is_periodic(patch: &Patch, kind: &str) -> Result<bool> {
-    if (patch.kind == PatchKind::Cyclic) != (kind == "cyclic") {
+    let joined = patch.kind.is_joined();
+    if joined != matches!(kind, "cyclic" | "cyclicAMI") || (joined && patch.kind.name() != kind) {
         return Err(FvError::Condition(format!(
             "patch '{}' is a {} patch but the field says {kind}",
             patch.name,
             patch.kind.name(),
         )));
     }
-    if patch.kind == PatchKind::Cyclic && patch.size > 0 {
+    if joined && patch.size > 0 {
         return Err(FvError::Condition(format!(
-            "patch '{}' is cyclic: this solver does not take periodic sides yet",
+            "patch '{}' is {kind}: this solver does not take periodic sides yet",
             patch.name
         )));
     }
-    Ok(patch.kind == PatchKind::Cyclic)
+    Ok(joined)
 }
 
 /// One condition per mesh patch, in patch order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Boundary {
     pub conditions: Vec<ScalarBc>,
+}
+
+impl Boundary {
+    /// The conditions of a change of the field: nothing where it is held.
+    pub fn homogeneous(&self) -> Self {
+        let zero = |v: &Vec<f64>| vec![0.0; v.len()];
+        let one = |c: &ScalarBc| match c {
+            ScalarBc::FixedValue(v) => ScalarBc::FixedValue(zero(v)),
+            ScalarBc::FixedGradient(_) => ScalarBc::ZeroGradient,
+            ScalarBc::Mixed {
+                fraction,
+                ref_value,
+                ref_gradient,
+            } => ScalarBc::Mixed {
+                fraction: fraction.clone(),
+                ref_value: zero(ref_value),
+                ref_gradient: zero(ref_gradient),
+            },
+            other => other.clone(),
+        };
+        Self {
+            conditions: self.conditions.iter().map(one).collect(),
+        }
+    }
 }
 
 fn values(data: Option<&Data<f64>>, patch: &Patch, what: &str) -> Result<Vec<f64>> {
@@ -351,6 +376,7 @@ mod tests {
             ref_value: vec![Vec3::new(9.0, 8.0, 7.0)],
         };
         let bc = VectorBoundary {
+            turning: Vec::new(),
             assignable: vec![false; 6],
             conditions,
         };
@@ -366,8 +392,10 @@ mod tests {
     fn a_velocity_that_follows_the_pressure_is_assignable_though_fixed() {
         let mesh = cell();
         let bc = VectorBoundary {
+            turning: Vec::new(),
             conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); mesh.patches().len()],
             assignable: vec![true, false, false, false, false, false],
+            turning: Vec::new(),
         };
         assert!(!bc.fixes_value(0));
         assert!(bc.fixes_value(1));

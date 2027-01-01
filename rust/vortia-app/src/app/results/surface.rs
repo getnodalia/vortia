@@ -168,6 +168,7 @@ pub(super) fn surface_card(
             Ok((patches, reference, free)) => {
                 let case = Arc::clone(case);
                 spawn(ui.ctx(), move || {
+                    let case = super::placed(case, &time)?;
                     case.surface_coefficients(&time, &patches, &reference, free)
                         .map_err(|e| e.to_string())
                 })

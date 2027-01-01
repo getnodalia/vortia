@@ -69,13 +69,18 @@ pub(crate) fn is_mean_flow(d: &Dictionary) -> bool {
 
 impl MeanFlow {
     /// The force of the case, going on from the one kept in `start`. `None` when it has none.
-    pub(crate) fn read(case: &Case, start: &Path) -> Result<Option<Self>> {
+    pub(crate) fn read(case: &Case, start: &Path, fv: &FvGeometry) -> Result<Option<Self>> {
         let mut found = active_options(case)?
             .into_iter()
             .filter(|(_, _, d)| is_mean_flow(d));
         let Some((file, name, d)) = found.next() else {
             return Ok(None);
         };
+        if fv.turns() {
+            return Err(SolverError::Setup(
+                "periodic sides that turn into each other cannot be used with a meanVelocityForce, whose push would have to turn with them".into(),
+            ));
+        }
         let bad = |what: &str| Err(SolverError::Setup(format!("{file}: {name}: {what}")));
         if found.next().is_some() {
             return bad("there is more than one meanVelocityForce");

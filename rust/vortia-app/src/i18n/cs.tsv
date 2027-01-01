@@ -1182,6 +1182,7 @@ Resume	Pokračovat
 Reverse the colour scale	Obrátit barevnou škálu
 Reverse the wheel zoom	Obrátit přiblížení kolečkem
 Revert	Vrátit
+Revolutions	Otáčky
 Revolved (5° wedge)	Rotační (klín 5°)
 Reynolds number	Reynoldsovo číslo
 Reynolds number {}, {} diameters from the inlet	Reynoldsovo číslo {}, {} průměrů od vstupu
@@ -1377,6 +1378,7 @@ Steps	Kroky
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Tuhost, průhyb a smykové napětí s Wahlovou korekcí šroubové pružiny z kulatého drátu.
 Still	Nehybné
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Stále není uzavřený: {} otevřených hran, {} sdílených více než dvěma trojúhelníky, {} hran orientovaných proti sousedovi.
+Still, in one position	Stojící, v jedné poloze
 Stirred tank	Míchaná nádoba
 Stop	Zastavit
 Stop the current run	Zastavit probíhající běh
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench '{}' nemá případ ani síť Fluentu.
 The air stays slower than sound all along the profile.	Vzduch zůstává podél celého profilu pomalejší než zvuk.
 The assistant is not available here.	Asistent zde není dostupný.
+The blades	Lopatky
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Lopatky míjejí narážky krok za krokem. V řezu to trvá několik minut, ve 3D několik minut na každou otáčku.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Lopatky zůstávají tam, kde jsou nakreslené, a tekutina se otáčí kolem nich. Je-li poblíž něco pevného, jiná poloha dá poněkud jiný moment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} není zapsán tak, jak ho editor čte; uprav ho v souboru.
 The body	Těleso
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Tři body leží na přímce.
 The time is not a folder name.	Čas není název složky.
 The time step has to be greater than zero.	Časový krok musí být větší než nula.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Moment je průměr poslední otáčky, při které se měnil od {} do {}. Tabulka platí pro její poslední okamžik.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Rychlost je nad 3 m/s, obvykle hranice pro hluk a erozi ve vodovodním potrubí.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Slabá (nebo silná) rázová vlna, kterou klín vytvoří v nadzvukovém proudu, ze vztahu θ–β–M.
 The wedge angle	Úhel klínu
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Turbulentní viskozita vůči viskozitě vzdu
 Turned outline	Vysoustružený obrys
 Turned through	Otočeno o
 Turning angle	Úhel otočení
+Turning in time	Otáčející se v čase
 Turning speed	Rychlost otáčení
 Turns off the animations of the interface	Vypne animace rozhraní
 Two burns between circular, coplanar orbits at given altitudes.	Dva hořáky mezi kruhovými, komplanárními dráhami na zadaných výškách.

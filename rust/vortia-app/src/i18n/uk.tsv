@@ -1182,6 +1182,7 @@ Resume	Продовжити
 Reverse the colour scale	Обернути шкалу кольорів
 Reverse the wheel zoom	Обернути масштабування колесом
 Revert	Повернути
+Revolutions	Оберти
 Revolved (5° wedge)	Обертове (клин 5°)
 Reynolds number	Число Рейнольдса
 Reynolds number {}, {} diameters from the inlet	Число Рейнольдса {}, {} діаметрів від входу
@@ -1377,6 +1378,7 @@ Steps	Кроки
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Жорсткість, прогин і дотичне напруження з поправкою Вала для циліндричної пружини з круглого дроту.
 Still	Спокійний
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Досі не замкнуто: {} відкритих ребер, {} спільних для більш ніж двох трикутників, {} ребер, намотаних проти сусіда.
+Still, in one position	Нерухомі, в одному положенні
 Stirred tank	Бак із мішалкою
 Stop	Зупинити
 Stop the current run	Зупинити поточний розрахунок
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Проєкт Workbench «{}» не містить випадку чи сітки Fluent.
 The air stays slower than sound all along the profile.	Уздовж усього профілю повітря повільніше за звук.
 The assistant is not available here.	Асистент тут недоступний.
+The blades	Лопаті
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Лопаті проходять повз перегородки крок за кроком. У перерізі це триває кілька хвилин, а в 3D — кілька на кожен оберт.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопаті лишаються там, де намальовані, а рідина обертається навколо них. Якщо поруч є щось нерухоме, інше положення дасть дещо інший момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блок {} записано не у вигляді, який читає редактор; змініть це у файлі.
 The body	Тіло
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Три точки лежать на одній прямій.
 The time is not a folder name.	Час не є назвою папки.
 The time step has to be greater than zero.	Крок за часом має бути більшим за нуль.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Момент — це середнє за останній оберт, протягом якого він змінювався від {} до {}. Таблиця стосується його останньої миті.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Швидкість понад 3 м/с, зазвичай межа шуму та ерозії у водопроводах.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слабкий (або сильний) стрибок, який клин створює в надзвуковому потоці, за співвідношенням θ–β–M.
 The wedge angle	Кут клина
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Турбулентна в’язкість д
 Turned outline	Контур обертання
 Turned through	Поворот на
 Turning angle	Кут повороту
+Turning in time	Обертаються в часі
 Turning speed	Швидкість обертання
 Turns off the animations of the interface	Вимикає анімації інтерфейсу
 Two burns between circular, coplanar orbits at given altitudes.	Два вигорання між круговими компланарними орбітами на заданих висотах.

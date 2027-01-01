@@ -73,7 +73,7 @@ pub fn patch_color(kind: &str, index: usize) -> Color32 {
 fn is_closing(kind: &str) -> bool {
     matches!(
         kind,
-        "empty" | "wedge" | "symmetry" | "symmetryPlane" | "cyclic"
+        "empty" | "wedge" | "symmetry" | "symmetryPlane" | "cyclic" | "cyclicAMI"
     )
 }
 
@@ -195,8 +195,9 @@ pub struct Viewer {
     solid_requested: Option<(String, String)>,
     section: Option<Result<Section, String>>,
     section_rx: Option<Receiver<Result<Section, String>>>,
-    /// The axis and position (in thousandths) the section shown, or the one in flight, is of.
-    section_asked: Option<(usize, i32)>,
+    /// The axis and position (in thousandths) the section shown, or the one in flight, is of,
+    /// and its time when the mesh moves.
+    section_asked: Option<(usize, i32, Option<String>)>,
     /// Where the picture was drawn on the last frame, in points.
     picture_rect: egui::Rect,
     /// A saved picture in flight, and what came of the last one.
@@ -541,6 +542,13 @@ impl Viewer {
         if let Some(rx) = &self.values_rx
             && let Ok(read) = rx.try_recv()
         {
+            if let Ok(CellValues {
+                points: Some(points),
+                ..
+            }) = &read
+            {
+                self.surface.place(points);
+            }
             self.values = Some(read);
             self.values_rx = None;
         }
@@ -616,14 +624,20 @@ impl Viewer {
                 repaint.request_repaint()
             }));
         }
-        let wanted = (self.slice_axis, (self.slice_pos * 1000.0).round() as i32);
+        let moves = self.case.as_ref().is_some_and(|c| c.moves);
+        let time = (self.time.clone())
+            .or_else(|| source.times.last().cloned())
+            .filter(|_| moves);
+        let place = (self.slice_pos * 1000.0).round() as i32;
+        let wanted = (self.slice_axis, place, time);
         if let Some(case) = self.case.clone()
             && self.section_rx.is_none()
-            && self.section_asked != Some(wanted)
+            && self.section_asked.as_ref() != Some(&wanted)
         {
             let repaint = ctx.clone();
             self.section_rx = Some(section::spawn(
                 case,
+                wanted.2.clone(),
                 wanted.0,
                 f64::from(wanted.1) / 1000.0,
                 move || repaint.request_repaint(),

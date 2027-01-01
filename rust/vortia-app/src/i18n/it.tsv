@@ -1182,6 +1182,7 @@ Resume	Riprendi
 Reverse the colour scale	Inverti la scala dei colori
 Reverse the wheel zoom	Inverti lo zoom con la rotella
 Revert	Ripristina
+Revolutions	Giri
 Revolved (5° wedge)	Rotazione (cuneo di 5°)
 Reynolds number	Numero di Reynolds
 Reynolds number {}, {} diameters from the inlet	Numero di Reynolds {}, a {} diametri dall'ingresso
@@ -1377,6 +1378,7 @@ Steps	Passi
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Rigidezza, freccia e sforzo di taglio corretto Wahl di una molla elicoidale a filo tondo.
 Still	Fermo
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Ancora non chiusa: {} spigoli aperti, {} condivisi da più di due triangoli, {} spigoli orientati contro il vicino.
+Still, in one position	Ferme, in una posizione
 Stirred tank	Serbatoio agitato
 Stop	Ferma
 Stop the current run	Ferma l'esecuzione corrente
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Il progetto Workbench '{}' non ha un caso o una mesh Fluent.
 The air stays slower than sound all along the profile.	L’aria resta più lenta del suono lungo tutto il profilo.
 The assistant is not available here.	L'assistente non è disponibile qui.
+The blades	Le pale
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Le pale passano davanti ai frangiflutti passo dopo passo. Richiede alcuni minuti in una sezione e qualcuno per ogni giro in 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Le pale restano dove sono disegnate mentre il fluido gira intorno a loro. Se c'è qualcosa di fisso vicino, un'altra posizione dà una coppia un po' diversa.
 The block of {} is not written the way the editor reads; edit it in the file.	Il blocco di {} non è scritto nel modo letto dall'editor; modificalo nel file.
 The body	Il corpo
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	I tre punti sono allineati.
 The time is not a folder name.	Il tempo non è un nome di cartella.
 The time step has to be greater than zero.	Il passo temporale deve essere maggiore di zero.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	La coppia è la media dell’ultimo giro, in cui è andata da {} a {}. La tabella è del suo ultimo istante.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	La velocità è sopra 3 m/s, di solito il limite per rumore ed erosione nelle tubazioni dell'acqua.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	L'urto debole (o forte) che un cuneo genera in una corrente supersonica, dalla relazione θ–β–M.
 The wedge angle	L'angolo del cuneo
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Viscosità turbolenta su quella dell’aria
 Turned outline	Contorno ruotato
 Turned through	Ruotato di
 Turning angle	Angolo di virata
+Turning in time	In rotazione nel tempo
 Turning speed	Velocità di rotazione
 Turns off the animations of the interface	Disattiva le animazioni dell'interfaccia
 Two burns between circular, coplanar orbits at given altitudes.	Due combustioni tra orbite circolari complanari a date altitudini.

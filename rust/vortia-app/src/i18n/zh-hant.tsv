@@ -1182,6 +1182,7 @@ Resume	繼續
 Reverse the colour scale	反轉色階
 Reverse the wheel zoom	反轉滾輪縮放
 Revert	還原
+Revolutions	轉數
 Revolved (5° wedge)	旋轉（5° 楔形）
 Reynolds number	雷諾數
 Reynolds number {}, {} diameters from the inlet	雷諾數 {}，距入口 {} 倍直徑
@@ -1377,6 +1378,7 @@ Steps	步驟
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	圓斷面鋼線螺旋彈簧的剛度、撓度與經 Wahl 修正的剪應力。
 Still	靜止
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	仍未封閉：{} 條開放邊，{} 條被超過兩個三角形共用，{} 條邊與相鄰邊方向相反。
+Still, in one position	靜止在一個位置
 Stirred tank	攪拌槽
 Stop	停止
 Stop the current run	停止目前的運算
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 專案「{}」沒有 Fluent 算例或網格。
 The air stays slower than sound all along the profile.	空氣在整個翼型上都慢於聲速。
 The assistant is not available here.	此處無法使用 AI 助理。
+The blades	葉片
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	葉片逐步經過擋板。截面計算需要幾分鐘，3D 中每轉一圈需要幾分鐘。
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	葉片停在繪製的位置，流體繞其旋轉。如果附近有固定物，換一個位置得到的扭矩會略有不同。
 The block of {} is not written the way the editor reads; edit it in the file.	{} 的區塊未以編輯器可讀的方式寫入；請在檔案中修改。
 The body	物體
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	三點共線。
 The time is not a folder name.	此時間不是資料夾名稱。
 The time step has to be greater than zero.	時間步長必須大於零。
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	扭矩為最後一圈的平均值，其間從 {} 變化到 {}。表格為其最後時刻的數值。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速高於 3 m/s，通常是水管中噪音與侵蝕的界限。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	楔形在超音速氣流中產生的弱激波（或強激波），由 θ–β–M 關係給出。
 The wedge angle	楔角
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	紊流黏度與空氣黏度之比
 Turned outline	旋轉輪廓
 Turned through	旋轉角度
 Turning angle	轉角
+Turning in time	隨時間旋轉
 Turning speed	旋轉速度
 Turns off the animations of the interface	關閉介面動畫
 Two burns between circular, coplanar orbits at given altitudes.	在給定高度的兩共面圓軌道之間的兩次點火。

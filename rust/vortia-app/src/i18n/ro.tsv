@@ -1182,6 +1182,7 @@ Resume	Reluare
 Reverse the colour scale	Inversează scara de culori
 Reverse the wheel zoom	Inversează zoomul cu rotița
 Revert	Revino la versiunea salvată
+Revolutions	Rotații
 Revolved (5° wedge)	Rotit (pană de 5°)
 Reynolds number	Numărul Reynolds
 Reynolds number {}, {} diameters from the inlet	Numărul Reynolds {}, la {} diametre de intrare
@@ -1377,6 +1378,7 @@ Steps	Pași
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Rigiditate, săgeată și tensiune tangențială corectată Wahl a unui arc elicoidal din sârmă rotundă.
 Still	Liniștit
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Încă nu este închisă: {} muchii deschise, {} comune cu mai mult de două triunghiuri, {} muchii orientate invers față de vecin.
+Still, in one position	Nemișcate, într-o poziție
 Stirred tank	Vas agitat
 Stop	Oprește
 Stop the current run	Oprește calculul curent
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Proiectul Workbench „{}” nu are caz sau rețea Fluent.
 The air stays slower than sound all along the profile.	Aerul rămâne mai lent decât sunetul pe tot profilul.
 The assistant is not available here.	Asistentul nu este disponibil aici.
+The blades	Paletele
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Paletele trec prin fața șicanelor pas cu pas. Durează câteva minute într-o secțiune și câteva pentru fiecare rotație în 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Palele rămân unde sunt desenate în timp ce fluidul se rotește în jurul lor. Dacă ceva fix este aproape, altă poziție dă un cuplu puțin diferit.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocul lui {} nu este scris în forma pe care o citește editorul; editează-l în fișier.
 The body	Corpul
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Cele trei puncte sunt pe o linie.
 The time is not a folder name.	Timpul nu este un nume de dosar.
 The time step has to be greater than zero.	Pasul de timp trebuie să fie mai mare decât zero.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Cuplul este media ultimei rotații, în care a mers de la {} la {}. Tabelul este al ultimului ei moment.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Viteza este peste 3 m/s, de obicei limita pentru zgomot și eroziune în conductele de apă.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Șocul slab (sau tare) pe care îl face o pană într-un curent supersonic, din relația θ–β–M.
 The wedge angle	Unghiul penei
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Viscozitatea turbulentă față de cea a aeru
 Turned outline	Contur de revoluție
 Turned through	Rotit cu
 Turning angle	Unghiul de întoarcere
+Turning in time	În rotație în timp
 Turning speed	Viteza de rotire
 Turns off the animations of the interface	Oprește animațiile interfeței
 Two burns between circular, coplanar orbits at given altitudes.	Două arderi între orbite circulare, coplanare, la altitudini date.

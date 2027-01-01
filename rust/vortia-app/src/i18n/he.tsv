@@ -1182,6 +1182,7 @@ Resume	המשך
 Reverse the colour scale	הפוך את סולם הצבעים
 Reverse the wheel zoom	הפוך את זום הגלגלת
 Revert	החזר לגרסה שמורה
+Revolutions	סיבובים
 Revolved (5° wedge)	מסתובב (טריז של 5°)
 Reynolds number	מספר ריינולדס
 Reynolds number {}, {} diameters from the inlet	מספר ריינולדס {}, במרחק {} קטרים מהכניסה
@@ -1377,6 +1378,7 @@ Steps	שלבים
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	קשיחות, תזוזה ומאמץ גזירה מתוקן Wahl של קפיץ סליל מחוט עגול.
 Still	עומד
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	עדיין לא סגור: {} קצוות פתוחים, {} שחולקים יותר משני משולשים, {} קצוות מכוונים נגד שכנם.
+Still, in one position	עומדים, במצב אחד
 Stirred tank	מכל בחישה
 Stop	עצור
 Stop the current run	עצור את החישוב הנוכחי
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	לפרויקט Workbench '{}' אין מקרה Fluent או רשת.
 The air stays slower than sound all along the profile.	האוויר נשאר איטי מהקול לאורך כל הפרופיל.
 The assistant is not available here.	העוזר אינו זמין כאן.
+The blades	הלהבים
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	הלהבים חולפים על פני המחיצות צעד אחר צעד. זה אורך כמה דקות בחתך, וכמה דקות לכל סיבוב בתלת־ממד.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	הלהבים נשארים במקום שבו צוירו בזמן שהנוזל מסתובב סביבם. אם יש משהו קבוע בקרבת מקום, מיקום אחר נותן מומנט שונה במקצת.
 The block of {} is not written the way the editor reads; edit it in the file.	הבלוק של {} אינו כתוב בצורה שהעורך קורא; ערוך אותו בקובץ.
 The body	הגוף
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	שלוש הנקודות נמצאות על קו ישר אחד.
 The time is not a folder name.	הזמן אינו שם של תיקייה.
 The time step has to be greater than zero.	צעד הזמן חייב להיות גדול מאפס.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	המומנט הוא הממוצע של הסיבוב האחרון, שבו נע מ־{} עד {}. הטבלה היא של הרגע האחרון שלו.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	המהירות מעל 3 מ'/שנ', בדרך כלל הגבול לרעש ולשחיקה בקווי מים.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	גל ההלם החלש (או החזק) שהטריז יוצר בזרם על-קולי, מתוך הקשר θ–β–M.
 The wedge angle	זווית הטריז
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	צמיגות טורבולנטית ביחס ל
 Turned outline	מתאר מסתובב
 Turned through	מסתובב בזווית
 Turning angle	זווית הסיבוב
+Turning in time	מסתובבים בזמן
 Turning speed	מהירות סיבוב
 Turns off the animations of the interface	כבה את האנימציות של הממשק
 Two burns between circular, coplanar orbits at given altitudes.	שתי שריפות בין מסלולים מעגליים ומישוריים בגבהים נתונים.

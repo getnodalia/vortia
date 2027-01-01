@@ -3,7 +3,7 @@
 //! Nothing here checks that the files agree with each other: that is the
 //! mesh's job (`vortia-mesh`), which knows what a valid mesh is.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use vortia_core::Vec3;
 
@@ -61,10 +61,47 @@ pub struct RawCellZone {
     pub cells: Vec<usize>,
 }
 
+/// The file with the points of a mesh at `time`, and whether it is one of that time.
+fn points_file(case: &Path, time: &str) -> (PathBuf, bool) {
+    let file = |dir: &str| case.join(dir).join("polyMesh").join("points");
+    let points = file(time);
+    if points.is_file() || points.with_extension("gz").is_file() {
+        (points, true)
+    } else {
+        (file("constant"), false)
+    }
+}
+
 impl RawPolyMesh {
     /// Reads `<case>/constant/polyMesh`.
     pub fn read_case(case: impl AsRef<Path>) -> Result<Self> {
         Self::read_dir(case.as_ref().join("constant").join("polyMesh"))
+    }
+
+    /// The mesh as it was at `time`: that of the case, with the points a mesh that moves has
+    /// written there, if any.
+    pub fn read_case_at(case: impl AsRef<Path>, time: &str) -> Result<Self> {
+        let case = case.as_ref();
+        let mut mesh = Self::read_case(case)?;
+        let (points, moved) = points_file(case, time);
+        if moved {
+            let moved = read_with(&points, lists::read_vectors)?;
+            if moved.len() != mesh.points.len() {
+                return Err(FoamError::Invalid(format!(
+                    "{}: {} points in a mesh of {}",
+                    points.display(),
+                    moved.len(),
+                    mesh.points.len()
+                )));
+            }
+            mesh.points = moved;
+        }
+        Ok(mesh)
+    }
+
+    /// Only the points of [`Self::read_case_at`].
+    pub fn read_points_at(case: impl AsRef<Path>, time: &str) -> Result<Vec<Vec3>> {
+        read_with(&points_file(case.as_ref(), time).0, lists::read_vectors)
     }
 
     /// Reads a `polyMesh` directory.
@@ -101,6 +138,26 @@ impl RawPolyMesh {
         self.write_dir(case.as_ref().join("constant").join("polyMesh"))
     }
 
+    /// Writes the points alone into a `polyMesh` directory: where those of a mesh that moves are
+    /// at one time.
+    pub fn write_points(dir: impl AsRef<Path>, points: &[Vec3]) -> Result<()> {
+        let mut out = String::new();
+        write::header(&mut out, "vectorField", Some("constant/polyMesh"), "points");
+        let _ = write!(out, "{}\n(\n", points.len());
+        for p in points {
+            let _ = writeln!(
+                out,
+                "({} {} {})",
+                write::scalar(p.x),
+                write::scalar(p.y),
+                write::scalar(p.z)
+            );
+        }
+        out.push_str(")\n");
+        write::footer(&mut out);
+        write::atomic(&dir.as_ref().join("points"), out.as_bytes())
+    }
+
     /// Writes the five files into a `polyMesh` directory, each atomically.
     pub fn write_dir(&self, dir: impl AsRef<Path>) -> Result<()> {
         let dir = dir.as_ref();
@@ -112,18 +169,7 @@ impl RawPolyMesh {
             write::atomic(&dir.join(name), out.as_bytes())
         };
 
-        let mut body = format!("{}\n(\n", self.points.len());
-        for p in &self.points {
-            let _ = writeln!(
-                body,
-                "({} {} {})",
-                write::scalar(p.x),
-                write::scalar(p.y),
-                write::scalar(p.z)
-            );
-        }
-        body.push_str(")\n");
-        file("points", "vectorField", &body)?;
+        Self::write_points(dir, &self.points)?;
 
         let mut body = format!("{}\n(\n", self.faces.len());
         for i in 0..self.faces.len() {

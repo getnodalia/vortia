@@ -25,7 +25,7 @@ use vortia_fv::ops::{self, Convection, FaceMean, SnGrad};
 use vortia_fv::stress::div_dev2_grad_t;
 use vortia_fv::surface::sn_grad;
 use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, solution_directions};
-use vortia_fv::{FvGeometry, LduMatrix, Performance, VectorMatrix};
+use vortia_fv::{Boundary, FvGeometry, LduMatrix, Performance, VectorMatrix};
 use vortia_mesh::PolyMesh;
 
 use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches, read_dict};
@@ -321,6 +321,79 @@ pub(crate) fn momentum_equation(
     Ok(u_eqn)
 }
 
+/// SIMPLEC (`consistent yes`): the neighbours' share of a pressure correction, which `1 / A`
+/// leaves out, taken to be the cell's own.
+#[derive(Clone, Copy)]
+pub(crate) struct Simplec {
+    /// The `snGrad(p)` its flux takes.
+    sn_grad: SnGrad,
+    mean: FaceMean,
+}
+
+impl Simplec {
+    /// Whether the algorithm's dictionary asks for it, and how.
+    pub(crate) fn read(case: &Case, algorithm: &str) -> Result<Option<Self>> {
+        case.solution
+            .dict(algorithm)
+            .and_then(|d| switch(d, "consistent"))
+            .unwrap_or(false)
+            .then(|| {
+                Ok(Self {
+                    sn_grad: case.face_sn_grad("snGrad(p)")?,
+                    mean: case.simplec_mean()?,
+                })
+            })
+            .transpose()
+    }
+}
+
+/// What [`Simplec`] adds to the pressure's coefficient, in the cells and on the faces.
+pub(crate) struct Share {
+    sn_grad: SnGrad,
+    pub(crate) cells: Vec<f64>,
+    pub(crate) faces: Vec<f64>,
+}
+
+impl Share {
+    pub(crate) fn new(
+        (mesh, fv): (&PolyMesh, &FvGeometry),
+        simplec: Simplec,
+        cells: Vec<f64>,
+    ) -> Self {
+        let faces = simplec
+            .mean
+            .apply(mesh, fv, &cells, &extrapolated(mesh, &cells));
+        Self {
+            sn_grad: simplec.sn_grad,
+            cells,
+            faces,
+        }
+    }
+
+    /// Gives back to `HbyA` and its flux what the larger coefficient will take of the pressure
+    /// they already have, so that only its change feels it.
+    pub(crate) fn add(
+        &self,
+        (mesh, fv): (&PolyMesh, &FvGeometry),
+        (p_bc, p): (&Boundary, &[f64]),
+        (phi_hbya, hbya): (&mut [f64], &mut [Vec3]),
+    ) {
+        let sn = sn_grad(mesh, fv, p_bc, p, self.sn_grad);
+        for (((x, &m), &g), &a) in phi_hbya
+            .iter_mut()
+            .zip(&self.faces)
+            .zip(&sn)
+            .zip(&fv.mag_sf)
+        {
+            *x += m * g * a;
+        }
+        let grad_p = ops::grad(mesh, fv, p_bc, p);
+        for ((x, &m), &g) in hbya.iter_mut().zip(&self.cells).zip(&grad_p) {
+            *x = *x + g * m;
+        }
+    }
+}
+
 /// Runs the case and returns what each iteration did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
@@ -335,13 +408,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
     // SIMPLEC, and the `snGrad(p)` its flux takes; the correction of the pressure's Laplacian
     // goes by its own name too.
-    let consistent = case
-        .solution
-        .dict("SIMPLE")
-        .and_then(|d| switch(d, "consistent"))
-        .unwrap_or(false)
-        .then(|| Ok::<_, SolverError>((case.face_sn_grad("snGrad(p)")?, case.simplec_mean()?)))
-        .transpose()?;
+    let consistent = Simplec::read(case, "SIMPLE")?;
     if consistent.is_some() {
         (
             schemes.pressure_sn_grad,
@@ -370,23 +437,14 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let driven = Incompressible::read((&p_field, &u_field), &mesh, &fv)?;
     let frames = Frames::read(case, &mesh, &fv)?;
     if let Some(frames) = &frames {
-        frames.turn_walls(&mesh, &mut u_bc)?;
-        // The flux a run is resumed from is relative already.
-        if !(start.join("phi").is_file() || start.join("phi.gz").is_file()) {
-            frames.make_relative(&mut phi);
-        }
+        frames.start(&mesh, &start, &mut u_bc, &mut phi)?;
     }
     let mut turbulence =
         Turbulence::read(case, &mesh, &fv, &start, nu, (&u_bc, &u, &[]), |name| {
             relaxation.equation(name)
         })?;
     let mut heat = Heat::read(case, &mesh, &start, nu, |name| relaxation.equation(name))?;
-    let mut mean_flow = MeanFlow::read(case, &start)?;
-    if mean_flow.is_some() && fv.turns() {
-        return Err(SolverError::Setup(
-            "periodic sides that turn into each other cannot be used with a meanVelocityForce, whose push would have to turn with them".into(),
-        ));
-    }
+    let mut mean_flow = MeanFlow::read(case, &start, &fv)?;
     let valid = solution_directions(&mesh, &fv);
     let names = ["Ux", "Uy", "Uz"];
     let alpha_u = relaxation.equation("U");
@@ -466,7 +524,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         // the cell's own. Once settled the two give the same flow.
         let r_au = match consistent {
             None => r_au,
-            Some((scheme, mean)) => {
+            Some(simplec) => {
                 let r_atu: Vec<f64> = r_au
                     .iter()
                     .zip(&u_eqn.h1(&fv))
@@ -478,17 +536,12 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                         "SIMPLE consistent (SIMPLEC) needs a relaxation factor of U below 1".into(),
                     ));
                 }
-                let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
-                let more_f = mean.apply(&mesh, &fv, &more, &extrapolated(&mesh, &more));
-                let sn = sn_grad(&mesh, &fv, &p_bc, &p, scheme);
-                for (((x, &m), &g), &a) in phi_hbya.iter_mut().zip(&more_f).zip(&sn).zip(&fv.mag_sf)
-                {
-                    *x += m * g * a;
-                }
-                let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
-                for ((x, &m), &g) in hbya.iter_mut().zip(&more).zip(&grad_p) {
-                    *x = *x + g * m;
-                }
+                let more = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
+                Share::new((&mesh, &fv), simplec, more).add(
+                    (&mesh, &fv),
+                    (&p_bc, &p),
+                    (&mut phi_hbya, &mut hbya),
+                );
                 r_atu
             }
         };

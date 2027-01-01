@@ -1182,6 +1182,7 @@ Resume	Tiếp tục
 Reverse the colour scale	Đảo thang màu
 Reverse the wheel zoom	Đảo chiều phóng to bằng chuột
 Revert	Hoàn nguyên
+Revolutions	Số vòng quay
 Revolved (5° wedge)	Quay tròn (nêm 5°)
 Reynolds number	Số Reynolds
 Reynolds number {}, {} diameters from the inlet	Số Reynolds {}, cách đầu vào {} đường kính
@@ -1377,6 +1378,7 @@ Steps	Các bước
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Độ cứng, độ võng và ứng suất cắt đã hiệu chỉnh Wahl của lò xo cuộn bằng dây tròn.
 Still	Tĩnh
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Vẫn chưa kín: {} cạnh hở, {} cạnh được dùng bởi hơn hai tam giác, {} cạnh có hướng ngược với lân cận.
+Still, in one position	Đứng yên, ở một vị trí
 Stirred tank	Bể khuấy
 Stop	Dừng
 Stop the current run	Dừng lần chạy hiện tại
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Dự án Workbench '{}' không có trường hợp hoặc lưới Fluent.
 The air stays slower than sound all along the profile.	Không khí chậm hơn âm thanh dọc toàn bộ biên dạng.
 The assistant is not available here.	Trợ lý không khả dụng ở đây.
+The blades	Các cánh
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Các cánh đi qua các tấm chắn từng bước một. Mất vài phút với mặt cắt, và vài phút cho mỗi vòng trong 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Các cánh ở yên chỗ được vẽ trong khi chất lỏng quay quanh chúng. Nếu có vật cố định ở gần, vị trí khác sẽ cho mô-men hơi khác.
 The block of {} is not written the way the editor reads; edit it in the file.	Khối của {} không được ghi theo cách trình soạn thảo đọc được; hãy sửa trong tệp.
 The body	Vật thể
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Ba điểm nằm trên một đường thẳng.
 The time is not a folder name.	Thời điểm không phải là tên thư mục.
 The time step has to be greater than zero.	Bước thời gian phải lớn hơn không.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Mô-men xoắn là trung bình của vòng cuối, trong đó nó đi từ {} đến {}. Bảng là của thời điểm cuối cùng.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Vận tốc trên 3 m/s, thường là giới hạn về tiếng ồn và ăn mòn trong đường ống nước.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Sóng xung kích yếu (hoặc mạnh) mà nêm tạo ra trong dòng siêu âm, theo quan hệ θ–β–M.
 The wedge angle	Góc nêm
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Độ nhớt rối so với của không khí
 Turned outline	Đường bao tiện
 Turned through	Quay qua
 Turning angle	Góc quay
+Turning in time	Quay theo thời gian
 Turning speed	Tốc độ xoay
 Turns off the animations of the interface	Tắt hoạt ảnh của giao diện
 Two burns between circular, coplanar orbits at given altitudes.	Hai lần đốt giữa các quỹ đạo tròn đồng phẳng ở các độ cao đã cho.

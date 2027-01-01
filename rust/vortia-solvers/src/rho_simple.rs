@@ -33,7 +33,7 @@ use crate::driven::{PRESSURE_KINDS, PressureVelocity, TotalPressure, VELOCITY_KI
 use crate::error::{Result, SolverError};
 use crate::explicit;
 use crate::gas_turbulence::GasSst;
-use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, switch};
+use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, hold_turning_walls, switch};
 use crate::komegasst::Medium;
 use crate::laplacian::Ddt;
 use crate::rans::{Model, face_diffusivity};
@@ -234,6 +234,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let mut u_field = VectorField::read(start.join("U"))?;
     check_dimensions("U", &u_field.dimensions, VELOCITY)?;
     let mut u_bc = VectorBoundary::from_field_with(&u_field, &mesh, VELOCITY_KINDS)?;
+    hold_turning_walls(&mut u_field, &mesh, &u_bc);
     let u_driven = PressureVelocity::read(&u_field, &mesh, &fv)?;
     let mut u = u_field
         .internal

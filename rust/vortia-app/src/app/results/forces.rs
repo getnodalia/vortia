@@ -221,6 +221,7 @@ pub(super) fn forces_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, resu
             Ok((patches, reference)) => {
                 let case = Arc::clone(case);
                 spawn(ui.ctx(), move || {
+                    let case = super::placed(case, &time)?;
                     let mut report = case
                         .forces(&time, &patches, &reference)
                         .map_err(|e| e.to_string())?;

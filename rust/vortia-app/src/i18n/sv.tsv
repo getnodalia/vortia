@@ -1182,6 +1182,7 @@ Resume	Återuppta
 Reverse the colour scale	Vänd färgskalan
 Reverse the wheel zoom	Vänd hjulzoomen
 Revert	Återgå
+Revolutions	Varv
 Revolved (5° wedge)	Roterad (5° kil)
 Reynolds number	Reynolds-tal
 Reynolds number {}, {} diameters from the inlet	Reynolds-tal {}, {} diametrar från inloppet
@@ -1377,6 +1378,7 @@ Steps	Steg
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Styvhet, nedböjning och Wahl-korrigerad skjuvspänning för en spiralfjäder av rund tråd.
 Still	Stilla
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Fortfarande inte sluten: {} öppna kanter, {} delade av fler än två trianglar, {} kanter lindade mot sin granne.
+Still, in one position	Stilla, i ett läge
 Stirred tank	Omrörd tank
 Stop	Stoppa
 Stop the current run	Stoppa den pågående körningen
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench-projektet ”{}” har inget Fluent-fall eller nät.
 The air stays slower than sound all along the profile.	Luften förblir långsammare än ljudet längs hela profilen.
 The assistant is not available here.	Assistenten är inte tillgänglig här.
+The blades	Bladen
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Bladen passerar bafflarna steg för steg. Det tar några minuter i ett snitt och några få för varje varv i 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Bladen stannar där de är ritade medan vätskan snurrar runt dem. Finns något fast i närheten ger ett annat läge ett något annat vridmoment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocket för {} är inte skrivet på ett sätt som redigeraren läser; redigera det i filen.
 The body	Kroppen
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	De tre punkterna ligger på en linje.
 The time is not a folder name.	Tiden är inte ett mappnamn.
 The time step has to be greater than zero.	Tidssteget måste vara större än noll.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Vridmomentet är medelvärdet av det sista varvet, då det gick från {} till {}. Tabellen gäller dess sista ögonblick.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Hastigheten är över 3 m/s, vanligtvis gränsen för buller och erosion i vattenledningar.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Den svaga (eller starka) stöt som en kil gör i en överljudsström, ur θ–β–M-sambandet.
 The wedge angle	Kilens vinkel
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Turbulent viskositet i förhållande till luf
 Turned outline	Svarvad kontur
 Turned through	Vriden genom
 Turning angle	Vridningsvinkel
+Turning in time	Roterar i tiden
 Turning speed	Vridhastighet
 Turns off the animations of the interface	Stänger av gränssnittets animeringar
 Two burns between circular, coplanar orbits at given altitudes.	Två förbränningar mellan cirkulära, samplanära banor vid givna höjder.

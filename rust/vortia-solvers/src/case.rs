@@ -7,7 +7,7 @@ use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{Convection, FaceMean, SnGrad};
 use vortia_fv::vector::FaceScheme;
 use vortia_fv::{Controls, FvError, FvGeometry};
-use vortia_mesh::{PatchKind, PolyMesh};
+use vortia_mesh::PolyMesh;
 
 use crate::error::{Result, SolverError};
 
@@ -258,7 +258,20 @@ impl Case {
     /// The case's mesh with its geometry, refused when it cannot be solved
     /// on: a flipped face or a collapsed cell would otherwise give
     /// coefficients that look valid and a result that is not.
+    ///
+    /// One that moves is refused too: only `pimpleFoam` takes it, and it asks for it by
+    /// [name](Self::mesh_at_rest).
     pub fn mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
+        if vortia_fields::mesh_moves(&self.dir)? {
+            return Err(SolverError::Setup(
+                "constant/dynamicMeshDict: a mesh that moves is only solved by pimpleFoam".into(),
+            ));
+        }
+        self.mesh_at_rest()
+    }
+
+    /// The mesh as the files have it, though it moves later.
+    pub(crate) fn mesh_at_rest(&self) -> Result<(PolyMesh, FvGeometry)> {
         let mesh = PolyMesh::read_case(&self.dir)?;
         let fv = FvGeometry::new(&mesh);
         let problems = vortia_mesh::check::check(&mesh, &fv.geo).unsolvable();
@@ -277,17 +290,17 @@ impl Case {
         let (mesh, fv) = self.turning_mesh()?;
         if fv.turns() {
             return Err(SolverError::Setup(
-                "periodic sides that turn into each other are only solved by simpleFoam".into(),
+                "periodic sides that turn into each other are only solved by simpleFoam and pimpleFoam".into(),
             ));
         }
         Ok((mesh, fv))
     }
 
-    /// [`mesh`](Self::mesh) with its periodic sides made one, for the solvers that take them,
-    /// those that turn into each other too.
+    /// [`mesh`](Self::mesh) with its periodic sides, and those of a seam, made one, for the
+    /// solvers that take them, those that turn into each other too.
     pub fn turning_mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
         let (mesh, fv) = self.mesh()?;
-        if mesh.patches().iter().all(|p| p.kind != PatchKind::Cyclic) {
+        if !mesh.patches().iter().any(|p| p.kind.is_joined()) {
             return Ok((mesh, fv));
         }
         let mesh = mesh.join_periodic()?;

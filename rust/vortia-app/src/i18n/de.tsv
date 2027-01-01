@@ -1182,6 +1182,7 @@ Resume	Fortsetzen
 Reverse the colour scale	Farbskala umkehren
 Reverse the wheel zoom	Zoom des Rads umkehren
 Revert	Zurücksetzen
+Revolutions	Umdrehungen
 Revolved (5° wedge)	Gedreht (5°-Keil)
 Reynolds number	Reynolds-Zahl
 Reynolds number {}, {} diameters from the inlet	Reynolds-Zahl {}, {} Durchmesser vom Einlass
@@ -1377,6 +1378,7 @@ Steps	Schritte
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Steifigkeit, Durchbiegung und Wahl-korrigierte Schubspannung einer Schraubenfeder aus Runddraht.
 Still	Ruhig
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Immer noch nicht geschlossen: {} offene Kanten, {} von mehr als zwei Dreiecken geteilt, {} Kanten gegen ihren Nachbarn ausgerichtet.
+Still, in one position	Stehend, in einer Stellung
 Stirred tank	Rührbehälter
 Stop	Stopp
 Stop the current run	Aktuellen Lauf stoppen
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Das Workbench-Projekt '{}' enthält keinen Fluent-Fall und kein Netz.
 The air stays slower than sound all along the profile.	Die Luft bleibt am ganzen Profil langsamer als der Schall.
 The assistant is not available here.	Der Assistent ist hier nicht verfügbar.
+The blades	Die Schaufeln
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Die Schaufeln laufen Schritt für Schritt an den Strombrechern vorbei. Das dauert in einem Schnitt einige Minuten und in 3D einige für jede Umdrehung.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Die Schaufeln bleiben, wo sie gezeichnet sind, während das Fluid sich um sie dreht. Ist etwas Festes in der Nähe, ergibt eine andere Stellung ein etwas anderes Drehmoment.
 The block of {} is not written the way the editor reads; edit it in the file.	Der Block von {} ist nicht so geschrieben, wie der Editor ihn liest; in der Datei bearbeiten.
 The body	Der Körper
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Die drei Punkte liegen auf einer Geraden.
 The time is not a folder name.	Die Zeit ist kein Ordnername.
 The time step has to be greater than zero.	Der Zeitschritt muss größer als null sein.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Das Drehmoment ist der Mittelwert der letzten Umdrehung, in der es von {} bis {} ging. Die Tabelle gilt für ihren letzten Augenblick.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Die Geschwindigkeit liegt über 3 m/s, meist die Grenze für Geräusch und Erosion in Wasserleitungen.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Der schwache (oder starke) Verdichtungsstoß, den ein Keil in einer Überschallströmung erzeugt, aus der θ–β–M-Beziehung.
 The wedge angle	Der Keilwinkel
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Turbulente Viskosität zu der der Luft
 Turned outline	Gedrehter Umriss
 Turned through	Gedreht um
 Turning angle	Umlenkwinkel
+Turning in time	Drehend in der Zeit
 Turning speed	Drehgeschwindigkeit
 Turns off the animations of the interface	Schaltet die Animationen der Oberfläche aus
 Two burns between circular, coplanar orbits at given altitudes.	Zwei Brände zwischen kreisförmigen, komplanaren Bahnen in vorgegebenen Höhen.

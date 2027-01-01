@@ -421,6 +421,18 @@ fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     } else {
         "turbulent"
     };
+    if let Some(moving) = tank.moving {
+        out!(
+            "Reynolds number of the rotor: {:.3e} ({model}). The blades go past the baffles for {} \
+             turns, which takes some minutes in a section and a few for each turn in 3D. Once \
+             solved, `vortia rotor {dir}` gives the torque of the last turn. To need two or three \
+             turns only, solve the same tank without moving=1 and start from it: \
+             `vortia mapfields STEADY {dir}`",
+            tank.reynolds(),
+            moving.revolutions
+        );
+        return;
+    }
     note_part(tank.times(), tank.repeats());
     if tank.whole.is_some() {
         out!(

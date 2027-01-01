@@ -1432,7 +1432,8 @@ pub fn block_mesh(dict: &Dictionary) -> Result<RawPolyMesh> {
     for ((name, kind, mut dict), &(start, size)) in specs.into_iter().zip(&built.patches) {
         dict.set("faces", Entry::Values(Vec::new()));
         let groups = match kind.as_str() {
-            "wall" | "empty" | "wedge" | "symmetryPlane" | "symmetry" | "cyclic" | "cyclicSlip" => {
+            "wall" | "empty" | "wedge" | "symmetryPlane" | "symmetry" | "cyclic" | "cyclicAMI"
+            | "cyclicSlip" => {
                 vec![kind.clone()]
             }
             _ => Vec::new(),

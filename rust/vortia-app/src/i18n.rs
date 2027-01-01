@@ -1313,6 +1313,18 @@ pub const ES: &[(&str, &str)] = &[
         "One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.",
         "Se resuelve una parte de {}, y lo que sale por uno de sus lados entra por el otro: las cifras son las de todas juntas.",
     ),
+    ("The blades", "Las palas"),
+    ("Still, in one position", "Quietas, en una posición"),
+    ("Turning in time", "Girando en el tiempo"),
+    ("Revolutions", "Vueltas"),
+    (
+        "The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.",
+        "Las palas pasan ante los deflectores paso a paso. Tarda unos minutos en una sección, y unos pocos por cada vuelta en 3D.",
+    ),
+    (
+        "The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.",
+        "El par es la media de la última vuelta, en la que fue de {} a {}. La tabla es de su último momento.",
+    ),
     ("Stirred tank", "Depósito agitado"),
     (
         "Blades that turn in a tank",

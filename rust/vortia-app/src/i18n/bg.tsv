@@ -1182,6 +1182,7 @@ Resume	Продължаване
 Reverse the colour scale	Обърни цветовата скала
 Reverse the wheel zoom	Обърни мащабирането с колелце
 Revert	Върни към запазеното
+Revolutions	Обороти
 Revolved (5° wedge)	Въртян (клин от 5°)
 Reynolds number	Число на Рейнолдс
 Reynolds number {}, {} diameters from the inlet	Число на Рейнолдс {}, на {} диаметъра от входа
@@ -1377,6 +1378,7 @@ Steps	Стъпки
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Коефициент на жесткост, провисване и срязващо напрежение с корекция на Wahl за винтова пружина от кръгла тел.
 Still	Неподвижно
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Все още не е затворена: {} отворени ръба, {} споделени от повече от два триъгълника, {} ръба с обратна ориентация спрямо съседа си.
+Still, in one position	Неподвижни, в едно положение
 Stirred tank	Резервоар с бъркалка
 Stop	Спри
 Stop the current run	Спри текущото изпълнение
@@ -1447,6 +1449,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Проектът на Workbench '{}' няма случай или мрежа на Fluent.
 The air stays slower than sound all along the profile.	Въздухът остава по-бавен от звука по целия профил.
 The assistant is not available here.	Асистентът не е наличен тук.
+The blades	Лопатките
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Лопатките минават покрай преградите стъпка по стъпка. Отнема няколко минути в сечение и по няколко за всеки оборот в 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Лопатките остават там, където са начертани, докато флуидът се върти около тях. Ако наблизо има нещо неподвижно, друго положение дава малко по-различен момент.
 The block of {} is not written the way the editor reads; edit it in the file.	Блокът на {} не е записан по начина, по който редакторът го чете; редактирай го във файла.
 The body	Тялото
@@ -1546,6 +1550,7 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Трите точки са на една права.
 The time is not a folder name.	Времето не е име на папка.
 The time step has to be greater than zero.	Стъпката по време трябва да е по-голяма от нула.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Моментът е средната стойност от последния оборот, в който е бил от {} до {}. Таблицата е за последния му миг.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Скоростта е над 3 m/s, обикновено границата за шум и ерозия във водни тръби.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Слабият (или силният) удар, който клин създава в свръхзвуков поток, от връзката θ–β–M.
 The wedge angle	Ъгълът на клина
@@ -1654,6 +1659,7 @@ Turbulent viscosity over the air's	Турбулентен вискозитет �
 Turned outline	Въртен контур
 Turned through	Завъртяно на
 Turning angle	Ъгъл на завой
+Turning in time	Въртящи се във времето
 Turning speed	Скорост на въртене
 Turns off the animations of the interface	Изключва анимациите на интерфейса
 Two burns between circular, coplanar orbits at given altitudes.	Две изгаряния между кръгови, копланарни орбити на зададени височини.

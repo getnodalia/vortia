@@ -501,6 +501,7 @@ mod tests {
             ref_value: vec![Vec3::default()],
         };
         let mut bc = VectorBoundary {
+            turning: Vec::new(),
             assignable: vec![false; 6],
             conditions,
         };
@@ -526,6 +527,7 @@ mod tests {
             outlet: Vec::new(),
         };
         let mut bc = VectorBoundary {
+            turning: Vec::new(),
             assignable: vec![true, false, false, false, false, false],
             conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); 6],
         };

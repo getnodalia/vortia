@@ -148,6 +148,12 @@ fn mag_skew(g: &stress::Tensor) -> f64 {
 }
 
 impl SpalartAllmaras {
+    /// Measures the distance to the walls again, in a mesh that has moved.
+    fn moved(&mut self, mesh: &PolyMesh, fv: &FvGeometry) -> Result<()> {
+        self.y = wall_distance(mesh, &fv.geo.cell_centres, &fv.geo.face_centres)?.cells;
+        Ok(())
+    }
+
     /// Reads ν̃, ν_t and α_t from `dir`, the distance to the walls and the
     /// schemes of the model's equation.
     pub(crate) fn read(
@@ -506,6 +512,10 @@ pub(crate) struct Incompressible {
 }
 
 impl Incompressible {
+    pub(crate) fn moved(&mut self, mesh: &PolyMesh, fv: &FvGeometry) -> Result<()> {
+        self.sa.moved(mesh, fv)
+    }
+
     pub(crate) fn read(
         case: &Case,
         mesh: &PolyMesh,

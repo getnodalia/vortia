@@ -15,11 +15,11 @@ use vortia_fields::{ScalarField, VectorField};
 use vortia_foamfile::{Entry, RawCellZone, Value};
 use vortia_mesh::blocks::structured_box_raw;
 use vortia_mesh::{MeshGeometry, PolyMesh};
-use vortia_solvers::{Case, simple};
+use vortia_solvers::{Case, pimple, simple};
 
 mod common;
 
-use common::{HEADER, write};
+use common::{HEADER, march, write};
 
 const INNER: f64 = 0.5;
 const OUTER: f64 = 1.0;
@@ -175,7 +175,12 @@ fn errors(n: usize, frame: bool) -> (f64, f64, usize) {
     let dir = dir.path();
     passage(dir, n, frame);
     let steps = simple::run(&Case::open(dir).unwrap(), |_| {}).unwrap();
-    let time = dir.join(&steps.last().unwrap().time);
+    let (u, p) = off_by(&dir.join(&steps.last().unwrap().time), dir, n);
+    (u, p, steps.len())
+}
+
+/// The two errors of what is in `time`.
+fn off_by(time: &Path, dir: &Path, n: usize) -> (f64, f64) {
     let mesh = PolyMesh::read_case(dir).unwrap();
     let geo = MeshGeometry::compute(&mesh);
     let cells = mesh.n_cells();
@@ -203,7 +208,6 @@ fn errors(n: usize, frame: bool) -> (f64, f64, usize) {
     (
         mean(&off) / (TURN * INNER),
         mean(&|c| (p[c] - exact(c) - level).abs()) / -pressure(INNER),
-        steps.len(),
     )
 }
 
@@ -219,4 +223,30 @@ fn a_spiral_through_one_passage_is_the_exact_one() {
             "{coarse:?} {fine:?}"
         );
     }
+}
+
+/// Followed in time from rest it ends in the same flow, and on the way there who turns with the
+/// passage sees what who stands still does.
+#[test]
+fn the_spiral_sets_in_with_time() {
+    const N: usize = 16;
+    let run = |frame: bool, end: f64, steps: usize| {
+        let dir = tempfile::tempdir().unwrap();
+        passage(dir.path(), N, frame);
+        march(dir.path(), end, steps);
+        let done = pimple::run(&Case::open(dir.path()).unwrap(), |_| {}).unwrap();
+        let time = dir.path().join(&done.last().unwrap().time);
+        let off = off_by(&time, dir.path(), N);
+        let u = VectorField::read(time.join("U")).unwrap();
+        (off, u.internal.expand(N * N).unwrap())
+    };
+    for frame in [false, true] {
+        let ((u, p), _) = run(frame, 10.0, 200);
+        assert!(u < 3e-3 && p < 1.2e-2, "{u} {p}");
+    }
+    let [(off, still), (_, turning)] = [false, true].map(|frame| run(frame, 0.4, 40));
+    assert!(off.0 > 0.1, "it is there already: {off:?}");
+    let apart = still.iter().zip(&turning).map(|(a, b)| (*a - *b).norm());
+    let apart = apart.fold(0.0, f64::max) / (TURN * INNER);
+    assert!(apart < 2e-3, "{apart}");
 }
