@@ -39,7 +39,7 @@
 
 use vortia_core::Vec3;
 use vortia_fields::VectorField;
-use vortia_foamfile::Dictionary;
+use vortia_foamfile::{Dictionary, pattern};
 use vortia_fv::correction;
 use vortia_fv::ops;
 use vortia_fv::ops::SnGrad;
@@ -47,7 +47,7 @@ use vortia_fv::vector::{dot_interpolate_with, solution_directions};
 use vortia_fv::{Boundary, FvGeometry, LduMatrix, Performance, VectorBoundary, VectorMatrix};
 use vortia_mesh::PolyMesh;
 
-use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches};
+use crate::case::{Case, KINEMATIC_DIFFUSIVITY};
 use crate::control::{Clock, LinearSolver, RunControl, solve_line};
 use crate::error::{Result, SolverError};
 use crate::explicit;
@@ -124,7 +124,7 @@ impl Passes {
     fn converged(&self, first: &[(String, f64)], now: &[(String, f64)]) -> bool {
         let mut checked = false;
         for t in &self.residuals {
-            for (name, r) in now.iter().filter(|(n, _)| key_matches(&t.key, n)) {
+            for (name, r) in now.iter().filter(|(n, _)| pattern::matches(&t.key, n)) {
                 checked = true;
                 let start = first
                     .iter()

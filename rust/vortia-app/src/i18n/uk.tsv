@@ -857,6 +857,7 @@ Maximum	Максимум
 Maximum camber	Найбільша кривизна
 Maximum shear	Найбільший дотичний напруження
 Mean	Середнє
+Mean around the axis	Середнє навколо осі
 Mean coil diameter	Середній діаметр витка
 Mean diameter	Середній діаметр
 Mean non-orthogonality	Середня неортогональність
@@ -1737,6 +1738,7 @@ Web shear area	Площа зрізу стінки
 Web thickness	Товщина стінки
 Wedge angle	Кут клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Зварює кути, записані двічі, видаляє трикутники без площі та повторювані, повертає трикутники, щоб вони узгоджувалися з сусідами, і заповнює малі отвори. Що не вдається вирішити, лишається й підраховується.
+What a probe that stands still reads on average as the blades go by.	Що в середньому показує нерухомий зонд, поки повз нього проходять лопаті.
 What comes in less what goes out: {} % of the flow.	Те, що входить, мінус те, що виходить: {} % витрати.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Те, що входить, після змішування мало б {} K, а те, що виходить, має {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Те, що тече всередині деталі, прочитаної з файлу: замкнена поверхня простору, який заповнює рідина, або суцільна деталь навколо нього, як STL, OBJ, PLY, glTF або STEP. Укажіть, які її частини є входами й виходами; файл з одного шматка ділиться на грані. Сітка в 3D з подрібненням octree і шарами на стінках. Нестисливий і стаціонарний (simpleFoam): ламінарний нижче числа Рейнольдса 2300, вище k-ω SST. Тепло не змінює течію.
@@ -1792,6 +1794,7 @@ line's end	кінець лінії
 line's start	початок лінії
 load factor	коефіцієнт навантаження
 magnification	збільшення
+magnitude	модуль
 movement enlarged	переміщення збільшено
 node	вузол
 nonuniform (a value for every cell)	нерівномірне (значення для кожної комірки)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	положення перерізу 
 turbulence	турбулентність
 upwards	догори
 vertical movement (mm)	вертикальне переміщення (мм)
+with the turn	за напрямком обертання
 y+ (min, mean, max)	y+ (мін., середнє, макс.)
 yields	текучість
 {}  ·  Faces {}	{}  ·  Граней {}

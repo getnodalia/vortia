@@ -7,6 +7,8 @@
 - Los depósitos y las bombas en 3D se ven de pie. Antes salían tumbados, igual que los casos importados en los que el peso va a lo largo de z.
 - Empieza donde lo dejó otro cálculo: `vortia mapfields` copia la solución de un caso a otro, aunque las mallas sean distintas. En el depósito, las palas que giran se asientan así en dos o tres vueltas en vez de veinte.
 - Paredes que giran: un eje o un disco puede girar sobre sí mismo con solo decir su eje y su velocidad en las condiciones de la pared.
+- Compara con un laboratorio lo que mueve un agitador: marca «Media alrededor del eje» en la tarjeta «Línea» y verás la velocidad que mediría una sonda quieta mientras pasan las palas. En un depósito publicado, el chorro tiene la forma medida y va entre un 12 y un 21 % más lento.
+- Más casos de OpenFOAM se abren tal cual: los que nombran varias paredes a la vez, como `".*Wall"`, ya no se rechazan.
 
 ## English
 
@@ -17,3 +19,5 @@
 - Tanks and pumps in 3D now stand upright in the view. They used to lie on their side, and so did imported cases whose weight points along z.
 - Start where another calculation ended: `vortia mapfields` copies the solution of one case to another, even between different meshes. In the tank, turning blades settle this way in two or three turns instead of twenty.
 - Walls that turn: a shaft or a disc can spin about its own axis, by giving that axis and its speed in the conditions of the wall.
+- Compare what an impeller moves with a laboratory: tick “Mean around the axis” in the “Line” card and see the speed a still probe would read as the blades go by. In a published tank, the jet has the measured shape and goes 12 to 21 % slower.
+- More OpenFOAM cases open as they are: those that name several walls at once, such as `".*Wall"`, are no longer refused.

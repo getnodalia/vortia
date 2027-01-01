@@ -18,7 +18,9 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
                 || usage_error("the point needs three numbers"),
                 |p| finish(probe(case, field, p, time.first().copied())),
             ),
-        ["sample", case, field, a @ .., points] if a.len() == 6 || a.len() == 7 => {
+        [what @ ("sample" | "around"), case, field, a @ .., points]
+            if a.len() == 6 || a.len() == 7 =>
+        {
             // The last two words are the point count and an optional time.
             let (a, count, time) = if a.len() == 7 {
                 (a.get(..6)?, *a.get(6)?, Some(*points))
@@ -30,7 +32,10 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
                 point(a.get(3..6)?),
                 count.parse::<usize>(),
             ) {
-                (Some(start), Some(end), Ok(n)) => finish(sample(case, field, start, end, n, time)),
+                (Some(start), Some(end), Ok(n)) => {
+                    let read = if *what == "around" { around } else { sample };
+                    finish(read(case, field, start, end, n, time))
+                }
                 _ => usage_error("the line needs two points and a number of points"),
             }
         }
@@ -131,7 +136,7 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
         }
         [
             "duct" | "openings" | "tube-bank" | "rotor" | "probe" | "sample" | "streamline"
-            | "export" | "patch" | "flux" | "balance" | "volume" | "wall",
+            | "around" | "export" | "patch" | "flux" | "balance" | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -211,6 +216,21 @@ fn sample(
         .sample_line(&time, field, start, end, points)
         .map_err(|e| e.to_string())?;
     Ok(vortia_post::line_csv(field, &values, &samples))
+}
+
+fn around(
+    case: &str,
+    field: &str,
+    start: Vec3,
+    end: Vec3,
+    points: usize,
+    time: Option<&str>,
+) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    let means = case
+        .around_axis(&time, field, start, end, points)
+        .map_err(|e| e.to_string())?;
+    Ok(means.csv(field))
 }
 
 fn streamline(

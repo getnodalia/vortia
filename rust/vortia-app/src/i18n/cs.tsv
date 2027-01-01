@@ -857,6 +857,7 @@ Maximum	Maximum
 Maximum camber	Maximální prohnutí
 Maximum shear	Maximální smyk
 Mean	Průměr
+Mean around the axis	Průměr kolem osy
 Mean coil diameter	Střední průměr závitu
 Mean diameter	Střední průměr
 Mean non-orthogonality	Střední neortogonalita
@@ -1737,6 +1738,7 @@ Web shear area	Smyková plocha stojiny
 Web thickness	Tloušťka stojiny
 Wedge angle	Úhel klínu
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Svaří vrcholy zapsané dvakrát, odstraní trojúhelníky bez plochy a opakované, otočí trojúhelníky, aby souhlasily se sousedy, a zaplní malé díry. Co nelze rozhodnout, zůstane a spočítá se.
+What a probe that stands still reads on average as the blades go by.	Co v průměru naměří nehybná sonda, když kolem ní procházejí lopatky.
 What comes in less what goes out: {} % of the flow.	Co vtéká minus co vytéká: {} % průtoku.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Co vtéká, by po smíchání mělo {} K, a co vytéká, má {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Co proudí uvnitř dílu načteného ze souboru: uzavřený povrch prostoru, který tekutina vyplňuje, nebo plný díl kolem něj, jako STL, OBJ, PLY, glTF nebo STEP. Určete, které části jsou vstupy a výstupy; soubor z jednoho kusu se rozdělí na plochy. Síťuje se ve 3D zjemňováním octree s vrstvami na stěnách. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění.
@@ -1792,6 +1794,7 @@ line's end	konec čáry
 line's start	začátek čáry
 load factor	součinitel zatížení
 magnification	zvětšení
+magnitude	velikost
 movement enlarged	posun zvětšen
 node	uzel
 nonuniform (a value for every cell)	nerovnoměrné (hodnota pro každou buňku)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	poloha řezu není číslo
 turbulence	turbulence
 upwards	nahoru
 vertical movement (mm)	svislý posun (mm)
+with the turn	ve směru otáčení
 y+ (min, mean, max)	y+ (min, průměr, max)
 yields	plasticita
 {}  ·  Faces {}	{}  ·  Stěny {}

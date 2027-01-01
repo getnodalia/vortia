@@ -857,6 +857,7 @@ Maximum	Massimo
 Maximum camber	Freccia massima
 Maximum shear	Taglio massimo
 Mean	Media
+Mean around the axis	Media attorno all'asse
 Mean coil diameter	Diametro medio delle spire
 Mean diameter	Diametro medio
 Mean non-orthogonality	Non ortogonalità media
@@ -1737,6 +1738,7 @@ Web shear area	Area di taglio dell'anima
 Web thickness	Spessore dell'anima
 Wedge angle	Angolo del cuneo
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Salda gli angoli scritti due volte, elimina i triangoli senza area e quelli ripetuti, orienta i triangoli in modo concorde e chiude i piccoli fori. Ciò che non può essere deciso viene lasciato e contato.
+What a probe that stands still reads on average as the blades go by.	Ciò che una sonda ferma legge in media al passaggio delle pale.
 What comes in less what goes out: {} % of the flow.	Ciò che entra meno ciò che esce: {} % della portata.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ciò che entra sarebbe a {} K una volta miscelato, e ciò che esce è a {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ciò che scorre dentro un pezzo letto da un file: la superficie chiusa dello spazio riempito dal fluido, o il pezzo pieno che lo circonda, in STL, OBJ, PLY, glTF o STEP. Indica quali parti sono ingressi e uscite; un file in un solo pezzo viene diviso nelle sue facce. Discretizzato in 3D con raffinamento octree e strati alle pareti. Incomprimibile e stazionario (simpleFoam): laminare sotto un numero di Reynolds di 2300, k-ω SST sopra. Il calore non cambia il flusso.
@@ -1792,6 +1794,7 @@ line's end	fine della linea
 line's start	inizio della linea
 load factor	fattore di carico
 magnification	ingrandimento
+magnitude	modulo
 movement enlarged	spostamento ingrandito
 node	nodo
 nonuniform (a value for every cell)	non uniforme (un valore per ogni cella)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	la posizione della sezione non è un
 turbulence	turbolenza
 upwards	verso l’alto
 vertical movement (mm)	spostamento verticale (mm)
+with the turn	nel verso di rotazione
 y+ (min, mean, max)	y+ (min, medio, max)
 yields	snervamento
 {}  ·  Faces {}	{}  ·  Facce {}

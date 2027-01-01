@@ -857,6 +857,7 @@ Maximum	Maximum
 Maximum camber	Cambrure maximale
 Maximum shear	Cisaillement maximal
 Mean	Moyenne
+Mean around the axis	Moyenne autour de l'axe
 Mean coil diameter	Diamètre moyen du filetage
 Mean diameter	Diamètre moyen
 Mean non-orthogonality	Non-orthogonalité moyenne
@@ -1737,6 +1738,7 @@ Web shear area	Aire de cisaillement de l'âme
 Web thickness	Épaisseur de l'âme
 Wedge angle	Angle du coin
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Soude les coins écrits deux fois, supprime les triangles sans aire et les triangles répétés, retourne les triangles pour qu'ils concordent, et comble les petits trous. Ce qu'il ne peut pas trancher est laissé et compté.
+What a probe that stands still reads on average as the blades go by.	Ce qu'une sonde immobile lit en moyenne au passage des pales.
 What comes in less what goes out: {} % of the flow.	Ce qui entre moins ce qui sort : {} % du débit.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ce qui entre serait à {} K une fois mélangé, et ce qui sort est à {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce qui s'écoule dans une pièce lue d'un fichier : la surface fermée de l'espace que remplit le fluide, ou la pièce pleine qui l’entoure, en STL, OBJ, PLY, glTF ou STEP. Indiquez lesquelles de ses parties sont des entrées et des sorties ; un fichier d'un seul tenant est découpé en ses faces. Maillée en 3D par raffinement octree, avec des couches aux parois. Incompressible et stationnaire (simpleFoam) : laminaire sous un nombre de Reynolds de 2300, k-ω SST au-dessus. La chaleur ne modifie pas l'écoulement.
@@ -1792,6 +1794,7 @@ line's end	fin de la ligne
 line's start	début de la ligne
 load factor	coefficient de charge
 magnification	amplification
+magnitude	norme
 movement enlarged	mouvement amplifié
 node	nœud
 nonuniform (a value for every cell)	non uniforme (une valeur par cellule)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	la position de la coupe n'est pas un
 turbulence	turbulence
 upwards	vers le haut
 vertical movement (mm)	mouvement vertical (mm)
+with the turn	dans le sens de rotation
 y+ (min, mean, max)	y+ (min, moyenne, max)
 yields	plastifie
 {}  ·  Faces {}	{}  ·  Faces {}

@@ -734,3 +734,4 @@ blades that move past the baffles need the whole turn: leave passage out	unas pa
 the two cases have no field in common	los dos casos no tienen ningún campo en común
 {} is a {} in one case and a {} in the other	{} es un {} en un caso y un {} en el otro
 {} has other dimensions in each case: one may be of a gas and the other of a liquid	{} tiene otras dimensiones en cada caso: uno puede ser de un gas y el otro de un líquido
+nothing in this case turns, so it has no axis to go around	nada gira en este caso, así que no hay un eje alrededor del que ir

@@ -857,6 +857,7 @@ Maximum	最大值
 Maximum camber	最大弯度
 Maximum shear	最大剪应力
 Mean	均值
+Mean around the axis	绕轴平均
 Mean coil diameter	螺旋中径
 Mean diameter	平均直径
 Mean non-orthogonality	平均非正交性
@@ -1737,6 +1738,7 @@ Web shear area	腹板剪切面积
 Web thickness	腹板厚度
 Wedge angle	楔角
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	焊接重复写入的角点，去除无面积和重复的三角形，统一三角形朝向，并填补小孔。无法确定的部分保留并计数。
+What a probe that stands still reads on average as the blades go by.	叶片经过时静止探头读到的平均值。
 What comes in less what goes out: {} % of the flow.	流入减流出：流量的 {} %。
 What comes in would be at {} K once mixed, and what goes out is at {} K.	流入的流体混合后为 {} K，流出的为 {} K。
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	从文件读取的零件内部的流动：流体所充满空间的封闭表面或包围它的实心零件，格式为 STL、OBJ、PLY、glTF 或 STEP。请指明哪些部分是入口和出口；只有一个部分的文件会被切分成各个面。以八叉树加密划分三维网格，壁面带边界层。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。
@@ -1792,6 +1794,7 @@ line's end	线的终点
 line's start	线的起点
 load factor	荷载系数
 magnification	放大倍数
+magnitude	大小
 movement enlarged	位移已放大
 node	节点
 nonuniform (a value for every cell)	非均匀（每个单元一个值）
@@ -1807,6 +1810,7 @@ the position of the section is not a number	截面位置不是数字
 turbulence	湍流
 upwards	向上
 vertical movement (mm)	竖向位移（mm）
+with the turn	沿旋转方向
 y+ (min, mean, max)	y+（最小、平均、最大）
 yields	屈服
 {}  ·  Faces {}	{}  ·  面 {}

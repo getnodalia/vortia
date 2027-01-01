@@ -857,6 +857,7 @@ Maximum	Enimmäisarvo
 Maximum camber	Suurin kaarevuus
 Maximum shear	Suurin leikkaus
 Mean	Keskiarvo
+Mean around the axis	Keskiarvo akselin ympäri
 Mean coil diameter	Kierteen keskihalkaisija
 Mean diameter	Keskihalkaisija
 Mean non-orthogonality	Keskimääräinen epäortogonaalisuus
@@ -1737,6 +1738,7 @@ Web shear area	Uuman leikkauspinta-ala
 Web thickness	Uuman paksuus
 Wedge angle	Kiilan kulma
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Hitsaa kahdesti kirjoitetut kulmat, poistaa kolmiot ilman pinta-alaa ja toistuvat kolmiot, kääntää kolmiot naapureidensa mukaisiksi ja täyttää pienet reiät. Mitä se ei voi päättää, jää ja lasketaan.
+What a probe that stands still reads on average as the blades go by.	Mitä paikallaan pysyvä anturi lukee keskimäärin lapojen kulkiessa ohi.
 What comes in less what goes out: {} % of the flow.	Sisään virtaava miinus ulos virtaava: {} % virtauksesta.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Sisään virtaava olisi sekoittuneena {} K, ja ulos virtaava on {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Se, mikä virtaa tiedostosta luetun kappaleen sisällä: fluidin täyttämän tilan suljettu pinta tai sitä ympäröivä umpinainen kappale STL-, OBJ-, PLY-, glTF- tai STEP-muodossa. Kerro, mitkä osista ovat tulo- ja lähtöaukkoja; yksiosainen tiedosto jaetaan tahkoihinsa. Verkotetaan 3D:nä octree-tihennyksellä, seinillä kerrokset. Kokoonpuristumaton ja tasainen (simpleFoam): laminaarinen alle Reynoldsin luvun 2300, sen yli k-ω SST. Lämpö ei muuta virtausta.
@@ -1792,6 +1794,7 @@ line's end	viivan loppu
 line's start	viivan alku
 load factor	kuormakerroin
 magnification	suurennus
+magnitude	suuruus
 movement enlarged	liike suurennettu
 node	solmu
 nonuniform (a value for every cell)	epätasainen (arvo jokaiselle solulle)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	leikkauksen sijainti ei ole luku
 turbulence	turbulenssi
 upwards	ylöspäin
 vertical movement (mm)	pystysuora liike (mm)
+with the turn	pyörimissuuntaan
 y+ (min, mean, max)	y+ (pienin, keskiarvo, suurin)
 yields	myötää
 {}  ·  Faces {}	{}  ·  Pinnat {}

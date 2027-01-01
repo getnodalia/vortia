@@ -857,6 +857,7 @@ Maximum	最大
 Maximum camber	最大キャンバー
 Maximum shear	最大せん断
 Mean	平均
+Mean around the axis	軸まわりの平均
 Mean coil diameter	コイルの平均直径
 Mean diameter	平均直径
 Mean non-orthogonality	平均非直交性
@@ -1737,6 +1738,7 @@ Web shear area	ウェブのせん断面積
 Web thickness	ウェブ厚
 Wedge angle	くさびの角度
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	二度書かれた角を溶接し、面積のない三角形と重複したものを取り除き、三角形の向きをそろえ、小さな穴を埋めます。決定できないものは残され、数えられます。
+What a probe that stands still reads on average as the blades go by.	羽根が通り過ぎる間に、静止したプローブが平均して読む値です。
 What comes in less what goes out: {} % of the flow.	流入から流出を引いた差：流量の {} %。
 What comes in would be at {} K once mixed, and what goes out is at {} K.	流入が混ざりきると {} K、流出は {} K です。
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ファイルから読み込んだ部品の内部の流れです。流体が満たす空間の閉じた表面、またはそれを囲む中実の部品を STL、OBJ、PLY、glTF、STEP で渡します。どの部分が流入口と流出口かを指定してください。1 つの部分だけのファイルは面に分割します。壁に層を付け、八分木の細分化で 3D メッシュを作ります。非圧縮・定常（simpleFoam）で、レイノルズ数2300未満は層流、それ以上はk-ω SSTです。熱は流れを変えません。
@@ -1792,6 +1794,7 @@ line's end	線の終点
 line's start	線の始点
 load factor	荷重係数
 magnification	拡大率
+magnitude	大きさ
 movement enlarged	変位を拡大
 node	節点
 nonuniform (a value for every cell)	不均一 (セルごとの値)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	断面の位置が数値ではあり
 turbulence	乱れ
 upwards	上向き
 vertical movement (mm)	鉛直変位 (mm)
+with the turn	回転方向
 y+ (min, mean, max)	y+ (最小、平均、最大)
 yields	降伏
 {}  ·  Faces {}	{}  ·  面 {}

@@ -857,6 +857,7 @@ Maximum	Максимум
 Maximum camber	Максимално извиване
 Maximum shear	Максимално срязване
 Mean	Средно
+Mean around the axis	Средно около оста
 Mean coil diameter	Среден диаметър на навивката
 Mean diameter	Среден диаметър
 Mean non-orthogonality	Средна неортогоналност
@@ -1737,6 +1738,7 @@ Web shear area	Срязваща площ на кръста
 Web thickness	Дебелина на кръста
 Wedge angle	Ъгъл на клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Заварява повтарящите се ъгли, премахва триъгълниците без площ и повтарящите се, обръща триъгълниците да съвпадат със съседите си и запълва малки дупки. Онова, което не може да реши, се оставя и се брои.
+What a probe that stands still reads on average as the blades go by.	Какво отчита средно неподвижна сонда, докато лопатките минават.
 What comes in less what goes out: {} % of the flow.	Каквото влиза минус каквото излиза: {} % от дебита.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Каквото влиза, би било {} K след смесване, а каквото излиза, е {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Каквото тече вътре в детайл, прочетен от файл: затворената повърхност на пространството, изпълнено от флуида, или плътният детайл около него, като STL, OBJ, PLY, glTF или STEP. Посочете кои части са входове и изходи; файл от едно парче се разделя на страните си. Мрежа в 3D с octree сгъстяване и слоеве по стените. Несвиваемо и стационарно (simpleFoam): ламинарно под число на Рейнолдс 2300 и k-ω SST над него. Топлината не променя течението.
@@ -1792,6 +1794,7 @@ line's end	край на линията
 line's start	начало на линията
 load factor	коефициент на натоварване
 magnification	увеличение
+magnitude	големина
 movement enlarged	преместване увеличено
 node	възел
 nonuniform (a value for every cell)	нерегулярно (стойност за всяка клетка)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	позицията на сечени
 turbulence	турбулентност
 upwards	нагоре
 vertical movement (mm)	вертикално преместване (mm)
+with the turn	по посока на въртенето
 y+ (min, mean, max)	y+ (мин., средно, макс.)
 yields	преминава в течене
 {}  ·  Faces {}	{}  ·  Стени {}

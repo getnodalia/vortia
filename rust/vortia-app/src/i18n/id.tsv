@@ -857,6 +857,7 @@ Maximum	Maksimum
 Maximum camber	Lengkungan maksimum
 Maximum shear	Geser maksimum
 Mean	Rata-rata
+Mean around the axis	Rata-rata mengelilingi sumbu
 Mean coil diameter	Diameter rata-rata lilitan
 Mean diameter	Diameter rata-rata
 Mean non-orthogonality	Ketidakortogonalan rata-rata
@@ -1737,6 +1738,7 @@ Web shear area	Luas geser badan
 Web thickness	Tebal badan
 Wedge angle	Sudut baji
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Menyambungkan sudut yang ditulis dua kali, membuang segitiga tanpa luas dan yang berulang, memutar segitiga agar sesuai, dan mengisi lubang kecil. Yang tidak dapat diputuskan dibiarkan dan dihitung.
+What a probe that stands still reads on average as the blades go by.	Yang dibaca rata-rata oleh probe diam saat bilah-bilah lewat.
 What comes in less what goes out: {} % of the flow.	Yang masuk dikurangi yang keluar: {} % dari aliran.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Yang masuk akan bersuhu {} K setelah tercampur, dan yang keluar bersuhu {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Yang mengalir di dalam komponen yang dibaca dari berkas: permukaan tertutup dari ruang yang diisi fluida, atau bagian padat di sekelilingnya, sebagai STL, OBJ, PLY, glTF, atau STEP. Tentukan bagian mana yang menjadi saluran masuk dan keluar; berkas yang terdiri dari satu bagian dipotong menjadi muka-mukanya. Dijala dalam 3D dengan penghalusan octree dan lapisan pada dinding. Tak termampatkan dan tunak (simpleFoam): laminar di bawah bilangan Reynolds 2300, k-ω SST di atasnya. Panas tidak mengubah aliran.
@@ -1792,6 +1794,7 @@ line's end	akhir garis
 line's start	awal garis
 load factor	faktor beban
 magnification	pembesaran
+magnitude	besar
 movement enlarged	perpindahan diperbesar
 node	simpul
 nonuniform (a value for every cell)	tidak seragam (nilai untuk setiap sel)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	posisi penampang bukan angka
 turbulence	turbulensi
 upwards	ke atas
 vertical movement (mm)	perpindahan vertikal (mm)
+with the turn	searah putaran
 y+ (min, mean, max)	y+ (min, rata-rata, maks)
 yields	luluh
 {}  ·  Faces {}	{}  ·  Muka {}

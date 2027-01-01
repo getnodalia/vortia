@@ -857,6 +857,7 @@ Maximum	Maximum
 Maximum camber	Größte Wölbung
 Maximum shear	Maximale Schubspannung
 Mean	Mittelwert
+Mean around the axis	Mittelwert um die Achse
 Mean coil diameter	Mittlerer Windungsdurchmesser
 Mean diameter	Mittlerer Durchmesser
 Mean non-orthogonality	Mittlere Nichtorthogonalität
@@ -1737,6 +1738,7 @@ Web shear area	Schubfläche des Stegs
 Web thickness	Stegdicke
 Wedge angle	Keilwinkel
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Verschweißt doppelt geschriebene Ecken, entfernt Dreiecke ohne Fläche und doppelte Dreiecke, dreht Dreiecke, damit sie zu ihren Nachbarn passen, und füllt kleine Löcher. Was sich nicht entscheiden lässt, bleibt und wird gezählt.
+What a probe that stands still reads on average as the blades go by.	Was eine ruhende Sonde im Mittel misst, während die Blätter vorbeilaufen.
 What comes in less what goes out: {} % of the flow.	Was hineinfließt minus was herausfließt: {} % des Durchflusses.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Was hineinfließt, hätte gemischt {} K, und was herausfließt, hat {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Was in einem aus einer Datei gelesenen Teil strömt: die geschlossene Oberfläche des Raums, den das Fluid füllt, oder das massive Teil darum herum, als STL, OBJ, PLY, glTF oder STEP. Gib an, welche Teilflächen Ein- und Auslässe sind; eine Datei aus einem Stück wird in ihre Flächen zerlegt. In 3D durch Octree-Verfeinerung vernetzt, mit Schichten an den Wänden. Inkompressibel und stationär (simpleFoam): laminar unter einer Reynolds-Zahl von 2300, darüber k-ω SST. Die Wärme ändert die Strömung nicht.
@@ -1792,6 +1794,7 @@ line's end	Ende der Linie
 line's start	Anfang der Linie
 load factor	Lastfaktor
 magnification	Vergrößerung
+magnitude	Betrag
 movement enlarged	Bewegung vergrößert
 node	Knoten
 nonuniform (a value for every cell)	ungleichmäßig (ein Wert für jede Zelle)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	die Position des Schnitts ist keine 
 turbulence	Turbulenz
 upwards	nach oben
 vertical movement (mm)	vertikale Bewegung (mm)
+with the turn	in Drehrichtung
 y+ (min, mean, max)	y+ (min, Mittel, max)
 yields	fließt
 {}  ·  Faces {}	{}  ·  Flächen {}

@@ -857,6 +857,7 @@ Maximum	최대
 Maximum camber	최대 캠버
 Maximum shear	최대 전단
 Mean	평균
+Mean around the axis	축 둘레 평균
 Mean coil diameter	평균 코일 지름
 Mean diameter	평균 지름
 Mean non-orthogonality	평균 비직교성
@@ -1737,6 +1738,7 @@ Web shear area	웨브 전단 면적
 Web thickness	웨브 두께
 Wedge angle	쐐기 각도
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	두 번 적힌 꼭짓점을 용접하고, 면적이 없는 삼각형과 중복된 삼각형을 제거하며, 삼각형의 방향을 맞추고, 작은 구멍을 채웁니다. 결정할 수 없는 것은 남겨 두고 셉니다.
+What a probe that stands still reads on average as the blades go by.	날개가 지나가는 동안 정지한 프로브가 평균적으로 읽는 값입니다.
 What comes in less what goes out: {} % of the flow.	들어오는 양에서 나가는 양을 뺀 값: 유량의 {} %.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	들어오는 유체는 섞이면 {} K가 되고, 나가는 유체는 {} K입니다.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	파일에서 읽은 부품 내부의 흐름입니다. 유체가 채우는 공간의 닫힌 표면이나 그것을 둘러싼 속이 찬 부품을 STL, OBJ, PLY, glTF 또는 STEP으로 줍니다. 어느 부분이 입구와 출구인지 지정하세요. 한 덩어리인 파일은 면으로 나눕니다. 벽에 층을 두고 옥트리 세분화로 3D 메시를 만듭니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다.
@@ -1792,6 +1794,7 @@ line's end	선의 끝
 line's start	선의 시작
 load factor	하중 계수
 magnification	배율
+magnitude	크기
 movement enlarged	이동 확대
 node	절점
 nonuniform (a value for every cell)	비균일 (셀마다 값)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	단면의 위치가 숫자가 아닙
 turbulence	난류
 upwards	위쪽으로
 vertical movement (mm)	수직 이동 (mm)
+with the turn	회전 방향
 y+ (min, mean, max)	y+ (최소, 평균, 최대)
 yields	항복
 {}  ·  Faces {}	{} · 면 {}

@@ -1333,6 +1333,13 @@ pub const ES: &[(&str, &str)] = &[
     ("downwards", "hacia abajo"),
     ("upwards", "hacia arriba"),
     ("along the axis", "a lo largo del eje"),
+    ("Mean around the axis", "Media alrededor del eje"),
+    (
+        "What a probe that stands still reads on average as the blades go by.",
+        "Lo que lee de media una sonda quieta mientras pasan las palas.",
+    ),
+    ("with the turn", "en el sentido del giro"),
+    ("magnitude", "módulo"),
     ("Flow over {}", "Caudal entre {}"),
     ("What the blades push", "Lo que mueven las palas"),
     (

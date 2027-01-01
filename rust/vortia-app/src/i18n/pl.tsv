@@ -857,6 +857,7 @@ Maximum	Maksimum
 Maximum camber	Największe wygięcie
 Maximum shear	Maksymalne ścinanie
 Mean	Średnia
+Mean around the axis	Średnia wokół osi
 Mean coil diameter	Średnia średnica zwoju
 Mean diameter	Średnia średnica
 Mean non-orthogonality	Średnia nieortogonalność
@@ -1737,6 +1738,7 @@ Web shear area	Pole ścinania środnika
 Web thickness	Grubość środnika
 Wedge angle	Kąt klina
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Łączy narożniki zapisane dwukrotnie, usuwa trójkąty bez pola i powtórzone, obraca trójkąty, aby zgadzały się z sąsiadami, i wypełnia małe dziury. Tego, czego nie da się rozstrzygnąć, nie rusza się, tylko liczy.
+What a probe that stands still reads on average as the blades go by.	Co średnio odczytuje nieruchoma sonda, gdy mijają ją łopatki.
 What comes in less what goes out: {} % of the flow.	To, co wpływa, minus to, co wypływa: {} % przepływu.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	To, co wpływa, miałoby po wymieszaniu {} K, a to, co wypływa, ma {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	To, co płynie wewnątrz części wczytanej z pliku: zamknięta powierzchnia przestrzeni wypełnionej płynem, albo otaczająca ją pełna część, jako STL, OBJ, PLY, glTF lub STEP. Wskaż, które fragmenty są wlotami i wylotami; plik w jednym kawałku jest dzielony na ścianki. Siatka 3D z zagęszczaniem octree i warstwami przy ścianach. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 2300, powyżej k-ω SST. Ciepło nie zmienia przepływu.
@@ -1792,6 +1794,7 @@ line's end	koniec linii
 line's start	początek linii
 load factor	współczynnik obciążenia
 magnification	powiększenie
+magnitude	wartość bezwzględna
 movement enlarged	ruch powiększony
 node	węzeł
 nonuniform (a value for every cell)	nierównomierne (wartość dla każdej komórki)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	położenie przekroju nie jest liczb
 turbulence	turbulencja
 upwards	w górę
 vertical movement (mm)	ruch pionowy (mm)
+with the turn	zgodnie z obrotem
 y+ (min, mean, max)	y+ (min, średnia, maks.)
 yields	ulega uplastycznieniu
 {}  ·  Faces {}	{}  ·  Ściany {}

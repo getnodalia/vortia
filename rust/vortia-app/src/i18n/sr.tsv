@@ -857,6 +857,7 @@ Maximum	Максимум
 Maximum camber	Највећа закривљеност
 Maximum shear	Највеће смицање
 Mean	Средња вредност
+Mean around the axis	Средња вредност око осе
 Mean coil diameter	Средњи пречник навоја
 Mean diameter	Средњи пречник
 Mean non-orthogonality	Просечна неортогоналност
@@ -1737,6 +1738,7 @@ Web shear area	Површина смицања ребра
 Web thickness	Дебљина ребра
 Wedge angle	Угао клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Спаја углове записане двапут, уклања троуглове без површине и понављане, окреће троуглове да се слажу са суседима и попуњава мале рупе. Што не може да одлучи, остаје и броји се.
+What a probe that stands still reads on average as the blades go by.	Шта непомична сонда у просеку очитава док лопатице пролазе.
 What comes in less what goes out: {} % of the flow.	Оно што улази мање оно што излази: {} % протока.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Оно што улази имало би {} K када се измеша, а оно што излази има {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Оно што струји унутар дела учитаног из датотеке: затворена површина простора који флуид испуњава, или пуни део око њега, као STL, OBJ, PLY, glTF или STEP. Наведите који су делови површине улази и излази; датотека из једног комада дели се на своје стране. Мрежи се у 3D octree профињавањем, са слојевима на зидовима. Нестишљиво и стационарно (simpleFoam): ламинарно испод Рејнолдсовог броја 2300, k-ω SST изнад њега. Топлота не мења струјање.
@@ -1792,6 +1794,7 @@ line's end	крај линије
 line's start	почетак линије
 load factor	фактор оптерећења
 magnification	увећање
+magnitude	интензитет
 movement enlarged	увећано померање
 node	чвор
 nonuniform (a value for every cell)	неравномерно (вредност за сваку ћелију)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	положај пресека ниј
 turbulence	турбуленција
 upwards	нагоре
 vertical movement (mm)	вертикално померање (mm)
+with the turn	у смеру обртања
 y+ (min, mean, max)	y+ (минимум, средња, максимум)
 yields	попушта
 {}  ·  Faces {}	{}  ·  Површи {}

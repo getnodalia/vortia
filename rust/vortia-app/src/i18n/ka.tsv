@@ -857,6 +857,7 @@ Maximum	მაქსიმუმი
 Maximum camber	მაქსიმალური ამოზნექილობა
 Maximum shear	მაქსიმალური ძვრა
 Mean	საშუალო
+Mean around the axis	საშუალო ღერძის გარშემო
 Mean coil diameter	საშუალო ხვიის დიამეტრი
 Mean diameter	საშუალო დიამეტრი
 Mean non-orthogonality	საშუალო არაორთოგონალურობა
@@ -1737,6 +1738,7 @@ Web shear area	ქსელის კედლის ძვრის ფარ�
 Web thickness	ქსელის სისქე
 Wedge angle	სექტორის კუთხე
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	აერთიანებს ორჯერ ჩაწერილ წვეროებს, შორდება ფართობის არმქონე და განმეორებად სამკუთხედებს, აბრუნებს სამკუთხედებს ერთმანეთის შესაბამისად და ავსებს პატარა ხვრელებს. რისი გადაწყვეტაც არ შეიძლება, რჩება და ითვლება.
+What a probe that stands still reads on average as the blades go by.	რას კითხულობს საშუალოდ უძრავი ზონდი, როცა ფრთები ჩაუვლის.
 What comes in less what goes out: {} % of the flow.	რაც შედის გამოკლებული რაც გამოდის: ნაკადის {} %.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	რაც შედის, შერევის შემდეგ იქნებოდა {} K, ხოლო რაც გამოდის, არის {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	რაც მიედინება ფაილიდან წაკითხული დეტალის შიგნით: სითხით სავსე სივრცის ჩაკეტილი ზედაპირი, ან მის გარშემო მთლიანი დეტალი, STL, OBJ, PLY, glTF ან STEP სახით. მიუთითეთ, რომელი ნაწილებია შესასვლელები და გამოსასვლელები; ერთნაწილიანი ფაილი წახნაგებად იჭრება. იყოფა 3D ბადედ octree დაწვრილებით, კედლებზე ფენებით. უკუმშვადი და სტაციონარული (simpleFoam): ლამინარული რეინოლდსის 2300 რიცხვის ქვემოთ, k-ω SST მის ზემოთ. სითბო ნაკადს არ ცვლის.
@@ -1792,6 +1794,7 @@ line's end	ხაზის დასასრული
 line's start	ხაზის დასაწყისი
 load factor	დატვირთვის კოეფიციენტი
 magnification	გადიდება
+magnitude	სიდიდე
 movement enlarged	გადაადგილება გადიდებულია
 node	კვანძი
 nonuniform (a value for every cell)	არაერთგვაროვანი (მნიშვნელობა ყველა უჯრედზე)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	კვეთის პოზიც�
 turbulence	ტურბულენტობა
 upwards	ზემოთ
 vertical movement (mm)	ვერტიკალური გადაადგილება (მმ)
+with the turn	ბრუნვის მიმართულებით
 y+ (min, mean, max)	y+ (მინ, საშ, მაქს)
 yields	დენადობს
 {}  ·  Faces {}	{}  ·  წახნაგები {}

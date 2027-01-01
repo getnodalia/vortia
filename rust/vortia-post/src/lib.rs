@@ -20,6 +20,7 @@
 )]
 
 mod airfoil;
+mod around;
 mod balance;
 mod carry;
 mod case;
@@ -49,6 +50,7 @@ mod tube_bank;
 mod wall;
 
 pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, GasStream, SurfacePoint};
+pub use around::{Around, Ring};
 pub use balance::{BalanceHistory, MassBalance};
 pub use carry::{Carried, carry};
 pub use case::{Case, FieldReport, FieldValues, MAX_LINE_POINTS, PatchReport, Sample};

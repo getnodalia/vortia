@@ -14,11 +14,11 @@ use vortia_core::Vec3;
 use vortia_fields::{
     Data, Field, FieldValue, PatchField, ScalarField, SymmTensorField, VectorField,
 };
-use vortia_foamfile::{Dictionary, FoamFile, Value};
+use vortia_foamfile::{Dictionary, FoamFile, Value, pattern};
 use vortia_fv::{Boundary, FvGeometry, VectorBoundary};
 use vortia_mesh::{PatchKind, PolyMesh};
 
-use crate::case::{Case, key_matches};
+use crate::case::Case;
 use crate::error::{Result, SolverError};
 use crate::frames::Frames;
 use crate::heat::Heat;
@@ -419,7 +419,7 @@ impl Forces {
                 .patches()
                 .iter()
                 .enumerate()
-                .filter(|(_, p)| &p.name == w || key_matches(w, &p.name))
+                .filter(|(_, p)| &p.name == w || pattern::matches(w, &p.name))
                 .map(|(i, _)| i)
                 .collect();
             if found.is_empty() {

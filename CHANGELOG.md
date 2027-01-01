@@ -59,6 +59,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 - `simpleFoam`: `totalPressure` en `p`, y `pressureInletVelocity` y `pressureInletOutletVelocity` en `U`.
 - Mallador 2D: curvas interiores que ninguna celda cruza, cerradas o de lado a lado, para separar una zona; dos lados que reciben los mismos puntos, uno girado respecto del otro; y varias capas de celdas con altura variable.
 - `vortia rotor CASO [TIEMPO] [-density RHO] [-csv ARCHIVO]`: par, potencia y número de potencia de lo que gira, el par de cada pared y cuánto se llevan los dos en un recipiente cerrado. La pestaña Resultados, su informe y el asistente muestran lo mismo.
+- `vortia around CASO CAMPO X0 Y0 Z0 X1 Y1 Z1 PUNTOS [TIEMPO]`: un perfil a lo largo de una línea, promediado en toda la vuelta alrededor del eje de lo que gira, que es lo que lee de media una sonda quieta mientras pasan las palas. Los vectores salen hacia fuera, en el sentido del giro y a lo largo del eje. También en la tarjeta «Línea» de la ventana («Media alrededor del eje») y en el asistente.
 - `forcesControl { swinging yes; }`: para un flujo que oscila sin cambiar de media, `simpleFoam` acaba cuando lo que está quieto es la media. Si algo gira, mira todos los `forceCoeffs`.
 - Multimalla propia para matrices simétricas: es lo que resuelve ahora `solver GAMG` con un suavizador simétrico. El registro la llama `MGPCG`.
 
@@ -73,6 +74,7 @@ texto de la release en GitHub. Este registro sigue siendo el detalle para quien 
 
 ### Corregido
 
+- Los nombres de pared con expresiones regulares (`".*Wall"`, `"(lower|upper)Wall"`, `"(x|y).*"`) se entienden igual en las condiciones, las soluciones y los residuos. Antes un caso de OpenFOAM que los usara en un campo se rechazaba con «no condition for patch».
 - `blockMeshDict`: los bloques que se juntan en un eje con la cara recogida se unen alrededor de él, y no dejan un parche vacío.
 - El calor de una pared con funciones de pared en flujo incompresible: con agua (Pr de 6) salía el doble del real, y con aceites aún más; con aire no se notaba. La ley de pared de la temperatura sigue ahora a Jayatilleke (1969), comprobada contra el perfil de Kader (1981), y el solver escribe `alphat`. Afecta a los casos con `Pr` distinto del aire y paredes con `nut…WallFunction`, calculados con cualquier versión publicada hasta ahora: hay que repetirlos.
 - Un cálculo incompresible o de convección natural que se dispara para y lo dice. Antes podía llegar hasta la última iteración con velocidades sin sentido y darse por terminado.

@@ -857,6 +857,7 @@ Maximum	Maximum
 Maximum camber	Maximális homorúság
 Maximum shear	Legnagyobb nyírás
 Mean	Átlag
+Mean around the axis	Átlag a tengely körül
 Mean coil diameter	Átlagos menetátmérő
 Mean diameter	Átlagátmérő
 Mean non-orthogonality	Átlagos nemortogonalitás
@@ -1737,6 +1738,7 @@ Web shear area	Gyenge nyírási felület
 Web thickness	Gerincvastagság
 Wedge angle	Ékszög
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Összevonja a kétszer írt csúcsokat, eltávolítja a területtel nem rendelkező és az ismétlődő háromszögeket, a háromszögeket szomszédjaikhoz igazítja, és kitölti a kis lyukakat. Ami nem dönthető el, az megmarad és meg lesz számolva.
+What a probe that stands still reads on average as the blades go by.	Amit egy álló szonda átlagosan mér, miközben a lapátok elhaladnak mellette.
 What comes in less what goes out: {} % of the flow.	Ami belép, mínusz ami kilép: az áramlás {} %-a.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ami belép, összekeveredve {} K lenne, ami kilép, {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ami egy fájlból beolvasott alkatrész belsejében áramlik: a folyadék által kitöltött tér zárt felülete vagy az azt körülvevő tömör alkatrész STL, OBJ, PLY, glTF vagy STEP formátumban. Add meg, mely részei belépők és kilépők; az egy darabból álló fájl lapjaira bomlik. 3D-ben hálózva octree-finomítással, rétegekkel a falakon. Összenyomhatatlan és állandósult (simpleFoam): 2300-as Reynolds-szám alatt lamináris, fölötte k-ω SST. A hő nem változtatja meg az áramlást.
@@ -1792,6 +1794,7 @@ line's end	a vonal vége
 line's start	a vonal kezdete
 load factor	terhelési tényező
 magnification	nagyítás
+magnitude	nagyság
 movement enlarged	elmozdulás nagyítva
 node	csomópont
 nonuniform (a value for every cell)	nem egyenletes (érték minden cellához)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	A metszet helye nem szám
 turbulence	turbulencia
 upwards	felfelé
 vertical movement (mm)	függőleges elmozdulás (mm)
+with the turn	a forgás irányában
 y+ (min, mean, max)	y+ (min, átlag, max)
 yields	folyik
 {}  ·  Faces {}	{}  ·  Lapok {}

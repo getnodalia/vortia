@@ -82,6 +82,7 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     \x20      vortia foamtofluent [-type PATCH=TYPE]... FILE [CASE]\n\
     \x20      vortia probe CASE FIELD X Y Z [TIME]\n\
     \x20      vortia sample CASE FIELD X0 Y0 Z0 X1 Y1 Z1 POINTS [TIME]\n\
+    \x20      vortia around CASE FIELD X0 Y0 Z0 X1 Y1 Z1 POINTS [TIME]\n\
     \x20      vortia streamline CASE FIELD X Y Z [-backward] [TIME]\n\
     \x20      vortia export CASE csv|vtu FILE [TIME [FIELD...]]\n\
     \x20      vortia patch CASE PATCH FIELD [TIME]\n\
@@ -134,6 +135,8 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     foamtofluent write CASE/constant/polyMesh as a Fluent .msh file (ASCII)\n\
     probe        the value of FIELD in the cell holding the point\n\
     sample       FIELD along a line, as CSV: distance, point, cell, value\n\
+    around       the mean of FIELD around the axis of the rotor along a line, as CSV: distance,\n\
+    \x20            radius, height, value; a velocity is split into radial, around and axial\n\
     streamline   the path a particle follows through a vector FIELD, as CSV\n\
     \x20            (x, y, z, speed); -backward follows it upstream\n\
     export        every cell as CSV, or the mesh and fields as a VTK grid for ParaView\n\

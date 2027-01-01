@@ -7,10 +7,12 @@ use std::path::Path;
 use std::process::Command;
 
 use vortia_cases::{Geometry, Moving, StirredTank};
+use vortia_core::Vec3;
+use vortia_fields::{Data, Field};
 use vortia_post::{Case, Over, RotorReport, Way};
 
-/// Runs the case, which must end on its own, and reads its rotor.
-fn solve(tank: &StirredTank) -> RotorReport {
+/// Runs the case, which must end on its own.
+fn solved(tank: &StirredTank) -> (tempfile::TempDir, Case, String) {
     let dir = tempfile::tempdir().expect("a folder");
     vortia_cases::create(dir.path(), &Geometry::StirredTank(tank.clone())).expect("it is written");
     let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
@@ -22,9 +24,20 @@ fn solve(tank: &StirredTank) -> RotorReport {
     assert!(settled, "it did not settle");
     let case = Case::open(dir.path()).expect("the results open");
     let time = case.latest_time().expect("a time was written");
-    let mut rotors = case.rotors(&time, None).expect("the rotor is read");
+    (dir, case, time)
+}
+
+/// The one rotor of a case.
+fn rotor(case: &Case, time: &str) -> RotorReport {
+    let mut rotors = case.rotors(time, None).expect("the rotor is read");
     assert_eq!(rotors.len(), 1);
     rotors.remove(0)
+}
+
+/// Runs the case and reads its rotor.
+fn solve(tank: &StirredTank) -> RotorReport {
+    let (_dir, case, time) = solved(tank);
+    rotor(&case, &time)
 }
 
 /// A tank at the Reynolds number `re`, small enough for a test.
@@ -170,17 +183,34 @@ fn pitched_blades_push_as_much_as_measured_and_to_the_side_they_look() {
 }
 
 /// A turbine of its usual proportions takes between 4.2 and 6 on a fine mesh; this one is coarse,
-/// and reads less. The section of the same tank takes less than 1.
+/// and reads less. The section of the same tank takes less than 1. On average around the axis what
+/// leaves its blades goes at 0.5 to 0.98 of the speed of their tips in the measurements of seven
+/// authors that chapter 4 of A. Rammohan's thesis gathers.
 #[test]
 fn a_whole_tank_takes_the_power_of_a_turbine_and_its_walls_hold_it() {
     let mut tank = StirredTank::default();
     tank.set_whole(true);
     (tank.cells, tank.y_plus) = (24, 100.0);
-    let rotor = solve(&tank);
+    let (_dir, case, time) = solved(&tank);
+    let rotor = rotor(&case, &time);
     let number = rotor.power_number().expect("it turns in a known fluid");
     assert!((3.2..5.5).contains(&number), "{number}");
     let off = rotor.imbalance().expect("the tank is closed");
     assert!(off.abs() < 0.1, "{off}");
+
+    let (radius, level) = (0.5 * tank.rotor_diameter, tank.tank_diameter / 3.0);
+    let on = |z: f64| Vec3::new(1.1 * radius, 0.0, z);
+    let jet = case
+        .around_axis(&time, "U", on(level - 0.03), on(level + 0.03), 31)
+        .expect("the tank has an axis");
+    let peak = (jet.rings.iter())
+        .max_by(|a, b| a.value[0].total_cmp(&b.value[0]))
+        .expect("there is fluid");
+    let speed = peak.value[0] / (tank.omega() * radius);
+    assert!((0.5..0.98).contains(&speed), "{speed}");
+    assert!((peak.height - level).abs() < 0.01, "{peak:?}");
+    // Away from the blades it comes back towards them, or stands.
+    assert!(jet.rings[0].value[0] < 0.1 * peak.value[0], "{jet:?}");
 }
 
 /// The blades go past the baffles in time, starting from the steady flow of the same tank: where
@@ -239,6 +269,54 @@ fn blades_that_go_past_the_baffles_take_what_they_do_standing_still() {
     assert!(again.to_string().contains("already solved"), "{again}");
 }
 
+/// A flow known at every point, with a part that comes and goes around the axis and adds up to
+/// nothing: its means are what was put there, of half a tank as of a whole one.
+#[test]
+fn the_mean_around_the_axis_is_that_of_every_angle() {
+    let mut tank = StirredTank::default();
+    tank.set_whole(true);
+    (tank.cells, tank.y_plus) = (24, 100.0);
+    for passage in [false, true] {
+        tank.passage = passage;
+        let dir = tempfile::tempdir().expect("a folder");
+        vortia_cases::create(dir.path(), &Geometry::StirredTank(tank.clone())).expect("it is made");
+        let case = Case::open(dir.path()).expect("it opens");
+        let mut flow = Field::<Vec3>::read(dir.path().join("0/U")).expect("it has a flow");
+        let at = |c: &Vec3| {
+            let r = c.x.hypot(c.y);
+            let out = Vec3::new(c.x / r, c.y / r, 0.0);
+            let wave = (2.0 * c.y.atan2(c.x)).cos();
+            out * (c.z + wave) + Vec3::new(-out.y, out.x, 0.0) * (3.0 * r) + Vec3::new(0.0, 0.0, -r)
+        };
+        let centres = &case.geometry().cell_centres;
+        flow.internal = Data::NonUniform(centres.iter().map(at).collect());
+        flow.write(dir.path(), "1").expect("it is written");
+
+        // On a line that goes up from a point at 0.08 of the axis, wherever around it.
+        let (radius, high) = (0.08, 0.35);
+        let on = |z: f64| Vec3::new(-0.064, 0.048, z);
+        let means = case
+            .around_axis("1", "U", on(0.0), on(high), 8)
+            .expect("the tank has an axis");
+        for ring in &means.rings[1..6] {
+            let [out, around, along] = ring.value[..] else {
+                panic!("{ring:?}");
+            };
+            // As far off as half a cell.
+            let near = |a: f64, b: f64| (a - b).abs() < 0.012;
+            assert!((ring.radius - radius).abs() < 1.0e-12, "{ring:?}");
+            assert!(near(out, ring.height), "{passage}: {ring:?}");
+            assert!(near(around, 3.0 * radius), "{passage}: {ring:?}");
+            assert!(near(along, -radius), "{passage}: {ring:?}");
+        }
+        // Past the surface there is nothing, and the table says so.
+        assert!(means.rings[7].value.is_empty());
+        let table = means.csv("U");
+        assert!(table.starts_with("distance,radius,height,U_radial,U_around,U_axial\n"));
+        assert!(table.ends_with("e-1,,,\n"), "{table}");
+    }
+}
+
 #[test]
 fn a_tank_made_and_read_in_the_terminal() {
     let vortia = |args: &[&str]| {
@@ -281,6 +359,16 @@ fn a_tank_made_and_read_in_the_terminal() {
     let (read, said) = vortia(&["rotor", &tank, "-density", "0"]);
     assert!(!read && said.contains("positive"), "{said}");
     assert!(!vortia(&["rotor", &tank, "-density", "water"]).0);
+    let (read, said) = vortia(&[
+        "around", &tank, "p", "0.08", "0", "0", "0.09", "0", "0", "2",
+    ]);
+    assert!(
+        read && said.starts_with("distance,radius,height,p\n") && !said.ends_with(",\n"),
+        "{said}"
+    );
+    let line = ["0.08", "0", "0", "0.09", "0"];
+    let asked = [&["around", &tank, "U"], &line[..], &["up", "2"]].concat();
+    assert!(!vortia(&asked).0);
 
     let moving = path("moving");
     let (made, said) = vortia(&[
@@ -310,4 +398,6 @@ fn a_tank_made_and_read_in_the_terminal() {
     assert!(vortia(&["solve", &still]).0);
     let (read, said) = vortia(&["rotor", &still]);
     assert!(!read && said.contains("nothing turns"), "{said}");
+    let (read, said) = vortia(&["around", &still, "U", "0", "0", "0", "0.01", "0", "0", "2"]);
+    assert!(!read && said.contains("no axis"), "{said}");
 }

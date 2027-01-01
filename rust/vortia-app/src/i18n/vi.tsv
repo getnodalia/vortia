@@ -857,6 +857,7 @@ Maximum	Tối đa
 Maximum camber	Độ cong lớn nhất
 Maximum shear	Ứng suất cắt lớn nhất
 Mean	Trung bình
+Mean around the axis	Trung bình quanh trục
 Mean coil diameter	Đường kính trung bình vòng xoắn
 Mean diameter	Đường kính trung bình
 Mean non-orthogonality	Độ không trực giao trung bình
@@ -1737,6 +1738,7 @@ Web shear area	Diện tích cắt của bụng
 Web thickness	Độ dày bụng
 Wedge angle	Góc nêm
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Hàn các góc được ghi hai lần, loại bỏ tam giác không có diện tích và tam giác lặp, đổi hướng tam giác cho khớp nhau, và lấp các lỗ nhỏ. Phần không quyết định được thì giữ lại và được đếm.
+What a probe that stands still reads on average as the blades go by.	Giá trị trung bình mà một đầu đo đứng yên đọc được khi các cánh quay qua.
 What comes in less what goes out: {} % of the flow.	Phần vào trừ phần ra: {} % lưu lượng.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Phần vào sẽ ở {} K khi đã hòa trộn, còn phần ra ở {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Dòng chảy bên trong một chi tiết đọc từ tệp: bề mặt kín của không gian mà chất lưu lấp đầy, hoặc chi tiết đặc bao quanh nó, dạng STL, OBJ, PLY, glTF hoặc STEP. Hãy chỉ ra phần nào là cửa vào và cửa ra; tệp chỉ có một phần được cắt thành các mặt. Chia lưới 3D bằng cách làm mịn octree, có các lớp trên thành. Không nén được và dừng (simpleFoam): chảy tầng dưới số Reynolds 2300, k-ω SST ở trên đó. Nhiệt không làm thay đổi dòng chảy.
@@ -1792,6 +1794,7 @@ line's end	điểm cuối của đường
 line's start	điểm đầu của đường
 load factor	hệ số tải
 magnification	phóng đại
+magnitude	độ lớn
 movement enlarged	chuyển vị đã phóng đại
 node	nút
 nonuniform (a value for every cell)	không đều (một giá trị cho mỗi ô)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	vị trí của mặt cắt không p
 turbulence	rối
 upwards	lên trên
 vertical movement (mm)	chuyển vị đứng (mm)
+with the turn	theo chiều quay
 y+ (min, mean, max)	y+ (nhỏ nhất, trung bình, lớn nhất)
 yields	chảy dẻo
 {}  ·  Faces {}	{}  ·  Mặt {}

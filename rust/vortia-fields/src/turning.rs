@@ -15,12 +15,12 @@
 use std::path::Path;
 
 use vortia_core::Vec3;
-use vortia_foamfile::{Dictionary, Entry, FoamFile, RawPolyMesh, Value};
+use vortia_foamfile::{Dictionary, Entry, FoamFile, RawPolyMesh, Value, pattern};
 use vortia_mesh::{Patch, PatchKind, PolyMesh};
 
 use crate::VectorField;
 use crate::error::{FieldError, Result};
-use crate::field::{PatchField, pattern_matches};
+use crate::field::PatchField;
 use crate::value::FieldValue;
 
 const FILE: &str = "constant/MRFProperties";
@@ -223,7 +223,7 @@ impl TurningZone {
         patch.kind == PatchKind::Wall
             && match &self.moving {
                 Some(walls) => walls.contains(&patch.name),
-                None => !self.still.iter().any(|n| pattern_matches(n, &patch.name)),
+                None => !self.still.iter().any(|n| pattern::matches(n, &patch.name)),
             }
     }
 
@@ -269,7 +269,7 @@ impl TurningZone {
             .map(|l| (l.iter().filter_map(Value::as_word).map(str::to_owned)).collect())
             .unwrap_or_default();
         for s in &still {
-            if !mesh.patches().iter().any(|p| pattern_matches(s, &p.name)) {
+            if !mesh.patches().iter().any(|p| pattern::matches(s, &p.name)) {
                 return Err(bad(&format!("no patch '{s}'")));
             }
         }

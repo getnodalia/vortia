@@ -18,7 +18,7 @@
 //! (see [`crate::heat`]).
 
 use vortia_core::Vec3;
-use vortia_foamfile::{Dictionary, Entry};
+use vortia_foamfile::{Dictionary, Entry, pattern};
 use vortia_fv::correction;
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{self, Convection, FaceMean, SnGrad};
@@ -28,7 +28,7 @@ use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, soluti
 use vortia_fv::{Boundary, FvGeometry, LduMatrix, Performance, VectorMatrix};
 use vortia_mesh::PolyMesh;
 
-use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches, read_dict};
+use crate::case::{Case, KINEMATIC_DIFFUSIVITY, read_dict};
 use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::convergence::Watched;
 use crate::driven::{Incompressible, PRESSURE_KINDS, VELOCITY_KINDS};
@@ -151,7 +151,7 @@ impl Relaxation {
             .or_else(|| {
                 d.entries().rev().find_map(|(k, _)| {
                     (k.starts_with('"') || k.contains('|') || k.contains(".*"))
-                        .then(|| key_matches(k.trim_matches('"'), name))
+                        .then(|| pattern::matches(k.trim_matches('"'), name))
                         .filter(|&m| m)
                         .and_then(|_| d.scalar(k))
                 })
@@ -783,7 +783,7 @@ fn first_residuals<'a>(
             .map(|(_, p)| p.initial_residual)
     };
     fields.iter().filter_map(move |&field| {
-        let (_, tolerance) = control.iter().find(|(k, _)| key_matches(k, field))?;
+        let (_, tolerance) = control.iter().find(|(k, _)| pattern::matches(k, field))?;
         let first = if field == "U" {
             ["Ux", "Uy", "Uz"]
                 .iter()

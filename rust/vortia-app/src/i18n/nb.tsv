@@ -857,6 +857,7 @@ Maximum	Maksimum
 Maximum camber	Største krumning
 Maximum shear	Maksimal skjær
 Mean	Gjennomsnitt
+Mean around the axis	Middelverdi rundt aksen
 Mean coil diameter	Gjennomsnittlig spiraldiameter
 Mean diameter	Gjennomsnittlig diameter
 Mean non-orthogonality	Gjennomsnittlig ikke-ortogonalitet
@@ -1737,6 +1738,7 @@ Web shear area	Steg-skjærareal
 Web thickness	Stegtykkelse
 Wedge angle	Kilevinkel
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sveiser hjørnene som er skrevet to ganger, fjerner trekanter uten areal og gjentatte, vender trekanter slik at de stemmer, og fyller små hull. Det den ikke kan avgjøre, lar den stå og teller det.
+What a probe that stands still reads on average as the blades go by.	Det en sonde i ro måler i gjennomsnitt mens bladene går forbi.
 What comes in less what goes out: {} % of the flow.	Det som går inn minus det som går ut: {} % av strømmen.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Det som går inn, ville holdt {} K etter blanding, og det som går ut, holder {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Det som strømmer inni en del lest fra en fil: den lukkede overflaten av rommet fluidet fyller, eller den massive delen rundt det, som STL, OBJ, PLY, glTF eller STEP. Angi hvilke av flatene som er innløp og utløp; en fil i ett stykke deles i sidene sine. Deles inn i 3D med octree-forfining og lag på veggene. Inkompressibel og stasjonær (simpleFoam): laminær under et Reynolds-tall på 2300, k-ω SST over. Varmen endrer ikke strømningen.
@@ -1792,6 +1794,7 @@ line's end	linjens slutt
 line's start	linjens start
 load factor	lastfaktor
 magnification	forstørrelse
+magnitude	størrelse
 movement enlarged	bevegelse forstørret
 node	node
 nonuniform (a value for every cell)	ikke-uniform (én verdi per celle)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	posisjonen til snittet er ikke et ta
 turbulence	turbulens
 upwards	oppover
 vertical movement (mm)	vertikal bevegelse (mm)
+with the turn	med omdreiningen
 y+ (min, mean, max)	y+ (min, middel, maks)
 yields	flyter
 {}  ·  Faces {}	{}  ·  flater {}

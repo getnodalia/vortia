@@ -857,6 +857,7 @@ Maximum	Максимум
 Maximum camber	Максимальная кривизна
 Maximum shear	Наибольший сдвиг
 Mean	Среднее
+Mean around the axis	Среднее вокруг оси
 Mean coil diameter	Средний диаметр витка
 Mean diameter	Средний диаметр
 Mean non-orthogonality	Средняя неортогональность
@@ -1737,6 +1738,7 @@ Web shear area	Площадь среза стенки
 Web thickness	Толщина стенки
 Wedge angle	Угол клина
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Сваривает углы, записанные дважды, удаляет треугольники без площади и повторяющиеся, поворачивает треугольники, чтобы они согласовались с соседями, и заполняет малые отверстия. То, что не удаётся решить, остаётся и подсчитывается.
+What a probe that stands still reads on average as the blades go by.	Что в среднем показывает неподвижный зонд, пока мимо проходят лопасти.
 What comes in less what goes out: {} % of the flow.	Что входит минус что выходит: {} % расхода.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	То, что входит, после смешения имело бы {} K, а то, что выходит, имеет {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Что течёт внутри детали, прочитанной из файла: замкнутая поверхность пространства, заполненного жидкостью, или сплошная деталь вокруг него, в виде STL, OBJ, PLY, glTF или STEP. Укажите, какие её части являются входами и выходами; файл из одного куска делится на грани. Сетка в 3D с измельчением octree и слоями у стенок. Несжимаемое и стационарное (simpleFoam): ламинарное при числе Рейнольдса ниже 2300, выше k-ω SST. Тепло не меняет течение.
@@ -1792,6 +1794,7 @@ line's end	конец линии
 line's start	начало линии
 load factor	коэффициент нагрузки
 magnification	увеличение
+magnitude	модуль
 movement enlarged	перемещение увеличено
 node	узел
 nonuniform (a value for every cell)	неравномерное (значение для каждой ячейки)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	положение сечения �
 turbulence	турбулентность
 upwards	вверх
 vertical movement (mm)	вертикальное перемещение (мм)
+with the turn	по направлению вращения
 y+ (min, mean, max)	y+ (мин., среднее, макс.)
 yields	текучесть
 {}  ·  Faces {}	{}  ·  Граней {}

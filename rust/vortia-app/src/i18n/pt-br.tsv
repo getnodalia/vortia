@@ -857,6 +857,7 @@ Maximum	Máximo
 Maximum camber	Curvatura máxima
 Maximum shear	Cisalhamento máximo
 Mean	Média
+Mean around the axis	Média em torno do eixo
 Mean coil diameter	Diâmetro médio da espira
 Mean diameter	Diâmetro médio
 Mean non-orthogonality	Não ortogonalidade média
@@ -1737,6 +1738,7 @@ Web shear area	Área de cisalhamento da alma
 Web thickness	Espessura da alma
 Wedge angle	Ângulo da cunha
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Solda os cantos escritos duas vezes, remove triângulos sem área e repetidos, vira os triângulos para concordar com os vizinhos e preenche pequenos furos. O que não consegue decidir é deixado e contado.
+What a probe that stands still reads on average as the blades go by.	O que uma sonda parada lê em média enquanto as pás passam.
 What comes in less what goes out: {} % of the flow.	O que entra menos o que sai: {} % da vazão.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	O que entra ficaria a {} K depois de misturado, e o que sai está a {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	O que escoa dentro de uma peça lida de um arquivo: a superfície fechada do espaço que o fluido preenche, ou a peça maciça ao redor dele, em STL, OBJ, PLY, glTF ou STEP. Diga quais de suas partes são entradas e saídas; um arquivo de uma só parte é dividido em suas faces. Malha 3D por refinamento octree, com camadas nas paredes. Incompressível e estacionário (simpleFoam): laminar abaixo de um número de Reynolds de 2300, k-ω SST acima. O calor não altera o escoamento.
@@ -1792,6 +1794,7 @@ line's end	fim da linha
 line's start	início da linha
 load factor	fator de carga
 magnification	ampliação
+magnitude	módulo
 movement enlarged	movimento ampliado
 node	nó
 nonuniform (a value for every cell)	não uniforme (um valor para cada célula)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	a posição da seção não é um n�
 turbulence	turbulência
 upwards	para cima
 vertical movement (mm)	movimento vertical (mm)
+with the turn	no sentido do giro
 y+ (min, mean, max)	y+ (mín., média, máx.)
 yields	escoa
 {}  ·  Faces {}	{}  ·  Faces {}

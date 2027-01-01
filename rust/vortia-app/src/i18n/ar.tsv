@@ -857,6 +857,7 @@ Maximum	الحد الأقصى
 Maximum camber	أقصى تقوّس
 Maximum shear	أكبر قص
 Mean	المتوسط
+Mean around the axis	المتوسط حول المحور
 Mean coil diameter	متوسط قطر اللفة
 Mean diameter	القطر المتوسط
 Mean non-orthogonality	متوسط عدم التعامد
@@ -1737,6 +1738,7 @@ Web shear area	مساحة قص العصب
 Web thickness	سماكة العصب
 Wedge angle	زاوية الإسفين
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	يدمج الأركان المكتوبة مرتين، ويزيل المثلثات بلا مساحة والمكررة، ويقلب المثلثات لتتوافق مع جيرانها، ويملأ الثقوب الصغيرة. ما لا يستطيع البتّ فيه يُترك ويُحسب.
+What a probe that stands still reads on average as the blades go by.	ما يقرؤه مسبار ثابت في المتوسط أثناء مرور الريش.
 What comes in less what goes out: {} % of the flow.	ما يدخل ناقص ما يخرج: {} % من التدفق.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	ما يدخل يكون عند {} K بعد الخلط، وما يخرج عند {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	ما يجري داخل قطعة مقروءة من ملف: السطح المغلق للحيز الذي يملؤه المائع، أو القطعة المصمتة المحيطة به، بصيغة STL أو OBJ أو PLY أو glTF أو STEP. حدد أي أجزائه مداخل وأيها مخارج؛ الملف المكوّن من جزء واحد يُقطع إلى أوجهه. شبكة ثلاثية الأبعاد بتنعيم octree مع طبقات على الجدران. غير قابل للانضغاط ومستقر (simpleFoam): صفائحي تحت عدد رينولدز 2300 وk-ω SST فوقه. الحرارة لا تغيّر الجريان.
@@ -1792,6 +1794,7 @@ line's end	نهاية الخط
 line's start	بداية الخط
 load factor	معامل الحمل
 magnification	التكبير
+magnitude	المقدار
 movement enlarged	الحركة مكبَّرة
 node	العقدة
 nonuniform (a value for every cell)	غير منتظم (قيمة لكل خلية)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	موضع المقطع ليس رقم�
 turbulence	اضطراب
 upwards	إلى الأعلى
 vertical movement (mm)	الحركة الرأسية (mm)
+with the turn	مع الدوران
 y+ (min, mean, max)	y+ (الأدنى، المتوسط، الأعلى)
 yields	يخضع
 {}  ·  Faces {}	{}  ·  الأوجه {}

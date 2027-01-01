@@ -857,6 +857,7 @@ Maximum	מקסימום
 Maximum camber	קמור מקסימלי
 Maximum shear	גזירה מקסימלית
 Mean	ממוצע
+Mean around the axis	ממוצע סביב הציר
 Mean coil diameter	קוטר ממוצע של הברגה
 Mean diameter	קוטר ממוצע
 Mean non-orthogonality	אי־אורתוגונליות ממוצעת
@@ -1737,6 +1738,7 @@ Web shear area	שטח גזירה של הניב
 Web thickness	עובי הניב
 Wedge angle	זווית הטריז
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	מלחים פינות שנכתבו פעמיים, מסירים משולשים ללא שטח ומשולשים חוזרים, הופכים משולשים כך שיתאימו לשכניהם וממלאים חורים קטנים. מה שאינו ניתן להכרעה נשאר וייספר.
+What a probe that stands still reads on average as the blades go by.	מה שגשש נייח קורא בממוצע כשהלהבים חולפים על פניו.
 What comes in less what goes out: {} % of the flow.	מה שנכנס פחות מה שיוצא: {} % מהזרימה.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	מה שנכנס היה ב-{} K לאחר ערבוב, ומה שיוצא הוא ב-{} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	מה שזורם בתוך חלק שנקרא מקובץ: המשטח הסגור של החלל שהנוזל ממלא, או החלק המוצק שסביבו, כ-STL, OBJ, PLY, glTF או STEP. ציינו אילו מחלקיו הם כניסות ויציאות; קובץ מחלק אחד נחתך לפאותיו. רשת תלת-ממדית בעידון octree עם שכבות על הדפנות. בלתי דחיס ועמיד (simpleFoam): למינרי מתחת למספר ריינולדס 2300, ומעליו k-ω SST. החום אינו משנה את הזרימה.
@@ -1792,6 +1794,7 @@ line's end	סוף הקו
 line's start	תחילת הקו
 load factor	מקדם עומס
 magnification	הגדלה
+magnitude	גודל
 movement enlarged	תנועה מוגדלת
 node	צומת
 nonuniform (a value for every cell)	לא אחיד (ערך לכל תא)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	מיקום החתך אינו מספ�
 turbulence	טורבולנציה
 upwards	כלפי מעלה
 vertical movement (mm)	תנועה אנכית (מ"מ)
+with the turn	עם כיוון הסיבוב
 y+ (min, mean, max)	y+ (מינ', ממוצע, מקס')
 yields	מגיע לכניעה
 {}  ·  Faces {}	{}  ·  פאות {}

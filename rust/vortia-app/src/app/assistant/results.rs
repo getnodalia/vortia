@@ -408,6 +408,19 @@ fn points(case: &Case, time: &str, input: &Value, out: &mut Value) -> Result<(),
         let count = maybe_number(line, "points")?
             .unwrap_or(21.0)
             .clamp(2.0, 200.0) as usize;
+        if line.get("around").and_then(Value::as_bool) == Some(true) {
+            let means = case
+                .around_axis(time, field, from, to, count)
+                .map_err(said)?;
+            let row = |r: &vortia_post::Ring| json!({"distance": r.distance, "radius": r.radius, "height": r.height, "value": r.value});
+            add(
+                out,
+                "line",
+                json!({"field": field, "kind": if means.vector { "vector" } else { "scalar" },
+                       "means": means.rings.iter().map(row).collect::<Vec<_>>()}),
+            );
+            return Ok(());
+        }
         let (values, samples) = case
             .sample_line(time, field, from, to, count)
             .map_err(said)?;

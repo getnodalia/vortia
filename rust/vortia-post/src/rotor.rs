@@ -271,6 +271,11 @@ impl Case {
             .collect()
     }
 
+    /// How the first rotor of the case turns.
+    pub(crate) fn turn_of_rotor(&self, time: &str) -> Result<Option<Turn>> {
+        Ok(self.turning_walls(time)?.first().map(|r| r.turn))
+    }
+
     fn turning_walls(&self, time: &str) -> Result<Vec<Rotor>> {
         let mesh = self.mesh();
         let mut rotors: Vec<Rotor> = Vec::new();

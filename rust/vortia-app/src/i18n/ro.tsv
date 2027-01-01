@@ -857,6 +857,7 @@ Maximum	Maxim
 Maximum camber	Cambrare maximă
 Maximum shear	Forfecare maximă
 Mean	Medie
+Mean around the axis	Media în jurul axei
 Mean coil diameter	Diametrul mediu al spirei
 Mean diameter	Diametrul mediu
 Mean non-orthogonality	Neortogonalitate medie
@@ -1737,6 +1738,7 @@ Web shear area	Aria de forfecare a inimii
 Web thickness	Grosimea inimii
 Wedge angle	Unghiul penei
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sudează colțurile scrise de două ori, scoate triunghiurile fără arie și cele repetate, întoarce triunghiurile ca să se potrivească vecinilor și umple găurile mici. Ce nu poate decide rămâne și se numără.
+What a probe that stands still reads on average as the blades go by.	Ce citește în medie o sondă nemișcată pe măsură ce trec paletele.
 What comes in less what goes out: {} % of the flow.	Ce intră minus ce iese: {} % din debit.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ce intră ar fi la {} K odată amestecat, iar ce iese este la {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce curge în interiorul unei piese citite dintr-un fișier: suprafața închisă a spațiului umplut de fluid, sau piesa plină din jurul lui, ca STL, OBJ, PLY, glTF sau STEP. Spune care dintre părți sunt intrări și ieșiri; un fișier dintr-o singură bucată este împărțit în fețele lui. Discretizat 3D prin rafinare octree, cu straturi pe pereți. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea.
@@ -1792,6 +1794,7 @@ line's end	sfârșitul liniei
 line's start	începutul liniei
 load factor	factor de încărcare
 magnification	amplificare
+magnitude	modul
 movement enlarged	deplasare mărită
 node	nod
 nonuniform (a value for every cell)	neuniform (o valoare pentru fiecare celulă)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	poziția secțiunii nu este un numă
 turbulence	turbulență
 upwards	în sus
 vertical movement (mm)	deplasare verticală (mm)
+with the turn	în sensul rotației
 y+ (min, mean, max)	y+ (minim, medie, maxim)
 yields	cedează
 {}  ·  Faces {}	{}  ·  Fețe {}

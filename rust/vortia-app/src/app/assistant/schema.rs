@@ -282,6 +282,8 @@ fn case_results() -> ToolSpec {
                 "line": object(json!({
                     "field": words("its name"), "from": point("in m"), "to": point("in m"),
                     "points": number("how many, 21 when left out"),
+                    "around": {"type": "boolean", "description": "the mean around the axis of the \
+                        rotor at each point; a vector as away from it, with the turn, along it"},
                 }), &["field", "from", "to"]),
             }),
             &[],

@@ -857,6 +857,7 @@ Maximum	Maximum
 Maximum camber	Största kamber
 Maximum shear	Största skjuvning
 Mean	Medelvärde
+Mean around the axis	Medelvärde runt axeln
 Mean coil diameter	Medelspiraldiameter
 Mean diameter	Medeldiameter
 Mean non-orthogonality	Genomsnittlig icke-ortogonalitet
@@ -1737,6 +1738,7 @@ Web shear area	Livets skjuvarea
 Web thickness	Livtjocklek
 Wedge angle	Kilens vinkel
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sammanfogar hörn som skrivits två gånger, tar bort trianglar utan area och upprepade, vänder trianglar så att de stämmer med grannarna och fyller små hål. Det som inte kan avgöras lämnas kvar och räknas.
+What a probe that stands still reads on average as the blades go by.	Vad en stillastående sond i genomsnitt mäter när bladen passerar.
 What comes in less what goes out: {} % of the flow.	Det som kommer in minus det som går ut: {} % av flödet.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Det som kommer in skulle hålla {} K efter blandning, och det som går ut håller {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Det som strömmar inuti en del som lästs från en fil: den slutna ytan av rummet som fluiden fyller, eller den solida delen runt det, som STL, OBJ, PLY, glTF eller STEP. Ange vilka av ytorna som är inlopp och utlopp; en fil i ett stycke delas upp i sina sidor. Nätindelas i 3D med octree-förfining och lager på väggarna. Inkompressibel och stationär (simpleFoam): laminär under ett Reynolds-tal på 2300, k-ω SST däröver. Värmen ändrar inte strömningen.
@@ -1792,6 +1794,7 @@ line's end	linjens slut
 line's start	linjens början
 load factor	lastfaktor
 magnification	förstoring
+magnitude	belopp
 movement enlarged	förstorad förflyttning
 node	nod
 nonuniform (a value for every cell)	ojämnt (ett värde för varje cell)
@@ -1807,6 +1810,7 @@ the position of the section is not a number	snittets position är inte ett tal
 turbulence	turbulens
 upwards	uppåt
 vertical movement (mm)	vertikal förflyttning (mm)
+with the turn	med rotationen
 y+ (min, mean, max)	y+ (min, medel, max)
 yields	flyter
 {}  ·  Faces {}	{}  ·  Ytor {}
