@@ -167,7 +167,7 @@ fn moving_file(case: &Path) -> Result<Option<Dictionary>> {
         Some(kind) => kind == "staticFvMesh",
         None => d.dict("mover").is_none(),
     };
-    Ok(Some(d).filter(|_| !still))
+    Ok((!still).then_some(d))
 }
 
 /// Whether the case asks for a mesh that moves in time.

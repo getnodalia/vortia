@@ -395,7 +395,6 @@ mod tests {
             turning: Vec::new(),
             conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); mesh.patches().len()],
             assignable: vec![true, false, false, false, false, false],
-            turning: Vec::new(),
         };
         assert!(!bc.fixes_value(0));
         assert!(bc.fixes_value(1));

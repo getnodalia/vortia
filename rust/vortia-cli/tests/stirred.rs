@@ -163,19 +163,19 @@ fn blades_that_go_past_the_baffles_take_what_they_do_standing_still() {
     assert!((ratio - 1.0).abs() < 0.015, "{ratio}");
     assert!((turned.speed / steady.speed - 1.0).abs() < 1.0e-9);
 
-    let tip = |case: &Case| {
-        let patch = case.mesh().patch("rotor").expect("it has blades");
-        (patch.start..patch.start + patch.size)
-            .map(|f| case.geometry().face_centres[f])
-            .max_by(|a, b| a.x.hypot(a.y).total_cmp(&b.x.hypot(b.y)))
-            .map(|p| p.y.atan2(p.x))
-            .expect("it has faces")
+    // The same face of a blade, where it is now and where it was drawn.
+    let drawn = Case::open(&moving).expect("it opens");
+    let patch = case.mesh().patch("rotor").expect("it has blades");
+    let angle = |case: &Case, face: usize| {
+        let at = case.geometry().face_centres[face];
+        at.y.atan2(at.x).to_degrees()
     };
-    let apart = (tip(&case) - tip(&Case::open(&moving).expect("it opens"))).to_degrees();
-    // 120 rpm are 720 degrees a second, and six blades look the same every 60.
+    // 120 rpm are 720 degrees a second.
     let gone = 720.0 * time.parse::<f64>().expect("a time");
-    let off = (apart - gone).rem_euclid(60.0);
-    assert!(off.min(60.0 - off) < 0.1, "{apart} {gone}");
+    for face in patch.start..patch.start + patch.size {
+        let off = (angle(&case, face) - angle(&drawn, face) - gone).rem_euclid(360.0);
+        assert!(off.min(360.0 - off) < 1.0e-3, "{off} past {gone}");
+    }
 
     let again = vortia_post::carry(&still, None, &moving).expect_err("it is solved");
     assert!(again.to_string().contains("already solved"), "{again}");
