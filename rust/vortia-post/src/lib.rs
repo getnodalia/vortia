@@ -69,7 +69,7 @@ pub use nozzle::{
 pub use openings::{OpeningFlow, OpeningTemperature, OpeningsReport};
 pub use refinement::{Refinement, Trend, refinement};
 pub use report::{Metric, SECTION_SCHEMA, SectionReport};
-pub use rotor::{Over, RotorReport, Swinging, Through, WallTorque};
+pub use rotor::{Over, Pumped, RotorReport, Swinging, Through, WallTorque, Way};
 pub use seal::{MAX_REPORT_BYTES, Sealed, digest, seal};
 pub use section::{Density, SectionAnalysis, SectionOptions};
 pub use sha256::sha256_hex;

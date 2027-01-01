@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四周封闭、顶壁滑动的方形腔体：层流、不可压、稳态（simpleFoam）。默认雷诺数 100，即 Ghia 等人（1982）的算例。
 A steel plate pulled from one end: the stress piles up at the hole.	一端受拉的钢板：应力在孔处集中。
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左侧流入流体的直二维通道：层流、不可压、稳态（simpleFoam）。
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	中央有转子的槽的俯视图，槽壁上可有挡板，也可没有。不可压缩定常流动（simpleFoam），叶片周围的流体在随叶片旋转的坐标系中求解：雷诺数低于 300 时为层流，高于 300 时为湍流。结果给出每米叶片的扭矩和功率。没有叶片和挡板时，就是两个圆柱之间的流动，其层流扭矩有精确解。也可以用拉什顿涡轮对整个槽进行三维求解。
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	中央有转子的槽的俯视图，槽壁上可有挡板，也可没有。不可压缩定常流动（simpleFoam），叶片周围的流体在随叶片旋转的坐标系中求解：雷诺数低于 300 时为层流，高于 300 时为湍流。结果给出每米叶片的扭矩和功率。没有叶片和挡板时，就是两个圆柱之间的流动，其层流扭矩有精确解。也可以用拉什顿涡轮或斜叶对整个槽进行三维求解。
 A thin plate loaded in its own plane	在其自身平面内受载的薄板
 A wall for each of the {} parts, to read their forces apart	为 {} 个零件各设一面壁，以分别读取其受力
 A wing	机翼
@@ -182,8 +182,11 @@ Blade angle at the inlet	入口叶片角
 Blade angle at the outlet	出口叶片角
 Blade height	叶片高度
 Blade length	叶片长度
+Blade pitch	叶片倾角
 Blade thickness	叶片厚度
+Blade width	叶片宽度
 Blades	叶片
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	叶片装在从上方伸入的轴上。倾角大于 0 度时将液体向下推，小于 0 度时向上推，与转动方向无关。求解需要几分钟。
 Blades that turn in a tank	在槽中旋转的叶片
 Blank	空白
 Blank drawing	空白图纸
@@ -566,6 +569,7 @@ Flow across heated tubes	横掠热管的流动
 Flow deflection	流动偏转
 Flow depth	水深
 Flow out	流出量
+Flow over {}	流量除以 {}
 Flow turning round a convex corner through an expansion fan.	流经凸角膨胀波扇的转折。
 Flow velocity stopped	流速停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	梯形明渠的水深、正常水深、临界水深与弗劳德数。
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	满足压力预算的管道直径
 Pipe length	管道长度
 Pipes and channels	管道与渠道
 Pipes, valves, manifolds…	管道、阀门、歧管…
+Pitched blades	斜叶
 Place the matching case '{}' beside the data file.	请将匹配的算例“{}”放在数据文件旁边。
 Planar nozzle	平面喷管
 Planar slot	平面狭缝
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	物体前方的风洞段
 Tunnel at each side	物体两侧的风洞段
 Tunnel behind the body	物体后方的风洞段
+Turbine	涡轮
 Turbine above the bottom	涡轮距底部高度
 Turbulence	湍流
 Turbulence intensity	湍流强度
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	穿过计算域内某平面的量�
 What happened	发生了什么
 What is solved	求解范围
 What opens at start and what Home remembers.	启动时打开什么，以及首页记住什么。
+What the blades push	叶片推动的流量
 What the indicator reads, the true speed and the Mach number for one flight condition.	指示空速、真空速与某一飞行条件下的马赫数。
 Wheel diameter	叶轮直径
 Wheel zoom speed	滚轮缩放速度
@@ -1747,6 +1754,7 @@ Width	宽度
 Wing area	机翼面积
 Wire diameter	线径
 With Nodalia's own kernel	使用 Nodalia 自研内核
+With a disc	带圆盘
 With edges	带边
 Without edges	不带边
 Wood	木材
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	管壁杨氏模量
 Your own agents over MCP	通过 MCP 使用你自己的智能体
 Your own geometry	自定义几何
 Zero-lift angle	零升力角
+along the axis	沿轴向
 axis {} is not x, y or z	轴 {} 不是 x、y 或 z
 chords	倍弦长
 constant	恒定
 deformation	变形
 distance {}	距离 {}
+downwards	向下
 enlarged	已放大
 from rho	来自 rho
 from the {} folder	来自 {} 文件夹
@@ -1785,6 +1795,7 @@ magnification	放大倍数
 movement enlarged	位移已放大
 node	节点
 nonuniform (a value for every cell)	非均匀（每个单元一个值）
+outwards	向外
 peak	峰值
 per deg	每度
 point	点
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	求解核心意外�
 the file	文件
 the position of the section is not a number	截面位置不是数字
 turbulence	湍流
+upwards	向上
 vertical movement (mm)	竖向位移（mm）
 y+ (min, mean, max)	y+（最小、平均、最大）
 yields	屈服

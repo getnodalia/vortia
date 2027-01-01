@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Minden oldalán zárt négyzetes doboz, amelynek felső fala csúszik: lamináris, összenyomhatatlan, állandósult (simpleFoam). Alapértelmezett Reynolds-szám 100, Ghia és munkatársai (1982) esete.
 A steel plate pulled from one end: the stress piles up at the hole.	Acéllemez, amelyet az egyik végén húznak: a feszültség a furatnál torlódik.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Egyenes 2D-s csatorna, bal oldalról érkező folyadékkal: lamináris, összenyomhatatlan, állandósult (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Tartály közepén rotorral, felülről nézve, a falán terelőlapokkal vagy anélkül. Összenyomhatatlan és állandósult (simpleFoam), a lapátok körüli folyadékot velük együtt forgó rendszerben oldja meg: 300-as Reynolds-szám alatt lamináris, felette turbulens. Az eredmények a nyomatékot és a teljesítményt adják a lapát minden méterére. Lapátok és terelőlapok nélkül ez a két henger közötti áramlás, amelynek lamináris nyomatéka pontosan ismert. A teljes tartály is megoldható 3D-ben, Rushton-turbinával.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Tartály közepén rotorral, felülről nézve, a falán terelőlapokkal vagy anélkül. Összenyomhatatlan és állandósult (simpleFoam), a lapátok körüli folyadékot velük együtt forgó rendszerben oldja meg: 300-as Reynolds-szám alatt lamináris, felette turbulens. Az eredmények a nyomatékot és a teljesítményt adják a lapát minden méterére. Lapátok és terelőlapok nélkül ez a két henger közötti áramlás, amelynek lamináris nyomatéka pontosan ismert. A teljes tartály is megoldható 3D-ben, Rushton-turbinával vagy döntött lapátokkal.
 A thin plate loaded in its own plane	Vékony lemez, amelyet a saját síkjában terhelnek
 A wall for each of the {} parts, to read their forces apart	Külön fal minden {} alkatrészhez, hogy az erőik külön olvashatók legyenek
 A wing	Szárny
@@ -182,8 +182,11 @@ Blade angle at the inlet	Lapátszög a belépésnél
 Blade angle at the outlet	Lapátszög a kilépésnél
 Blade height	Lapátmagasság
 Blade length	Lapáthossz
+Blade pitch	A lapátok dőlése
 Blade thickness	Lapátok vastagsága
+Blade width	Lapátszélesség
 Blades	Lapátok
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Lapátok egy felülről érkező tengelyen. 0 fok fölötti dőléssel lefelé, 0 alatt felfelé nyomják a folyadékot, bármerre is forognak. A megoldás néhány percig tart.
 Blades that turn in a tank	Tartályban forgó lapátok
 Blank	Üres
 Blank drawing	Üres rajz
@@ -566,6 +569,7 @@ Flow across heated tubes	Áramlás forró csövekre merőlegesen
 Flow deflection	Áramlásirány-eltérés
 Flow depth	Áramlási mélység
 Flow out	Kiáramlás
+Flow over {}	Térfogatáram osztva: {}
 Flow turning round a convex corner through an expansion fan.	Áramlás iránya egy domború sarok körül, expanziós ventilátoron át.
 Flow velocity stopped	Az áramlási sebesség nullára csökkent
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Áramlás, normál és kritikus mélység, valamint Froude-szám trapéz keresztmetszetű csatornában.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Csőátmérő nyomásköltségvetéshez
 Pipe length	Csőhossz
 Pipes and channels	Csövek és csatornák
 Pipes, valves, manifolds…	Csövek, szelepek, elosztók…
+Pitched blades	Döntött lapátok
 Place the matching case '{}' beside the data file.	Helyezze az egyező „{}” esetet az adatfájl mellé.
 Planar nozzle	Síkfúvóka
 Planar slot	Síkbeli rés
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Alagút a test előtt
 Tunnel at each side	Alagút mindkét oldalon
 Tunnel behind the body	Alagút a test mögött
+Turbine	Turbina
 Turbine above the bottom	Turbina a fenék felett
 Turbulence	Turbulencia
 Turbulence intensity	Turbulenciaintenzitás
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Azon a síkon átmenő mennyiség, 
 What happened	Mi történt
 What is solved	Mit old meg
 What opens at start and what Home remembers.	Mi nyílik meg induláskor, és mit jegyez meg a Kezdőlap.
+What the blades push	Amit a lapátok mozgatnak
 What the indicator reads, the true speed and the Mach number for one flight condition.	Amit a műszer mutat, a valódi sebesség és a Mach-szám egy repülési állapotra.
 Wheel diameter	Járókerék átmérője
 Wheel zoom speed	Görgős nagyítás sebessége
@@ -1747,6 +1754,7 @@ Width	Szélesség
 Wing area	Szárnyfelület
 Wire diameter	Huzaltávolság
 With Nodalia's own kernel	A Nodalia saját magkernelével
+With a disc	Tárcsával
 With edges	Élekkel
 Without edges	Élek nélkül
 Wood	Fa
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	A fal Young-modulusa
 Your own agents over MCP	Saját ügynökei MCP-n keresztül
 Your own geometry	Saját geometria
 Zero-lift angle	Nulla emelőerőhöz tartozó szög
+along the axis	a tengely mentén
 axis {} is not x, y or z	Az {} tengely nem x, y vagy z
 chords	húrhossz
 constant	állandó
 deformation	alakváltozás
 distance {}	távolság {}
+downwards	lefelé
 enlarged	nagyítva
 from rho	a rho-ból
 from the {} folder	a(z) {} mappából
@@ -1785,6 +1795,7 @@ magnification	nagyítás
 movement enlarged	elmozdulás nagyítva
 node	csomópont
 nonuniform (a value for every cell)	nem egyenletes (érték minden cellához)
+outwards	kifelé
 peak	csúcs
 per deg	fokonként
 point	pont
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	A motor váratlanul
 the file	a fájl
 the position of the section is not a number	A metszet helye nem szám
 turbulence	turbulencia
+upwards	felfelé
 vertical movement (mm)	függőleges elmozdulás (mm)
 y+ (min, mean, max)	y+ (min, átlag, max)
 yields	folyik

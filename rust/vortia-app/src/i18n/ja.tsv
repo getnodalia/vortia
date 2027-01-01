@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四方が閉じ、上壁が滑る正方形の箱: 層流・非圧縮性・定常 (simpleFoam)。既定のレイノルズ数は 100 で、Ghia ら (1982) の事例です。
 A steel plate pulled from one end: the stress piles up at the hole.	鋼板の一端を引っ張る: 応力は穴に集中します。
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左から流体が流入する、直線的な 2D チャネル: 層流・非圧縮性・定常 (simpleFoam)。
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	中央にローターがある槽を上から見たもので、壁の邪魔板はあってもなくてもかまいません。非圧縮の定常流れ（simpleFoam）で、羽根の周りの流体は羽根とともに回る座標系で解きます。レイノルズ数 300 未満は層流、それ以上は乱流です。結果には羽根 1 メートルあたりのトルクと動力が示されます。羽根も邪魔板もなければ 2 つの円筒の間の流れになり、その層流トルクは厳密に知られています。槽全体を、ラシュトンタービン付きの 3D で解くこともできます。
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	中央にローターがある槽を上から見たもので、壁の邪魔板はあってもなくてもかまいません。非圧縮の定常流れ（simpleFoam）で、羽根の周りの流体は羽根とともに回る座標系で解きます。レイノルズ数 300 未満は層流、それ以上は乱流です。結果には羽根 1 メートルあたりのトルクと動力が示されます。羽根も邪魔板もなければ 2 つの円筒の間の流れになり、その層流トルクは厳密に知られています。槽全体を、ラシュトンタービンまたは傾斜羽根付きの 3D で解くこともできます。
 A thin plate loaded in its own plane	自身の面内で荷重を受ける薄い板
 A wall for each of the {} parts, to read their forces apart	{} 個の部品それぞれに壁を作成し、力を個別に読み取れるようにします
 A wing	翼
@@ -182,8 +182,11 @@ Blade angle at the inlet	入口の羽根角度
 Blade angle at the outlet	出口の羽根角度
 Blade height	羽根の高さ
 Blade length	羽根の長さ
+Blade pitch	羽根の傾斜角
 Blade thickness	羽根の厚さ
+Blade width	羽根の幅
 Blades	羽根
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	上から入る軸に付いた羽根です。傾斜角が 0 度より大きいと液体を下へ、0 度より小さいと上へ押します。回転方向は問いません。解くのに数分かかります。
 Blades that turn in a tank	槽の中で回る羽根
 Blank	空白
 Blank drawing	空の図面
@@ -566,6 +569,7 @@ Flow across heated tubes	加熱した管を横切る流れ
 Flow deflection	流れの偏向
 Flow depth	流れの深さ
 Flow out	流出量
+Flow over {}	流量 ÷ {}
 Flow turning round a convex corner through an expansion fan.	凸の角を膨張扇を通って回る流れ。
 Flow velocity stopped	流速が停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	台形水路の流れ、等流水深、限界水深、フルード数。
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	圧力損失の予算に基づく管径
 Pipe length	管長
 Pipes and channels	管路と水路
 Pipes, valves, manifolds…	管、弁、マニホールド…
+Pitched blades	傾斜羽根
 Place the matching case '{}' beside the data file.	一致するケース '{}' をデータファイルの隣に配置してください。
 Planar nozzle	平面ノズル
 Planar slot	平面の隙間
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	物体の前方のトンネル
 Tunnel at each side	両側のトンネル
 Tunnel behind the body	物体の後方のトンネル
+Turbine	タービン
 Turbine above the bottom	底からタービンまでの高さ
 Turbulence	乱流
 Turbulence intensity	乱流強度
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	領域内の断面を通過する�
 What happened	発生したこと
 What is solved	解く範囲
 What opens at start and what Home remembers.	起動時に開くものと、ホームが記憶するものです。
+What the blades push	羽根が送る流量
 What the indicator reads, the true speed and the Mach number for one flight condition.	計器の指示値、真の速度、ある飛行状態のマッハ数。
 Wheel diameter	羽根車の直径
 Wheel zoom speed	ホイールズームの速度
@@ -1747,6 +1754,7 @@ Width	幅
 Wing area	翼面積
 Wire diameter	線径
 With Nodalia's own kernel	Nodalia 独自のカーネル付き
+With a disc	ディスク付き
 With edges	辺あり
 Without edges	辺なし
 Wood	木材
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	壁のヤング率
 Your own agents over MCP	MCP で接続する独自のエージェント
 Your own geometry	独自の形状
 Zero-lift angle	零揚力角
+along the axis	軸方向
 axis {} is not x, y or z	軸 {} は x、y、z のいずれでもありません
 chords	翼弦
 constant	一定
 deformation	変形
 distance {}	距離 {}
+downwards	下向き
 enlarged	拡大
 from rho	rho から
 from the {} folder	{} フォルダーから
@@ -1785,6 +1795,7 @@ magnification	拡大率
 movement enlarged	変位を拡大
 node	節点
 nonuniform (a value for every cell)	不均一 (セルごとの値)
+outwards	外向き
 peak	ピーク
 per deg	度あたり
 point	点
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	エンジンが予�
 the file	ファイル
 the position of the section is not a number	断面の位置が数値ではありません
 turbulence	乱れ
+upwards	上向き
 vertical movement (mm)	鉛直変位 (mm)
 y+ (min, mean, max)	y+ (最小、平均、最大)
 yields	降伏

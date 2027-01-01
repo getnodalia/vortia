@@ -13,10 +13,11 @@ use vortia_fields::Turn;
 use vortia_foamfile::{Dictionary, Entry, FoamFile, Value};
 use vortia_mesh::PatchKind;
 
-use crate::case::Case;
+use crate::case::{Case, FieldValues};
 use crate::error::{PostError, Result};
 use crate::forces::{ForceReference, ForceReport};
 use crate::history::History;
+use crate::section::area_and_centre;
 
 /// The torque about the axis on one wall, split into its two parts.
 #[derive(Debug, Clone, PartialEq)]
@@ -66,6 +67,32 @@ impl Through {
         self.rise / GRAVITY
     }
 }
+
+/// Which way a rotor in a closed vessel pushes what is about it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Way {
+    /// Away from the axis.
+    Outwards,
+    /// Along the axis: down and up in a case whose axis is `z`.
+    Down,
+    Up,
+    /// Along an axis that is not upright.
+    Along,
+}
+
+/// What leaves the cylinder the blades sweep by the side most of it does, less what comes back
+/// through that side.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Pumped {
+    /// In m³/s.
+    pub flow: f64,
+    pub way: Way,
+}
+
+/// How far past the blades' edges what they push is counted, over their diameter.
+const PAST: f64 = 0.01;
+/// The blades are the walls that get to this part of the radius.
+const BLADES: f64 = 0.9;
 
 const GRAVITY: f64 = 9.806_65;
 /// How many iterations a mean is taken over, and how few there may be.
@@ -123,9 +150,17 @@ pub struct RotorReport {
     pub swinging: Option<Swinging>,
     /// Of the only rotor of an incompressible flow that comes in and goes out.
     pub through: Option<Through>,
+    /// Of a rotor in a closed vessel in 3D.
+    pub pumped: Option<Pumped>,
 }
 
 impl RotorReport {
+    /// The flow number of an impeller: what it pushes over `N D³`.
+    pub fn flow_number(&self) -> Option<f64> {
+        let size = self.speed / (2.0 * PI) * self.diameter.powi(3);
+        self.pumped.filter(|_| size > 0.0).map(|p| p.flow / size)
+    }
+
     /// The power the fluid takes: negative when it gives it.
     pub fn taken(&self) -> Option<f64> {
         let density = match self.density {
@@ -292,6 +327,7 @@ impl Case {
         // The least and the most the two kinds of wall are away from the axis, and along it.
         let (mut near, mut far) = ([f64::MAX; 2], [0.0_f64; 2]);
         let (mut low, mut high) = (f64::MAX, f64::MIN);
+        let mut reached = Vec::new();
         for patch in mesh.patches() {
             if patch.kind != PatchKind::Wall || patch.size == 0 {
                 continue;
@@ -321,6 +357,7 @@ impl Case {
                 if turns {
                     low = low.min(along);
                     high = high.max(along);
+                    reached.push((away, along));
                 }
             }
         }
@@ -380,12 +417,72 @@ impl Case {
             exact,
             swinging: None,
             through: None,
+            pumped: None,
         };
+        if closed && !flat {
+            let blades =
+                (reached.iter()).filter(|(away, _)| *away > 0.5 * BLADES * report.diameter);
+            let ends = blades.fold([f64::MAX, f64::MIN], |[l, h], (_, along)| {
+                [l.min(*along), h.max(*along)]
+            });
+            report.pumped = self.pumped(time, (origin, axis), ends, 0.5 * report.diameter);
+            if let Some(pumped) = &mut report.pumped {
+                pumped.flow *= passages as f64;
+            }
+        }
         if !closed && rotors.len() == 1 {
             report.through = self.through(time, passages as f64 / if flat { long } else { 1.0 });
         }
         report.swinging = self.swinging(time, (origin, axis), &report);
         Ok(report)
+    }
+
+    /// What blades that sweep the cylinder of this `radius` between two `ends` of the axis push out
+    /// of it, and by which side: through its ends as the planes past them have it, and what is
+    /// left through its round side, for no more can come in than goes out.
+    fn pumped(
+        &self,
+        time: &str,
+        (origin, axis): (Vec3, Vec3),
+        ends: [f64; 2],
+        radius: f64,
+    ) -> Option<Pumped> {
+        let Ok(FieldValues::Vector(u)) = self.field(time, "U") else {
+            return None;
+        };
+        let out = |end: f64, normal: Vec3| -> Option<f64> {
+            let at = origin + axis * end + normal * (PAST * 2.0 * radius);
+            let (mut flow, mut met) = (0.0, false);
+            for cut in self.slice(at, normal).ok()? {
+                let Some((area, centre)) = area_and_centre(&cut.points) else {
+                    continue;
+                };
+                if (centre - at).norm() < radius {
+                    flow += u.get(cut.cell)?.dot(normal) * area;
+                    met = true;
+                }
+            }
+            (met && flow.is_finite()).then_some(flow)
+        };
+        let [low, high] = ends;
+        let (back, ahead) = (out(low, axis * -1.0)?, out(high, axis)?);
+        let way = |forward: bool| {
+            let up = if forward { axis.z } else { -axis.z };
+            match up {
+                up if up > 0.999 => Way::Up,
+                up if up < -0.999 => Way::Down,
+                _ => Way::Along,
+            }
+        };
+        [
+            (back, way(false)),
+            (ahead, way(true)),
+            (-back - ahead, Way::Outwards),
+        ]
+        .into_iter()
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .filter(|(flow, _)| *flow > 0.0)
+        .map(|(flow, way)| Pumped { flow, way })
     }
 
     /// What goes through the case, times `scale`, and how much its total pressure rises.
@@ -519,6 +616,7 @@ mod tests {
             exact: None,
             swinging: None,
             through: Some(Through { flow: 0.01, rise }),
+            pumped: None,
         };
         let part = |r: RotorReport| r.efficiency();
         let near = |a: Option<f64>, b: f64| (a.unwrap() - b).abs() < 1.0e-12;

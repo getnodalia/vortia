@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Квадратная коробка, закрытая со всех сторон, у которой скользит верхняя стенка: ламинарное, несжимаемое, стационарное (simpleFoam). Число Рейнольдса по умолчанию 100, случай Гиа и др. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Стальная пластина, растянутая с одного конца: напряжение концентрируется у отверстия.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Прямой 2D-канал с потоком, входящим слева: ламинарное, несжимаемое, стационарное (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Бак с ротором в центре, вид сверху, с перегородками на стенке или без них. Несжимаемое стационарное течение (simpleFoam); жидкость вокруг лопастей рассчитывается в системе, которая вращается вместе с ними: ламинарная при числе Рейнольдса ниже 300, турбулентная выше. Результаты дают момент и мощность на метр лопасти. Без лопастей и перегородок это течение между двумя цилиндрами, ламинарный момент которого известен точно. Весь бак тоже можно рассчитать в 3D, с турбиной Раштона.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Бак с ротором в центре, вид сверху, с перегородками на стенке или без них. Несжимаемое стационарное течение (simpleFoam); жидкость вокруг лопастей рассчитывается в системе, которая вращается вместе с ними: ламинарная при числе Рейнольдса ниже 300, турбулентная выше. Результаты дают момент и мощность на метр лопасти. Без лопастей и перегородок это течение между двумя цилиндрами, ламинарный момент которого известен точно. Весь бак тоже можно рассчитать в 3D, с турбиной Раштона или с наклонными лопастями.
 A thin plate loaded in its own plane	Тонкая пластина, нагруженная в своей плоскости
 A wall for each of the {} parts, to read their forces apart	Стенка для каждой из {} деталей, чтобы читать их силы раздельно
 A wing	Крыло
@@ -182,8 +182,11 @@ Blade angle at the inlet	Угол лопасти на входе
 Blade angle at the outlet	Угол лопасти на выходе
 Blade height	Высота лопастей
 Blade length	Длина лопастей
+Blade pitch	Наклон лопастей
 Blade thickness	Толщина лопастей
+Blade width	Ширина лопастей
 Blades	Лопасти
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Лопасти на валу, входящем сверху. При наклоне больше 0 градусов они гонят жидкость вниз, меньше 0 — вверх, куда бы ни вращались. Расчёт занимает несколько минут.
 Blades that turn in a tank	Лопасти, вращающиеся в баке
 Blank	Пустой
 Blank drawing	Пустой чертёж
@@ -566,6 +569,7 @@ Flow across heated tubes	Обтекание нагретых труб
 Flow deflection	Отклонение потока
 Flow depth	Глубина потока
 Flow out	Расход наружу
+Flow over {}	Расход, делённый на {}
 Flow turning round a convex corner through an expansion fan.	Поворот потока вокруг выпуклого угла через веер расширения.
 Flow velocity stopped	Скорость потока остановилась
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Глубина потока, нормальная и критическая глубина и число Фруда для трапециевидного канала.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Диаметр трубы по бюджет�
 Pipe length	Длина трубы
 Pipes and channels	Трубы и каналы
 Pipes, valves, manifolds…	Трубы, клапаны, коллекторы…
+Pitched blades	Наклонные лопасти
 Place the matching case '{}' beside the data file.	Положите подходящую задачу «{}» рядом с файлом данных.
 Planar nozzle	Плоское сопло
 Planar slot	Плоская щель
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Труба перед телом
 Tunnel at each side	Труба с каждой стороны
 Tunnel behind the body	Труба за телом
+Turbine	Турбина
 Turbine above the bottom	Турбина над дном
 Turbulence	Турбулентность
 Turbulence intensity	Интенсивность турбулентности
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Что проходит через 
 What happened	Что произошло
 What is solved	Что решается
 What opens at start and what Home remembers.	Что открывается при запуске и что помнит «Главная».
+What the blades push	Что гонят лопасти
 What the indicator reads, the true speed and the Mach number for one flight condition.	Что показывает указатель, истинная скорость и число Маха для одного режима полёта.
 Wheel diameter	Диаметр колеса
 Wheel zoom speed	Скорость масштабирования колесом
@@ -1747,6 +1754,7 @@ Width	Ширина
 Wing area	Площадь крыла
 Wire diameter	Диаметр проволоки
 With Nodalia's own kernel	Собственным ядром Nodalia
+With a disc	С диском
 With edges	С рёбрами
 Without edges	Без рёбер
 Wood	Дерево
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Модуль Юнга стенки
 Your own agents over MCP	Собственные агенты через MCP
 Your own geometry	Своя геометрия
 Zero-lift angle	Угол нулевой подъёмной силы
+along the axis	вдоль оси
 axis {} is not x, y or z	ось {} — не x, y или z
 chords	хорд
 constant	постоянная
 deformation	деформация
 distance {}	расстояние {}
+downwards	вниз
 enlarged	увеличено
 from rho	из rho
 from the {} folder	из папки {}
@@ -1785,6 +1795,7 @@ magnification	увеличение
 movement enlarged	перемещение увеличено
 node	узел
 nonuniform (a value for every cell)	неравномерное (значение для каждой ячейки)
+outwards	наружу
 peak	пик
 per deg	на градус
 point	точка
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	ядро неожи
 the file	файл
 the position of the section is not a number	положение сечения — не число
 turbulence	турбулентность
+upwards	вверх
 vertical movement (mm)	вертикальное перемещение (мм)
 y+ (min, mean, max)	y+ (мин., среднее, макс.)
 yields	текучесть

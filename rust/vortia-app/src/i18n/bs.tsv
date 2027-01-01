@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kvadratna kutija zatvorena sa svih strana čiji se gornji zid kliže: laminaran, nestišljiv, ustaljen (simpleFoam). Rejnoldsov broj 100 podrazumijevano, slučaj Ghia i dr. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Čelična ploča zategnuta s jednog kraja: naprezanje se gomila kod rupe.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Prav 2D kanal kroz koji fluid ulazi s lijeve strane: laminaran, nestišljiv, ustaljen (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Posuda s rotorom u sredini, gledana odozgo, sa pregradama na zidu ili bez njih. Nestišljivo i stacionarno (simpleFoam), a fluid oko lopatica rješava se u sistemu koji se okreće s njima: laminarno ispod Reynoldsovog broja 300, turbulentno iznad njega. Rezultati daju moment i snagu po metru lopatice. Bez lopatica i pregrada to je strujanje između dva cilindra, čiji je laminarni moment tačno poznat. Cijela posuda može se riješiti i u 3D, s Rushtonovom turbinom.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Posuda s rotorom u sredini, gledana odozgo, sa pregradama na zidu ili bez njih. Nestišljivo i stacionarno (simpleFoam), a fluid oko lopatica rješava se u sistemu koji se okreće s njima: laminarno ispod Reynoldsovog broja 300, turbulentno iznad njega. Rezultati daju moment i snagu po metru lopatice. Bez lopatica i pregrada to je strujanje između dva cilindra, čiji je laminarni moment tačno poznat. Cijela posuda može se riješiti i u 3D, s Rushtonovom turbinom ili s nagnutim lopaticama.
 A thin plate loaded in its own plane	Tanka ploča opterećena u svojoj ravni
 A wall for each of the {} parts, to read their forces apart	Zid za svaki od {} dijelova, da se njihove sile čitaju odvojeno
 A wing	Krilo
@@ -182,8 +182,11 @@ Blade angle at the inlet	Ugao lopatice na ulazu
 Blade angle at the outlet	Ugao lopatice na izlazu
 Blade height	Visina lopatica
 Blade length	Dužina lopatica
+Blade pitch	Nagib lopatica
 Blade thickness	Debljina lopatica
+Blade width	Širina lopatica
 Blades	Lopatice
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Lopatice na vratilu koje ulazi odozgo. Nagnute iznad 0 stepeni potiskuju tečnost prema dolje, a ispod 0 prema gore, bez obzira na smjer okretanja. Rješavanje traje nekoliko minuta.
 Blades that turn in a tank	Lopatice koje se okreću u posudi
 Blank	Prazno
 Blank drawing	Prazan crtež
@@ -566,6 +569,7 @@ Flow across heated tubes	Strujanje poprijeko na vruće cijevi
 Flow deflection	Skretanje strujanja
 Flow depth	Dubina strujanja
 Flow out	Protok prema van
+Flow over {}	Protok kroz {}
 Flow turning round a convex corner through an expansion fan.	Skretanje strujanja oko konveksnog ugla kroz ekspanzioni ventilator.
 Flow velocity stopped	Brzina strujanja se zaustavila
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Dubina toka, normalna i kritična dubina i Frudov broj trapezoidnog kanala.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Prečnik cijevi za budžet pritiska
 Pipe length	Dužina cijevi
 Pipes and channels	Cijevi i kanali
 Pipes, valves, manifolds…	Cijevi, ventili, razdjelnici…
+Pitched blades	Nagnute lopatice
 Place the matching case '{}' beside the data file.	Stavi odgovarajući slučaj '{}' pored datoteke podataka.
 Planar nozzle	Ravna mlaznica
 Planar slot	Ravan procjep
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel ispred tijela
 Tunnel at each side	Tunel sa svake strane
 Tunnel behind the body	Tunel iza tijela
+Turbine	Turbina
 Turbine above the bottom	Turbina iznad dna
 Turbulence	Turbulencija
 Turbulence intensity	Intenzitet turbulencije
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Šta prolazi kroz ravan koja siječ
 What happened	Šta se desilo
 What is solved	Šta se rješava
 What opens at start and what Home remembers.	Šta se otvara pri pokretanju i šta Početna pamti.
+What the blades push	Šta lopatice potiskuju
 What the indicator reads, the true speed and the Mach number for one flight condition.	Šta pokazuje indikator, prava brzina i Mahov broj za jedan uslov leta.
 Wheel diameter	Prečnik kola
 Wheel zoom speed	Brzina zumiranja točkićem
@@ -1747,6 +1754,7 @@ Width	Širina
 Wing area	Površina krila
 Wire diameter	Prečnik žice
 With Nodalia's own kernel	Sa Nodalijinim sopstvenim jezgrom
+With a disc	S diskom
 With edges	Sa ivicama
 Without edges	Bez ivica
 Wood	Drvo
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Jungov modul zida
 Your own agents over MCP	Vaši vlastiti agenti preko MCP-a
 Your own geometry	Vaša vlastita geometrija
 Zero-lift angle	Ugao nultog uzgona
+along the axis	duž ose
 axis {} is not x, y or z	osa {} nije x, y ili z
 chords	tetiva
 constant	konstantna
 deformation	deformacija
 distance {}	udaljenost {}
+downwards	prema dolje
 enlarged	uvećano
 from rho	iz rho
 from the {} folder	iz foldera {}
@@ -1785,6 +1795,7 @@ magnification	uvećanje
 movement enlarged	pomjeranje uvećano
 node	čvor
 nonuniform (a value for every cell)	nejednolično (vrijednost za svaku ćeliju)
+outwards	prema van
 peak	vrh
 per deg	po stepenu
 point	tačka
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	mašina se neočeki
 the file	datoteka
 the position of the section is not a number	položaj presjeka nije broj
 turbulence	turbulencija
+upwards	prema gore
 vertical movement (mm)	vertikalno pomjeranje (mm)
 y+ (min, mean, max)	y+ (min, prosjek, maks)
 yields	popušta

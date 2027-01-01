@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Her yanı kapalı, üst duvarı kayan kare bir kutu: laminer, sıkıştırılamaz, kararlı (simpleFoam). Varsayılan Reynolds sayısı 100, Ghia ve arkadaşlarının (1982) durumu.
 A steel plate pulled from one end: the stress piles up at the hole.	Bir ucundan çekilen çelik levha: gerilme delikte yığılır.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Girişi solda olan akışkanlı düz bir 2B kanal: laminer, sıkıştırılamaz, kararlı (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Ortasında rotor olan bir tankın üstten görünüşü; duvarında engeller olabilir de olmayabilir de. Sıkıştırılamaz ve kararlı (simpleFoam); kanatların çevresindeki akışkan onlarla birlikte dönen bir eksen takımında çözülür: 300 Reynolds sayısının altında laminer, üstünde türbülanslı. Sonuçlar kanadın her metresi için torku ve gücü verir. Kanat ve engel yoksa iki silindir arasındaki akıştır ve laminer torku kesin olarak bilinir. Tankın tamamı da Rushton türbiniyle 3B olarak çözülebilir.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Ortasında rotor olan bir tankın üstten görünüşü; duvarında engeller olabilir de olmayabilir de. Sıkıştırılamaz ve kararlı (simpleFoam); kanatların çevresindeki akışkan onlarla birlikte dönen bir eksen takımında çözülür: 300 Reynolds sayısının altında laminer, üstünde türbülanslı. Sonuçlar kanadın her metresi için torku ve gücü verir. Kanat ve engel yoksa iki silindir arasındaki akıştır ve laminer torku kesin olarak bilinir. Tankın tamamı da Rushton türbiniyle veya eğik kanatlarla 3B olarak çözülebilir.
 A thin plate loaded in its own plane	Kendi düzleminde yüklü ince bir levha
 A wall for each of the {} parts, to read their forces apart	{} parçanın her biri için bir duvar; kuvvetlerini ayrı ayrı okumak için
 A wing	Bir kanat
@@ -182,8 +182,11 @@ Blade angle at the inlet	Girişteki kanat açısı
 Blade angle at the outlet	Çıkıştaki kanat açısı
 Blade height	Kanat yüksekliği
 Blade length	Kanat uzunluğu
+Blade pitch	Kanat eğimi
 Blade thickness	Kanat kalınlığı
+Blade width	Kanat genişliği
 Blades	Kanatlar
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Yukarıdan giren bir mil üzerindeki kanatlar. Eğim 0 derecenin üstündeyken sıvıyı aşağı, 0’ın altındayken yukarı iter; hangi yöne döndükleri önemli değildir. Çözülmesi birkaç dakika sürer.
 Blades that turn in a tank	Tankta dönen kanatlar
 Blank	Boş
 Blank drawing	Boş çizim
@@ -566,6 +569,7 @@ Flow across heated tubes	Sıcak borulara dik akış
 Flow deflection	Akış sapması
 Flow depth	Akış derinliği
 Flow out	Dışarı akış
+Flow over {}	Debi bölü {}
 Flow turning round a convex corner through an expansion fan.	Bir genişleme fanı üzerinden dışbükey bir köşe etrafında akışın dönmesi.
 Flow velocity stopped	Akış hızı durdu
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Yamuk bir kanalın akış, normal ve kritik derinliği ve Froude sayısı.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Basınç bütçesi için boru çapı
 Pipe length	Boru uzunluğu
 Pipes and channels	Borular ve kanallar
 Pipes, valves, manifolds…	Borular, vanalar, manifoldlar…
+Pitched blades	Eğik kanatlar
 Place the matching case '{}' beside the data file.	Eşleşen '{}' durumunu veri dosyasının yanına koy.
 Planar nozzle	Düzlemsel nozul
 Planar slot	Düzlemsel yuva
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Cismin önündeki tünel
 Tunnel at each side	Her iki yandaki tünel
 Tunnel behind the body	Cismin arkasındaki tünel
+Turbine	Türbin
 Turbine above the bottom	Tabandan türbine yükseklik
 Turbulence	Türbülans
 Turbulence intensity	Türbülans yoğunluğu
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Alanın enine bir düzlemden geçen
 What happened	Ne oldu
 What is solved	Ne çözülüyor
 What opens at start and what Home remembers.	Başlangıçta ne açılır ve Başlangıç neyi hatırlar.
+What the blades push	Kanatların ittiği debi
 What the indicator reads, the true speed and the Mach number for one flight condition.	Göstergenin okuduğu, gerçek hız ve bir uçuş koşulu için Mach sayısı.
 Wheel diameter	Çark çapı
 Wheel zoom speed	Tekerlekle yakınlaştırma hızı
@@ -1747,6 +1754,7 @@ Width	Genişlik
 Wing area	Kanat alanı
 Wire diameter	Tel çapı
 With Nodalia's own kernel	Nodalia'nın kendi çekirdeğiyle
+With a disc	Diskli
 With edges	Kenarlarla
 Without edges	Kenarsız
 Wood	Ahşap
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Duvarın Young modülü
 Your own agents over MCP	MCP üzerinden kendi ajanların
 Your own geometry	Kendi geometriniz
 Zero-lift angle	Sıfır kaldırma açısı
+along the axis	eksen boyunca
 axis {} is not x, y or z	{} ekseni x, y ya da z değil
 chords	veter
 constant	sabit
 deformation	deformasyon
 distance {}	uzaklık {}
+downwards	aşağıya doğru
 enlarged	büyütülmüş
 from rho	rho'dan
 from the {} folder	{} klasöründen
@@ -1785,6 +1795,7 @@ magnification	büyütme
 movement enlarged	büyütülmüş hareket
 node	düğüm
 nonuniform (a value for every cell)	düzensiz (her hücre için bir değer)
+outwards	dışarıya doğru
 peak	tepe
 per deg	derece başına
 point	nokta
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	çekirdek beklenmed
 the file	dosya
 the position of the section is not a number	kesitin konumu bir sayı değil
 turbulence	türbülans
+upwards	yukarıya doğru
 vertical movement (mm)	düşey hareket (mm)
 y+ (min, mean, max)	y+ (en küçük, ortalama, en büyük)
 yields	akar

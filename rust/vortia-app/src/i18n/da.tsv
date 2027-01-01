@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	En kvadratisk kasse lukket på alle sider, hvor topvæggen glider: laminar, inkompressibel, stationær (simpleFoam). Reynolds-tal 100 som standard, casen fra Ghia m.fl. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	En stålplade trukket fra den ene ende: spændingen hober sig op ved hullet.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	En lige 2D-kanal med væsken, der kommer ind fra venstre: laminar, inkompressibel, stationær (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	En tank med en rotor i midten, set ovenfra, med eller uden skærme på væggen. Inkompressibel og stationær (simpleFoam), hvor væsken omkring bladene løses i et system, der drejer med dem: laminar under et Reynoldstal på 300, turbulent over. Resultaterne giver moment og effekt for hver meter blad. Uden blade og skærme er det strømningen mellem to cylindre, hvis laminare moment kendes nøjagtigt. Hele tanken kan også løses i 3D, med en Rushton-turbine.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	En tank med en rotor i midten, set ovenfra, med eller uden skærme på væggen. Inkompressibel og stationær (simpleFoam), hvor væsken omkring bladene løses i et system, der drejer med dem: laminar under et Reynoldstal på 300, turbulent over. Resultaterne giver moment og effekt for hver meter blad. Uden blade og skærme er det strømningen mellem to cylindre, hvis laminare moment kendes nøjagtigt. Hele tanken kan også løses i 3D, med en Rushton-turbine eller skråtstillede blade.
 A thin plate loaded in its own plane	En tynd plade belastet i sit eget plan
 A wall for each of the {} parts, to read their forces apart	En væg for hver af de {} dele, så deres kræfter kan læses hver for sig
 A wing	En vinge
@@ -182,8 +182,11 @@ Blade angle at the inlet	Bladvinkel ved indløbet
 Blade angle at the outlet	Bladvinkel ved udløbet
 Blade height	Bladhøjde
 Blade length	Bladlængde
+Blade pitch	Bladenes hældning
 Blade thickness	Bladenes tykkelse
+Blade width	Bladbredde
 Blades	Blade
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Blade på en aksel, der kommer ind ovenfra. Med en hældning over 0 grader skubber de væsken ned og under 0 op, uanset hvilken vej de drejer. Det tager nogle minutter at løse.
 Blades that turn in a tank	Blade, der drejer i en tank
 Blank	Tom
 Blank drawing	Tom tegning
@@ -566,6 +569,7 @@ Flow across heated tubes	Strømning på tværs af varme rør
 Flow deflection	Strømningsafbøjning
 Flow depth	Strømningsdybde
 Flow out	Strøm ud
+Flow over {}	Flow over {}
 Flow turning round a convex corner through an expansion fan.	Strømningsdrejning om en konveks kant gennem en udvidelsesventilator.
 Flow velocity stopped	Strømningshastigheden stoppede
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Strømning, normal og kritisk dybde og Froudes tal for en trapezkanal.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Rørdiameter for et trykbudget
 Pipe length	Rørlængde
 Pipes and channels	Rør og kanaler
 Pipes, valves, manifolds…	Rør, ventiler, manifolder…
+Pitched blades	Skråtstillede blade
 Place the matching case '{}' beside the data file.	Læg den matchende case '{}' ved siden af datafilen.
 Planar nozzle	Plan dyse
 Planar slot	Plan spalte
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel foran legemet
 Tunnel at each side	Tunnel på hver side
 Tunnel behind the body	Tunnel bag legemet
+Turbine	Turbine
 Turbine above the bottom	Turbine over bunden
 Turbulence	Turbulens
 Turbulence intensity	Turbulensintensitet
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Hvad der går gennem et plan, der s
 What happened	Hvad der skete
 What is solved	Hvad der løses
 What opens at start and what Home remembers.	Hvad der åbnes ved start, og hvad Start husker.
+What the blades push	Hvad bladene flytter
 What the indicator reads, the true speed and the Mach number for one flight condition.	Hvad instrumentet viser, den sande hastighed og Mach-tallet for én flyvetilstand.
 Wheel diameter	Hjulets diameter
 Wheel zoom speed	Zoomhastighed med hjul
@@ -1747,6 +1754,7 @@ Width	Bredde
 Wing area	Vingeareal
 Wire diameter	Trådens diameter
 With Nodalia's own kernel	Med Nodalias egen kerne
+With a disc	Med skive
 With edges	Med kanter
 Without edges	Uden kanter
 Wood	Træ
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Youngs modul for væggen
 Your own agents over MCP	Dine egne agenter over MCP
 Your own geometry	Din egen geometri
 Zero-lift angle	Nul-løft-vinkel
+along the axis	langs aksen
 axis {} is not x, y or z	aksen {} er ikke x, y eller z
 chords	korder
 constant	konstant
 deformation	deformation
 distance {}	afstand {}
+downwards	nedad
 enlarged	forstørret
 from rho	fra rho
 from the {} folder	fra mappen {}
@@ -1785,6 +1795,7 @@ magnification	forstørrelse
 movement enlarged	bevægelse forstørret
 node	knude
 nonuniform (a value for every cell)	ikke-ensartet (en værdi for hver celle)
+outwards	udad
 peak	top
 per deg	pr. grad
 point	punkt
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	motoren stoppede uv
 the file	filen
 the position of the section is not a number	snittets position er ikke et tal
 turbulence	turbulens
+upwards	opad
 vertical movement (mm)	lodret bevægelse (mm)
 y+ (min, mean, max)	y+ (min, middel, maks)
 yields	flyder

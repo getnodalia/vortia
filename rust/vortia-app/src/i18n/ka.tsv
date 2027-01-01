@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	ყუთი კვადრატული ფორმით, ყველა მხრიდან დახურული, რომლის ზედა კედელი სრიალებს: ლამინარული, შეუკუმშავი, სტაციონარული (simpleFoam). ნაგულისხმევი Reynolds-ის რიცხვი 100, Ghia და სხვები (1982) შემთხვევა.
 A steel plate pulled from one end: the stress piles up at the hole.	ფოლადის ფირფიტა, რომელიც ერთი ბოლოდან იჭიმება: დაძაბულობა ხვრელთან გროვდება.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	სწორი 2D არხი, რომელშიც სითხე მარცხნიდან შემოდის: ლამინარული, შეუკუმშავი, სტაციონარული (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	ავზი, რომლის შუაში როტორია, ზემოდან დანახული, კედელზე ტიხრებით ან მათ გარეშე. უკუმშვადი და სტაციონარული (simpleFoam), ფრთების გარშემო სითხე კი მათთან ერთად მბრუნავ სისტემაში იხსნება: ლამინარულია რეინოლდსის რიცხვზე 300-მდე და ტურბულენტური მის ზემოთ. შედეგები იძლევა მომენტსა და სიმძლავრეს ფრთის ყოველ მეტრზე. ფრთებისა და ტიხრების გარეშე ეს არის დინება ორ ცილინდრს შორის, რომლის ლამინარული მომენტი ზუსტად არის ცნობილი. მთელი ავზის ამოხსნა 3D-შიც შეიძლება, რაშტონის ტურბინით.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	ავზი, რომლის შუაში როტორია, ზემოდან დანახული, კედელზე ტიხრებით ან მათ გარეშე. უკუმშვადი და სტაციონარული (simpleFoam), ფრთების გარშემო სითხე კი მათთან ერთად მბრუნავ სისტემაში იხსნება: ლამინარულია რეინოლდსის რიცხვზე 300-მდე და ტურბულენტური მის ზემოთ. შედეგები იძლევა მომენტსა და სიმძლავრეს ფრთის ყოველ მეტრზე. ფრთებისა და ტიხრების გარეშე ეს არის დინება ორ ცილინდრს შორის, რომლის ლამინარული მომენტი ზუსტად არის ცნობილი. მთელი ავზის ამოხსნა 3D-შიც შეიძლება, რაშტონის ტურბინით ან დახრილი ფრთებით.
 A thin plate loaded in its own plane	თხელი ფირფიტა, რომელიც საკუთარ სიბრტყეში იტვირთება
 A wall for each of the {} parts, to read their forces apart	კედელი თითოეული {} ნაწილისთვის, რათა მათი ძალები ცალკე წაიკითხოთ
 A wing	ფრთა
@@ -182,8 +182,11 @@ Blade angle at the inlet	ფრთის კუთხე შესასვლ�
 Blade angle at the outlet	ფრთის კუთხე გამოსასვლელთან
 Blade height	ფრთების სიმაღლე
 Blade length	ფრთების სიგრძე
+Blade pitch	ფრთების დახრა
 Blade thickness	ფრთების სისქე
+Blade width	ფრთების სიგანე
 Blades	ფრთები
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	ფრთები ზემოდან შემოსულ ლილვზე. 0 გრადუსზე მეტად დახრილი სითხეს ქვემოთ აწვება, 0-ზე ნაკლებად კი ზემოთ, საითაც არ უნდა ბრუნავდეს. ამოხსნას რამდენიმე წუთი სჭირდება.
 Blades that turn in a tank	ავზში მბრუნავი ფრთები
 Blank	ცარიელი
 Blank drawing	ცარიელი ნახაზი
@@ -566,6 +569,7 @@ Flow across heated tubes	ნაკადი ცხელი მილები�
 Flow deflection	ნაკადის გადახრა
 Flow depth	ნაკადის სიღრმე
 Flow out	ნაკადი გარეთ
+Flow over {}	ხარჯი გაყოფილი {}-ზე
 Flow turning round a convex corner through an expansion fan.	ნაკადის შემობრუნება ამოზნექილ კუთხეზე გაფართოების ვენტილატორით.
 Flow velocity stopped	ნაკადის სიჩქარე გაჩერებულია
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	ნაკადი, ნორმალური და კრიტიკული სიღრმე და ფრუდის რიცხვი ტრაპეციული კალაპოტისთვის.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	მილის დიამეტრი წ
 Pipe length	მილის სიგრძე
 Pipes and channels	მილები და არხები
 Pipes, valves, manifolds…	მილები, სარქველები, კოლექტორები…
+Pitched blades	დახრილი ფრთები
 Place the matching case '{}' beside the data file.	მოათავსეთ შესაბამისი შემთხვევა '{}' მონაცემთა ფაილის გვერდით.
 Planar nozzle	ბრტყელი საქშენი
 Planar slot	ბრტყელი ღარი
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	გვირაბი სხეულის წინ
 Tunnel at each side	გვირაბი ორივე მხარეს
 Tunnel behind the body	გვირაბი სხეულის უკან
+Turbine	ტურბინა
 Turbine above the bottom	ტურბინა ფსკერის ზემოთ
 Turbulence	ტურბულენტობა
 Turbulence intensity	ტურბულენტობის ინტენსივობა
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	ის, რაც დომენ�
 What happened	რა მოხდა
 What is solved	რა იხსნება
 What opens at start and what Home remembers.	რა იხსნება გაშვებისას და რას იმახსოვრებს მთავარი გვერდი.
+What the blades push	რასაც ფრთები აწვება
 What the indicator reads, the true speed and the Mach number for one flight condition.	რას აჩვენებს მაჩვენებელი, ჭეშმარიტი სიჩქარე და მახის რიცხვი ერთი ფრენის პირობისთვის.
 Wheel diameter	თვლის დიამეტრი
 Wheel zoom speed	ბორბლით გაზუსტების სიჩქარე
@@ -1747,6 +1754,7 @@ Width	სიგანე
 Wing area	ფრთის ფართობი
 Wire diameter	მავთულის დიამეტრი
 With Nodalia's own kernel	Nodalia-ს საკუთარი ბირთვით
+With a disc	დისკით
 With edges	კიდეებით
 Without edges	კიდეების გარეშე
 Wood	ხე
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	კედლის იუნგის მოდუ�
 Your own agents over MCP	თქვენი საკუთარი აგენტები MCP-ით
 Your own geometry	თქვენი საკუთარი გეომეტრია
 Zero-lift angle	ნულოვანი ამწევი ძალის კუთხე
+along the axis	ღერძის გასწვრივ
 axis {} is not x, y or z	ღერძი {} არ არის x, y ან z
 chords	ქორდა
 constant	მუდმივი
 deformation	დეფორმაცია
 distance {}	მანძილი {}
+downwards	ქვემოთ
 enlarged	გადიდებული
 from rho	rho-დან
 from the {} folder	{} საქაღალდიდან
@@ -1785,6 +1795,7 @@ magnification	გადიდება
 movement enlarged	გადაადგილება გადიდებულია
 node	კვანძი
 nonuniform (a value for every cell)	არაერთგვაროვანი (მნიშვნელობა ყველა უჯრედზე)
+outwards	გარეთ
 peak	პიკი
 per deg	გრადუსზე
 point	წერტილი
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	ძრავა მ
 the file	ფაილი
 the position of the section is not a number	კვეთის პოზიცია რიცხვი არ არის
 turbulence	ტურბულენტობა
+upwards	ზემოთ
 vertical movement (mm)	ვერტიკალური გადაადგილება (მმ)
 y+ (min, mean, max)	y+ (მინ, საშ, მაქს)
 yields	დენადობს

@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Een vierkante doos die aan alle kanten gesloten is en waarvan de bovenwand schuift: laminair, onsamendrukbaar, stationair (simpleFoam). Reynoldsgetal standaard 100, het geval van Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Een stalen plaat die aan één uiteinde wordt getrokken: de spanning hoopt zich op bij het gat.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Een rechte 2D-kanaal met vloeistof die van links binnenkomt: laminair, onsamendrukbaar, stationair (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Een tank met een rotor in het midden, van boven gezien, met of zonder keerschotten aan de wand. Onsamendrukbaar en stationair (simpleFoam), waarbij de vloeistof rond de bladen wordt opgelost in een stelsel dat meedraait: laminair onder een Reynoldsgetal van 300, turbulent erboven. De resultaten geven het koppel en het vermogen per meter blad. Zonder bladen en keerschotten is het de stroming tussen twee cilinders, waarvan het laminaire koppel exact bekend is. De hele tank kan ook in 3D worden opgelost, met een Rushton-turbine.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Een tank met een rotor in het midden, van boven gezien, met of zonder keerschotten aan de wand. Onsamendrukbaar en stationair (simpleFoam), waarbij de vloeistof rond de bladen wordt opgelost in een stelsel dat meedraait: laminair onder een Reynoldsgetal van 300, turbulent erboven. De resultaten geven het koppel en het vermogen per meter blad. Zonder bladen en keerschotten is het de stroming tussen twee cilinders, waarvan het laminaire koppel exact bekend is. De hele tank kan ook in 3D worden opgelost, met een Rushton-turbine of met schuine bladen.
 A thin plate loaded in its own plane	Een dunne plaat belast in zijn eigen vlak
 A wall for each of the {} parts, to read their forces apart	Een wand voor elk van de {} onderdelen, om hun krachten apart af te lezen
 A wing	Een vleugel
@@ -182,8 +182,11 @@ Blade angle at the inlet	Bladhoek bij de inlaat
 Blade angle at the outlet	Bladhoek bij de uitlaat
 Blade height	Bladhoogte
 Blade length	Bladlengte
+Blade pitch	Schuinte van de bladen
 Blade thickness	Dikte van de bladen
+Blade width	Bladbreedte
 Blades	Bladen
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Bladen op een as die van boven komt. Boven 0 graden duwen ze de vloeistof omlaag en onder 0 omhoog, welke kant ze ook op draaien. Het oplossen duurt enkele minuten.
 Blades that turn in a tank	Bladen die in een tank draaien
 Blank	Leeg
 Blank drawing	Lege tekening
@@ -566,6 +569,7 @@ Flow across heated tubes	Stroming dwars op warme buizen
 Flow deflection	Stroomafbuiging
 Flow depth	Stroomdiepte
 Flow out	Debiet naar buiten
+Flow over {}	Debiet gedeeld door {}
 Flow turning round a convex corner through an expansion fan.	Stroming die rond een convexe hoek draait via een expansieventilator.
 Flow velocity stopped	Stroomsnelheid gestopt
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Stroming, normale en kritieke diepte en Froude-getal van een trapeziumvormig kanaal.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Buisdiameter voor een drukbudget
 Pipe length	Buislengte
 Pipes and channels	Buizen en kanalen
 Pipes, valves, manifolds…	Buizen, kleppen, verdeelstukken…
+Pitched blades	Schuine bladen
 Place the matching case '{}' beside the data file.	Zet de passende case '{}' naast het gegevensbestand.
 Planar nozzle	Vlak mondstuk
 Planar slot	Vlakke spleet
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel voor het lichaam
 Tunnel at each side	Tunnel aan elke kant
 Tunnel behind the body	Tunnel achter het lichaam
+Turbine	Turbine
 Turbine above the bottom	Turbine boven de bodem
 Turbulence	Turbulentie
 Turbulence intensity	Turbulentie-intensiteit
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Wat door een vlak over het domein g
 What happened	Wat er gebeurde
 What is solved	Wat wordt opgelost
 What opens at start and what Home remembers.	Wat bij het starten opent en wat Start onthoudt.
+What the blades push	Wat de bladen verplaatsen
 What the indicator reads, the true speed and the Mach number for one flight condition.	Wat de indicator aangeeft, de ware snelheid en het Machgetal voor één vluchtconditie.
 Wheel diameter	Diameter van de waaier
 Wheel zoom speed	Zoomsnelheid van het wiel
@@ -1747,6 +1754,7 @@ Width	Breedte
 Wing area	Vleugeloppervlak
 Wire diameter	Draaddiameter
 With Nodalia's own kernel	Met de eigen kernel van Nodalia
+With a disc	Met schijf
 With edges	Met randen
 Without edges	Zonder randen
 Wood	Hout
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Elasticiteitsmodulus van de wand
 Your own agents over MCP	Je eigen agenten via MCP
 Your own geometry	Je eigen geometrie
 Zero-lift angle	Nullifthoek
+along the axis	langs de as
 axis {} is not x, y or z	as {} is niet x, y of z
 chords	koorden
 constant	constant
 deformation	vervorming
 distance {}	afstand {}
+downwards	omlaag
 enlarged	vergroot
 from rho	vanuit rho
 from the {} folder	uit de map {}
@@ -1785,6 +1795,7 @@ magnification	vergroting
 movement enlarged	beweging vergroot
 node	knooppunt
 nonuniform (a value for every cell)	niet-uniform (een waarde per cel)
+outwards	naar buiten
 peak	piek
 per deg	per graad
 point	punt
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	de motor is onverwa
 the file	het bestand
 the position of the section is not a number	de positie van de doorsnede is geen getal
 turbulence	turbulentie
+upwards	omhoog
 vertical movement (mm)	verticale beweging (mm)
 y+ (min, mean, max)	y+ (min, gemiddeld, max)
 yields	bezwijkt

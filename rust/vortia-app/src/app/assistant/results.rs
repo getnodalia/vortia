@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use vortia_core::Vec3;
-use vortia_post::{Case, FieldValues, ForceReference, Over, TubeBankRead};
+use vortia_post::{Case, FieldValues, ForceReference, Over, TubeBankRead, Way};
 
 use super::Done;
 use super::input::{add, list, maybe_number, maybe_numbers, maybe_text, numbers, text};
@@ -295,6 +295,12 @@ fn rotors(case: &Case, time: &str, out: &mut Value) {
                 "torque_on_turning_walls": walls(&r.turning), "torque_on_still_walls": walls(&r.still),
                 "exact_torque_between_cylinders": r.exact, "passages_the_mesh_stands_for": r.passages,
                 "through": r.through.map(|t| json!({"flow_m3_per_s": t.flow, "total_pressure_rise_over_density": t.rise, "head_m": t.head(), "hydraulic_efficiency": r.efficiency()})),
+                "pushed": r.pumped.map(|p| json!({"flow_m3_per_s": p.flow, "flow_number": r.flow_number(), "way": match p.way {
+                    Way::Outwards => "outwards",
+                    Way::Down => "down",
+                    Way::Up => "up",
+                    Way::Along => "along the axis",
+                }})),
                 "still_walls_take_more_than_the_rotor_gives_by": r.imbalance(),
                 "torque_swings": r.swinging.map(|s| json!({"mean_of": match s.over {
                     Over::Iterations(n) => format!("the last {n} iterations"),

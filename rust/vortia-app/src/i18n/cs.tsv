@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Čtvercová krabice uzavřená ze všech stran, jejíž horní stěna klouže: laminární, nestlačitelný, ustálený (simpleFoam). Reynoldsovo číslo 100 jako výchozí, případ Ghia a kol. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Ocelová deska tažená z jednoho konce: napětí se hromadí u otvoru.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Přímý 2D kanál, kterým vstupuje tekutina zleva: laminární, nestlačitelný, ustálený (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Nádoba s rotorem uprostřed při pohledu shora, s narážkami na stěně nebo bez nich. Nestlačitelné a ustálené (simpleFoam), tekutina kolem lopatek se řeší v soustavě, která se otáčí s nimi: laminární pod Reynoldsovým číslem 300, turbulentní nad ním. Výsledky udávají moment a výkon na metr lopatky. Bez lopatek a narážek jde o proudění mezi dvěma válci, jehož laminární moment je přesně známý. Celou nádobu lze řešit i ve 3D, s Rushtonovou turbínou.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Nádoba s rotorem uprostřed při pohledu shora, s narážkami na stěně nebo bez nich. Nestlačitelné a ustálené (simpleFoam), tekutina kolem lopatek se řeší v soustavě, která se otáčí s nimi: laminární pod Reynoldsovým číslem 300, turbulentní nad ním. Výsledky udávají moment a výkon na metr lopatky. Bez lopatek a narážek jde o proudění mezi dvěma válci, jehož laminární moment je přesně známý. Celou nádobu lze řešit i ve 3D, s Rushtonovou turbínou nebo se šikmými lopatkami.
 A thin plate loaded in its own plane	Tenká deska zatížená ve své rovině
 A wall for each of the {} parts, to read their forces apart	Stěna pro každý z {} dílů, aby se jejich síly četly odděleně
 A wing	Křídlo
@@ -182,8 +182,11 @@ Blade angle at the inlet	Úhel lopatky na vstupu
 Blade angle at the outlet	Úhel lopatky na výstupu
 Blade height	Výška lopatek
 Blade length	Délka lopatek
+Blade pitch	Sklon lopatek
 Blade thickness	Tloušťka lopatek
+Blade width	Šířka lopatek
 Blades	Lopatky
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Lopatky na hřídeli, která vstupuje shora. Se sklonem nad 0 stupňů tlačí kapalinu dolů a pod 0 nahoru, ať se otáčejí kamkoli. Řešení trvá několik minut.
 Blades that turn in a tank	Lopatky, které se otáčejí v nádobě
 Blank	Prázdné
 Blank drawing	Prázdný výkres
@@ -566,6 +569,7 @@ Flow across heated tubes	Proudění napříč horkými trubkami
 Flow deflection	Odklonění proudu
 Flow depth	Hloubka proudu
 Flow out	Výtok
+Flow over {}	Průtok dělený {}
 Flow turning round a convex corner through an expansion fan.	Zatáčení proudu kolem konvexního rohu expanzním vějířem.
 Flow velocity stopped	Rychlost proudu se zastavila
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Hloubka proudění, normální a kritická hloubka a Froudovo číslo lichoběžníkového koryta.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Průměr potrubí pro tlakový rozpočet
 Pipe length	Délka potrubí
 Pipes and channels	Potrubí a koryta
 Pipes, valves, manifolds…	Trubky, ventily, rozdělovače…
+Pitched blades	Šikmé lopatky
 Place the matching case '{}' beside the data file.	Polož odpovídající případ '{}' vedle datového souboru.
 Planar nozzle	Rovinná tryska
 Planar slot	Rovinná štěrbina
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel před tělesem
 Tunnel at each side	Tunel z každé strany
 Tunnel behind the body	Tunel za tělesem
+Turbine	Turbína
 Turbine above the bottom	Turbína nade dnem
 Turbulence	Turbulence
 Turbulence intensity	Intenzita turbulence
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Co prochází rovinou řezající d
 What happened	Co se stalo
 What is solved	Co se řeší
 What opens at start and what Home remembers.	Co se otevře při startu a co si Domů pamatuje.
+What the blades push	Co lopatky ženou
 What the indicator reads, the true speed and the Mach number for one flight condition.	Co ukazuje indikátor, skutečná rychlost a Machovo číslo pro jeden letový stav.
 Wheel diameter	Průměr kola
 Wheel zoom speed	Rychlost přiblížení kolečkem
@@ -1747,6 +1754,7 @@ Width	Šířka
 Wing area	Plocha křídla
 Wire diameter	Průměr drátu
 With Nodalia's own kernel	S vlastním jádrem Nodalie
+With a disc	S diskem
 With edges	S hranami
 Without edges	Bez hran
 Wood	Dřevo
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Youngův modul stěny
 Your own agents over MCP	Vaši vlastní agenti přes MCP
 Your own geometry	Vaše vlastní geometrie
 Zero-lift angle	Úhel nulového vztlaku
+along the axis	podél osy
 axis {} is not x, y or z	osa {} není x, y nebo z
 chords	tětiv
 constant	konstantní
 deformation	deformace
 distance {}	vzdálenost {}
+downwards	dolů
 enlarged	zvětšeno
 from rho	z rho
 from the {} folder	ze složky {}
@@ -1785,6 +1795,7 @@ magnification	zvětšení
 movement enlarged	posun zvětšen
 node	uzel
 nonuniform (a value for every cell)	nerovnoměrné (hodnota pro každou buňku)
+outwards	ven
 peak	špička
 per deg	na stupeň
 point	bod
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	stroj se neočekáv
 the file	soubor
 the position of the section is not a number	poloha řezu není číslo
 turbulence	turbulence
+upwards	nahoru
 vertical movement (mm)	svislý posun (mm)
 y+ (min, mean, max)	y+ (min, průměr, max)
 yields	plasticita

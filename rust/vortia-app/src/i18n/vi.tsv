@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Một hộp vuông kín ở mọi phía mà thành trên trượt: tầng, không nén, ổn định (simpleFoam). Mặc định Reynolds là 100, trường hợp của Ghia và cộng sự (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Một tấm thép kéo từ một đầu: ứng suất dồn lại ở lỗ.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Một kênh 2D thẳng với chất lỏng đi vào từ bên trái: tầng, không nén, ổn định (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Một bể có rôto ở giữa, nhìn từ trên xuống, có hoặc không có tấm chắn trên thành. Không nén được và dừng (simpleFoam), chất lỏng quanh các cánh được giải trong hệ quay cùng chúng: chảy tầng dưới số Reynolds 300, chảy rối ở trên. Kết quả cho mô-men xoắn và công suất trên mỗi mét cánh. Không có cánh và tấm chắn thì đó là dòng chảy giữa hai hình trụ, có mô-men chảy tầng được biết chính xác. Cũng có thể giải toàn bộ bể trong 3D, với tuabin Rushton.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Một bể có rôto ở giữa, nhìn từ trên xuống, có hoặc không có tấm chắn trên thành. Không nén được và dừng (simpleFoam), chất lỏng quanh các cánh được giải trong hệ quay cùng chúng: chảy tầng dưới số Reynolds 300, chảy rối ở trên. Kết quả cho mô-men xoắn và công suất trên mỗi mét cánh. Không có cánh và tấm chắn thì đó là dòng chảy giữa hai hình trụ, có mô-men chảy tầng được biết chính xác. Cũng có thể giải toàn bộ bể trong 3D, với tuabin Rushton hoặc cánh nghiêng.
 A thin plate loaded in its own plane	Tấm mỏng chịu tải trong mặt phẳng của nó
 A wall for each of the {} parts, to read their forces apart	Một thành cho mỗi trong {} chi tiết, để đọc lực của chúng riêng
 A wing	Một cánh
@@ -182,8 +182,11 @@ Blade angle at the inlet	Góc cánh ở đầu vào
 Blade angle at the outlet	Góc cánh ở đầu ra
 Blade height	Chiều cao cánh
 Blade length	Chiều dài cánh
+Blade pitch	Độ nghiêng của cánh
 Blade thickness	Độ dày cánh
+Blade width	Chiều rộng cánh
 Blades	Cánh
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Các cánh trên trục đi vào từ phía trên. Nghiêng trên 0 độ thì đẩy chất lỏng xuống, dưới 0 thì đẩy lên, dù quay theo chiều nào. Việc giải mất vài phút.
 Blades that turn in a tank	Các cánh quay trong bể
 Blank	Trống
 Blank drawing	Bản vẽ trống
@@ -566,6 +569,7 @@ Flow across heated tubes	Dòng chảy ngang qua các ống nóng
 Flow deflection	Độ lệch dòng
 Flow depth	Độ sâu dòng
 Flow out	Lưu lượng ra
+Flow over {}	Lưu lượng chia cho {}
 Flow turning round a convex corner through an expansion fan.	Dòng rẽ quanh góc lồi qua quạt giãn nở.
 Flow velocity stopped	Vận tốc dòng bị dừng
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Độ sâu dòng, độ sâu chuẩn và tới hạn cùng số Froude của kênh hình thang.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Đường kính ống theo ngân sách áp s
 Pipe length	Chiều dài ống
 Pipes and channels	Ống và kênh
 Pipes, valves, manifolds…	Ống, van, ống góp…
+Pitched blades	Cánh nghiêng
 Place the matching case '{}' beside the data file.	Đặt trường hợp khớp '{}' cạnh tệp dữ liệu.
 Planar nozzle	Vòi phun phẳng
 Planar slot	Khe phẳng
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Đường hầm phía trước vật thể
 Tunnel at each side	Đường hầm ở mỗi bên
 Tunnel behind the body	Đường hầm phía sau vật thể
+Turbine	Tuabin
 Turbine above the bottom	Tuabin cách đáy
 Turbulence	Rối
 Turbulence intensity	Cường độ rối
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Những gì đi qua một mặt ph�
 What happened	Chuyện gì đã xảy ra
 What is solved	Phần được giải
 What opens at start and what Home remembers.	Những gì mở khi khởi động và những gì Trang chủ ghi nhớ.
+What the blades push	Lưu lượng cánh đẩy
 What the indicator reads, the true speed and the Mach number for one flight condition.	Số đo của đồng hồ, tốc độ thực và số Mach cho một điều kiện bay.
 Wheel diameter	Đường kính bánh công tác
 Wheel zoom speed	Tốc độ phóng to bằng chuột
@@ -1747,6 +1754,7 @@ Width	Chiều rộng
 Wing area	Diện tích cánh
 Wire diameter	Đường kính dây
 With Nodalia's own kernel	Với lõi riêng của Nodalia
+With a disc	Có đĩa
 With edges	Có cạnh
 Without edges	Không có cạnh
 Wood	Gỗ
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Mô đun Young của thành
 Your own agents over MCP	Các tác tử của riêng bạn qua MCP
 Your own geometry	Hình học của bạn
 Zero-lift angle	Góc nâng không
+along the axis	dọc theo trục
 axis {} is not x, y or z	trục {} không phải x, y hay z
 chords	dây cung
 constant	không đổi
 deformation	biến dạng
 distance {}	khoảng cách {}
+downwards	xuống dưới
 enlarged	đã phóng to
 from rho	từ rho
 from the {} folder	từ thư mục {}
@@ -1785,6 +1795,7 @@ magnification	phóng đại
 movement enlarged	chuyển vị đã phóng đại
 node	nút
 nonuniform (a value for every cell)	không đều (một giá trị cho mỗi ô)
+outwards	ra ngoài
 peak	đỉnh
 per deg	trên độ
 point	điểm
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	lõi đã dừng đ
 the file	tệp
 the position of the section is not a number	vị trí của mặt cắt không phải là một số
 turbulence	rối
+upwards	lên trên
 vertical movement (mm)	chuyển vị đứng (mm)
 y+ (min, mean, max)	y+ (nhỏ nhất, trung bình, lớn nhất)
 yields	chảy dẻo

@@ -691,6 +691,9 @@ a whole tank needs a turbine with two blades or more	un depósito entero necesit
 the blades must be twice as high as the disc is thick, or more	las palas deben tener al menos el doble de altura que el grosor del disco
 the turbine must be inside the liquid, clear of its surface and of the bottom	la turbina debe estar dentro del líquido, separada de su superficie y del fondo
 the blades of a turbine start away from its shaft: make them shorter	las palas de una turbina empiezan separadas de su eje: hazlas más cortas
+the blades may be pitched between {} and 90 degrees from the horizontal, or as much below zero to push upwards	las palas pueden inclinarse entre {} y 90 grados desde la horizontal, o lo mismo bajo cero para empujar hacia arriba
+the blades must be twice as high as they are thick, or more	la altura de las palas debe ser el doble de su grosor o más
+blades this high and this pitched need a shaft, or a hub, {} m wide at least where they stand	unas palas tan anchas y tan inclinadas necesitan un eje, o un cubo, de al menos {} m de ancho donde se apoyan
 the disc must end between the two ends of the blades, which stand on it	el disco debe acabar entre los dos extremos de las palas, que se apoyan en él
 the blades do not fit around the shaft: use fewer or thinner ones, or a wider shaft	las palas no caben alrededor del eje: usa menos o más finas, o un eje más ancho
 the rotor must leave some room to the baffles, or to the tank's wall: a twentieth of its radius at least	el rotor debe dejar algo de sitio hasta los deflectores, o hasta la pared del depósito: una vigésima parte de su radio como mínimo

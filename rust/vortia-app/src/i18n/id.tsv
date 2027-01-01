@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kotak persegi yang tertutup di setiap sisi dengan dinding atas yang bergeser: laminar, tak-termampatkan, tunak (simpleFoam). Bilangan Reynolds bawaan 100, kasus Ghia dkk. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Pelat baja yang ditarik dari satu ujung: tegangan menumpuk di lubang.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Saluran 2D lurus dengan fluida masuk dari kiri: laminar, tak-termampatkan, tunak (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Tangki dengan rotor di tengah, dilihat dari atas, dengan atau tanpa sekat pada dindingnya. Tak termampatkan dan tunak (simpleFoam), dengan fluida di sekitar bilah diselesaikan dalam kerangka yang berputar bersamanya: laminar di bawah bilangan Reynolds 300, turbulen di atasnya. Hasilnya memberi torsi dan daya untuk setiap meter bilah. Tanpa bilah atau sekat, ini adalah aliran di antara dua silinder, yang torsi laminarnya diketahui secara eksak. Seluruh tangki juga dapat diselesaikan dalam 3D, dengan turbin Rushton.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Tangki dengan rotor di tengah, dilihat dari atas, dengan atau tanpa sekat pada dindingnya. Tak termampatkan dan tunak (simpleFoam), dengan fluida di sekitar bilah diselesaikan dalam kerangka yang berputar bersamanya: laminar di bawah bilangan Reynolds 300, turbulen di atasnya. Hasilnya memberi torsi dan daya untuk setiap meter bilah. Tanpa bilah atau sekat, ini adalah aliran di antara dua silinder, yang torsi laminarnya diketahui secara eksak. Seluruh tangki juga dapat diselesaikan dalam 3D, dengan turbin Rushton atau bilah miring.
 A thin plate loaded in its own plane	Pelat tipis yang dibebani pada bidangnya sendiri
 A wall for each of the {} parts, to read their forces apart	Satu dinding untuk setiap {} bagian, agar gayanya bisa dibaca terpisah
 A wing	Sayap
@@ -182,8 +182,11 @@ Blade angle at the inlet	Sudut bilah di saluran masuk
 Blade angle at the outlet	Sudut bilah di saluran keluar
 Blade height	Tinggi bilah
 Blade length	Panjang bilah
+Blade pitch	Kemiringan bilah
 Blade thickness	Tebal bilah
+Blade width	Lebar bilah
 Blades	Bilah
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Bilah pada poros yang masuk dari atas. Dengan kemiringan di atas 0 derajat bilah mendorong cairan ke bawah, dan di bawah 0 ke atas, ke mana pun putarannya. Penyelesaiannya perlu beberapa menit.
 Blades that turn in a tank	Bilah yang berputar di dalam tangki
 Blank	Kosong
 Blank drawing	Gambar kosong
@@ -566,6 +569,7 @@ Flow across heated tubes	Aliran melintasi pipa panas
 Flow deflection	Pembelokan aliran
 Flow depth	Kedalaman aliran
 Flow out	Aliran keluar
+Flow over {}	Debit dibagi {}
 Flow turning round a convex corner through an expansion fan.	Aliran berbelok mengelilingi sudut cembung melalui kipas ekspansi.
 Flow velocity stopped	Kecepatan aliran berhenti
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Aliran, kedalaman normal dan kritis, serta bilangan Froude pada saluran trapesium.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Diameter pipa untuk anggaran tekanan
 Pipe length	Panjang pipa
 Pipes and channels	Pipa dan saluran
 Pipes, valves, manifolds…	Pipa, katup, manifol…
+Pitched blades	Bilah miring
 Place the matching case '{}' beside the data file.	Letakkan kasus '{}' yang cocok di sebelah berkas data.
 Planar nozzle	Nosel datar
 Planar slot	Celah datar
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Terowongan di depan benda
 Tunnel at each side	Terowongan di setiap sisi
 Tunnel behind the body	Terowongan di belakang benda
+Turbine	Turbin
 Turbine above the bottom	Turbin di atas dasar
 Turbulence	Turbulensi
 Turbulence intensity	Intensitas turbulensi
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Apa yang melewati bidang di seluruh
 What happened	Apa yang terjadi
 What is solved	Yang diselesaikan
 What opens at start and what Home remembers.	Apa yang dibuka saat mulai dan apa yang diingat Beranda.
+What the blades push	Yang didorong bilah
 What the indicator reads, the true speed and the Mach number for one flight condition.	Yang ditunjukkan indikator, kecepatan sebenarnya, dan bilangan Mach untuk satu kondisi penerbangan.
 Wheel diameter	Diameter roda
 Wheel zoom speed	Kecepatan zoom roda
@@ -1747,6 +1754,7 @@ Width	Lebar
 Wing area	Luas sayap
 Wire diameter	Diameter kawat
 With Nodalia's own kernel	Dengan kernel Nodalia sendiri
+With a disc	Dengan cakram
 With edges	Dengan tepi
 Without edges	Tanpa tepi
 Wood	Kayu
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Modulus Young dinding
 Your own agents over MCP	Agen Anda sendiri melalui MCP
 Your own geometry	Geometri Anda sendiri
 Zero-lift angle	Sudut angkat nol
+along the axis	sepanjang sumbu
 axis {} is not x, y or z	sumbu {} bukan x, y, atau z
 chords	korda
 constant	konstan
 deformation	deformasi
 distance {}	jarak {}
+downwards	ke bawah
 enlarged	diperbesar
 from rho	dari rho
 from the {} folder	dari folder {}
@@ -1785,6 +1795,7 @@ magnification	pembesaran
 movement enlarged	perpindahan diperbesar
 node	simpul
 nonuniform (a value for every cell)	tidak seragam (nilai untuk setiap sel)
+outwards	ke luar
 peak	puncak
 per deg	per derajat
 point	titik
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	mesin berhenti seca
 the file	berkas
 the position of the section is not a number	posisi penampang bukan angka
 turbulence	turbulensi
+upwards	ke atas
 vertical movement (mm)	perpindahan vertikal (mm)
 y+ (min, mean, max)	y+ (min, rata-rata, maks)
 yields	luluh

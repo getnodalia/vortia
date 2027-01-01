@@ -119,8 +119,8 @@ pub(crate) struct Blocks<'a> {
     pub(crate) solid: &'a dyn Fn(usize, usize, usize) -> Option<&'static str>,
     /// The zone a block is of, by ring and layer.
     pub(crate) zone: &'a dyn Fn(usize, usize) -> &'static str,
-    /// The angle of a cut at a radius.
-    pub(crate) angle: &'a dyn Fn(usize, f64) -> f64,
+    /// The angle of a cut at a radius and a height.
+    pub(crate) angle: &'a dyn Fn(usize, f64, f64) -> f64,
     /// What is inside the first ring, when it does not start at the axis.
     pub(crate) inside: Option<&'static str>,
     /// What is past the last one.
@@ -140,13 +140,13 @@ impl Blocks<'_> {
         // The vertices some block has, numbered as they are met.
         let mut numbers = std::collections::HashMap::new();
         // After the last sector comes the first, a turn away or what they add up to.
-        let angle = |k: usize, r: f64| {
+        let angle = |k: usize, r: f64, z: f64| {
             let past = if k < n_cuts {
                 0.0
             } else {
                 self.part.map_or(2.0 * PI, |p| p.0)
             };
-            (self.angle)(k % n_cuts, r) + past
+            (self.angle)(k % n_cuts, r, z) + past
         };
         let mut at = |drawing: &mut Drawing, k: usize, i: usize, j: usize| {
             let r = self.radii.get(i).copied().unwrap_or(0.0);
@@ -157,7 +157,8 @@ impl Blocks<'_> {
                 Some(_) => k,
             };
             *numbers.entry((k, i, j)).or_insert_with(|| {
-                let (a, z) = (angle(k, r), self.levels.get(j).copied().unwrap_or(0.0));
+                let z = self.levels.get(j).copied().unwrap_or(0.0);
+                let a = angle(k, r, z);
                 drawing.point([r * a.cos(), r * a.sin(), z])
             })
         };
@@ -241,8 +242,8 @@ impl Blocks<'_> {
         // The sides that follow a ring, where there is fluid around them.
         for k in 0..n_cuts {
             for (i, &r) in self.radii.iter().enumerate().filter(|(_, r)| **r > 0.0) {
-                let middle = 0.5 * (angle(k, r) + angle(k + 1, r));
                 for (j, &z) in self.levels.iter().enumerate() {
+                    let middle = 0.5 * (angle(k, r, z) + angle(k + 1, r, z));
                     let fluid = [(i.checked_sub(1), j), (Some(i), j)]
                         .into_iter()
                         .flat_map(|(ring, j)| [(ring, j.checked_sub(1)), (ring, Some(j))])
@@ -255,6 +256,37 @@ impl Blocks<'_> {
                     if fluid {
                         let ends = [at(drawing, k, i, j), at(drawing, k + 1, i, j)];
                         drawing.arc(ends, [r * middle.cos(), r * middle.sin(), z]);
+                    }
+                }
+            }
+        }
+        // And those that go up it, where the cuts lean.
+        let last = if self.part.is_some() {
+            n_cuts + 1
+        } else {
+            n_cuts
+        };
+        for k in 0..last {
+            let beside: Vec<usize> = match self.part {
+                None => vec![(k + n_cuts - 1) % n_cuts, k],
+                Some(_) => (k.checked_sub(1).into_iter())
+                    .chain((k < n_cuts).then_some(k))
+                    .collect(),
+            };
+            for (i, &r) in self.radii.iter().enumerate().filter(|(_, r)| **r > 0.0) {
+                for (j, z) in self.levels.windows(2).enumerate() {
+                    let &[low, high] = z else { continue };
+                    if (angle(k, r, high) - angle(k, r, low)).abs() < 1.0e-9 {
+                        continue;
+                    }
+                    let rings = [i.checked_sub(1), (i < n_rings).then_some(i)];
+                    let fluid = (beside.iter())
+                        .any(|&k| rings.iter().flatten().any(|&i| what(k, i, j).is_none()));
+                    if fluid {
+                        let middle = 0.5 * (low + high);
+                        let a = angle(k, r, middle);
+                        let ends = [at(drawing, k, i, j), at(drawing, k, i, j + 1)];
+                        drawing.arc(ends, [r * a.cos(), r * a.sin(), middle]);
                     }
                 }
             }

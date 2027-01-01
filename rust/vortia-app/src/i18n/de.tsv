@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Ein quadratischer, allseits geschlossener Kasten, dessen obere Wand gleitet: laminar, inkompressibel, stationär (simpleFoam). Reynolds-Zahl standardmäßig 100, der Fall von Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Eine Stahlplatte, von einem Ende gezogen: Die Spannung staut sich am Loch.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Ein gerader 2D-Kanal, durch den das Fluid von links einströmt: laminar, inkompressibel, stationär (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Ein Behälter mit einem Rotor in der Mitte, von oben gesehen, mit oder ohne Strombrecher an der Wand. Inkompressibel und stationär (simpleFoam), wobei das Fluid um die Schaufeln in einem mitdrehenden System gelöst wird: laminar unter einer Reynolds-Zahl von 300, darüber turbulent. Die Ergebnisse nennen Drehmoment und Leistung je Meter Schaufel. Ohne Schaufeln und Strombrecher ist es die Strömung zwischen zwei Zylindern, deren laminares Drehmoment exakt bekannt ist. Der ganze Behälter lässt sich auch in 3D lösen, mit einer Rushton-Turbine.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Ein Behälter mit einem Rotor in der Mitte, von oben gesehen, mit oder ohne Strombrecher an der Wand. Inkompressibel und stationär (simpleFoam), wobei das Fluid um die Schaufeln in einem mitdrehenden System gelöst wird: laminar unter einer Reynolds-Zahl von 300, darüber turbulent. Die Ergebnisse nennen Drehmoment und Leistung je Meter Schaufel. Ohne Schaufeln und Strombrecher ist es die Strömung zwischen zwei Zylindern, deren laminares Drehmoment exakt bekannt ist. Der ganze Behälter lässt sich auch in 3D lösen, mit einer Rushton-Turbine oder mit schrägen Schaufeln.
 A thin plate loaded in its own plane	Eine dünne Platte, belastet in ihrer eigenen Ebene
 A wall for each of the {} parts, to read their forces apart	Eine Wand für jedes der {} Teile, um ihre Kräfte getrennt zu lesen
 A wing	Ein Flügel
@@ -182,8 +182,11 @@ Blade angle at the inlet	Schaufelwinkel am Eintritt
 Blade angle at the outlet	Schaufelwinkel am Austritt
 Blade height	Schaufelhöhe
 Blade length	Schaufellänge
+Blade pitch	Anstellwinkel der Schaufeln
 Blade thickness	Schaufeldicke
+Blade width	Schaufelbreite
 Blades	Schaufeln
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Schaufeln auf einer Welle, die von oben kommt. Über 0 Grad angestellt drücken sie die Flüssigkeit nach unten und unter 0 nach oben, egal wie herum sie drehen. Das Lösen dauert einige Minuten.
 Blades that turn in a tank	Schaufeln, die sich in einem Behälter drehen
 Blank	Leer
 Blank drawing	Leere Zeichnung
@@ -566,6 +569,7 @@ Flow across heated tubes	Strömung quer zu beheizten Rohren
 Flow deflection	Strömungsumlenkung
 Flow depth	Strömungstiefe
 Flow out	Ausfluss
+Flow over {}	Volumenstrom durch {}
 Flow turning round a convex corner through an expansion fan.	Strömungsumlenkung um eine konvexe Kante durch einen Expansionsfächer.
 Flow velocity stopped	Strömungsgeschwindigkeit zum Stillstand gekommen
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Strömungs-, Normal- und kritische Tiefe sowie Froude-Zahl eines Trapezgerinnes.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Rohrdurchmesser für ein Druckbudget
 Pipe length	Rohrlänge
 Pipes and channels	Rohre und Gerinne
 Pipes, valves, manifolds…	Rohre, Ventile, Verteiler…
+Pitched blades	Schräge Schaufeln
 Place the matching case '{}' beside the data file.	Den passenden Fall '{}' neben die Datendatei legen.
 Planar nozzle	Ebene Düse
 Planar slot	Ebener Spalt
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunnel vor dem Körper
 Tunnel at each side	Tunnel auf jeder Seite
 Tunnel behind the body	Tunnel hinter dem Körper
+Turbine	Turbine
 Turbine above the bottom	Turbine über dem Boden
 Turbulence	Turbulenz
 Turbulence intensity	Turbulenzintensität
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Was durch eine Ebene fließt, die d
 What happened	Was geschah
 What is solved	Was gelöst wird
 What opens at start and what Home remembers.	Was beim Start geöffnet wird und woran sich Start erinnert.
+What the blades push	Was die Schaufeln fördern
 What the indicator reads, the true speed and the Mach number for one flight condition.	Was das Anzeigeinstrument zeigt, die wahre Geschwindigkeit und die Mach-Zahl für einen Flugzustand.
 Wheel diameter	Laufraddurchmesser
 Wheel zoom speed	Zoomgeschwindigkeit des Rads
@@ -1747,6 +1754,7 @@ Width	Breite
 Wing area	Flügelfläche
 Wire diameter	Drahtdurchmesser
 With Nodalia's own kernel	Mit dem eigenen Kern von Nodalia
+With a disc	Mit Scheibe
 With edges	Mit Kanten
 Without edges	Ohne Kanten
 Wood	Holz
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Elastizitätsmodul der Wand
 Your own agents over MCP	Ihre eigenen Agenten über MCP
 Your own geometry	Ihre eigene Geometrie
 Zero-lift angle	Auftriebsfreier Anstellwinkel
+along the axis	entlang der Achse
 axis {} is not x, y or z	Achse {} ist nicht x, y oder z
 chords	Sehnenlängen
 constant	konstant
 deformation	Verformung
 distance {}	Abstand {}
+downwards	nach unten
 enlarged	vergrößert
 from rho	aus rho
 from the {} folder	aus dem Ordner {}
@@ -1785,6 +1795,7 @@ magnification	Vergrößerung
 movement enlarged	Bewegung vergrößert
 node	Knoten
 nonuniform (a value for every cell)	ungleichmäßig (ein Wert für jede Zelle)
+outwards	nach außen
 peak	Spitze
 per deg	pro Grad
 point	Punkt
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	die Maschine ist un
 the file	die Datei
 the position of the section is not a number	die Position des Schnitts ist keine Zahl
 turbulence	Turbulenz
+upwards	nach oben
 vertical movement (mm)	vertikale Bewegung (mm)
 y+ (min, mean, max)	y+ (min, Mittel, max)
 yields	fließt

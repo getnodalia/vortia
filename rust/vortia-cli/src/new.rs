@@ -437,7 +437,7 @@ fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     if tank.whole.is_some() {
         out!(
             "Reynolds number of the rotor: {:.3e} ({model}). Once solved, which takes some minutes, \
-             `vortia rotor {dir}` gives its torque, its power and its power number",
+             `vortia rotor {dir}` gives its torque, its power and its power and flow numbers",
             tank.reynolds()
         );
         return;

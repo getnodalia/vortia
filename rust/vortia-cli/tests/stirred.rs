@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::Command;
 
 use vortia_cases::{Geometry, Moving, StirredTank};
-use vortia_post::{Case, Over, RotorReport};
+use vortia_post::{Case, Over, RotorReport, Way};
 
 /// Runs the case, which must end on its own, and reads its rotor.
 fn solve(tank: &StirredTank) -> RotorReport {
@@ -109,6 +109,64 @@ fn a_turbulent_tank_ends_when_the_mean_of_its_torque_is_steady() {
         "{rotor:?}"
     );
     assert!(rotor.imbalance().expect("the tank is closed").abs() < 0.1);
+}
+
+/// The tank of Alonzo-García et al. (2019), on a coarse mesh. They measured a power number of 1.26
+/// and a flow number of 0.82, downwards.
+#[test]
+fn pitched_blades_push_as_much_as_measured_and_to_the_side_they_look() {
+    let mut tank = StirredTank::default();
+    tank.set_whole(true);
+    tank.set_pitched(true);
+    for (name, value) in [
+        ("tank-diameter", 0.25),
+        ("rotor-diameter", 0.25 / 3.0),
+        ("blade-thickness", 0.0015),
+        ("blade-height", 0.0202),
+        ("baffle-width", 0.025),
+        ("baffle-thickness", 0.0035),
+        ("rpm", 500.0),
+        ("cells", 24.0),
+        ("y-plus", 100.0),
+        ("passage", 1.0),
+    ] {
+        tank.set(name, value).expect("a tank has it");
+    }
+    let down = solve(&tank);
+    let (power, flow) = (down.power_number(), down.flow_number());
+    let near = |v: Option<f64>, measured: f64, part: f64| {
+        let v = v.expect("it is a whole turbine");
+        assert!((v / measured - 1.0).abs() < part, "{v} {measured}");
+    };
+    near(power, 1.26, 0.15);
+    near(flow, 0.82, 0.15);
+    assert_eq!(down.pumped.map(|p| p.way), Some(Way::Down));
+
+    // The other way round, and leaning the other way: the liquid goes up.
+    tank.rpm = -tank.rpm;
+    tank.set("blade-pitch", -45.0).expect("a whole tank has it");
+    let dir = tempfile::tempdir().expect("a folder");
+    vortia_cases::create(dir.path(), &Geometry::StirredTank(tank)).expect("it is written");
+    let control = dir.path().join("system/controlDict");
+    let text = std::fs::read_to_string(&control).expect("it has one");
+    // Soon enough to see which way the liquid goes.
+    let soon: Vec<&str> = (text.lines())
+        .map(|l| match l.split_whitespace().next() {
+            Some("endTime") => "endTime 60;",
+            Some("writeInterval") => "writeInterval 60;",
+            _ => l,
+        })
+        .collect();
+    std::fs::write(&control, soon.join("\n")).expect("it is written");
+    let case = vortia_solvers::Case::open(dir.path()).expect("the solver opens it");
+    vortia_solvers::run(&case, |_| {}).expect("the run finishes");
+    let case = Case::open(dir.path()).expect("the results open");
+    let up = case
+        .rotors("60", None)
+        .expect("the rotor is read")
+        .remove(0);
+    assert_eq!(up.pumped.map(|p| p.way), Some(Way::Up));
+    assert!(up.torque() > 0.0);
 }
 
 /// A turbine of its usual proportions takes between 4.2 and 6 on a fine mesh; this one is coarse,

@@ -4,7 +4,7 @@
 
 use eframe::egui::{self, RichText};
 use nodalia_theme::{Palette, font_size, space};
-use vortia_post::{Case, Over, RotorReport};
+use vortia_post::{Case, Over, Pumped, RotorReport, Way};
 
 use super::duct;
 use super::{KeyFigures, Slot, card, muted, plain, said};
@@ -57,6 +57,17 @@ fn head(r: &RotorReport) -> String {
     )
 }
 
+/// How much a rotor pushes, and which way.
+fn pushed(p: Pumped) -> String {
+    let way = match p.way {
+        Way::Outwards => tr("outwards"),
+        Way::Down => tr("downwards"),
+        Way::Up => tr("upwards"),
+        Way::Along => tr("along the axis"),
+    };
+    format!("{} m³/s {way}", four_digits(p.flow))
+}
+
 fn percent(part: f64) -> String {
     format!("{:.1} %", 100.0 * part)
 }
@@ -80,6 +91,9 @@ pub(super) fn figures(r: &RotorReport) -> KeyFigures {
     // Of a whole turbine, what its catalogue and the papers give.
     if let Some(number) = r.power_number().filter(|_| !r.is_two_dimensional()) {
         rows.push((trf("Power over {}", &[&"ρN³D⁵"]), four_digits(number)));
+    }
+    if let Some(number) = r.flow_number() {
+        rows.push((trf("Flow over {}", &[&"ND³"]), four_digits(number)));
     }
     // The picture shows less than the figures tell.
     if r.passages > 1 {
@@ -132,6 +146,10 @@ fn told(r: &RotorReport) -> Told {
     if let Some(number) = r.power_number() {
         let over = if flat { "ρN³D⁴" } else { "ρN³D⁵" };
         values.push([trf("Power over {}", &[&over]), four_digits(number)]);
+    }
+    if let (Some(pumped), Some(number)) = (r.pumped, r.flow_number()) {
+        values.push([tr("What the blades push").to_owned(), pushed(pumped)]);
+        values.push([trf("Flow over {}", &[&"ND³"]), four_digits(number)]);
     }
     if let Some(exact) = r.exact {
         values.push([
@@ -319,6 +337,7 @@ mod tests {
             exact: None,
             swinging: None,
             through: None,
+            pumped: None,
         };
         let text = markdown(std::slice::from_ref(&rotor));
         for word in ["120 rpm", "20000", "0.05 N·m/m", "| tank | 0.049", "2 %"] {

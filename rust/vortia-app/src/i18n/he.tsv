@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	קופסה מרובעת סגורה מכל צד שהקיר העליון שלה מחליק: למינרי, בלתי דחיס, יציב (simpleFoam). מספר ריינולדס 100 כברירת מחדל, המקרה של Ghia וחב' (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	לוח פלדה נמשך מקצה אחד: המאמץ מצטבר בחור.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	ערוץ דו-ממדי ישר שהנוזל נכנס אליו מהשמאל: למינרי, בלתי דחיס, יציב (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	מכל ובמרכזו רוטור, במבט מלמעלה, עם מחיצות על הדופן או בלעדיהן. לא דחיס ויציב (simpleFoam), כשהנוזל סביב הלהבים נפתר במערכת שמסתובבת איתם: למינרי מתחת למספר ריינולדס 300, טורבולנטי מעליו. התוצאות נותנות את המומנט וההספק לכל מטר של להב. בלי להבים ומחיצות זו הזרימה בין שני גלילים, שהמומנט הלמינרי שלה ידוע במדויק. אפשר לפתור גם את המכל כולו בתלת־ממד, עם טורבינת ראשטון.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	מכל ובמרכזו רוטור, במבט מלמעלה, עם מחיצות על הדופן או בלעדיהן. לא דחיס ויציב (simpleFoam), כשהנוזל סביב הלהבים נפתר במערכת שמסתובבת איתם: למינרי מתחת למספר ריינולדס 300, טורבולנטי מעליו. התוצאות נותנות את המומנט וההספק לכל מטר של להב. בלי להבים ומחיצות זו הזרימה בין שני גלילים, שהמומנט הלמינרי שלה ידוע במדויק. אפשר לפתור גם את המכל כולו בתלת־ממד, עם טורבינת ראשטון או עם להבים משופעים.
 A thin plate loaded in its own plane	לוח דק הנטען במישורו
 A wall for each of the {} parts, to read their forces apart	קיר לכל אחד מ-{} החלקים, כדי לקרוא את הכוחות שלהם בנפרד
 A wing	כנף
@@ -182,8 +182,11 @@ Blade angle at the inlet	זווית הלהב בכניסה
 Blade angle at the outlet	זווית הלהב ביציאה
 Blade height	גובה הלהבים
 Blade length	אורך הלהבים
+Blade pitch	שיפוע הלהבים
 Blade thickness	עובי הלהבים
+Blade width	רוחב הלהבים
 Blades	להבים
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	להבים על ציר שנכנס מלמעלה. בשיפוע מעל 0 מעלות הם דוחפים את הנוזל מטה, ומתחת ל־0 מעלה, לכל כיוון שיסתובבו. הפתרון אורך כמה דקות.
 Blades that turn in a tank	להבים שמסתובבים במכל
 Blank	ריק
 Blank drawing	שרטוט ריק
@@ -566,6 +569,7 @@ Flow across heated tubes	זרימה לרוחב צינורות חמים
 Flow deflection	הטיית הזרימה
 Flow depth	עומק הזרימה
 Flow out	זרימה החוצה
+Flow over {}	ספיקה חלקי {}
 Flow turning round a convex corner through an expansion fan.	הטיית זרימה סביב פינה קמורה דרך מניפת התרחבות.
 Flow velocity stopped	מהירות הזרימה נעצרה
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	זרימה, עומק נורמלי וקריטי ומספר פרוד של תעלה טרפזית.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	קוטר צינור לתקציב לחץ
 Pipe length	אורך צינור
 Pipes and channels	צינורות ותעלות
 Pipes, valves, manifolds…	צינורות, שסתומים, סעפות…
+Pitched blades	להבים משופעים
 Place the matching case '{}' beside the data file.	הנח את המקרה התואם '{}' לצד קובץ הנתונים.
 Planar nozzle	זרבובית מישורית
 Planar slot	חריץ מישורי
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	מנהרה לפני הגוף
 Tunnel at each side	מנהרה בכל צד
 Tunnel behind the body	מנהרה אחרי הגוף
+Turbine	טורבינה
 Turbine above the bottom	הטורבינה מעל הקרקעית
 Turbulence	טורבולנציה
 Turbulence intensity	עוצמת טורבולנציה
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	מה שעובר דרך מישור �
 What happened	מה קרה
 What is solved	מה נפתר
 What opens at start and what Home remembers.	מה נפתח בהפעלה ומה דף הבית זוכר.
+What the blades push	מה שהלהבים דוחפים
 What the indicator reads, the true speed and the Mach number for one flight condition.	מה שהמד מראה, המהירות האמיתית ומספר המאך למצב טיסה אחד.
 Wheel diameter	קוטר הגלגל
 Wheel zoom speed	מהירות זום בגלגלת
@@ -1747,6 +1754,7 @@ Width	רוחב
 Wing area	שטח הכנף
 Wire diameter	קוטר החוט
 With Nodalia's own kernel	בליבה של Nodalia עצמה
+With a disc	עם דיסק
 With edges	עם קצוות
 Without edges	בלי קצוות
 Wood	עץ
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	מודול יאנג של הקיר
 Your own agents over MCP	הסוכנים שלכם דרך MCP
 Your own geometry	הגאומטריה שלך
 Zero-lift angle	זווית עילוי אפס
+along the axis	לאורך הציר
 axis {} is not x, y or z	הציר {} אינו x, y או z
 chords	מיתרים
 constant	קבועה
 deformation	עיוות
 distance {}	מרחק {}
+downwards	כלפי מטה
 enlarged	מוגדל
 from rho	מ-rho
 from the {} folder	מהתיקייה {}
@@ -1785,6 +1795,7 @@ magnification	הגדלה
 movement enlarged	תנועה מוגדלת
 node	צומת
 nonuniform (a value for every cell)	לא אחיד (ערך לכל תא)
+outwards	כלפי חוץ
 peak	שיא
 per deg	לכל מעלה
 point	נקודה
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	המנוע נעצר
 the file	הקובץ
 the position of the section is not a number	מיקום החתך אינו מספר
 turbulence	טורבולנציה
+upwards	כלפי מעלה
 vertical movement (mm)	תנועה אנכית (מ"מ)
 y+ (min, mean, max)	y+ (מינ', ממוצע, מקס')
 yields	מגיע לכניעה

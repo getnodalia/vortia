@@ -3058,6 +3058,103 @@ fn a_whole_stirred_tank_is_all_its_liquid_and_turns_with_its_shaft() {
 }
 
 #[test]
+fn pitched_blades_are_flat_and_look_to_where_they_push() {
+    for (pitch, rpm, down) in [
+        (45.0, 120.0, true),
+        (45.0, -120.0, true),
+        (-60.0, 120.0, false),
+    ] {
+        let what = format!("{pitch} degrees at {rpm} rpm");
+        let mut tank = StirredTank::default();
+        tank.set_whole(true);
+        tank.set_pitched(true);
+        assert_eq!(tank.blades, 4);
+        for (name, value) in [("cells", 24.0), ("blade-pitch", pitch), ("rpm", rpm)] {
+            tank.set(name, value).unwrap();
+        }
+        let whole = tank.whole.unwrap();
+        let (sin, cos) = pitch.abs().to_radians().sin_cos();
+        let (tip, shaft) = (0.5 * tank.rotor_diameter, 0.5 * tank.shaft_diameter);
+        for moving in [false, true] {
+            tank.moving = moving.then(Moving::default);
+            let dir = tempfile::tempdir().unwrap();
+            create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+            let mesh = PolyMesh::read_case(dir.path()).unwrap();
+            let geometry = MeshGeometry::compute(&mesh);
+            let bad = check(&mesh, &geometry).unsolvable();
+            assert!(bad.is_empty(), "{what}: {bad:?}");
+            // The two flat sides of every blade, as large as they are drawn.
+            let (mut ahead, mut behind) = (0.0, 0.0);
+            let patch = mesh.patch("rotor").unwrap();
+            for f in patch.start..patch.start + patch.size {
+                let (at, area) = (geometry.face_centres[f], geometry.face_areas[f]);
+                let radius = at.x.hypot(at.y);
+                // Not the hub's ends, the blades' edges nor their tips.
+                let size = area.norm();
+                if radius < 1.1 * shaft || radius > 0.99 * tip || area.z.abs() > 0.99 * size {
+                    continue;
+                }
+                assert!((area.z.abs() / size - cos).abs() < 0.01, "{what}: {at:?}");
+                // Out of the fluid, so into the blade.
+                let goes = rpm.signum() * (at.x * area.y - at.y * area.x);
+                let side = if goes < 0.0 { &mut ahead } else { &mut behind };
+                *side += size;
+                // The side that goes ahead looks at the liquid it pushes.
+                assert_eq!(area.z > 0.0, (goes < 0.0) == down, "{what}: {at:?}");
+            }
+            let side = tank.blades as f64 * (0.99 * tip - 1.1 * shaft) * whole.blade_height;
+            for area in [ahead, behind] {
+                assert!((area / side - 1.0).abs() < 0.1, "{what}: {area} {side}");
+            }
+            let circle = |d: f64| 0.25 * std::f64::consts::PI * d * d;
+            let over = whole.liquid_height - whole.clearance + 0.5 * whole.blade_height * sin;
+            let solid = circle(tank.shaft_diameter) * over
+                + tank.blades as f64 * (tip - shaft) * whole.blade_height * tank.blade_thickness
+                + tank.baffles as f64
+                    * tank.baffle_width
+                    * tank.baffle_thickness
+                    * whole.liquid_height;
+            let room = circle(tank.tank_diameter) * whole.liquid_height - solid;
+            let volume = geometry.total_volume();
+            assert!(
+                (volume / room - 1.0).abs() < 0.005,
+                "{what}: {volume} {room}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_pitched_turbine_that_cannot_stand_on_its_shaft_says_what_it_needs() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut tank = StirredTank::default();
+        tank.set_whole(true);
+        for &(name, value) in settings {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        (create(dir.path(), &Geometry::StirredTank(tank)).unwrap_err()).to_string()
+    };
+    let said = refused(&[("blade-pitch", 10.0)]);
+    assert!(said.contains("between 30 and 90 degrees"), "{said}");
+    let said = refused(&[("blade-pitch", f64::NAN)]);
+    assert!(said.contains("between 30 and 90 degrees"), "{said}");
+    let said = refused(&[("blade-pitch", 45.0), ("shaft-diameter", 0.01)]);
+    assert!(said.contains("0.0213 m wide"), "{said}");
+    let said = refused(&[("blade-pitch", 45.0), ("clearance", 0.005)]);
+    assert!(said.contains("inside the liquid"), "{said}");
+
+    let mut tank = StirredTank::default();
+    tank.set_pitched(true);
+    assert!(!tank.is_pitched(), "a section has no pitch");
+    assert!(tank.set("blade-pitch", 45.0).is_err());
+    tank.set_whole(true);
+    tank.set_pitched(true);
+    tank.set_pitched(false);
+    assert_eq!((tank.blades, tank.is_pitched()), (6, false));
+}
+
+#[test]
 fn a_whole_stirred_tank_keeps_its_proportions_until_told_otherwise() {
     let mut tank = StirredTank::default();
     assert!(tank.set("clearance", 0.1).is_err(), "a section has none");

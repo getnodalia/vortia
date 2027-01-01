@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Una scatola quadrata chiusa su ogni lato, con la parete superiore che scorre: laminare, incomprimibile, stazionario (simpleFoam). Numero di Reynolds 100 per impostazione predefinita, il caso di Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Una piastra d'acciaio tirata da un'estremità: lo sforzo si accumula al foro.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Un canale 2D rettilineo con il fluido in ingresso da sinistra: laminare, incomprimibile, stazionario (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	Un serbatoio con un rotore al centro, visto dall'alto, con o senza frangiflutti sulla parete. Incomprimibile e stazionario (simpleFoam), con il fluido intorno alle pale risolto in un sistema che gira con loro: laminare sotto un numero di Reynolds di 300, turbolento sopra. I risultati danno la coppia e la potenza per ogni metro di pala. Senza pale né frangiflutti è il flusso tra due cilindri, la cui coppia laminare è nota esattamente. Si può risolvere anche il serbatoio intero in 3D, con una turbina Rushton.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Un serbatoio con un rotore al centro, visto dall'alto, con o senza frangiflutti sulla parete. Incomprimibile e stazionario (simpleFoam), con il fluido intorno alle pale risolto in un sistema che gira con loro: laminare sotto un numero di Reynolds di 300, turbolento sopra. I risultati danno la coppia e la potenza per ogni metro di pala. Senza pale né frangiflutti è il flusso tra due cilindri, la cui coppia laminare è nota esattamente. Si può risolvere anche il serbatoio intero in 3D, con una turbina Rushton o con pale inclinate.
 A thin plate loaded in its own plane	Una piastra sottile caricata nel proprio piano
 A wall for each of the {} parts, to read their forces apart	Una parete per ciascuna delle {} parti, per leggerne separatamente le forze
 A wing	Un'ala
@@ -182,8 +182,11 @@ Blade angle at the inlet	Angolo della pala all'ingresso
 Blade angle at the outlet	Angolo della pala all'uscita
 Blade height	Altezza delle pale
 Blade length	Lunghezza delle pale
+Blade pitch	Inclinazione delle pale
 Blade thickness	Spessore delle pale
+Blade width	Larghezza delle pale
 Blades	Pale
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Pale su un albero che entra dall’alto. Inclinate oltre 0 gradi spingono il liquido verso il basso, e sotto 0 verso l’alto, in qualunque verso girino. Risolverlo richiede alcuni minuti.
 Blades that turn in a tank	Pale che girano in un serbatoio
 Blank	Vuoto
 Blank drawing	Disegno vuoto
@@ -566,6 +569,7 @@ Flow across heated tubes	Flusso attraverso tubi caldi
 Flow deflection	Deflessione del flusso
 Flow depth	Altezza del flusso
 Flow out	Portata in uscita
+Flow over {}	Portata su {}
 Flow turning round a convex corner through an expansion fan.	Flusso che gira attorno a uno spigolo convesso attraverso un ventaglio di espansione.
 Flow velocity stopped	La velocità del flusso si è arrestata
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Flusso, altezza normale e critica e numero di Froude di un canale trapezio.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	Diametro del tubo per un budget di pressione
 Pipe length	Lunghezza del tubo
 Pipes and channels	Tubi e canali
 Pipes, valves, manifolds…	Tubi, valvole, collettori…
+Pitched blades	Pale inclinate
 Place the matching case '{}' beside the data file.	Metti il caso corrispondente '{}' accanto al file di dati.
 Planar nozzle	Ugello piano
 Planar slot	Fessura piana
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Galleria davanti al corpo
 Tunnel at each side	Galleria su ciascun lato
 Tunnel behind the body	Galleria dietro al corpo
+Turbine	Turbina
 Turbine above the bottom	Turbina sopra il fondo
 Turbulence	Turbolenza
 Turbulence intensity	Intensità di turbolenza
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	Ciò che attraversa un piano nel do
 What happened	Cosa è successo
 What is solved	Che cosa si risolve
 What opens at start and what Home remembers.	Cosa si apre all'avvio e cosa ricorda la Home.
+What the blades push	Ciò che le pale spostano
 What the indicator reads, the true speed and the Mach number for one flight condition.	Quello che legge lo strumento, la velocità vera e il numero di Mach per una condizione di volo.
 Wheel diameter	Diametro della girante
 Wheel zoom speed	Velocità di zoom con la rotella
@@ -1747,6 +1754,7 @@ Width	Larghezza
 Wing area	Superficie alare
 Wire diameter	Diametro del filo
 With Nodalia's own kernel	Con il kernel proprio di Nodalia
+With a disc	Con disco
 With edges	Con bordi
 Without edges	Senza bordi
 Wood	Legno
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	Modulo di Young della parete
 Your own agents over MCP	I tuoi agenti tramite MCP
 Your own geometry	La tua geometria
 Zero-lift angle	Angolo di portanza nulla
+along the axis	lungo l’asse
 axis {} is not x, y or z	l'asse {} non è x, y o z
 chords	corde
 constant	costante
 deformation	deformazione
 distance {}	distanza {}
+downwards	verso il basso
 enlarged	ingrandito
 from rho	da rho
 from the {} folder	dalla cartella {}
@@ -1785,6 +1795,7 @@ magnification	ingrandimento
 movement enlarged	spostamento ingrandito
 node	nodo
 nonuniform (a value for every cell)	non uniforme (un valore per ogni cella)
+outwards	verso l’esterno
 peak	picco
 per deg	per grado
 point	punto
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	il motore si è fer
 the file	il file
 the position of the section is not a number	la posizione della sezione non è un numero
 turbulence	turbolenza
+upwards	verso l’alto
 vertical movement (mm)	spostamento verticale (mm)
 y+ (min, mean, max)	y+ (min, medio, max)
 yields	snervamento

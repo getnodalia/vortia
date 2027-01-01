@@ -177,7 +177,7 @@ impl Kind {
                 "One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations."
             }
             Kind::StirredTank => {
-                "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine."
+                "A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades."
             }
             Kind::Impeller => {
                 "The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003."
@@ -2010,6 +2010,14 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
             ui.selectable_value(&mut whole, true, tr("The whole tank, in 3D"));
             t.set_whole(whole);
         });
+        if t.whole.is_some() {
+            row(ui, tr("Turbine"), |ui| {
+                let mut pitched = t.is_pitched();
+                ui.selectable_value(&mut pitched, false, tr("With a disc"));
+                ui.selectable_value(&mut pitched, true, tr("Pitched blades"));
+                t.set_pitched(pitched);
+            });
+        }
         row(ui, tr("The blades"), |ui| {
             let mut moving = t.moving.is_some();
             ui.selectable_value(&mut moving, false, tr("Still, in one position"));
@@ -2041,18 +2049,26 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
             row(ui, tr("Turbine above the bottom"), |ui| {
                 value(ui, &mut whole.clearance, "m")
             });
-            row(ui, tr("Disc diameter"), |ui| {
-                value(ui, &mut whole.disc_diameter, "m")
-            });
-            row(ui, tr("Disc thickness"), |ui| {
-                value(ui, &mut whole.disc_thickness, "m")
-            });
-            row(ui, tr("Blade height"), |ui| {
-                value(ui, &mut whole.blade_height, "m")
-            });
-            row(ui, tr("Blade length"), |ui| {
-                value(ui, &mut whole.blade_length, "m")
-            });
+            if let Some(pitch) = &mut whole.pitch {
+                row(ui, tr("Blade pitch"), |ui| value(ui, pitch, "°"));
+            } else {
+                row(ui, tr("Disc diameter"), |ui| {
+                    value(ui, &mut whole.disc_diameter, "m")
+                });
+                row(ui, tr("Disc thickness"), |ui| {
+                    value(ui, &mut whole.disc_thickness, "m")
+                });
+                row(ui, tr("Blade length"), |ui| {
+                    value(ui, &mut whole.blade_length, "m")
+                });
+            }
+            // A pitched blade is measured along itself.
+            let across = if whole.pitch.is_some() {
+                tr("Blade width")
+            } else {
+                tr("Blade height")
+            };
+            row(ui, across, |ui| value(ui, &mut whole.blade_height, "m"));
         }
         row(ui, tr("Blades"), |ui| some(ui, &mut t.blades));
         if t.blades > 0 {
@@ -2099,9 +2115,16 @@ fn stirred_tank_fields(ui: &mut Ui, t: &mut StirredTank) {
     t.keep_proportions(&before);
     if t.whole.is_some() {
         ui.add_space(space::SM);
-        ui.label(RichText::new(tr(
-            "A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.",
-        )).weak());
+        let about = if t.is_pitched() {
+            tr(
+                "Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.",
+            )
+        } else {
+            tr(
+                "A disc turbine under a shaft that comes in from above, with the usual proportions. Solving it takes some minutes.",
+            )
+        };
+        ui.label(RichText::new(about).weak());
     }
     if t.moving.is_some() {
         ui.add_space(space::SM);

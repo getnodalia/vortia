@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use vortia_core::Vec3;
-use vortia_post::{Case, Over, PatchStats, TubeBankRead, VolumeStats};
+use vortia_post::{Case, Over, PatchStats, TubeBankRead, VolumeStats, Way};
 
 use crate::{shown, usage_error};
 
@@ -625,6 +625,18 @@ fn rotor(
                 "rho N^3 D^5"
             };
             out.push_str(&format!("    power number {number:.5} (over {over})\n"));
+        }
+        if let (Some(p), Some(number)) = (r.pumped, r.flow_number()) {
+            let way = match p.way {
+                Way::Outwards => "outwards",
+                Way::Down => "downwards",
+                Way::Up => "upwards",
+                Way::Along => "along its axis",
+            };
+            out.push_str(&format!(
+                "    it pushes {:.5e} m3/s {way}, a flow number of {number:.5} (over N D^3)\n",
+                p.flow
+            ));
         }
         if let Some(t) = r.through {
             let (flow, rise, gain) = (

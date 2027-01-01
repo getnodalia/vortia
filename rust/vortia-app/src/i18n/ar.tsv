@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	صندوق مربع مغلق من كل جهة وجداره العلوي ينزلق: صفائحي، غير قابل للانضغاط، مستقر (simpleFoam). عدد رينولدز الافتراضي 100، وهي حالة Ghia وآخرين (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	صفيحة فولاذية تُشدّ من طرف واحد: يتراكم الإجهاد عند الثقب.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	قناة مستقيمة ثنائية الأبعاد يدخل إليها المائع من اليسار: صفائحي، غير قابل للانضغاط، مستقر (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	خزان في وسطه دوّار، كما يُرى من الأعلى، مع عوارض على جداره أو من دونها. لا انضغاطي ومستقر (simpleFoam)، ويُحل المائع المحيط بالشفرات في إطار يدور معها: صفحي تحت عدد رينولدز 300 ومضطرب فوقه. تعطي النتائج العزم والقدرة لكل متر من الشفرة. من دون شفرات أو عوارض يكون الجريان بين أسطوانتين، وعزمه الصفحي معروف بدقة. ويمكن أيضًا حل الخزان كاملًا في ثلاثة أبعاد بتوربين راشتون.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	خزان في وسطه دوّار، كما يُرى من الأعلى، مع عوارض على جداره أو من دونها. لا انضغاطي ومستقر (simpleFoam)، ويُحل المائع المحيط بالشفرات في إطار يدور معها: صفحي تحت عدد رينولدز 300 ومضطرب فوقه. تعطي النتائج العزم والقدرة لكل متر من الشفرة. من دون شفرات أو عوارض يكون الجريان بين أسطوانتين، وعزمه الصفحي معروف بدقة. ويمكن أيضًا حل الخزان كاملًا في ثلاثة أبعاد بتوربين راشتون أو بشفرات مائلة.
 A thin plate loaded in its own plane	صفيحة رقيقة محمّلة في مستواها
 A wall for each of the {} parts, to read their forces apart	جدار لكل جزء من الأجزاء الـ {} لقراءة قواها كلاً على حدة
 A wing	جناح
@@ -182,8 +182,11 @@ Blade angle at the inlet	زاوية الشفرة عند الدخول
 Blade angle at the outlet	زاوية الشفرة عند الخروج
 Blade height	ارتفاع الشفرة
 Blade length	طول الشفرة
+Blade pitch	ميل الشفرات
 Blade thickness	سُمك الشفرة
+Blade width	عرض الشفرة
 Blades	الشفرات
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	شفرات على عمود يدخل من الأعلى. إذا زاد ميلها عن 0 درجة دفعت السائل إلى الأسفل، وإذا قل عن 0 دفعته إلى الأعلى، أيًّا كان اتجاه دورانها. يستغرق الحل بضع دقائق.
 Blades that turn in a tank	شفرات تدور داخل خزان
 Blank	فارغ
 Blank drawing	رسم فارغ
@@ -566,6 +569,7 @@ Flow across heated tubes	جريان عبر أنابيب ساخنة
 Flow deflection	انحراف التدفق
 Flow depth	عمق التدفق
 Flow out	التدفق الخارج
+Flow over {}	التدفق على {}
 Flow turning round a convex corner through an expansion fan.	دوران التدفق حول ركن محدّب عبر مروحة تمدد.
 Flow velocity stopped	توقفت سرعة التدفق
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	التدفق والعمق العادي والحرج وعدد فرود لقناة شبه منحرفة.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	قطر الأنبوب لميزانية ضغ�
 Pipe length	طول الأنبوب
 Pipes and channels	الأنابيب والقنوات
 Pipes, valves, manifolds…	أنابيب وصمامات ومشعبات…
+Pitched blades	شفرات مائلة
 Place the matching case '{}' beside the data file.	ضع الحالة المطابقة '{}' بجانب ملف البيانات.
 Planar nozzle	فوهة مستوية
 Planar slot	شقّ مستوٍ
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	نفق أمام الجسم
 Tunnel at each side	نفق على كل جانب
 Tunnel behind the body	نفق خلف الجسم
+Turbine	التوربين
 Turbine above the bottom	ارتفاع التوربين فوق القاع
 Turbulence	الاضطراب
 Turbulence intensity	شدة الاضطراب
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	ما يمر عبر مستوى يق�
 What happened	ما الذي حدث
 What is solved	ما الذي يُحل
 What opens at start and what Home remembers.	ما يُفتح عند البدء وما تتذكره الصفحة الرئيسية.
+What the blades push	ما تدفعه الشفرات
 What the indicator reads, the true speed and the Mach number for one flight condition.	ما يقرؤه المؤشر، والسرعة الحقيقية، وعدد ماخ لحالة طيران واحدة.
 Wheel diameter	قطر العجلة
 Wheel zoom speed	سرعة تكبير العجلة
@@ -1747,6 +1754,7 @@ Width	العرض
 Wing area	مساحة الجناح
 Wire diameter	قطر السلك
 With Nodalia's own kernel	بنواة Nodalia الخاصة
+With a disc	بقرص
 With edges	مع الحواف
 Without edges	بدون حواف
 Wood	الخشب
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	معامل يونغ لجدار الأنبوب
 Your own agents over MCP	وكلاؤك الخاصون عبر MCP
 Your own geometry	الشكل الهندسي الخاص بك
 Zero-lift angle	زاوية انعدام الرفع
+along the axis	على طول المحور
 axis {} is not x, y or z	المحور {} ليس x أو y أو z
 chords	أوتار
 constant	ثابتة
 deformation	التشوه
 distance {}	المسافة {}
+downwards	إلى الأسفل
 enlarged	مكبَّر
 from rho	من rho
 from the {} folder	من مجلد {}
@@ -1785,6 +1795,7 @@ magnification	التكبير
 movement enlarged	الحركة مكبَّرة
 node	العقدة
 nonuniform (a value for every cell)	غير منتظم (قيمة لكل خلية)
+outwards	إلى الخارج
 peak	الذروة
 per deg	لكل درجة
 point	نقطة
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	توقف المحر
 the file	الملف
 the position of the section is not a number	موضع المقطع ليس رقماً.
 turbulence	اضطراب
+upwards	إلى الأعلى
 vertical movement (mm)	الحركة الرأسية (mm)
 y+ (min, mean, max)	y+ (الأدنى، المتوسط، الأعلى)
 yields	يخضع

@@ -64,7 +64,7 @@ A space frame starts with the line space. Nodes take x y z with y up; members ma
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	윗면 벽이 미끄러지는, 모든 면이 막힌 정사각형 상자: 층류, 비압축성, 정상 상태(simpleFoam). 기본 레이놀즈 수는 100이며, Ghia 등(1982)의 사례입니다.
 A steel plate pulled from one end: the stress piles up at the hole.	한쪽 끝에서 당겨지는 강철 판: 응력이 구멍에 몰립니다.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	왼쪽에서 유체가 들어오는 직선형 2D 유로: 층류, 비압축성, 정상 상태(simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine.	가운데에 로터가 있는 탱크를 위에서 본 모습으로, 벽에 배플이 있을 수도 없을 수도 있습니다. 비압축성 정상 유동(simpleFoam)이며, 날개 주위의 유체는 날개와 함께 도는 좌표계에서 풉니다. 레이놀즈 수 300 미만은 층류, 그 이상은 난류입니다. 결과는 날개 1미터당 토크와 동력을 보여 줍니다. 날개와 배플이 없으면 두 원통 사이의 유동이며, 그 층류 토크는 정확히 알려져 있습니다. 러시턴 터빈을 단 탱크 전체를 3D로 풀 수도 있습니다.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	가운데에 로터가 있는 탱크를 위에서 본 모습으로, 벽에 배플이 있을 수도 없을 수도 있습니다. 비압축성 정상 유동(simpleFoam)이며, 날개 주위의 유체는 날개와 함께 도는 좌표계에서 풉니다. 레이놀즈 수 300 미만은 층류, 그 이상은 난류입니다. 결과는 날개 1미터당 토크와 동력을 보여 줍니다. 날개와 배플이 없으면 두 원통 사이의 유동이며, 그 층류 토크는 정확히 알려져 있습니다. 러시턴 터빈이나 경사 날개를 단 탱크 전체를 3D로 풀 수도 있습니다.
 A thin plate loaded in its own plane	자기 평면에 하중을 받는 얇은 판
 A wall for each of the {} parts, to read their forces apart	{}개 부품 각각에 벽을 두어 힘을 따로 읽습니다
 A wing	날개
@@ -182,8 +182,11 @@ Blade angle at the inlet	입구 날개 각도
 Blade angle at the outlet	출구 날개 각도
 Blade height	날개 높이
 Blade length	날개 길이
+Blade pitch	날개 경사각
 Blade thickness	날개 두께
+Blade width	날개 너비
 Blades	날개
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	위에서 들어오는 축에 달린 날개입니다. 경사각이 0도보다 크면 액체를 아래로, 0도보다 작으면 위로 밀며, 회전 방향과는 상관없습니다. 푸는 데 몇 분이 걸립니다.
 Blades that turn in a tank	탱크 안에서 도는 날개
 Blank	빈 문서
 Blank drawing	빈 도면
@@ -566,6 +569,7 @@ Flow across heated tubes	가열된 관을 가로지르는 유동
 Flow deflection	흐름 편향
 Flow depth	흐름 깊이
 Flow out	유출량
+Flow over {}	유량 ÷ {}
 Flow turning round a convex corner through an expansion fan.	팽창 팬을 통해 볼록한 모서리를 도는 흐름 선회.
 Flow velocity stopped	흐름 속도 정지
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	사다리꼴 수로의 흐름, 정상 수심과 임계 수심, 프루드 수.
@@ -1037,6 +1041,7 @@ Pipe diameter for a pressure budget	압력 예산에 맞는 파이프 지름
 Pipe length	파이프 길이
 Pipes and channels	파이프와 수로
 Pipes, valves, manifolds…	관, 밸브, 매니폴드…
+Pitched blades	경사 날개
 Place the matching case '{}' beside the data file.	맞는 사례 '{}'을(를) 데이터 파일 옆에 두세요.
 Planar nozzle	평면 노즐
 Planar slot	평면 슬롯
@@ -1643,6 +1648,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	물체 앞쪽의 터널
 Tunnel at each side	각 측면의 터널
 Tunnel behind the body	물체 뒤쪽의 터널
+Turbine	터빈
 Turbine above the bottom	바닥에서 터빈까지의 높이
 Turbulence	난류
 Turbulence intensity	난류 강도
@@ -1738,6 +1744,7 @@ What goes through a plane across the domain.	영역을 가로지르는 평면을
 What happened	무슨 일이 있었나요
 What is solved	푸는 범위
 What opens at start and what Home remembers.	시작할 때 열리는 것과 홈이 기억하는 것입니다.
+What the blades push	날개가 미는 유량
 What the indicator reads, the true speed and the Mach number for one flight condition.	지시계가 읽는 값, 진속도, 한 비행 조건의 마하 수.
 Wheel diameter	임펠러 지름
 Wheel zoom speed	휠 확대 속도
@@ -1747,6 +1754,7 @@ Width	너비
 Wing area	날개 면적
 Wire diameter	선재 지름
 With Nodalia's own kernel	Nodalia 자체 커널 사용
+With a disc	디스크형
 With edges	모서리 표시
 Without edges	모서리 없음
 Wood	목재
@@ -1765,11 +1773,13 @@ Young's modulus of the wall	벽의 영률
 Your own agents over MCP	MCP로 연결하는 나만의 에이전트
 Your own geometry	나만의 형상
 Zero-lift angle	무양력 각
+along the axis	축을 따라
 axis {} is not x, y or z	축 {}은(는) x, y, z가 아닙니다
 chords	시위
 constant	일정
 deformation	변형
 distance {}	거리 {}
+downwards	아래쪽으로
 enlarged	확대됨
 from rho	rho로부터
 from the {} folder	{} 폴더에서
@@ -1785,6 +1795,7 @@ magnification	배율
 movement enlarged	이동 확대
 node	절점
 nonuniform (a value for every cell)	비균일 (셀마다 값)
+outwards	바깥쪽으로
 peak	최댓값
 per deg	도당
 point	점
@@ -1794,6 +1805,7 @@ the engine stopped unexpectedly; the case was left as it was	엔진이 예기치
 the file	파일
 the position of the section is not a number	단면의 위치가 숫자가 아닙니다
 turbulence	난류
+upwards	위쪽으로
 vertical movement (mm)	수직 이동 (mm)
 y+ (min, mean, max)	y+ (최소, 평균, 최대)
 yields	항복

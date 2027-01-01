@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! A tank stirred by blades on a shaft: the section across the middle of the blades, seen from
-//! above, or the whole tank in 3D with a disc turbine. Incompressible and steady, laminar at low
+//! above, or the whole tank in 3D with a disc turbine or one of pitched blades. Incompressible and steady, laminar at low
 //! Reynolds numbers and with the realizable k-ε model above.
 //!
 //! The fluid around the blades is solved in a frame that turns with them (`MRFProperties`), so
@@ -50,6 +50,14 @@ const AT_EDGES: f64 = 0.04;
 /// fields are written in them: those of a section, and those of a whole tank.
 const REVOLUTIONS: f64 = 20.0;
 const WRITES: [f64; 2] = [60.0, 24.0];
+/// The least the blades of a turbine may be pitched, in degrees: the cells lean as they do.
+const FLATTEST: f64 = 30.0;
+/// How much they are pitched unless told otherwise, and how many blades each turbine has then.
+const PITCH: f64 = 45.0;
+const PITCHED_BLADES: usize = 4;
+const DISC_BLADES: usize = 6;
+/// How far from the middle of a hub a pitched blade may reach, over the hub's radius.
+const ON_HUB: f64 = 0.8;
 /// The widest a block may be, in radians.
 const WIDEST: f64 = 0.55 * PI;
 
@@ -140,19 +148,24 @@ impl Default for Moving {
     }
 }
 
-/// What a whole tank has besides its section: a turbine whose blades stand around a disc, below a
-/// shaft that comes in from above.
+/// What a whole tank has besides its section: a turbine below a shaft that comes in from above,
+/// whose blades stand around a disc, or on the shaft when they are pitched.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Whole {
     /// The depth of the liquid, in metres. Its surface is taken as flat.
     pub liquid_height: f64,
-    /// From the bottom of the tank to the middle of the disc.
+    /// From the bottom of the tank to the middle of the blades.
     pub clearance: f64,
     pub disc_diameter: f64,
     pub disc_thickness: f64,
+    /// From one long edge of a blade to the other, along the blade.
     pub blade_height: f64,
     /// Along the radius, from its inner end to the tip.
     pub blade_length: f64,
+    /// The angle of the blades with the horizontal, in degrees: positive pushes the liquid down
+    /// whichever way the rotor turns, negative up, and 90 stands straight. Pitched blades go from
+    /// the shaft to the tips, with no disc. `None` is the disc turbine.
+    pub pitch: Option<f64>,
 }
 
 impl Whole {
@@ -167,7 +180,67 @@ impl Whole {
             disc_thickness: thickness,
             blade_height: rotor_diameter / 5.0,
             blade_length: rotor_diameter / 4.0,
+            pitch: None,
         }
+    }
+
+    /// Half of what a blade takes of the height, and of the way around at its edges.
+    fn reach(&self) -> [f64; 2] {
+        let (sin, cos) = self.pitch.unwrap_or(90.0).to_radians().sin_cos();
+        // Nothing is left of the cosine of a right angle but its rounding.
+        let cos = if cos.abs() < 1.0e-12 { 0.0 } else { cos };
+        [sin.abs(), cos.abs()].map(|part| 0.5 * self.blade_height * part)
+    }
+
+    /// The radius the blades start at, on a turbine that reaches to `tip` about a shaft.
+    fn starts(&self, tip: f64, shaft: f64) -> f64 {
+        match self.pitch {
+            Some(_) => shaft,
+            None => tip - self.blade_length,
+        }
+    }
+
+    /// Checks that the pitched blades fit in the liquid and on the shaft.
+    fn pitched(&self, pitch: f64, shaft: f64, thickness: f64, blades: usize) -> Result<()> {
+        let invalid = |text: String| Err(CaseError::Invalid(text));
+        if !(FLATTEST..=90.0).contains(&pitch.abs()) {
+            return invalid(format!(
+                "the blades may be pitched between {FLATTEST} and 90 degrees from the horizontal, or as much below zero to push upwards"
+            ));
+        }
+        let depth = size("the liquid's depth", self.liquid_height, 1.0e3)?;
+        let clearance = size(
+            "the turbine's height over the bottom",
+            self.clearance,
+            depth,
+        )?;
+        let height = size("the blades' height", self.blade_height, depth)?;
+        let [up, around] = self.reach();
+        if 2.0 * up < 2.0 * thickness {
+            return invalid("the blades must be twice as high as they are thick, or more".into());
+        }
+        if clearance - up < 0.1 * height || depth - clearance < 1.2 * up {
+            return invalid(
+                "the turbine must be inside the liquid, clear of its surface and of the bottom"
+                    .into(),
+            );
+        }
+        // Each side of a blade seen from the shaft, at the blade's edge.
+        let side = 0.5 * thickness * 0.5 * height / up;
+        let [near, far] = [around - side, around + side].map(|s| s / shaft);
+        if far > ON_HUB {
+            return invalid(format!(
+                "blades this high and this pitched need a shaft, or a hub, {} m wide at least where they stand",
+                (2.0e4 * shaft * far / ON_HUB).ceil() / 1.0e4
+            ));
+        }
+        if (far.asin() - near.asin()) * blades as f64 > 0.8 * 2.0 * PI {
+            return invalid(
+                "the blades do not fit around the shaft: use fewer or thinner ones, or a wider shaft"
+                    .into(),
+            );
+        }
+        Ok(())
     }
 
     /// The radius the blades start at, on a turbine that reaches to `tip` about a shaft, once its
@@ -182,7 +255,8 @@ impl Whole {
         let disc = 0.5 * size("the disc's diameter", self.disc_diameter, 2.0 * tip)?;
         let thickness = size("the disc's thickness", self.disc_thickness, 1.0e3)?;
         let height = size("the blades' height", self.blade_height, depth)?;
-        let root = tip - size("the blades' length", self.blade_length, tip)?;
+        size("the blades' length", self.blade_length, tip)?;
+        let root = self.starts(tip, shaft);
         // Room for two cells at least between one edge and the next.
         let gap = 0.02 * tip;
         let invalid = |text: &str| Err(CaseError::Invalid(text.into()));
@@ -214,7 +288,7 @@ impl Default for StirredTank {
             tank_diameter: 0.3,
             rotor_diameter: 0.1,
             shaft_diameter: 0.025,
-            blades: 6,
+            blades: DISC_BLADES,
             blade_thickness: 0.002,
             baffles: 4,
             baffle_width: 0.03,
@@ -257,7 +331,7 @@ impl StirredTank {
     /// `cells`, `passage` (1 solves the part of the turn that repeats),
     /// `moving` (1 follows the blades in time), `revolutions` and `faces-per-step`, which ask for it too; `whole` (1 solves the whole tank, with a turbine of the usual proportions) and after
     /// it `liquid-height`, `clearance`, `disc-diameter`, `disc-thickness`, `blade-height`,
-    /// `blade-length`.
+    /// `blade-length`, or `blade-pitch` in degrees, which leaves the disc out.
     pub fn set(&mut self, name: &str, value: f64) -> Result<()> {
         let before = self.clone();
         match name {
@@ -299,6 +373,7 @@ impl StirredTank {
                     "disc-diameter" => whole.disc_diameter = value,
                     "disc-thickness" => whole.disc_thickness = value,
                     "blade-height" => whole.blade_height = value,
+                    "blade-pitch" => whole.pitch = Some(value),
                     "blade-length" => whole.blade_length = value,
                     _ => return Err(crate::unknown(name, "a stirred tank")),
                 }
@@ -314,6 +389,29 @@ impl StirredTank {
         if whole != self.whole.is_some() {
             self.whole = whole.then(|| self.usual());
             self.cells = if whole { WHOLE_CELLS } else { SECTION_CELLS };
+        }
+    }
+
+    /// Whether it is a whole tank whose blades are pitched.
+    pub fn is_pitched(&self) -> bool {
+        self.whole.is_some_and(|w| w.pitch.is_some())
+    }
+
+    /// Changes the turbine of a whole tank for one of pitched blades, at 45 degrees and pushing
+    /// down, or for the one with a disc. Blades that were as many as each has by default go on
+    /// being so.
+    pub fn set_pitched(&mut self, pitched: bool) {
+        let Some(whole) = self.whole.as_mut().filter(|w| w.pitch.is_some() != pitched) else {
+            return;
+        };
+        whole.pitch = pitched.then_some(PITCH);
+        let [from, to] = if pitched {
+            [DISC_BLADES, PITCHED_BLADES]
+        } else {
+            [PITCHED_BLADES, DISC_BLADES]
+        };
+        if self.blades == from {
+            self.blades = to;
         }
     }
 
@@ -439,10 +537,12 @@ impl StirredTank {
                 ));
             }
         };
+        // A pitched blade is as thick across it, and takes more of the way around.
+        let pitched = self.whole.map(|w| 0.5 * w.blade_height / w.reach()[0]);
         add(
             blades,
             self.first_blade(),
-            self.blade_thickness,
+            self.blade_thickness * pitched.unwrap_or(1.0),
             tip,
             Part::Blade,
         );
@@ -546,7 +646,13 @@ impl StirredTank {
             let thickness = size("the blades' thickness", self.blade_thickness, 1.0e3)?;
             let root = match &self.whole {
                 None => shaft,
-                Some(whole) => whole.root(tip, shaft)?,
+                Some(whole) => match whole.pitch {
+                    None => whole.root(tip, shaft)?,
+                    Some(pitch) => {
+                        whole.pitched(pitch, shaft, thickness, self.blades)?;
+                        shaft
+                    }
+                },
             };
             // They must not touch each other where they start.
             if thickness * self.blades as f64 > 0.8 * 2.0 * PI * root || thickness > root {
@@ -875,12 +981,13 @@ impl StirredTank {
         }
         let shaft = 0.5 * self.shaft_diameter;
         // Where a blade starts: on the shaft, or along the disc.
-        let root = self.whole.map_or(shaft, |w| tip - w.blade_length);
+        let root = self.whole.map_or(shaft, |w| w.starts(tip, shaft));
         if bladed {
             radii.insert(0, (shaft, Some(first)));
         }
         if let Some(w) = self.whole {
-            for r in [root, 0.5 * w.disc_diameter] {
+            let disc = w.pitch.is_none().then_some(0.5 * w.disc_diameter);
+            for r in [root].into_iter().chain(disc) {
                 if radii.iter().all(|(at, _)| (at - r).abs() > 1e-6 * tip) {
                     radii.push((r, Some(fine)));
                 }
@@ -893,25 +1000,30 @@ impl StirredTank {
         let (levels, bands) = match self.whole {
             None => (vec![(0.0, None), (depth, None)], None),
             Some(w) => {
-                let half = 0.5 * w.disc_thickness;
-                let (disc, blade) = (
-                    [w.clearance - half, w.clearance + half],
-                    [-0.5, 0.5].map(|s| w.clearance + s * w.blade_height),
-                );
+                let up = w.reach()[0];
+                let blade = [w.clearance - up, w.clearance + up];
+                let disc = match w.pitch {
+                    None => [-0.5, 0.5].map(|s| w.clearance + s * w.disc_thickness),
+                    // The hub is as high as the blades.
+                    Some(_) => blade,
+                };
                 let turning = [
                     blade[0] - w.blade_height.min(0.5 * blade[0]),
                     blade[1] + w.blade_height.min(0.5 * (w.liquid_height - blade[1])),
                 ];
-                let levels = vec![
+                let mut levels = vec![
                     (0.0, Some(still)),
                     (turning[0], None),
                     (blade[0], Some(fine)),
-                    (disc[0], Some(first)),
-                    (disc[1], Some(first)),
+                ];
+                if w.pitch.is_none() {
+                    levels.extend(disc.map(|z| (z, Some(first))));
+                }
+                levels.extend([
                     (blade[1], Some(fine)),
                     (turning[1], None),
                     (w.liquid_height, None),
-                ];
+                ]);
                 (levels, Some((disc, blade, turning)))
             }
         };
@@ -931,13 +1043,26 @@ impl StirredTank {
 
         // How far to a side of its middle a cut is at each ring: a blade is as thick at its tip as
         // where it starts, and goes on at the same angle past it, as a baffle does before it.
-        let angle = |cut: &Cut, r: f64| {
-            let r = match cut.of {
-                Part::Blade => r.max(root).min(tip),
-                Part::Baffle => r.max(inner),
-                Part::Fluid => return cut.middle,
+        // Where the blades are pitched their two sides lean, and every other cut with them, all the
+        // way to the bottom and to the surface. Past the tips they all come back to stand straight.
+        let lean = |z: f64| {
+            self.whole.map_or(0.0, |w| {
+                let [up, around] = w.reach();
+                let way = w.pitch.unwrap_or(1.0).signum() * self.rpm.signum();
+                way * around * ((z - w.clearance) / up).clamp(-1.0, 1.0)
+            })
+        };
+        let angle = |cut: &Cut, r: f64, z: f64| {
+            let leans = if r > 0.0 && r <= tip { lean(z) } else { 0.0 };
+            let (r, aside) = match cut.of {
+                Part::Blade => (r.max(root).min(tip), cut.aside),
+                Part::Baffle => {
+                    let straight = (cut.aside / r.max(inner)).asin();
+                    return cut.middle + straight + (leans / r.max(root)).asin();
+                }
+                Part::Fluid => (r.max(root), 0.0),
             };
-            cut.middle + (cut.aside / r).asin()
+            cut.middle + ((aside + leans) / r).asin()
         };
         // The cells of a whole tank are as wide as they may be by its wall.
         let wide = if self.whole.is_some() { inner } else { edge };
@@ -946,7 +1071,7 @@ impl StirredTank {
             cuts.iter()
                 .zip(cuts.iter().cycle().skip(1))
                 .map(|(a, b)| {
-                    let mut turn = angle(b, edge) - angle(a, edge);
+                    let mut turn = angle(b, edge, 0.0) - angle(a, edge, 0.0);
                     if turn <= 0.0 {
                         turn += period;
                     }
@@ -1023,9 +1148,10 @@ impl StirredTank {
             let blade = part == Part::Blade
                 && within(r, [root, tip])
                 && bands.is_none_or(|(_, blade, _)| within(z, blade));
-            // The disc, and the shaft that comes to it from above.
+            // The disc or the hub, and the shaft that comes to it from above.
             let hub = self.whole.zip(bands).is_some_and(|(w, (disc, ..))| {
-                (within(z, disc) && r < 0.5 * w.disc_diameter) || (z > disc[1] && r < shaft)
+                let wide = w.pitch.map_or(0.5 * w.disc_diameter, |_| shaft);
+                (within(z, disc) && r < wide) || (z > disc[1] && r < shaft)
             });
             if blade || hub {
                 Some(ROTOR)
@@ -1073,9 +1199,9 @@ impl StirredTank {
                     )
                 },
                 zone: &zone,
-                angle: &|k, r| match &half.even {
+                angle: &|k, r, z| match &half.even {
                     Some(at) if r == edge => at.get(k).copied().unwrap_or(0.0),
-                    _ => half.cuts.get(k).map_or(0.0, |c| angle(c, r)),
+                    _ => half.cuts.get(k).map_or(0.0, |c| angle(c, r, z)),
                 },
                 inside: match n {
                     0 => (!whole).then_some(ROTOR),
