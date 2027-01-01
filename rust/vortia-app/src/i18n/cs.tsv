@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Soubor .stl, .obj, .ply, .gl
 A .vor, .bdf or .inp file	Soubor .vor, .bdf nebo .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj neobsahuje síť ani případ: ty jsou ve složce '{}', která musí být vedle něj. Zkopíruj celý projekt (nebo ho z Workbenche zarchivuj jako .wbpz). Uvádí {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Čtyřmístný profil NACA v proudu pod libovolným úhlem náběhu, na C-síti, kterou Vortia sám generuje: turbulentní, nestlačitelný, ustálený (simpleFoam) s modelem Spalart–Allmaras nebo k-ω SST. Součinitele vztlaku, odporu a momentu a křivka Cp vycházejí z příkazu `vortia airfoil`. Výchozí je NACA 0012 při Reynoldsově čísle 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	Úhel lopatky je ten, který svírá s kružnicí, kterou protíná: pod 90° se sklání dozadu, nad 90° dopředu. Skříň se přizpůsobuje průtoku, dokud nezměníte její rozměry.
 A block with a volumetric heat source, cooled from below and above.	Blok s objemovým zdrojem tepla, chlazený zdola i shora.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Těleso načtené ze souboru ve větrném tunelu postaveném kolem něj: povrch STL, OBJ, PLY, glTF nebo STEP se síťuje ve 3D zjemňováním oktalovým stromem (Spalart–Allmaras nebo k-ω SST), výkres DXF, například bok auta nebo profil křídla, ve 2D trojúhelníky (laminární, nestlačitelný). Odpor je síla na záplatě `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Případ se ukládá a zobrazuje v metrech, kilogramech, sekundách, kelvinech a pascalech
+A centrifugal wheel, with or without casing	Odstředivé kolo, se skříní i bez ní
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Uzavřený prostor se vzduchem, s horkou a studenou stěnou: tekutina se pohybuje, protože teplá strana je lehčí. Laminární a ustálené proudění (buoyantBoussinesqSimpleFoam), pro rozdíly teplot do asi 30 K ve vzduchu a Rayleighova čísla do asi 10⁸. Případ de Vahla Davise (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Uzavřený obrys, který ve skice okótuješ, s názvem na každé hraně: `inlet` je místo, kudy tekutina vstupuje, `outlet` kudy vystupuje, `symmetry` je rovina symetrie a jakýkoli jiný název je stěna. Sítuje se trojúhelníky samotným Vortiem a běží jako laminární, nestlačitelný, ustálený proud (simpleFoam). Skica se uchovává v případu.
 A cold wall heated from one face for a day.	Studená stěna ohřívaná z jedné strany celý den.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Válcovaný název
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Kruhová trubka nebo prostor mezi dvěma širokými deskami, jejichž stěna ohřívá nebo ochlazuje to, co jimi proudí. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tření vedle hodnot hladké trubky.
 A saved sketch	Uložená skica
 A section, in 2D	Řez, ve 2D
+A section, one cell high	Řez vysoký jednu buňku
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Malý otvor ve stěně, kterým vzduch vytéká do volné atmosféry, jako klín 5° rotačního tělesa: stlačitelný, k-ω SST, ustálený (rhoSimpleFoam). Praktický případ výtoku při tlakovém poměru 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Prostorový rám začíná řádkem space. Uzly berou x y z s y nahoru; pruty lze natočit kolem své osy. Zatížení je v kN, kN/m a kN·m, podél globálních os, když zatížení říká global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Čtvercová krabice uzavřená ze všech stran, jejíž horní stěna klouže: laminární, nestlačitelný, ustálený (simpleFoam). Reynoldsovo číslo 100 jako výchozí, případ Ghia a kol. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Ocelová deska tažená z jednoho konce: napětí se hromadí u otvoru.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Přímý 2D kanál, kterým vstupuje tekutina zleva: laminární, nestlačitelný, ustálený (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Nádoba s rotorem uprostřed při pohledu shora, s narážkami na stěně nebo bez nich. Nestlačitelné a ustálené (simpleFoam), tekutina kolem lopatek se řeší v soustavě, která se otáčí s nimi: laminární pod Reynoldsovým číslem 300, turbulentní nad ním. Výsledky udávají moment a výkon na metr lopatky. Bez lopatek a narážek jde o proudění mezi dvěma válci, jehož laminární moment je přesně známý.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Nádoba s rotorem uprostřed při pohledu shora, s narážkami na stěně nebo bez nich. Nestlačitelné a ustálené (simpleFoam), tekutina kolem lopatek se řeší v soustavě, která se otáčí s nimi: laminární pod Reynoldsovým číslem 300, turbulentní nad ním. Výsledky udávají moment a výkon na metr lopatky. Bez lopatek a narážek jde o proudění mezi dvěma válci, jehož laminární moment je přesně známý. Celou nádobu lze řešit i ve 3D, s Rushtonovou turbínou nebo se šikmými lopatkami.
 A thin plate loaded in its own plane	Tenká deska zatížená ve své rovině
 A wall for each of the {} parts, to read their forces apart	Stěna pro každý z {} dílů, aby se jejich síly četly odděleně
 A wing	Křídlo
@@ -175,10 +178,15 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Mezi deskami
 Between rows	Mezi řadami
 Between tubes of a row	Mezi trubkami řady
+Blade angle at the inlet	Úhel lopatky na vstupu
+Blade angle at the outlet	Úhel lopatky na výstupu
 Blade height	Výška lopatek
 Blade length	Délka lopatek
+Blade pitch	Sklon lopatek
 Blade thickness	Tloušťka lopatek
+Blade width	Šířka lopatek
 Blades	Lopatky
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Lopatky na hřídeli, která vstupuje shora. Se sklonem nad 0 stupňů tlačí kapalinu dolů a pod 0 nahoru, ať se otáčejí kamkoli. Řešení trvá několik minut.
 Blades that turn in a tank	Lopatky, které se otáčejí v nádobě
 Blank	Prázdné
 Blank drawing	Prázdný výkres
@@ -220,6 +228,9 @@ Cantilever with a tip load	Konzola se zatížením na konci
 Case	Případ
 Case report	Report případu
 Cases	Případy
+Casing height at its end	Výška skříně na konci
+Casing radius at its end	Poloměr skříně na konci
+Casing radius at the tongue	Poloměr skříně u jazyka
 Cavity	Dutina
 Cell edges	Hrany buněk
 Cell size	Velikost buňky
@@ -455,6 +466,7 @@ Drawn region	Nakreslená oblast
 Drawn upside down, as is usual: the suction that lifts is up.	Kresleno vzhůru nohama, jak je zvykem: sání, které zvedá, je nahoře.
 Drop a case folder or a geometry file to open it	Přetáhni složku případu nebo soubor geometrie, aby se otevřel
 Duct	Kanál
+Duct length	Délka kanálu
 Duct with heat addition (Rayleigh)	Potrubí s přívodem tepla (Rayleigh)
 Duplicate case	Duplikovat případ
 Duplicate the case	Duplikovat případ
@@ -498,6 +510,7 @@ Exit pressure	Výstupní tlak
 Exit temperature	Výstupní teplota
 Exit velocity	Výstupní rychlost
 Expansion coefficient	Součinitel roztažnosti
+Expected flow	Očekávaný průtok
 Extend	Prodloužit
 Extruded outline	Vytažený obrys
 Face +x	Stěna +x
@@ -508,6 +521,7 @@ Face −y	Stěna −y
 Face −z (bottom)	Stěna −z (spodní)
 Faces	Stěny
 Failed	Selhalo
+Fan or pump	Ventilátor nebo čerpadlo
 Features	Prvky
 Field	Pole
 Field change	Změna pole
@@ -555,6 +569,7 @@ Flow across heated tubes	Proudění napříč horkými trubkami
 Flow deflection	Odklonění proudu
 Flow depth	Hloubka proudu
 Flow out	Výtok
+Flow over {}	Průtok dělený {}
 Flow turning round a convex corner through an expansion fan.	Zatáčení proudu kolem konvexního rohu expanzním vějířem.
 Flow velocity stopped	Rychlost proudu se zastavila
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Hloubka proudění, normální a kritická hloubka a Froudovo číslo lichoběžníkového koryta.
@@ -620,6 +635,7 @@ Geometry	Geometrie
 Gerber beam (beam with hinges)	Gerberův nosník (nosník s klouby)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Zadej rozměry a zatížení; model se zapíše, abys ho mohl dál upravovat.
+Given at the inlet	Zadáno na vstupu
 Glass	Sklo
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Glauertovo řešení nosné čáry pro zúžené křídlo: vztlak, indukovaný odpor a účinnost rozpětí.
 Go to the boundary conditions	Přejít na okrajové podmínky
@@ -647,6 +663,7 @@ Half section	Půlený řez
 Half side	Polovina strany
 Half-sine pulse	Půlsinusový impulz
 Harmonic force	Harmonická síla
+Head	Dopravní výška
 Head loss	Ztrátová výška
 Heat	Teplo
 Heat capacity per volume	Tepelná kapacita na objem
@@ -668,6 +685,8 @@ Heated duct	Vyhřívaný kanál
 Heated enclosure	Vyhřívaný prostor
 Heated wall	Ohřívaná stěna
 Height	Výška
+Height at the inlet	Výška na vstupu
+Height at the outlet	Výška na výstupu
 Height z	Výška z
 Height, point {} to {}	Výška, bod {} až {}
 Held displacements	Zadané posuny
@@ -702,6 +721,7 @@ How numbers are written.	Jak se zapisují čísla.
 How the mouse and the trackpad move a view.	Jak myš a touchpad pohybují zobrazením.
 How the window looks and how big it is.	Jak okno vypadá a jak je velké.
 How you hear about new versions.	Jak se dozvídáš o nových verzích.
+Hydraulic efficiency	Hydraulická účinnost
 I or H section	Profil I nebo H
 If it was moved or deleted, Home shows instead	Pokud byl přesunut nebo smazán, místo něj se zobrazí Domů
 Imbalance	Nerovnováha
@@ -837,6 +857,7 @@ Maximum	Maximum
 Maximum camber	Maximální prohnutí
 Maximum shear	Maximální smyk
 Mean	Průměr
+Mean around the axis	Průměr kolem osy
 Mean coil diameter	Střední průměr závitu
 Mean diameter	Střední průměr
 Mean non-orthogonality	Střední neortogonalita
@@ -944,9 +965,11 @@ On the labels of the colour scale: {}, {}, {}.	Na popiscích barevné škály: {
 Once	Jednou
 One for each face	Jedna pro každou plochu
 One number of saved reports side by side, against the baseline.	Jedno číslo uložených reportů vedle sebe proti základní linii.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Řeší se jedna část z {} a co jednou její stranou odejde, druhou vstoupí: údaje platí pro všechny části dohromady.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jedna perioda trubek výměníku tepla, hluboko ve svazku, kde každá řada vidí stejné proudění. Nestlačitelné a ustálené (simpleFoam) nebo sledované v čase (pimpleFoam): laminární pod Reynoldsovým číslem 300, k-ω SST nad ním. Teplo proudění nemění. Výsledky udávají Nusseltovo číslo a tlakovou ztrátu jedné řady vedle korelací.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jeden výrok na řádek: uzel, prut, podpora, zatížení, průřez, materiál, hmotnost. Jednotky jsou kN, m, GPa, MPa, mm a kg. Zatížení prutů následuje prut: svislé zatížení směrem dolů na nosníku nakresleném zleva doprava je záporné.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Smysl má jen tvar kmitu a jeho frekvence: tvar je zobrazen zvětšeně a jeho kmitání je obrázek pohybu, ne rychlost.
+Only the part that repeats	Jen opakující se část
 Open	Otevřít
 Open a case	Otevřít případ
 Open a case first.	Nejdřív otevři případ.
@@ -1019,6 +1042,7 @@ Pipe diameter for a pressure budget	Průměr potrubí pro tlakový rozpočet
 Pipe length	Délka potrubí
 Pipes and channels	Potrubí a koryta
 Pipes, valves, manifolds…	Trubky, ventily, rozdělovače…
+Pitched blades	Šikmé lopatky
 Place the matching case '{}' beside the data file.	Polož odpovídající případ '{}' vedle datového souboru.
 Planar nozzle	Rovinná tryska
 Planar slot	Rovinná štěrbina
@@ -1164,11 +1188,13 @@ Resume	Pokračovat
 Reverse the colour scale	Obrátit barevnou škálu
 Reverse the wheel zoom	Obrátit přiblížení kolečkem
 Revert	Vrátit
+Revolutions	Otáčky
 Revolved (5° wedge)	Rotační (klín 5°)
 Reynolds number	Reynoldsovo číslo
 Reynolds number {}, {} diameters from the inlet	Reynoldsovo číslo {}, {} průměrů od vstupu
 Right reaction	Pravá reakce
 Right side	Pravá strana
+Rise of the total pressure	Nárůst celkového tlaku
 Rise time	Doba nárůstu
 Rocket equation	Raketová rovnice
 Roller	Váleček
@@ -1305,6 +1331,7 @@ Solve	Vyřešit
 Solved	Vyřešeno
 Solver	Řešič
 Solver numbers	Čísla řešiče
+Solving the whole wheel takes some minutes.	Řešení celého kola trvá několik minut.
 Solving…	Řeší se…
 Some data files could not be indexed.	Některé datové soubory nebylo možné indexovat.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Některé otvory vycházejí plochou, která není rovinná, a jejich průchody jsou vynechány: ukončete je na rovinné ploše v programu CAD.
@@ -1324,6 +1351,7 @@ Speed of sound	Rychlost zvuku
 Speed out	Výstupní rychlost
 Sphere	Koule
 Sphere stress	Napětí koule
+Spiral casing	Spirální skříň
 Spread	Rozptyl
 Spring	Pružina
 Spring index	Index pružiny
@@ -1356,6 +1384,7 @@ Steps	Kroky
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Tuhost, průhyb a smykové napětí s Wahlovou korekcí šroubové pružiny z kulatého drátu.
 Still	Nehybné
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Stále není uzavřený: {} otevřených hran, {} sdílených více než dvěma trojúhelníky, {} hran orientovaných proti sousedovi.
+Still, in one position	Stojící, v jedné poloze
 Stirred tank	Míchaná nádoba
 Stop	Zastavit
 Stop the current run	Zastavit probíhající běh
@@ -1426,6 +1455,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench '{}' nemá případ ani síť Fluentu.
 The air stays slower than sound all along the profile.	Vzduch zůstává podél celého profilu pomalejší než zvuk.
 The assistant is not available here.	Asistent zde není dostupný.
+The blades	Lopatky
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Lopatky míjejí narážky krok za krokem. V řezu to trvá několik minut, ve 3D několik minut na každou otáčku.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Lopatky zůstávají tam, kde jsou nakreslené, a tekutina se otáčí kolem nich. Je-li poblíž něco pevného, jiná poloha dá poněkud jiný moment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} není zapsán tak, jak ho editor čte; uprav ho v souboru.
 The body	Těleso
@@ -1452,6 +1483,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	Tečky jsou tvary kmitů konstrukce.
 The drawing	Výkres
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Hrana nejbližší každému bodu, do jednoho milimetru, se zaoblí: zadej na ní bod, například střed hrany.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Účinnost nezahrnuje, co se vrací netěsnostmi kolem kola, ani tření na vnější straně kotoučů: skutečný stroj ji má nižší.
 The end time has to be after the start time.	Koncový čas musí být po počátečním.
 The engine checks these entries when a run starts.	Stroj kontroluje tyto položky při spuštění běhu.
 The engine could not start: {}	Stroj nelze spustit: {}
@@ -1524,10 +1556,13 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Tři body leží na přímce.
 The time is not a folder name.	Čas není název složky.
 The time step has to be greater than zero.	Časový krok musí být větší než nula.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Moment je průměr poslední otáčky, při které se měnil od {} do {}. Tabulka platí pro její poslední okamžik.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Rychlost je nad 3 m/s, obvykle hranice pro hluk a erozi ve vodovodním potrubí.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Slabá (nebo silná) rázová vlna, kterou klín vytvoří v nadzvukovém proudu, ze vztahu θ–β–M.
 The wedge angle	Úhel klínu
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	Kolo odstředivého ventilátoru nebo čerpadla: zakřivené lopatky mezi dvěma kotouči, samotné nebo ve spirální skříni. Nestlačitelné, turbulentní a ustálené (simpleFoam), tekutina kolem lopatek se řeší v soustavě, která se otáčí s nimi, v řezu o jedné buňce mezi kotouči nebo ve 3D. Výsledky dávají moment, výkon, dopravní výšku a účinnost. Výchozí je kolo čerpadla, které v roce 2003 změřili Pedersen, Larsen a Jacobsen.
 The whole tank, in 3D	Celá nádrž, ve 3D
+The whole wheel, in 3D	Celé kolo, ve 3D
 The write interval has to be greater than zero.	Interval zápisu musí být větší než nula.
 The {} folder holds no fields.	Složka {} neobsahuje pole.
 The {} needs three numbers.	{} potřebuje tři čísla.
@@ -1545,6 +1580,7 @@ Thin-walled pressure vessel	Tenkostěnná tlaková nádoba
 This case	Tento případ
 This flow has no openings to compare.	Toto proudění nemá otvory k porovnání.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Jde o řez, na metr lopatky: shora ani zdola nic nepřitéká jako ve skutečné nádobě, takže výkon není výkonem celého míchadla.
+This is a section: its flow, torque and power are those of each metre along the axis.	Toto je řez: průtok, moment a výkon platí na každý metr podél osy.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Toto je archivovaný projekt. Znovu otevři obklopující nativní případ, aby sis zachoval uložená nastavení a výsledky.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Toto je jeden okamžik proudění, které se mění v čase, ne jeho průměr. Počítejte je déle, dokud se nezačne průměrovat.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Tento model má {} uzlů: počítá se, až to vyžádáš, ne při každém stisku klávesy.
@@ -1613,6 +1649,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel před tělesem
 Tunnel at each side	Tunel z každé strany
 Tunnel behind the body	Tunel za tělesem
+Turbine	Turbína
 Turbine above the bottom	Turbína nade dnem
 Turbulence	Turbulence
 Turbulence intensity	Intenzita turbulence
@@ -1629,6 +1666,7 @@ Turbulent viscosity over the air's	Turbulentní viskozita vůči viskozitě vzdu
 Turned outline	Vysoustružený obrys
 Turned through	Otočeno o
 Turning angle	Úhel otočení
+Turning in time	Otáčející se v čase
 Turning speed	Rychlost otáčení
 Turns off the animations of the interface	Vypne animace rozhraní
 Two burns between circular, coplanar orbits at given altitudes.	Dva hořáky mezi kruhovými, komplanárními dráhami na zadaných výškách.
@@ -1700,6 +1738,7 @@ Web shear area	Smyková plocha stojiny
 Web thickness	Tloušťka stojiny
 Wedge angle	Úhel klínu
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Svaří vrcholy zapsané dvakrát, odstraní trojúhelníky bez plochy a opakované, otočí trojúhelníky, aby souhlasily se sousedy, a zaplní malé díry. Co nelze rozhodnout, zůstane a spočítá se.
+What a probe that stands still reads on average as the blades go by.	Co v průměru naměří nehybná sonda, když kolem ní procházejí lopatky.
 What comes in less what goes out: {} % of the flow.	Co vtéká minus co vytéká: {} % průtoku.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Co vtéká, by po smíchání mělo {} K, a co vytéká, má {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Co proudí uvnitř dílu načteného ze souboru: uzavřený povrch prostoru, který tekutina vyplňuje, nebo plný díl kolem něj, jako STL, OBJ, PLY, glTF nebo STEP. Určete, které části jsou vstupy a výstupy; soubor z jednoho kusu se rozdělí na plochy. Síťuje se ve 3D zjemňováním octree s vrstvami na stěnách. Nestlačitelné a ustálené (simpleFoam): laminární pod Reynoldsovým číslem 2300, k-ω SST nad ním. Teplo proudění nemění.
@@ -1707,7 +1746,9 @@ What goes through a plane across the domain.	Co prochází rovinou řezající d
 What happened	Co se stalo
 What is solved	Co se řeší
 What opens at start and what Home remembers.	Co se otevře při startu a co si Domů pamatuje.
+What the blades push	Co lopatky ženou
 What the indicator reads, the true speed and the Mach number for one flight condition.	Co ukazuje indikátor, skutečná rychlost a Machovo číslo pro jeden letový stav.
+Wheel diameter	Průměr kola
 Wheel zoom speed	Rychlost přiblížení kolečkem
 Where it is saved	Kde je uložen
 Where the pressure coefficient is below {} the air goes faster than sound.	Kde je součinitel tlaku pod {}, je vzduch rychlejší než zvuk.
@@ -1715,6 +1756,7 @@ Width	Šířka
 Wing area	Plocha křídla
 Wire diameter	Průměr drátu
 With Nodalia's own kernel	S vlastním jádrem Nodalie
+With a disc	S diskem
 With edges	S hranami
 Without edges	Bez hran
 Wood	Dřevo
@@ -1733,11 +1775,13 @@ Young's modulus of the wall	Youngův modul stěny
 Your own agents over MCP	Vaši vlastní agenti přes MCP
 Your own geometry	Vaše vlastní geometrie
 Zero-lift angle	Úhel nulového vztlaku
+along the axis	podél osy
 axis {} is not x, y or z	osa {} není x, y nebo z
 chords	tětiv
 constant	konstantní
 deformation	deformace
 distance {}	vzdálenost {}
+downwards	dolů
 enlarged	zvětšeno
 from rho	z rho
 from the {} folder	ze složky {}
@@ -1750,9 +1794,11 @@ line's end	konec čáry
 line's start	začátek čáry
 load factor	součinitel zatížení
 magnification	zvětšení
+magnitude	velikost
 movement enlarged	posun zvětšen
 node	uzel
 nonuniform (a value for every cell)	nerovnoměrné (hodnota pro každou buňku)
+outwards	ven
 peak	špička
 per deg	na stupeň
 point	bod
@@ -1762,7 +1808,9 @@ the engine stopped unexpectedly; the case was left as it was	stroj se neočekáv
 the file	soubor
 the position of the section is not a number	poloha řezu není číslo
 turbulence	turbulence
+upwards	nahoru
 vertical movement (mm)	svislý posun (mm)
+with the turn	ve směru otáčení
 y+ (min, mean, max)	y+ (min, průměr, max)
 yields	plasticita
 {}  ·  Faces {}	{}  ·  Stěny {}

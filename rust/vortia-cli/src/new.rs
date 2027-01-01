@@ -5,8 +5,8 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use vortia_cases::{
-    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Inside, Jet, Nozzle,
-    NozzleKind, Plate, Profile, StirredTank, TransonicAirfoil, TubeArrangement, TubeBank,
+    Airfoil, Cavity, Channel, Duct, DuctSection, Enclosure, Geometry, Impeller, Inside, Jet,
+    Nozzle, NozzleKind, Plate, Profile, StirredTank, TransonicAirfoil, TubeArrangement, TubeBank,
 };
 use vortia_mesh::elbow::MixingElbow;
 
@@ -32,7 +32,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     }
     let [kind, dir, settings @ ..] = args else {
         fail!(
-            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder"
+            "new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder"
         );
         return ExitCode::from(2);
     };
@@ -59,6 +59,7 @@ pub fn run(args: &[&str]) -> ExitCode {
             note_duct(dir, &geometry);
             note_tube_bank(dir, &geometry);
             note_stirred_tank(dir, &geometry);
+            note_impeller(dir, &geometry);
             if let Geometry::Inside(part) = &geometry {
                 note_inside(dir, part, &made);
             }
@@ -81,6 +82,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         "tube-bank" => Geometry::TubeBank(TubeBank::new(TubeArrangement::Staggered)),
         "tube-bank-inline" => Geometry::TubeBank(TubeBank::new(TubeArrangement::InLine)),
         "stirred-tank" => Geometry::StirredTank(StirredTank::default()),
+        "impeller" => Geometry::Impeller(Impeller::default()),
         "plate" => Geometry::Plate(Plate::default()),
         "plate-turbulent" => Geometry::Plate(Plate::turbulent()),
         "nozzle" => Geometry::Nozzle(Nozzle::new(NozzleKind::Planar)),
@@ -107,7 +109,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
         }
         other => {
             return Err(format!(
-                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet"
+                "'{other}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet"
             ));
         }
     };
@@ -141,6 +143,7 @@ fn geometry(kind: &str, settings: &[&str]) -> Result<Geometry, String> {
             Geometry::Duct(d) => d.set(name, number),
             Geometry::TubeBank(b) => b.set(name, number),
             Geometry::StirredTank(t) => t.set(name, number),
+            Geometry::Impeller(i) => i.set(name, number),
             Geometry::Inside(i) => i.set(name, number),
         }
         .map_err(|e| e.to_string())?;
@@ -397,6 +400,17 @@ fn note_duct(dir: &str, geometry: &Geometry) {
     }
 }
 
+/// Says which part of a turn is solved, or that one would do for all of them.
+fn note_part(times: usize, parts: usize) {
+    if times > 1 {
+        out!("One part of {times} is solved: the flow repeats in the others");
+    } else if parts > 1 {
+        out!(
+            "The flow repeats {parts} times in a turn: passage=1 solves one of them, in less time"
+        );
+    }
+}
+
 /// The model of a stirred tank, and what a section leaves out.
 fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     let Geometry::StirredTank(tank) = geometry else {
@@ -407,10 +421,23 @@ fn note_stirred_tank(dir: &str, geometry: &Geometry) {
     } else {
         "turbulent"
     };
+    if let Some(moving) = tank.moving {
+        out!(
+            "Reynolds number of the rotor: {:.3e} ({model}). The blades go past the baffles for {} \
+             turns, which takes some minutes in a section and a few for each turn in 3D. Once \
+             solved, `vortia rotor {dir}` gives the torque of the last turn. To need two or three \
+             turns only, solve the same tank without moving=1 and start from it: \
+             `vortia mapfields STEADY {dir}`",
+            tank.reynolds(),
+            moving.revolutions
+        );
+        return;
+    }
+    note_part(tank.times(), tank.repeats());
     if tank.whole.is_some() {
         out!(
             "Reynolds number of the rotor: {:.3e} ({model}). Once solved, which takes some minutes, \
-             `vortia rotor {dir}` gives its torque, its power and its power number",
+             `vortia rotor {dir}` gives its torque, its power and its power and flow numbers",
             tank.reynolds()
         );
         return;
@@ -421,6 +448,36 @@ fn note_stirred_tank(dir: &str, geometry: &Geometry) {
          impeller draws in from above and below, so its power is not that of a whole one",
         tank.reynolds()
     );
+}
+
+/// How fast the edge of a wheel goes, and what a calculation of it leaves out.
+fn note_impeller(dir: &str, geometry: &Geometry) {
+    let Geometry::Impeller(wheel) = geometry else {
+        return;
+    };
+    let time = if wheel.whole && !wheel.passage {
+        ", which takes some minutes"
+    } else {
+        ""
+    };
+    let parts = if wheel.casing.is_some() {
+        1
+    } else {
+        wheel.blades
+    };
+    note_part(wheel.times(), parts);
+    out!(
+        "The edge of the wheel goes at {:.2} m/s. Once solved{time}, `vortia rotor {dir}` gives its \
+         torque, its head and its efficiency, without what leaks back past the wheel or rubs on \
+         the outside of its discs",
+        wheel.tip_speed()
+    );
+    if !wheel.whole {
+        out!(
+            "It is a section one cell high, without the friction of the discs: whole=1 solves the \
+             space between them"
+        );
+    }
 }
 
 /// Says how a bank of tubes is modelled, where its heat transfer is read, and when its results

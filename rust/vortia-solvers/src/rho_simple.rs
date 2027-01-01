@@ -13,7 +13,7 @@
 
 use vortia_core::Vec3;
 use vortia_fields::{Data, Location, PatchField, ScalarField, VectorField};
-use vortia_foamfile::{Dictionary, Value};
+use vortia_foamfile::{Dictionary, Value, pattern};
 use vortia_fv::correction;
 use vortia_fv::limited::{self, GradScheme};
 use vortia_fv::ops::{self, Convection, SnGrad};
@@ -27,13 +27,13 @@ use vortia_fv::{
 };
 use vortia_mesh::{PatchKind, PolyMesh};
 
-use crate::case::{Case, VELOCITY, check_dimensions, key_matches};
+use crate::case::{Case, VELOCITY, check_dimensions};
 use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::driven::{PRESSURE_KINDS, PressureVelocity, TotalPressure, VELOCITY_KINDS};
 use crate::error::{Result, SolverError};
 use crate::explicit;
 use crate::gas_turbulence::GasSst;
-use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, switch};
+use crate::ico::{Algorithm, Step, constrained_boundary, extrapolated, hold_turning_walls, switch};
 use crate::komegasst::Medium;
 use crate::laplacian::Ddt;
 use crate::rans::{Model, face_diffusivity};
@@ -234,6 +234,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let mut u_field = VectorField::read(start.join("U"))?;
     check_dimensions("U", &u_field.dimensions, VELOCITY)?;
     let mut u_bc = VectorBoundary::from_field_with(&u_field, &mesh, VELOCITY_KINDS)?;
+    hold_turning_walls(&mut u_field, &mesh, &u_bc);
     let u_driven = PressureVelocity::read(&u_field, &mesh, &fv)?;
     let mut u = u_field
         .internal
@@ -757,7 +758,7 @@ fn converged(control: &[(String, f64)], solves: &[(String, Performance)]) -> boo
         seen.push(field);
         let Some(tol) = control
             .iter()
-            .find(|(k, _)| key_matches(k, field))
+            .find(|(k, _)| pattern::matches(k, field))
             .map(|&(_, t)| t)
         else {
             continue;

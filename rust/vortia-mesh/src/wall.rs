@@ -200,11 +200,8 @@ impl Nearest {
     }
 
     /// The same wall seen from a period away.
-    fn moved(self, by: Vec3) -> Self {
-        Self {
-            origin: self.origin + by,
-            ..self
-        }
+    fn at(self, origin: Vec3) -> Self {
+        Self { origin, ..self }
     }
 
     /// `wallPoint::update` with `FaceCellWave`'s 1 % tolerance: takes the
@@ -302,9 +299,9 @@ pub fn wall_distance(
             for (side, c) in sides.into_iter().enumerate() {
                 let Some(c) = c else { continue };
                 // Across a period the wall is where the neighbour's copy of it is.
-                let info = match side {
-                    0 => info,
-                    _ => info.moved(mesh.neighbour_shift(f) * -1.0),
+                let info = match mesh.across(f).filter(|_| side == 1 && info.valid()) {
+                    Some(across) => info.at(across.back(info.origin)),
+                    None => info,
                 };
                 let (Some(cell), Some(&at)) = (cells.get_mut(c), cell_centres.get(c)) else {
                     continue;
@@ -330,7 +327,10 @@ pub fn wall_distance(
             let Some(&info) = cells.get(c) else { continue };
             for &f in cell_faces.get(c).map(Vec::as_slice).unwrap_or(&[]) {
                 let info = match neighbour.get(f) {
-                    Some(&n) if n == c => info.moved(mesh.neighbour_shift(f)),
+                    Some(&n) if n == c && info.valid() => match mesh.across(f) {
+                        Some(across) => info.at(across.seen(info.origin)),
+                        None => info,
+                    },
                     _ => info,
                 };
                 let (Some(face), Some(&at)) = (faces.get_mut(f), face_centres.get(f)) else {

@@ -34,6 +34,8 @@ pub struct Section {
 pub struct Loaded {
     pub fluid: Arc<Case>,
     pub solid: Option<Arc<Case>>,
+    /// Whether the fluid's mesh is somewhere else at each time.
+    pub moves: bool,
 }
 
 impl Loaded {
@@ -113,7 +115,12 @@ pub fn load(dir: PathBuf, wake: impl Fn() + Send + 'static) -> Receiver<Result<L
                     .is_dir()
                     .then(|| Case::open_region(&dir, "solid").ok().map(Arc::new))
                     .flatten();
-                Ok(Loaded { fluid, solid })
+                let moves = fluid.moves().unwrap_or(false);
+                Ok(Loaded {
+                    fluid,
+                    solid,
+                    moves,
+                })
             })
             .unwrap_or_else(|_| Err(tr("The case could not be read.").to_owned()));
             let _ = tx.send(read);
@@ -123,9 +130,10 @@ pub fn load(dir: PathBuf, wake: impl Fn() + Send + 'static) -> Receiver<Result<L
     rx
 }
 
-/// Computes a section on a thread; `wake` is called when it is ready.
+/// Computes a section on a thread, with the mesh where it is at `time` if it moves; `wake` is called when it is ready.
 pub fn spawn(
     case: Loaded,
+    time: Option<String>,
     axis: usize,
     fraction: f64,
     wake: impl Fn() + Send + 'static,
@@ -135,7 +143,13 @@ pub fn spawn(
         .name("vortia-section".into())
         .spawn(move || {
             let done = std::panic::catch_unwind(|| {
-                compute_with(&case.fluid, case.solid.as_deref(), axis, fraction)
+                let fluid = match &time {
+                    Some(time) => {
+                        (Arc::clone(&case.fluid).at_time(time)).map_err(|e| e.to_string())?
+                    }
+                    None => Arc::clone(&case.fluid),
+                };
+                compute_with(&fluid, case.solid.as_deref(), axis, fraction)
             })
             .unwrap_or_else(|_| Err(tr("The section could not be computed.").to_owned()));
             let _ = tx.send(done);

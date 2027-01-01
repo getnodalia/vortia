@@ -103,7 +103,7 @@ pub fn compute(case: &Path, time: &str, name: &str) -> Result<FlowLines, String>
     if !plain(time) || !plain(name) {
         return Err(trf("'{}/{}' is not a field of the case.", &[&time, &name]));
     }
-    let case = Case::open(case).map_err(|e| e.to_string())?;
+    let case = Case::open_at(case, time).map_err(|e| e.to_string())?;
     let bounds = case.bounds();
     let seeds = seeds(bounds.min, bounds.max);
     let velocity = match case.field(time, name).map_err(|e| e.to_string())? {

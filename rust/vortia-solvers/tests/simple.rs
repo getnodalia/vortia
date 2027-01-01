@@ -10,7 +10,9 @@
 
 use std::path::Path;
 
+use vortia_core::{Aabb, Vec3};
 use vortia_fields::{ScalarField, VectorField};
+use vortia_mesh::blocks::structured_box_raw;
 use vortia_solvers::{Case, simple};
 
 mod common;
@@ -576,4 +578,83 @@ fn simplec_without_relaxation_is_refused() {
         .unwrap_err()
         .to_string();
     assert!(err.contains("SIMPLEC"), "{err}");
+}
+
+/// A straight duct whose sides hold nothing back, 0.1 m long, its flow made by the total pressure
+/// `p0` at one end and the pressure 0 at the other. `settings` go in the `totalPressure`.
+fn driven_duct(dir: &Path, p0: f64, settings: &str) {
+    cavity(
+        dir,
+        &Setup {
+            end: "1000",
+            ..STEADY
+        },
+    );
+    let bounds = Aabb {
+        min: Vec3::new(0.0, 0.0, 0.0),
+        max: Vec3::new(0.1, 0.02, 0.01),
+    };
+    let mut raw = structured_box_raw(bounds, [10, 4, 1]).unwrap();
+    let names = ["inlet", "outlet", "low", "high", "back", "front"];
+    for (i, (patch, name)) in raw.patches.iter_mut().zip(names).enumerate() {
+        patch.name = name.into();
+        patch.groups = vec![];
+        patch.kind = ["patch", "symmetryPlane", "empty"][i / 2].into();
+    }
+    raw.write_case(dir).unwrap();
+    let sides = "\"(low|high)\" { type symmetryPlane; } \"(back|front)\" { type empty; }";
+    write(
+        &dir.join("0/U"),
+        &format!(
+            "FoamFile {{ version 2.0; format ascii; class volVectorField; object U; }} dimensions [0 1 -1 0 0 0 0]; internalField uniform (0.1 0 0); boundaryField {{ \
+             inlet {{ type pressureInletVelocity; value uniform (0.1 0 0); }} \
+             outlet {{ type pressureInletOutletVelocity; value uniform (0 0 0); }} {sides} }}"
+        ),
+    );
+    write(
+        &dir.join("0/p"),
+        &format!(
+            "FoamFile {{ version 2.0; format ascii; class volScalarField; object p; }} dimensions [0 2 -2 0 0 0 0]; internalField uniform 0; boundaryField {{ \
+             inlet {{ type totalPressure; p0 uniform {p0}; {settings} value uniform {p0}; }} \
+             outlet {{ type fixedValue; value uniform 0; }} {sides} }}"
+        ),
+    );
+}
+
+/// With nothing to lose on the way, all the total pressure becomes speed.
+#[test]
+fn a_total_pressure_drives_the_flow_bernoulli_gives() {
+    let dir = tempfile::tempdir().unwrap();
+    driven_duct(dir.path(), 2.0, "");
+    let case = Case::open(dir.path()).unwrap();
+    // The residual of a uniform flow is that of its rounding, and never small: it takes them all.
+    let steps = simple::run(&case, |_| {}).unwrap();
+    let time = dir.path().join(&steps.last().unwrap().time);
+    let u = VectorField::read(time.join("U")).unwrap();
+    for v in u.internal.expand(40).unwrap() {
+        assert!((v - Vec3::new(2.0, 0.0, 0.0)).norm() < 1.0e-3, "{v:?}");
+    }
+    // What a reader finds on the patches is what was solved.
+    let on = |file: &str, patch: &str| {
+        let text = std::fs::read_to_string(time.join(file)).unwrap();
+        let block = text.split(patch).nth(1).unwrap().split('}').next().unwrap();
+        let list = block.split("value").last().unwrap();
+        list.split(|c: char| !(c.is_ascii_digit() || ".e-+".contains(c)))
+            .filter_map(|w| w.parse::<f64>().ok())
+            .collect::<Vec<f64>>()
+    };
+    let p = on("p", "inlet");
+    assert!(p.iter().any(|p| p.abs() < 2.0e-3), "{p:?}");
+    assert!(!p.contains(&2.0), "{p:?}");
+    for patch in ["inlet", "outlet"] {
+        let u = on("U", patch);
+        assert!(u.iter().any(|u| (u - 2.0).abs() < 1.0e-3), "{patch}: {u:?}");
+    }
+
+    driven_duct(dir.path(), 2.0, "psi thermo:psi; gamma 1.4;");
+    let err = Case::open(dir.path())
+        .and_then(|case| simple::run(&case, |_| {}))
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("psi"), "{err}");
 }

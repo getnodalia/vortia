@@ -2,12 +2,12 @@
 
 use std::path::{Path, PathBuf};
 
-use vortia_foamfile::{Dictionary, Entry, FoamFile, Value};
+use vortia_foamfile::{Dictionary, Entry, FoamFile, Value, pattern};
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{Convection, FaceMean, SnGrad};
 use vortia_fv::vector::FaceScheme;
 use vortia_fv::{Controls, FvError, FvGeometry};
-use vortia_mesh::{PatchKind, PolyMesh};
+use vortia_mesh::PolyMesh;
 
 use crate::error::{Result, SolverError};
 
@@ -258,7 +258,20 @@ impl Case {
     /// The case's mesh with its geometry, refused when it cannot be solved
     /// on: a flipped face or a collapsed cell would otherwise give
     /// coefficients that look valid and a result that is not.
+    ///
+    /// One that moves is refused too: only `pimpleFoam` takes it, and it asks for it by
+    /// [name](Self::mesh_at_rest).
     pub fn mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
+        if vortia_fields::mesh_moves(&self.dir)? {
+            return Err(SolverError::Setup(
+                "constant/dynamicMeshDict: a mesh that moves is only solved by pimpleFoam".into(),
+            ));
+        }
+        self.mesh_at_rest()
+    }
+
+    /// The mesh as the files have it, though it moves later.
+    pub(crate) fn mesh_at_rest(&self) -> Result<(PolyMesh, FvGeometry)> {
         let mesh = PolyMesh::read_case(&self.dir)?;
         let fv = FvGeometry::new(&mesh);
         let problems = vortia_mesh::check::check(&mesh, &fv.geo).unsolvable();
@@ -271,10 +284,23 @@ impl Case {
         Ok((mesh, fv))
     }
 
-    /// [`mesh`](Self::mesh) with its periodic sides made one, for the solvers that take them.
+    /// [`turning_mesh`](Self::turning_mesh), for the solvers that only take periodic sides moved
+    /// along a line.
     pub fn periodic_mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
+        let (mesh, fv) = self.turning_mesh()?;
+        if fv.turns() {
+            return Err(SolverError::Setup(
+                "periodic sides that turn into each other are only solved by simpleFoam and pimpleFoam".into(),
+            ));
+        }
+        Ok((mesh, fv))
+    }
+
+    /// [`mesh`](Self::mesh) with its periodic sides, and those of a seam, made one, for the
+    /// solvers that take them, those that turn into each other too.
+    pub fn turning_mesh(&self) -> Result<(PolyMesh, FvGeometry)> {
         let (mesh, fv) = self.mesh()?;
-        if mesh.patches().iter().all(|p| p.kind != PatchKind::Cyclic) {
+        if !mesh.patches().iter().any(|p| p.kind.is_joined()) {
             return Ok((mesh, fv));
         }
         let mesh = mesh.join_periodic()?;
@@ -647,7 +673,7 @@ impl Case {
         let find = |name: &str| {
             solvers.dict(name).or_else(|| {
                 solvers.entries().rev().find_map(|(k, e)| match e {
-                    Entry::Dict(d) if key_matches(k, name) => Some(d),
+                    Entry::Dict(d) if pattern::matches(k, name) => Some(d),
                     _ => None,
                 })
             })
@@ -756,115 +782,6 @@ fn expand<'a>(
         }
     }
     Ok(out)
-}
-
-/// Whether the `fvSolution` key `pattern` matches `name`: the key is a
-/// regular expression that must match the whole name. Supports literals,
-/// `.`, groups, `|`, and the postfix `*`, `+` and `?`, which covers
-/// `"(U|k|epsilon)Final"`, `"alpha.*"` and `"(p|pFinal)"`.
-pub(crate) fn key_matches(pattern: &str, name: &str) -> bool {
-    let pat: Vec<char> = pattern.chars().collect();
-    let text: Vec<char> = name.chars().collect();
-    let mut budget = 20_000usize;
-    re_alt(&pat, &text, &[0], &mut budget).contains(&text.len())
-}
-
-/// Every position the alternation `pat` can reach from `starts`.
-fn re_alt(pat: &[char], text: &[char], starts: &[usize], budget: &mut usize) -> Vec<usize> {
-    let mut depth = 0usize;
-    let mut from = 0usize;
-    let mut out = Vec::new();
-    for i in 0..=pat.len() {
-        match pat.get(i) {
-            Some('(') => depth += 1,
-            Some(')') => depth = depth.saturating_sub(1),
-            Some('|') if depth == 0 => {}
-            Some(_) => continue,
-            None => {}
-        }
-        if pat.get(i).is_none_or(|c| *c == '|') && depth == 0 {
-            if let Some(branch) = pat.get(from..i) {
-                out.extend(re_seq(branch, text, starts, budget));
-            }
-            from = i + 1;
-        }
-    }
-    out.sort_unstable();
-    out.dedup();
-    out
-}
-
-/// Every position the sequence `pat` can reach from `starts`.
-fn re_seq(pat: &[char], text: &[char], starts: &[usize], budget: &mut usize) -> Vec<usize> {
-    let mut cur = starts.to_vec();
-    let mut i = 0usize;
-    while i < pat.len() {
-        // One atom: a group or a single character.
-        let (group, atom_end) = if pat.get(i) == Some(&'(') {
-            let mut depth = 0usize;
-            let mut close = pat.len();
-            for (j, c) in pat.iter().enumerate().skip(i) {
-                match c {
-                    '(' => depth += 1,
-                    ')' => {
-                        depth = depth.saturating_sub(1);
-                        if depth == 0 {
-                            close = j;
-                            break;
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            (pat.get(i + 1..close), close + 1)
-        } else {
-            (None, i + 1)
-        };
-        let (min, unbounded, next) = match pat.get(atom_end) {
-            Some('*') => (0, true, atom_end + 1),
-            Some('+') => (1, true, atom_end + 1),
-            Some('?') => (0, false, atom_end + 1),
-            _ => (1, false, atom_end),
-        };
-        let max_reps = if unbounded {
-            text.len() + 1
-        } else {
-            min.max(1)
-        };
-        let mut reached: Vec<usize> = Vec::new();
-        let mut layer = cur.clone();
-        for count in 0..=max_reps {
-            if count >= min {
-                reached.extend(layer.iter().copied());
-            }
-            if count == max_reps || layer.is_empty() || *budget == 0 {
-                break;
-            }
-            *budget -= 1;
-            let mut after = Vec::new();
-            match group {
-                Some(g) => after.extend(re_alt(g, text, &layer, budget)),
-                None => {
-                    let single = pat.get(i);
-                    for &p in &layer {
-                        if let (Some(pc), Some(tc)) = (single, text.get(p))
-                            && (*pc == '.' || pc == tc)
-                        {
-                            after.push(p + 1);
-                        }
-                    }
-                }
-            }
-            after.sort_unstable();
-            after.dedup();
-            layer = after;
-        }
-        reached.sort_unstable();
-        reached.dedup();
-        cur = reached;
-        i = next;
-    }
-    cur
 }
 
 /// A time as OpenFOAM names its directory: `%g` with 6 significant digits.
@@ -1050,22 +967,6 @@ mod tests {
 
 #[cfg(test)]
 mod unit_tests {
-    use super::key_matches;
-    #[test]
-    fn keys_are_regular_expressions_over_the_whole_name() {
-        assert!(key_matches("(U|k|epsilon)Final", "UFinal"));
-        assert!(key_matches("(U|k|epsilon)Final", "epsilonFinal"));
-        assert!(!key_matches("(U|k|epsilon)Final", "U"));
-        assert!(key_matches("(U|k|epsilon)", "k"));
-        assert!(!key_matches("(U|k|epsilon)", "kFinal"));
-        assert!(key_matches("alpha.*", "alpha.water"));
-        assert!(key_matches("(p|pFinal)", "pFinal"));
-        assert!(key_matches("p", "p"));
-        assert!(!key_matches("p", "pFinal"));
-        assert!(key_matches("a?b+", "abbb"));
-        assert!(!key_matches("(((", "x"));
-    }
-
     use super::unit_dims;
 
     #[test]

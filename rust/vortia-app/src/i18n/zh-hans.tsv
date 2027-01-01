@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl、.obj、.ply、.gltf�
 A .vor, .bdf or .inp file	.vor、.bdf 或 .inp 文件
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 不包含网格或算例：它们位于必须与之相邻的文件夹“{}”中。请复制整个项目（或在 Workbench 中存档为 .wbpz）。它列出了 {}。
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	任意攻角下气流中的 NACA 四位数翼型，在 Vortia 自行划分的 C 型网格上计算：湍流、不可压、稳态（simpleFoam），使用 Spalart–Allmaras 或 k-ω SST 模型。升力、阻力和力矩系数以及 Cp 曲线由 `vortia airfoil` 给出。默认为 NACA 0012，雷诺数 6·10⁶。
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	叶片角是叶片与其所穿过的圆之间的夹角：小于 90° 时后倾，大于 90° 时前倾。只要不更改尺寸，蜗壳会随流量调整。
 A block with a volumetric heat source, cooled from below and above.	带体积热源的块体，从上下两侧冷却。
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	从文件读取的物体，置于为其搭建的风洞中：STL、OBJ、PLY、glTF 或 STEP 曲面通过八叉树加密进行三维划分（Spalart–Allmaras 或 k-ω SST）；DXF 图纸（如汽车侧面或机翼截面）则以三角形进行二维划分（层流、不可压）。阻力为作用在 `body` 面片上的力。
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	算例以米、千克、秒、开尔文和帕斯卡保存和显示
+A centrifugal wheel, with or without casing	离心叶轮，可带或不带蜗壳
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	一个封闭的空气腔体，一侧壁面热、一侧壁面冷：热的一侧较轻，因此流体产生运动。层流、稳态（buoyantBoussinesqSimpleFoam），适用于空气中不超过约 30 K 的温差和不超过约 10⁸ 的瑞利数。即 de Vahl Davis（1983）的算例。
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	在草图中标注尺寸的闭合轮廓，每条边都有名称：`inlet` 是流体流入处，`outlet` 是流出处，`symmetry` 为对称面，其他任何名称均为壁面。由 Vortia 自行用三角形划分网格，并作为层流、不可压、定常流（simpleFoam）运行。草图保存在算例中。
 A cold wall heated from one face for a day.	一面受热一天的冷墙。
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	型钢名称（IPE
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	圆管或两块宽平板之间的空间，其壁面加热或冷却流经的流体。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和摩擦，并与光滑管的数值并列。
 A saved sketch	已保存的草图
 A section, in 2D	截面（二维）
+A section, one cell high	截面，一个单元高
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	壁面上的小孔，空气由此排入开放大气，取旋转体的 5° 楔形：可压缩、k-ω SST、稳态（rhoSimpleFoam）。射流压力比为 1.18 的实践算例。
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	空间框架以 space 行开始。节点输入 x y z，y 轴向上；杆件可绕其轴线旋转。荷载单位为 kN、kN/m 和 kN·m，荷载注明 global 时沿整体坐标轴。
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	四周封闭、顶壁滑动的方形腔体：层流、不可压、稳态（simpleFoam）。默认雷诺数 100，即 Ghia 等人（1982）的算例。
 A steel plate pulled from one end: the stress piles up at the hole.	一端受拉的钢板：应力在孔处集中。
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	左侧流入流体的直二维通道：层流、不可压、稳态（simpleFoam）。
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	中央有转子的槽的俯视图，槽壁上可有挡板，也可没有。不可压缩定常流动（simpleFoam），叶片周围的流体在随叶片旋转的坐标系中求解：雷诺数低于 300 时为层流，高于 300 时为湍流。结果给出每米叶片的扭矩和功率。没有叶片和挡板时，就是两个圆柱之间的流动，其层流扭矩有精确解。
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	中央有转子的槽的俯视图，槽壁上可有挡板，也可没有。不可压缩定常流动（simpleFoam），叶片周围的流体在随叶片旋转的坐标系中求解：雷诺数低于 300 时为层流，高于 300 时为湍流。结果给出每米叶片的扭矩和功率。没有叶片和挡板时，就是两个圆柱之间的流动，其层流扭矩有精确解。也可以用拉什顿涡轮或斜叶对整个槽进行三维求解。
 A thin plate loaded in its own plane	在其自身平面内受载的薄板
 A wall for each of the {} parts, to read their forces apart	为 {} 个零件各设一面壁，以分别读取其受力
 A wing	机翼
@@ -175,10 +178,15 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	平板之间
 Between rows	排间距
 Between tubes of a row	同排管间距
+Blade angle at the inlet	入口叶片角
+Blade angle at the outlet	出口叶片角
 Blade height	叶片高度
 Blade length	叶片长度
+Blade pitch	叶片倾角
 Blade thickness	叶片厚度
+Blade width	叶片宽度
 Blades	叶片
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	叶片装在从上方伸入的轴上。倾角大于 0 度时将液体向下推，小于 0 度时向上推，与转动方向无关。求解需要几分钟。
 Blades that turn in a tank	在槽中旋转的叶片
 Blank	空白
 Blank drawing	空白图纸
@@ -220,6 +228,9 @@ Cantilever with a tip load	悬臂梁，端部荷载
 Case	算例
 Case report	算例报告
 Cases	算例
+Casing height at its end	末端蜗壳高度
+Casing radius at its end	末端蜗壳半径
+Casing radius at the tongue	隔舌处蜗壳半径
 Cavity	空腔
 Cell edges	单元边
 Cell size	单元尺寸
@@ -455,6 +466,7 @@ Drawn region	绘制的区域
 Drawn upside down, as is usual: the suction that lifts is up.	按惯例上下颠倒绘制：产生升力的吸力在上方。
 Drop a case folder or a geometry file to open it	拖入算例文件夹或几何文件即可打开
 Duct	管道
+Duct length	管道长度
 Duct with heat addition (Rayleigh)	加热管道（Rayleigh）
 Duplicate case	复制算例
 Duplicate the case	复制算例
@@ -498,6 +510,7 @@ Exit pressure	出口压力
 Exit temperature	出口温度
 Exit velocity	出口速度
 Expansion coefficient	膨胀系数
+Expected flow	预计流量
 Extend	延伸
 Extruded outline	拉伸轮廓
 Face +x	+x 面
@@ -508,6 +521,7 @@ Face −y	−y 面
 Face −z (bottom)	−z 面（底）
 Faces	面
 Failed	失败
+Fan or pump	风机或泵
 Features	功能
 Field	场
 Field change	场的更改
@@ -555,6 +569,7 @@ Flow across heated tubes	横掠热管的流动
 Flow deflection	流动偏转
 Flow depth	水深
 Flow out	流出量
+Flow over {}	流量除以 {}
 Flow turning round a convex corner through an expansion fan.	流经凸角膨胀波扇的转折。
 Flow velocity stopped	流速停止
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	梯形明渠的水深、正常水深、临界水深与弗劳德数。
@@ -620,6 +635,7 @@ Geometry	几何
 Gerber beam (beam with hinges)	Gerber 梁（带铰的梁）
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	给出尺寸和荷载；模型会被写出，供您继续编辑。
+Given at the inlet	入口给定量
 Glass	玻璃
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	锥形机翼的 Glauert 升力线解：升力、诱导阻力与展向效率。
 Go to the boundary conditions	前往边界条件
@@ -647,6 +663,7 @@ Half section	半剖面
 Half side	半边长
 Half-sine pulse	半正弦脉冲
 Harmonic force	简谐力
+Head	扬程
 Head loss	水头损失
 Heat	热
 Heat capacity per volume	单位体积热容
@@ -668,6 +685,8 @@ Heated duct	加热管道
 Heated enclosure	加热的封闭腔体
 Heated wall	加热壁面
 Height	高度
+Height at the inlet	入口高度
+Height at the outlet	出口高度
 Height z	高度 z
 Height, point {} to {}	高度，点 {} 至 {}
 Held displacements	已约束的位移
@@ -702,6 +721,7 @@ How numbers are written.	数字的书写方式。
 How the mouse and the trackpad move a view.	鼠标和触控板如何移动视图。
 How the window looks and how big it is.	窗口的外观和大小。
 How you hear about new versions.	如何获知新版本。
+Hydraulic efficiency	水力效率
 I or H section	工字形或 H 形截面
 If it was moved or deleted, Home shows instead	若算例已被移动或删除，则改为显示首页
 Imbalance	不平衡
@@ -837,6 +857,7 @@ Maximum	最大值
 Maximum camber	最大弯度
 Maximum shear	最大剪应力
 Mean	均值
+Mean around the axis	绕轴平均
 Mean coil diameter	螺旋中径
 Mean diameter	平均直径
 Mean non-orthogonality	平均非正交性
@@ -944,9 +965,11 @@ On the labels of the colour scale: {}, {}, {}.	颜色标尺的标签：{}、{}�
 Once	一次
 One for each face	每个面一个
 One number of saved reports side by side, against the baseline.	已保存报告的若干数值并排显示，与基准对比。
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	只求解 {} 个部分中的一个，从一侧流出的流体会从另一侧流入：数值为所有部分的总和。
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	换热器管子的一个周期，取自管束深处，那里每一排遇到的流动都相同。不可压缩、稳态（simpleFoam），或随时间跟踪（pimpleFoam）：雷诺数低于 300 时为层流，高于时用 k-ω SST。热量不改变流动。结果给出努塞尔数和每排的压降，并与关联式并列。
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	每行一条语句：节点、杆件、支座、荷载、截面、材料、质量。单位为 kN、m、GPa、MPa、mm 和 kg。杆件荷载随杆件方向：从左到右画的梁上向下的荷载为负。
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	只有振型的形状和频率有意义：形状被放大绘制，其摆动只是运动的示意，并非速度。
+Only the part that repeats	仅求解重复的部分
 Open	打开
 Open a case	打开算例
 Open a case first.	请先打开一个算例。
@@ -1019,6 +1042,7 @@ Pipe diameter for a pressure budget	满足压力预算的管道直径
 Pipe length	管道长度
 Pipes and channels	管道与渠道
 Pipes, valves, manifolds…	管道、阀门、歧管…
+Pitched blades	斜叶
 Place the matching case '{}' beside the data file.	请将匹配的算例“{}”放在数据文件旁边。
 Planar nozzle	平面喷管
 Planar slot	平面狭缝
@@ -1164,11 +1188,13 @@ Resume	继续
 Reverse the colour scale	反转颜色标尺
 Reverse the wheel zoom	反转滚轮缩放
 Revert	还原
+Revolutions	转数
 Revolved (5° wedge)	旋转（5° 楔形）
 Reynolds number	雷诺数
 Reynolds number {}, {} diameters from the inlet	雷诺数 {}，距入口 {} 倍直径
 Right reaction	右反力
 Right side	右边
+Rise of the total pressure	总压升高
 Rise time	上升时间
 Rocket equation	火箭方程
 Roller	滚轴
@@ -1305,6 +1331,7 @@ Solve	求解
 Solved	已求解
 Solver	求解器
 Solver numbers	求解器数值
+Solving the whole wheel takes some minutes.	求解整个叶轮需要几分钟。
 Solving…	正在求解…
 Some data files could not be indexed.	部分数据文件无法建立索引。
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	有些孔从非平面的面穿出，其通道已被忽略：请在 CAD 程序中让它们终止于平面。
@@ -1324,6 +1351,7 @@ Speed of sound	声速
 Speed out	出口速度
 Sphere	球体
 Sphere stress	球体应力
+Spiral casing	蜗壳
 Spread	离散
 Spring	弹簧
 Spring index	弹簧指数
@@ -1356,6 +1384,7 @@ Steps	步骤
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	圆截面钢丝螺旋弹簧的刚度、挠度与经 Wahl 修正的剪应力。
 Still	静止
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	仍未闭合：{} 条开放边，{} 条被超过两个三角形共用，{} 条边与相邻边朝向相反。
+Still, in one position	静止在一个位置
 Stirred tank	搅拌槽
 Stop	停止
 Stop the current run	停止当前运行
@@ -1426,6 +1455,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 项目“{}”中没有 Fluent 算例或网格。
 The air stays slower than sound all along the profile.	空气在整个翼型上都慢于声速。
 The assistant is not available here.	此处无法使用助手。
+The blades	叶片
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	叶片逐步经过挡板。截面计算需要几分钟，3D 中每转一圈需要几分钟。
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	叶片停在绘制的位置，流体绕其旋转。如果附近有固定物，换一个位置得到的扭矩会略有不同。
 The block of {} is not written the way the editor reads; edit it in the file.	{} 的块未按编辑器可读的方式写入；请在文件中修改。
 The body	物体
@@ -1452,6 +1483,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	圆点表示结构的振型。
 The drawing	图纸
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	距每个点最近的边（一毫米以内）将被倒圆：请输入该边上的一点，例如边的中点。
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	该效率不计叶轮旁的回流泄漏和圆盘外侧的摩擦：实际机器的效率更低。
 The end time has to be after the start time.	结束时间必须晚于开始时间。
 The engine checks these entries when a run starts.	求解器会在运行开始时检查这些条目。
 The engine could not start: {}	无法启动求解核心：{}
@@ -1524,10 +1556,13 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	三点共线。
 The time is not a folder name.	该时间不是文件夹名称。
 The time step has to be greater than zero.	时间步长必须大于零。
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	扭矩为最后一圈的平均值，其间从 {} 变化到 {}。表格为其最后时刻的数值。
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	流速高于 3 m/s，通常是水管中噪声与侵蚀的界限。
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	楔形在超声速气流中产生的弱激波（或强激波），由 θ–β–M 关系给出。
 The wedge angle	楔角
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	离心风机或离心泵的叶轮：两个圆盘之间的弯曲叶片，可单独计算，也可置于蜗壳中。不可压缩、湍流、稳态 (simpleFoam)，叶片周围的流体在随叶片旋转的坐标系中求解，可用圆盘之间一个单元高的截面或三维计算。结果给出扭矩、功率、扬程和效率。默认为 Pedersen、Larsen 和 Jacobsen 于 2003 年测量的泵叶轮。
 The whole tank, in 3D	整个搅拌槽（三维）
+The whole wheel, in 3D	整个叶轮，三维
 The write interval has to be greater than zero.	写入间隔必须大于零。
 The {} folder holds no fields.	{} 文件夹中没有场。
 The {} needs three numbers.	{} 需要三个数字。
@@ -1545,6 +1580,7 @@ Thin-walled pressure vessel	薄壁压力容器
 This case	本算例
 This flow has no openings to compare.	此流动没有可比较的开口。
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	这是每米叶片的一个截面：不像真实的槽那样有流体从上方或下方进入，因此其功率不是整个叶轮的功率。
+This is a section: its flow, torque and power are those of each metre along the axis.	这是一个截面：流量、扭矩和功率均为沿轴向每米的数值。
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	这是一个已归档的项目。重新打开所属的原生算例，以保留其已保存的设置和结果。
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	这是随时间变化的流动的一个瞬间，而不是其平均值。请计算更长时间，直到开始取平均。
 This model has {} nodes: it is solved when you ask, not on every keystroke.	此模型有 {} 个节点：仅在您请求时求解，而非每次击键都求解。
@@ -1613,6 +1649,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	物体前方的风洞段
 Tunnel at each side	物体两侧的风洞段
 Tunnel behind the body	物体后方的风洞段
+Turbine	涡轮
 Turbine above the bottom	涡轮距底部高度
 Turbulence	湍流
 Turbulence intensity	湍流强度
@@ -1629,6 +1666,7 @@ Turbulent viscosity over the air's	湍流黏度与空气黏度之比
 Turned outline	旋转轮廓
 Turned through	旋转角度
 Turning angle	转角
+Turning in time	随时间旋转
 Turning speed	旋转速度
 Turns off the animations of the interface	关闭界面动画
 Two burns between circular, coplanar orbits at given altitudes.	在给定高度的两共面圆轨道之间的两次点火。
@@ -1700,6 +1738,7 @@ Web shear area	腹板剪切面积
 Web thickness	腹板厚度
 Wedge angle	楔角
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	焊接重复写入的角点，去除无面积和重复的三角形，统一三角形朝向，并填补小孔。无法确定的部分保留并计数。
+What a probe that stands still reads on average as the blades go by.	叶片经过时静止探头读到的平均值。
 What comes in less what goes out: {} % of the flow.	流入减流出：流量的 {} %。
 What comes in would be at {} K once mixed, and what goes out is at {} K.	流入的流体混合后为 {} K，流出的为 {} K。
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	从文件读取的零件内部的流动：流体所充满空间的封闭表面或包围它的实心零件，格式为 STL、OBJ、PLY、glTF 或 STEP。请指明哪些部分是入口和出口；只有一个部分的文件会被切分成各个面。以八叉树加密划分三维网格，壁面带边界层。不可压缩、稳态（simpleFoam）：雷诺数低于 2300 时为层流，高于时用 k-ω SST。热量不改变流动。
@@ -1707,7 +1746,9 @@ What goes through a plane across the domain.	穿过计算域内某平面的量�
 What happened	发生了什么
 What is solved	求解范围
 What opens at start and what Home remembers.	启动时打开什么，以及首页记住什么。
+What the blades push	叶片推动的流量
 What the indicator reads, the true speed and the Mach number for one flight condition.	指示空速、真空速与某一飞行条件下的马赫数。
+Wheel diameter	叶轮直径
 Wheel zoom speed	滚轮缩放速度
 Where it is saved	保存位置
 Where the pressure coefficient is below {} the air goes faster than sound.	压力系数低于 {} 处，空气快于声速。
@@ -1715,6 +1756,7 @@ Width	宽度
 Wing area	机翼面积
 Wire diameter	线径
 With Nodalia's own kernel	使用 Nodalia 自研内核
+With a disc	带圆盘
 With edges	带边
 Without edges	不带边
 Wood	木材
@@ -1733,11 +1775,13 @@ Young's modulus of the wall	管壁杨氏模量
 Your own agents over MCP	通过 MCP 使用你自己的智能体
 Your own geometry	自定义几何
 Zero-lift angle	零升力角
+along the axis	沿轴向
 axis {} is not x, y or z	轴 {} 不是 x、y 或 z
 chords	倍弦长
 constant	恒定
 deformation	变形
 distance {}	距离 {}
+downwards	向下
 enlarged	已放大
 from rho	来自 rho
 from the {} folder	来自 {} 文件夹
@@ -1750,9 +1794,11 @@ line's end	线的终点
 line's start	线的起点
 load factor	荷载系数
 magnification	放大倍数
+magnitude	大小
 movement enlarged	位移已放大
 node	节点
 nonuniform (a value for every cell)	非均匀（每个单元一个值）
+outwards	向外
 peak	峰值
 per deg	每度
 point	点
@@ -1762,7 +1808,9 @@ the engine stopped unexpectedly; the case was left as it was	求解核心意外�
 the file	文件
 the position of the section is not a number	截面位置不是数字
 turbulence	湍流
+upwards	向上
 vertical movement (mm)	竖向位移（mm）
+with the turn	沿旋转方向
 y+ (min, mean, max)	y+（最小、平均、最大）
 yields	屈服
 {}  ·  Faces {}	{}  ·  面 {}

@@ -177,6 +177,7 @@ mod tests {
             VectorBoundary {
                 conditions: vec![VectorBc::FixedValue(vec![zero; n]), VectorBc::ZeroGradient],
                 assignable: vec![false; 2],
+                turning: Vec::new(),
             },
         )
     }

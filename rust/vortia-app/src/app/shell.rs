@@ -1568,6 +1568,7 @@ pub(super) mod tests {
                 "duct",
                 "tube-bank",
                 "stirred-tank",
+                "impeller",
                 "elbow",
                 "cavity",
                 "enclosure",

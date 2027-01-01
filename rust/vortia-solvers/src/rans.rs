@@ -547,7 +547,7 @@ impl ModelField {
                 let mut pf = self.file.patch_field(patch)?.clone();
                 pf.key = patch.name.clone();
                 pf.value = match kind {
-                    Kind::ZeroGradient if matches!(pf.kind.as_str(), "zeroGradient" | "cyclic") => {
+                    Kind::ZeroGradient if patch.kind.is_joined() || pf.kind == "zeroGradient" => {
                         None
                     }
                     Kind::Empty | Kind::Fixed(_) => pf.value,
@@ -762,6 +762,16 @@ pub(crate) enum Turbulence {
 }
 
 impl Turbulence {
+    /// Follows a mesh that has moved: the cells beside a wall go with it, the others may be
+    /// further from the nearest.
+    pub(crate) fn moved(&mut self, mesh: &PolyMesh, fv: &FvGeometry) -> Result<()> {
+        match self {
+            Self::KEpsilon(_) => Ok(()),
+            Self::KOmegaSst(m) => m.moved(mesh, fv),
+            Self::SpalartAllmaras(m) => m.moved(mesh, fv),
+        }
+    }
+
     /// Reads the model's fields from `dir`; `None` for laminar flow.
     /// `relax` gives an equation's relaxation factor.
     pub(crate) fn read(
@@ -901,7 +911,7 @@ impl Turbulence {
         for (patch, pf) in mesh.patches().iter().zip(&mut out.boundary) {
             if matches!(
                 patch.kind,
-                PatchKind::Empty | PatchKind::Wedge | PatchKind::Cyclic
+                PatchKind::Empty | PatchKind::Wedge | PatchKind::Cyclic | PatchKind::Sliding
             ) || crate::thermo::is_symmetry_condition(&pf.kind)
             {
                 continue;

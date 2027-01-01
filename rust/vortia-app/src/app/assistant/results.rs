@@ -2,10 +2,11 @@
 //! What a flow case gave: how its run went, and the numbers of its last time.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 use vortia_core::Vec3;
-use vortia_post::{Case, FieldValues, ForceReference, TubeBankRead};
+use vortia_post::{Case, FieldValues, ForceReference, Over, TubeBankRead, Way};
 
 use super::Done;
 use super::input::{add, list, maybe_number, maybe_numbers, maybe_text, numbers, text};
@@ -91,6 +92,7 @@ pub(super) fn read(dir: &Path, input: &Value, status: Value) -> Result<Done, Str
         Some(t) => t.to_owned(),
         None => case.latest_time().map_err(said)?,
     };
+    let case = Arc::new(case).at_time(&time).map_err(said)?;
     add(&mut out, "time", json!(time));
     fields(&case, &time, input, &mut out)?;
     if let Ok(b) = case.mass_balance(&time) {
@@ -291,9 +293,19 @@ fn rotors(case: &Case, time: &str, out: &mut Value) {
                     (true, true) => "for each metre along the axis, divided by the density, which the case does not say",
                 },
                 "torque_on_turning_walls": walls(&r.turning), "torque_on_still_walls": walls(&r.still),
-                "exact_torque_between_cylinders": r.exact,
+                "exact_torque_between_cylinders": r.exact, "passages_the_mesh_stands_for": r.passages,
+                "through": r.through.map(|t| json!({"flow_m3_per_s": t.flow, "total_pressure_rise_over_density": t.rise, "head_m": t.head(), "hydraulic_efficiency": r.efficiency()})),
+                "pushed": r.pumped.map(|p| json!({"flow_m3_per_s": p.flow, "flow_number": r.flow_number(), "way": match p.way {
+                    Way::Outwards => "outwards",
+                    Way::Down => "down",
+                    Way::Up => "up",
+                    Way::Along => "along the axis",
+                }})),
                 "still_walls_take_more_than_the_rotor_gives_by": r.imbalance(),
-                "torque_swings": r.swinging.map(|s| json!({"mean_of_iterations": s.iterations, "from": s.least, "to": s.most})),
+                "torque_swings": r.swinging.map(|s| json!({"mean_of": match s.over {
+                    Over::Iterations(n) => format!("the last {n} iterations"),
+                    Over::Turn => "the last turn".to_owned(),
+                }, "from": s.least, "to": s.most})),
                 "note": "The blades stay where they are drawn (frozen rotor). A 2D section leaves out what a real impeller draws in from above and below, so its power is not that of the whole one."})
         })
         .collect();
@@ -396,6 +408,19 @@ fn points(case: &Case, time: &str, input: &Value, out: &mut Value) -> Result<(),
         let count = maybe_number(line, "points")?
             .unwrap_or(21.0)
             .clamp(2.0, 200.0) as usize;
+        if line.get("around").and_then(Value::as_bool) == Some(true) {
+            let means = case
+                .around_axis(time, field, from, to, count)
+                .map_err(said)?;
+            let row = |r: &vortia_post::Ring| json!({"distance": r.distance, "radius": r.radius, "height": r.height, "value": r.value});
+            add(
+                out,
+                "line",
+                json!({"field": field, "kind": if means.vector { "vector" } else { "scalar" },
+                       "means": means.rings.iter().map(row).collect::<Vec<_>>()}),
+            );
+            return Ok(());
+        }
         let (values, samples) = case
             .sample_line(time, field, from, to, count)
             .map_err(said)?;

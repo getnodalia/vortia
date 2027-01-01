@@ -6,7 +6,8 @@ use crate::i18n::tr;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 
-use vortia_foamfile::RawPolyMesh;
+use vortia_foamfile::dict::{Dictionary, Entry};
+use vortia_foamfile::{FoamFile, RawPolyMesh};
 
 /// The most triangles a surface keeps; a mesh beyond it is cut off, and says so.
 pub const MAX_TRIANGLES: usize = 2_000_000;
@@ -31,6 +32,8 @@ pub struct PatchSurface {
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Surface {
     positions: Vec<[f32; 3]>,
+    /// The point of the mesh each of those is.
+    position_source: Vec<u32>,
     triangles: Vec<[u32; 3]>,
     /// The cell each triangle's face belongs to.
     triangle_cells: Vec<u32>,
@@ -53,6 +56,45 @@ pub struct Surface {
     pub cells: usize,
     /// Set when the surface stopped at [`MAX_TRIANGLES`].
     pub truncated: bool,
+    /// Whether the case stands along z: its weight points down it, or what turns does so about it.
+    pub upright: bool,
+}
+
+/// Whether the case is one to look at with z up, from the files that say what is down or what
+/// turns. A file that cannot be read says nothing.
+fn stands_along_z(case: &Path) -> bool {
+    let read = |name: &str| {
+        let file = FoamFile::open(case.join("constant").join(name)).ok()?;
+        file.dictionary().ok().map(|(_, d)| d)
+    };
+    if let Some(weight) = read("g").and_then(|d| along(&d, "value")) {
+        return weight[2] < 0.0 && weight[2].abs() > weight[0].hypot(weight[1]);
+    }
+    let turns = |d: &Dictionary| {
+        let axis = find_axis(d);
+        axis.is_some_and(|[x, y, z]| z.abs() > x.hypot(y))
+    };
+    ["MRFProperties", "dynamicMeshDict"]
+        .iter()
+        .any(|name| read(name).is_some_and(|d| turns(&d)))
+}
+
+/// The vector `key` of a dictionary.
+fn along(d: &Dictionary, key: &str) -> Option<[f64; 3]> {
+    match d.value(key)?.as_list()? {
+        [x, y, z] => Some([x.as_scalar()?, y.as_scalar()?, z.as_scalar()?]),
+        _ => None,
+    }
+}
+
+/// The first `axis` of a dictionary or of those inside it.
+fn find_axis(d: &Dictionary) -> Option<[f64; 3]> {
+    along(d, "axis").or_else(|| {
+        d.entries().find_map(|(_, entry)| match entry {
+            Entry::Dict(inner) => find_axis(inner),
+            _ => None,
+        })
+    })
 }
 
 impl Surface {
@@ -201,6 +243,7 @@ impl Surface {
     fn fit(&mut self, points: Vec<[f32; 3]>) {
         let mut renumber = vec![u32::MAX; points.len()];
         let mut kept = Vec::new();
+        let mut source = Vec::new();
         let mut take = |i: u32| -> u32 {
             let slot = renumber.get_mut(i as usize);
             match slot {
@@ -208,6 +251,7 @@ impl Surface {
                 Some(slot) => {
                     let new = kept.len() as u32;
                     *slot = new;
+                    source.push(i);
                     kept.push(points.get(i as usize).copied().unwrap_or_default());
                     new
                 }
@@ -223,6 +267,7 @@ impl Surface {
             *i = take(*i);
         }
         self.positions = kept;
+        self.position_source = source;
         self.find_borders();
 
         let mut low = [f32::INFINITY; 3];
@@ -256,6 +301,16 @@ impl Surface {
         }
         let longest = self.extent.iter().copied().fold(0.0_f32, f32::max);
         self.radius = if longest > 0.0 { longest / 2.0 } else { 1.0 };
+    }
+
+    /// Puts the surface where the points of its mesh are now, when it is one that moves. What
+    /// the camera fits stays as it was.
+    pub fn place(&mut self, points: &[[f32; 3]]) {
+        for (position, &source) in self.positions.iter_mut().zip(&self.position_source) {
+            if let Some(now) = points.get(source as usize) {
+                *position = *now;
+            }
+        }
     }
 
     /// The border of each patch: the edges that belong to one of its faces only.
@@ -307,7 +362,10 @@ impl Surface {
         if mesh.patches.is_empty() {
             return Err(tr("The mesh has no boundary patches.").to_owned());
         }
-        Ok(Self::from_mesh(&mesh))
+        Ok(Self {
+            upright: stands_along_z(case),
+            ..Self::from_mesh(&mesh)
+        })
     }
 }
 
@@ -327,7 +385,7 @@ pub fn spawn(case: PathBuf, wake: impl Fn() + Send + 'static) -> Receiver<Result
     rx
 }
 
-/// An orthographic camera that turns around the middle of the surface, with y up.
+/// An orthographic camera that turns around the middle of the surface, with y up, or z.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
     /// Turn around the vertical axis, in radians; 0 looks along -z.
@@ -340,6 +398,8 @@ pub struct Camera {
     pub pan: [f32; 2],
     /// A plane that cuts away what lies between it and the viewer, to see into the volume.
     pub cut: Option<Cut>,
+    /// Whether z is up, instead of y.
+    pub upright: bool,
 }
 
 /// A plane across one of the axes.
@@ -361,6 +421,7 @@ impl Default for Camera {
             zoom: 1.0,
             pan: [0.0; 2],
             cut: None,
+            upright: false,
         }
     }
 }
@@ -378,7 +439,10 @@ impl Camera {
                 ..Self::default()
             }
         } else {
-            Self::default()
+            Self {
+                upright: surface.upright,
+                ..Self::default()
+            }
         }
     }
 
@@ -438,6 +502,11 @@ impl Camera {
         let towards = [cp * sy, sp, cp * cy];
         let right = [cy, 0.0, -sy];
         let up = cross(towards, right);
+        if self.upright {
+            // The same view with the axes moved one place on: y goes to z, z to x and x to y.
+            let on = |[x, y, z]: [f32; 3]| [z, x, y];
+            return (on(right), on(up), on(towards));
+        }
         (right, up, towards)
     }
 
@@ -725,6 +794,52 @@ mod tests {
         assert_eq!(surface.extent, [1.0; 3]);
         assert_eq!(surface.radius, 0.5);
         assert!(!surface.truncated);
+    }
+
+    #[test]
+    fn a_case_that_stands_along_z_is_seen_with_z_up() {
+        let dir = tempfile::tempdir().unwrap();
+        cube(dir.path());
+        let says = |file: &str, text: &str| {
+            let head = "FoamFile { version 2.0; format ascii; class dictionary; object x; }\n";
+            std::fs::write(
+                dir.path().join("constant").join(file),
+                format!("{head}{text}"),
+            )
+            .unwrap();
+            Camera::fit(&Surface::read(dir.path()).unwrap())
+        };
+        // What is up on the screen, and how the three directions of a view lie.
+        let up = |c: &Camera| c.basis().1;
+        let turning = "rotor { cellZone all; origin (0 0 0); axis (0 0 1); omega 1; }";
+        let camera = says("MRFProperties", turning);
+        assert!(up(&camera)[2] > 0.9, "{:?}", up(&camera));
+        let (right, upwards, towards) = camera.basis();
+        for (a, b) in cross(right, upwards).iter().zip(towards) {
+            assert!((a - b).abs() < 1.0e-6);
+        }
+        // The weight says it better, and a file that cannot be read says nothing.
+        assert!(up(&says("g", "value (0 -9.81 0);"))[1] > 0.9);
+        assert!(up(&says("g", "value (0 0 -9.81);"))[2] > 0.9);
+        std::fs::remove_file(dir.path().join("constant/g")).unwrap();
+        assert!(up(&says("MRFProperties", "rotor { axis"))[1] > 0.9);
+    }
+
+    #[test]
+    fn a_surface_goes_where_the_points_of_its_mesh_go() {
+        let (still, mut moved) = (read_cube(), read_cube());
+        let at = |s: &Surface| Camera::default().outlines(s, [100.0, 100.0], &[]);
+        // The points of the cube one unit along x, in the order of the mesh.
+        let mut points = vec![[0.0; 3]; still.positions.len()];
+        for (p, &i) in still.positions.iter().zip(&still.position_source) {
+            points[i as usize] = [p[0] + 1.0, p[1], p[2]];
+        }
+        moved.place(&points);
+        for (now, then) in moved.positions.iter().zip(&still.positions) {
+            assert_eq!(*now, [then[0] + 1.0, then[1], then[2]]);
+        }
+        assert_eq!((moved.centre, moved.radius), (still.centre, still.radius));
+        assert_ne!(at(&moved), at(&still));
     }
 
     #[test]

@@ -275,6 +275,7 @@ pub(crate) fn gauss_grad_vector(
             else {
                 return (Vec3::default(), Vec3::default());
             };
+            let q = fv.seen(f, q);
             let face = Vec3::new(
                 w * p.x + (1.0 - w) * q.x,
                 w * p.y + (1.0 - w) * q.y,
@@ -298,6 +299,16 @@ pub(crate) fn gauss_grad_vector(
             }
         },
     );
+    let given = |f: usize| {
+        let of = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or_default();
+        let (p, q) = (of(mesh.owner().get(f)), of(mesh.neighbour().get(f)));
+        let w = fv.weights.get(f).copied().unwrap_or(0.5);
+        let mut t = Tensor::default();
+        let s = sf.get(f).copied().unwrap_or_default();
+        add(&mut t, s, p * w + fv.seen(f, q) * (1.0 - w), true);
+        t
+    };
+    fv.mend(mesh, &mut g, given, |c| -1.0 / fv.volume(c));
     g
 }
 

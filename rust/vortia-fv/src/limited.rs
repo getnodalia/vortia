@@ -105,6 +105,13 @@ pub fn gauss_grad(
             }
         },
     );
+    let face = |f: usize| {
+        let (o, n) = (mesh.owner().get(f), mesh.neighbour().get(f));
+        let held = |c: Option<&usize>| c.and_then(|&c| cells.get(c)).copied().unwrap_or(0.0);
+        let w = fv.weights.get(f).copied().unwrap_or(0.5);
+        sf.get(f).copied().unwrap_or_default() * (w * held(o) + (1.0 - w) * held(n))
+    };
+    fv.mend(mesh, &mut g, face, |c| -1.0 / fv.volume(c));
     g
 }
 
@@ -118,6 +125,21 @@ pub fn cell_limiter(
     boundary: &[Option<f64>],
     g: &[Vec3],
     k: f64,
+) -> Vec<f64> {
+    let of = |c: usize| cells.get(c).copied().unwrap_or(0.0);
+    cell_limiter_beside(mesh, fv, cells, boundary, g, k, |_, o, n| (of(o), of(n)))
+}
+
+/// [`cell_limiter`] where `beside(face, owner, neighbour)` says what each of the two cells holds
+/// as the other sees it: a component of a vector is another one across sides that turn.
+pub(crate) fn cell_limiter_beside(
+    mesh: &PolyMesh,
+    fv: &FvGeometry,
+    cells: &[f64],
+    boundary: &[Option<f64>],
+    g: &[Vec3],
+    k: f64,
+    beside: impl Fn(usize, usize, usize) -> (f64, f64) + Sync + Send,
 ) -> Vec<f64> {
     let n = cells.len();
     if k < SMALL {
@@ -134,7 +156,7 @@ pub fn cell_limiter(
         mesh.addressing(),
         &mut range,
         |c, x| *x = (of(cells, c), of(cells, c)),
-        |_, o, n| (of(cells, o), of(cells, n)),
+        beside,
         |x, &(vo, vn), side| match side {
             Side::Owner => widen(x, vn),
             Side::Neighbour => widen(x, vo),
@@ -229,6 +251,7 @@ pub fn grad(
                     ) else {
                         return (Vec3::default(), o, n);
                     };
+                    let b = fv.seen(f, b);
                     (s * k.dot(b + (a - b) * w), o, n)
                 },
                 |x, &(moved, o, n), side| {
@@ -243,6 +266,15 @@ pub fn grad(
                 no_edges(),
                 leave,
             );
+            let moved = |f: usize| {
+                let of = |c: Option<&usize>| c.and_then(|&c| g.get(c)).copied().unwrap_or_default();
+                let (a, b) = (of(mesh.owner().get(f)), of(mesh.neighbour().get(f)));
+                let (b, w) = (fv.seen(f, b), fv.weights.get(f).copied().unwrap_or(0.5));
+                let k = fv.skew_vecs.get(f).copied().unwrap_or_default();
+                let s = fv.geo.face_areas.get(f).copied().unwrap_or_default();
+                s * k.dot(b + (a - b) * w)
+            };
+            fv.mend(mesh, &mut next, moved, |c| -1.0 / fv.volume(c));
             g = next;
         }
     }

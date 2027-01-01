@@ -293,6 +293,13 @@ impl KOmegaSst {
         Ok(model)
     }
 
+    /// Measures the distance to the walls again, in a mesh that has moved.
+    pub(crate) fn moved(&mut self, mesh: &PolyMesh, fv: &FvGeometry) -> Result<()> {
+        let y = wall_distance(mesh, &fv.geo.cell_centres, &fv.geo.face_centres)?;
+        (self.y_cells, self.y_faces) = (y.cells, y.faces);
+        Ok(())
+    }
+
     /// The two transport equations with their fields.
     pub(crate) fn equations(&mut self) -> [(&'static str, &mut EquationSetup, &ModelField); 2] {
         [

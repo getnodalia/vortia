@@ -52,7 +52,7 @@ mod solid;
 mod structure;
 mod study;
 
-const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-bank|tube-bank-inline|stirred-tank|elbow|cavity|enclosure|plate|airfoil|airfoil-compressible|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
+const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-bank|tube-bank-inline|stirred-tank|impeller|elbow|cavity|enclosure|plate|airfoil|airfoil-compressible|nozzle|nozzle-wedge|jet DIR [NAME=VALUE...]\n\
     \x20      vortia new sketch DIR FILE [planar|axisymmetric] [segments=N] [NAME=VALUE...]\n\
     \x20      vortia new region DIR FILE.sketch|.dxf [scale=F] [NAME=VALUE...]\n\
     \x20      vortia new section DIR FILE.dxf [upstream=F] [downstream=F] [lateral=F] [scale=F] [NAME=VALUE...]\n\
@@ -71,6 +71,7 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     \x20      vortia solve [CASE]\n\
     \x20      vortia blockmesh [CASE]\n\
     \x20      vortia setfields [CASE]\n\
+    \x20      vortia mapfields FROM [CASE] [-time T]\n\
     \x20      vortia gmshtofoam [-keepOrientation] FILE [CASE]\n\
     \x20      vortia workbench --export-csv CASE.cas.h5 DATA.dat.h5 FIELD OUT.csv\n\
     \x20      vortia workbench --export-table CASE.cas.h5 DATA.dat.h5 OUT.csv\n\
@@ -81,6 +82,7 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     \x20      vortia foamtofluent [-type PATCH=TYPE]... FILE [CASE]\n\
     \x20      vortia probe CASE FIELD X Y Z [TIME]\n\
     \x20      vortia sample CASE FIELD X0 Y0 Z0 X1 Y1 Z1 POINTS [TIME]\n\
+    \x20      vortia around CASE FIELD X0 Y0 Z0 X1 Y1 Z1 POINTS [TIME]\n\
     \x20      vortia streamline CASE FIELD X Y Z [-backward] [TIME]\n\
     \x20      vortia export CASE csv|vtu FILE [TIME [FIELD...]]\n\
     \x20      vortia patch CASE PATCH FIELD [TIME]\n\
@@ -123,6 +125,8 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     solve        run the solver controlDict names (incompressible, compressible, heat)\n\
     blockmesh    mesh CASE/system/blockMeshDict into CASE/constant/polyMesh\n\
     setfields    set the cells of the start time as CASE/system/setFieldsDict says\n\
+    mapfields    start CASE from the last solution of FROM (or the one at T), on another mesh\n\
+    \x20            of the same place: the fields both have, and not the conditions on the patches\n\
     gmshtofoam   convert a Gmsh .msh file into CASE/constant/polyMesh\n\
     fluenttofoam import mesh only (.msh, .cas.h5, .msh.h5) into CASE/constant/polyMesh;\n\
     \x20            -wedge DEG turns a 2D axisymmetric mesh (axis y = 0) into a wedge\n\
@@ -131,6 +135,8 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     foamtofluent write CASE/constant/polyMesh as a Fluent .msh file (ASCII)\n\
     probe        the value of FIELD in the cell holding the point\n\
     sample       FIELD along a line, as CSV: distance, point, cell, value\n\
+    around       the mean of FIELD around the axis of the rotor along a line, as CSV: distance,\n\
+    \x20            radius, height, value; a velocity is split into radial, around and axial\n\
     streamline   the path a particle follows through a vector FIELD, as CSV\n\
     \x20            (x, y, z, speed); -backward follows it upstream\n\
     export        every cell as CSV, or the mesh and fields as a VTK grid for ParaView\n\
@@ -159,7 +165,8 @@ const USAGE: &str = "usage: vortia new channel|heated-pipe|heated-channel|tube-b
     wall         shear stress, y+, forces and heat flux on a wall patch\n\
     duct         Nusselt number and friction along a straight duct, against the correlations\n\
     tube-bank    Nusselt number and pressure drop of a bank of tubes, against the correlations\n\
-    rotor        torque and power of what turns (constant/MRFProperties), and the walls that take it\n\
+    rotor        torque and power of what turns (constant/MRFProperties, constant/dynamicMeshDict or\n\
+    \x20            a wall by itself), and the walls that take it\n\
     openings     flow, pressure and temperature at each inlet and outlet, and how well mixed\n\
     solid        the solid of a conjugate heat transfer case: its temperatures, and the heat\n\
     \x20            generated and the heat that leaves through its wall";
@@ -213,6 +220,10 @@ fn main() -> ExitCode {
         ["foamtofluent", rest @ ..] => foamtofluent(rest),
         ["setfields"] => setfields(Path::new(".")),
         ["setfields", case] => setfields(Path::new(case)),
+        ["mapfields", from] => mapfields(from, None, "."),
+        ["mapfields", from, "-time", time] => mapfields(from, Some(time), "."),
+        ["mapfields", from, case] => mapfields(from, None, case),
+        ["mapfields", from, case, "-time", time] => mapfields(from, Some(time), case),
         ["solve"] => solve(Path::new(".")),
         ["solve", case] => solve(Path::new(case)),
         ["fields"] => fields(Path::new("."), None),
@@ -759,6 +770,33 @@ fn setfields(case: &Path) -> ExitCode {
         let _ = out.write_all(shown_line(line).as_bytes());
     }) {
         Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            fail!("{}", shown(&e.to_string()));
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn mapfields(from: &str, time: Option<&str>, case: &str) -> ExitCode {
+    match vortia_post::carry(Path::new(from), time, Path::new(case)) {
+        Ok(done) => {
+            let mut lines = vec![format!(
+                "{case} starts at {} from {from} at {}: {} in {} cells",
+                done.into,
+                done.from,
+                done.fields.join(", "),
+                done.cells
+            )];
+            if done.outside > 0 {
+                lines.push(format!(
+                    "{} of them are outside the other mesh, and take what its nearest cell has",
+                    done.outside
+                ));
+            }
+            let text: String = lines.iter().map(|l| format!("{}\n", shown(l))).collect();
+            let _ = std::io::stdout().lock().write_all(text.as_bytes());
+            ExitCode::SUCCESS
+        }
         Err(e) => {
             fail!("{}", shown(&e.to_string()));
             ExitCode::FAILURE

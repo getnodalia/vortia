@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::Path;
 use std::process::Command;
 
@@ -23,6 +24,16 @@ fn coarse(kind: NozzleKind) -> Nozzle {
 
 fn read(dir: &Path, file: &str) -> String {
     std::fs::read_to_string(dir.join(file)).unwrap()
+}
+
+/// The cells of the zone that turns.
+fn turning_cells(dir: &Path) -> HashSet<usize> {
+    let zones = read(dir, "constant/polyMesh/cellZones");
+    let list = zones.split("List<label>").nth(1).unwrap();
+    list[list.find('(').unwrap()..]
+        .split(|c: char| !c.is_ascii_digit())
+        .filter_map(|n| n.parse().ok())
+        .collect()
 }
 
 fn end_at(dir: &Path, iterations: usize) {
@@ -2889,12 +2900,7 @@ fn a_stirred_tank_is_all_its_room_and_its_middle_turns() {
         assert!((area / room - 1.0).abs() < 0.01, "{what}: {area} {room}");
 
         // The zone holds the rotor and none of what stands still.
-        let zones = read(dir.path(), "constant/polyMesh/cellZones");
-        let list = zones.split("List<label>").nth(1).unwrap();
-        let turning: std::collections::HashSet<usize> = list[list.find('(').unwrap()..]
-            .split(|c: char| !c.is_ascii_digit())
-            .filter_map(|n| n.parse().ok())
-            .collect();
+        let turning = turning_cells(dir.path());
         let inside = |cell: usize| turning.contains(&cell);
         let cells = |patch: &str| {
             let patch = mesh.patch(patch).unwrap();
@@ -2927,6 +2933,72 @@ fn a_stirred_tank_is_all_its_room_and_its_middle_turns() {
     create(dir.path(), &Geometry::StirredTank(slow)).unwrap();
     assert!(read(dir.path(), "constant/turbulenceProperties").contains("laminar"));
     assert!(!dir.path().join("0/k").exists());
+}
+
+/// The part with the blades meets the other face to face all around, and each step turns it some
+/// whole faces; the solver refuses it otherwise.
+#[test]
+fn a_stirred_tank_followed_in_time_slides_along_its_seam() {
+    for (blades, baffles, whole, faces) in [
+        (6, 4, false, 1),
+        (3, 2, false, 4),
+        (0, 3, false, 1),
+        (4, 3, true, 2),
+    ] {
+        let what = format!("{blades} blades, {baffles} baffles, whole {whole}");
+        let mut tank = StirredTank {
+            blades,
+            baffles,
+            cells: 24,
+            ..StirredTank::default()
+        };
+        tank.set_whole(whole);
+        tank.cells = 24;
+        for (name, value) in [("revolutions", 2.0), ("faces-per-step", faces as f64)] {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let geometry = MeshGeometry::compute(&mesh);
+        let bad = check(&mesh, &geometry).unsolvable();
+        assert!(bad.is_empty(), "{what}: {bad:?}");
+        let [turning, stays] = ["rotorSide", "tankSide"].map(|p| mesh.patch(p).unwrap().size);
+        assert_eq!(turning, stays, "{what}");
+        assert!(!dir.path().join("constant/MRFProperties").exists());
+
+        let control = read(dir.path(), "system/controlDict");
+        let entry = |name: &str| -> f64 {
+            let line = control.lines().find(|l| l.starts_with(name)).unwrap();
+            let value = line.split_whitespace().nth(1).unwrap();
+            value.trim_end_matches(';').parse().unwrap()
+        };
+        // Both turns, in a number of pictures that is neither a few nor too many.
+        let turn = 60.0 / tank.rpm;
+        assert!(entry("endTime") > 1.999 * turn, "{what}: {control}");
+        let pictures = entry("endTime") / entry("deltaT") / entry("writeInterval");
+        let most = if whole { 24.0 } else { 60.0 };
+        assert!(
+            pictures > 7.9 && pictures < most + 1.0,
+            "{what}: {pictures}"
+        );
+
+        let (end, step) = (entry("endTime"), entry("deltaT"));
+        let ends = |at: f64| format!("endTime         {at};");
+        let two = control.replace(&ends(end), &ends(2.0 * step));
+        assert_ne!(two, control);
+        std::fs::write(dir.path().join("system/controlDict"), two).unwrap();
+        let case = vortia_solvers::Case::open(dir.path()).unwrap();
+        vortia_solvers::run(&case, |_| {}).unwrap();
+    }
+
+    let mut tank = StirredTank::default();
+    for (name, value) in [("moving", 1.0), ("passage", 1.0)] {
+        tank.set(name, value).unwrap();
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let said = create(dir.path(), &Geometry::StirredTank(tank)).unwrap_err();
+    assert!(said.to_string().contains("the whole turn"), "{said}");
 }
 
 #[test]
@@ -2970,12 +3042,7 @@ fn a_whole_stirred_tank_is_all_its_liquid_and_turns_with_its_shaft() {
         - tank.baffles as f64 * tank.baffle_width * tank.baffle_thickness;
     assert!((area / open - 1.0).abs() < 0.005, "{area} {open}");
 
-    let zones = read(dir.path(), "constant/polyMesh/cellZones");
-    let list = zones.split("List<label>").nth(1).unwrap();
-    let turning: std::collections::HashSet<usize> = list[list.find('(').unwrap()..]
-        .split(|c: char| !c.is_ascii_digit())
-        .filter_map(|n| n.parse().ok())
-        .collect();
+    let turning = turning_cells(dir.path());
     let cells = |patch: &str| {
         let patch = mesh.patch(patch).unwrap();
         mesh.owner()[patch.start..patch.start + patch.size].to_vec()
@@ -2988,6 +3055,103 @@ fn a_whole_stirred_tank_is_all_its_liquid_and_turns_with_its_shaft() {
     end_at(dir.path(), 3);
     let case = vortia_solvers::Case::open(dir.path()).unwrap();
     vortia_solvers::run(&case, |_| {}).unwrap();
+}
+
+#[test]
+fn pitched_blades_are_flat_and_look_to_where_they_push() {
+    for (pitch, rpm, down) in [
+        (45.0, 120.0, true),
+        (45.0, -120.0, true),
+        (-60.0, 120.0, false),
+    ] {
+        let what = format!("{pitch} degrees at {rpm} rpm");
+        let mut tank = StirredTank::default();
+        tank.set_whole(true);
+        tank.set_pitched(true);
+        assert_eq!(tank.blades, 4);
+        for (name, value) in [("cells", 24.0), ("blade-pitch", pitch), ("rpm", rpm)] {
+            tank.set(name, value).unwrap();
+        }
+        let whole = tank.whole.unwrap();
+        let (sin, cos) = pitch.abs().to_radians().sin_cos();
+        let (tip, shaft) = (0.5 * tank.rotor_diameter, 0.5 * tank.shaft_diameter);
+        for moving in [false, true] {
+            tank.moving = moving.then(Moving::default);
+            let dir = tempfile::tempdir().unwrap();
+            create(dir.path(), &Geometry::StirredTank(tank.clone())).unwrap();
+            let mesh = PolyMesh::read_case(dir.path()).unwrap();
+            let geometry = MeshGeometry::compute(&mesh);
+            let bad = check(&mesh, &geometry).unsolvable();
+            assert!(bad.is_empty(), "{what}: {bad:?}");
+            // The two flat sides of every blade, as large as they are drawn.
+            let (mut ahead, mut behind) = (0.0, 0.0);
+            let patch = mesh.patch("rotor").unwrap();
+            for f in patch.start..patch.start + patch.size {
+                let (at, area) = (geometry.face_centres[f], geometry.face_areas[f]);
+                let radius = at.x.hypot(at.y);
+                // Not the hub's ends, the blades' edges nor their tips.
+                let size = area.norm();
+                if radius < 1.1 * shaft || radius > 0.99 * tip || area.z.abs() > 0.99 * size {
+                    continue;
+                }
+                assert!((area.z.abs() / size - cos).abs() < 0.01, "{what}: {at:?}");
+                // Out of the fluid, so into the blade.
+                let goes = rpm.signum() * (at.x * area.y - at.y * area.x);
+                let side = if goes < 0.0 { &mut ahead } else { &mut behind };
+                *side += size;
+                // The side that goes ahead looks at the liquid it pushes.
+                assert_eq!(area.z > 0.0, (goes < 0.0) == down, "{what}: {at:?}");
+            }
+            let side = tank.blades as f64 * (0.99 * tip - 1.1 * shaft) * whole.blade_height;
+            for area in [ahead, behind] {
+                assert!((area / side - 1.0).abs() < 0.1, "{what}: {area} {side}");
+            }
+            let circle = |d: f64| 0.25 * std::f64::consts::PI * d * d;
+            let over = whole.liquid_height - whole.clearance + 0.5 * whole.blade_height * sin;
+            let solid = circle(tank.shaft_diameter) * over
+                + tank.blades as f64 * (tip - shaft) * whole.blade_height * tank.blade_thickness
+                + tank.baffles as f64
+                    * tank.baffle_width
+                    * tank.baffle_thickness
+                    * whole.liquid_height;
+            let room = circle(tank.tank_diameter) * whole.liquid_height - solid;
+            let volume = geometry.total_volume();
+            assert!(
+                (volume / room - 1.0).abs() < 0.005,
+                "{what}: {volume} {room}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_pitched_turbine_that_cannot_stand_on_its_shaft_says_what_it_needs() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut tank = StirredTank::default();
+        tank.set_whole(true);
+        for &(name, value) in settings {
+            tank.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        (create(dir.path(), &Geometry::StirredTank(tank)).unwrap_err()).to_string()
+    };
+    let said = refused(&[("blade-pitch", 10.0)]);
+    assert!(said.contains("between 30 and 90 degrees"), "{said}");
+    let said = refused(&[("blade-pitch", f64::NAN)]);
+    assert!(said.contains("between 30 and 90 degrees"), "{said}");
+    let said = refused(&[("blade-pitch", 45.0), ("shaft-diameter", 0.01)]);
+    assert!(said.contains("0.0213 m wide"), "{said}");
+    let said = refused(&[("blade-pitch", 45.0), ("clearance", 0.005)]);
+    assert!(said.contains("inside the liquid"), "{said}");
+
+    let mut tank = StirredTank::default();
+    tank.set_pitched(true);
+    assert!(!tank.is_pitched(), "a section has no pitch");
+    assert!(tank.set("blade-pitch", 45.0).is_err());
+    tank.set_whole(true);
+    tank.set_pitched(true);
+    tank.set_pitched(false);
+    assert_eq!((tank.blades, tank.is_pitched()), (6, false));
 }
 
 #[test]
@@ -3540,4 +3704,334 @@ fn an_incompressible_airfoil_with_a_distant_far_field_ties_its_wide_cells_to_the
     };
     assert_eq!(schemes(51.0).matches("reverseLinear").count(), 3);
     assert_eq!(schemes(50.0).matches("reverseLinear").count(), 0);
+}
+
+/// Opens a case and gives its mesh, once every check of it passes, and its cells that turn.
+fn turning_mesh(case: &Impeller, what: &str) -> (tempfile::TempDir, PolyMesh, HashSet<usize>) {
+    let dir = tempfile::tempdir().unwrap();
+    create(dir.path(), &Geometry::Impeller(case.clone())).unwrap_or_else(|e| panic!("{what}: {e}"));
+    let mesh = PolyMesh::read_case(dir.path()).unwrap();
+    let geometry = MeshGeometry::compute(&mesh);
+    assert!(geometry.cell_volumes.iter().all(|&v| v > 0.0), "{what}");
+    let bad = check(&mesh, &geometry).unsolvable();
+    assert!(bad.is_empty(), "{what}: {bad:?}");
+    let turning = turning_cells(dir.path());
+    (dir, mesh, turning)
+}
+
+#[test]
+fn a_wheel_is_the_room_between_its_blades_and_turns_up_to_its_casing() {
+    let pump = Impeller {
+        cells: 60,
+        ..Impeller::default()
+    };
+    let with = |settings: &[(&str, f64)]| {
+        let mut wheel = pump.clone();
+        for &(name, value) in settings {
+            wheel.set(name, value).unwrap();
+        }
+        wheel
+    };
+    for (what, wheel) in [
+        ("a section", with(&[])),
+        ("to the right", with(&[("rpm", -725.0), ("casing", 1.0)])),
+        (
+            "straight blades",
+            with(&[("inlet-angle", 90.0), ("outlet-angle", 90.0)]),
+        ),
+        (
+            "a blower",
+            with(&[
+                ("inlet-diameter", 0.113),
+                ("outlet-diameter", 0.14),
+                ("inlet-height", 0.05),
+                ("outlet-height", 0.05),
+                ("blades", 32.0),
+                ("blade-thickness", 0.001),
+                ("inlet-angle", 60.0),
+                ("outlet-angle", 120.0),
+                ("casing", 1.0),
+            ]),
+        ),
+        (
+            "whole",
+            with(&[("whole", 1.0), ("cells", 40.0), ("y-plus", 100.0)]),
+        ),
+    ] {
+        let (_dir, mesh, turning) = turning_mesh(&wheel, what);
+        let cells = |patch: &str| {
+            let patch = mesh.patch(patch).unwrap();
+            mesh.owner()[patch.start..patch.start + patch.size].to_vec()
+        };
+        let sides: Vec<_> = if wheel.whole { vec![] } else { cells("rotor") };
+        assert!(sides.iter().all(|c| turning.contains(c)), "{what}");
+        assert!(cells("inlet").iter().all(|c| turning.contains(c)), "{what}");
+        assert!(
+            !cells("outlet").iter().any(|c| turning.contains(c)),
+            "{what}"
+        );
+        if wheel.casing.is_some() {
+            assert!(
+                !cells("casing").iter().any(|c| turning.contains(c)),
+                "{what}"
+            );
+        }
+        assert!(turning.len() < mesh.n_cells(), "{what}");
+    }
+
+    // What is between the discs, inside the wheel: all but the blades.
+    let (_dir, mesh, turning) = turning_mesh(&pump, "the room");
+    let volumes = MeshGeometry::compute(&mesh).cell_volumes;
+    let (edge, entry) = (1.05 * 0.095, 0.5 * 0.0385);
+    let height = |r: f64| 0.0138 + (0.0058 - 0.0138) * ((r - 0.0385) / 0.0565).clamp(0.0, 1.0);
+    let rings = 2000;
+    let dr = (edge - entry) / f64::from(rings);
+    let taken = |r: f64| {
+        // An arc whose r cos b is linear in r2, 3 mm thick.
+        let [a, b] = [(0.0385, 19.7_f64), (0.095, 18.4_f64)].map(|(r, d)| r * d.to_radians().cos());
+        let part = (r * r - 0.0385_f64.powi(2)) / (0.095_f64.powi(2) - 0.0385_f64.powi(2));
+        let cosine = (a + part * (b - a)) / r;
+        6.0 * 0.003 / (1.0 - cosine * cosine).sqrt()
+    };
+    let room: f64 = (0..rings)
+        .map(|i| {
+            let r = entry + (f64::from(i) + 0.5) * dr;
+            let blades = if (0.0385..0.095).contains(&r) {
+                taken(r)
+            } else {
+                0.0
+            };
+            (2.0 * std::f64::consts::PI * r - blades) * height(r) * dr
+        })
+        .sum();
+    let held: f64 = turning.iter().map(|&c| volumes[c]).sum();
+    assert!((held / room - 1.0).abs() < 0.01, "{held} {room}");
+}
+
+#[test]
+fn a_casing_fits_the_flow_until_told_otherwise() {
+    let mut wheel = Impeller::default();
+    assert!(wheel.set("casing-end", 0.2).is_err(), "it has none");
+    wheel.set("casing", 1.0).unwrap();
+    let first = wheel.casing.unwrap();
+    assert_eq!(first, wheel.fitting());
+    wheel.set("flow", 2.0 * wheel.flow).unwrap();
+    let more = wheel.casing.unwrap();
+    assert!(
+        more.height > first.height || more.end > first.end,
+        "{first:?} {more:?}"
+    );
+    // Twice as large in everything but its speed.
+    let mut large = Impeller::default();
+    large.set("casing", 1.0).unwrap();
+    for name in [
+        "inlet-diameter",
+        "outlet-diameter",
+        "inlet-height",
+        "outlet-height",
+    ] {
+        let value = match name {
+            "inlet-diameter" => large.inlet_diameter,
+            "outlet-diameter" => large.outlet_diameter,
+            "inlet-height" => large.inlet_height,
+            _ => large.outlet_height,
+        };
+        large.set(name, 2.0 * value).unwrap();
+    }
+    large.set("flow", 8.0 * large.flow).unwrap();
+    let double = large.casing.unwrap();
+    assert!(
+        (double.end / first.end - 2.0).abs() < 2.0e-3,
+        "{first:?} {double:?}"
+    );
+    assert!(
+        (double.height / first.height - 2.0).abs() < 2.0e-3,
+        "{first:?} {double:?}"
+    );
+    // One changed by hand stays.
+    wheel.set("casing-end", 0.18).unwrap();
+    wheel.set("flow", 1.0e-3).unwrap();
+    assert_eq!(wheel.casing.unwrap().end, 0.18);
+    assert_eq!(wheel.casing.unwrap().height, more.height);
+    wheel.set("casing", 1.0).unwrap();
+    assert_eq!(wheel.casing.unwrap().end, 0.18);
+    wheel.set("casing", 0.0).unwrap();
+    assert_eq!(wheel.casing, None);
+}
+
+#[test]
+fn a_wheel_says_what_it_cannot_be() {
+    let refused = |settings: &[(&str, f64)]| {
+        let mut wheel = Impeller::default();
+        for &(name, value) in settings {
+            wheel.set(name, value).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        match create(dir.path(), &Geometry::Impeller(wheel)) {
+            Ok(_) => panic!("{settings:?} was taken"),
+            Err(e) => e.to_string(),
+        }
+    };
+    for name in [
+        "inlet-diameter",
+        "outlet-diameter",
+        "inlet-height",
+        "outlet-height",
+        "blade-thickness",
+        "inlet-angle",
+        "outlet-angle",
+        "flow",
+        "viscosity",
+        "density",
+        "y-plus",
+    ] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY, 1.0e300] {
+            assert!(!refused(&[(name, value)]).is_empty(), "{name} {value}");
+            assert!(
+                !refused(&[("casing", 1.0), (name, value)]).is_empty(),
+                "{name} {value} in a casing"
+            );
+        }
+    }
+    for name in ["casing-start", "casing-end", "casing-height", "duct-length"] {
+        for value in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert!(
+                !refused(&[("casing", 1.0), (name, value)]).is_empty(),
+                "{name} {value}"
+            );
+        }
+    }
+    for value in [0.0, f64::NAN, f64::INFINITY] {
+        assert!(!refused(&[("rpm", value)]).is_empty(), "rpm {value}");
+    }
+    assert!(refused(&[("inlet-pressure", f64::NAN)]).contains("pascals"));
+    assert!(refused(&[("inlet-diameter", 0.185)]).contains("nine tenths"));
+    assert!(refused(&[("blades", 1.0)]).contains("blades"));
+    assert!(refused(&[("blades", 60.0)]).contains("too little room"));
+    assert!(refused(&[("outlet-angle", 175.0)]).contains("172"));
+    assert!(refused(&[("casing", 1.0), ("casing-start", 0.096)]).contains("some room"));
+    assert!(refused(&[("casing", 1.0), ("casing-end", 0.11)]).contains("farther out"));
+    assert!(refused(&[("casing", 1.0), ("casing-height", 0.005)]).contains("at least as high"));
+    assert!(refused(&[("y-plus", 1.0), ("realizable-k-epsilon", 1.0)]).contains("30 or more"));
+    assert!(refused(&[("cells", 4.0)]).contains("cells"));
+    let mut wheel = Impeller::default();
+    assert!(wheel.set("blades", 2.5).is_err());
+    assert!(wheel.set("baffles", 4.0).is_err());
+}
+
+/// The case that solves one part of the turn: its sides must meet, one turned from the other, and
+/// that part must be the whole one over the times it goes into it.
+fn repeats(part: &Geometry, whole: &Geometry, times: usize, what: &str) {
+    let made = |geometry: &Geometry| {
+        let dir = tempfile::tempdir().unwrap();
+        create(dir.path(), geometry).unwrap_or_else(|e| panic!("{what}: {e}"));
+        let mesh = PolyMesh::read_case(dir.path()).unwrap();
+        let sizes = MeshGeometry::compute(&mesh);
+        assert!(sizes.cell_volumes.iter().all(|&v| v > 0.0), "{what}");
+        let bad = check(&mesh, &sizes).unsolvable();
+        assert!(bad.is_empty(), "{what}: {bad:?}");
+        let turning = turning_cells(dir.path());
+        assert!(!turning.is_empty() && turning.len() < mesh.n_cells());
+        (dir, mesh, sizes)
+    };
+    let (dir, mesh, sizes) = made(part);
+    for side in ["side1", "side2"] {
+        let patch = mesh.patch(side).unwrap();
+        assert_eq!(patch.kind, vortia_mesh::PatchKind::Cyclic, "{what}");
+        assert!(patch.size > 0, "{what}");
+    }
+    assert_eq!(mesh.passages(&sizes).unwrap(), times, "{what}");
+    let (_dir, all, all_sizes) = made(whole);
+    assert_eq!(all.passages(&all_sizes).unwrap(), 1, "{what}");
+    let ratio = times as f64 * sizes.total_volume() / all_sizes.total_volume();
+    assert!((ratio - 1.0).abs() < 2.0e-3, "{what}: {ratio}");
+    // Opening it joins the sides, which refuses them if their faces do not match.
+    end_at(dir.path(), 3);
+    let case = vortia_solvers::Case::open(dir.path()).unwrap();
+    vortia_solvers::run(&case, |_| {}).unwrap_or_else(|e| panic!("{what}: {e}"));
+}
+
+#[test]
+fn one_passage_of_a_wheel_stands_for_all_of_them() {
+    for (what, settings) in [
+        ("a section", vec![]),
+        ("to the right", vec![("rpm", -725.0), ("blades", 5.0)]),
+        (
+            "straight blades",
+            vec![("inlet-angle", 90.0), ("outlet-angle", 90.0)],
+        ),
+        (
+            "a blower",
+            vec![
+                ("inlet-diameter", 0.113),
+                ("outlet-diameter", 0.14),
+                ("inlet-height", 0.05),
+                ("outlet-height", 0.05),
+                ("blades", 32.0),
+                ("blade-thickness", 0.001),
+                ("inlet-angle", 60.0),
+                ("outlet-angle", 120.0),
+            ],
+        ),
+        ("two blades", vec![("blades", 2.0)]),
+        (
+            "whole",
+            vec![("whole", 1.0), ("cells", 40.0), ("y-plus", 100.0)],
+        ),
+    ] {
+        let mut wheel = Impeller {
+            cells: 60,
+            ..Impeller::default()
+        };
+        for (name, value) in settings {
+            wheel.set(name, value).unwrap();
+        }
+        let all = Geometry::Impeller(wheel.clone());
+        wheel.set("passage", 1.0).unwrap();
+        repeats(&Geometry::Impeller(wheel.clone()), &all, wheel.blades, what);
+    }
+    let mut housed = Impeller::default();
+    housed.set("passage", 1.0).unwrap();
+    housed.set("casing", 1.0).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let said = create(dir.path(), &Geometry::Impeller(housed)).unwrap_err();
+    assert!(said.to_string().contains("no two passages"), "{said}");
+}
+
+#[test]
+fn the_part_of_a_tank_that_repeats_stands_for_all_of_it() {
+    for (what, blades, baffles, times, whole) in [
+        ("the usual one", 6, 4, 2, false),
+        ("as many of each", 3, 3, 3, false),
+        ("no baffles", 4, 0, 4, false),
+        ("no blades", 0, 4, 4, false),
+        ("in 3D", 6, 4, 2, true),
+    ] {
+        let mut tank = StirredTank {
+            blades,
+            baffles,
+            cells: 60,
+            viscosity: 1.0e-3,
+            ..StirredTank::default()
+        };
+        if whole {
+            tank.set("whole", 1.0).unwrap();
+            tank.set("cells", 24.0).unwrap();
+        }
+        let all = Geometry::StirredTank(tank.clone());
+        tank.set("passage", 1.0).unwrap();
+        assert_eq!(tank.times(), times);
+        repeats(&Geometry::StirredTank(tank), &all, times, what);
+    }
+    for (blades, baffles, told) in [(0, 0, "no part"), (5, 4, "do not repeat")] {
+        let tank = StirredTank {
+            blades,
+            baffles,
+            passage: true,
+            ..StirredTank::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let said = create(dir.path(), &Geometry::StirredTank(tank)).unwrap_err();
+        assert!(said.to_string().contains(told), "{said}");
+    }
 }

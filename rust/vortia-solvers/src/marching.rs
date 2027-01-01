@@ -93,6 +93,17 @@ where
         self.older.as_deref().filter(|_| self.coeffs.older != 0.0)
     }
 
+    /// The value a step before the start of a run that goes on, until its first step.
+    pub(crate) fn before_start(&self) -> Option<&[T]> {
+        self.older.as_deref().filter(|_| !self.started)
+    }
+
+    /// Puts what `change` makes of each moment of the past in its place.
+    pub(crate) fn change_all(&mut self, change: impl Fn(&[T]) -> Vec<T>) {
+        self.old = change(&self.old);
+        self.older = self.older.take().map(|v| change(&v));
+    }
+
     /// Changes every value of the past.
     pub(crate) fn change(&mut self, change: impl Fn(T) -> T) {
         for v in self.old.iter_mut().chain(self.older.iter_mut().flatten()) {

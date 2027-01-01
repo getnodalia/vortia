@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Un fișier .stl, .obj, .ply,
 A .vor, .bdf or .inp file	Un fișier .vor, .bdf sau .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Un .wbpj nu conține rețea sau caz: acestea se află în dosarul „{}”, care trebuie să fie lângă el. Copiază întregul proiect (sau arhivează-l din Workbench ca .wbpz). Listează {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Un profil NACA cu 4 cifre într-un curent la orice unghi de atac, pe o rețea C pe care Vortia o construiește singură: turbulent, incompresibil, staționar (simpleFoam), cu Spalart–Allmaras sau k-ω SST. Coeficienții de portanță, rezistență și moment, precum și curba Cp, ies din `vortia airfoil`. Implicit NACA 0012 la Reynolds 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	Unghiul unei pale este cel pe care îl face cu cercul pe care îl taie: sub 90° se înclină înapoi, peste 90° înainte. Carcasa se potrivește debitului cât timp nu îi schimbați dimensiunile.
 A block with a volumetric heat source, cooled from below and above.	Un bloc cu sursă volumetrică de căldură, răcit de jos și de sus.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Un corp citit dintr-un fișier, într-un tunel aerodinamic construit în jurul lui: o suprafață STL, OBJ, PLY, glTF sau STEP se rețelează în 3D prin rafinare octree (Spalart–Allmaras sau k-ω SST), iar un desen DXF, de exemplu latura unei mașini sau un profil de aripă, în 2D cu triunghiuri (laminar, incompresibil). Rezistența este forța pe petecul `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Un caz se păstrează și se afișează în metri, kilograme, secunde, kelvini și pascali
+A centrifugal wheel, with or without casing	Un rotor centrifugal, cu sau fără carcasă
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	O cutie închisă cu aer, cu un perete cald și unul rece: fluidul se mișcă pentru că partea caldă este mai ușoară. Laminar și staționar (buoyantBoussinesqSimpleFoam), pentru diferențe de temperatură de până la circa 30 K în aer și numere Rayleigh de până la circa 10⁸. Cazul lui de Vahl Davis (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Un contur închis pe care îl cotezi într-un desen, cu un nume pe fiecare muchie: `inlet` este intrarea fluidului, `outlet` ieșirea, `symmetry` un plan de simetrie, iar orice alt nume un perete. Rețelat cu triunghiuri de Vortia și rulat ca curgere laminară, incompresibilă, staționară (simpleFoam). Desenul se păstrează în caz.
 A cold wall heated from one face for a day.	Un perete rece încălzit pe o față timp de o zi.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Un nume laminat (I
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	O țeavă rotundă sau spațiul dintre două plăci late, al cărei perete încălzește sau răcește ceea ce curge prin ea. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și frecarea alături de cele ale unei țevi netede.
 A saved sketch	Un desen salvat
 A section, in 2D	O secțiune, în 2D
+A section, one cell high	O secțiune, înaltă de o celulă
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Un orificiu mic într-un perete care lasă aerul să iasă în atmosfera liberă, ca pană de 5° din corpul de rotație: compresibil, k-ω SST, staționar (rhoSimpleFoam). Cazul practic al unui jet la un raport de presiuni de 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Un cadru spațial începe cu linia space. Nodurile primesc x y z cu y în sus; barele pot fi rotite în jurul axei lor. Sarcinile sunt în kN, kN/m și kN·m, pe axele globale când o sarcină spune global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	O cutie pătrată închisă pe toate laturile, al cărei perete de sus alunecă: laminar, incompresibil, staționar (simpleFoam). Numărul Reynolds implicit este 100, cazul din Ghia et al. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	O placă de oțel trasă de un capăt: tensiunea se adună la gaură.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Un canal drept 2D cu fluidul intrând pe stânga: laminar, incompresibil, staționar (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Un vas cu un rotor în centru, văzut de sus, cu sau fără șicane pe perete. Incompresibil și staționar (simpleFoam), fluidul din jurul palelor fiind rezolvat într-un sistem care se rotește cu ele: laminar sub un număr Reynolds de 300, turbulent peste. Rezultatele dau cuplul și puterea pentru fiecare metru de pală. Fără pale și șicane este curgerea dintre doi cilindri, al cărei cuplu laminar este cunoscut exact.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Un vas cu un rotor în centru, văzut de sus, cu sau fără șicane pe perete. Incompresibil și staționar (simpleFoam), fluidul din jurul palelor fiind rezolvat într-un sistem care se rotește cu ele: laminar sub un număr Reynolds de 300, turbulent peste. Rezultatele dau cuplul și puterea pentru fiecare metru de pală. Fără pale și șicane este curgerea dintre doi cilindri, al cărei cuplu laminar este cunoscut exact. Întregul vas poate fi rezolvat și în 3D, cu o turbină Rushton sau cu palete înclinate.
 A thin plate loaded in its own plane	O placă subțire încărcată în planul ei
 A wall for each of the {} parts, to read their forces apart	Un perete pentru fiecare dintre cele {} piese, ca să le citești forțele separat
 A wing	O aripă
@@ -175,10 +178,15 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Între plăci
 Between rows	Între rânduri
 Between tubes of a row	Între țevile unui rând
+Blade angle at the inlet	Unghiul palei la intrare
+Blade angle at the outlet	Unghiul palei la ieșire
 Blade height	Înălțimea paletelor
 Blade length	Lungimea paletelor
+Blade pitch	Înclinarea palelor
 Blade thickness	Grosimea palelor
+Blade width	Lățimea paletelor
 Blades	Pale
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Pale pe un arbore care intră de sus. Înclinate peste 0 grade împing lichidul în jos, iar sub 0 în sus, oricum s-ar roti. Rezolvarea durează câteva minute.
 Blades that turn in a tank	Pale care se rotesc într-un vas
 Blank	Gol
 Blank drawing	Desen gol
@@ -220,6 +228,9 @@ Cantilever with a tip load	Consolă cu sarcină de vârf
 Case	Majuscule
 Case report	Raport de caz
 Cases	Cazuri
+Casing height at its end	Înălțimea carcasei la capăt
+Casing radius at its end	Raza carcasei la capăt
+Casing radius at the tongue	Raza carcasei la limbă
 Cavity	Cavitate
 Cell edges	Margini celulă
 Cell size	Dimensiunea celulei
@@ -455,6 +466,7 @@ Drawn region	Regiune desenată
 Drawn upside down, as is usual: the suction that lifts is up.	Desenat răsturnat, cum se obișnuiește: sucțiunea care ridică e sus.
 Drop a case folder or a geometry file to open it	Trage un dosar de caz sau un fișier de geometrie ca să-l deschizi
 Duct	Conductă
+Duct length	Lungimea canalului
 Duct with heat addition (Rayleigh)	Conductă cu adaos de căldură (Rayleigh)
 Duplicate case	Dublează cazul
 Duplicate the case	Dublează cazul
@@ -498,6 +510,7 @@ Exit pressure	Presiunea de ieșire
 Exit temperature	Temperatura de ieșire
 Exit velocity	Viteza de ieșire
 Expansion coefficient	Coeficientul de dilatare
+Expected flow	Debitul așteptat
 Extend	Prelungește
 Extruded outline	Contur extrudat
 Face +x	Fața +x
@@ -508,6 +521,7 @@ Face −y	Fața −y
 Face −z (bottom)	Fața −z (jos)
 Faces	Fețe
 Failed	Eșuat
+Fan or pump	Ventilator sau pompă
 Features	Caracteristici
 Field	Câmp
 Field change	Modificarea câmpului
@@ -555,6 +569,7 @@ Flow across heated tubes	Curgere peste țevi calde
 Flow deflection	Deviația curgerii
 Flow depth	Adâncimea curgerii
 Flow out	Debit la ieșire
+Flow over {}	Debitul împărțit la {}
 Flow turning round a convex corner through an expansion fan.	Curgere care se întoarce în jurul unui colț convex printr-un evantai de expansiune.
 Flow velocity stopped	Viteza curgerii oprită
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Adâncimea curgerii, normală și critică, și numărul Froude pentru un canal trapezoidal.
@@ -620,6 +635,7 @@ Geometry	Geometrie
 Gerber beam (beam with hinges)	Grindă Gerber (grindă cu articulații)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Dă-i dimensiunile și sarcinile; modelul se scrie ca să-l poți edita în continuare.
+Given at the inlet	Dat la intrare
 Glass	Sticlă
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Soluția Glauert cu linie portantă pentru o aripă conică: portanță, rezistență indusă și eficiența anvergurii.
 Go to the boundary conditions	Mergi la condițiile de frontieră
@@ -647,6 +663,7 @@ Half section	Jumătate de secțiune
 Half side	Jumătate de latură
 Half-sine pulse	Impuls semisinusoidal
 Harmonic force	Forță armonică
+Head	Înălțimea de pompare
 Head loss	Pierdere de sarcină
 Heat	Căldură
 Heat capacity per volume	Capacitate termică pe volum
@@ -668,6 +685,8 @@ Heated duct	Conductă încălzită
 Heated enclosure	Incintă încălzită
 Heated wall	Perete încălzit
 Height	Înălțime
+Height at the inlet	Înălțimea la intrare
+Height at the outlet	Înălțimea la ieșire
 Height z	Înălțimea z
 Height, point {} to {}	Înălțimea, punctul {} până la {}
 Held displacements	Deplasări impuse
@@ -702,6 +721,7 @@ How numbers are written.	Cum se scriu numerele.
 How the mouse and the trackpad move a view.	Cum mișcă mouse-ul și touchpadul o vedere.
 How the window looks and how big it is.	Cum arată fereastra și cât de mare este.
 How you hear about new versions.	Cum afli despre versiunile noi.
+Hydraulic efficiency	Randament hidraulic
 I or H section	Secțiune I sau H
 If it was moved or deleted, Home shows instead	Dacă a fost mutat sau șters, Acasă afișează în schimb
 Imbalance	Dezechilibru
@@ -837,6 +857,7 @@ Maximum	Maxim
 Maximum camber	Cambrare maximă
 Maximum shear	Forfecare maximă
 Mean	Medie
+Mean around the axis	Media în jurul axei
 Mean coil diameter	Diametrul mediu al spirei
 Mean diameter	Diametrul mediu
 Mean non-orthogonality	Neortogonalitate medie
@@ -944,9 +965,11 @@ On the labels of the colour scale: {}, {}, {}.	Pe etichetele scării de culori: 
 Once	O dată
 One for each face	Una pentru fiecare față
 One number of saved reports side by side, against the baseline.	Un număr de rapoarte salvate, unul lângă altul, față de referință.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Se rezolvă o parte din {}, iar ce iese printr-o latură a ei intră prin cealaltă: cifrele sunt ale tuturor părților la un loc.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	O perioadă a țevilor unui schimbător de căldură, în interiorul fasciculului, unde fiecare rând vede aceeași curgere. Incompresibil și staționar (simpleFoam) sau urmărit în timp (pimpleFoam): laminar sub un număr Reynolds de 300, k-ω SST peste. Căldura nu schimbă curgerea. Rezultatele dau numărul Nusselt și căderea de presiune a unui rând alături de corelații.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Câte o instrucțiune pe linie: nod, bară, reazem, sarcină, secțiune, material, masă. Unitățile sunt kN, m, GPa, MPa, mm și kg. Sarcinile pe bare urmează bara: o sarcină în jos pe o grindă desenată de la stânga la dreapta este negativă.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Doar forma unui mod și frecvența lui au sens: forma se desenează mărită, iar balansarea ei este o imagine a mișcării, nu viteza ei.
+Only the part that repeats	Doar partea care se repetă
 Open	Deschide
 Open a case	Deschide un caz
 Open a case first.	Deschide mai întâi un caz.
@@ -1019,6 +1042,7 @@ Pipe diameter for a pressure budget	Diametrul conductei pentru un buget de presi
 Pipe length	Lungimea conductei
 Pipes and channels	Conducte și canale
 Pipes, valves, manifolds…	Țevi, supape, colectoare…
+Pitched blades	Pale înclinate
 Place the matching case '{}' beside the data file.	Pune cazul potrivit „{}” lângă fișierul de date.
 Planar nozzle	Duză plană
 Planar slot	Fantă plană
@@ -1164,11 +1188,13 @@ Resume	Reluare
 Reverse the colour scale	Inversează scara de culori
 Reverse the wheel zoom	Inversează zoomul cu rotița
 Revert	Revino la versiunea salvată
+Revolutions	Rotații
 Revolved (5° wedge)	Rotit (pană de 5°)
 Reynolds number	Numărul Reynolds
 Reynolds number {}, {} diameters from the inlet	Numărul Reynolds {}, la {} diametre de intrare
 Right reaction	Reacțiunea din dreapta
 Right side	Latura din dreapta
+Rise of the total pressure	Creșterea presiunii totale
 Rise time	Timp de creștere
 Rocket equation	Ecuația rachetei
 Roller	Rulou
@@ -1305,6 +1331,7 @@ Solve	Rezolvă
 Solved	Rezolvat
 Solver	Solver
 Solver numbers	Numerele solverului
+Solving the whole wheel takes some minutes.	Rezolvarea întregului rotor durează câteva minute.
 Solving…	Se rezolvă…
 Some data files could not be indexed.	Unele fișiere de date nu au putut fi indexate.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Unele găuri ies printr-o față care nu este plană, iar canalele lor sunt omise: termină-le pe o față plană în programul CAD.
@@ -1324,6 +1351,7 @@ Speed of sound	Viteza sunetului
 Speed out	Viteză la ieșire
 Sphere	Sferă
 Sphere stress	Tensiunea sferei
+Spiral casing	Carcasă spirală
 Spread	Dispersie
 Spring	Primăvară
 Spring index	Indicele arcului
@@ -1356,6 +1384,7 @@ Steps	Pași
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Rigiditate, săgeată și tensiune tangențială corectată Wahl a unui arc elicoidal din sârmă rotundă.
 Still	Liniștit
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Încă nu este închisă: {} muchii deschise, {} comune cu mai mult de două triunghiuri, {} muchii orientate invers față de vecin.
+Still, in one position	Nemișcate, într-o poziție
 Stirred tank	Vas agitat
 Stop	Oprește
 Stop the current run	Oprește calculul curent
@@ -1426,6 +1455,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Proiectul Workbench „{}” nu are caz sau rețea Fluent.
 The air stays slower than sound all along the profile.	Aerul rămâne mai lent decât sunetul pe tot profilul.
 The assistant is not available here.	Asistentul nu este disponibil aici.
+The blades	Paletele
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Paletele trec prin fața șicanelor pas cu pas. Durează câteva minute într-o secțiune și câteva pentru fiecare rotație în 3D.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Palele rămân unde sunt desenate în timp ce fluidul se rotește în jurul lor. Dacă ceva fix este aproape, altă poziție dă un cuplu puțin diferit.
 The block of {} is not written the way the editor reads; edit it in the file.	Blocul lui {} nu este scris în forma pe care o citește editorul; editează-l în fișier.
 The body	Corpul
@@ -1452,6 +1483,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	Punctele sunt modurile structurii.
 The drawing	Desenul
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Muchia cea mai apropiată de fiecare punct, în limita unui milimetru, se rotunjește: scrie un punct pe ea, de exemplu mijlocul muchiei.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Randamentul nu include ce se scurge înapoi pe lângă rotor și nici frecarea pe exteriorul discurilor: al unei mașini reale este mai mic.
 The end time has to be after the start time.	Timpul final trebuie să fie după timpul de start.
 The engine checks these entries when a run starts.	Motorul verifică aceste intrări când începe un calcul.
 The engine could not start: {}	Motorul nu a putut porni: {}
@@ -1524,10 +1556,13 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Cele trei puncte sunt pe o linie.
 The time is not a folder name.	Timpul nu este un nume de dosar.
 The time step has to be greater than zero.	Pasul de timp trebuie să fie mai mare decât zero.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Cuplul este media ultimei rotații, în care a mers de la {} la {}. Tabelul este al ultimului ei moment.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Viteza este peste 3 m/s, de obicei limita pentru zgomot și eroziune în conductele de apă.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Șocul slab (sau tare) pe care îl face o pană într-un curent supersonic, din relația θ–β–M.
 The wedge angle	Unghiul penei
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	Rotorul unui ventilator sau al unei pompe centrifuge: pale curbate între două discuri, singur sau într-o carcasă spirală. Incompresibil, turbulent și staționar (simpleFoam), cu fluidul din jurul palelor rezolvat într-un sistem care se rotește odată cu ele, într-o secțiune de o celulă între discuri sau în 3D. Rezultatele dau cuplul, puterea, înălțimea de pompare și randamentul. Implicit, rotorul de pompă măsurat de Pedersen, Larsen și Jacobsen în 2003.
 The whole tank, in 3D	Tot rezervorul, în 3D
+The whole wheel, in 3D	Întregul rotor, în 3D
 The write interval has to be greater than zero.	Intervalul de scriere trebuie să fie mai mare decât zero.
 The {} folder holds no fields.	Dosarul {} nu conține câmpuri.
 The {} needs three numbers.	{} are nevoie de trei numere.
@@ -1545,6 +1580,7 @@ Thin-walled pressure vessel	Recipient sub presiune cu pereți subțiri
 This case	Acest caz
 This flow has no openings to compare.	Această curgere nu are deschideri de comparat.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	Aceasta este o secțiune, pentru fiecare metru de pală: nu intră nimic de sus sau de jos ca într-un vas real, deci puterea nu este cea a unui agitator întreg.
+This is a section: its flow, torque and power are those of each metre along the axis.	Aceasta este o secțiune: debitul, cuplul și puterea sunt pentru fiecare metru de-a lungul axei.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	Acesta este un proiect arhivat. Redeschide cazul nativ care îl conține ca să păstrezi setările și rezultatele salvate.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	Acesta este un moment al unei curgeri care se schimbă în timp, nu media ei. Rezolvați-o mai mult timp, până când se mediază.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Acest model are {} noduri: se rezolvă când ceri, nu la fiecare apăsare de tastă.
@@ -1613,6 +1649,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel în fața corpului
 Tunnel at each side	Tunel pe fiecare parte
 Tunnel behind the body	Tunel în spatele corpului
+Turbine	Turbină
 Turbine above the bottom	Turbina deasupra fundului
 Turbulence	Turbulență
 Turbulence intensity	Intensitatea turbulenței
@@ -1629,6 +1666,7 @@ Turbulent viscosity over the air's	Viscozitatea turbulentă față de cea a aeru
 Turned outline	Contur de revoluție
 Turned through	Rotit cu
 Turning angle	Unghiul de întoarcere
+Turning in time	În rotație în timp
 Turning speed	Viteza de rotire
 Turns off the animations of the interface	Oprește animațiile interfeței
 Two burns between circular, coplanar orbits at given altitudes.	Două arderi între orbite circulare, coplanare, la altitudini date.
@@ -1700,6 +1738,7 @@ Web shear area	Aria de forfecare a inimii
 Web thickness	Grosimea inimii
 Wedge angle	Unghiul penei
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Sudează colțurile scrise de două ori, scoate triunghiurile fără arie și cele repetate, întoarce triunghiurile ca să se potrivească vecinilor și umple găurile mici. Ce nu poate decide rămâne și se numără.
+What a probe that stands still reads on average as the blades go by.	Ce citește în medie o sondă nemișcată pe măsură ce trec paletele.
 What comes in less what goes out: {} % of the flow.	Ce intră minus ce iese: {} % din debit.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	Ce intră ar fi la {} K odată amestecat, iar ce iese este la {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	Ce curge în interiorul unei piese citite dintr-un fișier: suprafața închisă a spațiului umplut de fluid, sau piesa plină din jurul lui, ca STL, OBJ, PLY, glTF sau STEP. Spune care dintre părți sunt intrări și ieșiri; un fișier dintr-o singură bucată este împărțit în fețele lui. Discretizat 3D prin rafinare octree, cu straturi pe pereți. Incompresibil și staționar (simpleFoam): laminar sub un număr Reynolds de 2300, k-ω SST peste. Căldura nu schimbă curgerea.
@@ -1707,7 +1746,9 @@ What goes through a plane across the domain.	Ce trece printr-un plan transversal
 What happened	Ce s-a întâmplat
 What is solved	Ce se rezolvă
 What opens at start and what Home remembers.	Ce se deschide la pornire și ce își amintește Acasă.
+What the blades push	Ce împing palele
 What the indicator reads, the true speed and the Mach number for one flight condition.	Ce arată indicatorul, viteza reală și numărul Mach pentru o condiție de zbor.
+Wheel diameter	Diametrul roții
 Wheel zoom speed	Viteza zoomului cu rotița
 Where it is saved	Unde este salvat
 Where the pressure coefficient is below {} the air goes faster than sound.	Unde coeficientul de presiune e sub {}, aerul e mai rapid decât sunetul.
@@ -1715,6 +1756,7 @@ Width	Lățime
 Wing area	Aria aripii
 Wire diameter	Diametrul sârmei
 With Nodalia's own kernel	Cu nucleul propriu Nodalia
+With a disc	Cu disc
 With edges	Cu muchii
 Without edges	Fără muchii
 Wood	Lemn
@@ -1733,11 +1775,13 @@ Young's modulus of the wall	Modulul lui Young al peretelui
 Your own agents over MCP	Propriii tăi agenți prin MCP
 Your own geometry	Propria ta geometrie
 Zero-lift angle	Unghiul de portanță nulă
+along the axis	de-a lungul axei
 axis {} is not x, y or z	axa {} nu este x, y sau z
 chords	corzi
 constant	constantă
 deformation	deformare
 distance {}	distanță {}
+downwards	în jos
 enlarged	mărit
 from rho	din rho
 from the {} folder	din dosarul {}
@@ -1750,9 +1794,11 @@ line's end	sfârșitul liniei
 line's start	începutul liniei
 load factor	factor de încărcare
 magnification	amplificare
+magnitude	modul
 movement enlarged	deplasare mărită
 node	nod
 nonuniform (a value for every cell)	neuniform (o valoare pentru fiecare celulă)
+outwards	spre exterior
 peak	vârf
 per deg	pe grad
 point	punct
@@ -1762,7 +1808,9 @@ the engine stopped unexpectedly; the case was left as it was	motorul s-a oprit n
 the file	fișierul
 the position of the section is not a number	poziția secțiunii nu este un număr
 turbulence	turbulență
+upwards	în sus
 vertical movement (mm)	deplasare verticală (mm)
+with the turn	în sensul rotației
 y+ (min, mean, max)	y+ (minim, medie, maxim)
 yields	cedează
 {}  ·  Faces {}	{}  ·  Fețe {}

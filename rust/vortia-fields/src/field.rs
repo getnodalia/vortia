@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vortia_foamfile::{Dictionary, Entry, FoamFile, Value, write};
+use vortia_foamfile::{Dictionary, Entry, FoamFile, Value, pattern, write};
 use vortia_mesh::{Patch, PatchKind, PolyMesh};
 
 use crate::data::Data;
@@ -274,7 +274,7 @@ impl<T: FieldValue> Field<T> {
         for pf in &mut self.boundary {
             if matches!(
                 pf.kind.as_str(),
-                "zeroGradient" | "fixedGradient" | "cyclic"
+                "zeroGradient" | "fixedGradient" | "cyclic" | "cyclicAMI"
             ) {
                 pf.value = None;
             }
@@ -291,7 +291,7 @@ impl<T: FieldValue> Field<T> {
     fn patch_field_index(&self, patch: &Patch) -> Option<usize> {
         let by = |f: &dyn Fn(&str) -> bool| self.boundary.iter().rposition(|p| f(&p.key));
         by(&|k| k == patch.name)
-            .or_else(|| by(&|k| pattern_matches(k, &patch.name)))
+            .or_else(|| by(&|k| pattern::matches(k, &patch.name)))
             .or_else(|| by(&|k| patch.groups.iter().any(|g| g == k) || k == patch.kind.name()))
     }
 
@@ -395,8 +395,6 @@ impl<T: FieldValue> Field<T> {
     }
 }
 
-/// The patterns case files use as patch keys: `.*`, `(a|b|c)`, `prefix.*`.
-/// Anything else matches only itself.
 /// One path component that stays where it is joined: no separators, not `.`
 /// or `..`, nothing a terminal or a shell would read as more.
 fn is_file_name(s: &str) -> bool {
@@ -413,28 +411,4 @@ fn is_word(s: &str) -> bool {
         && !s
             .chars()
             .any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | ';' | '{' | '}'))
-}
-
-pub(crate) fn pattern_matches(pattern: &str, name: &str) -> bool {
-    let inner = pattern
-        .strip_prefix('(')
-        .and_then(|p| p.strip_suffix(')'))
-        .unwrap_or(pattern);
-    inner.split('|').any(|alt| match alt.strip_suffix(".*") {
-        Some(prefix) => name.starts_with(prefix),
-        None => alt == name,
-    })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::pattern_matches;
-
-    #[test]
-    fn patterns() {
-        assert!(pattern_matches(".*", "inlet"));
-        assert!(pattern_matches("(front|back)", "back"));
-        assert!(pattern_matches("wall.*", "walls"));
-        assert!(!pattern_matches("(front|back)", "inlet"));
-    }
 }

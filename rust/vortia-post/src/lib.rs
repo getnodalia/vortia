@@ -20,7 +20,9 @@
 )]
 
 mod airfoil;
+mod around;
 mod balance;
+mod carry;
 mod case;
 mod compare;
 mod csv;
@@ -48,7 +50,9 @@ mod tube_bank;
 mod wall;
 
 pub use airfoil::{AIRFOIL_PATCH, AirfoilReport, AirfoilSettings, GasStream, SurfacePoint};
+pub use around::{Around, Ring};
 pub use balance::{BalanceHistory, MassBalance};
+pub use carry::{Carried, carry};
 pub use case::{Case, FieldReport, FieldValues, MAX_LINE_POINTS, PatchReport, Sample};
 pub use compare::{DEFINITIONS_DIFFER, Row, compare, comparison_csv};
 pub use csv::line_csv;
@@ -67,7 +71,7 @@ pub use nozzle::{
 pub use openings::{OpeningFlow, OpeningTemperature, OpeningsReport};
 pub use refinement::{Refinement, Trend, refinement};
 pub use report::{Metric, SECTION_SCHEMA, SectionReport};
-pub use rotor::{RotorReport, Swinging, WallTorque};
+pub use rotor::{Over, Pumped, RotorReport, Swinging, Through, WallTorque, Way};
 pub use seal::{MAX_REPORT_BYTES, Sealed, digest, seal};
 pub use section::{Density, SectionAnalysis, SectionOptions};
 pub use sha256::sha256_hex;

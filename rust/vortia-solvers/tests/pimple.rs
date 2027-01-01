@@ -160,16 +160,7 @@ fn laminar_pimple_settles_to_the_simple_solution() {
 
     let n = cells * cells;
     let (ua, pa) = fields_at(a.path(), "10", n);
-    let steady = std::fs::read_dir(b.path())
-        .unwrap()
-        .filter_map(|e| e.ok()?.file_name().into_string().ok())
-        .filter(|name| name.parse::<f64>().is_ok_and(|t| t > 0.0))
-        .max_by(|x, y| {
-            x.parse::<f64>()
-                .unwrap()
-                .total_cmp(&y.parse::<f64>().unwrap())
-        })
-        .unwrap();
+    let steady = last_time(b.path());
     let (ub, pb) = fields_at(b.path(), &steady, n);
     let du = ua
         .iter()
@@ -186,6 +177,70 @@ fn laminar_pimple_settles_to_the_simple_solution() {
     assert!(umax > 0.1, "the lid drives the cavity: {umax}");
     assert!(du < 0.04 * umax, "velocity differs by {du} of {umax}");
     assert!(dp < 0.08 * pmax, "pressure differs by {dp} of {pmax}");
+}
+
+/// Steps long enough for the viscosity to cross a cell a hundred times: `1 / A` is then a small
+/// part of how the velocity answers the pressure, and PISO's correction overshoots until the run
+/// blows up. `consistent yes` holds, and ends on the flow PISO gives with steps ten times shorter.
+#[test]
+fn consistent_pimple_holds_steps_long_for_its_cells() {
+    let cells = 24;
+    // 400 steps of `dt`.
+    let end = |settings: &str, dt: f64| {
+        let dir = tempfile::tempdir().unwrap();
+        pimple_cavity(
+            dir.path(),
+            cells,
+            &format!("{}", 400.0 * dt),
+            &format!("{dt}"),
+        );
+        viscosity(dir.path(), "1");
+        let path = dir.path().join("system/fvSolution");
+        let text = std::fs::read_to_string(&path).unwrap();
+        write(
+            &path,
+            &text.replace("PIMPLE {", &format!("PIMPLE {{ {settings}")),
+        );
+        pimple::run(&Case::open(dir.path()).unwrap(), |_| {})
+            .map(|_| fields_at(dir.path(), &last_time(dir.path()), cells * cells))
+    };
+    let long = 0.002;
+    assert!(end("", long).is_err(), "PISO held: this shows nothing");
+    let (u, p) = end("consistent yes;", long).unwrap();
+    let (short_u, short_p) = end("", 0.1 * long).unwrap();
+    let (du, dp) = (apart(&u, &short_u), spread(&p, &short_p));
+    assert!(du < 0.005, "the velocity is {du} away");
+    assert!(dp < 0.01, "the pressure is {dp} away");
+}
+
+/// The furthest apart two velocities get, over the largest.
+fn apart(a: &[Vec3], b: &[Vec3]) -> f64 {
+    let far = |v: &mut dyn Iterator<Item = f64>| v.fold(0.0, f64::max);
+    far(&mut a.iter().zip(b).map(|(x, y)| (*x - *y).norm())) / far(&mut b.iter().map(|v| v.norm()))
+}
+
+/// The same of two pressures.
+fn spread(a: &[f64], b: &[f64]) -> f64 {
+    let as_x = |v: &[f64]| {
+        v.iter()
+            .map(|&x| Vec3::new(x, 0.0, 0.0))
+            .collect::<Vec<_>>()
+    };
+    apart(&as_x(a), &as_x(b))
+}
+
+/// The last time written in `dir`.
+fn last_time(dir: &Path) -> String {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .filter(|name| name.parse::<f64>().is_ok_and(|t| t > 0.0))
+        .max_by(|x, y| {
+            x.parse::<f64>()
+                .unwrap()
+                .total_cmp(&y.parse::<f64>().unwrap())
+        })
+        .unwrap()
 }
 
 /// Start-up Couette flow: still fluid between a fixed plate and one moving

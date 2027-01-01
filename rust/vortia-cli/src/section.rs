@@ -2,6 +2,7 @@
 
 use std::io::Write as _;
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use vortia_post::{Case, Density, SectionOptions, SectionReport};
 
@@ -106,6 +107,7 @@ fn make(r: Request) -> Result<String, Failure> {
         Some(t) => t,
         None => case.latest_time().map_err(|e| failed(e.to_string()))?,
     };
+    let case = (Arc::new(case).at_time(&time)).map_err(|e| failed(e.to_string()))?;
     let analysis = case
         .section(&time, &r.options)
         .map_err(|e| failed(e.to_string()))?;

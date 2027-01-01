@@ -460,3 +460,216 @@ fn a_region_without_walls_has_nothing_to_put_layers_on() {
         .to_string();
     assert!(err.contains("no wall"), "{err}");
 }
+
+/// A plate with a hole whose wall may have layers, and a circle around it that no cell crosses.
+#[test]
+fn a_curve_inside_the_region_is_kept_and_has_no_patch() {
+    let circle = |r: f64, name: &str, kind: &str| {
+        let n = 48;
+        let at = |k: usize| {
+            let a = std::f64::consts::TAU * (k % n) as f64 / n as f64;
+            [2.0 + r * a.cos(), 2.0 + r * a.sin()]
+        };
+        vec![Segment {
+            points: (0..=n).map(at).collect(),
+            patch: name.to_owned(),
+            kind: kind.to_owned(),
+            size: None,
+        }]
+    };
+    let mut region = rectangle(4.0, 4.0);
+    region.loops.push(circle(0.5, "hole", "wall"));
+    region.loops.push(circle(1.2, "edge", INNER));
+    for layers in [None, Some((0.02, 1.2, 4))] {
+        let mut options = planar(0.2);
+        options.layers = layers.map(|(first, growth, count)| Layers {
+            first,
+            growth,
+            count,
+        });
+        let (mesh, geo) = built(mesh(&region, &options).unwrap());
+        assert!(mesh.patch("edge").is_none());
+        assert!(mesh.patch("hole").is_some());
+        let volume: f64 = geo.cell_volumes.iter().sum();
+        let hole = 24.0 * 0.25 * (std::f64::consts::TAU / 48.0).sin();
+        assert!((volume - (16.0 - hole)).abs() < 1.0e-9, "{volume}");
+        let (mut within, mut without) = (0, 0);
+        for face in mesh.patch("frontAndBack").unwrap().faces() {
+            let radii: Vec<f64> = (mesh.face(face).iter())
+                .map(|&i| mesh.points()[i])
+                .map(|p| (p.x - 2.0).hypot(p.y - 2.0))
+                .collect();
+            // The points on the curve are between the arc and its chords.
+            if radii.iter().all(|&r| r < 1.2 + 1.0e-9) {
+                within += 1;
+            } else {
+                assert!(radii.iter().all(|&r| r > 1.197), "{radii:?}");
+                without += 1;
+            }
+        }
+        assert!(within > 100 && without > 100, "{within} {without}");
+    }
+}
+
+/// Three layers between a floor and a roof that rises along x, with the floor and the roof of the
+/// second half in the patch of the outlet's side.
+#[test]
+fn layers_are_stacked_under_a_roof_that_rises() {
+    let made = stack(
+        &rectangle(2.0, 1.0),
+        &planar(0.2),
+        &Stack {
+            levels: &[0.0, 0.2, 0.6, 1.0],
+            height: &|p| 1.0 + 0.5 * p[0],
+            patches: &[("floor", "wall"), ("top", "patch")],
+            of: &|p| usize::from(p[0] > 1.0),
+        },
+    )
+    .unwrap();
+    let flat = mesh(&rectangle(2.0, 1.0), &planar(0.2)).unwrap();
+    let cells = flat.owner.iter().max().unwrap() + 1;
+    let (mesh, geo) = built(made);
+    assert_eq!(mesh.n_cells(), 3 * cells);
+    let report = check(&mesh, &geo);
+    assert!(report.is_ok(), "{:?}", report.failed_checks());
+    let volume: f64 = geo.cell_volumes.iter().sum();
+    assert!((volume - 3.0).abs() < 1.0e-9, "{volume}");
+    let area = |name: &str| -> [f64; 3] {
+        let faces = mesh.patch(name).unwrap().faces();
+        faces.fold([0.0; 3], |a, f| {
+            let n = geo.face_areas[f];
+            [a[0] + n.x, a[1] + n.y, a[2] + n.z]
+        })
+    };
+    // The inlet is a metre high and the outlet two.
+    assert!((area("inlet")[0] + 1.0).abs() < 1.0e-9);
+    assert!((area("outlet")[0] - 2.0).abs() < 1.0e-9);
+    // Together the floor, the roof and the side they share a name with close the rest.
+    let (floor, top, bottom) = (area("floor"), area("top"), area("bottom"));
+    assert!(
+        (floor[0] + top[0] + 1.0).abs() < 1.0e-9,
+        "{floor:?} {top:?}"
+    );
+    assert!((top[1] + bottom[1]).abs() < 1.0e-9 && bottom[1] < -2.9);
+    assert!((floor[2] + top[2]).abs() < 1.0e-9);
+    let flat_levels = |levels: &[f64]| {
+        let layers = Stack {
+            levels,
+            height: &|_| 1.0,
+            patches: &[("floor", "wall")],
+            of: &|_| 0,
+        };
+        stack(&rectangle(2.0, 1.0), &planar(0.2), &layers)
+    };
+    assert!(flat_levels(&[0.0, 1.0]).is_ok());
+    assert!(flat_levels(&[0.0]).is_err() && flat_levels(&[0.0, 0.5, 0.4, 1.0]).is_err());
+}
+
+/// A sixth of a ring between two lines that bend and end straight outwards, with a round body nearer to one of them.
+fn passage(angle: f64) -> (Region, Options) {
+    let at = |r: f64, a: f64| [r * a.cos(), r * a.sin()];
+    let side = |from: f64| -> Vec<[f64; 2]> {
+        let bend = |i: usize| {
+            (
+                1.0 + 0.05 * i as f64,
+                0.02 * (i.min(16) * i.min(16)) as f64 / 6.4,
+            )
+        };
+        (0..=20).map(|i| at(bend(i).0, from - bend(i).1)).collect()
+    };
+    let arc = |r: f64, from: f64, to: f64| -> Vec<[f64; 2]> {
+        let a = |i: usize| from + (to - from) * i as f64 / 24.0;
+        (0..=24).map(|i| at(r, a(i))).collect()
+    };
+    let back = |mut line: Vec<[f64; 2]>| {
+        line.reverse();
+        line
+    };
+    let (low, high) = (0.3, 0.3 + angle);
+    let edge = side(0.0)[18];
+    let (r, turned) = (edge[0].hypot(edge[1]), edge[1].atan2(edge[0]));
+    let out = 0.02 * 256.0 / 6.4;
+    let centre = at(1.35, 0.31);
+    let body: Vec<[f64; 2]> = (0..=30)
+        .map(|i| at(0.08, -std::f64::consts::TAU * i as f64 / 30.0))
+        .map(|p| [centre[0] + p[0], centre[1] + p[1]])
+        .collect();
+    let mut region = Region {
+        loops: vec![
+            vec![
+                seg(&side(low), "low"),
+                seg(&arc(2.0, low - out, high - out), "outlet"),
+                seg(&back(side(high)), "high"),
+                seg(&back(arc(1.0, low, high)), "inlet"),
+            ],
+            vec![seg(&body, "body")],
+            vec![seg(&arc(r, low + turned, high + turned), "zone")],
+        ],
+    };
+    for side in [0, 2] {
+        region.loops[0][side].size = Some(0.1);
+    }
+    region.loops[1][0].kind = "wall".into();
+    region.loops[1][0].points[30] = region.loops[1][0].points[0];
+    region.loops[2][0].kind = INNER.into();
+    let mut options = layered(0.03, 0.002, 4);
+    options.max_size = 0.15;
+    options.max_cells = 20_000;
+    options.turned = Some(Turned {
+        patches: ["low".into(), "high".into()],
+        angle,
+    });
+    (region, options)
+}
+
+/// The two sides of a passage get the same faces, one turned from the other, also where only one
+/// of them has something near that asks for finer ones.
+#[test]
+fn the_sides_of_a_passage_meet() {
+    let (region, options) = passage(std::f64::consts::PI / 3.0);
+    let levels = Stack {
+        levels: &[0.0, 0.4, 1.0],
+        height: &|p| 0.3 - 0.1 * p[0].hypot(p[1]),
+        patches: &[("floor", "wall")],
+        of: &|_| 0,
+    };
+    for raw in [
+        mesh(&region, &options).unwrap(),
+        stack(&region, &options, &levels).unwrap(),
+    ] {
+        let (own, geo) = built(raw);
+        assert!(own.patch("zone").is_none());
+        let mut faces = ["low", "high"].map(|name| -> Vec<_> {
+            let faces = own.patch(name).unwrap().faces();
+            faces.map(|f| geo.face_centres[f]).collect()
+        });
+        assert!(faces[0].len() > 10 && faces[0].len() == faces[1].len());
+        let (s, c) = std::f64::consts::FRAC_PI_3.sin_cos();
+        for p in &mut faces[0] {
+            (p.x, p.y) = (c * p.x - s * p.y, s * p.x + c * p.y);
+        }
+        for p in &faces[0] {
+            let near = |q: &vortia_core::Vec3| (*q - *p).norm() < 1.0e-9;
+            assert_eq!(faces[1].iter().filter(|q| near(q)).count(), 1, "{p:?}");
+        }
+    }
+    // Without being told, they do not.
+    let (region, mut options) = passage(std::f64::consts::PI / 3.0);
+    options.turned = None;
+    let (own, _) = built(mesh(&region, &options).unwrap());
+    let count = |name: &str| own.patch(name).unwrap().size;
+    assert_ne!(count("low"), count("high"));
+}
+
+#[test]
+fn sides_that_are_not_the_same_line_are_refused() {
+    let (region, mut options) = passage(std::f64::consts::PI / 3.0);
+    options.turned.as_mut().unwrap().angle = 1.0;
+    let said = mesh(&region, &options).unwrap_err().to_string();
+    assert!(said.contains("'low' and 'high'"), "{said}");
+    // An inner curve that ends in the middle of nowhere.
+    let (mut region, options) = passage(std::f64::consts::PI / 3.0);
+    region.loops[2][0].points.pop();
+    let said = mesh(&region, &options).unwrap_err().to_string();
+    assert!(said.contains("not closed"), "{said}");
+}

@@ -165,8 +165,8 @@ compare needs at least one report	compare necesita al menos un informe
 foamtofluent takes a file and, optionally, a case	foamtofluent toma un archivo y, si se quiere, un caso
 {} has no time directories	{} no tiene carpetas de tiempo
 internal values do not fit the mesh	los valores internos no caben en la malla
-new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
-'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
+new needs a kind (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet) and a folder	new necesita un tipo (channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet) y una carpeta
+'{}' is not a kind of case: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge or jet	'{}' no es un tipo de caso: channel, heated-pipe, heated-channel, tube-bank, tube-bank-inline, stirred-tank, impeller, elbow, cavity, enclosure, plate, plate-turbulent, airfoil, airfoil-compressible, nozzle, nozzle-wedge o jet
 the point needs three numbers	el punto necesita tres números
 the line needs two points and a number of points	la línea necesita dos puntos y un número de puntos
 wrong number of arguments	número de argumentos incorrecto
@@ -585,9 +585,22 @@ this is not one period of a bank of tubes: its rows are neither one behind the o
 nothing flows along x through this bank	por este banco no circula nada a lo largo de x
 a bank of tubes is measured in an incompressible flow only	un banco de tubos solo se mide en un flujo incompresible
 {}/uniform holds no pressure gradient: the flow must be driven by a meanVelocityForce	{}/uniform no tiene gradiente de presión: el flujo debe moverlo un meanVelocityForce
-patch '{}' is cyclic but does not name its neighbourPatch	el parche '{}' es cíclico pero no nombra su neighbourPatch
-patch '{}' names '{}' as its other side, which is not a cyclic patch of the mesh	el parche '{}' nombra '{}' como su otro lado, que no es un parche cíclico de la malla
-the periodic sides '{}' and '{}' have {} and {} faces: they must have the same ones	los lados periódicos '{}' y '{}' tienen {} y {} caras: deben tener las mismas
+patch '{}' is {} but does not name its neighbourPatch	el parche '{}' es {} pero no nombra su neighbourPatch
+patch '{}' names '{}' as its other side, which is not a {} patch of the mesh	el parche '{}' nombra '{}' como su otro lado, que no es un parche {} de la malla
+the joined sides '{}' and '{}' have {} and {} faces: they must have the same ones	los lados unidos '{}' y '{}' tienen {} y {} caras: deben tener las mismas
+the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of 1/{} of a turn away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a 1/{} de vuelta en el otro lado
+the periodic sides '{}' and '{}' must turn about the same axis, or neither turn	los lados periódicos '{}' y '{}' deben girar alrededor del mismo eje, o no girar ninguno
+the periodic sides '{}' and '{}' are {} degrees apart about their axis, which does not go a whole number of times into the circle	los lados periódicos '{}' y '{}' están a {} grados alrededor de su eje, que no caben un número entero de veces en la circunferencia
+the periodic patch '{}' has the transform '{}', which is not known	el contorno periódico '{}' tiene la transformación '{}', que no se conoce
+the periodic patch '{}' turns, but does not say about what: it needs a rotationAxis and a rotationCentre	el contorno periódico '{}' gira, pero no dice alrededor de qué: necesita rotationAxis y rotationCentre
+periodic sides that turn into each other are only solved by simpleFoam and pimpleFoam	los lados periódicos que giran uno hasta el otro solo los resuelven simpleFoam y pimpleFoam
+the periodic sides turn into each other: only sides moved along a line can repeat a rise in temperature	los lados periódicos giran uno hasta el otro: solo los desplazados en línea recta pueden repetir una subida de temperatura
+periodic sides that turn into each other cannot be used with a meanVelocityForce, whose push would have to turn with them	los lados periódicos que giran uno hasta el otro no se pueden usar con meanVelocityForce, cuyo empuje tendría que girar con ellos
+a curve inside the region that is not closed must start and end at corners of its boundary	una curva dentro de la región que no sea cerrada debe empezar y acabar en esquinas de su contorno
+the sides '{}' and '{}' are not the same line, one turned from the other	los lados '{}' y '{}' no son la misma línea, una girada respecto de la otra
+in a casing no two passages have the same flow: solve the whole wheel, or take the casing away	dentro de una carcasa no hay dos canales con el mismo flujo: resuelve el rodete entero o quita la carcasa
+without blades nor baffles no part of the tank repeats: solve all of it	sin palas ni deflectores no hay ninguna parte del depósito que se repita: resuélvelo entero
+{} blades and {} baffles do not repeat in a turn: solve the whole tank, or change one of them	{} palas y {} deflectores no se repiten en una vuelta: resuelve el depósito entero o cambia uno de los dos números
 the periodic sides '{}' and '{}' do not match: the face at ({} {} {}) has none a period of {} away on the other side	los lados periódicos '{}' y '{}' no encajan: la cara en ({} {} {}) no tiene otra a un periodo de {} en el otro lado
 {} wall faces have no thin layers, because they do not fit there: the friction and the heat on them are rough	{} caras de pared no tienen capas finas, porque ahí no caben: la fricción y el calor en ellas son aproximados
 the part has no piece '{}': it has {}	la pieza no tiene ninguna parte '{}': tiene {}
@@ -669,7 +682,7 @@ constant/MRFProperties: the wall '{}' turns, so its U must be noSlip or fixedVal
 the density must be a positive number	la densidad debe ser un número positivo
 no wall turns with the zone '{}'	ninguna pared gira con la zona '{}'
 -density needs a number, in kg/m3	-density necesita un número, en kg/m3
-nothing turns in this case: it has no zone switched on in constant/MRFProperties	en este caso no gira nada: no tiene ninguna zona activa en constant/MRFProperties
+nothing turns in this case: no zone of cells does, nor any wall by itself	en este caso no gira nada: ni una zona de celdas ni una pared por sí sola
 a blade and a baffle are at the same angle, or there is no room between two of them: change the blade angle, or use fewer or thinner ones	una pala y un deflector están en el mismo ángulo, o no hay sitio entre dos de ellos: cambia el ángulo de las palas, o usa menos o más finos
 there may be no blades or two at least, and the same goes for the baffles	puede no haber palas o haber dos como mínimo, y lo mismo vale para los deflectores
 the blade angle must be a number	el ángulo de las palas debe ser un número
@@ -678,7 +691,47 @@ a whole tank needs a turbine with two blades or more	un depósito entero necesit
 the blades must be twice as high as the disc is thick, or more	las palas deben tener al menos el doble de altura que el grosor del disco
 the turbine must be inside the liquid, clear of its surface and of the bottom	la turbina debe estar dentro del líquido, separada de su superficie y del fondo
 the blades of a turbine start away from its shaft: make them shorter	las palas de una turbina empiezan separadas de su eje: hazlas más cortas
+the blades may be pitched between {} and 90 degrees from the horizontal, or as much below zero to push upwards	las palas pueden inclinarse entre {} y 90 grados desde la horizontal, o lo mismo bajo cero para empujar hacia arriba
+the blades must be twice as high as they are thick, or more	la altura de las palas debe ser el doble de su grosor o más
+blades this high and this pitched need a shaft, or a hub, {} m wide at least where they stand	unas palas tan anchas y tan inclinadas necesitan un eje, o un cubo, de al menos {} m de ancho donde se apoyan
 the disc must end between the two ends of the blades, which stand on it	el disco debe acabar entre los dos extremos de las palas, que se apoyan en él
 the blades do not fit around the shaft: use fewer or thinner ones, or a wider shaft	las palas no caben alrededor del eje: usa menos o más finas, o un eje más ancho
 the rotor must leave some room to the baffles, or to the tank's wall: a twentieth of its radius at least	el rotor debe dejar algo de sitio hasta los deflectores, o hasta la pared del depósito: una vigésima parte de su radio como mínimo
 the cells at the walls are too thin for this tank: raise y-plus	las celdas de las paredes son demasiado finas para este depósito: sube y-plus
+the blades must start inside nine tenths and a half of the wheel	las palas deben empezar dentro del 95 % del radio del rodete
+{} must be between 8 and 172 degrees, not {}	{} debe estar entre 8 y 172 grados, no {}
+the blades leave too little room for the fluid: use fewer or thinner ones	las palas dejan muy poco sitio al fluido: usa menos o más finas
+the casing must leave some room around the wheel: a thirtieth of its radius at least	la carcasa debe dejar algo de sitio alrededor del rodete: una trigésima parte de su radio como mínimo
+the casing must end farther out than it starts: between 1.15 and 4 times as far	la carcasa debe acabar más lejos de lo que empieza: entre 1.15 y 4 veces más
+the casing must be at least as high as the exit of the wheel, and rise less than it grows	la carcasa debe ser al menos tan alta como la salida del rodete, y subir menos de lo que crece
+the total pressure at the inlet must be a number of pascals under 1e9, not {}	la presión total en la entrada debe ser un número de pascales menor que 1e9, no {}
+p: totalPressure with psi is for a gas that is compressed, not for this solver	p: totalPressure con psi es para un gas que se comprime, no para este solver
+the sliding sides '{}' and '{}' do not meet face to face: the one at ({} {} {}) has none in front	los lados que deslizan '{}' y '{}' no se encuentran cara con cara: la de ({} {} {}) no tiene ninguna enfrente
+the part that turns shares points with the rest of the mesh: it must end in a pair of cyclicAMI patches	la parte que gira comparte puntos con el resto de la malla: debe acabar en una pareja de parches cyclicAMI
+patch '{}': only a wall can have a rotatingWallVelocity	parche '{}': solo una pared puede tener rotatingWallVelocity
+patch '{}': rotatingWallVelocity: origin must be a vector	parche '{}': rotatingWallVelocity: origin debe ser un vector
+patch '{}': rotatingWallVelocity: axis must be a vector that is not zero	parche '{}': rotatingWallVelocity: axis debe ser un vector que no sea cero
+patch '{}': rotatingWallVelocity: omega must be one number, in rad/s	parche '{}': rotatingWallVelocity: omega debe ser un solo número, en rad/s
+only a velocity turns with a wall	solo una velocidad gira con una pared
+constant/dynamicMeshDict: origin must be a vector	constant/dynamicMeshDict: origin debe ser un vector
+constant/dynamicMeshDict: axis must be a vector that is not zero	constant/dynamicMeshDict: axis debe ser un vector que no sea cero
+constant/dynamicMeshDict: omega must be one number, in rad/s	constant/dynamicMeshDict: omega debe ser un solo número, en rad/s
+constant/dynamicMeshDict: it needs 'cellZone'	constant/dynamicMeshDict: necesita 'cellZone'
+constant/dynamicMeshDict: the mesh has no cell zone '{}'	constant/dynamicMeshDict: la malla no tiene la zona de celdas '{}'
+constant/dynamicMeshDict: the cell zone '{}' does not fit the mesh	constant/dynamicMeshDict: la zona de celdas '{}' no encaja en la malla
+constant/dynamicMeshDict: only a solid body that turns can move	constant/dynamicMeshDict: solo puede moverse un sólido rígido que gira
+constant/dynamicMeshDict: the only solidBodyMotionFunction is rotatingMotion	constant/dynamicMeshDict: la única solidBodyMotionFunction es rotatingMotion
+constant/dynamicMeshDict: the mesh cannot move and have the zones of constant/MRFProperties at once	constant/dynamicMeshDict: la malla no puede moverse y tener a la vez las zonas de constant/MRFProperties
+constant/dynamicMeshDict: a mesh that moves cannot have periodic sides yet	constant/dynamicMeshDict: una malla que se mueve todavía no puede tener lados periódicos
+constant/dynamicMeshDict: the mesh has no pair of cyclicAMI patches where the part that turns ends	constant/dynamicMeshDict: la malla no tiene una pareja de parches cyclicAMI donde acaba la parte que gira
+constant/dynamicMeshDict: every step must turn the part a whole number of the {} faces around it: use a fixed deltaT, {} s or a multiple of it	constant/dynamicMeshDict: cada paso debe girar la parte un número entero de las {} caras que la rodean: usa un deltaT fijo, de {} s o un múltiplo
+constant/dynamicMeshDict: at the time {} the part has not turned a whole number of the {} faces around it	constant/dynamicMeshDict: en el tiempo {} la parte no ha girado un número entero de las {} caras que la rodean
+constant/dynamicMeshDict: {}: the edge of the part that turns, or a wall in it that stands still, is not round about its axis; the U of a wall that turns must be movingWallVelocity	constant/dynamicMeshDict: {}: el borde de la parte que gira, o una pared quieta dentro de ella, no es redondo alrededor de su eje; la U de una pared que gira debe ser movingWallVelocity
+constant/dynamicMeshDict: a mesh that moves is only solved by pimpleFoam	constant/dynamicMeshDict: una malla que se mueve solo la resuelve pimpleFoam
+{}: {} points in a mesh of {}	{}: {} puntos en una malla de {}
+blades that move past the baffles need the whole turn: leave passage out	unas palas que pasan ante los deflectores necesitan la vuelta entera: quita passage
+{} is already solved up to {}: only a case that has not started can take the fields of another	{} ya está resuelto hasta {}: solo un caso sin empezar puede tomar los campos de otro
+the two cases have no field in common	los dos casos no tienen ningún campo en común
+{} is a {} in one case and a {} in the other	{} es un {} en un caso y un {} en el otro
+{} has other dimensions in each case: one may be of a gas and the other of a liquid	{} tiene otras dimensiones en cada caso: uno puede ser de un gas y el otro de un líquido
+nothing in this case turns, so it has no axis to go around	nada gira en este caso, así que no hay un eje alrededor del que ir

@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	Plik .stl, .obj, .ply, .gltf
 A .vor, .bdf or .inp file	Plik .vor, .bdf lub .inp
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	Plik .wbpj nie zawiera siatki ani przypadku: znajdują się one w folderze „{}”, który musi być obok niego. Skopiuj cały projekt (albo zarchiwizuj go z Workbencha jako .wbpz). Wymienia on {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	Profil NACA czterocyfrowy w strumieniu pod dowolnym kątem natarcia, na siatce typu C, którą Vortia generuje sama: turbulentny, nieściśliwy, ustalony (simpleFoam) z modelem Spalart–Allmaras lub k-ω SST. Współczynniki siły nośnej, oporu i momentu oraz krzywa Cp wychodzą z `vortia airfoil`. Domyślnie NACA 0012 przy liczbie Reynoldsa 6·10⁶.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	Kąt łopatki to ten, który tworzy ona z przecinanym okręgiem: poniżej 90° jest pochylona do tyłu, powyżej do przodu. Obudowa dopasowuje się do przepływu, dopóki nie zmienisz jej wymiarów.
 A block with a volumetric heat source, cooled from below and above.	Blok z objętościowym źródłem ciepła, chłodzony od dołu i od góry.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	Bryła wczytana z pliku w tunelu aerodynamicznym zbudowanym wokół niej: powierzchnia STL, OBJ, PLY, glTF lub STEP jest siatkowana w 3D przez zagęszczanie ośmiornicowe (Spalart–Allmaras lub k-ω SST), rysunek DXF, na przykład bok samochodu lub profil skrzydła, w 2D trójkątami (laminarny, nieściśliwy). Opór to siła na łacie `body`.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	Przypadek jest przechowywany i pokazywany w metrach, kilogramach, sekundach, kelwinach i paskalach
+A centrifugal wheel, with or without casing	Wirnik odśrodkowy, z obudową lub bez niej
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	Zamknięta komora z powietrzem, z gorącą i zimną ścianą: płyn porusza się, bo ciepła strona jest lżejsza. Przepływ laminarny i ustalony (buoyantBoussinesqSimpleFoam), dla różnic temperatur do około 30 K w powietrzu i liczb Rayleigha do około 10⁸. Przypadek de Vahla Davisa (1983).
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	Zamknięty obrys, który wymiarujesz w szkicu, z nazwą na każdej krawędzi: `inlet` to miejsce wpływu płynu, `outlet` miejsce wypływu, `symmetry` płaszczyzna symetrii, a każda inna nazwa to ściana. Siatkowany trójkątami przez samą Vortię i liczony jako laminarny, nieściśliwy, ustalony przepływ (simpleFoam). Szkic jest zapisany w przypadku.
 A cold wall heated from one face for a day.	Zimna ściana ogrzewana z jednej strony przez dzień.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	Nazwa walcowana (I
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	Okrągła rura lub przestrzeń między dwiema szerokimi płytami, której ściana ogrzewa lub chłodzi to, co przez nią płynie. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 2300, powyżej k-ω SST. Ciepło nie zmienia przepływu. Wyniki podają liczbę Nusselta i tarcie obok wartości dla gładkiej rury.
 A saved sketch	Zapisany szkic
 A section, in 2D	Przekrój, w 2D
+A section, one cell high	Przekrój o wysokości jednej komórki
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	Mały otwór w ścianie, przez który powietrze wypływa do otwartej atmosfery, jako klin 5° bryły obrotowej: ściśliwy, k-ω SST, ustalony (rhoSimpleFoam). Przypadek praktyczny strumienia przy stosunku ciśnień 1,18.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	Rama przestrzenna zaczyna się od linii space. Węzły przyjmują x y z z osią y skierowaną w górę; pręty mogą być obrócone wokół swojej osi. Obciążenia są w kN, kN/m i kN·m, wzdłuż osi globalnych, gdy obciążenie mówi global.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	Kwadratowe pudło zamknięte z każdej strony, którego górna ścianka się przesuwa: laminarny, nieściśliwy, ustalony (simpleFoam). Domyślna liczba Reynoldsa 100, przypadek Ghia i in. (1982).
 A steel plate pulled from one end: the stress piles up at the hole.	Stalowa płyta ciągnięta z jednego końca: naprężenie piętrzy się przy otworze.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	Prosty kanał 2D z płynem wpływającym od lewej: laminarny, nieściśliwy, ustalony (simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	Zbiornik z wirnikiem pośrodku, widziany z góry, z przegrodami na ścianie lub bez nich. Nieściśliwy i ustalony (simpleFoam), a płyn wokół łopatek jest rozwiązywany w układzie, który obraca się razem z nimi: laminarny poniżej liczby Reynoldsa 300, turbulentny powyżej. Wyniki podają moment i moc na metr łopatki. Bez łopatek i przegród jest to przepływ między dwoma cylindrami, którego moment laminarny jest znany dokładnie.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	Zbiornik z wirnikiem pośrodku, widziany z góry, z przegrodami na ścianie lub bez nich. Nieściśliwy i ustalony (simpleFoam), a płyn wokół łopatek jest rozwiązywany w układzie, który obraca się razem z nimi: laminarny poniżej liczby Reynoldsa 300, turbulentny powyżej. Wyniki podają moment i moc na metr łopatki. Bez łopatek i przegród jest to przepływ między dwoma cylindrami, którego moment laminarny jest znany dokładnie. Cały zbiornik można też rozwiązać w 3D, z turbiną Rushtona lub z pochylonymi łopatkami.
 A thin plate loaded in its own plane	Cienka płyta obciążona w swojej płaszczyźnie
 A wall for each of the {} parts, to read their forces apart	Ściana dla każdej z {} części, aby odczytać ich siły osobno
 A wing	Skrzydło
@@ -175,10 +178,15 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	Między płytami
 Between rows	Między rzędami
 Between tubes of a row	Między rurami rzędu
+Blade angle at the inlet	Kąt łopatki na wlocie
+Blade angle at the outlet	Kąt łopatki na wylocie
 Blade height	Wysokość łopatek
 Blade length	Długość łopatek
+Blade pitch	Pochylenie łopatek
 Blade thickness	Grubość łopatek
+Blade width	Szerokość łopatek
 Blades	Łopatki
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	Łopatki na wale wchodzącym od góry. Pochylone powyżej 0 stopni pchają ciecz w dół, a poniżej 0 w górę, niezależnie od kierunku obrotu. Rozwiązanie trwa kilka minut.
 Blades that turn in a tank	Łopatki obracające się w zbiorniku
 Blank	Pusty
 Blank drawing	Pusty rysunek
@@ -220,6 +228,9 @@ Cantilever with a tip load	Wspornik z obciążeniem na końcu
 Case	Przypadek
 Case report	Raport przypadku
 Cases	Przypadki
+Casing height at its end	Wysokość obudowy na końcu
+Casing radius at its end	Promień obudowy na końcu
+Casing radius at the tongue	Promień obudowy przy języku
 Cavity	Wnęka
 Cell edges	Krawędzie komórek
 Cell size	Rozmiar komórki
@@ -455,6 +466,7 @@ Drawn region	Narysowany obszar
 Drawn upside down, as is usual: the suction that lifts is up.	Narysowane odwrotnie, jak zwykle: podciśnienie, które unosi, jest u góry.
 Drop a case folder or a geometry file to open it	Upuść folder przypadku lub plik geometrii, aby go otworzyć
 Duct	Kanał
+Duct length	Długość kanału
 Duct with heat addition (Rayleigh)	Kanał z doprowadzeniem ciepła (Rayleigh)
 Duplicate case	Duplikuj przypadek
 Duplicate the case	Duplikuj przypadek
@@ -498,6 +510,7 @@ Exit pressure	Ciśnienie na wylocie
 Exit temperature	Temperatura na wylocie
 Exit velocity	Prędkość na wylocie
 Expansion coefficient	Współczynnik rozszerzalności
+Expected flow	Przewidywany przepływ
 Extend	Wydłuż
 Extruded outline	Wyciągnięty obrys
 Face +x	Ściana +x
@@ -508,6 +521,7 @@ Face −y	Ściana −y
 Face −z (bottom)	Ściana −z (dolna)
 Faces	Ściany
 Failed	Nieudane
+Fan or pump	Wentylator lub pompa
 Features	Cechy
 Field	Pole
 Field change	Zmiana pola
@@ -555,6 +569,7 @@ Flow across heated tubes	Przepływ w poprzek gorących rur
 Flow deflection	Odchylenie strumienia
 Flow depth	Głębokość przepływu
 Flow out	Wypływ
+Flow over {}	Przepływ podzielony przez {}
 Flow turning round a convex corner through an expansion fan.	Strumień skręcający wokół wypukłego narożnika przez wachlarz rozprężny.
 Flow velocity stopped	Prędkość przepływu zatrzymana
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	Przepływ, głębokość normalna i krytyczna oraz liczba Froude'a dla kanału trapezowego.
@@ -620,6 +635,7 @@ Geometry	Geometria
 Gerber beam (beam with hinges)	Belka Gerbera (belka z przegubami)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	Podaj jej wymiary i obciążenia; model zostanie zapisany, abyś mógł go dalej edytować.
+Given at the inlet	Dane na wlocie
 Glass	Szkło
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	Rozwiązanie linii nośnej Glauerta dla skrzydła zwężającego się: siła nośna, opór indukowany i sprawność rozpiętości.
 Go to the boundary conditions	Przejdź do warunków brzegowych
@@ -647,6 +663,7 @@ Half section	Połowa przekroju
 Half side	Połowa boku
 Half-sine pulse	Impuls półsinusoidalny
 Harmonic force	Siła harmoniczna
+Head	Wysokość podnoszenia
 Head loss	Strata ciśnienia (wysokość słupa)
 Heat	Ciepło
 Heat capacity per volume	Pojemność cieplna na objętość
@@ -668,6 +685,8 @@ Heated duct	Ogrzewany kanał
 Heated enclosure	Ogrzewana komora
 Heated wall	Ogrzewana ściana
 Height	Wysokość
+Height at the inlet	Wysokość na wlocie
+Height at the outlet	Wysokość na wylocie
 Height z	Wysokość z
 Height, point {} to {}	Wysokość, punkt {} do {}
 Held displacements	Zadane przemieszczenia
@@ -702,6 +721,7 @@ How numbers are written.	Jak zapisywane są liczby.
 How the mouse and the trackpad move a view.	Jak mysz i gładzik przesuwają widok.
 How the window looks and how big it is.	Wygląd okna i jego rozmiar.
 How you hear about new versions.	Jak dowiadujesz się o nowych wersjach.
+Hydraulic efficiency	Sprawność hydrauliczna
 I or H section	Profil I lub H
 If it was moved or deleted, Home shows instead	Jeśli został przeniesiony lub usunięty, zamiast niego pokazywany jest Start
 Imbalance	Niezrównoważenie
@@ -837,6 +857,7 @@ Maximum	Maksimum
 Maximum camber	Największe wygięcie
 Maximum shear	Maksymalne ścinanie
 Mean	Średnia
+Mean around the axis	Średnia wokół osi
 Mean coil diameter	Średnia średnica zwoju
 Mean diameter	Średnia średnica
 Mean non-orthogonality	Średnia nieortogonalność
@@ -944,9 +965,11 @@ On the labels of the colour scale: {}, {}, {}.	Na etykietach skali kolorów: {},
 Once	Jednorazowo
 One for each face	Po jednym na każdą ściankę
 One number of saved reports side by side, against the baseline.	Jedna liczba zapisanych raportów obok siebie, w porównaniu z wzorcem.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	Rozwiązywana jest jedna część z {}, a to, co wypływa jednym jej bokiem, wpływa drugim: wartości dotyczą wszystkich części razem.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	Jeden okres rur wymiennika ciepła, w głębi pęku, gdzie każdy rząd widzi ten sam przepływ. Nieściśliwy i ustalony (simpleFoam) albo śledzony w czasie (pimpleFoam): laminarny poniżej liczby Reynoldsa 300, powyżej k-ω SST. Ciepło nie zmienia przepływu. Wyniki podają liczbę Nusselta i spadek ciśnienia rzędu obok korelacji.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	Jedna instrukcja w wierszu: węzeł, pręt, podpora, obciążenie, przekrój, materiał, masa. Jednostki to kN, m, GPa, MPa, mm i kg. Obciążenia prętów podążają za prętem: obciążenie skierowane w dół na belce rysowanej od lewej do prawej jest ujemne.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	Znaczenie ma tylko kształt postaci i jej częstotliwość: kształt jest rysowany powiększony, a jego wychylenie jest obrazem ruchu, a nie jego prędkością.
+Only the part that repeats	Tylko powtarzająca się część
 Open	Otwórz
 Open a case	Otwórz przypadek
 Open a case first.	Najpierw otwórz przypadek.
@@ -1019,6 +1042,7 @@ Pipe diameter for a pressure budget	Średnica rury dla budżetu ciśnienia
 Pipe length	Długość rury
 Pipes and channels	Rury i kanały
 Pipes, valves, manifolds…	Rury, zawory, kolektory…
+Pitched blades	Łopatki pochylone
 Place the matching case '{}' beside the data file.	Umieść pasujący przypadek „{}” obok pliku danych.
 Planar nozzle	Dysza płaska
 Planar slot	Szczelina płaska
@@ -1164,11 +1188,13 @@ Resume	Wznów
 Reverse the colour scale	Odwróć skalę kolorów
 Reverse the wheel zoom	Odwróć powiększanie kółkiem
 Revert	Przywróć
+Revolutions	Obroty
 Revolved (5° wedge)	Obrotowy (klin 5°)
 Reynolds number	Liczba Reynoldsa
 Reynolds number {}, {} diameters from the inlet	Liczba Reynoldsa {}, {} średnic od wlotu
 Right reaction	Reakcja prawa
 Right side	Prawy bok
+Rise of the total pressure	Wzrost ciśnienia całkowitego
 Rise time	Czas narastania
 Rocket equation	Równanie rakiety
 Roller	Wałek
@@ -1305,6 +1331,7 @@ Solve	Rozwiąż
 Solved	Rozwiązano
 Solver	Solwer
 Solver numbers	Parametry solwera
+Solving the whole wheel takes some minutes.	Rozwiązanie całego wirnika zajmuje kilka minut.
 Solving…	Obliczanie…
 Some data files could not be indexed.	Nie udało się zindeksować niektórych plików danych.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	Niektóre otwory wychodzą przez ścianę, która nie jest płaska, i ich kanały pominięto: zakończ je na płaskiej ścianie w programie CAD.
@@ -1324,6 +1351,7 @@ Speed of sound	Prędkość dźwięku
 Speed out	Prędkość na wylocie
 Sphere	Kula
 Sphere stress	Naprężenie w kuli
+Spiral casing	Obudowa spiralna
 Spread	Rozrzut
 Spring	Sprężyna
 Spring index	Wskaźnik sprężyny
@@ -1356,6 +1384,7 @@ Steps	Kroki
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	Sztywność, ugięcie i skorygowane wzorem Wahla naprężenie ścinające sprężyny ze drutu okrągłego.
 Still	Spokojnie
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	Wciąż nie zamknięta: {} otwartych krawędzi, {} współdzielonych przez więcej niż dwa trójkąty, {} krawędzi zorientowanych wbrew sąsiadowi.
+Still, in one position	Nieruchome, w jednym położeniu
 Stirred tank	Zbiornik z mieszadłem
 Stop	Zatrzymaj
 Stop the current run	Zatrzymaj bieżące obliczenie
@@ -1426,6 +1455,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Projekt Workbench „{}” nie ma przypadku ani siatki Fluent.
 The air stays slower than sound all along the profile.	Powietrze płynie wolniej od dźwięku wzdłuż całego profilu.
 The assistant is not available here.	Asystent nie jest tutaj dostępny.
+The blades	Łopatki
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	Łopatki mijają przegrody krok po kroku. W przekroju trwa to kilka minut, a w 3D kilka na każdy obrót.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	Łopatki pozostają tam, gdzie są narysowane, a płyn obraca się wokół nich. Jeśli blisko jest coś nieruchomego, inne położenie da nieco inny moment.
 The block of {} is not written the way the editor reads; edit it in the file.	Blok {} nie jest zapisany w sposób, który edytor odczytuje; edytuj go w pliku.
 The body	Bryła
@@ -1452,6 +1483,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	Kropki to postacie drgań konstrukcji.
 The drawing	Rysunek
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	Krawędź najbliższa każdemu punktowi, w odległości milimetra, zostanie zaokrąglona: wpisz punkt na niej, na przykład środek krawędzi.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	Sprawność nie uwzględnia tego, co wraca nieszczelnościami obok wirnika, ani tarcia po zewnętrznej stronie tarcz: w prawdziwej maszynie jest niższa.
 The end time has to be after the start time.	Czas końcowy musi być późniejszy niż czas początkowy.
 The engine checks these entries when a run starts.	Silnik sprawdza te wpisy przy starcie obliczenia.
 The engine could not start: {}	Silnik nie mógł się uruchomić: {}
@@ -1524,10 +1556,13 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	Te trzy punkty leżą na jednej linii.
 The time is not a folder name.	Czas nie jest nazwą folderu.
 The time step has to be greater than zero.	Krok czasowy musi być większy od zera.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	Moment jest średnią z ostatniego obrotu, w którym zmieniał się od {} do {}. Tabela dotyczy jego ostatniej chwili.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	Prędkość przekracza 3 m/s, zwykle granicę hałasu i erozji w przewodach wodnych.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	Słaba (lub silna) fala uderzeniowa, którą tworzy klin w strumieniu naddźwiękowym, z zależności θ–β–M.
 The wedge angle	Kąt klina
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	Wirnik wentylatora lub pompy odśrodkowej: zakrzywione łopatki między dwiema tarczami, sam albo w obudowie spiralnej. Nieściśliwy, turbulentny i ustalony (simpleFoam), a płyn wokół łopatek jest rozwiązywany w układzie, który obraca się z nimi, w przekroju o jednej komórce między tarczami lub w 3D. Wyniki podają moment, moc, wysokość podnoszenia i sprawność. Domyślnie wirnik pompy zmierzony przez Pedersena, Larsena i Jacobsena w 2003 roku.
 The whole tank, in 3D	Cały zbiornik, w 3D
+The whole wheel, in 3D	Cały wirnik, w 3D
 The write interval has to be greater than zero.	Interwał zapisu musi być większy od zera.
 The {} folder holds no fields.	Folder {} nie zawiera pól.
 The {} needs three numbers.	{} potrzebuje trzech liczb.
@@ -1545,6 +1580,7 @@ Thin-walled pressure vessel	Cienkościenny zbiornik ciśnieniowy
 This case	Ten przypadek
 This flow has no openings to compare.	Ten przepływ nie ma otworów do porównania.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	To przekrój, na metr łopatki: z góry ani z dołu nic nie napływa jak w prawdziwym zbiorniku, więc moc nie jest mocą całego mieszadła.
+This is a section: its flow, torque and power are those of each metre along the axis.	To jest przekrój: przepływ, moment i moc dotyczą każdego metra wzdłuż osi.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	To jest zarchiwizowany projekt. Otwórz ponownie natywny przypadek, aby zachować jego zapisane ustawienia i wyniki.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	To jedna chwila przepływu zmiennego w czasie, a nie jego średnia. Licz dłużej, aż zacznie się uśrednianie.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	Ten model ma {} węzłów: jest rozwiązywany na żądanie, a nie przy każdym naciśnięciu klawisza.
@@ -1613,6 +1649,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	Tunel przed bryłą
 Tunnel at each side	Tunel po każdej stronie
 Tunnel behind the body	Tunel za bryłą
+Turbine	Turbina
 Turbine above the bottom	Turbina nad dnem
 Turbulence	Turbulencja
 Turbulence intensity	Intensywność turbulencji
@@ -1629,6 +1666,7 @@ Turbulent viscosity over the air's	Lepkość turbulentna względem lepkości pow
 Turned outline	Obrys toczony
 Turned through	Obrócone o
 Turning angle	Kąt skrętu
+Turning in time	Obracające się w czasie
 Turning speed	Prędkość obrotu
 Turns off the animations of the interface	Wyłącza animacje interfejsu
 Two burns between circular, coplanar orbits at given altitudes.	Dwa spalania między kołowymi, współpłaszczyznowymi orbitami na podanych wysokościach.
@@ -1700,6 +1738,7 @@ Web shear area	Pole ścinania środnika
 Web thickness	Grubość środnika
 Wedge angle	Kąt klina
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	Łączy narożniki zapisane dwukrotnie, usuwa trójkąty bez pola i powtórzone, obraca trójkąty, aby zgadzały się z sąsiadami, i wypełnia małe dziury. Tego, czego nie da się rozstrzygnąć, nie rusza się, tylko liczy.
+What a probe that stands still reads on average as the blades go by.	Co średnio odczytuje nieruchoma sonda, gdy mijają ją łopatki.
 What comes in less what goes out: {} % of the flow.	To, co wpływa, minus to, co wypływa: {} % przepływu.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	To, co wpływa, miałoby po wymieszaniu {} K, a to, co wypływa, ma {} K.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	To, co płynie wewnątrz części wczytanej z pliku: zamknięta powierzchnia przestrzeni wypełnionej płynem, albo otaczająca ją pełna część, jako STL, OBJ, PLY, glTF lub STEP. Wskaż, które fragmenty są wlotami i wylotami; plik w jednym kawałku jest dzielony na ścianki. Siatka 3D z zagęszczaniem octree i warstwami przy ścianach. Nieściśliwy i ustalony (simpleFoam): laminarny poniżej liczby Reynoldsa 2300, powyżej k-ω SST. Ciepło nie zmienia przepływu.
@@ -1707,7 +1746,9 @@ What goes through a plane across the domain.	Co przechodzi przez płaszczyznę w
 What happened	Co się stało
 What is solved	Co jest rozwiązywane
 What opens at start and what Home remembers.	Co otwiera się na starcie i co pamięta Start.
+What the blades push	Co tłoczą łopatki
 What the indicator reads, the true speed and the Mach number for one flight condition.	Co pokazuje wskaźnik, prawdziwa prędkość i liczba Macha dla jednego warunku lotu.
+Wheel diameter	Średnica wirnika
 Wheel zoom speed	Prędkość powiększania kółkiem
 Where it is saved	Gdzie jest zapisany
 Where the pressure coefficient is below {} the air goes faster than sound.	Gdzie współczynnik ciśnienia jest poniżej {}, powietrze płynie szybciej od dźwięku.
@@ -1715,6 +1756,7 @@ Width	Szerokość
 Wing area	Powierzchnia skrzydła
 Wire diameter	Średnica drutu
 With Nodalia's own kernel	Jądrem Nodalii
+With a disc	Z tarczą
 With edges	Z krawędziami
 Without edges	Bez krawędzi
 Wood	Drewno
@@ -1733,11 +1775,13 @@ Young's modulus of the wall	Moduł sprężystości ścianki
 Your own agents over MCP	Własne agenty przez MCP
 Your own geometry	Własna geometria
 Zero-lift angle	Kąt zerowej siły nośnej
+along the axis	wzdłuż osi
 axis {} is not x, y or z	oś {} nie jest x, y ani z
 chords	cięciw
 constant	stała
 deformation	odkształcenie
 distance {}	odległość {}
+downwards	w dół
 enlarged	powiększone
 from rho	z rho
 from the {} folder	z folderu {}
@@ -1750,9 +1794,11 @@ line's end	koniec linii
 line's start	początek linii
 load factor	współczynnik obciążenia
 magnification	powiększenie
+magnitude	wartość bezwzględna
 movement enlarged	ruch powiększony
 node	węzeł
 nonuniform (a value for every cell)	nierównomierne (wartość dla każdej komórki)
+outwards	na zewnątrz
 peak	szczyt
 per deg	na stopień
 point	punkt
@@ -1762,7 +1808,9 @@ the engine stopped unexpectedly; the case was left as it was	silnik zatrzymał s
 the file	plik
 the position of the section is not a number	położenie przekroju nie jest liczbą
 turbulence	turbulencja
+upwards	w górę
 vertical movement (mm)	ruch pionowy (mm)
+with the turn	zgodnie z obrotem
 y+ (min, mean, max)	y+ (min, średnia, maks.)
 yields	ulega uplastycznieniu
 {}  ·  Faces {}	{}  ·  Ściany {}

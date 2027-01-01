@@ -48,6 +48,7 @@ mod runaway;
 pub mod scalar_transport;
 pub mod set_fields;
 pub mod simple;
+mod sliding;
 pub mod solid;
 pub(crate) mod spalart;
 pub(crate) mod thermo;

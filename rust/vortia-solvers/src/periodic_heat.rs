@@ -222,6 +222,11 @@ impl PeriodicHeat {
         if mesh.periodic_pairs().is_empty() {
             return Err(setup("the mesh has no periodic sides"));
         }
+        if mesh.periodic_pairs().iter().any(|p| p.turns.is_some()) {
+            return Err(setup(
+                "the periodic sides turn into each other: only sides moved along a line can repeat a rise in temperature",
+            ));
+        }
         let bulk = read_dict(&path)?
             .scalar("bulkTemperature")
             .filter(|t| t.is_finite())
@@ -329,7 +334,8 @@ impl PeriodicHeat {
         let mut gross = 0.0;
         for pair in mesh.periodic_pairs() {
             let (mut flow, mut size) = (0.0, 0.0);
-            for (f, shift) in mesh.joined_faces() {
+            for (f, across) in mesh.joined_faces() {
+                let shift = across.shift;
                 let side = shift.dot(pair.shift) / pair.shift.dot(pair.shift);
                 // A face of this pair, not of another.
                 if (shift - pair.shift * side).norm() < 1.0e-6 * pair.shift.norm() {
@@ -388,8 +394,8 @@ impl PeriodicHeat {
 
         let length = through.period.dot(through.period);
         self.across.clear();
-        for (face, shift) in mesh.joined_faces() {
-            let periods = (shift.dot(through.period) / length).round();
+        for (face, across) in mesh.joined_faces() {
+            let periods = (across.shift.dot(through.period) / length).round();
             self.across.push(Across {
                 face,
                 periods,

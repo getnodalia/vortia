@@ -102,7 +102,10 @@ pub fn value(out: &mut String, v: &Value, level: usize) {
             out.push(')');
         }
         Value::List(items) => {
-            if !items.is_empty() {
+            // Three numbers may be a vector, which OpenFOAM reads without a count; a list needs none.
+            let number = |v: &Value| matches!(v, Value::Label(_) | Value::Scalar(_));
+            let vector = items.len() == 3 && items.iter().all(number);
+            if !items.is_empty() && !vector {
                 let _ = write!(out, "{}", items.len());
             }
             out.push('(');
@@ -292,6 +295,19 @@ mod tests {
         }
         assert_eq!(scalar(101603.0), "101603");
         assert_eq!(scalar(1e-20), "1e-20");
+    }
+
+    #[test]
+    fn a_vector_has_no_count_and_a_longer_list_has_one() {
+        let said = |src: &str| {
+            let mut out = String::new();
+            let dict = Dictionary::parse(&mut Tokenizer::new(src.as_bytes()), false, 0).unwrap();
+            value(&mut out, dict.value("a").unwrap(), 0);
+            out
+        };
+        assert_eq!(said("a (0 0 1);"), "(0 0 1)");
+        assert_eq!(said("a (one two three);"), "3(one two three)");
+        assert_eq!(said("a (1 2 3 4);"), "4(1 2 3 4)");
     }
 
     #[test]

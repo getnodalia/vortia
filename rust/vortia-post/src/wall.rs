@@ -168,12 +168,16 @@ impl Case {
         let mut areas = Vec::with_capacity(n);
         let mut heat = Vec::with_capacity(n);
         let (mut area, mut viscous, mut pressure_force) = (0.0, Vec3::default(), Vec3::default());
-        let turning = self.turning()?;
+        let turning = self.turning(time)?;
+        let own = self.walls_that_turn(time)?;
+        let own = own.iter().find(|(p, _)| p.name == patch.name);
         let turns = |cell: usize| {
             let zone = turning
                 .iter()
                 .find(|z| z.cells.binary_search(&cell).is_ok());
             zone.filter(|z| z.turns(&patch))
+                .map(|z| z.turn)
+                .or(own.map(|(_, t)| *t))
         };
         for (k, face) in patch.faces().enumerate() {
             let get = |v: &[Vec3]| v.get(k).copied();

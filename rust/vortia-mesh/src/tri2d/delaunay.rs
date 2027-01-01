@@ -181,6 +181,12 @@ pub(super) struct Dt {
     vert_tri: Vec<usize>,
     /// The protected boundary edges and the patch each belongs to.
     pub segs: HashMap<(usize, usize), usize>,
+    /// The patches whose segments have the region on both sides ([`super::INNER`]).
+    pub inner: Vec<usize>,
+    /// Two patches that are the same line turned, and the vertices of each with their others: a
+    /// segment of one is split when its other is.
+    pub turned: Option<(usize, usize)>,
+    twins: HashMap<usize, usize>,
     /// Vertices that could not be inserted (a degenerate cavity), counted for the report.
     pub skipped: usize,
 }
@@ -188,6 +194,15 @@ pub(super) struct Dt {
 struct Encroach {
     a: usize,
     b: usize,
+}
+
+/// What splitting a segment made.
+struct Split {
+    halves: Vec<(usize, usize)>,
+    /// The segments the new vertex encroaches in turn.
+    encroached: Vec<Encroach>,
+    /// The new triangles.
+    triangles: Vec<usize>,
 }
 
 impl Dt {
@@ -214,6 +229,9 @@ impl Dt {
             },
             vert_tri: vec![0, 0, 0],
             segs: HashMap::new(),
+            inner: Vec::new(),
+            turned: None,
+            twins: HashMap::new(),
             skipped: 0,
         }
     }
@@ -492,9 +510,32 @@ impl Dt {
         }
     }
 
-    /// Splits the segment `a`-`b` at its midpoint. Returns the new vertex and the segments that
-    /// vertex encroaches in turn.
-    fn split(&mut self, a: usize, b: usize) -> Option<(usize, Vec<Encroach>, Vec<usize>)> {
+    /// Splits the segment `a`-`b` at its midpoint, and its other if it is on one of two sides that
+    /// are the same line turned.
+    fn split(&mut self, a: usize, b: usize) -> Option<Split> {
+        let patch = self.segs.get(&key(a, b)).copied();
+        let (m, mut out) = self.split_one(a, b)?;
+        let other = (self.turned.zip(patch)).and_then(|((p, q), patch)| match patch {
+            _ if patch == p => Some(q),
+            _ if patch == q => Some(p),
+            _ => None,
+        });
+        if other.is_some()
+            && let (Some(&c), Some(&d)) = (self.twins.get(&a), self.twins.get(&b))
+            && self.segs.get(&key(c, d)).copied() == other
+            && let Some((n, more)) = self.split_one(c, d)
+        {
+            self.twins.insert(m, n);
+            self.twins.insert(n, m);
+            out.halves.extend(more.halves);
+            out.encroached.extend(more.encroached);
+            out.triangles.extend(more.triangles);
+        }
+        Some(out)
+    }
+
+    /// Splits the segment `a`-`b` at its midpoint, where it puts the vertex it returns.
+    fn split_one(&mut self, a: usize, b: usize) -> Option<(usize, Split)> {
         let patch = self.segs.remove(&key(a, b))?;
         let (pa, pb) = (self.p(a), self.p(b));
         let mid = [(pa[0] + pb[0]) / 2.0, (pa[1] + pb[1]) / 2.0];
@@ -512,8 +553,12 @@ impl Dt {
         };
         self.segs.insert(key(a, m), patch);
         self.segs.insert(key(m, b), patch);
-        let encroached = self.encroached_by(mid, &edges);
-        Some((m, encroached, new))
+        let split = Split {
+            halves: vec![(a, m), (m, b)],
+            encroached: self.encroached_by(mid, &edges),
+            triangles: new,
+        };
+        Some((m, split))
     }
 
     /// Splits every segment that has a vertex in its diametral circle, and those that splitting
@@ -530,18 +575,23 @@ impl Dt {
             if !self.vertex_encroaches(a, b) {
                 continue;
             }
-            let Some((m, encroached, _)) = self.split(a, b) else {
+            let Some(split) = self.split(a, b) else {
                 continue;
             };
-            queue.push((a, m));
-            queue.push((m, b));
-            queue.extend(encroached.into_iter().map(|e| (e.a, e.b)));
+            queue.extend(split.halves);
+            queue.extend(split.encroached.into_iter().map(|e| (e.a, e.b)));
         }
         Ok(())
     }
 
+    /// The patch of the edge between two vertices, if it is on the boundary of the region.
+    pub fn boundary(&self, a: usize, b: usize) -> Option<usize> {
+        let patch = self.segs.get(&key(a, b)).copied()?;
+        (!self.inner.contains(&patch)).then_some(patch)
+    }
+
     /// Marks the triangles inside the region: the outside is reached from the super-triangle,
-    /// and every protected segment crossed turns the inside to the outside and back.
+    /// and every segment of the boundary crossed turns the inside to the outside and back.
     pub fn label(&mut self) {
         let mut label: Vec<Option<bool>> = vec![None; self.tris.len()];
         // A triangle with a corner of the super-triangle is always outside.
@@ -568,7 +618,7 @@ impl Dt {
                     continue;
                 }
                 let (a, b) = tri.edge(i);
-                let crossing = self.segs.contains_key(&key(a, b));
+                let crossing = self.boundary(a, b).is_some();
                 if let Some(l) = label.get_mut(nb) {
                     *l = Some(here ^ crossing);
                 }
@@ -641,15 +691,15 @@ impl Dt {
                     if !self.segs.contains_key(&key(x, y)) {
                         continue;
                     }
-                    let Some((m, more, new)) = self.split(x, y) else {
+                    let Some(split) = self.split(x, y) else {
                         continue;
                     };
-                    queue.extend(more.into_iter().map(|e| (e.a, e.b)));
-                    for id in new {
+                    queue.extend(split.encroached.into_iter().map(|e| (e.a, e.b)));
+                    for id in split.triangles {
                         push(self, &mut heap, id);
                     }
                     // The halves may have a vertex inside them already.
-                    for (p, q) in [(x, m), (m, y)] {
+                    for (p, q) in split.halves {
                         if self.vertex_encroaches(p, q) {
                             queue.push((p, q));
                         }
@@ -678,11 +728,13 @@ impl Dt {
 
     /// Triangulates the boundary points, protects the boundary segments and labels the region.
     /// `ring` gives the boundary segments as pairs of the points' indices in `points`, and the
-    /// patch each belongs to.
+    /// patch each belongs to; `same`, the points of one of the two sides that are the same line
+    /// turned with those of the other.
     pub fn build(
         &mut self,
         points: &[P],
         segments: &[(usize, usize, usize)],
+        same: &[(usize, usize)],
         limit: usize,
     ) -> Result<()> {
         let mut ids = Vec::with_capacity(points.len());
@@ -702,6 +754,12 @@ impl Dt {
                 continue;
             };
             self.segs.insert(key(va, vb), patch);
+        }
+        for &(a, b) in same {
+            if let (Some(&va), Some(&vb)) = (ids.get(a), ids.get(b)) {
+                self.twins.insert(va, vb);
+                self.twins.insert(vb, va);
+            }
         }
         self.protect_segments(limit)?;
         self.label();

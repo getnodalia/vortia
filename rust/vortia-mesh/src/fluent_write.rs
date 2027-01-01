@@ -244,7 +244,7 @@ fn boundary_type(
                 ("pressure-outlet", true)
             })
         }
-        PatchKind::Cyclic | PatchKind::Processor => invalid(format!(
+        PatchKind::Cyclic | PatchKind::Sliding | PatchKind::Processor => invalid(format!(
             "patch `{name}` is {}: periodic and processor patches are not written yet",
             kind.name()
         )),

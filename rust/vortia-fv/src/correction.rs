@@ -10,7 +10,7 @@
 use vortia_core::Vec3;
 use vortia_mesh::PolyMesh;
 
-use crate::fvgeom::FvGeometry;
+use crate::fvgeom::{FvGeometry, Turns};
 use crate::ops::SnGrad;
 use crate::par::{self, Side, leave, no_edges};
 use crate::stress::{Tensor, between, dot};
@@ -21,7 +21,10 @@ use crate::vector::{VectorBc, VectorBoundary};
 pub fn sn_grad_correction(mesh: &PolyMesh, fv: &FvGeometry, g: &[Vec3]) -> Vec<f64> {
     par::inner(mesh, |f, o, n| {
         match (fv.corr_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
-            (Some(&cv), Some(&w), Some(&p), Some(&q)) => cv.dot((p - q) * w + q),
+            (Some(&cv), Some(&w), Some(&p), Some(&q)) => {
+                let q = fv.seen(f, q);
+                cv.dot((p - q) * w + q)
+            }
             _ => 0.0,
         }
     })
@@ -32,7 +35,7 @@ pub fn sn_grad_correction(mesh: &PolyMesh, fv: &FvGeometry, g: &[Vec3]) -> Vec<f
 pub fn sn_grad_correction_vector(mesh: &PolyMesh, fv: &FvGeometry, g: &[Tensor]) -> Vec<Vec3> {
     par::inner(mesh, |f, o, n| {
         match (fv.corr_vecs.get(f), fv.weights.get(f), g.get(o), g.get(n)) {
-            (Some(&cv), Some(&w), Some(p), Some(q)) => dot(cv, &between(p, q, w)),
+            (Some(&cv), Some(&w), Some(p), Some(&q)) => dot(cv, &between(p, &fv.seen(f, q), w)),
             _ => Vec3::default(),
         }
     })
@@ -54,7 +57,7 @@ pub fn limit_correction<T>(
     mag: impl Fn(T) -> f64 + Sync + Send,
 ) -> Vec<T>
 where
-    T: std::ops::Mul<f64, Output = T> + std::ops::Sub<Output = T> + Copy + Default + Sync + Send,
+    T: std::ops::Mul<f64, Output = T> + std::ops::Sub<Output = T> + Turns + Default + Sync + Send,
 {
     par::inner(mesh, |f, o, n| {
         let corr = correction.get(f).copied().unwrap_or_default();
@@ -62,7 +65,7 @@ where
             return corr;
         };
         let dc = fv.non_orth_delta_coeffs.get(f).copied().unwrap_or(0.0);
-        let sn = mag((pn - po) * dc);
+        let sn = mag((fv.seen(f, pn) - po) * dc);
         let limiter = (k * sn / ((1.0 - k) * mag(corr) + SMALL)).min(1.0);
         corr * limiter
     })
@@ -93,7 +96,8 @@ pub fn face_sn_grad_vector(
         mesh,
         |f, o, n| {
             let c = corr.as_ref().and_then(|c| c.get(f)).copied();
-            (cell(n) - cell(o)) * coeffs.get(f).copied().unwrap_or(0.0) + c.unwrap_or_default()
+            (fv.seen(f, cell(n)) - cell(o)) * coeffs.get(f).copied().unwrap_or(0.0)
+                + c.unwrap_or_default()
         },
         |e| {
             let (i, inside) = (e.i, cell(e.cell));
@@ -145,6 +149,17 @@ where
         no_edges(),
         leave,
     );
+}
+
+/// [`subtract_divergence`] for a vector, which turns with the side of the mesh it is on.
+pub fn subtract_divergence_vector(
+    source: &mut [Vec3],
+    (mesh, fv): (&PolyMesh, &FvGeometry),
+    flux: &[Vec3],
+) {
+    subtract_divergence(source, mesh, flux);
+    let given = |f: usize| flux.get(f).copied().unwrap_or_default();
+    fv.mend(mesh, source, given, |_| 1.0);
 }
 
 #[cfg(test)]

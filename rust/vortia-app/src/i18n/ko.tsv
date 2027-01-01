@@ -21,9 +21,11 @@ A .stl, .obj, .ply, .gltf, .glb, .step or .dxf file	.stl, .obj, .ply, .gltf, .gl
 A .vor, .bdf or .inp file	.vor, .bdf 또는 .inp 파일
 A .wbpj holds no mesh or case: they are in the folder '{}', which must be next to it. Copy the whole project (or archive it from Workbench as a .wbpz). It lists {}.	.wbpj 파일에는 메시나 사례가 없습니다. 이들은 반드시 옆에 있어야 하는 '{}' 폴더에 있습니다. 프로젝트 전체를 복사하거나 Workbench에서 .wbpz로 보관하세요. 목록: {}.
 A NACA 4-digit airfoil in a stream at any angle of attack, on a C-grid Vortia meshes itself: turbulent, incompressible, steady (simpleFoam) with Spalart–Allmaras or k-ω SST. Lift, drag and moment coefficients and the Cp curve come out of `vortia airfoil`. The NACA 0012 at Reynolds 6·10⁶ by default.	흐름 속 NACA 4자리 날개골로, 임의의 받음각을 가집니다. Vortia가 직접 만드는 C-격자를 사용하며, 난류, 비압축성, 정상 상태(simpleFoam)로 Spalart–Allmaras 또는 k-ω SST 모델을 씁니다. 양력, 항력, 모멘트 계수와 Cp 곡선은 `vortia airfoil`에서 나옵니다. 기본값은 레이놀즈 수 6·10⁶의 NACA 0012입니다.
+A blade's angle is the one it makes with the circle it crosses: under 90° it leans back, over 90° forward. A casing fits the flow until you change its numbers.	날개 각도는 날개가 가로지르는 원과 이루는 각도입니다. 90°보다 작으면 뒤로, 크면 앞으로 기웁니다. 치수를 바꾸기 전까지 케이싱은 유량에 맞춰집니다.
 A block with a volumetric heat source, cooled from below and above.	체적 열원이 있으며 아래와 위에서 식는 블록.
 A body read from a file in a wind tunnel built around it: an STL, OBJ, PLY, glTF or STEP surface is meshed in 3D by octree refinement (Spalart–Allmaras or k-ω SST), a DXF drawing, say the side of a car or a wing section, in 2D with triangles (laminar, incompressible). The drag is the force on the patch `body`.	주변에 세운 풍동에서 파일로 읽어 들인 물체: STL, OBJ, PLY, glTF 또는 STEP 표면은 옥트리 세분화로 3D 메시를 만들며(Spalart–Allmaras 또는 k-ω SST), 자동차 측면이나 날개 단면 같은 DXF 도면은 삼각형으로 2D 메시를 만듭니다(층류, 비압축성). 항력은 패치 `body`에 작용하는 힘입니다.
 A case is kept and shown in metres, kilograms, seconds, kelvin and pascals	사례는 미터, 킬로그램, 초, 켈빈, 파스칼 단위로 저장되고 표시됩니다
+A centrifugal wheel, with or without casing	원심 임펠러, 케이싱 포함 또는 제외
 A closed box of air with a hot wall and a cold one: the fluid moves because the warm side weighs less. Laminar and steady (buoyantBoussinesqSimpleFoam), for temperature differences of up to about 30 K in air and Rayleigh numbers of up to about 10⁸. The case of de Vahl Davis (1983).	뜨거운 벽과 차가운 벽이 있는 밀폐된 공기 상자입니다. 따뜻한 쪽이 더 가벼워 유체가 움직입니다. 층류 정상 유동(buoyantBoussinesqSimpleFoam)이며, 공기에서 약 30 K까지의 온도 차와 약 10⁸까지의 레일리 수에 적용됩니다. de Vahl Davis(1983)의 문제입니다.
 A closed outline you dimension in a sketch, with a name on every edge: `inlet` is where the fluid comes in, `outlet` where it leaves, `symmetry` a symmetry plane and any other name a wall. Meshed with triangles by Vortia itself and run as laminar, incompressible, steady flow (simpleFoam). The sketch is kept in the case.	스케치에서 치수를 지정하는 닫힌 윤곽으로, 모든 모서리에 이름을 붙입니다. `inlet`은 유체가 들어오는 곳, `outlet`은 나가는 곳, `symmetry`는 대칭면, 그 밖의 이름은 벽입니다. Vortia가 직접 삼각형으로 메시를 만들고 층류, 비압축성, 정상 유동(simpleFoam)으로 풉니다. 스케치는 사례에 보관됩니다.
 A cold wall heated from one face for a day.	하루 동안 한 면에서 가열되는 차가운 벽.
@@ -56,12 +58,13 @@ A rolled name (IPE300, HEA200) or Name rect b=200 h=400 (mm).	압연 규격 이�
 A round pipe, or the space between two wide plates, whose wall heats or cools what flows through it. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the friction beside those of a smooth pipe.	벽이 그 안을 흐르는 유체를 가열하거나 냉각하는 원형 관 또는 넓은 두 판 사이의 공간입니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 마찰이 매끄러운 관의 값과 나란히 표시됩니다.
 A saved sketch	저장된 스케치
 A section, in 2D	단면, 2D
+A section, one cell high	단면, 셀 하나 높이
 A small orifice in a wall that lets air out into the open atmosphere, as a 5° wedge of the body of revolution: compressible, k-ω SST, steady (rhoSimpleFoam). The practice case of a jet at a pressure ratio of 1.18.	대기 중으로 공기를 내보내는 벽의 작은 오리피스를 회전체 몸체의 5° 쐐기로 나타낸 경우: 압축성, k-ω SST, 정상 상태(rhoSimpleFoam). 압력비 1.18의 제트를 다루는 실습 사례입니다.
 A space frame starts with the line space. Nodes take x y z with y up; members may be rolled about their axis. Loads are in kN, kN/m and kN·m, along the global axes when a load says global.	공간 프레임은 '공간' 선으로 시작합니다. 절점은 y축이 위인 x y z 좌표를 받으며, 부재는 축을 중심으로 회전할 수 있습니다. 하중은 kN, kN/m, kN·m 단위이며, 하중이 '전역'이라고 하면 전역 축을 따릅니다.
 A square box closed on every side whose top wall slides: laminar, incompressible, steady (simpleFoam). Reynolds number 100 by default, the case of Ghia et al. (1982).	윗면 벽이 미끄러지는, 모든 면이 막힌 정사각형 상자: 층류, 비압축성, 정상 상태(simpleFoam). 기본 레이놀즈 수는 100이며, Ghia 등(1982)의 사례입니다.
 A steel plate pulled from one end: the stress piles up at the hole.	한쪽 끝에서 당겨지는 강철 판: 응력이 구멍에 몰립니다.
 A straight 2D channel with the fluid coming in on the left: laminar, incompressible, steady (simpleFoam).	왼쪽에서 유체가 들어오는 직선형 2D 유로: 층류, 비압축성, 정상 상태(simpleFoam).
-A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly.	가운데에 로터가 있는 탱크를 위에서 본 모습으로, 벽에 배플이 있을 수도 없을 수도 있습니다. 비압축성 정상 유동(simpleFoam)이며, 날개 주위의 유체는 날개와 함께 도는 좌표계에서 풉니다. 레이놀즈 수 300 미만은 층류, 그 이상은 난류입니다. 결과는 날개 1미터당 토크와 동력을 보여 줍니다. 날개와 배플이 없으면 두 원통 사이의 유동이며, 그 층류 토크는 정확히 알려져 있습니다.
+A tank with a rotor in the middle, seen from above, with or without baffles on its wall. Incompressible and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them: laminar below a Reynolds number of 300, turbulent above it. The results give the torque and the power for each metre of blade. Without blades or baffles it is the flow between two cylinders, whose laminar torque is known exactly. The whole tank can also be solved in 3D, with a Rushton turbine or with pitched blades.	가운데에 로터가 있는 탱크를 위에서 본 모습으로, 벽에 배플이 있을 수도 없을 수도 있습니다. 비압축성 정상 유동(simpleFoam)이며, 날개 주위의 유체는 날개와 함께 도는 좌표계에서 풉니다. 레이놀즈 수 300 미만은 층류, 그 이상은 난류입니다. 결과는 날개 1미터당 토크와 동력을 보여 줍니다. 날개와 배플이 없으면 두 원통 사이의 유동이며, 그 층류 토크는 정확히 알려져 있습니다. 러시턴 터빈이나 경사 날개를 단 탱크 전체를 3D로 풀 수도 있습니다.
 A thin plate loaded in its own plane	자기 평면에 하중을 받는 얇은 판
 A wall for each of the {} parts, to read their forces apart	{}개 부품 각각에 벽을 두어 힘을 따로 읽습니다
 A wing	날개
@@ -175,10 +178,15 @@ Between Reynolds numbers of 2300 and 3000 a duct is neither laminar nor turbulen
 Between plates	판 사이
 Between rows	열 사이
 Between tubes of a row	한 열의 관 사이
+Blade angle at the inlet	입구 날개 각도
+Blade angle at the outlet	출구 날개 각도
 Blade height	날개 높이
 Blade length	날개 길이
+Blade pitch	날개 경사각
 Blade thickness	날개 두께
+Blade width	날개 너비
 Blades	날개
+Blades on a shaft that comes in from above. Pitched above 0 degrees they push the liquid down, and below 0 up, whichever way they turn. Solving it takes some minutes.	위에서 들어오는 축에 달린 날개입니다. 경사각이 0도보다 크면 액체를 아래로, 0도보다 작으면 위로 밀며, 회전 방향과는 상관없습니다. 푸는 데 몇 분이 걸립니다.
 Blades that turn in a tank	탱크 안에서 도는 날개
 Blank	빈 문서
 Blank drawing	빈 도면
@@ -220,6 +228,9 @@ Cantilever with a tip load	끝 하중을 받는 캔틸레버
 Case	대소문자
 Case report	사례 보고서
 Cases	사례
+Casing height at its end	끝에서의 케이싱 높이
+Casing radius at its end	끝에서의 케이싱 반지름
+Casing radius at the tongue	텅에서의 케이싱 반지름
 Cavity	공동
 Cell edges	셀 가장자리
 Cell size	셀 크기
@@ -455,6 +466,7 @@ Drawn region	그려진 영역
 Drawn upside down, as is usual: the suction that lifts is up.	관례대로 뒤집어 그렸습니다. 양력을 내는 흡입이 위쪽입니다.
 Drop a case folder or a geometry file to open it	사례 폴더나 기하 파일을 끌어다 놓아 열기
 Duct	덕트
+Duct length	덕트 길이
 Duct with heat addition (Rayleigh)	열 공급이 있는 덕트 (레일리)
 Duplicate case	사례 복제
 Duplicate the case	사례 복제
@@ -498,6 +510,7 @@ Exit pressure	출구 압력
 Exit temperature	출구 온도
 Exit velocity	출구 속도
 Expansion coefficient	팽창 계수
+Expected flow	예상 유량
 Extend	연장
 Extruded outline	돌출된 윤곽
 Face +x	면 +x
@@ -508,6 +521,7 @@ Face −y	면 −y
 Face −z (bottom)	면 −z (아래)
 Faces	면
 Failed	실패함
+Fan or pump	송풍기 또는 펌프
 Features	기능
 Field	장
 Field change	장 변화
@@ -555,6 +569,7 @@ Flow across heated tubes	가열된 관을 가로지르는 유동
 Flow deflection	흐름 편향
 Flow depth	흐름 깊이
 Flow out	유출량
+Flow over {}	유량 ÷ {}
 Flow turning round a convex corner through an expansion fan.	팽창 팬을 통해 볼록한 모서리를 도는 흐름 선회.
 Flow velocity stopped	흐름 속도 정지
 Flow, normal and critical depth and Froude number of a trapezoidal channel.	사다리꼴 수로의 흐름, 정상 수심과 임계 수심, 프루드 수.
@@ -620,6 +635,7 @@ Geometry	형상
 Gerber beam (beam with hinges)	거버 보 (힌지가 있는 보)
 GitHub	GitHub
 Give its dimensions and loads; the model is written for you to keep editing.	치수와 하중을 정하면, 계속 편집할 수 있도록 모델이 작성됩니다.
+Given at the inlet	입구에서 주어진 값
 Glass	유리
 Glauert lifting-line solution for a tapered wing: lift, induced drag and span efficiency.	테이퍼 날개에 대한 글라우어트 양력선 해: 양력, 유도 항력, 스팬 효율.
 Go to the boundary conditions	경계 조건으로 이동
@@ -647,6 +663,7 @@ Half section	반단면
 Half side	반변
 Half-sine pulse	반사인파 펄스
 Harmonic force	조화 힘
+Head	양정
 Head loss	수두 손실
 Heat	열
 Heat capacity per volume	부피당 열용량
@@ -668,6 +685,8 @@ Heated duct	가열 덕트
 Heated enclosure	가열된 밀폐 공간
 Heated wall	가열된 벽
 Height	높이
+Height at the inlet	입구 높이
+Height at the outlet	출구 높이
 Height z	높이 z
 Height, point {} to {}	높이, 점 {}~{}
 Held displacements	고정된 변위
@@ -702,6 +721,7 @@ How numbers are written.	숫자를 표기하는 방법입니다.
 How the mouse and the trackpad move a view.	마우스와 트랙패드로 뷰를 움직이는 방법입니다.
 How the window looks and how big it is.	창의 모양과 크기입니다.
 How you hear about new versions.	새 버전 소식을 받는 방법입니다.
+Hydraulic efficiency	수력 효율
 I or H section	I형 또는 H형 단면
 If it was moved or deleted, Home shows instead	옮기거나 지웠다면 대신 홈이 표시됩니다
 Imbalance	불균형
@@ -837,6 +857,7 @@ Maximum	최대
 Maximum camber	최대 캠버
 Maximum shear	최대 전단
 Mean	평균
+Mean around the axis	축 둘레 평균
 Mean coil diameter	평균 코일 지름
 Mean diameter	평균 지름
 Mean non-orthogonality	평균 비직교성
@@ -944,9 +965,11 @@ On the labels of the colour scale: {}, {}, {}.	색 눈금 표시: {}, {}, {}.
 Once	한 번
 One for each face	면마다 하나
 One number of saved reports side by side, against the baseline.	저장된 보고서의 한 숫자를 기준선과 나란히 비교합니다.
+One part of {} is solved, and what leaves through one of its sides comes in through the other: the figures are those of all of them.	{}개 중 한 부분을 풀며, 한쪽 면으로 나간 흐름은 다른 쪽 면으로 들어옵니다. 수치는 모든 부분을 합한 값입니다.
 One period of the tubes of a heat exchanger, deep in the bank, where every row sees the same flow. Incompressible and steady (simpleFoam), or followed in time (pimpleFoam): laminar below a Reynolds number of 300, k-ω SST above it. The heat does not change the flow. The results give the Nusselt number and the pressure drop of a row beside the correlations.	열교환기 관의 한 주기입니다. 모든 열이 같은 유동을 받는 관군 깊숙한 곳을 풉니다. 비압축성 정상 유동(simpleFoam) 또는 시간에 따라 추적하는 유동(pimpleFoam)이며, 레이놀즈 수 300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다. 결과에는 누셀트 수와 한 열의 압력 강하가 상관식과 나란히 표시됩니다.
 One statement per line: node, member, support, load, section, material, mass. Units are kN, m, GPa, MPa, mm and kg. Member loads follow the member: a downward load on a beam drawn left to right is negative.	한 줄에 한 문장: 절점, 부재, 지지, 하중, 단면, 재료, 질량. 단위는 kN, m, GPa, MPa, mm, kg입니다. 부재 하중은 부재를 따릅니다. 왼쪽에서 오른쪽으로 그린 보에 가하는 아래 방향 하중은 음수입니다.
 Only the form of a mode and its frequency mean anything: the shape is drawn enlarged, and its swing is a picture of the motion, not its speed.	모드의 모양과 진동수만 의미가 있습니다. 모양은 확대해 그린 것이며, 흔들림은 속도가 아니라 운동의 그림입니다.
+Only the part that repeats	반복되는 부분만
 Open	열기
 Open a case	사례 열기
 Open a case first.	먼저 사례를 여세요.
@@ -1019,6 +1042,7 @@ Pipe diameter for a pressure budget	압력 예산에 맞는 파이프 지름
 Pipe length	파이프 길이
 Pipes and channels	파이프와 수로
 Pipes, valves, manifolds…	관, 밸브, 매니폴드…
+Pitched blades	경사 날개
 Place the matching case '{}' beside the data file.	맞는 사례 '{}'을(를) 데이터 파일 옆에 두세요.
 Planar nozzle	평면 노즐
 Planar slot	평면 슬롯
@@ -1164,11 +1188,13 @@ Resume	계속
 Reverse the colour scale	색 눈금 뒤집기
 Reverse the wheel zoom	휠 확대 방향 뒤집기
 Revert	되돌리기
+Revolutions	회전 수
 Revolved (5° wedge)	회전체 (5° 쐐기)
 Reynolds number	레이놀즈 수
 Reynolds number {}, {} diameters from the inlet	레이놀즈 수 {}, 입구에서 지름의 {}배
 Right reaction	오른쪽 반력
 Right side	오른쪽 변
+Rise of the total pressure	전압력 상승
 Rise time	상승 시간
 Rocket equation	로켓 방정식
 Roller	롤러
@@ -1305,6 +1331,7 @@ Solve	풀기
 Solved	풀이 완료
 Solver	솔버
 Solver numbers	솔버 수치
+Solving the whole wheel takes some minutes.	임펠러 전체를 푸는 데 몇 분이 걸립니다.
 Solving…	푸는 중…
 Some data files could not be indexed.	일부 데이터 파일은 색인할 수 없었습니다.
 Some holes come out through a face that is not flat, and their passages are left out: end them on a flat face in the CAD program.	일부 구멍은 평평하지 않은 면으로 나와서 그 통로가 제외되었습니다. CAD 프로그램에서 평평한 면에서 끝나게 하세요.
@@ -1324,6 +1351,7 @@ Speed of sound	음속
 Speed out	출구 속도
 Sphere	구
 Sphere stress	구의 응력
+Spiral casing	나선형 케이싱
 Spread	편차
 Spring	스프링
 Spring index	스프링 지수
@@ -1356,6 +1384,7 @@ Steps	단계
 Stiffness, deflection and Wahl-corrected shear stress of a round-wire coil spring.	원형 선재 코일 스프링의 강성, 처짐과 왈 보정 전단 응력.
 Still	정지
 Still not closed: {} open edges, {} shared by more than two triangles, {} edges wound against their neighbour.	아직 닫히지 않음: 열린 모서리 {}개, 삼각형 두 개 넘게 공유하는 모서리 {}개, 이웃과 반대 방향인 모서리 {}개.
+Still, in one position	한 위치에 정지
 Stirred tank	교반조
 Stop	정지
 Stop the current run	현재 실행 중지
@@ -1426,6 +1455,8 @@ The Taylor–Maccoll solution: shock angle and surface state of a cone in a supe
 The Workbench project '{}' has no Fluent case or mesh.	Workbench 프로젝트 '{}'에는 Fluent 사례나 메시가 없습니다.
 The air stays slower than sound all along the profile.	익형 전체에서 공기가 음속보다 느립니다.
 The assistant is not available here.	여기서는 어시스턴트를 사용할 수 없습니다.
+The blades	날개
+The blades go past the baffles step by step. It takes some minutes in a section, and a few for each turn in 3D.	날개가 방해판 앞을 한 단계씩 지나갑니다. 단면에서는 몇 분, 3D에서는 한 바퀴마다 몇 분이 걸립니다.
 The blades stay where they are drawn while the fluid turns around them. If something fixed is near, another position gives a somewhat different torque.	날개는 그려진 자리에 있고 유체가 그 주위를 돕니다. 가까이에 고정된 것이 있으면 다른 위치에서는 토크가 조금 다릅니다.
 The block of {} is not written the way the editor reads; edit it in the file.	{}의 블록은 편집기가 읽는 방식으로 적혀 있지 않습니다. 파일에서 직접 고치세요.
 The body	물체
@@ -1452,6 +1483,7 @@ The diameter is under 20 wall thicknesses: the thin-wall formulas are no longer 
 The dots are the modes of the structure.	점들은 구조물의 모드입니다.
 The drawing	도면
 The edge nearest each point, within a millimetre, is rounded: type a point on it, such as the middle of the edge.	각 점에 가장 가까운 모서리(1 mm 이내)가 둥글게 됩니다: 모서리 중간처럼 그 위의 점을 입력하세요.
+The efficiency leaves out what leaks back past the wheel and what rubs on the outside of its discs: a real machine has less.	이 효율에는 임펠러 옆으로 되돌아 새는 양과 원판 바깥쪽의 마찰이 빠져 있습니다. 실제 기계의 효율은 더 낮습니다.
 The end time has to be after the start time.	종료 시간은 시작 시간 뒤여야 합니다.
 The engine checks these entries when a run starts.	실행이 시작될 때 엔진이 이 항목들을 확인합니다.
 The engine could not start: {}	엔진을 시작할 수 없습니다: {}
@@ -1524,10 +1556,13 @@ The text was too long for the address: it is on the clipboard, paste it into the
 The three points are in a line.	세 점이 일직선 위에 있습니다.
 The time is not a folder name.	시간은 폴더 이름이 아닙니다.
 The time step has to be greater than zero.	시간 간격은 0보다 커야 합니다.
+The torque is the mean of the last turn, in which it went from {} to {}. The table is of its last moment.	토크는 마지막 한 바퀴의 평균이며, 그동안 {}에서 {}까지 변했습니다. 표는 그 마지막 순간의 값입니다.
 The velocity is above 3 m/s, usually the limit for noise and erosion in water lines.	속도가 3 m/s를 넘습니다. 보통 수도관에서 소음과 침식의 한계입니다.
 The weak (or strong) shock a wedge makes in a supersonic stream, from the θ–β–M relation.	쐐기가 초음속 흐름에 만드는 약한(또는 강한) 충격파, θ–β–M 관계에서.
 The wedge angle	쐐기 각도
+The wheel of a centrifugal fan or pump: curved blades between two discs, alone or in a spiral casing. Incompressible, turbulent and steady (simpleFoam), with the fluid around the blades solved in a frame that turns with them, in a section of one cell between the discs or in 3D. The results give the torque, the power, the head and the efficiency. By default, the pump wheel Pedersen, Larsen and Jacobsen measured in 2003.	원심 송풍기나 펌프의 임펠러입니다. 두 원판 사이에 굽은 날개가 있으며, 단독으로 또는 나선형 케이싱 안에서 계산합니다. 비압축성, 난류, 정상 상태(simpleFoam)이고 날개 주위의 유체는 날개와 함께 도는 좌표계에서 풉니다. 원판 사이를 셀 하나로 둔 단면 또는 3D로 계산합니다. 결과로 토크, 동력, 양정, 효율이 나옵니다. 기본값은 Pedersen, Larsen, Jacobsen이 2003년에 측정한 펌프 임펠러입니다.
 The whole tank, in 3D	탱크 전체, 3D
+The whole wheel, in 3D	임펠러 전체, 3D
 The write interval has to be greater than zero.	쓰기 간격은 0보다 커야 합니다.
 The {} folder holds no fields.	{} 폴더에는 장이 없습니다.
 The {} needs three numbers.	{}에는 숫자 세 개가 필요합니다.
@@ -1545,6 +1580,7 @@ Thin-walled pressure vessel	얇은 벽 압력 용기
 This case	이 케이스
 This flow has no openings to compare.	이 유동에는 비교할 개구부가 없습니다.
 This is a section, for each metre of blade: nothing comes in from above or below, as in a real tank, so its power is not that of a whole impeller.	날개 1미터당 단면입니다. 실제 탱크처럼 위나 아래에서 들어오는 것이 없으므로 그 동력은 임펠러 전체의 동력이 아닙니다.
+This is a section: its flow, torque and power are those of each metre along the axis.	이것은 단면입니다. 유량, 토크, 동력은 축 방향 1미터당 값입니다.
 This is an archived project. Reopen the enclosing native case to keep its saved settings and results.	보관된 프로젝트입니다. 저장된 설정과 결과를 유지하려면 원래 네이티브 사례를 다시 여세요.
 This is one moment of a flow that changes with time, not its mean. Solve it for longer, until it averages.	시간에 따라 변하는 유동의 한 순간이며 평균이 아닙니다. 평균이 구해질 때까지 더 오래 계산하세요.
 This model has {} nodes: it is solved when you ask, not on every keystroke.	이 모델은 절점이 {}개 있으므로, 키를 누를 때마다가 아니라 요청할 때 풉니다.
@@ -1613,6 +1649,7 @@ Tubes in line: a steady flow runs straight between them and leaves still fluid b
 Tunnel ahead of the body	물체 앞쪽의 터널
 Tunnel at each side	각 측면의 터널
 Tunnel behind the body	물체 뒤쪽의 터널
+Turbine	터빈
 Turbine above the bottom	바닥에서 터빈까지의 높이
 Turbulence	난류
 Turbulence intensity	난류 강도
@@ -1629,6 +1666,7 @@ Turbulent viscosity over the air's	공기 점성에 대한 난류 점성
 Turned outline	회전된 윤곽
 Turned through	회전 각도
 Turning angle	선회각
+Turning in time	시간에 따라 회전
 Turning speed	회전 속도
 Turns off the animations of the interface	인터페이스의 애니메이션을 끕니다
 Two burns between circular, coplanar orbits at given altitudes.	주어진 고도의 원형 동일 평면 궤도 사이 두 번의 연소.
@@ -1700,6 +1738,7 @@ Web shear area	웨브 전단 면적
 Web thickness	웨브 두께
 Wedge angle	쐐기 각도
 Welds the corners written twice, takes out triangles with no area and repeated ones, turns triangles to agree, and fills small holes. What it cannot decide is left and counted.	두 번 적힌 꼭짓점을 용접하고, 면적이 없는 삼각형과 중복된 삼각형을 제거하며, 삼각형의 방향을 맞추고, 작은 구멍을 채웁니다. 결정할 수 없는 것은 남겨 두고 셉니다.
+What a probe that stands still reads on average as the blades go by.	날개가 지나가는 동안 정지한 프로브가 평균적으로 읽는 값입니다.
 What comes in less what goes out: {} % of the flow.	들어오는 양에서 나가는 양을 뺀 값: 유량의 {} %.
 What comes in would be at {} K once mixed, and what goes out is at {} K.	들어오는 유체는 섞이면 {} K가 되고, 나가는 유체는 {} K입니다.
 What flows inside a part read from a file: the closed surface of the space the fluid fills, or the solid part around it, as an STL, OBJ, PLY, glTF or STEP. Say which of its pieces are inlets and outlets; a file in one piece is cut into its faces. Meshed in 3D by octree refinement with layers on the walls. Incompressible and steady (simpleFoam): laminar below a Reynolds number of 2300, k-ω SST above it. The heat does not change the flow.	파일에서 읽은 부품 내부의 흐름입니다. 유체가 채우는 공간의 닫힌 표면이나 그것을 둘러싼 속이 찬 부품을 STL, OBJ, PLY, glTF 또는 STEP으로 줍니다. 어느 부분이 입구와 출구인지 지정하세요. 한 덩어리인 파일은 면으로 나눕니다. 벽에 층을 두고 옥트리 세분화로 3D 메시를 만듭니다. 비압축성 정상 유동(simpleFoam)이며, 레이놀즈 수 2300 미만은 층류, 그 이상은 k-ω SST입니다. 열은 유동을 바꾸지 않습니다.
@@ -1707,7 +1746,9 @@ What goes through a plane across the domain.	영역을 가로지르는 평면을
 What happened	무슨 일이 있었나요
 What is solved	푸는 범위
 What opens at start and what Home remembers.	시작할 때 열리는 것과 홈이 기억하는 것입니다.
+What the blades push	날개가 미는 유량
 What the indicator reads, the true speed and the Mach number for one flight condition.	지시계가 읽는 값, 진속도, 한 비행 조건의 마하 수.
+Wheel diameter	임펠러 지름
 Wheel zoom speed	휠 확대 속도
 Where it is saved	저장 위치
 Where the pressure coefficient is below {} the air goes faster than sound.	압력 계수가 {}보다 낮은 곳에서는 공기가 음속보다 빠릅니다.
@@ -1715,6 +1756,7 @@ Width	너비
 Wing area	날개 면적
 Wire diameter	선재 지름
 With Nodalia's own kernel	Nodalia 자체 커널 사용
+With a disc	디스크형
 With edges	모서리 표시
 Without edges	모서리 없음
 Wood	목재
@@ -1733,11 +1775,13 @@ Young's modulus of the wall	벽의 영률
 Your own agents over MCP	MCP로 연결하는 나만의 에이전트
 Your own geometry	나만의 형상
 Zero-lift angle	무양력 각
+along the axis	축을 따라
 axis {} is not x, y or z	축 {}은(는) x, y, z가 아닙니다
 chords	시위
 constant	일정
 deformation	변형
 distance {}	거리 {}
+downwards	아래쪽으로
 enlarged	확대됨
 from rho	rho로부터
 from the {} folder	{} 폴더에서
@@ -1750,9 +1794,11 @@ line's end	선의 끝
 line's start	선의 시작
 load factor	하중 계수
 magnification	배율
+magnitude	크기
 movement enlarged	이동 확대
 node	절점
 nonuniform (a value for every cell)	비균일 (셀마다 값)
+outwards	바깥쪽으로
 peak	최댓값
 per deg	도당
 point	점
@@ -1762,7 +1808,9 @@ the engine stopped unexpectedly; the case was left as it was	엔진이 예기치
 the file	파일
 the position of the section is not a number	단면의 위치가 숫자가 아닙니다
 turbulence	난류
+upwards	위쪽으로
 vertical movement (mm)	수직 이동 (mm)
+with the turn	회전 방향
 y+ (min, mean, max)	y+ (최소, 평균, 최대)
 yields	항복
 {}  ·  Faces {}	{} · 면 {}

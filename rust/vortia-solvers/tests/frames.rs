@@ -10,166 +10,21 @@ use std::path::Path;
 
 use vortia_core::Vec3;
 use vortia_fields::VectorField;
-use vortia_mesh::blockmesh::block_mesh;
 use vortia_mesh::{MeshGeometry, PolyMesh};
 use vortia_post::ForceReference;
-use vortia_solvers::{Case, simple};
+use vortia_solvers::{Case, pimple, simple};
 
 mod common;
 
-use common::{HEADER, write};
-
-const INNER: f64 = 0.5;
-const EDGE: f64 = 0.7;
-const OUTER: f64 = 1.0;
-const NU: f64 = 0.02;
-const TURN: f64 = 2.0;
-const SPAN: f64 = 0.1;
-const AROUND: usize = 16;
-const ACROSS: usize = 12;
-
-/// Two rings about `z`, the cells of the inner one in the zone `rotor`. The walls are the `rotor`
-/// at `INNER` and the `vessel` at `OUTER`, both `oval` times longer along `x` than along `y`.
-fn rings(dir: &Path, edge: f64, oval: f64) {
-    let (mut vertices, mut blocks, mut arcs) = (String::new(), String::new(), String::new());
-    let (mut rotor, mut vessel, mut planes) = (String::new(), String::new(), String::new());
-    let radii = [INNER, edge, OUTER];
-    for z in [0.0, SPAN] {
-        for r in radii {
-            for q in 0..4 {
-                let a = f64::from(q) * PI / 2.0;
-                write!(vertices, "({} {} {z}) ", r * a.cos() * oval, r * a.sin()).unwrap();
-            }
-        }
-    }
-    let at = |z: usize, ring: usize, q: usize| z * 12 + ring * 4 + q % 4;
-    for q in 0..4 {
-        for (ring, zone) in [(0, "rotor"), (1, "")] {
-            let corners = |z| {
-                format!(
-                    "{} {} {} {}",
-                    at(z, ring, q),
-                    at(z, ring + 1, q),
-                    at(z, ring + 1, q + 1),
-                    at(z, ring, q + 1)
-                )
-            };
-            writeln!(
-                blocks,
-                "hex ({} {}) {zone} ({ACROSS} {AROUND} 1) simpleGrading (1 1 1)",
-                corners(0),
-                corners(1)
-            )
-            .unwrap();
-            write!(planes, "({}) ({}) ", corners(0), corners(1)).unwrap();
-        }
-        let a = (q as f64 + 0.5) * PI / 2.0;
-        for (z, height) in [(0, 0.0), (1, SPAN)] {
-            for (ring, r) in radii.iter().enumerate() {
-                if oval == 1.0 {
-                    let (x, y) = (r * a.cos(), r * a.sin());
-                    let (from, to) = (at(z, ring, q), at(z, ring, q + 1));
-                    writeln!(arcs, "arc {from} {to} ({x} {y} {height})").unwrap();
-                }
-            }
-        }
-        let side = |ring| {
-            let (a, b) = (at(0, ring, q), at(0, ring, q + 1));
-            format!("({a} {b} {} {}) ", b + 12, a + 12)
-        };
-        rotor += &side(0);
-        vessel += &side(2);
-    }
-    let dict = format!(
-        "{HEADER}scale 1; vertices ({vertices}); blocks ({blocks}); edges ({arcs}); boundary ( \
-         rotor {{ type wall; faces ({rotor}); }} vessel {{ type wall; faces ({vessel}); }} \
-         planes {{ type empty; faces ({planes}); }} );"
-    );
-    write(&dir.join("system/blockMeshDict"), &dict);
-    let (_, dict) = vortia_foamfile::FoamFile::open(dir.join("system/blockMeshDict"))
-        .unwrap()
-        .dictionary()
-        .unwrap();
-    block_mesh(&dict).unwrap().write_case(dir).unwrap();
-}
-
-/// The case at rest, with this `U` on the two walls and this file of turning zones, if any.
-fn case(dir: &Path, rotor: &str, vessel: &str, frames: Option<&str>) {
-    let field = |name: &str, class: &str, dims: &str, value: &str, walls: [&str; 2]| {
-        write(
-            &dir.join("0").join(name),
-            &format!(
-                "FoamFile {{ version 2.0; format ascii; class {class}; object {name}; }}\n\
-                 dimensions {dims}; internalField uniform {value};\n\
-                 boundaryField {{ rotor {{ {} }} vessel {{ {} }} planes {{ type empty; }} }}\n",
-                walls[0], walls[1]
-            ),
-        );
-    };
-    field(
-        "U",
-        "volVectorField",
-        "[0 1 -1 0 0 0 0]",
-        "(0 0 0)",
-        [rotor, vessel],
-    );
-    let free = "type zeroGradient;";
-    field("p", "volScalarField", "[0 2 -2 0 0 0 0]", "0", [free, free]);
-    write(
-        &dir.join("system/controlDict"),
-        &format!(
-            "{HEADER}application simpleFoam; startFrom latestTime; startTime 0; stopAt endTime; \
-             endTime 3000; deltaT 1; writeControl timeStep; writeInterval 3000; \
-             writeFormat ascii; writePrecision 12; functions {{ torque {{ type forces; \
-             patches (rotor); rho rhoInf; rhoInf 1000; CofR (0 0 0); }} }}"
-        ),
-    );
-    write(
-        &dir.join("system/fvSchemes"),
-        &format!(
-            "{HEADER}ddtSchemes {{ default steadyState; }} gradSchemes {{ default Gauss linear; }} \
-             divSchemes {{ default none; div(phi,U) bounded Gauss linearUpwind grad(U); \
-             div((nuEff*dev2(T(grad(U))))) Gauss linear; }} \
-             laplacianSchemes {{ default Gauss linear corrected; }} \
-             interpolationSchemes {{ default linear; }} snGradSchemes {{ default corrected; }}"
-        ),
-    );
-    write(
-        &dir.join("system/fvSolution"),
-        &format!(
-            "{HEADER}solvers {{ p {{ solver PCG; preconditioner DIC; tolerance 1e-12; \
-             relTol 0.01; }} U {{ solver PBiCGStab; preconditioner DILU; tolerance 1e-12; \
-             relTol 0.01; }} }} SIMPLE {{ consistent yes; pRefCell 0; pRefValue 0; \
-             residualControl {{ p 1e-7; U 1e-8; }} }} relaxationFactors {{ equations {{ U 0.9; }} }}"
-        ),
-    );
-    write(
-        &dir.join("constant/transportProperties"),
-        &format!("{HEADER}transportModel Newtonian; nu {NU};"),
-    );
-    write(
-        &dir.join("constant/turbulenceProperties"),
-        &format!("{HEADER}simulationType laminar;"),
-    );
-    if let Some(text) = frames {
-        write(
-            &dir.join("constant/MRFProperties"),
-            &format!("{HEADER}{text}"),
-        );
-    }
-}
-
-fn turning(zone: &str, omega: f64, fixed: &str) -> String {
-    format!(
-        "MRF1 {{ cellZone {zone}; active yes; nonRotatingPatches ({fixed}); origin (0 0 0); \
-         axis (0 0 1); omega {omega}; }}"
-    )
-}
+use common::rings::{
+    AROUND, EDGE, INNER, NU, OUTER, SPAN, TURN, case, dying_swirl, eddy, exact, in_time,
+    last_torque, rings, turning,
+};
 
 /// The velocity along the circles about the axis, by radius, and the last torque on the rotor.
 fn solve(dir: &Path) -> (Vec<(f64, f64)>, f64, String) {
     let steps = simple::run(&Case::open(dir).unwrap(), |_| {}).unwrap();
-    assert!(steps.len() < 3000, "it did not converge");
+    assert!(steps.len() < 2000, "it did not converge");
     let time = &steps.last().unwrap().time;
     let mesh = PolyMesh::read_case(dir).unwrap();
     let centres = MeshGeometry::compute(&mesh).cell_centres;
@@ -181,17 +36,7 @@ fn solve(dir: &Path) -> (Vec<(f64, f64)>, f64, String) {
             (r, (c.x * u.y - c.y * u.x) / r)
         })
         .collect();
-    let text = std::fs::read_to_string(dir.join("postProcessing/torque/0/moment.dat")).unwrap();
-    let last = text.lines().last().unwrap();
-    let torque = last.split('\t').nth(3).unwrap().parse().unwrap();
-    (out, torque, time.clone())
-}
-
-/// `v = A r + B / r` when the inner cylinder turns at `inner` rad/s and the outer one at `outer`.
-fn exact(r: f64, inner: f64, outer: f64) -> f64 {
-    let (a2, b2) = (INNER * INNER, OUTER * OUTER);
-    let a = (outer * b2 - inner * a2) / (b2 - a2);
-    a * r + (inner - outer) * a2 * b2 / (b2 - a2) / r
+    (out, last_torque(dir), time.clone())
 }
 
 fn compare(flow: &[(f64, f64)], inner: f64, outer: f64, within: f64) {
@@ -285,6 +130,120 @@ fn where_the_turning_zone_ends_does_not_matter() {
             );
         }
     }
+}
+
+/// The same with the wall told that it turns by itself, whose value is worked out.
+#[test]
+fn a_wall_that_turns_by_itself_needs_no_zone() {
+    let wall =
+        format!("type rotatingWallVelocity; origin (0 0 0); axis (0 0 2); omega constant {TURN};");
+    let dir = tempfile::tempdir().unwrap();
+    let dir = dir.path();
+    rings(dir, EDGE, 1.0);
+    case(dir, &wall, "type noSlip;", None);
+    let read = vortia_post::Case::open(dir).unwrap();
+    let speed = |time: &str| {
+        let vortia_post::FieldValues::Vector(v) = read.patch_field(time, "U", "rotor").unwrap()
+        else {
+            panic!("not a vector");
+        };
+        v.iter().map(|v| v.norm()).sum::<f64>() / v.len() as f64
+    };
+    // Before anything is solved too, though the file has no value.
+    assert!((speed("0") / (TURN * INNER) - 1.0).abs() < 2e-3);
+    let (flow, torque, end) = solve(dir);
+    compare(&flow, TURN, 0.0, 5e-3);
+    let known = -exact_torque();
+    assert!((torque / known - 1.0).abs() < 0.02, "{torque}, not {known}");
+    assert!((speed(&end) / (TURN * INNER) - 1.0).abs() < 2e-3);
+    let rotors = read.rotors(&end, Some(1000.0)).unwrap();
+    let [rotor] = &rotors[..] else {
+        panic!("{} rotors", rotors.len());
+    };
+    assert_eq!((rotor.zone.as_str(), rotor.speed), ("rotor", TURN));
+    assert!((rotor.torque() * SPAN / -torque - 1.0).abs() < 1e-6);
+    let known = rotor.exact.unwrap() * SPAN;
+    assert!((known / exact_torque() - 1.0).abs() < 1e-2, "{known}");
+}
+
+/// What is left of a swirl on top of the steady flow at the end is what the exact solution has,
+/// with a zone that turns, with the wall turning by itself and with the zone around a vessel that
+/// turns whole.
+#[test]
+fn a_swirl_between_cylinders_that_turn_dies_as_it_must() {
+    let (rate, shape) = dying_swirl();
+    let end = 1.2 / (NU * rate * rate);
+    let left = (-1.2_f64).exp();
+    let wall = format!("type rotatingWallVelocity; origin (0 0 0); axis (0 0 1); omega {TURN};");
+    let still = "type noSlip;";
+    for (zone, rotor, outer) in [
+        (Some(turning("rotor", TURN, "")), still, 0.0),
+        (Some(turning("all", TURN, "vessel")), still, 0.0),
+        (Some(turning("all", TURN, "")), still, TURN),
+        (None, wall.as_str(), 0.0),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        rings(dir, EDGE, 1.0);
+        case(dir, rotor, still, zone.as_deref());
+        in_time(dir, end, 60, |c| {
+            let r = c.x.hypot(c.y);
+            let v = (exact(r, TURN, outer) + 0.5 * shape(r)) / r;
+            Vec3::new(-c.y * v, c.x * v, 0.0)
+        });
+        let steps = pimple::run(&Case::open(dir).unwrap(), |_| {}).unwrap();
+        let time = &steps.last().unwrap().time;
+        let mesh = PolyMesh::read_case(dir).unwrap();
+        let u = VectorField::read(dir.join(time).join("U")).unwrap();
+        let u = u.internal.expand(mesh.n_cells()).unwrap();
+        let mut worst: f64 = 0.0;
+        for (c, u) in MeshGeometry::compute(&mesh).cell_centres.iter().zip(&u) {
+            let r = c.x.hypot(c.y);
+            let v = (c.x * u.y - c.y * u.x) / r;
+            worst = worst.max((v - exact(r, TURN, outer) - 0.5 * left * shape(r)).abs());
+        }
+        assert!(worst < 4e-3, "{zone:?}: {worst}");
+    }
+}
+
+/// What moves in a vessel that stands still is the same flow for who turns with a frame: the frame
+/// sees it a quarter of a turn back when it has turned a quarter.
+#[test]
+fn a_flow_that_moves_is_the_same_from_a_frame_that_turns() {
+    let still = "type noSlip;";
+    let run = |omega: f64, zone: Option<String>| {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        rings(dir, EDGE, 1.0);
+        case(dir, still, still, zone.as_deref());
+        in_time(dir, PI / 2.0 / omega, 80, eddy);
+        let steps = pimple::run(&Case::open(dir).unwrap(), |_| {}).unwrap();
+        let time = &steps.last().unwrap().time;
+        let mesh = PolyMesh::read_case(dir).unwrap();
+        let u = VectorField::read(dir.join(time).join("U")).unwrap();
+        let u = u.internal.expand(mesh.n_cells()).unwrap();
+        let centres = MeshGeometry::compute(&mesh).cell_centres;
+        centres.into_iter().zip(u).collect::<Vec<_>>()
+    };
+    let omega = 4.0;
+    let known = run(omega, None);
+    let seen = run(omega, Some(turning("all", omega, "rotor vessel")));
+    let (mut apart, mut size, mut moved) = (0.0, 0.0, 0.0);
+    for &(c, u) in &seen {
+        // Where the frame is by then.
+        let turned = |v: Vec3| Vec3::new(-v.y, v.x, v.z);
+        let (at, u) = (turned(c), turned(u));
+        let near = |p: Vec3| {
+            let by = |a: &&(Vec3, Vec3)| (a.0 - p).norm();
+            known.iter().min_by(|a, b| by(a).total_cmp(&by(b))).unwrap()
+        };
+        assert!((near(at).0 - at).norm() < 1e-9);
+        apart += (near(at).1 - u).norm();
+        moved += (turned(near(c).1) - u).norm();
+        size += u.norm();
+    }
+    assert!(apart < 5e-3 * size, "{} of it", apart / size);
+    assert!(moved > 0.2 * size, "it hardly moved: {}", moved / size);
 }
 
 /// Fluid and walls that all turn together have no friction, however the frame is told.

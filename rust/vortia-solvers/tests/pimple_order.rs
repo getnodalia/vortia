@@ -257,7 +257,8 @@ fn continued(start: &Path, ddt: &'static str, pimple: &'static str, dt: f64) -> 
 /// steps of 0.1, 0.05 and 0.025 and compared with steps of 0.0015625 on the
 /// same mesh, so only the error in time is left. Euler is first order, and so
 /// is `backward` with one pass, whose flux lags a step; with more passes, or
-/// with the step started from the line through the last two, it is second.
+/// with the step started from the line through the last two, it is second. SIMPLEC's correction
+/// keeps the order.
 #[test]
 fn the_order_in_time_is_the_one_each_setting_promises() {
     let start = tempfile::tempdir().unwrap();
@@ -277,6 +278,11 @@ fn the_order_in_time_is_the_one_each_setting_promises() {
         (
             "backward",
             "nOuterCorrectors 1; ddtCoupling full; extrapolate yes;",
+            2.0,
+        ),
+        (
+            "backward",
+            "nOuterCorrectors 1; ddtCoupling full; extrapolate yes; consistent yes;",
             2.0,
         ),
     ] {

@@ -14,11 +14,11 @@ use vortia_core::Vec3;
 use vortia_fields::{
     Data, Field, FieldValue, PatchField, ScalarField, SymmTensorField, VectorField,
 };
-use vortia_foamfile::{Dictionary, FoamFile, Value};
+use vortia_foamfile::{Dictionary, FoamFile, Value, pattern};
 use vortia_fv::{Boundary, FvGeometry, VectorBoundary};
 use vortia_mesh::{PatchKind, PolyMesh};
 
-use crate::case::{Case, key_matches};
+use crate::case::Case;
 use crate::error::{Result, SolverError};
 use crate::frames::Frames;
 use crate::heat::Heat;
@@ -149,6 +149,7 @@ struct Forces {
 
 #[derive(Debug)]
 struct Probes {
+    points: Vec<Vec3>,
     cells: Vec<Option<usize>>,
     u: Option<Series>,
     p: Option<Series>,
@@ -286,6 +287,15 @@ impl Monitors {
         self.all.is_empty()
     }
 
+    /// Finds again what each probe is in, in a mesh that has moved.
+    pub(crate) fn moved(&mut self, mesh: &PolyMesh, fv: &FvGeometry) {
+        for m in &mut self.all {
+            if let Kind::Probes(probes) = &mut m.kind {
+                probes.cells = containing(mesh, fv, &probes.points);
+            }
+        }
+    }
+
     /// The drag, lift and moment coefficients last recorded by the first `forceCoeffs`.
     pub(crate) fn coefficients(&self) -> Option<[f64; 3]> {
         self.every_coefficient().find_map(|c| c)
@@ -409,7 +419,7 @@ impl Forces {
                 .patches()
                 .iter()
                 .enumerate()
-                .filter(|(_, p)| &p.name == w || key_matches(w, &p.name))
+                .filter(|(_, p)| &p.name == w || pattern::matches(w, &p.name))
                 .map(|(i, _)| i)
                 .collect();
             if found.is_empty() {
@@ -515,7 +525,11 @@ fn wall_force(flow: &Snapshot, patches: &[usize], centre: Vec3) -> [Vec3; 4] {
     let p_wall = flow.p_bc.face_values(mesh, flow.p, &flow.fv.delta_coeffs);
     let n_internal = mesh.n_internal_faces();
     let mut out = [Vec3::default(); 4];
-    for patch in patches.iter().filter_map(|&i| mesh.patches().get(i)) {
+    for (i, patch) in patches
+        .iter()
+        .filter_map(|&i| Some((i, mesh.patches().get(i)?)))
+    {
+        let turn = flow.u_bc.turn(i);
         for f in patch.faces() {
             let k = f.saturating_sub(n_internal);
             let (Some(&sf), Some(&fc), Some(&cell)) = (
@@ -541,7 +555,8 @@ fn wall_force(flow: &Snapshot, patches: &[usize], centre: Vec3) -> [Vec3; 4] {
                 let d = (fc - cc).dot(n);
                 // A wall that turns carries what is by it along without friction: what counts is
                 // how much faster it goes than the wall would there.
-                let slip = uc - flow.frames.and_then(|t| t.beside(f)).unwrap_or(uw);
+                let beside = flow.frames.and_then(|t| t.beside(f));
+                let slip = uc - beside.or(turn.map(|t| t.velocity(cc))).unwrap_or(uw);
                 if d > 0.0 {
                     viscous = (slip - n * slip.dot(n)) * (nu / d * area);
                 }
@@ -639,7 +654,12 @@ impl Probes {
         if u.is_none() && p.is_none() {
             return Err(bad(name, "it needs 'fields' (U, p)"));
         }
-        Ok(Self { cells, u, p })
+        Ok(Self {
+            points,
+            cells,
+            u,
+            p,
+        })
     }
 
     fn record(&mut self, flow: &Snapshot, time: f64) -> Result<()> {
@@ -986,8 +1006,7 @@ fn calculated<T: FieldValue>(
         .iter()
         .map(|patch| {
             let kind = match patch.kind {
-                PatchKind::Empty => "empty",
-                PatchKind::Cyclic => "cyclic",
+                PatchKind::Empty | PatchKind::Cyclic | PatchKind::Sliding => patch.kind.name(),
                 _ => "calculated",
             };
             PatchField {

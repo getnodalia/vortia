@@ -53,4 +53,5 @@ pub use addressing::{Addressing, CellBlock};
 pub use check::{MeshReport, check};
 pub use error::{MeshError, Result};
 pub use geometry::MeshGeometry;
+pub use periodic::Across;
 pub use polymesh::{Patch, PatchKind, PolyMesh};

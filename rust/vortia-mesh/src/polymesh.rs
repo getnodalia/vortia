@@ -26,6 +26,8 @@ pub enum PatchKind {
     SymmetryPlane,
     Symmetry,
     Cyclic,
+    /// One side of the seam between a part that moves and the rest, `cyclicAMI`.
+    Sliding,
     Processor,
     /// A type this engine does not know yet, kept by name.
     Other(String),
@@ -41,6 +43,7 @@ impl PatchKind {
             "symmetryPlane" => Self::SymmetryPlane,
             "symmetry" => Self::Symmetry,
             "cyclic" => Self::Cyclic,
+            "cyclicAMI" => Self::Sliding,
             "processor" => Self::Processor,
             other => Self::Other(other.to_owned()),
         }
@@ -55,6 +58,7 @@ impl PatchKind {
             Self::SymmetryPlane => "symmetryPlane",
             Self::Symmetry => "symmetry",
             Self::Cyclic => "cyclic",
+            Self::Sliding => "cyclicAMI",
             Self::Processor => "processor",
             Self::Other(name) => name,
         }
@@ -65,6 +69,11 @@ impl PatchKind {
     pub fn is_constraint_of_dimension(&self) -> bool {
         matches!(self, Self::Empty | Self::Wedge)
     }
+
+    /// One of two patches whose faces [`PolyMesh::join_periodic`] makes faces between cells.
+    pub fn is_joined(&self) -> bool {
+        matches!(self, Self::Cyclic | Self::Sliding)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -74,8 +83,10 @@ pub struct Patch {
     pub start: usize,
     pub size: usize,
     pub groups: Vec<String>,
-    /// The patch a period away from this one, for a cyclic one.
+    /// The patch a period away from this one, for a cyclic one, or the other side of the seam.
     pub neighbour_patch: Option<String>,
+    /// The axis it turns about to become that one, when it does.
+    pub axis: Option<crate::periodic::Axis>,
 }
 
 impl Patch {
@@ -101,6 +112,11 @@ impl PolyMesh {
     /// Reads `<case>/constant/polyMesh` and checks it is a usable mesh.
     pub fn read_case(case: impl AsRef<Path>) -> Result<Self> {
         Self::from_raw(RawPolyMesh::read_case(case)?)
+    }
+
+    /// The mesh of the case as it was at `time`, if it moves.
+    pub fn read_case_at(case: impl AsRef<Path>, time: &str) -> Result<Self> {
+        Self::from_raw(RawPolyMesh::read_case_at(case, time)?)
     }
 
     /// Builds a mesh from its parts, refusing any that do not fit together.
@@ -193,7 +209,12 @@ impl PolyMesh {
             if out.iter().any(|q: &Patch| q.name == p.name) {
                 return invalid(format!("two patches are named '{}'", p.name));
             }
+            let axis = match PatchKind::from_name(&p.kind) {
+                PatchKind::Cyclic => crate::periodic::Axis::read(&p.name, &p.dict)?,
+                _ => None,
+            };
             out.push(Patch {
+                axis,
                 kind: PatchKind::from_name(&p.kind),
                 name: p.name,
                 start: p.start_face,

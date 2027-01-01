@@ -705,6 +705,7 @@ mod tests {
         let mut bc = VectorBoundary {
             conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); 6],
             assignable: vec![false; 6],
+            turning: Vec::new(),
         };
         let value = |bc: &VectorBoundary| match &bc.conditions[0] {
             VectorBc::FixedValue(v) => v[0],
@@ -781,6 +782,7 @@ mod tests {
         let mut bc = VectorBoundary {
             conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); 6],
             assignable: vec![false; 6],
+            turning: Vec::new(),
         };
         let value = |bc: &VectorBoundary| match &bc.conditions[0] {
             VectorBc::FixedValue(v) => v[0],
@@ -848,6 +850,7 @@ mod tests {
             let mut bc = VectorBoundary {
                 conditions: vec![VectorBc::FixedValue(vec![Vec3::default()]); 6],
                 assignable: vec![false; 6],
+                turning: Vec::new(),
             };
             program.update_velocity(&mesh, &fv, &mut bc, (&[u], &[t], &[p]));
             match &bc.conditions[0] {
@@ -1031,6 +1034,7 @@ mod tests {
             let mut bc = VectorBoundary {
                 conditions: vec![VectorBc::ZeroGradient; 6],
                 assignable: vec![false; 6],
+                turning: Vec::new(),
             };
             bc.conditions[1] = VectorBc::FixedValue(vec![Vec3::default()]);
             let u = [Vec3::new(u, 0.0, 0.0)];

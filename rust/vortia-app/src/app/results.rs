@@ -195,9 +195,43 @@ struct Profile {
     field: String,
     values: FieldValues,
     samples: Vec<Sample>,
+    /// The table of the means around the axis of the rotor, when that is what was sampled.
+    means: Option<String>,
 }
 
 impl Profile {
+    /// The mean around the axis of the rotor of each point of the line: a vector has then a part
+    /// away from the axis, one around it and one along it.
+    fn around(
+        case: &Case,
+        time: &str,
+        field: &str,
+        line: (Vec3, Vec3),
+        points: usize,
+    ) -> Result<Self, String> {
+        let around = case
+            .around_axis(time, field, line.0, line.1, points)
+            .map_err(|e| e.to_string())?;
+        let table = around.csv(field);
+        let samples = around.rings.into_iter().map(|r| Sample {
+            distance: r.distance,
+            point: r.point,
+            cell: None,
+            value: r.value,
+        });
+        Ok(Self {
+            time: time.to_owned(),
+            field: field.to_owned(),
+            values: if around.vector {
+                FieldValues::Vector(Vec::new())
+            } else {
+                FieldValues::Scalar(Vec::new())
+            },
+            samples: samples.collect(),
+            means: Some(table),
+        })
+    }
+
     fn take(
         case: &Case,
         time: &str,
@@ -213,6 +247,7 @@ impl Profile {
             field: field.to_owned(),
             values,
             samples,
+            means: None,
         })
     }
 
@@ -220,10 +255,14 @@ impl Profile {
     fn choices(&self) -> Vec<String> {
         match self.values {
             FieldValues::Scalar(_) => vec![self.field.clone()],
-            FieldValues::Vector(_) => ["x", "y", "z", "magnitude"]
-                .iter()
-                .map(|c| (*c).to_owned())
-                .collect(),
+            FieldValues::Vector(_) => {
+                let [a, b, c] = if self.means.is_some() {
+                    [tr("outwards"), tr("with the turn"), tr("along the axis")]
+                } else {
+                    ["x", "y", "z"]
+                };
+                [a, b, c, tr("magnitude")].map(str::to_owned).to_vec()
+            }
         }
     }
 
@@ -298,6 +337,8 @@ pub struct Results {
     openings: Slot<Option<OpeningsReport>>,
     around: tube_bank::Around,
     line: LineForm,
+    /// Whether the line is swept around the axis of the rotor.
+    sweep: bool,
     profile: Slot<Profile>,
     choice: usize,
     point: PointForm,
@@ -397,7 +438,7 @@ impl Results {
             && let Some(time) = self.time.clone()
         {
             let case = Arc::clone(&case);
-            self.walls = spawn(ctx, move || walls_of(&case, &time));
+            self.walls = spawn(ctx, move || walls_of(&*placed(case, &time)?, &time));
         }
         if self.duct.is_idle()
             && let Some(time) = self.time.clone()
@@ -415,7 +456,7 @@ impl Results {
             && let Some(time) = self.time.clone()
         {
             let case = Arc::clone(&case);
-            self.rotors = spawn(ctx, move || Ok(rotor::of(&case, &time)));
+            self.rotors = spawn(ctx, move || Ok(rotor::of(&*placed(case, &time)?, &time)));
         }
         if self.airfoil.is_idle()
             && let Some(time) = self.time.clone()
@@ -1070,6 +1111,11 @@ fn walls_card(ui: &mut egui::Ui, p: &Palette, walls: &Slot<Vec<WallReport>>) {
     });
 }
 
+/// The case with its mesh where it is at `time`, to measure on it.
+fn placed(case: Arc<Case>, time: &str) -> Result<Arc<Case>, String> {
+    case.at_time(time).map_err(|e| e.to_string())
+}
+
 fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Results) {
     let mut ask = false;
     card(ui, |ui| {
@@ -1103,7 +1149,9 @@ fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
             Err(message) => Slot::Done(Err(message)),
             Ok(at) => {
                 let case = Arc::clone(case);
-                spawn(ui.ctx(), move || Probe::read(&case, &time, &field, at))
+                spawn(ui.ctx(), move || {
+                    Probe::read(&*placed(case, &time)?, &time, &field, at)
+                })
             }
         };
     }
@@ -1111,10 +1159,23 @@ fn probe_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Re
 
 fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Results) {
     let (mut ask, mut save) = (false, false);
+    let turns = matches!(&results.rotors, Slot::Done(Ok(rotors)) if !rotors.is_empty());
     card(ui, |ui| {
         form::point(ui, p, tr("From"), &mut results.line.start.0);
         form::point(ui, p, tr("To"), &mut results.line.end.0);
         form::amount(ui, p, tr("Points"), "", &mut results.line.points);
+        // What a probe beside the blades measures, which only a case with a rotor has.
+        if turns {
+            ui.add_space(space::SM);
+            ui.checkbox(&mut results.sweep, tr("Mean around the axis"));
+            ui.label(
+                RichText::new(tr(
+                    "What a probe that stands still reads on average as the blades go by.",
+                ))
+                .size(font_size::SMALL)
+                .color(muted(p)),
+            );
+        }
         ui.add_space(space::SM);
         ask = accent_button(ui, p, tr("Sample")).clicked();
         ui.add_space(space::SM);
@@ -1128,7 +1189,7 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
                 ui.add_space(space::SM);
                 let choices = profile.choices();
                 if choices.len() > 1 {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         for (i, name) in choices.iter().enumerate() {
                             ui.selectable_value(&mut results.choice, i, name);
                         }
@@ -1161,8 +1222,13 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
             Err(message) => Slot::Done(Err(message)),
             Ok((start, end, points)) => {
                 let case = Arc::clone(case);
+                let read = if turns && results.sweep {
+                    Profile::around
+                } else {
+                    Profile::take
+                };
                 spawn(ui.ctx(), move || {
-                    Profile::take(&case, &time, &field, (start, end), points)
+                    read(&*placed(case, &time)?, &time, &field, (start, end), points)
                 })
             }
         };
@@ -1173,13 +1239,20 @@ fn line_card(ui: &mut egui::Ui, p: &Palette, case: &Arc<Case>, results: &mut Res
 }
 
 /// Writes the line to `postProcessing/line/<time>/<field>.csv` in the case, where OpenFOAM keeps
-/// what its sampling writes.
+/// what its sampling writes, or the means around the axis to `postProcessing/around`.
 fn save_csv(dir: &Path, profile: &Profile) -> (bool, String) {
     let relative = Path::new("postProcessing")
-        .join("line")
+        .join(if profile.means.is_some() {
+            "around"
+        } else {
+            "line"
+        })
         .join(&profile.time)
         .join(format!("{}.csv", profile.field));
-    let text = vortia_post::line_csv(&profile.field, &profile.values, &profile.samples);
+    let text = match &profile.means {
+        Some(table) => table.clone(),
+        None => vortia_post::line_csv(&profile.field, &profile.values, &profile.samples),
+    };
     match vortia_foamfile::write::atomic(&dir.join(&relative), text.as_bytes()) {
         Ok(()) => (true, trf("Saved to {}.", &[&relative.display()])),
         Err(e) => (false, e.to_string()),
@@ -1361,6 +1434,7 @@ mod tests {
                 sample(2.0, &[]),
                 sample(3.0, &[4.0]),
             ],
+            means: None,
         };
         assert_eq!(
             profile.runs(0),
@@ -1375,6 +1449,7 @@ mod tests {
             field: "U".into(),
             values: FieldValues::Vector(vec![]),
             samples: vec![sample(0.0, &[3.0, 4.0, 0.0])],
+            means: None,
         };
         assert_eq!(profile.choices().len(), 4);
         assert_eq!(profile.runs(1), vec![vec![(0.0, 4.0)]]);
@@ -1453,6 +1528,45 @@ mod tests {
             (start, end),
             (Vec3::new(0.0, 1.0, 0.5), Vec3::new(4.0, 1.0, 0.5))
         );
+    }
+
+    #[test]
+    fn a_line_is_swept_around_the_axis_of_a_rotor() {
+        let dir = case_with_results();
+        let line = (Vec3::new(0.0, -0.5, 0.5), Vec3::new(0.0, -3.5, 0.5));
+        let open = || Case::open(dir.path()).unwrap();
+        let still = Profile::around(&open(), "0", "T", line, 2).map(|_| ());
+        assert!(still.unwrap_err().contains("nothing in this case turns"));
+        std::fs::write(
+            dir.path().join("0/U"),
+            "FoamFile { version 2.0; format ascii; class volVectorField; object U; }\n\
+             dimensions [0 1 -1 0 0 0 0];\ninternalField uniform (2 0 1);\nboundaryField\n{\n\
+             \".*\" { type noSlip; }\n\
+             zMax { type rotatingWallVelocity; origin (0 0 0); axis (0 0 1); omega 5; value \
+             uniform (0 0 0); }\n}\n",
+        )
+        .unwrap();
+        // The line is outside the box; the circles of its ends are not. The far one goes through
+        // the third cell and the fourth, that are at 20 and 30.
+        let means = Profile::around(&open(), "0", "T", line, 2).unwrap();
+        assert_eq!(means.choices(), ["T"]);
+        let [(near, a), (far, b)] = means.runs(0)[0][..] else {
+            panic!("two points");
+        };
+        assert_eq!((near, far, a), (0.0, 3.0, 0.0));
+        assert!(b > 20.0 && b < 30.0, "{b}");
+        let (ok, message) = save_csv(dir.path(), &means);
+        assert!(ok, "{message}");
+        assert_eq!(message, "Saved to postProcessing/around/0/T.csv.");
+
+        // Over a quarter of a turn, 2 m/s along x go away from the axis at 4/π and against the
+        // turn at as much.
+        let means = Profile::around(&open(), "0", "U", line, 2).unwrap();
+        assert_eq!(means.choices().len(), 4);
+        let part = |choice: usize| means.runs(choice)[0][0].1;
+        let quarter = 4.0 / std::f64::consts::PI;
+        assert!((part(0) - quarter).abs() < 1.0e-3 && (part(1) + quarter).abs() < 1.0e-3);
+        assert!((part(2) - 1.0).abs() < 1.0e-12);
     }
 
     #[test]

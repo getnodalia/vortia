@@ -100,7 +100,8 @@ fn every_tool_is_described_and_is_one_the_host_has() {
         }
     }
     assert!(hands.call("format_disk", &json!({})).is_err());
-    assert!(hands.guide().len() < 12_000);
+    let long = hands.guide().len();
+    assert!(long < 12_000, "{long}");
 }
 
 #[test]

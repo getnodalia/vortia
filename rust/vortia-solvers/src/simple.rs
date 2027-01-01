@@ -18,19 +18,20 @@
 //! (see [`crate::heat`]).
 
 use vortia_core::Vec3;
-use vortia_foamfile::{Dictionary, Entry};
+use vortia_foamfile::{Dictionary, Entry, pattern};
 use vortia_fv::correction;
 use vortia_fv::limited::GradScheme;
 use vortia_fv::ops::{self, Convection, FaceMean, SnGrad};
 use vortia_fv::stress::div_dev2_grad_t;
 use vortia_fv::surface::sn_grad;
 use vortia_fv::vector::{FaceScheme, VectorBoundary, dot_interpolate_with, solution_directions};
-use vortia_fv::{FvGeometry, LduMatrix, Performance, VectorMatrix};
+use vortia_fv::{Boundary, FvGeometry, LduMatrix, Performance, VectorMatrix};
 use vortia_mesh::PolyMesh;
 
-use crate::case::{Case, KINEMATIC_DIFFUSIVITY, key_matches, read_dict};
+use crate::case::{Case, KINEMATIC_DIFFUSIVITY, read_dict};
 use crate::control::{LinearSolver, RunControl, solve_line};
 use crate::convergence::Watched;
+use crate::driven::{Incompressible, PRESSURE_KINDS, VELOCITY_KINDS};
 use crate::error::{Result, SolverError};
 use crate::explicit;
 use crate::frames::Frames;
@@ -150,7 +151,7 @@ impl Relaxation {
             .or_else(|| {
                 d.entries().rev().find_map(|(k, _)| {
                     (k.starts_with('"') || k.contains('|') || k.contains(".*"))
-                        .then(|| key_matches(k.trim_matches('"'), name))
+                        .then(|| pattern::matches(k.trim_matches('"'), name))
                         .filter(|&m| m)
                         .and_then(|_| d.scalar(k))
                 })
@@ -320,10 +321,83 @@ pub(crate) fn momentum_equation(
     Ok(u_eqn)
 }
 
+/// SIMPLEC (`consistent yes`): the neighbours' share of a pressure correction, which `1 / A`
+/// leaves out, taken to be the cell's own.
+#[derive(Clone, Copy)]
+pub(crate) struct Simplec {
+    /// The `snGrad(p)` its flux takes.
+    sn_grad: SnGrad,
+    mean: FaceMean,
+}
+
+impl Simplec {
+    /// Whether the algorithm's dictionary asks for it, and how.
+    pub(crate) fn read(case: &Case, algorithm: &str) -> Result<Option<Self>> {
+        case.solution
+            .dict(algorithm)
+            .and_then(|d| switch(d, "consistent"))
+            .unwrap_or(false)
+            .then(|| {
+                Ok(Self {
+                    sn_grad: case.face_sn_grad("snGrad(p)")?,
+                    mean: case.simplec_mean()?,
+                })
+            })
+            .transpose()
+    }
+}
+
+/// What [`Simplec`] adds to the pressure's coefficient, in the cells and on the faces.
+pub(crate) struct Share {
+    sn_grad: SnGrad,
+    pub(crate) cells: Vec<f64>,
+    pub(crate) faces: Vec<f64>,
+}
+
+impl Share {
+    pub(crate) fn new(
+        (mesh, fv): (&PolyMesh, &FvGeometry),
+        simplec: Simplec,
+        cells: Vec<f64>,
+    ) -> Self {
+        let faces = simplec
+            .mean
+            .apply(mesh, fv, &cells, &extrapolated(mesh, &cells));
+        Self {
+            sn_grad: simplec.sn_grad,
+            cells,
+            faces,
+        }
+    }
+
+    /// Gives back to `HbyA` and its flux what the larger coefficient will take of the pressure
+    /// they already have, so that only its change feels it.
+    pub(crate) fn add(
+        &self,
+        (mesh, fv): (&PolyMesh, &FvGeometry),
+        (p_bc, p): (&Boundary, &[f64]),
+        (phi_hbya, hbya): (&mut [f64], &mut [Vec3]),
+    ) {
+        let sn = sn_grad(mesh, fv, p_bc, p, self.sn_grad);
+        for (((x, &m), &g), &a) in phi_hbya
+            .iter_mut()
+            .zip(&self.faces)
+            .zip(&sn)
+            .zip(&fv.mag_sf)
+        {
+            *x += m * g * a;
+        }
+        let grad_p = ops::grad(mesh, fv, p_bc, p);
+        for ((x, &m), &g) in hbya.iter_mut().zip(&self.cells).zip(&grad_p) {
+            *x = *x + g * m;
+        }
+    }
+}
+
 /// Runs the case and returns what each iteration did. `log` receives the
 /// lines OpenFOAM would print.
 pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
-    let (mesh, fv) = case.periodic_mesh()?;
+    let (mesh, fv) = case.turning_mesh()?;
     let takes = Takes {
         mean_flow: true,
         frames: true,
@@ -334,13 +408,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
     let simple = Algorithm::read(case, "SIMPLE", mesh.n_cells())?;
     // SIMPLEC, and the `snGrad(p)` its flux takes; the correction of the pressure's Laplacian
     // goes by its own name too.
-    let consistent = case
-        .solution
-        .dict("SIMPLE")
-        .and_then(|d| switch(d, "consistent"))
-        .unwrap_or(false)
-        .then(|| Ok::<_, SolverError>((case.face_sn_grad("snGrad(p)")?, case.simplec_mean()?)))
-        .transpose()?;
+    let consistent = Simplec::read(case, "SIMPLE")?;
     if consistent.is_some() {
         (
             schemes.pressure_sn_grad,
@@ -365,21 +433,18 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         mut p,
         mut phi,
         need_reference,
-    } = FlowFields::read(&start, &mesh, &fv)?;
+    } = FlowFields::read_driven(&start, &mesh, &fv, "p", (PRESSURE_KINDS, VELOCITY_KINDS))?;
+    let driven = Incompressible::read((&p_field, &u_field), &mesh, &fv)?;
     let frames = Frames::read(case, &mesh, &fv)?;
     if let Some(frames) = &frames {
-        frames.turn_walls(&mesh, &mut u_bc)?;
-        // The flux a run is resumed from is relative already.
-        if !(start.join("phi").is_file() || start.join("phi.gz").is_file()) {
-            frames.make_relative(&mut phi);
-        }
+        frames.start(&mesh, &start, &mut u_bc, &mut phi)?;
     }
     let mut turbulence =
         Turbulence::read(case, &mesh, &fv, &start, nu, (&u_bc, &u, &[]), |name| {
             relaxation.equation(name)
         })?;
     let mut heat = Heat::read(case, &mesh, &start, nu, |name| relaxation.equation(name))?;
-    let mut mean_flow = MeanFlow::read(case, &start)?;
+    let mut mean_flow = MeanFlow::read(case, &start, &fv)?;
     let valid = solution_directions(&mesh, &fv);
     let names = ["Ux", "Uy", "Uz"];
     let alpha_u = relaxation.equation("U");
@@ -396,6 +461,10 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         let name = run.name(step);
         log(&format!("Time = {name}\n\n"));
         let p_prev = p.clone();
+        let p_bc_prev = driven.as_ref().map(|_| p_bc.clone());
+        if let Some(d) = &driven {
+            d.velocity(&mesh, &fv, &mut u_bc, &phi);
+        }
         let mut solves: Vec<(String, Performance)> = Vec::new();
 
         let (nu_cells, nu_boundary, nu_faces) = match &turbulence {
@@ -455,7 +524,7 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
         // the cell's own. Once settled the two give the same flow.
         let r_au = match consistent {
             None => r_au,
-            Some((scheme, mean)) => {
+            Some(simplec) => {
                 let r_atu: Vec<f64> = r_au
                     .iter()
                     .zip(&u_eqn.h1(&fv))
@@ -467,23 +536,21 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                         "SIMPLE consistent (SIMPLEC) needs a relaxation factor of U below 1".into(),
                     ));
                 }
-                let more: Vec<f64> = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
-                let more_f = mean.apply(&mesh, &fv, &more, &extrapolated(&mesh, &more));
-                let sn = sn_grad(&mesh, &fv, &p_bc, &p, scheme);
-                for (((x, &m), &g), &a) in phi_hbya.iter_mut().zip(&more_f).zip(&sn).zip(&fv.mag_sf)
-                {
-                    *x += m * g * a;
-                }
-                let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
-                for ((x, &m), &g) in hbya.iter_mut().zip(&more).zip(&grad_p) {
-                    *x = *x + g * m;
-                }
+                let more = r_atu.iter().zip(&r_au).map(|(&t, &a)| t - a).collect();
+                Share::new((&mesh, &fv), simplec, more).add(
+                    (&mesh, &fv),
+                    (&p_bc, &p),
+                    (&mut phi_hbya, &mut hbya),
+                );
                 r_atu
             }
         };
         let r_au_f = schemes
             .pressure_mean
             .apply(&mesh, &fv, &r_au, &extrapolated(&mesh, &r_au));
+        if let Some(d) = &driven {
+            d.pressure(&mesh, &mut p_bc, &u_bc.face_values(&mesh, &u), &phi);
+        }
 
         for non_orth in 0..=simple.n_non_orth {
             let mut m = LduMatrix::new(&mesh);
@@ -541,12 +608,18 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             for (pc, &prev) in p.iter_mut().zip(&p_prev) {
                 *pc = prev + alpha * (*pc - prev);
             }
+            if let (Some(d), Some(before)) = (&driven, &p_bc_prev) {
+                d.relax(&mut p_bc, before, alpha);
+            }
         }
         let grad_p = ops::grad(&mesh, &fv, &p_bc, &p);
         for (((uc, &hb), &r), &g) in u.iter_mut().zip(&hbya).zip(&r_au).zip(&grad_p) {
             *uc = hb - g * r;
         }
         runaway::check(&name, &u)?;
+        if let Some(d) = &driven {
+            d.velocity(&mesh, &fv, &mut u_bc, &phi);
+        }
         if let Some(force) = mean_flow.as_mut() {
             force.correct(&fv, &mut u, &r_au, None, &mut log);
         }
@@ -601,8 +674,8 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
                 }
             }
             steady = !converged
-                && worst.0 <= openings::LOST
                 && !forces.is_empty()
+                && forces.iter().all(|f| worst.0 <= f.lost())
                 && forces.iter().all(Watched::steady);
             written |= steady;
             if written {
@@ -613,6 +686,11 @@ pub fn run(case: &Case, mut log: impl FnMut(&str)) -> Result<Vec<Step>> {
             u_field.store_patch_values(&mesh, &["fixedValue"], &u_bc.face_values(&mesh, &u));
             let p_b = p_bc.face_values(&mesh, &p, &fv.delta_coeffs);
             p_field.store_patch_values(&mesh, &["fixedValue"], &p_b);
+        }
+        if let Some(d) = driven.as_ref().filter(|_| written) {
+            let p_b = p_bc.face_values(&mesh, &p, &fv.delta_coeffs);
+            let u_b = u_bc.face_values(&mesh, &u);
+            d.store(&mesh, (&mut p_field, &p_b), (&mut u_field, &u_b));
         }
         if let Some(frames) = frames.as_ref().filter(|_| written) {
             frames.store(&mesh, &mut u_field, &u_bc.face_values(&mesh, &u));
@@ -705,7 +783,7 @@ fn first_residuals<'a>(
             .map(|(_, p)| p.initial_residual)
     };
     fields.iter().filter_map(move |&field| {
-        let (_, tolerance) = control.iter().find(|(k, _)| key_matches(k, field))?;
+        let (_, tolerance) = control.iter().find(|(k, _)| pattern::matches(k, field))?;
         let first = if field == "U" {
             ["Ux", "Uy", "Uz"]
                 .iter()

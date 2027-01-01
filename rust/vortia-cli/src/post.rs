@@ -3,9 +3,10 @@
 //! gives for the same files.
 
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use vortia_core::Vec3;
-use vortia_post::{Case, PatchStats, TubeBankRead, VolumeStats};
+use vortia_post::{Case, Over, PatchStats, TubeBankRead, VolumeStats, Way};
 
 use crate::{shown, usage_error};
 
@@ -17,7 +18,9 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
                 || usage_error("the point needs three numbers"),
                 |p| finish(probe(case, field, p, time.first().copied())),
             ),
-        ["sample", case, field, a @ .., points] if a.len() == 6 || a.len() == 7 => {
+        [what @ ("sample" | "around"), case, field, a @ .., points]
+            if a.len() == 6 || a.len() == 7 =>
+        {
             // The last two words are the point count and an optional time.
             let (a, count, time) = if a.len() == 7 {
                 (a.get(..6)?, *a.get(6)?, Some(*points))
@@ -29,7 +32,10 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
                 point(a.get(3..6)?),
                 count.parse::<usize>(),
             ) {
-                (Some(start), Some(end), Ok(n)) => finish(sample(case, field, start, end, n, time)),
+                (Some(start), Some(end), Ok(n)) => {
+                    let read = if *what == "around" { around } else { sample };
+                    finish(read(case, field, start, end, n, time))
+                }
                 _ => usage_error("the line needs two points and a number of points"),
             }
         }
@@ -130,7 +136,7 @@ pub fn run(args: &[&str]) -> Option<ExitCode> {
         }
         [
             "duct" | "openings" | "tube-bank" | "rotor" | "probe" | "sample" | "streamline"
-            | "export" | "patch" | "flux" | "balance" | "volume" | "wall",
+            | "around" | "export" | "patch" | "flux" | "balance" | "volume" | "wall",
             ..,
         ] => usage_error("wrong number of arguments"),
         _ => return None,
@@ -161,12 +167,13 @@ fn finish(result: Result<String, String>) -> ExitCode {
     }
 }
 
-fn open(case: &str, time: Option<&str>) -> Result<(Case, String), String> {
+fn open(case: &str, time: Option<&str>) -> Result<(Arc<Case>, String), String> {
     let case = Case::open(case).map_err(|e| e.to_string())?;
     let time = match time {
         Some(t) => t.to_owned(),
         None => case.latest_time().map_err(|e| e.to_string())?,
     };
+    let case = Arc::new(case).at_time(&time).map_err(|e| e.to_string())?;
     Ok((case, time))
 }
 
@@ -209,6 +216,21 @@ fn sample(
         .sample_line(&time, field, start, end, points)
         .map_err(|e| e.to_string())?;
     Ok(vortia_post::line_csv(field, &values, &samples))
+}
+
+fn around(
+    case: &str,
+    field: &str,
+    start: Vec3,
+    end: Vec3,
+    points: usize,
+    time: Option<&str>,
+) -> Result<String, String> {
+    let (case, time) = open(case, time)?;
+    let means = case
+        .around_axis(&time, field, start, end, points)
+        .map_err(|e| e.to_string())?;
+    Ok(means.csv(field))
 }
 
 fn streamline(
@@ -407,7 +429,7 @@ fn wall(case: &str, patch: &str, time: Option<&str>) -> Result<String, String> {
 fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
     const ROWS: usize = 10;
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()
@@ -486,7 +508,7 @@ fn duct(case: &str, patch: &str, time: Option<&str>, csv: Option<&str>) -> Resul
 /// correlations give.
 fn tube_bank(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()
@@ -564,7 +586,7 @@ fn rotor(
     (time, csv, density): (Option<&str>, Option<&str>, Option<f64>),
 ) -> Result<String, String> {
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()
@@ -573,8 +595,7 @@ fn rotor(
     let rotors = case.rotors(&time, density).map_err(|e| e.to_string())?;
     if rotors.is_empty() {
         return Err(
-            "nothing turns in this case: it has no zone switched on in constant/MRFProperties"
-                .into(),
+            "nothing turns in this case: no zone of cells does, nor any wall by itself".into(),
         );
     }
     let mut out = format!("Time {}\n", shown(&time));
@@ -586,6 +607,12 @@ fn rotor(
         ));
         if let Some(reynolds) = r.reynolds() {
             out.push_str(&format!(", Reynolds number {reynolds:.4e}"));
+        }
+        if r.passages > 1 {
+            out.push_str(&format!(
+                "\n    one part of {} is solved, and it repeats round the axis: the figures are those of all of them",
+                r.passages
+            ));
         }
         let (torque, power) = match (r.per_unit_density, r.is_two_dimensional()) {
             (false, false) => ("N m", "W"),
@@ -602,9 +629,13 @@ fn rotor(
             r.power()
         ));
         if let Some(s) = r.swinging {
+            let over = match s.over {
+                Over::Iterations(n) => format!("{n} iterations"),
+                Over::Turn => "turn".to_owned(),
+            };
             out.push_str(&format!(
-                "    a mean of the last {} iterations, in which the torque went from {:.4e} to {:.4e}\n",
-                s.iterations, s.least, s.most
+                "    a mean of the last {over}, in which the torque went from {:.4e} to {:.4e}\n",
+                s.least, s.most
             ));
         }
         if let Some(number) = r.power_number() {
@@ -614,6 +645,45 @@ fn rotor(
                 "rho N^3 D^5"
             };
             out.push_str(&format!("    power number {number:.5} (over {over})\n"));
+        }
+        if let (Some(p), Some(number)) = (r.pumped, r.flow_number()) {
+            let way = match p.way {
+                Way::Outwards => "outwards",
+                Way::Down => "downwards",
+                Way::Up => "upwards",
+                Way::Along => "along its axis",
+            };
+            out.push_str(&format!(
+                "    it pushes {:.5e} m3/s {way}, a flow number of {number:.5} (over N D^3)\n",
+                p.flow
+            ));
+        }
+        if let Some(t) = r.through {
+            let (flow, rise, gain) = (
+                if r.is_two_dimensional() {
+                    "m2/s (a metre)"
+                } else {
+                    "m3/s"
+                },
+                r.density.filter(|_| !r.per_unit_density),
+                if t.rise < 0.0 { "falls" } else { "rises" },
+            );
+            let (rise, unit) = match rise {
+                Some(density) => (t.rise * density, "Pa"),
+                None => (t.rise, "m2/s2"),
+            };
+            out.push_str(&format!(
+                "    {:.5e} {flow} go through and their total pressure {gain} {:.5e} {unit}, a head of {:.4} m\n",
+                t.flow,
+                rise.abs(),
+                t.head().abs()
+            ));
+            if let Some(part) = r.efficiency() {
+                out.push_str(&format!(
+                    "    hydraulic efficiency {:.1} %, without what leaks or rubs outside the case\n",
+                    100.0 * part
+                ));
+            }
         }
         for (walls, does) in [(&r.turning, "turns"), (&r.still, "stands still")] {
             for w in walls {
@@ -656,7 +726,7 @@ fn rotor(
 /// What goes through each inlet and outlet.
 fn openings(case: &str, time: Option<&str>, csv: Option<&str>) -> Result<String, String> {
     let (case, time) = open(case, time)?;
-    if time == "0" {
+    if time.as_str() == "0" {
         return Err(format!(
             "{} holds only its starting fields: solve it first",
             case.path().display()

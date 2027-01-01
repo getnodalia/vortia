@@ -30,7 +30,7 @@ pub(crate) fn subtract_vector_laplacian_correction(
         corr = correction::limit_correction(mesh, fv, u.cells, &corr, k, Vec3::norm);
     }
     let flux = correction::scale_by_gamma_mag_sf(fv, gamma_f, &corr);
-    correction::subtract_divergence(source, mesh, &flux);
+    correction::subtract_divergence_vector(source, (mesh, fv), &flux);
 }
 
 /// Removes the divergence of `φ (corr)_f` from `source`: what
@@ -45,7 +45,7 @@ pub(crate) fn subtract_linear_upwind_correction(
     let (g, _) = stress::grad(scheme, mesh, fv, u.bc, u.cells);
     let corr = stress::linear_upwind_correction(mesh, fv, phi, &g);
     let flux: Vec<Vec3> = corr.iter().zip(phi).map(|(&c, &x)| c * x).collect();
-    correction::subtract_divergence(source, mesh, &flux);
+    correction::subtract_divergence_vector(source, (mesh, fv), &flux);
 }
 
 /// The explicit face flux `γ |S_f| (k · ∇p)_f` of `laplacian(γ, p)` under
